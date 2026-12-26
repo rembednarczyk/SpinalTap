@@ -1,0 +1,272 @@
+{
+ "opis": "weryfikacja ADR-0143 P1d-2a",
+ "testy": [
+  "packages/engine/test/neon-field.test.ts",
+  "packages/engine/test/neon-look.test.ts",
+  "packages/engine/test/neon-wiring.test.ts",
+  "packages/engine/test/neon-sources.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "w: materiał bez zmiennych siatki",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "      if (p.city === \"facade\") this.neon.apply(m);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w: materiał bez tekstury",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "    if (this.gl) m.setTexture(NEON_SAMPLER, (this.texture ??= this.made(this.field)));\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w: tekstura bez zawijania",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "TEXTURE_WRAP_ADDRESSMODE",
+   "zamiana": "TEXTURE_CLAMP_ADDRESSMODE",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w: tekstura bez wygładzania",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "TEXTURE_BILINEAR_SAMPLINGMODE",
+   "zamiana": "TEXTURE_NEAREST_SAMPLINGMODE",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w: odświeżanie domu poza ToonNeon",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "    this.field?.touch(b.minX, b.minZ, b.maxX, b.maxZ);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w: sąsiedni blok w z",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "Math.abs(s.bz - bz) > 1",
+   "zamiana": "Math.abs(s.bz - bz) > 0",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w: blok po zmianie wysokości okna",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": " && s.floor === this.floor && !s.dirty",
+   "zamiana": " && !s.dirty",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w: zaczęty blok po zmianie wysokości",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": " || this.job.floor !== this.floor",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w: wiersz bloku bez wysokości okna",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "mod(foot + j, high)",
+   "zamiana": "mod(j, high)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w: spód po skoku",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "if (jumped || foot < this.floor",
+   "zamiana": "if (foot < this.floor",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w: dwa domy nad metrem",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "Math.max(tops[k * F.block + i]!, top)",
+   "zamiana": "top",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w: znak źródła bez x",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "${s.x.toFixed(2)},",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w: znak źródła bez zasięgu",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "${s.power.toFixed(3)},${s.reach},",
+   "zamiana": "${s.power.toFixed(3)},",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w: rurki komórki bez barwy dzielnicy",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "dusk.on ? neonOf(district) : null",
+   "zamiana": "null",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w: witryny komórki nie świecą",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": ", ...shopSources(cell.frames)]",
+   "zamiana": "]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w: szyldy komórki nie świecą",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "[...signSources(signs, dusk.on ? neonOf(district) : null), ...shopSources",
+   "zamiana": "[...shopSources",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w: światło na szybie",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "color = mix(wall, color, glass.a);",
+   "zamiana": "color = wall;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w: ziarno domu w pikselu",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "floor(fract(vUV2.y) * 256.0) / 256.0",
+   "zamiana": "0.9",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w: opaski w pikselu",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "neonStucco(vUV, vUV2, n, dist), known",
+   "zamiana": "0.0, known",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w: wysokość oka w niebie",
+   "plik": "packages/engine/src/renderer/atmosphere.ts",
+   "tekst": "vHigh = world[3].y;",
+   "zamiana": "vHigh = 0.0;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  }
+ ]
+}
