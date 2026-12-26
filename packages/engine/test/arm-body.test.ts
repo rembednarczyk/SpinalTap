@@ -50,6 +50,17 @@ describe("the distances round a body", () => {
     expect(at(room, 2, 0.45)).toBeCloseTo(0.12, 6);
   });
 
+  // A short skirt's hem is at the hands, a long one's goes on out past them.
+  it.each([[-0.04, 0], [0, 0], [0.02, 0.67], [0.04, 1]])("a skirt %d m a side wider at the fingertips than at the wrists is %d of a long one", (wider, long) => {
+    const columns = new BodyColumns();
+    const [wrist, tips] = [0.48, 0.64];
+    columns.triangle(HALF, 0, -DEEP, 0, wrist, 0, 0, 0, 2 * DEEP);
+    columns.triangle(HALF, wrist, 0, 0, -wrist, 0, 0, 0, DEEP);
+    columns.triangle(HALF, wrist, 0, wider, tips - wrist, 0, 0, 0, DEEP);
+    columns.triangle(HALF + wider, tips, 0, 0, 0.1, 0, 0, 0, DEEP);
+    expect(BodyRoom.of(columns, { ...ARM, fore: { out: 0, down: wrist - ARM.upper, ahead: 0 } }).long).toBeCloseTo(long, 1);
+  });
+
   it("go over an arm-hole of 12 cm, not over a gap of 20", () => {
     expect(at(box(0.34, 0.46), HALF, 0.4)).toBeLessThan(0.01);
     expect(at(box(0.3, 0.5), HALF, 0.4)).toBeGreaterThan(0.05);

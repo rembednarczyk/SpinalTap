@@ -57,6 +57,8 @@ export class BodyRoom {
     readonly arm: ArmShape,
     /** How far a skirt widens from the elbows down to the hands: 0 for trousers and a straight coat .. 1 from 5 cm a side on. */
     readonly flare: number,
+    /** How far a skirt widens on from the hands down past the fingertips: 0 for a short one, whose hem is there .. 1 from 3 cm a side on. */
+    readonly long: number,
   ) {
     const { fore, loose: by, cuff } = arm;
     this.foreSpots = FORE_SPOTS.map(({ at, bare, loose }) => ({ out: fore.out * at, down: fore.down * at, ahead: fore.ahead * at, thick: Math.max(bare + (loose - bare) * by, at === WRIST ? cuff : 0) }));
@@ -67,8 +69,10 @@ export class BodyRoom {
 
   static of(columns: BodyColumns, arm: ArmShape): BodyRoom {
     const distances = columns.distances();
-    const wider = columns.width(arm.upper + arm.fore.down) - columns.width(arm.upper);
-    return new BodyRoom(distances, arm, Math.min(1, Math.max(0, (wider - 0.02) / 0.03)));
+    const wrist = arm.upper + arm.fore.down;
+    const wider = columns.width(wrist) - columns.width(arm.upper);
+    const longer = columns.width(wrist + arm.hand) - columns.width(wrist);
+    return new BodyRoom(distances, arm, Math.min(1, Math.max(0, (wider - 0.02) / 0.03)), Math.min(1, Math.max(0, longer / 0.03)));
   }
 
   /** How far (m) the point is from the body, negative inside it; `out` gets the way straight out of it. */

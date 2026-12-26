@@ -51,8 +51,8 @@ describe("limping at a jog", () => {
   ] as const;
   /** The furthest the right wrist may go in a frame at each pace (m): as on main, but Ume's, 40 to 42 mm there, 5 to 14 mm deep in her skirt. */
   const JUMP: Readonly<Record<string, readonly number[]>> = { seki: [0.043, 0.05, 0.058, 0.071], hana: [0.055, 0.047, 0.055, 0.069], kaito: [0.075, 0.06, 0.068, 0.094], ume: [0.048, 0.046, 0.045, 0.045] };
-  /** And how far off the clothes the right hand is at most on average (m). */
-  const NEAR: Readonly<Record<string, number>> = { seki: 0.061, hana: 0.077, kaito: 0.053, ume: 0.062 };
+  /** And how far off the clothes the left hand and the right may be on average (m): the left goes round the bad leg's thigh. */
+  const NEAR: Readonly<Record<string, readonly [number, number]>> = { seki: [0.082, 0.06], hana: [0.09, 0.087], kaito: [0.098, 0.052], ume: [0.094, 0.057] };
 
   it.each(Object.keys(JUMP).flatMap((cast) => PACES.map((pace, at) => [cast, at, ...pace] as const)))("%s, pace %d, %d m/s, hurt %d: both arms hang and swing, neither further back than unhurt", async (cast, at, speed, hurt, least, most) => {
     const d = await figure(cast);
@@ -75,11 +75,27 @@ describe("limping at a jog", () => {
     expect(right!.bend[0]).toBeGreaterThan(27);
     expect(right!.bend[1]).toBeLessThan(33);
     const seen = scene.watch(d, limp, 40, 2);
-    for (const side of [0, 1] as const) expect(seen.hand[side], seen.into[side]).toBeLessThan(0.006);
+    for (const side of [0, 1] as const) {
+      expect(seen.hand[side], seen.into[side]).toBeLessThan(0.006);
+      expect(seen.mean[side]).toBeLessThan(NEAR[cast]![side]);
+    }
     expect(seen.jump[1]).toBeLessThan(JUMP[cast]![at]!);
     expect(seen.jump[0]).toBeLessThan(0.058);
-    expect(seen.mean[1]).toBeLessThan(NEAR[cast]!);
     expect(seen.mean[1]).toBeGreaterThan(0.03);
+    scene.leave(d);
+  });
+
+  // Her long skirt swings out past the hand within a frame or two, not at every step: the right hand was 20 mm in it at 2.97 m/s, the left 17 and 16.
+  it.each([[2.97, 0.5, 151, 48], [2.45, 1, 167, 44]])("hana at %d m/s: no step brings a hand into the skirt", async (speed, hurt, before, frames) => {
+    const d = await figure("hana");
+    const limp: Doing = { speed, with: { hurt } };
+    scene.go(d, {}, 10);
+    scene.go(d, limp, before);
+    const seen = scene.watch(d, limp, frames, 1);
+    for (const side of [0, 1] as const) {
+      expect(seen.hand[side], seen.into[side]).toBeLessThan(0.006);
+      expect(seen.mean[side]).toBeLessThan(0.094);
+    }
     scene.leave(d);
   });
 
