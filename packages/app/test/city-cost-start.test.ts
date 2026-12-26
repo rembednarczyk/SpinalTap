@@ -1,0 +1,141 @@
+// @vitest-environment jsdom
+import { FixedStepLoop } from "@seki/sim";
+import { GpuPacer } from "@seki/engine";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { type CityCostHost, startCityCost } from "../src/city-cost";
+import { CARD_RUN, CARD_TIMES } from "../src/city-cost-run";
+import { PANEL_MS } from "../src/measure-panel";
+
+/** `?koszt=karta` from its start to the line to copy: the trial's own wiring, on a page, a clock and a card of the test's. */
+
+vi.mock("../src/crowd-trial", () => ({ playOnSpot: async () => {} }));
+vi.mock("../src/pace", () => ({ paceNow: () => 2 }));
+
+const PERIOD = 16;
+const [STEP, PREPARE, DRAW] = [1, 3, 8];
+
+const observable = () => {
+  const runs = new Set<() => void>();
+  return { add: (run: () => void) => (runs.add(run), run), remove: (run: () => void) => runs.delete(run), run: () => runs.forEach((r) => r()) };
+};
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  document.body.replaceChildren();
+});
+
+/** The page: its clock, its beat, its turns and its timers, all by hand. */
+const page = () => {
+  const at = { now: 0, beat: 0 };
+  let ticked = 0;
+  let turns: ((beat: number) => void)[] = [];
+  const timers = new Map<number, () => void>();
+  vi.spyOn(performance, "now").mockImplementation(() => at.now);
+  vi.stubGlobal("requestAnimationFrame", (run: (beat: number) => void) => turns.push(run));
+  vi.stubGlobal("setInterval", (run: () => void) => (timers.set(timers.size + 1, run), timers.size));
+  vi.stubGlobal("clearInterval", (id: number) => timers.delete(id));
+  Object.defineProperty(document, "timeline", { configurable: true, value: { get currentTime() { return at.beat; } } });
+  vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+  const turn = async () => {
+    do at.beat += PERIOD;
+    while (at.beat < at.now);
+    at.now = at.beat;
+    if (at.beat >= ticked + PANEL_MS) {
+      ticked = at.beat;
+      for (const run of [...timers.values()]) run();
+    }
+    for (const run of turns.splice(0)) run(at.beat);
+    // What the page left for after its turn (`queueMicrotask`), and what waited for that.
+    for (let i = 0; i < 3; i++) await Promise.resolve();
+  };
+  return { at, turn, timers };
+};
+
+/** A game whose card needs `card` ms a frame, whatever its pixels. */
+const game = ({ at }: ReturnType<typeof page>, card: number) => {
+  let cardFree = 0;
+  const fences = new Map<object, number>();
+  const pacer = new GpuPacer({
+    SYNC_GPU_COMMANDS_COMPLETE: 1, SYNC_STATUS: 2, SIGNALED: 3,
+    fenceSync: () => {
+      const sync = {};
+      fences.set(sync, cardFree);
+      return sync as WebGLSync;
+    },
+    getSyncParameter: (sync) => (fences.get(sync)! <= at.now ? 3 : 4),
+    deleteSync: (sync) => void fences.delete(sync!),
+    isContextLost: () => false,
+  });
+  const [begin, end, before, after] = [observable(), observable(), observable(), observable()];
+  const loops: (() => void)[] = [];
+  const engine = {
+    onBeginFrameObservable: begin, onEndFrameObservable: end, webGLVersion: 1, activeRenderLoops: loops,
+    getDeltaTime: () => PERIOD,
+    getHardwareScalingLevel: () => 1, setHardwareScalingLevel: () => {}, resize: () => {},
+    getRenderWidth: () => 1833, getRenderHeight: () => 616, getGlInfo: () => ({ renderer: "Adreno" }),
+    runRenderLoop: (run: () => void) => void loops.push(run), stopRenderLoop: () => void loops.splice(0),
+    readPixels: () => void (at.now = Math.max(at.now, cardFree)),
+  };
+  const still = { update: () => {}, show: () => {} };
+  const session = { step: () => void (at.now += STEP), sim: { clock: "20:00", domain: {} }, tiles: null, screen: "playing", running: true };
+  const loop = new FixedStepLoop({ now: () => at.now }, {
+    update: () => session.step(),
+    render: () => {
+      at.now += PREPARE;
+      if (!pacer.canDraw) return;
+      before.run();
+      at.now += DRAW;
+      cardFree = Math.max(cardFree, at.now) + card;
+      after.run();
+      pacer.drawn();
+    },
+  });
+  loops.push(() => [begin.run, () => loop.frame(), end.run].forEach((run) => run()));
+  const stage = { engine, pacer, glow: { render: () => {} }, scene: { onBeforeRenderObservable: before, onAfterRenderObservable: after, postProcessManager: { _finalizeFrame: () => {} } } };
+  const host = {
+    params: { run: "card" }, quality: "high", stage, session, loop,
+    renderer: { characters: still, crowd: still, drones: still, vehicles: { update: () => {} }, shadow: {}, lineArt: null },
+    debug: { step: () => {}, citySettled: () => true, modelsLoading: () => 0 },
+    probe: { sample: () => ({ drawCalls: 364, activeTriangles: 5_190_000 }) },
+    ui: { getState: () => ({ settings: { locale: "pl" } }) },
+  } as unknown as CityCostHost;
+  return { host, draw: () => loops.forEach((run) => run()) };
+};
+
+/** The whole run with a card of `card` ms: the line to copy, entry by entry, and when it was over. */
+const runWith = async (card: number) => {
+  const p = page();
+  const { host, draw } = game(p, card);
+  await startCityCost(host);
+  while (p.timers.size > 0 && p.at.now < 400_000) {
+    await p.turn();
+    draw();
+    // The frame's record is made after the turn.
+    await Promise.resolve();
+  }
+  const line = document.querySelector<HTMLElement>('[data-testid="city-cost"]')!.dataset.line!.split(" | ");
+  return { line, took: p.at.now, of: (name: string) => line.find((entry) => entry.startsWith(name))! };
+};
+
+describe("the run of the card on the page", () => {
+  it("counts what the pacer held back and what the read waited for the card, and asks first in its window", async () => {
+    const { line, took, of } = await runWith(40);
+    // Each phase ends at the first look at the clock past its end, half a second later at most.
+    expect(took).toBeLessThan(CARD_RUN.length * (CARD_TIMES.settle + CARD_TIMES.measure + 2 * 520));
+    expect(of("baza")).toMatch(/^baza ×8 .*, opuszczone 420 \(5\.9\), /);
+    // Asked first, a turn held back costs the simulation's step alone.
+    expect(of("pytanie na początku")).toContain(", opuszczone 420 (1.4), ");
+    expect(line.slice(-2)).toEqual([
+      "Ogranicznik nie blokuje klatki: wstrzymał rysunek 150 razy na 100 klatek (3 klatki w locie 0.0 ms, pytanie na początku 0.0 ms, szum 1.6); odświeżenia bez rysunku biorą 5.9 ms procesora na klatkę, z pytaniem na początku 1.4 ms",
+      "Klatkę trzyma karta: trwa 40.0 ms, procesorowi i ekranowi wystarczy 16.0, połowa pikseli zmienia ją o 0.0 ms, a karta zajmuje od 40.0 do 48.0 ms.",
+    ]);
+  });
+
+  it("draws every other refresh in the even window alone", async () => {
+    const { line, of } = await runWith(6);
+    expect(of("równe 30 kl./s")).toMatch(/^równe 30 kl\.\/s 32\.0 \(\+16\.0\), .* odświeżenia 0\/100\/0%/);
+    expect(line.filter((entry) => entry.includes("odświeżenia 100/0/0%"))).toHaveLength(6);
+    expect(line.at(-1)).toBe("Klatki nic nie trzyma: trwa 16.0 ms, czyli jedno odświeżenie ekranu (16.0 ms).");
+  });
+});
