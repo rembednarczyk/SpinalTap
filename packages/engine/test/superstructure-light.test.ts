@@ -359,6 +359,44 @@ describe("the rooms the panes are told", () => {
     }
   });
 
+  it("stand between ribs of 2.8 cm, every third one of 5.5, and glow gold at both ends of the conservatory", () => {
+    const { solid } = faces("arkada", 9.3, (fr, m) => arkada.draw(fr, m, { rise: 9, bay: 2.9, depth: 7.7 }));
+    const glass = panesOf(solid).filter((f) => told(f).room === PANE_ROOM.green);
+    const front = glass.filter((f) => Math.abs(f.pts[0]![0] - f.pts[1]![0]) > 0.5);
+    for (let i = 0; i < 6; i++) {
+      const row = front.slice(i * 6, i * 6 + 6).map((f) => [Math.min(...f.pts.map((p) => p[0])), Math.max(...f.pts.map((p) => p[0]))] as const);
+      const ribs = row.slice(1).map(([a], j) => a - row[j]![1]);
+      [0.028, 0.028, 0.055, 0.028, 0.028].forEach((wide, j) => expect(ribs[j]!, `${i} ${j}`).toBeCloseTo(wide, 9));
+      // From row to row four centimetres, whatever the row's height.
+      const [foot, top] = [front[i * 6]!.pts[1]!, front[i * 6]!.pts[2]!];
+      if (i < 5) {
+        const next = front[(i + 1) * 6]!.pts[1]!;
+        expect(Math.hypot(next[1] - top[1], next[2] - top[2]), `${i}`).toBeGreaterThan(0.03);
+        expect(Math.hypot(next[1] - top[1], next[2] - top[2]), `${i}`).toBeLessThan(0.06);
+      }
+      expect(Math.hypot(top[1] - foot[1], top[2] - foot[2])).toBeGreaterThan(0.8);
+    }
+    // Nobody left a pane unwashed in the lowest row, where the hall is read; of its six one is pink.
+    for (const f of front.slice(0, 6)) expect(sum(f.colors[0]!)).toBeGreaterThan(1.4);
+    expect(front.slice(0, 6).filter((f) => f.colors[0]![2] > f.colors[0]![1] * 1.5)).toHaveLength(1);
+    for (const s of [-1, 1]) {
+      const end = glass.filter((f) => !front.includes(f) && s * (f.pts[0]![0] - 4.65) > 0);
+      expect(end.map((f) => told(f).lit)).toEqual([true, true, false, true]);
+      near(end[0]!.colors[0]!, HONEY, 0.8);
+      near(end[1]!.colors[0]!, CREAM, 0.8);
+      near(end[3]!.colors[0]!, HONEY, 0.8);
+    }
+  });
+
+  it("have a lit strip under their deck, no stronger than a sixth of its lamps", () => {
+    const { bloom } = faces("arkada", 9.3, (fr, m) => arkada.draw(fr, m, { rise: 9, bay: 2.9, depth: 7.7 }));
+    const strip = bloom.filter((f) => f.pts.length === 4 && f.pts.every((p) => Math.abs(p[2] + 0.48) < 1e-6));
+    expect(strip).toHaveLength(1);
+    const most = strip[0]!.pts.map((p, i) => ({ y: p[1], c: strip[0]!.colors[i]! })).sort((a, b) => b.y - a.y);
+    for (const { c } of most.slice(0, 2)) near(c, HONEY, 0.18);
+    for (const { c } of most.slice(2)) expect(sum(c)).toBe(0);
+  });
+
   it("are one bar behind an arcade's arches", () => {
     const { solid } = faces("arkada", 9.3, (fr, m) => arkada.draw(fr, m, { rise: 6, bay: 2.9, depth: 8 }));
     const bar = panesOf(solid).filter((f) => told(f).room === PANE_ROOM.bar);

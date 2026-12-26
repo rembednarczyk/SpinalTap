@@ -27,17 +27,22 @@ const FLAT = 1.12;
 const PANES = 6;
 /** The cuts of its arc, half of them over the front: five rows of glass up to the ridge. */
 const ARC = 10;
+/** Half a rib's width (m): thin ones between the panes, every third one wide, and those from row to row. */
+const RIB = { thin: 0.014, wide: 0.0275, level: 0.02 } as const;
+const ribAt = (j: number): number => (j % 3 ? RIB.thin : RIB.wide);
+/** How strong the gables glow: the gold front end the sketch has. */
+const GABLE = 0.8;
 /** The gilded points along its ridge (m): how high, how thick. */
 const FINIAL = { high: 0.62, half: 0.075 } as const;
 
 const GILT = rgb("#d8a24a");
 
 const L = (color: Rgb, strength: number): Light => ({ color, strength });
-/** The panes row by row from the front's foot up over the vault: honey and cream, one pink, one cyan, the grimy ones nobody washed. */
+/** The panes row by row from the front's foot up over the vault: honey and cream, one pink, one cyan, the grimy ones nobody washed, none of them in the lowest row, behind which the hall is read. */
 const rows = (warm: Rgb): readonly (readonly Light[])[] => [
-  [L(CREAM, 0.9), L(HONEY, 0.85), L(PINK, 0.8), L(CREAM, 1), L(GRIMY, 0.5), L(warm, 0.9)],
-  [L(GRIMY, 0.55), L(CREAM, 0.95), L(warm, 0.85), L(CYAN, 0.85), L(CREAM, 0.9), L(GRIMY, 0.42)],
-  [L(HONEY, 0.6), L(GRIMY, 0.5), L(CREAM, 0.8), L(warm, 0.7), L(GRIMY, 0.38), L(HONEY, 0.55)],
+  [L(CREAM, 0.95), L(HONEY, 0.9), L(CREAM, 1), L(PINK, 0.8), L(CREAM, 0.95), L(warm, 0.9)],
+  [L(warm, 0.85), L(CREAM, 0.95), L(HONEY, 0.85), L(CREAM, 0.9), L(CYAN, 0.85), L(GRIMY, 0.5)],
+  [L(HONEY, 0.6), L(GRIMY, 0.5), L(CREAM, 0.8), L(warm, 0.7), L(CREAM, 0.6), L(GRIMY, 0.42)],
 ];
 
 const back = (depth: number): number => -Math.min(6.6, depth - 0.45);
@@ -81,9 +86,9 @@ const panes = (fr: SuperFrame, m: SuperColors, u0: number, u1: number, v: number
     const [[w, y], [x, z]] = [pts[i]!, pts[i + 1]!];
     const [dw, dy] = [x - w, z - y];
     const l = Math.hypot(dw, dy);
-    const [nw, nv, e] = [(dy / l) * 0.03, (-dw / l) * 0.03, Math.min(0.07 / l, 0.2)];
+    const [nw, nv, e] = [(dy / l) * 0.03, (-dw / l) * 0.03, RIB.level / l];
     for (let j = 0; j < PANES; j++) {
-      const [a, b] = [u0 + ((u1 - u0) * j) / PANES + 0.04, u0 + ((u1 - u0) * (j + 1)) / PANES - 0.04];
+      const [a, b] = [u0 + ((u1 - u0) * j) / PANES + ribAt(j), u0 + ((u1 - u0) * (j + 1)) / PANES - ribAt(j + 1)];
       const at = (u: number, t: number): Pt => [u, v + y + dy * t + nv, w + dw * t + nw];
       // Over the third row the colours come again, two panes on.
       const { color, strength } = lights[i % 3]![(j + (i > 2 ? 2 : 0)) % PANES]!;
@@ -92,13 +97,13 @@ const panes = (fr: SuperFrame, m: SuperColors, u0: number, u1: number, v: number
   }
   const [c, r] = [(w0 + FRONT) / 2, (FRONT - w0) / 2];
   for (const [u, s] of [[u1, 1], [u0, -1]] as const) {
-    // The gable is glass as well: a dark fan under the vault, two weak fields and an empty one by the floor.
+    // The gable is glass as well: a lit fan under the vault, two lit fields and an empty one by the floor.
     const X = u + s * 0.03;
     const [a, b, sill] = [c - r * 0.86, c + r * 0.86, v + 0.15 + PANE * 0.88];
     const gable: PaneLook = { ...inside(w0, FRONT, v, 0) };
-    darkPane(fr, arched((x, y) => [X, y, c - s * x], r * 0.86, sill, sill + r * 0.86, 6), gable);
+    litPane(fr, CONSERVATORY, arched((x, y) => [X, y, c - s * x], r * 0.86, sill, sill + r * 0.86, 6), L(HONEY, GABLE), gable);
     const k = (b - a) / 3;
-    [L(GRIMY, 0.6), null, L(HONEY, 0.6)].forEach((light, j) => {
+    [L(CREAM, GABLE), null, L(HONEY, GABLE)].forEach((light, j) => {
       const field = sideOn(X, s, a + k * j + 0.05, a + k * (j + 1) - 0.05, v + 0.15, sill - 0.05);
       if (light) litPane(fr, CONSERVATORY, field, light, gable);
       else darkPane(fr, field, gable);
