@@ -17,6 +17,36 @@
    "oczekiwanie": "pada"
   },
   {
+   "nazwa": "alfa liczona od końca",
+   "plik": "packages/app/src/world-view.ts",
+   "tekst": "sim.world, alpha,",
+   "zamiana": "sim.world, 1 - alpha,",
+   "testy": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "alfa pętli zignorowana, stałe 0,5",
+   "plik": "packages/app/src/session-loop.ts",
+   "tekst": "drawWorld(this.deps.renderSync, this.deps.sim(), alpha)",
+   "zamiana": "drawWorld(this.deps.renderSync, this.deps.sim(), 0.5)",
+   "testy": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "alfa pętli zignorowana, stałe 0,25",
+   "plik": "packages/app/src/session-loop.ts",
+   "tekst": "drawWorld(this.deps.renderSync, this.deps.sim(), alpha)",
+   "zamiana": "drawWorld(this.deps.renderSync, this.deps.sim(), 0.25)",
+   "testy": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
    "nazwa": "sync bez chunków zostawionych",
    "plik": "packages/app/src/world-view.ts",
    "tekst": "sim.streamer.streamedOut",
@@ -101,6 +131,26 @@
    "plik": "packages/app/src/presenters/time-of-day.ts",
    "tekst": "    if (level === this.sent) return;\n",
    "zamiana": "",
+   "testy": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pora dnia tylko w stronę świtu",
+   "plik": "packages/app/src/presenters/time-of-day.ts",
+   "tekst": "if (level === this.sent) return;",
+   "zamiana": "if (this.sent !== null && level <= this.sent) return;",
+   "testy": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pora dnia tylko w stronę zmierzchu",
+   "plik": "packages/app/src/presenters/time-of-day.ts",
+   "tekst": "if (level === this.sent) return;",
+   "zamiana": "if (this.sent !== null && level >= this.sent) return;",
    "testy": [
     "packages/app/test/world-calls-session.test.ts"
    ],
@@ -201,6 +251,16 @@
    "plik": "packages/app/src/game-renderer.ts",
    "tekst": "crowdDistance: 0",
    "zamiana": "crowdDistance: 1",
+   "testy": [
+    "packages/app/test/game-renderer.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "panel próby gasi tłum gry",
+   "plik": "packages/app/src/game-renderer.ts",
+   "tekst": "boot.crowdTrial?.people ?",
+   "zamiana": "boot.crowdTrial ?",
    "testy": [
     "packages/app/test/game-renderer.test.ts"
    ],
