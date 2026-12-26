@@ -9,6 +9,7 @@ import type { LineArt } from "../src/npr/line-art";
 import { DUSK } from "../src/npr/dusk-look";
 import { NIGHT_RIG } from "../src/npr/lighting";
 import { PAINTED_INK, PAINTED_INK_UNIFORMS } from "../src/npr/painted-ink";
+import { PANES } from "../src/npr/toon-panes";
 import { ROOMS } from "../src/npr/toon-rooms";
 import type { BabylonRenderer, RendererOptions } from "../src/renderer/babylon-renderer";
 import { MapLook } from "../src/renderer/mapcity/map-look";
@@ -49,7 +50,7 @@ describe("the trial look on its way to the programs", () => {
 
   it("leaves the player's game without a word of it", () => {
     const m = made(undefined);
-    for (const program of [m.facade, m.ground, m.dressing, m.figure, m.towers, m.cityKit, m.signs]) for (const word of [PAINTED_INK, ROOMS, MOONLIT, DUSK]) expect(program).not.toContain(word);
+    for (const program of [m.facade, m.ground, m.dressing, m.figure, m.towers, m.cityKit, m.signs]) for (const word of [PAINTED_INK, ROOMS, MOONLIT, DUSK, PANES]) expect(program).not.toContain(word);
     expect(m.materials.cityLook).toEqual(TODAY_LOOK);
   });
 
@@ -60,9 +61,11 @@ describe("the trial look on its way to the programs", () => {
     for (const other of [PAINTED_INK, ROOMS, MOONLIT, DUSK].filter((w) => w !== word)) expect(all).not.toContain(other);
   });
 
-  it("hands the fronts of 2077 on to the cells and compiles nothing for them: they are geometry (P3a-1)", () => {
+  it("hands the fronts of 2077 on to the cells and compiles the panes of the superstructures over them (P3b-2) into the facades alone, on a phone too", () => {
     const m = made({ ...TODAY_LOOK, facades: true });
     expect(m.materials.cityLook.facades).toBe(true);
+    for (const quality of ["low", "medium", "high"] as const) expect(made({ ...TODAY_LOOK, facades: true }, quality).facade, quality).toContain(PANES);
+    for (const program of [m.ground, m.dressing, m.figure, m.towers, m.cityKit, m.signs]) expect(program).not.toContain(PANES);
     for (const program of [m.facade, m.ground, m.dressing, m.figure, m.towers]) for (const word of [PAINTED_INK, ROOMS, MOONLIT]) expect(program).not.toContain(word);
   });
 

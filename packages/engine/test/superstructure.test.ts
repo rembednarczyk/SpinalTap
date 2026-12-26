@@ -239,7 +239,10 @@ describe("the superstructures of 2077 (ADR-0143, P3b)", () => {
       const share = litShare(lit, superFront(h.f)!.length, h.f.b.rise!);
       const name = `${h.d.id} ${level}`;
       if (heart === null) {
-        expect(panes, name).toEqual([]);
+        // A quiet house: at most four small windows with somebody behind them, none of them on a phone or from afar.
+        expect(panes.length, name).toBeLessThanOrEqual(level === "full" ? 4 : 0);
+        expect(panes.length > 0, name).toBe(level === "full");
+        for (const p of panes) expect(h.d.lesser, name).toContain(p.room);
         expect(share, name).toBeLessThan(QUIET);
         continue;
       }

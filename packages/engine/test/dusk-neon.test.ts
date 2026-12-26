@@ -4,6 +4,7 @@ import { TODAY_LOOK } from "../src/npr/city-look";
 import { DISTRICT_PALETTES, lerpPalette } from "../src/npr/district-palette";
 import { DUSK, DUSK_LOOK } from "../src/npr/dusk-look";
 import type { ToonMaterials } from "../src/npr/toon-material";
+import { LAMP_SEED } from "../src/renderer/mapcity/sign-plan";
 import { MAP_SIGNS_FRAGMENT } from "../src/renderer/mapcity/map-signs";
 import { MapLook } from "../src/renderer/mapcity/map-look";
 import { BODY_GLOW } from "../src/renderer/mapcity/skyline-bodies";
@@ -68,7 +69,7 @@ describe("the neon's pixels", () => {
   /** A neon tube's pixel on its axis. */
   const tube = (color: readonly number[], defines: readonly string[], over: Record<string, Value> = {}) =>
     glslProgram(MAP_SIGNS_FRAGMENT, defines, { texture2D: () => [0, 0, 0, 0] }).call("main", [], {
-      vUV: [0.5, 0.5], vColor: [...color, 1], vMeta: [0.3, 3], vWorld: [0, 5, 0], vFacing: 1, vWater: [0, 0], cameraPosition: [0, 1.6, 8], time: 0, intensity: 1, fogDensity: 0, reduce: 1, atlas: 0, names: 0, ads: 0, glyphs: 0,
+      vUV: [0.5, 0.5], vColor: [...color, 1], vMeta: [0.3, 3], vWorld: [0, 5, 0], vFacing: 1, vRod: 0, vWater: [0, 0], cameraPosition: [0, 1.6, 8], time: 0, intensity: 1, fogDensity: 0, reduce: 1, atlas: 0, names: 0, ads: 0, glyphs: 0,
       gl_FragColor: [0, 0, 0, 0], ...night, ...over,
     }).out["gl_FragColor"] as number[];
 
@@ -80,6 +81,14 @@ describe("the neon's pixels", () => {
     expect(hue(today)[1]).toBe(1);
     expect(hue(now)[1]!).toBeGreaterThan(0.52);
     expect(hue(now)[1]!).toBeLessThan(0.72);
+  });
+
+  it("leaves the light of a lamp and of a lit window its own warm colour in every district", () => {
+    const honey = [1, 0.58, 0.22];
+    const hue = (over: Record<string, Value>) => tube(honey, [DUSK], over).slice(0, 3).map((x, _, c) => x / Math.max(...c.slice(0, 3)));
+    honey.forEach((x, k) => expect(hue({ vMeta: [LAMP_SEED, 3] })[k]).toBeCloseTo(x, 9));
+    // And no other tube, up to the seeds next to it: the district's neon takes them to its violet or its pink.
+    for (const seed of [0, LAMP_SEED - 1, LAMP_SEED + 1]) expect(hue({ vMeta: [seed, 3] })[2]!).toBeGreaterThan(0.4);
   });
 
   it("burns brighter by the renderer's gain", () => {
