@@ -6,10 +6,11 @@ import { setTrafficSource, trafficSource } from "../../sim/src/content/lublin/tr
 import { SETTINGS_KEY } from "../src/settings";
 import { type FlakyPort, flakyPort } from "./fixtures/flaky-port";
 
-// The page's boot (`boot.ts`) up to the game's code, which does not load here: `main` is a stub, the port the test's.
-vi.mock("../src/main", () => ({}));
+// The page's boot (`boot.ts`) up to the game's code, which does not load here: the pages' chunks are stubs, the port the test's.
 vi.mock("../src/map-tiles-fetch", () => ({ fetchTilePort: () => port }));
 
+/** The pages' chunks loaded, in order. */
+const opened: string[] = [];
 let port: FlakyPort;
 const CITY = lublinTables();
 const TRAFFIC = trafficSource();
@@ -17,6 +18,9 @@ const TRAFFIC = trafficSource();
 /** The boot module loaded anew, as a page does; what it set (`bootTiles`) read from the same load. */
 const boot = async () => {
   vi.resetModules();
+  // Set anew for each boot: a stub is made once, and the test hears of it then.
+  vi.doMock("../src/main", () => (opened.push("game"), {}));
+  vi.doMock("../src/lublin-preview/preview-main", () => (opened.push("preview"), {}));
   const booting = import("../src/boot");
   const { bootTiles } = await import("../src/boot-tiles");
   return { booting, bootTiles };
@@ -29,6 +33,8 @@ const failedThenWait = async (n: number, ms: number) => {
 const retryButton = () => document.querySelector<HTMLButtonElement>("[role=alert] button");
 
 afterEach(() => {
+  opened.length = 0;
+  history.replaceState(null, "", "/");
   setLublinTables(CITY);
   setTrafficSource(TRAFFIC);
   document.body.replaceChildren();
@@ -60,5 +66,25 @@ describe("the page's boot when the map's tiles fail (G-1277)", () => {
     retryButton()?.click();
     await booting;
     expect([port.asked, bootTiles() !== undefined, retryButton()]).toEqual([4, true, null]);
+  });
+});
+
+describe("the pages of the boot (ADR-0144)", () => {
+  // The tiles round the boot point for the game; the preview draws every tile, and no session streams them.
+  it.each([
+    ["/", "game", true],
+    ["/?look=kreska", "game", true],
+    ["/?lublin-preview", "preview", false],
+    ["/?props-gallery=1", "preview", false],
+  ])("%s opens the %s's chunk alone, over its own tiles", async (address, page, streamed) => {
+    history.replaceState(null, "", address);
+    port = flakyPort(() => false);
+    const { booting, bootTiles } = await boot();
+    await booting;
+    await vi.waitFor(() => expect(opened).toEqual([page]));
+    expect(bootTiles() !== undefined).toBe(streamed);
+    // The quay's tile, far off the boot point (`MAP_BOOT_AT`).
+    const quay = lublinTables().chunks.find((c) => c.id.startsWith("nabrzeze"))!;
+    expect(lublinTables().holdsChunk!(quay.id)).toBe(!streamed);
   });
 });
