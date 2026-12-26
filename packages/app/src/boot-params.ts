@@ -84,6 +84,7 @@ const COST_WORDS = {
   "bez-dali": "far",
   "polowa-pikseli": "resolution",
   "bez-symulacji": "simulation",
+  "ulica": "street",
 } as const;
 export type CostSwitch = (typeof COST_WORDS)[keyof typeof COST_WORDS];
 
@@ -133,7 +134,7 @@ const costOf = (value: string | null, step: string | null): CityCostParams | nul
   });
   if (off.length < rest.length || new Set(off).size !== off.length) return null;
   if (first === "panel") return { run: "panel", off, step: 0 };
-  if (rest.length > 0) return null;
+  if (rest.length > 0 && value !== "karta,ulica") return null;
   if (first === "miasto") return { run: "city", off, step: 0 };
   if (first === "karta") return { run: "card", off, step: 0 };
   return first === "wyglad" ? { run: "look", off, step: /^\d+$/.test(step ?? "") ? Number(step) : 0 } : null;
