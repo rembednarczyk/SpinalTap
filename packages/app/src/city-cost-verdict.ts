@@ -174,7 +174,8 @@ export const savingRows = (windows: readonly (MeasuredWindow & Pick<CostSample, 
     const mean = meanOf(tiles.map((w) => w.saved));
     const error = Math.sqrt(tiles.reduce((sum, w) => sum + (w.saved - mean) ** 2, 0) / (tiles.length - 1) / tiles.length);
     const triangles = meanOf(of("base").map((w) => w.triangles)) - meanOf(tiles.map((w) => w.triangles));
-    rows.push(t("cityCost.saves.tiles", { mean: ms(mean, tiles.some((w) => w.least)), error: ms(error), each: tiles.map((w) => ms(w.saved)).join(" / "), triangles: Math.round(triangles / 1000) }));
+    const held = tiles.some((w) => w.least);
+    rows.push(t(held ? "cityCost.saves.tilesHeld" : "cityCost.saves.tiles", { mean: ms(mean, held), error: ms(error), each: tiles.map((w) => ms(w.saved)).join(" / "), triangles: Math.round(triangles / 1000) }));
   }
   return rows;
 };

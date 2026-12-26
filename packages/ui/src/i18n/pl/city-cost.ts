@@ -78,4 +78,5 @@ export const plCityCost = {
   "cityCost.holds.refresh": "Pomiar nie rozstrzyga, co trzyma klatkę: ekran zmienił w trakcie częstotliwość odświeżania, powtórz go.",
   "cityCost.saves.ink": "Kreska kosztuje {ink} ms: drugie rysowanie miasta do bufora geometrii {geometry}, przebiegi na cały obraz {passes} (szum {noise}).",
   "cityCost.saves.tiles": "Meble spoza kadru kosztują {mean} ±{error} ms ({each}), {triangles} tys. trójkątów na klatkę: kafle 64 m nie oszczędzą więcej.",
+  "cityCost.saves.tilesHeld": "Meble spoza kadru kosztują {mean} ±{error} ms ({each}), {triangles} tys. trójkątów na klatkę. Ekran albo procesor trzymał okno, więc mogą kosztować więcej.",
 } as const satisfies Readonly<Record<CityCostKey, Message>>;

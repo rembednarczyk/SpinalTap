@@ -56,6 +56,18 @@ describe("the furniture in view alone", () => {
     expect(mesh.subMeshes[0]!.indexCount).toBe(18);
   });
 
+  it("takes out a tile past the view's far corner too, which no single side of the view leaves out", () => {
+    const { block, drawn, cut } = setup();
+    // The view ends 500 m ahead and 1000 m to the side there: this tile begins short of the one and lies past the other.
+    const mesh = block("props-0:0", [
+      [40, 5],
+      [455, 1005],
+      [505, 1005],
+    ]);
+    cut();
+    expect(drawn(mesh)).toEqual([0]);
+  });
+
   it("measures tiles of 64 m, those the plan is about", () => {
     const { block, drawn, cut } = setup();
     // One in view and one out of it: in the same tile, in two either side of a line of 128 m and in two that 128 m would hold.

@@ -77,6 +77,7 @@ export const enCityCost = {
   "cityCost.holds.refresh": "The measurement does not tell what holds the frame: the screen changed its refresh rate on the way, run it again.",
   "cityCost.saves.ink": "The ink costs {ink} ms: the city drawn a second time into the geometry buffer {geometry}, the passes over the picture {passes} (noise {noise}).",
   "cityCost.saves.tiles": "The furniture out of view costs {mean} ±{error} ms ({each}), {triangles}k triangles a frame: tiles of 64 m would save no more.",
+  "cityCost.saves.tilesHeld": "The furniture out of view costs {mean} ±{error} ms ({each}), {triangles}k triangles a frame. The screen or the processor held a window, so it may cost more.",
 } as const satisfies Readonly<Record<string, Message>>;
 
 export type CityCostKey = keyof typeof enCityCost;

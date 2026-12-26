@@ -215,7 +215,8 @@ describe("what could be saved", () => {
     const held = (...variants: CostVariant[]) => savingRows(run([1, 2, 0.6]).map((w) => (variants.includes(w.variant) ? { ...w, limit: 25 } : w)), t);
     expect(held("ink")[0]).toBe("Kreska kosztuje ≥6.0 ms: drugie rysowanie miasta do bufora geometrii 4.0, przebiegi na cały obraz ≥2.0 (szum 1.0).");
     expect(held("ink", "still")[0]).toBe("Kreska kosztuje ≥6.0 ms: drugie rysowanie miasta do bufora geometrii ≥4.0, przebiegi na cały obraz ? (szum 1.0).");
-    expect(held("tiles")[1]).toMatch(/^Meble spoza kadru kosztują ≥1\.2 ±0\.4 ms \(1\.0 /);
+    // What a held window says is no upper bound.
+    expect(held("tiles")[1]).toMatch(/^Meble spoza kadru kosztują ≥1\.2 ±0\.4 ms \(1\.0 .*mogą kosztować więcej\.$/);
   });
 
   it("is no row of a run without those windows, nor where the screen changed its rate", () => {
