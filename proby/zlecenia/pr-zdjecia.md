@@ -8,7 +8,7 @@ Zdjęcia z gry robią maszyny GitHuba, a maszyna sesji zostaje wolna (decyzja u�
 - Zbudowana gra jest pamiętana dla commitu. Workflow ma tylko odczyt repo i rusza wyłącznie na polecenie.
 - Wspólna część z mutacjami (wysłanie commitu, uruchomienie, czekanie, pobranie) przeniesiona do `tools/dowod/src/remote.ts`.
 
-**Sprawdzone.** Testy `tools/zdjecia`, `tools/dowod`, `tools/code-health`, typy, lint. Dwa kadry z prawdziwej gry nowym narzędziem są co do bajtu takie same jak z dotychczasowego skryptu. **Niesprawdzone przed scaleniem:** samo uruchomienie na GitHubie, bo działa dopiero z main; próba zaraz po scaleniu.
+**Sprawdzone.** Testy `tools/zdjecia`, `tools/dowod`, `tools/code-health`, typy, lint. Porównanie dwóch kadrów z prawdziwej gry z dotychczasowym skryptem jeszcze trwa. **Niesprawdzone przed scaleniem:** samo uruchomienie na GitHubie, bo działa dopiero z main; próba zaraz po scaleniu.
 
 Gracz nic nie widzi.
 
