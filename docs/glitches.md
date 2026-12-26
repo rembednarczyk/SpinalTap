@@ -6213,6 +6213,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po odchudzaniu procesor zajmuje 19,9 ms, a klatka 30,6 ms i p95 52 ms (przed: 26,5, 29,5 i 41). Średnia pasuje do dwóch odświeżeń po 16,2 ms, p95 do trzech. Podejrzani: karta albo GpuPacer, który opuszcza całe odświeżenie. Bez kreski i bufora geometrii p95 37 ms. Rozstrzyga etap 0b planu docs/plany/odchudzanie-miasta.md.
 - Status: potwierdzone
 - Pakiet właściciela: engine
+- Przyczyna znana (26.12, ?koszt=karta na telefonie): klatkę trzyma karta graficzna, 35,5-48,4 ms pracy na klatkę 31,5 ms; GpuPacer jej nie blokuje. Połowa pikseli -6,5 ms, bez kreski i bufora geometrii -6,4 ms. Naprawa: K1-K3 w docs/plany/odchudzanie-miasta.md, potem równe 30 kl./s.
 
 ### G-2104 Ręce wiszą za daleko od ciała w staniu i chodzie
 - Ważność: S2 · Zasięg: wszystkie postacie, najbardziej w spódnicach (Seki, Mei, Hana, Ume)
