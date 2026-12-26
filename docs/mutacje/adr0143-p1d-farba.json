@@ -2861,20 +2861,80 @@
    ]
   },
   {
-   "nazwa": "ziarno ściany w dół",
+   "nazwa": "szerokość zacieku w dół",
    "plik": "packages/engine/src/npr/wall-paint.ts",
-   "tekst": "grain: 2.5,",
-   "zamiana": "grain: 1.25,",
+   "tekst": "cell: 0.136, wide",
+   "zamiana": "cell: 0.068, wide",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-paint.test.ts"
    ]
   },
   {
-   "nazwa": "ziarno ściany w górę",
+   "nazwa": "szerokość zacieku w górę",
    "plik": "packages/engine/src/npr/wall-paint.ts",
-   "tekst": "grain: 2.5,",
-   "zamiana": "grain: 7.5,",
+   "tekst": "cell: 0.136, wide",
+   "zamiana": "cell: 0.408, wide",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zaciek wyraźny w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "wide: [6, 3]",
+   "zamiana": "wide: [3, 3]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zaciek wyraźny w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "wide: [6, 3]",
+   "zamiana": "wide: [18, 3]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zaciek okruchem w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "wide: [6, 3]",
+   "zamiana": "wide: [6, 1.5]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zaciek okruchem w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "wide: [6, 3]",
+   "zamiana": "wide: [6, 9]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zaciek z daleka w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "far: 3 }",
+   "zamiana": "far: 1.5 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zaciek z daleka w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "far: 3 }",
+   "zamiana": "far: 9 }",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-paint.test.ts"
@@ -3385,16 +3445,6 @@
    "plik": "packages/engine/src/npr/toon-material.ts",
    "tekst": "this.cityLook.paint && city ? [[",
    "zamiana": "this.cityLook.paint && p.city === \"facade\" ? [[",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/wall-paint.test.ts"
-   ]
-  },
-  {
-   "nazwa": "ziarno ściany jak w grze",
-   "plik": "packages/engine/src/npr/toon-city.ts",
-   "tekst": "texture2D(${sampler}, q * wl.x, ${WALL_PAINT.grain.toFixed(1)})",
-   "zamiana": "texture2D(${sampler}, q * wl.x, 1.0)",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-paint.test.ts"

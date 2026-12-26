@@ -20,8 +20,12 @@ export const PAINT_SAMPLER = "paintSampler";
 export const WALL_PAINT = {
   /** Metres of a tile of the noise in the patches of a house's colour, and what they do to it: from, and how much more at the most. */
   patch: { size: 11, from: 0.8, more: 0.4 },
-  /** Metres of a tile along and up the wall in the streaks, the noise from which they begin and are whole, and their paint. */
-  streak: { size: [1.9, 17], from: 0.52, to: 0.8, tint: [0.5, 0.46, 0.58] },
+  /**
+   * Metres of a tile along and up the wall in the streaks, the noise from which they begin and are whole, and their paint.
+   * One is a cell of the noise wide, `cell` m: under so many pixels of it, from and to, the pattern is read `far` mipmaps
+   * coarser, or all that is left of a streak would be a dark crumb on the wall, too big for the brush to take.
+   */
+  streak: { size: [1.9, 17], from: 0.52, to: 0.8, tint: [0.5, 0.46, 0.58], cell: 0.136, wide: [6, 3], far: 3 },
   /** By day the streaks are this much of the night's and the patches so many times as deep: in an even light the streaks are a pattern, and a patch is what is left of the brush. */
   day: { patch: 1.7, streak: 0.6 },
   /** What the patches and the streaks take of a wall's light on the average, given back at night and by day: how dark a street is, the dusk decides (P1b). */
@@ -53,8 +57,6 @@ export const WALL_PAINT = {
   light: { step: 0.9, up: 2.2, along: 2 },
   /** How many times finer than the brush the patterns may be, in steps of their mipmaps: what is finer would only glitter as the street goes by. */
   soft: 1.5,
-  /** The same for the drawn grain of the wall's own surface (`detailTex` has 1): a crack or a joint stays, a pore goes. */
-  grain: 2.5,
   /** A line of a surface's own drawing (a joint) is one to the brush from this strength on. */
   line: 0.35,
   /** The setts and their courses are one as long as this much of them is left. */
@@ -129,7 +131,8 @@ vec3 wallPaint(vec3 albedo, vec2 q0, vec2 meta, vec3 n, vec3 p, float night) {
   // Neighbours have other patches.
   float house = floor(fract(meta.y) * 256.0) * 0.137;
   float patch1 = texture2D(${PAINT_SAMPLER}, q / ${f(W.patch.size)} + house, ${f(W.soft)}).r;
-  float streak = texture2D(${PAINT_SAMPLER}, q / vec2(${W.streak.size.map(f).join(", ")}) + house, ${f(W.soft)}).r;
+  float thinStreak = 1.0 - smoothstep(${f(W.streak.wide[1])}, ${f(W.streak.wide[0])}, ${f(W.streak.cell)} / max(fwidth(q0.x), 0.00001));
+  float streak = texture2D(${PAINT_SAMPLER}, q / vec2(${W.streak.size.map(f).join(", ")}) + house, mix(${f(W.soft)}, ${f(W.streak.far)}, thinStreak)).r;
   vec3 broad = texture2D(${PAINT_SAMPLER}, q / ${f(W.brush.size[0])}, ${f(W.soft)}).rgb;
   float fine = texture2D(${PAINT_SAMPLER}, q / ${f(W.brush.size[1])} + 0.3, ${f(W.soft)}).g - 0.5;
   float hue = texture2D(${PAINT_SAMPLER}, q / ${f(W.shade.size[0])} + 0.13, ${f(W.soft)}).r;

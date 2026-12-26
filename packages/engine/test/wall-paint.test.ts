@@ -6,7 +6,6 @@ import { PAINT_MARK } from "../src/npr/paint-look";
 import { PAINTED_INK } from "../src/npr/painted-ink";
 import { PAINTED, PAINT_SAMPLER, WALL_PAINT, WALL_PAINT_GLSL, paintPattern, paintTexture } from "../src/npr/wall-paint";
 import type { BabylonRenderer, RendererOptions } from "../src/renderer/babylon-renderer";
-import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 import { roofMeta, trimMeta, wallMeta } from "../src/renderer/mapcity/facade-frame";
 import type { Stage } from "../src/renderer/stage";
 import { nullRenderer } from "./fixtures/null-renderer";
@@ -91,24 +90,24 @@ const EYE = [0.2126, 0.7152, 0.0722] as const;
 const seenOf = (c: readonly number[]) => c.reduce((s, x, i) => s + x * EYE[i]!, 0);
 const GAMMA = 1 / 2.2;
 /** `wallPaint` and then `wallShade` of its paint in the light `light`; the patterns by their place in the tile and by which of the looks it is, and where it looked. */
-const wall = (pattern: (u: number, v: number, k: number) => readonly number[], o: { p?: readonly number[]; n?: readonly number[]; seed?: number; night?: number; up?: number; meta?: readonly number[]; albedo?: readonly number[]; light?: number } = {}) => {
+const wall = (pattern: (u: number, v: number, k: number) => readonly number[], o: { p?: readonly number[]; n?: readonly number[]; seed?: number; night?: number; up?: number; meta?: readonly number[]; albedo?: readonly number[]; light?: number; px?: number } = {}) => {
   const seen: number[][] = [];
-  const soft = new Set<Value | undefined>();
+  const soft: (Value | undefined)[] = [];
   const texture2D = (_: Value, uv: Value, softer?: Value): Value => {
     seen.push([...(uv as number[])]);
-    soft.add(softer);
+    soft.push(softer);
     const [r, g, b = 0.5] = pattern((uv as number[])[0]!, (uv as number[])[1]!, seen.length - 1);
     return [r!, g!, b, 1];
   };
   // Both in one run, for the second goes by what the first leaves.
   const both = WALL_PAINT_GLSL.replace(/#endif\n#endif\s*$/, "vec3 shaded(vec3 c, vec2 q, vec2 m, vec3 n, vec3 p, float night, float light) {\n  return wallShade(wallPaint(c, q, m, n, p, night) * light);\n}\n#endif\n#endif\n");
-  const program = glslProgram(both, [PAINTED, "FACADE"], { texture2D, fwidth: () => [0, 0] });
+  const program = glslProgram(both, [PAINTED, "FACADE"], { texture2D, fwidth: (v) => (Array.isArray(v) ? v.map(() => o.px ?? 0) : (o.px ?? 0)) });
   const args = (): Value[] => [[...(o.albedo ?? [0.5, 0.4, 0.3])], [0, o.up ?? 9], [...(o.meta ?? wallMeta(3.2, 3, 1, o.seed ?? SEED))], [...(o.n ?? [0, 0, 1])], [...(o.p ?? [3, 5, 0])], o.night ?? 1];
   const globals = { [PAINT_SAMPLER]: 7, brushEdge: 0 };
   const { value, out } = program.call("wallPaint", args(), globals);
   const looks = seen.length;
   const shade = o.light === undefined ? [] : (program.call("shaded", [...args(), o.light], globals).value as number[]);
-  return { albedo: value as number[], edge: out["brushEdge"] as number, dab: out["wallDab"] as number, shade, seen: seen.slice(0, looks), soft: [...soft] };
+  return { albedo: value as number[], edge: out["brushEdge"] as number, dab: out["wallDab"] as number, shade, seen: seen.slice(0, looks), soft: soft.slice(0, looks) };
 };
 /** The looks of `wallPaint` in their order. */
 const LOOK = { patch: 0, streak: 1, broad: 2, fine: 3, hue: 4, rust: 5 } as const;
@@ -128,14 +127,14 @@ describe("a wall's paint", () => {
     expect(of(0.5, 0.56)[0]).toBeLessThan(paint(0, 0.995));
     expect(of(0.5, 0.76)[0]).toBeGreaterThan(paint(0, 0.505));
     expect(WALL_PAINT).toEqual({
-      patch: { size: 11, from: 0.8, more: 0.4 }, streak: { size: [1.9, 17], from: 0.52, to: 0.8, tint: [0.5, 0.46, 0.58] }, day: { patch: 1.7, streak: 0.6 }, even: [1.088, 1.035],
+      patch: { size: 11, from: 0.8, more: 0.4 }, streak: { size: [1.9, 17], from: 0.52, to: 0.8, tint: [0.5, 0.46, 0.58], cell: 0.136, wide: [6, 3], far: 3 }, day: { patch: 1.7, streak: 0.6 }, even: [1.088, 1.035],
       dab: { broad: 0.34, fine: 0.16, power: 0.7 },
       shade: {
         from: 0.12, to: 0.36, power: 1.3, deep: 2, black: [0.05, 0.11], body: { from: 0.74, more: 0.52, even: 0.945 },
         size: [9, 5], plum: "#443c66", navy: "#344668", rust: "#5a3c56", toNavy: [0.35, 0.65], toRust: [0.55, 0.8], rustShare: 0.8, hue: 0.3, own: 0.4, floor: [0.04, 0.08],
       },
       board: { under: 0.45, half: 0.65, edge: 0.05 },
-      brush: { size: [3.1, 0.83], reach: [0.42, 0.16], share: 0.8 }, light: { step: 0.9, up: 2.2, along: 2 }, soft: 1.5, grain: 2.5, line: 0.35, least: 0.03, setts: [0.5, 1.8],
+      brush: { size: [3.1, 0.83], reach: [0.42, 0.16], share: 0.8 }, light: { step: 0.9, up: 2.2, along: 2 }, soft: 1.5, line: 0.35, least: 0.03, setts: [0.5, 1.8],
       course: { every: 0.96, half: 0.03, dark: 0.16, seen: [2, 6], dash: 1.1, on: 0.6 },
     });
   });
@@ -192,8 +191,22 @@ describe("a wall's paint", () => {
   });
 
   it("is not finer than the brush: every pattern is read from a coarser mipmap", () => {
-    expect(wall(() => [0.5, 0.5]).soft).toEqual([1.5]);
+    expect(wall(() => [0.5, 0.5]).soft).toEqual([1.5, 1.5, 1.5, 1.5, 1.5, 1.5]);
     expect(wall(() => [0.5, 0.5], { n: [0, 1, 0] }).soft).toEqual([1.5]);
+  });
+
+  it("leaves no crumbs of a streak a few pixels wide: far off the streaks, and they alone, are read coarser yet", () => {
+    // How coarse when a streak, 0.136 m, is so many pixels wide.
+    const at = (pixels: number) => wall(() => [0.5, 0.5], { px: 0.136 / pixels }).soft as number[];
+    for (const near of [20, 6.1]) expect(at(near)).toEqual([1.5, 1.5, 1.5, 1.5, 1.5, 1.5]);
+    for (const far of [2.9, 1]) expect(at(far)).toEqual([1.5, 3, 1.5, 1.5, 1.5, 1.5]);
+    expect(at(4.5)[1]).toBeCloseTo(2.25, 6);
+    // What that is for: of the vision's noise on a tile the streaks over 0.6 lie in crumbs, blurred over a cell they do not.
+    const { noise } = paintPattern(256);
+    const blurred = (step: number) => { const w = 2 ** step; const n = 256 / w; return Array.from({ length: n * n }, (_, i) => { let s = 0; for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) s += noise[(Math.floor(i / n) * w + y) * 256 + (i % n) * w + x]!; return s / (w * w); }); };
+    const dark = (step: number) => blurred(step).filter((x) => x > 0.75).length / (256 / 2 ** step) ** 2;
+    expect(dark(1)).toBeGreaterThan(0.03);
+    expect(dark(4)).toBeLessThan(dark(1) / 2);
   });
 
   it("lies fixed on the wall whichever way it faces, metres along and up it, another on the next house", () => {
@@ -210,22 +223,6 @@ describe("a wall's paint", () => {
     at([9, 5, 0], [1, 0, 0]).flat().forEach((x, i) => expect(x).toBeCloseTo(at([3, 5, 0], [1, 0, 0]).flat()[i]!, 3));
     expect(Math.abs(at([9, 5, 11], [1, 0, 0])[0]![0]! - at([9, 5, 0], [1, 0, 0])[0]![0]!)).toBeCloseTo(1, 4);
     expect(at([3, 5, 0], undefined, 0.6)[0]).not.toEqual(a[0]);
-  });
-
-  it("reads the grain of the wall's surface two and a half steps coarser: its pores would be crumbs on the paint, too big for the brush", () => {
-    const read = (material: number, defines: readonly string[]) => {
-      const seen: Value[] = [];
-      const samplers = { detailWalls: 11, detailGround: 12, detailRoofs: 13, detailExtra: 14, [PAINT_SAMPLER]: 7 };
-      const look = (step?: Value) => (sampler: Value, _uv: Value, bias?: Value): Value => (seen.push([sampler as number, (step ?? bias) as number]), [0.5, 0.5, 0.5, 1]);
-      const program = glslProgram(TOON_FRAGMENT, ["FACADE", "DETAIL", ...defines], { texture2D: look(), detailTex: look(1), fwidth: () => [0, 0] });
-      const [x, y] = wallMeta(3.2, 3, 1, SEED);
-      program.call("facadePaint", [[0.5, 0.5, 0.5], [0.1, 6], [x + 128 * material, y], [0, 0, 1], [0, 6, 0], 5], samplers);
-      return seen;
-    };
-    for (const [material, sampler] of [[0, 11], [4, 13], [5, 14]] as const) {
-      expect(read(material, [PAINTED])).toEqual([[sampler, 2.5]]);
-      expect(read(material, [])).toEqual([[sampler, 1]]);
-    }
   });
 
   it("is every wall's, by the style's code: plain, with a shop front (8 to 15) and in a place of remembrance (32), and of a roof's (16) only the strokes", () => {
