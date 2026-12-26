@@ -1,6 +1,6 @@
 # ADR-0144: Arena mechanik
 
-Status: Przyjęty (26.12; decyzja użytkownika w `docs/decyzje.md`, „Szybsze etapy: pięć zmian”, pkt 6: „arena mechanik (plac z przeciwnikami, osłoną, schodami i autem, gotowe sytuacje, także pod linkiem na telefon), przed paczką nóg”). Krok 1 w kodzie (wspólne części, bez strony); strona w kroku 2.
+Status: Przyjęty (26.12; decyzja użytkownika w `docs/decyzje.md`, „Szybsze etapy: pięć zmian”, pkt 6: „arena mechanik (plac z przeciwnikami, osłoną, schodami i autem, gotowe sytuacje, także pod linkiem na telefon), przed paczką nóg”). Krok 1 (wspólne części) i krok 2 (strona, trzy sytuacje, pasek klatek) w kodzie.
 
 ## Kontekst
 - Ruch (nogi, ręce, tułów, osłona, cios) ocenia się w pełnej grze: tytuł z nową grą zajmuje w CI, bez karty graficznej, 52–63 s (pomiar z #2094, komentarz w `e2e/npr-perf.spec.ts`) i trudno powtórzyć tę samą chwilę.
@@ -12,14 +12,14 @@ Status: Przyjęty (26.12; decyzja użytkownika w `docs/decyzje.md`, „Szybsze e
 
 ## Decyzja
 1. **Arena to osobna strona tej samej gry** (`?arena`): płaski plac poza miastem, ta sama symulacja, ten sam renderer i te same pliki. Sytuacja to ziarno, świat, stan startu i lista wejść gracza.
-2. **Osobna strona, a nie tryb gry**: wiersz tabeli `PAGES` w `app/src/boot.ts` z własną paczką kodu. Zwykła gra jej nie pobiera, nie ma jej w menu i start gry nic za nią nie płaci. Bez tytułu, zapisów, fabuły i strumienia miasta strona ma mniej do zrobienia przy starcie (czas zmierzy krok 2) i nie ruszy zapisu gracza.
+2. **Osobna strona, a nie tryb gry**: wiersz tabeli `PAGES` w `app/src/boot.ts` z własną paczką kodu. Zwykła gra jej nie pobiera, nie ma jej w menu i start gry nic za nią nie płaci. Bez tytułu, zapisów, fabuły i strumienia miasta strona ma mniej do zrobienia przy starcie (pomiar niżej) i nie ruszy zapisu gracza.
 3. **Wspólne części mają jedno miejsce**, z którego biorą i gra, i arena:
    - `game-renderer.ts`: opcje renderera (pliki miasta, tekstury, próby z adresu);
    - `world-view.ts`: `RenderSync.sync` ze wszystkimi argumentami;
    - `presenters/time-of-day.ts`: światło pory dnia;
    - `boot.ts`: kafle startu i wybór strony.
    Reszta (`HudSync`, sesja, zapisy, dźwięk) zostaje w grze, dopóki arena jej naprawdę nie potrzebuje.
-4. **Zgodności pilnuje test** `app/test/world-calls-session.test.ts`: nagrywający `RenderPort` dostaje od gry te same wywołania, w tej samej kolejności, co zwykłe narysowanie tej samej symulacji (`PlainWorld`) wypisane w teście osobno. Pada bez pory dnia, z porą dnia tylko w jedną stronę (świt albo zmierzch), bez każdego argumentu `sync` i z alfą stałą albo liczoną od końca: klatki idą na przemian w 1/4 i 3/4 drogi między krokami. Strona areny dostaje w kroku 2 ten sam test na placu. Rozjazd naprawia się przeniesieniem wywołania do wspólnej części, nigdy wyjątkiem w teście bez powodu na jego liście.
+4. **Zgodności pilnuje test** `app/test/world-calls-session.test.ts`: nagrywający `RenderPort` dostaje od gry te same wywołania, w tej samej kolejności, co zwykłe narysowanie tej samej symulacji (`PlainWorld`) wypisane w teście osobno. Pada bez pory dnia, z porą dnia tylko w jedną stronę (świt albo zmierzch), bez każdego argumentu `sync` i z alfą stałą albo liczoną od końca: klatki idą na przemian w 1/4 i 3/4 drogi między krokami. Stronę areny pilnuje `app/test/arena-calls-session.test.ts`: sesja gry i arena na tym samym świecie, wszystkie wywołania `RenderPort` porównane krok po kroku. Lista wyjątków ma dwa wpisy, oba o miejscach miasta: sala W-3 Tessena i hologram na ruinach fary. Rozjazd naprawia się przeniesieniem wywołania do wspólnej części, nigdy wyjątkiem w teście bez powodu na jego liście.
 
 ## Czego arena nie rozstrzyga
 - **Ostateczna ocena zawsze z pełnej gry.** Na placu nie ma świateł, nawierzchni i krawężników miasta, tłumu, ruchu ulicznego ani pościgu. Arena służy do pracy nad ruchem i do powtarzania tej samej chwili.
@@ -39,7 +39,22 @@ Status: Przyjęty (26.12; decyzja użytkownika w `docs/decyzje.md`, „Szybsze e
 
 Próba w tabeli co krok przywracała Seki pełne zdrowie, żeby 60 s nie skończyło się jej śmiercią. Bez tego też działa i jest powtarzalna, a Seki ginie ok. 40. sekundy (zależnie od ziarna między 35. a 45.). W każdej wersji ruszał się tylko `hebi_brawler`; strzelec `hebi_ganger` nie zauważył Seki i stał w miejscu. Sytuacja `cios` w kroku 2 nie może więc zakładać, że samo postawienie wroga na placu uruchomi walkę.
 
+## Strona i pasek (krok 2)
+- `app/src/arena/`: `place.ts` plac 80×80 m poza miastem z miarą co metr, schodami i pochylnią na 3 m; `situations.ts` sytuacje jako dane; `arena-run.ts` symulacja z rysowaniem, bez przeglądarki; `arena-main.ts` strona.
+- Klatka powstaje na żądanie: krok symulacji, stały czas `SIM_DT`, dwa rysowania. Gra rysuje między krokami, arena zawsze na końcu kroku, więc ta sama chwila jest w grze o jeden krok dalej.
+- Powtarzalna jest symulacja, a nie każdy piksel: oczy, sylwetka Hebi i pasy w błysku różnią się między otwarciami (`docs/agenci-kroki/zdjecia.md`). Twarz trzyma licznik mrugnięć w modelu, który wraca z puli silnika; strona nie ma jak go wyzerować bez zmiany w `engine`.
+- Strona czeka na pliki strojów (`quiet.ts`). `modelsLoading` ich nie liczy: w pierwszej próbie kurtka Hebi pojawiała się dopiero w 0,9 s.
+- Pasek robi `pnpm podglad --arena`, w tym samym procesie co podgląd miasta (`docs/agenci-kroki/zdjecia.md`).
+
+| pomiar (26.12) | wynik |
+|---|---|
+| od polecenia do pierwszego paska, zimny start | 29 s (cel: 60 s) |
+| następna sytuacja na otwartej stronie | 14–16 s, przy obciążeniu maszyny 11: 14,5–18,8 s |
+| strona areny w pamięci | ok. 1,8 GB (gra: 4,6 GB) |
+| kod, który pobiera zwykła gra | 7 006 488 → 7 007 591 B (+1,1 kB, po gzip też +1,1 kB), dwa pliki więcej, bo wspólne części są osobno |
+| paczka samej areny | 6,6 kB, tylko pod `?arena` |
+
 ## Konsekwencje
 - Strona areny otwiera te same kafle co gra. `sim` i `engine` nie wymagają dla niej zmian.
 - Nowy argument `RenderSync.sync` albo nowy stan świata dla renderera dopisuje się w `world-view.ts` i w `PlainWorld`.
-- Krok 2: strona, sytuacje `stop`, `chod`, `cios` i pasek klatek. Potem osłona, auto, panel i link na telefon.
+- Krok 3: osłona, auto, panel dla człowieka i link na telefon.

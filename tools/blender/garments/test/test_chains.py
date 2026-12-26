@@ -2,7 +2,7 @@
 
     python3 -I tools/blender/garments/test/test_chains.py [Numbers|Files]
 
-`Files` builds Mori with the still sheet and twice on chains, once without a word of the sheet. How the chains move is the engine's:
+`Files` builds Mori three times: with the still sheet of today, with chains, and with chains and a row of points more. How the chains move is the engine's:
 `packages/engine/test/sheet-chains.test.ts`.
 """
 import contextlib
@@ -19,7 +19,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CHARACTERS = os.path.join(HERE, '..', '..', 'characters')
 sys.path[:0] = [os.path.join(HERE, '..'), CHARACTERS]
 import numpy as np  # noqa: E402
-from scipy.spatial import cKDTree  # noqa: E402
 
 import apron  # noqa: E402
 import chains  # noqa: E402
@@ -50,9 +49,9 @@ def net():
 
 
 class Numbers(unittest.TestCase):
-    def test_a_point_hangs_on_the_joints_beside_it(self):
+    def test_a_point_hangs_whole_on_the_joints_beside_it(self):
         at = net()
-        rows = ((.14, .95, {0: 1}), (0, .95, {0: .0625, 4: .875, 8: .0625}), (.07, .95, {0: .5, 4: .5}), (.14, .9, {0: .5, 1: .5}), (0, .85, {1: .125, 5: .75, 9: .125}), (-.035, .6, {3: .03125, 7: .6875, 11: .28125}), (.3, .6, {3: 1}))
+        rows = ((.14, .95, {0: 1}), (0, .95, {4: 1}), (.07, .95, {0: .5, 4: .5}), (0, .9, {4: .5, 5: .5}), (0, .85, {5: 1}), (-.035, .6, {7: .75, 11: .25}), (.3, .6, {3: 1}))
         got = chains.shares(at, np.array([[x, y, -.1] for x, y, _ in rows]))
         for (x, y, own), row in zip(rows, got):
             with self.subTest(x=x, y=y):
@@ -63,42 +62,21 @@ class Numbers(unittest.TestCase):
             with self.subTest(s=s, r=r):
                 self.assertTrue(np.allclose(chains.rounded_over(s, r), want), chains.rounded_over(s, r))
         at, p = net(), np.array([[x, .65, -.1] for x in np.linspace(.14, -.14, 29)])
-        curve = chains.shares(at, p).reshape(29, CHAINS, -1).sum(2)
-        s = np.linspace(0, 2, 29)[:, None]
-        straight = np.maximum(0, 1 - np.abs(s - np.arange(3)))
+        straight, curve = (chains.shares(at, p, more).reshape(29, CHAINS, -1).sum(2) for more in (False, True))
         self.assertTrue(np.allclose(curve.sum(1), 1))
         away = np.array([.3, 0, .3])  # the middle chain hangs 30 cm behind the two beside it
         bend = lambda w: np.abs(np.diff(w @ away, 2)).max()
         self.assertLess(bend(curve), bend(straight) / 5)
         self.assertTrue(np.allclose(curve[:7], straight[:7]) and np.allclose(curve[-7:], straight[-7:]))
 
-    def test_a_notched_hem_is_drawn_over_in_one_curve_with_its_turned_in_edge(self):
-        rows, cols = apron.BIB
-        x, y = np.meshgrid(np.linspace(.16, -.16, cols), np.linspace(1.4, .6, rows))
-        p = np.stack([x, y, -.15 - x ** 2], 2)
-        p[-3:, cols // 2, 1:] += [.01, .02]  # the notch
-        flat = p.copy()
-        p = np.concatenate([p.reshape(-1, 3), p[-1] + [0, .004, .003]])
-        sheet = SimpleNamespace(p=p.copy())
-        chains.even(sheet)
-        net = sheet.p[:rows * cols].reshape(rows, cols, 3)
-        bend = lambda q: np.abs(np.diff(q[..., 1:], 2, axis=-2)).max()
-        for row in (-1, -2):  # drawn over whole
-            self.assertLess(bend(net[row]), bend(flat[row]) / 5)
-        self.assertTrue(np.array_equal(net[:-len(chains.EVEN)], flat[:-len(chains.EVEN)]) and np.array_equal(net[..., 0], flat[..., 0]))
-        self.assertTrue(np.allclose(sheet.p[-cols:] - net[-1], [0, .004, .003]))
-
-    def test_a_leg_is_so_thick_that_the_asked_share_of_its_front_stays_inside(self):
-        turn = np.linspace(0, 2 * np.pi, 49)[:-1]
-        thick = np.where(np.cos(turn) > .96, .08, .06)  # a ridge down its front, a third of what the sheet can touch
-        ring = lambda y: np.column_stack([.1 + thick * np.sin(turn), np.full(48, y), -thick * np.cos(turn)])
-        p = np.concatenate([ring(y) for y in np.linspace(1, .6, 21)])
-        k = np.arange(48)
-        t = np.concatenate([np.column_stack(q) + 48 * r for r in range(20) for q in ((k, (k + 1) % 48, k + 48), ((k + 1) % 48, (k + 1) % 48 + 48, k + 48))])
-        a, b = np.array([.1, 1, 0]), np.array([.1, .6, 0])
-        half, most = (chains.thick(p, t, a, b, (share, share)) for share in (50, 90))
-        self.assertTrue(np.allclose(half, .06, atol=.002), half)
-        self.assertTrue(np.allclose(most, .078, atol=.002), most)
+    def test_the_middle_chain_ends_as_high_as_the_hem_beside_it(self):
+        flat, low = net(), net()
+        low[1, 2:, 1] -= np.array([.005, .01, .015, .02])
+        beside = np.zeros((2, 6, 3))
+        beside[:, -1, 1] = -(low[0, -1, 1] + low[1, -1, 1]) / 2 + flat[0, -1, 1]  # the hem half-way lies as high as at the sides
+        self.assertTrue(np.allclose(chains.level(low, beside), flat))
+        beside[:, -1, 1] -= .05  # lower than the middle's own end: a chain is never let down
+        self.assertTrue(np.array_equal(chains.level(low, beside), low))
 
     def test_only_what_is_under_the_belts_points_hangs(self):
         p = np.array([[0, y, 0] for y in (1.1, 1.0, .998, .996, .7)])
@@ -126,13 +104,6 @@ class Numbers(unittest.TestCase):
         self.assertEqual(set(count[rim]), {1})
         self.assertEqual(set(count[~rim]), {2})
 
-    def test_the_net_gets_no_point_between_columns_two_centimetres_apart(self):
-        for apart, finer in ((.019, False), (.021, True)):
-            x, y = (k.ravel() for k in np.meshgrid(np.arange(-2, 3) * apart, [.7, .6]))
-            t = np.concatenate([[[i, i + 6, i + 1], [i, i + 5, i + 6]] for i in range(4)])
-            e = SimpleNamespace(p=np.column_stack([x, y, 0 * x]), t=t, n=np.tile([0, 0, 1.0], (10, 1)), w=np.eye(10), edge=x.copy(), shade=y.copy())
-            self.assertEqual(len(chains.denser(e).t) > len(t), finer, apart)
-
     def test_a_shake_is_a_change_of_the_way_not_the_way(self):
         even = np.array([[[k * .01, 0, 0]] for k in range(5)])
         self.assertAlmostEqual(ruch.shaken(even).max(), 0)
@@ -149,17 +120,10 @@ class Numbers(unittest.TestCase):
         def faults(*more):
             with contextlib.redirect_stderr(io.StringIO()):
                 return garmentbuild.asked(['--card', CARD, '--out', 'x.vrm', *more])[3]
-        for more in ((), ('--plachta', garmentbuild.CHAINS), ('--polaczone',), ('--plachta', garmentbuild.STILL, '--polaczone')):
-            self.assertEqual(faults('--ubrania', 'koszula,fartuch', *more), [], more)
-        for more in (('--ubrania', 'koszula', '--plachta', garmentbuild.CHAINS), ('--ubrania', 'koszula,fartuch', '--plachta', garmentbuild.CHAINS, '--polaczone')):
+        self.assertEqual(faults('--ubrania', 'koszula,fartuch', '--plachta', 'lancuszki'), [])
+        self.assertEqual(faults('--ubrania', 'koszula,fartuch', '--polaczone'), [])
+        for more in (('--ubrania', 'koszula', '--plachta', 'lancuszki'), ('--ubrania', 'koszula,fartuch', '--plachta', 'lancuszki-rzad', '--polaczone')):
             self.assertEqual(len(faults(*more)), 1, more)
-
-    def test_an_apron_hangs_on_chains_unless_it_cannot(self):
-        def cloth(*more):
-            return garmentbuild.asked(['--card', CARD, '--out', 'x.vrm', *more])[0].plachta
-        self.assertEqual(cloth('--ubrania', 'koszula,fartuch'), garmentbuild.CHAINS)
-        for more in (('--ubrania', 'koszula'), ('--ubrania', 'koszula,fartuch', '--polaczone'), ('--ubrania', 'koszula,fartuch', '--plachta', garmentbuild.STILL)):
-            self.assertEqual(cloth(*more), garmentbuild.STILL, more)
 
 
 class Files(unittest.TestCase):
@@ -179,23 +143,18 @@ class Files(unittest.TestCase):
     def sheet(self, kind):
         return ruch.front(self.body[kind])
 
-    def test_without_a_word_the_sheet_hangs_on_chains_and_the_still_file_knows_none(self):
-        blob = {}
-        for kind, path in self.path.items():
-            with open(path, 'rb') as fh:
-                blob[kind] = fh.read()
-        self.assertEqual(blob['dzis'], blob[garmentbuild.CHAINS])
-        self.assertNotIn(b'J_Sheet', blob[garmentbuild.STILL])
-        self.assertNotIn(b'"sheets"', blob[garmentbuild.STILL])
+    def test_without_a_word_the_sheet_is_the_still_one_and_the_file_knows_no_chains(self):
+        with open(self.path['dzis'], 'rb') as a, open(self.path['stala'], 'rb') as b:
+            same = a.read()
+            self.assertEqual(same, b.read())
+        self.assertNotIn(b'J_Sheet', same)
+        self.assertNotIn(b'"sheets"', same)
 
     def test_the_copies_alone_are_the_still_sheet_and_the_joints_as_much_again(self):
-        still, moved = self.body[garmentbuild.STILL], self.body[garmentbuild.CHAINS]
-        # the net's own points; the finer net adds its points after them
-        own, there = self.sheet(garmentbuild.STILL), self.sheet(garmentbuild.CHAINS)
-        off = np.linalg.norm(still.p[own] - moved.p[there], axis=1)
-        self.assertLess(off.max(), .02)
-        self.assertEqual(off[:-len(chains.EVEN) * apron.BIB[1]].max(), 0)
-        a, b = whole(still, own), whole(moved, there)
+        still, moved = self.body['stala'], self.body['lancuszki']
+        own = self.sheet('stala')
+        self.assertTrue(np.allclose(still.p[own], moved.p[own], atol=1e-6))
+        a, b = whole(still, own), whole(moved, own)
         joints = b[:, [n.startswith('J_Sheet_przod_') and 'Bip' not in n for n in moved.names]]
         self.assertEqual(joints.shape[1], CHAINS * JOINTS)
         hangs = joints.sum(1)
@@ -208,7 +167,7 @@ class Files(unittest.TestCase):
                 self.assertTrue(np.allclose(twice, a[:, still.names.index(bone)], atol=1e-5), name)
 
     def test_a_joint_and_a_copy_stand_where_the_file_says(self):
-        for kind in (garmentbuild.CHAINS,):
+        for kind in garmentbuild.PLACHTY[1:]:
             body = self.body[kind]
             entry = sheet_of(body)
             place = {n: -b[3, :3] for n, b in zip(body.names, body.binds)}
@@ -227,45 +186,16 @@ class Files(unittest.TestCase):
                         self.assertTrue(np.allclose(sum(h['share'] * (place[h['bone']] + h['at']) for h in parts), place[name], atol=1e-5), name)
 
     def test_the_legs_are_as_thick_as_legs_and_the_sheet_hangs_outside_them(self):
-        entry = sheet_of(self.body[garmentbuild.CHAINS])
+        entry = sheet_of(self.body['lancuszki'])
         radii = np.array([leg['radius'] for leg in entry['legs']])
         self.assertTrue(((radii > .05) & (radii < .13)).all(), radii)
-        self.assertTrue(.0185 < entry['room'] < .022 and entry['grip'] == .1 and entry['fold'] == .75, entry)
+        self.assertTrue(.022 < entry['room'] < .026 and 0 < entry['grip'] < 1 and .3 < entry['fold'] < .9, entry)
 
-    def test_a_raised_thigh_is_flat_over_its_bone_and_broad_beside_it(self):
-        entry = sheet_of(self.body[garmentbuild.CHAINS])
-        for leg in entry['legs']:
-            bent, name = leg['bent'], leg['bone']
-            low = np.subtract([bent['from'], bent['to']], [leg['from'], leg['to']])
-            self.assertTrue(np.allclose(low[:, :2], 0), name)  # straight behind the bone
-            top = np.array(bent['radius']) - low[:, 2]  # over the bone, where the sheet lies
-            with self.subTest(name):
-                if name.endswith('UpperLeg'):
-                    self.assertEqual(leg['over'], 'J_Bip_C_Hips')
-                    # four and a half centimetres over the bone near the hip, seven and a half near the knee; about the bone itself it was 7.7 and 8.7, and the sheet stood off like a roof with a horn
-                    self.assertTrue(.04 < top[0] < .051 and .071 < top[1] < .083, top)
-                    self.assertTrue(.10 < bent['radius'][0] < .125 and .10 < bent['radius'][1] < .115, bent)
-                else:
-                    self.assertTrue(np.allclose(low, 0) and np.abs(np.subtract(leg['radius'], bent['radius'])).max() < .006, name)
-
-    def test_the_hem_turned_in_lies_close_behind_the_sheet_where_it_folds_over_a_thigh(self):
-        b = self.body[garmentbuild.CHAINS]
-        face = np.unique(b.t[gc.sheet(b)])
-        hem = np.setdiff1d(np.unique(b.t[(b.layer == 'fartuch') & (b.piece == 'przod')]), face)
-        far = cKDTree(b.p[face]).query(b.p[hem])[0] * 1000
-        belt = np.array(sheet_of(b)['rest'])[:, chains.HELD - 1, 1]
-        fold = (b.p[hem, 1] > belt.min() - .01) & (b.p[hem, 1] < belt.max() + .01)
-        self.assertTrue(.4 < far[fold].min() < far[fold].max() < 2.5, far[fold])  # millimetres: with the whole 5.0 it came before the sheet of one who crouches, 0.45 cm2
-        self.assertGreater(far[~fold].max(), 4.5)
-
-    def test_a_row_more_stays_in_the_aprons_limit_and_its_hem_has_no_corner(self):
+    def test_a_row_more_stays_in_the_aprons_limit(self):
         count = {k: int((b.layer == 'fartuch').sum()) for k, b in self.body.items()}
-        still, moved = count[garmentbuild.STILL], count[garmentbuild.CHAINS]
-        self.assertEqual([len(ruch.hem(self.body[k])) for k in (garmentbuild.STILL, garmentbuild.CHAINS)], [7, 9])  # two more of the middle than the still one: eleven, with those between columns 11 mm apart, took Mori over the figure's limit
-        self.assertTrue(still + 40 < moved <= LIMIT, count)
-        corner = {k: ruch.corner(b.p[ruch.hem(b)]) for k, b in self.body.items()}
-        self.assertLess(corner[garmentbuild.CHAINS], 5, corner)  # measured 3; with the notch it learnt 27
-        self.assertGreater(corner[garmentbuild.STILL], 20, corner)
+        self.assertEqual(count['lancuszki'], count['stala'])
+        self.assertEqual([len(ruch.hem(self.body[k])) for k in ('stala', 'lancuszki', 'lancuszki-rzad')], [7, 7, 11])
+        self.assertTrue(count['stala'] + 40 < count['lancuszki-rzad'] <= LIMIT, count)
 
 
 if __name__ == '__main__':

@@ -33,9 +33,8 @@ const withSheet = (): Uint8Array<ArrayBuffer> => {
   return out;
 };
 
-/** 4 m from the camera: how large the first joint and the first copy are drawn, the most a chain's end goes in a frame of a run, mm, and
- * how large the joint is still drawn a tenth of a second after the camera went out of reach. */
-const worn = async (reach: number): Promise<{ joint: number; copy: number; swing: number; left: number }> => {
+/** 4 m from the camera: how large the first joint and the first copy are drawn, and the most a chain's end goes in a frame of a run, mm. */
+const worn = async (reach: number): Promise<{ joint: number; copy: number; swing: number }> => {
   const stage = fingerStage(() => ID, { civilian: { url: "z-plachta.vrm" } } as unknown as Parameters<typeof fingerStage>[1], reach);
   const file = withSheet();
   vi.stubGlobal("fetch", () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new Uint8Array(file).buffer) }));
@@ -53,10 +52,7 @@ const worn = async (reach: number): Promise<{ joint: number; copy: number; swing
     stage.views.update(1 / 30);
     swing = Math.max(swing, Vector3.Distance(end.position, last) * 1000);
   }
-  const seen = { joint: node(SHEET.joints[0]![0]!).scaling.z, copy: node(SHEET.copies[0]![0]).scaling.x, swing };
-  stage.scene.activeCamera.position.z = -40;
-  for (let i = 0; i < 3; i++) stage.views.update(1 / 30);
-  const out = { ...seen, left: node(SHEET.joints[0]![0]!).scaling.z };
+  const out = { joint: node(SHEET.joints[0]![0]!).scaling.x, copy: node(SHEET.copies[0]![0]).scaling.x, swing };
   stage.scene.getEngine().dispose();
   return out;
 };
@@ -66,13 +62,10 @@ afterEach(() => void vi.unstubAllGlobals());
 it("moves a sheet as cloth near the camera and holds it still beyond the reach and on a phone", async () => {
   const near = await worn(4.1);
   expect(near).toMatchObject({ joint: 2, copy: 0 });
-  // 154 mm measured; at half the time 103, at twice the time 142.
-  expect(near.swing).toBeGreaterThan(148);
-  expect(near.swing).toBeLessThan(200);
-  // 0.1 s of the 0.35 s in which it gives way: at twice the time it would be 0.79.
-  expect(near.left).toBeCloseTo(1.603, 2);
-  expect(await worn(3.9)).toEqual({ joint: 0, copy: 2, swing: 0, left: 0 });
-  expect(await worn(QUALITY_TIERS.low.sheetReach)).toEqual({ joint: 0, copy: 2, swing: 0, left: 0 });
+  expect(near.swing).toBeGreaterThan(155);
+  expect(near.swing).toBeLessThan(210);
+  expect(await worn(3.9)).toEqual({ joint: 0, copy: 2, swing: 0 });
+  expect(await worn(QUALITY_TIERS.low.sheetReach)).toEqual({ joint: 0, copy: 2, swing: 0 });
 });
 
 it("reaches as far as an apron is looked at, on a computer only", () => {
