@@ -2240,6 +2240,26 @@
    ]
   },
   {
+   "nazwa": "broń miesza się z tłem",
+   "plik": "packages/engine/src/npr/toon-material-factory.ts",
+   "tekst": "if (p.held && marksScene(look)) m.alphaMode = SOLID_MODE;",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-pass.test.ts"
+   ]
+  },
+  {
+   "nazwa": "broń bez własnego trybu w grze gracza",
+   "plik": "packages/engine/src/npr/toon-material-factory.ts",
+   "tekst": "if (p.held && marksScene(look)) m",
+   "zamiana": "if (p.held) m",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-pass.test.ts"
+   ]
+  },
+  {
    "nazwa": "broń w farbie",
    "plik": "packages/engine/src/npr/presets.ts",
    "tekst": "held: true",

@@ -5,6 +5,7 @@ import { CUT_EDGE } from "./cut-outs";
 import type { DetailBinding } from "./detail-textures";
 import { DUSK } from "./dusk-look";
 import { type CityLook, TODAY_LOOK, marksScene } from "./city-look";
+import { SOLID_MODE } from "./light-mark";
 import { UNPAINTED } from "./paint-look";
 import { PAINTED } from "./wall-paint";
 import { PAINTED_INK } from "./painted-ink";
@@ -136,6 +137,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
     effect.setFloat("dither", ditherOf(mesh));
     if (mesh.skeleton && mesh.useBones && mesh.computeBonesUsingShaders) BindBonesParameters(mesh, effect);
   });
+  if (p.held && marksScene(look)) m.alphaMode = SOLID_MODE;
   if (texture) m.setTexture("baseSampler", texture);
   if (lining) m.setColor3("lining", hex(lining));
   if (leggings) {

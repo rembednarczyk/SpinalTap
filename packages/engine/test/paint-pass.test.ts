@@ -209,6 +209,23 @@ describe("the marks the paint goes by", () => {
     expect(factors({ ...FULL, ink: false, paint: false }, Constants.ALPHA_COMBINE)).toEqual([770, 771, 1, 1]);
   });
 
+  it("are the weapon's own though it is drawn among the see-through, since its file has colours with an alpha", () => {
+    const drawn = (look: RendererOptions["look"] | undefined, preset: "importedProp" | "importedCharacter", then?: number) => {
+      const { materials, stage } = made(look);
+      const { alphaMode } = materials.forImported("#ffffff", null, preset);
+      const { alphaState } = stage.engine as unknown as { alphaState: { _blendFunctionParameters: number[]; setAlphaMode: (mode: number, target: number) => void } };
+      for (const mode of [alphaMode, ...(then === undefined ? [] : [then])]) alphaState.setAlphaMode(mode, 0);
+      return alphaState._blendFunctionParameters.slice(0, 4);
+    };
+    for (const look of [PAINT_ONLY, FULL]) {
+      // GL: ONE 1, ZERO 0. All of it goes in, and what is drawn after it blends as ever.
+      expect(drawn(look, "importedProp")).toEqual([1, 0, 1, 0]);
+      expect(drawn(look, "importedProp", Constants.ALPHA_COMBINE)).toEqual([770, 771, 0, 1]);
+      expect(drawn(look, "importedCharacter")).toEqual([770, 771, 0, 1]);
+    }
+    for (const look of [undefined, { ...FULL, ink: false, paint: false }]) expect(drawn(look, "importedProp")).toEqual([770, 771, 1, 1]);
+  });
+
   it("are on the weapons, in a hand and in the player's view, however plain their preset", () => {
     const { materials } = made(PAINT_ONLY);
     const texture = RawTexture.CreateRGBATexture(new Uint8Array(4), 1, 1, made(PAINT_ONLY).stage.scene);

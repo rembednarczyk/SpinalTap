@@ -34,6 +34,14 @@ export const markThroughAdditive = (m: Material): void => {
 };
 
 /**
+ * A mode of its own for what is solid and is still drawn among the see-through: a weapon's file has colours with an alpha, and
+ * Babylon blends every such mesh. Its colour and its mark go in whole, its outline's as well (`keepMarks` sets the factors).
+ */
+export const SOLID_MODE = 1000;
+/** GL: ONE, ZERO for the colour and for the alpha. */
+export const SOLID_BLEND = [1, 0, 1, 0] as const;
+
+/**
  * What a see-through thing lies on keeps its mark: under the trial look the steam, the smoke, a car's glass, a laser's beam and
  * the light in an eye blend their colour in and leave the target's alpha as it was. Babylon's own modes add the alphas up, so
  * a wisp of steam before a character turned its mark into the wall's (and the brush went over the face), and one before a
@@ -49,5 +57,6 @@ export const keepMarks = (engine: ReturnType<Scene["getEngine"]>): void => {
     ofMode = true;
     mode(to, target);
     ofMode = false;
+    if (to === SOLID_MODE) factors(...SOLID_BLEND, target);
   };
 };
