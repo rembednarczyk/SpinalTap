@@ -425,15 +425,15 @@
     {
       "nazwa": "SPREAD w dół",
       "plik": "packages/engine/src/renderer/sheet-net.ts",
-      "tekst": "const SPREAD = 0.3;",
-      "zamiana": "const SPREAD = 0.15;",
+      "tekst": "const SPREAD = 0.35;",
+      "zamiana": "const SPREAD = 0.175;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "SPREAD w górę",
       "plik": "packages/engine/src/renderer/sheet-net.ts",
-      "tekst": "const SPREAD = 0.3;",
-      "zamiana": "const SPREAD = 0.9;",
+      "tekst": "const SPREAD = 0.35;",
+      "zamiana": "const SPREAD = 1.05;",
       "oczekiwanie": "pada"
     },
     {
@@ -630,6 +630,13 @@
       "plik": "packages/engine/src/renderer/sheet-file.ts",
       "tekst": "    s.legs.length > 0 &&\n",
       "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "nogi pytane co drugi punkt łańcuszka",
+      "plik": "packages/engine/src/renderer/sheet-skin.ts",
+      "tekst": "r < this.rows; r++) out.push",
+      "zamiana": "r < this.rows; r += 2) out.push",
       "oczekiwanie": "pada"
     }
   ]
