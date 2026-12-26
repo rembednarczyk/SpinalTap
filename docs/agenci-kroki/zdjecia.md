@@ -52,17 +52,5 @@ Do prób w trakcie pracy, także przed commitem. Gra zostaje otwarta, a zmiana w
 - Między zleceniami gra śpi (ok. 1 % rdzenia), ale trzyma 4,6 GB pamięci. Po pracy `pnpm podglad --stop`; po 30 minutach bez zleceń zamyka się sama. Gdy system zamknie ją z braku pamięci, podgląd otwiera ją od nowa i kończy zdjęcia (ok. 80 s dłużej).
 - Zdjęcia do oceny i porównania „przed” i „po” rób przez `pnpm zdjecia --ci`: podgląd jest do szukania, a nie do dowodu.
 
-## Pasek ruchu z areny (`pnpm podglad --arena`, ADR-0144)
-Do pracy nad nogami, rękami i tułowiem: ta sama sytuacja, klatka obok klatki, bez tytułu i nowej gry.
-```
-/home/user/bin/seki-heavy timeout 600 pnpm podglad --arena stop chod cios --out <scratchpad>/<zadanie>-pasek
-```
-- Wynik: `stop.png`, `chod.png`, `cios.png`. Górny rząd z boku, dolny z przodu, nad kolumną czas od startu i to, co się dzieje. Domyślnie godzina 13 i okno 480×480 (`--godzina`, `--rozmiar`; reszta adresu gry w `--parametry`).
-- Sytuacje: `stop` (bieg i zatrzymanie, na płaskim i na schodach), `chod` (chód, bieg, sprint, skręt), `cios` (dwa ciosy Seki trafiają Hebi, potem jego pałka trafia ją). Są danymi w `packages/app/src/arena/situations.ts`: ziarno, start, akty z wejściem gracza, chwile klatek, kamery. Nowa sytuacja to nowy wiersz tabeli; testy biorą ją same.
-- Ten sam adres daje te same kroki symulacji: pozycje, zwroty i trafienia. Obraz nie jest powtarzalny co do piksela, więc dwóch pasków nie porównuj różnicą pikseli. Bez żadnej zmiany w kodzie różniły się: oczy (faza mrugnięcia zależy od tego, co grało wcześniej, według kodu dlatego, że model wraca z puli z licznikiem swojej twarzy), piksele na sylwetce Hebi w `cios` między dwoma uruchomieniami (160–370 na klatkę, przyczyna nieznana) i poziome pasy w błysku po ciosie w Seki (liczy je zegar strony).
-- Czas (26.12, ta maszyna, bez kolejki): od polecenia do pierwszego paska 29 s (budowanie 4 s, start strony 7 s, pasek 10 s), następna sytuacja na otwartej stronie 14–16 s, w jednym poleceniu 8–12 s na pasek. Czas zależy od obciążenia maszyny: przy obciążeniu 11 następna sytuacja zajęła 14,5–18,8 s. Strona areny trzyma ok. 1,8 GB pamięci. Zmiana w kodzie ruchu buduje grę i otwiera stronę od nowa, zmiana tekstu shadera wchodzi bez tego.
-- Jeden proces trzyma jedną stronę: po kadrze miasta arena startuje od nowa i na odwrót. Po zmianie w samym `tools/zdjecia` zamknij go (`pnpm podglad --stop`), bo pracuje na starym kodzie narzędzia.
-- W przeglądarce: `?arena=cios&godzina=21&seed=3`, dalej `__arena.open("stop")` i `__arena.shoot(0, "bok")` w konsoli.
-
 ## Na tej maszynie
 `pnpm zdjecia lista.json --dist po=<katalog zbudowanej gry>` przez `seki-heavy`, tylko gdy GitHub nie działa albo szukasz przyczyny.

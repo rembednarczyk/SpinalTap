@@ -86,7 +86,7 @@ const archway = (fr: SuperFrame, p: Plan, a: number, b: number, m: SuperColors, 
   const pane = arched((x, y) => [mid + x, y, FRONT + 0.03], half, DECK + 0.12, p.eave - 0.5, 5);
   if (light) litPane(fr, GALLERY, pane, light, roomOf(p));
   else darkPane(fr, pane, roomOf(p));
-  fr.part("arch").box(mid - 0.1, mid + 0.1, p.eave - 0.56, p.eave - 0.3, FRONT, FRONT + 0.12, m.trim, "flrd");
+  fr.part("arch").box(mid - 0.1, mid + 0.1, p.eave - 0.56, p.eave - 0.3, FRONT, FRONT + 0.12, m.trim, "flrd", { meta: fr.trim });
 };
 
 /** The frame it stands on: posts and girders in the house's axes, a deck before the arches. */

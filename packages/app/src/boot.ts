@@ -1,8 +1,7 @@
 /**
  * Entry point: the game, or with `?lublin-preview` the map city preview on its own (ADR-0044),
- * also with `?props-gallery`, its gallery of street furniture (ADR-0047), or with `?arena=<situation>`
- * the arena of the game's mechanics (ADR-0144). Each is its own chunk, so none loads another; a page
- * is a row of `PAGES`.
+ * also with `?props-gallery`, its gallery of street furniture (ADR-0047). Each is its own chunk,
+ * so neither loads the other; a page is a row of `PAGES` (ADR-0144).
  *
  * Lublin's map tiles come first (ADR-0114 E1a): the city's data is out of the JS bundle, fetched
  * from `map/` and installed before any module of the city loads. The game opens the tiles round its
@@ -23,9 +22,8 @@ const params = new URLSearchParams(location.search);
 const PAGES = {
   game: { wholeCity: false, open: () => import("./main") },
   preview: { wholeCity: true, open: () => import("./lublin-preview/preview-main") },
-  arena: { wholeCity: false, open: () => import("./arena/arena-main") },
 } as const;
-const page = PAGES[params.has("lublin-preview") || params.has("props-gallery") ? "preview" : params.has("arena") ? "arena" : "game"];
+const page = PAGES[params.has("lublin-preview") || params.has("props-gallery") ? "preview" : "game"];
 const port = fetchTilePort();
 // Reading localStorage itself throws when site data is blocked.
 const storage = ((): Storage | null => {

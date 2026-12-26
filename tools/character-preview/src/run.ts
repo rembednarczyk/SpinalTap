@@ -27,8 +27,8 @@ export interface Job {
   readonly quality: string;
   readonly captions: boolean;
   readonly ktx2: Ktx2Format | null;
-  /** Shots of a film: every picture goes to `frame` as it comes, a JPEG. */
-  readonly film?: { readonly shots: readonly FilmShot[]; readonly frame: (shot: number, picture: number, jpeg: Uint8Array) => void };
+  /** Shots of a film of one figure: every picture goes to `frame` as it comes, a JPEG. */
+  readonly film?: { readonly who: Actor; readonly shots: readonly FilmShot[]; readonly frame: (shot: number, picture: number, jpeg: Uint8Array) => void };
 }
 
 export interface Outcome {
@@ -96,7 +96,7 @@ export const runPreview = async (job: Job): Promise<Outcome> => {
       await timed(shot.name, async () => {
         const all = Math.round(shot.seconds * 30);
         for (let i = 0; i < all; i += FILM_PART) {
-          const urls = await page.evaluate(([s, from, count]) => window.preview!.film(s, from, count), [shot, i, Math.min(FILM_PART, all - i)] as const);
+          const urls = await page.evaluate(([who, s, from, count]) => window.preview!.film(who, s, from, count), [job.film!.who, shot, i, Math.min(FILM_PART, all - i)] as const);
           urls.forEach((url, k) => job.film!.frame(n, i + k, bytesOf(url)));
         }
       });
