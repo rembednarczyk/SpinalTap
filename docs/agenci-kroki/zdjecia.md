@@ -25,7 +25,8 @@ pnpm zdjecia lista.json --ci --przed origin/main --out <scratchpad>/<zadanie>-zd
 }
 ```
 - `kadr` to nazwa albo kamera: `oko`, `cel`, `fov` (pion, stopnie; bez niego kąt gry), `przes` (przesunięcie obiektywu z wizji), `seki` (`x`, `z`, `yaw`; bez niego Seki stoi za kamerą, poza kadrem). Nazwane kadry, w tym cztery z wizji (`zdobienia`, `prog`, `dachy`, `mega`), są w `tools/zdjecia/src/kadry.json`; kadr, który przyda się innym, dopisz tam.
-- Zdjęcia o tych samych parametrach, godzinie i rozmiarze dzielą jeden start gry (po 6), więc nie mieszaj ich bez potrzeby.
+- Na GitHubie zdjęcia rozkładają się po równo na maszyny. Lokalnie te o tych samych parametrach, godzinie i rozmiarze dzielą jeden start gry (po 6), więc nie mieszaj ich bez potrzeby.
+- GitHub przydziela różne procesory (pomiar 26.12): kadr 1280×720 trwa 22–40 s na nowszym i 60–120 s na starszym, start gry 50–115 s. Do prób bierz `"rozmiar": [640, 360]`, do oceny pełny. Skrypt pomiaru z limitem 20 minut zmieści około 8 kadrów.
 - `rozmiar` domyślnie `[1280, 720]`. Do próbnych kadrów mniejszy jest szybszy.
 - `seria` przesuwa oko i cel o `krok` na klatkę (migotanie w ruchu).
 
