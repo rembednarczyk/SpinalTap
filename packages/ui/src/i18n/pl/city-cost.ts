@@ -48,7 +48,9 @@ export const plCityCost = {
   "cityCost.part.far": "bez dalekiego miasta",
   "cityCost.part.resolution": "połowa pikseli",
   "cityCost.part.simulation": "bez symulacji",
-  "cityCost.part.double": "dwa razy więcej pikseli",
+  "cityCost.part.still": "bufor geometrii stoi",
+  "cityCost.part.tiles": "meble tylko w kadrze",
+  "cityCost.part.street": "Krakowskie Przedmieście",
   "cityCost.part.read": "odczyt piksela po klatce",
   "cityCost.part.three": "3 klatki w locie",
   "cityCost.part.first": "pytanie na początku",
@@ -74,4 +76,6 @@ export const plCityCost = {
   "cityCost.holds.pacer": "Klatkę trzyma nasz ogranicznik: trwa {mean} ms, a zmiana „{name}” skraca ją o {gain} ms.",
   "cityCost.holds.unknown": "Pomiar nie rozstrzyga, co trzyma klatkę: trwa {mean} ms, procesorowi i ekranowi wystarczy {floor}, karta zajmuje od {least} do {most} ms, a różnice poniżej {noise} ms to szum.",
   "cityCost.holds.refresh": "Pomiar nie rozstrzyga, co trzyma klatkę: ekran zmienił w trakcie częstotliwość odświeżania, powtórz go.",
+  "cityCost.saves.ink": "Kreska kosztuje {ink} ms: drugie rysowanie miasta do bufora geometrii {geometry}, przebiegi na cały obraz {passes} (szum {noise}).",
+  "cityCost.saves.tiles": "Meble spoza kadru kosztują {mean} ±{error} ms ({each}), {triangles} tys. trójkątów na klatkę: kafle 64 m nie oszczędzą więcej.",
 } as const satisfies Readonly<Record<CityCostKey, Message>>;

@@ -43,8 +43,14 @@ export type Holder = "nothing" | "screen" | "card" | "both" | "pacer" | "unknown
 
 const meanOf = (all: readonly number[]): number => all.reduce((a, b) => a + b, 0) / all.length;
 
-/** The furthest a base stands from the line between the two round it: the same line the parts are held against. */
-const noiseOf = (bases: readonly number[]): number => Math.max(0, ...bases.slice(1, -1).map((b, i) => Math.abs(b - (bases[i]! + bases[i + 2]!) / 2)));
+/** The furthest a base stands from the line between the two round it, each at its place in the run: the same line the parts are held against. */
+const noiseOf = (windows: readonly { readonly variant: CostVariant; readonly mean: number }[]): number => {
+  const bases = windows.flatMap(({ variant, mean }, at) => (variant === "base" ? [{ at, mean }] : []));
+  return Math.max(0, ...bases.slice(1, -1).map(({ at, mean }, i) => {
+    const [from, to] = [bases[i]!, bases[i + 2]!];
+    return Math.abs(mean - from.mean - ((to.mean - from.mean) * (at - from.at)) / (to.at - from.at));
+  }));
+};
 
 /** The evidence of a whole run; "refresh" where the screen changed its rate on the way, null of any other run. */
 export const cardEvidence = (windows: readonly MeasuredWindow[]): CardEvidence | "refresh" | null => {
@@ -62,19 +68,18 @@ export const cardEvidence = (windows: readonly MeasuredWindow[]): CardEvidence |
   const floors = bases.flatMap((w) => w.floor ?? []);
   if (half === "refresh" || late === "refresh" || three === "refresh" || asked === "refresh" || periods.length === 0 || floors.length === 0 || periods.some((p) => !sameRefresh(p, periods[0]!))) return "refresh";
   const period = meanOf(periods);
-  const means = bases.map((w) => w.mean);
   const wait = read.work?.ask ?? 0;
   return {
-    mean: meanOf(means),
+    mean: meanOf(bases.map((w) => w.mean)),
     cpu: meanOf(bases.map((w) => w.cpu)),
     period,
     floor: meanOf(floors),
-    noise: Math.max(NEAR * period, noiseOf(means)),
+    noise: Math.max(NEAR * period, noiseOf(windows)),
     half,
     three,
     first: asked,
     late: -late,
-    lateNoise: Math.max(LATE_SHARE * period, noiseOf(past.flatMap((w) => (w.variant === "base" ? [w.mean] : [])))),
+    lateNoise: Math.max(LATE_SHARE * period, noiseOf(past)),
     p95: meanOf(bases.map((w) => w.p95)),
     halfP95: fewer.p95,
     card: [wait, wait + (read.work ? workOf(read.work, DRAW_PARTS) : 0)],
@@ -145,4 +150,31 @@ export const verdictRows = (windows: readonly MeasuredWindow[], t: Translate): r
   // A card that may miss that refresh too: a faster processor would only wait for it instead.
   const held = holder === "screen" && e.card[1] > next ? "screenThenCard" : holder;
   return [`${t(holder === "pacer" ? "cityCost.pacer.blocks" : "cityCost.pacer.free", values)}; ${t("cityCost.pacer.idle", values)}`, t(`cityCost.holds.${held}`, values)];
+};
+
+/**
+ * What of the card's work could go without a change of the picture: the ink's cost told apart, the city drawn again for its
+ * geometry buffer and the passes that read it, then what the furniture out of view costs, the mean of its windows with how far
+ * that mean may be off (its standard error). "≥" where the screen or the processor held a window: it may have saved more. No row
+ * where the run has no such windows, or the screen changed its rate.
+ */
+export const savingRows = (windows: readonly (MeasuredWindow & Pick<CostSample, "limit"> & { readonly triangles: number })[], t: Translate): readonly string[] => {
+  const e = cardEvidence(windows);
+  if (e === null || e === "refresh") return [];
+  const against = againstBase(windows);
+  const of = (variant: CostVariant) => windows.flatMap((w, i) => (w.variant === variant ? [{ saved: -Number(against[i]), least: w.limit !== null, triangles: w.triangles }] : []));
+  const ms = (value: number, least = false) => `${least ? "≥" : ""}${signed(value).replace("+", "")}`;
+  const [[ink], [still], tiles] = [of("ink"), of("still"), of("tiles")];
+  const rows: string[] = [];
+  if (ink && still) {
+    const passes = still.least ? "?" : ms(ink.saved - still.saved, ink.least);
+    rows.push(t("cityCost.saves.ink", { ink: ms(ink.saved, ink.least), geometry: ms(still.saved, still.least), passes, noise: ms(e.noise) }));
+  }
+  if (tiles.length > 1) {
+    const mean = meanOf(tiles.map((w) => w.saved));
+    const error = Math.sqrt(tiles.reduce((sum, w) => sum + (w.saved - mean) ** 2, 0) / (tiles.length - 1) / tiles.length);
+    const triangles = meanOf(of("base").map((w) => w.triangles)) - meanOf(tiles.map((w) => w.triangles));
+    rows.push(t("cityCost.saves.tiles", { mean: ms(mean, tiles.some((w) => w.least)), error: ms(error), each: tiles.map((w) => ms(w.saved)).join(" / "), triangles: Math.round(triangles / 1000) }));
+  }
+  return rows;
 };
