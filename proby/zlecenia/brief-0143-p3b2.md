@@ -66,3 +66,15 @@ Limit trójkątów 8500 i wywołania rysowania bez zmian; 0 innych pikseli bez p
 10. Ostatnia lampa w sali Koi też jest ucięta na bocznej ścianie (`l.x < size.x` w `paneRoom`): ta sama poprawka co w punkcie 1.
 11. Opis PR S/pr-p3b2.md: dopisz migotanie main obok gałęzi (50 m od zachodu 0,296 → 0,325%, mega 0,328 → 0,359%, wycinek kurtyn 0,42 → 0,69%), popraw „szczyty 0%”: Fala 0%, Akwedukt 3,4% z 50 m od zachodu.
 Zakres pracy: ok. 2 h. Nie powtarzaj wszystkich dawnych mutacji, tylko nowe i te z plików, które zmieniasz. Nowe pręty i lampy mierz też na migotanie: nie gorsze niż w rundzie 3.
+
+
+## Domknięcie po rundzie 4 (26.12, 06:20)
+HEAD ef982ba0d. Pełne uwagi obrazu i kontroli kodu z numerami, miejscami i liczbami: S/p3b2-r4-ocena.json (przeczytaj całe). Rób tylko poniższe, każde osobnym commitem z testem, który pada bez zmiany:
+1. **Blokada kontroli kodu:** lampy galerii r1156579 zgodne między łukami (`hung` 1.65 albo szerokość sali jedna dla całej sali, co jest prostsze i pewniejsze). Test po wszystkich dziewięciu domach: szyby jednej sali dają tę samą liczbę lamp, a lampy leżą w tym samym miejscu ściany do 0,2 m.
+2. **Obraz 1:** trzy lampy oranżerii całe także przy patrzeniu w górę z ulicy, z 9 m i z 12 m wysokości. Test z promieniem w górę o nachyleniu 0,4 i 0,9, w bok i poziomo. Jeśli żadne jedno położenie nie daje całych lamp z każdego z tych miejsc, wybierz widok z ulicy i z 9 m, a resztę zapisz liczbą.
+3. **Obraz 2, 3 i 4:** szczyt oranżerii z wachlarzem szprosów (kod w shaderze jest, szyba nie mówi, że jest łukiem), cieńsza rama, gładszy łuk, bez czarnej dziury w dolnym polu. Limit 8500 trójkątów stoi.
+4. **Obraz 6 i 7:** donica bez dwóch ukośnych belek przy bocznych ścianach, roślina nie przechodzi przez twarz osoby, osoby nie stoją jedna na drugiej.
+5. **Obraz 15, 16, 17 i 18:** opaska nocą ok. 2 razy jaśniejsza od muru, za dnia o połowę mniej liliowego, rdza zbiorników spokojniejsza (ok. 1,3), poręcz ciemna i gęstsza zamiast brązowej listwy.
+6. **Luki testów z kontroli kodu:** pięć mutacji, które przechodzą (liście donicy na ścianach bocznych, odbicie drugiej osoby, osoba za ścianą, `max` w superNight, zwornik łuku). Popraw komentarz przy `lampStep`.
+7. **Opis PR (S/pr-p3b2.md):** warsztat w67499276 z 50 m od zachodu zasłonięty w 6,8% (w rundzie 3 było 0%); tabela ocen rundy 4 i lista tego, co zostaje na P3a-3, P1c i P1d-2 (uwagi 5, 8, 9, 11, 14, 19, 20, 23, 24).
+Bez parametru dalej 0 różnych pikseli. Arkusz S/pm/p3b2/ark5.png: wzór | runda 4 | po, kadry: oranżeria z 9 m, z ulicy i od szczytu, Jarzmo, galeria r1156579 (oko 374,12,-92), klinika nocą i dniem, wodociąg. Zwięźle: jeden przebieg bramek na końcu, mutacje tylko nowych progów.

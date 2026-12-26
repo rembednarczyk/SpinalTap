@@ -1,8 +1,16 @@
 diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
-index 452ed73a2..638c1ba2b 100644
+index 452ed73a2..94b111510 100644
 --- a/packages/engine/src/renderer/arm-clear.ts
 +++ b/packages/engine/src/renderer/arm-clear.ts
-@@ -18,13 +18,13 @@ const SWEEPS = 3;
+@@ -4,6 +4,7 @@ import type { ArmSpot, BodyRoom } from "./body-room";
+ import { BAG, hasBag } from "./carried-load";
+ import type { CharacterRig } from "./character-rig";
+ import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
++import { onThigh, reachThigh, spotOnThigh } from "./hands-on-thighs";
+ 
+ /*
+  * The last word on a free arm's pose. One that hangs is held by the body as people hold theirs (G-2104): no further
+@@ -18,13 +19,13 @@ const SWEEPS = 3;
  /** A hand keeps this much more room at least (m), and so does a forearm that does not hang: a loose sleeve on it lies any way round. */
  const TOUCH = { hand: 0.01, fore: 0.018 } as const;
  /** An arm turns out by no more at a time (radians), and no faster (radians a second): on the move slower, or it twitches as a thigh comes up; going down on a knee has to be quicker. */
@@ -18,16 +26,20 @@ index 452ed73a2..638c1ba2b 100644
  
  /** A hanging arm's room to the clothes (m): the forearm's sleeve lies on them, the hand passes a finger off, a little more beside trouser legs, which bend under it, and in a walk. */
  const ROOM = { fore: 0.003, hand: 0.014, legs: 0.003, walk: 0.005 } as const;
-@@ -63,6 +63,8 @@ interface Shown {
+@@ -63,6 +64,12 @@ interface Shown {
    readonly back: [number, number];
    /** How far it stands still, eased (`SETTLES`). */
    still: number;
 +  /** How far each arm hangs, eased (`HUNG`). */
 +  readonly hung: [number, number];
++  /** How far off the middle of its thigh a hand resting on it is held (the rig's metres). */
++  readonly lift: [number, number];
++  /** How far down its thigh it is held, off the belly bent over it (the rig's metres). */
++  readonly slid: [number, number];
    fresh: boolean;
  }
  
-@@ -159,6 +161,7 @@ const lacking = (s: Side, out: number, inward: number, from: number, to: number,
+@@ -159,6 +166,7 @@ const lacking = (s: Side, out: number, inward: number, from: number, to: number,
  const [AHEAD, SOFT] = [6 / 57.3, 9 / 57.3];
  /** How fast it goes there and back (per second): she stops and starts within a frame, and a hand would jump 8 cm with her. */
  const SETTLES = 3;
@@ -35,7 +47,7 @@ index 452ed73a2..638c1ba2b 100644
  
  /** Radians a second: an arm opens as it must and closes slowly, or a hand would dart round the thigh at each step. */
  const [OPENS, CLOSES, BACK_IN, BACK_OUT] = [0.6, 0.25, 0.3, 0.6];
-@@ -174,7 +177,9 @@ const hangArm = (s: Side, shown: Shown, w: number, speed: number, dt: number): n
+@@ -174,7 +182,9 @@ const hangArm = (s: Side, shown: Shown, w: number, speed: number, dt: number): n
    readArm(s);
    placeSpots(s, plumb);
    tip.copyFrom(wrist).addInPlace(way.set(0, -room.arm.hand, 0).rotateByQuaternionToRef(held, way));
@@ -46,27 +58,148 @@ index 452ed73a2..638c1ba2b 100644
    if (h <= 0) return 0;
    // Straight down as seen from the front, the forearm as far as it goes down.
    const lean = Math.atan2(sign * elbow.x, -elbow.y);
-@@ -298,7 +303,7 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
+@@ -272,6 +282,37 @@ const clearArm = (s: Side, shown: Shown, w: number, hung: number, dt: number): v
+   setTurn(arm, own);
+ };
+ 
++/** A resting hand comes up no higher than this off the middle of its thigh and no lower (m), and follows the cloth so fast (m a second). */
++const LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 } as const;
++const SLID = { most: 0.45, on: +(process.env.K_SON ?? 1), back: +(process.env.K_SBACK ?? 1.5) } as const;
++
++/** Lays a hand on its thigh, `w` of the way: on the cloth as it lies there now. */
++const restArm = (s: Side, shown: Shown, w: number, size: number, dt: number): void => {
++  const { rig, side } = s;
++  const first = shown.fresh || w < 0.05;
++  let [lift, slid, down] = [shown.lift[side], process.env.K_SLID ? shown.slid[side] : 0, 0];
++  for (let k = first ? FIRST_STEPS : 1; k > 0; k--) {
++    const at = onThigh(rig, side, lift, null, slid);
++    down = at.at;
++    let [up, on] = [-Infinity, -Infinity];
++    for (const spot of s.hand) {
++      const p = spotOnThigh(at, side, spot, size);
++      const lacks = lackAt(s, p.x, p.y, p.z, HAND_THICK + +(process.env.K_ON2 ?? 0)) / size;
++      way.set(away[0]!, away[1]!, away[2]!).normalize();
++      const [u, a] = [Vector3.Dot(way, at.up), Vector3.Dot(way, at.along)];
++      if (u > 0) up = Math.max(up, lacks / Math.max(0.5, u));
++      else if (a > 0.3) on = Math.max(on, lacks / a);
++    }
++    if (up > -Infinity) lift = Math.min(LIFT.most, Math.max(LIFT.least, lift + up));
++    if (process.env.K_SLID) slid = Math.min(SLID.most, Math.max(0, on > -Infinity ? at.at + on : 0));
++  }
++  shown.lift[side] = first ? lift : follow(shown.lift[side], lift, dt * LIFT.up, dt * LIFT.down);
++  shown.slid[side] = first ? down : follow(shown.slid[side], down, dt * SLID.on, dt * SLID.back);
++  const to = reachThigh(rig, side, onThigh(rig, side, shown.lift[side], shown.slid[side]));
++  const [arm, fore, hand] = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
++  [arm, fore, hand].forEach((n, i) => setTurn(n, Quaternion.SlerpToRef(readTurn(n, turn), to[i]!, w, turn)));
++};
++
+ /** How far each arm is no weapon's, no one's and no ladder's. */
+ const freeOf = (rig: CharacterRig, side: 0 | 1): number => {
+   if (rig.handsBusy || rig.doing?.includes("carry_box") || rig.swing || rig.roll !== null || rig.ladderOut || (side === 0 && rig.leftHold)) return 0;
+@@ -298,13 +339,16 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
    const fastest = speed > STANDING ? FASTEST_MOVING : FASTEST;
    const still = Math.max(0, 1 - speed / STANDING);
    let shown = states.get(rig);
 -  if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], still, fresh: true }));
-+  if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], still, hung: [0, 0], fresh: true }));
++  if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], still, hung: [0, 0], lift: [LIFT.least, LIFT.least], slid: [0, 0], fresh: true }));
    shown.still = follow(shown.still, still, dt * SETTLES, dt * SETTLES);
    for (const side of [0, 1] as const) {
      shown.free[side] += (freeOf(rig, side) - shown.free[side]) * Math.min(1, dt * EASE);
+     const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), off, pad, fastest, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
+-    const hung = hangArm(s, shown, shown.free[side], speed, dt);
+-    clearArm(s, shown, shown.free[side], hung, dt);
++    const rests = rig.onThighs[side] * shown.free[side];
++    const free = shown.free[side] - rests;
++    const hung = hangArm(s, shown, free, speed, dt);
++    clearArm(s, shown, free, hung, dt);
++    if (rests > 0) restArm(s, shown, rests, size, dt);
+   }
+   shown.fresh = false;
+ };
+diff --git a/packages/engine/src/renderer/character-activities.ts b/packages/engine/src/renderer/character-activities.ts
+index e3dc53f71..352eef455 100644
+--- a/packages/engine/src/renderer/character-activities.ts
++++ b/packages/engine/src/renderer/character-activities.ts
+@@ -161,6 +161,8 @@ export class CharacterActivities {
+     // The activity's Mixamo clip over its pose (ADR-0090), as it blends in from the walk or the one before.
+     if (showing) layClips(rig, b, w, own, d.stride);
+     if (showing) holdThings(rig, b, w);
++    const seat = showing ? own * seatedShare(b) : d.down.activity !== null && isSeated(d.down.activity) ? arms : 0;
++    for (const side of [0, 1] as const) rig.onThighs[side] = Math.max(rig.onThighs[side], seat);
+     rig.doing = showing ? doingOf(d.blend) : [];
+     if (!showing && arms <= 0) {
+       // A frame that moves no time (a frozen game on the simulation's clock, ADR-0128) cannot have blended it out: a new one waits to blend in.
+@@ -230,6 +232,12 @@ const layClips = (rig: CharacterRig, b: ActivityBlend, w: number, arms: number,
+   if (cross < 1 && isCarry(b.from)) layCarryClip(rig, b.from, b.fromTime, w * (1 - cross), stride);
+ };
+ 
++/** How much of the blend's arms is a seated activity's. */
++const seatedShare = (b: ActivityBlend): number => {
++  const cross = smoothstep(b.cross);
++  return (b.current !== null && isSeated(b.current) ? cross : 0) + (b.from !== null && isSeated(b.from) ? 1 - cross : 0);
++};
++
+ /** The hands close on the things of the blend's activities (`PROP_FIST`); one on a weapon or its fore-end keeps that. */
+ const holdThings = (rig: CharacterRig, b: ActivityBlend, w: number): void => {
+   const cross = smoothstep(b.cross);
+diff --git a/packages/engine/src/renderer/character-builds.ts b/packages/engine/src/renderer/character-builds.ts
+index 804040309..07d1a2ae9 100644
+--- a/packages/engine/src/renderer/character-builds.ts
++++ b/packages/engine/src/renderer/character-builds.ts
+@@ -89,6 +89,7 @@ const finish = (
+     ladderOut: null,
+     cover: null,
+     airBlend: 0,
++    onThighs: [0, 0],
+     landing: 0,
+     climbBlend: 0,
+     climbPhase: 0,
+diff --git a/packages/engine/src/renderer/character-rig.ts b/packages/engine/src/renderer/character-rig.ts
+index 8f4ae537b..76b95c12a 100644
+--- a/packages/engine/src/renderer/character-rig.ts
++++ b/packages/engine/src/renderer/character-rig.ts
+@@ -29,6 +29,8 @@ export interface CharacterRig {
+   reach: ArmReach | null;
+   /** The dressed model's hip joints over its feet (m), where they differ from the rig's own; unset: the rig's. */
+   hips?: number;
++  /** How far each hand rests on its thigh this frame, left and right (0..1, `hands-on-thighs.ts`). */
++  readonly onThighs: [number, number];
+   /** The dressed model's head bone over its feet (m), where it differs from the rig's own; unset: the rig's. */
+   headY?: number;
+   /** What the fingers do, shown by an imported model (`finger-pose.ts`). */
 diff --git a/packages/engine/src/renderer/clips/body-pose.ts b/packages/engine/src/renderer/clips/body-pose.ts
-index d1f176651..4a4b49fd8 100644
+index d1f176651..7719d0262 100644
 --- a/packages/engine/src/renderer/clips/body-pose.ts
 +++ b/packages/engine/src/renderer/clips/body-pose.ts
-@@ -177,7 +177,9 @@ const poseIdle = (rig: CharacterRig, s: BodyState, target: number, dt: number, l
+@@ -177,10 +177,22 @@ const poseIdle = (rig: CharacterRig, s: BodyState, target: number, dt: number, l
    const h = rig.hurt ?? 0;
    if (h > 1e-3) {
      const hurt = hurtIdleOf(rig);
 -    const hurtAt = sampleBody(hurt, rig.time + s.offset * hurt.cycle, true);
 +    const hurtAt0 = sampleBody(hurt, rig.time + s.offset * hurt.cycle, true);
-+    const K = process.env.K_ARMS; const calm0 = sampleBody(BODY_CLIPS.idleHurt, rig.time + s.offset * 9.333, true).arms;
++    const K = process.env.K_ARMS; const calmF = sampleBody(BODY_CLIPS.idleHurt, rig.time + s.offset * 9.333, true);
++    const D = new Quaternion(); const ups = [calmF, hurtAt0].map((x) => Vector3.Up().applyRotationQuaternion(Quaternion.Inverse(x.chest)).normalize());
++    Quaternion.FromUnitVectorsToRef(ups[0]!, ups[1]!, D);
++    const part = Quaternion.Slerp(Quaternion.Identity(), D, +(process.env.K_PLUMB ?? 1));
++    const calm0 = calmF.arms.flatMap((_, i, all) => (i % 3 ? [] : new Vector3(all[i]!, all[i + 1]!, all[i + 2]!).applyRotationQuaternion(part).asArray()));
 +    const hurtAt = K && hurt !== BODY_CLIPS.idleHurt ? { ...hurtAt0, arms: K === "both" ? calm0 : hurtAt0.arms.map((v, i) => (i < 9 ? calm0[i]! : v)) } : hurtAt0;
      // In a fight stance only as much of the lean as on the move: the wound's turn and stoop took the chest and the eyes off the opponent.
      const f = { ...hurtAt, chest: Quaternion.Slerp(hurtAt.chest, bendOf(hurtAt.chest, HURT_MOVE_LEAN), stance), head: Quaternion.Slerp(hurtAt.head, Quaternion.Identity(), stance) };
      x = x * (1 - h) + layPose(rig, f, w * h, freeArms(rig), true, { armsOut });
++    if (process.env.K_BRACE) {
++      const up = Vector3.Up().applyRotationQuaternionInPlace(hurtAt.chest).y;
++      const [a, b] = process.env.K_BRACE.split(",").map(Number) as [number, number];
++      const c = Math.max(0, Math.min(1, ((Math.acos(Math.min(1, up)) * 57.3) - a) / (b - a)));
++      freeArms(rig).forEach((k, i) => (rig.onThighs[i as 0 | 1] = w * h * (1 - stance) * k * c * c * (3 - 2 * c)));
++    }
+   }
+   if (turn) x += layPose(rig, turn.frame, turn.w, freeArms(rig), true, { armsOut });
+   // Aiming, the torso stays as the arms were aimed over it (`animateRig`): the idle's sway, the
+@@ -345,6 +357,7 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number,
+   for (const h of [rig.wristL, rig.wristR]) if (!h.rotationQuaternion) h.rotation.setAll(0);
+   // Dying, the death fall has the body: nothing of the clips stays on it.
+   const alive = rig.dying === null;
++  rig.onThighs[0] = rig.onThighs[1] = 0;
+   if (!alive) {
+     s.idle = 0;
+     s.move = 0;
