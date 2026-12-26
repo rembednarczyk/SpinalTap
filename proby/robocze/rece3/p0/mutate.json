@@ -1,0 +1,189 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/rece3/p0.json",
+ "ref": "HEAD",
+ "sha": "99a37d9fe1d6451fcdbed729765c6da3c2f285f2",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "SETTLES 1",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 55,
+    "failedFiles": [
+     "packages/engine/test/arm-body.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-body.test.ts > a hanging arm goes back from before a wide skirt's hip as the walk begins, by the speed, both of them: AssertionError: expected 0.1926136583368275 to be greater than 0.45"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 72,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-body.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "name": "SETTLES 30",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 55,
+    "failedFiles": [
+     "packages/engine/test/arm-body.test.ts",
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-body.test.ts > a hanging arm goes back from before a wide skirt's hip as the walk begins, by the speed, both of them: AssertionError: expected 0.9286937756179549 to be less than 0.75",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) seki setting off: no hand jumps back from before the hip, and it is there again when she stands: AssertionError: expected 0.07397714707224878 to be less than 0.03",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) hana setting off: no hand jumps back from before the hip, and it is there again when she stands: AssertionError: expected 0.07136777348526713 to be less than 0.03"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 75,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-body.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "name": "FLARE 0,6",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 127,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 171,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-rest.test.ts",
+    "packages/engine/test/arm-poses.test.ts"
+   ]
+  },
+  {
+   "name": "SHARE 20",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 127,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts",
+     "packages/engine/test/arm-rest.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) tetsu at 1.4 m/s, hurt 1: no wrist goes over 0.075 m in a frame: AssertionError: expected 0.1143628295689728 to be less than 0.075",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) hana at 1.4 m/s, hurt 1: no wrist goes over 0.06 m in a frame: AssertionError: expected 0.2503447353671758 to be less than 0.06",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) hana at 3.5 m/s, hurt 0: no wrist goes over 0.075 m in a frame: AssertionError: expected 0.08713813036243451 to be less than 0.075"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 154,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "name": "FASTEST 6",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 127,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts",
+     "packages/engine/test/arm-rest.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) tetsu at 1.4 m/s, hurt 1: no wrist goes over 0.075 m in a frame: AssertionError: expected 0.12120321124337814 to be less than 0.075",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) hana at 1.4 m/s, hurt 1: no wrist goes over 0.06 m in a frame: AssertionError: expected 0.10676482060332992 to be less than 0.06",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) hana at 3.5 m/s, hurt 0: no wrist goes over 0.075 m in a frame: AssertionError: expected 0.0947786171622756 to be less than 0.075"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 176,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "name": "HUNG 12",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/engine/test/arm-flung.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-flung.test.ts > arms flung out mei taking off: the arms are open within four frames, by [54.5,12.5] and then [73,19] degrees, and no wrist jumps (G-2093): AssertionError: expected 64.34729862284883 to be greater than 73",
+     "packages/engine/test/arm-flung.test.ts > arms flung out kaito taking off: the arms are open within four frames, by [48.4,3.7] and then [68,11] degrees, and no wrist jumps (G-2093): AssertionError: expected 64.90212122536316 to be greater than 68"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 58,
+   "tests": [
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "name": "freeOf bez: przewrót",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/engine/test/arm-flung.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-flung.test.ts > arms at work a roll: they are left as they are: AssertionError: left: expected 0.054245335767653155 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 55,
+   "tests": [
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}
