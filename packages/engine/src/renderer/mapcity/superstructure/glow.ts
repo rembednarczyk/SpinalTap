@@ -1,4 +1,4 @@
-import { type PaneCode, paneMeta } from "../../../npr/toon-panes";
+import { PANE_STEP, type PaneCode, paneMeta } from "../../../npr/toon-panes";
 import { COLD, DARK, LAMPS, rgb } from "./colors";
 import { type Paint, type Pt, type Rgb, type SuperFrame, normalOf, scale, steps } from "./frame";
 
@@ -48,10 +48,12 @@ const glass = (fr: SuperFrame, pts: readonly Pt[], light: Light | null, look: Pa
   const mid = (x0 + x1) / 2;
   const foot = look.of?.v0 ?? Math.min(...pts.map((p) => p[1]));
   const ends = (look.between ?? []).map((e) => e * (Math.abs(across[0]) > 0.5 ? across[0] : across[2]));
+  // Without a hall as far to either side, in the whole steps it is told in.
+  const alone = Math.round(((x1 - x0) / 2 + PAST) / PANE_STEP.side) * PANE_STEP.side;
   const { meta, alpha } = paneMeta({
     half: (x1 - x0) / 2, high: y1 - y0, shape: look.shape ?? "rect", room: look.room ?? "home", lit: light !== null, seed: look.seed ?? 0,
     bars: look.bars ?? 0, transom: look.transom ?? false, rail: look.rail ?? false, behind: look.behind ?? 0,
-    left: ends.length ? mid - Math.min(...ends) : (x1 - x0) / 2 + PAST, right: ends.length ? Math.max(...ends) - mid : (x1 - x0) / 2 + PAST,
+    left: ends.length ? mid - Math.min(...ends) : alone, right: ends.length ? Math.max(...ends) - mid : alone,
     under: look.floor === undefined ? SILL : foot - look.floor,
   });
   const { color, strength } = light ?? OUT;

@@ -55,7 +55,10 @@ export const paneMeta = (p: PaneCode): { readonly meta: readonly [number, number
   const deep = step(p.under, GREEN_STEP.under, 255);
   const more = green ? deep >> 4 : (p.bars ?? 0) + (p.transom ? 4 : 0) + (p.rail ? 8 : 0);
   const code = (green ? step(p.right, GREEN_STEP.side, 31) : p.seed & 31) + (p.lit ? 32 : 0) + PANE_ROOM[p.room] * 64 + PANE_SHAPE[p.shape] * 512 + more * 2048;
-  const room = step(p.left, PANE_STEP.side, 63) * 1024 + (green ? step(p.behind ?? 0, GREEN_STEP.behind, 63) : step(p.right, PANE_STEP.side, 63)) * 16 + (green ? deep & 15 : step(p.under, PANE_STEP.under, 15));
+  const left = step(p.left, PANE_STEP.side, 63);
+  // All panes of a hall tell one width of it, or its lamps would hang at another step behind each: the right end is what the left one leaves of it. The hair's breadth less keeps a width on a half step to one side.
+  const right = step(step(p.left + p.right - 1e-6, PANE_STEP.side, 126) - left, 1, 63);
+  const room = left * 1024 + (green ? step(p.behind ?? 0, GREEN_STEP.behind, 63) : right) * 16 + (green ? deep & 15 : step(p.under, PANE_STEP.under, 15));
   return { meta: [size, PANE_MARK + code * 64], alpha: room / 262144 };
 };
 
@@ -137,7 +140,7 @@ float plated(vec2 q, float dist) {
   return mix(1.0, tone, clear(0.4 / px)) * (1.0 - 0.6 * seam + 0.35 * lit + 0.4 * stud);
 }
 
-/** Its lamps' step in a row over a width: whole steps of about \`about\`, so none is nearer to an end wall than half of one. */
+/** The step of lamps in a row over a width: whole steps of about \`about\`. A hall's hang in the middle of theirs, a greenhouse's a quarter in, behind the middle of a pane. */
 float lampStep(float wide, float about) {
   return wide / max(floor(wide / about + 0.5), 1.0);
 }

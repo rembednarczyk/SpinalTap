@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { GREEN_STEP, PANE_MARK, PANE_ROOM, PANE_STEP, SUPER_MARK } from "../src/npr/toon-panes";
+import { GREEN_STEP, PANES, PANES_GLSL, PANE_LOOK, PANE_MARK, PANE_ROOM, PANE_STEP, SUPER_MARK } from "../src/npr/toon-panes";
+import { ROOMS_GLSL } from "../src/npr/toon-rooms";
+import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 import { DRESS_FLAG } from "../src/renderer/mesh-sink";
 import { AMBER, CREAM, HONEY, LAMPS, LAMP_COLD, LAMP_WARM, type SuperType, lighter, superColors } from "../src/renderer/mapcity/superstructure/colors";
-import { type FaceOptions, type Paint, type Pt, type Rgb, type SuperFrame, normalOf, superSite } from "../src/renderer/mapcity/superstructure/frame";
+import { type FaceOptions, type Paint, type Pt, type Rgb, type SuperFrame, normalOf, superFront, superSite } from "../src/renderer/mapcity/superstructure/frame";
 import { LAMP_SEED, MAP_SIGN_KIND } from "../src/renderer/mapcity/sign-plan";
 import { akwedukt } from "../src/renderer/mapcity/superstructure/types/akwedukt";
 import { arkada } from "../src/renderer/mapcity/superstructure/types/arkada";
@@ -10,6 +12,7 @@ import { wodociag } from "../src/renderer/mapcity/superstructure/types/wodociag"
 import { jarzmo } from "../src/renderer/mapcity/superstructure/types/jarzmo";
 import { kapsuly } from "../src/renderer/mapcity/superstructure/types/kapsuly";
 import { warsztat } from "../src/renderer/mapcity/superstructure/types/warsztat";
+import { functionText, glslProgram } from "./glsl-functions";
 import { built, houses } from "./superstructure-kinds";
 import { drawn } from "./superstructure-load";
 
@@ -247,6 +250,9 @@ describe("the light of the superstructures of 2077", () => {
   });
 });
 
+/** The panes' shader, for what it makes of what they are told. */
+const glsl = glslProgram(["float hash(", "float vnoise(", "float gridLine("].map((x) => functionText(TOON_FRAGMENT, x)).join("\n") + ROOMS_GLSL + PANES_GLSL, [PANES]);
+
 describe("the rooms the panes are told", () => {
   /** Where a pane's room ends along `k` (0 the front, 2 a side's way in), and its floor. */
   const walls = (f: Face, k: 0 | 2) => {
@@ -395,6 +401,37 @@ describe("the rooms the panes are told", () => {
     const most = strip[0]!.pts.map((p, i) => ({ y: p[1], c: strip[0]!.colors[i]! })).sort((a, b) => b.y - a.y);
     for (const { c } of most.slice(0, 2)) near(c, HONEY, 0.18);
     for (const { c } of most.slice(2)) expect(sum(c)).toBe(0);
+  });
+
+  it("hang one row of lamps behind all the panes of a hall: as many through each, each in one place of the wall, on all nine houses", () => {
+    let halls = 0;
+    for (const h of houses()) {
+      const own = faces(h.d.type, superSite(h.f)!.length, (fr, m) => h.d.draw(fr, m, h.f.b.rise!, superFront(h.f)!.bay));
+      const byHall = new Map<string, { n: number; at: readonly number[] }[]>();
+      // Two halls of one kind begin at walls metres apart.
+      const ends: number[] = [];
+      for (const f of panesOf(own.solid)) {
+        const t = told(f);
+        if (t.room < PANE_ROOM.bar || t.room > PANE_ROOM.goods || Math.abs(f.pts[0]![0] - f.pts[1]![0]) < 1e-6) continue;
+        const { a } = walls(f, 0);
+        const wide = t.left + t.right;
+        const each = glsl.call("lampStep", [wide, PANE_LOOK.hung]).value as number;
+        const n = Math.round(wide / each);
+        if (!ends.some((e) => Math.abs(e - a) < 0.5)) ends.push(a);
+        const key = `${t.room} ${t.seed} ${ends.findIndex((e) => Math.abs(e - a) < 0.5)}`;
+        byHall.set(key, [...(byHall.get(key) ?? []), { n, at: Array.from({ length: n }, (_, i) => a + (i + 0.5) * each) }]);
+      }
+      for (const [key, panes] of byHall) {
+        if (panes.length < 2) continue;
+        halls++;
+        expect(new Set(panes.map((p) => p.n)).size, `${h.d.id} ${key}`).toBe(1);
+        for (let i = 0; i < panes[0]!.n; i++) {
+          const at = panes.map((p) => p.at[i]!);
+          expect(Math.max(...at) - Math.min(...at), `${h.d.id} ${key} ${i}`).toBeLessThanOrEqual(0.2 + 1e-6);
+        }
+      }
+    }
+    expect(halls).toBeGreaterThan(2);
   });
 
   it("are one bar behind an arcade's arches", () => {
