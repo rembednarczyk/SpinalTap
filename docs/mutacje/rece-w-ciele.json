@@ -167,7 +167,7 @@
    "tekst": "if (!skirted && !leg.high) return best;",
    "zamiana": "if (!skirted) return best;",
    "testy": [
-    "packages/engine/test/arm-poses.test.ts"
+    "packages/engine/test/arm-rest.test.ts"
    ]
   },
   {

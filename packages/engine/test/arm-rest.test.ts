@@ -84,6 +84,17 @@ describe("hurt, standing, the whole of its clip", () => {
     scene.leave(d);
   });
 
+  // The thigh comes up under the hand higher than the table of the standing body knows: 13 and 18 mm in it without the thigh itself.
+  it("tetsu: hurt, turning about, the hands stay off the thigh that comes up", async () => {
+    const d = await scene.dressed("tetsu");
+    const turning: Doing = { ...HURT, spin: 2.5 };
+    scene.go(d, {}, 40);
+    scene.go(d, turning, 60);
+    const { hand, into } = scene.watch(d, turning, 40, 2);
+    for (const side of [0, 1] as const) expect(hand[side], into[side]).toBeLessThan(HAND);
+    scene.leave(d);
+  });
+
   // The skirt rises under the hand and falls away again: a hand that drops after it at once ends 26 mm inside.
   it("hana: hurt, sitting down, the hand stays on the skirt", async () => {
     const d = await scene.dressed("hana");
