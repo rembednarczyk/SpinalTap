@@ -1,4 +1,5 @@
 import { DUSK_MIST_GLSL, DUSK_NEON_GLSL } from "../../npr/dusk-look";
+import { PAINT_MARK } from "../../npr/paint-look";
 import { BODY_GLOW } from "./skyline-bodies";
 import { TRAFFIC, TRAFFIC_GLSL } from "./skyline-life";
 
@@ -176,5 +177,9 @@ ${DUSK_MIST_GLSL}  float mist = vSeed < -0.5 ? 0.0 : mistOver(vLocal.y, vTop) * 
   col = mix(col, fogColor * 1.15, fog) + glow * (1.0 - 0.6 * fog);
 #endif
   gl_FragColor = vec4(col, 1.0);
+#ifdef PAINTED_INK
+  // The brush goes lightly over the towers, or it would put their windows out (ADR-0143 P1d-1).
+  gl_FragColor.a = ${PAINT_MARK.thin.toFixed(5)};
+#endif
 }
 `;

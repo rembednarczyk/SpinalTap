@@ -158,7 +158,12 @@ export const wallMeta = (storey: number, bay: number, style: number, seed: numbe
 ];
 /** The storey (m) a wall's uv2.x carries, its surface's steps taken off, as `facadeDecode` reads it back. */
 export const metaStorey = (x: number): number => (Math.floor(x + 0.0005) - DETAIL_STEP * Math.floor((x + 0.0005) / DETAIL_STEP)) / 10;
+/** uv2 of a trim: the frame of a window, a cornice, a plinth, an ornament. The painted look leaves it calm (`wall-paint.ts`). */
 export const trimMeta = (seed: number): Uv => [0, seedBin(seed)];
+/** Where in the seed's bin a wall without windows has it, the others in its middle: the same seed to all but the painted look, which tells such a wall from a trim by it. */
+export const PLAIN_WALL = 0.8;
+/** uv2 of a wall without windows that is no trim: an attic, a gable, a passage's lining, a tower. */
+export const plainMeta = (seed: number): Uv => [0, seedBin(seed) + (PLAIN_WALL - 0.5) / 256];
 /** uv2 of a roof: x = 128 × its surface (`ROOF_DETAIL`), y = the roof style + seed. */
 export const roofMeta = (seed: number, detail = 0): Uv => [DETAIL_STEP * detail, ROOF_STYLE + seedBin(seed)];
 
@@ -242,7 +247,10 @@ export const facadeFrame = (b: MapBuilding, neighbour: NeighbourAt, near: Neighb
 };
 
 /** uv2 of the walls of this frame (the window style with the shop bit). */
-export const frameWallMeta = (f: FacadeFrame, w: Wall): Uv => wallMeta(f.storey, w.bay, f.style.window + (f.style.shopfront ? SHOPFRONT_BIT : 0), f.style.seed, WALL_DETAIL[f.style.wallDetail]);
+export const frameWallMeta = (f: FacadeFrame, w: Wall): Uv => {
+  const [x, y] = wallMeta(f.storey, w.bay, f.style.window + (f.style.shopfront ? SHOPFRONT_BIT : 0), f.style.seed, WALL_DETAIL[f.style.wallDetail]);
+  return [x, w.bay > 0 ? y : y + (PLAIN_WALL - 0.5) / 256];
+};
 
 /** uv2 of this frame's roof surfaces. */
 export const frameRoofMeta = (f: FacadeFrame): Uv => roofMeta(f.style.seed, ROOF_DETAIL[f.style.roofDetail]);
