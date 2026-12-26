@@ -1,6 +1,9 @@
-import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
-import { decodeSpec, encodeSpec, joinParts, machinesFor, MACHINES_DEFAULT, partOf, PER_MACHINE_MIN, repoOf, type Part } from "../src/ci.ts";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { BRANCH, decodeSpec, encodeSpec, joinParts, machinesFor, MACHINES_DEFAULT, partOf, PER_MACHINE_MIN, repoOf, sendCommit, type Part } from "../src/ci.ts";
+import { git } from "../src/copies.ts";
 import { agrees, outcomeOf, type MutationRow } from "../src/outcome.ts";
 import { inOrder, keptRow, withoutKept, type Earlier } from "../src/since.ts";
 import { keyOf, parseSpec, type Mutation, type Spec } from "../src/spec.ts";
@@ -50,6 +53,38 @@ describe("the mutations on GitHub's machines", () => {
     // An input inside a script's text would run as code.
     const scripts = yml.split("\n").filter((l) => /\$\{\{.*inputs\./.test(l)).map((l) => l.trim().split(":")[0]);
     expect(scripts).toEqual(["run-name", "czesc", "ref", "LISTA", "CZESCI"]);
+  });
+});
+
+describe("the commit on its way to the machines", () => {
+  const scratch = mkdtempSync(join(tmpdir(), "seki-mutacje-"));
+  afterAll(() => rmSync(scratch, { recursive: true, force: true }));
+
+  it("adds each commit to the one branch by a fast-forward, also one that shares no line with the last", () => {
+    const [far, root] = [join(scratch, "far.git"), join(scratch, "root")];
+    git(scratch, "init", "-q", "--bare", far);
+    git(far, "config", "receive.denyNonFastForwards", "true");
+    git(far, "config", "receive.denyDeletes", "true");
+    git(scratch, "init", "-q", root);
+    git(root, "config", "user.email", "t@example.com");
+    git(root, "config", "user.name", "t");
+    git(root, "remote", "add", "origin", far);
+    const commit = (text: string): string => {
+      writeFileSync(join(root, "a.txt"), text);
+      git(root, "add", "-A");
+      git(root, "commit", "-q", "-m", text);
+      return git(root, "rev-parse", "HEAD").trim();
+    };
+    const base = commit("base");
+    const one = commit("one");
+    git(root, "checkout", "-q", "--detach", base);
+    const two = commit("two");
+    for (const sha of [one, two, one]) sendCommit(root, sha);
+    expect(git(far, "for-each-ref", "--format=%(refname:short)").trim()).toBe(BRANCH);
+    expect(git(far, "log", "--format=%H", BRANCH).split("\n")).toEqual(expect.arrayContaining([base, one, two]));
+    expect(git(far, "rev-parse", `${BRANCH}^@`).trim().split("\n")).toEqual([one, two]); // the third call had nothing to add
+    expect(git(far, "show", `${BRANCH}:a.txt`)).toBe("two");
+    expect(git(root, "status", "--porcelain")).toBe("");
   });
 });
 
