@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GREEN_STEP, PANE_MARK, PANE_ROOM, PANE_STEP, SUPER_MARK } from "../src/npr/toon-panes";
 import { DRESS_FLAG } from "../src/renderer/mesh-sink";
-import { LAMPS, type SuperType, lighter, superColors } from "../src/renderer/mapcity/superstructure/colors";
+import { AMBER, CREAM, HONEY, LAMPS, LAMP_COLD, LAMP_WARM, type SuperType, lighter, superColors } from "../src/renderer/mapcity/superstructure/colors";
 import { type FaceOptions, type Paint, type Pt, type Rgb, type SuperFrame, normalOf, superSite } from "../src/renderer/mapcity/superstructure/frame";
 import { LAMP_SEED, MAP_SIGN_KIND } from "../src/renderer/mapcity/sign-plan";
 import { akwedukt } from "../src/renderer/mapcity/superstructure/types/akwedukt";
@@ -122,6 +122,8 @@ describe("the light of the superstructures of 2077", () => {
   it("tells the light of lamps and lit windows from a tube's, for it stays warm where a tube turns to its district's neon", () => {
     const hue = (c: readonly number[]): readonly number[] => c.map((x) => x / Math.max(...c));
     const isLamp = (c: readonly number[]): boolean => LAMPS.some((l) => hue(l).every((x, k) => Math.abs(x - hue(c)[k]!) < 1e-3));
+    // The rooms' three and the lamps' two; the cold one under Jarzmo's yoke turned violet with its district's tubes.
+    expect(LAMPS).toEqual([CREAM, HONEY, AMBER, LAMP_COLD, LAMP_WARM]);
     const count = { lamp: 0, tube: 0 };
     for (const h of houses()) {
       const { colors, uvs2 } = built(h, "full").signs;
