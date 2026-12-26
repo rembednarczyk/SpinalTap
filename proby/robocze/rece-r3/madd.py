@@ -4,17 +4,17 @@ m=json.load(open(P)); R='packages/engine/src/renderer/'
 A,B,C=R+'arm-clear.ts',R+'arm-room.ts',R+'character-animation.ts'
 J=['packages/engine/test/arm-jog.test.ts']; Q=['packages/engine/test/arm-rest.test.ts']
 for x in m['mutacje']:
-    for a,b in [('folds: foldsOf(side), off, pad,','* bad * limp, off, pad,'),]:
+    for a,b in [('folds: foldsOf(side), off, pad,','* room.flare, off, pad,'),]:
         if x['tekst']=='build, down, ahead, folds: foldsOf(side), off, pad,':
-            x['zamiana']=x['zamiana'].replace('build, down, ahead, folds: foldsOf(side), ','* bad * limp, '); x['tekst']='* bad * limp, off, pad,'
+            x['zamiana']=x['zamiana'].replace('build, down, ahead, folds: foldsOf(side), ','* bad * limp, '); x['tekst']='* room.flare, off, pad,'
 new=[]
 def add(n,f,t,z,ts=J): new.append(dict(nazwa=n,plik=f,tekst=t,zamiana=z,testy=ts))
-L='opens: 3, closes: 8, out: 0.05, folds: 0.5, skirt: 0.01'
-for n,z in [('LIMPS.opens 1','opens: 1, closes: 8, out: 0.05, folds: 0.5, skirt: 0.01'),('LIMPS.opens 9','opens: 9, closes: 8, out: 0.05, folds: 0.5, skirt: 0.01'),
- ('LIMPS.closes 1','opens: 3, closes: 1, out: 0.05, folds: 0.5, skirt: 0.01'),('LIMPS.closes 24','opens: 3, closes: 24, out: 0.05, folds: 0.5, skirt: 0.01'),
- ('LIMPS.out 0','opens: 3, closes: 8, out: 0, folds: 0.5, skirt: 0.01'),('LIMPS.out 0,15','opens: 3, closes: 8, out: 0.15, folds: 0.5, skirt: 0.01'),
- ('LIMPS.folds 0','opens: 3, closes: 8, out: 0.05, folds: 0, skirt: 0.01'),('LIMPS.folds 1','opens: 3, closes: 8, out: 0.05, folds: 1, skirt: 0.01'),
- ('LIMPS.skirt 0','opens: 3, closes: 8, out: 0.05, folds: 0.5, skirt: 0'),('LIMPS.skirt 0,03','opens: 3, closes: 8, out: 0.05, folds: 0.5, skirt: 0.03')]: add(n,A,L,z)
+L='opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01'
+for n,z in [('LIMPS.opens 1','opens: 1, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01'),('LIMPS.opens 9','opens: 9, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01'),
+ ('LIMPS.closes 1','opens: 3, closes: 1, out: 0.1, folds: 0.5, skirt: 0.01'),('LIMPS.closes 24','opens: 3, closes: 24, out: 0.1, folds: 0.5, skirt: 0.01'),
+ ('LIMPS.out 0','opens: 3, closes: 8, out: 0, folds: 0.5, skirt: 0.01'),('LIMPS.out 0,3','opens: 3, closes: 8, out: 0.3, folds: 0.5, skirt: 0.01'),
+ ('LIMPS.folds 0','opens: 3, closes: 8, out: 0.1, folds: 0, skirt: 0.01'),('LIMPS.folds 1','opens: 3, closes: 8, out: 0.1, folds: 1, skirt: 0.01'),
+ ('LIMPS.skirt 0','opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0'),('LIMPS.skirt 0,03','opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0.03')]: add(n,A,L,z)
 add('ranny idzie: zapas chodu zostaje',A,'(1 - Math.max(limp, jog * (1 - hurt)))','(1 - jog * (1 - hurt))')
 add('ranny biegnie: ręce chodzą jak w chodzie',A,'hurt * (1 - shown.still) * (1 - jog);','hurt * (1 - shown.still);')
 add('ranny biegnie: zapas jak u biegnącego',A,'ROOM.jog * jog * (1 - hurt)','ROOM.jog * jog')

@@ -1,8 +1,9 @@
-Farba i kolor z wizji „Pełna moc”: miasto wygląda jak malowane, a kreska, napisy, broń i postacie zostają ostre. Całość jest za `?look=farba` i w `?look=full`. Bez parametru gra się nie zmienia.
+Farba i kolor z wizji „Pełna moc”: miasto wygląda jak malowane, a kreska, napisy, broń i postacie zostają ostre. Całość jest za `?look=farba` albo `?look=full,farba`. Samo `?look=full` farby nie włącza (decyzja użytkownika z 26.12: rozstrzygnie o niej, gdy pełna moc będzie cała). Bez parametru gra się nie zmienia.
 
 ## Co widać
 - **Ściany:** kolor kamienicy w plamach, fioletowe zacieki, pociągnięcia pędzla w barwie i na brzegach światła, jak w wizji. Wzory są związane ze światem, więc nie pływają po ekranie. Im ciemniej, tym mocniej widać pędzel. Dom ceglasty albo brązowy ma jeden kolor w jaśniejszych i ciemniejszych plamach, a cień szarego domu idzie w śliwkę, granat i rdzę.
 - **Opaski okien i gzymsy:** spokojne, bez pociągnięć, pędzel ich nie zamazuje. Jasny stiuk to P3a-3.
+- **Ściany bez okien:** attyki, szczyty, przejścia bramne, zabytki (Brama Krakowska, zamek, katedra) i nadbudowy 2077 mają ten sam malunek co domy.
 - **Dzień:** słabsze zacieki, głębsze plamy. Pas za szyldami jest bez malunku, a plamy koloru gasną wokół tablic.
 - **Dachy i dalekie domy:** miękkie plamy, na dalekich domach także w mgle przed nimi.
 - **Ziemia i rolety:** same lekkie pociągnięcia. Bruk gaśnie stopniowo, a dalej zostaje co ósmy rząd jako przerywana fuga.
@@ -13,6 +14,7 @@ Farba i kolor z wizji „Pełna moc”: miasto wygląda jak malowane, a kreska, 
 ## Jak to działa
 - `npr/paint-look.ts` (filtr Kuwahary) i `npr/film-curve.ts` (kolor): liczby z `docs/plany/karta-wizji.md` i `post.js` próby.
 - `npr/wall-paint.ts`: malunek ściany i jej cień według karty i kodu próby (`gl.js`), jedna tekstura 256² liczona przy starcie, wspólna dla ścian i ziemi.
+- `PLAIN_WALL` w `mapcity/facade-frame.ts`: ściana bez okien i listwa mają ten sam kod elewacji, więc rozróżnia je miejsce nasionka w jego przedziale. Czyta to tylko farba, reszta shaderów widzi to samo nasionko.
 - `npr/paint-pass.ts`: jeden przebieg całego ekranu, pierwszy w łańcuchu, przed cieniem styku i kreską. Odbicia mokrej ulicy (P1c) wchodzą przed farbę.
 - Materiały zapisują w alfie sceny, co farba omija. `keepMarks` pilnuje, żeby rzeczy przezroczyste tego nie nadpisywały.
 
@@ -37,11 +39,13 @@ Winiety i kontrastu z `Grading` nie wyłączałem, bo nie działają na shadery 
 | rozrzut odcienia R/G ściany, cel 0,08 | Kowalska noc 0,014–0,034 → 0,019–0,041, dzień 0,005–0,026 → 0,018–0,041; dom nad Setką w dzień 0,016 → 0,009 i 0,044 → 0,021 (przed dodatkową rundą 0,10–0,23) |
 | to samo nad Setką nocą | 0,059 → 0,060, a w plamie światła dwóch witryn 0,080 → 0,244 (przed rundą 0,404): **nad celem**, żółte i różowe światło ma na farbie ostre brzegi |
 | prawa opaska okna kliniki | zmienność jasności 0,041 → 0,047 przy murze 0,287, jasność 0,163 → 0,184 |
-| zmienność jasności dachów i dalekich domów | pięć wycinków 0,062–0,179 → 0,091–0,214, cztery w górę, jeden w dół (0,135 → 0,105) |
-| tło tablicy Setki w dzień | rozrzut R/G 0,078 → 0,080, zmienność jasności 0,05 → 0,05 |
-| R/B cienia (jasność 0,06–0,12) | panorama 0,74 → 0,79 (wizja 0,78), klinika 0,77 → 0,85 (0,88), Neon Koi 0,87 → 0,91 (1,08), deptak 0,77 → 0,86 (0,86) |
-| cień poniżej 0,12 | klinika 54,0 → 53,5%, Neon Koi 64,2 → 63,5%, deptak 77,5 → 77,0%, dachy 80,5 → 80,5% |
-| prawie czarne (poniżej 0,04) | klinika 17,8 → 12,8%, Neon Koi 30,0 → 14,5%, deptak 37,9 → 29,6%, dachy 28,9 → 24,4% |
+| górna opaska okna kliniki nocą | zmienność 0,710 → 0,517 przy murze 0,287, **nad celem** (połowa muru): pada na nią przejście światła z witryny; jasność 0,039 → 0,049 |
+| zmienność jasności dachów i dalekich domów | pięć wycinków 0,062–0,179 → 0,091–0,226, wszystkie w górę |
+| zmienność jasności ścian nadbudowy | czerwona wieża 0,145 → 0,212 i 0,190 → 0,263, bęben 0,037 → 0,081 |
+| tło tablicy Setki w dzień | rozrzut R/G 0,078 → 0,079, zmienność jasności 0,05 → 0,05 |
+| R/B cienia (jasność 0,06–0,12) | panorama 0,74 → 0,78 (wizja 0,78), klinika 0,77 → 0,85 (0,88), Neon Koi 0,87 → 0,90 (1,08), deptak 0,77 → 0,86 (0,86) |
+| cień poniżej 0,12 | klinika 54,0 → 53,7%, Neon Koi 64,2 → 63,1%, deptak 77,5 → 77,1%, dachy 80,5 → 80,3% |
+| prawie czarne (poniżej 0,04) | klinika 17,8 → 13,0%, Neon Koi 30,0 → 14,5%, deptak 37,9 → 29,8%, dachy 28,9 → 24,5% |
 | piksele postaci i wszystkiego ze znakiem „czyste” zmienione przez przebieg farby | 0 w 6 klatkach z postaciami przed Neon Koi (3 i 12 m) |
 
 Z kodu sprzed dodatkowej rundy (`4c1606007`), nie powtarzane:
