@@ -31,7 +31,6 @@ export { SceneInstrumentation } from "@babylonjs/core/Instrumentation/sceneInstr
 export { RenderTargetTexture } from "@babylonjs/core/Materials/Textures/renderTargetTexture";
 export { Texture } from "@babylonjs/core/Materials/Textures/texture";
 export { RawTexture } from "@babylonjs/core/Materials/Textures/rawTexture";
-export { RawTexture3D } from "@babylonjs/core/Materials/Textures/rawTexture3D";
 export type { BaseTexture } from "@babylonjs/core/Materials/Textures/baseTexture";
 export { Constants } from "@babylonjs/core/Engines/constants";
 export { Camera as CameraClass } from "@babylonjs/core/Cameras/camera";

@@ -7,18 +7,10 @@ const SKY_VERTEX = /* glsl */ `
 precision highp float;
 attribute vec3 position;
 uniform mat4 worldViewProjection;
-#ifdef DUSK
-uniform mat4 world;
-varying float vHigh;
-#endif
 varying vec3 vDir;
 void main(void) {
   vDir = position;
   gl_Position = worldViewProjection * vec4(position, 1.0);
-#ifdef DUSK
-  // The dome goes with the eye: how high over the city that is.
-  vHigh = world[3].y;
-#endif
 }
 `;
 
@@ -87,8 +79,6 @@ uniform float coverHi;
 #ifdef DUSK
 /** How much of the night's dusk there is (ADR-0143 P1b). */
 uniform float duskNow;
-/** How high the eye is (m). */
-varying float vHigh;
 #endif
 float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
 float noise(vec2 p) {
@@ -398,7 +388,7 @@ export class Atmosphere {
     const sky = MeshBuilder.CreateSphere("sky", { diameter: SKY_DIAMETER, segments: 24, sideOrientation: MeshClass.BACKSIDE }, this.scene);
     const m = new ShaderMaterial("sky", this.scene, { vertexSource: SKY_VERTEX, fragmentSource: SKY_FRAGMENT }, {
       attributes: ["position"],
-      uniforms: ["worldViewProjection", "zenith", "horizon", "cityGlow", "cloudLit", "flash", "coverLo", "coverHi", ...(this.dusk ? ["duskNow", "world"] : [])],
+      uniforms: ["worldViewProjection", "zenith", "horizon", "cityGlow", "cloudLit", "flash", "coverLo", "coverHi", ...(this.dusk ? ["duskNow"] : [])],
       ...(this.dusk ? { defines: [DUSK] } : {}),
     });
     if (this.dusk) m.setFloat("duskNow", 1);

@@ -1,5 +1,4 @@
 import { type LightingRig, mixHex } from "./lighting";
-import { NEON_COLD, NEON_SPILL } from "./neon-look";
 import { SHOP_LIGHT } from "./toon-rooms";
 
 /**
@@ -55,10 +54,9 @@ export const DUSK_LOOK = {
   day: { sky: 0.7, sun: 0.66, grey: 0.18, glass: 0.28, haze: 0.86 },
   /**
    * The sky at night over today's: the city's glow in a band behind the roofs, the dark overhead, and between which heights
-   * the one gives way to the other; under the horizon, where only an eye high up looks, no glow; the clouds; and the plum on them and
-   * overhead, where the glow is gone, or the night is a black hole; so much more of it over the roofs, for an eye as high (m) as from and to.
+   * the one gives way to the other; under the horizon, where only an eye high up looks, no glow; and the clouds.
    */
-  sky: { glow: 1.7, overhead: 0.35, from: 0.12, to: 0.45, under: 0.6, below: [-0.08, 0.02], cloud: 0.5, plum: [0.055, 0.03, 0.053], roofs: { high: [12, 24], more: 1.5 } },
+  sky: { glow: 1.7, overhead: 0.35, from: 0.12, to: 0.45, under: 0.6, below: [-0.08, 0.02], cloud: 0.5 },
   /** How far a neon tube's colour goes over to its district's, and how much brighter the signs burn at night. */
   neon: { share: 0.7, gain: 1.5 },
 } as const;
@@ -107,9 +105,6 @@ vec3 duskCold(vec3 color, vec3 air) {
   float l = duskLuma(color);
   vec3 grey = mix(${vec3(L.cold.grey)}, air / max(duskLuma(air), 0.001), ${f(L.cold.air)});
   float dark = 1.0 - smoothstep(${f(L.cold.from)}, ${f(L.cold.to)}, l);
-#ifdef NEON
-  dark *= ${NEON_COLD};
-#endif
   color = mix(color, l * grey, ${f(L.cold.share)} * dark * duskNow.x);
   return mix(color, vec3(l), ${f(L.day.grey)} * duskNow.y);
 }
@@ -204,11 +199,7 @@ vec3 shopSpill(vec2 q, vec2 meta) {
   float storey; float bay; float style; float shop; float seed;
   facadeDecode(meta, storey, bay, style, shop, seed);
   float ground = storey * 1.25;
-#ifdef NEON
-  float low = ${NEON_SPILL};
-#else
   float low = 1.0 - smoothstep(ground - 0.6, ground + ${f(L.spill.reach)}, q.y);
-#endif
   if (shop < 0.5 || low <= 0.0) return vec3(0.0);
   float sb = bay * (fract(seed * 3.1) > 0.5 ? 1.0 : 2.0);
   float x = q.x / sb - 0.5;
@@ -239,9 +230,6 @@ export const DUSK_MIST_GLSL = /* glsl */ `#ifdef DUSK
 /** The sky's part before the clouds go over it: the glow lies behind the roofs, overhead it is near black, and the clouds are darker than it. */
 export const DUSK_SKY_GLSL = /* glsl */ `  col *= mix(1.0, ${skyLight("h")}, duskNow);
   vec3 clouds = cloudLit * mix(1.0, ${f(L.sky.cloud)}, duskNow);
-  vec3 plum = ${vec3(L.sky.plum)} * duskNow * mix(1.0, ${f(L.sky.roofs.more)}, smoothstep(${L.sky.roofs.high.map(f).join(", ")}, vHigh));
-  col += plum * smoothstep(${f(L.sky.from)}, ${f(L.sky.to)}, h);
-  clouds += plum;
 `;
 
 /** On the neon's own streaks on the wet ground (`map-signs.ts`), as the lamps': over the signs' gain at night. */
