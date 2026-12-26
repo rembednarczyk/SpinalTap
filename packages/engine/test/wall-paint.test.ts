@@ -127,14 +127,14 @@ describe("a wall's paint", () => {
     expect(of(0.5, 0.56)[0]).toBeLessThan(paint(0, 0.995));
     expect(of(0.5, 0.76)[0]).toBeGreaterThan(paint(0, 0.505));
     expect(WALL_PAINT).toEqual({
-      patch: { size: 11, from: 0.8, more: 0.4 }, streak: { size: [1.9, 17], from: 0.52, to: 0.8, tint: [0.5, 0.46, 0.58], cell: 0.136, wide: [6, 3], far: 3 }, day: { patch: 1.7, streak: 0.6 }, even: [1.088, 1.035],
+      patch: { size: 11, from: 0.8, more: 0.4 }, streak: { size: [1.9, 17], from: 0.52, to: 0.8, tint: [0.5, 0.46, 0.58] }, day: { patch: 1.7, streak: 0.6 }, even: [1.088, 1.035],
       dab: { broad: 0.34, fine: 0.16, power: 0.7 },
       shade: {
         from: 0.12, to: 0.36, power: 1.3, deep: 2, black: [0.05, 0.11], body: { from: 0.74, more: 0.52, even: 0.945 },
         size: [9, 5], plum: "#443c66", navy: "#344668", rust: "#5a3c56", toNavy: [0.35, 0.65], toRust: [0.55, 0.8], rustShare: 0.8, hue: 0.3, own: 0.4, floor: [0.04, 0.08],
       },
       board: { under: 0.45, half: 0.65, edge: 0.05 },
-      brush: { size: [3.1, 0.83], reach: [0.42, 0.16], share: 0.8 }, light: { step: 0.9, up: 2.2, along: 2 }, soft: 1.5, line: 0.35, least: 0.03, setts: [0.5, 1.8],
+      brush: { size: [3.1, 0.83], reach: [0.42, 0.16], share: 0.8 }, light: { step: 0.9, up: 2.2, along: 2 }, soft: 1.5, far: { wide: [6, 3], soft: 3 }, line: 0.35, least: 0.03, setts: [0.5, 1.8],
       course: { every: 0.96, half: 0.03, dark: 0.16, seen: [2, 6], dash: 1.1, on: 0.6 },
     });
   });
@@ -195,18 +195,16 @@ describe("a wall's paint", () => {
     expect(wall(() => [0.5, 0.5], { n: [0, 1, 0] }).soft).toEqual([1.5]);
   });
 
-  it("leaves no crumbs of a streak a few pixels wide: far off the streaks, and they alone, are read coarser yet", () => {
-    // How coarse when a streak, 0.136 m, is so many pixels wide.
-    const at = (pixels: number) => wall(() => [0.5, 0.5], { px: 0.136 / pixels }).soft as number[];
-    for (const near of [20, 6.1]) expect(at(near)).toEqual([1.5, 1.5, 1.5, 1.5, 1.5, 1.5]);
-    for (const far of [2.9, 1]) expect(at(far)).toEqual([1.5, 3, 1.5, 1.5, 1.5, 1.5]);
-    expect(at(4.5)[1]).toBeCloseTo(2.25, 6);
-    // What that is for: of the vision's noise on a tile the streaks over 0.6 lie in crumbs, blurred over a cell they do not.
-    const { noise } = paintPattern(256);
-    const blurred = (step: number) => { const w = 2 ** step; const n = 256 / w; return Array.from({ length: n * n }, (_, i) => { let s = 0; for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) s += noise[(Math.floor(i / n) * w + y) * 256 + (i % n) * w + x]!; return s / (w * w); }); };
-    const dark = (step: number) => blurred(step).filter((x) => x > 0.75).length / (256 / 2 ** step) ** 2;
-    expect(dark(1)).toBeGreaterThan(0.03);
-    expect(dark(4)).toBeLessThan(dark(1) / 2);
+  it("leaves no crumbs far off: what is a few pixels wide there is read coarser yet, each by the size of its own cells", () => {
+    // Pixels in a metre of the wall: a streak is 0.136 m wide, a stroke 0.344, a patch of rust 0.357.
+    const at = (perMetre: number) => wall(() => [0.5, 0.5], { px: 1 / perMetre }).soft as number[];
+    expect(at(6.05 / (1.9 / 14))).toEqual([1.5, 1.5, 1.5, 1.5, 1.5, 1.5]);
+    expect(at(2.95 / (1.9 / 14))).toEqual([1.5, 3, 1.5, 1.5, 1.5, 1.5]);
+    expect(at(2.95 / (5 / 14))).toEqual([1.5, 3, 3, 1.5, 1.5, 3]);
+    const [, , broad, , , rust] = at(4.5 / (3.1 / 9));
+    expect(broad).toBeCloseTo(2.25, 4);
+    expect(rust).toBeLessThan(broad!);
+    expect(rust).toBeGreaterThan(1.5);
   });
 
   it("lies fixed on the wall whichever way it faces, metres along and up it, another on the next house", () => {

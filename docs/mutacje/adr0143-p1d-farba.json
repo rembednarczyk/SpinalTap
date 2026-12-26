@@ -2861,27 +2861,7 @@
    ]
   },
   {
-   "nazwa": "szerokość zacieku w dół",
-   "plik": "packages/engine/src/npr/wall-paint.ts",
-   "tekst": "cell: 0.136, wide",
-   "zamiana": "cell: 0.068, wide",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/wall-paint.test.ts"
-   ]
-  },
-  {
-   "nazwa": "szerokość zacieku w górę",
-   "plik": "packages/engine/src/npr/wall-paint.ts",
-   "tekst": "cell: 0.136, wide",
-   "zamiana": "cell: 0.408, wide",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/wall-paint.test.ts"
-   ]
-  },
-  {
-   "nazwa": "zaciek wyraźny w dół",
+   "nazwa": "wyraźny z daleka w dół",
    "plik": "packages/engine/src/npr/wall-paint.ts",
    "tekst": "wide: [6, 3]",
    "zamiana": "wide: [3, 3]",
@@ -2891,7 +2871,7 @@
    ]
   },
   {
-   "nazwa": "zaciek wyraźny w górę",
+   "nazwa": "wyraźny z daleka w górę",
    "plik": "packages/engine/src/npr/wall-paint.ts",
    "tekst": "wide: [6, 3]",
    "zamiana": "wide: [18, 3]",
@@ -2901,7 +2881,7 @@
    ]
   },
   {
-   "nazwa": "zaciek okruchem w dół",
+   "nazwa": "okruch z daleka w dół",
    "plik": "packages/engine/src/npr/wall-paint.ts",
    "tekst": "wide: [6, 3]",
    "zamiana": "wide: [6, 1.5]",
@@ -2911,7 +2891,7 @@
    ]
   },
   {
-   "nazwa": "zaciek okruchem w górę",
+   "nazwa": "okruch z daleka w górę",
    "plik": "packages/engine/src/npr/wall-paint.ts",
    "tekst": "wide: [6, 3]",
    "zamiana": "wide: [6, 9]",
@@ -2921,20 +2901,20 @@
    ]
   },
   {
-   "nazwa": "zaciek z daleka w dół",
+   "nazwa": "okruch grubiej w dół",
    "plik": "packages/engine/src/npr/wall-paint.ts",
-   "tekst": "far: 3 }",
-   "zamiana": "far: 1.5 }",
+   "tekst": "soft: 3 },\n  /** A line",
+   "zamiana": "soft: 1.5 },\n  /** A line",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-paint.test.ts"
    ]
   },
   {
-   "nazwa": "zaciek z daleka w górę",
+   "nazwa": "okruch grubiej w górę",
    "plik": "packages/engine/src/npr/wall-paint.ts",
-   "tekst": "far: 3 }",
-   "zamiana": "far: 9 }",
+   "tekst": "soft: 3 },\n  /** A line",
+   "zamiana": "soft: 9 },\n  /** A line",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-paint.test.ts"
@@ -3458,6 +3438,96 @@
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/paint-pass.test.ts"
+   ]
+  },
+  {
+   "nazwa": "okruch bez miary zacieku",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "farSoft(${f(W.streak.size[0] / CELLS.noise)}, px)",
+   "zamiana": "${f(W.soft)}",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "okruch bez miary pociągnięcia",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "farSoft(${f(W.brush.size[0] / CELLS.broad)}, px)",
+   "zamiana": "${f(W.soft)}",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "okruch bez miary rdzy",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "farSoft(${f(W.shade.size[1] / CELLS.noise)}, px)",
+   "zamiana": "${f(W.soft)}",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "komórki noise w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "noise: 14,",
+   "zamiana": "noise: 7,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "komórki noise w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "noise: 14,",
+   "zamiana": "noise: 42,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "komórki broad w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "broad: 9,",
+   "zamiana": "broad: 4.5,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "komórki broad w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "broad: 9,",
+   "zamiana": "broad: 27,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "komórki fine w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "fine: 21 }",
+   "zamiana": "fine: 10.5 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "komórki fine w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "fine: 21 }",
+   "zamiana": "fine: 63 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
    ]
   },
   {

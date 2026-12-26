@@ -20,12 +20,8 @@ export const PAINT_SAMPLER = "paintSampler";
 export const WALL_PAINT = {
   /** Metres of a tile of the noise in the patches of a house's colour, and what they do to it: from, and how much more at the most. */
   patch: { size: 11, from: 0.8, more: 0.4 },
-  /**
-   * Metres of a tile along and up the wall in the streaks, the noise from which they begin and are whole, and their paint.
-   * One is a cell of the noise wide, `cell` m: under so many pixels of it, from and to, the pattern is read `far` mipmaps
-   * coarser, or all that is left of a streak would be a dark crumb on the wall, too big for the brush to take.
-   */
-  streak: { size: [1.9, 17], from: 0.52, to: 0.8, tint: [0.5, 0.46, 0.58], cell: 0.136, wide: [6, 3], far: 3 },
+  /** Metres of a tile along and up the wall in the streaks, the noise from which they begin and are whole, and their paint. */
+  streak: { size: [1.9, 17], from: 0.52, to: 0.8, tint: [0.5, 0.46, 0.58] },
   /** By day the streaks are this much of the night's and the patches so many times as deep: in an even light the streaks are a pattern, and a patch is what is left of the brush. */
   day: { patch: 1.7, streak: 0.6 },
   /** What the patches and the streaks take of a wall's light on the average, given back at night and by day: how dark a street is, the dusk decides (P1b). */
@@ -57,6 +53,11 @@ export const WALL_PAINT = {
   light: { step: 0.9, up: 2.2, along: 2 },
   /** How many times finer than the brush the patterns may be, in steps of their mipmaps: what is finer would only glitter as the street goes by. */
   soft: 1.5,
+  /**
+   * Far off a stroke, a streak or a patch of the shade is a few pixels wide, and all that is left of it is a dark crumb on the
+   * wall, too big for the brush to take. As a cell of its pattern goes from so many pixels to so many, it is read this much coarser.
+   */
+  far: { wide: [6, 3], soft: 3 },
   /** A line of a surface's own drawing (a joint) is one to the brush from this strength on. */
   line: 0.35,
   /** The setts and their courses are one as long as this much of them is left. */
@@ -71,8 +72,10 @@ export const WALL_PAINT = {
   course: { every: 0.96, half: 0.03, dark: 0.16, seen: [2, 6], dash: 1.1, on: 0.6 },
 } as const;
 
-const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
+const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));
 const W = WALL_PAINT;
+/** How many cells the patterns have to a side of their tile. */
+const CELLS = { noise: 14, broad: 9, fine: 21 } as const;
 const GAMMA = f(Number((1 / FILM.gamma).toFixed(6)));
 /** The eye's brightness of a colour of the screen (`film-curve.ts`). */
 const EYE = `vec3(${SEEN.map(f).join(", ")})`;
@@ -123,6 +126,11 @@ float brushBody = 1.0;
 float brushLight = 1.0;
 vec3 ownHue = vec3(1.0);
 
+/** How coarse a pattern is read whose cell is so many metres, with px of them to a pixel. */
+float farSoft(float cell, float px) {
+  return mix(${f(W.far.soft)}, ${f(W.soft)}, smoothstep(${f(W.far.wide[1])}, ${f(W.far.wide[0])}, cell / px));
+}
+
 /** A wall's paint: its colour in patches with streaks and strokes on it; q = along and up it from its foot, meta = as \`facadeDecode\` reads it, night 0..1. */
 vec3 wallPaint(vec3 albedo, vec2 q0, vec2 meta, vec3 n, vec3 p, float night) {
   // Not a roof, however steep: its style is over the walls' (facadeDecode). It has the strokes alone.
@@ -130,13 +138,13 @@ vec3 wallPaint(vec3 albedo, vec2 q0, vec2 meta, vec3 n, vec3 p, float night) {
   vec2 q = vec2(dot(p.xz, normalize(vec2(-n.z, n.x) + vec2(0.00001, 0.0))), p.y);
   // Neighbours have other patches.
   float house = floor(fract(meta.y) * 256.0) * 0.137;
+  float px = max(fwidth(q0.x), 0.00001);
   float patch1 = texture2D(${PAINT_SAMPLER}, q / ${f(W.patch.size)} + house, ${f(W.soft)}).r;
-  float thinStreak = 1.0 - smoothstep(${f(W.streak.wide[1])}, ${f(W.streak.wide[0])}, ${f(W.streak.cell)} / max(fwidth(q0.x), 0.00001));
-  float streak = texture2D(${PAINT_SAMPLER}, q / vec2(${W.streak.size.map(f).join(", ")}) + house, mix(${f(W.soft)}, ${f(W.streak.far)}, thinStreak)).r;
-  vec3 broad = texture2D(${PAINT_SAMPLER}, q / ${f(W.brush.size[0])}, ${f(W.soft)}).rgb;
+  float streak = texture2D(${PAINT_SAMPLER}, q / vec2(${W.streak.size.map(f).join(", ")}) + house, farSoft(${f(W.streak.size[0] / CELLS.noise)}, px)).r;
+  vec3 broad = texture2D(${PAINT_SAMPLER}, q / ${f(W.brush.size[0])}, farSoft(${f(W.brush.size[0] / CELLS.broad)}, px)).rgb;
   float fine = texture2D(${PAINT_SAMPLER}, q / ${f(W.brush.size[1])} + 0.3, ${f(W.soft)}).g - 0.5;
   float hue = texture2D(${PAINT_SAMPLER}, q / ${f(W.shade.size[0])} + 0.13, ${f(W.soft)}).r;
-  float rust = texture2D(${PAINT_SAMPLER}, q / ${f(W.shade.size[1])} + 0.6, ${f(W.soft)}).r;
+  float rust = texture2D(${PAINT_SAMPLER}, q / ${f(W.shade.size[1])} + 0.6, farSoft(${f(W.shade.size[1] / CELLS.noise)}, px)).r;
   // Behind a board the wall is plain. A trim has no storey, and no board hangs on it.
   float storey = mod(floor(meta.x + 0.0005), 128.0) / 10.0;
   float open = storey < 0.05 ? 1.0 : smoothstep(${f(W.board.half)}, ${f(W.board.half + W.board.edge)}, abs(q0.y - storey * 1.25 + ${f(W.board.under)}));
@@ -191,8 +199,8 @@ export const paintPattern = (size: number): { readonly noise: Float32Array; read
     [a, b, c] = [a + d, b + d, c + d];
     return fract((a + b) * c);
   };
-  const noise = octaves(size, 14, 0.5, hash).map((x) => Math.max(0, Math.min(1, (x - 0.22) * 1.75)));
-  const [broad, fine] = [strokesOf(size, 9, 0.35, 0, hash), strokesOf(size, 21, -0.5, 0.37, hash)];
+  const noise = octaves(size, CELLS.noise, 0.5, hash).map((x) => Math.max(0, Math.min(1, (x - 0.22) * 1.75)));
+  const [broad, fine] = [strokesOf(size, CELLS.broad, 0.35, 0, hash), strokesOf(size, CELLS.fine, -0.5, 0.37, hash)];
   const mist = octaves(size, 6, 0, hash);
   return { noise, strokes: broad.shade.map((x, i) => x + (fine.shade[i]! - x) * 0.35), body: broad.body.map((x, i) => (x + mist[i]!) / 2) };
 };
