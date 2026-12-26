@@ -1,4 +1,4 @@
-import { AMBER, CREAM, CYAN, DARK, HONEY, type SuperColors, darker, lighter, rgb } from "../colors";
+import { AMBER, CREAM, CYAN, DARK, HONEY, type SuperColors, darker, rgb } from "../colors";
 import { type Rgb, type SuperFrame, steps } from "../frame";
 import { type Light, type PaneLook, arched, bloomDisc, bloomStrip, darkPane, litPane, neonLine, upright } from "../glow";
 import { AD_OFF, type AdWall, adBoard, bearBox, bracket, brass, deck, footing, girder, mast, post, railing, tank, ties } from "../parts";
