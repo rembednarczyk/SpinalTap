@@ -47,6 +47,22 @@ const told = (pass: PostProcess): Map<string, unknown[]> => {
   return set;
 };
 
+describe("the film grain", () => {
+  it("is half as strong on the paint, whose dabs it would break up, also after a glitch, and the player's own without it", () => {
+    const grain = (look: RendererOptions["look"] | undefined) => {
+      const { grading } = made(look).fx;
+      const begun = grading.pipeline.grain.intensity;
+      grading.glitch();
+      grading.update(0.4);
+      const glitched = grading.pipeline.grain.intensity;
+      for (let i = 0; i < 40; i++) grading.update(0.1);
+      return [begun, grading.pipeline.grain.intensity, glitched - begun > 5];
+    };
+    expect(grain(PAINT_ONLY)).toEqual([3, 3, true]);
+    for (const look of [undefined, { ...FULL, paint: false }]) expect(grain(look)).toEqual([6, 6, true]);
+  });
+});
+
 describe("the paint among the passes", () => {
   it.each(["high", "medium", "low"] as const)("is drawn first on %s, before the shade and the ink, on the picture the scene is multisampled in", (quality) => {
     const { names, chain } = made(FULL, quality);
