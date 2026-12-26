@@ -22,6 +22,7 @@ Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typech
 - `pnpm wypiek:ktx2`: Wypiek tekstur postaci do KTX2 (UASTC) obok plików gry: siatki, morphy, materiały i rozszerzenia VRM bez zmian (ADR-0076).
 - `pnpm podglad:postac`: Podgląd pliku postaci w rendererze gry bez miasta: stałe arkusze i raport liczbowy (ADR-0132 E2b).
 - `pnpm ocena:slepa`: Zestaw do ślepej oceny arkuszy (pary w obu kolejnościach, strony kontrolne, klucz osobno) i jego wynik (ADR-0132 E2b).
+- `pnpm podglad`: Podgląd na żywo: gra zostaje otwarta, a zmiana w shaderze wchodzi do niej w kilka sekund, bez budowania i nowego startu.
 - `pnpm zdjecia`: Zdjęcia gry z listy: z kamer wizji, z własnych kamer, przed i po zmianie, na maszynach GitHuba albo na tej (ADR-0143, decyzja 26.12).
 - `pnpm shots:compare`: Zrzuty przed i po zmianie obok siebie, z liczbami (ADR-0054): build i e2e/glitch-shots.spec.ts dla dwóch refów.
 - `pnpm shots:palette`: Podział 60-30-10 zrzutów: baza, światło motywowane, akcenty (docs/zasady-lokacji.md §13).
@@ -209,6 +210,19 @@ Wejście: katalogi z PNG o tych samych nazwach, z pnpm podglad:postac --bez-podp
 Wyjście: zestaw: <out>/NN.png, instrukcja.md i odpowiedzi.json do wypełnienia; klucz musi leżeć poza <out> i sędzia go nie dostaje.
   wynik: trafienia wad, fałszywe alarmy, wygrane a i b (tylko te same w obu kolejnościach) i udział wyborów lewej strony.
 Kody: 0 w porządku, 1 sędziowie nie przeszli stron kontrolnych (próg 27 z 30 trafień, 1 alarm na 12 czystych), 2 zły argument.
+```
+
+## pnpm podglad
+
+```text
+Podgląd na żywo: gra zostaje otwarta, a zmiana w shaderze wchodzi do niej w kilka sekund, bez budowania i nowego startu.
+Użycie: pnpm podglad <kadr|lista.json>… [--parametry "weather=clear&look=full"] [--godzina 22] [--rozmiar 1280x720] [--out <katalog>]
+  pnpm podglad … --sam-shader: podmień tylko teksty shaderów, choć zmieniły się też liczby albo kod w TS (reszta zmiany nie wejdzie)
+  pnpm podglad --stop: zamknij grę i oddaj 4,6 GB pamięci; po 30 minutach bez zleceń zamyka się sama
+Wejście: pliki na dysku tego worktree, także przed commitem; kadry po nazwie: zdobienia, prog, dachy, mega, gora, dach, polnoc, polnoc-dach, kurt50, klinika-dach, bliski, dachul, tele;
+  albo lista jak w pnpm zdjecia (docs/agenci-kroki/zdjecia.md). Zmiana poza tekstem shaderów sama buduje grę i startuje ją od nowa.
+Wyjście: <out>/<kadr>.png (domyślnie reports/podglad/zdjecia) i linie mówiące, co zrobiono: podmiana, nowy start z powodem, czasy.
+Kody: 0 wszystkie zdjęcia są, 1 shader albo gra się nie buduje lub zdjęcia brakuje, 2 zły argument.
 ```
 
 ## pnpm zdjecia
