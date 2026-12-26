@@ -1,6 +1,6 @@
 import { CREAM, CYAN, GRIMY, HONEY, PINK, type SuperColors, darker, rgb } from "../colors";
 import { type Pt, type Rgb, type SuperFrame, steps } from "../frame";
-import { type Light, type PaneLook, arched, bloomDisc, bloomStrip, darkPane, litPane, sideOn } from "../glow";
+import { type Light, type PaneLook, arched, bloomDisc, bloomStrip, litPane, sideOn } from "../glow";
 import { bracket, brass, deck, railing } from "../parts";
 
 /** The conservatory on the merchants' gallery (ADR-0143, P3b): the heart of its house, an iron shell with one row of upright panes and rows of the vault over them. */
@@ -30,8 +30,8 @@ const ARC = 10;
 /** Half a rib's width (m): thin ones between the panes, every third one wide, and those from row to row. */
 const RIB = { thin: 0.014, wide: 0.0275, level: 0.02 } as const;
 const ribAt = (j: number): number => (j % 3 ? RIB.thin : RIB.wide);
-/** How strong the gables glow: the gold front end the sketch has. */
-const GABLE = 0.8;
+/** The gables, the gold front ends the sketch has: how strong they glow, the field in the middle of their foot less; how much of the vault's radius their glass fills, how far its sides go up before they turn (of that radius), its arc in as many cuts as the vault's. */
+const GABLE = { glow: 0.8, middle: 0.5, wide: 0.95, up: 0.13 } as const;
 /** The gilded points along its ridge (m): how high, how thick. */
 const FINIAL = { high: 0.62, half: 0.075 } as const;
 
@@ -97,17 +97,13 @@ const panes = (fr: SuperFrame, m: SuperColors, u0: number, u1: number, v: number
   }
   const [c, r] = [(w0 + FRONT) / 2, (FRONT - w0) / 2];
   for (const [u, s] of [[u1, 1], [u0, -1]] as const) {
-    // The gable is glass as well: a lit fan under the vault, two lit fields and an empty one by the floor.
-    const X = u + s * 0.03;
-    const [a, b, sill] = [c - r * 0.86, c + r * 0.86, v + 0.15 + PANE * 0.88];
+    // The gable is glass as well: a fan of bars under the vault, which the shader draws in a pane it is told is an arch, and three fields by the floor.
+    const [X, half] = [u + s * 0.03, r * GABLE.wide];
+    const [a, b, sill] = [c - half, c + half, v + 0.15 + PANE * 0.88];
     const gable: PaneLook = { ...inside(w0, FRONT, v, 0) };
-    litPane(fr, CONSERVATORY, arched((x, y) => [X, y, c - s * x], r * 0.86, sill, sill + r * 0.86, 6), L(HONEY, GABLE), gable);
+    litPane(fr, CONSERVATORY, arched((x, y) => [X, y, c - s * x], half, sill, sill + r * GABLE.up + half, ARC), L(HONEY, GABLE.glow), { ...gable, shape: "arch" });
     const k = (b - a) / 3;
-    [L(CREAM, GABLE), null, L(HONEY, GABLE)].forEach((light, j) => {
-      const field = sideOn(X, s, a + k * j + 0.05, a + k * (j + 1) - 0.05, v + 0.15, sill - 0.05);
-      if (light) litPane(fr, CONSERVATORY, field, light, gable);
-      else darkPane(fr, field, gable);
-    });
+    [L(CREAM, GABLE.glow), L(HONEY, GABLE.middle), L(HONEY, GABLE.glow)].forEach((light, j) => litPane(fr, CONSERVATORY, sideOn(X, s, a + k * j + 0.05, a + k * (j + 1) - 0.05, v + 0.15, sill - 0.05), light, gable));
   }
 };
 

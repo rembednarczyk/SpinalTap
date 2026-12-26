@@ -23,7 +23,7 @@ const MEASURES: Readonly<Record<string, readonly Measure[]>> = {
   "w67499276 warsztat": [["post", 96, 0.55, 7.06, 0, 0.4, -8.32, -1.43], ["wall", 10, 0.55, 7.06, 0.65, 3.3, -8.5, -1.4], ["hall", 6, 0.69, 6.92, 1, 3, -1.36, -1.36], ["saw roof", 18, 0.5, 7.11, 3.3, 5.25, -8.5, -1.15], ["crane", 8, 6.68, 6.92, 2.95, 3.25, -7.5, 0.9]],
   "w67499277 arkada": [
     ["post", 72, 1.43, 7.87, 0, 0.75, -7.52, -1.28], ["deck", 20, 1.2, 8.1, 0.75, 3.91, -7.7, -0.2], ["deck", 20, 1.55, 7.75, 3.71, 3.91, -7.7, -0.5, 1.5], ["wall", 10, 1.55, 7.75, 0.95, 3.75, -7.7, -1.25],
-    ["pipes", 44, 6.7, 7.45, 0.05, 1.25, -1.2, -0.75], ["conservatory", 94, 1.62, 7.68, 3.98, 8.68, -6.17, -1.12], ["shell", 46, 1.65, 7.65, 3.91, 8.66, -6.6, -1.15],
+    ["pipes", 44, 6.7, 7.45, 0.05, 1.25, -1.2, -0.75], ["conservatory", 106, 1.62, 7.68, 3.98, 8.68, -6.46, -1.12], ["shell", 46, 1.65, 7.65, 3.91, 8.66, -6.6, -1.15],
   ],
   "w67499278 jarzmo": [
     ["yoke post", 32, 0.27, 10.45, 0, 17.98, -10.25, -1], ["yoke girder", 40, 0.41, 10.31, 15.56, 17.98, -10.25, 0.93], ["rod", 80, 1.34, 9.38, 3.95, 15.8, -9.32, 0.52], ["wall", 48, 1.57, 9.15, 4.13, 14.85, -9.75, 0.8],
@@ -118,10 +118,10 @@ describe("the measures of the superstructures of 2077 (ADR-0143, P3b)", () => {
     for (const s of [-1, 1]) {
       // A front of 5.45 m, upright panes of 1.7 and a vault over them; its own ridge box adds nothing.
       expect(turned("shell", s)).toBeGreaterThan(5.45 * 1.7 + 8);
-      // The fan and two of the three fields under it are lit, the one in the middle is not.
-      expect(turned("conservatory", s)).toBeGreaterThan(11);
-      expect(turned("dark pane", s)).toBeGreaterThan(1.5);
-      expect(turned("dark pane", s)).toBeLessThan(3);
+      // The fan and all three fields under it are lit, no hole among them, and what is left round them is a thin frame: a sixth of the whole gable.
+      expect(turned("dark pane", s)).toBe(0);
+      expect(turned("conservatory", s) / turned("shell", s)).toBeGreaterThan(0.83);
+      expect(turned("conservatory", s) / turned("shell", s)).toBeLessThan(0.93);
     }
   });
 
