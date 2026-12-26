@@ -25,3 +25,10 @@ for f in sys.argv[1:]:
         h=lambda l,s:np.histogram(l[s],32,(0,.8))[0]/s.sum(); ov=lambda l:1-np.minimum(h(l,m),h(l,ring)).sum()
         c=lambda I:np.linalg.norm(I[m].mean(0)-I[ring].mean(0))/255
         print('   sylw. x%d y%d wys %d: całość %.3f -> %.3f  brzeg %.3f -> %.3f  rozdział %.3f -> %.3f  barwa %.3f -> %.3f  tło %.3f -> %.3f'%(xs.mean(),ys.mean(),np.ptp(ys)+1,w(a),w(b),we(a),we(b),ov(a),ov(b),c(A),c(B),a[ring].mean(),b[ring].mean()))
+    fm=nd.binary_opening((al>=234)&(al<=237),iterations=1); lab,n=nd.label(nd.binary_closing(fm,iterations=2))
+    for k in range(1,n+1):
+        m=lab==k
+        if m.sum()<150: continue
+        ys,xs=np.where(m); ring=nd.binary_dilation(m,iterations=9)&~nd.binary_dilation(m,iterations=3)&(al>250)
+        if ring.sum()<50: continue
+        w=lambda l:abs(l[m].mean()-l[ring].mean())/(l[m].mean()+l[ring].mean()+1e-6); print('   drzwi x%d y%d wys %d px %d: %.3f -> %.3f'%(xs.mean(),ys.mean(),np.ptp(ys)+1,m.sum(),w(a),w(b)))
