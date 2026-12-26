@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { strip } from "../src/pasek.ts";
 import { parsePodgladArgs } from "../src/podglad.ts";
 import { compilerLines, swapTexts } from "../src/podmiana.ts";
 import { changedOutsideText, codeOutsideText, openTextReader, readSources, type Sources, type TextReader, type Texts } from "../src/teksty.ts";
@@ -190,10 +191,38 @@ describe("the command's words", () => {
     [["mega", "--rozmiar", "640"], "--rozmiar"],
     [["mega", "--godzina", "x"], "godzina"],
     [["lista.json", "--godzina", "13"], "podaj ją samą"],
+    [["--arena"], "podaj sytuację areny"],
+    [["--arena", "stop", "--godzina", "24"], "od 0 do 24"],
+    [["--arena", "stop", "--godzina=-1"], "od 0 do 24"],
+    [["--arena", "stop", "--rozmiar", "480"], "--rozmiar"],
   ])("refuses %j", (argv, why) => {
     expect(() => parsePodgladArgs(argv)).toThrow(why);
   });
+  it("orders strips of the arena, at 13 in a square window unless told otherwise", () => {
+    expect(parsePodgladArgs(["--arena", "stop", "cios"]).order).toMatchObject({ plan: null, arena: { situations: ["stop", "cios"], params: "", hour: 13, size: [480, 480] } });
+    expect(parsePodgladArgs(["--arena", "chod", "--godzina", "0", "--rozmiar", "320x640", "--parametry", "look=full"]).order.arena).toEqual({ situations: ["chod"], params: "look=full", hour: 0, size: [320, 640] });
+    expect(parsePodgladArgs(["mega"]).order.arena).toBeNull();
+  });
   it("closes without a frame", () => {
     expect(parsePodgladArgs(["--stop"]).stop).toBe(true);
+  });
+});
+
+describe("a strip of the arena", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it("plays the situation once, both cameras at each moment, and names the moments", async () => {
+    const asked: string[] = [];
+    const arena = {
+      open: async (name: string, { hour }: { hour: number }) => (asked.push(`${name} ${hour}`), [{ seconds: 0.5, act: "garda" }, { seconds: 2.835, act: "cios" }]),
+      aspect: () => 2 / 3,
+      shoot: (frame: number, view: string) => (asked.push(`${frame} ${view}`), `${view}${frame}`),
+    };
+    vi.stubGlobal("window", { __arena: arena });
+    let drawn: unknown;
+    // The page's part that draws needs a canvas: here it only hands over what it was given.
+    const page = { evaluate: async (f: (a: unknown) => unknown, a: object) => ("rows" in a ? ((drawn = a), `data:image/png;base64,${Buffer.from("png").toString("base64")}`) : f(a)) };
+    expect((await strip(page as never, "cios", 21)).toString()).toBe("png");
+    expect(asked).toEqual(["cios 21", "0 bok", "0 przod", "1 bok", "1 przod"]);
+    expect(drawn).toEqual({ rows: [["bok0", "bok1"], ["przod0", "przod1"]], captions: ["0,50 s  garda", "2,83 s  cios"], aspect: 2 / 3, title: "arena: cios, godz. 21", names: ["z boku", "z przodu"] });
   });
 });
