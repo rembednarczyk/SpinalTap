@@ -999,10 +999,7 @@
    "tekst": "const FLARE = 2;",
    "zamiana": "const FLARE = 0.6;",
    "testy": [
-    "packages/engine/test/arm-close.test.ts",
-    "packages/engine/test/arm-flung.test.ts",
-    "packages/engine/test/arm-rest.test.ts",
-    "packages/engine/test/arm-poses.test.ts"
+    "packages/engine/test/arm-close.test.ts"
    ]
   },
   {
@@ -1011,9 +1008,7 @@
    "tekst": "const FLARE = 2;",
    "zamiana": "const FLARE = 60;",
    "testy": [
-    "packages/engine/test/arm-rest.test.ts",
-    "packages/engine/test/arm-flung.test.ts",
-    "packages/engine/test/arm-poses.test.ts"
+    "packages/engine/test/arm-close.test.ts"
    ]
   },
   {

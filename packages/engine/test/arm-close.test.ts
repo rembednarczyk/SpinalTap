@@ -89,6 +89,14 @@ describe("a free arm hangs by the body (G-2104)", () => {
     scene.leave(d);
   });
 
+  // On main the free wrists go 48 mm in a frame as the stride ends; with the forearm's flare followed at once 98.
+  it.each(["seki", "hana", "kaito"])("%s stopping: no wrist goes over 5 cm in a frame", async (who) => {
+    const d = await scene.dressed(who);
+    scene.go(d, { speed: 1.4 }, 60);
+    for (const jump of scene.watch(d, {}, 30, 30).jump) expect(jump).toBeLessThan(0.05);
+    scene.leave(d);
+  });
+
   // Out of the way of a thigh in one frame, the wrist went 87 to 110 mm hurt, and 205 in a sprint, 56 more than the swing itself.
   it.each([["tetsu", 1.4, 1, 0.075], ["hana", 1.4, 1, 0.06], ["hana", 3.5, 0, 0.075], ["kurosawa", 5.95, 0, 0.165]] as const)("%s at %d m/s, hurt %d: no wrist goes over %d m in a frame", async (cast, speed, hurt, most) => {
     const d = await figure(cast);
