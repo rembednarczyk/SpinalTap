@@ -1,0 +1,201 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "fcfd92ded8ae9ad384b54e0ad055784d48ce1250",
+ "baseline": {
+  "files": 9,
+  "tests": 127,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "świat bez własnych osłon",
+   "file": "packages/sim/src/content/cover-points.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/sim/test/own-world-cover.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/own-world-cover.test.ts > a world of its own has its chunks' cover points beside the city's, and a gunner there hides at one: AssertionError: expected [ { id: 'w3-l1-2520', …(3) }, …(7) ] to deeply equal [ { id: 'w3-l1-2520', …(3) }, …(8) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/own-world-cover.test.ts"
+   ],
+   "key": "07f927a507071705"
+  },
+  {
+   "name": "poziom nowej gry",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 41,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the fight from cover oslona: she rises, hits him and ducks, he hides, then rises and hits her; each hit in the step of a picture: AssertionError: expected [ 'hers', 'his' ] to deeply equal [ 'hers', 'his', 'his' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "105aea9d772257f5"
+  },
+  {
+   "name": "szerokie okno zmniejsza postać",
+   "file": "packages/app/src/arena/arena-camera.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 41,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > a figure's size in the picture half of its height or more in a view of every situation, a third in the other, whatever the window's shape: AssertionError: expected 2.124469922208583 to be less than 0.7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "095eb9d4c4d4d42a"
+  },
+  {
+   "name": "gra w czasie wczytywania",
+   "file": "packages/app/src/arena/arena-play.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "key": "1b66e840afeac716"
+  },
+  {
+   "name": "okno paska bez szerokości sytuacji",
+   "file": "tools/zdjecia/src/pasek.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "tools/zdjecia/test/podglad.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/zdjecia/test/podglad.test.ts > a strip of the arena plays the situation once, both cameras at each moment, and names the moments: AssertionError: expected [ { width: 1056, height: 480 } ] to deeply equal [ { width: 320, height: 480 } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "key": "4fcd3a49054dbc4f"
+  },
+  {
+   "name": "STEP_DEEP ×0,5",
+   "file": "packages/app/src/arena/arena-camera.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 71,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the arena's cameras look down a flight of steps ahead of her from high enough to see her ankles over every step drawn: AssertionError: expected 5.6 to be close to 4.1, received difference is 1.5, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-play.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "tools/zdjecia/test/podglad.test.ts",
+    "packages/sim/test/own-world-cover.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "b5ebea0eec479363",
+   "auto": {
+    "constant": "STEP_DEEP",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "SPARE_MAGAZINES ×0,5",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 127,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-play.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "tools/zdjecia/test/podglad.test.ts",
+    "packages/sim/test/own-world-cover.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "f5cc65e6fba04905",
+   "auto": {
+    "constant": "SPARE_MAGAZINES",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}

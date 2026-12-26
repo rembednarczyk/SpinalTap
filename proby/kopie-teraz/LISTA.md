@@ -1,4 +1,4 @@
-- feat/arena-3: 71727c34d936719ba9b6d81ce3f71380af53d0b5, worktree arena3, odtworzenie: git fetch <plik> feat/arena-3:feat/arena-3
-- feat/adr0132-e3f-plaszcz: c2292dcd04c51f8c024a610a65aea079b23c51dd, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz
-- fix/rece-w-ciele: 0ca4a44f74d330f21b040963e7ba29a0446366ae, worktree rece, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
-- feat/adr0143-p1d2-swiatlo-sciany: fd841001681bbb47c71938f1b2219a6b89974bc5, worktree swiatlo, odtworzenie: git fetch <plik> feat/adr0143-p1d2-swiatlo-sciany:feat/adr0143-p1d2-swiatlo-sciany
+- feat/arena-3: 790871d85cf20e38c99e344a2228203766df0cbe, worktree arena3, odtworzenie: git fetch <plik> feat/arena-3:feat/arena-3
+- feat/adr0132-e3f-plaszcz: 2822f59f2876a2bb4d080365a4f5339dddd8d24c, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz
+- fix/rece-w-ciele: 3bf470ddba5ee52b5cf926c2e121bcb45cbf050a, worktree rece, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
+- feat/adr0143-p1d2-swiatlo-sciany: f67a6fdd67c6e6f1dfd4768c179a3379df18b2f7, worktree swiatlo, odtworzenie: git fetch <plik> feat/adr0143-p1d2-swiatlo-sciany:feat/adr0143-p1d2-swiatlo-sciany
