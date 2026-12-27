@@ -40,6 +40,7 @@ Nocą mokry bruk i kałuże odbijają witryny, okna, szyldy i lampiony, a na wie
 - `boot-params`: `?look=full` ma teraz `wet: true`, a zwykła gra `wet: false`.
 - `city-look-wiring`: w spisie wszystkich części wyglądu doszło `wet: true`; `paint-pass`: `wet: false`, bo test sprawdza samą farbę.
 - `glsl-functions.ts` (narzędzie testów): mnożenie macierzy przez wektor, `mat3`, `distance`, `exp2`, `log2`.
+- `police-round-parked` (spoza tej porcji): test z trzema przejazdami radiowozu zajął w CI 80 % limitu, więc jest rozdzielony na trzy. Sprawdzenia bez zmian.
 - Progi, złote hashe, migawki NPR i budżety bez zmian.
 
 ## Testy

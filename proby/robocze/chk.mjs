@@ -1,17 +1,17 @@
 async function x(){
 const meta = {
-  name: 'figury-i-auta',
-  description: 'Figury przy brzegu kadru, obce tekstury po wymianie obsady, bufory aut raz przy starcie; niezależna kontrola',
-  phases: [{ title: 'Naprawa' }, { title: 'Kontrola' }],
+  name: 'szybsze-testy',
+  description: 'Testy blisko limitów czasu w CI: lista z pomiaru, skrócenie bez utraty sprawdzeń, równy podział; niezależna kontrola',
+  phases: [{ title: 'Praca' }, { title: 'Kontrola' }],
 }
 const S = '/tmp/claude-0/s/999399459739/scratchpad'
-const W = '/home/user/SpinalTap/.claude/worktrees/figury'
+const W = '/home/user/SpinalTap/.claude/worktrees/testy'
 const V = { type: 'object', required: ['przyjete', 'uwagi', 'sprawdzone'], properties: { przyjete: { type: 'boolean' }, uwagi: { type: 'array', items: { type: 'string' } }, sprawdzone: { type: 'string' } } }
 const hist = []
 let uwagi = null
 for (let i = 1; i <= 2; i++) {
-  const r = await agent(`Naprawiasz paczkę glitchy z briefu w Seki Senshi. Pracujesz tylko w ${W}, małymi commitami, bez pusha. Zlecenie: ${S}/brief-figury.md (przeczytaj całe), zasady: ${S}/brief-rules.md.${uwagi ? `\nTo runda ${i}. Niezależna kontrola nie przyjęła poprzedniej wersji. Napraw uwagi blokujące, z każdą się rozlicz:\n- ${uwagi.join('\n- ')}\nPoprzedni raport:\n${hist.at(-1).r}` : ''}\nNie kończ tury z czekaniem na wynik. Raport do 1500 znaków po polsku.`, { label: `naprawa ${i}`, phase: 'Naprawa', agentType: 'glitch-fixer' })
-  const v = await agent(`Niezależnie sprawdzasz paczkę poprawek z briefu w Seki Senshi i szukasz powodów, by jej nie przyjąć. Worktree autora ${W} (tylko odczyt; własne próby w osobnym worktree w ${S}, usuń go po pracy). Zlecenie: ${S}/brief-figury.md, zasady: ${S}/brief-rules.md. Raport autora to twierdzenia do sprawdzenia:\n${r}\n\nOsobny werdykt na glitch. Sprawdź: (1) czy test pada bez poprawki i przechodzi z nią; (2) G-2131: własny pomiar wierzchołków poza pudełkiem w pozach, których autor nie pokazał, także ubrania z osobnych plików i włosy, i liczba rysowanych siatek przed i po; (3) G-2123: wymiana obsady i ubrań w grze w kolejności innej niż u autora, każda postać ma swoje tekstury; (4) G-2139: zawartość buforów aut identyczna, także po wczytaniu plików w odwrotnej kolejności i po przywróceniu kontekstu; (5) własne mutacje, najwyżej 8; (6) opis PR bez fałszywych zdań. Bramek autora nie powtarzaj, czytaj wyniki. Uwagi blokujące zacznij od „BLOKUJE”. przyjete=true tylko bez uwag blokujących.`, { label: `kontrola ${i}`, phase: 'Kontrola', schema: V, agentType: 'change-verifier' })
+  const r = await agent(`Skracasz testy blisko limitów czasu w Seki Senshi. Pracujesz tylko w ${W}, małymi commitami, bez pusha. Zlecenie: ${S}/brief-testy.md (przeczytaj całe), zasady: ${S}/brief-rules.md.${uwagi ? `\nTo runda ${i}. Niezależna kontrola nie przyjęła poprzedniej wersji. Napraw uwagi blokujące, z każdą się rozlicz:\n- ${uwagi.join('\n- ')}\nPoprzedni raport:\n${hist.at(-1).r}` : ''}\nNie kończ tury z czekaniem na wynik. Raport do 1500 znaków po polsku.`, { label: `praca ${i}`, phase: 'Praca', agentType: 'glitch-fixer' })
+  const v = await agent(`Niezależnie sprawdzasz skrócenie testów w Seki Senshi i szukasz powodów, by go nie przyjąć. Worktree autora ${W} (tylko odczyt; własne próby w osobnym worktree w ${S}, usuń go po pracy). Zlecenie: ${S}/brief-testy.md, zasady: ${S}/brief-rules.md. Raport autora to twierdzenia do sprawdzenia:\n${r}\n\nSprawdź: (1) przejdź cały diff i dla każdego testu wypisz sprawdzenia, ziarna i sceny przed i po; każde zniknięte musi mieć dowód, że łapie je inny przypadek; (2) żaden limit, próg ani wyjątek nie jest łagodniejszy, nic nie jest pominięte; (3) najwyżej 8 własnych mutacji pilnowanego kodu na testach, które autor skrócił najbardziej: stary i nowy test muszą dać ten sam wynik (${S}/mutacje-ci.md); (4) testy puszczone pojedynczo i w odwrotnej kolejności nadal przechodzą, gdy dzielą scenę z beforeAll; (5) liczby czasu w opisie PR zgodne z danymi; (6) packages/*/src bez zmian. Bramek autora nie powtarzaj, czytaj wyniki. Uwagi blokujące zacznij od „BLOKUJE”. przyjete=true tylko bez uwag blokujących.`, { label: `kontrola ${i}`, phase: 'Kontrola', schema: V, agentType: 'change-verifier' })
   hist.push({ r, v })
   if (v?.przyjete) return { przyjete: true, hist }
   uwagi = v?.uwagi ?? ['Kontrola nie oddała wyniku; sprawdź pracę sam jeszcze raz.']

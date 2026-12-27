@@ -1,4 +1,6 @@
-Naprawia: G-2136, G-2137. Część G-1803, część G-2143.
+Naprawia: G-2136, G-2137.
+
+Część G-1803 i część G-2143: oba wpisy zostają otwarte.
 
 ## Co się zmienia
 - **G-1803, część:** radiowóz na wezwaniu:
@@ -42,7 +44,7 @@ Pościg zostaje bez zmian: wejście w ruch, trzymanie linii, czytanie łuku i ni
 - **G-1803, Turystyczna S 330:** auto ruchu potrafi wjechać w radiowóz, który stoi i przepuszcza (18,3 kJ, wyżej).
 - **Prusa (część G-2137) nie odtwarza się:** na drogach, które wybiera gra, przed zmianą 0 s poza jezdnią i 0 uderzeń w ścianę, także z wezwaniem na S 560, 590 i 620.
 - **G-2143, naprawione zakleszczenie na Lubartowskiej (trasa 13, S 621):** radiowóz stał tam ponad 100 s, bo na zawrotce prędkość skrętu wychodziła mu 0,3 m/s, a przy takiej zaciągał hamulec. Ruch ustawiał się przy nim dopiero potem. Teraz jedzie najmniej 1 m/s. Wezwanie Lubartowska S 700: 12 → 18 dojazdów na 19 scen.
-- **G-2143, reszta:** 80-84 s za zaparkowanym radiowozem na Biernackiego S 488 (ulica dwukierunkowa, nie wolno go objechać; reguła z #2132); Biernackiego S 1045 za końcem pasa tras 111 i 112, dopóki gracz patrzy; al. Tysiąclecia S 467-469 w kolejce trasy 70 (przyczyna nieustalona); Lubartowska S 616, ziarno 316, 102 s. Tak samo jak przed zmianą stoją też 3 Maja S 142 (117 s) i Ruska S 258 (106 s). Na Narutowicza S 103 (trasa 8, wezwanie S 250, duży ruch) radiowóz stoi za autem trasy 9: ziarno 602 stoi przed zmianą i po niej, a ziarno 608 dojeżdżało w 50,6 s i teraz stoi 99 s i nie dojeżdża. Jeden przejazd na Biernackiego (S 500, ziarno 13, duży ruch) dojeżdżał przedtem po 108,6 s, a po zmianie nie dojechał w 150 s.
+- **G-2143, reszta:** 80-83 s za zaparkowanym radiowozem na Biernackiego S 488 (ulica dwukierunkowa, nie wolno go objechać; reguła z #2132); Biernackiego S 1045 za końcem pasa tras 111 i 112, dopóki gracz patrzy; al. Tysiąclecia S 467-469 w kolejce trasy 70 (przyczyna nieustalona); Lubartowska S 616, ziarno 316, 102 s. Tak samo jak przed zmianą stoją też 3 Maja S 142 (117 s) i Ruska S 258 (106 s). Na Narutowicza S 103 (trasa 8, wezwanie S 250, duży ruch) radiowóz stoi za autem trasy 9: ziarno 602 stoi przed zmianą i po niej, a ziarno 608 dojeżdżało w 50,6 s i teraz stoi 99 s i nie dojeżdża. Jeden przejazd na Biernackiego (S 500, ziarno 13, duży ruch) dojeżdżał przedtem po 108,6 s, a po zmianie nie dojechał w 150 s. Biernackiego S 449 (wezwanie S 480): 108-110 s, przed zmianą 103-112 s.
 - Gdy na skrzyżowaniu radiowóz i auto ruchu staną sobie nawzajem na drodze, żadne nie ustępuje, dopóki gracz na to patrzy.
 - Na jednokierunkowej ulicy z wolnym pasem obok radiowóz nadal bierze zakręt szeroko: trzymanie linii wydłużało tam dojazd o kilka sekund.
 - Auto z boku, które samo skręca w chwili wejścia radiowozu, potrafi go jeszcze otrzeć: al. Tysiąclecia S 469, ziarno 16, 2,8 kJ.
