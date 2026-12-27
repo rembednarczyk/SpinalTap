@@ -1,13 +1,94 @@
-diff --git a/packages/engine/src/npr/outline.ts b/packages/engine/src/npr/outline.ts
-index ebceff52b..70ca3e44a 100644
---- a/packages/engine/src/npr/outline.ts
-+++ b/packages/engine/src/npr/outline.ts
-@@ -23,7 +23,7 @@ export const outlineModelMeshes = (meshes: readonly AbstractMesh[], enabled: boo
-   for (const m of meshes) {
-     const data = m.metadata as { toonOutline?: boolean; toonSource?: { readonly preset: string } } | null;
-     if (m.getTotalVertices() === 0) continue;
--    if (data?.toonSource?.preset === "importedCoat") applyOutline(m, COAT_OUTLINE_WIDTH);
-+    if (data?.toonSource?.preset === "importedCoat") void 0;
-     else if (enabled && data?.toonOutline !== false) applyOutline(m, IMPORTED_OUTLINE_WIDTH);
+diff --git a/packages/engine/src/renderer/sheet-chains.ts b/packages/engine/src/renderer/sheet-chains.ts
+index e542069a8..c62bebc03 100644
+--- a/packages/engine/src/renderer/sheet-chains.ts
++++ b/packages/engine/src/renderer/sheet-chains.ts
+@@ -95,6 +95,8 @@ class Gathered {
    }
- };
+ }
+ 
++const CREASE = String((globalThis as any).process?.env?.CREASE ?? '1.2,1,.3').split(',').map(Number);
++
+ /** The part of a bone in a point: number, share, the point in the bone's frame. */
+ interface Part {
+   readonly bone: number;
+@@ -287,11 +289,21 @@ export class SheetChains {
+         const o = i * FRAME;
+         if (skin.hips < 0) this.put(node, skin.frames, o, points, i * 3, 2 * smooth);
+         else this.put(node, skin.faced(i, bones), 0, points, i * 3, 2 * smooth);
++        if (skin.hips >= 0) this.shade(node, r, skin.leaned(i, bones) * this.net.folded * smooth);
+         node.scaling.set(node.scaling.x * skin.frames[o + 9]!, node.scaling.y * skin.frames[o + 10]!, node.scaling.z * skin.frames[o + 11]!);
+       }),
+     );
+   }
+ 
++  /** Leans the light of a joint's cloth, not the cloth: what stands square to it at rest goes down along it by the share `lean`. */
++  private shade(node: TransformNode, r: number, lean: number): void {
++    const by = (CREASE[r] ?? 0) * lean;
++    if (by === 0 && !node.isUsingPivotMatrix()) return;
++    Matrix.IdentityToRef(this.scratch);
++    this.scratch.setRowFromFloats(2, 0, by, 1, 0);
++    node.setPreTransformMatrix(this.scratch);
++  }
++
+   private put(node: TransformNode, turn: ArrayLike<number>, o: number, place: ArrayLike<number>, i: number, size: number): void {
+     node.scaling.setAll(size);
+     node.position.set(place[i]! * size, place[i + 1]! * size, place[i + 2]! * size);
+diff --git a/packages/engine/src/renderer/sheet-net.ts b/packages/engine/src/renderer/sheet-net.ts
+index 78afe1db6..7f84e8e85 100644
+--- a/packages/engine/src/renderer/sheet-net.ts
++++ b/packages/engine/src/renderer/sheet-net.ts
+@@ -45,6 +45,7 @@ const OVER_SEAT = 0.5;
+ /** How far over the belt a flap lies on a raised thigh at most (m), and how much further its front edge, which lies before the hip, for each metre the thigh rises. */
+ const LID = 0.005;
+ const LID_RISES = 0.055;
++const CAP = Number((globalThis as any).process?.env?.CAP ?? 9);
+ /** The last chains of a flap, which he sits on. */
+ const TAIL = 2;
+ 
+@@ -137,6 +138,8 @@ export class SheetNet {
+ 
+   /** The points as they are shown: out of the whole shins too. */
+   readonly shown: Float64Array;
++  /** How much what is shown lies on a thigh raised alone, 0..1. */
++  folded = 0;
+   /** The other flap of a coat. */
+   beside: SheetNet | null = null;
+   /** The sheet whose last chain hangs under this one's. */
+@@ -222,7 +225,8 @@ export class SheetNet {
+       }
+       this.keepLength(shown);
+     }
+-    this.lie(legs.alone());
++    this.folded = legs.alone();
++    this.lie(this.folded);
+   }
+ 
+   /**
+@@ -241,7 +245,7 @@ export class SheetNet {
+       for (let k = 0; k < 3; k++) high += (p[belt + k]! - bones[mid + k]!) * bones[up + k]!;
+       for (let k = 0; k < 3; k++) OUT[k] = p[belt + k]! - bones[mid + k]! - high * bones[up + k]!;
+       const long = length(OUT[0]!, OUT[1]!, OUT[2]!) || 1;
+-      const most = c === 0 ? LID + LID_RISES * this.legs.rise(up) : LID;
++      const most = c === 0 ? Math.min(CAP, LID + LID_RISES * this.legs.rise(up)) : LID;
+       let off = 0;
+       for (let k = 0; k < 3; k++) off += ((p[belt + 3 + k]! - p[belt + k]!) * OUT[k]!) / long;
+       if (off < 0) for (let k = 0; k < 3; k++) p[belt + 3 + k]! -= (OUT[k]! / long) * off * much;
+diff --git a/packages/engine/src/renderer/sheet-skin.ts b/packages/engine/src/renderer/sheet-skin.ts
+index 8f574d51d..2e0e1d8f5 100644
+--- a/packages/engine/src/renderer/sheet-skin.ts
++++ b/packages/engine/src/renderer/sheet-skin.ts
+@@ -175,6 +175,14 @@ export class SheetSkin {
+     return FACED;
+   }
+ 
++  /** How far the cloth of joint `n`, as `faced` left it, hangs out to where it looked on the hips, a share: 0 straight down, 1 on a thigh raised level. */
++  leaned(n: number, bones: ArrayLike<number>): number {
++    const { axes, hips: o } = this;
++    let sine = 0;
++    for (let k = 0; k < 3; k++) sine += (bones[o + k]! * axes[n * 9 + 6]! + bones[o + 3 + k]! * axes[n * 9 + 7]! + bones[o + 6 + k]! * axes[n * 9 + 8]!) * FACED[3 + k]!;
++    return sine;
++  }
++
+   /** Lays the frames and the spots as the chains' `points` lie. */
+   lay(points: Float64Array): void {
+     this.eachJoint((c, r) => this.frameAt(points, c, r));

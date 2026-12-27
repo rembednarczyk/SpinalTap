@@ -1,0 +1,63 @@
+{
+ "opis": "weryfikator G-2132 r2",
+ "testy": [
+  "packages/engine/test/sliced-bake.test.ts",
+  "packages/engine/test/detail-tiles.test.ts",
+  "packages/engine/test/frame-slice.test.ts",
+  "packages/engine/test/street-props.test.ts",
+  "packages/engine/test/start-city.test.ts",
+  "packages/engine/test/start-pace-wiring.test.ts",
+  "packages/engine/test/stepped-detail.test.ts",
+  "packages/engine/test/neon-wiring.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "dalekie drzewo zawsze gatunku 0",
+   "plik": "packages/engine/src/renderer/mapcity/prop-models.ts",
+   "tekst": "(m = farTree(species))",
+   "zamiana": "(m = farTree(0))"
+  },
+  {
+   "nazwa": "pamięć jednego drzewa dla wszystkich gatunków",
+   "plik": "packages/engine/src/renderer/mapcity/prop-models.ts",
+   "tekst": "farTrees.get(species)",
+   "zamiana": "farTrees.get(0)"
+  },
+  {
+   "nazwa": "wysokość modelu bez skali",
+   "plik": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+   "tekst": "positions[o + 1] = p.y + mp[i + 1]! * k;",
+   "zamiana": "positions[o + 1] = p.y + mp[i + 1]!;"
+  },
+  {
+   "nazwa": "modele kafla zgrubne przed pełnymi",
+   "plik": "packages/engine/src/renderer/mapcity/detail-tiles.ts",
+   "tekst": "this.placements.push(...group.full, ...group.coarse);",
+   "zamiana": "this.placements.push(...group.coarse, ...group.full);"
+  },
+  {
+   "nazwa": "krok ręczny traci tempo",
+   "plik": "packages/engine/src/renderer/renderer-loading.ts",
+   "tekst": "    if (this.stepped) return \"whole\";\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "pliki nie zwalniają czekania",
+   "plik": "packages/engine/src/renderer/renderer-loading.ts",
+   "tekst": "    void props?.then(settled, settled);\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "kafel niezgrubny na Low",
+   "plik": "packages/engine/src/renderer/mapcity/detail-tiles.ts",
+   "tekst": "const q = coarse ? \"low\" : quality;",
+   "zamiana": "const q = quality;"
+  },
+  {
+   "nazwa": "neony całe w trakcie startu",
+   "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "tekst": "this.pace === \"whole\", this.deps.now",
+   "zamiana": "this.pace !== \"play\", this.deps.now"
+  }
+ ]
+}

@@ -51,7 +51,7 @@ Przepisanie przejść na liczby zmienia 42 z 5400 porównanych klatek o 0,1 do 3
 ## Testy
 
 - Nowe: `gait-changes`, `blow-changes`, `stop-steps`, `stagger-again`, `death-from-here`, `weapon-stance`, `stop-cast` (osiem postaci obsady, 30 kl./s).
-- Mutacje `docs/mutacje/nogi-bez-przeskokow.json`: @MUT@ zgodnych z oczekiwaniem. Cztery mają oczekiwanie „przechodzi”: `HEAD` w obie strony, `WAITS ×0,5` i zapas tablicy stawów (powody w polu `opis`). `WAITS` nie ma więc testu od dołu.
+- Mutacje `docs/mutacje/nogi-bez-przeskokow.json`: 138 z 138 zgodnych z oczekiwaniem. Cztery mają oczekiwanie „przechodzi”: `HEAD` w obie strony, `WAITS ×0,5` i zapas tablicy stawów (powody w polu `opis`). `WAITS` nie ma więc testu od dołu.
 - `pnpm dowod`: testy padają na plikach z main i przechodzą ze zmianą.
 
 ## Znane i poza zakresem

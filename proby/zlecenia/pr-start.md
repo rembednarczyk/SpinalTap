@@ -42,14 +42,14 @@ Rysowania w czterech stałych kadrach: 539, 338, 314, 312 przed i 540, 338, 313,
 
 Suma skacze głównie przez proces strony, więc jej spadek to nie zysk. Proces karty ma po zmianie zawsze ok. 1,6 GB; przed zmianą było to 1,5 albo 1,6 GB (cztery i dwa przebiegi). Po 30 s gry jest równo (1612 i 1605 MB, para 3).
 
-**Wypiek na jakości low** (Node, cały blok naraz, mediana z czterech serii po 20 powtórzeń na przemian):
+**Wypiek na jakości Low** (Node, cały szczegół wokół miejsca naraz, mediana z czterech serii po 20 powtórzeń, serie na przemian):
 
 | Miejsce | Przed | Po |
 |---|---|---|
 | Rynek | 185 ms | 175 ms |
 | (20, −20) | 190 ms | 158 ms |
 
-W mniej więcej połowie powtórzeń po zmianie w okno pomiaru wpada duże sprzątanie pamięci V8, przed zmianą w żadnym, więc mediana czasu procesora na Rynku jest wyższa (253 zamiast 193 ms; w drugim miejscu 162 zamiast 196). Ze sprzątaniem wymuszonym przed każdym wypiekiem czas jest równy: 184 i 189 ms na Rynku, 183 i 175 ms w drugim miejscu. Telefonu nie mierzono.
+W mniej więcej połowie powtórzeń po zmianie w okno pomiaru wpada duże sprzątanie pamięci V8, przed zmianą w żadnym, więc mediana czasu procesora na Rynku jest wyższa (253 zamiast 193 ms; w drugim miejscu 162 zamiast 196). Ze sprzątaniem wymuszonym przed każdym wypiekiem (jedna seria, 11 powtórzeń) czas jest równy w granicy szumu: 184 przed i 189 ms po na Rynku, 183 i 175 ms w drugim miejscu. Telefonu nie mierzono.
 
 ## Czego nie ma
 - Po pokazaniu gry zostają kawałki naszego kodu ponad 100 ms: pierwsza klatka (0,44 s) i dopasowanie ubrań (0,37 s). Przed zmianą najdłuższy miał 0,74 s. To pojedyncze profile.
