@@ -50,10 +50,10 @@ export const NEON_FIELD = {
    * How much of what it gives the walls a neon, a sign of the game's own (it is five times as strong), a venue's cyan front, any other front and a street lamp give the street and the mist: there the signs
    * tell, as in the vision; `tell`: its colour counts for so much where several fall. On the street so much of an amber lamp's and front's light goes over to `white` (`pale`), and `amber` of it is left.
    */
-  share: { neon: { street: 6, air: 1.8, tell: 3 }, own: { street: 1.4, air: 1.4, tell: 2.5 }, venue: { street: 1.4, air: 1.4, tell: 1 }, shop: { street: 0.25, air: 1, tell: 1 }, lamp: { street: 0.32, air: 0.6, tell: 1 } },
+  share: { neon: { street: 5.2, air: 1.8, tell: 3 }, own: { street: 1.15, air: 1.4, tell: 9 }, venue: { street: 2, air: 1.4, tell: 1 }, shop: { street: 0.2, air: 1, tell: 1 }, lamp: { street: 0.24, air: 0.6, tell: 1 } },
   pale: 0.75,
   amber: 0.6,
-  white: [0.62, 0.54, 0.86],
+  white: [0.5, 0.38, 0.95],
   /** Over the street the light on it is taken (m). */
   over: 0.42,
 } as const;

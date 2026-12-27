@@ -35,7 +35,7 @@ export const NEON_AIR_LOOK = {
    * The street: its light over the walls' before the steps and after them, how much clearer its hues are than the mix, how light it lies between the lights (its brightness times `dark`, less and less of it by `knee`: the point lights' pools go flat; `under` of it goes in full light, whose colour the wet stone shows) and how much of that goes over to the night's `violet`, how much of the point lights' pools and of their glints it takes the place of, and
    * the vision's granite, whose colour the wet street throws `film` of the light back in, by how light the paint there is of the mean.
    */
-  street: { gain: 1, strong: 0.48, clear: 1.15, dark: 2.1, knee: 7.5, under: 0.7, violet: "#2e2550", night: 0.9, pools: 0.85, glints: 0.85, stone: "#6c6a72", film: 0.75, mean: 0.12, vary: [0.5, 1.5] },
+  street: { gain: 1, strong: 0.48, clear: 1.15, dark: 2.1, knee: 10.5, under: 0.42, violet: "#2b1f58", night: 1, pools: 0.85, glints: 0.85, stone: "#6c6a72", film: 0.75, mean: 0.12, vary: [0.5, 1.5] },
   /** The vents' steam: the vision's share of the light round it, what holds it back, its own violet, and how much of what is behind it a puff hides. */
   steam: { light: 0.62, held: 0.35, own: "#6a5c90", least: 0.22, over: 0.4 },
 } as const;
