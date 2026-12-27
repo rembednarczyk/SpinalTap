@@ -1,4 +1,4 @@
-import { type CyberwareLoadout, EMPTY_INPUT, type InputFrame } from "@seki/core";
+import { type CyberwareLoadout, type DomainState, EMPTY_INPUT, type InputFrame, WEAPON_CATALOG } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { BREAK_IN_PROMPT, DASH_COOLDOWN, DASH_IFRAMES, type Entity, SIM_DT, Simulation, TAKE_CAR_PROMPT, aabbFromCenter } from "../src";
 import { driveHeightAt } from "../src/world/drive-surface";
@@ -177,5 +177,114 @@ describe("getting into a car in the air (G-1974)", () => {
       sim.step(INTERACT);
       expect(sim.session.driving, name).not.toBeNull();
     }
+  });
+});
+
+/** The baton drawn from the melee slot, or her bare fists there. */
+const inHand = (weapon: "baton" | "fists") => (d: DomainState): DomainState => {
+  if (weapon === "fists") return { ...d, equipment: { ...d.equipment, active: "melee" } };
+  const baton = { uid: "i9", def: "baton", rarity: "common" } as const;
+  return { ...d, inventory: { ...d.inventory, items: [...d.inventory.items, baton], nextUid: 10 }, equipment: { ...d.equipment, melee: "i9", active: "melee" } };
+};
+const FIRE = press({ fire: true });
+const FIRE_INTERACT = press({ fire: true, interact: true });
+
+describe("a blow off her feet (G-1975)", () => {
+  const armedWith = (weapon: "baton" | "fists") => {
+    const sim = byOwnCar();
+    patchDomain(sim, inHand(weapon));
+    for (let i = 0; i < 90; i++) sim.step();
+    const c = sim.player()!.combatant!;
+    if (c.holstered) sim.step(press({ toggleWeapon: true }));
+    for (let i = 0; i < 90; i++) sim.step();
+    expect(c).toMatchObject({ weapon, holstered: false, drawing: 0 });
+    return { sim, swings: collect(sim, "MeleeSwing"), blows: collect(sim, "MeleeStrike") };
+  };
+
+  it.each(["baton", "fists"] as const)("none with the attack held from the press of getting in till she lets go of it out of the car: %s", (weapon) => {
+    const { sim, swings, blows } = armedWith(weapon);
+    sim.step(FIRE_INTERACT);
+    expect(sim.session.driving).not.toBeNull();
+    actWith(sim, FIRE);
+    for (let i = 0; i < 120; i++) sim.step(FIRE);
+    sim.step(FIRE_INTERACT);
+    expect(sim.session.carAct?.kind).toBe("exit");
+    actWith(sim, FIRE);
+    expect(sim.session.driving).toBeNull();
+    for (let i = 0; i < 60; i++) sim.step(FIRE);
+    expect([swings.length, blows.length]).toEqual([0, 0]);
+    // Let go and pressed again on her feet, it is a blow.
+    sim.step();
+    sim.step(FIRE);
+    expect(swings).toHaveLength(1);
+  });
+
+  it("a button already eaten as she got in (a takedown's end) stays eaten over the drive while held", () => {
+    const { sim, swings } = armedWith("baton");
+    sim.session.attackLock = true;
+    sim.step(FIRE_INTERACT);
+    actWith(sim, FIRE);
+    sim.step(FIRE_INTERACT);
+    actWith(sim, FIRE);
+    for (let i = 0; i < 30; i++) sim.step(FIRE);
+    expect(sim.session.driving).toBeNull();
+    expect(swings).toEqual([]);
+  });
+
+  it("none pressed over and over in the car, nor in the very step she stands out of it", () => {
+    const { sim, swings, blows } = armedWith("baton");
+    sim.step(INTERACT);
+    for (let i = 0; i < 900 && sim.session.carAct; i++) sim.step(i % 2 ? FIRE : press());
+    for (let i = 0; i < 60; i++) sim.step(i % 2 ? FIRE : press());
+    sim.step(INTERACT);
+    const twin = armedWith("baton");
+    twin.sim.step(INTERACT);
+    actWith(twin.sim, press());
+    twin.sim.step(INTERACT);
+    const last = actWith(twin.sim, press());
+    for (let i = 1; i < last; i++) sim.step();
+    expect(sim.session.driving).not.toBeNull();
+    sim.step(FIRE);
+    expect(sim.session.driving).toBeNull();
+    sim.step();
+    expect([swings.length, blows.length]).toEqual([0, 0]);
+  });
+
+  it("a swing begun just before the press does not land, at once or once she is out", () => {
+    const { sim, swings, blows } = armedWith("baton");
+    sim.step(FIRE);
+    expect(swings).toHaveLength(1);
+    expect(sim.player()!.melee!.phase).toBe("windup");
+    sim.step(INTERACT);
+    expect(sim.player()!.melee!.phase).toBe("idle");
+    // Past the whole of its windup, in the car and out of it.
+    actWith(sim, press());
+    sim.step(INTERACT);
+    actWith(sim, press());
+    for (let i = 0; i < Math.ceil(WEAPON_CATALOG.baton.melee!.combo[0]!.windup / SIM_DT) + 5; i++) sim.step();
+    expect(blows).toEqual([]);
+    expect(swings).toHaveLength(1);
+  });
+});
+
+describe("the gun at the wheel (ADR-0097 §3)", () => {
+  it("fires out of the window as before, and the trigger held over getting out waits till she lets go", () => {
+    const sim = byOwnCar();
+    const c = sim.player()!.combatant!;
+    expect(c.holstered).toBe(false);
+    const shots = collect(sim, "ShotFired");
+    sim.step(INTERACT);
+    actWith(sim, press());
+    sim.step(FIRE);
+    expect(shots).toHaveLength(1);
+    for (let i = 0; i < 60; i++) sim.step();
+    sim.step(FIRE_INTERACT);
+    actWith(sim, FIRE);
+    const inside = shots.length;
+    for (let i = 0; i < 60; i++) sim.step(FIRE);
+    expect(shots).toHaveLength(inside);
+    sim.step();
+    sim.step(FIRE);
+    expect(shots).toHaveLength(inside + 1);
   });
 });
