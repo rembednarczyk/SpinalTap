@@ -1,5 +1,4 @@
 import { type BaseTexture, Constants, RawTexture, type Scene, Texture } from "../babylon";
-import { fileRetriesOf } from "../file-retry";
 import { DETAIL_FILES, DETAIL_SAMPLERS, type DetailTexture } from "./detail-layers";
 
 /** What a material binds: the sampler name and the texture of each detail file. */
@@ -40,41 +39,26 @@ export class DetailTextures {
 
   /** Loads the files from `base` (a folder URL ending in `/`); repeating, trilinear, mipmapped. */
   load(base: string): void {
-    const retries = fileRetriesOf(this.scene.getEngine());
-    const files = KINDS.map((k) => {
-      const url = new URL(DETAIL_FILES[k], base).href;
-      // A file that fails leaves its grey: the surfaces look as they did before the layers, until it
-      // comes (G-2130). The start does not wait for the next tries.
-      return this.fetch(k, url).catch(() => {
-        retries.failed(url);
-        void retries.again(url, () => this.fetch(k, url), () => !this.scene.isDisposed);
-      });
-    });
+    const files = KINDS.map(
+      (k) =>
+        new Promise<void>((done) => {
+          // A file that fails leaves its grey: the surfaces look as they did before the layers.
+          const tex = new Texture(new URL(DETAIL_FILES[k], base).href, this.scene, {
+            noMipmap: false,
+            invertY: false,
+            samplingMode: Texture.TRILINEAR_SAMPLINGMODE,
+            onLoad: () => {
+              this.current.set(k, tex);
+              this.onSwap(DETAIL_SAMPLERS[k], tex);
+              done();
+            },
+            onError: () => done(),
+          });
+          tex.wrapU = Texture.WRAP_ADDRESSMODE;
+          tex.wrapV = Texture.WRAP_ADDRESSMODE;
+          tex.anisotropicFilteringLevel = 4;
+        }),
+    );
     this.loading = Promise.all(files);
-  }
-
-  /** One try at a file; rejects when it fails (an image does not say why: a missing one is asked for as a lost one). */
-  private fetch(k: DetailTexture, url: string): Promise<void> {
-    let failed: Texture | undefined;
-    return new Promise<void>((done, fail) => {
-      const tex = (failed = new Texture(url, this.scene, {
-        noMipmap: false,
-        invertY: false,
-        samplingMode: Texture.TRILINEAR_SAMPLINGMODE,
-        onLoad: () => {
-          this.current.set(k, tex);
-          this.onSwap(DETAIL_SAMPLERS[k], tex);
-          done();
-        },
-        onError: (message) => fail(new Error(message)),
-      }));
-      tex.wrapU = Texture.WRAP_ADDRESSMODE;
-      tex.wrapV = Texture.WRAP_ADDRESSMODE;
-      tex.anisotropicFilteringLevel = 4;
-    }).catch((err: unknown) => {
-      // The failed one goes: the engine would hand it to the next try by its address.
-      failed?.dispose();
-      throw err;
-    });
   }
 }

@@ -52,6 +52,7 @@ const facing = (clip: BodyClip): number => {
  */
 export const fightFrame = (clip: BodyClip, t: number, loop: boolean, yaw = facing(clip)): BodyFrame => {
   const f = sampleBody(clip, t, loop);
+  if (yaw === 0) return f;
   const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
   const turn = (x: number, z: number): [number, number] => [x * c - z * s, x * s + z * c];
   const legs = [...f.legs];
@@ -163,6 +164,8 @@ const blowOnTheMove = (chest: Quaternion, from: Quaternion, base: Quaternion, no
 
 /** What else a fight frame is laid with: `over` the turns it is laid on (`LayOptions`), `blow` the stance's chest a blow is thrown from (`blowOnTheMove`; a stance has none). */
 interface FightLay {
+  /** The clip's frame, when it is worked out already (as `fightFrame` has it). */
+  readonly frame?: BodyFrame;
   readonly over?: LayOptions["over"];
   readonly blow?: Quaternion;
   /** How much of the right arm goes with the clip (all of it): none keeps the gun it holds. */
@@ -181,7 +184,7 @@ export const UPRIGHT = { body: Quaternion.Identity(), head: Quaternion.Identity(
 export const layFight = (rig: CharacterRig, clip: BodyClip, t: number, w: number, still: number, upright: number, loop: boolean, left = 1, yaw?: number, lay: FightLay = {}): number => {
   if (w < 1e-3) return 0;
   const { over, blow, right = 1 } = lay;
-  const fight = fightFrame(clip, t, loop, yaw);
+  const fight = lay.frame ?? fightFrame(clip, t, loop, yaw);
   const body = rotationOf(rig.body).clone();
   const base = over?.body ?? body;
   const chest = blow ? blowOnTheMove(fight.chest, blow, base, body, still) : chestOnTheMove(fight.chest, base, still);

@@ -5,19 +5,18 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (12):
+Glitche w naprawie i w PR (11):
+- G-576 · S4 · w naprawie · packages/engine (renderer: modele) · `donorsOf` po `setManifest` wpisuje dawców starego manifestu
+- G-591 · S4 · w naprawie · packages/engine (renderer: modele) · `setManifest` z innym manifestem zostawia pliki starego w pamięci
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
-- G-1805 · S4 · w PR #2125 · sim · gapAhead odejmuje szerokość auta zamiast długości: radiowóz staje przed autem d…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
+- G-1940 · S3 · w naprawie · engine · Jedno nieudane pobranie modelu zostawia postacie tła z pożyczanym ubraniem bez…
+- G-1946 · S4 · w naprawie · engine · Broń po nieudanym pobraniu zostaje zastępczą bryłą albo niewidoczna do końca se…
 - G-2070 · S3 · w naprawie · Rendering / NPR · Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
 - G-2071 · S4 · w naprawie · Rendering / NPR · Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jedn…
 - G-2072 · S4 · w naprawie · Rendering / NPR · Postać z pałką stoi z butem 3-9 cm nad ziemią
 - G-2074 · S3 · w naprawie · Rendering / NPR · Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
 - G-2075 · S3 · w naprawie · Rendering / NPR · Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
-- G-2110 · S3 · w naprawie · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
-- G-2129 · S3 · w naprawie · app · Nieudane pobranie spisu modeli zostawia całą obsadę jako figury zastępcze do ko…
-- G-2130 · S4 · w naprawie · engine · Dźwięki, elementy miasta, zbliżenia aut i tekstury detalu nie wracają po nieuda…
-- G-2132 · S3 · w naprawie · engine · Start gry ma zadanie głównego wątku trwające ponad 2 s
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
@@ -110,7 +109,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (945: ID · ważność · status · pakiet · tytuł)
+## Glitche (941: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -295,9 +294,12 @@ Decyzje z 7 dni do 20.12 (76):
 - G-555 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Import nie rysuje obszarów `highway=service` z `area=yes`
 - G-565 · S4 · zgłoszone · tools/osm-import (szerokość jezdni) · Jezdnia Ruskiej przy Szkolnej i przy Targu na Ruskiej węższa od prawdziwej
 - G-566 · S4 · zgłoszone · tools/osm-import (korekty budynków) · Wcięcie Nadstawnej 4 to w grze otwarte podwórze, a w rzeczywistości niski dach
+- G-576 · S4 · w naprawie · packages/engine (renderer: modele) · `donorsOf` po `setManifest` wpisuje dawców starego manifestu
 - G-585 · S4 · zgłoszone · packages/engine (renderer: modele), too… · Na telefonie same pliki dawców ubrań przekraczają limit plików modeli
 - G-590 · S4 · zgłoszone · packages/engine (renderer: modele) · Na telefonie plik obsady spoza dawców nie czeka 30 s i pobiera się przy każdym…
+- G-591 · S4 · w naprawie · packages/engine (renderer: modele) · `setManifest` z innym manifestem zostawia pliki starego w pamięci
 - G-595 · S3 · częściowo · packages/engine (renderer: pojazdy) · Cała flota zaparkowanych aut jest aktywna, gdy jej obrys zahacza o stożek widoku
+- G-622 · S4 · zgłoszone · packages/engine (renderer: modele) · Loader glTF liczy pozycje skóry na CPU dla każdego prymitywu
 - G-630 · S4 · zgłoszone · tools/osm-import · Budynki LoD1 dopasowane luźno (IoU 0,5–0,7) zostają przy starej wysokości
 - G-633 · S4 · zgłoszone · tools/osm-import, packages/engine (rece… · Klasztor Dominikanów: środek dachu 5 m nad LoD1
 - G-636 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Bariera leżąca na ścianie budynku liczy się w skanie jako wycięta
@@ -874,10 +876,10 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1798 · S4 · częściowo · tools/osm-import · Wąskie pasy i kieszenie zieleni między trawnikami odrzucane przez dropLoose
 - G-1800 · S4 · zgłoszone · sim · Obława rozpoznawana po seconds === CHASE_SECONDS zamiast jawnego rodzaju wezwan…
 - G-1801 · S4 · zgłoszone · sim · Radiowóz innego wezwania skręcony o ponad 45° na pasie wypada z rzędu
-- G-1802 · S3 · potwierdzone · sim · Radiowóz na wezwaniu nie objeżdża wraku ruchu ani auta bez kierowcy na pasie
+- G-1802 · S3 · zgłoszone · sim · Radiowóz na wezwaniu nie objeżdża wraku ruchu ani auta bez kierowcy na pasie
 - G-1803 · S3 · zgłoszone · sim · Radiowóz na Grafa uderza w auta ruchu (ok. 2 zderzenia na przejazd, do 3,7 kJ)
 - G-1804 · S4 · zgłoszone · osm-import · Goła ziemia między trawnikami przy chodniku Pączka po przesunięciu jezdni (niec…
-- G-1805 · S4 · w PR #2125 · sim · gapAhead odejmuje szerokość auta zamiast długości: radiowóz staje przed autem d…
+- G-1805 · S4 · zgłoszone · sim · gapAhead odejmuje szerokość auta zamiast długości: radiowóz staje przed autem d…
 - G-1806 · S3 · zgłoszone · osm-import · Generator mapy na main daje 2 klucze fill-removed-on-green spoza bazy (niecala-…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-1808 · S3 · zgłoszone · sim · traffic-junctions i traffic-route-memories padają na gałęzi importu południa Kr…
@@ -943,11 +945,13 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1937 · S4 · zgłoszone · sim · Włamanie do auta z ukrytym ciałem daje pusty bagażnik
 - G-1938 · S4 · zgłoszone · sim · Spłoszony kierowca nie zwalnia na zawrotce
 - G-1939 · S4 · zgłoszone · sim · Deszcz nie zmienia przyczepności auta: parametr grip nie jest podawany
+- G-1940 · S3 · w naprawie · engine · Jedno nieudane pobranie modelu zostawia postacie tła z pożyczanym ubraniem bez…
 - G-1941 · S3 · zgłoszone · app, engine · W pauzie obraz drży, a kroki dalej są odmierzane
 - G-1942 · S4 · zgłoszone · ui · Przycisk „Użyj” na dotyku zostaje wciśnięty, gdy zniknie pod palcem
 - G-1943 · S4 · zgłoszone · ui · Przycisk kucania na dotyku świeci po wysiadce z auta
 - G-1944 · S4 · zgłoszone · engine (audio) · Krople i syk aut słychać z pełną głośnością w metrze i pokojach
 - G-1945 · S4 · zgłoszone · engine (camera) · Trafienie w bezruchu przechyla kamerę bez wstrząsu
+- G-1946 · S4 · w naprawie · engine · Broń po nieudanym pobraniu zostaje zastępczą bryłą albo niewidoczna do końca se…
 - G-1947 · S4 · zgłoszone · engine (input) · Jedna odmowa blokady kursora wyłącza ją do przeładowania strony
 - G-1948 · S4 · zgłoszone · engine (camera) · Kąt widzenia skacze na ok. 1 s po wczytaniu w aucie
 - G-1949 · S4 · zgłoszone · engine (camera) · Za kierownicą kamera liczy te same promienie dwa razy
@@ -1032,7 +1036,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2103 · S3 · potwierdzone · engine · Na telefonie co najmniej co dwudziesta klatka trwa trzy odświeżenia (p95 52 ms)…
 - G-2108 · S4 · potwierdzone · engine · Pręty kurtyn neonów wiszą w bryle budynku
 - G-2109 · S4 · zgłoszone · Rendering / NPR · Oranżeria i opaski nadbudów: drobiazgi po przyjęciu P3b-2
-- G-2110 · S3 · w naprawie · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
+- G-2110 · S3 · zgłoszone · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
 - G-2111 · S3 · zgłoszone · tools · Testy generatora fartucha (test_chains.py, test_garments.py) nie są w bramkach…
 - G-2112 · S4 · potwierdzone · sim · Maszt lampionów przy kościele nie ma kolizji
 - G-2113 · S4 · potwierdzone · engine · Fartuch Moriego w kucaniu ma mały rożek przy pasku nad podniesionym udem
@@ -1047,15 +1051,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2126 · S3 · zgłoszone · rendering · Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
 - G-2127 · S4 · zgłoszone · packages/sim · Jednorazowa scena uliczna może otworzyć się pod ostrzałem i przepaść
 - G-2128 · S4 · zgłoszone · app · Wspomnienie ustawia rozmowę bez zdjęcia celu: postać obok może grać w nim rozmo…
-- G-2129 · S3 · w naprawie · app · Nieudane pobranie spisu modeli zostawia całą obsadę jako figury zastępcze do ko…
-- G-2130 · S4 · w naprawie · engine · Dźwięki, elementy miasta, zbliżenia aut i tekstury detalu nie wracają po nieuda…
-- G-2131 · S4 · zgłoszone · engine · Pudełko siatek postaci nie obejmuje pozy, więc część ciała może zniknąć przy br…
-- G-2132 · S3 · w naprawie · engine · Start gry ma zadanie głównego wątku trwające ponad 2 s
-- G-2133 · S4 · zgłoszone · engine · Teren wczytany po świetle neonów zostawia bruk bez światła
-- G-2134 · S4 · zgłoszone · engine · Światło neonów na pomostach mostów bierze wysokość terenu
-- G-2135 · S3 · zgłoszone · sim · Radiowóz objeżdżający zaparkowany radiowóz zakleszcza się z autem z przeciwka a…
-- G-2136 · S4 · zgłoszone · sim · Patrol ruchu uderza na łuku w zaparkowany radiowóz
-- G-2137 · S3 · zgłoszone · sim · Radiowóz bez przeszkody zahacza o mury na 3 Maja i zjeżdża z jezdni na końcu Pr…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

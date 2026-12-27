@@ -8,7 +8,6 @@ import { type CityLook, TODAY_LOOK } from "../src/npr/city-look";
 import { DISTRICT_PALETTES, districtAt } from "../src/npr/district-palette";
 import { NIGHT_RIG } from "../src/npr/lighting";
 import { NEON_FIELD, type NeonField, type NeonSource } from "../src/npr/neon-field";
-import { NEON_AIR, NEON_AIR_SAMPLER, NEON_STREET_SAMPLER } from "../src/npr/neon-air";
 import { NEON, NEON_SAMPLER } from "../src/npr/neon-look";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { ToonNeon } from "../src/npr/toon-neon";
@@ -43,41 +42,37 @@ describe("the light's texture and its uniform", () => {
   const made = (engine: unknown = {}) => {
     const neon = new ToonNeon({ getEngine: () => engine } as unknown as Scene, true, false);
     let v = { x: 0, y: 0, z: 0, w: 0 };
-    neon.apply({ options: { defines: [NEON] }, setVector4: (name: string, to: typeof v) => (expect(name).toBe("neonAt"), (v = to)) } as unknown as ShaderMaterial);
+    neon.apply({ setVector4: (name: string, to: typeof v) => (expect(name).toBe("neonAt"), (v = to)) } as unknown as ShaderMaterial);
     return { neon, field: neon.field!, now: () => v };
   };
 
-  it("lies round the eye, and comes up from there outwards in 0.4 s, as far as it is written", () => {
+  it("lies round the eye, and comes up in 0.4 s once all of it is written", () => {
     const { neon, now } = made();
     let ms = 0;
     neon.update(0.1, { x: 30, z: -20 }, 0, 0, () => ms++);
-    // One block of the window: the light is known as far as its edge, 2 m from the eye.
-    expect(now()).toEqual({ x: 30, y: 12, z: -20, w: near(2 / 112) });
+    // One block of the window: nothing to see yet.
+    expect(now()).toEqual({ x: 30, y: 12, z: -20, w: 0 });
     neon.update(0.1, { x: 30, z: -20 }, 0, 1e9, () => ms++);
-    expect(now().w).toBeCloseTo(0.25 + 2 / 112, 6);
+    expect(now().w).toBeCloseTo(0.25, 6);
     neon.update(0.2, { x: 31, z: -20 }, 0, 1e9, () => ms++);
-    expect(now()).toEqual({ x: 31, y: 12, z: -20, w: near(0.75 + 2 / 112) });
+    expect(now()).toEqual({ x: 31, y: 12, z: -20, w: near(0.75) });
     neon.update(0.2, { x: 31, z: -20 }, 0, 1e9, () => ms++);
     expect(now().w).toBe(1);
-    // A walk leaves it on as far as it is written, a jump has it come up again.
+    // A walk leaves it on, a jump has it come up again.
     neon.update(0.1, { x: 60, z: -20 }, 0, 1, () => ms++);
-    expect(now().w).toBeCloseTo(100 / 112, 6);
+    expect(now().w).toBe(1);
     neon.update(0.1, { x: 160, z: -20 }, 0, 1, () => ms++);
-    expect(now().w).toBeCloseTo(16 / 112, 6);
+    expect(now().w).toBe(0);
     // A game stepped by hand has all of it at once.
     neon.update(0.01, { x: 560, z: 0 }, 16, Infinity, () => ms++);
     expect(now()).toEqual({ x: 560, y: 28, z: 0, w: 1 });
   });
 
-  it("writes for so many milliseconds a frame, two and a half times as many till the light is up", () => {
+  it("writes for so many milliseconds a frame", () => {
     const { neon, field } = made();
     let ms = 0;
     neon.update(0.1, { x: 0, z: 0 }, 0, 5, () => ms++);
-    expect(field.pending).toBe(256 - 13);
-    neon.update(9, { x: 0, z: 0 }, 0, 1e9, () => ms++);
-    field.give("a", [lamp(8, 8)]);
-    neon.update(0.1, { x: 0, z: 0 }, 0, 5, () => ms++);
-    expect(field.pending).toBe(9 - 2);
+    expect(field.pending).toBe(256 - 5);
   });
 
   it("takes each block to its place on the graphics card, and leaves the card's settings as they were", () => {
@@ -111,16 +106,15 @@ describe("the light's texture and its uniform", () => {
 describe("the neons in the city's programs", () => {
   const materials = (look?: CityLook, quality: "low" | "medium" = "medium") => (nullRenderer(look ? { look } : {}, { quality }) as unknown as { materials: BabylonRenderer["materials"] }).materials;
 
-  it("are in the facades and the ground alone, on a phone too, and the mist before all but the characters, where the grid is the coarser one", () => {
+  it("are in the facades alone, on a phone too, where the grid is the coarser one", () => {
     for (const [quality, step] of [["medium", 1], ["low", 2]] as const) {
       const m = materials(NEONS, quality);
       expect(m.get("facade").options.defines, quality).toContain(NEON);
       expect(m.get("facade").options.samplers).toContain(NEON_SAMPLER);
       expect(m.get("facade").options.uniforms).toContain("neonAt");
-      for (const [preset, light, mist] of [["mapGround", true, true], ["mapTerrain", true, true], ["dressing", false, true], ["cyberDark", false, false], ["vendingGlow", false, false], ["importedProp", false, false]] as const) {
-        const { defines, samplers } = m.get(preset).options;
-        expect([defines.includes(NEON), samplers.includes(NEON_STREET_SAMPLER)], preset).toEqual([light, light]);
-        expect([defines.includes(NEON_AIR), samplers.includes(NEON_AIR_SAMPLER)], preset).toEqual([mist, mist]);
+      for (const preset of ["mapGround", "dressing", "mapTerrain"] as const) {
+        expect(m.get(preset).options.defines, preset).not.toContain(NEON);
+        expect(m.get(preset).options.samplers).not.toContain(NEON_SAMPLER);
       }
       expect(m.neon.field!.step).toBe(step);
     }
@@ -157,10 +151,10 @@ describe("the light's texture on a wall's material", () => {
     expect(texture.name).toBe("neon-field");
     // Kept at its place in the world modulo the window, it is read past its edge; a cell to a metre, it is read between them.
     expect([texture.wrapU, texture.wrapV, texture.wrapR]).toEqual([1, 1, 1].map(() => Constants.TEXTURE_WRAP_ADDRESSMODE));
-    expect(made.map(({ size, sampling }) => ({ size, sampling }))).toEqual([{ size: [256, 40, 256], sampling: Constants.TEXTURE_BILINEAR_SAMPLINGMODE }, { size: [64, 10, 64], sampling: Constants.TEXTURE_BILINEAR_SAMPLINGMODE }]);
+    expect(made.map(({ size, sampling }) => ({ size, sampling }))).toEqual([{ size: [256, 40, 256], sampling: Constants.TEXTURE_BILINEAR_SAMPLINGMODE }]);
     expect(made[0]!.data === materials.neon.field!.data).toBe(true);
     materials.neon.update(0.1, { x: 0, z: 0 }, 0, Infinity, () => 0);
-    expect(blocks).toHaveLength(2 * 256);
+    expect(blocks).toHaveLength(256);
   });
 
   it("goes with the eye: the wall's own uniform is the one that is written", () => {
@@ -225,12 +219,12 @@ describe("the city's lights in the air", () => {
     expect(beyond()).toBe(open);
   });
 
-  it("are written for 3 ms a frame, 7.5 till they are up, and the player waits for none of it", () => {
+  it("are written for 3 ms a frame, and the player waits for none of it", () => {
     let ms = 0;
     const { city, field } = cityOf(NEONS, () => ms++);
     city.update(0.016, EYE, false);
-    expect(field.pending).toBe(256 - 8);
-    expect(city.waiting).toBe(256 - 8);
+    expect(field.pending).toBe(256 - 3);
+    expect(city.waiting).toBe(256 - 3);
     expect(city.waitingInReach).toBe(0);
     city.stepped = true;
     city.update(0.016, EYE, false);
@@ -276,8 +270,8 @@ describe("the city's lights in the air", () => {
   it("are a cell's signs and tubes, the tubes in the dusk's colour of the district, and its shop fronts besides", () => {
     const view = house(20, 40, { shopfront: true, look: 1 });
     const today = givenBy(NEONS, view);
-    // One house of 20 by 12 m: a light every 3 m of its open shop fronts on all four sides, and its boards and the tube under its eaves.
-    expect(shops(today)).toHaveLength(12);
+    // One house of 20 by 12 m: a light every 4 m of its shop fronts on all four sides, and its boards and the tube under its eaves.
+    expect(shops(today)).toHaveLength(16);
     expect(tubes(today).length).toBeGreaterThan(5);
     expect(today.filter((s) => s.reach === NEON_POWER.sign.reach).length).toBeGreaterThan(0);
     const dusk = givenBy({ ...NEONS, dusk: true }, view);
@@ -380,14 +374,14 @@ describe("the light of the game's own signs", () => {
 });
 
 describe("a street lamp's glow among the neons", () => {
-  it("is 30% wide light and the core as it was, its pool on the ground and the player's game untouched", () => {
+  it("is 53% wide light and the core as it was, its pool on the ground and the player's game untouched", () => {
     const scene = new Scene(new NullEngine());
     const glow = (soft: boolean, kind: number, r: number): number => {
       const { fragment, fragmentSource } = new PropHaloMaterial(scene, soft).material.shaderPath as { fragment?: string; fragmentSource?: string };
       return (glslProgram(fragmentSource ?? fragment!, []).call("main", [], { vUV: [r, 0], vColor: [1, 1, 1], vKind: kind, vDist: 0, intensity: 1, fogDensity: 0, gl_FragColor: [0, 0, 0, 0] }).out["gl_FragColor"] as number[])[3]!;
     };
     for (const r of [0, 0.2, 0.5, 0.9]) {
-      expect(glow(true, 0, r)).toBeCloseTo(0.3 * (1 - r) ** 2.2 + 0.7 * (1 - r) ** 9, 6);
+      expect(glow(true, 0, r)).toBeCloseTo(0.53 * (1 - r) ** 2.2 + 0.7 * (1 - r) ** 9, 6);
       expect(glow(false, 0, r)).toBeCloseTo(0.85 * (1 - r) ** 2.2 + 0.7 * (1 - r) ** 9, 6);
       expect(glow(true, 1, r)).toBe(glow(false, 1, r));
     }
@@ -396,7 +390,7 @@ describe("a street lamp's glow among the neons", () => {
       props.spawn(1, [{ prop: "lamp-road", x: 5, y: 0, z: 5, yaw: 0, variant: 0 }], { x: 0, y: 0, z: 0 });
       props.flush();
       const m = props.meshes.find((x) => x.name === "props-halo")!.material as ShaderMaterial;
-      expect((m.shaderPath as { fragmentSource: string }).fragmentSource.includes("0.3 *"), String(soft)).toBe(soft);
+      expect((m.shaderPath as { fragmentSource: string }).fragmentSource.includes("0.53"), String(soft)).toBe(soft);
     }
   });
 });

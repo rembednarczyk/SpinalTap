@@ -256,7 +256,7 @@ export class BabylonRenderer implements RenderPort {
     // Before the grading pipeline, so the ink gets graded too.
     this.lineArt = buildScenePasses(scene, this.rig.camera, { materials: this.materials, quality: stage.options.quality, scan: () => this.fx.fx.uniforms.scan });
     this.speedLines = new SpeedLines(scene, this.rig.camera);
-    this.atmosphere = new Atmosphere(scene, NIGHT_RIG, this.materials.cityLook.dusk, this.materials.cityLook.neons);
+    this.atmosphere = new Atmosphere(scene, NIGHT_RIG, this.materials.cityLook.dusk);
     const world = options.world ?? WORLD_CHUNKS;
     this.farCity = new FarCity(scene, NIGHT_RIG, options.farCity === false ? [] : world);
     if (options.farCity === false) for (const m of this.farCity.meshes) m.setEnabled(false);
@@ -331,7 +331,7 @@ export class BabylonRenderer implements RenderPort {
     if (options.cityKit) this.cityKit.load(options.cityKit, options.cityProps ?? null);
     const { materials, shadow } = this;
     const gbuffer = this.lineArt?.geometryBuffer ?? null;
-    this.loading = new RendererLoading({ stage, materials, shadow, characters: this.characters, gbuffer, cityKit: () => Promise.all([this.cityKit.enter(), this.materials.detail.ready]), cityWaiting: () => this.map.current?.waitingInReach ?? 0 });
+    this.loading = new RendererLoading({ stage, materials, shadow, characters: this.characters, gbuffer, cityKit: () => Promise.all([this.cityKit.ready, this.materials.detail.ready]), cityWaiting: () => this.map.current?.waitingInReach ?? 0 });
     const { characters, activities, props, crowd, vehicles, drones, cityKit, map, metro, fx, wet } = this;
     this.stats = new RendererStats({ characters, activities, props, crowd, vehicles, drones, cityKit, map, metro, fx, wet, shadow: this.shadow });
   }

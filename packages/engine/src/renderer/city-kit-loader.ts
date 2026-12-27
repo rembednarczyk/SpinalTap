@@ -1,14 +1,11 @@
 import type { Mesh, Vector3 } from "../babylon";
 import type { EntityId, ViewDescriptor } from "@seki/core";
-import { FileGone, type FileRetries, fetchFile, fileRetriesOf, readable } from "../file-retry";
 import type { MoonShadow } from "../npr/moon-shadow";
 import type { ToonMaterials } from "../npr/toon-material";
 import { CityKit } from "./city-kit";
-import type { CityKitData } from "./city-kit-data";
 import { type CityProps, mergeCityProps, parseCityProps } from "./city-props";
 import { type DressBlock, isWalkedRoof } from "./dressing-plan";
 import type { WorldDressing } from "./dressing";
-import { modelBytesOf } from "./model-bytes";
 import type { Stage } from "./stage";
 
 export type BlockView = Extract<ViewDescriptor, { kind: "block" }>;
@@ -36,11 +33,6 @@ export interface CityKitLoaderDeps {
 /**
  * The city kit (ADR-0022): loads it in the background, holds the skinned blocks that stream in
  * before it is ready, and tells the dressing whether it has a kit to dress around.
- *
- * A file lost to the connection is asked for again (G-2130), but goes in only behind the next
- * loading screen (`enter`): a late kit builds every car's models and the props every cell of the
- * city round the player, 0.7 to 0.9 s in one frame on a desktop, so never on the street. Till then
- * the city stands as without the file.
  */
 export class CityKitLoader {
   /** Buildings and vehicles from the city kit, once it has loaded. */
@@ -49,12 +41,6 @@ export class CityKitLoader {
   private daylight = 0;
   private cityProps: CityProps | null = null;
   private settled: Promise<unknown> = Promise.resolve();
-  private kitUrl = "";
-  private propsUrls: readonly string[] = [];
-  /** The props files in, merged in the order of their list whenever they came: the seeds pick models by it. */
-  private readonly files = new Map<string, CityProps>();
-  /** Bytes of the files that came late, until the next loading screen. */
-  private readonly late = new Map<string, ArrayBuffer>();
 
   constructor(private readonly deps: CityKitLoaderDeps) {}
 
@@ -65,12 +51,6 @@ export class CityKitLoader {
 
   /** Settles once the kit and its props have loaded or failed; at once without a kit (ADR-0057). */
   get ready(): Promise<unknown> {
-    return this.settled;
-  }
-
-  /** A loading screen waits for the first load, as `ready`, and puts in what has come late by now; it waits for no other try. */
-  enter(): Promise<unknown> {
-    this.settled = this.settled.then(() => this.putIn());
     return this.settled;
   }
 
@@ -88,96 +68,31 @@ export class CityKitLoader {
     const { scene } = this.deps.stage;
     const token = {};
     scene.addPendingData(token);
-    this.kitUrl = url;
-    this.propsUrls = propsUrl === null ? [] : typeof propsUrl === "string" ? [propsUrl] : propsUrl;
     const kit = CityKit.load(url)
       .then((data) => {
         if (scene.isDisposed) return false;
-        this.takeKit(data);
+        this.city = new CityKit(scene, this.deps.materials, this.deps.stage.glow, data, {
+          onCovered: (box) => this.stepBack(box),
+          walkedRoof: (center, size) => isWalkedRoof({ center, size }, this.deps.blocks()),
+          lite: this.deps.lite === true,
+        });
+        this.city.setDaylight(this.daylight);
+        for (const [id, p] of this.pendingSkins) this.city.add(id, p.view.skin, p.view.size, p.center, p.box);
+        this.pendingSkins.clear();
+        this.deps.dressing.setKit("kit");
         return true;
       })
       .catch((err: unknown) => {
         console.warn(`[city] ${url} failed to load, keeping plain blocks`, err);
-        // The blocks wait on for a kit that may come (the props are asked for after it, as at the start).
-        if (err instanceof FileGone) this.pendingSkins.clear();
-        else {
-          this.retries.failed(url);
-          void this.again(url).then((came) => came && this.propsUrls.forEach((u) => void this.again(u)));
-        }
+        this.pendingSkins.clear();
         // The plain blocks get the procedural facades of every chunk (W9).
         this.deps.dressing.setKit("bare");
         return false;
       })
       .finally(() => scene.removePendingData(token));
+    const props = propsUrl === null ? [] : typeof propsUrl === "string" ? [propsUrl] : propsUrl;
     // Ready once every props file has loaded or failed, not just the first (the loading screen waits on it).
-    this.settled = kit.then((loaded) => (loaded && this.propsUrls.length > 0 ? this.loadProps(this.propsUrls) : undefined));
-  }
-
-  private takeKit(data: CityKitData): void {
-    const { scene, glow } = this.deps.stage;
-    this.city = new CityKit(scene, this.deps.materials, glow, data, {
-      onCovered: (box) => this.stepBack(box),
-      walkedRoof: (center, size) => isWalkedRoof({ center, size }, this.deps.blocks()),
-      lite: this.deps.lite === true,
-    });
-    this.city.setDaylight(this.daylight);
-    for (const [id, p] of this.pendingSkins) this.city.add(id, p.view.skin, p.view.size, p.center, p.box);
-    this.pendingSkins.clear();
-    this.deps.dressing.setKit("kit");
-  }
-
-  /** Asks for a file until it comes, for the next loading screen; false when it will not. */
-  private async again(url: string): Promise<boolean> {
-    const live = () => !this.deps.stage.scene.isDisposed;
-    const bytes = await this.retries.again(url, () => this.fetch(url), live);
-    if (!bytes || !live()) return false;
-    this.late.set(url, bytes);
-    return true;
-  }
-
-  /** One download at a time with the cars' close-ups: the Kozioł's file is a prop of the city too (G-2130). */
-  private fetch(url: string): Promise<ArrayBuffer> {
-    return modelBytesOf(this.deps.stage.scene.getEngine()).get(url, fetchFile);
-  }
-
-  private get retries(): FileRetries {
-    return fileRetriesOf(this.deps.stage.scene.getEngine());
-  }
-
-  /** The files that came late go in: the kit first, the props together with those in already. */
-  private async putIn(): Promise<void> {
-    const late = [...this.late];
-    this.late.clear();
-    let props = false;
-    for (const [url, bytes] of late) {
-      try {
-        if (url === this.kitUrl) {
-          const data = await CityKit.read(bytes);
-          if (this.deps.stage.scene.isDisposed) return;
-          this.takeKit(data);
-        } else {
-          this.files.set(url, parseCityProps(bytes));
-          props = true;
-        }
-      } catch (err: unknown) {
-        console.warn(`[city] ${url} came late and cannot be read, keeping the city without it`, err);
-      }
-    }
-    if (props && !this.deps.stage.scene.isDisposed) this.takeProps();
-  }
-
-  private takeProps(): void {
-    const files = this.propsUrls.flatMap((url) => this.files.get(url) ?? []);
-    let props: CityProps;
-    try {
-      props = files.reduce(mergeCityProps);
-    } catch (err: unknown) {
-      console.warn("[city] the props files do not fit together, keeping the procedural decor", err);
-      return;
-    }
-    this.cityProps = props;
-    this.city?.setProps(props);
-    this.deps.onProps?.(props);
+    this.settled = kit.then((loaded) => (loaded && props.length > 0 ? this.loadProps(props) : undefined));
   }
 
   /**
@@ -188,23 +103,26 @@ export class CityKitLoader {
     const { scene } = this.deps.stage;
     const token = {};
     scene.addPendingData(token);
-    const one = async (url: string): Promise<void> => {
+    const one = async (url: string): Promise<CityProps | null> => {
       try {
-        const bytes = await this.fetch(url);
-        this.files.set(url, readable(() => parseCityProps(bytes)));
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`city props ${url}: ${res.status}`);
+        return parseCityProps(await res.arrayBuffer());
       } catch (err: unknown) {
         console.warn(`[city] ${url} failed to load, keeping the procedural decor`, err);
-        if (!(err instanceof FileGone)) {
-          this.retries.failed(url);
-          void this.again(url);
-        }
+        return null;
       }
     };
     return Promise.all(urls.map(one))
-      .then(() => {
-        if (!scene.isDisposed && this.files.size > 0) this.takeProps();
+      .then((files) => {
+        const loaded = files.filter((f): f is CityProps => f !== null);
+        if (scene.isDisposed || loaded.length === 0) return;
+        const props = loaded.reduce(mergeCityProps);
+        this.cityProps = props;
+        this.city?.setProps(props);
+        this.deps.onProps?.(props);
       })
-      .catch((err: unknown) => console.warn("[city] the props cannot go in, keeping the procedural decor", err))
+      .catch((err: unknown) => console.warn("[city] the props files do not fit together, keeping the procedural decor", err))
       .finally(() => scene.removePendingData(token));
   }
 

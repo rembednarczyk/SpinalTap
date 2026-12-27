@@ -1,9 +1,7 @@
 import { STEP_NORM, normTread } from "@seki/core";
 import { DUSK_HOMES, MONUMENT_MARK } from "./dusk-look";
 import { layerGlsl } from "./detail-layers";
-import { NEON_DRAWN_GLSL } from "./neon-air";
-import { SHOP_LIGHT, shopLine } from "./shop-fronts";
-import { HOME_LIGHT } from "./toon-rooms";
+import { HOME_LIGHT, SHOP_LIGHT } from "./toon-rooms";
 import { WALL_PAINT } from "./wall-paint";
 
 /**
@@ -136,9 +134,9 @@ vec4 facadeGlass(vec2 q, vec2 meta, vec3 n, vec3 v, float dist, float night, out
     float u = fract(q.x / sb);
     float top = ground - 0.85;
     float vit = step(0.05, u) * step(u, 0.95) * step(0.45, q.y) * step(q.y, top);
-${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night")}
+    float h = hash(vec2(c, seed * 53.0));
     vec3 shopCol = ${SHOP_LIGHT};
-${shopLine("    float shutter = step(0.8, hash(vec2(c, seed * 7.0))) * night;", "night")}
+    float shutter = step(0.8, hash(vec2(c, seed * 7.0))) * night;
     float lit = (1.0 - shutter) * (0.5 + 0.5 * night);
     float fall = clamp((q.y - 0.45) / max(top - 0.45, 0.5), 0.0, 1.0);
     vec3 col = mix(dark, shopCol * mix(1.2, 0.7, fall), lit);
@@ -341,7 +339,7 @@ vec3 groundPaint(vec3 albedo, vec2 q, vec2 meta, vec3 p, float dist) {
 #ifdef DETAIL
   k *= groundDetail(code, q, w, dist);
 #endif
-${NEON_DRAWN_GLSL}#ifdef PAINTED
+#ifdef PAINTED
   drawnLine = line;
   k *= dabAt(w);
 #endif

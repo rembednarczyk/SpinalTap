@@ -1,6 +1,5 @@
 import { type AppearanceDescriptor, type GarmentMeshId, type WeaponLook, type WeaponSlot, sameAppearance } from "@seki/core";
 import { Color4, type Engine, EngineStore, FreeCamera, MeshBuilder, Scene, TransformNode, Vector3, Viewport } from "../babylon";
-import { fileRetriesOf } from "../file-retry";
 import type { LightingRig } from "../npr/lighting";
 import { ToonMaterials } from "../npr/toon-material";
 import { type CharacterRig, animateRig, buildHeroine } from "./characters";
@@ -186,8 +185,6 @@ export class PreviewStage {
    * the canvas was resized, since the canvas keeps its last picture.
    */
   render(dt: number): void {
-    // The game's frames stand still under the menu: what failed to load is asked for on the menu's (G-2130).
-    fileRetriesOf(this.engine).update(dt);
     const frame = this.engine.frameId;
     if (frame !== this.lastFrame + 1) this.dirty = true;
     this.lastFrame = frame;
