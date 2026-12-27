@@ -1,10 +1,10 @@
-Rejestr, decyzje i indeks po #2122, #2123 i #2124.
+Aktualizacja rejestru po scaleniach z 27.12 (#2133, #2135, #2136): zamknięte wpisy G-2070, G-2071, G-2072, G-2074, G-2075, G-2127, G-2128 i G-2144 do G-2146 trafiają do archiwum.
 
-- Nowe wpisy: G-2129 do G-2137 (powrót plików po zerwanym połączeniu, pudełko postaci w pozie, długie zadanie przy starcie, światło neonów na mostach i po doczytaniu terenu, radiowozy).
-- Decyzje użytkownika z 27.12: światło na bruku za `?look=full`, domknięcie płaszcza, tułów z klipu i ustępujące ubranie dla całej obsady, wąski objazd wraku.
-- Archiwum: G-1940, G-576, G-591, G-1946, G-622.
+Nowe wpisy:
+- G-2147: ślizg buta i resztki przeskoków przy puszczaniu gałki,
+- G-2148: przybycie i odjazd zaparkowanego auta układa całą flotę od nowa.
 
-Tylko dokumentacja.
+Zmiana tylko w dokumentacji.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
