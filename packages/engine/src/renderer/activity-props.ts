@@ -2,6 +2,7 @@ import type { ActivityId } from "@seki/core";
 import { Color3, type Mesh, MeshBuilder, type Scene, StandardMaterial, TransformNode, Vector3 } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { ActivityProp } from "./activity-poses";
+import { BAG, CRATE, placeCrate, takeBag } from "./carried-load";
 import type { CharacterRig } from "./character-rig";
 import type { HumanoidRetarget } from "./model-rig";
 
@@ -9,19 +10,12 @@ import type { HumanoidRetarget } from "./model-rig";
 const HAND_REACH = 0.305 / 0.28;
 
 /** How far each hand closes on the thing of an activity whose clip does not show it (the procedural poses'; G-2017), left then right. */
-export const PROP_FIST: Partial<Readonly<Record<ActivityId, readonly [number, number]>>> = { drink: [0, 0.5], eat: [0.35, 0], sweep: [0.85, 0.85] };
+export const PROP_FIST: Partial<Readonly<Record<ActivityId, readonly [number, number]>>> = { drink: [0, 0.5], eat: [0.35, 0], sweep: [0.85, 0.85], carry_bag: [0, 0.8], carry_box: [0.12, 0.12] };
 
 /** Beyond this distance from the camera the held things are not drawn (a few pixels each). */
 export const PROP_DRAW_DISTANCE = 16;
 
-/** The crate and the bag (m), before `holdLoad` stretches them across to the hands. */
-const CRATE = { w: 0.42, h: 0.3, d: 0.32 } as const;
-const BAG = { w: 0.4, h: 0.3, d: 0.2 } as const;
-/** How far over the higher wrist the bag's top is (m). */
-const LOAD_GRIP = 0.04;
-/** The load's width over its own as the hands' gap gives it, at least and at most. */
-const LOAD_SPAN = [0.6, 1.6] as const;
-/** A load held in both hands, placed between them each frame (ADR-0128). */
+/** A load the arms are laid for each frame (ADR-0128). */
 export const isLoad = (kind: ActivityProp): boolean => kind === "crate" || kind === "bag";
 
 /** Small things a character holds in an activity, built on demand and kept while it lasts. */
@@ -78,12 +72,15 @@ export class ActivityProps {
       case "stool":
         box(1, 1, 1, "metal");
         break;
-      // The loads (ADR-0128): kit blocks between the hands, a crate and a paper bag, until a model of the props files.
+      // The loads (ADR-0128): kit blocks, a crate and a paper bag on its handle, until a model of the props files.
       case "crate":
         box(CRATE.w, CRATE.h, CRATE.d, "fixerJacket");
         break;
       case "bag":
-        box(BAG.w, BAG.h, BAG.d, "fixerSkin");
+        box(BAG.w, BAG.h, BAG.d, "fixerSkin", 0, -BAG.drop - BAG.h / 2, 0);
+        // Its handle, a loop up into the fist.
+        for (const z of [-BAG.d / 5, BAG.d / 5]) box(0.008, BAG.drop, 0.012, "fixerJacket", 0, -BAG.drop / 2, z);
+        box(0.01, 0.012, (BAG.d * 2) / 5 + 0.012, "fixerJacket");
         break;
     }
     const hand = kind === "stool" || isLoad(kind) ? null : kind === "bowl" ? "left" : "right";
@@ -102,31 +99,10 @@ export class ActivityProps {
     return retarget.holdInRightHand(node, new Vector3(0, -0.05, 0));
   }
 
-  /**
-   * Each frame: a load between the hands, turned with the figure. The hands hold its sides: it
-   * spans the gap between the wrists, square to the line between them, its middle theirs (the
-   * bag hangs from them, its top a little over their height). The clips hold them off the middle
-   * (the crate's right hand lower, the bag on the left of the hips), so it follows the hands.
-   */
+  /** Each frame: a crate before the belly, level (G-1399); a bag waits on the rig until its arm hangs (`hangBag`). */
   holdLoad(rig: CharacterRig, node: TransformNode, kind: ActivityProp): void {
-    const inv = rig.root.computeWorldMatrix(true).clone().invert();
-    const l = Vector3.TransformCoordinates(rig.wristL.computeWorldMatrix(true).getTranslation(), inv);
-    const r = Vector3.TransformCoordinates(rig.wristR.computeWorldMatrix(true).getTranslation(), inv);
-    const size = kind === "bag" ? BAG : CRATE;
-    // The left hand holds an umbrella up (ADR-0041): the load hangs from the right one alone, square to the figure.
-    if (rig.leftHold) {
-      node.position.set(r.x, r.y + LOAD_GRIP - size.h / 2, r.z);
-      node.rotation.y = 0;
-      node.scaling.x = 1;
-      return;
-    }
-    const mid = l.add(r).scale(0.5);
-    if (kind === "bag") mid.y = Math.max(l.y, r.y) + LOAD_GRIP - size.h / 2;
-    node.position.copyFrom(mid);
-    const dx = r.x - l.x;
-    const dz = r.z - l.z;
-    node.rotation.y = Math.atan2(-dz, dx);
-    node.scaling.x = Math.max(LOAD_SPAN[0], Math.min(LOAD_SPAN[1], Math.hypot(dx, dz) / size.w));
+    if (kind === "bag") takeBag(rig, node);
+    else placeCrate(rig, node);
   }
 
   /** Each frame: the stool under the hips, the cigarette's glow (0.35 at rest .. 1 at the height of a drag). */
