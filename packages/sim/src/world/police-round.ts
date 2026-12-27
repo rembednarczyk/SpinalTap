@@ -23,8 +23,6 @@ const BACK_RATE = 0.6;
 const PASS_ROOM = 0.9;
 /** Held up: standing still within this much of the gap it stops short of (m). */
 const HELD_SLACK = 2;
-/** It stands under this (m/s). */
-const STANDS = 0.5;
 
 /** How it goes round a body on its way: its way's offset to the side (m, right of it as the traffic's `lanePose`) and how long a body has held it up (s). */
 export interface GoingRound {
@@ -280,11 +278,11 @@ export const gapRound = (st: GoingRound, car: CarState, path: LanePath, along: n
  * (standing short of it, with nothing else nearer on its way), its way steps aside as far as it takes to leave
  * `PASS_ROOM`, away from a body, round a car as `roundCar` says, and stays there till past it; then back onto the way.
  * The most it may drive meanwhile (m/s): `PASS_SPEED` going by, coming back from round a car, and coming back where it may
- * not drive off yet; else Infinity. Round a car it comes back only as it drives: held there, it stays aside.
+ * not drive off yet; else Infinity.
  */
 export const goRound = (st: GoingRound, car: CarState, path: LanePath, along: number, obstacles: readonly Obstacle[], dt: number): number => {
   const gap = gapAhead(car, path, along, obstacles, st.aside);
-  const held = Math.abs(forwardSpeed(car)) < STANDS && gap < STOP_GAP + HELD_SLACK && gap < gapAhead(car, path, along, obstacles.filter((o) => !o.pass), st.aside);
+  const held = Math.abs(forwardSpeed(car)) < 0.5 && gap < STOP_GAP + HELD_SLACK && gap < gapAhead(car, path, along, obstacles.filter((o) => !o.pass), st.aside);
   const by = passedBy(car, path, along, st.aside, obstacles);
   // A car it goes round held by it, and on round it once aside: not held by a body it went round before it (G-1799).
   const passable = by !== null && (by.o.yaw === undefined || held || st.aside < 0);
@@ -300,7 +298,7 @@ export const goRound = (st: GoingRound, car: CarState, path: LanePath, along: nu
   }
   const tight = !passing && st.aside !== 0 && !clearToDriveOff(car, path, along, st.aside);
   const past = !passing && backFromCar(st, car, path, along, obstacles);
-  const back = BACK_RATE * (tight ? Math.min(1, LAST_RATE + Math.abs(st.aside) / STRAIGHTEN) : 1) * (past && Math.abs(forwardSpeed(car)) < STANDS ? 0 : 1);
+  const back = tight ? BACK_RATE * Math.min(1, LAST_RATE + Math.abs(st.aside) / STRAIGHTEN) : BACK_RATE;
   const rate = (target !== 0 ? ASIDE_RATE : back) * dt;
   // Short of a car it has yet to go round it is back in its lane: it goes round one only from there, held by it (G-1799).
   if (st.blocked > PASS_AFTER || by === null || by.o.yaw !== undefined) st.aside += Math.max(-rate, Math.min(rate, target - st.aside));

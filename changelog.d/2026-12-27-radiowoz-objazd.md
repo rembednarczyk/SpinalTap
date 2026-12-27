@@ -1,1 +1,1 @@
-Radiowóz jadący na wezwanie omija wrak i porzucone auto na swoim pasie, gdy lewy pas jest wolny, zamiast stać za nimi (G-1802).
+Radiowóz jadący na wezwanie omija wrak i porzucone auto na swoim pasie, zamiast stać za nimi: tylko na jezdni, po której nikt nie jeździ z przeciwka, i gdy lewy pas jest wolny aż do powrotu na swój. Zaparkowany radiowóz omija tak samo, więc nie staje już nos w nos z autem z przeciwka (G-1802, G-2135).

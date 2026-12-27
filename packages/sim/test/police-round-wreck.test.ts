@@ -259,6 +259,22 @@ describe("coming back into its lane (G-1802)", () => {
 });
 
 describe("straightening out as it comes back slowly (G-1802)", () => {
+  it("back on its way past the wreck, it drives off only straight in it: turned by less than 0.1 rad", () => {
+    const path = way(S0);
+    /** The most A may drive in its lane 15 m past a wreck, turned `yaw` to its right and `lat` m right of it; `behind`: how far past the wreck. */
+    const most = (yaw: number, lat = 0, behind = 15): number => {
+      const p = offWay(path, AT + behind, lat);
+      const car = newCar("tessen-hover", p.x, 0, p.z, Math.atan2(p.tx, p.tz) + yaw);
+      return goRound({ aside: 0, blocked: 0 }, car, path, AT + behind, [stoodOn(path, AT)], 1 / 60);
+    };
+    expect(most(0.08, 0.05)).toBe(Infinity);
+    expect(most(0.12, 0.05)).toBe(2);
+    expect(most(0, -0.1)).toBe(2);
+    // 2.2 m to the wreck's nose, 2.3 m to its own tail, 14.7 m back from 3.5 m aside and 6 m to straighten out: 25.2 m.
+    expect(most(0.12, 0.05, 24.5)).toBe(2);
+    expect(most(0.12, 0.05, 26)).toBe(Infinity);
+  });
+
   it("back from 2.9 m aside in 6.5 s: at 0.6 m/s, over the last 0.7 m down to a tenth of it", () => {
     const path = way(S0);
     const st: GoingRound = { aside: -2.9, blocked: 0 };

@@ -512,27 +512,6 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "wraca na pas, choć stoi",
-      "plik": "packages/sim/src/world/police-round.ts",
-      "tekst": "(past && Math.abs(forwardSpeed(car)) < STANDS ? 0 : 1)",
-      "zamiana": "1",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "STANDS x0,5",
-      "plik": "packages/sim/src/world/police-round.ts",
-      "tekst": "const STANDS = 0.5;",
-      "zamiana": "const STANDS = 0.25;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "STANDS x3",
-      "plik": "packages/sim/src/world/police-round.ts",
-      "tekst": "const STANDS = 0.5;",
-      "zamiana": "const STANDS = 1.5;",
-      "oczekiwanie": "pada"
-    },
-    {
       "nazwa": "odstęp tylko od swojej drogi, nie od auta",
       "plik": "packages/sim/src/world/police-round.ts",
       "tekst": "  if (!backFromCar(st, car, path, along, obstacles)) return gap;\n",
