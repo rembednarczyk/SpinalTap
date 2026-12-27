@@ -1194,7 +1194,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine (renderer: pojazdy)
 
 ### G-622 Loader glTF liczy pozycje skóry na CPU dla każdego prymitywu
-- Status: w naprawie (27.12); wcześniej: potwierdzone (27.12); wcześniej: zgłoszone (11.11, naprawiacz G-620; do sprawdzenia w przeglądarce)
+- Status: w PR #2123; wcześniej: w naprawie (27.12); wcześniej: potwierdzone (27.12); wcześniej: zgłoszone (11.11, naprawiacz G-620; do sprawdzenia w przeglądarce)
 - Ważność: S4 · Zasięg: `refreshBoundingInfo(true, true)` przy wczytywaniu VRM kosztuje 40–450 ms na plik w NullEngine; jeśli tak samo w przeglądarce, wydłuża wczytywanie postaci; inne testy modeli (`model-textures`, `model-cast-colours`, `model-donors`, `model-figure*`) też nie zwalniają silników
 - Pakiet właściciela: packages/engine (renderer: modele)
 - 27.12, pomiar w NullEngine: obrys skóry to ponad połowa czasu testu wczytującego obsadę (3,9 s do 1,7 s po pominięciu). W przeglądarce niezmierzone. Loader pomija liczenie, gdy geometria ma useBoundingInfoFromGeometry; klony liczą je osobno w Mesh._copySource. Przed zmianą w grze sprawdzić odrzucanie postaci poza kadrem.
@@ -6194,12 +6194,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2129 Nieudane pobranie spisu modeli zostawia całą obsadę jako figury zastępcze do końca sesji
 - Ważność: S3 · Zasięg: zerwane połączenie przy starcie gry
 - Opis: Z kodu, przy naprawie G-1940: packages/app/src/model-manifest.ts nie ponawia pobrania manifestu. Kierunek: ten sam zegar ponowień co w model-retry.ts (5, 10, 20, 40, 60 s).
-- Status: zgłoszone (27.12)
+- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: app
 
 ### G-2130 Dźwięki, elementy miasta, zbliżenia aut i tekstury detalu nie wracają po nieudanym pobraniu
 - Ważność: S4 · Zasięg: zerwane połączenie w trakcie gry
 - Opis: Tabela z paczki G-1940, trzy wiersze sprawdzone przez kontrolę: audio/samples.ts, city-kit-loader.ts, vehicle-closeup-files.ts, detail-textures.ts zapamiętują awarię na stałe; garment-wear.ts i broń w podglądzie menu nie ponawiają same. Kierunek: jeden zegar ponowień (model-retry.ts).
+- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: engine
+
+### G-2131 Pudełko siatek postaci nie obejmuje pozy, więc część ciała może zniknąć przy brzegu kadru
+- Ważność: S4 · Zasięg: postać przy samym brzegu ekranu w ciosie, trafieniu albo leżąca
+- Opis: Pomiar z naprawy G-622: siatki ciała wystają poza obrys w osi przód-tył do 0,58 m (Kaito, cios), w leżeniu do 0,20 m. Tak samo przed G-622 i po. Kierunek: zapas pudełka z największej pozy, z pomiarem liczby rysowanych siatek.
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: engine
+
+### G-2132 Start gry ma zadanie głównego wątku trwające ponad 2 s
+- Ważność: S3 · Zasięg: każde wejście do gry; na telefonie niezmierzone
+- Opis: Profil z G-622 (Chromium bez GPU, start 13,4 s): najdłuższe zadanie 2,1 s, w tym wypiek rekwizytów ulicy 0,76 s i programy karty ok. 0,5 s; dalej klik Start 1,2 s oraz grunt i bufory aut 0,8 s. Kierunek: podzielić wypiek rekwizytów na klatki albo wypiec go wcześniej.
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: engine
 
