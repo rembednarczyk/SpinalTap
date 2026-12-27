@@ -449,7 +449,7 @@ index 9381c25bf..c2ed15d4a 100644
  
    has(id: EntityId): boolean {
 diff --git a/packages/engine/src/renderer/clips/upper-clips.ts b/packages/engine/src/renderer/clips/upper-clips.ts
-index c383491f1..e1590f042 100644
+index c383491f1..90b9a19a2 100644
 --- a/packages/engine/src/renderer/clips/upper-clips.ts
 +++ b/packages/engine/src/renderer/clips/upper-clips.ts
 @@ -12,7 +12,7 @@ import { smooth } from "../character-poses";
@@ -461,7 +461,16 @@ index c383491f1..e1590f042 100644
   * the arms and the torso fitted to each other, so they are taken together and as they are. The chest leans and turns
   * over the hips (`rig.chest`, `spine-bend.ts`), the arms swing in its frame, held out by the figure's own one turn for
   * the walk and one for the run (`upper-fit.ts`). The legs, a gun or a load in the hands, a limp and a crouch are as ever.
-@@ -39,8 +39,10 @@ const SPRINT_LEAN = 0.5;
+@@ -32,6 +32,8 @@ const UPPERS = new Map<LegClip, BodyClip>([
+ 
+ /** How fast the torso and the arms go over into the clips, out of them and from the walk to the run (per second): the speed is there within a frame. */
+ const EASE = 4;
++/** ... and the chest leans from the walk into the run so fast: with the sprint's lean of the body on top, the head went on by 5 cm in a frame. */
++const LEANS = 2;
+ /** Past the run clip's pace the procedural body leans on into the sprint; so much of its lean the clip's own takes back. */
+ const SPRINT_LEAN = 0.5;
+ /**
+@@ -39,8 +41,10 @@ const SPRINT_LEAN = 0.5;
   * chest leans so much further on in the run, less what she stoops anyway (radians).
   */
  const RUN_ON = (10 * Math.PI) / 180;
@@ -474,15 +483,39 @@ index c383491f1..e1590f042 100644
  
  /** The chest in the body's frame and the arms' directions in the chest's, as `BodyClip.arms`. */
  export interface Upper {
-@@ -99,7 +101,7 @@ export const poseUpper = (rig: CharacterRig, speed: number, moving: number, dt:
+@@ -70,6 +74,8 @@ export const sampleUpper = (mix: readonly (readonly [LegClip, number])[], phase:
+ interface State {
+   w: number;
+   run: number;
++  /** How far the chest is the run's. */
++  lean: number;
+ }
+ const states = new WeakMap<CharacterRig, State>();
+ /** How far the figure's torso and free arms are the gait's clip's, 0..1. */
+@@ -91,16 +97,18 @@ export const poseUpper = (rig: CharacterRig, speed: number, moving: number, dt:
+   const { upper, chest } = rig;
+   if (!upper || !chest) return;
+   let s = states.get(rig);
+-  if (!s) states.set(rig, (s = { w: 0, run: 0 }));
++  if (!s) states.set(rig, (s = { w: 0, run: 0, lean: 0 }));
+   const gait = gaitOf(rig);
+   s.run = follow(s.run, Math.max(0, Math.min(1, runOf(speed))), dt * EASE);
+-  const mix = legWeights(gait?.heading ?? 0, s.run, 0, rig.masculine ?? false);
+-  const f = sampleUpper(mix, gait?.phase ?? 0);
++  s.lean = follow(s.lean, s.run, dt * LEANS);
++  const upperAt = (run: number): ReturnType<typeof sampleUpper> => sampleUpper(legWeights(gait?.heading ?? 0, run, 0, rig.masculine ?? false), gait?.phase ?? 0);
++  const f = upperAt(s.run);
++  const torso = s.lean === s.run ? f : upperAt(s.lean);
    const to = clipShare(rig, speed) * Math.min(1, moving) * armsFree(rig) * (1 - limpOf(rig.hurt ?? 0)) * f.share;
    s.w = follow(s.w, to, dt * EASE);
    const w = smooth(s.w);
 -  const lean = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, s.run) - SPRINT_LEAN * Math.max(0, rig.body.rotation.x - rig.stoop));
-+  const lean = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, upper.look.stoop, s.run) - SPRINT_LEAN * Math.max(0, rig.body.rotation.x - rig.stoop));
-   Quaternion.SlerpToRef(Quaternion.Identity(), lean.multiply(f.chest), w, chest.rotationQuaternion!);
+-  Quaternion.SlerpToRef(Quaternion.Identity(), lean.multiply(f.chest), w, chest.rotationQuaternion!);
++  const lean = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, upper.look.stoop, s.lean) - SPRINT_LEAN * Math.max(0, rig.body.rotation.x - rig.stoop));
++  Quaternion.SlerpToRef(Quaternion.Identity(), lean.multiply(torso.chest), w, chest.rotationQuaternion!);
    if (w <= 0 || f.share <= 0 || rig.dying !== null) return;
    const out = upper.out.walk + (upper.out.run - upper.out.walk) * s.run;
+   for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, w);
 diff --git a/packages/engine/src/renderer/cloth-room.ts b/packages/engine/src/renderer/cloth-room.ts
 index cb29f3428..6738befcb 100644
 --- a/packages/engine/src/renderer/cloth-room.ts

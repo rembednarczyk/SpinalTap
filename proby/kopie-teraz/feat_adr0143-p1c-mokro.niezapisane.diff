@@ -1,0 +1,26 @@
+diff --git a/packages/engine/src/npr/neon-air.ts b/packages/engine/src/npr/neon-air.ts
+index a824e797d..9f6dbb751 100644
+--- a/packages/engine/src/npr/neon-air.ts
++++ b/packages/engine/src/npr/neon-air.ts
+@@ -42,7 +42,7 @@ export const NEON_AIR_LOOK = {
+    */
+   street: { night: "#523a6a", dark: 5.8, knee: 50, full: 0.36, clear: 0.46, strong: 0.055, cold: 0.7, edge: 0.75, stepped: 0.55, drawn: 1.6, joint: 0.1, pools: 0.85, glints: 0.85 },
+   /** The same under the wet look (ADR-0143 P1c): darker between the lights, and none of the point lights' pools and glints, for it mirrors the lamps themselves. */
+-  wet: { night: "#48286e", dark: 2.9, full: 0.3, clear: 0.6, strong: 0.045, pools: 1, glints: 1 },
++  wet: { night: "#48286e", dark: 2.9, full: 0.3, clear: 0.74, strong: 0.026, pools: 1, glints: 1 },
+   /** The mist under the wet look: thicker where there is much light in it and thinner between, so a lamp and a curtain stand in puffs; the middle stays. */
+   puffs: { least: 0.76, more: 3.4, most: 0.26 },
+   /** On a phone, whose four readings meet more of the lamps than of the signs: so much of it, and its colour over that. */
+diff --git a/packages/engine/src/npr/wet-mirror.ts b/packages/engine/src/npr/wet-mirror.ts
+index 80cd419cd..dd52c6ae1 100644
+--- a/packages/engine/src/npr/wet-mirror.ts
++++ b/packages/engine/src/npr/wet-mirror.ts
+@@ -61,7 +61,7 @@ export const WET_MIRROR_LOOK = {
+    */
+   glow: [0.14, 0.5],
+   dim: 0.08,
+-  grey: 2.4,
++  grey: 3.2,
+   night: "#523a6a",
+   clear: 1.45,
+   pale: { much: 0.32, from: 0.12, to: 0.42 },
