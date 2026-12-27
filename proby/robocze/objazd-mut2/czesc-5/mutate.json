@@ -1,0 +1,353 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "e37b606da004b833c6f91ed58ada28a2240c0cf4",
+ "baseline": {
+  "files": 4,
+  "tests": 71,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "ROUND_MAX 1.75",
+   "file": "packages/sim/src/world/police-one-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 59,
+    "failedFiles": [
+     "packages/sim/test/police-round-parked.test.ts",
+     "packages/sim/test/police-round-wreck.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-parked.test.ts > a unit on a call goes round another parked on its way, in her sight (G-1799) on Grafa's 8.5 m it goes by on its left 2.5 s after it stopped behind it, without touching it; out of her sight the same: AssertionError: expected -1 to be greater than 0",
+     "packages/sim/test/police-round-wreck.test.ts > a unit on a call goes round what stands on its way for good, in her sight (G-1802) a wreck of the traffic: on its left, on the carriageway, without touching it: AssertionError: expected -1 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-one-way.test.ts",
+    "packages/sim/test/police-round-lane.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "1232bb5fbacc8dfe"
+  },
+  {
+   "name": "PASS_AFTER 1.25",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 59,
+    "failedFiles": [
+     "packages/sim/test/police-round-parked.test.ts",
+     "packages/sim/test/police-round-wreck.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-parked.test.ts > when it goes round a parked car, and back to its lane after (G-1799) held by it `PASS_AFTER` (2.5 s) standing behind it, not sooner: AssertionError: expected -1.4000000000000008 to be +0 // Object.is equality",
+     "packages/sim/test/police-round-wreck.test.ts > a unit on a call goes round what stands on its way for good, in her sight (G-1802) a wreck of the traffic: on its left, on the carriageway, without touching it: AssertionError: expected 1.6833333333333322 to be greater than 2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/police-one-way.test.ts",
+    "packages/sim/test/police-round-lane.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "8449ec602e90f8b8"
+  },
+  {
+   "name": "każde auto ruchu do objechania",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 59,
+    "failedFiles": [
+     "packages/sim/test/police-round-parked.test.ts",
+     "packages/sim/test/police-round-wreck.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-parked.test.ts > a unit on a call goes round another parked on its way, in her sight (G-1799) she on its lane 100 m on, one of its row parked 60 m past her: it goes round her and parks behind it in its lane, as before: AssertionError: expected 28 to be less than 24",
+     "packages/sim/test/police-round-wreck.test.ts > where a unit on a call waits behind it instead (G-1802) one of the traffic's that only waits in its lane, damaged short of a wreck: AssertionError: expected 20.816666666666666 to be -1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/police-one-way.test.ts",
+    "packages/sim/test/police-round-lane.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "8c14fda1e89fbbe2"
+  },
+  {
+   "name": "ASIDE_STEP x3 (gęstość szukania, nie próg)",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 4,
+    "tests": 71,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/sim/test/police-one-way.test.ts",
+    "packages/sim/test/police-round-lane.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "ace051738f54af33"
+  },
+  {
+   "name": "LAST_RATE x3",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 71,
+    "failedFiles": [
+     "packages/sim/test/police-round-wreck.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-wreck.test.ts > straightening out as it comes back slowly (G-1802) back from 2.9 m aside in 6.5 s: at 0.6 m/s, over the last 0.7 m down to a tenth of it: AssertionError: expected 5.416666666666653 to be greater than 6.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/sim/test/police-one-way.test.ts",
+    "packages/sim/test/police-round-lane.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "6e70a68f178fd7db"
+  },
+  {
+   "name": "zewnętrzna strona zawsze lewa",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 71,
+    "failedFiles": [
+     "packages/sim/test/police-round-wreck.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-wreck.test.ts > coming back into its lane (G-1802) it drives off at once where the way is straight and its side on the carriageway for 30 m, else it comes back at 2 m/s first: AssertionError: expected Infinity to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/sim/test/police-one-way.test.ts",
+    "packages/sim/test/police-round-lane.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "143922cac60a8918"
+  },
+  {
+   "name": "ALONG 0.35",
+   "file": "packages/sim/src/world/police-one-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 71,
+    "failedFiles": [
+     "packages/sim/test/police-one-way.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-one-way.test.ts > where a unit may go round what stands on its way, by the map (G-1802, G-2135) a street that crosses the way at over 45° does not hold it, one that runs into it at less does: AssertionError: expected 0 to be greater than 14"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/sim/test/police-one-way.test.ts",
+    "packages/sim/test/police-round-lane.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "1eb2a47343b8ca81"
+  },
+  {
+   "name": "jezdnia w przeciwną stronę się nie liczy",
+   "file": "packages/sim/src/world/police-one-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 58,
+    "failedFiles": [
+     "packages/sim/test/police-one-way.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-one-way.test.ts > where a unit may go round what stands on its way, by the map (G-1802, G-2135) nowhere along a two-way street, whoever comes: Prusa, Chmielna, 3 Maja (its carriageways side by side), Krakowskie, Biernackiego till Ruska: AssertionError: 3 Maja, route 25: expected [ 21, 24, 27, 30, 33, 36, 39, …(43) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-one-way.test.ts",
+    "packages/sim/test/police-round-lane.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "7a1aa610b67daf3e"
+  },
+  {
+   "name": "lewy pas wolny tylko do minięcia",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 71,
+    "failedFiles": [
+     "packages/sim/test/police-round-lane.test.ts",
+     "packages/sim/test/police-round-parked.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-lane.test.ts > on Grafa a unit goes round only with the left lane free till it is back in its own (G-1802, G-2135) one standing in the left lane 14 to 22 m past the wreck: it waits: AssertionError: 14 m: expected -2.953042591174424 to be +0 // Object.is equality",
+     "packages/sim/test/police-round-parked.test.ts > when it goes round a parked car, and back to its lane after (G-1799) one coming up behind in the left lane that gets to A's tail before A is back in its lane at `PASS_SPEED`: it waits: AssertionError: expected -1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/sim/test/police-one-way.test.ts",
+    "packages/sim/test/police-round-lane.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "15e3efec06f507c3"
+  },
+  {
+   "name": "wolno aż 30 m za przeszkodą",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 71,
+    "failedFiles": [
+     "packages/sim/test/police-round-wreck.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-wreck.test.ts > a wreck by a bend (G-1802) short of it by more than 30 m past the wreck, it goes round it and comes back slowly, on the carriageway round the bend: AssertionError: 196 m: expected 1.4333333333333331 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/sim/test/police-one-way.test.ts",
+    "packages/sim/test/police-round-lane.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "3e959ad11e3e4de2"
+  },
+  {
+   "name": "STOP_GAP ×0,5",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 71,
+    "failedFiles": [
+     "packages/sim/test/police-round-wreck.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-wreck.test.ts > a unit on a call goes round what stands on its way for good, in her sight (G-1802) it stops 5 m short of it, room to turn out: `STOP_GAP` and as much again as for a body: AssertionError: expected 1.2195504115380942 to be less than 0.4"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/sim/test/police-one-way.test.ts",
+    "packages/sim/test/police-round-lane.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "33d44d7b156c7641",
+   "auto": {
+    "constant": "STOP_GAP",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "MAX_ASIDE ×0,5",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 71,
+    "failedFiles": [
+     "packages/sim/test/police-round-parked.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-parked.test.ts > a unit on a call goes round another parked on its way, in her sight (G-1799) she on its lane 100 m on, one of its row parked 60 m past her: it goes round her and parks behind it in its lane, as before: AssertionError: expected 30 to be less than 24"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/sim/test/police-one-way.test.ts",
+    "packages/sim/test/police-round-lane.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "b9bae5f744d1442d",
+   "auto": {
+    "constant": "MAX_ASIDE",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,144 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "159980256846357646f1ae2491620b0687d0f675",
+ "baseline": {
+  "files": 2,
+  "tests": 46,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wayRoundFree SIDE_ROOM x3",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 46,
+    "failedFiles": [
+     "packages/sim/test/police-round-parked.test.ts",
+     "packages/sim/test/police-round-wreck.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-parked.test.ts > which side it goes round a parked car on, and when it waits (G-1799) one standing beside the way round: within `SIDE_ROOM` of A's side there it waits: AssertionError: expected +0 to be -1 // Object.is equality",
+     "packages/sim/test/police-round-wreck.test.ts > where a unit on a call waits behind it instead (G-1802) a wreck in a queue: with one waiting less than 30 m past it, it has no room to come back to its lane; with more it goes round: AssertionError: expected -1 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "1ab9b310a0eed91d"
+  },
+  {
+   "name": "BODY_ROOM for cars",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 46,
+    "failedFiles": [
+     "packages/sim/test/police-round-wreck.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-wreck.test.ts > a unit on a call goes round what stands on its way for good, in her sight (G-1802) it stops 5 m short of it, room to turn out: `STOP_GAP` and as much again as for a body: AssertionError: expected 2.527389717968447 to be less than 0.4"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "ff4b4b74efb8e256"
+  },
+  {
+   "name": "car reach room x3",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 46,
+    "failedFiles": [
+     "packages/sim/test/police-round-parked.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-parked.test.ts > when it goes round a parked car, and back to its lane after (G-1799) a car only as far on as a body, from where it stops short of it: 10.8 m standing, past its room (3.5 m) and nose (2.3 m): AssertionError: expected 2 to be Infinity // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "cf9ee9b813412306"
+  },
+  {
+   "name": "behind window +5",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 46,
+    "failedFiles": [
+     "packages/sim/test/police-round-parked.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-parked.test.ts > when it goes round a parked car, and back to its lane after (G-1799) one coming up behind in the left lane that gets to A's tail before A is back in its lane at `PASS_SPEED`: it waits: AssertionError: expected -1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "40bbfd3806474005"
+  },
+  {
+   "name": "aside on round without carriageway",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 46,
+    "failedFiles": [
+     "packages/sim/test/police-round-parked.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-parked.test.ts > when it goes round a parked car, and back to its lane after (G-1799) aside already from a body, on round the car only with its side on the carriageway (Grafa at 110–130 m): AssertionError: expected -1.6000000000000005 to be greater than -1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "e1b9e91098c10dcc"
+  }
+ ],
+ "stopped": null
+}

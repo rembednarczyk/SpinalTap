@@ -1,0 +1,252 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "4d4e51a46587b588d888b2a93768f94850fed5bf",
+ "baseline": {
+  "files": 10,
+  "tests": 94,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "modele od początku wierzchołków",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 55,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) puts whole models in place after the parts with the bytes `bake` gives them, a model a step (G-2132): AssertionError: positions: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts"
+   ],
+   "key": "f31c4c118bc07195"
+  },
+  {
+   "name": "przydział startu ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/frame-slice.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 55,
+    "failedFiles": [
+     "packages/engine/test/street-props.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/street-props.test.ts > street props in the scene (ADR-0047) gives the detail the start waits for most of a frame, that ahead of the camera the frame's slice (G-2132): AssertionError: expected 9 to be less than or equal to 6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts"
+   ],
+   "key": "a382fe5f4e93164d"
+  },
+  {
+   "name": "czeka bez końca",
+   "file": "packages/engine/src/renderer/renderer-loading.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 57,
+    "failedFiles": [
+     "packages/engine/test/start-city.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-city.test.ts > the start's city behind the loading screen (ADR-0115 B1) holds the detail for the props alone, not for the models still on their way, and not past the city kit's stage (G-2132): AssertionError: expected [ 'hold', 'play' ] to deeply equal [ 'hold', 'start' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts"
+   ],
+   "key": "9744075f992bbd17"
+  },
+  {
+   "name": "renderer nie podaje tempa miastu",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 57,
+    "failedFiles": [
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-pace-wiring.test.ts > the renderer's pace of the city's detail at a start (G-2132) holds the detail till the city kit's files answer, then builds it at the start's pace, and at the game's once it is over: AssertionError: expected [ [ 'play' ], 1 ] to deeply equal [ [ 'hold' ], +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts"
+   ],
+   "key": "9987457bd2b22e0c"
+  },
+  {
+   "name": "przygotowanie nie pyta o ubrania",
+   "file": "packages/engine/src/renderer/renderer-loading.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 57,
+    "failedFiles": [
+     "packages/engine/test/start-clothes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-clothes.test.ts > the garments of a start's characters (G-2132) the game shows once the jacket on its way is on: a new game: AssertionError: expected [ true, 1, 1 ] to deeply equal [ false, 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts"
+   ],
+   "key": "2c9e59fa68e10201"
+  },
+  {
+   "name": "miasto czeka na ponowienie pliku",
+   "file": "packages/engine/src/renderer/city-kit-loader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-pace-wiring.test.ts > the renderer's pace of the city's detail at a start (G-2132) holds the detail for the first try of a lost kit alone, and at the next start for the kit that came late to go in (G-2130): AssertionError: expected [ 'hold', +0 ] to deeply equal [ 'start', +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts"
+   ],
+   "key": "8cf26502f60865b6"
+  },
+  {
+   "name": "SLICE_MS ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/frame-slice.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 37,
+    "failedFiles": [
+     "packages/engine/test/street-props.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/street-props.test.ts > street props in the scene (ADR-0047) bakes a block over frames, some milliseconds each, starting before it comes near: AssertionError: expected 32 to be less than 20"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts"
+   ],
+   "key": "2eda157d0c3cea1b",
+   "auto": {
+    "constant": "SLICE_MS",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}

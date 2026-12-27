@@ -1,0 +1,252 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "4d4e51a46587b588d888b2a93768f94850fed5bf",
+ "baseline": {
+  "files": 10,
+  "tests": 94,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "modele od początku indeksów",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 57,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) puts whole models in place after the parts with the bytes `bake` gives them, a model a step (G-2132): AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts"
+   ],
+   "key": "ea0093746331f590"
+  },
+  {
+   "name": "zakresy kafli od zera",
+   "file": "packages/engine/src/renderer/mapcity/detail-tiles.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 69,
+    "failedFiles": [
+     "packages/engine/test/detail-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/detail-tiles.test.ts > the near blocks' trees and bollards in tiles of two levels of detail lays each tile's full and coarse models one after the other past the block's own pieces (G-2132): AssertionError: expected +0 to be 120 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts"
+   ],
+   "key": "bb8715ec15537d5d"
+  },
+  {
+   "name": "miasto nie zna tempa",
+   "file": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 67,
+    "failedFiles": [
+     "packages/engine/test/start-city.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-city.test.ts > the start's city behind the loading screen (ADR-0115 B1) hands its pace on to the street furniture (G-2132): AssertionError: expected [ 1, 1 ] to deeply equal [ +0, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts"
+   ],
+   "key": "8c04788eeac1a653"
+  },
+  {
+   "name": "własne kawałki bloku poza zakresem",
+   "file": "packages/engine/src/renderer/mapcity/detail-tiles.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/detail-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/detail-tiles.test.ts > the near blocks' trees and bollards in tiles of two levels of detail draws the block's own pieces at every level, then each tile's range (G-2132): AssertionError: expected [ 12, 13, 14, 21, 22, 23 ] to deeply equal [ +0, 1, 2, 3, 4, 5, 12, 13, 14, …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts"
+   ],
+   "key": "e24fe9895d822ace"
+  },
+  {
+   "name": "start nie zna ubrań",
+   "file": "packages/engine/src/renderer/renderer-loading.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 50,
+    "failedFiles": [
+     "packages/engine/test/start-clothes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-clothes.test.ts > the garments of a start's characters (G-2132) the game shows once the jacket on its way is on: a new game: AssertionError: expected [ true, 1, 1 ] to deeply equal [ false, 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts"
+   ],
+   "key": "6ced97253cd200cc"
+  },
+  {
+   "name": "plik zgubiony tylko do zegara",
+   "file": "packages/engine/src/file-retry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 67,
+    "failedFiles": [
+     "packages/engine/test/start-clothes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-clothes.test.ts > the garments of a start's characters (G-2132) jacket-techwear lost and asked for again while another's model is on its way: the start waits for the other alone: AssertionError: expected [ false, 2, +0 ] to deeply equal [ true, 2, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts"
+   ],
+   "key": "adc24b0f9adfda3c"
+  },
+  {
+   "name": "DETAIL_TILE ×3",
+   "file": "packages/engine/src/renderer/mapcity/detail-tiles.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/detail-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/detail-tiles.test.ts > the near blocks' trees and bollards in tiles of two levels of detail draws a tile in full near its centre and coarser beyond the reach, in the block's one mesh: AssertionError: expected 30960 to be less than 24768"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts"
+   ],
+   "key": "f2905cf68282ae56",
+   "auto": {
+    "constant": "DETAIL_TILE",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}
