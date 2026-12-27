@@ -136,7 +136,6 @@ export class CharacterModels {
    */
   garmentComing(rig: CharacterRig): boolean {
     const { library, loadouts } = this.deps;
-    if (rig.root.isDisposed()) return false;
     const model = this.loading.get(rig);
     if (!model) return loadouts.dress.firstComing(rig);
     return loadouts.wantsSkinned(rig) && ![model.url, ...model.lenders].some((url) => library.retries.lost(url));

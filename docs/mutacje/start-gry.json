@@ -1,5 +1,5 @@
 {
-  "opis": "Start gry (G-2132): modele kafli prosto w buforach siatki, szczegół za ekranem ładowania po plikach rekwizytów i większymi kawałkami. Progi: 65535 wierzchołków na indeksy 16-bitowe i 100 ms klatki za ekranem, oba z obu stron.",
+  "opis": "Start gry (G-2132): modele kafli prosto w buforach siatki, szczegół za ekranem ładowania po plikach rekwizytów i większymi kawałkami. Start czeka na pierwszą próbę ubrań postaci ze sceny, nie na ponowienia. Progi: 65535 wierzchołków na indeksy 16-bitowe, 100 ms klatki za ekranem i 1800 klatek na pliki, wszystkie z obu stron.",
   "testy": ["packages/engine/test/sliced-bake.test.ts", "packages/engine/test/detail-tiles.test.ts", "packages/engine/test/frame-slice.test.ts", "packages/engine/test/street-props.test.ts", "packages/engine/test/start-city.test.ts", "packages/engine/test/start-pace-wiring.test.ts", "packages/engine/test/start-prep.test.ts", "packages/engine/test/start-clothes.test.ts", "packages/engine/test/file-retry.test.ts", "packages/engine/test/city-kit-retry.test.ts"],
   "mutacje": [
     { "nazwa": "próg 32 bitów w dół", "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts", "tekst": "vertices > 65535", "zamiana": "vertices > 65534" },
@@ -53,7 +53,6 @@
     { "nazwa": "szczegół nie czeka na spóźniony plik", "plik": "packages/engine/src/renderer/babylon-renderer.ts", "tekst": "props: () => this.cityKit.enter(), ", "zamiana": "props: () => this.cityKit.ready, " },
     { "nazwa": "kafel zgrubnie przed pełnym", "plik": "packages/engine/src/renderer/mapcity/detail-tiles.ts", "tekst": "push(...group.full, ...group.coarse)", "zamiana": "push(...group.coarse, ...group.full)" },
     { "nazwa": "jedno dalekie drzewo dla wszystkich gatunków", "plik": "packages/engine/src/renderer/mapcity/prop-models.ts", "tekst": "  let m = farTrees.get(species);\n  if (!m) farTrees.set(species, (m = farTree(species)));", "zamiana": "  let m = farTrees.get(0);\n  if (!m) farTrees.set(0, (m = farTree(species)));" },
-    { "nazwa": "zgubiony plik dawcy nie liczy się", "plik": "packages/engine/src/renderer/character-models.ts", "tekst": "[model.url, ...model.lenders].some", "zamiana": "[model.url].some" },
-    { "nazwa": "model tego, którego już nie ma", "plik": "packages/engine/src/renderer/character-models.ts", "tekst": "    if (rig.root.isDisposed()) return false;\n    const model", "zamiana": "    const model" }
+    { "nazwa": "zgubiony plik dawcy nie liczy się", "plik": "packages/engine/src/renderer/character-models.ts", "tekst": "[model.url, ...model.lenders].some", "zamiana": "[model.url].some" }
   ]
 }
