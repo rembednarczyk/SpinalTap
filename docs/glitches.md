@@ -5933,7 +5933,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2070 Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
 - Ważność: S3 · Zasięg: wszystkie postacie, które stają z biegu poza zaczepką osiłka
 - Opis: Kostka przesuwa się do 61 cm w jednej klatce przy zatrzymaniu z biegu. W zaczepce osiłka (ADR-0125 4b2b2) naprawia to easeFromHere, reszta gry bez zmian. Pomiar autora 4b2b2, 24.12. Miejsce: packages/engine/src/renderer/clips (przejście biegu w postój).
-- Status: w naprawie (27.12); wcześniej: potwierdzone
+- Status: w PR #2136; wcześniej: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 - Ocena G-2011 (25.12): skacze też nadgarstek: 0,47-0,56 m w jednej klatce przy ruszeniu do sprintu i 0,38-0,44 m przy zatrzymaniu z biegu, tak samo na main.
 - Arena, sytuacja stop (26.12): 0,05 s po puszczeniu gałki Seki stoi już prosto, bez kroku hamującego. Trzecia kontrola paczki rąk: przy zwolnieniu ze sprintu do biegu nadgarstek przeskakuje o 461 mm u Seki i 524 u Tetsu w jednej klatce, na main 443 i 511.
@@ -5942,13 +5942,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2071 Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jednej klatce
 - Ważność: S4 · Zasięg: NPC walczący na pięści
 - Opis: Pomiar autora 4b2b2 na main, próg płynności w naszych testach to 15 cm na klatkę. Do sprawdzenia, czy to błąd przejścia, czy naturalna prędkość ciosu. Razem z tym: przy skanerze osiłek stoi w zaczepce 2,5 s, a gest trwa 1,5 s, bo obraz nie dostaje zwolnionego czasu.
-- Status: w naprawie (27.12); wcześniej: zgłoszone
+- Status: w PR #2136; wcześniej: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: Rendering / NPR
 
 ### G-2072 Postać z pałką stoi z butem 3-9 cm nad ziemią
 - Ważność: S4 · Zasięg: wszyscy z pałką w ręku
 - Opis: Pomiar kontroli paczki G-2057 na wierzchołkach butów, 24.12, tak samo na main. Testy obsady nie obejmują pałki.
-- Status: w naprawie (27.12); wcześniej: potwierdzone
+- Status: w PR #2136; wcześniej: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 - Kontrola 2 paczki G-2057 (24.12): krótkie wstanie z klęku z pałką wsuwa but do -4,3 cm (na main -8,4).
 
@@ -5961,13 +5961,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2074 Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
 - Ważność: S3 · Zasięg: strzelcy z pistoletem za niską osłoną
 - Opis: Pomiar kontroli paczki G-2057 na wierzchołkach butów, 24.12, tak samo na main. Drugie trafienie 0,7 s po ogłuszeniu.
-- Status: w naprawie (27.12); wcześniej: potwierdzone
+- Status: w PR #2136; wcześniej: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 
 ### G-2075 Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
 - Ważność: S3 · Zasięg: ranni przy niskiej osłonie
 - Opis: Na main 42-48 cm, na gałęzi paczki G-2057 31-35 cm. Pomiar kontroli paczki, 24.12.
-- Status: w naprawie (27.12); wcześniej: potwierdzone
+- Status: w PR #2136; wcześniej: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 
 ### G-2076 W chwycie i w scenie pobudki stopa trzyma skręt ze stania
@@ -6083,7 +6083,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2110 W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu wyprostowany, ręce jak w chodzie
 - Ważność: S3 · Zasięg: wszystkie zdrowe postacie w chodzie i biegu, Seki przy 3,5 m/s
 - Opis: ADR-0090 pkt 4 (17.11) zostawił górę ciała proceduralną. poseBody nie skręca tułowia, a pochylenie i ręce biegu zaczynają się od 5 m/s (nogi biegną od 2-4 m/s); retarget nie rusza kręgosłupa ani klatki. W klipach biegu pochylenie 5-14 stopni, skręt barków wobec bioder do 29, łokieć 76-121; w chodzie skręt do 22, łokieć 25-66. Uwaga użytkownika 26.12.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (brief gotowy, start po scaleniu paczki rąk G-2104)
+- Status: w naprawie (27.12), cała obsada; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (brief gotowy, start po scaleniu paczki rąk G-2104)
 - Pakiet właściciela: engine (renderer/clips, model-rig), tools/animations
 - 27.12, użytkownik: ręce zostają w naturalnym położeniu dla modelu, a ubranie ugina się pod nimi. Próba razem z tułowiem na Seki, Hanie i Kurosawie; zapis w docs/decyzje.md.
 
@@ -6215,6 +6215,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola G-1802, ziarna 202-204: w 3 z 4 przejazdów radiowóz stał do końca pomiaru (S 258-278), na main tak samo; w prześledzonym obok stały na prawym pasie dwa auta ruchu, przyczyna nieustalona. U autora 5 z 6 długich postojów na Biernackiego jest 36-44 m za zaparkowanym radiowozem, też bez przyczyny. Dane: v3-rad-*.out w kopii roboczej (gałąź proby/generator-22-12).
 - Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: sim
+
+### G-2147 Ślizg buta i resztki przeskoków przy puszczaniu gałki i ciosie w klatce zatrzymania
+- Ważność: S4 · Zasięg: Seki na padzie albo dotyku, szybkie zatrzymaj-ruszaj; cios zaczęty w klatce zatrzymania
+- Opis: Zostaje po #2136 (tabele w opisie PR, sekcja Znane): but, który stoi, sunie przy szybkim zatrzymaj-ruszaj do 121 cm bez broni (main 88), średnio z biegu 35 cm; cios w klatce zatrzymania: kostka 15-25 cm (main 67-77); prosty klatkę po ruszeniu do 18,6 cm (main 37); prędkość drgająca do 25 cm (main 33). Bez testu: drugie puszczenie w tym samym przejściu (offAgain), feet > 0.99 przy throughTo, gait w strikes.
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: packages/engine/src/renderer/clips
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

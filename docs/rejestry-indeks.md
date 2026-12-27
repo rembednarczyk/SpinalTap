@@ -9,11 +9,11 @@ Glitche w naprawie i w PR (15):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1803 · S3 · w naprawie · sim · Radiowóz na Grafa uderza w auta ruchu (ok. 2 zderzenia na przejazd, do 3,7 kJ)
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
-- G-2070 · S3 · w naprawie · Rendering / NPR · Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
-- G-2071 · S4 · w naprawie · Rendering / NPR · Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jedn…
-- G-2072 · S4 · w naprawie · Rendering / NPR · Postać z pałką stoi z butem 3-9 cm nad ziemią
-- G-2074 · S3 · w naprawie · Rendering / NPR · Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
-- G-2075 · S3 · w naprawie · Rendering / NPR · Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
+- G-2070 · S3 · w PR #2136 · Rendering / NPR · Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
+- G-2071 · S4 · w PR #2136 · Rendering / NPR · Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jedn…
+- G-2072 · S4 · w PR #2136 · Rendering / NPR · Postać z pałką stoi z butem 3-9 cm nad ziemią
+- G-2074 · S3 · w PR #2136 · Rendering / NPR · Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
+- G-2075 · S3 · w PR #2136 · Rendering / NPR · Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
 - G-2110 · S3 · w naprawie · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - G-2131 · S4 · w naprawie · engine · Pudełko siatek postaci nie obejmuje pozy, więc część ciała może zniknąć przy br…
@@ -113,7 +113,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (941: ID · ważność · status · pakiet · tytuł)
+## Glitche (942: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1010,12 +1010,12 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2056 · S3 · zgłoszone · packages/engine/src/renderer/clips · Postawa z pałką i ostrzem wisi 12-14 cm nad ziemią
 - G-2064 · S4 · zgłoszone · ui · Klawisz Tab wychodzi z okna czekania na elementy HUD pod spodem
 - G-2067 · S4 · zgłoszone · Infra / Build · Strażnik lżejszych tekstur nie widzi zmiany opcji kodowania
-- G-2070 · S3 · w naprawie · Rendering / NPR · Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
-- G-2071 · S4 · w naprawie · Rendering / NPR · Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jedn…
-- G-2072 · S4 · w naprawie · Rendering / NPR · Postać z pałką stoi z butem 3-9 cm nad ziemią
+- G-2070 · S3 · w PR #2136 · Rendering / NPR · Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
+- G-2071 · S4 · w PR #2136 · Rendering / NPR · Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jedn…
+- G-2072 · S4 · w PR #2136 · Rendering / NPR · Postać z pałką stoi z butem 3-9 cm nad ziemią
 - G-2073 · S3 · potwierdzone · Rendering / NPR · Przechodnie w czynnościach mają buty 2-6 cm w podłodze
-- G-2074 · S3 · w naprawie · Rendering / NPR · Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
-- G-2075 · S3 · w naprawie · Rendering / NPR · Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
+- G-2074 · S3 · w PR #2136 · Rendering / NPR · Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
+- G-2075 · S3 · w PR #2136 · Rendering / NPR · Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
 - G-2076 · S4 · potwierdzone · Rendering / NPR · W chwycie i w scenie pobudki stopa trzyma skręt ze stania
 - G-2077 · S3 · potwierdzone · Rendering / NPR · But wisi 5-9 cm nad ziemią, gdy w chodzie obie stopy powinny stać
 - G-2080 · S4 · potwierdzone · Rendering / NPR · W chodzie w kucki kostka zgina się do 61 stopni
@@ -1055,6 +1055,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2139 · S4 · w naprawie · packages/engine/src/renderer · vehicle-fleet: rebuild buduje bufory aut drugi raz po wczytaniu plików rekwizyt…
 - G-2142 · S3 · odłożone · engine · Próbny płaszcz: kreska w kucaniu, koszt i wrażliwość pół na chwilę startu, do z…
 - G-2143 · S4 · w naprawie · sim · Radiowóz na wezwaniu stoi za przeszkodą na Grafa przy dużym ruchu, choć objazd…
+- G-2147 · S4 · zgłoszone · packages/engine/src/renderer/clips · Ślizg buta i resztki przeskoków przy puszczaniu gałki i ciosie w klatce zatrzym…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
