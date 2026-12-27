@@ -1,4 +1,5 @@
 import type { Entity } from "./components";
+import type { SimContext } from "./context";
 
 /*
  * Leaving the state on foot (State, "Game Programming Patterns": its exit). Driving, or a metro ride, the movement and
@@ -6,6 +7,12 @@ import type { Entity } from "./components";
  * whole ride and put her back where she had got in (G-1933), a climb kept her from walking (G-1934). Every way
  * into a car, the metro and a load at the wheel end it here; a new state of her movement belongs here too.
  */
+
+/**
+ * She is off her feet: in a car from the press of getting in to the end of getting out (`driving` holds all of it),
+ * or in the cinema's lounger. What she does on her feet asks here and does nothing meanwhile (the dash, G-1973).
+ */
+export const offHerFeet = (ctx: SimContext): boolean => ctx.session.driving !== null || ctx.session.street2.seated !== undefined;
 
 /** Ends her movement on foot: a ladder, a pull-up, a jump or a fall, a roll, a dodge, a dash, the slow walk after a landing. */
 export const endOnFoot = (p: Entity): void => {
@@ -19,7 +26,8 @@ export const endOnFoot = (p: Entity): void => {
   delete p.dodge;
   // A jump asked for in the air would take off as she got out; the coyote time starts afresh on her feet.
   if (p.jump) p.jump.buffer = 0;
-  if (p.perks) p.perks.dash = 0;
+  // The dash takes its moment of bullets passing by with it, as the roll does; its cooldown runs on.
+  if (p.perks) Object.assign(p.perks, { dash: 0, iframes: 0 });
 };
 
 /** Stands her up at once, weapon and guard down: where the player's control skips her and nobody sees the change. */
