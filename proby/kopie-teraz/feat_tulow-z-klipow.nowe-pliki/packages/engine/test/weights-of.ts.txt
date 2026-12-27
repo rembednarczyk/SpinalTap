@@ -1,5 +1,0 @@
-import { type AbstractMesh, VertexBuffer } from "../src/babylon";
-import { plainWeights } from "../src/npr/cloth-dent";
-
-/** The shares of a mesh's bones as its file has them: a dressed model's clothes carry their room to give way in them too. */
-export const weightsOf = (mesh: AbstractMesh): Float32Array => plainWeights(mesh.getVerticesData(VertexBuffer.MatricesWeightsKind)!);
