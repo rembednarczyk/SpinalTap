@@ -378,7 +378,7 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
   // The ladder pose under the way out over the top, or the drop, gives way to its clip.
   if (alive) poseLadder(rig, 1 - (whole.out?.w ?? 0));
   rig.body.position.x += shift - s.shift;
-  s.shift = shift + easeCuts(rig, dt, crouchShown(rig) > 0);
+  s.shift = shift + easeCuts(rig, dt, crouchShown(rig) > 0, speed, alive ? feet : 0);
   s.onFeet += (free - s.onFeet) * Math.min(1, dt * IDLE_EASE);
   if (alive) levelToes(rig, s.onFeet * feet);
 };

@@ -79,6 +79,11 @@ const TAILS = new Map<BodyClip, number>([...IMPACT].map(([c, hit]) => [c, weapon
 /** Seconds the swing eases in over the stance, and out at its end (the clips follow through far round). */
 const EASE_IN = 0.08;
 const EASE_OUT = 0.2;
+/** A longer recovery's gives way slower, from this long after the blow, over at most this (s): over 0.2 s a baton's took the wrists back 20 to 26 cm in a frame (G-2071). */
+const FOLLOW = 0.06;
+const EASE_OUT_MOST = 0.3;
+/** Seconds a swing of `recovery` gives way to the stance over. */
+export const weaponEaseOut = (recovery: number): number => Math.max(EASE_OUT, Math.min(EASE_OUT_MOST, recovery - FOLLOW));
 
 /**
  * Where in its clip a weapon's swing is `elapsed` seconds in: the windup as the fists'
@@ -154,7 +159,7 @@ export const poseMelee = (rig: CharacterRig, still: number, down: number): numbe
   const sw = rig.swing;
   if (sw) {
     const end = swingEnd(sw.windup, sw.recovery);
-    const ease = Math.min(1, sw.elapsed / EASE_IN, (end - sw.elapsed) / EASE_OUT);
+    const ease = Math.min(1, sw.elapsed / EASE_IN, (end - sw.elapsed) / weaponEaseOut(sw.recovery));
     const clip = weaponStrikeOf(rig.blade, sw.strike);
     const t = weaponStrikeTime(clip, sw.elapsed, sw.windup, sw.recovery);
     // The sword pack's left arm holds a shield: the blade's cuts leave it to the stance.
