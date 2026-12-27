@@ -104,8 +104,9 @@ describe("a dressed character's geometry", () => {
     expect(y).toBeLessThan(face.hi[1]!);
     expect(z).toBeGreaterThan(1.5);
 
+    // Without the skin under the shoulders of his clothes, 857 triangles (`skin-under.ts`).
     const facts = figureFacts(worn);
-    expect(facts).toMatchObject({ masculine: true, springs: false, face: ["blink", "a", "i", "u", "e", "o"], meshes: 14, triangles: 15112 });
+    expect(facts).toMatchObject({ masculine: true, springs: false, face: ["blink", "a", "i", "u", "e", "o"], meshes: 14, triangles: 14255 });
     views.despawn(1, false);
   });
 
