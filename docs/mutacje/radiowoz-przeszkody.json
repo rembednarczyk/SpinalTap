@@ -374,36 +374,36 @@
     {
       "nazwa": "zakręt czytany tylko na końcu 30 m",
       "plik": "packages/sim/src/world/police-round.ts",
-      "tekst": "for (let d = 1; d <= BACK_ROOM; d++) {",
-      "zamiana": "for (let d = BACK_ROOM; d <= BACK_ROOM; d++) {",
+      "tekst": "for (let d = 1; d <= room; d++) {",
+      "zamiana": "for (let d = Math.floor(room); d <= room; d++) {",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "objazd mimo zakrętu za przeszkodą",
       "plik": "packages/sim/src/world/police-round.ts",
-      "tekst": "return !bends(path, end) && edgeOnRoad(",
+      "tekst": "return !bends(path, end, BACK_ROOM) && edgeOnRoad(",
       "zamiana": "return edgeOnRoad(",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "objazd mimo zwężenia za przeszkodą",
       "plik": "packages/sim/src/world/police-round.ts",
-      "tekst": "return !bends(path, end) && edgeOnRoad(path, end, -c / perMetre, (f) => c + f * perMetre - half.x);",
-      "zamiana": "return !bends(path, end);",
+      "tekst": "return !bends(path, end, BACK_ROOM) && edgeOnRoad(path, end, -c / perMetre, (f) => c + f * perMetre - half.x);",
+      "zamiana": "return !bends(path, end, BACK_ROOM);",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "przyspiesza przed zakrętem, jeszcze odsunięty",
       "plik": "packages/sim/src/world/police-round.ts",
-      "tekst": "!bends(path, along) && edgeOnRoad(",
+      "tekst": "!bends(path, along, room) && edgeOnRoad(",
       "zamiana": "edgeOnRoad(",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "przyspiesza przed zwężeniem, jeszcze odsunięty",
       "plik": "packages/sim/src/world/police-round.ts",
-      "tekst": "!bends(path, along) && edgeOnRoad(path, along, BACK_ROOM, () => aside + Math.sign(aside) * bodySpec(car.model).half.x);",
-      "zamiana": "!bends(path, along);",
+      "tekst": "!bends(path, along, room) && edgeOnRoad(path, along, room, () => aside + Math.sign(aside) * bodySpec(car.model).half.x);",
+      "zamiana": "!bends(path, along, room);",
       "oczekiwanie": "pada"
     },
     {
@@ -453,6 +453,20 @@
       "plik": "packages/sim/src/world/police-driver.ts",
       "tekst": "(standing(o) ? lag * v : 0)",
       "zamiana": "lag * v",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "droga hamowania przed zakrętem x0,5",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "(v * v) / (2 * BRAKE);\n  return !bends",
+      "zamiana": "(v * v) / (4 * BRAKE);\n  return !bends",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "droga hamowania przed zakrętem x3",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "(v * v) / (2 * BRAKE);\n  return !bends",
+      "zamiana": "(3 * v * v) / (2 * BRAKE);\n  return !bends",
       "oczekiwanie": "pada"
     }
   ]

@@ -96,10 +96,10 @@ const BACK_ROOM = 30;
 /** The way bends sharply where it turns by more than this within `BACK_ROOM` (rad): Grafa into the roundabout by 1.4, elsewhere under 0.3. */
 const SHARP = 0.8;
 
-/** Does the way bend sharply within `BACK_ROOM` from `from`, a bend and back too? */
-const bends = (path: LanePath, from: number): boolean => {
+/** Does the way bend sharply within `room` m from `from`, a bend and back too? */
+const bends = (path: LanePath, from: number, room: number): boolean => {
   const a = poseOn(path, from);
-  for (let d = 1; d <= BACK_ROOM; d++) {
+  for (let d = 1; d <= room; d++) {
     const b = poseOn(path, from + d);
     if (a.tx * b.tx + a.tz * b.tz < Math.cos(SHARP)) return true;
   }
@@ -114,7 +114,7 @@ const bends = (path: LanePath, from: number): boolean => {
 const backInLane = (car: CarState, path: LanePath, along: number, by: Passed, c: number): boolean => {
   const half = bodySpec(car.model).half;
   const [end, perMetre] = [along + by.fwd + by.l + half.z, BACK_RATE / PASS_SPEED];
-  return !bends(path, end) && edgeOnRoad(path, end, -c / perMetre, (f) => c + f * perMetre - half.x);
+  return !bends(path, end, BACK_ROOM) && edgeOnRoad(path, end, -c / perMetre, (f) => c + f * perMetre - half.x);
 };
 
 /**
@@ -124,9 +124,15 @@ const backInLane = (car: CarState, path: LanePath, along: number, by: Passed, c:
 const STRAIGHTEN = 0.7;
 const LAST_RATE = 0.1;
 
-/** May it drive off yet as it comes back into its lane from `aside`: no sharp bend ahead, its outer side on the carriageway for `BACK_ROOM`? */
-const clearToDriveOff = (car: CarState, path: LanePath, along: number, aside: number): boolean =>
-  !bends(path, along) && edgeOnRoad(path, along, BACK_ROOM, () => aside + Math.sign(aside) * bodySpec(car.model).half.x);
+/**
+ * May it drive off yet as it comes back into its lane from `aside`: no sharp bend ahead, its outer side on the carriageway, for
+ * `BACK_ROOM` and what it takes to brake?
+ */
+const clearToDriveOff = (car: CarState, path: LanePath, along: number, aside: number): boolean => {
+  const v = forwardSpeed(car);
+  const room = BACK_ROOM + (v * v) / (2 * BRAKE);
+  return !bends(path, along, room) && edgeOnRoad(path, along, room, () => aside + Math.sign(aside) * bodySpec(car.model).half.x);
+};
 
 /**
  * Does `o` stand in its lane past `by`, nearer than `BACK_ROOM`, or would it, braking at `BRAKE` now (a queue at the lights,

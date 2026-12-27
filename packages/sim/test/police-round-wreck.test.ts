@@ -213,10 +213,13 @@ describe("its lane past the wreck, to come back into (G-1802)", () => {
 
 describe("coming back into its lane (G-1802)", () => {
   /** The most A may drive at `s` m of Grafa, `aside` m off its lane with nothing on it. */
-  const most = (s: number, aside: number): number => {
-    const path = way(190 > s ? 100 : 190);
-    const along = s - (190 > s ? 100 : 190);
-    return goRound({ aside, blocked: 0 }, carOn(path, along), path, along, [], 1 / 60);
+  const most = (s: number, aside: number, v = 0): number => {
+    const s0 = s < S0 ? 100 : S0;
+    const path = way(s0);
+    const car = carOn(path, s - s0);
+    const p = poseOn(path, s - s0);
+    car.vel = { x: p.tx * v, y: 0, z: p.tz * v };
+    return goRound({ aside, blocked: 0 }, car, path, s - s0, [], 1 / 60);
   };
 
   it("it drives off at once where the way is straight and its side on the carriageway for 30 m, else it comes back at 2 m/s first", () => {
@@ -231,6 +234,12 @@ describe("coming back into its lane (G-1802)", () => {
     // The other way, round a body: 3.6 m right of it.
     expect(most(140, 2.9)).toBe(2);
     expect(most(140, 1)).toBe(Infinity);
+  });
+
+  it("driving, it slows down for the bend by what it takes to brake sooner: 42 m from it at 11 m/s, not at 9 m/s", () => {
+    // Braking at 4 m/s² from 9 m/s takes 10.1 m, from 11 m/s 15.1 m.
+    expect(most(190, -1, 9)).toBe(Infinity);
+    expect(most(190, -1, 11)).toBe(2);
   });
 });
 
