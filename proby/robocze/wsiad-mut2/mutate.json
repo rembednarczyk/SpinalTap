@@ -1,0 +1,105 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/wsiad-nowe.json",
+ "ref": "HEAD",
+ "sha": "5307e795bc18b04638cd9af68239a8683921ba58",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "w locie zamknięte tylko własne auto",
+   "file": "packages/sim/src/world/vehicle/car-boarding.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/sim/test/off-her-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/off-her-feet.test.ts > getting into a car in the air (G-1974) offers no parked car and no patrol car in the air either, both on the ground: AssertionError: prompt.car.break: expected [ 3990000, …(1) ] to deeply equal [ null, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/off-her-feet.test.ts"
+   ],
+   "key": "f4bc7e5002393d5d"
+  },
+  {
+   "name": "po twardym lądowaniu się nie wsiada",
+   "file": "packages/sim/src/world/on-foot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/sim/test/off-her-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/off-her-feet.test.ts > getting into a car in the air (G-1974) does not take the fall's damage off her: 12 m hurt the same with the key pressed all the way as without: AssertionError: from 12 m: expected 38 to be less than 4"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/off-her-feet.test.ts"
+   ],
+   "key": "fac0b3699710dbbd"
+  },
+  {
+   "name": "chwyt z fotela",
+   "file": "packages/sim/src/systems/takedown-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/sim/test/off-her-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/off-her-feet.test.ts > hands on a body or a guard off her feet none offered nor taken from the seat, offered on her feet: guard: AssertionError: expected [ { id: 4000, …(1) }, null ] to deeply equal [ null, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/off-her-feet.test.ts"
+   ],
+   "key": "3d19d97dad98d90a"
+  },
+  {
+   "name": "ciało podniesione z fotela",
+   "file": "packages/sim/src/systems/carry-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/sim/test/off-her-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/off-her-feet.test.ts > hands on a body or a guard off her feet none offered nor taken from the seat, offered on her feet: body: AssertionError: expected [ null, { id: 4001, …(1) } ] to deeply equal [ null, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/off-her-feet.test.ts"
+   ],
+   "key": "9d66a06c9e10fbe7"
+  }
+ ],
+ "stopped": null
+}

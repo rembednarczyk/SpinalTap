@@ -1,1 +1,1 @@
-S=/tmp/claude-0/s/999399459739/scratchpad; bash $S/p1d2b-run.sh $1 p1d2b2-l.json ${3:-}|tail -1; cd $S; python3 -I p1d2b2-a.py $1; python3 p1d2b2-g.py pm/p1d2b/pod/$2 pm/p1d2b/pod/$1 ; python3 p1d2b-m.py pm/p1d2b/pod/$1
+S=/tmp/claude-0/s/999399459739/scratchpad; bash $S/p1d2b-run.sh $1 p1d2b2-l.json ${3:-}|tail -1; tail -3 $S/pm/p1d2b/pod/$1.log | cut -c1-300; cd $S; python3 -I p1d2b2-a.py $1 || exit 1; python3 p1d2b2-g.py pm/p1d2b/pod/$2 pm/p1d2b/pod/$1 ; python3 p1d2b-m.py pm/p1d2b/pod/$1
