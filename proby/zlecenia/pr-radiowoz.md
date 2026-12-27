@@ -26,7 +26,11 @@ Wszystkie zderzenia z tabeli są w jednym miejscu, na zakręcie Grafa w rondo Cy
 `police-unit-golden`, dwa osobne commity z opisem. Etapy PIT i blokady drogi są w tych samych krokach, różnią się tylko pozycje. W „hunt on foot” (ziarno 1) dochodzi zderzenie patrolu ruchu z zaparkowanym radiowozem: radiowóz stoi tam gdzie przedtem, tylko teraz ma jeszcze ciało.
 
 ## Dowód
-@@DOWOD@@
+- `pnpm dowod` na `police-gap`, `police-stop-short` i `police-round-wreck`: padają bez zmiany, przechodzą z nią.
+- Mutacje `docs/mutacje/radiowoz-przeszkody.json` z progami automatycznymi: 56/56, dwie z nich to gęstość szukania, której testy nie mają widzieć.
+- Wszystkie testy `police-*`, `traffic-*` i `determinism`: 724/724. `determinism` i `traffic-golden` bez zmian.
+- `pnpm gates`: 7/7.
+- Znany ślad: gdy wrak stoi tuż za tym zakrętem (S 239–240), radiowóz mija go, ale lekko go ociera (0,8 kJ), bo ścina ten sam zakręt.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
