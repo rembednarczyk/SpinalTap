@@ -30,4 +30,3 @@ export type { OwnCar } from "./own-car-lamps";
 export { VEHICLE_VARIANTS, pickVariant as pickVehicleVariant, type VehicleVariant } from "./vehicle-variants";
 export { mergeCityProps, parseCityProps, type CityProps } from "./city-props";
 export * from "./trial";
-export { type BodyTrial, setBodyTrial } from "./body-trial";

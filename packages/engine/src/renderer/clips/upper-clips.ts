@@ -12,7 +12,7 @@ import { smooth } from "../character-poses";
 import { outBy } from "../arm-out";
 
 /*
- * The torso and the free arms of a walk and a run from the very clips the legs step by (G-2110, a trial): the clip has
+ * The torso and the free arms of a walk and a run from the very clips the legs step by (G-2110): the clip has
  * the arms and the torso fitted to each other, so they are taken together and as they are. The chest leans and turns
  * over the hips (`rig.chest`, `spine-bend.ts`), the arms swing in its frame, held out by the figure's own one turn for
  * the walk and one for the run (`upper-fit.ts`). The legs, a gun or a load in the hands, a limp and a crouch are as ever.
@@ -30,8 +30,12 @@ const UPPERS = new Map<LegClip, BodyClip>([
   [LEG_CLIPS.runM, BODY_CLIPS.runMUpper],
 ]);
 
+/** An arm with a walking stick swings so much of the clip's way: any further and the stick hung over the ground. */
+const LEANT = 0.4;
 /** How fast the torso and the arms go over into the clips, out of them and from the walk to the run (per second): the speed is there within a frame. */
 const EASE = 4;
+/** ... and the chest leans from the walk into the run so fast: with the sprint's lean of the body on top, the head went on by 5 cm in a frame. */
+const LEANS = 2;
 /** Past the run clip's pace the procedural body leans on into the sprint; so much of its lean the clip's own takes back. */
 const SPRINT_LEAN = 0.5;
 /**
@@ -39,8 +43,10 @@ const SPRINT_LEAN = 0.5;
  * chest leans so much further on in the run, less what she stoops anyway (radians).
  */
 const RUN_ON = (10 * Math.PI) / 180;
-/** The lean a figure's chest adds to the clip's, `run` of the way into the run. */
-export const leanOf = (rig: CharacterRig, run: number): number => (rig.masculine ? 0 : Math.max(0, RUN_ON - rig.stoop) * run);
+/** A man of the game's files stands with his chest so far ahead of the clip's own figure, whose walk leans back: he is taken back by it (radians). */
+const WALK_BACK = (3 * Math.PI) / 180;
+/** The lean a figure's chest adds to the clip's, `run` of the way into the run; `stoop`: the bent back its look has. */
+export const leanOf = (rig: CharacterRig, stoop: number, run: number): number => (rig.masculine ? (stoop > 0 ? 0 : -WALK_BACK * (1 - run)) : Math.max(0, RUN_ON - rig.stoop - stoop) * run);
 
 /** The chest in the body's frame and the arms' directions in the chest's, as `BodyClip.arms`. */
 export interface Upper {
@@ -70,6 +76,8 @@ export const sampleUpper = (mix: readonly (readonly [LegClip, number])[], phase:
 interface State {
   w: number;
   run: number;
+  /** How far the chest is the run's. */
+  lean: number;
 }
 const states = new WeakMap<CharacterRig, State>();
 /** How far the figure's torso and free arms are the gait's clip's, 0..1. */
@@ -91,17 +99,19 @@ export const poseUpper = (rig: CharacterRig, speed: number, moving: number, dt: 
   const { upper, chest } = rig;
   if (!upper || !chest) return;
   let s = states.get(rig);
-  if (!s) states.set(rig, (s = { w: 0, run: 0 }));
+  if (!s) states.set(rig, (s = { w: 0, run: 0, lean: 0 }));
   const gait = gaitOf(rig);
   s.run = follow(s.run, Math.max(0, Math.min(1, runOf(speed))), dt * EASE);
-  const mix = legWeights(gait?.heading ?? 0, s.run, 0, rig.masculine ?? false);
-  const f = sampleUpper(mix, gait?.phase ?? 0);
+  s.lean = follow(s.lean, s.run, dt * LEANS);
+  const upperAt = (run: number): ReturnType<typeof sampleUpper> => sampleUpper(legWeights(gait?.heading ?? 0, run, 0, rig.masculine ?? false), gait?.phase ?? 0);
+  const f = upperAt(s.run);
+  const torso = s.lean === s.run ? f : upperAt(s.lean);
   const to = clipShare(rig, speed) * Math.min(1, moving) * armsFree(rig) * (1 - limpOf(rig.hurt ?? 0)) * f.share;
   s.w = follow(s.w, to, dt * EASE);
   const w = smooth(s.w);
-  const lean = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, s.run) - SPRINT_LEAN * Math.max(0, rig.body.rotation.x - rig.stoop));
-  Quaternion.SlerpToRef(Quaternion.Identity(), lean.multiply(f.chest), w, chest.rotationQuaternion!);
+  const lean = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, upper.look.stoop, s.lean) - SPRINT_LEAN * Math.max(0, rig.body.rotation.x - rig.stoop));
+  Quaternion.SlerpToRef(Quaternion.Identity(), lean.multiply(torso.chest), w, chest.rotationQuaternion!);
   if (w <= 0 || f.share <= 0 || rig.dying !== null) return;
   const out = upper.out.walk + (upper.out.run - upper.out.walk) * s.run;
-  for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, w);
+  for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, side === 1 && upper.cane ? w * LEANT : w);
 };

@@ -1,5 +1,6 @@
 import type { BaseTexture, Matrix, Scene, ShaderMaterial, Texture } from "../babylon";
 import { type CityLook, shownLook } from "./city-look";
+import { letClothGive } from "./cloth-dent";
 import { mayCut } from "./cut-outs";
 import { DetailTextures } from "./detail-textures";
 import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
@@ -81,6 +82,7 @@ export class ToonMaterials {
     /** The line-art pass draws over the materials, so the look's ink has who draws it. */
     lineArt = true,
   ) {
+    letClothGive();
     this.cityLook = shownLook(look, lineArt);
     this.look = new ToonSceneUniforms(rig);
     this.dusk = new ToonDusk(this.cityLook.dusk);

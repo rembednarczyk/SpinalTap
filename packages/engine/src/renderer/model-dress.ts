@@ -46,6 +46,8 @@ export interface WornVariant {
   readonly hat: VariantHat | null;
   /** Accessory meshes on the model's bones. */
   readonly meshes: readonly Mesh[];
+  /** The long skirt among them. */
+  readonly skirt: Mesh | null;
   undo(): void;
 }
 
@@ -205,6 +207,7 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
   if (on.rig) on.rig.pace = shape.pace;
   return {
     meshes: worn,
+    skirt,
     hat,
     undo: () => {
       for (const [mesh, material] of own) mesh.material = material;

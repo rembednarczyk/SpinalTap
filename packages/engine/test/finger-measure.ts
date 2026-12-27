@@ -32,6 +32,7 @@ export const fingerStage = (followed: () => EntityId, models = GAME, sheetReach 
     cameraTarget: followed,
     lift: () => 0,
     sheetReach,
+    dentReach: 16,
     pose: (id, rig, speed, dt, retarget, clock) => acts.apply(id, rig, speed, dt, retarget, clock),
   });
   views.setCharacterModels(models);

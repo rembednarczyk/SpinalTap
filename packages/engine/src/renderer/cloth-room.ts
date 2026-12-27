@@ -1,8 +1,8 @@
 import { type AbstractMesh, Bone, Matrix, type Mesh, type Skeleton, Vector3, VertexBuffer } from "../babylon";
-import { DENT_FLAG, DENT_SCALE, MOST_ROOM } from "../npr/cloth-dent";
+import { DENT_FLAG, DENT_SCALE, MOST_ROOM, plainWeights } from "../npr/cloth-dent";
 import { toonSourceOf } from "./model-library";
 import { armBoneOf, isHeadBone } from "./model-rig";
-import type { DentArm } from "./upper-rig";
+import type { DentArm, GivingCloth } from "./upper-rig";
 
 /*
  * Where a file's clothes may give way under an arm (`npr/cloth-dent.ts`), read once from its own body under them: how far
@@ -31,7 +31,7 @@ const read = (mesh: AbstractMesh): Skinned | null => {
 };
 
 /** The skin's triangles by the slices they cross. */
-class Skin {
+export class Skin {
   private readonly slices = new Map<number, number[][]>();
 
   add({ at, triangles }: Skinned): void {
@@ -69,10 +69,17 @@ class Skin {
     }
     return near;
   }
+
+  /** How far the cloth at (x, y, z) may give way level in to the middle of the body (m). */
+  roomAt(x: number, y: number, z: number, [mx, mz]: readonly [number, number]): number {
+    const long = Math.hypot(mx - x, mz - z) || 1;
+    const room = this.from(x, y, z, (mx - x) / long, (mz - z) / long, Math.min(long, MOST_ROOM + OFF_SKIN)) - OFF_SKIN;
+    return Math.max(0, Math.min(MOST_ROOM, room));
+  }
 }
 
 /** The middle of the body the cloth goes in to, level with the hips (the file's metres). */
-const middleOf = (skeleton: Skeleton): readonly [number, number] => {
+export const middleOf = (skeleton: Skeleton): readonly [number, number] => {
   const hips = skeleton.bones.find((b) => /_C_Hips$/.test(b.name));
   const at = hips?.getAbsoluteInverseBindMatrix().clone().invert().getTranslation();
   return at ? [at.x, at.z] : [0, 0];
@@ -89,13 +96,18 @@ const MOST_THICK = 0.055;
 
 const done = new WeakSet<object>();
 
-/** Writes the room of every vertex of the clothes into its weights, once for the file's own geometry. */
-export const readClothRoom = (meshes: readonly AbstractMesh[]): void => {
+/** The skin of the file's own meshes, in the space of its skeleton. */
+export const skinOf = (meshes: readonly AbstractMesh[]): Skin => {
   const skin = new Skin();
   for (const m of meshes) {
     const s = toonSourceOf(m)?.source.part === "skin" ? read(m) : null;
     if (s) skin.add(s);
   }
+  return skin;
+};
+
+/** Writes the room of every vertex of the clothes into its weights, once for the file's own geometry. */
+export const readClothRoom = (meshes: readonly AbstractMesh[], skin: Skin): void => {
   for (const mesh of meshes) {
     const part = toonSourceOf(mesh)?.source.part;
     const geometry = (mesh as Mesh).geometry;
@@ -104,8 +116,8 @@ export const readClothRoom = (meshes: readonly AbstractMesh[]): void => {
     if (!s) continue;
     done.add(geometry);
     const arm = onArm(mesh.skeleton);
-    const [mx, mz] = middleOf(mesh.skeleton);
-    const weights = Float32Array.from(s.weights);
+    const middle = middleOf(mesh.skeleton);
+    const weights = plainWeights(s.weights);
     for (const v of new Set(Array.from(s.triangles))) {
       const [x, y, z] = [s.at[v * 3]!, s.at[v * 3 + 1]!, s.at[v * 3 + 2]!];
       let sleeve = 0;
@@ -114,10 +126,8 @@ export const readClothRoom = (meshes: readonly AbstractMesh[]): void => {
         sum += weights[k]!;
         if (arm[s.bones[k]!]) sleeve += weights[k]!;
       }
-      if (sleeve > SLEEVE || sum <= 0) continue;
-      const long = Math.hypot(mx - x, mz - z) || 1;
-      const room = Math.min(MOST_ROOM, skin.from(x, y, z, (mx - x) / long, (mz - z) / long, Math.min(long, MOST_ROOM + OFF_SKIN)) - OFF_SKIN);
-      if (room <= 0.001) continue;
+      if (sum <= 0) continue;
+      const room = sleeve > SLEEVE ? 0 : skin.roomAt(x, y, z, middle);
       const by = (DENT_FLAG + DENT_SCALE * room) / sum;
       for (let k = v * 4; k < v * 4 + 4; k++) weights[k]! *= by;
     }
@@ -153,24 +163,25 @@ export const foreThick = (meshes: readonly AbstractMesh[]): number => {
 const row = new Matrix();
 const wornPart = (mesh: AbstractMesh): boolean => ["torso", "legs"].includes(toonSourceOf(mesh)?.source.part ?? "");
 
-/** The two rows of numbers after the bones of the clothes' skeletons the dent reads the arms from. */
-export class DentRows {
-  private readonly rows: readonly (readonly [Bone, Bone])[];
-  private readonly middle: readonly [number, number];
+/** The skeletons of a model's clothes: a file's face and body have one each. */
+export const clothSkeletons = (meshes: readonly AbstractMesh[]): Skeleton[] => [...new Set(meshes.flatMap((m) => (wornPart(m) && m.skeleton ? [m.skeleton] : [])))];
 
-  constructor(meshes: readonly AbstractMesh[]) {
-    // A file's face and body have a skeleton each.
-    const skeletons = [...new Set(meshes.flatMap((m) => (wornPart(m) && m.skeleton ? [m.skeleton] : [])))];
-    this.middle = skeletons[0] ? middleOf(skeletons[0]) : [0, 0];
+/** The two rows of numbers after the bones of the clothes' skeletons the dent reads the arms from. */
+export class DentRows implements GivingCloth {
+  private readonly rows: readonly (readonly [Bone, Bone])[];
+
+  constructor(
+    skeletons: readonly Skeleton[],
+    private readonly middle: readonly [number, number],
+  ) {
     const rowOf = (skeleton: Skeleton, name: string): Bone => skeleton.bones.find((b) => b.name === name) ?? new Bone(name, skeleton);
     this.rows = skeletons.map((s) => [rowOf(s, "dent-left"), rowOf(s, "dent-right")]);
   }
 
-  /** The arms, and how far the cloth gives way to them (0..1). */
-  set(arms: readonly [DentArm, DentArm], strength: number): void {
+  set(arms: readonly [DentArm, DentArm], strength: number, turned: number): void {
     for (const side of [0, 1] as const) {
       const { points: p, fore, hand } = arms[side];
-      Matrix.FromValuesToRef(p[0]!, p[1]!, p[2]!, fore, p[3]!, p[4]!, p[5]!, hand, p[6]!, p[7]!, p[8]!, this.middle[side]!, 0, 0, 0, strength, row);
+      Matrix.FromValuesToRef(p[0]!, p[1]!, p[2]!, fore, p[3]!, p[4]!, p[5]!, hand, p[6]!, p[7]!, p[8]!, this.middle[side]!, 0, 0, 0, side === 0 ? strength : turned, row);
       for (const bones of this.rows) bones[side].getLocalMatrix().copyFrom(row);
     }
   }

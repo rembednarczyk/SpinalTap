@@ -10,12 +10,14 @@ import { leanOf, sampleUpper, upperShown } from "./clips/upper-clips";
 import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
 import { type HumanoidRetarget, armBoneOf, isHeadBone } from "./model-rig";
 import { toonSourceOf } from "./model-library";
+import type { ModelVariant } from "./model-variant";
 import { hideSkinUnder } from "./skin-under";
-import { DentRows, foreThick, readClothRoom } from "./cloth-room";
+import { SkirtCloth } from "./skirt-cloth";
+import { DentRows, type Skin, clothSkeletons, foreThick, middleOf, readClothRoom, skinOf } from "./cloth-room";
 import type { DentArm, UpperFit } from "./upper-rig";
 
 /*
- * What a figure's body asks of the arms of a gait's clip (G-2110, a trial). The clip has them fitted to its own
+ * What a figure's body asks of the arms of a gait's clip (G-2110). The clip has them fitted to its own
  * figure's hips; this one's shoulders and hips are another's, so its arms are held out by one turn for the walk and one
  * for the run, worked out once when the model is put on, from its body without the clothes. Each frame a hand is only
  * kept from going into the body, which that one turn should leave next to nothing of; the clothes give way to it.
@@ -33,7 +35,7 @@ const JOG = runOf(3.5);
 const [OUT, BACK] = [16, 4];
 
 const [upper, fore, held, undo] = [new Quaternion(), new Quaternion(), new Quaternion(), new Quaternion()];
-const [shoulder, elbow, wrist, p, middle] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3()];
+const [shoulder, elbow, wrist, p, middle, spot] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3()];
 const hand: ArmSpot[] = [];
 const IDENTITY = Quaternion.Identity();
 
@@ -42,16 +44,18 @@ interface Now {
   readonly rig: CharacterRig;
   readonly room: BodyRoom;
   readonly spine: UpperFit["spine"];
+  readonly look: UpperFit["look"];
   /** The file's metres in one of the rig's, and the hips under the shoulders in the file's. */
   readonly size: number;
   readonly hipY: number;
 }
-const nowOf = (rig: CharacterRig, room: BodyRoom, spine: UpperFit["spine"]): Now => {
+type Body = Pick<UpperFit, "bare" | "spine" | "look">;
+const nowOf = (rig: CharacterRig, { bare: room, spine, look }: Body): Now => {
   const size = room.arm.upper / rig.reach!.upper;
   const hipY = (rig.reach!.shoulderL.y - (rig.hips ?? rig.legL.position.y)) * size;
   readBody(rig, room, size, hipY, true);
   Vector3.CenterToRef(rig.reach!.shoulderL, rig.reach!.shoulderR, middle);
-  return { rig, room, spine, size, hipY };
+  return { rig, room, spine, look, size, hipY };
 };
 
 /** How much deeper the hand or the forearm is than it may be (m) and how far under the shoulder: the worst of its spots, as the arm turns that way. */
@@ -74,12 +78,12 @@ const placeArm = ({ rig, room, spine, size }: Now, side: 0 | 1, chest: Quaternio
 
 /** The turn out the arm lacks to have `gap` to the body, the chest turned by `chest`. */
 const lackOf = (now: Now, side: 0 | 1, chest: Quaternion, own: Quaternion, bent: Quaternion, wristTurn: Quaternion, gap: number): Lack => {
-  const { rig, room, hipY } = now;
+  const { rig, room, hipY, look: { build, down, ahead } } = now;
   const sign = side === 0 ? -1 : 1;
   placeArm(now, side, chest, own, bent, wristTurn);
   handSpots(rig, side, room.arm.hand, hand);
   const lack: Lack = { turn: -Infinity, gap: Infinity };
-  const look = (spot: ArmSpot, from: Vector3, turn: Quaternion, thick: number, ofHand: boolean): void => {
+  const check = (spot: ArmSpot, from: Vector3, turn: Quaternion, thick: number, ofHand: boolean): void => {
     p.set(spot.out * sign, -spot.down, spot.ahead).applyRotationQuaternionInPlace(turn).addInPlace(from);
     const under = Math.max(0.1, shoulder.y - p.y);
     // Over the hips the body is bent with the back: the spot is looked up where it was in the file.
@@ -90,18 +94,21 @@ const lackOf = (now: Now, side: 0 | 1, chest: Quaternion, own: Quaternion, bent:
       p.applyRotationQuaternionInPlace(undo);
       p.y -= hipY;
     }
-    const off = distanceNow(side, p.x, -p.y, p.z) - thick;
+    // What the look made of the body: the arms are as the file's, further apart on a heavier one, and hang from a bent back.
+    const bend = Math.max(0, Math.min(1, -p.y / hipY));
+    const wide = room.arm.shoulder * sign;
+    const off = distanceNow(side, wide + (p.x - wide) / build, down * bend - p.y, ahead * bend + p.z / build) * build - thick;
     if (ofHand) lack.gap = Math.min(lack.gap, off);
     const across = Math.max(0.35, (sign * away[0]!) / (Math.hypot(away[0]!, away[1]!, away[2]!) || 1));
     lack.turn = Math.max(lack.turn, ((ofHand ? gap : 0) - off) / (across * under));
   };
-  for (let i = 0; i < HAND_SPOTS; i++) look(hand[i]!, wrist, held, HAND_THICK, true);
-  for (const spot of room.foreSpots) look(spot, elbow, fore, spot.thick, false);
+  for (let i = 0; i < HAND_SPOTS; i++) check(hand[i]!, wrist, held, HAND_THICK, true);
+  for (const spot of room.foreSpots) check(spot, elbow, fore, spot.thick, false);
   return lack;
 };
 
 /** The one turn out for a gait, `run` of the way from the walk to the run: the least that keeps both arms off the body at every phase of it. */
-const fitOf = (rig: CharacterRig, room: BodyRoom, spine: UpperFit["spine"], run: number): number => {
+const fitOf = (rig: CharacterRig, body: Body, run: number): number => {
   const mix = legWeights(0, run, 0, rig.masculine ?? false);
   const joints = [rig.legL, rig.kneeL, rig.legR, rig.kneeR];
   const was = joints.map((n) => rotationOf(n).clone());
@@ -110,9 +117,9 @@ const fitOf = (rig: CharacterRig, room: BodyRoom, spine: UpperFit["spine"], run:
     const j = sampleLegs(mix, i / PHASES);
     poseLeg(rig.legL, rig.kneeL, j, 0, 1, IDENTITY, 1);
     poseLeg(rig.legR, rig.kneeR, j, 12, 1, IDENTITY, 1);
-    const now = nowOf(rig, room, spine);
+    const now = nowOf(rig, body);
     const f = sampleUpper(mix, i / PHASES);
-    const chest = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, run)).multiply(f.chest);
+    const chest = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, body.look.stoop, run)).multiply(f.chest);
     for (const side of [0, 1] as const) {
       const t = armTurns(f.arms, side * 9);
       const heldOut = (): Quaternion => Quaternion.RotationAxis(Vector3.Forward(), outBy(side, out)).multiply(t.upper);
@@ -130,21 +137,59 @@ export const giveChest = (rig: CharacterRig): void => {
   rig.chest.rotationQuaternion = Quaternion.Identity();
 };
 
+/** What a file's figure is under its clothes. */
+export interface BareFigure {
+  readonly room: BodyRoom;
+  readonly skin: Skin;
+  /** How thick its forearm is with its sleeve (m). */
+  readonly fore: number;
+}
 /** The bodies read, by their file's own skin. */
-const bodies = new WeakMap<object, BodyRoom>();
+const bodies = new WeakMap<object, BareFigure>();
 
-/** Reads the body of the model just put on and holds its arms out for it; takes the chest back where the file has no body to read. */
-export const fitUpper = (rig: CharacterRig, meshes: readonly AbstractMesh[], retarget: HumanoidRetarget, gives: boolean): void => {
-  const skin = meshes.filter((m) => toonSourceOf(m)?.source.part === "skin");
-  // Read before any of the skin is left out.
-  const file = (skin[0] as Mesh | undefined)?.geometry ?? skin;
-  const bare = bodies.get(file) ?? readArmsOut(skin, { armBoneOf, isHeadBone }, true)?.room;
-  if (!bare || !retarget.spine || !rig.reach) return;
-  const { spine } = retarget;
-  bodies.set(file, bare);
-  if (gives) readClothRoom(meshes);
+/** Reads the file's body once and makes its clothes ready to give way to the arms; null where it has no body to read. */
+export const readFigure = (meshes: readonly AbstractMesh[]): BareFigure | null => {
+  const own = meshes.filter((m) => toonSourceOf(m)?.source.part === "skin");
+  const file = (own[0] as Mesh | undefined)?.geometry;
+  if (!file) return null;
+  const known = bodies.get(file);
+  if (known) return known;
+  const room = readArmsOut(own, { armBoneOf, isHeadBone }, true)?.room;
+  if (!room) return null;
+  const read: BareFigure = { room, skin: skinOf(meshes), fore: foreThick(meshes) };
+  bodies.set(file, read);
+  readClothRoom(meshes, read.skin);
+  // Last: what is under a sleeve is not drawn, but it is there.
   hideSkinUnder(meshes);
-  rig.upper = { bare, spine, ...(gives ? { cloth: { rows: new DentRows(meshes), fore: foreThick(meshes) } } : {}), out: { walk: fitOf(rig, bare, spine, 0), run: Math.max(fitOf(rig, bare, spine, JOG), fitOf(rig, bare, spine, 1)) } };
+  return read;
+};
+
+/** A model just put on a rig. */
+interface PutOn {
+  readonly bare: BareFigure;
+  readonly meshes: readonly AbstractMesh[];
+  readonly retarget: HumanoidRetarget;
+  readonly look: ModelVariant;
+  /** The long skirt of the look (`buildSkirt`). */
+  readonly skirt: Mesh | null;
+}
+
+/** Holds the arms of the model just put on out for its body, and has its clothes give way to them. */
+export const fitUpper = (rig: CharacterRig, { bare, meshes, retarget, look, skirt }: PutOn): void => {
+  const { spine } = retarget;
+  if (!spine || !rig.reach) return;
+  const size = bare.room.arm.upper / rig.reach.upper;
+  const { down, ahead } = retarget.shouldersMoved();
+  const body: Body = { bare: bare.room, spine, look: { stoop: look.figure.stoop, build: look.figure.build, down: down * size, ahead: ahead * size } };
+  const skeletons = clothSkeletons(meshes);
+  const middle = skeletons[0] ? middleOf(skeletons[0]) : ([0, 0] as const);
+  const over = { skin: bare.skin, middle, size, hips: (rig.hips ?? rig.legL.position.y) * size, toModel: (q: Vector3, out: Vector3) => retarget.toModel(q, out) };
+  rig.upper = {
+    ...body,
+    cane: look.accessories.some((a) => a.id === "cane"),
+    out: { walk: fitOf(rig, body, 0), run: Math.max(fitOf(rig, body, JOG), fitOf(rig, body, 1)) },
+    cloth: { rows: new DentRows(skeletons, middle), skirt: skirt ? new SkirtCloth(rig.root.getScene(), skirt, over) : null, fore: bare.fore },
+  };
 };
 
 /** What the hands were kept from: how far each arm is turned out more than its one turn (radians), and how far the hand is off the body (m). */
@@ -162,7 +207,7 @@ export const keepOffBody = (rig: CharacterRig, dt: number): void => {
   if (!fit || !chest || w <= 0 || !rig.reach || rig.dying !== null) return;
   let kept = states.get(rig);
   if (!kept) states.set(rig, (kept = { turn: [0, 0], gap: [0, 0] }));
-  const now = nowOf(rig, fit.bare, fit.spine);
+  const now = nowOf(rig, fit);
   for (const side of [0, 1] as const) {
     const [arm, low, end] = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
     const own = rotationOf(arm).clone();
@@ -177,25 +222,52 @@ export const keepOffBody = (rig: CharacterRig, dt: number): void => {
   }
 };
 
-/** Half as thick as the palm is wide, about; and how far down the hand and off its line to the palm's side its middle ends (its lengths, m), and on along the fingers (m). */
-const PALM = { thick: 0.03, down: 0.75, fingers: 0.03, in: 0.012 } as const;
-const arms = [new Float32Array(9), new Float32Array(9)] as const;
-/** The clothes give way to the arms of a gait's clip as they are now; `toBody`: the model's space to the rig body's (`HumanoidRetarget`). */
-export const pressCloth = (rig: CharacterRig, retarget: HumanoidRetarget): void => {
-  const cloth = rig.upper?.cloth;
-  if (!cloth || !rig.reach) return;
-  const w = upperShown(rig);
-  const { bare: room, spine } = rig.upper!;
+/**
+ * Half as thick as the palm is wide and a centimetre over it, or a pleat's edge lay over the fingers; and how far down
+ * the hand and off its line to the palm's side its middle ends (its lengths, m), and on along the fingers (m).
+ */
+const PALM = { thick: 0.04, down: 0.75, fingers: 0.03, in: 0.012 } as const;
+const [arms, own] = [
+  [new Float32Array(9), new Float32Array(9)],
+  [new Float32Array(9), new Float32Array(9)],
+] as const;
+
+/** The dent goes over so much of the way to where there is none any more. */
+const FADES = 0.25;
+/** How far the clothes give way so far from the camera (m), 0..1. */
+export const givesAt = (off: number, reach: number): number => (reach <= 0 ? 0 : Math.max(0, Math.min(1, (reach - off) / (reach * FADES))));
+
+const pressed = new WeakMap<CharacterRig, number>();
+/** The clothes give way to the arms of a gait's clip as they are now, `gives` of the way (`givesAt`). */
+export const pressCloth = (rig: CharacterRig, retarget: HumanoidRetarget, gives: number): void => {
+  if (!rig.upper || !rig.reach) return;
+  const turned = upperShown(rig);
+  const { bare: room, spine, look, cloth } = rig.upper;
+  const w = turned * gives;
+  const arm = (points: readonly [Float32Array, Float32Array], size: number): [DentArm, DentArm] => [
+    { points: points[0], fore: cloth.fore * size, hand: PALM.thick * size },
+    { points: points[1], fore: cloth.fore * size, hand: PALM.thick * size },
+  ];
+  // Still and written so already.
+  if (turned <= 0 && pressed.get(rig) === 0) return;
+  pressed.set(rig, turned);
   const size = room.arm.upper / rig.reach.upper;
   Vector3.CenterToRef(rig.reach.shoulderL, rig.reach.shoulderR, middle);
   if (w > 0)
     for (const side of [0, 1] as const) {
       const joints = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
-      const [own, bent, end] = joints.map(rotationOf) as [Quaternion, Quaternion, Quaternion];
-      placeArm({ rig, room, spine, size, hipY: 0 }, side, rig.chest!.rotationQuaternion!, own, bent, end);
+      const [turn, bent, end] = joints.map(rotationOf) as [Quaternion, Quaternion, Quaternion];
+      placeArm({ rig, room, spine, look, size, hipY: 0 }, side, rig.chest!.rotationQuaternion!, turn, bent, end);
       p.set(side === 0 ? PALM.in : -PALM.in, -PALM.down * room.arm.hand - PALM.fingers, 0).applyRotationQuaternionInPlace(held).addInPlace(wrist);
-      [elbow, wrist, p].forEach((at, i) => retarget.toModel(at.addInPlace(middle.scale(size)), at).toArray(arms[side], i * 3));
+      const wide = room.arm.shoulder * (side === 0 ? -1 : 1) * (look.build - 1);
+      [elbow, wrist, p].forEach((at, i) => {
+        // From the rig body's origin, off the shoulders as the look has them.
+        at.set(at.x + wide + middle.x * size, at.y - look.down + middle.y * size, at.z + look.ahead + middle.z * size);
+        at.scaleToRef(1 / size, spot).toArray(own[side], i * 3);
+        // The build widens the whole model, its skeleton is the file's.
+        retarget.toModel(at.set(at.x / look.build, at.y, at.z / look.build), at).toArray(arms[side], i * 3);
+      });
     }
-  const arm = (side: 0 | 1): DentArm => ({ points: arms[side], fore: cloth.fore, hand: PALM.thick });
-  cloth.rows.set([arm(0), arm(1)], w);
+  cloth.rows.set(arm(arms, 1), w, turned);
+  cloth.skirt?.set(arm(own, 1 / size), w, turned);
 };
