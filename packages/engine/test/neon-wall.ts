@@ -37,6 +37,9 @@ export const lit = (o: { color?: Rgb; paint?: Rgb; hue?: Rgb; strength: number; 
 export const house = (plaster: Rgb, seen: number, o: { neon?: Rgb; strength?: number; seed?: number; stucco?: number; known?: number; night?: number; painted?: boolean; color?: Rgb } = {}): number[] =>
   call("neonHouse", [[...(o.color ?? [seen, seen, seen])], [...plaster], [...(o.neon ?? [1, 1, 1]).map((c) => c * (o.strength ?? 0)), o.strength ?? 0], o.seed ?? 0.9, o.stucco ?? 0, o.known ?? 1, o.night ?? 1], { painted: o.painted ?? false }) as number[];
 
+/** A monument's wall of a colour that the neons alone would make `to`. */
+export const monument = (color: Rgb, to: Rgb): number[] => call("neonMonument", [[...color], [...to]]) as number[];
+
 /** How far a grey wall went over from its grey to a colour, by the channel that colour is the clearest in. */
 export const shareOf = (wall: readonly number[], to: Rgb): number => {
   const [mine, full] = [wall, to].map((c) => c.map((x) => x / seenOf(c) - 1)) as [number[], number[]];

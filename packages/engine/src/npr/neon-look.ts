@@ -139,6 +139,12 @@ vec3 neonWall(vec3 color, vec3 paint, vec4 l, float known) {
   return pow(lit, vec3(${f(1 / FILM.gamma)}));
 }
 
+/** A floodlit monument's wall: what the neons' light adds to its own colour, up to \`room\` more. */
+vec3 neonMonument(vec3 color, vec3 wall) {
+  vec3 more = wall - color;
+  return color + more / (1.0 + dot(more, ${EYE}) / ${f(L.knee.room)});
+}
+
 /** A wall at night in the one colour of its house (\`hue\`: its plaster's own), no brighter than a wall is, its stucco lighter; by a sign in that one's light \`l\`. */
 vec3 neonHouse(vec3 color, vec3 hue, vec4 l, float seed, float stucco, float known, float night) {
   float red = smoothstep(${L.house.red.map(f).join(", ")}, hue.r / max(hue.g, 0.001));
@@ -198,8 +204,12 @@ export const NEON_MAIN_GLSL = /* glsl */ `#ifdef NEON
     float known = neonKnown(vWorldPos) * neonNight;
     vec4 l = neonAround(vWorldPos + n * ${f(L.off)});
     vec3 wall = neonWall(color, min(albedo * pow(neonDim, ${f(L.pastel)}), vec3(1.0)), l, known);
-    wall = neonHouse(wall, neonHue, l, floor(fract(vUV2.y) * 256.0) / 256.0, neonStucco(vUV, vUV2, n, dist), known, neonNight);
-    color = mix(wall, color, glass.a);
+    vec3 house = neonHouse(wall, neonHue, l, floor(fract(vUV2.y) * 256.0) / 256.0, neonStucco(vUV, vUV2, n, dist), known, neonNight);
+#ifdef DUSK
+    // A monument stands in its floodlight: its own colour and brightness, and the light by a sign over them (P1b).
+    house = mix(house, neonMonument(color, wall), kept);
+#endif
+    color = mix(house, color, glass.a);
   }
 #endif
 `;
