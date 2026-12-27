@@ -25,7 +25,7 @@ interface Rgb {
 /** Seconds the street's height under the mist takes to follow the eye over a step or down a slope. */
 const SETTLE = 1.5;
 
-/** Seconds the light takes to come up where the eye has jumped to. */
+/** Seconds the light takes to go out to its end where the eye has jumped to. */
 const RISE = 0.4;
 
 /**
@@ -100,9 +100,12 @@ export class ToonNeon {
     const end = now() + slice;
     field.write(Number.isFinite(slice) ? () => now() >= end : () => false);
     Object.assign(at, { x: eye.x, y: field.floor + NEON_FIELD.tall / 2, z: eye.z });
-    if (field.pending === 0) at.w = Number.isFinite(slice) ? Math.min(1, at.w + dt / RISE) : 1;
+    // From the eye outwards as the blocks are written, the nearest first: nobody waits for the whole window.
+    const written = field.written() / NEON_FIELD.fade[1];
+    at.w = Math.min(written, Number.isFinite(slice) ? at.w + dt / RISE : 1);
     air.x += (street - air.x) * (jumped || !Number.isFinite(slice) ? 1 : 1 - Math.exp(-dt / SETTLE));
-    air.z = at.w * this.night;
+    air.z = this.night;
+    air.w = Math.max(0, Math.min(NEON_AIR_LOOK.far, NEON_FIELD.fade[1] * at.w - (NEON_FIELD.fade[1] - NEON_FIELD.fade[0])));
   }
 
   private get gl(): Card | undefined {

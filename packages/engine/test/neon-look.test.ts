@@ -21,7 +21,9 @@ describe("where the light in the air is read", () => {
     expect([95.9, 104, 112.1].map((x) => known([x, 12, 0]))).toEqual([1, near(0.5), 0]);
     expect([95.9, 104, 112.1].map((z) => known([3, 12, -z]))).toEqual([1, near(0.5), 0]);
     expect(known([1096, 12, -500], [1000, 12, -500, 1])).toBe(1);
-    expect(known([0, 12, 0], [0, 12, 0, 0.3])).toBe(0.3);
+    // It comes up from the eye outwards: 0.3 of the way is 33.6 m.
+    expect([17, 34].map((z) => known([0, 12, z], [0, 12, 0, 0.3]))).toEqual([1, 0]);
+    expect(known([0, 12, 0], [0, 12, 0, 0])).toBe(0);
   });
 
   it("is known to 15 m over and under the grid's middle and gone at 19, a metre short of its edge", () => {

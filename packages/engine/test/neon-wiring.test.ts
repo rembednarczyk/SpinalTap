@@ -47,23 +47,23 @@ describe("the light's texture and its uniform", () => {
     return { neon, field: neon.field!, now: () => v };
   };
 
-  it("lies round the eye, and comes up in 0.4 s once all of it is written", () => {
+  it("lies round the eye, and comes up from there outwards in 0.4 s, as far as it is written", () => {
     const { neon, now } = made();
     let ms = 0;
     neon.update(0.1, { x: 30, z: -20 }, 0, 0, () => ms++);
-    // One block of the window: nothing to see yet.
-    expect(now()).toEqual({ x: 30, y: 12, z: -20, w: 0 });
+    // One block of the window: the light is known as far as its edge, 2 m from the eye.
+    expect(now()).toEqual({ x: 30, y: 12, z: -20, w: near(2 / 112) });
     neon.update(0.1, { x: 30, z: -20 }, 0, 1e9, () => ms++);
-    expect(now().w).toBeCloseTo(0.25, 6);
+    expect(now().w).toBeCloseTo(0.25 + 2 / 112, 6);
     neon.update(0.2, { x: 31, z: -20 }, 0, 1e9, () => ms++);
-    expect(now()).toEqual({ x: 31, y: 12, z: -20, w: near(0.75) });
+    expect(now()).toEqual({ x: 31, y: 12, z: -20, w: near(0.75 + 2 / 112) });
     neon.update(0.2, { x: 31, z: -20 }, 0, 1e9, () => ms++);
     expect(now().w).toBe(1);
-    // A walk leaves it on, a jump has it come up again.
+    // A walk leaves it on as far as it is written, a jump has it come up again.
     neon.update(0.1, { x: 60, z: -20 }, 0, 1, () => ms++);
-    expect(now().w).toBe(1);
+    expect(now().w).toBeCloseTo(100 / 112, 6);
     neon.update(0.1, { x: 160, z: -20 }, 0, 1, () => ms++);
-    expect(now().w).toBe(0);
+    expect(now().w).toBeCloseTo(0.25, 6);
     // A game stepped by hand has all of it at once.
     neon.update(0.01, { x: 560, z: 0 }, 16, Infinity, () => ms++);
     expect(now()).toEqual({ x: 560, y: 28, z: 0, w: 1 });

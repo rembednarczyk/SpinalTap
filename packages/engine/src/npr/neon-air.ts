@@ -59,13 +59,13 @@ vec3 neonStreet(vec3 color, vec3 paint, vec4 l, float known) {
 #endif
 #ifdef NEON_AIR
 uniform highp sampler3D ${NEON_AIR_SAMPLER};
-/** The street's height at the eye, the readings on the way, the mist's strength by night, 0. */
+/** The street's height at the eye, the readings on the way, the mist's strength by night, how far the light in it is known (m). */
 uniform vec4 neonAir;
 
 /** The neons' light the mist between the eye and a place throws to the eye, linear. */
 vec3 neonHaze(vec3 p, float dist) {
   vec3 ray = (p - cameraPosition) / max(dist, 0.001);
-  float far = min(dist, ${f(A.far)});
+  float far = min(dist, neonAir.w);
   vec3 sum = vec3(0.0);
   float from = 0.0;
   for (int i = 0; i < ${A.steps.full}; i++) {

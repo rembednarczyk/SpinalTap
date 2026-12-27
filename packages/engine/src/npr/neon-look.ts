@@ -80,13 +80,14 @@ const hueOf = (hex: string): string => {
 export const NEON_GLSL = /* glsl */ `
 #ifdef NEON
 uniform highp sampler3D ${NEON_SAMPLER};
-/** The eye's x, the middle of the grid's height, the eye's z, and how much of the light has come up. */
+/** The eye's x, the middle of the grid's height, the eye's z, and how far out the light has come, as a share of the way it goes. */
 uniform vec4 neonAt;
 
 /** How much of the light in the air is known at a place, 0..1. */
 float neonKnown(vec3 p) {
   vec3 d = abs(p - neonAt.xyz);
-  return neonAt.w * (1.0 - smoothstep(${F.fade.map(f).join(", ")}, max(d.x, d.z))) * (1.0 - smoothstep(${f(F.tall / 2 - 5)}, ${f(F.tall / 2 - 1)}, d.y));
+  float far = ${f(F.fade[1])} * neonAt.w;
+  return (1.0 - smoothstep(far - ${f(F.fade[1] - F.fade[0])}, far, max(d.x, d.z))) * (1.0 - smoothstep(${f(F.tall / 2 - 5)}, ${f(F.tall / 2 - 1)}, d.y));
 }
 
 /** The light in the air at a place, linear: its colour times its strength, and its strength. */

@@ -134,7 +134,7 @@ export class NeonField {
     /** The buildings whose outlines meet a box: they are in the light's way. */
     private readonly solids: (minX: number, minZ: number, maxX: number, maxZ: number) => readonly NeonSolid[],
     /** A block was written, its first cells in the grid (x, z): the texture takes it. */
-    private readonly written: (cx: number, cz: number) => void = () => undefined,
+    private readonly put: (cx: number, cz: number) => void = () => undefined,
   ) {
     this.step = lite ? F.step.lite : F.step.full;
     this.cells = F.size / this.step;
@@ -214,6 +214,20 @@ export class NeonField {
       this.pending--;
       if (until()) return;
     }
+  }
+
+  /** How far round the eye (m, along the axes) the light is of here: to the nearest block not written since it came in, `fade`'s end at the most. */
+  written(): number {
+    if (!this.eye) return 0;
+    const { x, z } = this.eye;
+    const [x0, z0] = [Math.round(x / F.block) - BLOCKS / 2, Math.round(z / F.block) - BLOCKS / 2];
+    const off = (v: number, b: number): number => Math.max(b * F.block - v, v - (b + 1) * F.block, 0);
+    let far: number = F.fade[1];
+    for (let bx = x0; bx < x0 + BLOCKS; bx++) for (let bz = z0; bz < z0 + BLOCKS; bz++) {
+      const s = this.slots[mod(bz, BLOCKS) * BLOCKS + mod(bx, BLOCKS)]!;
+      if (s.bx !== bx || s.bz !== bz) far = Math.min(far, Math.max(off(x, bx), off(z, bz)));
+    }
+    return far;
   }
 
   private due(): { at: number; bx: number; bz: number; d: number }[] {
@@ -326,7 +340,7 @@ export class NeonField {
     }
     this.thin(job, cx, cz);
     Object.assign(job.slot, { bx: job.bx, bz: job.bz, floor: job.floor, dirty: false });
-    this.written(cx, cz);
+    this.put(cx, cz);
   }
 
   /** The block's mean over the mist's cells, in the mist there. */
