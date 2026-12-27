@@ -1,0 +1,26 @@
+import type { ToonWetGround } from "../../npr/toon-wet-ground";
+import { MAX_WET_PANES, type WetPane } from "../../npr/wet-panes";
+import { weighStreakLamps } from "./lamp-streak-feed";
+
+/** The eye moves this far (m), or turns past this cosine, before the panes are picked again. */
+const REPICK = { far: 0.1, turn: 0.9995 } as const;
+
+/**
+ * Feeds a phone's wet street with the lit panes near the eye (`npr/wet-panes.ts`, ADR-0143 P1c), chosen and faded as the lamps
+ * of its streaks are. A pane whose wall looks away from the eye is mirrored nowhere it sees.
+ */
+export class WetPaneFeed {
+  private at: { readonly x: number; readonly z: number; readonly fx: number; readonly fz: number; readonly of: number } | null = null;
+
+  constructor(private readonly wet: ToonWetGround) {}
+
+  aim(eye: { readonly x: number; readonly z: number }, forward: { readonly x: number; readonly z: number } | null): void {
+    const { at, wet } = this;
+    const len = forward ? Math.hypot(forward.x, forward.z) || 1 : 1;
+    const [fx, fz] = forward ? [forward.x / len, forward.z / len] : [0, 0];
+    if (at && at.of === wet.panesGiven && Math.hypot(eye.x - at.x, eye.z - at.z) < REPICK.far && fx * at.fx + fz * at.fz > REPICK.turn) return;
+    this.at = { x: eye.x, z: eye.z, fx, fz, of: wet.panesGiven };
+    const facing = wet.panes().filter((p) => (eye.x - p.x) * p.nx + (eye.z - p.z) * p.nz > 0);
+    wet.showPanes(weighStreakLamps(facing, eye, forward, MAX_WET_PANES).map(({ lamp, weight }) => ({ pane: lamp as unknown as WetPane, weight })));
+  }
+}

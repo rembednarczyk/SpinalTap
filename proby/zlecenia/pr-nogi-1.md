@@ -1,6 +1,6 @@
 Naprawia: G-2070, G-2071, G-2072, G-2074, G-2075
 
-Postać zatrzymana z biegu dochodzi do stania krokami, a sprint, trafienie za osłoną, wejście rannego za osłonę, pałka i cios nie przeskakują stopą ani głową. Wyjątek to cios zaczęty w klatce zatrzymania z biegu (kostka do 15-24 cm, wiersze niżej).
+Postać zatrzymana z biegu dochodzi do stania krokami, a sprint, trafienie za osłoną, wejście rannego za osłonę, pałka i cios nie przeskakują stopą ani głową. Tak samo po puszczeniu gałki pada, gdy prędkość schodzi do zera w kilku klatkach. Wyjątek to cios zaczęty w klatce zatrzymania: kostka do 15-25 cm, wiersze niżej i „Znane”.
 
 ## Co było i co jest
 
@@ -10,10 +10,13 @@ Najdłuższa droga stawu w jednej klatce przy 60 kl./s, cały krok (42 fazy), na
 | --- | --- | --- | --- |
 | G-2070 zatrzymanie z biegu | symulacja zatrzymuje w jednym kroku, poza szła za nią w jednej klatce | kostka 74,5 cm | 14,0 cm |
 | G-2070 zatrzymanie ze sprintu | jak wyżej, do tego pochylenie sprintu znikało od razu | kostka 70,9, głowa 40,0 cm | 14,0 i 4,2 cm |
+| G-2070 gałka pada puszczona ze sprintu w 4 i 8 klatek | ostatni spadek prędkości jest mniejszy niż próg zmiany chodu, a trwające przejście, położone na bieg, blokowało nowe | kostka 42,2 i 41,9, głowa 24,8 cm (84 z 84 startów ponad 15 cm) | 14,0 i 3,4 cm (mężczyzna 14,4 i 2,8) |
+| G-2070 gałka pada puszczona z biegu w 3 i 5 klatek | jak wyżej | kostka 40,5 i 40,2, głowa 1,4 cm (84 z 84) | 14,0 i 2,8 cm (mężczyzna 14,3 i 4,4) |
 | G-2070 bieg do sprintu | pochylenie zależało tylko od prędkości | głowa 40,2, kostka 32,3 cm | 3,4 i 12,2 cm |
 | G-2070 sprint do biegu | jak wyżej | głowa 40,2, kostka 30,0 cm | 2,3 i 9,9 cm |
-| G-2071 cios Seki w klatce zatrzymania | klip ciosu od razu z pełną wagą | kostka 67-68 cm, głowa do 22,8 cm | bronią 14,8-17,9 cm, prosty 24,0 cm; głowa do 14,8 cm, ostrze 2: 15,9 cm |
-| G-2071 cios przeciwnika w klatce zatrzymania | jak wyżej | kostka 76,3, głowa 17,6 cm (pałka) | kostka: pałka 18,4, pięść 19,1, strzelec 18,8 cm; głowa do 14,8 cm |
+| G-2071 cios Seki w klatce zatrzymania | klip ciosu od razu z pełną wagą | kostka 67-68 cm, głowa do 22,8 cm | bronią 14,8-17,9 cm, prosty 24,1, sierp (trzeci cios pięścią) i kopnięcie 22,6 cm; głowa do 14,8 cm, ostrze 2: 16,2 cm |
+| G-2071 cios przeciwnika w klatce zatrzymania | jak wyżej | kostka 76,3, głowa 17,6 cm (pałka) | kostka: pałka 18,4, pięść 19,3, strzelec 18,8, kopnięcie 19,6 cm; głowa do 15,2 cm |
+| G-2071 cios Seki w klatce zatrzymania z chodu w kucki | wejście w cios celowo bez przejścia | kostka 69-74, głowa do 25,0 cm | pałka 14,8 / 24,7 / 14,8, ostrze do 15,3, prosty 22,7, sierp 23,6, mocny 14,8 cm; głowa do 17,5 cm |
 | G-2071 zatrzymanie w połowie zamachu bronią | jak wyżej | kostka 69-79, głowa 10-24 cm | 14,0 i najwyżej 14,0 cm |
 | G-2072 stanie z pałką | niższa stopa nie stała na ziemi | but 4,7 cm nad ziemią | 0,0 cm |
 | G-2074, G-2075 drugie trafienie za niską osłoną | nowe zachwianie zaczynało się od wyprostu | głowa 77,4, kostka 29,1 cm | 14,0 i 8,8 cm |
@@ -26,10 +29,10 @@ Granica dotyczy nóg i głowy oraz wejścia ręki w cios i jej powrotu. W samym 
 
 | Cios Seki | w klatce zatrzymania, lewa / prawa, main | teraz | prawa, zatrzymanie w połowie zamachu, main | teraz |
 | --- | --- | --- | --- | --- |
-| pałka 1 | 32,5 / 34,7 | 30,6 / 34,5 | 35,0 | **48,8** |
+| pałka 1 | 32,5 / 34,7 | 30,6 / 34,5 | 35,0 | **51,5** |
 | pałka 2 | 51,6 / 42,6 | **58,4** / 42,9 | 43,9 | **55,2** |
 | pałka 3 | 19,8 / 36,9 | 20,4 / 34,3 | 36,2 | 38,0 |
-| ostrze 1 | 20,0 / 56,7 | 20,2 / 57,1 | 60,0 | **65,7** |
+| ostrze 1 | 20,0 / 56,7 | 20,2 / 57,1 | 60,0 | **68,3** |
 | ostrze 2 | 31,4 / 63,4 | 22,9 / 47,6 | 63,0 | 46,7 |
 | ostrze 3 | 11,5 / 23,0 | 10,8 / 22,8 | 31,9 | **37,5** |
 
@@ -38,6 +41,8 @@ Bez ciosu nadgarstek skacze mniej: zatrzymanie z biegu 21,2 / 4,1 cm, ze sprintu
 ## Jak
 
 - `clips/cut-blow.ts`: jedno przejście z ostatnio pokazanej pozy, staw najwyżej 14 cm na klatkę. Cios Seki zaczęty nad lotem biegu opuszcza ją najwyżej 6 m/s, przeciwnik staje na ziemi od razu. Za osłoną przejście zaczynają tylko nogi i głowa, więc broń strzelca unosi się tak szybko jak dotąd.
+- Poniżej 0,9 m/s przejście położone na bieg ustępuje krokom do stania, a postawa stoi od pierwszego kroku (but, który stoi, sunął z pięściami do 49 cm, teraz do 10). Zwalnianie do chodu nie dostaje kroku.
+- Cios z chodu w kucki: Seki przechodzi, przeciwnik jest w ciosie od razu (inaczej kostka stoi 2-4 cm za wysoko).
 - `clips/stop-steps.ts`: stopa w powietrzu ląduje pierwsza, druga stoi do tego czasu na ziemi.
 - `clips/shown-pose.ts`: poza i stawy jako same liczby, bez macierzy silnika.
 - Śmierć zaczyna się od pozy, w której postać była. Symulacja, zapis, zasięgi i złoty hash bez zmian. Opis w ADR-0125, punkt 8.
@@ -54,30 +59,34 @@ Film przed i po, obok siebie, 4x wolniej, 19 s: `pm/nogi1/film-po-kontroli.mp4` 
 
 ## Koszt
 
-12 par na przemian, 24 postaci, Node, mediana, maszyna współdzielona:
+12 par na przemian, 24 postaci, Node, maszyna współdzielona, pomiar po ostatnich poprawkach wobec main 13feca6fa. Pojedyncze pary mają duży rozrzut, więc podane są obie miary:
 
-- zwykłe pozowanie: -0,9%, po ostatnich poprawkach -0,3% (warunek zlecenia +2% spełniony),
-- tłum, w którym każda postać zmienia ruch, obrywa albo bije dwa razy na sekundę: **+10,8%, po ostatnich poprawkach +13,4%**, ponad warunek. Orkiestrator dopuścił +10,8%; wyższej liczby jeszcze nie widział,
-- za osłoną: -10,2%,
-- klęk z pałką: 24,1 µs na postać na main, **31,3 µs** teraz (ok. +30%), zmierzone przed ostatnimi poprawkami.
+| Scena | Mediana par | Iloraz median | Rozrzut par |
+| --- | --- | --- | --- |
+| zwykłe pozowanie | -3,1% | +1,0% | -24 do +43% |
+| tłum, w którym każda postać zmienia ruch, obrywa albo bije dwa razy na sekundę | **+14,6%** | +8,1% | -25 do +36% |
+| za osłoną | -5,4% | -13,1% | -41 do +53% |
+
+Poprzedni pomiar tłumu: +13,4% (mediana par), +17,3% (iloraz median), rozrzut -6 do +53%. Orkiestrator dopuścił do +17% w tej skrajnej scenie, bo zwykłe pozowanie jest bez zmian. Klęk z pałką: 24,1 µs na postać na main, **31,3 µs** teraz (ok. +30%), zmierzone przed ostatnimi poprawkami.
 
 ## Testy
 
-- Nowe: `gait-changes`, `blow-changes` (cały krok, 42 fazy), `stop-steps`, `stagger-again`, `cover-wounded`, `death-from-here`, `weapon-stance`, `stop-cast`. Najdłuższy trwa 4,1 s przy limicie 20 s.
-- Mutacje `docs/mutacje/nogi-bez-przeskokow.json` z `--auto-progi`: 155 z 155 zgodnych z oczekiwaniem (153 z pliku, 2 dołożone przez narzędzie; 108 wyników przeniesionych z poprzedniego przebiegu, bo ich pliki się nie zmieniły). Cztery mają oczekiwanie „przechodzi”: `HEAD` w obie strony, `WAITS ×0,5` i zapas tablicy stawów `JOINTS ×3`. `WAITS` nie ma więc testu od dołu.
-- `pnpm dowod` dla `blow-changes`, `stagger-again` i `cover-wounded`: na plikach z main pada 46 z 78 testów, ze zmianą przechodzą wszystkie.
-- `pnpm gates`: zielone, 740 testów powiązanych. Pełne testy pakietów i e2e puszcza CI.
+- Nowe: `gait-changes` (też puszczona gałka, 42 fazy), `blow-changes` (cały krok, 42 fazy), `stick-let-go-session` (puszczona gałka i prosty z chodu w kucki całą drogą gry), `stop-steps`, `stagger-again`, `cover-wounded`, `death-from-here`, `weapon-stance`, `stop-cast`. Najdłuższy trwa 4,1 s przy limicie 20 s.
+@@TESTY@@
 
 ## Znane i poza zakresem
 
-- Prosty zaczęty w klatce zatrzymania: kostka do 24,0 cm na klatkę, bo zamach trwa 0,12 s. Próg testu dla nóg jest tam luźniejszy (24,5 cm; pałka 2 18,2, przeciwnicy 19,3).
+- Cios zaczęty w klatce zatrzymania z biegu, kostka na klatkę (main / teraz): prosty 68,0 / 24,1 cm, bo zamach trwa 0,12 s (klatkę po zatrzymaniu 25,3), sierp 68,9 / 22,6, kopnięcie 69,4 / 22,6, przeciwnik 77,2 / 19,6. Próg testu dla nóg jest tam luźniejszy (prosty 24,5 cm, sierp i kopnięcie 23, pałka 2 18,2, przeciwnicy 19,3).
 - Mocny cios Seki rzucony w biegu wbija but 19 cm w ziemię (main 19), zatrzymany w połowie zamachu 20 cm (main 25), zaczęty przy zatrzymaniu 9,4 cm, a kopnięcie 4,5 cm (tak samo na main).
 - Ręka zatrzymana w połowie cięcia ostrzem schodzi z toru ciosu (main / teraz): ostrze 1 po 3 klatkach 9 / 25 cm, po 5 klatkach 11 / 30-36; ostrze 3 po 8 klatkach 3 / 20, zatrzymane po 12 klatkach, dwie klatki po trafieniu 6 / 34-36. Test pilnuje tylko zasięgu do przodu.
 - Prosty zatrzymany w pół zamachu trafia ręką 14-17 cm dalej od swojego miejsca niż na main.
 - Trzeci cios ostrzem ze stania sam obraca głowę o 16,5 cm na klatkę.
 - Start do biegu w trakcie ciosu: noga do 21-25 cm na klatkę, jak na main.
 - Gołe pięści przy drugim trafieniu w trakcie wchodzenia za niską osłonę: ręka do 15,5 cm.
-- Zwalnianie ze sprintu o 0,9 m/s na klatkę w jednej fazie nadal przesuwa staw o 47 cm; czy symulacja tak zwalnia, nie sprawdzono.
+- Przeciwnik, który bije w klatce zatrzymania z chodu w kucki: kostka 70-75 cm, tyle samo co na main. W symulacji przeciwnik kuca tylko za osłoną i przez chwilę po wyjściu zza niej, więc zdarzy się to rzadko.
+- Kopnięcie Seki w kucki: 69,6 / 46,4 cm. W grze Seki kopie tylko ze sprintu albo z upadku. Kopnięcie w kucki wbija też but w ziemię jak na main (Seki 10-21 cm, przeciwnik 21-34).
+- Po puszczeniu gałki z pałką w ręku but, który stoi, sunie do 19 cm (przed tą poprawką 37, przy nagłym zatrzymaniu 9).
+- Gałka przytrzymana poniżej 0,9 m/s liczy się jak postój: postać robi krok, jak przedtem przy nagłym zwolnieniu.
 - `clips/*` i `character-animation.ts` zmienia też próba tułowia (`tulow`). Pliki `arm-clear`, `arm-room`, `body-now`, `body-room` bez zmian.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

@@ -1,0 +1,162 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "f4d9fc6ef4d364eb98af75b2e75de99bd0257e15",
+ "baseline": {
+  "files": 6,
+  "tests": 38,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2127: scena nie pyta o walkę",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 38,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for the end of a fight (G-2127) under fire it neither starts nor is lost; it starts once the fire is over: AssertionError: expected [ [ { …(3) } ], [ { …(2) } ] ] to deeply equal [ [], [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "8073d10a1e785c55"
+  },
+  {
+   "name": "G-2127: postać pojawia się dopiero ze startem",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for the end of a fight (G-2127) does not play over the body of its character, killed in the fight: TypeError: Cannot read properties of undefined (reading 'health')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "548b918fd08f5ab7"
+  },
+  {
+   "name": "wolne ręce: podciąganie nie przeszkadza",
+   "file": "packages/sim/src/world/on-foot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for her to stand on her feet (G-2127) nor on a ladder, pulling herself up, in the cinema or in a takedown: AssertionError: ledge: expected 's7_poet' to be null // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "0f13d11fa6df99ca"
+  },
+  {
+   "name": "wróg w walce liczy się z połowy odległości",
+   "file": "packages/sim/src/world/street.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for the end of a fight (G-2127) waits with no shot fired while one close by is after her, not for one far off: AssertionError: 29 m off: expected [ 's7_poet' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "82756dc00a48c6e8"
+  },
+  {
+   "name": "G-2128: HUD nie wie, że cel zniknął",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 25,
+    "failedFiles": [
+     "packages/app/test/recall-partner.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/recall-partner.test.ts > a flashback by somebody (G-2128) is a talk with nobody, and nothing of before is left after it: AssertionError: expected [] to deeply equal [ { targetId: null, prompt: null } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "6d9ca9627f8674f7"
+  }
+ ],
+ "stopped": null
+}

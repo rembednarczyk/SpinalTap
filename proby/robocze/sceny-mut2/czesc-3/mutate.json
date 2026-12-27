@@ -1,0 +1,162 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "f4d9fc6ef4d364eb98af75b2e75de99bd0257e15",
+ "baseline": {
+  "files": 6,
+  "tests": 38,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2127: scena gra się nad ciałem swojej postaci",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 38,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for the end of a fight (G-2127) does not play over the body of its character, killed in the fight: AssertionError: expected [ { encounterId: 's7_poet', …(2) } ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "81af9a7d7b5090ff"
+  },
+  {
+   "name": "wolne ręce: chwyt nie przeszkadza",
+   "file": "packages/sim/src/world/on-foot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for her to stand on her feet (G-2127) nor on a ladder, pulling herself up, in the cinema or in a takedown: AssertionError: takedown: expected 's7_poet' to be null // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "ce831674019a6e4c"
+  },
+  {
+   "name": "spokój po strzale krótszy o połowę",
+   "file": "packages/sim/src/world/street.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for the end of a fight (G-2127) under fire it neither starts nor is lost; it starts once the fire is over: AssertionError: expected [ { encounterId: 's7_poet', …(2) } ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "fb3ba9971665690f"
+  },
+  {
+   "name": "G-1979: przerwana scena wraca",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for the end of a fight (G-2127) one started and then cut short by a shot is over for good, as before (G-1979): AssertionError: expected [ 's7_poet', 's7_poet' ] to deeply equal [ 's7_poet' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "467da92c5f44add9"
+  },
+  {
+   "name": "H9b: aplikacja znów pisze sesję wprost",
+   "file": "packages/app/src/controllers/wake-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 38,
+    "failedFiles": [
+     "tools/code-health/test/focus-writers.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/code-health/test/focus-writers.test.ts > writers of the focus and the conversation (H9) the app writes none of them (H9b): AssertionError: expected [ { …(2) }, { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "59ade92114bbb264"
+  }
+ ],
+ "stopped": null
+}

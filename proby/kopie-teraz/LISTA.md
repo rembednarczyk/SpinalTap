@@ -1,7 +1,7 @@
 - fix/limit-pobran: be5c26891b65c91ec48d7420d0d38f15282c2b45, worktree limity, odtworzenie: git fetch <plik> fix/limit-pobran:fix/limit-pobran
-- feat/adr0143-p1c-mokro: 88bd6f4a1c8c261cc94a279f34e0c85d6d6ee214, worktree mokro, odtworzenie: git fetch <plik> feat/adr0143-p1c-mokro:feat/adr0143-p1c-mokro
-- fix/nogi-na-ziemi: bc46963f4fc2a6aaa163ae035543fcd610844db5, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
-- feat/adr0132-e3f-plaszcz: 71dcd55ca7a877623f76bd7684f2a4662d1c4bac, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz
+- feat/adr0143-p1c-mokro: 928151c10bf737c0b4404af1493b4ff0b562bcf1, worktree mokro, odtworzenie: git fetch <plik> feat/adr0143-p1c-mokro:feat/adr0143-p1c-mokro
+- fix/nogi-na-ziemi: ba599e3af6ae5a4d5cecff1626155627071e9ac7, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
 - fix/radiowoz-przeszkody: 50db27cc8dc4a802791e00c4132a6f1aff98fdfc, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-przeszkody:fix/radiowoz-przeszkody
-- fix/sceny-uliczne: 609ff588e1883e766ad01578d72ce01434ea3f6a, worktree sceny, odtworzenie: git fetch <plik> fix/sceny-uliczne:fix/sceny-uliczne
+- fix/radiowoz-ruch: 50db27cc8dc4a802791e00c4132a6f1aff98fdfc, worktree radiowoz2, odtworzenie: git fetch <plik> fix/radiowoz-ruch:fix/radiowoz-ruch
+- fix/sceny-uliczne: f4d9fc6ef4d364eb98af75b2e75de99bd0257e15, worktree sceny, odtworzenie: git fetch <plik> fix/sceny-uliczne:fix/sceny-uliczne
 - feat/tulow-z-klipow: 72759ea98d6b9817911adc753bac2454fe374ea4, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow
