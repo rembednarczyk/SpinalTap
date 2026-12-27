@@ -130,9 +130,9 @@ describe("the cost trial's switches", () => {
     expect(without("resolution").scaling ** 2).toBeCloseTo(whole.scaling ** 2 * 2);
   });
 
-  it("lets a third frame in flight, and reads one pixel after every frame", () => {
-    const three = without("three");
-    expect([whole.inFlight, three.inFlight, changed(three)]).toEqual([2, 3, ["inFlight"]]);
+  it("lets two frames in flight in place of three, and reads one pixel after every frame", () => {
+    const two = without("two");
+    expect([whole.inFlight, two.inFlight, changed(two)]).toEqual([3, 2, ["inFlight"]]);
     expect([whole.read, without("read").read, changed(without("read"))]).toEqual([[], [[0, 0, 1, 1]], ["read"]]);
   });
 
