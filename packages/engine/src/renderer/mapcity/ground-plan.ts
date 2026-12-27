@@ -60,7 +60,7 @@ const paving = (key: keyof typeof ORTHO_PAVING, flag: number): Rgba => {
   return [rgb[0] * k, rgb[1] * k, rgb[2] * k, flag];
 };
 
-const SURFACE_COLOR: Readonly<Record<Exclude<GroundSurface, "water" | "basin" | "steps" | "crossing">, Rgba>> = {
+export const SURFACE_COLOR: Readonly<Record<Exclude<GroundSurface, "water" | "basin" | "steps" | "crossing">, Rgba>> = {
   road: hexColor("#3a3d45", DRESS_FLAG.wet),
   rail: hexColor("#4d4842", DRESS_FLAG.solid),
   square: paving("square", DRESS_FLAG.solid),

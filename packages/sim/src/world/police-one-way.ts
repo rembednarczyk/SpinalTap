@@ -48,12 +48,3 @@ export const oneWayBeside = (path: LanePath, from: number, to: number): boolean 
   }
   return true;
 };
-
-/** It keeps to its line for what comes this far on along its way (m): the way it brakes for a corner from its siren's pace. */
-export const KEEPS_ON = 20;
-
-/**
- * Does a unit on a call keep to its line at `along` (G-2137)? Where they come the other way beside its lane now or soon: on a
- * street all its own way it takes a corner wide, into the lane beside.
- */
-export const keepsLine = (path: LanePath, along: number): boolean => !oneWayBeside(path, along, along + KEEPS_ON);
