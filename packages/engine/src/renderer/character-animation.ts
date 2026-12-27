@@ -202,25 +202,11 @@ interface Gait {
 /** How fast the arms go over into a jog's and out of them (per second): the speed is there within a frame. */
 const JOG_EASE = 3;
 
-/** How fast the body leans into a sprint and out of it (of `RUN_FULL - RUN_FROM` per second): it takes the hips 14 cm and the head 24 cm ahead. Upright within 0.1 s, she went on at half a run's speed and her hair flew over her face (G-2070). */
-const SPRINT_IN = 2.4;
-const SPRINT_OUT = 1.3;
-/** Below this speed (m/s) it is a stand, which the figure comes to in steps (`clips/cut-blow.ts`). */
-const STANDS = 0.9;
-const sprints = new WeakMap<CharacterRig, number>();
-const easeSprint = (rig: CharacterRig, speed: number, dt: number): number => {
-  const to = Math.min(1, Math.max(0, (speed - RUN_FROM) / (RUN_FULL - RUN_FROM)));
-  const from = speed < STANDS ? to : (sprints.get(rig) ?? to);
-  const shown = Math.max(from - SPRINT_OUT * dt, Math.min(from + SPRINT_IN * dt, to));
-  sprints.set(rig, shown);
-  return shown;
-};
-
 /** Advances the stride phase and works out the gait at `speed`. */
 const gaitOf = (rig: CharacterRig, speed: number, dt: number, crouch: number): Gait => {
   const c = smooth(Math.min(1, Math.max(0, Math.max(crouch, rig.landing * LANDING_DIP))));
   // 0 walking .. 1 sprinting: longer stride, forward lean, pumping arms, a flight phase.
-  const run = smooth(easeSprint(rig, speed, dt)) * (1 - c);
+  const run = smooth(Math.min(1, Math.max(0, (speed - RUN_FROM) / (RUN_FULL - RUN_FROM)))) * (1 - c);
   const jog = smooth(easeJog(rig, jogOf(speed) * (1 - c), dt * JOG_EASE));
   const lean = CROUCH_LEAN * c + RUN_LEAN * run;
   const thigh = CROUCH_THIGH * c;
