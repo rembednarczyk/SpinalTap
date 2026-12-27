@@ -11,12 +11,15 @@ import { ScenerySync } from "./scenery-sync";
 import { rolling } from "../world/roll";
 import { dodgeSide, dodging } from "../world/sidestep";
 import { inFistFight } from "../world/player-weapon";
-import { STOOD } from "../systems/ai/ganger-cover";
 
 export { SCENERY_ID_BASE, isSceneryViewId } from "./scenery-catalog";
 
 type AimFields = Pick<Transform, "aim" | "aimZoom" | "guard">;
 
+/**
+ * Aim and guard for the presentation (ADR-0019): the player's eased aim down sights with the
+ * zoom of the weapon in hand, an NPC's weapon up while it fights, the guard of either.
+ */
 /**
  * Her pose at the car between two steps (ADR-0097): the car's heading, her seat and the floor moved
  * as her own place and heading are between the steps, so she, the car and the chase camera go
@@ -30,19 +33,10 @@ const betweenSteps = (e: Entity, pose: CarPose, alpha: number): CarPose => {
   return { ...pose, yaw: pose.yaw + turn, seat: { x: pose.seat.x + dx, y: pose.seat.y + dy, z: pose.seat.z + dz }, floor: pose.floor + dy };
 };
 
-/** The crouch between two steps, 0 standing .. 1 crouched. */
-const crouchAt = ({ prevAmount, amount }: NonNullable<Entity["posture"]>, alpha: number): number => prevAmount + (amount - prevAmount) * alpha;
-
-/**
- * Aim and guard for the presentation (ADR-0019): the player's eased aim down sights with the
- * zoom of the weapon in hand, an NPC's weapon up while it fights, the guard of either.
- */
 const aimOf = (e: Entity, alpha: number): AimFields => {
   const out: { aim?: number; aimZoom?: number; guard?: number } = {};
   if (e.posture) {
-    // A gunner's posture is its crouch behind a cover: it brings its weapon up as it stands up for a burst (G-2120).
-    const up = e.ai?.tactic?.cover?.phase === "peek" && e.combatant?.engaged;
-    out.aim = up ? Math.min(1, (1 - crouchAt(e.posture, alpha)) / (1 - STOOD)) : e.posture.prevAim + (e.posture.aim - e.posture.prevAim) * alpha;
+    out.aim = e.posture.prevAim + (e.posture.aim - e.posture.prevAim) * alpha;
     out.aimZoom = e.combatant?.stats?.ads?.zoom ?? 1;
   } else if (e.combatant?.engaged) out.aim = 1;
   if (e.melee?.guard) out.guard = 1;
@@ -158,7 +152,7 @@ export class RenderSync {
         speed: e.velocity ? Math.hypot(e.velocity.x, e.velocity.z) : 0,
         // Its speed in its own time (G-1773, G-1863), where the one it is seen at is another.
         ...ownSpeedOf(e),
-        ...(e.posture ? { crouch: crouchAt(e.posture, alpha) } : {}),
+        ...(e.posture ? { crouch: e.posture.prevAmount + (e.posture.amount - e.posture.prevAmount) * alpha } : {}),
         // A bystander cowering from a shot (ADR-0029) is drawn down on its haunches (ADR-0041).
         ...(e.civilian?.crowd?.state === "cowering" ? { crouch: 1 } : {}),
         ...aimOf(e, alpha),

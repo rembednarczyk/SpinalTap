@@ -48,7 +48,7 @@ const PEEK_BLIND = 1;
 /** A gunner crouches or stands up in this long (s). */
 export const COVER_CROUCH_TIME = 0.3;
 /** Standing up past this, its eye is over a low cover: it may fire. */
-export const STOOD = 0.3;
+const STOOD = 0.3;
 
 /** Shot lines the cover choices of a world have cast, and its decisions this step, for the budget's test. */
 const tally = new WeakMap<World<Entity>, { rays: number; tick: number; decisions: number }>();

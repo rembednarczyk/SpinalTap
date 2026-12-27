@@ -13,9 +13,6 @@ import { RIG_LEG } from "./leg-pose";
  * Cover (ADR-0129) from the Action Adventure pack's clips. `Transform.cover.amount` rising starts the
  * way in, falling the way out; each plays at its clip's own pace (the way out to its end after the
  * cover is gone), the turn to the cover being the root's yaw (the clips have theirs taken out, `inPlace`).
- * A gunner standing up to fire is not left to the way out's 1.2 s: the simulation has it up in 0.3 s and
- * firing over the cover, so the figure comes up from the way in's last frame as its crouch does (G-2120).
- * The clip itself has it bent forward past half way, the gun under the cover's edge.
  *
  * Behind a low cover the way in ends down on the crouch's height (its hips laid as deep as the rig's
  * full crouch) and holds its last frame while in, the rig standing under it (the rig's own crouch
@@ -33,8 +30,6 @@ interface CoverState {
   amount: number;
   out: boolean;
   t: number;
-  /** The way out goes by the simulation's crouch, told as it started (the preview tells none). */
-  led: boolean;
   low: boolean;
   sneak: number;
   clip: BodyClip;
@@ -76,20 +71,19 @@ export const sneakClipFor = (lateral: number): BodyClip => (lateral > 0 ? BODY_C
 /** The low cover's clip on its way: in or out. */
 const wayOf = (s: CoverState): BodyClip => (s.out ? BODY_CLIPS.coverExit : BODY_CLIPS.coverEnter);
 
-/** The low cover clip's weight, linear 0..1: in over IN at the way in's start, held, off over OUT at the way out's end or as the crouch it is led by comes up. */
-const rampOf = (s: CoverState): number => (s.led ? 1 - s.t / wayOf(s).cycle : s.out ? clamp01((wayOf(s).cycle - s.t) / OUT) : clamp01(s.t / IN));
+/** The low cover clip's weight, linear 0..1: in over IN at the way in's start, held, off over OUT at the way out's end. */
+const rampOf = (s: CoverState): number => (s.out ? clamp01((wayOf(s).cycle - s.t) / OUT) : clamp01(s.t / IN));
 
-/** Turns the way in or out by the amount's direction, and steps its clip (the way out by `crouch`) and the sneak's by `dt`. */
-const stepState = (rig: CharacterRig, s: CoverState, amount: number, lateral: number, crouch: number, dt: number): void => {
+/** Turns the way in or out by the amount's direction, and steps its clip and the sneak's by `dt`. */
+const stepState = (rig: CharacterRig, s: CoverState, amount: number, lateral: number, dt: number): void => {
   const out = amount < s.amount - 1e-6 ? true : amount > s.amount + 1e-6 ? false : s.out;
   if (out !== s.out) {
     // Turned back part way: the other clip from its start, over the pose the first was left in (G-2062).
     if (s.low && s.t < wayOf(s).cycle) easeOver(rig, SWAP);
-    [s.out, s.t, s.led] = [out, 0, out && s.low && crouch > 0];
+    [s.out, s.t] = [out, 0];
   }
   s.amount = amount;
-  const { cycle } = wayOf(s);
-  s.t = s.led ? cycle * (1 - clamp01(crouch)) : Math.min(cycle, s.t + dt);
+  s.t = Math.min(wayOf(s).cycle, s.t + dt);
   if (Math.abs(lateral) > STILL) {
     const clip = sneakClipFor(lateral);
     if (clip !== s.clip) [s.clip, s.sneak] = [clip, 0];
@@ -99,7 +93,7 @@ const stepState = (rig: CharacterRig, s: CoverState, amount: number, lateral: nu
 
 /**
  * Steps the figure's cover (`rig.cover`) by `dt` and returns the crouch the rig is posed with under
- * the clips: behind a low cover none where they have the body or go by it, the simulation's as they ease off.
+ * the clips: behind a low cover none where they have the body, the simulation's as they ease off.
  * A way out from a low cover plays on to its end after the cover is gone, unless the figure is
  * `down` (knocked out, in a grab or struck by a car): their poses have the body at once (G-1480, G-1485).
  */
@@ -111,16 +105,15 @@ export const stepCover = (rig: CharacterRig, crouch: number, dt: number, down = 
       states.delete(rig);
       return crouch;
     }
-    stepState(rig, s, 0, 0, crouch, dt);
+    stepState(rig, s, 0, 0, dt);
   } else {
     if (!s) {
-      s = { amount: 0, out: false, t: 0, led: false, low: c.low, sneak: 0, clip: BODY_CLIPS.coverSneakL };
+      s = { amount: 0, out: false, t: 0, low: c.low, sneak: 0, clip: BODY_CLIPS.coverSneakL };
       states.set(rig, s);
     }
     s.low = c.low;
-    stepState(rig, s, c.amount, c.lateral, crouch, dt);
+    stepState(rig, s, c.amount, c.lateral, dt);
   }
-  if (s.led) return 0;
   return s.low ? crouch * (1 - rampOf(s)) : crouch;
 };
 
@@ -162,7 +155,6 @@ export const coverFrames = (rig: CharacterRig): readonly CoverFrame[] => {
   const w = smooth(rampOf(s));
   if (w < 1e-3) return [];
   if (!s.out) return [lowFrame(rig, true, s.t, w)];
-  if (s.led) return [lowFrame(rig, true, BODY_CLIPS.coverEnter.cycle, w)];
   // The hips are laid on by both (`layPose` adds them), so the two weights share the whole.
   const k = smooth(clamp01(s.t / SWAP));
   return [lowFrame(rig, true, BODY_CLIPS.coverEnter.cycle, w * (1 - k)), lowFrame(rig, false, s.t, w * k)];

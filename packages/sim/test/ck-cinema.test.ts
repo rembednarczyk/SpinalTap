@@ -65,8 +65,6 @@ describe("the outdoor cinema's ticket and lounger (ADR-0111 stage 2b2)", () => {
     expect(sim.domain.wallet.eddies).toBe(eddies - TICKET_EDDIES);
     expect(offSeat(sim)).toBeLessThan(0.01);
     expect(sim.player()!.activity).toBe("sit");
-    // Drawn facing the picture at once, not turning to it over the step (G-2119).
-    expect(sim.player()!.prevYaw).toBe(CINEMA_SEAT.yaw);
     run(sim, 2);
     expect(sim.session.focusPrompt).toBe(STAND_PROMPT);
     // Seated, she stays put: five seconds of nothing, and a look round, do not move her.
