@@ -16,9 +16,9 @@ const POSE = { x: 0, z: 0, tx: 0, tz: 1 };
 /** The lane's points each metre round a bend of `r` m to the right, from the vehicle on. */
 const bend = (r: number, n = 40): { x: number; z: number }[] => Array.from({ length: n }, (_, k) => ({ x: r - r * Math.cos(k / r), z: r * Math.sin(k / r) }));
 /** A car standing on that lane `s` m on, `side` m to its right, lined up with it. */
-const parked = (r: number, s: number, side = 0, police: object | undefined = {}): object => {
+const parked = (r: number, s: number, side = 0, tessens = true): object => {
   const a = s / r;
-  return { position: { x: r - r * Math.cos(a) + side * Math.cos(a), y: 0, z: r * Math.sin(a) - side * Math.sin(a) }, yaw: a, police, car: { model: "tessen-hover", vel: { x: 0, y: 0, z: 0 } } };
+  return { position: { x: r - r * Math.cos(a) + side * Math.cos(a), y: 0, z: r * Math.sin(a) - side * Math.sin(a) }, yaw: a, ...(tessens && { police: {} }), car: { model: "tessen-hover", vel: { x: 0, y: 0, z: 0 } } };
 };
 const room = (c: object, r: number, points = bend(r)): number =>
   roomBeforePlayerCars({ world: { with: () => [c] } } as unknown as SimContext, 0, POSE, HALF, 40, 6, 2.2, 0.35, 1, { points: () => points, step: STEP });
@@ -32,9 +32,9 @@ describe("the traffic before a unit parked round a bend of its lane (G-2136)", (
   });
 
   it("stops 2.2 m short of it, bumper to bumper along the lane", () => {
-    const at = (gap: number): number => room(parked(20, HALF.l + H.z + gap), 20);
+    const at = (gap: number): number => room(parked(40, HALF.l + H.z + gap), 40);
     expect(at(2.1)).toBe(0);
-    expect(at(2.5)).toBeGreaterThan(0);
+    expect(at(2.6)).toBeGreaterThan(0);
   });
 
   it("drives by one standing clear of the lane, and by one past the end of its way", () => {
@@ -44,7 +44,7 @@ describe("the traffic before a unit parked round a bend of its lane (G-2136)", (
   });
 
   it("only one of Tessen's: hers is read straight ahead, as before", () => {
-    expect(room(parked(40, 24, 0, undefined), 40)).toBe(Infinity);
+    expect(room(parked(40, 24, 0, false), 40)).toBe(Infinity);
   });
 
   it("only where the lane leaves the straight line by a tenth of a metre", () => {

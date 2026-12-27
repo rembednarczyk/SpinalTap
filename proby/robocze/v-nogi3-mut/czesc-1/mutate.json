@@ -1,0 +1,153 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "5382cbc4855425d655a3c6171c7e05574dbb34d4",
+ "baseline": {
+  "files": 11,
+  "tests": 342,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "nowe liczenie bez ostatnio pokazanej pozy",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 161,
+    "failedFiles": [
+     "packages/engine/test/gait-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gait-changes.test.ts > a gamepad's stick let go over a few frames (G-2070) sprint (5.95 m/s) in 8 frames, anywhere in the stride: no ankle and no head jumps, and the figure stands within half a second: AssertionError: seki 0, phase 3, frame 4: expected 0.15131706886449658 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/cover-wounded.test.ts"
+   ],
+   "key": "24b04b2ade83c276"
+  },
+  {
+   "name": "zatrzymanie w ciosie gasnie wolno jak bez ciosu",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 222,
+    "failedFiles": [
+     "packages/engine/test/blow-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/blow-changes.test.ts > stopped or off in the middle of a weapon's swing (G-2071) blade 1: no leg and no head jumps, whenever she stops: AssertionError: a leg, 5 to 0 m/s after 3 frames, phase 0, frame 9: expected 0.15518770095176518 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/cover-wounded.test.ts"
+   ],
+   "key": "9a90ecb2478f4e1a"
+  },
+  {
+   "name": "zatrzymanie po trafieniu tez prowadzi rece",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 222,
+    "failedFiles": [
+     "packages/engine/test/blow-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/blow-changes.test.ts > stopped or off in the middle of a weapon's swing (G-2071) baton 2: no leg and no head jumps, whenever she stops: AssertionError: the head, 5 to 0 m/s after 20 frames, phase 0, frame 6: expected 0.15332215288316103 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/cover-wounded.test.ts"
+   ],
+   "key": "fc452061eeea07e0"
+  },
+  {
+   "name": "cios ze stania nie pyta o nogi",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 161,
+    "failedFiles": [
+     "packages/engine/test/blow-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/blow-changes.test.ts > a blow begins and ends (G-2071) her jab: nor stopped for it, anywhere in a run's stride: over its flight the figure falls to the ground, and is on it by the second frame: AssertionError: a leg, stopped, phase 0, frame 0: expected 0.6245712622677754 to be less than 0.245"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/cover-wounded.test.ts"
+   ],
+   "key": "557cebe38144188a"
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,105 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "5c9bbfd1b407b106ffba79bd2faa1979d2fe6252",
+ "baseline": {
+  "files": 2,
+  "tests": 35,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "lezaca ogluszona nie liczy sie, staje druga",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "41b60e8a6c845b4b"
+  },
+  {
+   "name": "smierc: klucz sceny tylko z reki gracza",
+   "file": "packages/sim/src/systems/death-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > one killed before the scene stays dead (G-2145) gone 250 m off and back: nobody plays it, and it is not logged as played: AssertionError: expected [ { id: 599, …(12) } ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "b8ea413aa78a4961"
+  },
+  {
+   "name": "wspomnienie: cialo na ramieniu nie przeszkadza",
+   "file": "packages/sim/src/world/on-foot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "d594d1c87370f982"
+  },
+  {
+   "name": "postac z kluczem w swiecie pominieta",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "2a826a104f41965d"
+  }
+ ],
+ "stopped": null
+}

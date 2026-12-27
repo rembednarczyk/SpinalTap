@@ -18,7 +18,7 @@ Postać spotkania na ulicy nie stawała ponownie, gdy Seki odeszła daleko i wr�
 - Ekran końcowy pyta nadal tylko o spokój po strzale. Bez zmian.
 
 ## Testy
-`street-scene-start` i `recall-partner`: `pnpm dowod` pada bez zmiany i przechodzi z nią. Mutacje `docs/mutacje/postac-sceny.json` 11 z 11, `sceny-uliczne.json` (dwa wpisy dopasowane do nowego kodu) 20 z 20. `pnpm gates` zielone. Złote hashe i schemat zapisu bez zmian, bez nowych tekstów w grze.
+`street-scene-start` i `recall-partner`: `pnpm dowod` pada bez zmiany i przechodzi z nią. Mutacje `docs/mutacje/postac-sceny.json` 13 z 13 (11 na CI, dwie dopisane po kontroli lokalnie), `sceny-uliczne.json` (dwa wpisy dopasowane do nowego kodu) 20 z 20. `pnpm gates` zielone. Złote hashe i schemat zapisu bez zmian, bez nowych tekstów w grze.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

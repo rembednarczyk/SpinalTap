@@ -1,0 +1,109 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "5c9bbfd1b407b106ffba79bd2faa1979d2fe6252",
+ "baseline": {
+  "files": 2,
+  "tests": 35,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "flaga pod id sceny, nie npcKey",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > one killed before the scene stays dead (G-2145) gone 250 m off and back: nobody plays it, and it is not logged as played: AssertionError: expected [ { id: 599, …(12) } ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "779731b26cb0422c"
+  },
+  {
+   "name": "nowa postac kasuje id sasiednich scen",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "e3195e11b2cf32b3"
+  },
+  {
+   "name": "scena bez postaci w swiecie martwej liczy sie jako obejrzana",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > one killed before the scene stays dead (G-2145) gone 250 m off and back: nobody plays it, and it is not logged as played: AssertionError: expected [ [ { …(3) } ], [ { …(3) } ] ] to deeply equal [ [], [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "9601da82e2eac085"
+  },
+  {
+   "name": "wspomnienie nie pyta o spokoj po strzale",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "bc2860faec77c5e9"
+  }
+ ],
+ "stopped": null
+}
