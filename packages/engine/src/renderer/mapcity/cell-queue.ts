@@ -97,9 +97,7 @@ export class CellQueue {
   /** A cell to build again lets go of its meshes; one left with nothing goes. */
   private release(key: string, cell: Cell): void {
     releaseCell(cell);
-    if (cell.buildings.size > 0 || cell.grounds.size > 0) return;
-    this.deps.cells.delete(key);
-    this.deps.builder.forgetNeon(key);
+    if (cell.buildings.size === 0 && cell.grounds.size === 0) this.deps.cells.delete(key);
   }
 
   /** A cell whose plaques' names changed builds its signs alone, from its frames. */

@@ -20,7 +20,7 @@ export const LANTERN_LOOK = {
   rim: 0.12,
   /** From where to where (m) its frame goes over to light, a dark line there a pixel wide that would flash: how bright its panes are then. */
   frameless: [8, 17],
-  even: 0.92,
+  even: 0.75,
   /** A pane seen aslant is this much of one seen straight, so its corners still tell without the frame. */
   aslant: 0.72,
   /** From where to where (m) its heart goes over to one light all over the pane, this far to the heart's own. */

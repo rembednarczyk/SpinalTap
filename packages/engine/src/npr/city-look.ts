@@ -15,12 +15,10 @@ export interface CityLook {
   readonly dusk: boolean;
   /** The brush over the scene under the ink, and the film's colour (P1d-1); on Low too, where it is the only pass of the look. */
   readonly paint: boolean;
-  /** The light of the signs, the tubes, the lanterns, the shop fronts and the lamps on the walls round them (P1d-2). */
-  readonly neons: boolean;
 }
 
 /** The player's game. */
-export const TODAY_LOOK: CityLook = { ink: false, rooms: false, towers: false, facades: false, dusk: false, paint: false, neons: false };
+export const TODAY_LOOK: CityLook = { ink: false, rooms: false, towers: false, facades: false, dusk: false, paint: false };
 
 /** Whether the materials mark what is a character and what a light in the scene's alpha (`INK_MARK`): the ink and the paint read it. */
 export const marksScene = (look: CityLook): boolean => look.ink || look.paint;

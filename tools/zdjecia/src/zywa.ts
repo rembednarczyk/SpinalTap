@@ -91,7 +91,7 @@ class Preview {
     try {
       if (arena) {
         const page: Page = { key: JSON.stringify(["arena", arena.params, arena.size]), open: (dist) => openArena(dist, arena.params, arena.situations[0]!, arena.size, say), free: ARENA_FREE_GB, hour: null };
-        return await this.#take(page, arena.situations.map((name) => ({ name, take: (g) => strip(g.page, name, arena.hour) })), is, o, say);
+        return await this.#take(page, arena.situations.map((name) => ({ name, take: (g) => strip(g.page, name, arena.hour, arena.size) })), is, o, say);
       }
       for (const p of plan!.photos) {
         const page: Page = { key: JSON.stringify([p.params, p.size]), open: (dist) => openGame(dist, p.params, p.hour, p.size, say), free: FREE_GB, hour: p.hour };
