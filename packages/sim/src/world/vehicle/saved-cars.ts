@@ -1,4 +1,4 @@
-import type { CarRightingSnapshot, CarSnapshot, EntityId, Vec3, VehicleModel } from "@seki/core";
+import type { CarRightingSnapshot, CarSnapshot, EntityId } from "@seki/core";
 import type { World } from "miniplex";
 import type { Entity } from "../components";
 import type { SessionState } from "../context";
@@ -66,9 +66,6 @@ export const carSnapshotOf = (e: Car): CarSnapshot => {
     ...(c.rightings ? { rightings: { ...c.rightings } } : {}),
   };
 };
-
-/** A car standing on the floor at `at`, whole, as a save keeps it: a world made with one of hers in it (ADR-0144). */
-export const standingCar = (model: VehicleModel, tint: number, at: Vec3, yaw: number): CarSnapshot => ({ ...carSnapshotOf({ car: newCar(model, at.x, at.y, at.z, yaw) } as Car), tint });
 
 /** Her cars, oldest first. */
 export const carsSnapshot = (world: World<Entity>, session: Pick<SessionState, "driving" | "carAct">): CarSnapshot[] =>

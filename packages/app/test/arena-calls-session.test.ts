@@ -6,7 +6,7 @@ import { createUiStore } from "@seki/ui";
 import { ArenaRun, arenaSimulation } from "../src/arena/arena-run";
 import { SITUATIONS, SITUATION_IDS, type SituationId, inputsOf } from "../src/arena/situations";
 import { GameSession } from "../src/game-session";
-import { arenaCalls, renderCalls } from "./fixtures/render-calls";
+import { renderCalls } from "./fixtures/render-calls";
 import { CITY_BUILD_MS, buildCity } from "./story-helpers";
 
 /*
@@ -51,7 +51,7 @@ describe("the arena's calls to the renderer (ADR-0144)", () => {
 
   it.each(SITUATION_IDS)("%s: the game's, call by call", (id) => {
     const { session, render: game } = gameOn(id);
-    const render = arenaCalls();
+    const render = renderCalls();
     const run = new ArenaRun(render, SITUATIONS[id], { hour: HOUR });
     const used = new Set<RegExp>();
     const same = (step: number): string[] => {
@@ -63,12 +63,9 @@ describe("the arena's calls to the renderer (ADR-0144)", () => {
     };
     const all = same(0);
     inputsOf(SITUATIONS[id]).forEach((input, i) => {
-      // A picture between the last two steps, as the panel's slower speeds draw it, then one at a step's end.
-      const alpha = i % 2 === 0 ? 0.25 : 1;
       session.step(input);
-      session.render(alpha);
-      run.advance();
-      run.draw(alpha);
+      session.render(1);
+      run.step();
       all.push(...same(i + 1));
     });
     // Two simulations were compared, she moved in them, and nothing on the list is there for nothing.
@@ -81,7 +78,7 @@ describe("the arena's calls to the renderer (ADR-0144)", () => {
   // No situation has a taunt or a change of camera yet: said on both buses, they reach the renderer alike.
   it("what only a situation to come would show: a man's taunt, the camera's mode", () => {
     const { session, render: game } = gameOn("cios");
-    const render = arenaCalls();
+    const render = renderCalls();
     const run = new ArenaRun(render, SITUATIONS.cios, { hour: HOUR });
     game.take();
     render.take();

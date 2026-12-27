@@ -217,7 +217,7 @@ Kody: 0 w porządku, 1 sędziowie nie przeszli stron kontrolnych (próg 27 z 30 
 ```text
 Podgląd na żywo: gra zostaje otwarta, a zmiana w shaderze wchodzi do niej w kilka sekund, bez budowania i nowego startu.
 Użycie: pnpm podglad <kadr|lista.json>… [--parametry "weather=clear&look=full"] [--godzina 22] [--rozmiar 1280x720] [--out <katalog>]
-  pnpm podglad --arena stop chod cios [--godzina 13] [--rozmiar 1056x480]: pasek klatek ruchu z areny (z boku i z przodu), jeden PNG na sytuację
+  pnpm podglad --arena stop chod cios [--godzina 13] [--rozmiar 480x480]: pasek klatek ruchu z areny (z boku i z przodu), jeden PNG na sytuację
   pnpm podglad … --sam-shader: podmień tylko teksty shaderów, choć zmieniły się też liczby albo kod w TS (reszta zmiany nie wejdzie)
   pnpm podglad --stop: zamknij grę i oddaj 4,6 GB pamięci; po 30 minutach bez zleceń zamyka się sama
 Wejście: pliki na dysku tego worktree, także przed commitem; kadry po nazwie: zdobienia, prog, dachy, mega, gora, dach, polnoc, polnoc-dach, kurt50, klinika-dach, bliski, dachul, tele;

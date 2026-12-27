@@ -40,24 +40,8 @@ const ramp = (x0: number, x1: number): StaticProp => {
 /** A point of the arena in the world. */
 export const arenaPoint = (x: number, y: number, z: number): Vec3 => placeAt(AT, v(x, y, z));
 
-/** A low wall and the place behind it, where one crouches: `yaw` looks over the wall. */
-export interface ArenaCover {
-  readonly x: number;
-  readonly z: number;
-  readonly yaw: number;
-}
-/** As high as W-3's belts, a crouching gunner's cover, and as far before its feet (`tessen-w3/cover.ts`). */
-const WALL = { long: 2.4, thick: 0.4, high: 1.2, off: 0.7 } as const;
-
-/** Its wall, square to the arena: `yaw` is a whole number of quarter turns. */
-const wallOf = ({ x, z, yaw }: ArenaCover): StaticProp => {
-  const [dx, dz] = [Math.round(Math.sin(yaw)), Math.round(Math.cos(yaw))];
-  const ahead = WALL.off + WALL.thick / 2;
-  return crate(x + dx * ahead, z + dz * ahead, dx ? WALL.thick : WALL.long, WALL.high, dx ? WALL.long : WALL.thick);
-};
-
-/** The arena with a situation's people and low walls, in its own coordinates. */
-export const arenaChunk = (actors: readonly ActorDef[], covers: readonly ArenaCover[] = []): ChunkDef => ({
+/** The arena with a situation's people, in its own coordinates. */
+export const arenaChunk = (actors: readonly ActorDef[]): ChunkDef => ({
   id: "arena",
   district: "shinsekai-7",
   bounds: placeRect(AT, { minX: -HALF, maxX: HALF, minZ: -HALF, maxZ: HALF }),
@@ -68,11 +52,8 @@ export const arenaChunk = (actors: readonly ActorDef[], covers: readonly ArenaCo
     deck(LANDING_FROM, LANDING_TO, SIDES[0], SIDES[1], LANDING_Y, LANDING_Y),
     ramp(LANDING_TO, RAMP_TO),
     crate(-6, 12, 1.2, 1.2, 1.2),
-    ...covers.map(wallOf),
   ]),
   actors: actors.map((a) => placeActor(AT, a)),
-  // A gunner takes one by the game's own rules: on its side of the wall, in its weapon's band.
-  cover: covers.map(({ x, z, yaw }, i) => ({ id: `arena-${i + 1}`, at: arenaPoint(x, 0, z), facing: yaw, low: true })),
 });
 
 /** Height of the arena's top surface at a point of the world; nothing stands over the landing. */
