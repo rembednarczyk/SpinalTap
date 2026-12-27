@@ -60,7 +60,7 @@ const stepsOf = async (scene: Scene, file: string, steps: readonly Step[]): Prom
   const turn = (axis: Vector3, degrees: number): Quaternion => Quaternion.RotationAxis(axis, (degrees * Math.PI) / 180);
   return steps.map(([left, right, apart, kneeL, kneeR]) => {
     model.resetPose();
-    const sheets = model.sheets.map((s) => SheetChains.create(model.root, s, model.prefix)!);
+    const sheets = SheetChains.allOf(model.root, model.sheets, model.prefix);
     for (let i = 0; i <= 55; i++) {
       const part = Math.min(1, i / 10);
       for (const [side, lift, knee, mark] of [["L", left, kneeL, -1], ["R", right, kneeR, 1]] as const) {

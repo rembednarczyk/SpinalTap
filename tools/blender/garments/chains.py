@@ -217,8 +217,9 @@ def boned(blob, glb, skin, new, accessor):
     tree['scenes'][tree.get('scene', 0)]['nodes'] += range(first, first + len(new))
     turned = np.tile(np.eye(4), (len(new), 1, 1))
     for m, b in zip(turned, new):
-        m[:3, :3] = b[2] if len(b) > 2 else m[:3, :3]
-        m[3, :3] = -np.round(b[1], 6) @ m[:3, :3]
+        m[3, :3] = -np.round(b[1], 6)
+        if len(b) > 2:
+            m[:3, :3], m[3, :3] = b[2], m[3, :3] @ b[2]
     own['joints'] = [*own['joints'], *range(first, first + len(new))]
     own['inverseBindMatrices'] = accessor(blob, glb, np.concatenate([binds, turned.reshape(-1, 16)]).astype('<f4'), 'MAT4')
 
