@@ -5641,7 +5641,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1981 traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runnerze CI bramka pada
 - Ważność: S3 · Zasięg: packages/sim/test/traffic-wreck.test.ts (ADR-0130 E4), CI „Unit test time”
 - Opis: PR #2010 (H3, bez zmian w ruchu): ziarna 2 i 3 wąskiej ulicy 18,6 i 18,2 s (79% i 77% limitu w tempie maina) na AMD EPYC 7763. Ten sam procesor w #2006: 17,4 i 15,2 s; na EPYC 9V74 12,3–14,3 s, na 9V45 8,8–9,2 s. Pomiar lokalny: 1500–2100 kroków na ziarno, prawie cały czas w sim.step przy ok. 80 autach; usunięcie 1100 encji bez aut zmienia czas o -17% do +6%, a wynik zostaje ten sam. Kierunek: krótsza scena albo mniej aut w teście, bez podnoszenia limitu i bez wyjątku.
-- Status: potwierdzone
+- Status: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: testy
 
 ### G-1986 Odświeżenie mapy kończy się na zielono, choć żadne źródło nie dało świeżych danych
@@ -5689,7 +5689,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2000 e2e models.spec: test VRoid blisko limitu 150 s, a shard 2 blisko limitu 25 min
 - Ważność: S3 · Zasięg: CI e2e shard 2, każdy PR z e2e
 - Opis: Na wolnej maszynie w #2014 (22.12, job 157592508087) test przekroczył 150 s w sampleNow (e2e/helpers.ts:93), ponowienie wydłużyło shard ponad 25 min i GitHub przerwał zadanie, choć 10 testów przeszło. Na main ten sam test trwa 84–126 s (do 84% limitu przy zasadzie 75%), shard 810–1181 s (do 79%). Kierunek: krótsza scena i start gry w models.spec albo równiejszy podział shardów, bez wyższych limitów.
-- Status: potwierdzone
+- Status: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: e2e (QA)
 
 ### G-2001 Alchemia, dach pawilonu: torba Hebi obok Rena jest poza zasięgiem gracza
@@ -5701,7 +5701,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2002 CI: Unit tests (2) dobija do 20 minut limitu zadania
 - Ważność: S3 · Zasięg: PR-y szeroko dotykające sim
 - Opis: W #2010 zadanie Unit tests (2) trwało 19,1 min, a w #2015 wszystkie 330 plików przeszło (1172 s) i GitHub przerwał je po 20 min 2 s, już po wysłaniu wyników. Pozostałe części trwały 9-17 min, więc podział jest nierówny. Do zrobienia: wyrównać podział według czasów (ADR-0109) i skrócić najdłuższe pliki; limitu zadania nie podnosić. Pokrewne: G-1981, G-2000.
-- Status: potwierdzone
+- Status: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: tools, .github
 
 ### G-2003 Zapis gry: otwarcie bazy bez odpowiedzi blokuje autozapis do przeładowania strony
@@ -5762,7 +5762,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2016 Test graphics-toggles.spec.ts:29 zajmuje 60 % limitu i na wolnym runnerze zatrzymuje część E2E
 - Ważność: S3 · Zasięg: CI, każdy PR z kodem gry
 - Opis: 2,4 min na main przy limicie 4 min; na runnerze 1,6 raza wolniejszym przekroczył limit, powtórka trwała 3,6 min i część E2E (3) padła na limicie 25 min (#2028, 9e1b9f4a). Test sprawdza dwie rzeczy: przełączniki efektów i rozdzielczość renderu. Propozycja: rozdzielić na dwa testy albo skrócić dojście do kadru, cel do 50 % limitu; bez podnoszenia limitów. Naprawiać razem z G-1981, G-2000, G-2002.
-- Status: potwierdzone
+- Status: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: e2e
 
 ### G-2018 Spotkanie uliczne otwiera rozmowę nad otwartym telefonem
@@ -5898,7 +5898,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2053 Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
 - Ważność: S4 · Zasięg: bramka „Unit test time”, packages/sim
 - Opis: Ziarna 2, 3, 6 i 1 idą jako pierwsze i trwają ok. 9 s, następne ok. 6 s; na wolnym runnerze 15-18 s z limitu 20 s (#2053, 23.12), a bramka liczy tempo shardu 1,11 zamiast ok. 1,5. Do sprawdzenia: skąd 3 s nadwyżki pierwszych ziaren (profil) i czy tempo shardu ma się liczyć z mediany plików zamiast obecnego odniesienia. Bez podnoszenia limitu.
-- Status: zgłoszone
+- Status: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: tools/test-time, packages/sim (testy)
 
 ### G-2054 Klip postoju idleM3 zgina postać i odwraca głowę
@@ -6196,6 +6196,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Zgłosił autor paczki G-2139: przybycie i odjazd zaparkowanego auta budują bufory całej floty od nowa, 130-300 ms w Node (bez karty graficznej); w przeglądarce niezmierzone. Miejsce: packages/engine/src/renderer/vehicle-fleet.ts.
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: packages/engine/src/renderer
+- 27.12: potwierdzone w kodzie także przez niezależną kontrolę G-2139; ok. 680 aut, czasu w grze i na telefonie nie mierzono.
 
 ### G-2149 Plecak dzieci i przechodniów to sztywne pudełko: odstaje dołem w biegu, szelki i uchwyt sterczą nad barkami
 - Ważność: S4 · Zasięg: Hina, Nao i przechodnie z dodatkiem bag

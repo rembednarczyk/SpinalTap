@@ -5,16 +5,21 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (16):
+Glitche w naprawie i w PR (21):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1803 · S3 · w naprawie · sim · Radiowóz na Grafa uderza w auta ruchu (ok. 2 zderzenia na przejazd, do 3,7 kJ)
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-1891 · S3 · w naprawie · sim · Gang dalej proponuje robotę przy przestępstwie ulicznym, które się skończyło
+- G-1981 · S3 · w naprawie · testy · traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runne…
 - G-1989 · S3 · w naprawie · ui, app · Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
+- G-2000 · S3 · w naprawie · e2e (QA) · e2e models.spec: test VRoid blisko limitu 150 s, a shard 2 blisko limitu 25 min
+- G-2002 · S3 · w naprawie · tools, .github · CI: Unit tests (2) dobija do 20 minut limitu zadania
 - G-2003 · S3 · w naprawie · persistence, app · Zapis gry: otwarcie bazy bez odpowiedzi blokuje autozapis do przeładowania stro…
+- G-2016 · S3 · w naprawie · e2e · Test graphics-toggles.spec.ts:29 zajmuje 60 % limitu i na wolnym runnerze zatrz…
 - G-2018 · S3 · w naprawie · app · Spotkanie uliczne otwiera rozmowę nad otwartym telefonem
 - G-2019 · S3 · w naprawie · ui · Licznik 15 s karty kontraktu biegnie pod oknem czekania
 - G-2047 · S3 · w naprawie · packages/ui · Komunikat o przeładowaniu w ustawieniach leży pod ekranem telefonu
+- G-2053 · S4 · w naprawie · tools/test-time, packages/sim (testy) · Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
 - G-2110 · S3 · w naprawie · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - G-2131 · S4 · w naprawie · engine · Pudełko siatek postaci nie obejmuje pozy, więc część ciała może zniknąć przy br…
@@ -963,7 +968,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1963 · S4 · zgłoszone · engine · Kamera po wczytaniu trzyma przeładowanie, odrzut i drgania z poprzedniej gry
 - G-1970 · S3 · zgłoszone · sim · Radiowóz na końcu trasy patrolu obraca się w miejscu, gdy Seki patrzy
 - G-1971 · S4 · zgłoszone · sim · Wzorzec police-lanes-main bierze denser z kodu, który sprawdza
-- G-1981 · S3 · potwierdzone · testy · traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runne…
+- G-1981 · S3 · w naprawie · testy · traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runne…
 - G-1986 · S3 · potwierdzone · tools, .github · Odświeżenie mapy kończy się na zielono, choć żadne źródło nie dało świeżych dan…
 - G-1989 · S3 · w naprawie · ui, app · Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
 - G-1995 · S4 · zgłoszone · app · Kolory skanera zostają na ekranie tytułowym po wyjściu z gry z włączonym skaner…
@@ -971,9 +976,9 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1997 · S4 · zgłoszone · app · Toasty z pierwszej klatki po wczytaniu gasną pod ekranem ładowania
 - G-1998 · S4 · zgłoszone · engine, audio · Muzyka walki z poprzedniej gry gra do 7 s po wczytaniu
 - G-1999 · S4 · zgłoszone · engine, camera · Raster postaci przed kamerą TPP nie wraca po wczytaniu w to samo miejsce
-- G-2000 · S3 · potwierdzone · e2e (QA) · e2e models.spec: test VRoid blisko limitu 150 s, a shard 2 blisko limitu 25 min
+- G-2000 · S3 · w naprawie · e2e (QA) · e2e models.spec: test VRoid blisko limitu 150 s, a shard 2 blisko limitu 25 min
 - G-2001 · S3 · zgłoszone · sim (content) · Alchemia, dach pawilonu: torba Hebi obok Rena jest poza zasięgiem gracza
-- G-2002 · S3 · potwierdzone · tools, .github · CI: Unit tests (2) dobija do 20 minut limitu zadania
+- G-2002 · S3 · w naprawie · tools, .github · CI: Unit tests (2) dobija do 20 minut limitu zadania
 - G-2003 · S3 · w naprawie · persistence, app · Zapis gry: otwarcie bazy bez odpowiedzi blokuje autozapis do przeładowania stro…
 - G-2004 · S4 · potwierdzone · ui, app · „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak ś…
 - G-2007 · S4 · zgłoszone · packages/sim (systems/ai: policja) · Radiowóz z martwą załogą zajmuje miejsce w pościgu
@@ -983,7 +988,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2012 · S3 · zgłoszone · engine · Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
 - G-2013 · S4 · zgłoszone · tools · Miernik pól klas nie liczy pól odziedziczonych
 - G-2014 · S3 · potwierdzone · engine · Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
-- G-2016 · S3 · potwierdzone · e2e · Test graphics-toggles.spec.ts:29 zajmuje 60 % limitu i na wolnym runnerze zatrz…
+- G-2016 · S3 · w naprawie · e2e · Test graphics-toggles.spec.ts:29 zajmuje 60 % limitu i na wolnym runnerze zatrz…
 - G-2018 · S3 · w naprawie · app · Spotkanie uliczne otwiera rozmowę nad otwartym telefonem
 - G-2019 · S3 · w naprawie · ui · Licznik 15 s karty kontraktu biegnie pod oknem czekania
 - G-2020 · S3 · zgłoszone · engine · Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
@@ -1005,7 +1010,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2048 · S4 · potwierdzone · packages/ui · Padem w dół z lewej zakładki ustawień fokus przeskakuje język i jakość
 - G-2049 · S4 · zgłoszone · packages/sim · Podpowiedź wysiadania pokazuje się, gdy obok auta nie ma miejsca
 - G-2050 · S4 · potwierdzone · packages/sim · Trzy mutacje dosuwania Seki do ściany przechodzą testy
-- G-2053 · S4 · zgłoszone · tools/test-time, packages/sim (testy) · Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
+- G-2053 · S4 · w naprawie · tools/test-time, packages/sim (testy) · Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
 - G-2054 · S3 · zgłoszone · packages/engine/src/renderer/clips · Klip postoju idleM3 zgina postać i odwraca głowę
 - G-2055 · S3 · zgłoszone · packages/engine/src/renderer/clips · Ogłuszenie bez ciosu w toku szarpie stawami
 - G-2056 · S3 · zgłoszone · packages/engine/src/renderer/clips · Postawa z pałką i ostrzem wisi 12-14 cm nad ziemią
