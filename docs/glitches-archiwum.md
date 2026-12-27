@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2125 Test nocnych reflektorów losowo nie znajduje auta („no car 7 of Aleja Tysiąclecia”)
+- Ważność: S3 · Zasięg: e2e/npr-perf.spec.ts, CI
+- Opis: 27.12, padł w #2114 (raz) i #2115 (oba podejścia). Przed zamrożeniem gra robi tyle kroków, ile zdąży maszyna, a gracz stał na alei, zanim zegar skoczył na 22:00; auto blisko gracza nie pojawia się na jego oczach, więc bywało, że go brak (w symulacji 4 z 10 liczb kroków). Poprawka: gracz trafia na aleję razem ze skokiem na 22:00, wtedy wszystkie auta są z rozkładu (21 z 21 prób tak samo co do centymetra).
+- Status: naprawione (27.12, 2114 scalony); wcześniej: w naprawie (#2115)
+- Pakiet właściciela: qa
+
 ### G-2098 Kąt rąk nie liczy się od ubrań założonych przez gracza
 - Ważność: S4 · Zasięg: Seki w szerszej kurtce, w przyszłości ubrania z generatora
 - Opis: arm-room.ts liczy odchylenie raz z pliku postaci. W kurtce Hebi dłoń wchodzi do 28 mm, przedramię 21 (przed G-2011 174 mm). Przy ubraniach z ADR-0132 kąt trzeba przeliczyć po przebraniu.

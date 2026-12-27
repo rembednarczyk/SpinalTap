@@ -6253,12 +6253,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie
 - Pakiet właściciela: sim
 
-### G-2125 Test nocnych reflektorów losowo nie znajduje auta („no car 7 of Aleja Tysiąclecia”)
-- Ważność: S3 · Zasięg: e2e/npr-perf.spec.ts, CI
-- Opis: 27.12, padł w #2114 (raz) i #2115 (oba podejścia). Przed zamrożeniem gra robi tyle kroków, ile zdąży maszyna, a gracz stał na alei, zanim zegar skoczył na 22:00; auto blisko gracza nie pojawia się na jego oczach, więc bywało, że go brak (w symulacji 4 z 10 liczb kroków). Poprawka: gracz trafia na aleję razem ze skokiem na 22:00, wtedy wszystkie auta są z rozkładu (21 z 21 prób tak samo co do centymetra).
-- Status: w naprawie (#2115)
-- Pakiet właściciela: qa
-
 ### G-2126 Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
 - Ważność: S3 · Zasięg: renderer, telefon po powrocie z tła
 - Opis: Zgłoszone przez kontrolę tańszej kreski (#2117): w grze po utracie i przywróceniu kontekstu zniknął gruby obrys Seki (OutlineRenderer), a cień kontaktowy i kreska wróciły. Niesprawdzone, czy na main było tak samo wcześniej; #2117 nie dotyka obrysu. Najpierw odtworzyć na main.
