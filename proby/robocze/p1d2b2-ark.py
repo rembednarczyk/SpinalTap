@@ -13,7 +13,7 @@ R=[('klinika, look=full (wzór: szkic mrok 1)',M+'klinika-szkic-mrok1.png','full
 ('deptak w dzień 13:00, look=full (bez wzoru)',None,'full/mega-13'),
 ('klinika, look=full, telefon (quality=low)',M+'klinika-szkic-mrok1.png','low/zdobienia-22'),
 ('deptak, look=full, telefon (quality=low)',M+'deptak-szkic-mrok1.png','low/mega-22'),
-('KLINIKA i RAMEN z bliska, look=full (kadr oceny; bez PRZED w tym samym rozmiarze)',None,'full/klin-22'),('NEON KOI z bliska, look=full (kadr oceny)',None,'full/koi-22'),('klinika w dzień 13:00, look=full',None,'full/zdobienia-13')]
+('KLINIKA i RAMEN z bliska, look=full (kadr oceny, bez wzoru)',None,'full/klin-22'),('NEON KOI z bliska, look=full (kadr oceny, bez wzoru)',None,'full/koi-22'),('klinika w dzień 13:00, look=full (bez wzoru)',None,'full/zdobienia-13')]
 f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',18)
 o=Image.new('RGB',(3*W,len(R)*(H+T)),(24,24,27));d=ImageDraw.Draw(o)
 sha,sp=(open(P+f'dist-{x}.sha').read()[:9] for x in('po','przed'))

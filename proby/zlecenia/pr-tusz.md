@@ -38,7 +38,9 @@ W tej samej klatce i na tym samym cieniu: rozmycie i kreska programami z main (n
 
 - Miejsca: Krakowskie, Rynek z ulicy i z góry, dach, klinika oraz seria z ulicy (dziesięć kolejnych położeń kamery co 0,9 m i 0,25 rad, razem z okiem (292,7; 2,4; -82,3), w którym poprzednia wersja miała 14 pikseli ponad próg). 13:00 i 22:00; w `full` i `full,farba` część miejsc.
 - W `full` kreska próbna z main sama nie rysuje dwa razy tego samego. Różnica gałęzi wobec main jest tej samej wielkości.
-- Na dachu samo rozmycie różni się w 13-16 pikselach, do 6/255, mimo tego samego wejścia; po twardym stopniu kreski nie zostaje z tego nic. Przypuszczenie: to nieokreślony odczyt głębokości z main (punkt 4), niesprawdzone osobno.
+- Samo rozmycie różni się w pojedynczych kadrach (dachy, Rynek z góry, niebo) w 1-25 pikselach, do 13/255, mimo tego samego wejścia; po twardym stopniu kreski nie zostaje z tego nic. Przyczyną jest nieokreślony odczyt głębokości z main (punkt 4): rozmycie z main z samą tą podmianą daje wynik gałęzi bajt w bajt.
+- Niezależna kontrola dołożyła 19 innych klatek (dachy, mega, sylwetka od dołu, obrót kamery, deszcz, rozmiary od 507 × 901 do 1833 × 789, zmiana okna i utrata kontekstu): 0 innych pikseli po kresce.
+- Porównanie szło na `49e0e0256`; shadery i przebieg są od tamtej pory te same.
 - Cień kontaktowy ma ten sam program co na main. Sam daje na niektórych klatkach do 13 innych pikseli między dwoma rysunkami, dlatego porównanie bierze jeden cień dla obu wersji.
 
 ## Czas na maszynie bez karty
@@ -53,7 +55,7 @@ SwiftShader na GitHubie, program z main i z gałęzi na przemian, mediana z trze
 
 W `?look=full` kreska próbna kosztuje w SwiftShader ok. 9 razy tyle co dzisiejsza (1,6 s wobec 0,18 s przy 1833 × 789), więc tam rozmycie to mała część.
 
-`?koszt=karta` mówi dalej prawdę: „bufor geometrii stoi, kreska rysuje” i „bez kreski i bufora geometrii” włączają i zdejmują te same przebiegi w tej samej kolejności. Liczba wywołań i przełączeń się nie zmieniła. To wniosek z kodu, samych okien nie uruchamiałem.
+`?koszt=karta` mówi dalej prawdę: „bufor geometrii stoi, kreska rysuje” i „bez kreski i bufora geometrii” włączają i zdejmują te same przebiegi w tej samej kolejności. Liczba wywołań i przełączeń się nie zmieniła. Kontrola przełączyła oba okna w grze: `still` zostawia każdy przebieg po razie na klatkę, `ink` zdejmuje wszystkie trzy, potem wracają. Całego pomiaru z czasem karty nie puszczano.
 
 ## Co odrzucone
 Liczby pikseli z prób na wcześniejszych wersjach tej gałęzi.
@@ -80,7 +82,7 @@ Liczby pikseli z prób na wcześniejszych wersjach tej gałęzi.
 ## Testy
 - `ink-reads.test.ts`: oba programy na procesorze, z policzonymi odczytami. Rozmycie wobec dawnego programu piksel w piksel na parzystych i nieparzystych rozmiarach i przy brzegach, oraz **te same miejsca odczytu udziałów**: tekstura w teście nie pokaże wyboru karty na granicy tekseli, więc test pilnuje, że shader sam teksela nie wybiera. Do tego udział 1/255 pod każdą z szesnastu próbek i tuż obok, stopień po obu stronach progu, kreska próbna z kompletem odczytów, wejście bez filtra i jego format oraz komplet uniformów i samplerów przebiegu.
 - Nieparzysta wysokość na prawdziwym WebGL (SwiftShader) sprawdzona raz, skryptem spoza repozytorium: tabela wyżej, https://github.com/rembednarczyk/SpinalTap/actions/runs/52057484562. Stałego testu w przeglądarce nie dokładam.
-- Mutacje: 32 z 32 pada (`docs/mutacje/adr0079-tusz.json`, https://github.com/rembednarczyk/SpinalTap/actions/runs/52057555785).
+- Mutacje: 32 z 32 pada (`docs/mutacje/adr0079-tusz.json`, https://github.com/rembednarczyk/SpinalTap/actions/runs/52057555785), 33. (odczyt głębokości bez WebGL2) sprawdzona osobno lokalnie.
 - Bramki: `pnpm gates` zielone na `6ba2dbd45` (pełne testy pakietów w CI).
 
 ## Czego nie sprawdzono
