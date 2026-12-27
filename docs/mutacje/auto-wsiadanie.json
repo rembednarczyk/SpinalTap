@@ -1,0 +1,190 @@
+{
+  "opis": "G-1973, G-1974, G-1975, G-1976: w aucie i na leżaku Seki nie stoi na nogach, w locie nie siada",
+  "testy": [
+    "packages/sim/test/off-her-feet.test.ts",
+    "packages/sim/test/ck-cinema.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "zryw bez pytania o nogi",
+      "plik": "packages/sim/src/systems/perk-system.ts",
+      "tekst": "playerHeld(ctx) || offHerFeet(ctx)) return false;",
+      "zamiana": "playerHeld(ctx)) return false;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/off-her-feet.test.ts"
+      ]
+    },
+    {
+      "nazwa": "offHerFeet bez auta",
+      "plik": "packages/sim/src/world/on-foot.ts",
+      "tekst": "ctx.session.driving !== null || ctx.session.street2.seated !== undefined;",
+      "zamiana": "ctx.session.street2.seated !== undefined;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/off-her-feet.test.ts"
+      ]
+    },
+    {
+      "nazwa": "offHerFeet bez leżaka",
+      "plik": "packages/sim/src/world/on-foot.ts",
+      "tekst": "ctx.session.driving !== null || ctx.session.street2.seated !== undefined;",
+      "zamiana": "ctx.session.driving !== null;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/ck-cinema.test.ts"
+      ]
+    },
+    {
+      "nazwa": "offHerFeet bez wsiadania i wysiadania",
+      "plik": "packages/sim/src/world/on-foot.ts",
+      "tekst": "ctx.session.driving !== null || ctx.session",
+      "zamiana": "(ctx.session.driving !== null && !ctx.session.carAct) || ctx.session",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/off-her-feet.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nietykalność zrywu jedzie do auta",
+      "plik": "packages/sim/src/world/on-foot.ts",
+      "tekst": "{ dash: 0, iframes: 0 }",
+      "zamiana": "{ dash: 0 }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/off-her-feet.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zryw jedzie do auta",
+      "plik": "packages/sim/src/world/on-foot.ts",
+      "tekst": "{ dash: 0, iframes: 0 }",
+      "zamiana": "{ iframes: 0 }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/off-her-feet.test.ts",
+        "packages/sim/test/vehicle-boarding-on-foot.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wsiadanie w locie",
+      "plik": "packages/sim/src/world/vehicle/car-boarding.ts",
+      "tekst": "  else if (inFlight(player)) return;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/off-her-feet.test.ts"
+      ]
+    },
+    {
+      "nazwa": "podpowiedź auta w locie",
+      "plik": "packages/sim/src/systems/interaction-system.ts",
+      "tekst": "!action && !best && !inFlight(player)",
+      "zamiana": "!action && !best",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/off-her-feet.test.ts"
+      ]
+    },
+    {
+      "nazwa": "lot także w podciąganiu",
+      "plik": "packages/sim/src/world/on-foot.ts",
+      "tekst": "p.fall !== undefined && !p.climb && !p.mantle;",
+      "zamiana": "p.fall !== undefined || !!p.mantle;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/vehicle-boarding-on-foot.test.ts"
+      ]
+    },
+    {
+      "nazwa": "lot także na drabinie",
+      "plik": "packages/sim/src/world/on-foot.ts",
+      "tekst": "p.fall !== undefined && !p.climb && !p.mantle;",
+      "zamiana": "p.fall !== undefined || !!p.climb;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/vehicle-boarding-on-foot.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cios bez pytania o nogi",
+      "plik": "packages/sim/src/systems/melee-system.ts",
+      "tekst": "playerHeld(ctx) || offHerFeet(ctx)",
+      "zamiana": "playerHeld(ctx)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/off-her-feet.test.ts"
+      ]
+    },
+    {
+      "nazwa": "atak trzymany przy wysiadaniu",
+      "plik": "packages/sim/src/world/vehicle/car-seat.ts",
+      "tekst": "  lockAttack(ctx);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/off-her-feet.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zamek ataku dopiero od następnego kroku",
+      "plik": "packages/sim/src/world/takedown.ts",
+      "tekst": "  ctx.input = withAttackLock(ctx.session, ctx.input);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/off-her-feet.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zamek ataku tylko na ten krok",
+      "plik": "packages/sim/src/world/takedown.ts",
+      "tekst": "  ctx.session.attackLock = true;\n  ctx.input = withAttackLock(ctx.session, ctx.input);",
+      "zamiana": "  ctx.input = { ...ctx.input, fire: false };",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/off-her-feet.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wcześniejszy zamek ataku puszcza",
+      "plik": "packages/sim/src/world/takedown.ts",
+      "tekst": "  if (!ctx.input.fire) return;\n  ctx.session.attackLock = true;",
+      "zamiana": "  ctx.session.attackLock = ctx.input.fire;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/off-her-feet.test.ts"
+      ]
+    },
+    {
+      "nazwa": "leżak bez końca ruchu na nogach",
+      "plik": "packages/sim/src/world/cinema-seat.ts",
+      "tekst": "  endOnFoot(player);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/ck-cinema.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bilet w locie",
+      "plik": "packages/sim/src/world/cinema-seat.ts",
+      "tekst": "show === null || inFlight(player)",
+      "zamiana": "show === null",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/ck-cinema.test.ts"
+      ]
+    },
+    {
+      "nazwa": "atak trzymany przy wstawaniu z leżaka",
+      "plik": "packages/sim/src/world/cinema-seat.ts",
+      "tekst": "  lockAttack(ctx);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/ck-cinema.test.ts"
+      ]
+    }
+  ]
+}
