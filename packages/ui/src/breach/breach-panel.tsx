@@ -1,6 +1,7 @@
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import type { BreachDaemonId } from "@seki/core";
 import { useHackIntents, useUi } from "../use-ui";
+import { ONE_DECIMAL, formatNumber, useLocale } from "../i18n/number";
 import { useT } from "../i18n/use-t";
 import { useBackKey } from "../menus/use-back-key";
 import { moveFocus } from "../menus/use-screen-nav";
@@ -66,6 +67,7 @@ const useKeptFocus = (free: boolean, picks: number, done: boolean) => {
 const BreachGame = ({ daemons, rng }: { daemons: readonly BreachDaemonId[]; rng: BreachRng }) => {
   const intents = useHackIntents();
   const t = useT();
+  const locale = useLocale();
   const untimed = useUi((s) => s.settings.untimedBreach);
   const puzzle = useMemo(() => generateBreach(rng, daemons), [rng, daemons]);
   const [picks, setPicks] = useState<readonly BreachCell[]>([]);
@@ -101,7 +103,7 @@ const BreachGame = ({ daemons, rng }: { daemons: readonly BreachDaemonId[]; rng:
           <span className="breach__timer breach__timer--off">{t("breach.untimed")}</span>
         ) : (
           <span className={`breach__timer${left < 8 ? " breach__timer--low" : ""}`} data-testid="breach-timer">
-            {started ? `${left.toFixed(1)} s` : t("breach.waiting", { seconds: BREACH_SECONDS })}
+            {started ? `${formatNumber(locale, left, ONE_DECIMAL)} s` : t("breach.waiting", { seconds: BREACH_SECONDS })}
           </span>
         )}
       </div>
