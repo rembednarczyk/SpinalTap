@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { INK_MARK } from "../src/npr/painted-ink";
 import { PAINT_MARK } from "../src/npr/paint-look";
-import { WET_MARK, WET_MIX_FRAGMENT, wetTraceFragment } from "../src/npr/wet-mirror";
+import { WET_MARK, WET_MIX_FRAGMENT, WET_SMALL_FRAGMENT, wetTraceFragment } from "../src/npr/wet-mirror";
 import { type Value, glslProgram } from "./glsl-functions";
 import { EYES, band, circle, dot, film, filmRoll, glow, hue, inCircle, screen, share } from "./wet-look";
-import { light } from "./wet-scene";
+import { light, packed } from "./wet-scene";
 
 /** What the wet street mirrors with and how (ADR-0143 P1c, `wet-mirror.ts`): the accepted picture's numbers, each from both sides, its GLSL run on the CPU. */
 
@@ -50,6 +50,34 @@ describe("the light of the picture", () => {
   it("is carried in eight bits up to seven times white", () => {
     for (const x of [0, 0.01, 1, 6.9]) expect(vec("wetUnpack", [vec("wetPack", [[x, x, x]])])[0]).toBeCloseTo(x, 6);
     expect(vec("wetPack", [[7, 7, 7]])).toEqual([near(1), near(1), near(1)]);
+  });
+});
+
+describe("the small picture the march reads", () => {
+  /** What the first pass makes of a picture, and where it reads it, in pixels from its own middle. */
+  const small = (picture: (x: number, y: number) => number[]) => {
+    const at: number[][] = [];
+    const read = (_: Value, uv: Value): Value => {
+      const [x, y] = [((uv as number[])[0]! - 0.4) * 640, ((uv as number[])[1]! - 0.3) * 360] as const;
+      at.push([x, y]);
+      return [...picture(x, y), 1];
+    };
+    const out = glslProgram(WET_SMALL_FRAGMENT, [], { texture2D: read }).call("main", [], { gl_FragColor: [0, 0, 0, 0], textureSampler: "picture", vUV: [0.4, 0.3], texel: [1 / 640, 1 / 360] } as unknown as Record<string, Value>).out["gl_FragColor"] as number[];
+    return { out, at };
+  };
+
+  it("is as bright as the picture itself", () => {
+    for (const c of [[0.2, 0.1, 0.05], [0.9, 0.3, 0.5], [1, 1, 1]]) expect(small(() => c).out).toEqual([...packed(light(c)).map((v) => near(v)), 1]);
+  });
+
+  it("is the mean light of the four corners round a pixel, each one off its middle", () => {
+    const of = (x: number, y: number): number[] => [x > 0 ? 0.9 : 0.2, y > 0 ? 0.8 : 0.1, x * y > 0 ? 0.7 : 0.3];
+    const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const;
+    const { out, at } = small(of);
+    expect(at).toHaveLength(4);
+    expect(at).toEqual(expect.arrayContaining(corners.map(([x, y]) => [near(x), near(y)])));
+    const mean = [0, 1, 2].map((i) => corners.reduce((s, [x, y]) => s + light(of(x, y))[i]! / 4, 0));
+    expect(out).toEqual([...packed(mean).map((v) => near(v)), 1]);
   });
 });
 

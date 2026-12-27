@@ -2,16 +2,17 @@ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import type { ShaderMaterial } from "@babylonjs/core/Materials/shaderMaterial";
 import type { EntityId, ViewDescriptor } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { Constants, type PostProcess, RawTexture, Scene, ShaderStore } from "../src/babylon";
+import { Constants, FreeCamera, GeometryBufferRenderer, type PostProcess, RawTexture, Scene, ShaderStore, Vector3 } from "../src/babylon";
 import { type CityLook, TODAY_LOOK, shownLook } from "../src/npr/city-look";
 import { MAX_LAMP_STREAKS } from "../src/npr/lamp-streaks";
 import { NIGHT_RIG } from "../src/npr/lighting";
 import { NEON_SAMPLER } from "../src/npr/neon-look";
 import type { RenderQuality } from "../src/npr/quality";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { WET_MIRROR, WET_MIRROR_LITE } from "../src/npr/wet-mirror";
+import { WET_MIRROR, WET_MIRROR_LITE, WET_MIX_FRAGMENT, WET_SMALL_FRAGMENT, wetTraceFragment } from "../src/npr/wet-mirror";
 import { MAX_WET_PANES, WET_PANE_UNIFORMS, type WetPane } from "../src/npr/wet-panes";
 import type { BabylonRenderer } from "../src/renderer/babylon-renderer";
+import { lookOfId } from "../src/renderer/mapcity/facade2077/assigned";
 import { MapCity, type MapView } from "../src/renderer/mapcity/map-city";
 import { MAP_SIGNS_VERTEX } from "../src/renderer/mapcity/map-signs";
 import { MAP_SIGN_KIND } from "../src/renderer/mapcity/sign-plan";
@@ -30,11 +31,22 @@ const made = (look: CityLook | undefined, quality: RenderQuality = "medium") => 
   const r = nullRenderer(look ? { look } : {}, { quality }) as unknown as BabylonRenderer;
   const parts = r as unknown as Parts;
   const chain = () => parts.rig.camera._postProcesses.filter((p): p is PostProcess => p !== null);
-  return { r, materials: parts.materials, stage: parts.stage, chain, names: () => chain().map((p) => p.name) };
+  /** The buffer the ink reads, with a picture of each kind in it. */
+  const drawnDepth = (): void => {
+    const { DEPTH_TEXTURE_TYPE, NORMAL_TEXTURE_TYPE } = GeometryBufferRenderer;
+    Object.assign(r.lineArt!.geometryBuffer, { getGBuffer: () => ({ textures: ["other", "normal", "depth"] }), getTextureIndex: (type: number) => new Map([[NORMAL_TEXTURE_TYPE, 1], [DEPTH_TEXTURE_TYPE, 2]]).get(type) ?? 0 });
+  };
+  return { r, drawnDepth, materials: parts.materials, stage: parts.stage, chain, names: () => chain().map((p) => p.name) };
+};
+/** The names a pass was built with: its effect knows no other, and what is told by another goes nowhere. */
+const known = (pass: PostProcess): string[] => {
+  const { _parameters, _samplers } = pass as unknown as Record<"_parameters" | "_samplers", string[]>;
+  // Babylon adds the scale by itself.
+  return [..._parameters, ..._samplers].filter((name) => name !== "scale");
 };
 const told = (pass: PostProcess): Map<string, unknown[]> => {
   const set = new Map<string, unknown[]>();
-  pass.onApplyObservable.notifyObservers(new Proxy({}, { get: () => (name: string, ...values: unknown[]) => set.set(name, values) }) as never);
+  pass.onApplyObservable.notifyObservers(new Proxy({}, { get: () => (name: string, ...values: unknown[]) => known(pass).includes(name) && set.set(name, values) }) as never);
   return set;
 };
 
@@ -95,6 +107,32 @@ describe("the passes of the wet street", () => {
     expect(Object.keys(ShaderStore.ShadersStore)).toEqual(expect.arrayContaining(["sekiWetSmallFragmentShader", "sekiWetMixFragmentShader"]));
   });
 
+  it("draw each its own program, and know every name it has: all but the picture a pass is laid on are told", () => {
+    for (const quality of ["high", "medium"] as const) {
+      const passes = made(WET, quality).chain().slice(0, 3);
+      const texts = passes.map((p) => ShaderStore.ShadersStore[`${(p as unknown as { _fragmentUrl: string })._fragmentUrl}FragmentShader`]!);
+      expect(texts).toEqual([WET_SMALL_FRAGMENT, wetTraceFragment(quality, true), WET_MIX_FRAGMENT]);
+      passes.forEach((pass, i) => {
+        const names = [...texts[i]!.matchAll(/^uniform (?:highp )?\w+ (\w+)/gm)].map((m) => m[1]!).sort();
+        expect(names.length, pass.name).toBeGreaterThan(1);
+        expect(known(pass).sort(), pass.name).toEqual(names);
+        expect([...told(pass).keys(), "textureSampler"].sort(), pass.name).toEqual(names);
+      });
+    }
+  });
+
+  it("read the depth the ink has, and the march the grid of the neons: without them nothing is mirrored", () => {
+    for (const quality of ["high", "medium"] as const) {
+      const { chain, materials, drawnDepth } = made(WET, quality);
+      const [, trace, mix] = chain() as [PostProcess, PostProcess, PostProcess];
+      const grid = { name: "the grid" };
+      Object.defineProperty(materials.neon, "grid", { get: () => grid });
+      drawnDepth();
+      for (const pass of [trace, mix]) expect(told(pass).get("depthSampler"), `${quality} ${pass.name}`).toEqual(["depth"]);
+      expect(told(trace).get(NEON_SAMPLER)).toEqual([grid]);
+    }
+  });
+
   it("are told the lens, the camera, how wet and hazy it is, the sky, the lamps, and each picture they read", () => {
     const { chain, materials, stage } = made(WET, "high");
     const [small, trace, mix] = chain() as [PostProcess, PostProcess, PostProcess];
@@ -114,14 +152,12 @@ describe("the passes of the wet street", () => {
       expect(set.get("toWorld")).toEqual([camera.getWorldMatrix()]);
       expect(set.get("wet")).toEqual([wetness, near(0.013), 0, 0]);
       expect(set.get("sceneSampler")).toEqual([small]);
-      expect(set.has("depthSampler")).toBe(true);
     }
     const set = told(trace);
     expect(set.get("size")).toEqual([w, h]);
     expect(set.get("view")).toEqual([camera.getViewMatrix()]);
     // 60% of the haze's light, and how much it is night.
     expect(set.get("sky")).toEqual([...[0x40, 0x60, 0x80].map((c) => near(0.6 * (c / 255) ** 2.2)), 0.7]);
-    expect(set.has(NEON_SAMPLER)).toBe(true);
     expect(told(mix).get("smallSampler")).toEqual([trace]);
     expect(told(mix).get("texel")).toEqual([1 / w, 1 / h]);
     expect(told(mix).get("lamps")).toEqual([materials.wet.lampCircles()]);
@@ -237,6 +273,24 @@ describe("the city under the wet look", () => {
     for (const x of wet) expect(Math.abs(x - 27)).toBeGreaterThan(0.8);
   });
 
+  it("counts the fronts on past a doorway in the houses of 2077 alone, and there only where their fronts are drawn", () => {
+    /** The middles of the panes on the wall with the doorway. */
+    const middles = (look: number, facades: boolean, doorways: boolean): number[] => {
+      const { city, materials } = cityOf({ ...WET, facades });
+      city.spawn(1, { ...shop, look, ...(doorways ? {} : { doorways: [] }) } as MapView, { x: 0, y: 0, z: 0 });
+      city.flush();
+      return materials.wet.panes().filter((p) => p.nz < -0.9).map((p) => p.x);
+    };
+    // Past the doorway, clear of the front it cuts, on either side: the wall may start at either end.
+    const of2077 = lookOfId("w66330644");
+    for (const [look, facades, on] of [[of2077, true, true], [of2077, false, false], [1235, true, false], [1235, false, false]] as const) {
+      const [whole, cut] = [middles(look, facades, false), middles(look, facades, true)];
+      const clear = cut.filter((x) => Math.abs(x - 27) > 5);
+      expect(clear.length, `${look}`).toBeGreaterThan(2);
+      expect(clear.every((x) => whole.some((y) => Math.abs(x - y) < 1e-6)), `${look} ${facades}`).toBe(on);
+    }
+  });
+
   it("paves the scraps of lawn, and leaves them to the city without it", () => {
     const codes = (look: CityLook): number[] => {
       const { city } = cityOf(look);
@@ -248,6 +302,21 @@ describe("the city under the wet look", () => {
     expect(codes(DRY)).toContain(6);
     expect(codes(WET)).not.toContain(6);
     expect(codes(WET)).toContain(3);
+  });
+
+  it("leaves a larger lawn of the same cell as it is, laid before the scrap or after it", () => {
+    for (const [lawn, scrap] of [[1, 2], [2, 1]] as const) {
+      const { city } = cityOf(WET);
+      const lay = (id: number, outline: ReturnType<typeof box>): void => void city.spawn(id, { kind: "ground", surface: "grass", outline, y: 0 } as unknown as MapView, { x: 0, y: 0, z: 0 });
+      lay(lawn, box(10, -20, 22, -8));
+      lay(scrap, box(30, -20, 34, -16));
+      city.flush();
+      const grounds = city.meshes.filter((m) => /ground/.test(m.name));
+      expect(grounds).toHaveLength(1);
+      const [at, codes] = [grounds[0]!.getVerticesData("position")!, grounds[0]!.getVerticesData("uv2")!];
+      const of = (large: boolean): number[] => [...new Set(Array.from({ length: at.length / 3 }, (_, v) => v).filter((v) => at[3 * v]! < 26 === large).map((v) => codes[2 * v]!))];
+      expect([of(true).includes(6), of(true).includes(3), of(false).includes(6), of(false).includes(3)], `${lawn}`).toEqual([true, false, false, true]);
+    }
   });
 
   it("draws no painted streaks of the signs: the street mirrors the signs themselves", () => {
@@ -270,6 +339,26 @@ describe("the city under the wet look", () => {
       materials.wet.givePanes("a", [PANE]);
       props.update({ x: 0, y: 2, z: 7 });
       expect(ground._floats["paneCount"] ?? 0).toBe(told);
+    }
+  });
+});
+
+describe("the panes a phone's ground is told", () => {
+  it("are those the camera looks at, not the ones behind it", () => {
+    const scene = new Scene(new NullEngine());
+    const materials = new ToonMaterials(scene, NIGHT_RIG, null, WET, false);
+    const props = new StreetProps({ scene, materials, quality: "low", now: () => 0 });
+    const ground = materials.get("mapGround") as unknown as Held;
+    const eye = { x: 0, y: 2, z: 7 };
+    const camera = new FreeCamera("eye", new Vector3(eye.x, eye.y, eye.z), scene);
+    scene.activeCamera = camera;
+    // One on each side of the eye, each wall looking at it.
+    const ways = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+    materials.wet.givePanes("a", ways.map(([x, z]) => ({ ...PANE, x: 5 * x, z: 7 + 5 * z, nx: -x, nz: -z })));
+    for (const [x, z] of ways) {
+      camera.setTarget(new Vector3(eye.x + x, eye.y, eye.z + z));
+      props.update(eye);
+      expect([ground._floats["paneCount"], ...ground._vectors4Arrays["paneAt"]!.slice(0, 2)], `${x} ${z}`).toEqual([1, 5 * x, 7 + 5 * z]);
     }
   });
 });

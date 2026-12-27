@@ -4555,7 +4555,7 @@
    ]
   },
   {
-   "nazwa": "podłączenie: przebieg: światło nieba ×0,5",
+   "nazwa": "podłączenie: przebieg: światło nieba ×0.5",
    "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
    "tekst": "0.6 * (parseInt",
    "zamiana": "0.3 * (parseInt",
@@ -4629,6 +4629,406 @@
    "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
    "tekst": "lens[8]!, lens[9]!",
    "zamiana": "0, 0",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: przebiegi bez głębi",
+   "plik": "packages/engine/src/npr/scene-passes.ts",
+   "tekst": "quality, depth: () => lineArt?.geometryBuffer ?? null",
+   "zamiana": "quality, depth: () => null",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: normalne zamiast głębi",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "GeometryBufferRenderer.DEPTH_TEXTURE_TYPE",
+   "zamiana": "GeometryBufferRenderer.NORMAL_TEXTURE_TYPE",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: głębia zawsze pusta",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "buffer.getTextureIndex(GeometryBufferRenderer.DEPTH_TEXTURE_TYPE)] ?? null",
+   "zamiana": "99] ?? null",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: głębia niepodana",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "effect.setTexture(\"depthSampler\", ",
+   "zamiana": "((..._: unknown[]) => {})(\"depthSampler\", ",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: siatka neonów pusta",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "effect.setTexture(NEON_SAMPLER, materials.neon.grid)",
+   "zamiana": "effect.setTexture(NEON_SAMPLER, null)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: nałożenie nie zna głębi",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "samplers: [\"sceneSampler\", \"depthSampler\", \"smallSampler\"]",
+   "zamiana": "samplers: [\"sceneSampler\", \"smallSampler\"]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: nałożenie nie zna sceny",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "samplers: [\"sceneSampler\", \"depthSampler\", \"smallSampler\"]",
+   "zamiana": "samplers: [\"depthSampler\", \"smallSampler\"]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: nałożenie nie zna pomniejszonego obrazu",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "samplers: [\"sceneSampler\", \"depthSampler\", \"smallSampler\"]",
+   "zamiana": "samplers: [\"sceneSampler\", \"depthSampler\"]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: marsz nie zna głębi",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "samplers: [\"sceneSampler\", \"depthSampler\", ...(grid ? [NEON_SAMPLER] : [])]",
+   "zamiana": "samplers: [\"sceneSampler\", ...(grid ? [NEON_SAMPLER] : [])]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: marsz nie zna sceny",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "samplers: [\"sceneSampler\", \"depthSampler\", ...(grid ? [NEON_SAMPLER] : [])]",
+   "zamiana": "samplers: [\"depthSampler\", ...(grid ? [NEON_SAMPLER] : [])]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: marsz nie zna siatki",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "samplers: [\"sceneSampler\", \"depthSampler\", ...(grid ? [NEON_SAMPLER] : [])]",
+   "zamiana": "samplers: [\"sceneSampler\", \"depthSampler\"]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: przebiegi nie znają obiektywu",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "const place = [\"lens\", \"toWorld\", \"wet\"];",
+   "zamiana": "const place = [\"toWorld\", \"wet\"];",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: przebiegi nie znają kamery",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "const place = [\"lens\", \"toWorld\", \"wet\"];",
+   "zamiana": "const place = [\"lens\", \"wet\"];",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: przebiegi nie znają wilgoci",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "const place = [\"lens\", \"toWorld\", \"wet\"];",
+   "zamiana": "const place = [\"lens\", \"toWorld\"];",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: marsz nie zna rozmiaru",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "uniforms: [...place, \"size\", \"view\", \"sky\"]",
+   "zamiana": "uniforms: [...place, \"view\", \"sky\"]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: marsz nie zna widoku",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "uniforms: [...place, \"size\", \"view\", \"sky\"]",
+   "zamiana": "uniforms: [...place, \"size\", \"sky\"]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: marsz nie zna nieba",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "uniforms: [...place, \"size\", \"view\", \"sky\"]",
+   "zamiana": "uniforms: [...place, \"size\", \"view\"]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: nałożenie nie zna piksela",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "uniforms: [...place, \"texel\", \"lamps\"]",
+   "zamiana": "uniforms: [...place, \"lamps\"]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: nałożenie nie zna latarń",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "uniforms: [...place, \"texel\", \"lamps\"]",
+   "zamiana": "uniforms: [...place, \"texel\"]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: pomniejszony obraz nie zna piksela",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "uniforms: [\"texel\"]",
+   "zamiana": "uniforms: []",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: nałożenie rysuje marsz",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "\"wet-mix\", \"sekiWetMix\"",
+   "zamiana": "\"wet-mix\", \"sekiWetTrace\"",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: pomniejszony obraz rysuje nałożenie",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "\"wet-small\", \"sekiWetSmall\"",
+   "zamiana": "\"wet-small\", \"sekiWetMix\"",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: nałożenie czyta złą miniaturę",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "\"smallSampler\", trace",
+   "zamiana": "\"smallSampler\", small",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: marsz bez siatki w tekście",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "\"high\" : \"medium\", grid)",
+   "zamiana": "\"high\" : \"medium\", false)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: miniatura światło ×0.5",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "0.25 * (lightAt(vec2(-1.0, -1.0)) + lightAt(vec2(1.0, -1.0)) + lightAt(vec2(-1.0, 1.0)) + lightAt(vec2(1.0, 1.0)))",
+   "zamiana": "0.125 * (lightAt(vec2(-1.0, -1.0)) + lightAt(vec2(1.0, -1.0)) + lightAt(vec2(-1.0, 1.0)) + lightAt(vec2(1.0, 1.0)))",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: miniatura światło ×2",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "0.25 * (lightAt(vec2(-1.0, -1.0)) + lightAt(vec2(1.0, -1.0)) + lightAt(vec2(-1.0, 1.0)) + lightAt(vec2(1.0, 1.0)))",
+   "zamiana": "0.5 * (lightAt(vec2(-1.0, -1.0)) + lightAt(vec2(1.0, -1.0)) + lightAt(vec2(-1.0, 1.0)) + lightAt(vec2(1.0, 1.0)))",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: miniatura światło ×3",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "0.25 * (lightAt(vec2(-1.0, -1.0)) + lightAt(vec2(1.0, -1.0)) + lightAt(vec2(-1.0, 1.0)) + lightAt(vec2(1.0, 1.0)))",
+   "zamiana": "0.75 * (lightAt(vec2(-1.0, -1.0)) + lightAt(vec2(1.0, -1.0)) + lightAt(vec2(-1.0, 1.0)) + lightAt(vec2(1.0, 1.0)))",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: miniatura z jednego rogu",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "0.25 * (lightAt(vec2(-1.0, -1.0)) + lightAt(vec2(1.0, -1.0)) + lightAt(vec2(-1.0, 1.0)) + lightAt(vec2(1.0, 1.0)))",
+   "zamiana": "lightAt(vec2(1.0, 1.0))",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: miniatura bez jednego rogu",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "0.25 * (lightAt(vec2(-1.0, -1.0)) + lightAt(vec2(1.0, -1.0)) + lightAt(vec2(-1.0, 1.0)) + lightAt(vec2(1.0, 1.0)))",
+   "zamiana": "0.25 * (lightAt(vec2(-1.0, -1.0)) + lightAt(vec2(-1.0, -1.0)) + lightAt(vec2(-1.0, 1.0)) + lightAt(vec2(1.0, 1.0)))",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: miniatura rogi ×0.5",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "vUV + o * texel).rgb",
+   "zamiana": "vUV + 0.5 * o * texel).rgb",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: miniatura rogi ×3",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "vUV + o * texel).rgb",
+   "zamiana": "vUV + 3.0 * o * texel).rgb",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: elewacje 2077 na odwrót",
+   "plik": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+   "tekst": "designOf(f) !== null",
+   "zamiana": "designOf(f) === null",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: elewacje 2077 także bez nich",
+   "plik": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+   "tekst": "cityLook.facades && designOf(f) !== null",
+   "zamiana": "designOf(f) !== null",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: elewacje 2077 w każdym domu",
+   "plik": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+   "tekst": "cityLook.facades && designOf(f) !== null",
+   "zamiana": "cityLook.facades",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: szyby przez otwór drzwi",
+   "plik": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+   "tekst": "shopPanes(cell.frames, countsOn)",
+   "zamiana": "shopPanes(cell.frames, null)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: skrawek brukuje wcześniejsze trawniki",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "paveScrap(ground, from, entries.grounds.get(id));",
+   "zamiana": "paveScrap(ground, 0, entries.grounds.get(id));",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: skrawek liczony po sobie",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "paveScrap(ground, from, entries.grounds.get(id));",
+   "zamiana": "paveScrap(ground, ground.vertexCount, entries.grounds.get(id));",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: telefon dobiera szyby za plecami",
+   "plik": "packages/engine/src/renderer/mapcity/lamp-halos.ts",
+   "tekst": "this.panes?.aim(eye, f ? { x: f.x, z: f.z } : null);",
+   "zamiana": "this.panes?.aim(eye, null);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: telefon patrzy w tył",
+   "plik": "packages/engine/src/renderer/mapcity/lamp-halos.ts",
+   "tekst": "this.panes?.aim(eye, f ? { x: f.x, z: f.z } : null);",
+   "zamiana": "this.panes?.aim(eye, f ? { x: -f.x, z: -f.z } : null);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łącze: telefon patrzy w bok",
+   "plik": "packages/engine/src/renderer/mapcity/lamp-halos.ts",
+   "tekst": "this.panes?.aim(eye, f ? { x: f.x, z: f.z } : null);",
+   "zamiana": "this.panes?.aim(eye, f ? { x: f.z, z: f.x } : null);",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wet-wiring.test.ts"
