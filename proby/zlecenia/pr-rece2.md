@@ -51,7 +51,7 @@ Odstęp to średnia odległość dłoni od ciała i ubrania, w mm. „W ciele”
 | Kurosawa | 105 / 110 | 17 / 20 | 32 / 26 | 62 / 72 | 73 / 36 | 18 / 0 | 0 / 0 |
 
 - W biegu dłoń jest 0 mm w ciele, a skok nadgarstka to 17 do 30 mm na klatkę (main 29 do 80).
-- W chodzie ranni mają ręce szerzej niż na main tam, gdzie main ma dłoń w ubraniu. Wyjątek: prawa ręka Seki, 35 mm wobec 31 na main (pomiar kontroli), gdzie dłoń nie była w ciele. Średni kąt ramienia widziany z przodu, lewa: Hana i Kurosawa 29 stopni (main 21), Hina i Mei 24 (21), Seki 23 (21). Klip przechyla tułów w bok od chorej nogi, a jej udo wypycha spódnicę.
+- W chodzie ranni mają ręce szerzej niż na main tam, gdzie main ma dłoń w ubraniu. Wyjątek: prawa ręka Seki, 35 mm wobec 31 na main (pomiar kontroli; w tabeli wyżej 31 i 31), gdzie dłoń nie była w ciele. Średni kąt ramienia widziany z przodu, lewa: Hana i Kurosawa 29 stopni (main 21), Hina i Mei 24 (21), Seki 23 (21). Klip przechyla tułów w bok od chorej nogi, a jej udo wypycha spódnicę.
 - Prawa ręka Seki na main, bieg: w tym pomiarze trzyma pistolet, więc b.d. Wartość 31 mm dla rannej pochodzi z pomiaru kontroli z pistoletem w kaburze.
 - Ranna Hana ma prawą dłoń do 17 mm w spódnicy przez jedną klatkę innego miejsca cyklu (main 54).
 - Zatrzymanie z biegu: nadgarstek do 97 mm w klatce u Kaito, Tetsu i Kurosawy, 51 do 66 u pozostałych. Przed tą zmianą 80 u Seki, 74 u Hany.
@@ -175,7 +175,7 @@ Inne odstępstwa:
 `joint-pose.ts` przepisuje surowe wartości z `grab-pose.ts` i `knockout-pose.ts`.
 
 ## Testy
-Nowe: `arm-limp` (ranni przy 2,45 do 3,5 m/s: kąt ramienia w tył, zgięcie, odstęp i skok każdej ręki osobno u Seki, Hany, Kaito i Ume; na kodzie sprzed poprawki, a721d588d, pada 20 z 20), `arm-jog` (bieg 3,5 m/s, przejścia, broń i przeładowanie w biegu, chód i bieg rannych), `arm-close`, `arm-poses`, `arm-flung`, `arm-load`, `arm-body`, `arm-rest` (cały klip rannego dla trzech klipów, siad, wstawanie, szew palenia), `arm-signs` (znaki przy przeładowaniu, podparciu, ciosie i śmierci). Zgięte plecy Ume ze skrzynką mają własny test. Na kodzie sprzed tej rundy pada 32 z 75 ówczesnych testów `arm-rest` i `arm-poses`.
+Nowe: `arm-limp` (ranni przy 2,45 do 3,5 m/s: kąt ramienia w tył, zgięcie, odstęp i skok każdej ręki osobno u Seki, Hany, Kaito i Ume; na kodzie sprzed poprawki, a721d588d, pada 20 z 20), `arm-jog` (bieg 3,5 m/s, przejścia, broń i przeładowanie w biegu, chód i bieg rannych), `arm-close` (też przedramię Tetsu przy 2,5 m/s), `arm-poses`, `arm-flung`, `arm-load`, `arm-body`, `arm-rest` (cały klip rannego dla trzech klipów, siad, wstawanie, szew palenia), `arm-signs` (znaki przy przeładowaniu, podparciu, ciosie i śmierci). Zgięte plecy Ume ze skrzynką mają własny test. Na kodzie sprzed tej rundy pada 32 z 75 ówczesnych testów `arm-rest` i `arm-poses`.
 
 Test wybicia w tej gałęzi zmieniony: wymagał otwarcia rąk w jednej klatce, a to był właśnie skok 21 do 35 cm. Teraz mierzy drogę przez cztery klatki, oba znaki i skok nadgarstka.
 
@@ -183,7 +183,9 @@ Zmienione oczekiwania istniejących testów: `arm-lean` (prawa dłoń przy 7 m/s
 
 Próg testu z tej gałęzi zmieniony w górę: w `arm-jog` średni odstęp rannej Hany w biegu z 70 na 93 mm. Bliżej jej długa spódnica co kilka kroków wchodzi w dłoń, do 21 mm przy 2,97 m/s. Tego testu nie ma na main.
 
-@@MUT@@
+Mutacje przez `pnpm mutate --ci`: `docs/mutacje/rece-w-ciele.json` 181 z 181 i `docs/mutacje/rece-ranny-trucht.json` 39 z 39 zgodnych z oczekiwaniem. W pierwszym pliku 7 przechodzi i ma to wpisane jako oczekiwanie z powodem w nazwie (`CUFF` dwa razy, `OVER_JOINT` dwa razy, `HIGH` 0,3, `FIRST_STEPS` 36, `SWEEPS` 1). `RUNS.over` ma test tylko od góry (9 pada, 0,45 przechodzi).
+
+Ta sama sonda na 8 postaciach w 26 ruchach, przed poprawką rannych w truchcie i po scaleniu main: 24 ruchy bez żadnej różnicy, zmieniły się tylko dwa ruchy rannego przy 2,97 m/s.
 
 Czego nie pokazują testy lokalne: pierwszy test `e2e/models.spec.ts` („placeholder VRoid cast…”) nie zmieścił się w limicie czasu w żadnym z czterech lokalnych przebiegów tej gałęzi. Na czystym main, jeden przebieg na tej samej maszynie, też nie. Rozstrzyga CI. Test z migawkami Rynku przeszedł lokalnie z odświeżeniem `rynek-marsz`.
 

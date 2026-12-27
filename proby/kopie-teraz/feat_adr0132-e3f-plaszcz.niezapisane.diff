@@ -52,7 +52,7 @@ index 43b07fa6f..c66a49503 100644
  
  const isSheet = (v: unknown): v is SheetSpec => {
 diff --git a/packages/engine/src/renderer/sheet-legs.ts b/packages/engine/src/renderer/sheet-legs.ts
-index 85fbb77a6..df27e9714 100644
+index 85fbb77a6..7c7ff6199 100644
 --- a/packages/engine/src/renderer/sheet-legs.ts
 +++ b/packages/engine/src/renderer/sheet-legs.ts
 @@ -14,7 +14,9 @@ const SITS = [0.45, 0.8] as const;
@@ -60,9 +60,9 @@ index 85fbb77a6..df27e9714 100644
  /** The most the seat lifts a point in a pass (m), and how far ahead of the hips it leaves it. */
  const UP = 0.02;
 -const UNDER_THIGH = 0.05;
-+const UNDER_THIGH = 0.16;
++const UNDER_THIGH = 0.12;
 +/** How much faster than up his weight draws the tail forward: slack, it stood off behind him in a bag. */
-+const DRAWN = 4;
++const DRAWN = 2;
  /** How far over the seat (m) the thighs' cones let the cloth be. */
  const PRESSED = 0.04;
  
@@ -120,7 +120,7 @@ index 85fbb77a6..df27e9714 100644
      const oy = this.off[1]!;
      const oz = this.off[2]!;
 diff --git a/packages/engine/src/renderer/sheet-net.ts b/packages/engine/src/renderer/sheet-net.ts
-index 34365fdf3..9b053761c 100644
+index 34365fdf3..596258eb9 100644
 --- a/packages/engine/src/renderer/sheet-net.ts
 +++ b/packages/engine/src/renderer/sheet-net.ts
 @@ -10,6 +10,8 @@ import { FRAME, SheetSkin, length } from "./sheet-skin";
@@ -132,19 +132,21 @@ index 34365fdf3..9b053761c 100644
  /** Steps a picture at most: after a longer stop the sheet goes on from there. */
  const STEPS = 6;
  /** Passes over the threads and the legs in a step. */
-@@ -31,6 +33,11 @@ const GRAVITY = 9.81;
+@@ -31,6 +33,13 @@ const GRAVITY = 9.81;
  /** How far one flap's edge is through the other's at most to be brought back, and how far beside it (m): past it they hang apart. */
  const DEEPEST = 0.07;
  const BESIDE = 0.06;
 +/** How the two flaps of a coat keep together at the vent: the share of the gap between them that a pass takes up at most, and the gap at which they let go of each other (m). */
-+const CLING = 0.12;
++const CLING = 0.2;
 +const APART = 0.22;
++/** The speed at which the one slips off the other and nothing holds them (m/s). */
++const SLIPS = 1.2;
 +/** How much of what brings them together is not their own speed after it. */
 +const CALMED = 0.7;
  /** How much tighter the cloth folds over the edge of a seat, a share. */
  const OVER_SEAT = 0.5;
  /** The last chains of a flap, which he sits on. */
-@@ -123,6 +130,10 @@ export class SheetNet {
+@@ -123,6 +132,10 @@ export class SheetNet {
    /** `SOFT` for the step that runs. */
    private soft = SOFT;
  
@@ -155,7 +157,7 @@ index 34365fdf3..9b053761c 100644
    /** The sheet whose last chain hangs under this one's. */
    under: SheetNet | null = null;
  
-@@ -137,6 +148,7 @@ export class SheetNet {
+@@ -137,6 +150,7 @@ export class SheetNet {
      this.rest = Float64Array.from(spec.rest.flat(2));
      this.points = Float64Array.from(this.rest);
      this.before = Float64Array.from(this.rest);
@@ -163,7 +165,7 @@ index 34365fdf3..9b053761c 100644
      this.stayed = new Float64Array(this.rest.length * 2 + 1);
      this.legs = new SheetLegs(spec, legBones, bones);
      this.skin = new SheetSkin(spec);
-@@ -183,6 +195,30 @@ export class SheetNet {
+@@ -183,6 +197,30 @@ export class SheetNet {
      stayed[points.length * 2] = this.took;
    }
  
@@ -194,7 +196,7 @@ index 34365fdf3..9b053761c 100644
    back(): void {
      const { points, before, stayed } = this;
      for (let i = 0; i < points.length; i++) [points[i], before[i]] = [stayed[i]!, stayed[points.length + i]!];
-@@ -234,6 +270,7 @@ export class SheetNet {
+@@ -234,6 +272,7 @@ export class SheetNet {
          this.pullAlong();
          for (let l = 0; l < legs.count; l++) this.clear(l);
          legs.carry(points, before, side, this.tail);
@@ -202,7 +204,7 @@ index 34365fdf3..9b053761c 100644
          if (this.under) this.layOver(this.under);
        }
        this.keepLength();
-@@ -289,6 +326,23 @@ export class SheetNet {
+@@ -289,6 +328,24 @@ export class SheetNet {
        }
    }
  
@@ -215,7 +217,8 @@ index 34365fdf3..9b053761c 100644
 +      const f = last + Math.min(r, this.rows - 2);
 +      skin.carried(f, rest[i]! - other.rest[i]!, rest[i + 1]! - other.rest[i + 1]!, rest[i + 2]! - other.rest[i + 2]!, OUT);
 +      for (let k = 0; k < 3; k++) OUT[k]! += other.points[i + k]! - points[i + k]!;
-+      const by = CLING * Math.max(0, 1 - length(OUT[0]!, OUT[1]!, OUT[2]!) / APART) ** 2;
++      const apart = length(points[i]! - before[i]! - other.points[i]! + other.before[i]!, points[i + 1]! - before[i + 1]! - other.points[i + 1]! + other.before[i + 1]!, points[i + 2]! - before[i + 2]! - other.points[i + 2]! + other.before[i + 2]!) / this.took;
++      const by = CLING * Math.max(0, 1 - length(OUT[0]!, OUT[1]!, OUT[2]!) / APART) ** 2 * Math.max(0, 1 - apart / SLIPS);
 +      for (let k = 0; k < 3; k++) {
 +        points[i + k]! += OUT[k]! * by;
 +        before[i + k]! += OUT[k]! * by * CALMED;
@@ -226,7 +229,7 @@ index 34365fdf3..9b053761c 100644
    /** Keeps the edge of this sheet over that of `low`, which it laps behind: its last two chains go off the other's as far as they must. */
    private layOver(low: SheetNet): void {
      const by = this.spec.loose!.over!.by;
-@@ -335,8 +389,8 @@ export class SheetNet {
+@@ -335,8 +392,8 @@ export class SheetNet {
    }
  
    /** From the belt down no thread longer than at rest, to the bit. */
