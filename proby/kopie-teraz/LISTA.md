@@ -1,7 +1,6 @@
 - feat/adr0143-p1c-mokro: 13e798520245b7490f7a3a3e82aa86499927ca37, worktree mokro, odtworzenie: git fetch <plik> feat/adr0143-p1c-mokro:feat/adr0143-p1c-mokro
-- fix/nogi-na-ziemi: 864676142321308460fa3b94c474515751334845, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
-- fix/radiowoz-przeszkody: e32efa993ec3028410a1495c08f7cf48ec3b4714, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-przeszkody:fix/radiowoz-przeszkody
+- fix/nogi-na-ziemi: 5382cbc4855425d655a3c6171c7e05574dbb34d4, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
 - fix/radiowoz-ruch: 815e1d8d5e75378fa8f4015eca263897f083c3ae, worktree radiowoz2, odtworzenie: git fetch <plik> fix/radiowoz-ruch:fix/radiowoz-ruch
 - fix/sceny-uliczne: 96e00a01b597ec775f51ec569b879c5bcc973bca, worktree sceny, odtworzenie: git fetch <plik> fix/sceny-uliczne:fix/sceny-uliczne
-- fix/postac-sceny: 1be52861660ac3f4484d65599dd4c8474c532eb0, worktree sceny2, odtworzenie: git fetch <plik> fix/postac-sceny:fix/postac-sceny
+- fix/postac-sceny: 5c9bbfd1b407b106ffba79bd2faa1979d2fe6252, worktree sceny2, odtworzenie: git fetch <plik> fix/postac-sceny:fix/postac-sceny
 - feat/tulow-z-klipow: 72759ea98d6b9817911adc753bac2454fe374ea4, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow

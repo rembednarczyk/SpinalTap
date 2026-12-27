@@ -1,0 +1,591 @@
+{
+ "spec": "docs/mutacje/sceny-uliczne.json",
+ "ref": "HEAD",
+ "sha": "5c9bbfd1b407b106ffba79bd2faa1979d2fe6252",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "G-2127: scena nie pyta o walkę",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 38,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for the end of a fight (G-2127) under fire it neither starts nor is lost; it starts once the fire is over: AssertionError: expected [ [ { …(3) } ], [ { …(2) } ] ] to deeply equal [ [], [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "8073d10a1e785c55"
+  },
+  {
+   "name": "G-2127: scena nie pyta, czy Seki stoi na nogach",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 38,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for her to stand on her feet (G-2127) does not stop her car; she gets out by it and it starts: AssertionError: expected [ 's7_poet' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "a638a4808d155810"
+  },
+  {
+   "name": "G-2127: scena gra się nad ciałem swojej postaci",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 38,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for the end of a fight (G-2127) does not play over the body of its character, killed in the fight: AssertionError: expected [ { encounterId: 's7_poet', …(2) } ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "128ed93b30e67320"
+  },
+  {
+   "name": "G-2127: scena bez postaci na miejscu nie rusza",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 38,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for the end of a fight (G-2127) one with no character of its own needs nobody there: AssertionError: expected [] to match object [ { …(2) } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "f7d82d06b300ea2d"
+  },
+  {
+   "name": "G-2127: postać pojawia się dopiero ze startem",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 38,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for the end of a fight (G-2127) under fire it neither starts nor is lost; it starts once the fire is over: AssertionError: expected [] to deeply equal [ 's7_poet' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "548b918fd08f5ab7"
+  },
+  {
+   "name": "wolne ręce: auto nie przeszkadza",
+   "file": "packages/sim/src/world/on-foot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 38,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for her to stand on her feet (G-2127) does not stop her car; she gets out by it and it starts: AssertionError: expected [ 's7_poet' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "a9f1df2f1b0d2e99"
+  },
+  {
+   "name": "wolne ręce: chwyt nie przeszkadza",
+   "file": "packages/sim/src/world/on-foot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 38,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for her to stand on her feet (G-2127) nor on a ladder, pulling herself up, in the cinema or in a takedown: AssertionError: takedown: expected 's7_poet' to be null // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "ce831674019a6e4c"
+  },
+  {
+   "name": "wolne ręce: drabina nie przeszkadza",
+   "file": "packages/sim/src/world/on-foot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 38,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for her to stand on her feet (G-2127) nor on a ladder, pulling herself up, in the cinema or in a takedown: AssertionError: ladder: expected 's7_poet' to be null // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "73156d0de1d160c4"
+  },
+  {
+   "name": "wolne ręce: podciąganie nie przeszkadza",
+   "file": "packages/sim/src/world/on-foot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 38,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for her to stand on her feet (G-2127) nor on a ladder, pulling herself up, in the cinema or in a takedown: AssertionError: ledge: expected 's7_poet' to be null // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "0f13d11fa6df99ca"
+  },
+  {
+   "name": "wolne ręce: lot nie przeszkadza",
+   "file": "packages/sim/src/world/on-foot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 38,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for her to stand on her feet (G-2127) does not catch her in the air: it starts as she lands: AssertionError: expected [ 's7_poet' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "a35ea7d5fc877cda"
+  },
+  {
+   "name": "spokój po strzale krótszy o połowę",
+   "file": "packages/sim/src/world/street.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 38,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for the end of a fight (G-2127) under fire it neither starts nor is lost; it starts once the fire is over: AssertionError: expected [ { encounterId: 's7_poet', …(2) } ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "fb3ba9971665690f"
+  },
+  {
+   "name": "spokój po strzale trzy razy dłuższy",
+   "file": "packages/sim/src/world/street.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 38,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for the end of a fight (G-2127) under fire it neither starts nor is lost; it starts once the fire is over: AssertionError: expected [] to deeply equal [ 's7_poet' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "5c6a4cdbb3e80fb4"
+  },
+  {
+   "name": "wróg w walce liczy się z połowy odległości",
+   "file": "packages/sim/src/world/street.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 38,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for the end of a fight (G-2127) waits with no shot fired while one close by is after her, not for one far off: AssertionError: 29 m off: expected [ 's7_poet' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "82756dc00a48c6e8"
+  },
+  {
+   "name": "wróg w walce liczy się z trzykrotnej odległości",
+   "file": "packages/sim/src/world/street.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 38,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for the end of a fight (G-2127) waits with no shot fired while one close by is after her, not for one far off: AssertionError: 31 m off: expected [] to deeply equal [ 's7_poet' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "1e2cc988c59f6c0e"
+  },
+  {
+   "name": "G-1979: przerwana scena wraca",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 38,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for the end of a fight (G-2127) one started and then cut short by a shot is over for good, as before (G-1979): AssertionError: expected [ 's7_poet', 's7_poet' ] to deeply equal [ 's7_poet' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "467da92c5f44add9"
+  },
+  {
+   "name": "G-2128: wspomnienie zostawia wskazany cel",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 46,
+    "failedFiles": [
+     "packages/app/test/recall-partner.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/recall-partner.test.ts > a flashback by somebody (G-2128) is a talk with nobody, and nothing of before is left after it: AssertionError: expected 'talk' not to be 'talk' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "5e251fc6f5b85709"
+  },
+  {
+   "name": "G-2128: HUD nie wie, że cel zniknął",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 46,
+    "failedFiles": [
+     "packages/app/test/recall-partner.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/recall-partner.test.ts > a flashback by somebody (G-2128) is a talk with nobody, and nothing of before is left after it: AssertionError: expected [] to deeply equal [ { targetId: null, prompt: null } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "6d9ca9627f8674f7"
+  },
+  {
+   "name": "H9b: Mori nie jest rozmówcą po przebudzeniu",
+   "file": "packages/app/src/controllers/wake-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 46,
+    "failedFiles": [
+     "packages/app/test/wake-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/wake-session.test.ts > the first waking (17.12) Mori's talk opens as one she started with him: the same events in the same order, he the partner (H9b): AssertionError: expected [ [ …(3) ], …(1) ] to deeply equal [ [ …(3) ], …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "47b0a1824b8b4378"
+  },
+  {
+   "name": "H9b: aplikacja znów pisze sesję wprost",
+   "file": "packages/app/src/controllers/wake-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 59,
+    "failedFiles": [
+     "tools/code-health/test/focus-writers.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/code-health/test/focus-writers.test.ts > writers of the focus and the conversation (H9) the app writes none of them (H9b): AssertionError: expected [ { …(2) }, { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "59ade92114bbb264"
+  },
+  {
+   "name": "openTalk zostawia wskazany cel",
+   "file": "packages/sim/src/world/focus.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 46,
+    "failedFiles": [
+     "packages/app/test/recall-partner.test.ts",
+     "packages/app/test/wake-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/recall-partner.test.ts > a flashback by somebody (G-2128) is a talk with nobody, and nothing of before is left after it: AssertionError: expected 'talk' not to be 'talk' // Object.is equality",
+     "packages/app/test/wake-session.test.ts > the first waking (17.12) Mori's talk opens as one she started with him: the same events in the same order, he the partner (H9b): AssertionError: expected [ [ …(3) ], …(1) ] to deeply equal [ [ …(3) ], …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "06fb7725a4f67714"
+  }
+ ],
+ "stopped": null
+}

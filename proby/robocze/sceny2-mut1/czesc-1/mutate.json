@@ -1,0 +1,117 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "5c9bbfd1b407b106ffba79bd2faa1979d2fe6252",
+ "baseline": {
+  "files": 2,
+  "tests": 35,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2144: id postaci, której nie ma, wystarcza",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > the one who plays a street scene is there when she comes back (G-2144) from 120 m: once in his place, and the scene plays with him: AssertionError: expected [] to have a length of 1 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "2798c9635dfda518"
+  },
+  {
+   "name": "G-2144: scena podaje id sprzed odejścia",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for the end of a fight (G-2127) one with no character of its own needs nobody there: AssertionError: expected [ { …(3) } ] to match object [ { …(2) } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "85692abbed181acf"
+  },
+  {
+   "name": "G-2145: cudza śmierć zabiera scenę",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > one killed before the scene stays dead (G-2145) only that one's death is kept, under the key of its scene: AssertionError: expected [ 'dead:enc-shiro' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "03c41d7c346246c8"
+  },
+  {
+   "name": "G-2146: wspomnienie czeka tylko w locie",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [
+     "packages/app/test/recall-partner.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/recall-partner.test.ts > a flashback waits for her to stand on her feet, as a street scene does (G-2146) neither at the wheel nor getting out: it plays as soon as she is out: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "ddc8a43ada967e2a"
+  }
+ ],
+ "stopped": null
+}

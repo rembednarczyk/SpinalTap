@@ -1,0 +1,284 @@
+{
+ "spec": "docs/mutacje/postac-sceny.json",
+ "ref": "HEAD",
+ "sha": "5c9bbfd1b407b106ffba79bd2faa1979d2fe6252",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "G-2144: id postaci, której nie ma, wystarcza",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > the one who plays a street scene is there when she comes back (G-2144) from 120 m: once in his place, and the scene plays with him: AssertionError: expected [] to have a length of 1 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "2798c9635dfda518"
+  },
+  {
+   "name": "G-2144: druga postać obok pierwszej",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for her to stand on her feet (G-2127) the one who plays it stands there meanwhile: AssertionError: expected [ 779 ] to deeply equal [ 599 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "c3d658c601133cac"
+  },
+  {
+   "name": "G-2144: scena z postacią rusza bez niej",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > one killed before the scene stays dead (G-2145) gone 250 m off and back: nobody plays it, and it is not logged as played: AssertionError: expected [ [ { …(3) } ], [ { …(3) } ] ] to deeply equal [ [], [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "82b027fe9cbe20fa"
+  },
+  {
+   "name": "G-2144: scena podaje id sprzed odejścia",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for the end of a fight (G-2127) one with no character of its own needs nobody there: AssertionError: expected [ { …(3) } ] to match object [ { …(2) } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "85692abbed181acf"
+  },
+  {
+   "name": "G-2145: śmierć postaci sceny bez śladu",
+   "file": "packages/sim/src/systems/death-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > one killed before the scene stays dead (G-2145) gone 250 m off and back: nobody plays it, and it is not logged as played: AssertionError: expected [ { id: 599, …(12) } ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "0a805afe32f5df9f"
+  },
+  {
+   "name": "G-2145: zabita staje znowu",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > one killed before the scene stays dead (G-2145) gone 250 m off and back: nobody plays it, and it is not logged as played: AssertionError: expected [ { id: 599, …(12) } ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "313182cb69a7284e"
+  },
+  {
+   "name": "G-2145: cudza śmierć zabiera scenę",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > one killed before the scene stays dead (G-2145) only that one's death is kept, under the key of its scene: AssertionError: expected [ 'dead:enc-shiro' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "03c41d7c346246c8"
+  },
+  {
+   "name": "G-2146: wspomnienie nie pyta o wolne ręce",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [
+     "packages/app/test/recall-partner.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/recall-partner.test.ts > a flashback waits for her to stand on her feet, as a street scene does (G-2146) neither at the wheel nor getting out: it plays as soon as she is out: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "556ba8f5e814549a"
+  },
+  {
+   "name": "G-2146: wspomnienie czeka tylko w aucie",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [
+     "packages/app/test/recall-partner.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/recall-partner.test.ts > a flashback waits for her to stand on her feet, as a street scene does (G-2146) nor in the air: it plays as she lands: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "483cb7d682c428db"
+  },
+  {
+   "name": "G-2146: wspomnienie czeka tylko w locie",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [
+     "packages/app/test/recall-partner.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/recall-partner.test.ts > a flashback waits for her to stand on her feet, as a street scene does (G-2146) neither at the wheel nor getting out: it plays as soon as she is out: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "ddc8a43ada967e2a"
+  },
+  {
+   "name": "G-2146: wspomnienie nigdy nie rusza",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "failedFiles": [
+     "packages/app/test/recall-partner.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/recall-partner.test.ts > a flashback by somebody (G-2128) is a talk with nobody, and nothing of before is left after it: AssertionError: expected null not to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/recall-partner.test.ts"
+   ],
+   "key": "8f008c4acf256df6"
+  }
+ ],
+ "stopped": null
+}

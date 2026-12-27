@@ -109,7 +109,7 @@ index 60ae6199e..9664af311 100644
    return out;
  };
 diff --git a/packages/sim/src/world/police-driver.ts b/packages/sim/src/world/police-driver.ts
-index 58d2e5e4e..a6b1df5c5 100644
+index 58d2e5e4e..e914b3a74 100644
 --- a/packages/sim/src/world/police-driver.ts
 +++ b/packages/sim/src/world/police-driver.ts
 @@ -195,7 +195,7 @@ export const progressOn = (path: LanePath, x: number, z: number, from: number, b
@@ -117,11 +117,11 @@ index 58d2e5e4e..a6b1df5c5 100644
  
  /** On a call it takes a turn at this share of the turn rate its stick has (`TURN`): the rest straightens it out of the turn. */
 -const TURN_SHARE = 0.9;
-+const TURN_SHARE = 0.55;
++const TURN_SHARE = 0.7;
  /** The fastest it turns along an arc of `curve` (1/m) at `TURN_SHARE` of its turn rate, which grows with its speed; Infinity on one wide enough. */
  const turnSpeed = (curve: number): number => {
    const [still, grows] = [TURN_SHARE * TURN.rate * TURN.still, (TURN_SHARE * TURN.rate * (1 - TURN.still)) / TURN.fullAt];
-@@ -260,29 +260,30 @@ export const gapAhead = (car: CarState, path: LanePath, along: number, obstacles
+@@ -260,29 +260,32 @@ export const gapAhead = (car: CarState, path: LanePath, along: number, obstacles
  /** The look-ahead of the pursuit at `speed` (m/s). */
  export const lookAhead = (speed: number): number => Math.min(LOOK.most, LOOK.least + LOOK.per * speed);
  
@@ -131,6 +131,8 @@ index 58d2e5e4e..a6b1df5c5 100644
 -/** The look-ahead is shortened to that in steps of this much, never under `PASS_LOOK` (m). */
 +/** The look-ahead is shortened to that in steps of this much (m). */
  const LOOK_BACK = 0.5;
++/** At `PASS_SPEED` it may look as near as `PASS_LOOK`, faster no nearer than this much more for each m/s: near at 9 m/s it wove over its lane (s). */
++const LOOK_GROWS = 1.5;
  
  /**
 - * The look-ahead on its way, `most` at most (m), whose straight line leaves the way by `CUT` at most (G-1803): the full
@@ -145,7 +147,7 @@ index 58d2e5e4e..a6b1df5c5 100644
 -    const to = poseOn(path, along + look);
 -    const [dx, dz] = [to.x - from.x, to.z - from.z];
 +export const lookOn = (at: { readonly x: number; readonly z: number }, path: LanePath, along: number, aside: number, speed: number): number => {
-+  const least = PASS_LOOK + LOOK.per * speed;
++  const least = PASS_LOOK + LOOK_GROWS * Math.max(0, speed - PASS_SPEED);
 +  for (let look = lookAhead(speed); look > least; look -= LOOK_BACK) {
 +    const to = offWay(path, along + look, aside);
 +    const [dx, dz] = [to.x - at.x, to.z - at.z];
@@ -165,7 +167,7 @@ index 58d2e5e4e..a6b1df5c5 100644
  };
  
  /** The wheel to `target` (pure pursuit, Coulter), within the turn the car has at its speed; also its angle off it (rad). */
-@@ -322,7 +323,7 @@ export const pursue = (car: CarState, path: LanePath, along: number, cruise: num
+@@ -322,15 +325,20 @@ export const pursue = (car: CarState, path: LanePath, along: number, cruise: num
    const v = forwardSpeed(car);
    const speed = Math.abs(v);
    // Going round a body it looks nearer, to be off its way within the room it stopped short of it.
@@ -174,3 +176,20 @@ index 58d2e5e4e..a6b1df5c5 100644
    const to = offWay(path, along + look, aside);
    const { steer, alpha } = steerAt(car, to);
    let goal = Math.min(cruise, bendSpeed(path, along, speed, chord), Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
+   // Facing away from its way (a sharp turn from a standstill): round slowly.
+   if (Math.abs(alpha) > 1.2) goal = Math.min(goal, 3);
+-  // Nor, on a call, faster than the arc it drives back onto its way (regulated pure pursuit, Macenski et al. 2023; G-2137): out of
+-  // a corner, turned off its way yet, it read the straight ahead and drove off across the road into the wall there (87 kJ, 3 Maja).
+-  const curve = (2 * Math.abs(Math.sin(alpha))) / Math.max(1, Math.hypot(to.x - car.pos.x, to.z - car.pos.z));
+-  if (chord === BEND_STEP) goal = Math.min(goal, Math.sqrt(LATERAL / Math.max(1e-9, curve)), turnSpeed(curve));
++  // Nor, on a call, faster than the arc it drives back onto its way and the one it straightens out on there (regulated pure pursuit,
++  // Macenski et al. 2023; G-2137): out of a corner, turned off its way yet, it read the straight ahead and drove off across the road into the
++  // wall there (87 kJ, 3 Maja), and back over its lane into the one on its right.
++  if (chord === BEND_STEP) {
++    const yaw = attitude(car.q).yaw;
++    const turned = Math.abs(Math.atan2(Math.sin(yaw) * to.tz - Math.cos(yaw) * to.tx, Math.sin(yaw) * to.tx + Math.cos(yaw) * to.tz));
++    const curve = Math.max(2 * Math.abs(Math.sin(alpha)), turned) / Math.max(1, Math.hypot(to.x - car.pos.x, to.z - car.pos.z));
++    goal = Math.min(goal, Math.sqrt(LATERAL / Math.max(1e-9, curve)), turnSpeed(curve));
++  }
+   return speedTo(v, goal, steer);
+ };
