@@ -1,0 +1,78 @@
+import { appendFileSync } from "node:fs";
+import { it } from "vitest";
+import { startStagger, startSwing } from "../../src/renderer/characters";
+import { stepCover } from "../../src/renderer/clips/cover-clips";
+import { type Figure, type Held, figure, shoes, jointsAtHome } from "./rig";
+const OUT = process.env.VP_OUT!;
+const DT = 1 / 60;
+const cm = (v: number) => (v * 100).toFixed(1);
+type M = Record<string, [number, string]>;
+const meter = () => {
+  const m: M = {};
+  const put = (k: string, v: number, at: string) => { if (v > (m[k]?.[0] ?? -9)) m[k] = [v, at]; };
+  return { m, run: (f: Figure, n: number, step: (k: number) => void, at: string) => {
+    let was = jointsAtHome(f.rig);
+    for (let k = 0; k < n; k++) {
+      step(k);
+      const now = jointsAtHome(f.rig);
+      const d = now.map((p, i) => p.subtract(was[i]!).length());
+      const w = `${at} f${k}`;
+      put("head", d[0]!, w); put("knee", Math.max(d[3]!, d[4]!), w); put("ankle", Math.max(d[11]!, d[12]!), w);
+      put("wristL", d[9]!, w); put("wristR", d[10]!, w); put("sunk", -Math.min(...shoes(f.rig)), w); put("up", Math.min(...shoes(f.rig)), w);
+      was = now;
+    }
+  } };
+};
+const report = (name: string, m: M) => appendFileSync(OUT, `${name.padEnd(40)} ` + Object.entries(m).map(([k, [v, at]]) => `${k} ${cm(v)}${["head", "ankle"].includes(k) && v > 0.1505 ? `<${at}>` : ""}`).join(" | ") + "\n");
+const on = (n: string) => !process.env.VP_ONLY || process.env.VP_ONLY.split(",").includes(n);
+const BLOWS = { baton1: ["seki", "baton", 0, 0.16, 0.3], baton2: ["seki", "baton", 1, 0.14, 0.3], baton3: ["seki", "baton", 2, 0.24, 0.5], blade1: ["seki", "blade", 0, 0.15, 0.32], blade2: ["seki", "blade", 1, 0.15, 0.34], blade3: ["seki", "blade", 2, 0.26, 0.55], thugbaton: ["man", "baton", 0, 0.5, 0.3], jab: ["seki", "fists", 0, 0.12, 0.22], jab2: ["seki", "fists", 1, 0.12, 0.22], heavy: ["seki", "fists", 2, 0.45, 0.7, "heavy"], thugfist: ["man", "fists", 0, 0.45, 0.22], gunner: ["man", "pistol", 0, 0.45, 0.22] } as const;
+const begin = (f: Figure, b: (typeof BLOWS)[keyof typeof BLOWS]) => startSwing(f.rig, b[2], b[3], b[4], { own: b[0] === "seki", ...(b[5] ? { move: b[5] } : {}) });
+const readyFor = (b: (typeof BLOWS)[keyof typeof BLOWS], idle: number, came: number, ph: number) => {
+  const f = figure(b[0], idle, (b[1] === "blade" ? "baton" : b[1]) as Held, 0.5);
+  f.rig.blade = b[1] === "blade";
+  for (let k = 0; k < 50 + ph; k++) f.frame(came);
+  return f;
+};
+if (on("blow")) it("blow at a stop", () => {
+  for (const [name, b] of Object.entries(BLOWS)) for (const came of [5, 3.4, 6.6]) {
+    const t = meter();
+    for (const idle of b[0] === "man" ? [0, 2, 4] : [0, 1]) for (let ph = 0; ph < 42; ph++) { const f = readyFor(b, idle, came, ph); begin(f, b); t.run(f, 40, () => f.frame(0), `i${idle} ph${ph}`); }
+    report(`blow at stop ${name} from ${came}`, t.m);
+  }
+}, 900000);
+if (on("mid")) it("stopped mid swing", () => {
+  for (const [name, b] of Object.entries(BLOWS)) if (b[1] === "baton" || b[1] === "blade") {
+    const t = meter();
+    for (const ph of [0, 7, 14, 21, 28, 35]) for (const at of [1, 2, 3, 5, 8, 12, 18]) { const f = readyFor(b, 0, 5, ph); begin(f, b); for (let k = 0; k < at; k++) f.frame(5); t.run(f, 40, () => f.frame(0), `ph${ph} at${at}`); }
+    report(`stopped mid ${name}`, t.m);
+  }
+}, 900000);
+if (on("cover")) it("cover", () => {
+  for (const held of ["pistol", "rifle", "nothing", "fists", "baton"] as const) for (const hurt of [0, 0.5, 0.8, 1]) for (const v of [0, 1.6, 5]) for (const low of [true, false]) {
+    const t = meter(), out = meter();
+    for (const idle of [0, 1, 2, 3, 4]) for (let pre = 0; pre < 90; pre += 6) {
+      const f = figure("man", idle, held, 0.3); f.rig.hurt = hurt;
+      for (let k = 0; k < 60 + pre; k++) f.frame(v);
+      let am = 0, c = 0;
+      const step = (dir: number) => () => { am = Math.max(0, Math.min(1, am + dir * DT / 0.4)); c = low ? Math.max(0, Math.min(1, c + dir * DT / 0.22)) : 0; f.rig.cover = am > 0 ? { amount: am, lateral: 0, low } : null; f.frame(0, stepCover(f.rig, c, DT)); };
+      t.run(f, 45, step(1), `i${idle} pre${pre}`);
+      if (v === 0) out.run(f, 70, step(-1), `i${idle} pre${pre}`);
+    }
+    report(`enter ${low ? "low" : "high"} ${held} hurt${hurt} from ${v}`, t.m);
+    if (v === 0) report(`leave ${low ? "low" : "high"} ${held} hurt${hurt}`, out.m);
+  }
+}, 900000);
+if (on("stop")) it("stop, sprint, hit", () => {
+  for (const [from, to] of [[5, 0], [6.6, 0], [3.4, 0], [5, 6.6], [6.6, 5]] as const) {
+    const t = meter();
+    for (const who of [["man", 0], ["man", 1], ["man", 2], ["man", 3], ["man", 4], ["seki", 0], ["seki", 1]] as const) for (let ph = 0; ph < 42; ph++) { const f = figure(who[0], who[1], "nothing", 0.3); for (let k = 0; k < 60 + ph; k++) f.frame(from); t.run(f, 40, () => f.frame(to), `${who.join("")} ph${ph}`); }
+    report(`${from} to ${to}`, t.m);
+  }
+  const t = meter();
+  for (const held of ["pistol", "rifle", "nothing", "fists", "baton"] as const) for (const idle of [0, 1, 2, 3, 4]) for (const again of [4, 9, 16, 24, 40]) {
+    const f = figure("man", idle, held, 0.5, 1); f.rig.cover = { amount: 1, lateral: 0, low: true };
+    for (let k = 0; k < 50; k++) f.frame(0, stepCover(f.rig, 1, DT), {});
+    t.run(f, 90, (k) => { if (k === 0 || k === again) { startStagger(f.rig, 0.45); f.rig.flinch = 1; } f.frame(0, stepCover(f.rig, 1, DT), {}); }, `${held} i${idle} again${again}`);
+  }
+  report("hit again behind a low cover", t.m);
+}, 900000);

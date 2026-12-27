@@ -31,6 +31,7 @@ const run = (seed: number, kind: string, at: number, watch: boolean, both: boole
   let wreckId = -1;
   const q = lanePose(GRAFA, at), c = ground(q.x, q.z, 0);
   const near = (r: number, x = q.x, z = q.z) => [...sim.world.with("vehicle")].some((e) => Math.hypot(e.position.x - x, e.position.z - z) < r);
+  if (kind === "park") for (let i = 0; i < 3600 && near(12); i++) sim.step();
   if (kind === "sedan") {
     for (let i = 0; i < 3600 && near(12); i++) sim.step();
     sim.world.add({ id: nextCarId(sim.world), position: { ...c }, prevPosition: { ...c }, yaw: q.yaw, prevYaw: q.yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car: carAt(sim, "sedan", c.x, c.z, q.yaw, c.y) } as any);
@@ -57,6 +58,9 @@ const run = (seed: number, kind: string, at: number, watch: boolean, both: boole
     hits.push([+t.toFixed(1), Math.round(a.along), Math.round(h.energy), +a.aside.toFixed(1), o?.vehicle ? (o.id === wreckId ? "WRECK" : "traffic" + (Math.cos(o.yaw - ([...sim.world].find((x: any) => x.id === a.id) as any).yaw) < 0 ? "-OPP" : "") + " v" + o.vehicle.v.toFixed(1)) : o?.car ? "car" : "?", h.vehicleId === a.id ? "a" : "b"]);
   });
   sim.session.police.units.push(a);
+  const bCall = lanePose(GRAFA, at + 10, 7.4);
+  const b: any = { ...a, unit: patrolBeats().map((x) => x.unit)[1]!, id: patrolId(patrolBeats().map((x) => x.unit)[1]!), call: { at: { x: bCall.x, y: 0, z: bCall.z }, kind: "secure", seconds: Number(env.CALL ?? 60) }, stage: "engage", left: Number(env.CALL ?? 60), along: at - S0, seats: crewSeats(), acts: [], crew: [] };
+  if (kind === "park") sim.session.police.units.push(b);
   sim.step();
   const w0: any = [...sim.world].find((x) => x.id === wreckId);
   const wreckAt = w0 ? [+w0.vehicle.s.toFixed(1), +w0.vehicle.aside.toFixed(2)] : null;
