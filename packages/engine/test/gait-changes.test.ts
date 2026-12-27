@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { shapeStick } from "../src/input/keymap";
 import { startStagger, startSwing } from "../src/renderer/characters";
 import { stopsNow } from "../src/renderer/clips/cut-blow";
 import { DT, type Figure, type Held, figure, shoes, tilt, went } from "./stance-rig";
@@ -117,6 +118,84 @@ describe("stopped from any gait (G-2070)", () => {
     expect(share(8)).toBeLessThan(0.65);
     expect(share(13)).toBeLessThan(0.97);
     expect(share(17)).toBeGreaterThan(0.95);
+  });
+});
+
+/** The speeds of a gamepad's stick let go from `top` m/s to `rest` in `frames` frames, as the simulation takes them: the stick's travel times the gait's. */
+const letGo = (top: number, frames: number, rest = 0): number[] => Array.from({ length: frames }, (_, k) => Math.max(rest, shapeStick(0, 1 - (k + 1) / frames, 0.12).y * top));
+/** Her sprint's speed and her run's, and in how many frames the stick goes. */
+const LET_GO = [["sprint", 5.95, 4], ["sprint", 5.95, 8], ["run", 3.5, 3], ["run", 3.5, 5]] as const;
+
+describe("a gamepad's stick let go over a few frames (G-2070)", () => {
+  it.each(LET_GO)("%s (%s m/s) in %s frames, anywhere in the stride: no ankle and no head jumps, and the figure stands within half a second", (_, top, frames) => {
+    const speeds = letGo(top, frames);
+    for (const who of [WHO[5], WHO[0]])
+      for (let phase = 0; phase < 42; phase++) {
+        const f = moving(who, "nothing", top, phase);
+        went(f, frames + 32, (k) => f.go(speeds[k] ?? 0), (k, w) => {
+          const at = `${who.join(" ")}, phase ${phase}, frame ${k}`;
+          expect(Math.max(w.head, w.legs), at).toBeLessThan(FASTEST * DT);
+          if (k > frames + 26) expect(Math.max(w.head, w.legs), at).toBeLessThan(0.02);
+        });
+        f.rig.root.dispose();
+      }
+  });
+
+  it.each(["fists", "baton"] as const)("%s: a foot that is down stays where it is, as stopped at once: the stance is there from the first step on", (held) => {
+    for (const [, top, frames] of LET_GO)
+      for (const phase of [6, 15, 24, 33]) {
+        const speeds = letGo(top, frames);
+        const f = moving(WHO[5], held, top, phase);
+        const slid = [0, 0];
+        let was = shoes(f.rig);
+        went(f, frames + 20, (k) => f.go(speeds[k] ?? 0), (k, w) => {
+          const now = shoes(f.rig);
+          for (const side of [0, 1] as const) if ((speeds[k] ?? 0) === 0 && Math.max(was[side], now[side]) < 0.003) slid[side]! += w.ankles[side];
+          was = now;
+        });
+        expect(Math.max(...slid), `from ${top} m/s in ${frames} frames, phase ${phase}`).toBeLessThan(0.2);
+      }
+  });
+
+  it.each(LET_GO)("%s (%s m/s) in %s frames to a walk, the stick held on: no step to a stand", (_, top, frames) => {
+    for (const rest of [1, 1.4])
+      for (const phase of PHASES) {
+        const speeds = letGo(top, frames, rest);
+        const f = moving(WHO[5], "nothing", top, phase);
+        let stops = false;
+        went(f, frames + 20, (k) => {
+          stops ||= stopsNow(f.rig, speeds[k] ?? rest, 1, false);
+          f.go(speeds[k] ?? rest);
+        }, (k, w) => expect(Math.max(w.head, w.legs), `to ${rest} m/s, phase ${phase}, frame ${k}`).toBeLessThan(FASTEST * DT));
+        expect(stops, `to ${rest} m/s, phase ${phase}`).toBe(false);
+      }
+  });
+
+  it("slowed to a walk in three frames the legs go on: held back for every bit of it they went a quarter less", () => {
+    const ways: number[] = [];
+    for (let phase = 0; phase < 42; phase += 3) {
+      const f = moving(WHO[5], "nothing", 3.5, phase);
+      ways.push(...went(f, 3, (k) => f.go(letGo(3.5, 3, 1.6)[k]!)).flatMap((w) => w.ankles));
+      f.rig.root.dispose();
+    }
+    expect(ways.reduce((sum, d) => sum + d, 0) / ways.length).toBeGreaterThan(0.038);
+  });
+
+  it("the stop is what takes it below 0.9 m/s, and its steps are one till she stands", () => {
+    /** Whether she is stopped, now at `now` m/s, slowed so far by less than a gait a frame. */
+    const stops = (now: number): boolean => {
+      const f = moving(WHO[5], "nothing", 5.95, 9);
+      for (const v of letGo(5.95, 8).slice(0, 6)) f.go(v);
+      return stopsNow(f.rig, now, 1, false);
+    };
+    expect(stops(0.85)).toBe(true);
+    expect(stops(0.92)).toBe(false);
+    const f = moving(WHO[5], "nothing", 5, 9);
+    f.go(0);
+    f.go(0);
+    expect(stopsNow(f.rig, 0, 1, false)).toBe(true);
+    for (let k = 0; k < 40; k++) f.go(0);
+    expect(stopsNow(f.rig, 0, 1, false)).toBe(false);
   });
 });
 

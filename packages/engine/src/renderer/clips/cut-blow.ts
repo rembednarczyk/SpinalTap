@@ -121,7 +121,7 @@ export interface Cut {
   /** A blow felled him with his hips this high (m): he gives at once and is slower at the end, not at both, and his hips never rise. Null: none did. */
   readonly struck: number | null;
   /** How the pose was off the figure's own as it was cut: one that runs on is laid over with that, its legs not held still. */
-  readonly off: Pose | null;
+  off: Pose | null;
   /** A short windup from the other foot ahead: both step past each other for it, and the arms wind up ahead of the rest (`WOUND`). */
   readonly through: boolean;
   /** The steps to a stand, or through into a blow; null for none. */
@@ -193,7 +193,8 @@ export const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
   const s = stateOf(rig);
   keep(rig, s.nodes, s.own);
   const under = footUnder(rig);
-  const pose = cut.off ? putOn(poseOf(rig), cut.off) : cut.pose;
+  const own = cut.off && poseOf(rig);
+  let pose = own ? putOn(own, cut.off!) : cut.pose;
   cut.t += dt;
   const gone = Math.min(1, cut.t / cut.fade);
   const most = Math.max(0, 1 - (cut.t / cut.until) ** (cut.quick ? LATE : 1));
@@ -230,6 +231,13 @@ export const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
       if (tooFar(wish, stride)) cut.w = upTo(Math.min(was, most), wish, (w) => tooFar(w, stride));
       lay(cut.w, stride);
     } else {
+      if (own && tooFar(cut.w)) {
+        // The run it is laid over changed that much by itself, slowed a little less than a gait: on from where she was shown.
+        layShown(rig, s.nodes, s.last);
+        pose = poseOf(rig);
+        cut.off = offBy(pose, own);
+        cut.w = 1;
+      }
       cut.w = upTo(Math.min(cut.w, most), wish, tooFar);
       lay(cut.w, far);
     }
@@ -244,10 +252,13 @@ export const cutHere = (rig: CharacterRig, fade: number, until: number): Cut => 
 /** The figure goes over from the pose it was last shown in to what it does next, as from a cut blow: a man stopped dead from a run. */
 export const easeFromHere = (rig: CharacterRig): void => easeOver(rig, FADE);
 
-/** The simulation has just stopped the figure on its feet: it comes to its stand in steps, from the pose it was last shown in. Ask before `easeCuts`. */
+/** Slowed down over some frames the last of it is less than a gait (a gamepad's stick let go): what a run goes on with, laid over that run, does not hold a stand back (G-2070). */
+const halts = (s: CutState, speed: number): boolean => speed < STANDS && !!s.cut?.off;
+
+/** The simulation has just stopped the figure on its feet, or it is in its steps still: it comes to its stand in them, from the pose it was last shown in. Ask before `easeCuts`. */
 export const stopsNow = (rig: CharacterRig, speed: number, feet: number, low: boolean): boolean => {
   const s = stateOf(rig);
-  return s.seen && speed < STANDS && s.speed - speed > GAIT && feet > 0.99 && !low && !rig.swing && rig.stagger <= 0;
+  return s.seen && speed < STANDS && (s.speed - speed > GAIT || halts(s, speed) || !!s.cut?.steps) && feet > 0.99 && !low && !rig.swing && rig.stagger <= 0;
 };
 
 /** A change of speed (m/s) in a frame that is a stop, a start or another gait, not a slide coming to its end. */
@@ -300,7 +311,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
   const strikes = swings && gait && sw.elapsed < sw.windup + FOLLOW;
   // Crouched and stopped for the blow he is down on his feet at once: half way out of the walk they stood off the ground.
   const squat = begun && low && speed < STANDS && s.speed >= STANDS;
-  if (s.seen && fade !== null && !squat && (turn === null || turn === "now" || !s.cut)) {
+  if (s.seen && fade !== null && !squat && (turn === null || turn === "now" || !s.cut || halts(s, speed))) {
     // Standing, her fists' windup is all the blow's; a longer one leaves no time to go over in either: it does only from a jump, as of a figure whose guard comes up with the blow.
     const short = begun && sw.windup <= SHORT + 1e-6 && !(rig.fists && speed < STANDS);
     const longer = begun && !short && sw.windup <= BLOW + FADE + 1e-6;
