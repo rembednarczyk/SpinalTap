@@ -1,5 +1,6 @@
 import { ALCHEMIA_CUTS, METRO_CUTS, W3_CUTS, lazy } from "@seki/sim";
 import type { Mesh, Scene } from "../../babylon";
+import { districtAt } from "../../npr/district-palette";
 import type { MoonShadow } from "../../npr/moon-shadow";
 import type { ToonMaterials } from "../../npr/toon-material";
 import type { CityProps } from "../city-props";
@@ -19,7 +20,6 @@ import { planVigilCandles } from "./fara-vigil-candles";
 import { planFestoons, planNeonEdges } from "./festoon-signs";
 import { planBeacons } from "./beacon-signs";
 import { planGround } from "./cell-ground";
-import { giveCellNeon } from "./cell-neon";
 import { planFarSolids, planFrameSigns, planNearFrames } from "./cell-plan";
 import { facadeFrame } from "./facade-frame";
 import { planFronts2077 } from "./facade2077/plan-near";
@@ -34,9 +34,9 @@ import type { Cell } from "./map-cells";
 import type { MapEntries, TerrainEntry } from "./map-entries";
 import type { MapSignMaterial } from "./map-signs";
 import type { MapWaterMaterial } from "./map-water";
+import { neonOf, shopSources, signSources } from "./neon-sources";
 import { MAP_SIGN_KIND } from "./sign-plan";
 import { WaterField } from "./water-field";
-import { paveScrap } from "./wet-scraps";
 import { type Box2, boundsOf } from "./polygon";
 
 /** Where a cell's water lies, x and z (`Cell.waterBox`); null without water. */
@@ -155,7 +155,7 @@ export class CellBuilder {
     planNeonEdges(signs, cell.bounds);
     // And the masts' obstruction lights (Plac Katedralny's tower, 24.11).
     planBeacons(signs, cell.bounds);
-    giveCellNeon(this.deps.materials, cell, signs);
+    this.giveNeon(cell, signs);
     if (signs.empty) return null;
     // The neon's streaks shine in the puddles of the ground under them (ADR-0084).
     field.bakeOver(signs, (v) => Math.round(signs.uvs2[v * 2 + 1] ?? 0) === MAP_SIGN_KIND.reflection);
@@ -167,7 +167,15 @@ export class CellBuilder {
   /** A cell that is gone lights nothing. */
   forgetNeon(key: string): void {
     this.deps.materials.neon.field?.give(key, []);
-    this.deps.materials.wet.givePanes(key, []);
+  }
+
+  /** The cell's lights to the light in the air (ADR-0143 P1d-2): its signs as they are drawn, and its shop fronts. */
+  private giveNeon(cell: Cell, signs: MeshSink): void {
+    const { neon, dusk } = this.deps.materials;
+    if (!neon.field) return;
+    const b = cell.bounds;
+    const district = districtAt((b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2);
+    neon.field.give(cell.key, [...signSources(signs, dusk.on ? neonOf(district) : null), ...shopSources(cell.frames)]);
   }
 
   /**
@@ -188,9 +196,7 @@ export class CellBuilder {
     const ground = new MeshSink();
     const water = new MeshSink();
     for (const id of [...cell.grounds].sort((a, b) => a - b)) {
-      const from = ground.vertexCount;
       planGround(ground, water, entries, id);
-      if (this.deps.materials.cityLook.wet) paveScrap(ground, from, entries.grounds.get(id));
       field.bake(ground, entries.grounds.get(id));
     }
     cutGround(ground, shafts());

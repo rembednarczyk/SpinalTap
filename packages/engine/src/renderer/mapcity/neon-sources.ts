@@ -3,9 +3,7 @@ import { DUSK_LOOK } from "../../npr/dusk-look";
 import type { NeonSource } from "../../npr/neon-field";
 import { shopLight, shopWide } from "../../npr/shop-fronts";
 import type { MeshSink } from "../mesh-sink";
-import type { WetPane } from "../../npr/wet-panes";
-import { type FacadeFrame, type Wall, hiddenWall, seedBin } from "./facade-frame";
-import { doorwaysOn } from "./facade-plan";
+import { type FacadeFrame, hiddenWall, seedBin } from "./facade-frame";
 import { ROD_SEED } from "./neon-curtain";
 import { LAMP_SEED, LANTERN_SEED, MAP_SIGN_KIND, NEAR_ONLY } from "./sign-plan";
 
@@ -150,70 +148,26 @@ const ofHeap = ({ area, x, y, z, n, color, what }: Heap): NeonSource[] => {
   return what === "holo" ? [board] : [board, { ...board, power: power * P.close.gain, reach: P.close.reach }];
 };
 
-/** A lit shop front as it is drawn: where along its wall (m), and its light. */
-interface Front {
-  readonly f: FacadeFrame;
-  readonly w: Wall;
-  readonly from: number;
-  readonly to: number;
-  readonly light: Colour;
-}
-
-/**
- * Whether a building's shop fronts are counted on past a doorway, as the fronts of 2077 are (`walls`, `runOn`); the others' start anew there. Null: from the wall's start as if it had no doorway,
- * which gives a light by one another front's colour or stands it in the opening: the light of the city without the wet look (ADR-0143 P1c).
- */
-export type CountsOn = ((f: FacadeFrame) => boolean) | null;
-
-/** The pieces of a wall's ground floor beside its doorways, from and to (m along it). */
-const besideDoorways = (f: FacadeFrame, w: Wall): readonly (readonly [number, number])[] => {
-  const out: [number, number][] = [];
-  let u = 0;
-  for (const o of doorwaysOn(w, f.b.doorways ?? [])) {
-    if (o.u0 > u) out.push([u, o.u0]);
-    u = Math.max(u, o.u1);
-  }
-  if (u < w.length) out.push([u, w.length]);
-  return out;
-};
-
-/** The lit shop fronts, each where the wall has it; none with its shutter down. */
-const litFronts = (frames: readonly FacadeFrame[], countsOn: CountsOn): Front[] =>
-  frames.flatMap((f) => (!f.style.shopfront || f.b.lifted ? [] : f.walls.flatMap((w) => {
+/** The light of the shop fronts over the street before them, each in the front's own colour; none from a shutter. A cyan one is a venue's and tells there as its neon does.
+ * The fronts are counted from the wall's start, and past a doorway the drawn wall counts anew (`walls`): there a light may have another front's colour, stand before a shutter or in the doorway (to P1c, ADR-0143). */
+export const shopSources = (frames: readonly FacadeFrame[]): NeonSource[] => {
+  const S = P.shop;
+  return frames.flatMap((f) => (!f.style.shopfront || f.b.lifted ? [] : f.walls.flatMap((w) => {
     if (w.bay <= 0 || w.length < 3 || hiddenWall(f, w)) return [];
     const seed = seedBin(f.style.seed);
     const wide = w.bay * shopWide(seed);
-    return (countsOn ? besideDoorways(f, w) : [[0, w.length] as const]).flatMap(([start, end]) => {
-      const zero = !countsOn || countsOn(f) ? 0 : start;
-      const first = Math.floor((start - zero) / wide);
-      return Array.from({ length: Math.ceil((end - zero) / wide - 0.01) - first }, (_, i): Front[] => {
-        const c = first + i;
-        const light = shopLight(seed, c);
-        return light ? [{ f, w, from: Math.max(start, zero + c * wide), to: Math.min(zero + (c + 1) * wide, end), light }] : [];
-      }).flat();
-    });
+    return Array.from({ length: Math.ceil(w.length / wide - 0.01) }, (_, c): NeonSource[] => {
+      const light = shopLight(seed, c);
+      if (!light) return [];
+      const [from, to] = [c * wide, Math.min((c + 1) * wide, w.length)];
+      const count = Math.max(1, Math.round((to - from) / S.every));
+      return Array.from({ length: count }, (_, i) => {
+        const t = (from + ((to - from) * (i + 0.5)) / count) / w.length;
+        return { x: w.a.x + (w.b.x - w.a.x) * t + w.nx * S.out, y: f.b.base + S.up, z: w.a.z + (w.b.z - w.a.z) * t + w.nz * S.out, color: linear(light), power: (S.power * (to - from)) / count / S.every, reach: S.reach, n: [w.nx, 0, w.nz] as const, ...(light[2] > light[1] && light[1] > light[0] ? { by: "venue" as const } : { by: "shop" as const }) };
+      });
+    }).flat();
   })));
-
-/** The light of the shop fronts over the street before them, each in the front's own colour; none from a shutter. A cyan one is a venue's and tells there as its neon does. */
-export const shopSources = (frames: readonly FacadeFrame[], countsOn: CountsOn = null): NeonSource[] => {
-  const S = P.shop;
-  return litFronts(frames, countsOn).flatMap(({ f, w, from, to, light }) => {
-    const count = Math.max(1, Math.round((to - from) / S.every));
-    return Array.from({ length: count }, (_, i): NeonSource => {
-      const t = (from + ((to - from) * (i + 0.5)) / count) / w.length;
-      return { x: w.a.x + (w.b.x - w.a.x) * t + w.nx * S.out, y: f.b.base + S.up, z: w.a.z + (w.b.z - w.a.z) * t + w.nz * S.out, color: linear(light), power: (S.power * (to - from)) / count / S.every, reach: S.reach, n: [w.nx, 0, w.nz] as const, ...(light[2] > light[1] && light[1] > light[0] ? { by: "venue" as const } : { by: "shop" as const }) };
-    });
-  });
 };
-
-/** The panes of the lit shop fronts, for a wet street that mirrors them without a pass (ADR-0143 P1c): as `facadeGlass` cuts them out of the wall. */
-export const shopPanes = (frames: readonly FacadeFrame[], countsOn: CountsOn): WetPane[] =>
-  litFronts(frames, countsOn).flatMap(({ f, w, from, to, light }, i) => {
-    const half = 0.45 * (to - from);
-    if (half < 0.3 || f.ground < 1.6) return [];
-    const t = (0.5 * (from + to)) / w.length;
-    return [{ x: w.a.x + (w.b.x - w.a.x) * t, z: w.a.z + (w.b.z - w.a.z) * t, y: f.b.base + 0.45, top: f.b.base + f.ground - 0.85, half, nx: w.nx, nz: w.nz, color: linear(light), seed: i % 97 }];
-  });
 
 /** A sign or a lamp of the game's own on a wall ("RAMEN", "KLINIKA", "NEON KOI"): a board's sources along it, or a lamp's one; `light` is what it has for the point lights. */
 export const propSources = (view: { readonly kind: string; readonly size?: { readonly x: number; readonly y: number; readonly z: number } }, light: { readonly position: { readonly x: number; readonly y: number; readonly z: number }; readonly color: string }, at: { readonly x: number; readonly z: number }): NeonSource[] => {
@@ -233,16 +187,6 @@ export const propSources = (view: { readonly kind: string; readonly size?: { rea
     const board: NeonSource = { x: at.x + n[0] * S.out - n[2] * along, y: y + up, z: at.z + n[2] * S.out + n[0] * along, color: linear(color), power, reach: P.own.reach, n, by: "own" };
     return [board, { ...board, power: power * P.close.own, reach: P.close.reach }];
   }).flat();
-};
-
-/** The board of a sign of the game's own, for the same street; null for a lamp. Its letters and its frame shine, not all of it. */
-export const signPane = (view: { readonly kind: string; readonly size?: { readonly x: number; readonly y: number; readonly z: number } }, light: { readonly position: { readonly x: number; readonly z: number }; readonly color: string }, at: { readonly x: number; readonly y: number; readonly z: number }): WetPane | null => {
-  if (view.kind !== "neon" || !view.size) return null;
-  const { size } = view;
-  const [ox, oz] = [light.position.x - at.x, light.position.z - at.z];
-  const len = Math.hypot(ox, oz) || 1;
-  const color = linear([1, 3, 5].map((i) => parseInt(light.color.slice(i, i + 2), 16) / 255) as unknown as Colour);
-  return { x: at.x, z: at.z, y: at.y - size.y / 2, top: at.y + size.y / 2, half: Math.max(size.x, size.z) / 2, nx: ox / len, nz: oz / len, color, seed: 0 };
 };
 
 /** The street lamps, from the list the wet street mirrors. */
