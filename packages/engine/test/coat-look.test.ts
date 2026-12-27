@@ -96,13 +96,11 @@ describe("the file of a figure in a coat", () => {
       vi.stubGlobal("fetch", () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(file(sheets).buffer) }));
       const model = await library.instantiate({ url: `${name}.vrm` }, name);
       expect(model.sheets.length).toBe((sheets as unknown[]).length);
-      return ["plaszcz", "spodnie"].map((n) => {
-        const m = model.meshes.find((x) => x.name.includes(n))!;
-        return [m.material!.name.split(":")[1], !!m.renderOutline];
-      });
+      // Meshes of one light are drawn as one.
+      return model.meshes.filter((m) => m.getTotalVertices() > 0).map((m) => [m.material!.name.split(":")[1], !!m.renderOutline]).sort();
     };
-    expect(await drawn(FLAPS, "a")).toEqual([["importedCoat", true], ["importedCharacter", false]]);
-    expect(await drawn([apron], "b")).toEqual([["importedCharacter", false], ["importedCharacter", false]]);
+    expect(await drawn(FLAPS, "a")).toEqual([["importedCharacter", false], ["importedCoat", true]]);
+    expect(await drawn([apron], "b")).toEqual([["importedCharacter", false]]);
   });
 
   it("is read with every number of the flaps, and left out when one is missing or is none", () => {
