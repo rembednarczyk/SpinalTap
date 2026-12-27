@@ -1,0 +1,3 @@
+cd /home/user/SpinalTap/.claude/worktrees/radiowoz2; export VITEST_MAX_WORKERS=2 GATES_TSC_JOBS=2
+/home/user/bin/seki-heavy timeout 1500 pnpm exec vitest run packages/sim/test/police packages/sim/test/traffic packages/sim/test/determinism > /tmp/claude-0/s/999399459739/scratchpad/rad4-tests.log 2>&1; echo "testy rc $?" > /tmp/claude-0/s/999399459739/scratchpad/rad4-done
+/home/user/bin/seki-heavy timeout 3500 pnpm gates --out /tmp/claude-0/s/999399459739/scratchpad/rad4-gates > /tmp/claude-0/s/999399459739/scratchpad/rad4-gates.log 2>&1; echo "gates rc $?" >> /tmp/claude-0/s/999399459739/scratchpad/rad4-done

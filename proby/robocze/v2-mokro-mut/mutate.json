@@ -1,0 +1,611 @@
+{
+ "spec": "docs/mutacje/v2-mokro.json",
+ "ref": "HEAD",
+ "sha": "0adbb1db553813a31fa3ce68ed0e8f64cd95861c",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "znak wody przed znakiem farby",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 230,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "65e423a68ea0b3af"
+  },
+  {
+   "name": "szyld pod ulicą oddaje światło",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 102,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the light of the game's own signs is none of a sign under the street, whether the street or the sign came first: AssertionError: expected 3.2644059976931956 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "9e04865fa8a62960"
+  },
+  {
+   "name": "szyld zakopany po terenie: deska zostaje",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 126,
+    "failedFiles": [
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-wiring.test.ts > the game's own signs and lamps under the wet look give none of a sign under the street, whether the street or the sign came first: AssertionError: expected [ { x: 0.5, z: +0, y: -5, …(6) } ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "1c9d0cc639e601c6"
+  },
+  {
+   "name": "szyld zakopany po terenie: światło zostaje",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 102,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the light of the game's own signs is none of a sign under the street, whether the street or the sign came first: AssertionError: expected 3.2644059976931956 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "d8dd9ead92bf937d"
+  },
+  {
+   "name": "szyba telefonu: barwa nieliniowa",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 169,
+    "failedFiles": [
+     "packages/engine/test/wet-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-sources.test.ts > the lit panes of the shop fronts are where the wall has them: nine tenths of each front, from 45 cm to 85 cm under the floor: AssertionError: 1235  0.4188888888888891 0: expected [ 0.75, 1, 0.6 ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "acac1eba1cb3f235"
+  },
+  {
+   "name": "dwa otwory drzwi na siebie",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 230,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "61379ccf8a043ac3"
+  },
+  {
+   "name": "telefon: błona wody zgubiona",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 70,
+    "failedFiles": [
+     "packages/engine/test/wet-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-ground.test.ts > the street of a phone mirrors 80% of the panes' light in the bands and the film the pass has, as far as the neons' light is known: AssertionError: 3.4000000000000004,0,12.6 0: expected [ 0.11704882916922335, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "5d03cc92a67eb70b"
+  },
+  {
+   "name": "telefon: nierówność w dali x3",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 70,
+    "failedFiles": [
+     "packages/engine/test/wet-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-ground.test.ts > the street of a phone mirrors 80% of the panes' light in the bands and the film the pass has, as far as the neons' light is known: AssertionError: -3.5,0,5.5 0: expected [ 0.33004809074399716, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "42c277e369964c71"
+  },
+  {
+   "name": "telefon: nierówność w dali x0,5",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 86,
+    "failedFiles": [
+     "packages/engine/test/wet-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-ground.test.ts > the street of a phone mirrors 80% of the panes' light in the bands and the film the pass has, as far as the neons' light is known: AssertionError: -3.5,0,5.5 0: expected [ 0.33167200776898476, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "1202da495275c7b8"
+  },
+  {
+   "name": "telefon: kamień pod odbiciem bez ściemnienia",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 70,
+    "failedFiles": [
+     "packages/engine/test/wet-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-ground.test.ts > the street of a phone mirrors 80% of the panes' light in the bands and the film the pass has, as far as the neons' light is known: AssertionError: -4,0,2 0: expected [ 0.11999999999999998, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "2c2d5f5c8a582d5e"
+  },
+  {
+   "name": "telefon: latarnia: szerokość w dali x3",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 58,
+    "failedFiles": [
+     "packages/engine/test/wet-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-ground.test.ts > the street of a phone mirrors a lamp where it stands, narrow across and drawn out up and down, 60% of its light: AssertionError: 0.2 2: expected [ 0.12024378291045829, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "c5ca3d22a2453280"
+  },
+  {
+   "name": "telefon: promień w dół",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 108,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "7eaa8a52e6037fdf"
+  },
+  {
+   "name": "front ucięty: miejsce bez drugiego przybliżenia",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 108,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "897057da4c9b34c6"
+  },
+  {
+   "name": "marsz: kadr z boku urwany o 10%",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 108,
+    "failedFiles": [
+     "packages/engine/test/wet-trace.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-trace.test.ts > at the edge of the picture gives way to the sky and the grid over 8% of its width: AssertionError: expected +0 to be close to 1, received difference is 1, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "92ec388ef8a23473"
+  },
+  {
+   "name": "marsz: dół kadru jak środek",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 108,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "ace0f817abbcd9e3"
+  },
+  {
+   "name": "siatka: czytana bez kwadratu",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 84,
+    "failedFiles": [
+     "packages/engine/test/wet-mirror.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-mirror.test.ts > the light of the grid along a mirrored ray is each reading over the metres round it, a tenth of it the night's violet, 0.3 at the most: AssertionError: expected [ 0.22519966068341526, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "7ce5b8512ecb6152"
+  },
+  {
+   "name": "fuga liczona z pełnego obrazu",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 108,
+    "failedFiles": [
+     "packages/engine/test/wet-mix.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-mix.test.ts > the wet street with its reflection has as much of it as the water, the look and the wetness leave, over a stone 31.5% of that darker, less in the haze: AssertionError: 0.9725490196078431 0.3 1: expected [ 0.29688656960103466, …(3) ] to deeply equal [ NumberCloseTo{…}, …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "4bdbb83dd4bb2dfa"
+  },
+  {
+   "name": "nowy materiał gruntu bez smug latarń",
+   "file": "packages/engine/src/npr/toon-wet-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 230,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "c52a1e27bd827cc1"
+  },
+  {
+   "name": "siatka przebiegu: mgła zamiast ścian",
+   "file": "packages/engine/src/npr/toon-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 77,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the light's texture on a wall's material is there, the grid's own bytes, smooth and going round at the window's edge: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "39d648135e0373a0"
+  }
+ ],
+ "stopped": null
+}
