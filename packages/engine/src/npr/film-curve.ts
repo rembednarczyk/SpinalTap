@@ -1,5 +1,3 @@
-import { Color3 } from "../babylon";
-
 /**
  * The colour of the vision's film (ADR-0143 P1d-1, `docs/plany/karta-wizji.md`): its toe, curve, S and saturation, and the
  * plum of its shadows. The brightness is anchored: the dusk (P1b) decides how dark the street is, so up to `anchor[0]` a
@@ -76,10 +74,16 @@ export const FILM_LAY = ((): { readonly gain: number; readonly lift: number } =>
 export const SEEN = [0.2126, 0.7152, 0.0722] as const;
 const seen = (c: Rgb): number => c[0] * SEEN[0] + c[1] * SEEN[1] + c[2] * SEEN[2];
 
+/**
+ * `#rrggbb` as channels 0..1 and back, by hand: the dusk's look reads this module, and the scan's makers load the dusk's
+ * in plain Node, where Babylon does not load (`tools/code-health/test/scan-loads.test.ts`).
+ */
+const ofHex = (hex: string): Rgb => each([1, 3, 5], (i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+const toHex = (c: Rgb): string => `#${each(c, (x) => Math.round(x * 255)).map((x) => x.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+
 /** The hue the shadows of a district lean to, at brightness 1, in the screen's values: that of its ambient light, turned to plum. */
 export const filmShade = (ambient: string): Rgb => {
-  const a = Color3.FromHexString(ambient);
-  const c = each([a.r, a.g, a.b], (x, i) => Math.max(x, 0.02) * (FILM.shadow.lean[i] as number));
+  const c = each(ofHex(ambient), (x, i) => Math.max(x, 0.02) * (FILM.shadow.lean[i] as number));
   return each(c, (x) => x / seen(c));
 };
 
@@ -151,7 +155,4 @@ export const filmed = (screen: Rgb, shade: Rgb): Rgb => {
 };
 
 /** A colour of the light rig through the film, as a hex colour again. */
-export const filmedHex = (hex: string, ambient: string): string => {
-  const c = Color3.FromHexString(hex);
-  return new Color3(...filmed([c.r, c.g, c.b], filmShade(ambient))).toHexString();
-};
+export const filmedHex = (hex: string, ambient: string): string => toHex(filmed(ofHex(hex), filmShade(ambient)));
