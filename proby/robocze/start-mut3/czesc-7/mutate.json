@@ -1,0 +1,166 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "cd53dbeac4354741bf9de21b5d1cc8bb42845cb9",
+ "baseline": {
+  "files": 6,
+  "tests": 48,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "modele od początku indeksów",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) puts whole models in place after the parts with the bytes `bake` gives them, a model a step (G-2132): AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "5a61c540ebcc6bbe"
+  },
+  {
+   "name": "zakresy kafli od zera",
+   "file": "packages/engine/src/renderer/mapcity/detail-tiles.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 44,
+    "failedFiles": [
+     "packages/engine/test/detail-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/detail-tiles.test.ts > the near blocks' trees and bollards in tiles of two levels of detail lays each tile's full and coarse models one after the other past the block's own pieces (G-2132): AssertionError: expected +0 to be 120 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "c633647ad5038c5a"
+  },
+  {
+   "name": "miasto nie zna tempa",
+   "file": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 48,
+    "failedFiles": [
+     "packages/engine/test/start-city.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-city.test.ts > the start's city behind the loading screen (ADR-0115 B1) hands its pace on to the street furniture (G-2132): AssertionError: expected [ 1, 1 ] to deeply equal [ +0, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "5515cf7b39859999"
+  },
+  {
+   "name": "własne kawałki bloku poza zakresem",
+   "file": "packages/engine/src/renderer/mapcity/detail-tiles.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/detail-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/detail-tiles.test.ts > the near blocks' trees and bollards in tiles of two levels of detail draws the block's own pieces at every level, then each tile's range (G-2132): AssertionError: expected [ 12, 13, 14, 21, 22, 23 ] to deeply equal [ +0, 1, 2, 3, 4, 5, 12, 13, 14, …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "350e0f9053155f46"
+  },
+  {
+   "name": "CHUNK ×3",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 43,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) converts the parts some eight thousand vertices at a time: AssertionError: expected [ 17000 ] to deeply equal [ 8200, 8200, 600 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "2d3421914d78fa74",
+   "auto": {
+    "constant": "CHUNK",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

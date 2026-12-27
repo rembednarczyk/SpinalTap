@@ -1,0 +1,91 @@
+import { type SaveSnapshot, hm } from "@seki/core";
+import { it } from "vitest";
+import { writeFileSync } from "node:fs";
+import { Simulation, ground } from "../src";
+import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { lanePath } from "../src/world/police-lanes";
+import { patrolBeats, patrolId } from "../src/world/police-patrol";
+import { PARKED_INPUT } from "../src/world/police-unit";
+import { crewSeats } from "../src/world/police-seats";
+import { onRoad } from "../src/content/lublin/roads";
+import { poseOn } from "../src/world/police-driver";
+import { lanePose } from "../src/world/traffic";
+import { nextCarId } from "../src/world/vehicle/saved-cars";
+import { carAt, teleportPlayer } from "./helpers";
+const env = (globalThis as any).process.env;
+const GRAFA = TRAFFIC_ROUTES[patrolBeats().find((b) => TRAFFIC_ROUTES[b.route]!.street === "Emanuela Grafa")!.route]!;
+const A = patrolBeats().map((b) => b.unit)[0]!;
+const base = Simulation.create({ seed: 3, crowd: "off", traffic: "off" });
+base.enqueue({ type: "wait", minutes: (hm(10) - Math.floor((base.clock.seconds % 86400) / 60) + 1440) % 1440 });
+base.step();
+const morning: SaveSnapshot = base.snapshot(null, "test", "");
+const S0 = 60, LEN = 340;
+const run = (seed: number, kind: string, at: number, watch: boolean, both: boolean) => {
+  const sim = Simulation.fromSnapshot({ ...morning, seed }, undefined, "off", "high");
+  const pts = Array.from({ length: LEN / 2 + 1 }, (_, k) => lanePose(GRAFA, S0 + 2 * k, 0)).map((p) => [p.x, p.z] as const);
+  const path = lanePath(pts, pts.map(() => GRAFA.speed));
+  const pose = both ? lanePose(GRAFA, at + 40, 8) : lanePose(GRAFA, S0 + LEN / 2 + 30, 7);
+  const spot = ground(pose.x, pose.z, 0.05);
+  teleportPlayer(sim, spot, pose.yaw);
+  for (let i = 0; i < 300; i++) sim.step();
+  let wreckId = -1;
+  const q = lanePose(GRAFA, at), c = ground(q.x, q.z, 0);
+  const near = (r: number, x = q.x, z = q.z) => [...sim.world.with("vehicle")].some((e) => Math.hypot(e.position.x - x, e.position.z - z) < r);
+  if (kind === "sedan") {
+    for (let i = 0; i < 3600 && near(12); i++) sim.step();
+    sim.world.add({ id: nextCarId(sim.world), position: { ...c }, prevPosition: { ...c }, yaw: q.yaw, prevYaw: q.yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car: carAt(sim, "sedan", c.x, c.z, q.yaw, c.y) } as any);
+  }
+  if (kind === "wreck") {
+    teleportPlayer(sim, spot, Math.atan2(c.x - spot.x, c.z - spot.z));
+    let w: any;
+    for (let i = 0; i < 7200 && !w; i++) { sim.step(); w = [...sim.world.with("vehicle")].find((e: any) => TRAFFIC_ROUTES[e.vehicle.route] === GRAFA && !e.vehicle.patrol && e.vehicle.s > at - 3 && e.vehicle.s < at + 3); }
+    if (!w) return { seed, kind, none: true };
+    w.vehicle.damage = 1; w.vehicle.v = 0; wreckId = w.id;
+  }
+  const turn = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  const look = (u: any): number => { const w = Math.atan2(c.x - spot.x, c.z - spot.z); if (!u) return w; const d = turn(w, Math.atan2(u.position.x - spot.x, u.position.z - spot.z)); return w + Math.max(-0.8, Math.min(0.8, d / 2)); };
+  teleportPlayer(sim, spot, both ? look(null) : pose.yaw);
+  const p0 = lanePose(GRAFA, S0);
+  for (let i = 0; i < 3600 && near(15, p0.x, p0.z); i++) sim.step();
+  const e = lanePose(GRAFA, S0 + LEN + 20, 7.4);
+  const a: any = { unit: A, id: patrolId(A), call: { at: { x: e.x, y: 0, z: e.z }, kind: "secure", seconds: 60 }, stage: "respond", path, along: 0, left: 600, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [] };
+  const hits: any[] = []; const midAt: any[] = [];
+  let t = 0;
+  sim.bus.on("VehicleHit", (h: any) => {
+    if (h.vehicleId !== a.id && h.other !== a.id) return;
+    const o: any = [...sim.world].find((x) => x.id === (h.vehicleId === a.id ? h.other : h.vehicleId));
+    hits.push([+t.toFixed(1), Math.round(a.along), Math.round(h.energy), +a.aside.toFixed(1), o?.vehicle ? (o.id === wreckId ? "WRECK" : "traffic") : o?.car ? "car" : "?", h.vehicleId === a.id ? "a" : "b"]);
+  });
+  sim.session.police.units.push(a);
+  sim.step();
+  const w0: any = [...sim.world].find((x) => x.id === wreckId);
+  const wreckAt = w0 ? [+w0.vehicle.s.toFixed(1), +w0.vehicle.aside.toFixed(2)] : null;
+  let stand = 0, left = 0, mid = 0, leftV = 0, longest = 0, where = 0, bodyless = 0, off = 0, aside = 0, ghostThrough = 0, wreckGone = -1;
+  for (let i = 0; i < 150 * 60 && a.stage === "respond"; i++) {
+    const d0 = [...sim.world.with("car")].find((x) => x.id === a.id);
+    if (both) teleportPlayer(sim, spot, look(d0)); else if (watch) { if (d0) teleportPlayer(sim, spot, Math.atan2(d0.position.x - spot.x, d0.position.z - spot.z)); }
+    else teleportPlayer(sim, spot, d0 ? Math.atan2(spot.x - d0.position.x, spot.z - d0.position.z) : pose.yaw);
+    sim.step(); t = i / 60;
+    const d = [...sim.world.with("car")].find((x) => x.id === a.id);
+    if (!d) { bodyless++; const p = lanePose(GRAFA, S0 + a.along); if ([...sim.world.with("vehicle")].some((v) => Math.hypot(v.position.x - p.x, v.position.z - p.z) < 1.5) || [...sim.world.with("car")].some((v) => Math.hypot(v.position.x - p.x, v.position.z - p.z) < 1.5)) ghostThrough++; }
+    stand = d && Math.hypot(d.car.vel.x, d.car.vel.z) < 0.5 ? stand + 1 / 60 : 0;
+    if (d) { const on = poseOn(path, a.along); const lat = (d.position.x - on.x) * on.tz - (d.position.z - on.z) * on.tx; leftV = lat;
+      if (stand > 0 && lat < -1.5) left += 1 / 60; if (!onRoad(d.position.x, d.position.z)) { mid += 1 / 60; midAt.push([+t.toFixed(1), Math.round(S0 + a.along), +a.aside.toFixed(1), +Math.hypot(d.car.vel.x, d.car.vel.z).toFixed(0)]); } }
+    if (d && env.TR && t >= Number(env.TR.split(",")[0]) && t <= Number(env.TR.split(",")[1]) && i % 12 === 0) { const on = poseOn(path, a.along); const f = Math.sin(d.yaw), g = Math.cos(d.yaw);
+      const near = [...sim.world.with("vehicle")].map((e: any) => { const dx = e.position.x - d.position.x, dz = e.position.z - d.position.z; return { r: Math.hypot(dx, dz), s: `${TRAFFIC_ROUTES[e.vehicle.route]!.street}/${e.vehicle.s.toFixed(0)} fwd ${(dx * f + dz * g).toFixed(1)} right ${(dx * g - dz * f).toFixed(1)} yaw ${(e.yaw - d.yaw).toFixed(2)} v ${e.vehicle.v.toFixed(1)}` }; }).sort((x, y) => x.r - y.r).slice(0, 3).filter((x) => x.r < 14).map((x) => x.s);
+      (globalThis as any).process.stderr.write(`T ${t.toFixed(1)} S${(S0 + a.along).toFixed(0)} as ${a.aside.toFixed(2)} lat ${((d.position.x - on.x) * on.tz - (d.position.z - on.z) * on.tx).toFixed(2)} v ${Math.hypot(d.car.vel.x, d.car.vel.z).toFixed(1)} yaw ${(d.yaw - Math.atan2(on.tx, on.tz)).toFixed(2)} | ${near.join(" ; ")}` + "\n"); }
+    if (stand > longest) [longest, where] = [stand, a.along];
+    if (Math.abs(a.aside) > Math.abs(aside)) aside = a.aside;
+    if (wreckId >= 0 && wreckGone < 0 && ![...sim.world].some((x) => x.id === wreckId)) wreckGone = t;
+    off = i + 1;
+  }
+  return { seed, kind, at, watch, t: +(off / 60).toFixed(1), arrived: a.stage !== "respond", stood: +longest.toFixed(1), where: +where.toFixed(0), bodyless: +(bodyless / 60).toFixed(1), through: ghostThrough, aside: +aside.toFixed(2), left: +left.toFixed(1), endLat: +leftV.toFixed(1), mid: +mid.toFixed(2), midAt: midAt.filter((_, k) => k % 15 === 0), hits: hits.length, J: hits.reduce((s, h) => s + h[2], 0), wreckAt, wreckGone, list: hits };
+};
+it("traf", () => {
+  const out: any[] = [];
+  for (const spec of env.RUNS.split(";")) {
+    const [kind, at, watch, seeds] = spec.split(":");
+    const [lo, hi] = seeds.split("-").map(Number);
+    for (let s = lo; s <= hi; s++) { out.push(run(s, kind, Number(at), watch === "1", watch === "2")); writeFileSync(env.OUT, out.map((x) => JSON.stringify(x)).join("\n") + "\n"); }
+  }
+}, 3_000_000);
