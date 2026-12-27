@@ -5,7 +5,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (16):
+Glitche w naprawie i w PR (14):
 - G-576 · S4 · w naprawie · packages/engine (renderer: modele) · `donorsOf` po `setManifest` wpisuje dawców starego manifestu
 - G-591 · S4 · w naprawie · packages/engine (renderer: modele) · `setManifest` z innym manifestem zostawia pliki starego w pamięci
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
@@ -15,8 +15,6 @@ Glitche w naprawie i w PR (16):
 - G-1946 · S4 · w naprawie · engine · Broń po nieudanym pobraniu zostaje zastępczą bryłą albo niewidoczna do końca se…
 - G-1953 · S3 · w PR #2120 · ui · Breach Protocol nie reaguje na pada ani Escape
 - G-1962 · S4 · w PR #2120 · ui · Liczby po polsku z kropką zamiast przecinka
-- G-1979 · S3 · w PR #2119 · packages/sim · Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
-- G-1980 · S4 · w PR #2119 · packages/sim · Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
 - G-2070 · S3 · w naprawie · Rendering / NPR · Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
 - G-2071 · S4 · w naprawie · Rendering / NPR · Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jedn…
 - G-2072 · S4 · w naprawie · Rendering / NPR · Postać z pałką stoi z butem 3-9 cm nad ziemią
@@ -114,7 +112,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (946: ID · ważność · status · pakiet · tytuł)
+## Glitche (944: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -973,8 +971,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1963 · S4 · zgłoszone · engine · Kamera po wczytaniu trzyma przeładowanie, odrzut i drgania z poprzedniej gry
 - G-1970 · S3 · zgłoszone · sim · Radiowóz na końcu trasy patrolu obraca się w miejscu, gdy Seki patrzy
 - G-1971 · S4 · zgłoszone · sim · Wzorzec police-lanes-main bierze denser z kodu, który sprawdza
-- G-1979 · S3 · w PR #2119 · packages/sim · Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
-- G-1980 · S4 · w PR #2119 · packages/sim · Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
 - G-1981 · S3 · potwierdzone · testy · traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runne…
 - G-1986 · S3 · potwierdzone · tools, .github · Odświeżenie mapy kończy się na zielono, choć żadne źródło nie dało świeżych dan…
 - G-1989 · S3 · zgłoszone · ui, app · Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
