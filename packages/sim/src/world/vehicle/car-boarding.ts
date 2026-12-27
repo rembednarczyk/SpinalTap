@@ -11,7 +11,7 @@ import { wake } from "./step";
 import { placeEntity, sideGap, worldGround } from "./world-car";
 import { POLICE_CAR_TAKEN_FLAG, TAKE_POLICE_PROMPT, isPoliceCar, policeCarToTake } from "./police-car";
 import { offend } from "../street";
-import { endOnFoot } from "../on-foot";
+import { endOnFoot, inFlight } from "../on-foot";
 import { letGo } from "../../systems/ladder-system";
 import { PLAYER_CAR_ID_BASE, nextCarId } from "./saved-cars";
 import { takeParkedDamage } from "./parked-crash";
@@ -186,10 +186,11 @@ const retireOldest = (ctx: SimContext): void => {
 
 /**
  * The interact key at a car: out of the one she drives once it is slow enough (`getOut`), else into the one the prompt
- * names, hers before the street's. Her free look starts anew in the car she gets into.
+ * names, hers before the street's, none while she is in the air (G-1974). Her free look starts anew in the car she gets into.
  */
 export const useCar = (ctx: SimContext, player: Entity, driving: Car | null, wheel: AtWheel): void => {
   if (driving && Math.abs(forwardSpeed(driving.car)) < EXIT_SPEED) getOut(ctx, player, driving);
+  else if (inFlight(player)) return;
   else if (!driving && ctx.session.focusPrompt === TAKE_CAR_PROMPT) {
     // Her own car before the street's: the one she left is hers to take back.
     const own = ownCarToEnter(ctx, player);
