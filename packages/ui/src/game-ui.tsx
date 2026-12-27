@@ -16,7 +16,7 @@ import { TitleScreen } from "./menus/title-screen";
 import type { UiStore } from "./store/ui-store";
 import { UiContext, useUi } from "./use-ui";
 import { BreachPanel } from "./breach/breach-panel";
-import { DebriefCard } from "./hud/contract-card";
+import { DebriefCard, DebriefTimer } from "./hud/contract-card";
 import { Toasts } from "./hud/toasts";
 import { PhonePanel } from "./phone/phone";
 import { MetroMap, MetroRide } from "./metro/metro-panel";
@@ -108,6 +108,7 @@ export const GameUi = ({ store, intents, touch, version }: { store: UiStore; int
       <UiGlitch />
       <UiScaleRoot touch={!!touch} />
       <Screens touch={touch} version={version} />
+      <DebriefTimer />
       <ScreenNav />
     </UiContext.Provider>
   );
