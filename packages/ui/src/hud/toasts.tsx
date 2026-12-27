@@ -13,9 +13,10 @@ export const Toasts = () => {
   const toasts = useUi((s) => s.toasts);
   const text = useText();
   const talking = useUi((s) => s.dialogue !== null);
-  // The contract card takes the middle of the screen (G-846): the column keeps its newest line.
-  const briefing = useUi((s) => s.debrief !== null) && !talking;
   const bare = useUi((s) => s.screen === "title" || s.screen === "loading");
+  // The contract card takes the middle of the screen (G-846): the column keeps its newest line. One left up in a game
+  // gone to the title is not on screen there.
+  const briefing = useUi((s) => s.debrief !== null) && !talking && !bare;
   return (
     <div className={`ui-layer toast-layer${bare ? " toast-layer--bare" : ""}`}>
       <div className={`toasts${talking ? " toasts--talk" : ""}${briefing ? " toasts--brief" : ""}${bare ? " toasts--bare" : ""}`} aria-live="polite">

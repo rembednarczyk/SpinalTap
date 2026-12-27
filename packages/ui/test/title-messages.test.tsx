@@ -42,4 +42,10 @@ describe("messages on the title and the loading screen (G-1989)", () => {
     expect(region().classList).not.toContain("toasts--bare");
     expect(region().closest(".toast-layer--bare")).toBeNull();
   });
+
+  it("a job's card left up in the game gone to the title does not cut the message there to its newest line", () => {
+    const { store, region } = mount("title");
+    act(() => patchUi(store, { debrief: { contractId: "c1", title: "", fixer: "", badges: [], rank: null, reward: 0, bonus: 0, styleBonus: 0, seconds: null } }));
+    expect(region().classList).not.toContain("toasts--brief");
+  });
 });
