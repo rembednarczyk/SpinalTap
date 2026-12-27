@@ -109,7 +109,7 @@ index 60ae6199e..9664af311 100644
    return out;
  };
 diff --git a/packages/sim/src/world/police-driver.ts b/packages/sim/src/world/police-driver.ts
-index 58d2e5e4e..a86dc12a6 100644
+index 58d2e5e4e..a6b1df5c5 100644
 --- a/packages/sim/src/world/police-driver.ts
 +++ b/packages/sim/src/world/police-driver.ts
 @@ -195,7 +195,7 @@ export const progressOn = (path: LanePath, x: number, z: number, from: number, b
@@ -117,7 +117,7 @@ index 58d2e5e4e..a86dc12a6 100644
  
  /** On a call it takes a turn at this share of the turn rate its stick has (`TURN`): the rest straightens it out of the turn. */
 -const TURN_SHARE = 0.9;
-+const TURN_SHARE = 0.7;
++const TURN_SHARE = 0.55;
  /** The fastest it turns along an arc of `curve` (1/m) at `TURN_SHARE` of its turn rate, which grows with its speed; Infinity on one wide enough. */
  const turnSpeed = (curve: number): number => {
    const [still, grows] = [TURN_SHARE * TURN.rate * TURN.still, (TURN_SHARE * TURN.rate * (1 - TURN.still)) / TURN.fullAt];
