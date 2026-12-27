@@ -1,0 +1,1 @@
+Z parametrem ?look=full mokry bruk i kałuże odbijają nocą witryny, okna, szyldy i lampiony, pod latarniami leżą koła światła, bruk przy witrynach bierze ich barwę, a mgła jest różowa zamiast piaskowej (ADR-0143 P1c).
