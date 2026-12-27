@@ -1,2 +1,1 @@
-2131|limity|pr-limity.md
 2132|radiowoz|pr-objazd.md
