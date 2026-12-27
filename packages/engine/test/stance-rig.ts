@@ -66,8 +66,8 @@ export interface Figure {
   readonly foot: () => number;
 }
 
-/** A man in the men's idle `idle`, or Seki in one of hers, standing for `seconds` already, in frames of `dt`. */
-export const figure = (who: "man" | "seki", idle: number, held: Held, seconds = 2, crouch = 0, dt = DT): Figure => {
+/** A man in the men's idle `idle`, or Seki in one of hers, standing for `seconds` already. */
+export const figure = (who: "man" | "seki", idle: number, held: Held, seconds = 2, crouch = 0): Figure => {
   const man = who === "man";
   const rig = (man ? buildGanger : buildHeroine)(scene, materials, nameFor(`${who}-`, idle, man ? 5 : 2));
   rig.melee = held === "fists" || held === "baton";
@@ -77,37 +77,10 @@ export const figure = (who: "man" | "seki", idle: number, held: Held, seconds = 
   rig.snapDraw = true;
   const aim = held === "pistol" || held === "rifle" ? 1 : 0;
   const frame: Figure["frame"] = (speed = 0, low = crouch, motion = {}, aimed = aim) => {
-    animateRig(rig, speed, dt, low, { aim: aimed }, motion);
-    poseLegsFromClips(rig, { x: 0, z: 0 }, speed, dt, low);
-    poseBodyFromClips(rig, speed, dt, low);
+    animateRig(rig, speed, DT, low, { aim: aimed }, motion);
+    poseLegsFromClips(rig, { x: 0, z: 0 }, speed, DT, low);
+    poseBodyFromClips(rig, speed, DT, low);
   };
-  for (let t = 0; t < seconds; t += dt) frame();
+  for (let t = 0; t < seconds; t += DT) frame();
   return { rig, frame, foot: () => Math.min(...shoes(rig)) };
-};
-
-/** The joints of `joints` in the figure's own frame, wherever it has gone meanwhile. */
-export const jointsAtHome = (r: CharacterRig): Vector3[] => {
-  r.root.computeWorldMatrix(true);
-  const home = r.root.getWorldMatrix().clone().invert();
-  return joints(r).map((p) => Vector3.TransformCoordinates(p, home));
-};
-/** How far the head, an arm's joint and a leg's went in a frame at the most (m), and both ankles. */
-export interface Went {
-  readonly head: number;
-  readonly arms: number;
-  readonly legs: number;
-  readonly ankles: readonly [number, number];
-}
-/** Does `step` for each of `frames` frames and tells how far the joints went in it, against the figure. */
-export const went = (f: Figure, frames: number, step: (k: number) => void, each?: (k: number, w: Went) => void): Went[] => {
-  let was = jointsAtHome(f.rig);
-  return Array.from({ length: frames }, (_, k) => {
-    step(k);
-    const now = jointsAtHome(f.rig);
-    const d = now.map((p, i) => Vector3.Distance(p, was[i]!));
-    was = now;
-    const w: Went = { head: d[0]!, arms: Math.max(...d.slice(5, 11)), legs: Math.max(...d.slice(1, 5), ...d.slice(11)), ankles: [d[11]!, d[12]!] };
-    each?.(k, w);
-    return w;
-  });
 };

@@ -177,7 +177,7 @@ export class WeaponMounts {
 
   /**
    * Resolves to the pivot holding the model, or null without a model or once `parent` is gone. A file
-   * that failed is asked for again by its clock (`FileRetries`, G-1946) while the manifest names it.
+   * that failed is asked for again by its clock (`ModelRetries`, G-1946) while the manifest names it.
    */
   async mount(parent: TransformNode, kind: WeaponKind, name: string, space: MountSpace): Promise<TransformNode | null> {
     const url = this.manifest[kind];

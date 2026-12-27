@@ -118,9 +118,6 @@ describe("ModelLibrary after a failed fetch (G-562)", () => {
   });
 });
 
-/** A scene of which only the engine is asked for: the files' clock and downloads are kept by it (G-2130). */
-const engineOnly = (): Scene => ({ getEngine: () => ({}) }) as unknown as Scene;
-
 describe("ModelLibrary with a fetch that never ends (G-561)", () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -141,8 +138,8 @@ describe("ModelLibrary with a fetch that never ends (G-561)", () => {
       if (signal) signals.push(signal);
       return new Promise((_, reject) => signal?.addEventListener("abort", () => reject(signal.reason as Error)));
     });
-    // No file gets past the fetch, so nothing of the scene but its engine is touched.
-    const library = new ModelLibrary(engineOnly(), {} as ToonMaterials);
+    // No file gets past the fetch, so the scene and the materials are never touched.
+    const library = new ModelLibrary({} as Scene, {} as ToonMaterials);
     const models = new CharacterModels({ library } as CharacterModelsDeps);
     models.setManifest({ civilian: { url: "civilian.vrm", lends: true } });
     // Outcomes are recorded, not awaited: a load that never settles fails the test instead of hanging it.
@@ -189,7 +186,7 @@ describe("ModelLibrary with an error status (G-634)", () => {
       return Promise.resolve({ ok: false, status: 404, statusText: "Not Found", arrayBuffer: () => Promise.resolve(page.buffer) });
     });
     // The parser would need the scene: a file that is refused before it never touches it.
-    const library = new ModelLibrary(engineOnly(), {} as ToonMaterials);
+    const library = new ModelLibrary({} as Scene, {} as ToonMaterials);
     await expect(library.preload({ url: "missing.vrm" })).rejects.toThrow(/missing\.vrm.*404/);
     expect(library.isLoaded("missing.vrm")).toBe(false);
     await expect(library.preload({ url: "missing.vrm" })).rejects.toThrow(/404/);
@@ -371,7 +368,7 @@ describe("ModelLibrary with an error status (G-634)", () => {
       return Promise.resolve({ ok: false, status: 404, statusText: "Not Found", arrayBuffer: () => Promise.resolve(page.buffer) });
     });
     // The parser would need the scene: a file that is refused before it never touches it.
-    const library = new ModelLibrary(engineOnly(), {} as ToonMaterials);
+    const library = new ModelLibrary({} as Scene, {} as ToonMaterials);
     await expect(library.preload({ url: "missing.vrm" })).rejects.toThrow(/missing\.vrm.*404/);
     expect(library.isLoaded("missing.vrm")).toBe(false);
     await expect(library.preload({ url: "missing.vrm" })).rejects.toThrow(/404/);
