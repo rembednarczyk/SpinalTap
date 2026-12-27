@@ -1,5 +1,5 @@
 import type { EntityId, ViewDescriptor } from "@seki/core";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { type AbstractMesh, type Scene, type TransformNode, Vector3 } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
@@ -8,7 +8,7 @@ import { CharacterViews } from "../src/renderer/character-views";
 import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
 import { findHumanoidBones } from "../src/renderer/model-rig";
 import { backgroundVariantOf, variantOf } from "../src/renderer/model-variant";
-import { disposeModelScenes, modelScene, readModelFile, skipSkinnedBounds } from "./game-models";
+import { disposeModelScenes, modelScene, readModelFile } from "./game-models";
 
 /**
  * Loading the character models in the background (ADR-0076 stage 4a, G-547): the loading screen
@@ -88,8 +88,6 @@ const legsOf = (views: CharacterViews, id: EntityId): number[] => idsOf(textures
 const borrowingLook = (): number => {
   for (let look = 0; ; look++) if (variantOf(backgroundVariantOf(look), undefined, false).bottomFrom !== null) return look;
 };
-
-beforeEach(skipSkinnedBounds);
 
 afterEach(() => {
   disposeModelScenes();
