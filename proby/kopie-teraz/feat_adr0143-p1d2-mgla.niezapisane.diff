@@ -1,30 +1,172 @@
-diff --git a/packages/engine/src/npr/neon-air.ts b/packages/engine/src/npr/neon-air.ts
-index ee153ca15..7bfcc8021 100644
---- a/packages/engine/src/npr/neon-air.ts
-+++ b/packages/engine/src/npr/neon-air.ts
-@@ -35,7 +35,7 @@ export const NEON_AIR_LOOK = {
-    * The street: its light over the walls' before the steps and after them, how much clearer its hues are than the mix, how light it lies between the lights (its brightness times `dark`, less and less of it by `knee`: the point lights' pools go flat; `under` of it goes in full light, whose colour the wet stone shows) and how much of that goes over to the night's `violet`, how much of the point lights' pools and of their glints it takes the place of, and
-    * the vision's granite, whose colour the wet street throws `film` of the light back in, by how light the paint there is of the mean.
-    */
--  street: { gain: 1, strong: 0.48, clear: 1.15, dark: 2.1, knee: 7.5, under: 0.7, violet: "#2e2550", night: 0.9, pools: 0.85, glints: 0.85, stone: "#6c6a72", film: 0.75, mean: 0.12, vary: [0.5, 1.5] },
-+  street: { gain: 1, strong: 0.48, clear: 1.15, dark: 2.1, knee: 10.5, under: 0.42, violet: "#2b1f58", night: 1, pools: 0.85, glints: 0.85, stone: "#6c6a72", film: 0.75, mean: 0.12, vary: [0.5, 1.5] },
-   /** The vents' steam: the vision's share of the light round it, what holds it back, its own violet, and how much of what is behind it a puff hides. */
-   steam: { light: 0.62, held: 0.35, own: "#6a5c90", least: 0.22, over: 0.4 },
- } as const;
-diff --git a/packages/engine/src/npr/neon-field.ts b/packages/engine/src/npr/neon-field.ts
-index 9144c3986..174574f9a 100644
---- a/packages/engine/src/npr/neon-field.ts
-+++ b/packages/engine/src/npr/neon-field.ts
-@@ -50,10 +50,10 @@ export const NEON_FIELD = {
-    * How much of what it gives the walls a neon, a sign of the game's own (it is five times as strong), a venue's cyan front, any other front and a street lamp give the street and the mist: there the signs
-    * tell, as in the vision; `tell`: its colour counts for so much where several fall. On the street so much of an amber lamp's and front's light goes over to `white` (`pale`), and `amber` of it is left.
-    */
--  share: { neon: { street: 6, air: 1.8, tell: 3 }, own: { street: 1.4, air: 1.4, tell: 2.5 }, venue: { street: 1.4, air: 1.4, tell: 1 }, shop: { street: 0.25, air: 1, tell: 1 }, lamp: { street: 0.32, air: 0.6, tell: 1 } },
-+  share: { neon: { street: 5.2, air: 1.8, tell: 3 }, own: { street: 1.15, air: 1.4, tell: 9 }, venue: { street: 2, air: 1.4, tell: 1 }, shop: { street: 0.2, air: 1, tell: 1 }, lamp: { street: 0.24, air: 0.6, tell: 1 } },
-   pale: 0.75,
-   amber: 0.6,
--  white: [0.62, 0.54, 0.86],
-+  white: [0.5, 0.38, 0.95],
-   /** Over the street the light on it is taken (m). */
-   over: 0.42,
- } as const;
+diff --git a/packages/engine/test/neon-look.test.ts b/packages/engine/test/neon-look.test.ts
+index d3676e324..a39014584 100644
+--- a/packages/engine/test/neon-look.test.ts
++++ b/packages/engine/test/neon-look.test.ts
+@@ -201,7 +201,7 @@ describe("how bright a wall is", () => {
+   });
+ 
+   it("is of each colour so bright, an ochre one the brighter and no roof of tiles", () => {
+-    expect(bright(MAUVE, 0.05) / 0.05).toBeCloseTo(1.18, 4);
++    expect(bright(MAUVE, 0.05) / 0.05).toBeCloseTo(1.28, 4);
+     expect(bright(OCHRE, 0.05) / 0.05).toBeCloseTo(1.15, 4);
+     // How much of the ochre's there is by how clear it is, and by its red over its green.
+     const share = (p: Rgb): number => (bright(p, 0.05) / 0.05 - 0.88) / 0.27;
+@@ -228,14 +228,14 @@ describe("a wall by a sign", () => {
+   const at = (l: number): number => l / 0.75;
+   const gain = (plaster: Rgb, l: number, o: Parameters<typeof house>[2] = {}): number => seenOf(house(plaster, 0.05, { neon: PINK, strength: at(l), ...o })) / seenOf(house(plaster, 0.05));
+ 
+-  it("is up to 70% brighter if tan and 15% darker if not, from a light of 0.12 to one of 0.95", () => {
+-    expect([0.119, 0.535, 0.951, 3].map((l) => gain(WARM, l))).toEqual([1, 0.925, 0.85, 0.85].map((v) => near(v)));
++  it("is up to 70% brighter if tan and 10% darker if not, from a light of 0.12 to one of 0.8", () => {
++    expect([0.119, 0.46, 0.801, 3].map((l) => gain(WARM, l))).toEqual([1, 0.95, 0.9, 0.9].map((v) => near(v)));
+     expect(gain(WARM, 0.25)).toBeLessThan(0.995);
+-    expect(gain(WARM, 0.85)).toBeGreaterThan(0.8505);
++    expect(gain(WARM, 0.72)).toBeGreaterThan(0.9005);
+     expect(gain(WINE, 1)).toBeCloseTo(1.7, 4);
+-    expect(gain(WARM, 3, { known: 0.5 })).toBeCloseTo(0.925, 4);
++    expect(gain(WARM, 3, { known: 0.5 })).toBeCloseTo(0.95, 4);
+     // There its colour's own brightness is no more: the light's own is.
+-    expect(gain(MAUVE, 1)).toBeCloseTo(0.85 / 1.18, 3);
++    expect(gain(MAUVE, 1)).toBeCloseTo(0.9 / 1.28, 3);
+     expect(gain(OCHRE, 1)).toBeCloseTo((1.7 * 0.88) / 1.15, 3);
+   });
+ 
+@@ -245,14 +245,14 @@ describe("a wall by a sign", () => {
+     return (m / 0.88 - a) / (b - a);
+   };
+ 
+-  it("goes over to the sign's colour by 42% close by, a tan one by 66%, and by 8 and 22% in any light of a neon", () => {
+-    expect(turned(WARM, "slate", PINK, 1)).toBeCloseTo(0.42, 3);
++  it("goes over to the sign's colour by 55% close by, a tan one by 66%, and by 8 and 22% in any light of a neon", () => {
++    expect(turned(WARM, "slate", PINK, 1)).toBeCloseTo(0.55, 3);
+     expect(turned(WINE, "wine", PINK, 1)).toBeCloseTo(0.66, 3);
+     expect(turned(WARM, "slate", PINK, 0.21)).toBeCloseTo(0.08, 3);
+     expect(turned(WINE, "wine", PINK, 0.21)).toBeCloseTo(0.22, 3);
+     expect(turned(WINE, "wine", PINK, 0.019)).toBeCloseTo(0, 3);
+     expect(turned(WINE, "wine", PINK, 0.11)).toBeCloseTo(0.11, 3);
+-    expect(turned(WARM, "slate", PINK, 1, undefined, 0.5)).toBeCloseTo(0.21, 3);
++    expect(turned(WARM, "slate", PINK, 1, undefined, 0.5)).toBeCloseTo(0.275, 3);
+   });
+ 
+   it("knows a neon by a light clearer than 70%, wholly from 95%: a street lamp's is none", () => {
+@@ -268,7 +268,7 @@ describe("a wall by a sign", () => {
+   it("is lilac by a pale cold board, and in its own light by a pale warm one", () => {
+     const lilac = hexOf("#e29cff");
+     const pale: Rgb = [0.8, 0.9, 1];
+-    expect(turned(WARM, "slate", pale, 1, lilac)).toBeCloseTo(0.42, 3);
++    expect(turned(WARM, "slate", pale, 1, lilac)).toBeCloseTo(0.55, 3);
+     const warm: Rgb = [1, 0.9, 0.85];
+     expect(turned(WINE, "wine", warm, 1)).toBeCloseTo(0.66, 3);
+   });
+@@ -278,7 +278,7 @@ describe("a wall by a sign", () => {
+     const wall = house(WARM, 0.5, { neon: PINK, strength: at(1) });
+     const to = hexOf(HOUSES.slate).map((c) => c / seenOf(hexOf(HOUSES.slate)));
+     const pink = PINK.map((c) => c ** (1 / 2.2));
+-    const mixed = to.map((c, i) => c + (pink[i]! / seenOf(pink) - c) * 0.42) as unknown as Rgb;
++    const mixed = to.map((c, i) => c + (pink[i]! / seenOf(pink) - c) * 0.55) as unknown as Rgb;
+     expect(shareOf(wall, mixed)).toBeCloseTo(0.88, 3);
+   });
+ });
+@@ -341,7 +341,7 @@ describe("the light in a pixel of a wall", () => {
+     // The accepted picture's: all of the way back would blaze, none of it leaves the front dead.
+     const lamp = [0.2, 0.2, 0.2, 0.2];
+     const v = pixel({ baseColor: [0.9, 0.88, 0.86] }, lamp).slice(0, 3);
+-    expect(v).toEqual([0.2095, 0.2023, 0.305].map((c) => near(c)));
++    expect(v).toEqual([0.2112, 0.2026, 0.3032].map((c) => near(c)));
+   });
+ 
+   it("is under the panes: a window with a lamp on or off is as it is without the neons", () => {
+diff --git a/packages/engine/test/neon-sources.test.ts b/packages/engine/test/neon-sources.test.ts
+index 825617434..bd761e43b 100644
+--- a/packages/engine/test/neon-sources.test.ts
++++ b/packages/engine/test/neon-sources.test.ts
+@@ -151,7 +151,7 @@ describe("the light of the shop fronts", () => {
+     expect(lit.length).toBeGreaterThan(0);
+     expect(its.map((s) => s.color)).toEqual(lit.map((c) => c.map((v) => near(v ** 2.2))));
+     const each = wide / Math.max(1, Math.round(wide / 3));
+-    expect(its[0]).toEqual({ x: expect.any(Number) as number, y: near(2 + 1.3), z: near(wall.a.z - 1.3), color: expect.any(Array) as unknown, power: near((2.2 * each) / 3), reach: 8, n: [wall.nx, 0, wall.nz] });
++    expect(its[0]).toEqual({ x: expect.any(Number) as number, y: near(2 + 1.3), z: near(wall.a.z - 1.3), color: expect.any(Array) as unknown, power: near((2.2 * each) / 3), reach: 8, n: [wall.nx, 0, wall.nz], by: expect.stringMatching(/^(shop|venue)$/) as string });
+   });
+ 
+   it("is none of a house without them, one that is lifted, and a wall under three metres", () => {
+@@ -175,14 +175,14 @@ describe("the light of the game's own signs and lamps", () => {
+     const power = 5.4 * 0.42 * (0.5 + 0.35 * 1.7);
+     expect(all).toHaveLength(4);
+     expect(all.map((s) => s.x).sort((a, b) => a - b)).toEqual([9.15, 9.15, 10.85, 10.85].map((x) => near(x)));
+-    expect(all[0]).toEqual({ x: expect.any(Number) as number, y: 4, z: near(-0.75), color: orange, power: near(power), reach: 11, n: [0, 0, -1] });
++    expect(all[0]).toEqual({ x: expect.any(Number) as number, y: 4, z: near(-0.75), color: orange, power: near(power), reach: 11, n: [0, 0, -1], by: "own" });
+     expect(all[1]).toEqual({ ...all[0]!, power: near(1.8 * power), reach: 3.2 });
+     expect(propSources({ kind: "neon", size: { x: 0.1, y: 3.4, z: 1 } }, light(1.2, 0), { x: 0, z: 0 }).map((s) => [s.x, s.y])).toEqual([3.15, 3.15, 4.85, 4.85].map((y) => [near(0.75), near(y)]));
+     expect(propSources({ kind: "neon", size: { x: 2.5, y: 2.5, z: 0.1 } }, light(0, -1.2), { x: 0, z: 0 })[0]!.power).toBeCloseTo(5.4 * 0.42 * 1.5, 4);
+   });
+ 
+   it("is of a lamp a street lamp's: 0.9, for 14 m, all round", () => {
+-    expect(propSources({ kind: "lamp" }, light(3, 5), { x: 3, z: 5 })).toEqual([{ x: 3, y: 4, z: 5, color: orange, power: 0.9, reach: 14 }]);
+-    expect(lampSources([{ x: 1, y: 6, z: 2, color: [0.5, 1, 0] }])).toEqual([{ x: 1, y: 6, z: 2, color: [near(0.5 ** 2.2), 1, 0], power: 0.9, reach: 14 }]);
++    expect(propSources({ kind: "lamp" }, light(3, 5), { x: 3, z: 5 })).toEqual([{ x: 3, y: 4, z: 5, color: orange, power: 0.9, reach: 14, by: "lamp" }]);
++    expect(lampSources([{ x: 1, y: 6, z: 2, color: [0.5, 1, 0] }])).toEqual([{ x: 1, y: 6, z: 2, color: [near(0.5 ** 2.2), 1, 0], power: 0.9, reach: 14, by: "lamp" }]);
+   });
+ });
+diff --git a/packages/engine/test/neon-wiring.test.ts b/packages/engine/test/neon-wiring.test.ts
+index 18be0d727..e395e04bb 100644
+--- a/packages/engine/test/neon-wiring.test.ts
++++ b/packages/engine/test/neon-wiring.test.ts
+@@ -8,7 +8,7 @@ import { type CityLook, TODAY_LOOK } from "../src/npr/city-look";
+ import { DISTRICT_PALETTES, districtAt } from "../src/npr/district-palette";
+ import { NIGHT_RIG } from "../src/npr/lighting";
+ import { NEON_FIELD, type NeonField, type NeonSource } from "../src/npr/neon-field";
+-import { NEON_AIR, NEON_AIR_SAMPLER } from "../src/npr/neon-air";
++import { NEON_AIR, NEON_AIR_SAMPLER, NEON_STREET_SAMPLER } from "../src/npr/neon-air";
+ import { NEON, NEON_SAMPLER } from "../src/npr/neon-look";
+ import { ToonMaterials } from "../src/npr/toon-material";
+ import { ToonNeon } from "../src/npr/toon-neon";
+@@ -63,17 +63,21 @@ describe("the light's texture and its uniform", () => {
+     neon.update(0.1, { x: 60, z: -20 }, 0, 1, () => ms++);
+     expect(now().w).toBeCloseTo(100 / 112, 6);
+     neon.update(0.1, { x: 160, z: -20 }, 0, 1, () => ms++);
+-    expect(now().w).toBeCloseTo(12 / 112, 6);
++    expect(now().w).toBeCloseTo(16 / 112, 6);
+     // A game stepped by hand has all of it at once.
+     neon.update(0.01, { x: 560, z: 0 }, 16, Infinity, () => ms++);
+     expect(now()).toEqual({ x: 560, y: 28, z: 0, w: 1 });
+   });
+ 
+-  it("writes for so many milliseconds a frame", () => {
++  it("writes for so many milliseconds a frame, two and a half times as many till the light is up", () => {
+     const { neon, field } = made();
+     let ms = 0;
+     neon.update(0.1, { x: 0, z: 0 }, 0, 5, () => ms++);
+-    expect(field.pending).toBe(256 - 5);
++    expect(field.pending).toBe(256 - 13);
++    neon.update(9, { x: 0, z: 0 }, 0, 1e9, () => ms++);
++    field.give("a", [lamp(8, 8)]);
++    neon.update(0.1, { x: 0, z: 0 }, 0, 5, () => ms++);
++    expect(field.pending).toBe(9 - 2);
+   });
+ 
+   it("takes each block to its place on the graphics card, and leaves the card's settings as they were", () => {
+@@ -115,7 +119,7 @@ describe("the neons in the city's programs", () => {
+       expect(m.get("facade").options.uniforms).toContain("neonAt");
+       for (const [preset, light, mist] of [["mapGround", true, true], ["mapTerrain", true, true], ["dressing", false, true], ["cyberDark", false, false], ["importedProp", false, false]] as const) {
+         const { defines, samplers } = m.get(preset).options;
+-        expect([defines.includes(NEON), samplers.includes(NEON_SAMPLER)], preset).toEqual([light, light]);
++        expect([defines.includes(NEON), samplers.includes(NEON_STREET_SAMPLER)], preset).toEqual([light, light]);
+         expect([defines.includes(NEON_AIR), samplers.includes(NEON_AIR_SAMPLER)], preset).toEqual([mist, mist]);
+       }
+       expect(m.neon.field!.step).toBe(step);
+@@ -221,12 +225,12 @@ describe("the city's lights in the air", () => {
+     expect(beyond()).toBe(open);
+   });
+ 
+-  it("are written for 3 ms a frame, and the player waits for none of it", () => {
++  it("are written for 3 ms a frame, 7.5 till they are up, and the player waits for none of it", () => {
+     let ms = 0;
+     const { city, field } = cityOf(NEONS, () => ms++);
+     city.update(0.016, EYE, false);
+-    expect(field.pending).toBe(256 - 3);
+-    expect(city.waiting).toBe(256 - 3);
++    expect(field.pending).toBe(256 - 8);
++    expect(city.waiting).toBe(256 - 8);
+     expect(city.waitingInReach).toBe(0);
+     city.stepped = true;
+     city.update(0.016, EYE, false);

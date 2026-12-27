@@ -1,3 +1,2 @@
 2114|/home/user/SpinalTap/.claude/worktrees/rece|/tmp/claude-0/s/999399459739/scratchpad/pr-rece2.md
 2115|/home/user/SpinalTap/.claude/worktrees/wsiadanie|/tmp/claude-0/s/999399459739/scratchpad/pr-wsiadanie.md
-2116|/home/user/SpinalTap/.claude/worktrees/oslona|/tmp/claude-0/s/999399459739/scratchpad/pr-oslona-auto.md
