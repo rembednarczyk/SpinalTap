@@ -1,0 +1,227 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v2-pliki-mut.json",
+ "ref": "HEAD",
+ "sha": "700c5ef898ae049f4d4b613f9de915bdf958c66c",
+ "baseline": {
+  "files": 10,
+  "tests": 81,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "biblioteka modeli: zegar własny",
+   "file": "packages/engine/src/renderer/model-library.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/menu-and-garment-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/menu-and-garment-retry.test.ts > the weapon in the menu's preview (G-2130) lost 1 times: it is in her hand after 5 s of the menu's frames, the game's standing still: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/audio-retry.test.ts",
+    "packages/engine/test/vehicle-closeup-retry.test.ts",
+    "packages/engine/test/detail-textures-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/late-manifest.test.ts",
+    "packages/engine/test/preview-warm.test.ts"
+   ],
+   "key": "881f9370382b10b1"
+  },
+  {
+   "name": "tekstura: spóźniona bez wpisu dla nowych materiałów",
+   "file": "packages/engine/src/npr/detail-textures.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 53,
+    "failedFiles": [
+     "packages/engine/test/detail-textures-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/detail-textures-retry.test.ts > a detail texture lost to the connection (G-2130) lost 1 times: grey till its file comes after 5 s, then in every material that samples it: AssertionError: expected null to be 'https://x.pl/gra/detail/detail-walls.…' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/audio-retry.test.ts",
+    "packages/engine/test/vehicle-closeup-retry.test.ts",
+    "packages/engine/test/detail-textures-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/late-manifest.test.ts",
+    "packages/engine/test/preview-warm.test.ts"
+   ],
+   "key": "e21fbec144275b8e"
+  },
+  {
+   "name": "miasto: rekwizyty pytane, choć zestawu nie ma",
+   "file": "packages/engine/src/renderer/city-kit-loader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 75,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/audio-retry.test.ts",
+    "packages/engine/test/vehicle-closeup-retry.test.ts",
+    "packages/engine/test/detail-textures-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/late-manifest.test.ts",
+    "packages/engine/test/preview-warm.test.ts"
+   ],
+   "key": "26091c2ec3b2461c"
+  },
+  {
+   "name": "ubranie: tylko jedno czekanie",
+   "file": "packages/engine/src/renderer/garment-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/menu-and-garment-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/menu-and-garment-retry.test.ts > the skinned garment (G-2130) lost twice: two characters stand in their own cloth, then both wear it, one ask for both: AssertionError: expected [] to deeply equal [ 'c0-jacket-techwear', …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/audio-retry.test.ts",
+    "packages/engine/test/vehicle-closeup-retry.test.ts",
+    "packages/engine/test/detail-textures-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/late-manifest.test.ts",
+    "packages/engine/test/preview-warm.test.ts"
+   ],
+   "key": "c134c44052871579"
+  },
+  {
+   "name": "miasto: ekran nie czeka na pierwsze wczytanie",
+   "file": "packages/engine/src/renderer/city-kit-loader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/city-kit-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/city-kit-retry.test.ts > the city's files lost to the connection (G-2130) a props file lost 1 times: the start goes on without it, and it goes in behind the next loading screen: TypeError: Cannot read properties of null (reading 'models')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/audio-retry.test.ts",
+    "packages/engine/test/vehicle-closeup-retry.test.ts",
+    "packages/engine/test/detail-textures-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/late-manifest.test.ts",
+    "packages/engine/test/preview-warm.test.ts"
+   ],
+   "key": "4e5cb055af50400d"
+  },
+  {
+   "name": "miasto: po zerwaniu bez zwykłych fasad",
+   "file": "packages/engine/src/renderer/city-kit-loader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/city-kit-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/city-kit-retry.test.ts > the city's files lost to the connection (G-2130) the kit lost: plain blocks till the next loading screen, then the kit, its props and the blocks that waited, met before the failure or after: AssertionError: expected [] to deeply equal [ 'bare' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/audio-retry.test.ts",
+    "packages/engine/test/vehicle-closeup-retry.test.ts",
+    "packages/engine/test/detail-textures-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/late-manifest.test.ts",
+    "packages/engine/test/preview-warm.test.ts"
+   ],
+   "key": "b1c39e6cc72291fe"
+  },
+  {
+   "name": "wspólne pobranie: drugi czytelnik bez kopii",
+   "file": "packages/engine/src/renderer/model-bytes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 26,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/model-bytes.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts"
+   ],
+   "key": "aa1049b757ab3014"
+  }
+ ],
+ "stopped": null
+}

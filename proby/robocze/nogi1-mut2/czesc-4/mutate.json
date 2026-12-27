@@ -1,0 +1,475 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "df2578cf23677bf0134eb645fa3d6cf396436ccc",
+ "baseline": {
+  "files": 9,
+  "tests": 264,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "RUN_FULL ×3 (anim)",
+   "file": "packages/engine/src/renderer/character-animation.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/gait-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gait-changes.test.ts > stopped from any gait (G-2070) the torso takes 0.3 s over it, half of it in half the time: AssertionError: expected 0.8167954393707055 to be greater than 10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts"
+   ],
+   "key": "26a14641318e2e14"
+  },
+  {
+   "name": "FADE ×3 (cut)",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 102,
+    "failedFiles": [
+     "packages/engine/test/blow-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/blow-changes.test.ts > a blow begins and ends (G-2071) baton 1: the head and the legs jump neither from a stand, nor stopped for it, nor thrown on the run: AssertionError: the head, 5 to 5 m/s, phase 0, frame 6: expected 0.150912639187862 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts"
+   ],
+   "key": "8c1869300d9de187"
+  },
+  {
+   "name": "STOP_FADE ×3 (cut)",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 102,
+    "failedFiles": [
+     "packages/engine/test/gait-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gait-changes.test.ts > stopped from any gait (G-2070) nothing: no joint jumps, no foot goes into the ground, and the figure stands within half a second: AssertionError: man 0 from 6.6 m/s, phase 9, frame 21: expected 0.15559804821239365 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts"
+   ],
+   "key": "bfb1101a0d6a555b"
+  },
+  {
+   "name": "SHORT_READY ×3 (cut)",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 102,
+    "failedFiles": [
+     "packages/engine/test/blow-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/blow-changes.test.ts > a blow begins and ends (G-2071) baton 1: the head and the legs jump neither from a stand, nor stopped for it, nor thrown on the run: AssertionError: the head, 5 to 0 m/s, phase 30, frame 0: expected 0.1608984300181794 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts"
+   ],
+   "key": "1f604dc9b2cd78fd"
+  },
+  {
+   "name": "WAITS ×3 (cut)",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 102,
+    "failedFiles": [
+     "packages/engine/test/gait-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gait-changes.test.ts > stopped from any gait (G-2070) nothing: no joint jumps, no foot goes into the ground, and the figure stands within half a second: AssertionError: seki 0 from 5 m/s, phase 9, frame 9: expected 0.15491183768115982 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts"
+   ],
+   "key": "995eab3f449a12e7"
+  },
+  {
+   "name": "GAIT ×3 (cut)",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 102,
+    "failedFiles": [
+     "packages/engine/test/gait-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gait-changes.test.ts > what a stop is (G-2070) below 0.9 m/s he stands, and more than 1 m/s at once is no slide to the end of a walk: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts"
+   ],
+   "key": "aceabff63b22b29d"
+  },
+  {
+   "name": "NUDGE ×3 (ground)",
+   "file": "packages/engine/src/renderer/clips/ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 44,
+    "failedFiles": [
+     "packages/engine/test/stop-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/stop-steps.test.ts > a leg that takes a stride (G-2070) foot 0: nearly straight it bends its knee ahead, the more the less it was bent; 3 cm out of line half ahead: AssertionError: expected 71.79544204348242 to be less than 52"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/stop-steps.test.ts"
+   ],
+   "key": "3eed07435599d8c5"
+  },
+  {
+   "name": "EASE_OUT_MOST ×3 (melee)",
+   "file": "packages/engine/src/renderer/clips/melee-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/weapon-stance.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/weapon-stance.test.ts > a weapon's swing in and out (G-2071) gives way over the recovery but its first 0.06 s, 0.2 s at the least and 0.3 at the most: AssertionError: 0.5 s: expected 0.44 to be close to 0.3, received difference is 0.14, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/weapon-stance.test.ts"
+   ],
+   "key": "5da6e857363097eb"
+  },
+  {
+   "name": "LAND_LEAST ×3 (steps)",
+   "file": "packages/engine/src/renderer/clips/stop-steps.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 44,
+    "failedFiles": [
+     "packages/engine/test/stop-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/stop-steps.test.ts > the steps to a stand, foot 0 in the air (G-2070) 0.42 m off, it is down in 0.07 s: at 6 m/s, but no sooner than in 4 frames: AssertionError: expected 0.6777114580144885 to be close to 0.25, received difference is 0.4277114580144885, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/stop-steps.test.ts"
+   ],
+   "key": "7419d5b54fe3908b"
+  },
+  {
+   "name": "HEEL_UP ×3 (steps)",
+   "file": "packages/engine/src/renderer/clips/stop-steps.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 44,
+    "failedFiles": [
+     "packages/engine/test/stop-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/stop-steps.test.ts > the steps to a stand, foot 0 in the air (G-2070) the other, off the ground too, comes down on its toes while the first lands, its ankle 10 cm up; lower than that it stays as it is: AssertionError: expected 0.21999999999999986 to be close to 0.16, received difference is 0.05999999999999986, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/stop-steps.test.ts"
+   ],
+   "key": "e9a48c38594bea3d"
+  },
+  {
+   "name": "OFF_AT ×3 (steps)",
+   "file": "packages/engine/src/renderer/clips/stop-steps.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 44,
+    "failedFiles": [
+     "packages/engine/test/stop-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/stop-steps.test.ts > the steps through into a blow, foot 0 ahead (G-2071) the front foot goes back at once, by 0.56 of the windup; the other sets off at 0.45 of it and is down as the blow lands: AssertionError: expected 1 to be close to +0, received difference is 1, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/stop-steps.test.ts"
+   ],
+   "key": "59454d209807eb82"
+  },
+  {
+   "name": "przejścia nie wiedzą, że postać stoi na nogach",
+   "file": "packages/engine/src/renderer/clips/body-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/gait-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gait-changes.test.ts > stopped from any gait (G-2070) either foot in the air comes down first, the other stays where it is till then: AssertionError: phase 0: expected 0.06021780050069794 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts"
+   ],
+   "key": "edaaf01c67afa974"
+  },
+  {
+   "name": "G-2072 stopy z bronią nie na ziemi",
+   "file": "packages/engine/src/renderer/clips/melee-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/weapon-stance.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/weapon-stance.test.ts > the stance with a weapon (G-2072) blade false: standing, on guard, down on the knee and up again the lower boot is on the ground: AssertionError: man 0, guard 0, frame 60: expected 0.03723193983579498 to be less than 0.015"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/weapon-stance.test.ts"
+   ],
+   "key": "70a0231892125f59"
+  },
+  {
+   "name": "zatrzymanie w ciosie tylko rękami",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 46,
+    "failedFiles": [
+     "packages/engine/test/blow-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/blow-changes.test.ts > stopped or off in the middle of a weapon's swing (G-2071) baton 1: no leg and no head jumps, whenever she stops: AssertionError: the head, 5 to 0 m/s after 1 frames, phase 0, frame 0: expected 0.18361612729493423 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/blow-changes.test.ts"
+   ],
+   "key": "54f207c173ef5973"
+  },
+  {
+   "name": "drugi cios bez kroku",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 46,
+    "failedFiles": [
+     "packages/engine/test/blow-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/blow-changes.test.ts > a blow begins and ends (G-2071) baton 2: the head and the legs jump neither from a stand, nor stopped for it, nor thrown on the run: AssertionError: a leg, 0 to 0 m/s, phase 0, frame 7: expected 0.21611272949966792 to be less than 0.151"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/blow-changes.test.ts"
+   ],
+   "key": "94687946dcac18e2"
+  },
+  {
+   "name": "kroki wchodzą w ziemię",
+   "file": "packages/engine/src/renderer/clips/stop-steps.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 44,
+    "failedFiles": [
+     "packages/engine/test/stop-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/stop-steps.test.ts > the steps to a stand, foot 0 in the air (G-2070) never goes into the ground, should the pose it goes to lie in it: AssertionError: 0.08969314603540393 for 0 : expected 0.08969314603540393 to be less than 0.001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/stop-steps.test.ts"
+   ],
+   "key": "e0a21d8819d15c86"
+  },
+  {
+   "name": "biodra nie wracają z własną pozą",
+   "file": "packages/engine/src/renderer/clips/shown-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 102,
+    "failedFiles": [
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/gait-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/blow-changes.test.ts > a blow begins and ends (G-2071) baton 1: the head and the legs jump neither from a stand, nor stopped for it, nor thrown on the run: AssertionError: the head, 5 to 0 m/s, phase 0, frame 3: expected 0.15087402380224588 to be less than 0.15",
+     "packages/engine/test/gait-changes.test.ts > stopped from any gait (G-2070) nothing: no joint jumps, no foot goes into the ground, and the figure stands within half a second: AssertionError: man 0 from 3.4 m/s, phase 9, frame 0: expected 0.15044586964820938 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts"
+   ],
+   "key": "baa7ddd1ee25b94a"
+  }
+ ],
+ "stopped": null
+}

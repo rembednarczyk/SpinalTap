@@ -1,0 +1,45 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "05a9bd0af456ddc5d5d7ab8ed618691159af7ca3",
+ "baseline": {
+  "files": 9,
+  "tests": 264,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "JOINTS ×3 (cut)",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 9,
+    "tests": 264,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts"
+   ],
+   "key": "22e571ef3eb65585"
+  }
+ ],
+ "stopped": null
+}

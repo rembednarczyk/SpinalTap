@@ -7,7 +7,7 @@ const [nazwa, dist] = process.argv.slice(2);
 const srv = createServer((q, s) => { const p = decodeURIComponent(new URL(q.url, 'http://x').pathname), f = join(dist, p === '/' ? 'index.html' : p); if (!existsSync(f) || !statSync(f).isFile()) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': T[extname(f)] ?? 'application/octet-stream' }); s.end(readFileSync(f)); });
 await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-watchdog', '--js-flags=--expose-gc'] });
-const page = await b.newPage({ viewport: { width: 640, height: 360 } }); page.on('pageerror', (e) => console.log('[blad strony]', e.message));
+const page = await b.newPage({ viewport: { width: 640, height: 360 } }); page.on('crash', () => console.log('[AWARIA STRONY]', new Date().toISOString())); b.on('disconnected', () => console.log('[przegladarka zamknieta]')); page.on('pageerror', (e) => console.log('[blad strony]', e.message));
 const cdp = await page.context().newCDPSession(page);
 const klik = (n) => page.evaluate(async (n) => { for (let k = 0; k < 1500; k++) { const g = [...document.querySelectorAll('button')].find((x) => x.textContent?.trim() === n && !x.disabled); if (g) { g.click(); return; } await new Promise((r) => setTimeout(r, 50)); } throw new Error('brak ' + n); }, n);
 const gra = () => page.waitForFunction(() => window.__seki?.state().screen === 'playing' && window.__seki.modelsLoading() === 0 && window.__seki.citySettled(), null, { timeout: 120000, polling: 200 });

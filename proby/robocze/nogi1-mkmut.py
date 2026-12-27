@@ -21,7 +21,7 @@ def c(f,name,tests,lo=None,hi=None,exp_lo=None,exp_hi=None):
     for k,x,e in ((' ×0,5',lo if lo is not None else v*.5,exp_lo),(' ×3',hi if hi is not None else v*3,exp_hi)):
         m(name+k+' ('+f+')',f,g[0],'const '+name+' = '+fmt(x)+';',tests,e)
 for n in ('RUN_FROM','RUN_FULL','SPRINT_IN','SPRINT_OUT','STANDS'): c('anim',n,gait)
-for n in ('FADE','FASTEST','INTO','STANDS','STOP_FADE','BLOW','READY','SHORT','SHORT_READY','LATE','WOUND','FOLLOW','WAITS','ARMS_FROM','JOINTS','HEAD','GAIT'): c('cut',n,wide, *( (0,3) if n in('HEAD','GAIT') else (12,14) if n=='JOINTS' else (None,None)), **({'exp_lo':'przechodzi','exp_hi':'przechodzi'} if n=='HEAD' else {'exp_lo':'przechodzi'} if n=='WAITS' else {}))
+for n in ('FADE','FASTEST','INTO','STANDS','STOP_FADE','BLOW','READY','SHORT','SHORT_READY','LATE','WOUND','FOLLOW','WAITS','ARMS_FROM','JOINTS','HEAD','GAIT'): c('cut',n,wide, *( (0,3) if n in('HEAD','GAIT') else (12,14) if n=='JOINTS' else (None,None)), **({'exp_lo':'przechodzi','exp_hi':'przechodzi'} if n=='HEAD' else {'exp_lo':'przechodzi'} if n=='WAITS' else {'exp_hi':'przechodzi'} if n=='JOINTS' else {}))
 for n in ('FROM_HERE','GONE','GIVES'): c('death',n,death)
 c('ground','NUDGE',steps)
 for n in ('EASE_IN','EASE_OUT','FOLLOW','EASE_OUT_MOST'): c('melee',n,stance)
@@ -75,6 +75,6 @@ m('słabsze trafienie w zachwianiu nie liczy się','cut',' || (rig.stagger > 0 &
 m('kostki mierzone od złego stawu','shown','[0, 12, [4, 5]]','[0, 12, [2, 3]]',wide)
 m('biodra nie wracają z własną pozą','shown','  rig.body.position.set(rest[0]!, rest[1]!, rest[2]!);\n','',wide)
 m('przejście nie wraca do własnej pozy','cut','      layShown(rig, s.nodes, s.own);\n    }\n','    }\n',wide)
-json.dump({'opis':'Nogi bez przeskoków (G-2070, G-2071, G-2072, G-2074, G-2075): progi z obu stron i miejsca podłączenia. Bez oczekiwanego upadku: HEAD to numer stawu, nie próg (biodra 2 i 3 idą z tułowiem, a HEAD ×0 zmienia jedną z 900 losowych scen); WAITS ×0,5 przesuwa jedną klatkę kroku o najwyżej 42 mm w 25 z 900 losowych scen, zawsze pod granicą 15 cm','testy':wide+death,'mutacje':M},open(R+'docs/mutacje/nogi-bez-przeskokow.json','w'),ensure_ascii=False,indent=1)
+json.dump({'opis':'Nogi bez przeskoków (G-2070, G-2071, G-2072, G-2074, G-2075): progi z obu stron i miejsca podłączenia. Bez oczekiwanego upadku: JOINTS 14 daje tablicę o jedno puste miejsce dłuższą; HEAD to numer stawu, nie próg (biodra 2 i 3 idą z tułowiem, a HEAD ×0 zmienia jedną z 900 losowych scen); WAITS ×0,5 przesuwa jedną klatkę kroku o najwyżej 42 mm w 25 z 900 losowych scen, zawsze pod granicą 15 cm','testy':wide+death,'mutacje':M},open(R+'docs/mutacje/nogi-bez-przeskokow.json','w'),ensure_ascii=False,indent=1)
 open(R+'docs/mutacje/nogi-bez-przeskokow.json','a').write('\n')
 print(len(M))

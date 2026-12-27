@@ -1,0 +1,36 @@
+import { it } from "vitest";
+import { writeFileSync } from "node:fs";
+import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { lanePose } from "../src/world/traffic";
+import { onRoad } from "../src/content/lublin/roads";
+import { localChainsNear } from "../src/content/lublin/chain-pieces";
+it("map", () => {
+  const all: any[] = [];
+  TRAFFIC_ROUTES.forEach((r: any, i) => { for (let s = 0; s < r.length; s += 2) { const p: any = lanePose(r, s, 0); all.push({ i, s, x: p.x, z: p.z, tx: Math.sin(p.yaw), tz: Math.cos(p.yaw) }); } });
+  const cell = new Map<string, any[]>(); const key = (x: number, z: number) => `${Math.floor(x / 10)},${Math.floor(z / 10)}`;
+  for (const q of all) { const k = key(q.x, q.z); (cell.get(k) ?? cell.set(k, []).get(k)!).push(q); }
+  const near = (p: any) => { const o: any[] = []; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) o.push(...(cell.get(key(p.x + a * 10, p.z + b * 10)) ?? [])); return o; };
+  const sum = new Map<string, any>();
+  const out: string[] = [];
+  TRAFFIC_ROUTES.forEach((r: any, i) => {
+    const seg: string[] = []; let run: any = null;
+    for (const p of all.filter((q) => q.i === i)) {
+      const C = -2.92; const q = { x: p.x + p.tz * C, z: p.z - p.tx * C }; const e = { x: p.x + p.tz * (C - 1.12), z: p.z - p.tx * (C - 1.12) };
+      const road = onRoad(e.x, e.z);
+      let v = "?", nm = "";
+      let best = Infinity;
+      for (const c of localChainsNear({ minX: q.x, maxX: q.x, minZ: q.z, maxZ: q.z }, 9)) {
+        const n = c.nearest(q.x, q.z); if (n.d > 9 || n.d >= best) continue; const h = c.at(n.s)!; const dot = h.tx * p.tx + h.tz * p.tz;
+        if (Math.abs(dot) < 0.7) continue; best = n.d; v = c.oneway ? (dot > 0 ? "1" : "X") : "2"; nm = c.name;
+      }
+      const opp = [...new Set(near(p).filter((o) => { if (o.i === i || o.tx * p.tx + o.tz * p.tz > -0.7) return false; const dx = o.x - p.x, dz = o.z - p.z; const f = dx * p.tx + dz * p.tz, l = dx * p.tz - dz * p.tx; return Math.abs(f) < 1.5 && Math.abs(l - C) < 2.42; }).map((o) => o.i))];
+      const lab = `${v}${road ? "r" : "-"}${opp.length ? "!" + opp.join("/") : ""}`;
+      const s = sum.get(r.street + "|" + r.use) ?? { ok: 0, ok_noroad: 0, two: 0, unk: 0, against: 0, conflict: 0, len: 0, r: new Set() }; sum.set(r.street + "|" + r.use, s); s.len += 2; s.r.add(i);
+      if (v === "1") { road ? (s.ok += 2) : (s.ok_noroad += 2); if (opp.length) s.conflict += 2; } else if (v === "2") s.two += 2; else if (v === "X") s.against += 2; else s.unk += 2;
+      if (run && run.lab === lab) run.to = p.s; else { if (run) seg.push(`${run.from}-${run.to}:${run.lab}`); run = { from: p.s, to: p.s, lab }; }
+    }
+    if (run) seg.push(`${run.from}-${run.to}:${run.lab}`);
+    out.push(`${i} ${r.street} ${r.use} len ${r.length.toFixed(0)}: ${seg.join(" ")}`);
+  });
+  writeFileSync("/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/objazd-map.txt", [...sum].map(([k, s]) => `${k} routes ${[...s.r].join("/")} len ${s.len} ok ${s.ok} okNoRoad ${s.ok_noroad} two ${s.two} against ${s.against} unk ${s.unk} CONFLICT ${s.conflict}`).join("\n") + "\n=====\n" + out.join("\n") + "\n");
+}, 600_000);
