@@ -1,6 +1,6 @@
 import { State } from "mistreevous";
 import type { World } from "miniplex";
-import { COVER_POINTS, type CoverPoint, coverPointOf } from "../../content/cover-points";
+import type { CoverPoint } from "../../content/cover-points";
 import type { SimContext } from "../../world/context";
 import { difficultyOf } from "../../world/difficulty";
 import type { CoverTactic, Entity, MeleeState } from "../../world/components";
@@ -13,7 +13,7 @@ import type { GangerBinding, GangerWalk } from "./ganger-walk";
 
 /*
  * Cover, peek, burst (ADR-0089 stage 7a, variant C): a gunner that sees the player looks for a
- * free cover point of the content (`COVER_POINTS`, W-3's by hand) in its weapon's band from her,
+ * free cover point of its world (`WorldStreamer.cover`, W-3's by hand) in its weapon's band from her,
  * one that hides it crouched and gives it her chest standing. There it crouches, stands up for a
  * burst only with an attack token (stage 4), and crouches again for its pause and its reload. It
  * leaves the point when she goes out of its band or round its side. Every choice is drawn from
@@ -117,7 +117,7 @@ export const seekCover = (at: GangerBinding, her: Entity): boolean => {
   const { ctx, self } = at;
   if (!ctx || !self || !self.ai.burst || self.ai.keepOff === undefined || self.combatant?.stats?.melee || novice(self)) return false;
   if (self.ai.tactic?.cover) return holdsCover(self);
-  const near = COVER_POINTS.filter((p) => Math.abs(p.at.y - self.position.y) < 1.5 && flat(p.at, self.position) <= COVER_REACH);
+  const near = ctx.streamer.cover.points.filter((p) => Math.abs(p.at.y - self.position.y) < 1.5 && flat(p.at, self.position) <= COVER_REACH);
   // No point in reach (the city, stage 7a): its fight is stage 4's, its tactic made when it first fires, not here.
   if (near.length === 0) return false;
   const fit = near.filter((p) => p.low && ahead(p, self.position) <= SAME_SIDE && inBand(self, flat(p.at, her.position), 0) && offFacing(p, her.position) <= COVER_ARC);
@@ -149,7 +149,7 @@ const hideTime = (ctx: SimContext): number => (HIDE_MIN + ctx.rng.next() * HIDE_
 export const fightFromCover = (at: GangerBinding, walk: GangerWalk, her: Entity): State => {
   const { ctx, self, timeScale } = at;
   const c = self?.ai.tactic?.cover;
-  const p = c?.point ? coverPointOf(c.point) : undefined;
+  const p = ctx && c?.point ? ctx.streamer.cover.of(c.point) : undefined;
   if (!ctx || !self || !c || !p) {
     if (c) leave(c);
     return State.FAILED;
