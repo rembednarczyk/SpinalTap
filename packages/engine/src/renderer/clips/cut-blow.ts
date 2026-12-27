@@ -251,14 +251,15 @@ export const stopsNow = (rig: CharacterRig, speed: number, feet: number, low: bo
 
 /** A change of speed (m/s) in a frame that is a stop, a start or another gait, not a slide coming to its end. */
 const GAIT = 1;
-/** What the simulation switched since the last frame that the pose may have to go over for: at once, or a little every frame (one cut goes on through that). */
-const switched = (rig: CharacterRig, s: CutState, speed: number, low: boolean): "now" | "on" | null => {
+/** What the simulation switched since the last frame that the pose may have to go over for: at once, or a little every frame (one cut goes on through that), or behind a cover for its legs' sake only (its arms bring up a gun as fast as they do, G-2120). */
+const switched = (rig: CharacterRig, s: CutState, speed: number, low: boolean): "now" | "on" | "legs" | null => {
   // A stagger takes free arms out of the idle's or the kneel's at once too, and at its end gives them back (G-2058); a new one, a shorter one too, starts from upright (G-2074).
   if (rig.stagger > 0 !== s.stagger > 0 || rig.stagger > s.stagger || (rig.stagger > 0 && rig.staggerTotal !== s.total) || Math.abs(speed - s.speed) > GAIT) return "now";
   const sw = rig.swing;
   // One on the way up from behind a cover adds to it, and out of a blow the figure comes back no faster than out of anything else (G-2071).
   const goes = Math.abs(speed - s.speed) > 1e-3 || (rig.stagger > 0 && (low || !!rig.cover)) || (sw !== null && sw.elapsed > sw.windup + FOLLOW);
-  return goes ? "on" : null;
+  // The way in's clip takes a badly wounded man's legs out of his stoop at once (G-2075).
+  return goes ? "on" : rig.cover ? "legs" : null;
 };
 /** Seconds until a blow's pose has all of the figure at the latest, however fast it goes: the last `BLOW` of the windup, or of a short one the last quarter, are the blow's own. */
 export const readyIn = ({ windup }: Swing, quick: boolean): number => (quick ? SHORT_READY * windup : Math.min(READY * windup, Math.max(FADE, windup - BLOW)));
@@ -298,7 +299,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
   const strikes = swings && gait && sw.elapsed < sw.windup + FOLLOW;
   // Crouched and stopped for the blow he is down on his feet at once: half way out of the walk they stood off the ground.
   const squat = begun && low && speed < STANDS && s.speed >= STANDS;
-  if (s.seen && fade !== null && !squat && (turn !== "on" || !s.cut)) {
+  if (s.seen && fade !== null && !squat && (turn === null || turn === "now" || !s.cut)) {
     // Standing, her fists' windup is all the blow's; a longer one leaves no time to go over in either: it does only from a jump, as of a figure whose guard comes up with the blow.
     const short = begun && sw.windup <= SHORT + 1e-6 && !(rig.fists && speed < STANDS);
     const longer = begun && !short && sw.windup <= BLOW + FADE + 1e-6;
@@ -311,7 +312,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
     const hit = low && rig.stagger > 0 !== s.stagger > 0;
     const arms = swings && !gait;
     /** A run's legs go as far in a frame by themselves, and as a blow begins so do its arms. */
-    const strides = (i: number): boolean => (arms ? !isArm(i) : begun && speed >= STANDS && i > HEAD);
+    const strides = (i: number): boolean => (arms ? !isArm(i) : turn === "legs" ? isArm(i) : begun && speed >= STANDS && i > HEAD);
     const jumps = (): boolean => {
       for (let i = 0; i < JOINTS + 2; i++) if (!strides(i) && apart(now!, shown, i) > FASTEST * dt) return true;
       return false;
