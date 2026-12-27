@@ -8,7 +8,7 @@ beforeAll(async () => { setBodyTrial("klip"); await scene.warm(); }, 60_000);
 afterAll(() => scene.stage.scene.getEngine().dispose());
 it("pochylenie", async () => {
   for (const cast of ["seki", "hana", "kurosawa"]) {
-    const d = await scene.dressed(cast);
+    const d = await scene.dressed(cast); if (cast === "seki") (await import("../src/renderer/characters")).setWeaponDrawn(d.rig, false, true);
     const under = (n: any): boolean => n === d.rig.root || (!!n?.parent && under(n.parent));
     const bone = (s: string) => scene.stage.scene.transformNodes.find((n) => under(n) && n.name.endsWith(s))!;
     const [hips, neck, head] = [bone("J_Bip_C_Hips"), bone("J_Bip_C_Neck"), bone("J_Bip_C_Head")];

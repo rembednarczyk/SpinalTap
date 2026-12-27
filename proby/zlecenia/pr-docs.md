@@ -1,7 +1,7 @@
-Porcja rejestru i dokumentacji z 27.12, bez zmian w kodzie.
+Porcja rejestru z 27.12 po #2115, #2117, #2119 i #2120, bez zmian w kodzie.
 
-- ADR-0079: wynik trzeciej klatki w locie (#2113) i tańszej kreski (#2117, jeszcze otwarty), plan odchudzania miasta uzupełniony.
-- Rejestr glitchy: archiwum po #2114 i #2116, nowe wpisy do G-2126, statusy paczek w toku.
+- Archiwum dziesięciu glitchy, nowe wpisy G-2127 i G-2128, statusy prac w toku.
+- G-2118 i G-622: pomiar obrysu skóry w testach modeli.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

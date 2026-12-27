@@ -1,0 +1,217 @@
+diff --git a/packages/engine/src/npr/cloth-dent.ts b/packages/engine/src/npr/cloth-dent.ts
+index 9f27cfe10..b28ec97fd 100644
+--- a/packages/engine/src/npr/cloth-dent.ts
++++ b/packages/engine/src/npr/cloth-dent.ts
+@@ -15,6 +15,14 @@ export const DENT_FLAG = 2;
+ export const DENT_SCALE = 10;
+ /** The cloth beside the arm goes along over so much (m). */
+ const SOFT = 0.04;
++/** ... and so far ahead of it and behind (m): a hand on its way there has some frames to press it in. */
++const BESIDE = 0.08;
++/** How steeply a dent runs out beside the arm: 1 is 45 degrees. */
++const SLOPE = 0.5;
++/** Of the light on a cloth's edge a dent has so much less: pressed in, its sides turn to the eye with the normals of an edge. */
++const EDGE_LESS = 0.7;
++/** The dent (m) that has it all. */
++const EDGE_FROM = 0.01;
+ /** An arm so far through the cloth is not beside it but on the body's other side (m). */
+ const REACH = 0.07;
+ /** The layer under, next to the skin, goes this much further, so that two pressed layers do not meet (m); `MOST_ROOM`: the most a layer over it gives way. */
+@@ -23,9 +31,17 @@ export const MOST_ROOM = 0.07;
+ 
+ const f = (v: number): string => v.toFixed(4);
+ 
+-const DECLARATION = /* glsl */ `
++const VARYING = `
+ #if NUM_BONE_INFLUENCERS>0
+ #ifndef BAKED_VERTEX_ANIMATION_TEXTURE
++varying float vDent;
++#define DENTED
++#endif
++#endif
++`;
++
++const DECLARATION = /* glsl */ `${VARYING}
++#ifdef DENTED
+ mat4 dentRows(int i) {
+ #ifdef BONETEXTURE
+   return readMatrixFromRawSampler(boneSampler, boneTextureInfo.x * 0.25 - 3.0 + float(i));
+@@ -38,9 +54,9 @@ float dentUnder(vec3 p, vec3 inward, vec3 a, vec3 b, float r) {
+   vec3 w = p - a - ab * clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
+   float u = dot(w, inward);
+   float l = length(w - u * inward);
+-  float e = (l < r ? sqrt(r * r - l * l) : r - l) - u;
++  float e = (l < r ? sqrt(r * r - l * l) : (r - l) * ${f(SLOPE)}) - u;
+   float h = max(${f(SOFT)} - abs(e), 0.0) / ${f(SOFT)};
+-  return (max(e, 0.0) + h * h * ${f(SOFT / 4)}) * (1.0 - smoothstep(0.0, ${f(SOFT)}, l - r)) * step(-r - ${f(REACH)}, u);
++  return (max(e, 0.0) + h * h * ${f(SOFT / 4)}) * (1.0 - smoothstep(0.0, ${f(BESIDE)}, l - r)) * step(-r - ${f(REACH)}, u);
+ }
+ vec3 dentOf(vec3 p, float room) {
+   mat4 l = dentRows(0);
+@@ -52,14 +68,16 @@ vec3 dentOf(vec3 p, float room) {
+   float d = max(dentUnder(p, inward, l[0].xyz, l[1].xyz, l[0].w), dentUnder(p, inward, l[1].xyz, l[2].xyz, l[1].w));
+   d = max(d, max(dentUnder(p, inward, r[0].xyz, r[1].xyz, r[0].w), dentUnder(p, inward, r[1].xyz, r[2].xyz, r[1].w)));
+   d += min(d, ${f(UNDER)}) * (1.0 - room / ${f(MOST_ROOM)});
+-  return inward * min(d, room) * strength;
++  d = min(d, room) * strength;
++  vDent = smoothstep(0.0, ${f(EDGE_FROM)}, d);
++  return inward * d;
+ }
+ #endif
+-#endif
+ `;
+ 
+ const LAST = "finalWorld=finalWorld*influence;";
+ const VERTEX = `
++vDent = 0.0;
+ if (influence[3][3] > ${f(DENT_FLAG - 0.5)}) {
+   float dentRoom = (influence[3][3] - ${f(DENT_FLAG)}) / ${f(DENT_SCALE)};
+   influence /= influence[3][3];
+@@ -67,11 +85,24 @@ if (influence[3][3] > ${f(DENT_FLAG - 0.5)}) {
+ }
+ ${LAST}`;
+ 
++const EDGE = "* rimStrength *";
++/** The toon shader's fragment, a dent's edges with less of the light on edges (`letClothGive` before it). */
++export const dentedFragment = (source: string): string => {
++  if (!gives) return source;
++  if (!source.includes(EDGE)) throw new Error("the toon shader's edge light is not the one the dent is written for");
++  return source
++    .replace("precision highp float;", `precision highp float;${VARYING}`)
++    .replace(EDGE, `* rimStrength * dentEdge *`)
++    .replace("void main(void) {", `void main(void) {\n  float dentEdge = 1.0;\n#ifdef DENTED\n  dentEdge -= ${f(EDGE_LESS)} * vDent;\n#endif`);
++};
++
++let gives = false;
+ /** Writes the dent into the skinning of every shader compiled from now on. */
+ export const letClothGive = (): void => {
+   const parts = ShaderStore.IncludesShadersStore;
+   const [declaration, vertex] = [parts["bonesDeclaration"], parts["bonesVertex"]];
+   if (!declaration || !vertex?.includes(LAST)) throw new Error("the engine's skinning is not the one the dent is written for");
++  gives = true;
+   if (declaration.includes("dentRows")) return;
+   parts["bonesDeclaration"] = declaration + DECLARATION;
+   parts["bonesVertex"] = vertex.replace(LAST, VERTEX);
+diff --git a/packages/engine/src/npr/toon-material-factory.ts b/packages/engine/src/npr/toon-material-factory.ts
+index eac0d5aaa..a40053de0 100644
+--- a/packages/engine/src/npr/toon-material-factory.ts
++++ b/packages/engine/src/npr/toon-material-factory.ts
+@@ -1,6 +1,7 @@
+ import { type BaseTexture, BindBonesParameters, Color3, type Scene, ShaderMaterial, type Texture } from "../babylon";
+ import type { ToonPreset } from "./presets";
+ import { ditherOf } from "./body-dither";
++import { dentedFragment } from "./cloth-dent";
+ import { CUT_EDGE } from "./cut-outs";
+ import type { DetailBinding } from "./detail-textures";
+ import { DUSK } from "./dusk-look";
+@@ -101,7 +102,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
+   const m = new ShaderMaterial(
+     `toon-${name}`,
+     scene,
+-    { vertexSource: TOON_VERTEX, fragmentSource: TOON_FRAGMENT },
++    { vertexSource: TOON_VERTEX, fragmentSource: dentedFragment(TOON_FRAGMENT) },
+     {
+       attributes: texture ? ["position", "normal", "uv"] : p.city ? ["position", "normal", "uv", "uv2", ...(p.water ? ["uv3"] : [])] : ["position", "normal"],
+       uniforms: [...UNIFORMS],
+diff --git a/packages/engine/src/renderer/clips/upper-clips.ts b/packages/engine/src/renderer/clips/upper-clips.ts
+index e570e9738..65d628bad 100644
+--- a/packages/engine/src/renderer/clips/upper-clips.ts
++++ b/packages/engine/src/renderer/clips/upper-clips.ts
+@@ -34,6 +34,10 @@ const UPPERS = new Map<LegClip, BodyClip>([
+ const EASE = 4;
+ /** Past the run clip's pace the procedural body leans on into the sprint; so much of its lean the clip's own takes back. */
+ const SPRINT_LEAN = 0.5;
++/** A woman's back by the run's clip stands straighter on the game's figures than on the clip's own: so much further on (radians). */
++const RUN_ON = (5 * Math.PI) / 180;
++/** The lean a figure adds to its clip's, `run` of the way into the run. */
++export const leanOn = (rig: CharacterRig, run: number, less = 0): Quaternion => Quaternion.RotationAxis(Vector3.Right(), (rig.masculine ? 0 : RUN_ON * run) - less);
+ 
+ /** The chest in the body's frame and the arms' directions in the chest's, as `BodyClip.arms`. */
+ export interface Upper {
+@@ -92,7 +96,7 @@ export const poseUpper = (rig: CharacterRig, speed: number, moving: number, dt:
+   const to = clipShare(rig, speed) * Math.min(1, moving) * armsFree(rig) * (1 - limpOf(rig.hurt ?? 0)) * f.share;
+   s.w = follow(s.w, to, dt * EASE);
+   const w = smooth(s.w);
+-  const lean = Quaternion.RotationAxis(Vector3.Right(), -SPRINT_LEAN * Math.max(0, rig.body.rotation.x - rig.stoop));
++  const lean = leanOn(rig, s.run, SPRINT_LEAN * Math.max(0, rig.body.rotation.x - rig.stoop));
+   Quaternion.SlerpToRef(Quaternion.Identity(), lean.multiply(f.chest), w, chest.rotationQuaternion!);
+   if (w <= 0 || f.share <= 0 || rig.dying !== null) return;
+   const out = upper.out.walk + (upper.out.run - upper.out.walk) * s.run;
+diff --git a/packages/engine/src/renderer/upper-fit.ts b/packages/engine/src/renderer/upper-fit.ts
+index ee5a34c3d..4d3aded59 100644
+--- a/packages/engine/src/renderer/upper-fit.ts
++++ b/packages/engine/src/renderer/upper-fit.ts
+@@ -1,4 +1,4 @@
+-import { type AbstractMesh, Quaternion, TransformNode, Vector3 } from "../babylon";
++import { type AbstractMesh, type Mesh, Quaternion, TransformNode, Vector3 } from "../babylon";
+ import { outBy } from "./arm-out";
+ import { readArmsOut } from "./arm-room";
+ import { away, distanceNow, readBody } from "./body-now";
+@@ -7,10 +7,11 @@ import type { CharacterRig } from "./character-rig";
+ import { LEG_CLIPS } from "./clips/leg-clips.generated";
+ import { poseLeg, sampleLegs } from "./clips/leg-pose";
+ import { armTurns, rotationOf } from "./clips/pose-lay";
+-import { sampleUpper, upperShown } from "./clips/upper-clips";
++import { leanOn, sampleUpper, upperShown } from "./clips/upper-clips";
+ import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
+ import { type HumanoidRetarget, armBoneOf, isHeadBone } from "./model-rig";
+ import { toonSourceOf } from "./model-library";
++import { hideSkinUnder } from "./skin-under";
+ import { DentRows, foreThick, readClothRoom } from "./cloth-room";
+ import type { DentArm, UpperFit } from "./upper-rig";
+ 
+@@ -111,10 +112,11 @@ const fitOf = (rig: CharacterRig, room: BodyRoom, spine: UpperFit["spine"], gait
+     poseLeg(rig.legR, rig.kneeR, j, 12, 1, IDENTITY, 1);
+     const now = nowOf(rig, room, spine);
+     const f = sampleUpper(mix, i / PHASES);
++    const chest = leanOn(rig, gait === "run" ? 1 : 0).multiply(f.chest);
+     for (const side of [0, 1] as const) {
+       const t = armTurns(f.arms, side * 9);
+       const heldOut = (): Quaternion => Quaternion.RotationAxis(Vector3.Forward(), outBy(side, out)).multiply(t.upper);
+-      while (out < MOST && lackOf(now, side, f.chest, heldOut(), t.lower, t.hand, GAP).turn > 0) out += STEP;
++      while (out < MOST && lackOf(now, side, chest, heldOut(), t.lower, t.hand, GAP).turn > 0) out += STEP;
+     }
+   }
+   joints.forEach((n, i) => (n.rotationQuaternion ? n.rotationQuaternion.copyFrom(was[i]!) : n.rotation.copyFrom(was[i]!.toEulerAngles())));
+@@ -128,13 +130,20 @@ export const giveChest = (rig: CharacterRig): void => {
+   rig.chest.rotationQuaternion = Quaternion.Identity();
+ };
+ 
++/** The bodies read, by their file's own skin. */
++const bodies = new WeakMap<object, BodyRoom>();
++
+ /** Reads the body of the model just put on and holds its arms out for it; takes the chest back where the file has no body to read. */
+ export const fitUpper = (rig: CharacterRig, meshes: readonly AbstractMesh[], retarget: HumanoidRetarget, gives: boolean): void => {
+   const skin = meshes.filter((m) => toonSourceOf(m)?.source.part === "skin");
+-  const bare = readArmsOut(skin, { armBoneOf, isHeadBone }, true)?.room;
++  // Read before any of the skin is left out.
++  const file = (skin[0] as Mesh | undefined)?.geometry ?? skin;
++  const bare = bodies.get(file) ?? readArmsOut(skin, { armBoneOf, isHeadBone }, true)?.room;
+   if (!bare || !retarget.spine || !rig.reach) return;
+   const { spine } = retarget;
++  bodies.set(file, bare);
+   if (gives) readClothRoom(meshes);
++  hideSkinUnder(meshes);
+   rig.upper = { bare, spine, ...(gives ? { cloth: { rows: new DentRows(meshes), fore: foreThick(meshes) } } : {}), out: { walk: fitOf(rig, bare, spine, "walk"), run: fitOf(rig, bare, spine, "run") } };
+ };
+ 
+@@ -168,8 +177,8 @@ export const keepOffBody = (rig: CharacterRig, dt: number): void => {
+   }
+ };
+ 
+-/** Half as thick as the palm is wide, about; and how far down the hand and off its line to the palm's side its middle ends (its lengths, m). */
+-const PALM = { thick: 0.03, down: 0.75, in: 0.012 } as const;
++/** Half as thick as the palm is wide, about; and how far down the hand and off its line to the palm's side its middle ends (its lengths, m), and on along the fingers (m). */
++const PALM = { thick: 0.03, down: 0.75, fingers: 0.03, in: 0.012 } as const;
+ const arms = [new Float32Array(9), new Float32Array(9)] as const;
+ /** The clothes give way to the arms of a gait's clip as they are now; `toBody`: the model's space to the rig body's (`HumanoidRetarget`). */
+ export const pressCloth = (rig: CharacterRig, retarget: HumanoidRetarget): void => {
+@@ -184,7 +193,7 @@ export const pressCloth = (rig: CharacterRig, retarget: HumanoidRetarget): void
+       const joints = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
+       const [own, bent, end] = joints.map(rotationOf) as [Quaternion, Quaternion, Quaternion];
+       placeArm({ rig, room, spine, size, hipY: 0 }, side, rig.chest!.rotationQuaternion!, own, bent, end);
+-      p.set(side === 0 ? PALM.in : -PALM.in, -PALM.down * room.arm.hand, 0).applyRotationQuaternionInPlace(held).addInPlace(wrist);
++      p.set(side === 0 ? PALM.in : -PALM.in, -PALM.down * room.arm.hand - PALM.fingers, 0).applyRotationQuaternionInPlace(held).addInPlace(wrist);
+       [elbow, wrist, p].forEach((at, i) => retarget.toModel(at.addInPlace(middle.scale(size)), at).toArray(arms[side], i * 3));
+     }
+   const arm = (side: 0 | 1): DentArm => ({ points: arms[side], fore: cloth.fore, hand: PALM.thick });
