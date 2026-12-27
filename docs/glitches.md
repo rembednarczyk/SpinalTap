@@ -6148,18 +6148,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: engine
 
-### G-2136 Patrol ruchu uderza na łuku w zaparkowany radiowóz
-- Ważność: S4 · Zasięg: łuk Grafa, radiowóz zaparkowany na wezwaniu
-- Opis: Zderzenie 10,5 kJ: roomBeforePlayerCars czyta pas po stycznej, więc na łuku ruch hamuje za późno. Znalezisko z G-1805.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: sim
-
-### G-2137 Radiowóz bez przeszkody zahacza o mury na 3 Maja i zjeżdża z jezdni na końcu Prusa
-- Ważność: S3 · Zasięg: trasa 25 (S 130-250), trasa 106 (S 590)
-- Opis: Sonda kontroli G-1802: uderzenia do 77 kJ na 3 Maja i 2 s środkiem poza jezdnią na Prusa. Droga sondy szła po pasie ruchu co 2 m, więc najpierw potwierdzić na drogach wyznaczanych przez grę.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: sim
-
 ### G-2142 Próbny płaszcz: kreska w kucaniu, koszt i wrażliwość pół na chwilę startu, do zamknięcia przed wejściem do gry
 - Ważność: S3 · Zasięg: postacie w płaszczu (Kurosawa, Ume, część mieszkańców), dopiero po ich wejściu do gry
 - Opis: Płaszcz (ADR-0132 E3f, PR #2130) zamknięty jako narzędzie na zlecenie użytkownika z 27.12. Zostaje: (1) czarna kreska przy pasie w kucaniu u kobiety, ponad 1 cm w 20 z 84 klatek, do 2,5 cm; (2) koszt 0,50-0,87 ms na płaszcz i 18-27 ms raz przy przyjściu postaci, cel 0,5 ms; (3) przesunięcie startu o jedną klatkę 1/60 s zmienia położenie pół do 561 mm w szybkim zwrocie; kroki spoza 1/30 s do 73 mm; (4) packages/engine/src/renderer/sheet-net.ts advance(): opór liczy się z nowego kroku zamiast poprzedniego (skutek ok. 0,1 mm); (5) sheet-chains.ts show(): zanik światła w zagięciu bez testu. Obraz i koszt pokazać użytkownikowi przed wejściem do gry.

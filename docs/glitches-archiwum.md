@@ -2,6 +2,18 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2137 Radiowóz bez przeszkody zahacza o mury na 3 Maja i zjeżdża z jezdni na końcu Prusa
+- Ważność: S3 · Zasięg: trasa 25 (S 130-250), trasa 106 (S 590)
+- Opis: Sonda kontroli G-1802: uderzenia do 77 kJ na 3 Maja i 2 s środkiem poza jezdnią na Prusa. Droga sondy szła po pasie ruchu co 2 m, więc najpierw potwierdzić na drogach wyznaczanych przez grę.
+- Status: naprawione (27.12, 2139 scalony); wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: sim
+
+### G-2136 Patrol ruchu uderza na łuku w zaparkowany radiowóz
+- Ważność: S4 · Zasięg: łuk Grafa, radiowóz zaparkowany na wezwaniu
+- Opis: Zderzenie 10,5 kJ: roomBeforePlayerCars czyta pas po stycznej, więc na łuku ruch hamuje za późno. Znalezisko z G-1805.
+- Status: naprawione (27.12, 2139 scalony); wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: sim
+
 ### G-2139 vehicle-fleet: rebuild buduje bufory aut drugi raz po wczytaniu plików rekwizytów (ok. 0,75 s przy starcie)
 - Ważność: S4 · Zasięg: start gry
 - Opis: Znalezisko poprawki G-2132 (raport autora, niesprawdzone przez kontrolę): VehicleFleet.rebuild w packages/engine/src/renderer liczy bufory aut od nowa po plikach rekwizytów miasta, choć część aut się nie zmieniła; pomiar w Chromium ze SwiftShaderem.
