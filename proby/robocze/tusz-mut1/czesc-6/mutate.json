@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "7409213d9a60b658f822ede6ee4b6bb6f7cd67d8",
+ "baseline": {
+  "files": 1,
+  "tests": 6,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "rozmycie: bez rogu a",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur gives each pixel what the whole blur gives, on even and odd pictures and at their edges: AssertionError: 19, 5 of 24x14: expected +0 to be 0.057751965845360395 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "3b824d5e3c567379"
+  },
+  {
+   "name": "rozmycie: próbka z filtrem",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur gives each pixel what the whole blur gives, on even and odd pictures and at their edges: AssertionError: 0, 0 of 24x14: expected 0.002439273778103085 to be 0.00279001469777496 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "d1f3f1f904777bf3"
+  },
+  {
+   "name": "kreska: zasięg ×0,5",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > today's line looks round the pixel up to the fade-out distance and not from it on, and paints the same: AssertionError: 36 m, edge, undefined: expected 0.8 to be close to 0.09896000000000005, received difference is 0.70104, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "0b0da64f6c0af984"
+  },
+  {
+   "name": "stopień cienia: udziały w złej kolejności",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > today's line weighs the shade by the depths only where one of the four corners reaches the hard step: AssertionError: 5 m, edge, 0.3,0.1,0.1,0.1: expected 0.09896000000000005 to be close to 0.0688560734024452, received difference is 0.030103926597554842, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "a830ec6633f07f63"
+  }
+ ],
+ "stopped": null
+}
