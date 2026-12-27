@@ -5,7 +5,7 @@ T='packages/engine/test/'
 t=lambda *n:[T+x+'.test.ts' for x in n]
 gait=t('gait-changes'); blow=t('blow-changes'); steps=t('stop-steps'); death=t('death-from-here'); again=t('struck-again'); stance=t('weapon-stance')
 wide=t('gait-changes','blow-changes','struck-again','stop-cast','stop-steps','blow-cut','npc-blows','stance-changes','weapon-stance')
-F={'anim':D+'character-animation.ts','deaths':D+'character-deaths.ts','body':D+'clips/body-pose.ts','cut':D+'clips/cut-blow.ts','death':D+'clips/death-clips.ts','ground':D+'clips/ground.ts','melee':D+'clips/melee-clips.ts','steps':D+'clips/stop-steps.ts'}
+F={'anim':D+'character-animation.ts','deaths':D+'character-deaths.ts','body':D+'clips/body-pose.ts','cut':D+'clips/cut-blow.ts','death':D+'clips/death-clips.ts','ground':D+'clips/ground.ts','melee':D+'clips/melee-clips.ts','steps':D+'clips/stop-steps.ts','shown':D+'clips/shown-pose.ts','fists':D+'clips/fist-clips.ts'}
 M=[]
 def m(name,f,a,b,tests,exp=None):
     src=open(R+F[f]).read()
@@ -21,7 +21,7 @@ def c(f,name,tests,lo=None,hi=None,exp_lo=None,exp_hi=None):
     for k,x,e in ((' ×0,5',lo if lo is not None else v*.5,exp_lo),(' ×3',hi if hi is not None else v*3,exp_hi)):
         m(name+k+' ('+f+')',f,g[0],'const '+name+' = '+fmt(x)+';',tests,e)
 for n in ('RUN_FROM','RUN_FULL','SPRINT_IN','SPRINT_OUT','STANDS'): c('anim',n,gait)
-for n in ('FADE','FASTEST','INTO','STANDS','STOP_FADE','BLOW','READY','SHORT','SHORT_READY','LATE','WOUND','FOLLOW','WAITS','ARMS_FROM','HEAD','GAIT'): c('cut',n,wide, *( (0,3) if n in('HEAD','GAIT') else (None,None)))
+for n in ('FADE','FASTEST','INTO','STANDS','STOP_FADE','BLOW','READY','SHORT','SHORT_READY','LATE','WOUND','FOLLOW','WAITS','ARMS_FROM','JOINTS','HEAD','GAIT'): c('cut',n,wide, *( (0,3) if n in('HEAD','GAIT') else (12,14) if n=='JOINTS' else (None,None)), **({'exp_lo':'przechodzi','exp_hi':'przechodzi'} if n=='HEAD' else {'exp_lo':'przechodzi'} if n=='WAITS' else {}))
 for n in ('FROM_HERE','GONE','GIVES'): c('death',n,death)
 c('ground','NUDGE',steps)
 for n in ('EASE_IN','EASE_OUT','FOLLOW','EASE_OUT_MOST'): c('melee',n,stance)
@@ -67,9 +67,14 @@ m('pierwsza ląduje stopa z ziemi','steps','(from[0].y > from[1].y ? 0 : 1)','(f
 m('stopa jedzie z postacią','steps','    return from[side].subtract(gone','    return from[side].subtract(gone.scaleInPlace(0)',steps)
 m('kroki bez granicy na klatkę','steps','Math.min(1, most / Math.max(1e-6, by.length()))','1',steps)
 m('kroki wchodzą w ziemię','steps','  rig.body.position.y += Math.max(0, footUnder(rig));\n','',steps)
-m('szeroki krok nie obniża bioder','steps','  for (let i = 0; i < 3; i++) rig.body.position.y -= Math.max(0, tooHigh(rig, 0, at[0], long), tooHigh(rig, 1, at[1], long));\n','',steps)
+m('szeroki krok nie obniża bioder','steps','    rig.body.position.y -= down;\n','',steps)
 m('kroki są u celu od razu','steps','there: (t) => left(t) <= 0 && ','there: (t) => left(t) <= 0 || ',steps)
-m('kolano nie idzie z nogą','ground','const knee0 = stride > 0 ? ','const knee0 = stride > 9 ? ',steps+gait)
-json.dump({'opis':'Nogi bez przeskoków (G-2070, G-2071, G-2072, G-2074, G-2075): progi z obu stron i miejsca podłączenia','testy':wide+death,'mutacje':M},open(R+'docs/mutacje/nogi-bez-przeskokow.json','w'),ensure_ascii=False,indent=1)
+m('kolano nie idzie z nogą','ground','const from = stride > 0 ? ','const from = stride > 9 ? ',steps+gait)
+c('shown','SHIN',wide)
+m('słabsze trafienie w zachwianiu nie liczy się','cut',' || (rig.stagger > 0 && rig.staggerTotal !== s.total)','',again)
+m('kostki mierzone od złego stawu','shown','[0, 12, [4, 5]]','[0, 12, [2, 3]]',wide)
+m('biodra nie wracają z własną pozą','shown','  rig.body.position.set(rest[0]!, rest[1]!, rest[2]!);\n','',wide)
+m('przejście nie wraca do własnej pozy','cut','      layShown(rig, s.nodes, s.own);\n    }\n','    }\n',wide)
+json.dump({'opis':'Nogi bez przeskoków (G-2070, G-2071, G-2072, G-2074, G-2075): progi z obu stron i miejsca podłączenia. Bez oczekiwanego upadku: HEAD to numer stawu, nie próg (biodra 2 i 3 idą z tułowiem, a HEAD ×0 zmienia jedną z 900 losowych scen); WAITS ×0,5 przesuwa jedną klatkę kroku o najwyżej 42 mm w 25 z 900 losowych scen, zawsze pod granicą 15 cm','testy':wide+death,'mutacje':M},open(R+'docs/mutacje/nogi-bez-przeskokow.json','w'),ensure_ascii=False,indent=1)
 open(R+'docs/mutacje/nogi-bez-przeskokow.json','a').write('\n')
 print(len(M))

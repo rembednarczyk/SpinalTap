@@ -1,0 +1,79 @@
+{
+ "spec": "../mut2.json",
+ "ref": "HEAD",
+ "sha": "ddfe163d90f47f6bc07a179d2192946bbd21a7e4",
+ "baseline": {
+  "files": 12,
+  "tests": 105,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "renderer bez props",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 105,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 56,
+   "tests": [
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/lane-wiring.test.ts",
+    "packages/engine/test/map-city-slice.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/renderer-title-revive.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/frame-focus.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/city-work.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/tiles-render-session.test.ts",
+    "packages/app/test/metro-load-session.test.ts"
+   ],
+   "key": "1759c020540bd02c"
+  },
+  {
+   "name": "renderer nie podaje tempa",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 105,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 60,
+   "tests": [
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/lane-wiring.test.ts",
+    "packages/engine/test/map-city-slice.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/renderer-title-revive.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/frame-focus.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/city-work.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/tiles-render-session.test.ts",
+    "packages/app/test/metro-load-session.test.ts"
+   ],
+   "key": "cfa526274a965785"
+  }
+ ],
+ "stopped": null
+}
