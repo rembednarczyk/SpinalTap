@@ -1,7 +1,7 @@
 import { type EntityId, PATROL_SIGHT, bodySpec } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext } from "../world/context";
-import { CHASE_CHORD, type Obstacle, STOP_GAP, gapAhead, goRound, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
+import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, gapAhead, goRound, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { oneCall, rowPlace } from "../world/police-row";
 import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/police-crew";
 import { deserted } from "../world/police-seats";
@@ -120,7 +120,8 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
   const near = obstacles(ctx, u.id);
   const most = goRound(u, car, u.path, u.along, near, dt);
   // In the line it stops at its place: `pursue` stops `STOP_GAP` short of the gap it is given (Gipps).
-  const gap = Math.min(gapAhead(car, u.path, u.along, near, u.aside), line - u.along + STOP_GAP);
+  const short = PLACE_SHORT + BRAKE_LAG * Math.max(0, forwardSpeed(car));
+  const gap = Math.min(gapAhead(car, u.path, u.along, near, u.aside, BRAKE_LAG), line - u.along + STOP_GAP - short);
   // On Tessen's hunt after her at the wheel, out of its crew's range of sight, it cuts the lane's corners as its pursuit
   // steers to close in on her car (G-1588); within it, and on a call, it keeps to them (the column of stage 6c; a call's
   // junctions it takes on the carriageway).
