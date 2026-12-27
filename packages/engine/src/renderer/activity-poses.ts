@@ -4,15 +4,16 @@ import type { ActivityId } from "@seki/core";
  * Poses and loops of the activities (ADR-0040), as pure functions of the activity and the time
  * spent in it. Joint angles follow the procedural rig (character-animation.ts): arms and legs
  * hang along -Y, a negative X turn swings them forward, an elbow's negative X folds the forearm
- * forward and up, a knee's positive X folds the shin back; a left arm's negative Z opens it
- * outwards, a right arm's positive one (G-2011). Imported models (VRoid and others) follow through the retarget.
+ * forward and up, a knee's positive X folds the shin back; an arm's `Out` opens it away from the
+ * body, the left's as the right's. Imported models (VRoid and others) follow through the retarget.
  */
 export interface ActivityJoints {
   armLX: number;
-  armLZ: number;
+  /** Out from the body by this much (radians), in across it when negative; the right arm's alike (`outBy`). */
+  armLOut: number;
   elbowL: number;
   armRX: number;
-  armRZ: number;
+  armROut: number;
   elbowR: number;
   legLX: number;
   legRX: number;
@@ -43,10 +44,10 @@ export const ACTIVITY_BLEND_SECONDS = 0.3;
 /** Standing, the arms at the sides, clear of the hips; a dressed model's lean out as far as its clothes ask (`applyActivityPose`). */
 export const REST: ActivityJoints = {
   armLX: 0,
-  armLZ: -0.1,
+  armLOut: 0.1,
   elbowL: -0.18,
   armRX: 0,
-  armRZ: 0.1,
+  armROut: 0.1,
   elbowR: -0.18,
   legLX: 0,
   legRX: 0,
@@ -93,10 +94,10 @@ const POSES: Readonly<Record<ActivityId, PoseFn>> = {
     const up = smokeDrag(t);
     return {
       armRX: -0.25 - 0.3 * up,
-      armRZ: 0.12 + 0.22 * up,
+      armROut: 0.12 + 0.22 * up,
       elbowR: -1.0 - 1.35 * up,
       armLX: -0.2,
-      armLZ: -0.25,
+      armLOut: 0.25,
       elbowL: -1.35,
       legLX: 0.05,
       legRX: -0.08,
@@ -108,10 +109,10 @@ const POSES: Readonly<Record<ActivityId, PoseFn>> = {
   },
   phone: (t) => ({
     armRX: -0.3,
-    armRZ: -0.5,
+    armROut: 0.3,
     elbowR: -2.5,
-    armLX: 0.1,
-    armLZ: 0.45,
+    armLX: -0.45,
+    armLOut: 0.12,
     elbowL: -1.2,
     headZ: 0.15,
     headX: 0.05 * Math.sin(t * 2.3),
@@ -119,10 +120,10 @@ const POSES: Readonly<Record<ActivityId, PoseFn>> = {
   }),
   lean: (t) => ({
     armLX: -0.45,
-    armLZ: -0.45,
+    armLOut: 0.45,
     elbowL: -1.75,
     armRX: -0.45,
-    armRZ: 0.45,
+    armROut: 0.45,
     elbowR: -1.75,
     legLX: 0.14,
     legRX: -0.06,
@@ -134,10 +135,10 @@ const POSES: Readonly<Record<ActivityId, PoseFn>> = {
   sit: (t) => ({
     ...SEATED,
     armLX: -0.6,
-    armLZ: 0.08,
+    armLOut: -0.08,
     elbowL: -0.6,
     armRX: -0.6,
-    armRZ: -0.08,
+    armROut: -0.08,
     elbowR: -0.6,
     lean: -0.05,
     headY: 0.2 * Math.sin(t * 0.25),
@@ -146,10 +147,10 @@ const POSES: Readonly<Record<ActivityId, PoseFn>> = {
     const up = pulse(t, 3, 0.35, 0.3);
     return {
       armLX: -0.5,
-      armLZ: -0.15,
+      armLOut: 0.15,
       elbowL: -1.45,
       armRX: -0.45 - 0.2 * up,
-      armRZ: 0.2,
+      armROut: 0.2,
       elbowR: -1.3 - 0.9 * up,
       headX: 0.25 - 0.15 * up,
     };
@@ -158,11 +159,11 @@ const POSES: Readonly<Record<ActivityId, PoseFn>> = {
     const up = pulse(t, 5, 0.45, 0.6);
     return {
       armRX: -0.3 - 0.25 * up,
-      armRZ: 0.15 + 0.2 * up,
+      armROut: 0.15 + 0.2 * up,
       elbowR: -1.2 - 1.15 * up,
-      armLX: 0.05,
-      armLZ: 0.35,
-      elbowL: -0.9,
+      armLX: -0.1,
+      armLOut: 0.12,
+      elbowL: -0.35,
       headX: -0.25 * up,
       legRX: -0.06,
       kneeR: 0.18,
@@ -170,10 +171,10 @@ const POSES: Readonly<Record<ActivityId, PoseFn>> = {
   },
   cook: (t) => ({
     armLX: -0.55,
-    armLZ: -0.1,
+    armLOut: 0.1,
     elbowL: -0.9 + 0.15 * Math.sin(t * 5),
     armRX: -0.6 + 0.08 * Math.sin(t * 4),
-    armRZ: 0.15 + 0.12 * Math.cos(t * 4),
+    armROut: 0.15 + 0.12 * Math.cos(t * 4),
     elbowR: -0.95,
     lean: 0.15,
     headX: 0.35,
@@ -183,10 +184,10 @@ const POSES: Readonly<Record<ActivityId, PoseFn>> = {
     const s = Math.sin(t * 2.4);
     return {
       armLX: -0.6 + 0.12 * s,
-      armLZ: -0.35,
+      armLOut: 0.35,
       elbowL: -0.9,
-      armRX: -0.25 - 0.12 * s,
-      armRZ: 0.15,
+      armRX: -0.55 - 0.12 * s,
+      armROut: 0.25,
       elbowR: -0.6,
       lean: 0.2,
       twist: 0.3 * s,
@@ -199,10 +200,10 @@ const POSES: Readonly<Record<ActivityId, PoseFn>> = {
     const g2 = Math.max(0, Math.sin(t * 1.3 + 2));
     return {
       armRX: -0.35 - 0.2 * g1,
-      armRZ: 0.1,
+      armROut: 0.1,
       elbowR: -1.1 - 0.5 * g1,
       armLX: -0.2 - 0.15 * g2,
-      armLZ: -0.05,
+      armLOut: 0.05,
       elbowL: -0.8 - 0.4 * g2,
       headX: 0.06 * Math.sin(t * 2.6),
       headY: 0.12 * Math.sin(t * 0.7),
@@ -212,10 +213,10 @@ const POSES: Readonly<Record<ActivityId, PoseFn>> = {
   sleep: (t) => ({
     ...SEATED,
     armLX: -0.35,
-    armLZ: -0.05,
+    armLOut: 0.05,
     elbowL: -0.4,
     armRX: -0.35,
-    armRZ: 0.05,
+    armROut: 0.05,
     elbowR: -0.4,
     lean: 0.4 + 0.02 * Math.sin(t * 1.2),
     headX: 0.55,
@@ -223,10 +224,10 @@ const POSES: Readonly<Record<ActivityId, PoseFn>> = {
   }),
   terminal: (t) => ({
     armLX: -0.45,
-    armLZ: -0.08,
+    armLOut: 0.08,
     elbowL: -1.15 + 0.06 * Math.sin(t * 11),
     armRX: -0.45,
-    armRZ: 0.08,
+    armROut: 0.08,
     elbowR: -1.15 + 0.06 * Math.sin(t * 13 + 1),
     lean: 0.08,
     headX: 0.3,
@@ -234,10 +235,10 @@ const POSES: Readonly<Record<ActivityId, PoseFn>> = {
   }),
   guard: (t) => ({
     armLX: -0.25,
-    armLZ: -0.2,
+    armLOut: 0.2,
     elbowL: -0.75,
     armRX: -0.25,
-    armRZ: 0.2,
+    armROut: 0.2,
     elbowR: -0.75,
     spread: 0.08,
     headX: -0.03,
@@ -247,37 +248,37 @@ const POSES: Readonly<Record<ActivityId, PoseFn>> = {
   // clubs or brush yet; their own animations and props come with stage 3 (G-1062).
   perform_music: (t) => ({
     armLX: -0.6,
-    armLZ: -0.3,
+    armLOut: 0.3,
     elbowL: -1.4,
     armRX: -0.4 + 0.12 * Math.sin(t * 8),
-    armRZ: 0.25,
+    armROut: 0.25,
     elbowR: -1.2,
     headX: 0.15,
     headY: 0.12 * Math.sin(t * 0.9),
   }),
   perform_circus: (t) => ({
     armLX: -0.45,
-    armLZ: -0.15,
+    armLOut: 0.15,
     elbowL: -1.6 + 0.35 * Math.sin(t * 6),
     armRX: -0.45,
-    armRZ: 0.15,
+    armROut: 0.15,
     elbowR: -1.6 + 0.35 * Math.sin(t * 6 + Math.PI),
     spread: 0.06,
     headX: -0.3,
   }),
   paint: (t) => ({
     armRX: -1.6 + 0.3 * Math.sin(t * 1.5),
-    armRZ: 0.1,
+    armROut: 0.1,
     elbowR: -0.4,
     armLX: -0.1,
-    armLZ: -0.15,
+    armLOut: 0.15,
     elbowL: -0.5,
     headX: -0.15,
   }),
   dance: (t) => ({
     twist: 0.3 * Math.sin(t * 2.2),
-    armLZ: -0.8 + 0.3 * Math.sin(t * 4.4),
-    armRZ: 0.8 - 0.3 * Math.sin(t * 4.4),
+    armLOut: 0.8 - 0.3 * Math.sin(t * 4.4),
+    armROut: 0.8 - 0.3 * Math.sin(t * 4.4),
     elbowL: -0.6,
     elbowR: -0.6,
     kneeL: 0.25 + 0.2 * Math.sin(t * 4.4),
@@ -286,34 +287,34 @@ const POSES: Readonly<Record<ActivityId, PoseFn>> = {
   }),
   watch: (t) => ({
     armLX: -0.15,
-    armLZ: -0.1,
+    armLOut: 0.1,
     elbowL: -0.3,
     armRX: -0.15,
-    armRZ: 0.1,
+    armROut: 0.1,
     elbowR: -0.3,
     headX: -0.05,
     headY: 0.08 * Math.sin(t * 0.3),
   }),
-  // Carrying (ADR-0128): the far crowd's stand-in for the clips, the forearms forward to the load.
-  carry_bag: () => ({ armLX: -0.35, armLZ: -0.2, elbowL: -0.9, armRX: -0.35, armRZ: 0.2, elbowR: -0.9 }),
-  carry_box: () => ({ armLX: -0.6, armLZ: -0.3, elbowL: -1.1, armRX: -0.6, armRZ: 0.3, elbowR: -1.1 }),
+  // Carrying (ADR-0128): a bag hangs from the right hand; the far crowd's stand-in for the clip has the forearms forward to the crate.
+  carry_bag: () => ({ armRX: 0, armROut: 0.2, elbowR: -0.12 }),
+  carry_box: () => ({ armLX: -0.6, armLOut: 0.3, elbowL: -1.1, armRX: -0.6, armROut: 0.3, elbowR: -1.1 }),
   // The market's trade (ADR-0128 stage 3), the far crowd's stand-in for the gestures: the seller's
   // right hand offers over the stall, the shopper looks down at the goods, a hand to the chin now and then.
   sell: (t) => ({
     armRX: -0.55 + 0.15 * Math.sin(t * 0.9),
-    armRZ: 0.15,
+    armROut: 0.15,
     elbowR: -0.7,
     armLX: -0.1,
-    armLZ: -0.1,
+    armLOut: 0.1,
     elbowL: -0.3,
     headY: 0.2 * Math.sin(t * 0.5),
   }),
   browse: (t) => ({
     armLX: -0.2,
-    armLZ: -0.1,
+    armLOut: 0.1,
     elbowL: -0.5,
     armRX: -0.3,
-    armRZ: 0.12,
+    armROut: 0.12,
     elbowR: -0.9 - 0.4 * Math.max(0, Math.sin(t * 0.4)),
     headX: 0.3,
     headY: 0.25 * Math.sin(t * 0.35),

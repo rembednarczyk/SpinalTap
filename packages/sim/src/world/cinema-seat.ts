@@ -3,7 +3,8 @@ import { CINEMA_SEAT, type StageRole, STAGE_CHUNK, cinemaShowKey } from "../cont
 import type { Entity } from "./components";
 import type { SimContext } from "./context";
 import { clearFocus } from "./focus";
-import { atEase } from "./on-foot";
+import { atEase, endOnFoot, inFlight } from "./on-foot";
+import { lockAttack } from "./takedown";
 
 /**
  * The outdoor cinema before Centrum Kultury (ADR-0111 §4, stage 2b2): the projectionist sells a
@@ -60,18 +61,20 @@ const sitDown = (ctx: SimContext, player: Entity, show: string): void => {
   player.position = { ...CINEMA_SEAT.at };
   player.prevPosition = { ...CINEMA_SEAT.at };
   player.velocity = { x: 0, y: 0, z: 0 };
-  player.yaw = CINEMA_SEAT.yaw;
+  player.yaw = player.prevYaw = CINEMA_SEAT.yaw;
   player.activity = "sit";
   // Leaving her last state (State, "Game Programming Patterns"): the player control skips the posture
-  // while she sits, so a sprint, crouch or aim she bought the ticket in would hang on in the lounger.
+  // while she sits, so a sprint, crouch or aim she bought the ticket in would hang on in the lounger, and the
+  // movement does not: a pull-up went on and took her off it (G-1976).
+  endOnFoot(player);
   atEase(player);
   dropPrompt(ctx);
 };
 
-/** The interact key at the projectionist: pays for the show unless she has its ticket, and sits her down; nothing without the eddies. */
+/** The interact key at the projectionist: pays for the show unless she has its ticket, and sits her down; nothing without the eddies, nor in the air (G-1974). */
 export const buyTicket = (ctx: SimContext, player: Entity): void => {
   const show = cinemaShowKey(ctx.seed, ctx.state.domain.clock);
-  if (show === null) return;
+  if (show === null || inFlight(player)) return;
   if (ctx.session.street2.ticket !== show) {
     const domain = ctx.state.domain;
     const r = debit(domain.wallet, TICKET_EDDIES);
@@ -87,6 +90,7 @@ export const buyTicket = (ctx: SimContext, player: Entity): void => {
 export const standUp = (ctx: SimContext, player: Entity): void => {
   delete ctx.session.street2.seated;
   delete player.activity;
+  lockAttack(ctx);
   dropPrompt(ctx);
 };
 
