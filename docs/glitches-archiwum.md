@@ -2,6 +2,24 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1884 Portfel w HUD zawsze w formacie pl-PL, także w wersji angielskiej
+- Ważność: S4 · Zasięg: HUD, język en
+- Opis: hud.tsx:194 używa toLocaleString("pl-PL") zamiast formatNumber(locale). Źródło: audyt kodu 22.12 (D4, docs/plany/audyt-kodu-22-12.md).
+- Status: naprawione (27.12, 2120 scalony); wcześniej: w PR #2120; wcześniej: w naprawie (27.12); wcześniej: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1962 Liczby po polsku z kropką zamiast przecinka
+- Ważność: S4 · Zasięg: minimapa, unik, wszczep, Breach, ceny
+- Opis: toFixed bez języka w minimap.tsx:180, body-hud.tsx:48, ability-widget.tsx:24, breach-panel.tsx:74; ceny bez formatNumber w app/src/presenters/trade.ts:32 i loot-view.ts:32. Portfel to G-1884. Źródło: audyt kodu 22.12 (U12, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: naprawione (27.12, 2120 scalony); wcześniej: w PR #2120; wcześniej: w naprawie (27.12); wcześniej: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1953 Breach Protocol nie reaguje na pada ani Escape
+- Ważność: S3 · Zasięg: gra na padzie, zlecenie hakerskie i sabotaż
+- Opis: Panel (packages/ui/src/breach/breach-panel.tsx:67) nie jest .screen, nie ma data-pad-nav ani klawisza wstecz; otwiera się, gdy alarm już trwa. Sonda: strzałki, Enter i Escape z pada bez skutku. Poprawka: data-pad-nav i useBackKey na rozłączeniu. Źródło: audyt kodu 22.12 (U3, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: naprawione (27.12, 2120 scalony); wcześniej: w PR #2120; wcześniej: w naprawie (27.12); wcześniej: zgłoszone
+- Pakiet właściciela: ui
+
 ### G-1980 Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
 - Ważność: S4 · Zasięg: sim, rozmowy i sceny uliczne
 - Opis: threaten nie czyści talkingTo, a scena uliczna i mail z terminala otwierają się bez wskazania rozmówcy. Zostaje więc poprzedni i to on gra animację rozmowy. Potwierdzone sondą na sim przy podziale H9.

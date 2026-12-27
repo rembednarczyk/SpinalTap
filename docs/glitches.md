@@ -5345,12 +5345,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: app
 
-### G-1884 Portfel w HUD zawsze w formacie pl-PL, także w wersji angielskiej
-- Ważność: S4 · Zasięg: HUD, język en
-- Opis: hud.tsx:194 używa toLocaleString("pl-PL") zamiast formatNumber(locale). Źródło: audyt kodu 22.12 (D4, docs/plany/audyt-kodu-22-12.md).
-- Status: w PR #2120; wcześniej: w naprawie (27.12); wcześniej: zgłoszone
-- Pakiet właściciela: ui
-
 ### G-1885 Przytrzymanie F5 lub F9 zapisuje albo wczytuje w kółko
 - Ważność: S4 · Zasięg: klawiatura
 - Opis: main.tsx:327 nie sprawdza e.repeat. Źródło: audyt kodu 22.12 (D5, docs/plany/audyt-kodu-22-12.md).
@@ -5628,12 +5622,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-1953 Breach Protocol nie reaguje na pada ani Escape
-- Ważność: S3 · Zasięg: gra na padzie, zlecenie hakerskie i sabotaż
-- Opis: Panel (packages/ui/src/breach/breach-panel.tsx:67) nie jest .screen, nie ma data-pad-nav ani klawisza wstecz; otwiera się, gdy alarm już trwa. Sonda: strzałki, Enter i Escape z pada bez skutku. Poprawka: data-pad-nav i useBackKey na rozłączeniu. Źródło: audyt kodu 22.12 (U3, docs/plany/audyt-kodu-22-12-app-ui.md).
-- Status: w PR #2120; wcześniej: w naprawie (27.12); wcześniej: zgłoszone
-- Pakiet właściciela: ui
-
 ### G-1954 Mapa miasta: punkt GPS i śledzenie przestępstwa tylko myszą albo palcem
 - Ważność: S4 · Zasięg: gra na padzie albo klawiaturze
 - Opis: setWaypoint i karta przestępstwa mają tylko stuknięcie w SVG (packages/ui/src/citymap/city-map-panel.tsx:77, crime-layer.tsx:25), bez fokusu i klawisza. Źródło: audyt kodu 22.12 (U4, docs/plany/audyt-kodu-22-12-app-ui.md).
@@ -5669,12 +5657,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: import głównego modułu w packages/app/src/boot.ts:37 nie obsługuje odrzucenia, brak ekranu ponowienia. Prawdopodobne, niesprawdzone w przeglądarce. Źródło: audyt kodu 22.12 (U11, docs/plany/audyt-kodu-22-12-app-ui.md).
 - Status: zgłoszone
 - Pakiet właściciela: app
-
-### G-1962 Liczby po polsku z kropką zamiast przecinka
-- Ważność: S4 · Zasięg: minimapa, unik, wszczep, Breach, ceny
-- Opis: toFixed bez języka w minimap.tsx:180, body-hud.tsx:48, ability-widget.tsx:24, breach-panel.tsx:74; ceny bez formatNumber w app/src/presenters/trade.ts:32 i loot-view.ts:32. Portfel to G-1884. Źródło: audyt kodu 22.12 (U12, docs/plany/audyt-kodu-22-12-app-ui.md).
-- Status: w PR #2120; wcześniej: w naprawie (27.12); wcześniej: zgłoszone
-- Pakiet właściciela: ui
 
 ### G-1963 Kamera po wczytaniu trzyma przeładowanie, odrzut i drgania z poprzedniej gry
 - Ważność: S4 · Zasięg: wczytanie albo F9 w trakcie przeładowania, strzału lub wstrząsu
