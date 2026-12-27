@@ -1,0 +1,266 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "a85b02e82c457294c5847dfb525097dbc19fbc87",
+ "baseline": {
+  "files": 4,
+  "tests": 52,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "LOOK_ON 18",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 52,
+    "failedFiles": [
+     "packages/sim/test/police-round-parked.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-parked.test.ts > when it goes round a parked car, and back to its lane after (G-1799) a car only as far on as a body, from where it stops short of it: 10.8 m standing, past its room (3.5 m) and nose (2.3 m): AssertionError: expected 2 to be Infinity // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "55c46201b464eeab"
+  },
+  {
+   "name": "odstęp z połową długości zamiast rozciągłości",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 46,
+    "failedFiles": [
+     "packages/sim/test/police-stop-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-stop-short.test.ts > a unit comes to rest short of a car standing on its way (G-1805) 2.5 m from it, one of the traffic's lined up, at a slant or across the lane, braking there without creeping up: AssertionError: 1.5707963267948966 rad: 3.1643320772653567 m: expected 0.6643320772653567 to be less than 0.4"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "1b65496166c54b7d"
+  },
+  {
+   "name": "PASS_ROOM 0.45",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 46,
+    "failedFiles": [
+     "packages/sim/test/police-round-parked.test.ts",
+     "packages/sim/test/police-round-wreck.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-parked.test.ts > a unit on a call goes round another parked on its way, in her sight (G-1799) on Grafa's 8.5 m it goes by on its left 2.5 s after it stopped behind it, without touching it; out of her sight the same: AssertionError: expected -2.6925897297564183 to be less than -3",
+     "packages/sim/test/police-round-wreck.test.ts > a wreck by a bend (G-1802) just past it, it goes round it, farther aside than on the straight, without touching it: AssertionError: expected -2.7342436657656757 to be less than -3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "77accf1c32339fe3"
+  },
+  {
+   "name": "powrót blokuje też wrak",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 52,
+    "failedFiles": [
+     "packages/sim/test/police-round-wreck.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-wreck.test.ts > where a unit on a call waits behind it instead (G-1802) a wreck in a queue: with one waiting less than 30 m past it, it has no room to come back to its lane; with more it goes round: AssertionError: expected -1 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "a24a42ceb561c968"
+  },
+  {
+   "name": "nadjeżdżający czytany tylko na wprost",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 52,
+    "failedFiles": [
+     "packages/sim/test/police-round-wreck.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-wreck.test.ts > one coming the other way round a bend (G-1802) off the line straight ahead of it, but on its way round: it waits: AssertionError: 45 m: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "3f2ccf5434f06d4b"
+  },
+  {
+   "name": "STRAIGHTEN x3",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 52,
+    "failedFiles": [
+     "packages/sim/test/police-round-wreck.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-wreck.test.ts > a wreck by a bend (G-1802) short of it by more than 30 m past the wreck, it goes round it and comes back slowly, on the carriageway round the bend: AssertionError: 190 m: expected 1.483333333333333 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "755e1ef5fb1e7f5e"
+  },
+  {
+   "name": "przyspiesza przed zakrętem, jeszcze odsunięty",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 52,
+    "failedFiles": [
+     "packages/sim/test/police-round-wreck.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-wreck.test.ts > a wreck by a bend (G-1802) short of it by more than 30 m past the wreck, it goes round it and comes back slowly, on the carriageway round the bend: AssertionError: 190 m: expected 1.6166666666666658 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "b4bc3d0e9d570a0d"
+  },
+  {
+   "name": "zapas hamulca także dla aut w ruchu",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 52,
+    "failedFiles": [
+     "packages/sim/test/police-gap.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-gap.test.ts > the gap to a car standing on the way (G-1805) `lag` s of its own drive less to one standing, for what its brakes take to bite; to one on the move as it is: AssertionError: expected 2 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "8b0d9ccf0b0c4f72"
+  },
+  {
+   "name": "MAX_ASIDE ×3",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 52,
+    "failedFiles": [
+     "packages/sim/test/police-round-wreck.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-wreck.test.ts > what holds it and how far aside a body puts it (G-1164, G-1802) round a body 2.8 m aside at most, wide as it may be: AssertionError: expected 3.209999999999986 to be close to 2.8, received difference is 0.4099999999999864, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "89d73534262abd0a",
+   "auto": {
+    "constant": "MAX_ASIDE",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

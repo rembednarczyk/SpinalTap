@@ -1,6 +1,7 @@
-- feat/adr0143-p1d2-mgla: 21fa0ebcc1ca36c78331a13515593f8a7d37ce43, worktree mgla, odtworzenie: git fetch <plik> feat/adr0143-p1d2-mgla:feat/adr0143-p1d2-mgla
-- fix/wczytywanie-postaci: edb6545095ab4a7e12c7cabdb922c74b2e7d6b5c, worktree modele, odtworzenie: git fetch <plik> fix/wczytywanie-postaci:fix/wczytywanie-postaci
-- fix/nogi-na-ziemi: 87075429ed5fe557f4dbfb6ccbebe6cf904065e1, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
+- feat/adr0143-p1d2-mgla: bfcc6c66b1fe9ef79b8f05559c5ee8b48c000dad, worktree mgla, odtworzenie: git fetch <plik> feat/adr0143-p1d2-mgla:feat/adr0143-p1d2-mgla
+- fix/wczytywanie-postaci: 356164f9b115e5f919224790079677dff8353e81, worktree modele, odtworzenie: git fetch <plik> fix/wczytywanie-postaci:fix/wczytywanie-postaci
+- fix/nogi-na-ziemi: ce711879edaa510a3338727cd09746d22163290b, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
+- perf/obrys-postaci: 356164f9b115e5f919224790079677dff8353e81, worktree obrys, odtworzenie: git fetch <plik> perf/obrys-postaci:perf/obrys-postaci
 - feat/adr0132-e3f-plaszcz: adc97e17b40767b86c1e495bb99f328ed5dd32d3, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz
-- fix/radiowoz-przeszkody: df9e805dd7c747a2625594883047a69043f10ad3, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-przeszkody:fix/radiowoz-przeszkody
+- fix/radiowoz-przeszkody: a85b02e82c457294c5847dfb525097dbc19fbc87, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-przeszkody:fix/radiowoz-przeszkody
 - feat/tulow-z-klipow: 72759ea98d6b9817911adc753bac2454fe374ea4, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow

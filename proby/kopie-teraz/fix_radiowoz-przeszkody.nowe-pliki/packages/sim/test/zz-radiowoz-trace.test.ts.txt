@@ -12,8 +12,8 @@ it("trace", () => {
       vehicleOn(sim, s - 80, { at: 80 }, 1);
       const orig = sim.step.bind(sim);
       (sim as any).step = () => { const r = orig(); const u: any = sim.session.police.units[0]; const c: any = [...sim.world.with("car")].find((e) => e.id === u.id);
-        if (c && n++ % 24 === 0) { const p = poseOn(path, u.along); const v = Math.hypot(c.car.vel.x, c.car.vel.z);
-          if (u.along + s - 80 > s - 1 && u.along + s - 80 < 231) appendFileSync(env.OUT, ` S${(u.along + s - 80).toFixed(1)} (${c.position.x.toFixed(1)},${c.position.z.toFixed(1)}) yaw ${c.yaw.toFixed(2)} way ${Math.atan2(p.tx, p.tz).toFixed(2)} lat ${((c.position.x - p.x) * p.tz - (c.position.z - p.z) * p.tx).toFixed(2)} as ${u.aside.toFixed(2)} v ${v.toFixed(1)} ${surfacesAt(c.position.x, c.position.z).join("+")}\n`); }
+        if (c && n++ % 18 === 0) { const p = poseOn(path, u.along); const v = Math.hypot(c.car.vel.x, c.car.vel.z);
+          if (u.along + s - 80 > s - 1 && u.along + s - 80 < 262) appendFileSync(env.OUT, ` S${(u.along + s - 80).toFixed(1)} (${c.position.x.toFixed(1)},${c.position.z.toFixed(1)}) yaw ${c.yaw.toFixed(2)} way ${Math.atan2(p.tx, p.tz).toFixed(2)} lat ${((c.position.x - p.x) * p.tz - (c.position.z - p.z) * p.tx).toFixed(2)} as ${u.aside.toFixed(2)} v ${v.toFixed(1)} ${surfacesAt(c.position.x, c.position.z).join("+")}\n`); }
         return r; };
     }, 80 + SEDAN.l, 40);
   }

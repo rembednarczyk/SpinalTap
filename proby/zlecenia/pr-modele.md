@@ -20,7 +20,7 @@ Każdy plik modelu ma jeden zegar ponowień (`model-retry.ts`, `ModelRetries` w 
 
 ## Liczba żądań
 - Ponowienia: jedno na plik na zegar, bez względu na liczbę czekających (dotąd każda postać miała własny).
-- Pierwsze pytanie nowej postaci o własny plik i nowego uchwytu o broń idzie od razu, jak dotąd.
+- Pierwsze pytanie nowej postaci o własny plik i nowego uchwytu o broń idzie od razu, jak dotąd. Wyjątek: postać z pożyczanym ubraniem, która wchodzi w trakcie przerwy dawcy, pyta o własny plik po tej przerwie, bo bez dawcy i tak nie może się ubrać.
 - Nowe są ponowienia dawców i broni, których wcześniej nie było: najwyżej raz na minutę na plik po rozbiegu.
 
 ## Dowód
@@ -53,6 +53,10 @@ Jeden przebieg w Chromium z renderowaniem programowym, build main f2a2439, 640×
 - Bez obrysu postać znikałaby przy brzegu kadru. Pudełko z samej geometrii jest takie samo w `civilian`, `kaito`, `mori` i `seki`, ale w `base-female`, `ganger` i `kurosawa` przesunięte o 1,3 do 1,5 m, więc `useBoundingInfoFromGeometry` dla wszystkich plików byłoby błędem.
 
 Schemat zapisu, złote hashe i budżety bez zmian.
+
+## Znane braki testów (kod sprawdzony przez kontrolę)
+- Postać ubrana z puli trzyma plik dawcy po zmianie manifestu (G-591): bez testu, w grze manifest przychodzi raz.
+- Nowy manifest, gdy dawca już padł, a własny plik jest w drodze (G-1940): bez testu.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
