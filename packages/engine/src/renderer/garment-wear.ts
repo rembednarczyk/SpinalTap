@@ -103,7 +103,8 @@ export class GarmentWear {
       .template(id)
       .then((template) => {
         w.coming.delete(id);
-        if (this.wearers.get(who) !== w || !w.meshes || !w.wanted.has(id) || w.worn.has(id)) return;
+        // A character gone wants nothing (`drop`).
+        if (!w.meshes || !w.wanted.has(id)) return;
         if (!template) return void this.wait(who, w, id, name);
         const worn = this.assets.wear(id, template, w.meshes, name, w.wanted.get(id) ?? null);
         if (!worn) return;
