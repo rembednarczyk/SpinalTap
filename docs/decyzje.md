@@ -798,6 +798,8 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 
 **Tułów po filmie obsady (użytkownik, 27.12):** „Ruch jest w porządku, scal tułów po poprawkach ubrań”, po filmie pierwszej wersji (dziś obok stanu po zmianie). Ruch tułowia i rąk w chodzie i biegu jest przyjęty; do poprawy zostają ubrania (plecak dzieci, rąbek spódnicy Hany). Scalenie po przyjęciu ubrań w ocenie, kontroli kodu i zielonym CI, bez ponownego pytania.
 
+**Tułów, ostatnia wąska runda ubrań (użytkownik, 27.12):** „Tak, zrób tę wąską rundę i scal tułów”, po trzeciej ocenie obrazu, którą zatrzymały dwa przebicia: skóra uda Kurosawy w biegu z przodu i białe punkty na spódnicy przechodzącej w chodzie od tyłu. Runda poprawia tylko te dwa miejsca, ruch zostaje. Scalenie po czystej ocenie wszystkich ujęć, kontroli kodu i zielonych testach.
+
 **Plecaki z generatora (użytkownik, 27.12):** „Zostaw słabszy zamach Ume, co do plecaków to trzeba będzie po prostu zrobić lepszy model generatorem”. Doraźna poprawka plecaka w G-2110 zostaje bez dalszych rund; nowy model `plecak-szkolny` powstaje w pierwszej partii katalogu (ADR-0132 K1, razem ze `stelaz-plecowy`) i zastępuje dodatek `bag` (G-2149).
 
 **Światło neonów na bruku i w mgle (użytkownik, 27.12):** „domknąć światło na bruku w obecnej wersji i scalić je za ?look=full, a braki poprawić razem z mokrą ulicą”, po trzech ocenach obrazu (ostatnia: bruk 6, zgodność z wizją 6, pozostałe 7–9). Etap P1d-2b wchodzi po testach i niezależnej kontroli kodu, bez kolejnej rundy obrazu. Etap P1c (mokra ulica) przejmuje braki: róż witryn OBRĄCZKI na bruku, szare plamy, najsłabszy róż przy drzwiach KOI, oliwkowy ton przed RAMEN, za jasny dół kadru kliniki, piaskowa mgła na telefonie.
