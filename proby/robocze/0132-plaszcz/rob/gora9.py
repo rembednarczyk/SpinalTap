@@ -14,7 +14,7 @@ def one(a):
     k=np.flatnonzero((b.keep&(b.layer!=gc.HEAD)&~of_head[b.t].all(1))|neck); paint=b.colour(k); k0=len(k)
     for side in (0,1):
         d=f'{O}klatki-w9/{CLIPS.index(clip)*2+side:02d}-{0 if who=="kuro" else 1}'; os.makedirs(d,exist_ok=True)
-        for i in range(1,len(P),2):
+        for i in range(0,len(P)):
             p,_=b.posed(P[i]); c=z['p'][i].astype(float); q,s=gc.dummy(b,p); bx,bt=coatsim.boxed(.547 if who=='kuro' else .37); bx=bx[bt].reshape(-1,3); bt=np.arange(len(bx)).reshape(-1,3)
             if clip!='siad': bx,bt=bx[:0],bt[:0]
             n=gc.smooth(b,p,k)
@@ -30,4 +30,4 @@ def one(a):
 TURN=(0,90); TILT={False:4.7,True:7.9}
 if __name__=='__main__':
     with Pool(2) as p:
-        for r in p.imap(one,[(f'{w}28',w,c) for c in CLIPS for w in ('kuro','ume') if os.path.exists(f'{O}wzor9-{w}/{c}.npz') and (sys.argv[1]=='all' or c in sys.argv[1].split(','))]): print(r,flush=True)
+        for r in p.imap(one,[(f'{w}30',w,c) for c in CLIPS for w in ('kuro','ume') if os.path.exists(f'{O}wzor9-{w}/{c}.npz') and (sys.argv[1]=='all' or c in sys.argv[1].split(','))]): print(r,flush=True)

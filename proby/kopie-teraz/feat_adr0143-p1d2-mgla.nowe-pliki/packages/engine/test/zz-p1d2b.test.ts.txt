@@ -1,0 +1,16 @@
+import "../../../tools/osm-import/src/tiles-install.ts";
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import { deptakFrames } from "./deptak-fixture";
+it("x", () => {
+  const L: string[] = [];
+  for (const f of deptakFrames()) {
+    if (!f.style.shopfront) continue;
+    const bin = Math.floor(f.style.seed * 256);
+    for (const w of f.walls) if (w.bay > 0 && Math.min(w.a.x, w.b.x) > 285 && Math.max(w.a.x, w.b.x) < 440 && w.a.z > -115 && w.a.z < -55) {
+      const seed = (bin + 0.5) / 256; const sb = w.bay * ((seed * 3.1) % 1 > 0.5 ? 1 : 2);
+      L.push([f.style.plaster, bin, `a ${w.a.x.toFixed(1)},${w.a.z.toFixed(1)}`, `b ${w.b.x.toFixed(1)},${w.b.z.toFixed(1)}`, `n ${w.nx.toFixed(1)},${w.nz.toFixed(1)}`, `sb ${sb.toFixed(2)}`, `ile ${(w.length / sb).toFixed(1)}`, `g ${f.ground.toFixed(1)}`].join(" "));
+    }
+  }
+  writeFileSync("/tmp/claude-0/s/999399459739/scratchpad/p1d2b-walls.txt", L.join("\n"));
+});

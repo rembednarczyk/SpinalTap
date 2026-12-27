@@ -1,0 +1,3 @@
+while [ ! -f /tmp/claude-0/s/999399459739/scratchpad/oc-rece5/dow.koniec ]; do sleep 3; done
+/home/user/bin/seki-heavy bash -c "cd /tmp/claude-0/s/999399459739/scratchpad/oc-rece5/po && OUT=/tmp/claude-0/s/999399459739/scratchpad/oc-rece5/t.txt VITEST_MAX_WORKERS=2 timeout 850 pnpm exec vitest run packages/engine/test/zz-t.test.ts" > /tmp/claude-0/s/999399459739/scratchpad/oc-rece5/t.log 2>&1
+/home/user/bin/seki-heavy bash -c "cd /tmp/claude-0/s/999399459739/scratchpad/oc-rece5/po && timeout 900 node tools/character-preview/src/ocena.ts /tmp/claude-0/s/999399459739/scratchpad/oc-rece5/kadry-po dlugo" > /tmp/claude-0/s/999399459739/scratchpad/oc-rece5/z-dlugo.log 2>&1; echo "rc=$?" > /tmp/claude-0/s/999399459739/scratchpad/oc-rece5/t.koniec

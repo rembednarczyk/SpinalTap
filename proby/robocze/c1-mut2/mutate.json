@@ -1,0 +1,298 @@
+{
+ "spec": "docs/mutacje/adr0079-c1.json",
+ "ref": "HEAD",
+ "sha": "a0b9c68af4f9b2d71a38f77d636ff910f33e5f0a",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "KEEPS_UP_MS ×0,5",
+   "file": "packages/engine/src/renderer/gpu-pacer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/gpu-pacer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gpu-pacer.test.ts > GPU pacer (G-029) lets three frames in flight on a card that keeps up, two on one that does not (ADR-0079 C1): AssertionError: expected 150 to be 300 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/gpu-pacer.test.ts"
+   ],
+   "key": "f04b24f4fdefca35"
+  },
+  {
+   "name": "KEEPS_UP_MS ×3",
+   "file": "packages/engine/src/renderer/gpu-pacer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/gpu-pacer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gpu-pacer.test.ts > GPU pacer (G-029) lets three frames in flight on a card that keeps up, two on one that does not (ADR-0079 C1): AssertionError: expected 900 to be 300 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/gpu-pacer.test.ts"
+   ],
+   "key": "b56fcc74aea8aaad"
+  },
+  {
+   "name": "KEPT_UP_FRAMES ×0,5",
+   "file": "packages/engine/src/renderer/gpu-pacer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/gpu-pacer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gpu-pacer.test.ts > GPU pacer (G-029) lets two until the card has kept up for 60 frames: the title's first ones are quick anywhere: AssertionError: expected 30 to be 60 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/gpu-pacer.test.ts"
+   ],
+   "key": "f8e8d31e3ae631bb"
+  },
+  {
+   "name": "KEPT_UP_FRAMES ×3",
+   "file": "packages/engine/src/renderer/gpu-pacer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/gpu-pacer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gpu-pacer.test.ts > GPU pacer (G-029) lets two until the card has kept up for 60 frames: the title's first ones are quick anywhere: AssertionError: expected 180 to be 60 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/gpu-pacer.test.ts"
+   ],
+   "key": "20a192c89123b70d"
+  },
+  {
+   "name": "nadal dwie klatki w locie",
+   "file": "packages/engine/src/renderer/gpu-pacer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 19,
+    "failedFiles": [
+     "packages/engine/test/gpu-pacer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gpu-pacer.test.ts > GPU pacer (G-029) lets three frames in flight on a card that keeps up, two on one that does not (ADR-0079 C1): AssertionError: expected [ 2, 2, 2, 2, 2, 2 ] to deeply equal [ 3, 3, 3, 3, 2, 2 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/gpu-pacer.test.ts",
+    "packages/app/test/frames-in-flight.test.ts"
+   ],
+   "key": "67dae3f63226ceec"
+  },
+  {
+   "name": "wolna karta z trzema",
+   "file": "packages/engine/src/renderer/gpu-pacer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/gpu-pacer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gpu-pacer.test.ts > the warm-up under the loading screen draws no more than two frames ahead of the GPU, however fast its last ones were: AssertionError: expected 3 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/gpu-pacer.test.ts"
+   ],
+   "key": "2011400e4d563a3f"
+  },
+  {
+   "name": "po utracie kontekstu nadal szybka",
+   "file": "packages/engine/src/renderer/gpu-pacer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/gpu-pacer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gpu-pacer.test.ts > GPU pacer (G-029) begins with two again after a context loss and after a reset: AssertionError: expected 3 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/gpu-pacer.test.ts"
+   ],
+   "key": "692ab3e86095541c"
+  },
+  {
+   "name": "rozgrzewka z trzema klatkami",
+   "file": "packages/engine/src/renderer/start-prep.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/gpu-pacer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gpu-pacer.test.ts > the warm-up under the loading screen draws no more than two frames ahead of the GPU, however fast its last ones were: AssertionError: expected 3 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/gpu-pacer.test.ts"
+   ],
+   "key": "1d0f8035e2429a85"
+  },
+  {
+   "name": "karta winna bez pewności",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 39,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the run on a phone not said to be held by the card where the browser tells even later: three frames wait, and no window eases the pacer: AssertionError: expected [ 'card', true, true ] to deeply equal [ 'unknown', true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts"
+   ],
+   "key": "b6b387dcadd5ed3d"
+  },
+  {
+   "name": "„nie blokuje” mimo wstrzymań",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 39,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the run on a phone not said to be held by the card where the browser tells even later: three frames wait, and no window eases the pacer: AssertionError: expected 'Ogranicznik nie blokuje klatki: wstrz…' to match /^Ogranicznik czeka na zgłoszenie goto…/"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts"
+   ],
+   "key": "c8533beb7df28223"
+  },
+  {
+   "name": "okno 2 klatek liczone jako zysk ogranicznika",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 39,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the rule the pacer: asking it first takes off half of the unexplained, and more than the noise: AssertionError: expected [ 'pacer', 'unknown', 'unknown', …(2) ] to deeply equal [ 'pacer', 'unknown', 'unknown', …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts"
+   ],
+   "key": "32b09c3fd3661b70"
+  },
+  {
+   "name": "WebView przemilczany",
+   "file": "packages/app/src/browser-name.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/app/test/browser-name.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/browser-name.test.ts > the browser's name of Mozilla/5.0 (Linux; Android 16; X Build/Y; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.7499.34 Mobile Safari/537.36: AssertionError: expected 'Chrome 143' to be 'Chrome 143 WebView' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/browser-name.test.ts"
+   ],
+   "key": "957ba7a274c20ebd"
+  }
+ ],
+ "stopped": null
+}
