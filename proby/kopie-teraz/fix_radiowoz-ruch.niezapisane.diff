@@ -1,5 +1,5 @@
 diff --git a/packages/sim/src/systems/police-stages.ts b/packages/sim/src/systems/police-stages.ts
-index 5d0e889f6..ef99a1eba 100644
+index 5d0e889f6..0a7837ff3 100644
 --- a/packages/sim/src/systems/police-stages.ts
 +++ b/packages/sim/src/systems/police-stages.ts
 @@ -1,8 +1,9 @@
@@ -9,21 +9,11 @@ index 5d0e889f6..ef99a1eba 100644
 -import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 +import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PASS_SPEED, PLACE_SHORT, STOP_GAP, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
  import { besideSpeed } from "../world/police-beside";
-+import { oneWayBeside } from "../world/police-one-way";
++import { keepsLine } from "../world/police-one-way";
  import { gapRound, goRound, mayRound } from "../world/police-round";
  import { oneCall, rowPlace } from "../world/police-row";
  import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/police-crew";
-@@ -116,6 +117,9 @@ export const obstacles = (ctx: SimContext, self: EntityId): Obstacle[] => {
-   return out;
- };
- 
-+/** It keeps to its line for what comes this far on along its way (m). */
-+const KEEPS_ON = 20;
-+
- /** One step of driving its way: the driver at the stick of its car, or on along the way with no body. */
- const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: UnitCar | null, dt: number): boolean => {
-   // Its end: its way's, or its place in the line of cars parked by it. It brakes for its place behind one still driving
-@@ -138,9 +142,14 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
+@@ -138,9 +139,13 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
    // steers to close in on her car (G-1588); within it, and on a call, it keeps to them (the column of stage 6c; a call's
    // junctions it takes on the carriageway).
    const far = player !== null && flat(car.pos, player.position) > PATROL_SIGHT;
@@ -32,12 +22,11 @@ index 5d0e889f6..ef99a1eba 100644
 -  u.input = pursue(car, u.path, u.along, Math.min(most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, u.aside, chord);
 +  const hunt = tessenHunts(ctx.state.domain.heat);
 +  const chord = far && ctx.session.driving !== null && hunt ? CHASE_CHORD : undefined;
-+  // On a call and in its lane, not on its way round something, it slows down for what stands beside (G-1803), and keeps to its line
-+  // where they come the other way beside it (G-2137): on a one-way street it takes a corner wide, into the lane of its own way.
++  // On a call and in its lane, not on its way round something, it slows down for what stands beside it (G-1803) and keeps to
++  // its line where they come the other way there (G-2137).
 +  const call = !hunt && u.aside === 0 && most > PASS_SPEED;
 +  const beside = call ? besideSpeed(car, u.path, u.along, u.aside, near) : Infinity;
-+  const keeps = call && !oneWayBeside(u.path, u.along, u.along + KEEPS_ON);
-+  u.input = pursue(car, u.path, u.along, Math.min(most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, u.aside, chord, keeps);
++  u.input = pursue(car, u.path, u.along, Math.min(most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, u.aside, chord, call && keepsLine(u.path, u.along));
    if (place < u.path.length && place - u.along <= ARRIVED.gap && Math.abs(forwardSpeed(car)) < ARRIVED.speed) return true;
    const v = forwardSpeed(car);
    // Stuck: standing short of the end of its way (a thing on it it does not get by or round: a car across it, a body where there is no room).
@@ -69,11 +58,37 @@ index 36af3f528..2b51ff8c0 100644
    const { steer, alpha } = steerAt(car, to);
    let goal = Math.min(cruise, bendSpeed(path, along, speed, chord, call), Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
    // Facing away from its way (a sharp turn from a standstill): round slowly.
+diff --git a/packages/sim/src/world/police-one-way.ts b/packages/sim/src/world/police-one-way.ts
+index 7eaf13668..59b82ee42 100644
+--- a/packages/sim/src/world/police-one-way.ts
++++ b/packages/sim/src/world/police-one-way.ts
+@@ -48,3 +48,12 @@ export const oneWayBeside = (path: LanePath, from: number, to: number): boolean
+   }
+   return true;
+ };
++
++/** It keeps to its line for what comes this far on along its way (m): the way it brakes for a corner from its siren's pace. */
++const KEEPS_ON = 20;
++
++/**
++ * Does a unit on a call keep to its line at `along` (G-2137)? Where they come the other way beside its lane now or soon: on a
++ * street all its own way it takes a corner wide, into the lane beside.
++ */
++export const keepsLine = (path: LanePath, along: number): boolean => !oneWayBeside(path, along, along + KEEPS_ON);
 diff --git a/packages/sim/test/police-corner.test.ts b/packages/sim/test/police-corner.test.ts
-index 0a2f417d5..01a6bbec2 100644
+index 0a2f417d5..17683560f 100644
 --- a/packages/sim/test/police-corner.test.ts
 +++ b/packages/sim/test/police-corner.test.ts
-@@ -11,7 +11,7 @@ import { driveWay, onStreet } from "./police-way-scene";
+@@ -1,5 +1,8 @@
+ import { describe, expect, it } from "vitest";
+ import { lookOn, pursue } from "../src/world/police-driver";
++import { TRAFFIC_ROUTES } from "../src/content/traffic";
++import { lanePath } from "../src/world/police-lanes";
++import { keepsLine, oneWayBeside } from "../src/world/police-one-way";
+ import { carOn, corner } from "./police-corner-scene";
+ import { driveWay, onStreet } from "./police-way-scene";
+ 
+@@ -11,7 +14,7 @@ import { driveWay, onStreet } from "./police-way-scene";
  
  const PATH = corner(4);
  /** The speed `pursue` aims at, read off its throttle (0.5 per m/s) of a car at `v` just under it. */
@@ -82,7 +97,7 @@ index 0a2f417d5..01a6bbec2 100644
  
  describe("a unit on a call in a sharp corner (G-2137)", () => {
    it("turns into it at the speed its car turns at with 0.7 of its stick, there already as it comes to it", () => {
-@@ -21,7 +21,7 @@ describe("a unit on a call in a sharp corner (G-2137)", () => {
+@@ -21,7 +24,7 @@ describe("a unit on a call in a sharp corner (G-2137)", () => {
    });
  
    it("brakes for it sooner by the way its brakes come on late: 0.4 s of its drive", () => {
@@ -91,3 +106,34 @@ index 0a2f417d5..01a6bbec2 100644
      const from = Array.from({ length: 80 }, (_, k) => 20 + k / 4).find(brakes)!;
      expect(from).toBeGreaterThan(26);
      expect(from).toBeLessThan(29.5);
+@@ -42,6 +45,30 @@ describe("a unit on a call in a sharp corner (G-2137)", () => {
+     expect(look(-0.06)).toBeCloseTo(near, 2);
+   });
+ 
++  it("keeps to its line on a two-way street and 20 m before one; not on one all its own way", () => {
++    const wayOf = (street: string) => {
++      const { points, speed } = TRAFFIC_ROUTES.find((r) => r.street === street)!;
++      return lanePath(points, points.map(() => speed));
++    };
++    expect([150, 200, 250].map((s) => keepsLine(wayOf("3 Maja"), s))).toEqual([true, true, true]);
++    // Where a stretch all one way, 40 m of it at least, ends and one both ways begins.
++    const ends = TRAFFIC_ROUTES.flatMap((r) => {
++      const path = lanePath(r.points, r.points.map(() => r.speed));
++      const s = Array.from({ length: Math.max(0, Math.floor(path.length) - 41) }, (_, k) => k + 40).find((k) => oneWayBeside(path, k - 40, k) && !oneWayBeside(path, k + 1, k + 1));
++      return s === undefined ? [] : [{ path, s }];
++    });
++    expect(ends.length).toBeGreaterThan(5);
++    for (const { path, s } of ends) expect([keepsLine(path, s - 21), keepsLine(path, s - 18)]).toEqual([false, true]);
++  });
++
++  it("comes to rest straight in its lane at its way's end, not turned at that point", () => {
++    const straight = corner(50);
++    // 0.3 m left of its line and 1 m short of the end: aimed at the end itself it would turn 0.3 rad into it.
++    const s = straight.length - 1;
++    const at = (call: boolean): number => Math.abs(pursue(carOn(straight, s, 2, -0.3), straight, s, 14, Infinity, 0, undefined, call).steer);
++    expect(at(true)).toBeLessThan(0.5 * at(false));
++  });
++
+   it("down 3 Maja and round its corner it hits nothing and stays on the carriageway", () => {
+     const run = onStreet("3 Maja", () => driveWay(150, () => {}, 100, 25));
+     expect(run.passed).toBeGreaterThan(0);

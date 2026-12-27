@@ -1,0 +1,99 @@
+diff --git a/packages/engine/src/renderer/vehicle-fleet-templates.ts b/packages/engine/src/renderer/vehicle-fleet-templates.ts
+index 125c5612d..d3a9346be 100644
+--- a/packages/engine/src/renderer/vehicle-fleet-templates.ts
++++ b/packages/engine/src/renderer/vehicle-fleet-templates.ts
+@@ -14,7 +14,6 @@ export interface Pair extends VehicleTemplates {
+ 
+ interface Made {
+   readonly pair: Pair | null;
+-  readonly model: VehicleDescriptor["model"];
+   /** The props' models it is made of (`modelsOf`). */
+   readonly from: readonly (KitModel | undefined)[];
+ }
+@@ -24,9 +23,6 @@ const VERSIONS = ["", "-lite", "-far", "-hi"] as const;
+ 
+ const modelsOf = (kit: CityKit, look: string): (KitModel | undefined)[] => (look === "" ? [] : VERSIONS.map((v) => kit.loadedProps?.data.models.get(`${look}${v}`)));
+ 
+-const variantOf = (kit: CityKit, model: VehicleDescriptor["model"], tint: number) =>
+-  pickVariant(model, tint, (k) => kit.data.models.has(k) || (kit.loadedProps?.data.models.has(k) ?? false));
+-
+ /**
+  * The street's vehicles' geometry by body, look and paint, one for its driving and its parked cars, made when first asked
+  * for. Props files that come later leave alone what is made of none of their models (G-2139): the files are all on one
+@@ -46,25 +42,25 @@ export class FleetTemplates {
+     else if (kit.loadedProps !== this.props) this.sift(kit);
+     this.kit = kit;
+     this.props = kit.loadedProps;
+-    const variant = variantOf(kit, view.model, view.tint);
++    const props = kit.loadedProps;
++    const variant = pickVariant(view.model, view.tint, (k) => kit.data.models.has(k) || (props?.data.models.has(k) ?? false));
+     const paint = variant?.paint ?? paintOf(view.model, view.tint);
+     const look = variant?.key ?? "";
+     const key = `${view.model}:${look}:${paint}`;
+     let made = this.made.get(key);
+     if (!made) {
+-      const t = vehicleTemplates(kit.data, view.model, paint, { props: kit.loadedProps, variant, lite: this.lite });
+-      made = { pair: t ? { ...t, look, paint } : null, model: view.model, from: modelsOf(kit, look) };
++      const t = vehicleTemplates(kit.data, view.model, paint, { props, variant, lite: this.lite });
++      made = { pair: t ? { ...t, look, paint } : null, from: modelsOf(kit, look) };
+       this.made.set(key, made);
+     }
+     return made.pair;
+   }
+ 
+-  /** Drops what was made of other models than the props have now, and the kit's cars whose body has a look by now. */
++  /** Drops what was made of other models than the props have now. A kit's car has none; once its body has a look, nobody asks for it. */
+   private sift(kit: CityKit): void {
+-    for (const [key, { model, from }] of this.made) {
+-      const look = key.split(":")[1] ?? "";
+-      const now = modelsOf(kit, look);
+-      if (look === "" ? variantOf(kit, model, 0) !== null : now.some((m, i) => m !== from[i])) this.made.delete(key);
++    for (const [key, { from }] of this.made) {
++      const now = modelsOf(kit, key.split(":")[1] ?? "");
++      if (now.some((m, i) => m !== from[i])) this.made.delete(key);
+     }
+   }
+ }
+diff --git a/packages/engine/test/vehicle-fleet-templates.test.ts b/packages/engine/test/vehicle-fleet-templates.test.ts
+index cffd12558..1aa33c793 100644
+--- a/packages/engine/test/vehicle-fleet-templates.test.ts
++++ b/packages/engine/test/vehicle-fleet-templates.test.ts
+@@ -121,19 +121,31 @@ describe("the street's cars when props files come after them (G-2139)", () => {
+     const { kit } = street();
+     const templates = new FleetTemplates(false);
+     const view = { kind: "vehicle", model: "taxi", tint: 5, parked: true } as const;
+-    const swapped = (name: string): CityProps => ({ ...vehicles, models: new Map([...vehicles.models].map(([k, m]) => [k, k === name ? { ...m } : m])) });
++    const swapped = (name: string): CityProps => ({ ...vehicles, models: new Map([...vehicles.models, [name, { ...(vehicles.models.get(name) ?? vehicles.models.get("veh-koziol")!) }]]) });
+     kit.setProps(vehicles);
+-    let was = templates.of(kit, view);
++    const first = templates.of(kit, view);
+     kit.setProps({ ...vehicles });
+-    expect(templates.of(kit, view)).toBe(was);
+-    for (const version of ["", "-lite", "-far"]) {
++    expect(templates.of(kit, view)).toBe(first);
++    for (const version of ["", "-lite", "-far", "-hi"]) {
++      kit.setProps(vehicles);
++      const was = templates.of(kit, view);
+       kit.setProps(swapped(`veh-koziol${version}`));
+-      const now = templates.of(kit, view);
+-      expect([version, now === was]).toEqual([version, false]);
+-      was = now;
++      expect([version, templates.of(kit, view) === was]).toEqual([version, false]);
+     }
++    kit.setProps(vehicles);
++    const was = templates.of(kit, view);
+     const another = street().kit;
+     another.setProps(vehicles);
+     expect(templates.of(another, view)).not.toBe(was);
+   });
++
++  it("the cars of the Low quality are its lighter ones", () => {
++    const vertices = (quality: RenderQuality): number => {
++      const { kit, views, buffers } = street(quality);
++      kit.setProps(vehicles);
++      views.update(0);
++      return buffers().reduce((n, [name, of]) => n + (name.endsWith(" position") ? of.length / 3 : 0), 0);
++    };
++    expect(vertices("low")).toBeLessThan(vertices("high") * 0.9);
++  });
+ });
