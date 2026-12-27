@@ -99,6 +99,9 @@ Prędkość i rana jak w grze: 2,45 m/s i rana 1; 2,65 i 0,8; 2,97 i 0,5; 3,5 i 
 - Skok prawego nadgarstka jest mniejszy niż na main u siedmiu postaci. U Ume przy 2,45 i 2,65 m/s jest o 1 do 2 mm większy; na main jej dłoń wchodzi tam do 14 mm w ubranie.
 - **Skok lewego nadgarstka jest większy niż na main** w 29 z 32 wierszy, najwięcej o 35 mm (Hana, 2,65 m/s). Na main lewa ręka się nie odsuwa: w spódnicy uda chorej nogi przechodzą przez dłoń (do 74 mm), a w spodniach ręka stoi dalej od ciała.
 - Hana ma ręce wyraźnie szerzej niż na main (68 do 84 mm wobec 9 do 61), bo na main dłoń jest do 74 mm w spódnicy. Jej długa spódnica wylatuje poza dłoń w jednej, dwóch klatkach.
+- Poprawka działa też poza tabelą: przy 5 m/s i ranie 1 prawe ramię Seki jest średnio 20 stopni w tył zamiast 37, a skok prawej dłoni 49 zamiast 76 mm; przy 4,2 m/s i ranie 0,5 to 24 stopnie zamiast 52.
+- Lekko ranni (rana 0,3), pomiar kontroli: Hana przy 2,45 i 2,65 m/s ma prawą dłoń do 23 i 16 mm w spódnicy przez 6 do 7 klatek z 90. Dotyczy najwyżej przechodniów: Seki z taką raną biegnie 3,185 m/s, a tam dłoń jest najwyżej 4 mm w ciele.
+- Chwila zranienia i wyleczenia w biegu wobec poprzedniej wersji tej gałęzi: zranienie, lewa ręka, skok Seki 53 do 62 mm, Tetsu 63 do 72; wyleczenie, prawa, Kaito 50 do 63, Hana 31 do 45.
 - Arkusz Seki przy 2,97 m/s, przód, bok i tył: main, przed poprawką i po (`ranna-bieg.png`).
 
 Przejścia rannego, najwięcej skoku w klatce, main i po, mm: siada (Tetsu i Kurosawa) 118 do 145 i 96 do 115; cios (Tetsu i Kurosawa) 211 do 310 i 158 do 214, dłoń w ciele do 73 i do 46; cios, Seki i Mei: dłoń w ciele przez 3 klatki zamiast 15, ale u Seki najgłębiej 92 zamiast 68; skok (cztery postacie) 149 do 420 i 124 do 256.
@@ -175,7 +178,7 @@ Inne odstępstwa:
 `joint-pose.ts` przepisuje surowe wartości z `grab-pose.ts` i `knockout-pose.ts`.
 
 ## Testy
-Nowe: `arm-limp` (ranni przy 2,45 do 3,5 m/s: kąt ramienia w tył, zgięcie, odstęp i skok każdej ręki osobno u Seki, Hany, Kaito i Ume; na kodzie sprzed poprawki, a721d588d, pada 20 z 20), `arm-jog` (bieg 3,5 m/s, przejścia, broń i przeładowanie w biegu, chód i bieg rannych), `arm-close` (też przedramię Tetsu przy 2,5 m/s), `arm-poses`, `arm-flung`, `arm-load`, `arm-body`, `arm-rest` (cały klip rannego dla trzech klipów, siad, wstawanie, szew palenia), `arm-signs` (znaki przy przeładowaniu, podparciu, ciosie i śmierci). Zgięte plecy Ume ze skrzynką mają własny test. Na kodzie sprzed tej rundy pada 32 z 75 ówczesnych testów `arm-rest` i `arm-poses`.
+Nowe: `arm-limp` (ranni przy 2,45 do 3,5 m/s: kąt ramienia w tył, zgięcie, odstęp i skok każdej ręki osobno u Seki, Hany, Kaito i Ume; na kodzie sprzed poprawki, a721d588d, pada 20 z 20; osobno lekko ranna Hana, zapas dłoni z obu stron), `arm-jog` (bieg 3,5 m/s, przejścia, broń i przeładowanie w biegu, chód i bieg rannych), `arm-close` (też przedramię Tetsu przy 2,5 m/s), `arm-poses`, `arm-flung`, `arm-load`, `arm-body`, `arm-rest` (cały klip rannego dla trzech klipów, siad, wstawanie, szew palenia), `arm-signs` (znaki przy przeładowaniu, podparciu, ciosie i śmierci). Zgięte plecy Ume ze skrzynką mają własny test. Na kodzie sprzed tej rundy pada 32 z 75 ówczesnych testów `arm-rest` i `arm-poses`.
 
 Test wybicia w tej gałęzi zmieniony: wymagał otwarcia rąk w jednej klatce, a to był właśnie skok 21 do 35 cm. Teraz mierzy drogę przez cztery klatki, oba znaki i skok nadgarstka.
 
@@ -183,7 +186,7 @@ Zmienione oczekiwania istniejących testów: `arm-lean` (prawa dłoń przy 7 m/s
 
 Próg testu z tej gałęzi zmieniony w górę: w `arm-jog` średni odstęp rannej Hany w biegu z 70 na 93 mm. Bliżej jej długa spódnica co kilka kroków wchodzi w dłoń, do 21 mm przy 2,97 m/s. Tego testu nie ma na main.
 
-Mutacje przez `pnpm mutate --ci`: `docs/mutacje/rece-w-ciele.json` 181 z 181 i `docs/mutacje/rece-ranny-trucht.json` 39 z 39 zgodnych z oczekiwaniem. W pierwszym pliku 7 przechodzi i ma to wpisane jako oczekiwanie z powodem w nazwie (`CUFF` dwa razy, `OVER_JOINT` dwa razy, `HIGH` 0,3, `FIRST_STEPS` 36, `SWEEPS` 1). `RUNS.over` ma test tylko od góry (9 pada, 0,45 przechodzi).
+Mutacje przez `pnpm mutate --ci`: `docs/mutacje/rece-w-ciele.json` 181 z 181 i `docs/mutacje/rece-ranny-trucht.json` 41 z 41 zgodnych z oczekiwaniem. W pierwszym pliku 7 przechodzi i ma to wpisane jako oczekiwanie z powodem w nazwie (`CUFF` dwa razy, `OVER_JOINT` dwa razy, `HIGH` 0,3, `FIRST_STEPS` 36, `SWEEPS` 1). `RUNS.over` ma test tylko od góry (9 pada, 0,45 przechodzi).
 
 Ta sama sonda na 8 postaciach w 26 ruchach, przed poprawką rannych w truchcie i po scaleniu main: 24 ruchy bez żadnej różnicy, zmieniły się tylko dwa ruchy rannego przy 2,97 m/s.
 

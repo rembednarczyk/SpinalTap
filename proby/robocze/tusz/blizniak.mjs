@@ -93,27 +93,37 @@ const install = () => {
       const s = twin(gl, p, STAT[k], 'licz'); gl.useProgram(s); copy(gl, p, s); if (k === 'rozmycie') filter(gl.NEAREST); draw.apply(gl, a); if (k === 'rozmycie') filter(own);
       const S = read(), udzial = {}; for (let i = 0; i < S.length; i += 4) udzial[S[i]] = (udzial[S[i]] ?? 0) + 1;
       for (const n in udzial) udzial[n] = +(udzial[n] / (w * h)).toFixed(4);
-      // Propozycja: rozmycie w połowie rozdzielczości (o ile zmienia obraz).
-      let pol = null;
-      if (k === 'rozmycie') {
-        const fb = gl.getParameter(gl.FRAMEBUFFER_BINDING), tex = gl.createTexture(), f2 = gl.createFramebuffer(), [hw, hh] = [w >> 1, h >> 1];
-        gl.activeTexture(gl.TEXTURE0 + 15); const b15 = gl.getParameter(gl.TEXTURE_BINDING_2D); gl.bindTexture(gl.TEXTURE_2D, tex);
-        gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, hw, hh);
-        for (const n of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, n, gl.NEAREST);
-        for (const n of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, n, gl.CLAMP_TO_EDGE);
-        gl.bindTexture(gl.TEXTURE_2D, b15);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, f2); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); gl.viewport(0, 0, hw, hh);
-        filter(gl.NEAREST); gl.useProgram(q); draw.apply(gl, a); filter(own);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(...vp); T.half = tex;
-      } else if (k === 'kreska' && T.half) {
-        gl.activeTexture(gl.TEXTURE0 + unit); const was = gl.getParameter(gl.TEXTURE_BINDING_2D); gl.bindTexture(gl.TEXTURE_2D, T.half);
-        gl.useProgram(q); draw.apply(gl, a); const H = read(); gl.bindTexture(gl.TEXTURE_2D, was); gl.deleteTexture(T.half); T.half = null;
-        pol = { rozne: 0, ponad: 0 };
-        for (let i = 0; i < A.length; i += 4) { let d = 0; for (let c = 0; c < 3; c++) d = Math.max(d, Math.abs(A[i + c] - H[i + c])); if (d) pol.rozne++; if (d > 20) pol.ponad++; }
+      // Cały łańcuch: „przed” od cienia do kreski na własnych celach, obok dwie propozycje (cień z poziomem wprost, rozmycie w połowie rozdzielczości).
+      const fb = gl.getParameter(gl.FRAMEBUFFER_BINDING), M = (T.own ??= {});
+      const into = (name, W, H, prog, from, f) => {
+        const tex = gl.createTexture(), f2 = gl.createFramebuffer();
+        gl.activeTexture(gl.TEXTURE0 + 15); const b15 = gl.getParameter(gl.TEXTURE_BINDING_2D); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H);
+        for (const n of [10240, 10241]) gl.texParameteri(gl.TEXTURE_2D, n, gl.NEAREST); for (const n of [10242, 10243]) gl.texParameteri(gl.TEXTURE_2D, n, gl.CLAMP_TO_EDGE); gl.bindTexture(gl.TEXTURE_2D, b15);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, f2); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); gl.viewport(0, 0, W, H);
+        withInput(from, f, () => { gl.useProgram(prog); draw.apply(gl, a); });
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(...vp); gl.deleteFramebuffer(f2); M[name] = tex;
+      };
+      const withInput = (from, f, go) => {
+        gl.activeTexture(gl.TEXTURE0 + unit); const was = gl.getParameter(gl.TEXTURE_BINDING_2D); if (from) gl.bindTexture(gl.TEXTURE_2D, from);
+        const own = gl.getTexParameter(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER); if (f) filter(f); go(); if (f) filter(own); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, was);
+      };
+      const diff = (X, Y) => { let kazda = 0, ponad = 0, max = 0; for (let i = 0; i < X.length; i += 4) { const [r, g, b] = [X[i] - Y[i], X[i + 1] - Y[i + 1], X[i + 2] - Y[i + 2]]; if (!r && !g && !b) continue; kazda++; max = Math.max(max, Math.abs(r), Math.abs(g), Math.abs(b)); const y = r * 0.29889531 + g * 0.58662247 + b * 0.11448223, ii = r * 0.59597799 - g * 0.2741761 - b * 0.32180189, qq = r * 0.21147017 - g * 0.52261711 + b * 0.31114694; if (0.5053 * y * y + 0.299 * ii * ii + 0.1957 * qq * qq > 35215 * 0.04) ponad++; } return { kazda, ponad, max }; };
+      let koniec = null, info = null;
+      if (k === 'cien') {
+        const e = gl.getExtension('EXT_texture_filter_anisotropic'), du = gl.getUniform(p, gl.getUniformLocation(p, 'depthSampler')); gl.activeTexture(gl.TEXTURE0 + du);
+        info = { anizotropia: e && gl.getTexParameter(gl.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT) };
+        into('cienPrzed', w, h, q, null, 0); into('cienLod', w, h, lod, null, 0);
+      } else if (k === 'rozmycie') {
+        into('przed', w, h, q, M.cienPrzed, gl.NEAREST); into('lod', w, h, p, M.cienLod, gl.LINEAR); into('pol', w >> 1, h >> 1, q, null, gl.NEAREST);
+      } else {
+        const shot = (tex, prog) => { withInput(tex, 0, () => { gl.useProgram(prog); draw.apply(gl, a); }); return read(); };
+        koniec = { przedPo: diff(shot(M.przed ?? null, q), B) };
+        if (M.lod) { koniec.propozycjaPoziom = diff(shot(M.lod, p), B); koniec.propozycjaPol = diff(shot(M.pol, q), B); }
+        for (const n in M) gl.deleteTexture(M[n]); T.own = null;
       }
       gl.useProgram(p); draw.apply(gl, a); gl.activeTexture(active);
       const med = (l) => +[...l].sort((x, y) => x - y)[l.length >> 1].toFixed(2);
-      T.out.push({ k, w, h, rozne, max, szum, odLod, maxLod, dalej, przedOdLod, udzial, pol, przed: med(t.przed), po: med(t.po), gl: gl.getError() });
+      T.out.push({ k, w, h, rozne, max, szum, odLod, maxLod, dalej, przedOdLod, udzial, koniec, info, przed: med(t.przed), po: med(t.po), gl: gl.getError() });
     } catch (e) { T.out.push({ k, blad: String(e) }); draw.apply(gl, a); }
     T.busy = false;
   };
