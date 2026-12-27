@@ -1,0 +1,94 @@
+import { type SaveSnapshot, hm } from "@seki/core";
+import { it } from "vitest";
+import { writeFileSync } from "node:fs";
+import { Simulation, ground, type Entity } from "../src";
+import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import type { PoliceUnit } from "../src/world/components/police";
+import { lanePath } from "../src/world/police-lanes";
+import { patrolBeats, patrolId } from "../src/world/police-patrol";
+import { PARKED_INPUT } from "../src/world/police-unit";
+import { crewSeats } from "../src/world/police-seats";
+import { lanePose } from "../src/world/traffic";
+import { nextCarId } from "../src/world/vehicle/saved-cars";
+import { carAt, teleportPlayer } from "./helpers";
+
+const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process!.env;
+const GRAFA = TRAFFIC_ROUTES[patrolBeats().find((b) => TRAFFIC_ROUTES[b.route]!.street === "Emanuela Grafa")!.route]!;
+const A = patrolBeats().map((b) => b.unit)[0]!;
+let morning: SaveSnapshot | null = null;
+const tenOClock = (): SaveSnapshot => {
+  if (morning) return morning;
+  const base = Simulation.create({ seed: 3, crowd: "off", traffic: "off" });
+  base.enqueue({ type: "wait", minutes: (hm(10) - Math.floor((base.clock.seconds % 86400) / 60) + 1440) % 1440 });
+  base.step();
+  return (morning = base.snapshot(null, "test", ""));
+};
+const [S0, LEN] = [Number(env.S0 ?? 60), Number(env.LEN ?? 340)];
+type Kind = "free" | "sedan" | "wreck";
+const run = (seed: number, kind: Kind) => {
+  const sim = Simulation.fromSnapshot({ ...tenOClock(), seed }, undefined, "off", "high");
+  const pts = Array.from({ length: LEN / 10 + 1 }, (_, k) => lanePose(GRAFA, S0 + 10 * k, 0)).map((p) => [p.x, p.z] as const);
+  const path = lanePath(pts, pts.map(() => GRAFA.speed));
+  const at = S0 + 170;
+  const pose = lanePose(GRAFA, S0 + LEN / 2 + 30, 7);
+  const spot = ground(pose.x, pose.z, 0.05);
+  teleportPlayer(sim, spot, pose.yaw);
+  for (let i = 0; i < 300; i++) sim.step();
+  if (kind === "sedan") {
+    const near = (): boolean => [...sim.world.with("vehicle")].some((e) => { const p = lanePose(GRAFA, at); return Math.hypot(e.position.x - p.x, e.position.z - p.z) < 12; });
+    for (let i = 0; i < 3600 && near(); i++) sim.step();
+    const q = lanePose(GRAFA, at); const c = ground(q.x, q.z, 0);
+    sim.world.add({ id: nextCarId(sim.world), position: { ...c }, prevPosition: { ...c }, yaw: q.yaw, prevYaw: q.yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car: carAt(sim, "sedan", c.x, c.z, q.yaw, c.y) });
+  }
+  if (kind === "wreck") {
+    let w: Entity | undefined;
+    teleportPlayer(sim, spot, pose.yaw + Math.PI);
+    for (let i = 0; i < 3600 && !w; i++) { sim.step(); w = [...sim.world.with("vehicle")].find((e) => TRAFFIC_ROUTES[e.vehicle.route] === GRAFA && !e.vehicle.patrol && e.vehicle.s > at && e.vehicle.s < at + 4); }
+    if (w) w.vehicle!.damage = 1; else return { seed, kind, none: true };
+    teleportPlayer(sim, spot, pose.yaw);
+  }
+  const p0 = lanePose(GRAFA, S0);
+  for (let i = 0; i < 3600 && [...sim.world.with("vehicle")].some((e) => Math.hypot(e.position.x - p0.x, e.position.z - p0.z) < 15); i++) sim.step();
+  const e = lanePose(GRAFA, S0 + LEN + 20, 7.4);
+  const a: PoliceUnit = { unit: A, id: patrolId(A), call: { at: { x: e.x, y: 0, z: e.z }, kind: "secure", seconds: 60 }, stage: "respond", path, along: 0, left: 600, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [] };
+  const hits: unknown[] = [];
+  let t = 0;
+  sim.bus.on("VehicleHit", (h) => {
+    if (h.vehicleId !== a.id && h.other !== a.id) return;
+    if (h.vehicleId !== a.id) return;
+    const o = [...sim.world].find((x) => x.id === h.other);
+    const c = [...sim.world.with("car")].find((x) => x.id === a.id)!;
+    const [dx, dz] = o ? [o.position.x - c.position.x, o.position.z - c.position.z] : [NaN, NaN];
+    const [s, k] = [Math.sin(c.yaw), Math.cos(c.yaw)];
+    hits.push({ t: +t.toFixed(2), along: +a.along.toFixed(1), J: Math.round(h.energy), aside: +a.aside.toFixed(2), v: +Math.hypot(c.car.vel.x, c.car.vel.z).toFixed(1), other: o?.vehicle ? TRAFFIC_ROUTES[o.vehicle.route]!.street + ":" + o.vehicle.v.toFixed(1) + ":as" + o.vehicle.aside.toFixed(2) + (o.vehicle.damage >= 1 ? ":W" : "") : String(h.other), fwd: +(dx * s + dz * k).toFixed(1), lat: +(dx * k - dz * s).toFixed(1), dyaw: o ? +Math.atan2(Math.sin(o.yaw - c.yaw), Math.cos(o.yaw - c.yaw)).toFixed(2) : null });
+  });
+  sim.session.police.units.push(a);
+  sim.step();
+  teleportPlayer(sim, spot, pose.yaw + Math.PI);
+  let stand = 0, longest = 0, where = 0, ghosts = 0, was = 0, off = 0, aside = 0, bodyless = 0;
+  for (let i = 0; i < 150 * 60 && a.stage === "respond"; i++) {
+    // She watches it all the way.
+    const c = [...sim.world.with("car")].find((x) => x.id === a.id);
+    if (c) teleportPlayer(sim, spot, Math.atan2(c.position.x - spot.x, c.position.z - spot.z));
+    sim.step();
+    t = i / 60;
+    const d = [...sim.world.with("car")].find((x) => x.id === a.id);
+    if (!d) bodyless++;
+    if (a.ghost > was) ghosts++;
+    was = a.ghost;
+    stand = d && Math.hypot(d.car.vel.x, d.car.vel.z) < 0.5 ? stand + 1 / 60 : 0;
+    if (stand > longest) [longest, where] = [stand, a.along];
+    if (Math.abs(a.aside) > Math.abs(aside)) aside = a.aside;
+    off = i + 1;
+  }
+  const big = hits as { J: number }[];
+  return { seed, kind, t: +(off / 60).toFixed(1), arrived: a.stage !== "respond", stood: +longest.toFixed(1), where: +where.toFixed(0), ghosts, bodyless: +(bodyless / 60).toFixed(1), aside: +aside.toFixed(2), hits: big.length, sumJ: big.reduce((s, h) => s + h.J, 0), maxJ: Math.max(0, ...big.map((h) => h.J)), list: hits };
+};
+it("sonda", () => {
+  const out = [];
+  for (const kind of (env.KINDS ?? "free,sedan,wreck").split(",") as Kind[]) for (const seed of (env.SEEDS ?? "1,2,3,4,5,6,7,8").split(",").map(Number)) {
+    const r = run(seed, kind);
+    out.push(r);
+    writeFileSync(env.OUT!, out.map((x) => JSON.stringify(x)).join("\n") + "\n");
+  }
+}, 3_000_000);

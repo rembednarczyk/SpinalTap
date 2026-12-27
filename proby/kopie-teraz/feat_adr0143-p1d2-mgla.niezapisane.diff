@@ -1,0 +1,157 @@
+diff --git a/packages/engine/src/npr/neon-air.ts b/packages/engine/src/npr/neon-air.ts
+index 7bfcc8021..37b405efe 100644
+--- a/packages/engine/src/npr/neon-air.ts
++++ b/packages/engine/src/npr/neon-air.ts
+@@ -32,10 +32,10 @@ export const NEON_AIR_LOOK = {
+   high: 13,
+   even: 0.25,
+   /**
+-   * The street: its light over the walls' before the steps and after them, how much clearer its hues are than the mix, how light it lies between the lights (its brightness times `dark`, less and less of it by `knee`: the point lights' pools go flat; `under` of it goes in full light, whose colour the wet stone shows) and how much of that goes over to the night's `violet`, how much of the point lights' pools and of their glints it takes the place of, and
++   * The street: its light over the walls' before the steps and after them, how much clearer its hues are than the mix and how much of them is plain white, how light it lies between the lights (its brightness times `dark`, less and less of it by `knee`: the point lights' pools go flat; `under` of it goes in full light, whose colour the wet stone shows) and how much of that goes over to the night's `violet`, how much of the point lights' pools and of their glints it takes the place of, and
+    * the vision's granite, whose colour the wet street throws `film` of the light back in, by how light the paint there is of the mean.
+    */
+-  street: { gain: 1, strong: 0.48, clear: 1.15, dark: 2.1, knee: 10.5, under: 0.42, violet: "#2b1f58", night: 1, pools: 0.85, glints: 0.85, stone: "#6c6a72", film: 0.75, mean: 0.12, vary: [0.5, 1.5] },
++  street: { gain: 1, strong: 0.48, clear: 0.95, pale: 0.04, dark: 1.8, knee: 11, under: 0.6, violet: "#2b1f58", night: 1, pools: 0.85, glints: 0.85, stone: "#6c6a72", film: 0.75, mean: 0.12, vary: [0.5, 1.5] },
+   /** The vents' steam: the vision's share of the light round it, what holds it back, its own violet, and how much of what is behind it a puff hides. */
+   steam: { light: 0.62, held: 0.35, own: "#6a5c90", least: 0.22, over: 0.4 },
+ } as const;
+@@ -61,6 +61,7 @@ vec3 neonStreet(vec3 color, vec3 paint, vec4 l, float known) {
+   float px = min(${f(NEON_LOOK.soft)} * fwidth(light), 0.5 * light);
+   float steps = ${NEON_LOOK.steps.map(([from, more]) => `${f(more)} * neonStep(light, ${f(from)}, px)`).join(" + ")};
+   vec3 hue = pow(l.rgb / max(max(l.r, max(l.g, l.b)), 0.0001), vec3(${f(A.street.clear)}));
++  hue = mix(hue, vec3(0.8), ${f(A.street.pale)});
+   vec3 own = pow(paint, vec3(${f(FILM.gamma)})) * hue;
+   float seen = dot(color, ${vec3s(SEEN)}) * ${f(A.street.dark)};
+   vec3 dark = mix(color, mix(color * ${f(A.street.dark)}, ${hueOf(A.street.violet)} * seen, ${f(A.street.night)}) / (1.0 + ${f(A.street.knee)} * seen), known);
+diff --git a/packages/engine/src/npr/neon-field.ts b/packages/engine/src/npr/neon-field.ts
+index 174574f9a..e44e77150 100644
+--- a/packages/engine/src/npr/neon-field.ts
++++ b/packages/engine/src/npr/neon-field.ts
+@@ -50,10 +50,12 @@ export const NEON_FIELD = {
+    * How much of what it gives the walls a neon, a sign of the game's own (it is five times as strong), a venue's cyan front, any other front and a street lamp give the street and the mist: there the signs
+    * tell, as in the vision; `tell`: its colour counts for so much where several fall. On the street so much of an amber lamp's and front's light goes over to `white` (`pale`), and `amber` of it is left.
+    */
+-  share: { neon: { street: 5.2, air: 1.8, tell: 3 }, own: { street: 1.15, air: 1.4, tell: 9 }, venue: { street: 2, air: 1.4, tell: 1 }, shop: { street: 0.2, air: 1, tell: 1 }, lamp: { street: 0.24, air: 0.6, tell: 1 } },
++  share: { neon: { street: 3.6, air: 1.8, tell: 3 }, own: { street: 1.02, air: 1.4, tell: 9 }, venue: { street: 2, air: 1.4, tell: 1 }, shop: { street: 0.2, air: 1, tell: 1 }, lamp: { street: 0.2, air: 0.6, tell: 1 } },
+   pale: 0.75,
+   amber: 0.6,
+   white: [0.5, 0.38, 0.95],
++  /** A map's boards hang high and are weak: on the street this power of their light, or none of it would come three metres off the wall. */
++  low: 0.7,
+   /** Over the street the light on it is taken (m). */
+   over: 0.42,
+ } as const;
+@@ -140,8 +142,8 @@ export class NeonField {
+   private readonly given = new Map<string, Map<string, { readonly list: readonly NeonSource[]; readonly sign: string }>>();
+   private readonly solidTops = new Map<string, Float32Array>();
+   private readonly sum: Float32Array;
+-  private readonly sumStreet: Float32Array;
+-  private readonly sumAir: Float32Array;
++  /** The block's light on the street, and in the cells of the mist. */
++  private readonly sums: { readonly street: Float32Array; readonly air: Float32Array };
+   private job: Job | null = null;
+   private eye: { readonly x: number; readonly z: number } | null = null;
+   /** Blocks of the window still to be written. */
+@@ -163,8 +165,7 @@ export class NeonField {
+     this.data = new Uint8Array(4 * this.cells * this.high * this.cells);
+     this.street = new Uint8Array(4 * this.cells * this.cells);
+     this.sum = new Float32Array(4 * this.side * this.high * this.side);
+-    this.sumStreet = new Float32Array(4 * this.side * this.side);
+-    this.sumAir = new Float32Array(4 * (F.block / F.mist) ** 2 * (F.tall / F.mist));
++    this.sums = { street: new Float32Array(4 * this.side * this.side), air: new Float32Array(4 * (F.block / F.mist) ** 2 * (F.tall / F.mist)) };
+   }
+ 
+   /** The sources somebody (`owner`: a cell of the city, the lamps) gives now, in place of those it gave before; only the blocks they change are written again. */
+@@ -274,7 +275,7 @@ export class NeonField {
+         for (const s of list) if (s.y + s.reach > this.floor && s.y - s.reach < this.floor + F.tall) sources.push(s);
+       }
+     }
+-    for (const s of [this.sum, this.sumStreet, this.sumAir]) s.fill(0);
++    for (const s of [this.sum, this.sums.street, this.sums.air]) s.fill(0);
+     const { side, step } = this;
+     const street = Float32Array.from({ length: side * side }, (_, o) => (this.heightAt(bx * F.block + ((o % side) + 0.5) * step, bz * F.block + (Math.floor(o / side) + 0.5) * step) ?? this.floor + F.under) + F.over);
+     return { slot: this.slots[at]!, at, bx, bz, floor: this.floor, sources, street, next: 0 };
+@@ -319,7 +320,8 @@ export class NeonField {
+ 
+   /** Adds a source's light to the block's cells. */
+   private splat(job: Job, s: NeonSource): void {
+-    const { step, side, high, sum, sumAir, way } = this;
++    const { step, side, high, sum, way } = this;
++    const { air: sumAir } = this.sums;
+     const [x0, z0] = [job.bx * F.block, job.bz * F.block];
+     const range = (from: number, at: number, count: number): [number, number] => [Math.max(0, Math.ceil((at - s.reach - from) / step - 0.5)), Math.min(count - 1, Math.floor((at + s.reach - from) / step - 0.5))];
+     const [i0, i1] = range(x0, s.x, side);
+@@ -369,12 +371,13 @@ export class NeonField {
+   private onStreet(job: Job, s: NeonSource, o: number, dx: number, dz: number, flat: number): void {
+     const [r, g, b] = s.color;
+     const amber = (s.by === "shop" || s.by === "lamp") && r >= g && g >= b;
+-    const f = this.through(s, dx, s.y - job.street[o]!, dz, flat, this.way) * F.share[s.by ?? "neon"].street * (amber ? F.amber : 1);
+-    if (f <= 0) return;
++    const its = this.through(s, dx, s.y - job.street[o]!, dz, flat, this.way) * F.share[s.by ?? "neon"].street * (amber ? F.amber : 1);
++    if (its <= 0) return;
++    const f = s.by ? its : its ** F.low;
+     const pale = amber ? F.pale : 0;
+     // By the square of its strength: the strongest light there gives the hue, or three signs side by side would be one grey.
+-    for (const c of [0, 1, 2] as const) this.sumStreet[4 * o + c]! += (s.color[c] + (F.white[c] - s.color[c]) * pale) * f * f * F.share[s.by ?? "neon"].tell;
+-    this.sumStreet[4 * o + 3]! += f;
++    for (const c of [0, 1, 2] as const) this.sums.street[4 * o + c]! += (s.color[c] + (F.white[c] - s.color[c]) * pale) * f * f * F.share[s.by ?? "neon"].tell;
++    this.sums.street[4 * o + 3]! += f;
+   }
+ 
+   /** The block's light goes into the grid whole, so a pixel never sees half of it. */
+@@ -389,7 +392,7 @@ export class NeonField {
+         for (let c = 0; c < 4; c++) data[(row + i) * 4 + c] = Math.round(255 * Math.sqrt(Math.min(1, sum[from + c]! / F.most)));
+       }
+     }
+-    const lit = this.sumStreet;
++    const lit = this.sums.street;
+     for (let k = 0; k < side; k++) for (let i = 0; i < side; i++) {
+       const [from, to] = [4 * (k * side + i), 4 * ((cz + k) * cells + cx + i)];
+       const most = lit[from + 3]! / Math.max(lit[from]!, lit[from + 1]!, lit[from + 2]!, 1e-9);
+@@ -402,7 +405,8 @@ export class NeonField {
+ 
+   /** The block's mean over the mist's cells, in the mist there. */
+   private thin(job: Job, cx: number, cz: number): void {
+-    const { side, sumAir, mist } = this;
++    const { side, mist } = this;
++    const { air: sumAir } = this.sums;
+     const per = F.mist / this.step;
+     const [across, up] = [F.size / F.mist, F.tall / F.mist];
+     const foot = Math.round(job.floor / F.mist);
+diff --git a/packages/engine/src/npr/neon-look.ts b/packages/engine/src/npr/neon-look.ts
+index 2eb77be14..74dd40096 100644
+--- a/packages/engine/src/npr/neon-look.ts
++++ b/packages/engine/src/npr/neon-look.ts
+@@ -47,7 +47,7 @@ export const NEON_LOOK = {
+    * it does so in any light of a neon, told by how clear its colour is (`clear`: a street lamp's is pale), and on a house that is neither violet nor wine by `cold`: a front's pink light goes into the sign's over it. The light of a pale
+    * cold sign is `lilac`, as the vision's white boards are; an amber one and a street lamp turn a cold or a violet house by `warm` less.
+    */
+-  glow: { from: 0.12, to: 0.8, gain: [-0.1, 0.7], hue: [0.55, 0.66], warm: 0.75, wide: [0.08, 0.22], clear: [0.7, 0.95], lilac: "#e29cff", cold: [0.35, 0.7] },
++  glow: { from: 0.12, to: 0.8, gain: [-0.14, 0.7], hue: [0.55, 0.66], warm: 0.75, wide: [0.08, 0.22], clear: [0.7, 0.95], lilac: "#e29cff", cold: [0.35, 0.7] },
+   /** A wall is no lamp: over this brightness it goes on up to `room` more at the most; a wine one has this much of both, and a house of each colour is so bright all over (`plum`: any cold one of that colour, `ochre`: a wine one of as clear a plaster, no roof of `tiles`, whose red over green is of these), the last two but for the light by a sign. */
+   knee: { from: 0.13, room: 0.25, wine: 0.55, bright: { violet: 1.28, plum: 1.4, wine: 0.88, ochre: 1.15, clear: [0.44, 0.5], tiles: [1.4, 1.6] } },
+   /** The light of the lit sky in the shade, over a wall's own paint, in linear light: the vision has 0.25 of it; a cold paint (green over red, from and from which on wholly) has more. */
+diff --git a/packages/engine/test/neon-look.test.ts b/packages/engine/test/neon-look.test.ts
+index a39014584..b704290c4 100644
+--- a/packages/engine/test/neon-look.test.ts
++++ b/packages/engine/test/neon-look.test.ts
+@@ -228,14 +228,14 @@ describe("a wall by a sign", () => {
+   const at = (l: number): number => l / 0.75;
+   const gain = (plaster: Rgb, l: number, o: Parameters<typeof house>[2] = {}): number => seenOf(house(plaster, 0.05, { neon: PINK, strength: at(l), ...o })) / seenOf(house(plaster, 0.05));
+ 
+-  it("is up to 70% brighter if tan and 10% darker if not, from a light of 0.12 to one of 0.8", () => {
+-    expect([0.119, 0.46, 0.801, 3].map((l) => gain(WARM, l))).toEqual([1, 0.95, 0.9, 0.9].map((v) => near(v)));
++  it("is up to 70% brighter if tan and 14% darker if not, from a light of 0.12 to one of 0.8", () => {
++    expect([0.119, 0.46, 0.801, 3].map((l) => gain(WARM, l))).toEqual([1, 0.93, 0.86, 0.86].map((v) => near(v)));
+     expect(gain(WARM, 0.25)).toBeLessThan(0.995);
+-    expect(gain(WARM, 0.72)).toBeGreaterThan(0.9005);
++    expect(gain(WARM, 0.72)).toBeGreaterThan(0.8605);
+     expect(gain(WINE, 1)).toBeCloseTo(1.7, 4);
+-    expect(gain(WARM, 3, { known: 0.5 })).toBeCloseTo(0.95, 4);
++    expect(gain(WARM, 3, { known: 0.5 })).toBeCloseTo(0.93, 4);
+     // There its colour's own brightness is no more: the light's own is.
+-    expect(gain(MAUVE, 1)).toBeCloseTo(0.9 / 1.28, 3);
++    expect(gain(MAUVE, 1)).toBeCloseTo(0.86 / 1.28, 3);
+     expect(gain(OCHRE, 1)).toBeCloseTo((1.7 * 0.88) / 1.15, 3);
+   });
+ 
