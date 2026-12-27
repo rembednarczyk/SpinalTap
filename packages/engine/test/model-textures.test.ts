@@ -3,9 +3,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
-import { GAME_MODEL_FILES, basePixelsOf, gpuMiB, serveModels } from "./game-models";
+import { GAME_MODEL_FILES, basePixelsOf, disposeModelScenes, gpuMiB, modelScene, serveModels } from "./game-models";
 
 afterEach(() => {
+  disposeModelScenes();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -35,5 +37,27 @@ describe("the cast's models keep only the textures the toon shader reads (ADR-00
       expect(mib).toBeLessThan(50);
       model.dispose();
     });
+  }
+});
+
+/**
+ * The character preview and the arena start their chance over for every picture, so that two runs draw the same. Babylon
+ * draws a loaded file's address in its texture cache by the same chance: the second file got the first one's textures.
+ */
+it("a file loaded on the same run of chance as another keeps its own textures (G-2123)", async () => {
+  serveModels();
+  const scene = modelScene();
+  const library = new ModelLibrary(scene, new ToonMaterials(scene));
+  const from = new Map<unknown, string>();
+  for (const url of ["seki.vrm", "mori.vrm"]) {
+    let drawn = 0;
+    vi.spyOn(Math, "random").mockImplementation(() => (drawn = (drawn + 0.137) % 1));
+    const textures = await library.texturesOf({ url });
+    expect(textures.length).toBeGreaterThan(5);
+    for (const t of textures) {
+      const inCard = t.getInternalTexture();
+      expect([t.name, from.get(inCard) ?? url]).toEqual([t.name, url]);
+      from.set(inCard, url);
+    }
   }
 });

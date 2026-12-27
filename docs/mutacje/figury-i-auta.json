@@ -1,0 +1,1121 @@
+{
+ "opis": "Pudełka postaci z zapasem na ruch, który trwa (G-2131), adres tekstur pliku z bajtów (G-2123), auta na ulicy budowane raz (G-2139)",
+ "mutacje": [
+  {
+   "nazwa": "G-2123: adres pliku z bajtów stoi w miejscu",
+   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "tekst": "bytes-${++filesOfBytes}/",
+   "zamiana": "bytes-${filesOfBytes}/",
+   "testy": [
+    "packages/engine/test/model-textures.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas body easy x ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },",
+   "zamiana": "  body: { easy: new Vector3(0.025, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas body easy x ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },",
+   "zamiana": "  body: { easy: new Vector3(0.15, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas body easy y ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },",
+   "zamiana": "  body: { easy: new Vector3(0.05, 0.05, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas body easy y ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },",
+   "zamiana": "  body: { easy: new Vector3(0.05, 0.3, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas body easy z ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },",
+   "zamiana": "  body: { easy: new Vector3(0.05, 0.1, 0.425), wide: new Vector3(0.45, 0.45, 1.15) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas body easy z ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },",
+   "zamiana": "  body: { easy: new Vector3(0.05, 0.1, 2.55), wide: new Vector3(0.45, 0.45, 1.15) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas body wide x ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },",
+   "zamiana": "  body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.225, 0.45, 1.15) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas body wide x ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },",
+   "zamiana": "  body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(1.35, 0.45, 1.15) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas body wide y ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },",
+   "zamiana": "  body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 0.225, 1.15) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas body wide y ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },",
+   "zamiana": "  body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 1.35, 1.15) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas body wide z ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },",
+   "zamiana": "  body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 0.575) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas body wide z ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },",
+   "zamiana": "  body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 3.45) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas head easy x ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  head: { easy: new Vector3(0.025, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas head easy x ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  head: { easy: new Vector3(0.15, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas head easy y ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  head: { easy: new Vector3(0.05, 0.04, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas head easy y ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  head: { easy: new Vector3(0.05, 0.24, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas head easy z ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.0825), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas head easy z ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.495), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas head wide x ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.125, 0.2, 0.35) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas head wide x ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.75, 0.2, 0.35) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas head wide y ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.1, 0.35) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas head wide y ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.6, 0.35) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas head wide z ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.175) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas head wide z ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 1.05) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas hair easy x ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  hair: { easy: new Vector3(0.125, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas hair easy x ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  hair: { easy: new Vector3(0.75, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas hair easy y ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  hair: { easy: new Vector3(0.25, 0.1, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas hair easy y ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  hair: { easy: new Vector3(0.25, 0.6, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas hair easy z ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  hair: { easy: new Vector3(0.25, 0.2, 0.175), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas hair easy z ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  hair: { easy: new Vector3(0.25, 0.2, 1.05), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas hair wide x ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.125, 0.2, 0.35) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas hair wide x ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.75, 0.2, 0.35) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas hair wide y ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.1, 0.35) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas hair wide y ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.6, 0.35) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas hair wide z ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 0.175) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas hair wide z ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 1.05) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas parts easy x ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(2.9, 1.8, 2.05) },",
+   "zamiana": "  parts: { easy: new Vector3(0.575, 0.9, 1.35), wide: new Vector3(2.9, 1.8, 2.05) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas parts easy x ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(2.9, 1.8, 2.05) },",
+   "zamiana": "  parts: { easy: new Vector3(3.45, 0.9, 1.35), wide: new Vector3(2.9, 1.8, 2.05) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas parts easy y ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(2.9, 1.8, 2.05) },",
+   "zamiana": "  parts: { easy: new Vector3(1.15, 0.45, 1.35), wide: new Vector3(2.9, 1.8, 2.05) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas parts easy y ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(2.9, 1.8, 2.05) },",
+   "zamiana": "  parts: { easy: new Vector3(1.15, 2.7, 1.35), wide: new Vector3(2.9, 1.8, 2.05) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas parts easy z ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(2.9, 1.8, 2.05) },",
+   "zamiana": "  parts: { easy: new Vector3(1.15, 0.9, 0.675), wide: new Vector3(2.9, 1.8, 2.05) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas parts easy z ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(2.9, 1.8, 2.05) },",
+   "zamiana": "  parts: { easy: new Vector3(1.15, 0.9, 4.05), wide: new Vector3(2.9, 1.8, 2.05) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas parts wide x ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(2.9, 1.8, 2.05) },",
+   "zamiana": "  parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(1.45, 1.8, 2.05) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas parts wide x ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(2.9, 1.8, 2.05) },",
+   "zamiana": "  parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(8.7, 1.8, 2.05) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas parts wide y ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(2.9, 1.8, 2.05) },",
+   "zamiana": "  parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(2.9, 0.9, 2.05) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas parts wide y ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(2.9, 1.8, 2.05) },",
+   "zamiana": "  parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(2.9, 5.4, 2.05) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas parts wide z ×0.5",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(2.9, 1.8, 2.05) },",
+   "zamiana": "  parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(2.9, 1.8, 1.025) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas parts wide z ×3",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(2.9, 1.8, 2.05) },",
+   "zamiana": "  parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(2.9, 1.8, 6.15) },",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas body easy połowa, na pozach",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },",
+   "zamiana": "  body: { easy: new Vector3(0.025, 0.05, 0.425), wide: new Vector3(0.45, 0.45, 1.15) },",
+   "testy": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas body wide połowa, na pozach",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },",
+   "zamiana": "  body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.225, 0.225, 0.575) },",
+   "testy": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas head easy połowa, na pozach",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  head: { easy: new Vector3(0.025, 0.04, 0.0825), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "testy": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas head wide połowa, na pozach",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.125, 0.1, 0.175) },",
+   "testy": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas hair easy połowa, na pozach",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  hair: { easy: new Vector3(0.125, 0.1, 0.175), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "testy": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas hair wide połowa, na pozach",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "zamiana": "  hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.125, 0.1, 0.175) },",
+   "testy": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas parts easy połowa, na pozach",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(2.9, 1.8, 2.05) },",
+   "zamiana": "  parts: { easy: new Vector3(0.575, 0.45, 0.675), wide: new Vector3(2.9, 1.8, 2.05) },",
+   "testy": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas parts wide połowa, na pozach",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(2.9, 1.8, 2.05) },",
+   "zamiana": "  parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(1.45, 0.9, 1.025) },",
+   "testy": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas po jednej stronie",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "minimum.subtract(by)",
+   "zamiana": "minimum",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: włosy jak głowa",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "return hair ? \"hair\" : \"head\"",
+   "zamiana": "return \"head\"",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: głowa jak włosy",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "return hair ? \"hair\" : \"head\"",
+   "zamiana": "return \"hair\"",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: kości nad kością nie liczą się",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "at = at.getParent()",
+   "zamiana": "at = null",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: kość bez wagi się liczy",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "w > 0 && by.add",
+   "zamiana": "w >= 0 && by.add",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: wszystko jak ciało",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "return by.has(\"body\") || by.size === 0 ? \"body\" : by.has(\"hair\") ? \"hair\" : \"head\";",
+   "zamiana": "return \"body\";",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: wszystko jak głowa",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "return by.has(\"body\") || by.size === 0 ? \"body\" : by.has(\"hair\") ? \"hair\" : \"head\";",
+   "zamiana": "return \"head\";",
+   "testy": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: grzywka jak głowa",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "by.has(\"hair\") ? \"hair\" : \"head\"",
+   "zamiana": "\"head\"",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: siatka zostaje po usunięciu",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "  mesh.onDisposeObservable.addOnce(() => on.meshes.delete(mesh));\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: nowa siatka zawsze z dużym zapasem",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "ROOM[of][hang(mesh, of).easy ? \"easy\" : \"wide\"]",
+   "zamiana": "(hang(mesh, of), ROOM[of].wide)",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: zapas zmienia się przy każdym wywołaniu",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "if (!on || on.easy === easy) return;",
+   "zamiana": "if (!on) return;",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: siatki pliku bez zapasu",
+   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "tekst": "      roomToMove(mesh);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: siatka na tych samych wierzchołkach bez przełączania",
+   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "tekst": "      roomAsOf(mesh, same);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: kopia bez przełączania",
+   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "tekst": "if (mesh.skeleton && mesh.source) roomAsOf(mesh, mesh.source);",
+   "zamiana": "void mesh;",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: garment-assets.ts bez zapasu",
+   "plik": "packages/engine/src/renderer/garment-assets.ts",
+   "tekst": "    roomToMove(mesh);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: garment-cover.ts bez zapasu",
+   "plik": "packages/engine/src/renderer/garment-cover.ts",
+   "tekst": "  roomToMove(mesh);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: hair-under.ts bez zapasu",
+   "plik": "packages/engine/src/renderer/hair-under.ts",
+   "tekst": "  roomToMove(mesh);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: model-apron.ts bez zapasu",
+   "plik": "packages/engine/src/renderer/model-apron.ts",
+   "tekst": "  roomToMove(apron);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: model-shorts.ts bez zapasu",
+   "plik": "packages/engine/src/renderer/model-shorts.ts",
+   "tekst": "    roomToMove(shorts);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: character-skin.ts bez zapasu",
+   "plik": "packages/engine/src/renderer/character-skin.ts",
+   "tekst": "    roomToMove(merged, \"parts\");\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: kurtka jak postać z części",
+   "plik": "packages/engine/src/renderer/garment-assets.ts",
+   "tekst": "    roomToMove(mesh);\n",
+   "zamiana": "    roomToMove(mesh, \"parts\");\n",
+   "testy": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: włosy pod kaskiem jak ciało",
+   "plik": "packages/engine/src/renderer/hair-under.ts",
+   "tekst": "  roomToMove(mesh);\n",
+   "zamiana": "  roomToMove(mesh, \"body\");\n",
+   "testy": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: duży zapas oddany po sekundzie",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "EASE_BACK = 2;",
+   "zamiana": "EASE_BACK = 1;",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: duży zapas oddany po sześciu sekundach",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "EASE_BACK = 2;",
+   "zamiana": "EASE_BACK = 6;",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: próg zaniku ×0.5",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "FADED = 0.01;",
+   "zamiana": "FADED = 0.005;",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: próg zaniku ×3",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "FADED = 0.01;",
+   "zamiana": "FADED = 0.03;",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: bez warunku: auto",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "!t.car && ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: bez warunku: uderzenie autem",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "!t.struck && ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: bez warunku: chwyt",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "!t.grab && ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: bez warunku: unik",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "!t.moves?.dodge && ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: bez warunku: kucanie",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "!((t.crouch ?? 0) > 0) &&",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: bez warunku: cios",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "!rig.swing && ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: bez warunku: zachwianie",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "rig.stagger <= 0 && ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: bez warunku: zajęte ręce",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "!rig.handsBusy && ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: bez warunku: przewrót",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "rig.roll === null && ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: bez warunku: zejście z drabiny",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "rig.ladderOut === null && ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: bez warunku: osłona",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "rig.cover === null &&",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: bez warunku: przeładowanie",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "(rig.aim > FADED || rig.reload > 0)",
+   "zamiana": "rig.aim > FADED",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: bez warunku: celowanie",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "(rig.aim > FADED || rig.reload > 0)",
+   "zamiana": "rig.reload > 0",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: broń nisko jak w celowaniu",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "rig.aiming && (rig.aim > FADED || rig.reload > 0)",
+   "zamiana": "rig.aiming",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: bez warunku: trafienie",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "rig.flinch, ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: bez warunku: garda",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "rig.guard, ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: bez warunku: pięści",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "fightWeight(rig), ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: bez warunku: powietrze",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "rig.airBlend, ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: bez warunku: drabina",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "rig.climbBlend, ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: bez warunku: nieprzytomny",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "rig.knockout, ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: bez warunku: ranny",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "rig.hurt ?? 0",
+   "zamiana": "0",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: martwy jak stojący",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "t && isEasy(rig, t)",
+   "zamiana": "(!t || isEasy(rig, t))",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: model bez przełączania",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "  if (model) for (const worn of model) setRoom(worn, s.left <= 0);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: figura z części bez przełączania",
+   "plik": "packages/engine/src/renderer/figure-room.ts",
+   "tekst": "  for (const own of s.own) setRoom(own, s.left <= 0);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: ciało zostawione bez dużego zapasu",
+   "plik": "packages/engine/src/renderer/character-views.ts",
+   "tekst": "      if (kept) stepRoom(v.rig, null, this.models.of(v.rig)?.skeletons, dt);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: postaci bez przełączania",
+   "plik": "packages/engine/src/renderer/character-views.ts",
+   "tekst": "      stepRoom(v.rig, t, this.models.of(v.rig)?.skeletons, dt);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2131: śmierć bez dużego zapasu",
+   "plik": "packages/engine/src/renderer/character-views.ts",
+   "tekst": "    for (const rig of this.deaths.rigs) stepRoom(rig, null, this.models.of(rig)?.skeletons, dt);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2139: każdy plik czyści geometrię aut",
+   "plik": "packages/engine/src/renderer/vehicle-fleet-templates.ts",
+   "tekst": "this.sift(kit);\n    this.kit",
+   "zamiana": "this.made.clear();\n    this.kit",
+   "testy": [
+    "packages/engine/test/vehicle-fleet-templates.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2139: późny plik nie zmienia nic",
+   "plik": "packages/engine/src/renderer/vehicle-fleet-templates.ts",
+   "tekst": "else if (kit.loadedProps !== this.props) this.sift(kit);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/vehicle-fleet-templates.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2139: inny kit zostawia geometrię",
+   "plik": "packages/engine/src/renderer/vehicle-fleet-templates.ts",
+   "tekst": "if (kit !== this.kit) this.made.clear();\n    else if",
+   "zamiana": "if",
+   "testy": [
+    "packages/engine/test/vehicle-fleet-templates.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2139: wersja -lite nieporównana",
+   "plik": "packages/engine/src/renderer/vehicle-fleet-templates.ts",
+   "tekst": "[\"\", \"-lite\", \"-far\", \"-hi\"]",
+   "zamiana": "[\"\", \"-far\", \"-hi\"]",
+   "testy": [
+    "packages/engine/test/vehicle-fleet-templates.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2139: wersja -far nieporównana",
+   "plik": "packages/engine/src/renderer/vehicle-fleet-templates.ts",
+   "tekst": "[\"\", \"-lite\", \"-far\", \"-hi\"]",
+   "zamiana": "[\"\", \"-lite\", \"-hi\"]",
+   "testy": [
+    "packages/engine/test/vehicle-fleet-templates.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2139: wersja -hi nieporównana",
+   "plik": "packages/engine/src/renderer/vehicle-fleet-templates.ts",
+   "tekst": "[\"\", \"-lite\", \"-far\", \"-hi\"]",
+   "zamiana": "[\"\", \"-lite\", \"-far\"]",
+   "testy": [
+    "packages/engine/test/vehicle-fleet-templates.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2139: wersja pełna nieporównana",
+   "plik": "packages/engine/src/renderer/vehicle-fleet-templates.ts",
+   "tekst": "[\"\", \"-lite\", \"-far\", \"-hi\"]",
+   "zamiana": "[\"-lite\", \"-far\", \"-hi\"]",
+   "testy": [
+    "packages/engine/test/vehicle-fleet-templates.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2139: flota buduje się po każdym pliku",
+   "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "tekst": "const same = kit === this.kitSeen && this.looksSame(kit);",
+   "zamiana": "const same = false;",
+   "testy": [
+    "packages/engine/test/vehicle-fleet-templates.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2139: flota nie buduje się po plikach",
+   "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "tekst": "const same = kit === this.kitSeen && this.looksSame(kit);",
+   "zamiana": "const same = kit === this.kitSeen;",
+   "testy": [
+    "packages/engine/test/vehicle-fleet-templates.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2139: każda flota ma własną geometrię",
+   "plik": "packages/engine/src/renderer/vehicle-views.ts",
+   "tekst": ", templates: new FleetTemplates(deps.quality === \"low\")",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/vehicle-fleet-templates.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2139: Low jak High",
+   "plik": "packages/engine/src/renderer/vehicle-views.ts",
+   "tekst": "new FleetTemplates(deps.quality === \"low\")",
+   "zamiana": "new FleetTemplates(false)",
+   "testy": [
+    "packages/engine/test/vehicle-fleet-templates.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2139: auta nie czekają na rekwizyty",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": "if (this.loading.pace !== \"hold\") this.vehicles",
+   "zamiana": "this.vehicles",
+   "testy": [
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2139: auta dopiero w grze, po ekranie ładowania",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": "if (this.loading.pace !== \"hold\") this.vehicles",
+   "zamiana": "if (this.loading.pace === \"play\") this.vehicles",
+   "testy": [
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2139: zbliżenia zostają po nowym pliku",
+   "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "tekst": "        this.closeUps.clear();\n        this.looks.clear();\n",
+   "zamiana": "        this.looks.clear();\n",
+   "testy": [
+    "packages/engine/test/vehicle-fleet-templates.test.ts"
+   ]
+  }
+ ]
+}
