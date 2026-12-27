@@ -5135,12 +5135,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: osm-import
 
-### G-1805 gapAhead odejmuje szerokość auta zamiast długości: radiowóz staje przed autem do ok. 14,75 m
-- Ważność: S4 · Zasięg: radiowóz na wezwaniu za stojącym autem
-- Opis: Znalezisko poprawki G-1799 (g1799b-raport.md): gapAhead w packages/sim/src/world/police-driver.ts dla auta odejmuje o.w zamiast o.l, więc stojący radiowóz jest zatrzymany przez auto w odległości do ok. 14,75 m. Kod sprzed G-1799.
-- Status: w PR #2125; wcześniej: w naprawie (27.12), wydzielone z G-1802; wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: sim
-
 ### G-1806 Generator mapy na main daje 2 klucze fill-removed-on-green spoza bazy (niecala-0-2 -180,630 i -190,630)
 - Ważność: S3 · Zasięg: mapa Niecałej, zgodność tablic z generatorem
 - Opis: Znalezisko G-1798: przeliczenie generatorem z origin/main daje 2 klucze fill-removed-on-green (niecala-0-2 -180,630 i -190,630), których nie ma w zatwierdzonej bazie: tablice mapy i generator się rozjechały. Sprawdzić map:przelicz na czystym main i która zmiana (G-1743, #1929?) to wprowadziła.
@@ -6185,18 +6179,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: app
 
-### G-2129 Nieudane pobranie spisu modeli zostawia całą obsadę jako figury zastępcze do końca sesji
-- Ważność: S3 · Zasięg: zerwane połączenie przy starcie gry
-- Opis: Z kodu, przy naprawie G-1940: packages/app/src/model-manifest.ts nie ponawia pobrania manifestu. Kierunek: ten sam zegar ponowień co w model-retry.ts (5, 10, 20, 40, 60 s).
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: app
-
-### G-2130 Dźwięki, elementy miasta, zbliżenia aut i tekstury detalu nie wracają po nieudanym pobraniu
-- Ważność: S4 · Zasięg: zerwane połączenie w trakcie gry
-- Opis: Tabela z paczki G-1940, trzy wiersze sprawdzone przez kontrolę: audio/samples.ts, city-kit-loader.ts, vehicle-closeup-files.ts, detail-textures.ts zapamiętują awarię na stałe; garment-wear.ts i broń w podglądzie menu nie ponawiają same. Kierunek: jeden zegar ponowień (model-retry.ts).
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: engine
-
 ### G-2131 Pudełko siatek postaci nie obejmuje pozy, więc część ciała może zniknąć przy brzegu kadru
 - Ważność: S4 · Zasięg: postać przy samym brzegu ekranu w ciosie, trafieniu albo leżąca
 - Opis: Pomiar z naprawy G-622: siatki ciała wystają poza obrys w osi przód-tył do 0,58 m (Kaito, cios), w leżeniu do 0,20 m. Tak samo przed G-622 i po. Kierunek: zapas pudełka z największej pozy, z pomiarem liczby rysowanych siatek.
@@ -6206,8 +6188,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2132 Start gry ma zadanie głównego wątku trwające ponad 2 s
 - Ważność: S3 · Zasięg: każde wejście do gry; na telefonie niezmierzone
 - Opis: Profil z G-622 (Chromium bez GPU, start 13,4 s): najdłuższe zadanie 2,1 s, w tym wypiek rekwizytów ulicy 0,76 s i programy karty ok. 0,5 s; dalej klik Start 1,2 s oraz grunt i bufory aut 0,8 s. Kierunek: podzielić wypiek rekwizytów na klatki albo wypiec go wcześniej.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Status: częściowo (27.12, 2128 scalony: etap ulic ok. 1 s, kurtki przed pokazaniem gry; najdłuższe zadanie, pierwsze rysowanie, nadal ponad 3 s w SwiftShaderze); wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: engine
+- Kontrola 27.12 (runda 2) nie przyjęła: bez ok. 3 s etapu ulic kurtki dwóch gangsterów Hebi ubierają się już w trakcie gry; start jest krótszy w 4 z 6 par, wolniejszy w 2. Runda 3, wąska: start czeka na ubrania w drodze.
 
 ### G-2133 Teren wczytany po świetle neonów zostawia bruk bez światła
 - Ważność: S4 · Zasięg: ?look=neony, tylko gdy kawałek terenu przyjdzie po policzeniu światła
@@ -6238,6 +6221,30 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Sonda kontroli G-1802: uderzenia do 77 kJ na 3 Maja i 2 s środkiem poza jezdnią na Prusa. Droga sondy szła po pasie ruchu co 2 m, więc najpierw potwierdzić na drogach wyznaczanych przez grę.
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: sim
+
+### G-2138 Pobrania spisu modeli, dźwięków, zbliżeń aut i elementów miasta nie mają limitu czasu: gdy serwer nigdy nie odpowie, plik nie wraca
+- Ważność: S3 · Zasięg: start gry i dźwięk przy zawieszonym połączeniu
+- Opis: Znalezisko poprawki G-2129/G-2130. Samo fetch(url) bez przerwania w packages/engine/src/audio/samples.ts, renderer/{city-kit-loader,city-kit,vehicle-closeup-files}.ts i w odczycie spisu modeli; limit mają tylko modele (renderer/model-fetch.ts) i kafle mapy (app/src/map-tiles-fetch.ts). Ponawianie z G-2130 rusza dopiero po błędzie, więc zawieszona prośba nie wraca nigdy. Potwierdzone odczytem kodu, bez próby w przeglądarce.
+- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: packages/engine/src/renderer, packages/engine/src/audio
+
+### G-2139 vehicle-fleet: rebuild buduje bufory aut drugi raz po wczytaniu plików rekwizytów (ok. 0,75 s przy starcie)
+- Ważność: S4 · Zasięg: start gry
+- Opis: Znalezisko poprawki G-2132 (raport autora, niesprawdzone przez kontrolę): VehicleFleet.rebuild w packages/engine/src/renderer liczy bufory aut od nowa po plikach rekwizytów miasta, choć część aut się nie zmieniła; pomiar w Chromium ze SwiftShaderem.
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2140 Podgląd w menu: gdy plik Seki padnie przy otwartym menu, Seki stoi jako figura zastępcza mimo powrotu sieci, aż do ponownego otwarcia
+- Ważność: S4 · Zasięg: menu postaci po zerwanym połączeniu
+- Opis: Znalezisko kontroli G-2129/G-2130 (sonda: 150 s po powrocie sieci bez nowej prośby; na main tak samo). packages/engine/src/renderer/preview-stage.ts pyta o plik Seki ponownie tylko w setViewport, czyli przy otwarciu menu, i nie patrzy na zegar FileRetries: 10 otwarć w 10 s to 10 próśb.
+- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2141 Kurtka ginie, gdy model postaci zmieni się w czasie jej pobierania
+- Ważność: S3 · Zasięg: postać, której model podmienia się podczas pobierania pliku kurtki; rzadkie, w grze niewidziane
+- Opis: Z kodu, bez testu, starsze niż G-2132: `GarmentWear.bring` (packages/engine/src/renderer/garment-wear.ts) po pobraniu zdejmuje kurtkę, bo `w.meshes` jest już inne, a `sync` przy zmianie modelu nie poprosił o nową, bo `coming` jeszcze ją miał. Postać zostaje bez kurtki do następnej zmiany stroju. Kierunek: po zdjęciu poprosić ponownie dla bieżących siatek.
+- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
