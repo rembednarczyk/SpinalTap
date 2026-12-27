@@ -473,7 +473,7 @@ export class ScreenFx {
     const target = this.deps.cameraTarget();
     const feet = (target === null ? null : this.deps.actors.transformOf(target)?.position.y) ?? camera.camera.position.y - 1.6;
     this.splashes?.follow(camera.camera.position, feet);
-    this.steam?.follow(camera.camera.position);
+    this.steam?.follow(camera.camera.position, this.deps.materials.neon);
   }
 
   /** Flames follow their muzzles; the smoke faces the camera. */

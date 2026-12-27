@@ -2,7 +2,7 @@ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { modelBytesOf } from "../src/renderer/model-bytes";
+import { ModelBytes, modelBytesOf } from "../src/renderer/model-bytes";
 import { ModelLibrary } from "../src/renderer/model-library";
 import { PreviewStage } from "../src/renderer/preview-stage";
 import { readModelFile } from "./game-models";
@@ -108,6 +108,8 @@ describe("model bytes shared by the game and the preview", () => {
     await vi.waitFor(() => expect(s.preview.state.waiting).toBe(false));
     await s.game.preload(SEKI);
     s.preview.setViewport({ x: 0, y: 0, width: 400, height: 600 });
+    // The open menu's first frame asks (G-2140).
+    s.preview.render(0);
     await s.previewDressed();
     expect(net.times("seki.vrm")).toBe(2);
     expect(modelBytesOf(s.engine).held).toBe(0);
@@ -124,5 +126,19 @@ describe("model bytes shared by the game and the preview", () => {
     expect(net.times("kaito.vrm")).toBe(1);
     expect(modelBytesOf(engine).held).toBe(0);
     engine.dispose();
+  });
+
+  // A parser may take its buffer over (a worker's transfer detaches it), which would leave the other reader none.
+  it("gives a reader that joins a download its own copy of the bytes (G-2130)", async () => {
+    let asked = 0;
+    const bytes = new ModelBytes();
+    const source = async () => {
+      asked++;
+      return new Uint8Array([1, 2, 3]).buffer;
+    };
+    const [first, second] = await Promise.all([bytes.get("a.glb", source), bytes.get("a.glb", source)]);
+    expect(asked).toBe(1);
+    new Uint8Array(first).fill(0);
+    expect([...new Uint8Array(second)]).toEqual([1, 2, 3]);
   });
 });

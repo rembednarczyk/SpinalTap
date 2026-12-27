@@ -1,6 +1,6 @@
 import type { AppearanceDescriptor, GarmentMeshId, PaletteKey } from "@seki/core";
 import type { AbstractMesh, Mesh, Scene, TransformNode } from "../babylon";
-import { applyOutline } from "../npr/outline";
+import { IMPORTED_OUTLINE_WIDTH, applyOutline } from "../npr/outline";
 import type { ToonMaterials } from "../npr/toon-material";
 import { wearArmsOut } from "./arm-room";
 import type { CharacterRig } from "./characters";
@@ -9,7 +9,6 @@ import { type GarmentAssets, type SkinnedGarmentId, isSkinnedGarment } from "./g
 import { GarmentWear } from "./garment-wear";
 import { HairUnderHats } from "./hair-under";
 import { type Hat, drawInBack, fitHat } from "./hat-shell";
-import { IMPORTED_OUTLINE_WIDTH } from "./model-library";
 import type { VariantHat } from "./model-dress";
 import { type AnchorBone, armBoneOf, isHeadBone } from "./model-rig";
 
@@ -109,6 +108,11 @@ export class GarmentDresser {
   /** Skinned garments on their way to the characters' models. */
   get loading(): number {
     return this.wear.loading;
+  }
+
+  /** A skinned garment is on its first way to the character's model (`GarmentWear.firstComing`). */
+  firstComing(rig: CharacterRig): boolean {
+    return this.wear.firstComing(rig);
   }
 
   /** Resolves once the skinned garments on their way have arrived (tests). */

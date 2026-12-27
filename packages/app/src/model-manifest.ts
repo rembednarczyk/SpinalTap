@@ -1,5 +1,5 @@
 import { type CastKey, isCastKey } from "@seki/core";
-import { type CharacterModelKey, type CharacterModelManifest, type CharacterModelSpec, MODEL_POOL_ROLES, type ModelPoolRole, type PooledModelSpec } from "@seki/engine";
+import { type CharacterModelKey, type CharacterModelManifest, type CharacterModelSpec, MODEL_POOL_ROLES, type ModelPoolRole, type PooledModelSpec, FileGone, fetchFile } from "@seki/engine";
 
 const KEYS: readonly CharacterModelKey[] = ["heroine", "fixer", "civilian", "ripperdoc", "ganger"];
 
@@ -63,11 +63,21 @@ export const parseModelManifest = (json: unknown, base: string): CharacterModelM
   return { ...out, ...(cast ? { cast } : {}), ...(pools ? { pools } : {}) };
 };
 
-export const loadModelManifest = async (url: string, fetchImpl: typeof fetch = fetch): Promise<CharacterModelManifest> => {
+/**
+ * The manifest at `url`; empty when there is none (a 404) or it is broken, for asking again would
+ * bring the same. Throws when the connection was lost, the server failed or never answered
+ * (`fetchFile`): it may come later (G-2129, G-2138).
+ */
+export const loadModelManifest = async (url: string): Promise<CharacterModelManifest> => {
+  let bytes: ArrayBuffer;
   try {
-    const res = await fetchImpl(url);
-    if (!res.ok) return {};
-    return parseModelManifest(await res.json(), new URL(url, location.href).href);
+    bytes = await fetchFile(url);
+  } catch (err: unknown) {
+    if (err instanceof FileGone) return {};
+    throw err;
+  }
+  try {
+    return parseModelManifest(JSON.parse(new TextDecoder().decode(bytes)), new URL(url, location.href).href);
   } catch {
     return {};
   }

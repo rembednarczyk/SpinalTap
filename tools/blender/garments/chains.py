@@ -6,6 +6,7 @@ between (`SheetChains`). The file says in `extras.sheets` what the engine needs:
 """
 import numpy as np
 from scipy.spatial import cKDTree
+from scipy.spatial.transform import Rotation
 
 import apron
 import drape
@@ -96,14 +97,14 @@ def belly(who):
     return [('J_Bip_C_Hips', 'J_Bip_C_Hips', *[(*ends, [BELLY[1]] * 2)] * 2)]
 
 
-def leg_sizes(who, side):
+def leg_sizes(who, side, bent=BENT):
     """[(bone, the bone it hangs on, cone, cone when bent)] of a thigh and a shin with the trousers on, a cone being (from, to, radii) in the file's own pose: as thick
     as they are at the front and at the side the sheet lies on, standing and in a seat (`SEAT`)."""
     turn, shift = drape.bones(who.s.at, who.names, SEAT)
     lap = drape.moved(who.legs, who.cut.trousers_w, (turn, shift))[0]
     out, mark = [], 1 if side == 'L' else -1
-    for bone, a, b, over, sunk, most in ((f'J_Bip_{side}_UpperLeg', 'UpperLeg', 'LowerLeg', 'J_Bip_C_Hips', SUNK[0], BENT[0]),
-                                         (f'J_Bip_{side}_LowerLeg', 'LowerLeg', 'Foot', f'J_Bip_{side}_UpperLeg', SUNK[1], BENT[1])):
+    for bone, a, b, over, sunk, most in ((f'J_Bip_{side}_UpperLeg', 'UpperLeg', 'LowerLeg', 'J_Bip_C_Hips', SUNK[0], bent[0]),
+                                         (f'J_Bip_{side}_LowerLeg', 'LowerLeg', 'Foot', f'J_Bip_{side}_UpperLeg', SUNK[1], bent[1])):
         k = who.names.index(bone)
         ends = [who.s.at[n] * [mark, 1, 1] for n in (a, b)]
         stands = thick(who.legs, who.legs_t, *ends, STANDS)
@@ -191,10 +192,10 @@ def hung(who, sewn, places, material):
     return entry, nodes, weights
 
 
-def eight(elements, loose, bones, weights):
+def eight(elements, loose, bones, weights, joints=12):
     """The rows of `garmentbuild.added` for eight bones a point: `bones`, `weights`: the four each point has without the chains. The new bones stand behind
-    the skeleton's own, the copies in the first four, the joints in the others."""
-    old, copies = elements[0].w.shape[1], next(iter(loose.values()))[1].shape[1] - 12
+    the skeleton's own, the copies in the first four, the `joints` in the others."""
+    old, copies = elements[0].w.shape[1], next(iter(loose.values()))[1].shape[1] - joints
     more, heavy, at = np.zeros_like(bones), np.zeros_like(weights), 0
     for e in elements:
         if id(e) in loose:
@@ -209,13 +210,16 @@ def eight(elements, loose, bones, weights):
 
 
 def boned(blob, glb, skin, new, accessor):
-    """The new bones = [(name, place)] as nodes beside the figure's skeleton and as joints of the `skin`, which all stand unturned in the file's own pose."""
+    """The new bones = [(name, place)], or [(name, place, axes)] for those that lie along the cloth, as nodes beside the figure's skeleton and as joints of the `skin`, which all stand so in the file's own pose."""
     tree, own = glb.json, glb.json['skins'][skin]
     first, binds = len(tree['nodes']), glb.array(own['inverseBindMatrices']).reshape(-1, 16)
-    tree['nodes'] += [{'name': name, 'translation': rounded(q)} for name, q in new]
+    tree['nodes'] += [{'name': b[0], 'translation': rounded(b[1]), **({'rotation': rounded(Rotation.from_matrix(b[2]).as_quat())} if len(b) > 2 else {})} for b in new]
     tree['scenes'][tree.get('scene', 0)]['nodes'] += range(first, first + len(new))
     turned = np.tile(np.eye(4), (len(new), 1, 1))
-    turned[:, 3, :3] = [-np.round(q, 6) for _, q in new]
+    for m, b in zip(turned, new):
+        m[3, :3] = -np.round(b[1], 6)
+        if len(b) > 2:
+            m[:3, :3], m[3, :3] = b[2], m[3, :3] @ b[2]
     own['joints'] = [*own['joints'], *range(first, first + len(new))]
     own['inverseBindMatrices'] = accessor(blob, glb, np.concatenate([binds, turned.reshape(-1, 16)]).astype('<f4'), 'MAT4')
 

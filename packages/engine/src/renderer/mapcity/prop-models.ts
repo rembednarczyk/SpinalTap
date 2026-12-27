@@ -14,7 +14,7 @@ import { foodStall, marketGoods } from "./prop-market";
 import { glow, paint, v3 } from "./prop-kit";
 import { type PropLight, type PropModel, floodlight, lampCandelabra, lampModernPole, lampPark, lampPastoral, lampRoad, lampWallLantern } from "./prop-lamps";
 import { onWall } from "./prop-lamp-mount";
-import { MONUMENT_SHAPE, PROP_SHAPES } from "./prop-shapes";
+import { MONUMENT_SHAPE, PROP_SHAPES, treeSpeciesOf } from "./prop-shapes";
 import { GOAT_PHONE, koziolek } from "./koziolek";
 import { aFrameSign, advertisingColumn, bench, bikeStation, bollard, bollardChain, bollardChainLow, bollardLow, cctv, flagpole, graniteBlock, manhole, streetCabinet, streetPlate, trafficSignal, trolleyPole, wasteBin } from "./prop-street";
 
@@ -181,12 +181,22 @@ const farLamp = (model: PropModel, wall: boolean): MeshSink => {
   return sink;
 };
 
+const farTrees = new Map<number, MeshSink>();
+
+/** A species' far tree, built once: the phones' detail tiles ask for it several times a tree (`Placement.model`, G-2132). */
+const farTreeModel = (shape: number): MeshSink => {
+  const species = treeSpeciesOf(shape);
+  let m = farTrees.get(species);
+  if (!m) farTrees.set(species, (m = farTree(species)));
+  return m;
+};
+
 /**
  * The simplified model of tall kinds for the far mesh (trees, lamps, monuments, masts), or null
  * for kinds that are not drawn far away.
  */
 export const farModel = (kind: StreetPropKind, shape: number): MeshSink | null => {
-  if (kind === "tree") return farTree(shape);
+  if (kind === "tree") return farTreeModel(shape);
   if (kind.startsWith("lamp-")) return farLamp(propModel(kind, shape), kind === "lamp-wall-lantern");
   if (kind === "monument") return farMonument(shape);
   if (kind === "flagpole" || kind === "trolley-pole") {

@@ -7,7 +7,7 @@ import { inCreationOrder } from "../world/ordering";
 import { solidIndexOf } from "../world/solid-index";
 import { type Collider, circleTouches, colliderTop, overCollider } from "../world/solids";
 import { type Stowage, stowageNear } from "../world/stowage";
-import { playerHeld } from "../world/takedown";
+import { freeHands } from "../world/on-foot";
 import { STEP_HEIGHT } from "./movement-system";
 
 /** How close a body has to lie to be picked up, metres between the centres on the ground (ADR-0065). */
@@ -23,10 +23,6 @@ export const carriedBody = (ctx: SimContext): Body | null => {
   if (id === null) return null;
   return ctx.world.with("downed").entities.find((b) => b.id === id) ?? null;
 };
-
-/** The player is free to pick a body up: on her feet, not held, hands empty. */
-const freeHands = (ctx: SimContext, player: Entity): boolean =>
-  !playerHeld(ctx) && ctx.session.carrying === null && !player.climb && !player.mantle && player.fall === undefined;
 
 /** The nearest body lying in reach (knocked out or dead, not hidden); ties go to the older one. */
 export const bodyCandidate = (ctx: SimContext, player: Entity): { body: Body; distance: number } | null => {

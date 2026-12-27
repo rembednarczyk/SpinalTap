@@ -21,7 +21,7 @@ import { poseUpper } from "./upper-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { RIG_LEG, poseLeg, turnTowards } from "./leg-pose";
-import { easeCuts } from "./cut-blow";
+import { easeCuts, stopsNow } from "./cut-blow";
 import { HURT_MOVE_LEAN, bendOf, easeStraighten, layHurtMove, straightOf } from "./hurt-move";
 import { figureSeed, keepLegs, layPose, rotationOf, turnAboutHips } from "./pose-lay";
 import { stepRecoil } from "./recoil";
@@ -372,6 +372,8 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
   easeStraighten(rig, dt);
   const feet = upright(rig, whole);
   Vector3.UpReadOnly.rotateByQuaternionToRef(rotationOf(rig.body), stood);
+  // Coming to a stand in steps, the feet go to where they stay: with the stance still easing in, they slid on 5 to 10 cm (G-2070).
+  if (alive && stopsNow(rig, speed, feet, crouchShown(rig) > 0)) [s.idle, s.fightStill] = [target, still];
   const shift = alive
     ? poseIdle(rig, s, target, dt, leftBy(whole)) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch, leftBy(whole)) + poseFists(rig, s.fightStill, crouchShown(rig), dt) + poseTaunt(rig, s.fightStill, crouchShown(rig), dt) + poseMelee(rig, s.fightStill, crouchShown(rig)) + poseAir(rig, whole.air) + poseRoll(rig, whole.roll) + poseCover(rig, whole.cover) + poseLadderOut(rig, whole.out) + poseDodge(rig) + poseMove(rig, s.fightStill, crouchShown(rig)) + poseNpcBlow(rig, s.fightStill, crouchShown(rig)) + poseHit(rig, s, dt, feet) + poseReload(rig, dt, feet) + poseRecoil(rig, dt, feet)
     : 0;
@@ -380,7 +382,7 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
   // The ladder pose under the way out over the top, or the drop, gives way to its clip.
   if (alive) poseLadder(rig, 1 - (whole.out?.w ?? 0));
   rig.body.position.x += shift - s.shift;
-  s.shift = shift + easeCuts(rig, dt, crouchShown(rig) > 0);
+  s.shift = shift + easeCuts(rig, dt, crouchShown(rig) > 0, speed, alive ? feet : 0);
   s.onFeet += (free - s.onFeet) * Math.min(1, dt * IDLE_EASE);
   if (alive) levelToes(rig, s.onFeet * feet);
 };

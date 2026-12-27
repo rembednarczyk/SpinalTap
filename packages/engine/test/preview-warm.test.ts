@@ -1,16 +1,50 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { Scene } from "../src/babylon";
+import { fileRetriesOf } from "../src/file-retry";
+import { ToonMaterials } from "../src/npr/toon-material";
+import { modelBytesOf } from "../src/renderer/model-bytes";
+import { ModelLibrary } from "../src/renderer/model-library";
 import { PreviewStage } from "../src/renderer/preview-stage";
 import { readModelFile, serveModels } from "./game-models";
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 /** The game's file from disk, as `serveModels` answers it. */
 const serveFile = (url: string) => {
   const b = readModelFile(url);
   return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)) });
+};
+
+const MENU = { x: 0, y: 0, width: 400, height: 600 };
+
+const settle = async () => {
+  for (let i = 0; i < 10; i++) await new Promise((ok) => setTimeout(ok, 0));
+};
+
+/** The preview warmed, Seki's file lost `times` times. */
+const lost = async (times: number, quality: "high" | "low" = "high") => {
+  const fetch = vi.fn((url: string) => (times-- > 0 ? Promise.reject(new TypeError("Failed to fetch")) : serveFile(url)));
+  vi.stubGlobal("fetch", fetch);
+  vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const engine = new NullEngine();
+  const preview = new PreviewStage(engine, canvas, { quality });
+  if (times > 0) {
+    preview.setModels({ heroine: { url: "seki.vrm" } });
+    preview.warm();
+    await vi.waitFor(() => expect(preview.state.waiting).toBe(false));
+  }
+  /** Seconds of the menu's frames, one a second. */
+  const seconds = async (n: number) => {
+    for (let s = 0; s < n; s++) {
+      preview.render(1);
+      await settle();
+    }
+  };
+  return { engine, preview, fetch, seconds, settle };
 };
 
 const canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }) } as unknown as HTMLCanvasElement;
@@ -42,20 +76,101 @@ describe("the character menu's preview", () => {
     preview.dispose();
   });
 
-  it("dresses Seki when the menu opens after her first download failed (G-807)", async () => {
-    let failing = true;
-    vi.stubGlobal("fetch", (url: string) => {
-      if (!failing) return serveFile(url);
-      failing = false;
-      return Promise.reject(new Error("offline"));
-    });
-    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  it("dresses Seki when the menu opens after her first download failed and its clock ran out (G-807)", async () => {
+    const m = await lost(1);
+    fileRetriesOf(m.engine).update(5);
+    expect(m.fetch).toHaveBeenCalledTimes(1);
+    m.preview.setViewport(MENU);
+    m.preview.render(0);
+    await vi.waitFor(() => expect(m.preview.state.dressed).toBe(true), { timeout: 20_000 });
+    expect(m.fetch).toHaveBeenCalledTimes(2);
+    m.preview.dispose();
+  });
+
+  it.each(["high", "low"] as const)("dresses Seki in the menu left open, once the connection is back, on %s quality (G-2140)", async (quality) => {
+    const m = await lost(2, quality);
+    m.preview.setViewport(MENU);
+    await m.seconds(4);
+    expect(m.fetch).toHaveBeenCalledTimes(1);
+    await m.seconds(1);
+    expect(m.fetch).toHaveBeenCalledTimes(2);
+    await m.seconds(9);
+    expect(m.fetch).toHaveBeenCalledTimes(2);
+    await m.seconds(1);
+    await vi.waitFor(() => expect(m.preview.state.dressed).toBe(true), { timeout: 20_000 });
+    const { renders } = m.preview.state;
+    await m.seconds(100);
+    expect(m.preview.state.renders, "she is drawn once dressed").toBeGreaterThan(renders);
+    expect(m.fetch).toHaveBeenCalledTimes(3);
+    m.preview.dispose();
+  });
+
+  it("opened ten times while her file waits, the menu asks as often as opened once (G-2140)", async () => {
+    const m = await lost(Number.POSITIVE_INFINITY);
+    for (let i = 0; i < 10; i++) {
+      m.preview.setViewport(MENU);
+      await m.seconds(1);
+      m.preview.setViewport(null);
+    }
+    // After 5 s of the ten.
+    expect(m.fetch).toHaveBeenCalledTimes(2);
+    m.preview.dispose();
+  });
+
+  it("asks once for the game that lost her file too and the open menu (G-2140)", async () => {
+    const m = await lost(1);
+    const scene = new Scene(m.engine);
+    const game = new ModelLibrary(scene, new ToonMaterials(scene), modelBytesOf(m.engine));
+    let came = false;
+    // As `CharacterModels.again` waits, its frames standing still under the menu.
+    void game.retries.due(["seki.vrm"]).then(() => game.preload({ url: "seki.vrm" })).then(() => (came = true));
+    m.preview.setViewport(MENU);
+    await m.seconds(5);
+    await vi.waitFor(() => expect([came, m.preview.state.dressed]).toEqual([true, true]), { timeout: 20_000 });
+    expect(m.fetch).toHaveBeenCalledTimes(2);
+    expect(modelBytesOf(m.engine).held).toBe(0);
+    m.preview.dispose();
+  });
+
+  it("closed, menu or scene, it asks for her no more (G-2140)", async () => {
+    const m = await lost(Number.POSITIVE_INFINITY);
+    m.preview.setViewport(MENU);
+    await m.seconds(2);
+    m.preview.setViewport(null);
+    await m.seconds(100);
+    expect(m.fetch).toHaveBeenCalledTimes(1);
+    m.preview.setViewport(MENU);
+    await m.seconds(1);
+    expect(m.fetch).toHaveBeenCalledTimes(2);
+    m.preview.dispose();
+    fileRetriesOf(m.engine).update(100);
+    (m.preview as unknown as { dressAgain: () => void }).dressAgain();
+    await m.settle();
+    expect(m.fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("a file that came but makes no heroine is tried by the clock too, not every frame (G-2140)", async () => {
+    const m = await lost(0);
+    const made = vi.spyOn(ModelLibrary.prototype, "instantiate").mockRejectedValue(new Error("no root node"));
+    m.preview.setModels({ heroine: { url: "other.vrm" } });
+    m.preview.warm();
+    m.preview.setViewport(MENU);
+    await m.settle();
+    const { length } = made.mock.calls;
+    await m.seconds(4);
+    expect(made).toHaveBeenCalledTimes(length);
+    await m.seconds(1);
+    expect(made).toHaveBeenCalledTimes(length + 1);
+    m.preview.dispose();
+  });
+
+  it("dresses Seki once the manifest comes, late, after the start went on without it (G-2129)", async () => {
+    serveModels();
     const preview = new PreviewStage(new NullEngine(), canvas);
-    preview.setModels({ heroine: { url: "seki.vrm" } });
+    preview.setModels({});
     preview.warm();
-    await vi.waitFor(() => expect(preview.state.waiting).toBe(false));
-    expect(preview.state.dressed).toBe(false);
-    preview.setViewport({ x: 0, y: 0, width: 400, height: 600 });
+    expect(preview.state.waiting).toBe(false);
+    preview.setModels({ heroine: { url: "seki.vrm" } });
     await vi.waitFor(() => expect(preview.state.dressed).toBe(true), { timeout: 20_000 });
     preview.dispose();
   });

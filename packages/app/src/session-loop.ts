@@ -1,5 +1,5 @@
 import { EMPTY_INPUT, type InputFrame, pendingScene } from "@seki/core";
-import { type RenderSync, SIM_HZ, type Simulation } from "@seki/sim";
+import { type RenderSync, SIM_HZ, type Simulation, freeHands, openTalk } from "@seki/sim";
 import { type UiStore, patchUi } from "@seki/ui";
 import type { Controllers } from "./controllers/compose";
 import { isCalm } from "./controllers/hud-sync";
@@ -105,15 +105,19 @@ export class SessionLoop {
 
   /**
    * A recovered memory plays as a flashback as soon as the player is free again (after the
-   * conversation or the clinic that triggered it), and so does the opening of act II. Driven
+   * conversation or the clinic that triggered it), and so do the openings of acts II and III and
+   * the epilogue: on her feet, as a street scene, not at the wheel or in the air (G-2146). Driven
    * by domain state, so it survives a save.
    */
   private playPendingRecall(): void {
     const simulation = this.deps.sim();
     if (!this.deps.screen.inControl || simulation.session.gameOver) return;
     const scene = pendingScene(simulation.domain);
-    if (!scene || !isCalm(simulation)) return;
-    simulation.session.dialogueActive = true;
+    const player = simulation.player();
+    if (!scene || !player || !isCalm(simulation) || !freeHands(simulation, player)) return;
+    // A talk with nobody: whoever is in focus does not play it, nor does their prompt come back after it (G-2128).
+    openTalk(simulation.session);
+    simulation.bus.emit("InteractionFocusChanged", { targetId: null, prompt: null });
     this.deps.controllers().dialogue.open(scene);
   }
 

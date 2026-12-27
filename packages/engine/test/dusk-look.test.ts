@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DOOR_MARK, DUSK, DUSK_GLSL, DUSK_LOOK, DUSK_NEON_GLSL, DUSK_WALL_GLSL, MONUMENT_MARK, duskLamp, duskRig } from "../src/npr/dusk-look";
 import { DAY_RIG, NIGHT_RIG } from "../src/npr/lighting";
+import { NEON } from "../src/npr/neon-look";
 import { FACADE_GLSL } from "../src/npr/toon-city";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 import { WET_REFLECTION_GLSL, wetReflection } from "../src/npr/wet-reflection";
@@ -340,9 +341,9 @@ describe("the homes and the shop fronts", () => {
 
 describe("the sky and the neon", () => {
   /** The sky's light at a height; `cover` 0 a sky all cloud, 2 one without any. */
-  const skyColour = (rise: number, dusk: number | null, cover = 2, high = 1.6): number[] => {
+  const skyColour = (rise: number, dusk: number | null, cover = 2, high = 1.6, more: readonly string[] = []): number[] => {
     const d = Math.sqrt(1 - rise * rise);
-    const out = glslProgram(SKY_FRAGMENT, dusk === null ? [] : [DUSK]).call("main", [], {
+    const out = glslProgram(SKY_FRAGMENT, dusk === null ? [] : [DUSK, ...more]).call("main", [], {
       vDir: [d, rise, 0], zenith: [0.012, 0.024, 0.043], horizon: [0.1, 0.086, 0.153], cityGlow: [0.17, 0.16, 0.2], cloudLit: [0.23, 0.2, 0.26], flash: 0, coverLo: cover - 0.02, coverHi: cover, duskNow: dusk ?? 0, vHigh: high, gl_FragColor: [0, 0, 0, 0],
     }).out["gl_FragColor"] as number[];
     return out;
@@ -350,14 +351,16 @@ describe("the sky and the neon", () => {
   const sky = (rise: number, dusk: number | null, cover = 2) => luma(skyColour(rise, dusk, cover));
   const over = (rise: number, cover?: number) => sky(rise, 1, cover) / sky(rise, null, cover);
 
-  it("is plummer over the roofs by half, for an eye from 12 to 24 m high", () => {
-    const over = (high: number, i: number): number => skyColour(0.9, 1, 2, high)[i]! - skyColour(0.9, 1)[i]!;
-    // What the plum adds to the sky overhead at the street's level, by its channels.
-    [0.055, 0.03, 0.053].forEach((plum, i) => {
-      expect([1.6, 11.9, 18, 24.1, 60].map((high) => over(high, i) / plum)).toEqual([0, 0, 0.25, 0.5, 0.5].map((v) => expect.closeTo(v, 3) as number));
-      expect(over(14.5, i)).toBeGreaterThan(0.02 * plum);
-      expect(over(21.5, i)).toBeLessThan(0.48 * plum);
+  it.each([["is plummer over the roofs by half", [], [0.5 * 0.055, 0.5 * 0.03, 0.5 * 0.053]], ["is a clearer plum over the roofs among the neons", [NEON], [0.1025 - 0.055, 0.072 - 0.03, 0.117 - 0.053]]] as const)("%s, for an eye from 12 to 24 m high", (_, more, plums) => {
+    const over = (high: number, i: number): number => skyColour(0.9, 1, 2, high, more)[i]! - skyColour(0.9, 1, 2, 1.6, more)[i]!;
+    // What the roofs' plum has over the street's, by its channels.
+    plums.forEach((plum, i) => {
+      expect([1.6, 11.9, 18, 24.1, 60].map((high) => over(high, i) / plum)).toEqual([0, 0, 0.5, 1, 1].map((v) => expect.closeTo(v, 3) as number));
+      expect(over(14.5, i)).toBeGreaterThan(0.04 * plum);
+      expect(over(21.5, i)).toBeLessThan(0.96 * plum);
     });
+    // At the street's level it is the dusk's own.
+    expect(skyColour(0.9, 1, 2, 1.6, more)).toEqual(skyColour(0.9, 1));
     // The clouds have it at every height over the horizon, the glow in its band has none.
     expect(skyColour(0.1, 1, 2, 60)).toEqual(skyColour(0.1, 1));
     expect(skyColour(0.9, 1, 0, 60)[0]!).toBeGreaterThan(skyColour(0.9, 1, 0)[0]! + 0.02);
