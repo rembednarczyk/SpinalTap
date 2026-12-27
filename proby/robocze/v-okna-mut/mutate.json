@@ -1,0 +1,177 @@
+{
+ "spec": "../v-okna-mut.json",
+ "ref": "HEAD",
+ "sha": "fb660bc16892b6a4637f1c5345c3ad8bdb44fbc0",
+ "baseline": {
+  "files": 5,
+  "tests": 50,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-1891: bez ręki turf w sparesUnarmed",
+   "file": "packages/sim/src/systems/ai/ganger-restraint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/street-crime-assist.test.ts"
+   ],
+   "key": "30fe40f6272f0135"
+  },
+  {
+   "name": "G-1891: propozycja znika tylko liderowi z crime (kolejność)",
+   "file": "packages/sim/src/world/micro-events.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/street-crime-assist.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-crime-assist.test.ts > the gang's side of the street's crimes (ADR-0091 stage 5c) lets her walk up to a gang's crime: its people tolerate her and the first offers the job: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/street-crime-assist.test.ts"
+   ],
+   "key": "4f9b4ab66d0b9bd7"
+  },
+  {
+   "name": "G-2019: biegnie w rozmowie",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/ui/test/debrief-time.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/debrief-time.test.tsx > the time of the job's card (G-2019) a conversation stops it, and it goes on from there: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "24395f8fa273b87f"
+  },
+  {
+   "name": "G-2019: biegnie w menu postaci",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/ui/test/debrief-time.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/debrief-time.test.tsx > the time of the job's card (G-2019) the character menu stops it, and it goes on from there: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "e9b1dad201bafd2b"
+  },
+  {
+   "name": "G-2018: tylko telefon i włamanie nie blokują pauzy",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/encounter-panel-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/encounter-panel-session.test.ts > a street scene and an open panel (G-2018) breach: it waits under it and starts once it is gone: AssertionError: expected [ 'kanal_vending' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/encounter-panel-session.test.ts"
+   ],
+   "key": "d8770887bde309d0"
+  },
+  {
+   "name": "G-2003: spóźnione zamknięte przed odrzuceniem, błąd po limicie niezłapany",
+   "file": "packages/persistence/src/indexed-db-store.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/persistence/test/indexed-db-recovery.test.ts"
+   ],
+   "key": "158326a7ec460fd3"
+  },
+  {
+   "name": "G-1989: import bez słów przeglądarki",
+   "file": "packages/ui/src/hud/toasts.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/ui/test/title-messages.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/title-messages.test.tsx > messages on the title and the loading screen (G-1989) loading: in a region a screen reader follows, there before the message, over the screen: AssertionError: expected null not to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/title-messages.test.tsx"
+   ],
+   "key": "5251d6ca414152bf"
+  }
+ ],
+ "stopped": null
+}
