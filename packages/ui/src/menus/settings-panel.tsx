@@ -1,4 +1,4 @@
-import { type Ref, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { LOCALES, type Locale } from "@seki/core";
 import { type Translate, isMessageKey } from "../i18n/t";
 import { useT } from "../i18n/use-t";
@@ -128,49 +128,15 @@ const Accessibility = ({ settings, set }: SectionProps) => {
   );
 };
 
-/** A saved setting waits for a reload: why, and the button that does it. */
-const ReloadNote = ({ ref }: { ref?: Ref<HTMLDivElement> }) => {
-  const intents = useSettingsIntents();
-  const t = useT();
-  return (
-    <div className="settings__note" data-testid="settings-reload" ref={ref}>
-      <p>{t("settings.reload.note")}</p>
-      <button type="button" className="menu__item menu__item--ghost" onClick={() => intents.reload()}>
-        {t("settings.reload.now")}
-      </button>
-    </div>
-  );
-};
-
-/**
- * The note under the two settings that need a reload, not at the foot of the list, where a phone never showed it
- * (G-2047). A change made with their rows at the screen's edge scrolls it in, by no more than it takes.
- */
-const useNoteInSight = ({ quality, characterTextures }: SettingsVm): Ref<HTMLDivElement> => {
-  const note = useRef<HTMLDivElement>(null);
-  const seen = useRef(`${quality} ${characterTextures}`);
-  useEffect(() => {
-    const now = `${quality} ${characterTextures}`;
-    // Opened anew with a change still waiting, the list starts at its top as always.
-    if (seen.current === now) return;
-    seen.current = now;
-    note.current?.scrollIntoView?.({ block: "nearest" });
-  }, [quality, characterTextures]);
-  return note;
-};
-
 /** Language first: whoever opens the options in a language they do not read finds it at once. */
 const General = ({ settings, set }: SectionProps) => {
   const t = useT();
-  const reloadNeeded = useUi((s) => s.reloadNeeded);
-  const note = useNoteInSight(settings);
   return (
     <>
       <Choice label="settings.language" value={settings.locale} options={LANGUAGES} onChange={(locale) => set({ locale })} />
       <Choice label="settings.quality" value={settings.quality} options={QUALITY} onChange={(quality) => set({ quality })} />
       <Choice label="settings.characterTextures" value={settings.characterTextures} options={CHARACTER_TEXTURES} onChange={(characterTextures) => set({ characterTextures })} />
       <p className="settings__hint">{t("settings.characterTextures.note")}</p>
-      {reloadNeeded && <ReloadNote ref={note} />}
       <GraphicsEffectSwitches />
       <Slider id="volume" label={t("settings.volume")} value={settings.volume} min={0} max={1} step={0.05} format={percent} onChange={(v) => set({ volume: v })} />
       <Slider id="musicVolume" label={t("settings.musicVolume")} value={settings.musicVolume} min={0} max={1} step={0.05} format={percent} onChange={(v) => set({ musicVolume: v })} />
@@ -333,7 +299,14 @@ export const SettingsPanel = () => {
       {section === "touch" && <TouchAndGamepad settings={settings} set={set} />}
       {section === "keys" && <KeyBindings />}
       {section === "access" && <Accessibility settings={settings} set={set} />}
-      {reloadNeeded && section !== "general" && <ReloadNote />}
+      {reloadNeeded && (
+        <div className="settings__note" data-testid="settings-reload">
+          <p>{t("settings.reload.note")}</p>
+          <button type="button" className="menu__item menu__item--ghost" onClick={() => intents.reload()}>
+            {t("settings.reload.now")}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

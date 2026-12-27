@@ -64,18 +64,6 @@ const out = (ctx: SimContext, id: number): boolean => {
   return !e || !!e.downed;
 };
 
-/**
- * The crime over with its gang still about (G-1891): no job left to offer, which kept the lead from a takedown, and no
- * mark of a crime in progress, which kept a blow to any of them from being an assault. They go on letting her be, as the
- * gang does in its territory: without it they shot the one who had just kept watch for them.
- */
-const leaveCrime = (ctx: SimContext, e: Entity): void => {
-  if (e.interactable) ctx.world.removeComponent(e, "interactable");
-  if (e.ai?.crime === undefined) return;
-  const { crime, ...ai } = e.ai;
-  e.ai = { ...ai, turf: crime };
-};
-
 /** Ends the micro-event: its people go (the living ones), the dead leave no flag behind. */
 const close = (ctx: SimContext, run: MicroEventRun, outcome: "won" | "helped" | "assisted" | "failed" | "left"): void => {
   // The crate, the drone or the van goes with the crime.
@@ -95,7 +83,6 @@ const close = (ctx: SimContext, run: MicroEventRun, outcome: "won" | "helped" | 
         const { victim: _victim, ...ai } = e.ai;
         e.ai = ai;
       }
-      if (outcome === "failed" || outcome === "assisted") leaveCrime(ctx, e);
     }
   }
   for (const key of [`${run.id}:victim`, ...run.attackers.map((_, i) => `${run.id}:m${i}`)]) lowerFlag(ctx, deadFlag(key));

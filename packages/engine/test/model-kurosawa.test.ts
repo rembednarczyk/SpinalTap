@@ -1,6 +1,6 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import type { EntityId } from "@seki/core";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { type AbstractMesh, Scene, Vector3 } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
@@ -48,33 +48,35 @@ afterEach(() => {
 
 /** ADR-0076 decision 4, stage 3: Kurosawa on a model of his own (HairSample_Male, CC0). */
 describe("Kurosawa's model (ADR-0076 stage 3)", () => {
-  it("is a VRoid M00 figure with his own face and hair, not Kaito's, in the game's cast", async () => {
+  // Kaito and he dressed from the game's files, once for the two tests that look at them (their files' first load took the
+  // first one up to 62% of the limit in CI).
+  let scene: Scene;
+  let views: CharacterViews;
+  beforeAll(async () => {
     serveModels();
-    const scene = new Scene(new NullEngine());
-    const views = viewsOn(scene);
+    scene = new Scene(new NullEngine());
+    views = viewsOn(scene);
     views.setCharacterModels(GAME);
     views.spawn(2, { kind: "npc", preset: "fixer", cast: "kaito" }, STAND);
     views.spawn(3, { kind: "npc", preset: "fixer", cast: "kurosawa" }, STAND);
     await settled(views);
+    vi.unstubAllGlobals();
+  }, 60_000);
+
+  it("is a VRoid M00 figure with his own face and hair, not Kaito's, in the game's cast", () => {
     expect(views.modelCounts.dressed).toBe(2);
     for (const part of ["hair", "skin", "torso", "legs"]) {
       const own = texturesOf(views, 3, part).own;
-      expect(own, part).not.toBeNull();
-      expect(own, part).not.toBe(texturesOf(views, 2, part).own);
+      expect(own !== null, part).toBe(true);
+      // A boolean: `not.toBe` of two textures compares them deeply, the whole scene graph behind them (4 s of this test).
+      expect(own !== texturesOf(views, 2, part).own, part).toBe(true);
     }
     expect(meshesOf(views, 3).some((m) => toonSourceOf(m)?.source.family === "M00")).toBe(true);
     // The retarget finds his head (the glasses hang on it).
     expect(scene.getMeshByName("e3-v-head")?.parent?.name).toBe("e3-v-head-variant");
   });
 
-  it("costs no more meshes than Kaito, but for his glasses: a draw call and an outline each", async () => {
-    serveModels();
-    const scene = new Scene(new NullEngine());
-    const views = viewsOn(scene);
-    views.setCharacterModels(GAME);
-    views.spawn(2, { kind: "npc", preset: "fixer", cast: "kaito" }, STAND);
-    views.spawn(3, { kind: "npc", preset: "fixer", cast: "kurosawa" }, STAND);
-    await settled(views);
+  it("costs no more meshes than Kaito, but for his glasses: a draw call and an outline each", () => {
     const kaito = meshesOf(views, 2).length;
     const kurosawa = meshesOf(views, 3).length;
     const glasses = scene.meshes.filter((m) => m.name.startsWith("e3-v-") && m.getTotalVertices() > 0).length;

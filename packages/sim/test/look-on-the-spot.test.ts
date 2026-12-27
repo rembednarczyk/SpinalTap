@@ -404,28 +404,27 @@ describe("broken off as it looks around, it turns back in the end to where it fa
     expect(Math.abs(turn(2.4, s.g.yaw))).toBeLessThan(SAME);
   });
 
-  it("sent in the middle of its sweep to look where it stands, it goes on with it, about where it faced", () => {
-    const below = (g: Entity): Vec3 => ({ ...g.position, y: g.position.y - 4 });
-    for (const keepsFloor of [undefined, true] as const) for (const into of [0.4, 0.75, 2.25, 4]) {
-      const s = alone();
-      Object.assign(s.g.ai!, { keepsFloor });
-      lookAround(s.g);
-      steps(s.sim, into);
-      giveLead(s.g, keepsFloor ? below(s.g) : { ...s.g.position, x: s.g.position.x + SPOT - 0.01 });
-      // The rest of the sweep it was in, and the whole search anew: no less and no more.
-      const whole = SEARCH_SECONDS + SEARCH_PERIOD - (into % SEARCH_PERIOD);
-      expect(s.g.ai!.search).toBeCloseTo(whole, 6);
-      const [yaws, start] = [[s.g.yaw], s.sim.tick];
-      while (s.g.ai!.lastKnown && yaws.length < 12 * SIM_HZ) {
-        s.sim.step();
-        yaws.push(s.g.yaw);
-      }
-      expect(Math.abs((s.sim.tick - start) * SIM_DT - whole), `${into} s`).toBeLessThan(1.5 * SIM_DT);
-      yaws.forEach((yaw, i) => expect(Math.abs(yaw - (yaws[i - 1] ?? yaw))).toBeLessThan(STEP));
-      expect(Math.abs(Math.max(...yaws) - 2 - SWEEP)).toBeLessThan(STEP);
-      expect(Math.abs(Math.min(...yaws) - 2 + SWEEP)).toBeLessThan(STEP);
-      expect(Math.abs(s.g.yaw - 2), `${into} s`).toBeLessThan(SAME);
+  // Each sweep and moment its own test (the eight in one took up to 69% of the limit in CI).
+  const below = (g: Entity): Vec3 => ({ ...g.position, y: g.position.y - 4 });
+  it.each(([undefined, true] as const).flatMap((keepsFloor) => [0.4, 0.75, 2.25, 4].map((into) => ({ keepsFloor, into }))))("sent $into s into its sweep to look where it stands, it goes on with it, about where it faced (keeps its floor: $keepsFloor)", ({ keepsFloor, into }) => {
+    const s = alone();
+    Object.assign(s.g.ai!, { keepsFloor });
+    lookAround(s.g);
+    steps(s.sim, into);
+    giveLead(s.g, keepsFloor ? below(s.g) : { ...s.g.position, x: s.g.position.x + SPOT - 0.01 });
+    // The rest of the sweep it was in, and the whole search anew: no less and no more.
+    const whole = SEARCH_SECONDS + SEARCH_PERIOD - (into % SEARCH_PERIOD);
+    expect(s.g.ai!.search).toBeCloseTo(whole, 6);
+    const [yaws, start] = [[s.g.yaw], s.sim.tick];
+    while (s.g.ai!.lastKnown && yaws.length < 12 * SIM_HZ) {
+      s.sim.step();
+      yaws.push(s.g.yaw);
     }
+    expect(Math.abs((s.sim.tick - start) * SIM_DT - whole), `${into} s`).toBeLessThan(1.5 * SIM_DT);
+    yaws.forEach((yaw, i) => expect(Math.abs(yaw - (yaws[i - 1] ?? yaw))).toBeLessThan(STEP));
+    expect(Math.abs(Math.max(...yaws) - 2 - SWEEP)).toBeLessThan(STEP);
+    expect(Math.abs(Math.min(...yaws) - 2 + SWEEP)).toBeLessThan(STEP);
+    expect(Math.abs(s.g.yaw - 2), `${into} s`).toBeLessThan(SAME);
   });
 
   it("sent off in the middle of its sweep, it looks there at once, and turns back at its post", () => {
