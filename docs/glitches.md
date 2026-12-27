@@ -5694,18 +5694,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1979 Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
-- Ważność: S3 · Zasięg: sim, sceny uliczne i drobne zdarzenia
-- Opis: threaten (combat-system.ts) zamyka rozmowę, ale nie kończy sceny ulicznej: street2.encounter zostaje (sonda: 10 s po przerwaniu). To blokuje następne sceny i drobne zdarzenia do najbliższego end-dialogue, którego aplikacja po przerwaniu nie wysyła. Znalezione przy podziale H9.
-- Status: w PR #2119; wcześniej: w naprawie (27.12); wcześniej: potwierdzone
-- Pakiet właściciela: packages/sim
-
-### G-1980 Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
-- Ważność: S4 · Zasięg: sim, rozmowy i sceny uliczne
-- Opis: threaten nie czyści talkingTo, a scena uliczna i mail z terminala otwierają się bez wskazania rozmówcy. Zostaje więc poprzedni i to on gra animację rozmowy. Potwierdzone sondą na sim przy podziale H9.
-- Status: w PR #2119; wcześniej: w naprawie (27.12); wcześniej: potwierdzone
-- Pakiet właściciela: packages/sim
-
 ### G-1981 traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runnerze CI bramka pada
 - Ważność: S3 · Zasięg: packages/sim/test/traffic-wreck.test.ts (ADR-0130 E4), CI „Unit test time”
 - Opis: PR #2010 (H3, bez zmian w ruchu): ziarna 2 i 3 wąskiej ulicy 18,6 i 18,2 s (79% i 77% limitu w tempie maina) na AMD EPYC 7763. Ten sam procesor w #2006: 17,4 i 15,2 s; na EPYC 9V74 12,3–14,3 s, na 9V45 8,8–9,2 s. Pomiar lokalny: 1500–2100 kroków na ziarno, prawie cały czas w sim.step przy ok. 80 autach; usunięcie 1100 encji bez aut zmienia czas o -17% do +6%, a wynik zostaje ten sam. Kierunek: krótsza scena albo mniej aut w teście, bez podnoszenia limitu i bez wyjątku.

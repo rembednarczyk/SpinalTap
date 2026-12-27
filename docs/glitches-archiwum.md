@@ -2,6 +2,18 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1980 Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
+- Ważność: S4 · Zasięg: sim, rozmowy i sceny uliczne
+- Opis: threaten nie czyści talkingTo, a scena uliczna i mail z terminala otwierają się bez wskazania rozmówcy. Zostaje więc poprzedni i to on gra animację rozmowy. Potwierdzone sondą na sim przy podziale H9.
+- Status: naprawione (27.12, 2119 scalony); wcześniej: w PR #2119; wcześniej: w naprawie (27.12); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-1979 Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
+- Ważność: S3 · Zasięg: sim, sceny uliczne i drobne zdarzenia
+- Opis: threaten (combat-system.ts) zamyka rozmowę, ale nie kończy sceny ulicznej: street2.encounter zostaje (sonda: 10 s po przerwaniu). To blokuje następne sceny i drobne zdarzenia do najbliższego end-dialogue, którego aplikacja po przerwaniu nie wysyła. Znalezione przy podziale H9.
+- Status: naprawione (27.12, 2119 scalony); wcześniej: w PR #2119; wcześniej: w naprawie (27.12); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
 ### G-2124 Z fotela auta da się chwycić strażnika i podnieść ciało
 - Ważność: S3 · Zasięg: strażnik albo ciało w zasięgu chwytu od auta Seki, za kierownicą
 - Opis: 27.12, paczka G-1973: klawisz wsiadania wysyła też takedown i carry-body, a takedownCandidate i freeHands nie pytały, czy Seki stoi na nogach. Sonda weryfikatora: strażnik 1,3 m obok auta staje się celem, a chwyt się zaczyna. Test przyjęcia: w fotelu brak celu i brak chwytu, na nogach są.
