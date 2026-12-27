@@ -186,11 +186,16 @@ Zmienione oczekiwania istniejących testów: `arm-lean` (prawa dłoń przy 7 m/s
 
 Próg testu z tej gałęzi zmieniony w górę: w `arm-jog` średni odstęp rannej Hany w biegu z 70 na 93 mm. Bliżej jej długa spódnica co kilka kroków wchodzi w dłoń, do 21 mm przy 2,97 m/s. Tego testu nie ma na main.
 
-Mutacje przez `pnpm mutate --ci`: `docs/mutacje/rece-w-ciele.json` 181 z 181 i `docs/mutacje/rece-ranny-trucht.json` 41 z 41 zgodnych z oczekiwaniem. W pierwszym pliku 7 przechodzi i ma to wpisane jako oczekiwanie z powodem w nazwie (`CUFF` dwa razy, `OVER_JOINT` dwa razy, `HIGH` 0,3, `FIRST_STEPS` 36, `SWEEPS` 1). `RUNS.over` ma test tylko od góry (9 pada, 0,45 przechodzi).
+Mutacje przez `pnpm mutate --ci`: `docs/mutacje/rece-w-ciele.json` 183 z 183 i `docs/mutacje/rece-ranny-trucht.json` 41 z 41 zgodnych z oczekiwaniem. W pierwszym pliku 7 przechodzi i ma to wpisane jako oczekiwanie z powodem w nazwie (`CUFF` dwa razy, `OVER_JOINT` dwa razy, `HIGH` 0,3, `FIRST_STEPS` 36, `SWEEPS` 1). `RUNS.over` ma test tylko od góry (9 pada, 0,45 przechodzi).
 
 Ta sama sonda na 8 postaciach w 26 ruchach, przed poprawką rannych w truchcie i po scaleniu main: 24 ruchy bez żadnej różnicy, zmieniły się tylko dwa ruchy rannego przy 2,97 m/s.
 
 Czego nie pokazują testy lokalne: pierwszy test `e2e/models.spec.ts` („placeholder VRoid cast…”) nie zmieścił się w limicie czasu w żadnym z czterech lokalnych przebiegów tej gałęzi. Na czystym main, jeden przebieg na tej samej maszynie, też nie. Rozstrzyga CI. Test z migawkami Rynku przeszedł lokalnie z odświeżeniem `rynek-marsz`.
+
+## Po pierwszym przebiegu CI
+- `hurt-gait` (G-1594) znalazł błąd tej gałęzi: ranny, który kogoś trzyma, dostawał ręce utykającego. Ręce zajęte (`handsBusy`) biorą teraz ramię zdrowego, jak na main.
+- `idle-hands-model`: dłoń po telefonie schodzi z ucha w ok. 0,9 s (G-2096), a test sprawdzał ją po 0,5 s. W tym jednym odcinku sprawdza po 1 s; warunki „pod barkiem” i „nie przy twarzy” bez zmian.
+- Migawka `market-shopper-bag` odświeżona z obrazu CI: torba wisi z dłoni obok nogi (G-1399). Mocniejszy przechył parasola nie pochodzi z tej zmiany: pozę ręki i tułowia ma identyczną z main, a zmienił ją #2080; mieścił się w tolerancji migawki.
 
 ## Znaleziska poboczne, nienaprawiane
 - Podgląd postaci w menu (`preview-stage.ts`) nie woła `clearArms`.

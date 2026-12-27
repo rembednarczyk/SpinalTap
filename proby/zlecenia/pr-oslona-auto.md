@@ -24,13 +24,13 @@ Obrót między połową kroku a jego końcem spadł z 0,79 rad (druga strona aut
 ## Dowód
 - `pnpm dowod` dla obu glitchy: testy padają bez zmiany, przechodzą z nią.
 - Paski z areny `oslona`, `oslona-ranny`, `auto` przed i po, oraz klatki co pół kroku przy wsiadaniu.
-- Mutacje: `docs/mutacje/arena-oslona-auto.json` z `--auto-progi`: @MUT@
-- `pnpm gates`: @GATES@
+- Mutacje: `docs/mutacje/arena-oslona-auto.json` z `--auto-progi`: 20 z 20 pada.
+- `pnpm gates`: typecheck, depcheck, code-health, testy powiązane, hashe i build zielone za pierwszym razem. Lint padł na czterech wyrażeniach w nowym teście; po poprawce samego testu lint, typecheck, code-health i ten test są zielone, pozostałych bramek nie powtarzano.
 - Złote hashe i zapis bez zmian.
 
 ## Znane, nienaprawione
 - Kucający Hebi wystaje głową nad murek 1,2 m: staw głowy jest na 1,20 m. W symulacji skulone ciało też ma więcej niż murek, 1,26 m.
-- Seki po rozkazie schowania się jest w symulacji na dole po 0,22 s, a na obrazie po ok. 0,9 s: klęknięcie gra własnym tempem z założenia (ADR-0090 pkt 15).
+- Seki po rozkazie schowania się jest w symulacji na dole po 0,22 s, a na obrazie po ok. 0,9 s (pół drogi po ok. 0,6 s): klęknięcie gra własnym tempem z założenia (ADR-0090 pkt 15).
 - Przy siadaniu na leżaku w kinie zwrot też nie jest przeskokiem (`cinema-seat.ts`, `sitDown`): w połowie kroku 0,1 rad różnicy.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
