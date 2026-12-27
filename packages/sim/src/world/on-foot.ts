@@ -14,6 +14,12 @@ import type { SimContext } from "./context";
  */
 export const offHerFeet = (ctx: SimContext): boolean => ctx.session.driving !== null || ctx.session.street2.seated !== undefined;
 
+/**
+ * In the air: a jump or a fall, not a pull-up or a ladder. Steps, kerbs and slopes keep her on the ground (`SNAP_DOWN`).
+ * She sits down nowhere from there, or `endOnFoot` would take the fall's damage off her (G-1974).
+ */
+export const inFlight = (p: Entity): boolean => p.fall !== undefined && !p.climb && !p.mantle;
+
 /** Ends her movement on foot: a ladder, a pull-up, a jump or a fall, a roll, a dodge, a dash, the slow walk after a landing. */
 export const endOnFoot = (p: Entity): void => {
   delete p.climb;
