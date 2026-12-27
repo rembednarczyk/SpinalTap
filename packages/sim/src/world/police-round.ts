@@ -93,13 +93,17 @@ const edgeOnRoad = (path: LanePath, from: number, length: number, edge: (f: numb
  * back at `BACK_RATE` as it drives off, half way back 30 m on. With less it stopped beside that one or behind it in the other lane.
  */
 const BACK_ROOM = 30;
-/** The way bends sharply where it turns by more than this over `BACK_ROOM` (rad): Grafa into the roundabout by 1.4, elsewhere under 0.3. */
+/** The way bends sharply where it turns by more than this within `BACK_ROOM` (rad): Grafa into the roundabout by 1.4, elsewhere under 0.3. */
 const SHARP = 0.8;
 
-/** Does the way bend sharply within `BACK_ROOM` from `from`? */
+/** Does the way bend sharply within `BACK_ROOM` from `from`, a bend and back too? */
 const bends = (path: LanePath, from: number): boolean => {
-  const [a, b] = [poseOn(path, from), poseOn(path, from + BACK_ROOM)];
-  return a.tx * b.tx + a.tz * b.tz < Math.cos(SHARP);
+  const a = poseOn(path, from);
+  for (let d = 1; d <= BACK_ROOM; d++) {
+    const b = poseOn(path, from + d);
+    if (a.tx * b.tx + a.tz * b.tz < Math.cos(SHARP)) return true;
+  }
+  return false;
 };
 
 /**

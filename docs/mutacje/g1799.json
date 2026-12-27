@@ -63,15 +63,15 @@
     {
       "nazwa": "edge half.x x0.5",
       "plik": "packages/sim/src/world/police-round.ts",
-      "tekst": "const edge = c - half.x;",
-      "zamiana": "const edge = c - half.x * 0.5;",
+      "tekst": "() => c - half.x",
+      "zamiana": "() => c - half.x * 0.5",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "edge half.x x3",
       "plik": "packages/sim/src/world/police-round.ts",
-      "tekst": "const edge = c - half.x;",
-      "zamiana": "const edge = c - half.x * 3;",
+      "tekst": "() => c - half.x",
+      "zamiana": "() => c - half.x * 3",
       "oczekiwanie": "pada"
     },
     {

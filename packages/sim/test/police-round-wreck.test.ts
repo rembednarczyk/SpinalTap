@@ -194,17 +194,20 @@ describe("its lane past the wreck, to come back into (G-1802)", () => {
     expect(goes(path, 30.5, [stoodOn(path, 41), past(32)])).toBe(true);
   });
 
-  it("a way turning by 0.7 rad there does not hold it, by 0.9 rad it does", () => {
-    const turning = (turn: number): LanePath => {
+  it("a way turning by 0.7 rad there does not hold it, by 0.9 rad it does, turning back 8 m on too", () => {
+    const turning = (turn: number, back = 40): LanePath => {
       const [a, b] = [poseOn(way(S0), 0), poseOn(way(S0), 35)];
-      const h = Math.atan2(b.tx, b.tz) - turn;
-      const points = [[a.x, a.z], [b.x, b.z], [b.x + 40 * Math.sin(h), b.z + 40 * Math.cos(h)]] as const;
+      const h = Math.atan2(b.x - a.x, b.z - a.z);
+      const c = [b.x + back * Math.sin(h - turn), b.z + back * Math.cos(h - turn)] as const;
+      const points = [[a.x, a.z], [b.x, b.z], c, [c[0] + 40 * Math.sin(h), c[1] + 40 * Math.cos(h)]] as const;
       return lanePath(points, points.map(() => 13));
     };
     for (const [turn, free] of [[0.7, true], [0.9, false]] as const) {
       const path = turning(turn);
       expect(goes(path, 5, [stoodOn(path, 15)]), `${turn} rad`).toBe(free);
     }
+    const chicane = turning(0.9, 8);
+    expect(goes(chicane, 5, [stoodOn(chicane, 15)])).toBe(false);
   });
 });
 
