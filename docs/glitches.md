@@ -6182,13 +6182,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2129 Nieudane pobranie spisu modeli zostawia całą obsadę jako figury zastępcze do końca sesji
 - Ważność: S3 · Zasięg: zerwane połączenie przy starcie gry
 - Opis: Z kodu, przy naprawie G-1940: packages/app/src/model-manifest.ts nie ponawia pobrania manifestu. Kierunek: ten sam zegar ponowień co w model-retry.ts (5, 10, 20, 40, 60 s).
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Status: w PR #2127; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: app
 
 ### G-2130 Dźwięki, elementy miasta, zbliżenia aut i tekstury detalu nie wracają po nieudanym pobraniu
 - Ważność: S4 · Zasięg: zerwane połączenie w trakcie gry
 - Opis: Tabela z paczki G-1940, trzy wiersze sprawdzone przez kontrolę: audio/samples.ts, city-kit-loader.ts, vehicle-closeup-files.ts, detail-textures.ts zapamiętują awarię na stałe; garment-wear.ts i broń w podglądzie menu nie ponawiają same. Kierunek: jeden zegar ponowień (model-retry.ts).
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Status: w PR #2127; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: engine
 
 ### G-2131 Pudełko siatek postaci nie obejmuje pozy, więc część ciała może zniknąć przy brzegu kadru
