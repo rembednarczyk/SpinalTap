@@ -1,8 +1,9 @@
 import type { GarmentMeshId } from "@seki/core";
-import { type AbstractMesh, LoadAssetContainerAsync, Matrix, type Mesh, MeshClass, type Scene, type Skeleton, type Texture, VertexBuffer, loadGltfPlugin } from "../babylon";
+import { type AbstractMesh, Matrix, type Mesh, MeshClass, type Scene, type Skeleton, type Texture, VertexBuffer, loadGltfPlugin } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
 import { clothRemainder, uncoveredTriangles } from "./garment-cover";
 import { type BodySurface, type FittedGarment, type GarmentGeometry, type TargetSkeleton, fitGarment } from "./garment-fit";
+import { loadUnboxed } from "./model-bounds";
 import { type SourceMaterial, readSourceMaterial, toonSourceOf } from "./model-library";
 import { fetchModelBytes } from "./model-fetch";
 
@@ -290,7 +291,7 @@ export class GarmentAssets {
   private async load(id: SkinnedGarmentId): Promise<GarmentTemplate | null> {
     await loadGltfPlugin();
     const bytes = await this.fetchBytes(GARMENT_ASSETS[id].url);
-    const container = await LoadAssetContainerAsync(new Uint8Array(bytes), this.scene, { pluginExtension: ".glb" });
+    const container = await loadUnboxed(new Uint8Array(bytes), this.scene, ".glb");
     try {
       const mesh = container.meshes.find((m): m is Mesh => m instanceof MeshClass && m.getTotalVertices() > 0 && m.skeleton !== null);
       if (!mesh?.skeleton) return null;
