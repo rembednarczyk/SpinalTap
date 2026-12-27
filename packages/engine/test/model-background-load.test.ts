@@ -91,6 +91,7 @@ const borrowingLook = (): number => {
 
 afterEach(() => {
   disposeModelScenes();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
