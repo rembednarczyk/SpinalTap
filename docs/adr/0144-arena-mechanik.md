@@ -69,7 +69,7 @@ Próba w tabeli co krok przywracała Seki pełne zdrowie, żeby 60 s nie skończ
 | pomiar (26.12) | wynik |
 |---|---|
 | kod, który pobiera zwykła gra | 7 040 983 → 7 041 632 B (+0,6 kB, po gzip +0,4 kB) |
-| paczka samej areny | 6,6 → 15,2 kB, tylko pod `?arena` |
+| paczka samej areny | 6,6 → 15,4 kB, tylko pod `?arena` |
 | pasek na otwartej stronie | `cios` 11 s, `oslona-ranny` 15 s, `oslona` 20 s, `auto` 22 s |
 | start strony (ta maszyna, bez karty graficznej) | 8–13 s |
 
