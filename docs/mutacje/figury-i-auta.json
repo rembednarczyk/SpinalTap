@@ -958,7 +958,7 @@
   {
    "nazwa": "G-2131: ciało zostawione bez dużego zapasu",
    "plik": "packages/engine/src/renderer/character-views.ts",
-   "tekst": "      if (kept) stepRoom(v.rig, null, this.models.of(v.rig)?.skeletons, dt);\n",
+   "tekst": "      if (kept) roomFor(this.models, v.rig, null, dt);\n",
    "zamiana": "",
    "testy": [
     "packages/engine/test/figure-room.test.ts"
@@ -967,7 +967,7 @@
   {
    "nazwa": "G-2131: postaci bez przełączania",
    "plik": "packages/engine/src/renderer/character-views.ts",
-   "tekst": "      stepRoom(v.rig, t, this.models.of(v.rig)?.skeletons, dt);\n",
+   "tekst": "      roomFor(this.models, v.rig, t, dt);\n",
    "zamiana": "",
    "testy": [
     "packages/engine/test/figure-room.test.ts"
@@ -976,7 +976,7 @@
   {
    "nazwa": "G-2131: śmierć bez dużego zapasu",
    "plik": "packages/engine/src/renderer/character-views.ts",
-   "tekst": "    for (const rig of this.deaths.rigs) stepRoom(rig, null, this.models.of(rig)?.skeletons, dt);\n",
+   "tekst": "    for (const rig of this.deaths.rigs) roomFor(this.models, rig, null, dt);\n",
    "zamiana": "",
    "testy": [
     "packages/engine/test/figure-room.test.ts"

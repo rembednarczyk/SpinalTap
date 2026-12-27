@@ -1,7 +1,9 @@
+import type { Transform } from "@seki/core";
 import { type AbstractMesh, type Scene, type Skeleton, Vector3 } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
 import { handsInSight, handsViewOf } from "./character-lod";
 import type { CharacterRig } from "./characters";
+import { stepRoom } from "./figure-room";
 import { drawnMeshes } from "./hair-under";
 import type { Loadouts } from "./loadout";
 import { type ModelChoice, donorFiles, hasStillBody, isBackgroundLook, isChild, manifestFiles, modelPoolKey, resolveModel, startFiles } from "./model-cast";
@@ -421,3 +423,6 @@ export class CharacterModels {
     }
   }
 }
+
+/** Gives a posed figure's own meshes and those of the model it wears the room its pose takes (`stepRoom`); `t` is null for a dead one. */
+export const roomFor = (models: CharacterModels, rig: CharacterRig, t: Transform | null, dt: number): void => stepRoom(rig, t, models.of(rig)?.skeletons, dt);

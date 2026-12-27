@@ -1,5 +1,5 @@
 import { type AbstractMesh, type Bone, type Skeleton, Vector3, VertexBuffer } from "../babylon";
-import { isHeadBone } from "./model-rig";
+import { isHeadBone } from "./bone-names";
 
 /**
  * How far past its box at rest a mesh gets, across, up and ahead or behind (m in the file's own size, G-2131), the same on
