@@ -121,19 +121,31 @@ describe("the street's cars when props files come after them (G-2139)", () => {
     const { kit } = street();
     const templates = new FleetTemplates(false);
     const view = { kind: "vehicle", model: "taxi", tint: 5, parked: true } as const;
-    const swapped = (name: string): CityProps => ({ ...vehicles, models: new Map([...vehicles.models].map(([k, m]) => [k, k === name ? { ...m } : m])) });
+    const swapped = (name: string): CityProps => ({ ...vehicles, models: new Map([...vehicles.models, [name, { ...(vehicles.models.get(name) ?? vehicles.models.get("veh-koziol")!) }]]) });
     kit.setProps(vehicles);
-    let was = templates.of(kit, view);
+    const first = templates.of(kit, view);
     kit.setProps({ ...vehicles });
-    expect(templates.of(kit, view)).toBe(was);
-    for (const version of ["", "-lite", "-far"]) {
+    expect(templates.of(kit, view)).toBe(first);
+    for (const version of ["", "-lite", "-far", "-hi"]) {
+      kit.setProps(vehicles);
+      const was = templates.of(kit, view);
       kit.setProps(swapped(`veh-koziol${version}`));
-      const now = templates.of(kit, view);
-      expect([version, now === was]).toEqual([version, false]);
-      was = now;
+      expect([version, templates.of(kit, view) === was]).toEqual([version, false]);
     }
+    kit.setProps(vehicles);
+    const was = templates.of(kit, view);
     const another = street().kit;
     another.setProps(vehicles);
     expect(templates.of(another, view)).not.toBe(was);
+  });
+
+  it("the cars of the Low quality are its lighter ones", () => {
+    const vertices = (quality: RenderQuality): number => {
+      const { kit, views, buffers } = street(quality);
+      kit.setProps(vehicles);
+      views.update(0);
+      return buffers().reduce((n, [name, of]) => n + (name.endsWith(" position") ? of.length / 3 : 0), 0);
+    };
+    expect(vertices("low")).toBeLessThan(vertices("high") * 0.9);
   });
 });

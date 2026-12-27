@@ -371,15 +371,6 @@
    ]
   },
   {
-   "nazwa": "G-2139: auto kitu zostaje, gdy ma już wygląd",
-   "plik": "packages/engine/src/renderer/vehicle-fleet-templates.ts",
-   "tekst": "look === \"\" ? variantOf(kit, model, 0) !== null : ",
-   "zamiana": "look !== \"\" && ",
-   "testy": [
-    "packages/engine/test/vehicle-fleet-templates.test.ts"
-   ]
-  },
-  {
    "nazwa": "G-2139: flota buduje się po każdym pliku",
    "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
    "tekst": "const same = kit === this.kitSeen && this.looksSame(kit);",

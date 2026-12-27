@@ -14,7 +14,6 @@ export interface Pair extends VehicleTemplates {
 
 interface Made {
   readonly pair: Pair | null;
-  readonly model: VehicleDescriptor["model"];
   /** The props' models it is made of (`modelsOf`). */
   readonly from: readonly (KitModel | undefined)[];
 }
@@ -23,9 +22,6 @@ interface Made {
 const VERSIONS = ["", "-lite", "-far", "-hi"] as const;
 
 const modelsOf = (kit: CityKit, look: string): (KitModel | undefined)[] => (look === "" ? [] : VERSIONS.map((v) => kit.loadedProps?.data.models.get(`${look}${v}`)));
-
-const variantOf = (kit: CityKit, model: VehicleDescriptor["model"], tint: number) =>
-  pickVariant(model, tint, (k) => kit.data.models.has(k) || (kit.loadedProps?.data.models.has(k) ?? false));
 
 /**
  * The street's vehicles' geometry by body, look and paint, one for its driving and its parked cars, made when first asked
@@ -46,25 +42,25 @@ export class FleetTemplates {
     else if (kit.loadedProps !== this.props) this.sift(kit);
     this.kit = kit;
     this.props = kit.loadedProps;
-    const variant = variantOf(kit, view.model, view.tint);
+    const props = kit.loadedProps;
+    const variant = pickVariant(view.model, view.tint, (k) => kit.data.models.has(k) || (props?.data.models.has(k) ?? false));
     const paint = variant?.paint ?? paintOf(view.model, view.tint);
     const look = variant?.key ?? "";
     const key = `${view.model}:${look}:${paint}`;
     let made = this.made.get(key);
     if (!made) {
-      const t = vehicleTemplates(kit.data, view.model, paint, { props: kit.loadedProps, variant, lite: this.lite });
-      made = { pair: t ? { ...t, look, paint } : null, model: view.model, from: modelsOf(kit, look) };
+      const t = vehicleTemplates(kit.data, view.model, paint, { props, variant, lite: this.lite });
+      made = { pair: t ? { ...t, look, paint } : null, from: modelsOf(kit, look) };
       this.made.set(key, made);
     }
     return made.pair;
   }
 
-  /** Drops what was made of other models than the props have now, and the kit's cars whose body has a look by now. */
+  /** Drops what was made of other models than the props have now. A kit's car has none; once its body has a look, nobody asks for it. */
   private sift(kit: CityKit): void {
-    for (const [key, { model, from }] of this.made) {
-      const look = key.split(":")[1] ?? "";
-      const now = modelsOf(kit, look);
-      if (look === "" ? variantOf(kit, model, 0) !== null : now.some((m, i) => m !== from[i])) this.made.delete(key);
+    for (const [key, { from }] of this.made) {
+      const now = modelsOf(kit, key.split(":")[1] ?? "");
+      if (now.some((m, i) => m !== from[i])) this.made.delete(key);
     }
   }
 }
