@@ -95,3 +95,5 @@
    that comes after them in the page. ---- */
 .toast-layer--bare { z-index: 1; }
 .toasts--bare { top: 24px; width: min(340px, 40%); }
+/* On a phone the corner lies over the game's name, which showed through the text. */
+.toasts--bare .toast { background: rgb(8, 14, 20); }
