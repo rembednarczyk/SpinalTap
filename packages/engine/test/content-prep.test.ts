@@ -24,7 +24,7 @@ const fakeDeps = () => ({
   },
   materials: { setShadowMatrix: () => {} },
   shadow: { update: () => null },
-  characters: { modelLoading: { start: async () => [], clothes: () => () => false, meshes: () => [], rest: () => {} } },
+  characters: { modelLoading: { start: async () => [], meshes: () => [], rest: () => {} } },
   cityKit: async () => {},
   cityWaiting: () => 0,
   gbuffer: null,

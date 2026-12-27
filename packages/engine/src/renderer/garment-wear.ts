@@ -85,12 +85,6 @@ export class GarmentWear {
     return [...this.wearers.values()].reduce((n, w) => n + w.coming.size, 0);
   }
 
-  /** A garment is on its way to the character by the first try of its file: a loading screen waits for no other (G-2132). */
-  firstComing(who: object): boolean {
-    const w = this.wearers.get(who);
-    return w !== undefined && [...w.coming].some((id) => !this.assets.lost(id));
-  }
-
   /** Resolves once every garment on its way has arrived (tests). */
   async settled(): Promise<void> {
     while (this.loading > 0) await new Promise((r) => setTimeout(r, 0));

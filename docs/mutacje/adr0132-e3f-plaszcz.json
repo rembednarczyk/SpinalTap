@@ -1,0 +1,782 @@
+{
+  "opis": "ADR-0132 E3f, płaszcz próbny: siad, uniesione udo, rozcięcie, zagięcie przy pasie, światło brzegowe, obrys i miejsca podłączenia",
+  "testy": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "SITS początek w dół",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "const SITS = [0.45, 0.8] as const;",
+      "zamiana": "const SITS = [0.225, 0.8] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SITS początek w górę",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "const SITS = [0.45, 0.8] as const;",
+      "zamiana": "const SITS = [0.75, 0.8] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SITS koniec w dół",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "const SITS = [0.45, 0.8] as const;",
+      "zamiana": "const SITS = [0.45, 0.5] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SITS koniec w górę",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "const SITS = [0.45, 0.8] as const;",
+      "zamiana": "const SITS = [0.45, 2.4] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "RAISED początek w dół",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "const RAISED = [0.7, 0.95] as const;",
+      "zamiana": "const RAISED = [0.35, 0.95] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "RAISED początek w górę",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "const RAISED = [0.7, 0.95] as const;",
+      "zamiana": "const RAISED = [0.9, 0.95] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "RAISED koniec w dół",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "const RAISED = [0.7, 0.95] as const;",
+      "zamiana": "const RAISED = [0.7, 0.75] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "RAISED koniec w górę",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "const RAISED = [0.7, 0.95] as const;",
+      "zamiana": "const RAISED = [0.7, 2.85] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "RISES w dół",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "const RISES = 0.25;",
+      "zamiana": "const RISES = 0.125;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "RISES w górę",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "const RISES = 0.25;",
+      "zamiana": "const RISES = 0.75;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "UP w dół",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "const UP = 0.02;",
+      "zamiana": "const UP = 0.01;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "UP w górę",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "const UP = 0.02;",
+      "zamiana": "const UP = 0.06;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "UNDER_THIGH w dół",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "const UNDER_THIGH = 0;",
+      "zamiana": "const UNDER_THIGH = -0.05;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "UNDER_THIGH w górę",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "const UNDER_THIGH = 0;",
+      "zamiana": "const UNDER_THIGH = 0.05;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "DRAWN w dół",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "const DRAWN = 2;",
+      "zamiana": "const DRAWN = 1;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "DRAWN w górę",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "const DRAWN = 2;",
+      "zamiana": "const DRAWN = 6;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PRESSED w dół",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "const PRESSED = 0.04;",
+      "zamiana": "const PRESSED = 0.02;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PRESSED w górę",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "const PRESSED = 0.04;",
+      "zamiana": "const PRESSED = 0.12;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SHOWN w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const SHOWN = 3;",
+      "zamiana": "const SHOWN = 1;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SHOWN w górę (dziewięć przejść daje ten sam obraz do 0,05 mm, tylko drożej)",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const SHOWN = 3;",
+      "zamiana": "const SHOWN = 9;",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "DEEPEST w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const DEEPEST = 0.07;",
+      "zamiana": "const DEEPEST = 0.035;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "DEEPEST w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const DEEPEST = 0.07;",
+      "zamiana": "const DEEPEST = 0.21;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BESIDE w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const BESIDE = 0.06;",
+      "zamiana": "const BESIDE = 0.03;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BESIDE w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const BESIDE = 0.06;",
+      "zamiana": "const BESIDE = 0.18;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CLING w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const CLING = 0.22;",
+      "zamiana": "const CLING = 0.11;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CLING w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const CLING = 0.22;",
+      "zamiana": "const CLING = 0.66;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "APART w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const APART = 0.5;",
+      "zamiana": "const APART = 0.25;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "APART w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const APART = 0.5;",
+      "zamiana": "const APART = 1.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SLIPS w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const SLIPS = 1.2;",
+      "zamiana": "const SLIPS = 0.6;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SLIPS w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const SLIPS = 1.2;",
+      "zamiana": "const SLIPS = 3.6;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CALMED w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const CALMED = 0.7;",
+      "zamiana": "const CALMED = 0.35;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CALMED w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const CALMED = 0.7;",
+      "zamiana": "const CALMED = 2.1;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "OVER_SEAT w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const OVER_SEAT = 0.5;",
+      "zamiana": "const OVER_SEAT = 0.25;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "OVER_SEAT w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const OVER_SEAT = 0.5;",
+      "zamiana": "const OVER_SEAT = 1;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LID w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const LID = 0.005;",
+      "zamiana": "const LID = 0.0025;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LID w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const LID = 0.005;",
+      "zamiana": "const LID = 0.015;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CLEAR w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const CLEAR = 0.03;",
+      "zamiana": "const CLEAR = 0.015;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CLEAR w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const CLEAR = 0.03;",
+      "zamiana": "const CLEAR = 0.09;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "TAIL w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const TAIL = 2;",
+      "zamiana": "const TAIL = 1;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "TAIL w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const TAIL = 2;",
+      "zamiana": "const TAIL = 3;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "FULL w dół",
+      "plik": "packages/engine/src/renderer/sheet-skin.ts",
+      "tekst": "const FULL = 0.12;",
+      "zamiana": "const FULL = 0.06;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "FULL w górę",
+      "plik": "packages/engine/src/renderer/sheet-skin.ts",
+      "tekst": "const FULL = 0.12;",
+      "zamiana": "const FULL = 0.36;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "FACES w dół",
+      "plik": "packages/engine/src/renderer/sheet-skin.ts",
+      "tekst": "const FACES = 0.6;",
+      "zamiana": "const FACES = 0.3;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "FACES w górę",
+      "plik": "packages/engine/src/renderer/sheet-skin.ts",
+      "tekst": "const FACES = 0.6;",
+      "zamiana": "const FACES = 1.8;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "MOST w dół",
+      "plik": "packages/engine/src/renderer/sheet-crease.ts",
+      "tekst": "const MOST = 1.1;",
+      "zamiana": "const MOST = 0.55;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "MOST w górę",
+      "plik": "packages/engine/src/renderer/sheet-crease.ts",
+      "tekst": "const MOST = 1.1;",
+      "zamiana": "const MOST = 3.3;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "COAT_OUTLINE_WIDTH w dół",
+      "plik": "packages/engine/src/npr/outline.ts",
+      "tekst": "const COAT_OUTLINE_WIDTH = 0.003;",
+      "zamiana": "const COAT_OUTLINE_WIDTH = 0.0015;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "COAT_OUTLINE_WIDTH w górę",
+      "plik": "packages/engine/src/npr/outline.ts",
+      "tekst": "const COAT_OUTLINE_WIDTH = 0.003;",
+      "zamiana": "const COAT_OUTLINE_WIDTH = 0.009;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "IMPORTED_OUTLINE_WIDTH w dół",
+      "plik": "packages/engine/src/npr/outline.ts",
+      "tekst": "export const IMPORTED_OUTLINE_WIDTH = 0.006;",
+      "zamiana": "export const IMPORTED_OUTLINE_WIDTH = 0.003;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "IMPORTED_OUTLINE_WIDTH w górę",
+      "plik": "packages/engine/src/npr/outline.ts",
+      "tekst": "export const IMPORTED_OUTLINE_WIDTH = 0.006;",
+      "zamiana": "export const IMPORTED_OUTLINE_WIDTH = 0.018;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LID_EDGE pierwszy w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const LID_EDGE = [0.007, 0.028] as const;",
+      "zamiana": "const LID_EDGE = [0.0035, 0.028] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LID_EDGE pierwszy w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const LID_EDGE = [0.007, 0.028] as const;",
+      "zamiana": "const LID_EDGE = [0.021, 0.028] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LID_EDGE dalsze w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const LID_EDGE = [0.007, 0.028] as const;",
+      "zamiana": "const LID_EDGE = [0.007, 0.014] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LID_EDGE dalsze w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const LID_EDGE = [0.007, 0.028] as const;",
+      "zamiana": "const LID_EDGE = [0.007, 0.084] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "DEEPER płycej w dół",
+      "plik": "packages/engine/src/renderer/sheet-skin.ts",
+      "tekst": "const DEEPER = [0.6, 1.7] as const;",
+      "zamiana": "const DEEPER = [0.3, 1.7] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "DEEPER płycej w górę",
+      "plik": "packages/engine/src/renderer/sheet-skin.ts",
+      "tekst": "const DEEPER = [0.6, 1.7] as const;",
+      "zamiana": "const DEEPER = [0.95, 1.7] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "DEEPER głębiej w dół",
+      "plik": "packages/engine/src/renderer/sheet-skin.ts",
+      "tekst": "const DEEPER = [0.6, 1.7] as const;",
+      "zamiana": "const DEEPER = [0.6, 1.1] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "DEEPER głębiej w górę",
+      "plik": "packages/engine/src/renderer/sheet-skin.ts",
+      "tekst": "const DEEPER = [0.6, 1.7] as const;",
+      "zamiana": "const DEEPER = [0.6, 5.1] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CREASE 1 w dół",
+      "plik": "packages/engine/src/renderer/sheet-crease.ts",
+      "tekst": "const CREASE = [0.85, 0.8, 0.6];",
+      "zamiana": "const CREASE = [0.42, 0.8, 0.6];",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CREASE 1 w górę",
+      "plik": "packages/engine/src/renderer/sheet-crease.ts",
+      "tekst": "const CREASE = [0.85, 0.8, 0.6];",
+      "zamiana": "const CREASE = [1.2, 0.8, 0.6];",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CREASE 2 w dół",
+      "plik": "packages/engine/src/renderer/sheet-crease.ts",
+      "tekst": "const CREASE = [0.85, 0.8, 0.6];",
+      "zamiana": "const CREASE = [0.85, 0.4, 0.6];",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CREASE 2 w górę",
+      "plik": "packages/engine/src/renderer/sheet-crease.ts",
+      "tekst": "const CREASE = [0.85, 0.8, 0.6];",
+      "zamiana": "const CREASE = [0.85, 1.2, 0.6];",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CREASE 3 w dół",
+      "plik": "packages/engine/src/renderer/sheet-crease.ts",
+      "tekst": "const CREASE = [0.85, 0.8, 0.6];",
+      "zamiana": "const CREASE = [0.85, 0.8, 0.3];",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CREASE 3 w górę",
+      "plik": "packages/engine/src/renderer/sheet-crease.ts",
+      "tekst": "const CREASE = [0.85, 0.8, 0.6];",
+      "zamiana": "const CREASE = [0.85, 0.8, 1.2];",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "światło brzegowe płaszcza w dół",
+      "plik": "packages/engine/src/npr/presets.ts",
+      "tekst": "importedCoat: { base: \"#ffffff\", ...CHAR, rim: \"#a58a74\", rimStrength: 0.08 },",
+      "zamiana": "importedCoat: { base: \"#ffffff\", ...CHAR, rim: \"#a58a74\", rimStrength: 0.04 },",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "światło brzegowe płaszcza w górę",
+      "plik": "packages/engine/src/npr/presets.ts",
+      "tekst": "importedCoat: { base: \"#ffffff\", ...CHAR, rim: \"#a58a74\", rimStrength: 0.08 },",
+      "zamiana": "importedCoat: { base: \"#ffffff\", ...CHAR, rim: \"#a58a74\", rimStrength: 0.24 },",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "światło brzegowe płaszcza niebieskie",
+      "plik": "packages/engine/src/npr/presets.ts",
+      "tekst": "importedCoat: { base: \"#ffffff\", ...CHAR, rim: \"#a58a74\", rimStrength: 0.08 },",
+      "zamiana": "importedCoat: { base: \"#ffffff\", ...CHAR, rimStrength: 0.08 },",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zakład przed brzegiem w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "if (t < -0.2 || t > 1) return;",
+      "zamiana": "if (t < -0.1 || t > 1) return;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zakład przed brzegiem w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "if (t < -0.2 || t > 1) return;",
+      "zamiana": "if (t < -0.6 || t > 1) return;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zakład do sąsiedniego łańcuszka w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "if (t < -0.2 || t > 1) return;",
+      "zamiana": "if (t < -0.2 || t > 0.5) return;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zakład do sąsiedniego łańcuszka w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "if (t < -0.2 || t > 1) return;",
+      "zamiana": "if (t < -0.2 || t > 3) return;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pary pół nie ma",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "if (low) made[n]?.layOver(low);",
+      "zamiana": "void low;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "lewa poła idzie za prawą z obrazu pośredniego",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "    this.above?.net.back();\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zakład nieliczony",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "    this.net.under = low.net;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "lewa poła nie trzyma prawej",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "    this.net.beside = low.net;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "prawa poła nie trzyma lewej",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "    low.net.beside = this.net;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "opóźnienie za zwrotem jak u fartucha",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "spec.loose?.turn ?? TURN_LAG",
+      "zamiana": "TURN_LAG",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kości skóry bez pochylenia światła",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "      leanBones(root, new Set(this.joints.flat()));\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "światło niepochylone",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "folded > 0 ? skin.folded(i, bones) * folded : 0",
+      "zamiana": "0",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "światło bez obrotu do bioder",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "if (skin.hips < 0) this.put",
+      "zamiana": "if (skin.hips < 1e9) this.put",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "fałdy bez głębokości",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "node.scaling.z * skin.frames[o + 11]!",
+      "zamiana": "node.scaling.z",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pokazane punkty bez wyjścia z łydki",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "    if (smooth > 0) this.net.show();\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "łydka cienka także w obrazie",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "OUT, spec.loose!.calf))",
+      "zamiana": "OUT))",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "udo uniesione bez położenia poły",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "    this.lie(this.folded);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "opór jak u fartucha",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "spec.loose?.drag ?? DRAG",
+      "zamiana": "DRAG",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez oporu powietrza",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "if (this.air > 0) this.slowed(h);",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miękkość jak u fartucha",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "this.spec.loose?.soft ?? SOFT",
+      "zamiana": "SOFT",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zgięcie w dół jak u fartucha",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "spec.loose?.down[r] ?? DOWN",
+      "zamiana": "DOWN",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "brzeg bez nitek przez łańcuszek",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "if (spec.loose) for (let c = 0; c + 2",
+      "zamiana": "if (!spec.loose) for (let c = 0; c + 2",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez siedziska",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "      legs.sit(down);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tył płaszcza nieniesiony",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "        legs.carry(points, before, side, this.tail);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "brzeg nie wraca nad drugi",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "        if (this.beside) this.cling(this.beside);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "brzeg przechodzi przez drugi",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "        if (this.under) this.layOver(this.under);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "uda wypychają siedzącemu tył",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const give = sits &&",
+      "zamiana": "const give = !sits &&",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przyciąga też brzegi założone",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "if (off * lap <= 0) continue;",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zakład bez drugiej strony",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "      this.liftOff(low.points, low.skin.frames, frame, (last + r) * 3, by, false);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zakład bez pierwszej strony",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "      this.liftOff(low.points, low.skin.frames, frame, (last + r) * 3, by, true);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "uniesione udo także w siadzie",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": " * (1 - this.seated);",
+      "zamiana": ";",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "siad na jednym udzie",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "Math.min(this.bend[i]!, this.bend[j]!)",
+      "zamiana": "Math.max(this.bend[i]!, this.bend[j]!)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "siedzisko u fartucha",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "if (!loose || this.thighs",
+      "zamiana": "if (this.thighs",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pochylenie światła rośnie z zebraniem tkaniny",
+      "plik": "packages/engine/src/renderer/sheet-crease.ts",
+      "tekst": "(by * z) / y",
+      "zamiana": "by * z",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kości pochylane w każdym obrazie jeszcze raz",
+      "plik": "packages/engine/src/renderer/sheet-crease.ts",
+      "tekst": "        bone.position = node.position; // made anew from its parts, or a second mesh of the picture would lean it twice\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szkielet pochylany dwa razy",
+      "plik": "packages/engine/src/renderer/sheet-crease.ts",
+      "tekst": "!skeleton || led.has(skeleton)",
+      "zamiana": "!skeleton",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pochylane wszystkie kości",
+      "plik": "packages/engine/src/renderer/sheet-crease.ts",
+      "tekst": "node && joints.has(node)",
+      "zamiana": "node",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "płaszcz bez własnego materiału",
+      "plik": "packages/engine/src/renderer/model-library.ts",
+      "tekst": "new Set(sheets.flatMap((s) => s.loose?.mesh ?? []))",
+      "zamiana": "new Set()",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "własny materiał u wszystkich",
+      "plik": "packages/engine/src/renderer/model-library.ts",
+      "tekst": "coats.has(mesh.name) ? \"importedCoat\" : preset",
+      "zamiana": "\"importedCoat\"",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ślad materiału jak u postaci",
+      "plik": "packages/engine/src/renderer/model-library.ts",
+      "tekst": "{ preset: worn, source }",
+      "zamiana": "{ preset, source }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "poły w grze bez pary",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "SheetChains.allOf(model.root, model.sheets, model.prefix)",
+      "zamiana": "model.sheets.flatMap((s) => SheetChains.create(model.root, s, model.prefix) ?? [])",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "plik z popsutą połą przyjęty",
+      "plik": "packages/engine/src/renderer/sheet-file.ts",
+      "tekst": "(s.loose === undefined || isLoose(s.loose))",
+      "zamiana": "true",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "obrys płaszcza tylko na życzenie",
+      "plik": "packages/engine/src/npr/outline.ts",
+      "tekst": "if (data?.toonSource?.preset === \"importedCoat\") applyOutline",
+      "zamiana": "if (enabled && data?.toonSource?.preset === \"importedCoat\") applyOutline",
+      "oczekiwanie": "pada"
+    }
+  ]
+}
