@@ -17,6 +17,7 @@ import type { UiStore } from "./store/ui-store";
 import { UiContext, useUi } from "./use-ui";
 import { BreachPanel } from "./breach/breach-panel";
 import { DebriefCard } from "./hud/contract-card";
+import { Toasts } from "./hud/toasts";
 import { PhonePanel } from "./phone/phone";
 import { MetroMap, MetroRide } from "./metro/metro-panel";
 import { RadioKey } from "./radio/radio";
@@ -60,6 +61,7 @@ const Screens = ({ touch, version }: { touch: TouchPadSink | undefined; version:
       {touch && screen === "playing" && !blocked && !menu && <TouchControls pad={touch} />}
       {touch && <div className="rotate-hint">{t("touch.rotate")}</div>}
       {screen !== "title" && screen !== "loading" && !menu && <Hud touch={touch} />}
+      {!menu && <Toasts />}
       {screen === "playing" && <DialoguePanel />}
       {screen === "playing" && <ShopPanel />}
       {screen === "playing" && <LootPanel />}

@@ -185,8 +185,11 @@ export class SaveController {
         pushToastTimed(ui, "system", this.t("save.emptySlot"), slot);
         return false;
       }
-      this.deps.restore(snapshot, play);
-      pushToastTimed(ui, "system", this.t("save.loaded"), snapshot.meta.label);
+      // Told once the game is on: behind the loading screen, where messages show too (G-1989), the start may yet fail.
+      this.deps.restore(snapshot, () => {
+        pushToastTimed(ui, "system", this.t("save.loaded"), snapshot.meta.label);
+        play?.();
+      });
       return true;
     } catch (e) {
       if (!wanted()) return false;

@@ -86,7 +86,12 @@
    band, one line, so it never runs down over the wheel. ---- */
 #ui-root:has(.dialogue) :is(.hud__wallet, .hud__clock) { visibility: hidden; }
 .toasts--talk { top: 24px; width: min(340px, 40%); }
-.touch-mode .toasts--talk { top: var(--zone-top); right: var(--zone-right); width: min(340px, 40%); }
+.touch-mode :is(.toasts--talk, .toasts--bare) { top: var(--zone-top); right: var(--zone-right); width: min(340px, 40%); }
 :is(.toasts--talk, .toasts--brief) .toast:not(:last-child), :is(.toasts--talk, .toasts--brief) .toast__text { display: none; }
 :is(.toasts--talk, .toasts--brief) .toast__title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :is(.toasts--talk, .toasts--brief) .toast > :last-child { min-width: 0; }
+
+/* ---- the title and the loading screen (G-1989): no HUD, so the messages take the top right corner, over the screen
+   that comes after them in the page. ---- */
+.toast-layer--bare { z-index: 1; }
+.toasts--bare { top: 24px; width: min(340px, 40%); }

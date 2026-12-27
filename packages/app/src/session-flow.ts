@@ -120,6 +120,8 @@ export class SessionFlow implements FlowIntents {
     this.game++;
     this.deps.loading.cancel();
     leaveGame(this.deps.controllers());
+    // The game's messages stay with it: the title shows its own (G-1989).
+    patchUi(this.deps.session.ui, { toasts: [] });
     this.deps.screen.set("title");
     void this.deps.controllers().saves.refreshSlots();
   }
