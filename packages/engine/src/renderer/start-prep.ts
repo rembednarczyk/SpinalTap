@@ -12,6 +12,8 @@ export interface StartPrepDeps {
   readonly cityKit: () => Promise<unknown>;
   /** Near cells of the map city still waiting for their detailed buildings (0: settled). */
   readonly cityWaiting: () => number;
+  /** Garments of the characters in the scene at the start are on their first way (G-2132). False without it. */
+  readonly clothesComing?: () => boolean;
   /** Every material of the scene compiled (`scene.whenReadyAsync`). */
   readonly sceneReady: () => Promise<unknown>;
   /** The scene is still ready after the last drawn frame (`scene.isReady(true)`). */
@@ -39,7 +41,7 @@ const WARM_FRAMES = 3;
 /** A stage that waits on frames gives up after this many, so a stuck one never holds the start. */
 const MAX_STAGE_FRAMES = 900;
 /**
- * A stage waiting on downloads (models, the city kit) gives up after this many frames, as if they
+ * A stage waiting on downloads (models, the city kit, the garments) gives up after this many frames, as if they
  * had failed: a request that never answers must not hold the start (ADR-0057). Counted in frames,
  * not wall time, like the other stages; the files keep loading and show up once they arrive.
  */
@@ -56,6 +58,7 @@ const ignore = (): void => {};
 export class StartPrep {
   private generation = 0;
   private running = false;
+  private filesOut = false;
   /** The stage waiting on frames, if any: true once it is over. */
   private waiter: (() => boolean) | null = null;
 
@@ -66,12 +69,18 @@ export class StartPrep {
     return this.running;
   }
 
+  /** The run under way is at its stages that wait for files; false once they came, failed or were given up on (`MAX_FILE_FRAMES`). */
+  get awaitsFiles(): boolean {
+    return this.running && this.filesOut;
+  }
+
   async run(onProgress: (done: number, stage: PrepareStage) => void): Promise<void> {
     const generation = ++this.generation;
     const live = () => generation === this.generation;
     // An older run waiting on frames sees it is no longer live and ends.
     this.tick();
     this.running = true;
+    this.filesOut = true;
     let base = 0;
     let shown = 0;
     let current: PrepareStage = "models";
@@ -98,7 +107,11 @@ export class StartPrep {
       await this.files(live, () => this.deps.cityKit());
       next("cityKit");
       if (!live()) return;
+      this.filesOut = false;
       await this.cityStage(report, live);
+      // Before the shaders, so that the garments' are compiled with the rest.
+      const { clothesComing } = this.deps;
+      if (live() && clothesComing?.()) await this.frames(live, () => !clothesComing(), MAX_FILE_FRAMES);
       next("city");
       if (!live()) return;
       // Capped by frames too: a material that never compiles must not hold the start.
@@ -179,17 +192,19 @@ export interface StartPrepHost {
   readonly modelFiles: StartPrepDeps["modelFiles"];
   readonly cityKit: StartPrepDeps["cityKit"];
   readonly cityWaiting: StartPrepDeps["cityWaiting"];
+  readonly clothesComing?: StartPrepDeps["clothesComing"];
   readonly passesReady?: StartPrepDeps["passesReady"];
   readonly content?: StartPrepDeps["content"];
 }
 
 /** The renderer's preparation over its Babylon scene: its readiness, its pacer and its frames. */
-export const sceneStartPrep = ({ stage, modelFiles, cityKit, cityWaiting, passesReady, content }: StartPrepHost): StartPrep => {
+export const sceneStartPrep = ({ stage, modelFiles, cityKit, cityWaiting, clothesComing, passesReady, content }: StartPrepHost): StartPrep => {
   const { scene, pacer } = stage;
   return new StartPrep({
     modelFiles,
     cityKit,
     cityWaiting,
+    ...(clothesComing ? { clothesComing } : {}),
     ...(passesReady ? { passesReady } : {}),
     ...(content ? { content } : {}),
     sceneReady: () => scene.whenReadyAsync(true),
