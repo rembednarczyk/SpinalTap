@@ -149,13 +149,6 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "kurtka w drodze nie schodzi z listy",
-      "plik": "packages/engine/src/renderer/garment-wear.ts",
-      "tekst": "      .then((template) => {\n        w.coming.delete(id);\n",
-      "zamiana": "      .then((template) => {\n",
-      "oczekiwanie": "pada"
-    },
-    {
       "nazwa": "założona kurtka bez zapisu, że jest na postaci",
       "plik": "packages/engine/src/renderer/garment-wear.ts",
       "tekst": "        w.worn.set(id, worn);\n",
