@@ -51,7 +51,7 @@ export const NEON_LOOK = {
   /** A wall is no lamp: over this brightness it goes on up to `room` more at the most; a wine one has this much of both, and a house of each colour is so bright all over (`plum`: any cold one of that colour, `ochre`: a wine one of as clear a plaster, no roof of `tiles`, whose red over green is of these), the last two but for the light by a sign. */
   knee: { from: 0.13, room: 0.25, wine: 0.55, bright: { violet: 1.18, plum: 1.4, wine: 0.88, ochre: 1.15, clear: [0.44, 0.5], tiles: [1.4, 1.6] } },
   /** The light of the lit sky in the shade, over a wall's own paint, in linear light: the vision has 0.25 of it; a cold paint (green over red, from and from which on wholly) has more. */
-  sky: { light: 0.3, tint: "#443c66", cold: [1, 1.08], more: 4 },
+  sky: { light: 0.25, tint: "#443c66", cold: [1, 1.08], more: 4 },
   /** The dusk brings a pastel wall down to a mid tone; the neons light it as much brighter than that as this power of it, or a pale front would blaze. */
   pastel: 0.7,
   /** The stucco at night over the wall in the shade and in the full light: a trim, and the lintels, sills and jambs drawn round the windows, so wide (m). */

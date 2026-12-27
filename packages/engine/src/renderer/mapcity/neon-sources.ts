@@ -30,7 +30,7 @@ export const NEON_POWER = {
   rod: { power: 0.183, reach: 6 },
   lantern: { power: 0.1, reach: 3.8 },
   /** A shop front throws its light over the street: one every so many metres of it, this strong for a whole one, so far off the wall, which has the front's light of its own (`shopSpill`), and so high. */
-  shop: { every: 3, power: 1.5, reach: 8, out: 1.3, up: 1.3 },
+  shop: { every: 3, power: 2.2, reach: 8, out: 1.3, up: 1.3 },
   /** A street lamp. */
   lamp: { power: 0.9, reach: 14 },
 } as const;

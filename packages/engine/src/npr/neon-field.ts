@@ -57,6 +57,23 @@ export const neonFalloff = (d: number, reach: number): number => {
   return (f * f) / (d * d * 0.55 + 0.6);
 };
 
+/** Smooth noise 0..1 over a lattice a metre to a cell, the same everywhere. */
+const smoothNoise = (x: number, z: number): number => {
+  const [i, k] = [Math.floor(x), Math.floor(z)];
+  const [u, v] = [x - i, z - k].map((t) => t * t * (3 - 2 * t)) as [number, number];
+  const at = (a: number, b: number): number => {
+    const h = Math.imul(Math.imul(a, 374761393) ^ Math.imul(b, 668265263), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 2 ** 32;
+  };
+  return (at(i, k) * (1 - u) + at(i + 1, k) * u) * (1 - v) + (at(i, k + 1) * (1 - u) + at(i + 1, k + 1) * u) * v;
+};
+
+/** How thick the mist is over a place of the street: the vision's banks of 33 m and 10 m, thin between them. */
+export const mistDensity = (x: number, z: number): number => {
+  const t = Math.max(0, Math.min(1, (0.7 * smoothNoise(x / 33, z / 33) + 0.5 * smoothNoise(x / 10, z / 10) - 0.4) / 0.32));
+  return 0.25 + 1.3 * t * t * (3 - 2 * t);
+};
+
 /** The corners of a metre from its middle, a little within it. */
 const CORNERS = [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]] as const;
 const within = (ring: NeonSolid["ring"], x: number, z: number): boolean => {
@@ -98,7 +115,7 @@ export class NeonField {
   readonly side: number;
   /** The grid, four bytes to a cell (the colour and the strength), x first, then y, then z. */
   readonly data: Uint8Array;
-  /** The mean of the grid over `mist` metres, kept as the grid is. */
+  /** The mean of the grid over `mist` metres times the mist's density there, kept as the grid is. */
   readonly mist = new Uint8Array(4 * (F.size / F.mist) ** 2 * (F.tall / F.mist));
   /** The foot of the window (world y). */
   floor = -F.under;
@@ -312,30 +329,31 @@ export class NeonField {
     this.written(cx, cz);
   }
 
-  /** The block's mean over the mist's cells. */
+  /** The block's mean over the mist's cells, in the mist there. */
   private thin(job: Job, cx: number, cz: number): void {
     const { side, high, sum, mist } = this;
     const per = F.mist / this.step;
     const [across, up] = [F.size / F.mist, F.tall / F.mist];
     const foot = Math.round(job.floor / F.mist);
     for (let k = 0; k < side / per; k++) for (let j = 0; j < up; j++) for (let i = 0; i < side / per; i++) {
+      const thick = mistDensity(job.bx * F.block + (i + 0.5) * F.mist, job.bz * F.block + (k + 0.5) * F.mist);
       const to = 4 * (((cz / per + k) * up + mod(foot + j, up)) * across + cx / per + i);
       for (let c = 0; c < 4; c++) {
         let mean = 0;
         for (let q = 0; q < per ** 3; q++) mean += Math.min(F.most, sum[(((k * per + (q % per)) * side + i * per + (Math.floor(q / per) % per)) * high + j * per + Math.floor(q / per ** 2)) * 4 + c]!);
-        mist[to + c] = Math.round(255 * Math.sqrt(mean / per ** 3 / F.most));
+        mist[to + c] = Math.round(255 * Math.sqrt(Math.min(1, (thick * mean) / per ** 3 / F.most)));
       }
     }
   }
 
-  /** The light in the mist at a place, linear, its colour and its strength; null where none is written. */
+  /** The light in the air at a place, linear, its colour and its strength; null where none is written. */
   lightAt(x: number, y: number, z: number): readonly [number, number, number, number] | null {
     const [bx, bz] = [Math.floor(x / F.block), Math.floor(z / F.block)];
     const slot = this.slots[mod(bz, BLOCKS) * BLOCKS + mod(bx, BLOCKS)]!;
     if (slot.bx !== bx || slot.bz !== bz || y < slot.floor || y >= slot.floor + F.tall) return null;
-    const [across, up] = [F.size / F.mist, F.tall / F.mist];
-    const o = 4 * ((mod(Math.floor(z / F.mist), across) * up + mod(Math.floor(y / F.mist), up)) * across + mod(Math.floor(x / F.mist), across));
-    const at = (c: number): number => (this.mist[o + c]! / 255) ** 2 * F.most;
+    const cell = (v: number, n: number): number => mod(Math.floor(v / this.step), n);
+    const o = 4 * ((cell(z, this.cells) * this.high + cell(y, this.high)) * this.cells + cell(x, this.cells));
+    const at = (c: number): number => (this.data[o + c]! / 255) ** 2 * F.most;
     return [at(0), at(1), at(2), at(3)];
   }
 }
