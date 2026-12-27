@@ -134,24 +134,46 @@ export class ArmClearance {
     return this.body.map((p) => p.name);
   }
 
-  private static place(piece: Piece, i: number): Vector3 {
+  /** From the bind pose to the scene by each inverse bind matrix of a bone, as posed now. */
+  private readonly posed = new Map<Matrix, Float64Array>();
+  /** Each body piece's surface as last read: its net and its tree serve the next pose too. */
+  private readonly last = new Map<Piece, Surface>();
+
+  private skinOf(inv: Matrix, bone: TransformNode): Float64Array {
+    const known = this.posed.get(inv);
+    if (known) return known;
+    const [a, b] = [inv.m, bone.getWorldMatrix().m];
+    const out = new Float64Array(12);
+    for (let row = 0; row < 4; row++) for (let k = 0; k < 3; k++) out[row * 3 + k] = a[row * 4]! * b[k]! + a[row * 4 + 1]! * b[4 + k]! + a[row * 4 + 2]! * b[8 + k]! + a[row * 4 + 3]! * b[12 + k]!;
+    this.posed.set(inv, out);
+    return out;
+  }
+
+  private place(piece: Piece, i: number): Vector3 {
     const c = piece.corners[i]!;
     if (c.bones.length === 0) return Vector3.TransformCoordinates(c.at, piece.mesh.getWorldMatrix());
+    const { x, y, z } = c.at;
     const out = Vector3.Zero();
-    c.bones.forEach((b, k) => out.addInPlace(Vector3.TransformCoordinates(Vector3.TransformCoordinates(c.at, c.inv[k]!), b.getWorldMatrix()).scale(c.weights[k]!)));
+    for (let k = 0; k < c.bones.length; k++) {
+      const [m, w] = [this.skinOf(c.inv[k]!, c.bones[k]!), c.weights[k]!];
+      out.x += (x * m[0]! + y * m[3]! + z * m[6]! + m[9]!) * w;
+      out.y += (x * m[1]! + y * m[4]! + z * m[7]! + m[10]!) * w;
+      out.z += (x * m[2]! + y * m[5]! + z * m[8]! + m[11]!) * w;
+    }
     return out;
   }
 
   /** The figure as posed now; each side's hand and forearm. */
   read(): Record<ArmPart, readonly [Reading, Reading]> {
     for (const n of this.nodes) fresh(n);
+    this.posed.clear();
     const mirrored = (p: Piece): boolean => p.turn * (p.corners[0]!.bones[0] ? mirrorOf(p) : p.mesh.getWorldMatrix().determinant()) < 0;
     const surfaces = this.body.map((p) => {
       const used = [...new Set(p.indices)];
       const positions = new Float32Array(p.corners.length * 3);
       const box = [new Vector3(Infinity, Infinity, Infinity), new Vector3(-Infinity, -Infinity, -Infinity)] as const;
       for (const i of used) {
-        const at = ArmClearance.place(p, i);
+        const at = this.place(p, i);
         box[0].minimizeInPlace(at);
         box[1].maximizeInPlace(at);
         positions.set(at.asArray(), i * 3);
@@ -159,11 +181,13 @@ export class ArmClearance {
       // Mirrored into the scene, the triangles are turned back so the front stays the front.
       const indices = p.indices.slice();
       if (mirrored(p)) for (let i = 0; i < indices.length; i += 3) [indices[i + 1], indices[i + 2]] = [indices[i + 2]!, indices[i + 1]!];
-      return { name: p.name, surface: new Surface({ positions, indices }), box, shell: !p.mesh.skeleton || SHELL.test(p.name) };
+      const surface = new Surface({ positions, indices }, this.last.get(p));
+      this.last.set(p, surface);
+      return { name: p.name, surface, box, shell: !p.mesh.skeleton || SHELL.test(p.name) };
     });
     const readings = this.arms.map((a): Reading => {
       let [depth, into, of, gap] = [0, "", "", Infinity];
-      const at = a.points.map(([piece, i]) => ArmClearance.place(piece, i));
+      const at = a.points.map(([piece, i]) => this.place(piece, i));
       if (a.part === "fore") pressSleeve(at, this.joints[a.side]);
       for (const { name, surface } of surfaces.filter((s) => s.shell))
         for (const [i, j] of a.edges) {
