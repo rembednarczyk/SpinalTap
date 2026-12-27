@@ -1,84 +1,84 @@
 {
   "opis": "Ponowienia po nieudanym pobraniu modelu i broni oraz zmiana manifestu (G-1940, G-576, G-591, G-1946).",
   "testy": [
-    "packages/engine/test/model-retries.test.ts",
+    "packages/engine/test/file-retry.test.ts",
     "packages/engine/test/model-retry.test.ts",
     "packages/engine/test/weapon-retry.test.ts"
   ],
   "mutacje": [
     {
       "nazwa": "pierwsza przerwa ×0,5",
-      "plik": "packages/engine/src/renderer/model-retry.ts",
-      "tekst": "MODEL_RETRY_S = 5;",
-      "zamiana": "MODEL_RETRY_S = 2.5;",
+      "plik": "packages/engine/src/file-retry.ts",
+      "tekst": "FILE_RETRY_S = 5;",
+      "zamiana": "FILE_RETRY_S = 2.5;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "pierwsza przerwa ×3",
-      "plik": "packages/engine/src/renderer/model-retry.ts",
-      "tekst": "MODEL_RETRY_S = 5;",
-      "zamiana": "MODEL_RETRY_S = 15;",
+      "plik": "packages/engine/src/file-retry.ts",
+      "tekst": "FILE_RETRY_S = 5;",
+      "zamiana": "FILE_RETRY_S = 15;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "najdłuższa przerwa ×0,5",
-      "plik": "packages/engine/src/renderer/model-retry.ts",
-      "tekst": "MODEL_RETRY_MAX_S = 60;",
-      "zamiana": "MODEL_RETRY_MAX_S = 30;",
+      "plik": "packages/engine/src/file-retry.ts",
+      "tekst": "FILE_RETRY_MAX_S = 60;",
+      "zamiana": "FILE_RETRY_MAX_S = 30;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "najdłuższa przerwa ×3",
-      "plik": "packages/engine/src/renderer/model-retry.ts",
-      "tekst": "MODEL_RETRY_MAX_S = 60;",
-      "zamiana": "MODEL_RETRY_MAX_S = 180;",
+      "plik": "packages/engine/src/file-retry.ts",
+      "tekst": "FILE_RETRY_MAX_S = 60;",
+      "zamiana": "FILE_RETRY_MAX_S = 180;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "przerwa nie rośnie",
-      "plik": "packages/engine/src/renderer/model-retry.ts",
+      "plik": "packages/engine/src/file-retry.ts",
       "tekst": "last.wait * 2",
       "zamiana": "last.wait * 1",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "awaria w trakcie przerwy ją wydłuża",
-      "plik": "packages/engine/src/renderer/model-retry.ts",
+      "plik": "packages/engine/src/file-retry.ts",
       "tekst": "    if (last && last.left > 0) return last.wait;\n",
       "zamiana": "",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "zapomnienie awarii po 30 s ciszy",
-      "plik": "packages/engine/src/renderer/model-retry.ts",
-      "tekst": "f.left <= -MODEL_RETRY_MAX_S",
-      "zamiana": "f.left <= -MODEL_RETRY_MAX_S / 2",
+      "plik": "packages/engine/src/file-retry.ts",
+      "tekst": "f.left <= -FILE_RETRY_MAX_S",
+      "zamiana": "f.left <= -FILE_RETRY_MAX_S / 2",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "awaria nigdy nie jest zapominana",
-      "plik": "packages/engine/src/renderer/model-retry.ts",
-      "tekst": "      if (f.left <= -MODEL_RETRY_MAX_S) this.failures.delete(url);\n",
+      "plik": "packages/engine/src/file-retry.ts",
+      "tekst": "      if (f.left <= -FILE_RETRY_MAX_S) this.failures.delete(url);\n",
       "zamiana": "",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "przyjście pliku nie budzi czekających",
-      "plik": "packages/engine/src/renderer/model-retry.ts",
+      "plik": "packages/engine/src/file-retry.ts",
       "tekst": "    for (const go of last?.waiting ?? []) go();\n",
       "zamiana": "",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "przyjście pliku nie zeruje przerwy",
-      "plik": "packages/engine/src/renderer/model-retry.ts",
+      "plik": "packages/engine/src/file-retry.ts",
       "tekst": "    this.failures.delete(url);\n    for",
       "zamiana": "    for",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "czeka tylko na pierwszy plik",
-      "plik": "packages/engine/src/renderer/model-retry.ts",
+      "plik": "packages/engine/src/file-retry.ts",
       "tekst": "      await new Promise<void>((go) => failure.waiting.push(go));\n",
       "zamiana": "      return new Promise<void>((go) => failure.waiting.push(go));\n",
       "oczekiwanie": "pada"
