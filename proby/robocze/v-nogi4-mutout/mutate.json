@@ -1,0 +1,90 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-nogi4-mut.json",
+ "ref": "b4558a85c",
+ "sha": "b4558a85c4894adf7e4260cb02822d186da8abcf",
+ "baseline": {
+  "files": 4,
+  "tests": 191,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "nowe zatrzymanie dziedziczy ruszenie z poprzedniego przejscia",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 191,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 56,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/app/test/stick-let-go-session.test.ts"
+   ],
+   "key": "f29a979b55e220f6"
+  },
+  {
+   "name": "ruszenie blokuje kazde nastepne zatrzymanie",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 191,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 55,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/app/test/stick-let-go-session.test.ts"
+   ],
+   "key": "bcc9c046a26f2fdf"
+  },
+  {
+   "name": "pamiec dopiero od 0,3 m/s",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 147,
+    "failedFiles": [
+     "packages/engine/test/gait-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gait-changes.test.ts > a gamepad's stick let go over a few frames (G-2070) the stop is what takes it below 0.9 m/s, and its steps are one till she stands: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 58,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/app/test/stick-let-go-session.test.ts"
+   ],
+   "key": "52ba24ced53a3c8a"
+  }
+ ],
+ "stopped": null
+}
