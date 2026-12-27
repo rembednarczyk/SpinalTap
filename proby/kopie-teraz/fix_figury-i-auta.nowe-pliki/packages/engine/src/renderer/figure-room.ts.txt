@@ -14,10 +14,11 @@ const FADED = 0.01;
 /** Whether the figure only stands, walks or runs this frame, by the state its pose is made of (G-2131). */
 export const isEasy = (rig: CharacterRig, t: Transform): boolean =>
   rig.dying === null &&
-  !t.unconscious && !t.dead && !t.car && !t.struck && !t.grab && !(t.crouch! > 0) &&
+  !t.unconscious && !t.dead && !t.car && !t.struck && !t.grab && !t.moves?.dodge && !(t.crouch! > 0) &&
   !rig.swing && rig.stagger <= 0 && rig.knockedAt === undefined && !rig.handsBusy &&
   rig.roll === null && rig.ladderOut === null && rig.cover === null &&
-  Math.max(rig.flinch, rig.guard, rig.airBlend, rig.climbBlend, rig.landing, rig.knockout, rig.carried, rig.drawn, rig.hurt ?? 0) < FADED &&
+  Math.max(rig.flinch, rig.guard, rig.airBlend, rig.climbBlend, rig.landing, rig.knockout, rig.carried, rig.hurt ?? 0) < FADED &&
+  !(rig.aiming && (rig.aim > FADED || rig.reload > 0)) &&
   (rig.doing ?? []).every((a) => EASY.has(a));
 
 interface State {

@@ -1,4 +1,4 @@
 - fix/figury-i-auta: 654cecb7ea0f32d2b065e4bc68858307b35a577e, worktree figury, odtworzenie: git fetch <plik> fix/figury-i-auta:fix/figury-i-auta
 - feat/adr0143-p1c-mokro: 513f6813953ad3d822e61bc7c0d33110cadac3d6, worktree mokro, odtworzenie: git fetch <plik> feat/adr0143-p1c-mokro:feat/adr0143-p1c-mokro
 - fix/radiowoz-ruch: 94c7651c6356bb7a966978c9aae6b2bdb52e35ab, worktree radiowoz2, odtworzenie: git fetch <plik> fix/radiowoz-ruch:fix/radiowoz-ruch
-- feat/tulow-z-klipow: 08cfc344eb18d4093ea6e5e161db2413fb842d86, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow
+- feat/tulow-z-klipow: 507adeecb6677e99c29a14ffb348d2c8c095c41b, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow
