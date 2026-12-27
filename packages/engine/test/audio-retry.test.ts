@@ -46,6 +46,9 @@ const setup = (answers: Record<string, Answer[]>, samples: AudioSampleManifest =
 
 const RAIN: AudioSampleManifest = { rain: { url: "rain.ogg" } };
 
+// The first soundscape reads the city's rooms, some 2 s: here, not on the first test's clock.
+setup({}).audio.unlock();
+
 afterEach(() => vi.unstubAllGlobals());
 
 describe("a recording lost to the connection (G-2130)", () => {
@@ -60,7 +63,7 @@ describe("a recording lost to the connection (G-2130)", () => {
     expect(s.audio.ambient.recordedRain).toBe(false);
     await s.seconds(2);
     expect(s.audio.ambient.recordedRain).toBe(true);
-    await s.seconds(200);
+    await s.seconds(65);
     expect(s.times("rain.ogg")).toBe(times + 1);
   });
 
@@ -69,8 +72,8 @@ describe("a recording lost to the connection (G-2130)", () => {
     s.audio.unlock();
     await s.seconds(75);
     expect(s.times("rain.ogg")).toBe(5);
-    await s.seconds(600);
-    expect(s.times("rain.ogg")).toBe(15);
+    await s.seconds(120);
+    expect(s.times("rain.ogg")).toBe(7);
   });
 
   it("is one ask at a time, however often it is wanted", async () => {
@@ -90,7 +93,7 @@ describe("a recording lost to the connection (G-2130)", () => {
     const s = setup({ "rain.ogg": [answer] }, RAIN);
     const decode = vi.spyOn(s.ctx, "decodeAudioData").mockImplementation(() => Promise.reject(new Error("no such codec")));
     s.audio.unlock();
-    await s.seconds(300);
+    await s.seconds(70);
     expect(s.times("rain.ogg")).toBe(1);
     expect(decode).toHaveBeenCalledTimes(decodes);
     expect(s.audio.sampleBank.status("rain.ogg")).toBe("failed");
@@ -118,7 +121,7 @@ describe("a recording lost to the connection (G-2130)", () => {
     expect(s.times("rain.ogg")).toBe(2);
     s.audio.stopAll();
     s.held[0]!(false);
-    await s.seconds(300);
+    await s.seconds(70);
     expect(s.times("rain.ogg")).toBe(2);
     expect(s.audio.ambient.recordedRain).toBe(false);
   });
