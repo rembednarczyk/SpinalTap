@@ -1,5 +1,5 @@
 import { type DomainEvents, type EventBus, type RenderPort, WAKE_SCENE } from "@seki/core";
-import { type Simulation, openTalk } from "@seki/sim";
+import type { Simulation } from "@seki/sim";
 
 export interface WakeControllerDeps {
   readonly sim: () => Simulation;
@@ -55,7 +55,11 @@ export class WakeController {
     const sim = this.deps.sim();
     const mori = sim.world.entities.find((e) => e.key === MORI.key);
     if (!mori || sim.session.dialogueActive) return;
-    openTalk(sim.session, mori.id);
+    const session = sim.session;
+    session.dialogueActive = true;
+    session.talkingTo = mori.id;
+    session.focusId = null;
+    session.focusPrompt = null;
     this.deps.bus.emit("InteractionFocusChanged", { targetId: null, prompt: null });
     this.deps.bus.emit("InteractionStarted", { targetId: mori.id, dialogueId: MORI.dialogue, kind: "shop", shopId: "clinic" });
   }
