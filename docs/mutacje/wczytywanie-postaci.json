@@ -114,8 +114,36 @@
     {
       "nazwa": "egzemplarz z nieudanej próby przepada",
       "plik": "packages/engine/src/renderer/character-models.ts",
-      "tekst": "        own.then((model) => this.pooled(model, poolKey), () => undefined);\n",
-      "zamiana": "        own.catch(() => undefined);\n",
+      "tekst": "        await own.then((model) => this.pooled(model, poolKey), () => undefined);\n",
+      "zamiana": "        await own.catch(() => undefined);\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ponowienie nie czeka na własny plik w drodze",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "        await own.then((model)",
+      "zamiana": "        void own.then((model)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przerwa dawcy liczona od przyjścia własnego pliku",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "        report(err);\n        // A donor failed",
+      "zamiana": "        await own.catch(() => undefined);\n        report(err);\n        // A donor failed",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "postać ubrana w trakcie przerwy dostaje drugi model",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "if (!rig.root.isDisposed() && !this.dressed.has(rig)) this.dress(",
+      "zamiana": "if (!rig.root.isDisposed()) this.dress(",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "gotowi dawcy starego manifestu zostają",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "    this.donorsReady.clear();\n",
+      "zamiana": "",
       "oczekiwanie": "pada"
     },
     {
@@ -135,8 +163,8 @@
     {
       "nazwa": "nieudana próba trzyma budżet wyglądów",
       "plik": "packages/engine/src/renderer/character-models.ts",
-      "tekst": "        this.giveBack(wearing);\n        const files",
-      "zamiana": "        const files",
+      "tekst": "      this.giveBack(wearing);\n      this.again(",
+      "zamiana": "      this.again(",
       "oczekiwanie": "pada"
     },
     {
@@ -149,7 +177,7 @@
     {
       "nazwa": "bez ponowienia",
       "plik": "packages/engine/src/renderer/character-models.ts",
-      "tekst": "        this.again(rig, choice, name, manifest === this.manifest ? files : []);\n",
+      "tekst": "      this.again(rig, choice, name, manifest === this.manifest ? files : []);\n",
       "zamiana": "",
       "oczekiwanie": "pada"
     },
