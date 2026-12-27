@@ -777,6 +777,20 @@
       "tekst": "if (data?.toonSource?.preset === \"importedCoat\") applyOutline",
       "zamiana": "if (enabled && data?.toonSource?.preset === \"importedCoat\") applyOutline",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "poślizg brzegu liczony ze stałego kroku 1/60",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "Math.sqrt(slips) / this.took / SLIPS",
+      "zamiana": "Math.sqrt(slips) / STEP / SLIPS",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "opór powietrza liczony ze stałego kroku 1/60",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "dist3(points, before, i) * h) / this.took)",
+      "zamiana": "dist3(points, before, i) * h) / STEP)",
+      "oczekiwanie": "pada"
     }
   ]
 }
