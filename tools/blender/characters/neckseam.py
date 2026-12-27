@@ -13,6 +13,9 @@ from panels import lent, loops, places, placed
 
 TOP = 1.409  # metres of the file: the neck's row at which the tube starts to taper; above it no point moves
 SAG = .016  # metres the spread rows hang under the straight way to the shoulder, below the flat yoke
+STRAIGHT, DOWN = .2, .013  # the share of the tube that first goes straight down through the yoke, and how far (m): spread at once, it lay over the yoke
+REACH = .72  # how much of the way to the shoulders the head's own rows go
+WIDE = .115  # metres from the middle past which the belt is left out: there it lies over the arm's joint, where the shirt sits close and a lifted arm pushed it through
 CLEAR = .005  # metres they keep under the cloth
 THROAT = .030, .115  # metres from the middle over which, and above the seam to which, the front of the neck is lit as a plain round one
 PLAIN = .8  # how far
@@ -99,7 +102,8 @@ def sewn(glb, body, face, cloth):
     neck = one[(one[:, 1] >= TOP) & (one[:, 1] < TOP + .012)]
     start = around(a, turn(neck, axis), neck)
     end = around(a, hole_a, smooth(body.points[own]))
-    e = (k[low_rows] * .72)[:, None]  # the belt takes the rest
+    e = (REACH * np.clip((k[low_rows] - STRAIGHT) / (1 - STRAIGHT), 0, 1))[:, None]  # the belt takes the rest
+    start[:, 1] -= DOWN * np.minimum(k[low_rows] / STRAIGHT, 1)
     moved = start + (end - start) * e
     moved[:, 1] -= SAG * 4 * (e * (1 - e))[:, 0] * ss(.02, .06, np.linalg.norm((end - start)[:, [0, 2]], axis=1))
     out = one.copy()
@@ -116,6 +120,7 @@ def sewn(glb, body, face, cloth):
     belt = belt[np.linalg.norm(face_n, axis=1) > 1e-10]
     if face_n[:, 1].sum() < 0:
         belt = belt[:, ::-1]
+    belt = belt[np.abs(points[belt][:, :, 0]).max(1) < WIDE]
     # one set of normals over the head's rows, the belt and the skin beside it
     number = np.concatenate([ring, len(one) + hole])
     whole_p, whole_t = np.concatenate([out, skin]), np.concatenate([net, number[belt], skin_net + len(one)])

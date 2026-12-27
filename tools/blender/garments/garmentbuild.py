@@ -246,8 +246,8 @@ def dressed(card, garments, elements, materials, base=None, whole=False, one=Fal
     seam = neckseam.sewn(glb, body, finish.face_of(glb), over_neck(sewn)) if entire else None
     skins, left, said = cut_away(who, sewn, body, whole)
     if entire:
-        near = np.isin(body.t, np.concatenate(seam['loop'])).any(1)  # a ring of the skin stays under the belt that comes from the neck
-        left = [np.unique(np.concatenate([t, near_]), axis=0) for t, near_ in zip(left, np.split(body.t[near], [near.sum()])[:1] + [body.t[:0]] * (len(left) - 1))]
+        near = np.isin(body.t, np.concatenate(seam['loop'])).any(1) & (np.abs(body.points[body.t][:, :, 0]) < neckseam.WIDE).all(1)  # a ring of the skin stays under the belt that comes from the neck
+        left[0] = np.unique(np.concatenate([left[0], body.t[near]]), axis=0)
     said['skora']['zostalo'] = sum(map(len, left))
     blob, tree, loose, joints = bytearray(glb.bin), glb.json, None, 12
     if cloth == CHAINS:
