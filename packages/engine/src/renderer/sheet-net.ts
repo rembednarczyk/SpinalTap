@@ -258,10 +258,12 @@ export class SheetNet {
     }
   }
 
+  /** The cloth as `stay` had it; with it the sheet that laps over this one and is moved after it: beside that of a picture later the two lay elsewhere at 60 pictures a second than at 30. */
   back(): void {
     const { points, before, stayed } = this;
     for (let i = 0; i < points.length; i++) [points[i], before[i]] = [stayed[i]!, stayed[points.length + i]!];
     this.took = stayed[points.length * 2]!;
+    if (!this.under) this.beside?.back();
   }
 
   private lag(m: ArrayLike<number>, by: number): void {

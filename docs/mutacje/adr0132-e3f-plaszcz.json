@@ -514,8 +514,8 @@
     },
     {
       "nazwa": "lewa poła idzie za prawą z obrazu pośredniego",
-      "plik": "packages/engine/src/renderer/sheet-chains.ts",
-      "tekst": "    this.above?.net.back();\n",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "    if (!this.under) this.beside?.back();\n",
       "zamiana": "",
       "oczekiwanie": "pada"
     },

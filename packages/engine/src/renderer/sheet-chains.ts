@@ -137,8 +137,6 @@ export class SheetChains {
   private share = 0;
   private near = false;
   private readonly lag: number;
-  /** The sheet that laps over this one, moved after it. */
-  private above: SheetChains | null = null;
 
   private constructor(
     private readonly root: TransformNode,
@@ -185,7 +183,6 @@ export class SheetChains {
     this.net.under = low.net;
     this.net.beside = low.net;
     low.net.beside = this.net;
-    low.above = this;
   }
 
   /** How much of what is seen moves as cloth, 0..1. */
@@ -234,8 +231,6 @@ export class SheetChains {
   private goOn(dt: number): void {
     this.since.add(dt, this.scratch);
     this.net.back();
-    // This one goes beside the other as that was at the same moment, not a picture later: or the two lay elsewhere at 60 pictures a second than at 30.
-    this.above?.net.back();
     this.advance(this.since.seconds, this.lag);
     if (this.since.seconds < GATHER) return;
     this.net.stay();
