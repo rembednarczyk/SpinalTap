@@ -40,8 +40,8 @@ const WEAPONS = NAMES.filter((n) => BLOWS[n].held === "baton");
 const PHASES = [0, 10, 20, 30];
 /** A run's stride, both feet and both times it flies, frame by frame. */
 const STRIDE = 42;
-/** The furthest a leg goes in a frame of a blow begun at a stop (m), where it is not `JUMP`: her jab is thrown in 0.12 s, and the second of a baton's blows steps into it. */
-const LEGS: Partial<Record<Name, number>> = { "her jab": 0.245, "baton 2": 0.182 };
+/** The furthest a leg goes in a frame of a blow begun at a stop (m), where it is not `JUMP`: her jab is thrown in 0.12 s, the second of a baton's blows steps into it, and a brawler has a foot on the ground at once (`npc-blows.test.ts`). */
+const LEGS: Partial<Record<Name, number>> = { "her jab": 0.245, "baton 2": 0.182, "a brawler's baton": 0.193, "a brawler's fist": 0.193, "a gunner's fist": 0.193 };
 /** The second cut's own turn of the head (m a frame). */
 const HEADS: Partial<Record<Name, number>> = { "blade 2": 0.162 };
 
@@ -84,7 +84,7 @@ describe("a blow begins and ends (G-2071)", () => {
       begin(f.rig, BLOWS[name]);
       went(f, landing(name) + 4, () => f.frame(0), (k, w) => {
         smoothly(f, `stopped, phase ${phase}`, LEGS[name] ?? 0.154, HEADS[name] ?? JUMP)(k, w);
-        if (k === 1 && !steps) expect(Math.min(...shoes(f.rig)), `the foot, phase ${phase}`).toBeLessThan(0.02);
+        if (k === 1 && !steps) expect(Math.min(...shoes(f.rig)), `the foot, phase ${phase}`).toBeLessThan(0.012);
       });
       f.rig.root.dispose();
     }

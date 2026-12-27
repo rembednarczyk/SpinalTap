@@ -39,7 +39,7 @@ const SHORT_READY = 0.95;
 const LATE = 1.25;
 /** A blow stepped through into: its arms go over by this share of the rest's. With all of it the weapon was hardly drawn back. */
 const WOUND = 0.6;
-/** A blow begun over the flight of a run brings him down to the ground no faster than this (m/s): at once, it took all of him 19 cm down in a frame. */
+/** The player's own blow, begun over the flight of a run, brings her down to the ground no faster than this (m/s): at once, it took all of her 19 cm down in a frame. */
 const FALLS = 6;
 /** The blow itself goes at its own speed this long after it lands (s). */
 const FOLLOW = 0.06;
@@ -108,9 +108,10 @@ export interface Cut {
   readonly fade: number;
   /** Seconds after which none of it is left, however fast the joints go: a blow lands in its own pose. */
   readonly until: number;
-  /** A blow took over; `down`, from one standing still: he stands on the ground at once, whatever stride he was stopped in, or falls to it (`FALLS`). */
+  /** A blow took over; `down`, from one standing still: he stands on the ground at once, whatever stride he was stopped in; `falls`: the player to it (`FALLS`). */
   readonly blow: boolean;
   readonly down: boolean;
+  readonly falls: boolean;
   /** A blow with a short windup: its arms go at their own speed, the head and the legs no faster than out of anything else. */
   readonly quick: boolean;
   /** A blow under way as its legs stopped or set off: its arms are its own again this long after (s), or it landed half a metre off. Infinity: they go with the rest. */
@@ -172,7 +173,7 @@ const layCut = (rig: CharacterRig, under: number, pose: Pose, w: number, cut: Cu
   if (cut.arms) return layOver(rig, pose, 0, w);
   if (cut.steps) cut.steps.stand(rig, cut.t);
   layOver(rig, pose, w, cut.through ? w * WOUND : Math.min(w, Math.max(0, 1 - cut.t / cut.armsBy)));
-  rig.body.position.y += footUnder(rig) - under * (1 - w) - (cut.down ? Math.min(under, pose.under + FALLS * cut.t) : pose.under) * w;
+  rig.body.position.y += footUnder(rig) - under * (1 - w) - (cut.falls ? Math.min(under, pose.under + FALLS * cut.t) : cut.down ? under : pose.under) * w;
   if (cut.steps) layStep(rig, cut.steps, cut.t, stride);
   const up = cut.struck === null ? 0 : hipsAt(rig) - cut.struck;
   if (up > 0) {
@@ -238,7 +239,7 @@ export const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
 };
 
 /** A cut of the pose the figure has now, that gives way in `fade` seconds, `until` at the latest (`stepCut`, by the caller): a death's (`death-clips.ts`). */
-export const cutHere = (rig: CharacterRig, fade: number, until: number): Cut => ({ pose: poseOf(rig), fade, until, blow: false, down: false, quick: false, armsBy: Infinity, arms: false, through: false, struck: hipsAt(rig), off: null, steps: null, t: 0, w: 1, shown: jointsOf(rig) });
+export const cutHere = (rig: CharacterRig, fade: number, until: number): Cut => ({ pose: poseOf(rig), fade, until, blow: false, down: false, falls: false, quick: false, armsBy: Infinity, arms: false, through: false, struck: hipsAt(rig), off: null, steps: null, t: 0, w: 1, shown: jointsOf(rig) });
 
 /** The figure goes over from the pose it was last shown in to what it does next, as from a cut blow: a man stopped dead from a run. */
 export const easeFromHere = (rig: CharacterRig): void => easeOver(rig, FADE);
@@ -325,7 +326,8 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
       const stops = edge && speed < STANDS && s.speed > speed && feet > 0.99 && !low && (!sw || strikes);
       const runs = edge && speed >= STANDS && s.speed >= STANDS && !sw;
       const through = quick && !rig.fists && speed < STANDS && feet > 0.99 && !low ? throughTo(rig, sw) : null;
-      s.cut = { pose, fade: stops && !sw ? STOP_FADE : fade, blow: begun, through: through !== null, struck: null, down: begun && speed < STANDS && feet > 0.99, quick: quick || strikes, armsBy: strikes ? Math.max(dt, SHORT_READY * (sw.windup - sw.elapsed)) : Infinity, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, t: 0, w: 1, shown: shown.slice() };
+      const down = begun && speed < STANDS && feet > 0.99;
+      s.cut = { pose, fade: stops && !sw ? STOP_FADE : fade, blow: begun, through: through !== null, struck: null, down, falls: down && !!sw.own, quick: quick || strikes, armsBy: strikes ? Math.max(dt, SHORT_READY * (sw.windup - sw.elapsed)) : Infinity, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, t: 0, w: 1, shown: shown.slice() };
       layShown(rig, s.nodes, s.own);
     }
   }
