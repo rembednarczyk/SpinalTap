@@ -6208,6 +6208,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: engine
 
+### G-2133 Teren wczytany po świetle neonów zostawia bruk bez światła
+- Ważność: S4 · Zasięg: ?look=neony, tylko gdy kawałek terenu przyjdzie po policzeniu światła
+- Opis: spawn i despawn terenu w map-city.ts nie wołają neon.touch, więc blok bruku zostaje ciemny do następnego odświeżenia (sonda: 0,000 zamiast 0,357). W marszu, dwóch jazdach i dwóch skokach z ponad 2,5 km z kolejnością wczytywania z gry nie wystąpiło.
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: engine
+
+### G-2134 Światło neonów na pomostach mostów bierze wysokość terenu
+- Ważność: S4 · Zasięg: ?look=neony, 23 z 163008 naroży bruku, najwyżej 2,0 m przy (2421, 323)
+- Opis: neon.heightAt czyta teren, a nie pomost mostu, więc światło na moście liczy się z niższego miejsca.
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

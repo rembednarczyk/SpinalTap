@@ -5,8 +5,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (11):
-- G-622 · S4 · w PR #2123 · packages/engine (renderer: modele) · Loader glTF liczy pozycje skóry na CPU dla każdego prymitywu
+Glitche w naprawie i w PR (10):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2070 · S3 · w naprawie · Rendering / NPR · Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
@@ -109,7 +108,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (941: ID · ważność · status · pakiet · tytuł)
+## Glitche (942: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -297,7 +296,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-585 · S4 · zgłoszone · packages/engine (renderer: modele), too… · Na telefonie same pliki dawców ubrań przekraczają limit plików modeli
 - G-590 · S4 · zgłoszone · packages/engine (renderer: modele) · Na telefonie plik obsady spoza dawców nie czeka 30 s i pobiera się przy każdym…
 - G-595 · S3 · częściowo · packages/engine (renderer: pojazdy) · Cała flota zaparkowanych aut jest aktywna, gdy jej obrys zahacza o stożek widoku
-- G-622 · S4 · w PR #2123 · packages/engine (renderer: modele) · Loader glTF liczy pozycje skóry na CPU dla każdego prymitywu
 - G-630 · S4 · zgłoszone · tools/osm-import · Budynki LoD1 dopasowane luźno (IoU 0,5–0,7) zostają przy starej wysokości
 - G-633 · S4 · zgłoszone · tools/osm-import, packages/engine (rece… · Klasztor Dominikanów: środek dachu 5 m nad LoD1
 - G-636 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Bariera leżąca na ścianie budynku liczy się w skanie jako wycięta
@@ -1051,6 +1049,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2130 · S4 · w naprawie · engine · Dźwięki, elementy miasta, zbliżenia aut i tekstury detalu nie wracają po nieuda…
 - G-2131 · S4 · zgłoszone · engine · Pudełko siatek postaci nie obejmuje pozy, więc część ciała może zniknąć przy br…
 - G-2132 · S3 · zgłoszone · engine · Start gry ma zadanie głównego wątku trwające ponad 2 s
+- G-2133 · S4 · zgłoszone · engine · Teren wczytany po świetle neonów zostawia bruk bez światła
+- G-2134 · S4 · zgłoszone · engine · Światło neonów na pomostach mostów bierze wysokość terenu
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
