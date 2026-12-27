@@ -33,7 +33,7 @@ describe("the run on a phone", () => {
   it("held by the card, its pixels or its triangles", () => {
     const pixels = tell({ ...heavy, pixels: 40 });
     expect(holderOf(pixels.evidence)).toBe("card");
-    expect(pixels.rows[1]).toBe("Klatkę trzyma karta: trwa 40.0 ms, procesorowi i ekranowi wystarczy 33.3, połowa pikseli zmienia ją o -6.8 ms, a karta zajmuje od 40.2 do 52.2 ms.");
+    expect(pixels.rows[1]).toBe("Klatkę trzyma karta: trwa 40.0 ms, procesorowi i ekranowi wystarczy 33.3, połowa pikseli zmienia ją o -6.8 ms, a karta zajmuje od 40.2 do 52.1 ms.");
     const triangles = tell({ ...heavy, pixels: 1, vertices: 39 });
     expect([holderOf(triangles.evidence), Math.abs(triangles.evidence.half) < triangles.evidence.noise]).toEqual(["card", true]);
     // Two refreshes of three empty: the game prepares the frame in each before it asks the card.
@@ -45,7 +45,7 @@ describe("the run on a phone", () => {
     const { evidence, rows } = tell({ hz: 60, step: 2, prepare: 3, draw: 7, pixels: 8, late: 30 });
     expect(holderOf(evidence)).toBe("nothing");
     expect(rows).toEqual([
-      "Ogranicznik nie blokuje klatki: wstrzymał rysunek 0 razy na 100 klatek (2 klatki w locie +8.3 ms, pytanie na początku 0.0 ms, szum 1.7); odświeżenia bez rysunku biorą 0.0 ms procesora na klatkę, z pytaniem na początku 0.0 ms",
+      "Ogranicznik nie blokuje klatki: wstrzymał rysunek 0 razy na 100 klatek (2 klatki w locie +8.4 ms, pytanie na początku 0.0 ms, szum 1.7); odświeżenia bez rysunku biorą 0.0 ms procesora na klatkę, z pytaniem na początku 0.0 ms",
       "Klatki nic nie trzyma: trwa 16.7 ms, czyli jedno odświeżenie ekranu (16.7 ms).",
     ]);
   });
@@ -82,7 +82,7 @@ describe("the run on a phone", () => {
     const times = phone(20, 33.5);
     expect([heldBy(times), heldBy({ ...times, spread: 0.3, pixels: 33 })]).toEqual([["both"], ["both"]]);
     const { rows, evidence } = tell(times);
-    expect(rows[1]).toBe("Klatkę trzymają razem ekran i karta: trwa 33.5 ms, procesorowi i ekranowi wystarczy 32.4, a karta zajmuje od 33.4 do 45.2 ms; połowa pikseli zmienia średnią o -1.0 ms, a co dwudziestą klatkę z 46.2 na 34.2 ms. Sam szybszy procesor nie zejdzie poniżej czasu karty.");
+    expect(rows[1]).toBe("Klatkę trzymają razem ekran i karta: trwa 33.4 ms, procesorowi i ekranowi wystarczy 32.4, a karta zajmuje od 33.4 do 45.2 ms; połowa pikseli zmienia średnią o -1.0 ms, a co dwudziestą klatkę z 46.0 na 34.2 ms. Sam szybszy procesor nie zejdzie poniżej czasu karty.");
     // What the sentence tells is so: a processor of a third of the time changes nothing.
     expect(evidence.mean - runOnPhone(phone(8, 33.5), ["base"]).windows[0]!.mean).toBeLessThan(0.5);
   });

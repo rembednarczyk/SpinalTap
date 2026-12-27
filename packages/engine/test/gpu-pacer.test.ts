@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type FenceGl, GpuPacer, KEEPS_UP_MS } from "../src/renderer/gpu-pacer";
+import { type FenceGl, GpuPacer, KEEPS_UP_MS, KEPT_UP_FRAMES } from "../src/renderer/gpu-pacer";
 import type { Stage } from "../src/renderer/stage";
 import { sceneStartPrep } from "../src/renderer/start-prep";
 
@@ -30,9 +30,11 @@ describe("the warm-up under the loading screen", () => {
   it("draws no more than two frames ahead of the GPU, however fast its last ones were", async () => {
     const { gl, fences } = fakeGl();
     const pacer = new GpuPacer(gl, undefined, () => 0);
-    pacer.drawn();
-    fences[0]!.done = true;
-    expect(pacer.canDraw).toBe(true);
+    for (let i = 0; i < KEPT_UP_FRAMES; i++) {
+      pacer.drawn();
+      fences[i]!.done = true;
+      expect(pacer.canDraw).toBe(true);
+    }
     let drawn = 0;
     const scene = { render: () => drawn++, whenReadyAsync: async () => {}, isReady: () => false };
     const prep = sceneStartPrep({ stage: { scene, pacer } as unknown as Stage, modelFiles: async () => [], cityKit: async () => {}, cityWaiting: () => 0 });
@@ -45,7 +47,7 @@ describe("the warm-up under the loading screen", () => {
     };
     await turns(20);
     expect(drawn).toBe(2);
-    fences[1]!.done = true;
+    fences[KEPT_UP_FRAMES]!.done = true;
     await turns(5);
     expect(drawn).toBe(3);
     prep.cancel();
@@ -78,8 +80,8 @@ describe("GPU pacer (G-029)", () => {
     expect(fences[1]!.deleted).toBe(false);
   });
 
-  /** A pacer whose first frame the card finished `ms` after its drawing, and the frames it then lets through at once. */
-  const after = (ms: number) => {
+  /** A pacer after `frames` frames, each finished `ms` after its drawing; `fill` tells how many more it lets through at once. */
+  const after = (ms: number, frames = KEPT_UP_FRAMES) => {
     const { gl, fences, context } = fakeGl();
     let now = 1000;
     const pacer = new GpuPacer(gl, undefined, () => now);
@@ -88,38 +90,50 @@ describe("GPU pacer (G-029)", () => {
       for (; pacer.canDraw && count < 10; count++) pacer.drawn();
       return count;
     };
-    const first = fill();
-    now += ms;
-    fences.forEach((f) => (f.done = true));
-    return { gl, fences, context, pacer, first, fill, wait: (more: number) => void (now += more) };
+    /** The card finishes everything `ms` later. */
+    const finish = (later: number) => {
+      now += later;
+      fences.forEach((f) => (f.done = true));
+    };
+    for (let i = 0; i < frames; i++) {
+      expect(pacer.canDraw).toBe(true);
+      pacer.drawn();
+      finish(ms);
+    }
+    return { fences, context, pacer, fill, finish };
   };
 
-  it("lets two frames in flight before the first is done, three once the card keeps up, two while it does not (ADR-0079 C1)", () => {
+  it("lets three frames in flight on a card that keeps up, two on one that does not (ADR-0079 C1)", () => {
     expect(KEEPS_UP_MS).toBe(300);
-    expect([0, 100, 299, 300, 301, 1000].map((ms) => {
-      const { first, fill } = after(ms);
-      return [first, fill()];
-    })).toEqual([[2, 3], [2, 3], [2, 3], [2, 3], [2, 2], [2, 2]]);
+    expect([0, 100, 299, 300, 301, 1000].map((ms) => after(ms).fill())).toEqual([3, 3, 3, 3, 2, 2]);
   });
 
-  it("goes by the last finished frame: a card that slows down is back at two, and at three when it is over", () => {
-    const { fences, fill, wait } = after(50);
-    fill();
-    const finish = () => fences.forEach((f) => (f.done = true));
-    wait(900);
-    finish();
+  it("lets two until the card has kept up for 60 frames: the title's first ones are quick anywhere", () => {
+    expect(KEPT_UP_FRAMES).toBe(60);
+    expect([0, 1, 59, 60, 61].map((frames) => after(50, frames).fill())).toEqual([2, 2, 2, 3, 3]);
+  });
+
+  it("goes back to two at a single late frame, and counts anew", () => {
+    const { pacer, fill, finish } = after(50);
+    expect(fill()).toBe(3);
+    finish(900);
     expect(fill()).toBe(2);
-    wait(50);
-    finish();
+    finish(50);
+    for (let i = 0; i < KEPT_UP_FRAMES - 3; i++) {
+      expect(pacer.canDraw).toBe(true);
+      pacer.drawn();
+      finish(50);
+    }
+    expect(fill()).toBe(2);
+    finish(50);
     expect(fill()).toBe(3);
   });
 
   it("empties the queue of a page back from the background or from loading a save, and begins again with two", () => {
-    const { pacer, fences, fill, wait } = after(50);
+    const { pacer, fences, fill, finish } = after(50);
     fill();
     // No turn of the page for a minute; the card finished everything meanwhile.
-    wait(60_000);
-    fences.forEach((f) => (f.done = true));
+    finish(60_000);
     expect(pacer.canDraw).toBe(true);
     expect(fences.every((f) => f.deleted)).toBe(true);
     expect(fill()).toBe(2);

@@ -15,6 +15,8 @@ export const MOST_IN_FLIGHT = 3;
 export const SLOW_IN_FLIGHT = 2;
 /** The card keeps up while a frame is done this soon after it was drawn (ms), the frames before it in the queue included. */
 export const KEEPS_UP_MS = 300;
+/** So many frames in a row, one or two seconds of play: the title's first frames are quick anywhere, before the city is in them. */
+export const KEPT_UP_FRAMES = 60;
 
 /**
  * Keeps the GPU at most `maxInFlight` drawn frames behind the page (G-029). A slow GPU (Chrome's
@@ -24,16 +26,17 @@ export const KEEPS_UP_MS = 300;
  * click on it hung. A frame is drawn only once the GPU has finished all but the last ones; on a
  * GPU that keeps up the fences are done by the next frame, so nothing is skipped.
  *
- * Three in flight where the last finished frame was done within `KEEPS_UP_MS` of its drawing (ADR-0079 C1): with two the
- * user's phone waited for the page after most frames. Two anywhere else, and before the first one is done. The time is
+ * Three in flight where the last `KEPT_UP_FRAMES` finished frames were each done within `KEEPS_UP_MS` of their drawing
+ * (ADR-0079 C1): with two the user's phone waited for the page after many frames. Two anywhere else: after a single quick
+ * frame the title took 15 s longer to start under SwiftShader, three frames of the new city deep in the queue. The time is
  * measured, not told by the card's name: it covers a weak phone too, and as a fence is only ever seen late, a slow card is
  * never taken for a fast one. Two at least, because Chrome may report a fence finished only a frame late.
  * Without WebGL2 fences (`gl` null) every frame is drawn.
  */
 export class GpuPacer {
   private readonly inFlight: { readonly sync: WebGLSync; readonly at: number }[] = [];
-  /** The last finished frame was done in time. */
-  private keepsUp = false;
+  /** Finished frames in a row that were done in time. */
+  private kept = 0;
 
   constructor(
     private readonly gl: FenceGl | null,
@@ -44,7 +47,7 @@ export class GpuPacer {
 
   /** The GPU has caught up enough for another frame. Polls the fences, never waits for them. */
   get canDraw(): boolean {
-    return this.waiting() < (this.keepsUp ? this.maxInFlight : Math.min(this.maxInFlight, SLOW_IN_FLIGHT));
+    return this.waiting() < (this.kept >= KEPT_UP_FRAMES ? this.maxInFlight : Math.min(this.maxInFlight, SLOW_IN_FLIGHT));
   }
 
   /** The same with no more than `SLOW_IN_FLIGHT` however fast the card is: the warm-up's frames compile shaders. */
@@ -62,7 +65,7 @@ export class GpuPacer {
     while (inFlight.length > 0 && this.finished(gl, inFlight[0]!.sync)) {
       const { sync, at } = inFlight.shift()!;
       gl.deleteSync(sync);
-      this.keepsUp = this.clock() - at <= KEEPS_UP_MS;
+      this.kept = this.clock() - at <= KEEPS_UP_MS ? this.kept + 1 : 0;
     }
     return inFlight.length;
   }
@@ -70,7 +73,7 @@ export class GpuPacer {
   /** Forgets the fences in flight: the context they belong to was lost or restored. */
   reset(): void {
     this.inFlight.length = 0;
-    this.keepsUp = false;
+    this.kept = 0;
   }
 
   private finished(gl: FenceGl, sync: WebGLSync): boolean {

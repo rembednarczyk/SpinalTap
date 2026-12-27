@@ -25,6 +25,24 @@
       ]
     },
     {
+      "nazwa": "KEPT_UP_FRAMES ×0,5",
+      "plik": "packages/engine/src/renderer/gpu-pacer.ts",
+      "tekst": "KEPT_UP_FRAMES = 60;",
+      "zamiana": "KEPT_UP_FRAMES = 30;",
+      "testy": [
+        "packages/engine/test/gpu-pacer.test.ts"
+      ]
+    },
+    {
+      "nazwa": "KEPT_UP_FRAMES ×3",
+      "plik": "packages/engine/src/renderer/gpu-pacer.ts",
+      "tekst": "KEPT_UP_FRAMES = 60;",
+      "zamiana": "KEPT_UP_FRAMES = 180;",
+      "testy": [
+        "packages/engine/test/gpu-pacer.test.ts"
+      ]
+    },
+    {
       "nazwa": "nadal dwie klatki w locie",
       "plik": "packages/engine/src/renderer/gpu-pacer.ts",
       "tekst": "MOST_IN_FLIGHT = 3;",
@@ -32,24 +50,6 @@
       "testy": [
         "packages/engine/test/gpu-pacer.test.ts",
         "packages/app/test/frames-in-flight.test.ts"
-      ]
-    },
-    {
-      "nazwa": "cztery klatki w locie",
-      "plik": "packages/engine/src/renderer/gpu-pacer.ts",
-      "tekst": "MOST_IN_FLIGHT = 3;",
-      "zamiana": "MOST_IN_FLIGHT = 4;",
-      "testy": [
-        "packages/engine/test/gpu-pacer.test.ts"
-      ]
-    },
-    {
-      "nazwa": "wolna karta z jedną",
-      "plik": "packages/engine/src/renderer/gpu-pacer.ts",
-      "tekst": "SLOW_IN_FLIGHT = 2;",
-      "zamiana": "SLOW_IN_FLIGHT = 1;",
-      "testy": [
-        "packages/engine/test/gpu-pacer.test.ts"
       ]
     },
     {
@@ -64,7 +64,7 @@
     {
       "nazwa": "po utracie kontekstu nadal szybka",
       "plik": "packages/engine/src/renderer/gpu-pacer.ts",
-      "tekst": "this.inFlight.length = 0;\n    this.keepsUp = false;",
+      "tekst": "this.inFlight.length = 0;\n    this.kept = 0;",
       "zamiana": "this.inFlight.length = 0;",
       "testy": [
         "packages/engine/test/gpu-pacer.test.ts"
