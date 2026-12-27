@@ -99,7 +99,7 @@ export const standOn = (rig: CharacterRig, before: number, w: number): void => {
 };
 
 /** Where the hips' middle is over the ground. */
-export const hipsAt = (rig: CharacterRig): number => rig.body.position.y + new Vector3(0, rig.legL.position.y, 0).applyRotationQuaternion(rotationOf(rig.body)).y;
+const hipsAt = (rig: CharacterRig): number => rig.body.position.y + new Vector3(0, rig.legL.position.y, 0).applyRotationQuaternion(rotationOf(rig.body)).y;
 /** How far under where they are standing the hips are (m). */
 const hipDrop = (rig: CharacterRig): number => rig.legL.position.y - hipsAt(rig);
 /** The same at the full crouch, whose lean takes them a little lower than its drop. */
@@ -107,11 +107,8 @@ export const fullDrop = (rig: CharacterRig): number => rig.legL.position.y * (1 
 
 const legsOf = (rig: CharacterRig) => [[rig.legL, rig.kneeL], [rig.legR, rig.kneeR]] as const;
 
-/** How far ahead a leg that takes a stride bends its knee at least, of its thigh's length out of line (m). */
-const NUDGE = 0.03;
-
 /** Where the ankle is, in the root's frame. */
-export const ankleOf = (rig: CharacterRig, side: 0 | 1): Vector3 => {
+const ankleOf = (rig: CharacterRig, side: 0 | 1): Vector3 => {
   const [thigh, knee] = legsOf(rig)[side];
   const { hip, thigh: long, shin } = solesOf(rig).feet[side];
   const at = shin.applyRotationQuaternion(rotationOf(knee)).addInPlaceFromFloats(0, -long, 0);
@@ -120,10 +117,9 @@ export const ankleOf = (rig: CharacterRig, side: 0 | 1): Vector3 => {
 
 /**
  * Turns a thigh and a shin so that the ankle is `by` off where it was, in the root's frame, and the
- * knee stays on its side. A leg too short for it is straight. `stride`: the ankle goes a stride, not a few
- * centimetres, as much of one as is left (0..1), so the leg swings there whole before it bends, or a knee bent ahead of a leg behind ends up behind one ahead.
+ * knee stays on its side. A leg too short for it is straight.
  */
-export const moveAnkle = (rig: CharacterRig, side: 0 | 1, by: Vector3, stride = 0): void => {
+const moveAnkle = (rig: CharacterRig, side: 0 | 1, by: Vector3): void => {
   const [thigh, knee] = legsOf(rig)[side];
   const { thigh: long, shin: hangs } = solesOf(rig).feet[side];
   const low = hangs.length();
@@ -132,14 +128,10 @@ export const moveAnkle = (rig: CharacterRig, side: 0 | 1, by: Vector3, stride = 
   const lower = upper.multiply(rotationOf(knee));
   const k = new Vector3(0, -long, 0).applyRotationQuaternion(upper);
   const shin = hangs.applyRotationQuaternion(lower);
-  const was = k.add(shin);
-  const ankle = was.add(by);
+  const ankle = k.add(shin).addInPlace(by);
   const far = Math.min(ankle.length(), (long + low) * 0.9999);
   const along = ankle.normalizeToNew();
-  const knee0 = stride > 0 ? k.applyRotationQuaternion(Quaternion.FromUnitVectorsToRef(was.normalizeToNew(), along, new Quaternion())) : k;
-  const out = knee0.subtract(along.scale(Vector3.Dot(knee0, along)));
-  // Nearly straight, it has no side to speak of: ahead, as one quite straight.
-  if (stride > 0) out.addInPlace(Vector3.Forward().subtract(along.scale(along.z)).scale(NUDGE * stride));
+  const out = k.subtract(along.scale(Vector3.Dot(k, along)));
   // A straight leg bends its knee ahead.
   if (out.lengthSquared() < 1e-8) out.copyFrom(Vector3.Forward().subtract(along.scale(along.z)));
   const a = (long ** 2 - low ** 2 + far ** 2) / (2 * far);
