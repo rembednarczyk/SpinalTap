@@ -1178,11 +1178,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 · Zasięg: obrys w73833921 (x 758–781, z 464–491) ma w OSM 9 m przerwy na zachód między (761; 464,9) a (758,1; 474); w grze dostępny dziedziniec wyłożony kostką, na ortofoto dach zamknięty skrzydłami budynku; zrzut `topo-408-shots/notch.png`
 - Pakiet właściciela: tools/osm-import (korekty budynków)
 
-### G-576 `donorsOf` po `setManifest` wpisuje dawców starego manifestu
-- Status: w naprawie (27.12); wcześniej: zgłoszone (8.11, weryfikator #407; istniało na main)
-- Ważność: S4 · Zasięg: obietnica dla starego manifestu rozstrzyga się po `clear()` i wpisuje `donorsReady`; w grze manifest ustawia się raz, skutek teoretyczny
-- Pakiet właściciela: packages/engine (renderer: modele)
-
 ### G-585 Na telefonie same pliki dawców ubrań przekraczają limit plików modeli
 - Status: zgłoszone (8.11, budowniczy ADR-0076 etap 4b)
 - Ważność: S4 · Zasięg: profil `low` ma limit 5 plików, a dawców jest 6 (ok. 260 MiB tekstur); limitu nie da się spełnić bez etapu 5 (tekstury tła 512 px) albo mniejszego zbioru dawców
@@ -1193,21 +1188,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 (tylko profil Low wybrany ręcznie; domyślnie High także na telefonach, decyzja 1.11) · Zasięg: profil `low`: dawcy sami przekraczają limit 5 plików, więc `kurosawa.vrm` wypada od razu; 3 wyjścia i powroty co 2 s dały 4 pobrania (ok. 45 MiB tekstur na wczytanie); poprawka: limit liczony bez dawców albo w MiB
 - Pakiet właściciela: packages/engine (renderer: modele)
 
-### G-591 `setManifest` z innym manifestem zostawia pliki starego w pamięci
-- Status: w naprawie (27.12); wcześniej: zgłoszone (8.11, weryfikator #410)
-- Ważność: S4 · Zasięg: przegląd `ModelMemory` widzi tylko `manifestFiles` nowego manifestu; dziś manifest przychodzi raz na renderer, skutek teoretyczny
-- Pakiet właściciela: packages/engine (renderer: modele)
-
 ### G-595 Cała flota zaparkowanych aut jest aktywna, gdy jej obrys zahacza o stożek widoku
 - Status: częściowo naprawione: odcinanie floty po stożku scalone w #417 (12.11) (rynek-tpp 232/91 → 229/90); budżet #409 to przesłanianie za ścianami, nie stożek (diagnoza w zgłoszeniu błędna), decyzja użytkownika 11.11: wyjątek w ADR-0046 i przesłanianie w backlogu
 - Ważność: S3 · Zasięg: zaparkowane auta są we wspólnej siatce floty z zasięgiem rysowania 240 m (`VEHICLE_LOD` w `vehicle-views.ts`); jedno nowe auto 170 m od kamery (Kapucyńska, (153,7; −147,9)) poszerza obrys siatki tak, że przecina stożek widoku sceny `reference`, i cała flota staje się aktywna, choć auta w kadrze nie ma: 193/82 → 196/83; poprawka: podział floty na komórki albo obrys liczony z aut w zasięgu, bez podnoszenia budżetu; blokuje #409
 - Pakiet właściciela: packages/engine (renderer: pojazdy)
-
-### G-622 Loader glTF liczy pozycje skóry na CPU dla każdego prymitywu
-- Status: zgłoszone (11.11, naprawiacz G-620; do sprawdzenia w przeglądarce)
-- Ważność: S4 · Zasięg: `refreshBoundingInfo(true, true)` przy wczytywaniu VRM kosztuje 40–450 ms na plik w NullEngine; jeśli tak samo w przeglądarce, wydłuża wczytywanie postaci; inne testy modeli (`model-textures`, `model-cast-colours`, `model-donors`, `model-figure*`) też nie zwalniają silników
-- Pakiet właściciela: packages/engine (renderer: modele)
-- 27.12, pomiar w NullEngine: obrys skóry to ponad połowa czasu testu wczytującego obsadę (3,9 s do 1,7 s po pominięciu). W przeglądarce niezmierzone. Loader pomija liczenie, gdy geometria ma useBoundingInfoFromGeometry; klony liczą je osobno w Mesh._copySource. Przed zmianą w grze sprawdzić odrzucanie postaci poza kadrem.
 
 ### G-630 Budynki LoD1 dopasowane luźno (IoU 0,5–0,7) zostają przy starej wysokości
 - Status: zgłoszone (12.11, kurator przeglądu wysokości LoD1) ; osobny PR po heights
@@ -5135,8 +5119,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1802 Radiowóz na wezwaniu nie objeżdża wraku ruchu ani auta bez kierowcy na pasie
 - Ważność: S3 · Zasięg: radiowóz na wezwaniu, wrak albo porzucone auto na jego pasie
 - Opis: Znalezisko G-1799 (agent a55582c2): goRound w world/police-driver.ts objeżdża tylko przeszkody pass, a obstacles() w police-call-system.ts daje pass ciałom i (po G-1799) zaparkowanym jednostkom; wrak ruchu i sedan bez kierowcy dają postój 81,8 s na Grafa, potem przejazd duchem bez wzroku graczki. Objazd wraku jest tylko w traffic-wrecks.ts dla ruchu. Uwaga: test G-1164 z autem w poprzek pasa zakłada dziś, że radiowóz utknie. Raport $S/g1799-raport.md. Po scaleniu G-1799.
-- Status: zgłoszone (20.12)
+- Status: potwierdzone (27.12), węższa próba po decyzji użytkownika; wcześniej: potwierdzone (27.12), czeka na decyzję o zakresie; wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: sim
+- 27.12: dwie rundy, dwa razy NIE PRZYJĘTE. Kod próby: gałąź proby/radiowoz-objazd (709609426). Na Grafa działa (wrak S 290 0/6 → 6/6), na ulicy dwukierunkowej radiowóz staje nos w nos z autem z przeciwka (Prusa, Biernackiego do 105,7 s), a wracając na pas, uderza w auto stojące na lewym pasie 14-30 m za wrakiem (4,5-8,4 kJ). Potrzebne: wolny lewy pas aż do powrotu na swój, liczony z czasem powrotu, testy na Prusa i Biernackiego.
 
 ### G-1803 Radiowóz na Grafa uderza w auta ruchu (ok. 2 zderzenia na przejazd, do 3,7 kJ)
 - Ważność: S3 · Zasięg: radiowóz na wezwaniu przez Grafa z ruchem ulicznym
@@ -5153,7 +5138,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1805 gapAhead odejmuje szerokość auta zamiast długości: radiowóz staje przed autem do ok. 14,75 m
 - Ważność: S4 · Zasięg: radiowóz na wezwaniu za stojącym autem
 - Opis: Znalezisko poprawki G-1799 (g1799b-raport.md): gapAhead w packages/sim/src/world/police-driver.ts dla auta odejmuje o.w zamiast o.l, więc stojący radiowóz jest zatrzymany przez auto w odległości do ok. 14,75 m. Kod sprzed G-1799.
-- Status: zgłoszone (20.12)
+- Status: w PR #2125; wcześniej: w naprawie (27.12), wydzielone z G-1802; wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: sim
 
 ### G-1806 Generator mapy na main daje 2 klucze fill-removed-on-green spoza bazy (niecala-0-2 -180,630 i -190,630)
@@ -5556,12 +5541,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Decyzja użytkownika 22.12: Lekko śliska jezdnia: 10–20% mniej przyczepności w deszczu, tylko auto Seki, wartość z pomiaru. Złoty hash tylko za osobną zgodą.
 
-### G-1940 Jedno nieudane pobranie modelu zostawia postacie tła z pożyczanym ubraniem bez modelu do końca sesji
-- Ważność: S3 · Zasięg: zerwane połączenie przy ładowaniu; przy ponowieniach zgubione modele gromadzą się w punkcie (0, 0, 0), 5 na 5 prób
-- Opis: character-models.ts:272 zapamiętuje odrzuconą obietnicę dawców. Podobne: G-576. Poprawka: usuwać wpis przy odmowie i zwalniać gotowy egzemplarz. Źródło: audyt kodu 22.12 (K2, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
-- Status: w naprawie (27.12); wcześniej: zgłoszone
-- Pakiet właściciela: engine
-
 ### G-1941 W pauzie obraz drży, a kroki dalej są odmierzane
 - Ważność: S3 · Zasięg: pauza w ruchu; sprint 4–5 cm na klatkę przy 90 i 144 Hz, auto do 23 cm z wyliczenia; z kodu: wygasają też ostrzegawcze lasery snajperów
 - Opis: SessionLoop.render miesza pozycje zmienną alpha także bez kroków symulacji. Poprawka: w pauzie stała alpha, dt 0 dla postaci i efektów walki, prędkość słuchacza 0. Źródło: audyt kodu 22.12 (K3, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
@@ -5591,12 +5570,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Wstrząs liczy sinusy z bobPhase, która rośnie tylko w ruchu. Źródło: audyt kodu 22.12 (K7, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
 - Status: zgłoszone
 - Pakiet właściciela: engine (camera)
-
-### G-1946 Broń po nieudanym pobraniu zostaje zastępczą bryłą albo niewidoczna do końca sesji
-- Ważność: S4 · Zasięg: zerwane połączenie; widok z oczu i broń w dłoni
-- Opis: ViewWeapon.load i weapon-dress.ts nie ponawiają pobrania. Źródło: audyt kodu 22.12 (K8, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
-- Status: w naprawie (27.12); wcześniej: zgłoszone
-- Pakiet właściciela: engine
 
 ### G-1947 Jedna odmowa blokady kursora wyłącza ją do przeładowania strony
 - Ważność: S4 · Zasięg: szybkie Esc i Wznów w Chromium; prawdopodobne, niesprawdzone w przeglądarce
@@ -6122,7 +6095,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2110 W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu wyprostowany, ręce jak w chodzie
 - Ważność: S3 · Zasięg: wszystkie zdrowe postacie w chodzie i biegu, Seki przy 3,5 m/s
 - Opis: ADR-0090 pkt 4 (17.11) zostawił górę ciała proceduralną. poseBody nie skręca tułowia, a pochylenie i ręce biegu zaczynają się od 5 m/s (nogi biegną od 2-4 m/s); retarget nie rusza kręgosłupa ani klatki. W klipach biegu pochylenie 5-14 stopni, skręt barków wobec bioder do 29, łokieć 76-121; w chodzie skręt do 22, łokieć 25-66. Uwaga użytkownika 26.12.
-- Status: zgłoszone (brief gotowy, start po scaleniu paczki rąk G-2104)
+- Status: w naprawie (27.12); wcześniej: zgłoszone (brief gotowy, start po scaleniu paczki rąk G-2104)
 - Pakiet właściciela: engine (renderer/clips, model-rig), tools/animations
 - 27.12, użytkownik: ręce zostają w naturalnym położeniu dla modelu, a ubranie ugina się pod nimi. Próba razem z tułowiem na Seki, Hanie i Kurosawie; zapis w docs/decyzje.md.
 
@@ -6211,6 +6184,60 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Z kodu, przy naprawie G-1980: session-loop.ts:116 ustawia dialogueActive bez czyszczenia focusId, a activity-system bierze za rozmówcę focusId, gdy talkingTo jest puste. Do potwierdzenia sondą. Łączy się z H9b.
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: app
+
+### G-2129 Nieudane pobranie spisu modeli zostawia całą obsadę jako figury zastępcze do końca sesji
+- Ważność: S3 · Zasięg: zerwane połączenie przy starcie gry
+- Opis: Z kodu, przy naprawie G-1940: packages/app/src/model-manifest.ts nie ponawia pobrania manifestu. Kierunek: ten sam zegar ponowień co w model-retry.ts (5, 10, 20, 40, 60 s).
+- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: app
+
+### G-2130 Dźwięki, elementy miasta, zbliżenia aut i tekstury detalu nie wracają po nieudanym pobraniu
+- Ważność: S4 · Zasięg: zerwane połączenie w trakcie gry
+- Opis: Tabela z paczki G-1940, trzy wiersze sprawdzone przez kontrolę: audio/samples.ts, city-kit-loader.ts, vehicle-closeup-files.ts, detail-textures.ts zapamiętują awarię na stałe; garment-wear.ts i broń w podglądzie menu nie ponawiają same. Kierunek: jeden zegar ponowień (model-retry.ts).
+- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: engine
+
+### G-2131 Pudełko siatek postaci nie obejmuje pozy, więc część ciała może zniknąć przy brzegu kadru
+- Ważność: S4 · Zasięg: postać przy samym brzegu ekranu w ciosie, trafieniu albo leżąca
+- Opis: Pomiar z naprawy G-622: siatki ciała wystają poza obrys w osi przód-tył do 0,58 m (Kaito, cios), w leżeniu do 0,20 m. Tak samo przed G-622 i po. Kierunek: zapas pudełka z największej pozy, z pomiarem liczby rysowanych siatek.
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: engine
+
+### G-2132 Start gry ma zadanie głównego wątku trwające ponad 2 s
+- Ważność: S3 · Zasięg: każde wejście do gry; na telefonie niezmierzone
+- Opis: Profil z G-622 (Chromium bez GPU, start 13,4 s): najdłuższe zadanie 2,1 s, w tym wypiek rekwizytów ulicy 0,76 s i programy karty ok. 0,5 s; dalej klik Start 1,2 s oraz grunt i bufory aut 0,8 s. Kierunek: podzielić wypiek rekwizytów na klatki albo wypiec go wcześniej.
+- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: engine
+
+### G-2133 Teren wczytany po świetle neonów zostawia bruk bez światła
+- Ważność: S4 · Zasięg: ?look=neony, tylko gdy kawałek terenu przyjdzie po policzeniu światła
+- Opis: spawn i despawn terenu w map-city.ts nie wołają neon.touch, więc blok bruku zostaje ciemny do następnego odświeżenia (sonda: 0,000 zamiast 0,357). W marszu, dwóch jazdach i dwóch skokach z ponad 2,5 km z kolejnością wczytywania z gry nie wystąpiło.
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: engine
+
+### G-2134 Światło neonów na pomostach mostów bierze wysokość terenu
+- Ważność: S4 · Zasięg: ?look=neony, 23 z 163008 naroży bruku, najwyżej 2,0 m przy (2421, 323)
+- Opis: neon.heightAt czyta teren, a nie pomost mostu, więc światło na moście liczy się z niższego miejsca.
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: engine
+
+### G-2135 Radiowóz objeżdżający zaparkowany radiowóz zakleszcza się z autem z przeciwka albo uderza w auto na lewym pasie
+- Ważność: S3 · Zasięg: radiowóz na wezwaniu omija zaparkowany radiowóz (G-1799)
+- Opis: Kontrola G-1802 na main: na ulicy dwukierunkowej nos w nos z ustępującym autem w 15 z 16 prób; przy aucie stojącym 14-30 m dalej na lewym pasie zderzenie 5,1-9,1 kJ na auto. Przed zakrętem Grafa w rondo (S 205-225) zjeżdża z jezdni na 1,2-2,2 s przy 13-15 m/s. Przyczyna: wayRoundFree liczy tylko minięcie, bez powrotu na pas. Naprawiać razem z G-1802.
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: sim
+
+### G-2136 Patrol ruchu uderza na łuku w zaparkowany radiowóz
+- Ważność: S4 · Zasięg: łuk Grafa, radiowóz zaparkowany na wezwaniu
+- Opis: Zderzenie 10,5 kJ: roomBeforePlayerCars czyta pas po stycznej, więc na łuku ruch hamuje za późno. Znalezisko z G-1805.
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: sim
+
+### G-2137 Radiowóz bez przeszkody zahacza o mury na 3 Maja i zjeżdża z jezdni na końcu Prusa
+- Ważność: S3 · Zasięg: trasa 25 (S 130-250), trasa 106 (S 590)
+- Opis: Sonda kontroli G-1802: uderzenia do 77 kJ na 3 Maja i 2 s środkiem poza jezdnią na Prusa. Droga sondy szła po pasie ruchu co 2 m, więc najpierw potwierdzić na drogach wyznaczanych przez grę.
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

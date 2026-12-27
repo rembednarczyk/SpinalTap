@@ -1,3 +1,4 @@
+import { SHOP_LIGHT, shopLine } from "./shop-fronts";
 import { SHOPS_GLSL } from "./toon-shops";
 
 /**
@@ -13,9 +14,8 @@ import { SHOPS_GLSL } from "./toon-shops";
 /** The define of the facade material. */
 export const ROOMS = "ROOMS";
 
-/** The colour of a lit home by its roll r and of a shop front by its roll h: `facadeGlass` and the rooms share them. */
+/** The colour of a lit home by its roll r: `facadeGlass` and the rooms share it (a shop front's: `shop-fronts.ts`). */
 export const HOME_LIGHT = "r > 0.96 ? vec3(1.0, 0.45, 0.8) : r > 0.9 ? vec3(0.55, 0.85, 1.0) : vec3(1.0, 0.72, 0.42)";
-export const SHOP_LIGHT = "h > 0.82 ? vec3(0.35, 0.92, 1.0) : h > 0.66 ? vec3(1.0, 0.42, 0.78) : h > 0.5 ? vec3(0.75, 1.0, 0.6) : vec3(1.0, 0.8, 0.52)";
 
 export const ROOM_LOOK = {
   /** Metres from the eye the rooms fade over into today's flat panes. */
@@ -218,7 +218,7 @@ vec3 facadeRoom(vec4 glass, vec3 wall, vec2 q, vec2 meta, vec3 n, vec3 v, vec3 a
   // The dark gate into the courtyard and a pulled shutter lie in the wall as the windows do, with no room behind them.
   bool gate = !front && row < 0.5 && style < 1.5 && abs(c - 1.0) < 0.5 && hash(vec2(seed, 3.0)) >= 0.35;
   if (gate) pane = vec4(0.16 * wide, 0.0, 0.84 * wide, 0.8 * ground);
-  bool closed = gate || (front && step(0.8, hash(vec2(c, seed * 7.0))) * night > 0.5);
+${shopLine("  bool closed = gate || (front && step(0.8, hash(vec2(c, seed * 7.0))) * night > 0.5);", "night")}
   float facing = max(dot(v, n), 0.05);
   vec2 s = vec2(-dot(v, along), -v.y) / facing;
   // A pixel on the wall in metres, wider at a slant.
@@ -228,7 +228,7 @@ vec3 facadeRoom(vec4 glass, vec3 wall, vec2 q, vec2 meta, vec3 n, vec3 v, vec3 a
   float lit = closed ? 0.0 : front ? 0.5 + 0.5 * night : glow > 0.5 ? 1.0 : 0.0;
   vec3 light = ${HOME_LIGHT};
   if (front) {
-    float h = hash(vec2(c, seed * 53.0));
+${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night")}
     light = ${SHOP_LIGHT};
   }
 #ifdef DUSK
