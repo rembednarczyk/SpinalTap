@@ -1,13 +1,106 @@
-diff --git a/tools/blender/garments/coatchains.py b/tools/blender/garments/coatchains.py
-index 762da40ac..c164bdb74 100644
---- a/tools/blender/garments/coatchains.py
-+++ b/tools/blender/garments/coatchains.py
-@@ -11,7 +11,7 @@ from chains import HELD, rounded
- CHAINS, JOINTS = 5, 4  # chains round a flap, and joints down each
- PLACES = 0, .17, .42, .71, 1  # where the chains' points hang between the belt and the hem: the first one close under the belt, where the flap folds over a raised thigh
- OVER = .05  # metres over the belt at which he holds the chains' upper point
--ROOM = .022, .016  # metres from the trousers to the middle line of his left and right flap at least: the right one lies under the other at the vent
-+ROOM = .018, .014  # metres from the trousers to the middle line of his left and right flap at least: the right one lies under the other at the vent
- AROUND = (50, 92), (92, 92)  # per cent of the trousers' points round a standing thigh and shin, at either end, that lie inside its cone: the hips' width is no thigh's
- BENT = (90, 85), (85, 85)  # as `chains.BENT`: a flap lies on the thigh's side too, where the hip is widest
- SHIN = .3  # of a shin's thickness once the knee is bent square: the calf of one who runs or kneels parts the flap at the vent, as Blender's cloth has it; whole, it threw the corner up and stood it off behind him
+diff --git a/packages/engine/src/npr/outline.ts b/packages/engine/src/npr/outline.ts
+index 388e54fc0..ebceff52b 100644
+--- a/packages/engine/src/npr/outline.ts
++++ b/packages/engine/src/npr/outline.ts
+@@ -12,3 +12,18 @@ export const applyOutline = (mesh: AbstractMesh, width = OUTLINE_WIDTH): void =>
+   mesh.outlineColor = OUTLINE_COLOR;
+   mesh.outlineWidth = width;
+ };
++
++/** Thin enough to stay under most clothing layers when a model opts into the hull. */
++export const IMPORTED_OUTLINE_WIDTH = 0.006;
++
++/** The same on a coat with loose flaps, which has it always: the drawn line of its long dark sleeves, a pixel wide, went out in dashes before a light sky. */
++const COAT_OUTLINE_WIDTH = 0.003;
++
++export const outlineModelMeshes = (meshes: readonly AbstractMesh[], enabled: boolean): void => {
++  for (const m of meshes) {
++    const data = m.metadata as { toonOutline?: boolean; toonSource?: { readonly preset: string } } | null;
++    if (m.getTotalVertices() === 0) continue;
++    if (data?.toonSource?.preset === "importedCoat") applyOutline(m, COAT_OUTLINE_WIDTH);
++    else if (enabled && data?.toonOutline !== false) applyOutline(m, IMPORTED_OUTLINE_WIDTH);
++  }
++};
+diff --git a/packages/engine/src/renderer/garment-dress.ts b/packages/engine/src/renderer/garment-dress.ts
+index 7030938b1..55652ed2a 100644
+--- a/packages/engine/src/renderer/garment-dress.ts
++++ b/packages/engine/src/renderer/garment-dress.ts
+@@ -1,6 +1,6 @@
+ import type { AppearanceDescriptor, GarmentMeshId, PaletteKey } from "@seki/core";
+ import type { AbstractMesh, Mesh, Scene, TransformNode } from "../babylon";
+-import { applyOutline } from "../npr/outline";
++import { IMPORTED_OUTLINE_WIDTH, applyOutline } from "../npr/outline";
+ import type { ToonMaterials } from "../npr/toon-material";
+ import type { CharacterRig } from "./characters";
+ import { ADD_ONS } from "./garment-addons";
+@@ -8,7 +8,6 @@ import { type GarmentAssets, type SkinnedGarmentId, isSkinnedGarment } from "./g
+ import { GarmentWear } from "./garment-wear";
+ import { HairUnderHats } from "./hair-under";
+ import { type Hat, drawInBack, fitHat } from "./hat-shell";
+-import { IMPORTED_OUTLINE_WIDTH } from "./model-library";
+ import type { VariantHat } from "./model-dress";
+ import type { AnchorBone } from "./model-rig";
+ 
+diff --git a/packages/engine/src/renderer/model-library.ts b/packages/engine/src/renderer/model-library.ts
+index 5bf9d4b07..57ec9d1c9 100644
+--- a/packages/engine/src/renderer/model-library.ts
++++ b/packages/engine/src/renderer/model-library.ts
+@@ -14,7 +14,7 @@ import {
+ } from "../babylon";
+ import type { CastKey } from "@seki/core";
+ import { markSolid } from "../npr/cut-outs";
+-import { applyOutline } from "../npr/outline";
++import { outlineModelMeshes } from "../npr/outline";
+ import type { Leggings } from "../npr/toon-material-factory";
+ import { leggingsOn } from "./model-coverings";
+ import type { PresetName } from "../npr/presets";
+@@ -320,21 +320,6 @@ const releaseUnreadTextures = (container: AssetContainer, read: ReadonlySet<Base
+   container.textures.push(...kept);
+ };
+ 
+-/** Thin enough to stay under most clothing layers when a model opts into the hull. */
+-export const IMPORTED_OUTLINE_WIDTH = 0.006;
+-
+-/** The same on a coat with loose flaps, which has it always: the drawn line of its long dark sleeves, a pixel wide, went out in dashes before a light sky. */
+-const COAT_OUTLINE_WIDTH = 0.003;
+-
+-export const outlineModelMeshes = (meshes: readonly AbstractMesh[], enabled: boolean): void => {
+-  for (const m of meshes) {
+-    const data = m.metadata as { toonOutline?: boolean; toonSource?: ToonSource } | null;
+-    if (m.getTotalVertices() === 0) continue;
+-    if (data?.toonSource?.preset === "importedCoat") applyOutline(m, COAT_OUTLINE_WIDTH);
+-    else if (enabled && data?.toonOutline !== false) applyOutline(m, IMPORTED_OUTLINE_WIDTH);
+-  }
+-};
+-
+ /**
+  * Loads each model file once (as an asset container whose materials are converted to the
+  * toon materials) and hands out independent instances with their own skeletons and
+diff --git a/packages/engine/src/renderer/model-loader.ts b/packages/engine/src/renderer/model-loader.ts
+index 6f4fea0cf..76ebcd234 100644
+--- a/packages/engine/src/renderer/model-loader.ts
++++ b/packages/engine/src/renderer/model-loader.ts
+@@ -7,7 +7,8 @@ import {
+   type TransformNode,
+   loadGltfPlugin,
+ } from "../babylon";
+-import { convertModelMaterials, outlineModelMeshes, pluginExtensionFor } from "./model-library";
++import { outlineModelMeshes } from "../npr/outline";
++import { convertModelMaterials, pluginExtensionFor } from "./model-library";
+ import type { PresetName } from "../npr/presets";
+ import type { ToonMaterials } from "../npr/toon-material";
+ 
+diff --git a/packages/engine/test/hair-under.test.ts b/packages/engine/test/hair-under.test.ts
+index e6ef81a54..54faae7d6 100644
+--- a/packages/engine/test/hair-under.test.ts
++++ b/packages/engine/test/hair-under.test.ts
+@@ -10,7 +10,8 @@ import { GarmentDresser } from "../src/renderer/garment-dress";
+ import { drawnMeshes } from "../src/renderer/hair-under";
+ import { fitHat } from "../src/renderer/hat-shell";
+ import { Loadouts } from "../src/renderer/loadout";
+-import { type CharacterModelManifest, type CharacterModelSpec, IMPORTED_OUTLINE_WIDTH, ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
++import { IMPORTED_OUTLINE_WIDTH } from "../src/npr/outline";
++import { type CharacterModelManifest, type CharacterModelSpec, ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
+ import { HumanoidRetarget } from "../src/renderer/model-rig";
+ import { WeaponMounts } from "../src/renderer/weapon-mount";
+ import { disposeModelScenes, modelScene, readModelFile, serveModels } from "./game-models";

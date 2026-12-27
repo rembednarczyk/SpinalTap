@@ -1,0 +1,147 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "63b1db1d7d62e3ea827cc32cb807c4141599e823",
+ "baseline": {
+  "files": 3,
+  "tests": 33,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "zapomnienie awarii po 30 s ciszy",
+   "file": "packages/engine/src/file-retry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/file-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/file-retry.test.ts > the clock of the files that failed (G-1940) forgets a failure nobody asked about for a minute after its wait, not sooner: AssertionError: 59 s later: expected 5 to be 10 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/weapon-retry.test.ts"
+   ],
+   "key": "086f0243ec20034d"
+  },
+  {
+   "name": "odrzucona obietnica dawców zostaje",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/model-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-retry.test.ts > a character's model after a failed download (G-1940) own.vrm failed 1 times: the borrower stands as its rig, then wears the same trousers as ever, and leaves nothing behind: AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/weapon-retry.test.ts"
+   ],
+   "key": "fc66a6788024d772"
+  },
+  {
+   "name": "każda nowa postać pyta o brakującego dawcę",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/model-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-retry.test.ts > a character's model after a failed download (G-1940) a donor that never comes: borrowers stay rigs, the others are dressed, and neither models nor requests pile up: AssertionError: expected 8 to be 5 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/weapon-retry.test.ts"
+   ],
+   "key": "98d0749941bffc30"
+  },
+  {
+   "name": "model starego manifestu trzyma budżet",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/model-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-retry.test.ts > a manifest that changes while the models load (G-576) a character the new manifest has no model for stays its rig and gives its look back: AssertionError: expected [ +0, 1, +0 ] to deeply equal [ +0, +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/weapon-retry.test.ts"
+   ],
+   "key": "3ac48cf0b8c17901"
+  },
+  {
+   "name": "broń pyta o plik spoza manifestu",
+   "file": "packages/engine/src/renderer/weapon-mount.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/weapon-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/weapon-retry.test.ts > a weapon after a failed download (G-1946) asks no more for a hand that is gone nor for a file the manifest no longer names: AssertionError: expected 3 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/weapon-retry.test.ts"
+   ],
+   "key": "ecb67dcb5486ff98"
+  }
+ ],
+ "stopped": null
+}

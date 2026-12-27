@@ -1,0 +1,995 @@
+{
+ "spec": "docs/mutacje/start-gry.json",
+ "ref": "HEAD",
+ "sha": "d6a02571ab4c667eff75c90c23689f1cd3716b9f",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "limit części bez zmian, próg 32 bitów w dół",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) takes 32-bit indices from 65536 vertices on, the models' counted: AssertionError: expected Uint32Array[ 0, 2, 1, 1, 3, 2, 2, …(196206) ] to be an instance of Uint16Array"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "ec0e04b7019244d0"
+  },
+  {
+   "name": "próg 32 bitów w górę",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) takes 32-bit indices from 65536 vertices on, the models' counted: AssertionError: expected Uint16Array[ 0, 2, 1, 1, 3, 2, 2, …(196209) ] to be an instance of Uint32Array"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "6311d7026af70d33"
+  },
+  {
+   "name": "próg 32 bitów ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) takes 32-bit indices from 65536 vertices on, the models' counted: AssertionError: expected Uint32Array[ 0, 2, 1, 1, 3, 2, 2, …(196206) ] to be an instance of Uint16Array"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "d4a4cd2c8405dc37"
+  },
+  {
+   "name": "próg 32 bitów ×3",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) takes 32-bit indices from 65536 vertices on, the models' counted: AssertionError: expected Uint16Array[ 0, 2, 1, 1, 3, 2, 2, …(196209) ] to be an instance of Uint32Array"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "6d55d3cd537b2114"
+  },
+  {
+   "name": "miejsce bez modeli w wierzchołkach",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) puts whole models in place after the parts with the bytes `bake` gives them, a model a step (G-2132): RangeError: offset is out of bounds"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "eadfb9b5f732f715"
+  },
+  {
+   "name": "miejsce bez modeli w indeksach",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) puts whole models in place after the parts with the bytes `bake` gives them, a model a step (G-2132): AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "12aa9a2c3538d84a"
+  },
+  {
+   "name": "modele od początku indeksów",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) puts whole models in place after the parts with the bytes `bake` gives them, a model a step (G-2132): AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "7b021ccba99706aa"
+  },
+  {
+   "name": "modele od początku wierzchołków",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) puts whole models in place after the parts with the bytes `bake` gives them, a model a step (G-2132): AssertionError: positions: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "271f65ca8679c4fb"
+  },
+  {
+   "name": "gotowe przed modelami",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) puts whole models in place after the parts with the bytes `bake` gives them, a model a step (G-2132): AssertionError: expected 4 to be 7 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "0481dfff3ed55423"
+  },
+  {
+   "name": "własne indeksy z modelami",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) puts whole models in place after the parts with the bytes `bake` gives them, a model a step (G-2132): AssertionError: expected +0 to be 41796 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "41d5c24c58fd9b73"
+  },
+  {
+   "name": "model bez zwężenia",
+   "file": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) puts whole models in place after the parts with the bytes `bake` gives them, a model a step (G-2132): AssertionError: positions: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "75a9101c03f93d2e"
+  },
+  {
+   "name": "model bez kolorów",
+   "file": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) puts whole models in place after the parts with the bytes `bake` gives them, a model a step (G-2132): AssertionError: colors: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "ea2deeb6db54e579"
+  },
+  {
+   "name": "indeksy modelu od zera",
+   "file": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) puts whole models in place after the parts with the bytes `bake` gives them, a model a step (G-2132): AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "dbacd69483f0d93b"
+  },
+  {
+   "name": "kafel w pełni i zgrubnie na odwrót",
+   "file": "packages/engine/src/renderer/mapcity/detail-tiles.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/detail-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/detail-tiles.test.ts > the near blocks' trees and bollards in tiles of two levels of detail draws a tile in full near its centre and coarser beyond the reach, in the block's one mesh: AssertionError: expected 30960 to be less than 14395.2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "27bcd53df54bdb78"
+  },
+  {
+   "name": "zakresy kafli od zera",
+   "file": "packages/engine/src/renderer/mapcity/detail-tiles.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 38,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "4eb6203cc3456a51"
+  },
+  {
+   "name": "przydział startu ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/frame-slice.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/frame-slice.test.ts",
+     "packages/engine/test/street-props.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/frame-slice.test.ts > the slice of a frame for baking detail (G-2132) is 100 ms behind the loading screen for what the first picture needs, more in a slower frame: AssertionError: expected [ 50, 99, 101, 200 ] to deeply equal [ 100, 100, 101, 200 ]",
+     "packages/engine/test/street-props.test.ts > street props in the scene (ADR-0047) gives the detail the start waits for most of a frame, that ahead of the camera the frame's slice (G-2132): AssertionError: expected 9 to be less than or equal to 6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "eb4d849b719ed58d"
+  },
+  {
+   "name": "przydział startu ×3",
+   "file": "packages/engine/src/renderer/mapcity/frame-slice.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/frame-slice.test.ts",
+     "packages/engine/test/street-props.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/frame-slice.test.ts > the slice of a frame for baking detail (G-2132) is 100 ms behind the loading screen for what the first picture needs, more in a slower frame: AssertionError: expected [ 300, 300, 300, 300 ] to deeply equal [ 100, 100, 101, 200 ]",
+     "packages/engine/test/street-props.test.ts > street props in the scene (ADR-0047) gives the detail the start waits for most of a frame, that ahead of the camera the frame's slice (G-2132): AssertionError: expected 2 to be greater than or equal to 4"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "127b39d0d739c8ab"
+  },
+  {
+   "name": "bloki na zapas z przydziałem startu",
+   "file": "packages/engine/src/renderer/mapcity/frame-slice.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/frame-slice.test.ts",
+     "packages/engine/test/street-props.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/frame-slice.test.ts > the slice of a frame for baking detail (G-2132) is 100 ms behind the loading screen for what the first picture needs, more in a slower frame: AssertionError: expected [ 100, 100 ] to deeply equal [ 8, 99 ]",
+     "packages/engine/test/street-props.test.ts > street props in the scene (ADR-0047) gives the detail the start waits for most of a frame, that ahead of the camera the frame's slice (G-2132): AssertionError: expected 5 to be 51 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "5ddbdcbaaf02f534"
+  },
+  {
+   "name": "bez czekania na pliki",
+   "file": "packages/engine/src/renderer/mapcity/frame-slice.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/frame-slice.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/frame-slice.test.ts > the slice of a frame for baking detail (G-2132) is none while the props files are on their way: AssertionError: expected 200 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "2e4865ad854a8a9d"
+  },
+  {
+   "name": "zerowy przydział piecze jedną część",
+   "file": "packages/engine/src/renderer/mapcity/street-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 38,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "45005b293de3aa78"
+  },
+  {
+   "name": "krok ręczny czeka na pliki",
+   "file": "packages/engine/src/renderer/mapcity/street-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/street-props.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/street-props.test.ts > street props in the scene (ADR-0047) bakes nothing behind the loading screen till the props files come (G-2132): AssertionError: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "0d16609d9668ee30"
+  },
+  {
+   "name": "bliskie komórki bez czekania",
+   "file": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/start-city.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-city.test.ts > the start's city behind the loading screen (ADR-0115 B1) builds no near detail before the props files it is built with come, then all of it before the city stage ends (G-2132): AssertionError: expected [ 'hold', 9, 'models' ] to deeply equal [ 'hold', +0, 'models' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "d29049ba7a569cb3"
+  },
+  {
+   "name": "miasto nie zna tempa",
+   "file": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 38,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "e373e93b1da84d18"
+  },
+  {
+   "name": "czeka bez końca",
+   "file": "packages/engine/src/renderer/renderer-loading.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/start-city.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-city.test.ts > the start's city behind the loading screen (ADR-0115 B1) gives up on props files that never answer with the city kit's stage: the detail is built without them (G-2132): AssertionError: expected [ 'hold' ] to deeply equal [ 'hold', 'start' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "0f33c4d9fbf4c74b"
+  },
+  {
+   "name": "czeka na wszystkie modele",
+   "file": "packages/engine/src/renderer/renderer-loading.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 38,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "8ea1c94dc2f4abd6"
+  },
+  {
+   "name": "tempo startu w grze",
+   "file": "packages/engine/src/renderer/renderer-loading.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/start-city.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-city.test.ts > the start's city behind the loading screen (ADR-0115 B1) builds no near detail before the props files it is built with come, then all of it before the city stage ends (G-2132): AssertionError: expected [ 'start', +0 ] to deeply equal [ 'play', +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "e11cc1043fd34683"
+  },
+  {
+   "name": "etap miasta nadal czeka na pliki",
+   "file": "packages/engine/src/renderer/start-prep.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/start-city.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-city.test.ts > the start's city behind the loading screen (ADR-0115 B1) gives up on props files that never answer with the city kit's stage: the detail is built without them (G-2132): AssertionError: expected [ 'hold' ] to deeply equal [ 'hold', 'start' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "47f9525942e1d6e4"
+  },
+  {
+   "name": "DETAIL_TILE ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/detail-tiles.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/detail-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/detail-tiles.test.ts > the near blocks' trees and bollards in tiles of two levels of detail goes coarse again only past the reach by a margin: AssertionError: expected 9666 to be 21528 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "05e7aba20fc9b23c",
+   "auto": {
+    "constant": "DETAIL_TILE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "DETAIL_TILE ×3",
+   "file": "packages/engine/src/renderer/mapcity/detail-tiles.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/detail-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/detail-tiles.test.ts > the near blocks' trees and bollards in tiles of two levels of detail draws a tile in full near its centre and coarser beyond the reach, in the block's one mesh: AssertionError: expected 30960 to be less than 24768"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "5d4fa9af7962c461",
+   "auto": {
+    "constant": "DETAIL_TILE",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "SLICE_MS ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/frame-slice.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/street-props.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/street-props.test.ts > street props in the scene (ADR-0047) bakes a block over frames, some milliseconds each, starting before it comes near: AssertionError: expected 32 to be less than 20"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "622647406ccb352c",
+   "auto": {
+    "constant": "SLICE_MS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "SLICE_MS ×3",
+   "file": "packages/engine/src/renderer/mapcity/frame-slice.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/frame-slice.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/frame-slice.test.ts > the slice of a frame for baking detail (G-2132) is a tenth of the frame in play, from 8 to 200 ms: AssertionError: expected [ 24, 24, 24, 199, 200, 200 ] to deeply equal [ 8, 8, 9, 199, 200, 200 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "1419bec777a26944",
+   "auto": {
+    "constant": "SLICE_MS",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "CHUNK ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 38,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "a41735b01b59e900",
+   "auto": {
+    "constant": "CHUNK",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "CHUNK ×3",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 38,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "e6bb8893e2456df4",
+   "auto": {
+    "constant": "CHUNK",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "MAX_FILE_FRAMES ×0,5",
+   "file": "packages/engine/src/renderer/start-prep.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 38,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "8e23435d1b82115d",
+   "auto": {
+    "constant": "MAX_FILE_FRAMES",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "MAX_FILE_FRAMES ×3",
+   "file": "packages/engine/src/renderer/start-prep.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 38,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "5cbce271b11e25f3",
+   "auto": {
+    "constant": "MAX_FILE_FRAMES",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

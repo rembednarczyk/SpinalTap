@@ -1,0 +1,147 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "63b1db1d7d62e3ea827cc32cb807c4141599e823",
+ "baseline": {
+  "files": 3,
+  "tests": 33,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "awaria w trakcie przerwy ją wydłuża",
+   "file": "packages/engine/src/file-retry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/file-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/file-retry.test.ts > the clock of the files that failed (G-1940) does not lengthen a wait under way: a loading screen's ask that fails meanwhile: AssertionError: expected 10 to be 5 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/weapon-retry.test.ts"
+   ],
+   "key": "5dcce5905a9c9a56"
+  },
+  {
+   "name": "biblioteka nie notuje przyjścia pliku",
+   "file": "packages/engine/src/renderer/model-library.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/model-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-retry.test.ts > a character's model after a failed download (G-1940) a file come for someone else ends the wait at once: AssertionError: expected undefined to be defined"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/weapon-retry.test.ts"
+   ],
+   "key": "3fb82e40743d6f0d"
+  },
+  {
+   "name": "gotowi dawcy starego manifestu zostają",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/model-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-retry.test.ts > a manifest that changes while the models load (G-576) donors ready for the old manifest lend nothing to a character that comes after the new one: AssertionError: expected 'second.vrm' to be 'donor.vrm' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/weapon-retry.test.ts"
+   ],
+   "key": "08b24249cfb052f0"
+  },
+  {
+   "name": "model starego manifestu wchodzi",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/model-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-retry.test.ts > a manifest that changes while the models load (G-576) a character on its way is dressed by the new manifest, in one model: AssertionError: expected 'second.vrm' to be 'donor.vrm' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/weapon-retry.test.ts"
+   ],
+   "key": "58b395ceaff0d466"
+  },
+  {
+   "name": "broń pyta dla uchwytu, którego nie ma",
+   "file": "packages/engine/src/renderer/weapon-mount.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/weapon-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/weapon-retry.test.ts > a weapon after a failed download (G-1946) asks no more for a hand that is gone nor for a file the manifest no longer names: AssertionError: expected 2 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/weapon-retry.test.ts"
+   ],
+   "key": "4a325d52b0765ea2"
+  }
+ ],
+ "stopped": null
+}

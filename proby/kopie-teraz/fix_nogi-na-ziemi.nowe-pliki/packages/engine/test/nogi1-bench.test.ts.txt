@@ -1,0 +1,35 @@
+import { appendFileSync } from "node:fs";
+import { it } from "vitest";
+import { startStagger, startSwing } from "../src/renderer/characters";
+import { type Held, figure } from "./stance-rig";
+it("bench", () => {
+  const held: Held[] = ["nothing", "pistol", "rifle", "fists", "baton", "nothing"];
+  const cast = Array.from({ length: 24 }, (_, i) => figure(i % 6 === 5 ? "seki" : "man", i % 6 === 5 ? i % 2 : i % 5, held[i % 6]!, 0.2));
+  // What the crowd does: standing, walking, crouched, on the run.
+  const steady = (frames: number): void => {
+    for (let k = 0; k < frames; k++) cast.forEach((f, i) => f.frame([0, 1.4, 0, 1.4, 0, 5][i % 6]!, i % 8 === 4 ? 1 : 0));
+  };
+  // Every figure stops, sets off, is hit or strikes once a second.
+  const busy = (frames: number): void => {
+    for (let k = 0; k < frames; k++)
+      cast.forEach((f, i) => {
+        const t = (k + i * 5) % 60;
+        if (t === 30 && i % 3 === 1) startStagger(f.rig, 0.45);
+        if (t === 30 && i % 3 === 2 && f.rig.melee) startSwing(f.rig, 0, 0.45, 0.22, { own: false });
+        f.frame(t < 30 ? 5 : 0);
+      });
+  };
+  const time = (run: (n: number) => void, n: number): number => {
+    const t = performance.now();
+    run(n);
+    return performance.now() - t;
+  };
+  steady(120);
+  busy(120);
+  const best = { steady: Infinity, busy: Infinity };
+  for (let r = 0; r < 7; r++) {
+    best.steady = Math.min(best.steady, time(steady, 200));
+    best.busy = Math.min(best.busy, time(busy, 120));
+  }
+  appendFileSync(process.env.BENCH_OUT!, `${process.env.BENCH_SIDE} ${best.steady.toFixed(2)} ${best.busy.toFixed(2)}\n`);
+}, 120000);

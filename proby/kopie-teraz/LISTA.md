@@ -1,7 +1,7 @@
-- fix/nogi-na-ziemi: 98283ee48d1880aca096e5715e6652ca094b6ef7, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
-- fix/radiowoz-odstep: e1e93436ae4af5615b6f5c39078a535f8eeb402a, worktree odstep, odtworzenie: git fetch <plik> fix/radiowoz-odstep:fix/radiowoz-odstep
-- feat/adr0132-e3f-plaszcz: 0352d64fab4f1dc90d94e394de805af91f89b80a, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz
-- fix/pliki-po-awarii: 9b4e5bdd4337b2f6799f2a7bb187f996606e3d5d, worktree pliki, odtworzenie: git fetch <plik> fix/pliki-po-awarii:fix/pliki-po-awarii
+- fix/nogi-na-ziemi: efea26a9d56989d1257dd02fffe0b8989ecc22d3, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
+- fix/radiowoz-odstep: 5a85d8f502420636645b2c42cb5e3793aa7010db, worktree odstep, odtworzenie: git fetch <plik> fix/radiowoz-odstep:fix/radiowoz-odstep
+- feat/adr0132-e3f-plaszcz: 420e4aa56ff1a3dd75b30d99f6b3a25135b62b41, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz
+- fix/pliki-po-awarii: 63b1db1d7d62e3ea827cc32cb807c4141599e823, worktree pliki, odtworzenie: git fetch <plik> fix/pliki-po-awarii:fix/pliki-po-awarii
 - fix/radiowoz-przeszkody: 7096094268045e126106730c7305d9ef8d766546, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-przeszkody:fix/radiowoz-przeszkody
-- perf/start-rekwizyty: c7466813785574551095e7f4e238507e4e55204d, worktree start, odtworzenie: git fetch <plik> perf/start-rekwizyty:perf/start-rekwizyty
+- perf/start-rekwizyty: d6a02571ab4c667eff75c90c23689f1cd3716b9f, worktree start, odtworzenie: git fetch <plik> perf/start-rekwizyty:perf/start-rekwizyty
 - feat/tulow-z-klipow: 72759ea98d6b9817911adc753bac2454fe374ea4, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow

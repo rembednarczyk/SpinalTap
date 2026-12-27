@@ -51,11 +51,11 @@ for (const arg of process.argv.slice(3)) {
   const gra = await page.evaluate(() => performance.now());
   await page.waitForTimeout(6000);
   let profil; if (prof) ({ profile: profil } = await cdp.send('Profiler.stop'));
-  const mem = pamiec(process.pid);
+  const mem = pamiec(process.pid); let mem2 = null; if (process.env.DLUGO) { await page.waitForTimeout(24000); mem2 = pamiec(process.pid); }
   const D = await page.evaluate(() => ({ lt: globalThis.__lt, raf: globalThis.__raf, pasek: globalThis.__pasek, gl: globalThis.__gl, res: performance.getEntriesByType('resource').map((e) => [e.startTime, e.responseEnd, e.name.replace(/.*\//, ''), e.transferSize]), heap: performance.memory?.usedJSHeapSize }));
   const pok = D.pasek.filter((x) => x[0] > start && x[1] === 'gra' && D.pasek.some((y) => y[0] < x[0] && y[0] > start && y[1] !== 'gra')).at(0)?.[0] ?? gra;
   console.log(`\n==== ${nazwa}, load ${execSync('cat /proc/loadavg').toString().trim()}, od strony do New Game ${r(nowa)} ms, do Start ${r(start)} ms`);
-  console.log(`gra pokazana ${r(pok - start)} ms, modele gotowe ${r(gra - start)} ms, pamięć szczyt MB ${JSON.stringify(mem)}, sterta ${r((D.heap ?? 0) / 1048576)} MB`);
+  console.log(`gra pokazana ${r(pok - start)} ms, modele gotowe ${r(gra - start)} ms, pamięć szczyt MB ${JSON.stringify(mem)}${mem2 ? ` po 30 s ${JSON.stringify(mem2)}` : ''}, sterta ${r((D.heap ?? 0) / 1048576)} MB`);
   console.log('pasek [ms, etap|%]: ' + D.pasek.filter((x) => x[0] >= start - 10).map(([t, s]) => `${r(t - start)}:${s}`).join('  '));
   const okna = [['start', start, pok], ['po pokazaniu 6 s', pok, gra + 6000]];
   for (const [o, od, d] of okna) {
