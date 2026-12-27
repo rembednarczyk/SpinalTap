@@ -8,8 +8,8 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 Glitche w naprawie i w PR (5):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
-- G-1979 · S3 · w naprawie · packages/sim · Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
-- G-1980 · S4 · w naprawie · packages/sim · Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
+- G-1979 · S3 · w PR #2119 · packages/sim · Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
+- G-1980 · S4 · w PR #2119 · packages/sim · Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
 - G-2124 · S3 · w naprawie · sim · Z fotela auta da się chwycić strażnika i podnieść ciało
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
@@ -103,7 +103,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (949: ID · ważność · status · pakiet · tytuł)
+## Glitche (951: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -966,8 +966,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1974 · S3 · potwierdzone · sim · Wsiadanie do auta w locie kasuje obrażenia od upadku
 - G-1975 · S3 · potwierdzone · sim · Seki z ostrzem zamachuje się w drodze do drzwi auta i za kierownicą
 - G-1976 · S4 · zgłoszone · sim · Siadanie na leżaku nie kończy podciągania
-- G-1979 · S3 · w naprawie · packages/sim · Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
-- G-1980 · S4 · w naprawie · packages/sim · Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
+- G-1979 · S3 · w PR #2119 · packages/sim · Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
+- G-1980 · S4 · w PR #2119 · packages/sim · Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
 - G-1981 · S3 · potwierdzone · testy · traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runne…
 - G-1986 · S3 · potwierdzone · tools, .github · Odświeżenie mapy kończy się na zielono, choć żadne źródło nie dało świeżych dan…
 - G-1989 · S3 · zgłoszone · ui, app · Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
@@ -1053,6 +1053,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2123 · S4 · potwierdzone · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - G-2124 · S3 · w naprawie · sim · Z fotela auta da się chwycić strażnika i podnieść ciało
 - G-2126 · S3 · zgłoszone · rendering · Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
+- G-2127 · S4 · zgłoszone · packages/sim · Jednorazowa scena uliczna może otworzyć się pod ostrzałem i przepaść
+- G-2128 · S4 · zgłoszone · app · Wspomnienie ustawia rozmowę bez zdjęcia celu: postać obok może grać w nim rozmo…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
