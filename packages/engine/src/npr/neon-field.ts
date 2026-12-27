@@ -158,9 +158,8 @@ export class NeonField {
   /** The sources by the block they lie in, by who gave them. */
   private readonly given = new Map<string, Map<string, { readonly list: readonly NeonSource[]; readonly sign: string }>>();
   private readonly solidTops = new Map<string, Float32Array>();
-  private readonly sum: Float32Array;
-  /** The block's light on the street, and in the cells of the mist. */
-  private readonly sums: { readonly street: Float32Array; readonly air: Float32Array };
+  /** The block's light on the walls, on the street, and in the cells of the mist. */
+  private readonly sums: { readonly walls: Float32Array; readonly street: Float32Array; readonly air: Float32Array };
   private job: Job | null = null;
   private eye: { readonly x: number; readonly z: number } | null = null;
   /** Blocks of the window still to be written. */
@@ -183,8 +182,7 @@ export class NeonField {
     this.side = F.block / this.step;
     this.data = new Uint8Array(4 * this.cells * this.high * this.cells);
     this.street = new Uint8Array(4 * this.cells * this.cells);
-    this.sum = new Float32Array(4 * this.side * this.high * this.side);
-    this.sums = { street: new Float32Array(4 * this.side * this.side), air: new Float32Array(4 * (F.block / F.mist) ** 2 * (F.tall / F.mist)) };
+    this.sums = { walls: new Float32Array(4 * this.side * this.high * this.side), street: new Float32Array(4 * this.side * this.side), air: new Float32Array(4 * (F.block / F.mist) ** 2 * (F.tall / F.mist)) };
   }
 
   /** The sources somebody (`owner`: a cell of the city, the lamps) gives now, in place of those it gave before; only the blocks they change are written again. */
@@ -294,7 +292,7 @@ export class NeonField {
         for (const s of list) if (s.y + s.reach > this.floor && s.y - s.reach < this.floor + F.tall) sources.push(s);
       }
     }
-    for (const s of [this.sum, this.sums.street, this.sums.air]) s.fill(0);
+    for (const s of Object.values(this.sums)) s.fill(0);
     const { side, step } = this;
     const street = Float32Array.from({ length: side * side }, (_, o) => (this.heightAt(bx * F.block + ((o % side) + 0.5) * step, bz * F.block + (Math.floor(o / side) + 0.5) * step) ?? this.floor + F.under) + F.over);
     return { slot: this.slots[at]!, at, bx, bz, floor: this.floor, sources, street, next: 0 };
@@ -339,8 +337,8 @@ export class NeonField {
 
   /** Adds a source's light to the block's cells. */
   private splat(job: Job, s: NeonSource): void {
-    const { step, side, high, sum, way } = this;
-    const { air: sumAir } = this.sums;
+    const { step, side, high, way } = this;
+    const { walls: sum, air: sumAir } = this.sums;
     const [x0, z0] = [job.bx * F.block, job.bz * F.block];
     const range = (from: number, at: number, count: number): [number, number] => [Math.max(0, Math.ceil((at - s.reach - from) / step - 0.5)), Math.min(count - 1, Math.floor((at + s.reach - from) / step - 0.5))];
     const [i0, i1] = range(x0, s.x, side);
@@ -419,7 +417,7 @@ export class NeonField {
 
   /** The block's light goes into the grid whole, so a pixel never sees half of it. */
   private finish(job: Job): void {
-    const { side, high, cells, sum, data } = this;
+    const { side, high, cells, data, sums: { walls: sum } } = this;
     const [cx, cz] = [mod(job.bx, BLOCKS) * side, mod(job.bz, BLOCKS) * side];
     const foot = Math.round(job.floor / this.step);
     for (let k = 0; k < side; k++) for (let j = 0; j < high; j++) {

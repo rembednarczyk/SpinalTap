@@ -59,7 +59,7 @@ const A = NEON_AIR_LOOK;
 const F = NEON_FIELD;
 
 /** The numbers of the street's light a look changes, by name. */
-const streetNumbers = (by: Readonly<Record<"dark" | "full" | "clear" | "strong", number>> & { readonly night: string }): string => `#define STREET_NIGHT ${hueOf(by.night)}\n` + (["dark", "full", "clear", "strong"] as const).map((k) => `#define STREET_${k.toUpperCase()} ${f(by[k])}\n`).join("");
+const streetNumbers = (by: Readonly<Record<"dark" | "full" | "clear" | "strong", number>>): string => (["dark", "full", "clear", "strong"] as const).map((k) => `#define STREET_${k.toUpperCase()} ${f(by[k])}\n`).join("");
 
 export const NEON_AIR_GLSL = /* glsl */ `
 #ifdef WET_MIRROR
@@ -89,7 +89,12 @@ vec3 neonStreet(vec3 color, vec4 l, float known) {
   seen /= 1.0 + ${f(A.street.knee)} / STREET_DARK * seen;
   float its = dot(hue, ${vec3s(SEEN)});
   seen = pow(pow(seen, ${f(FILM.gamma)}) + more * pow(its, ${f(FILM.gamma)}), ${f(1 / FILM.gamma)});
-  vec3 to = mix(STREET_NIGHT, hue / its, smoothstep(0.0, STREET_FULL, light));
+#ifdef WET_MIRROR
+  vec3 night = ${hueOf(A.wet.night)};
+#else
+  vec3 night = ${hueOf(A.street.night)};
+#endif
+  vec3 to = mix(night, hue / its, smoothstep(0.0, STREET_FULL, light));
   return mix(color, to * seen * streetDrawn, known);
 }
 #endif
