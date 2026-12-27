@@ -66,7 +66,7 @@ const world = (keep: Keep = buildings, props: Promise<unknown> = Promise.resolve
     stage: { scene, pacer: { canDraw: true, canWarmUp: true, drawn: () => {} } } as unknown as Stage,
     materials,
     shadow: { update: () => null } as unknown as MoonShadow,
-    characters: { modelLoading: { start: () => models, meshes: () => [], rest: () => {} } } as unknown as CharacterViews,
+    characters: { modelLoading: { start: () => models, clothes: () => () => false, meshes: () => [], rest: () => {} } } as unknown as CharacterViews,
     cityKit: () => props,
     props: () => props,
     cityWaiting: () => city.waitingInReach,

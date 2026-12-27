@@ -82,11 +82,18 @@ export class RendererLoading {
   private at: P2 = { x: 0, z: 0 };
   /** The latest start's props have not come yet (nor failed). */
   private propsOut = false;
+  /** Whether the garments of the characters the latest start found in the scene are still on their first way. */
+  private clothes = () => false;
 
   constructor(private readonly deps: RendererLoadingDeps) {
-    const modelFiles = () => this.modelManifest.then(() => deps.characters.modelLoading.start());
+    const modelFiles = () =>
+      this.modelManifest.then(() => {
+        const { modelLoading } = deps.characters;
+        this.clothes = modelLoading.clothes();
+        return modelLoading.start();
+      });
     const passesReady = scenePassesReady(deps.stage.scene, deps.gbuffer, () => deps.characters.modelLoading.meshes());
-    this.prep = sceneStartPrep({ stage: deps.stage, modelFiles, cityKit: deps.cityKit, cityWaiting: deps.cityWaiting, passesReady, content: prepareMapContent });
+    this.prep = sceneStartPrep({ stage: deps.stage, modelFiles, cityKit: deps.cityKit, cityWaiting: deps.cityWaiting, clothesComing: () => this.clothes(), passesReady, content: prepareMapContent });
   }
 
   /** The start of a game behind the loading screen (ADR-0057); the moon shadow goes on `at` first. */
@@ -97,6 +104,7 @@ export class RendererLoading {
     const run = ++this.runs;
     const props = this.deps.props?.();
     this.propsOut = props !== undefined;
+    this.clothes = () => false;
     const settled = () => run === this.runs && (this.propsOut = false);
     void props?.then(settled, settled);
     return this.prep.run(onProgress).then(() => {
