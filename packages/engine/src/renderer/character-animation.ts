@@ -1,13 +1,15 @@
 import { MELEE_KNOCKDOWN } from "@seki/core";
-import { armLean, freeArm } from "./arm-room";
+import { outBy } from "./arm-out";
+import { armLean, easeJog, freeArm, jogOf, pacedArm } from "./arm-room";
 import type { CharacterRig, Swing } from "./character-rig";
 import { nextBlow, noteStagger } from "./fight-notes";
 import { closeHand, easeHands } from "./finger-pose";
 import { type LadderRungs, reachForRungs } from "./ladder-hands";
 import { AIM_HOLD, applyStagger, pointPistol, poseWeaponArms, smooth } from "./character-poses";
 import { turnToes } from "./toes-up";
-import { beginReload, hurryReload, reloadReach } from "./reload-motion";
+import { beginReload, hurryReload, reloadDown, reloadReach } from "./reload-motion";
 import { applySwingBody, poseMeleeArms, stepSwing } from "./melee-poses";
+import { limpOf } from "./clips/leg-pose";
 import { bladeOf, holdLongGun, holdWeight } from "./two-hand-hold";
 
 const DEATH_FALL = 0.65;
@@ -150,8 +152,8 @@ const animateDeath = (rig: CharacterRig, dying: number): void => {
   rig.legL.rotation.z *= 1 - ease;
   rig.legR.rotation.z *= 1 - ease;
   rig.root.rotation.x = -1.45 * ease * ease;
-  rig.armL.rotation.z = 0.9 * ease;
-  rig.armR.rotation.z = -0.9 * ease;
+  rig.armL.rotation.z = outBy(0, 0.9 * ease);
+  rig.armR.rotation.z = outBy(1, 0.9 * ease);
   rig.armR.rotation.x = -0.4 * (1 - ease) - 0.2 * ease;
   rig.root.position.y = rig.deathGround + deathLift(dying) - deathSink(dying);
 };
@@ -187,6 +189,8 @@ interface Gait {
   readonly c: number;
   /** 0 walking .. 1 sprinting. */
   readonly run: number;
+  /** 0 not jogging .. 1 the arms a jogger's. */
+  readonly jog: number;
   readonly lean: number;
   readonly thigh: number;
   readonly knee: number;
@@ -195,11 +199,15 @@ interface Gait {
   readonly swing: number;
 }
 
+/** How fast the arms go over into a jog's and out of them (per second): the speed is there within a frame. */
+const JOG_EASE = 3;
+
 /** Advances the stride phase and works out the gait at `speed`. */
 const gaitOf = (rig: CharacterRig, speed: number, dt: number, crouch: number): Gait => {
   const c = smooth(Math.min(1, Math.max(0, Math.max(crouch, rig.landing * LANDING_DIP))));
   // 0 walking .. 1 sprinting: longer stride, forward lean, pumping arms, a flight phase.
   const run = smooth(Math.min(1, Math.max(0, (speed - RUN_FROM) / (RUN_FULL - RUN_FROM)))) * (1 - c);
+  const jog = smooth(easeJog(rig, jogOf(speed) * (1 - c), dt * JOG_EASE));
   const lean = CROUCH_LEAN * c + RUN_LEAN * run;
   const thigh = CROUCH_THIGH * c;
   const knee = CROUCH_KNEE * c;
@@ -207,7 +215,7 @@ const gaitOf = (rig: CharacterRig, speed: number, dt: number, crouch: number): G
   rig.phase += dt * (4 + speed * 1.9) * (amount > 0.05 ? 1 : 0);
   // Shorter steps for an older figure (ADR-0076 decision 7).
   const swing = Math.sin(rig.phase) * (WALK_SWING + RUN_SWING * run) * amount * (1 - (1 - CROUCH_STRIDE) * c) * (rig.pace ?? 1);
-  return { c, run, lean, thigh, knee, amount, swing };
+  return { c, run, jog, lean, thigh, knee, amount, swing };
 };
 
 /** Knee of a leg at stride phase `phase` (its thigh swings forward while cos(phase) < 0). */
@@ -235,7 +243,27 @@ const poseLegs = (rig: CharacterRig, gait: Gait): void => {
   rig.kneeR.rotation.x = legKnee(-swing, rig.phase + Math.PI, gait) + KNEE_REST + knee;
 };
 
-const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: number, combat: RigCombat): void => {
+/** How far a running arm turns in over the chest as it comes forward, by the square of its swing (radians). */
+const RUN_IN = 0.68;
+/** A run's arm coming forward, in instead of further out along its lean (G-2095), `w` of the way. */
+const swingIn = (rig: CharacterRig, side: 0 | 1, swing: number, run: number, w: number): void => {
+  (side === 0 ? rig.armL : rig.armR).rotation.y += outBy(side, -RUN_IN * Math.max(0, swing) ** 2 * run * w);
+};
+
+/** Takes an arm posed as `freeArm` over into a jog's, or a limping one's as fast, as far as it is free (0..1). */
+const jogIn = (rig: CharacterRig, side: 0 | 1, swing: number, { run, jog }: Gait, free: number): void => {
+  const from = freeArm(swing, run);
+  // Hands that hold someone are not a limping one's (G-1594).
+  const to = pacedArm(swing, jog, rig.handsBusy ? 0 : limpOf(rig.hurt ?? 0));
+  const w = to.share * free;
+  const [arm, elbow] = side === 0 ? [rig.armL, rig.elbowL] : [rig.armR, rig.elbowR];
+  arm.rotation.x += (to.armX - from.armX) * w;
+  arm.rotation.y += outBy(side, to.turn * w);
+  elbow.rotation.x += (to.elbowX - from.elbowX) * w;
+};
+
+const poseArms = (rig: CharacterRig, gait: Gait, dt: number, combat: RigCombat): void => {
+  const { swing, run, jog, amount, lean } = gait;
   relaxHands(rig, run);
   if (rig.leftHold) {
     rig.armL.rotation.x = rig.leftHold[0];
@@ -245,9 +273,8 @@ const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: num
     rig.armL.rotation.x = armX;
     rig.elbowL.rotation.x = elbowX;
   }
-  // The rig's left is -X: a negative turn about Z leans the left arm out.
   const out = armLean(rig, run);
-  rig.armL.rotation.z = -out;
+  rig.armL.rotation.z = outBy(0, out);
   if (rig.aiming && rig.melee) poseMeleeArms(rig, swing, dt, run, combat.guard ?? 0);
   else if (rig.aiming) {
     // A gunner whose magazine ran dry punches and kicks too (ADR-0125 4a).
@@ -257,8 +284,19 @@ const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: num
   } else {
     const { armX, elbowX } = freeArm(-swing, run);
     rig.armR.rotation.x = armX;
-    rig.armR.rotation.z = out;
+    rig.armR.rotation.z = outBy(1, out);
     rig.elbowR.rotation.x = elbowX;
+  }
+  // The arm swings against the leg of its side; one that holds something stays with it.
+  if (run > 0 || jog > 0) {
+    const left = rig.leftHold ? 0 : rig.aiming ? 1 - rig.drawn * (rig.melee || rig.grip ? 1 : smooth(rig.aim)) : 1;
+    // Not on its way to the holster, which is beside the hip.
+    const right = rig.aiming ? Math.max(0, 1 - 3 * rig.drawn) : 1;
+    swingIn(rig, 0, swing, run, left);
+    swingIn(rig, 1, -swing, run, right);
+    // A hand after a magazine is the reload's.
+    jogIn(rig, 0, swing, gait, left * (1 - reloadDown(rig)));
+    jogIn(rig, 1, -swing, gait, right);
   }
   // Arms hang and aim in world terms, so the lean is taken out of them too.
   rig.armL.rotation.x -= lean;
@@ -290,11 +328,11 @@ const applyAirPose = (rig: CharacterRig, air: number | undefined): void => {
   // Arms out for balance; a weapon arm stays where it aims.
   if (holdWeight(rig) <= 0) {
     rig.armL.rotation.x -= w * 0.45;
-    rig.armL.rotation.z += w * 0.35;
+    rig.armL.rotation.z += outBy(0, w * 0.35);
   }
   if (!rig.aiming) {
     rig.armR.rotation.x -= w * 0.45;
-    rig.armR.rotation.z -= w * 0.35;
+    rig.armR.rotation.z += outBy(1, w * 0.35);
   } else if (!rig.melee && holdWeight(rig) <= 0) {
     // A pistol carried low comes up over the thigh that leads (G-2011).
     rig.armR.rotation.x -= w * 0.45 * (1 - rig.aim);

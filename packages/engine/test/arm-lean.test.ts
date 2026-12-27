@@ -81,7 +81,8 @@ describe("the procedural figure's arms hang away from it", () => {
         for (let i = 0; i < 20; i++) animateRig(rig, speed, DT);
         const [left, right] = armsOf(rig);
         if (!rig.leftHold) expect(leans(left), `${build.name}, left, ${speed} m/s`).toBeGreaterThan(2);
-        expect(leans(right), `${build.name}, right, ${speed} m/s`).toBeGreaterThan(2);
+        // At a run it is the arm coming forward, whose hand turns in over the chest (G-2095).
+        expect(leans(right), `${build.name}, right, ${speed} m/s`).toBeGreaterThan(speed > 5 ? 1 : 2);
       }
     }
   });
