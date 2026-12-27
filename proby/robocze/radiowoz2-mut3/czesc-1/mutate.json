@@ -1,0 +1,365 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "07398641777f3400be20ced977029b72b876efd4",
+ "baseline": {
+  "files": 7,
+  "tests": 49,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "CUT 0.25",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 29,
+    "failedFiles": [
+     "packages/sim/test/police-keep-line.test.ts",
+     "packages/sim/test/police-unit-golden.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-keep-line.test.ts > the look-ahead of a unit on a call (G-1803) is the full one on the straight, and before a corner the longest in half metres that leaves the way by half a metre: AssertionError: expected 0.20000000000000018 to be close to +0, received difference is 0.20000000000000018, but expected 5e-10",
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call far from her, in and out of her reach (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call far from her, in and out of her reach (seed 1) 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-comes-on.test.ts",
+    "packages/sim/test/traffic-parked-bend.test.ts",
+    "packages/sim/test/traffic-parked-bend-street.test.ts",
+    "packages/sim/test/police-stood.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "454f1cda4aaf70ab"
+  },
+  {
+   "name": "BACK_ON 5",
+   "file": "packages/sim/src/world/police-beside.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 29,
+    "failedFiles": [
+     "packages/sim/test/police-keep-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-keep-line.test.ts > what stands beside its way, its car off its line (G-1803) nothing on its line; 0.7 m off it, it keeps 0.15 m from what its nose is at, on its way back to its line over 10 m: AssertionError: expected Infinity to be less than 6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-comes-on.test.ts",
+    "packages/sim/test/traffic-parked-bend.test.ts",
+    "packages/sim/test/traffic-parked-bend-street.test.ts",
+    "packages/sim/test/police-stood.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "08d27b81c10d1baf"
+  },
+  {
+   "name": "COMING_UP [0]",
+   "file": "packages/sim/src/systems/police-unit-body.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 42,
+    "failedFiles": [
+     "packages/sim/test/police-comes-on.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-comes-on.test.ts > a unit's car comes on the board clear of the traffic (G-1803) not with one close behind, nor one coming up that would be on it within a second: AssertionError: expected +0 to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-comes-on.test.ts",
+    "packages/sim/test/traffic-parked-bend.test.ts",
+    "packages/sim/test/traffic-parked-bend-street.test.ts",
+    "packages/sim/test/police-stood.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "768bd656da76bf3d"
+  },
+  {
+   "name": "bez lookOn",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 42,
+    "failedFiles": [
+     "packages/sim/test/police-corner.test.ts",
+     "packages/sim/test/police-unit-golden.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-corner.test.ts > a unit on a call in a sharp corner (G-2137) back onto its line no faster than its sideways grip takes the arc, nor than it straightens out on it: AssertionError: expected 8 to be close to 7.5, received difference is 0.5, but expected 0.5",
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call far from her, in and out of her reach (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call far from her, in and out of her reach (seed 1) 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-comes-on.test.ts",
+    "packages/sim/test/traffic-parked-bend.test.ts",
+    "packages/sim/test/traffic-parked-bend-street.test.ts",
+    "packages/sim/test/police-stood.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "f45d2a9e37820b70"
+  },
+  {
+   "name": "beside bez obrotu nosa",
+   "file": "packages/sim/src/world/police-beside.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 34,
+    "failedFiles": [
+     "packages/sim/test/police-keep-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-keep-line.test.ts > what stands beside its way, its car off its line (G-1803) turned out of its line it reads its nose, further off it than its middle: AssertionError: expected Infinity to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-comes-on.test.ts",
+    "packages/sim/test/traffic-parked-bend.test.ts",
+    "packages/sim/test/traffic-parked-bend-street.test.ts",
+    "packages/sim/test/police-stood.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "e29ff344f74350c0"
+  },
+  {
+   "name": "łuk niepodpięty",
+   "file": "packages/sim/src/systems/traffic-yield.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 49,
+    "failedFiles": [
+     "packages/sim/test/police-unit-golden.test.ts",
+     "packages/sim/test/traffic-parked-bend-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) the hunt on foot, sent on and called off (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > the hunt on foot, sent on and called off (seed 1) 1` mismatched",
+     "packages/sim/test/traffic-parked-bend-street.test.ts > the traffic by a unit parked in Grafa's bend (G-2136) 180 m along it, seed 1: nobody drives into it: AssertionError: expected [ { vehicleId: 3002880, …(4) }, …(9) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-comes-on.test.ts",
+    "packages/sim/test/traffic-parked-bend.test.ts",
+    "packages/sim/test/traffic-parked-bend-street.test.ts",
+    "packages/sim/test/police-stood.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "e5d1b1054066b3c4"
+  },
+  {
+   "name": "pas trzymany niepodpięty",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 29,
+    "failedFiles": [
+     "packages/sim/test/police-keep-line.test.ts",
+     "packages/sim/test/police-unit-golden.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-keep-line.test.ts > a corner with one waiting in the lane beside (G-1803) round Grafa's corner it keeps clear of a car 46 m on, 3 m right of its way: AssertionError: expected 2 to be +0 // Object.is equality",
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call far from her, in and out of her reach (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call far from her, in and out of her reach (seed 1) 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-comes-on.test.ts",
+    "packages/sim/test/traffic-parked-bend.test.ts",
+    "packages/sim/test/traffic-parked-bend-street.test.ts",
+    "packages/sim/test/police-stood.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "0ff3d6b7ec71f008"
+  },
+  {
+   "name": "BRAKE ×3 (packages/sim/src/systems/traffic-yield.ts)",
+   "file": "packages/sim/src/systems/traffic-yield.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 49,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-comes-on.test.ts",
+    "packages/sim/test/traffic-parked-bend.test.ts",
+    "packages/sim/test/traffic-parked-bend-street.test.ts",
+    "packages/sim/test/police-stood.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "f59ba36a0b476b5b",
+   "auto": {
+    "constant": "BRAKE",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "WAY_STEP ×3",
+   "file": "packages/sim/src/systems/traffic-yield.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 49,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-comes-on.test.ts",
+    "packages/sim/test/traffic-parked-bend.test.ts",
+    "packages/sim/test/traffic-parked-bend-street.test.ts",
+    "packages/sim/test/police-stood.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "a966d6fc780957e1",
+   "auto": {
+    "constant": "WAY_STEP",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "BEND_STEP ×3",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 37,
+    "failedFiles": [
+     "packages/sim/test/police-unit-golden.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call near her, watched on its way back (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call near her, watched on its way back (seed 1) 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-comes-on.test.ts",
+    "packages/sim/test/traffic-parked-bend.test.ts",
+    "packages/sim/test/traffic-parked-bend-street.test.ts",
+    "packages/sim/test/police-stood.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "ae5349a2b18d60f6",
+   "auto": {
+    "constant": "BEND_STEP",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "SIDE_ROOM ×3",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 29,
+    "failedFiles": [
+     "packages/sim/test/police-keep-line.test.ts",
+     "packages/sim/test/police-unit-golden.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-keep-line.test.ts > a corner with one waiting in the lane beside (G-1803) round Grafa's corner it keeps clear of a car 46 m on, 3 m right of its way: AssertionError: expected -1 to be greater than 0",
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call's unit stuck behind her back (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call's unit stuck behind her back (seed 1) 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-comes-on.test.ts",
+    "packages/sim/test/traffic-parked-bend.test.ts",
+    "packages/sim/test/traffic-parked-bend-street.test.ts",
+    "packages/sim/test/police-stood.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "a60950d166f81bc5",
+   "auto": {
+    "constant": "SIDE_ROOM",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

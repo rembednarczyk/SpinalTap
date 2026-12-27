@@ -76,7 +76,7 @@ index 04b171f51..a2c6016e7 100644
    models: "./models/manifest.json",
    look: null,
 diff --git a/packages/engine/src/npr/cloth-dent.ts b/packages/engine/src/npr/cloth-dent.ts
-index 83cd362d5..87d9a98d4 100644
+index 83cd362d5..ab4602fb2 100644
 --- a/packages/engine/src/npr/cloth-dent.ts
 +++ b/packages/engine/src/npr/cloth-dent.ts
 @@ -1,13 +1,13 @@
@@ -96,31 +96,35 @@ index 83cd362d5..87d9a98d4 100644
   * matrices hold points instead of a turn.
   */
  
-@@ -19,12 +19,20 @@ const SOFT = 0.04;
+@@ -19,14 +19,21 @@ const SOFT = 0.04;
   * ... and beside a dent over so much (m), each metre off it so much less deep: down to the hem of a skirt the cloth hangs
   * from where the hand has it, and a hand on its way there has some frames to press it in.
   */
 -const BESIDE = 0.16;
-+const BESIDE = 0.24;
- const SLOPE = 0.25;
-+/** Off the arm by the second (m) it gives way no more than by the first: a skirt's hem goes in a little, in no sharp corner. */
-+const HEM = [0.025, 0.075] as const;
+-const SLOPE = 0.25;
++const BESIDE = 0.3;
++const SLOPE = 0.1;
++/** Off the arm by the second (m) it gives way no more than by the first: a skirt's hem goes in with the cloth over it, but less, or it stood out in a sharp corner. */
++const HEM = [0.045, 0.075] as const;
  /** Of the light on a cloth's edge a dent has so much less: pressed in, its sides turn to the eye with the normals of an edge. */
  const EDGE_LESS = 0.7;
 -/** The dent (m) that has it all. */
 -const EDGE_FROM = 0.01;
+-/** An arm this far through the cloth and further is less and less beside it, and at last on the body's other side (m); a skirt's hem stands out over 10 cm past the hand. */
+-const REACH = [0.11, 0.18] as const;
 +/** It goes as the arm comes this near (m) and is gone where it is so far in: within a frame it flashed. */
 +const EDGE = [-0.06, 0.01] as const;
 +/**
 + * A chest turned by the gait's clip has its back or its side broad to the eye at a flat angle, and the light on edges lay
-+ * on it in a patch 10 cm wide: past the narrow edge itself (1 less the cosine to the eye) there is so much less of it.
++ * on it in a patch 10 cm wide: there is so much less of it.
 + */
-+const BROAD_LESS = 0.5;
-+const NARROW = [0.8, 0.86] as const;
- /** An arm this far through the cloth and further is less and less beside it, and at last on the body's other side (m); a skirt's hem stands out over 10 cm past the hand. */
- const REACH = [0.11, 0.18] as const;
++const TURNED_LESS = 0.5;
++/** An arm this far through the cloth and further is less and less beside it, and at last on the body's other side (m); a skirt's hem stands out some 15 cm past the hand. */
++const REACH = [0.16, 0.24] as const;
  /** The layer under, next to the skin, goes this much further, so that two pressed layers do not meet (m); `MOST_ROOM`: the most a layer over it gives way. */
-@@ -36,7 +44,7 @@ const f = (v: number): string => v.toFixed(4);
+ const UNDER = 0.004;
+ export const MOST_ROOM = 0.07;
+@@ -36,7 +43,7 @@ const f = (v: number): string => v.toFixed(4);
  const VARYING = `
  #if NUM_BONE_INFLUENCERS>0
  #ifndef BAKED_VERTEX_ANIMATION_TEXTURE
@@ -129,7 +133,7 @@ index 83cd362d5..87d9a98d4 100644
  #define DENTED
  #endif
  #endif
-@@ -51,27 +59,31 @@ mat4 dentRows(int i) {
+@@ -51,27 +58,31 @@ mat4 dentRows(int i) {
    return mBones[BonesPerMesh - 3 + i];
  #endif
  }
@@ -167,7 +171,7 @@ index 83cd362d5..87d9a98d4 100644
    return inward * d;
  }
  #endif
-@@ -79,7 +91,7 @@ vec3 dentOf(vec3 p, float room) {
+@@ -79,7 +90,7 @@ vec3 dentOf(vec3 p, float room) {
  
  const LAST = "finalWorld=finalWorld*influence;";
  const VERTEX = `
@@ -176,7 +180,7 @@ index 83cd362d5..87d9a98d4 100644
  if (influence[3][3] > ${f(DENT_FLAG - 0.5)}) {
    float dentRoom = (influence[3][3] - ${f(DENT_FLAG)}) / ${f(DENT_SCALE)};
    influence /= influence[3][3];
-@@ -87,25 +99,32 @@ if (influence[3][3] > ${f(DENT_FLAG - 0.5)}) {
+@@ -87,25 +98,32 @@ if (influence[3][3] > ${f(DENT_FLAG - 0.5)}) {
  }
  ${LAST}`;
  
@@ -192,8 +196,8 @@ index 83cd362d5..87d9a98d4 100644
      .replace("precision highp float;", `precision highp float;${VARYING}`)
 -    .replace(EDGE, `* rimStrength * dentEdge *`)
 -    .replace("void main(void) {", `void main(void) {\n  float dentEdge = 1.0;\n#ifdef DENTED\n  dentEdge -= ${f(EDGE_LESS)} * vDent;\n#endif`);
-+    .replace(RIM, `* rimStrength * dentEdge(fres) *`)
-+    .replace("void main(void) {", `float dentEdge(float fres) {\n#ifdef DENTED\n  return 1.0 - max(${f(EDGE_LESS)} * vDent.x, ${f(BROAD_LESS)} * vDent.y * (1.0 - smoothstep(${f(NARROW[0])}, ${f(NARROW[1])}, fres)));\n#else\n  return 1.0;\n#endif\n}\nvoid main(void) {`);
++    .replace(RIM, `* rimStrength * dentEdge() *`)
++    .replace("void main(void) {", `float dentEdge() {\n#ifdef DENTED\n  return 1.0 - max(${f(EDGE_LESS)} * vDent.x, ${f(TURNED_LESS)} * vDent.y);\n#else\n  return 1.0;\n#endif\n}\nvoid main(void) {`);
  };
  
 -let gives = false;
@@ -354,7 +358,7 @@ index 9e6686b7b..000000000
 -/** The trial a figure of the file takes part in. */
 -export const bodyTrialOf = (url: string): BodyTrial | null => (FILES.test(url) ? trial : null);
 diff --git a/packages/engine/src/renderer/character-models.ts b/packages/engine/src/renderer/character-models.ts
-index 01675bc1f..27abce6ff 100644
+index 01675bc1f..fee19db3a 100644
 --- a/packages/engine/src/renderer/character-models.ts
 +++ b/packages/engine/src/renderer/character-models.ts
 @@ -1,6 +1,5 @@
@@ -422,7 +426,7 @@ index 01675bc1f..27abce6ff 100644
      rig.hips = retarget.hipHeight;
      rig.headY = retarget.headHeight;
 -    if (trial) fitUpper(rig, model.meshes, retarget, trial === "ugin");
-+    if (bare) fitUpper(rig, { bare, meshes: model.meshes, retarget, look: at.wearing.look.figure, skirt: worn.skirt });
++    if (bare) fitUpper(rig, { bare, meshes: model.meshes, retarget, look: at.wearing.look, skirt: worn.skirt });
      // It stands on the model's boots (G-2061), at the size and the build the look gave it.
      wearSoles(rig, retarget.soles(model.soles));
      this.builtArms.set(rig, rig.armsOut);
@@ -449,7 +453,7 @@ index 9381c25bf..c2ed15d4a 100644
  
    has(id: EntityId): boolean {
 diff --git a/packages/engine/src/renderer/clips/upper-clips.ts b/packages/engine/src/renderer/clips/upper-clips.ts
-index c383491f1..90b9a19a2 100644
+index c383491f1..858365599 100644
 --- a/packages/engine/src/renderer/clips/upper-clips.ts
 +++ b/packages/engine/src/renderer/clips/upper-clips.ts
 @@ -12,7 +12,7 @@ import { smooth } from "../character-poses";
@@ -461,8 +465,12 @@ index c383491f1..90b9a19a2 100644
   * the arms and the torso fitted to each other, so they are taken together and as they are. The chest leans and turns
   * over the hips (`rig.chest`, `spine-bend.ts`), the arms swing in its frame, held out by the figure's own one turn for
   * the walk and one for the run (`upper-fit.ts`). The legs, a gun or a load in the hands, a limp and a crouch are as ever.
-@@ -32,6 +32,8 @@ const UPPERS = new Map<LegClip, BodyClip>([
+@@ -30,8 +30,12 @@ const UPPERS = new Map<LegClip, BodyClip>([
+   [LEG_CLIPS.runM, BODY_CLIPS.runMUpper],
+ ]);
  
++/** An arm with a walking stick swings so much of the clip's way: any further and the stick hung over the ground. */
++const LEANT = 0.4;
  /** How fast the torso and the arms go over into the clips, out of them and from the walk to the run (per second): the speed is there within a frame. */
  const EASE = 4;
 +/** ... and the chest leans from the walk into the run so fast: with the sprint's lean of the body on top, the head went on by 5 cm in a frame. */
@@ -470,7 +478,7 @@ index c383491f1..90b9a19a2 100644
  /** Past the run clip's pace the procedural body leans on into the sprint; so much of its lean the clip's own takes back. */
  const SPRINT_LEAN = 0.5;
  /**
-@@ -39,8 +41,10 @@ const SPRINT_LEAN = 0.5;
+@@ -39,8 +43,10 @@ const SPRINT_LEAN = 0.5;
   * chest leans so much further on in the run, less what she stoops anyway (radians).
   */
  const RUN_ON = (10 * Math.PI) / 180;
@@ -483,7 +491,7 @@ index c383491f1..90b9a19a2 100644
  
  /** The chest in the body's frame and the arms' directions in the chest's, as `BodyClip.arms`. */
  export interface Upper {
-@@ -70,6 +74,8 @@ export const sampleUpper = (mix: readonly (readonly [LegClip, number])[], phase:
+@@ -70,6 +76,8 @@ export const sampleUpper = (mix: readonly (readonly [LegClip, number])[], phase:
  interface State {
    w: number;
    run: number;
@@ -492,7 +500,7 @@ index c383491f1..90b9a19a2 100644
  }
  const states = new WeakMap<CharacterRig, State>();
  /** How far the figure's torso and free arms are the gait's clip's, 0..1. */
-@@ -91,16 +97,18 @@ export const poseUpper = (rig: CharacterRig, speed: number, moving: number, dt:
+@@ -91,17 +99,19 @@ export const poseUpper = (rig: CharacterRig, speed: number, moving: number, dt:
    const { upper, chest } = rig;
    if (!upper || !chest) return;
    let s = states.get(rig);
@@ -515,7 +523,9 @@ index c383491f1..90b9a19a2 100644
 +  Quaternion.SlerpToRef(Quaternion.Identity(), lean.multiply(torso.chest), w, chest.rotationQuaternion!);
    if (w <= 0 || f.share <= 0 || rig.dying !== null) return;
    const out = upper.out.walk + (upper.out.run - upper.out.walk) * s.run;
-   for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, w);
+-  for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, w);
++  for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, side === 1 && upper.cane ? w * LEANT : w);
+ };
 diff --git a/packages/engine/src/renderer/cloth-room.ts b/packages/engine/src/renderer/cloth-room.ts
 index cb29f3428..6738befcb 100644
 --- a/packages/engine/src/renderer/cloth-room.ts
@@ -766,15 +776,14 @@ index 34e3ee2b3..58fd93e4a 100644
      undo: () => {
        for (const [mesh, material] of own) mesh.material = material;
 diff --git a/packages/engine/src/renderer/upper-fit.ts b/packages/engine/src/renderer/upper-fit.ts
-index a613a0f29..a61c1b1c0 100644
+index a613a0f29..d93c44de2 100644
 --- a/packages/engine/src/renderer/upper-fit.ts
 +++ b/packages/engine/src/renderer/upper-fit.ts
-@@ -9,13 +9,15 @@ import { armTurns, rotationOf } from "./clips/pose-lay";
- import { leanOf, sampleUpper, upperShown } from "./clips/upper-clips";
+@@ -10,12 +10,14 @@ import { leanOf, sampleUpper, upperShown } from "./clips/upper-clips";
  import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
  import { type HumanoidRetarget, armBoneOf, isHeadBone } from "./model-rig";
-+import type { Figure } from "./model-figure";
  import { toonSourceOf } from "./model-library";
++import type { ModelVariant } from "./model-variant";
  import { hideSkinUnder } from "./skin-under";
 -import { DentRows, foreThick, readClothRoom } from "./cloth-room";
 +import { SkirtCloth } from "./skirt-cloth";
@@ -870,7 +879,7 @@ index a613a0f29..a61c1b1c0 100644
      for (const side of [0, 1] as const) {
        const t = armTurns(f.arms, side * 9);
        const heldOut = (): Quaternion => Quaternion.RotationAxis(Vector3.Forward(), outBy(side, out)).multiply(t.upper);
-@@ -130,21 +137,58 @@ export const giveChest = (rig: CharacterRig): void => {
+@@ -130,21 +137,59 @@ export const giveChest = (rig: CharacterRig): void => {
    rig.chest.rotationQuaternion = Quaternion.Identity();
  };
  
@@ -919,7 +928,7 @@ index a613a0f29..a61c1b1c0 100644
 +  readonly bare: BareFigure;
 +  readonly meshes: readonly AbstractMesh[];
 +  readonly retarget: HumanoidRetarget;
-+  readonly look: Figure;
++  readonly look: ModelVariant;
 +  /** The long skirt of the look (`buildSkirt`). */
 +  readonly skirt: Mesh | null;
 +}
@@ -930,19 +939,20 @@ index a613a0f29..a61c1b1c0 100644
 +  if (!spine || !rig.reach) return;
 +  const size = bare.room.arm.upper / rig.reach.upper;
 +  const { down, ahead } = retarget.shouldersMoved();
-+  const body: Body = { bare: bare.room, spine, look: { stoop: look.stoop, build: look.build, down: down * size, ahead: ahead * size } };
++  const body: Body = { bare: bare.room, spine, look: { stoop: look.figure.stoop, build: look.figure.build, down: down * size, ahead: ahead * size } };
 +  const skeletons = clothSkeletons(meshes);
 +  const middle = skeletons[0] ? middleOf(skeletons[0]) : ([0, 0] as const);
-+  const over = { skin: bare.skin, middle, size, toModel: (q: Vector3, out: Vector3) => retarget.toModel(q, out) };
++  const over = { skin: bare.skin, middle, size, hips: (rig.hips ?? rig.legL.position.y) * size, toModel: (q: Vector3, out: Vector3) => retarget.toModel(q, out) };
 +  rig.upper = {
 +    ...body,
++    cane: look.accessories.some((a) => a.id === "cane"),
 +    out: { walk: fitOf(rig, body, 0), run: Math.max(fitOf(rig, body, JOG), fitOf(rig, body, 1)) },
 +    cloth: { rows: new DentRows(skeletons, middle), skirt: skirt ? new SkirtCloth(rig.root.getScene(), skirt, over) : null, fore: bare.fore },
 +  };
  };
  
  /** What the hands were kept from: how far each arm is turned out more than its one turn (radians), and how far the hand is off the body (m). */
-@@ -162,7 +206,7 @@ export const keepOffBody = (rig: CharacterRig, dt: number): void => {
+@@ -162,7 +207,7 @@ export const keepOffBody = (rig: CharacterRig, dt: number): void => {
    if (!fit || !chest || w <= 0 || !rig.reach || rig.dying !== null) return;
    let kept = states.get(rig);
    if (!kept) states.set(rig, (kept = { turn: [0, 0], gap: [0, 0] }));
@@ -951,7 +961,7 @@ index a613a0f29..a61c1b1c0 100644
    for (const side of [0, 1] as const) {
      const [arm, low, end] = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
      const own = rotationOf(arm).clone();
-@@ -177,25 +221,52 @@ export const keepOffBody = (rig: CharacterRig, dt: number): void => {
+@@ -177,25 +222,52 @@ export const keepOffBody = (rig: CharacterRig, dt: number): void => {
    }
  };
  
@@ -1019,7 +1029,7 @@ index a613a0f29..a61c1b1c0 100644
 +  cloth.skirt?.set(arm(own, 1 / size), w, turned);
  };
 diff --git a/packages/engine/src/renderer/upper-rig.ts b/packages/engine/src/renderer/upper-rig.ts
-index 8642399bc..8df9e817e 100644
+index 8642399bc..2b9ead104 100644
 --- a/packages/engine/src/renderer/upper-rig.ts
 +++ b/packages/engine/src/renderer/upper-rig.ts
 @@ -8,7 +8,12 @@ export interface DentArm {
@@ -1036,7 +1046,7 @@ index 8642399bc..8df9e817e 100644
  export interface UpperFit {
    /** How much further out from the body than in the clip the arms are held (radians). */
    readonly out: { readonly walk: number; readonly run: number };
-@@ -16,11 +21,13 @@ export interface UpperFit {
+@@ -16,11 +21,15 @@ export interface UpperFit {
    readonly bare: BodyRoom;
    /** Its back (`SpineBend`): where a point of the chest goes with the chest turned. */
    readonly spine: { carry(point: Vector3, chest: Quaternion, out: Vector3): Vector3 };
@@ -1044,6 +1054,8 @@ index 8642399bc..8df9e817e 100644
 -  readonly cloth?: { readonly rows: { set(arms: readonly [DentArm, DentArm], strength: number): void }; readonly fore: number };
 +  /** What the look made of the body: a bent back (radians), its width, and where the back took the shoulders (the file's metres, down and ahead). */
 +  readonly look: { readonly stoop: number; readonly build: number; readonly down: number; readonly ahead: number };
++  /** A walking stick is in the right hand. */
++  readonly cane: boolean;
 +  /** The clothes that give way to the arms, a long skirt over them, and how thick the forearm is. */
 +  readonly cloth: { readonly rows: GivingCloth; readonly skirt: GivingCloth | null; readonly fore: number };
  }
