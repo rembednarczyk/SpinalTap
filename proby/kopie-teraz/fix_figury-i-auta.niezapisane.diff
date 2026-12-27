@@ -186,12 +186,12 @@ index dd320b6fe..9e12d4105 100644
  
  /**
 diff --git a/packages/engine/src/renderer/pose-room.ts b/packages/engine/src/renderer/pose-room.ts
-index 30ec05ed7..91b6f831e 100644
+index 30ec05ed7..0d7818a0d 100644
 --- a/packages/engine/src/renderer/pose-room.ts
 +++ b/packages/engine/src/renderer/pose-room.ts
-@@ -1,16 +1,83 @@
+@@ -1,16 +1,87 @@
 -import { type AbstractMesh, Vector3 } from "../babylon";
-+import { type AbstractMesh, type Skeleton, Vector3, VertexBuffer } from "../babylon";
++import { type AbstractMesh, type Bone, type Skeleton, Vector3, VertexBuffer } from "../babylon";
 +import { isHeadBone, limbRoot } from "./model-rig";
  
  /**
@@ -210,7 +210,8 @@ index 30ec05ed7..91b6f831e 100644
 +  legs: { easy: new Vector3(0.05, 0.1, 0.7), wide: new Vector3(0.45, 0.45, 1.15) },
 +  arms: { easy: new Vector3(0.05, 0.1, 0.5), wide: new Vector3(0.45, 0.45, 1.15) },
 +  trunk: { easy: new Vector3(0.05, 0.05, 0.05), wide: new Vector3(0.45, 0.45, 1.15) },
-+  head: { easy: new Vector3(0.1, 0.07, 0.18), wide: new Vector3(0.25, 0.2, 0.35) },
++  head: { easy: new Vector3(0.03, 0.06, 0.08), wide: new Vector3(0.25, 0.2, 0.35) },
++  hair: { easy: new Vector3(0.1, 0.07, 0.18), wide: new Vector3(0.25, 0.2, 0.35) },
 +  parts: { easy: new Vector3(0.1, 0.1, 0.7), wide: new Vector3(2.9, 2.9, 2.9) },
 +} as const;
 +export type RoomOf = keyof typeof ROOM;
@@ -222,21 +223,24 @@ index 30ec05ed7..91b6f831e 100644
 +  [VertexBuffer.MatricesIndicesExtraKind, VertexBuffer.MatricesWeightsExtraKind],
 +] as const;
 +
-+/** What of the figure a mesh is of: of the legs if they carry any vertex of it, else of the arms, of the head if it carries all. */
++/** What carries a bone: the first limb, lock of hair or head on its way up to the hips. */
++const carrierOf = (bone: Bone): RoomOf => {
++  for (let at: Bone | null = bone; at; at = at.getParent()) {
++    const part = limbRoot(at.name) ?? (/hair/i.test(at.name) ? "hair" : isHeadBone(at.name) ? "head" : null);
++    if (part) return part;
++  }
++  return "trunk";
++};
++
++/** What of the figure a mesh is of: of the legs if they carry any vertex of it, else of the arms, of the head or its hair if nothing else does. */
 +export const roomOf = (mesh: AbstractMesh): RoomOf => {
-+  const of = mesh.skeleton!.bones.map((b): RoomOf => {
-+    for (let at: typeof b | null = b; at; at = at.getParent()) {
-+      const limb = limbRoot(at.name) ?? (isHeadBone(at.name) ? "head" : null);
-+      if (limb) return limb;
-+    }
-+    return "trunk";
-+  });
++  const of = mesh.skeleton!.bones.map(carrierOf);
 +  const by = new Set<RoomOf | undefined>();
 +  for (const [joints, weights] of BY_BONES) {
 +    const at = mesh.getVerticesData(joints);
 +    mesh.getVerticesData(weights)?.forEach((w, i) => w > 0 && by.add(of[at?.[i] ?? 0]));
 +  }
-+  return by.has("legs") ? "legs" : by.has("arms") ? "arms" : by.has("head") && by.size === 1 ? "head" : "trunk";
++  return (["legs", "arms", "trunk", "hair"] as const).find((part) => by.has(part)) ?? "head";
 +};
 +
 +/** The meshes hung on a skeleton that have room, and whether it is the easy one now. */
@@ -255,7 +259,7 @@ index 30ec05ed7..91b6f831e 100644
    const { minimum, maximum } = mesh.getBoundingInfo();
 -  mesh.buildBoundingInfo(minimum.subtract(ROOM[of]), maximum.add(ROOM[of]), mesh.worldMatrixFromCache);
 +  mesh.buildBoundingInfo(minimum.subtract(by), maximum.add(by), mesh.worldMatrixFromCache);
-+};
+ };
 +
 +/** Widens the box of a skinned mesh, as it is at rest, by what its figure's poses take. Once, as it is made: nothing measures it again. */
 +export const roomToMove = (mesh: AbstractMesh, of: RoomOf = roomOf(mesh)): void => {
@@ -268,7 +272,7 @@ index 30ec05ed7..91b6f831e 100644
 +export const roomAsOf = (copy: AbstractMesh, from: AbstractMesh): void => {
 +  const of = from.skeleton && hung.get(from.skeleton)?.meshes.get(from);
 +  if (of && copy.skeleton) hungOn(copy.skeleton).meshes.set(copy, of);
- };
++};
 +
 +/** Gives the meshes on a figure's skeleton the easy room or the wide one; nothing to do as long as it is the one they have. */
 +export const setRoom = (skeleton: Skeleton, easy: boolean): void => {

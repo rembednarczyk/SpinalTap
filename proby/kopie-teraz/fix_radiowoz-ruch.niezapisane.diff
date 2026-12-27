@@ -1,0 +1,105 @@
+diff --git a/packages/sim/src/systems/police-unit-body.ts b/packages/sim/src/systems/police-unit-body.ts
+index 00d589af9..43a9af3d5 100644
+--- a/packages/sim/src/systems/police-unit-body.ts
++++ b/packages/sim/src/systems/police-unit-body.ts
+@@ -2,7 +2,8 @@ import { type EntityId, bodySpec } from "@seki/core";
+ import type { Entity } from "../world/components";
+ import type { SimContext } from "../world/context";
+ import { driveHeightAt } from "../world/drive-surface";
+-import { BRAKE, type Obstacle, SIDE_ROOM, STOP_GAP, gapAhead, meets, poseOn } from "../world/police-driver";
++import { BEND_STEP, BRAKE, type Obstacle, SIDE_ROOM, STOP_GAP, bendSpeed, gapAhead, meets, poseOn } from "../world/police-driver";
++import { tessenHunts } from "../world/police-chase";
+ import { PATROL_RADIUS } from "../world/police-patrol";
+ import { deserted } from "../world/police-seats";
+ import type { PoliceStage, PoliceUnit } from "../world/police-unit";
+@@ -54,7 +55,8 @@ const carOn = (ctx: SimContext, u: PoliceUnit, speed: number): CarState => {
+ const COMING_UP = [0, 0.5, 1] as const;
+ 
+ /**
+- * The speed it comes on the board at (m/s), `speed` at most: what it can stop from behind the traffic on its way. Null
++ * The speed it comes on the board at (m/s), `speed` at most: what it can stop from behind the traffic on its way, and
++ * take the bends ahead at: at its siren's pace just short of Grafa's corner it ran 16 m wide of it, into those waiting there (11 kJ). Null
+  * where one of the traffic's stands in its place or is about to drive into it (G-1803): it came on in one, up to 42 kJ.
+  */
+ const comesOnAt = (ctx: SimContext, u: PoliceUnit, speed: number): number | null => {
+@@ -65,7 +67,7 @@ const comesOnAt = (ctx: SimContext, u: PoliceUnit, speed: number): number | null
+   });
+   const gap = gapAhead(car, u.path, u.along, traffic);
+   if (gap <= 0) return null;
+-  const at = Math.min(speed, Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
++  const at = Math.min(speed, bendSpeed(u.path, u.along, speed, BEND_STEP, true), Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
+   const half = bodySpec(car.model).half;
+   const here = poseOn(u.path, u.along);
+   for (const t of COMING_UP)
+@@ -76,9 +78,9 @@ const comesOnAt = (ctx: SimContext, u: PoliceUnit, speed: number): number | null
+   return at;
+ };
+ 
+-/** Its body on the board at `speed` at most, where the traffic leaves it room (`comesOnAt`); else none yet, and it is on along its way without. */
++/** Its body on the board at `speed` at most, where the traffic leaves it room (`comesOnAt`); else none yet, and it is on along its way without. On Tessen's hunt at `speed`, as ever. */
+ export const comeOn = (ctx: SimContext, u: PoliceUnit, speed: number): void => {
+-  const at = comesOnAt(ctx, u, speed);
++  const at = tessenHunts(ctx.state.domain.heat) ? speed : comesOnAt(ctx, u, speed);
+   if (at !== null) embody(ctx, u, at);
+ };
+ 
+diff --git a/packages/sim/src/systems/traffic-siren.ts b/packages/sim/src/systems/traffic-siren.ts
+index 2807ae615..8b0a33d01 100644
+--- a/packages/sim/src/systems/traffic-siren.ts
++++ b/packages/sim/src/systems/traffic-siren.ts
+@@ -4,6 +4,7 @@ import { inBuilding } from "../content/lublin/places";
+ import type { TrafficRoute } from "../content/traffic";
+ import type { SimContext } from "../world/context";
+ import type { Entity } from "../world/components";
++import { tessenHunts } from "../world/police-chase";
+ import { poseOn } from "../world/police-driver";
+ import { sirenOn } from "../world/police-siren";
+ import type { PoliceUnit } from "../world/police-unit";
+@@ -49,6 +50,7 @@ const CROSS_NEAR = 70;
+ /**
+  * A car on a call that has stood on its way this long (s) crosses nobody's way: the traffic goes on over the crossing (G-2143).
+  * Else one that stopped for it with its nose on the car's way, or held those the car waits behind, stood with it for good.
++ * On Tessen's hunt it waits on as ever.
+  */
+ const STOOD = 3;
+ /** Margin a vehicle stopping for the car keeps beside its body (m), the gap it stops short with, and its braking (m/s²): the traffic's (rules of the game, `traffic-yield.ts`). */
+@@ -123,7 +125,6 @@ const sirenWay = (u: PoliceUnit, back: number): Way => {
+ const crossingAhead = (cars: readonly SirenCar[], lane: TrafficRoute, s: number, at: Pose, half: Half): number => {
+   let most = Infinity;
+   for (const { u, car, half: own } of cars) {
+-    if (u.stuck > STOOD) continue;
+     if (Math.abs(car.position.x - at.x) > CROSS_NEAR || Math.abs(car.position.z - at.z) > CROSS_NEAR) continue;
+     const reach = own.x + half.w + CROSS_MARGIN;
+     const { way, box } = sirenWay(u, own.z);
+@@ -156,7 +157,8 @@ export const giveWayToSirens = (ctx: SimContext, lane: TrafficRoute, s: number,
+     const aside = roomRight(lane, s, half, most);
+     return { aside, cap: aside >= wide + half.w + ROOM ? CRAWL : Infinity };
+   }
+-  const gap = crossingAhead(cars, lane, s, pose, half);
++  const crossing = tessenHunts(ctx.state.domain.heat) ? cars : cars.filter(({ u }) => u.stuck <= STOOD);
++  const gap = crossingAhead(crossing, lane, s, pose, half);
+   if (gap === Infinity) return null;
+   return { aside: 0, cap: gap <= STOP_GAP ? 0 : Math.sqrt(2 * BRAKE * (gap - STOP_GAP)) };
+ };
+diff --git a/packages/sim/src/world/police-driver.ts b/packages/sim/src/world/police-driver.ts
+index 5058caedc..987632b7a 100644
+--- a/packages/sim/src/world/police-driver.ts
++++ b/packages/sim/src/world/police-driver.ts
+@@ -31,7 +31,7 @@ export const PLACE_SHORT = 0.5;
+ /** The look-ahead of the pursuit: its least, its growth with the speed (s) and its most (m). */
+ const LOOK = { least: 6, per: 0.6, most: 16 } as const;
+ /** The bends ahead are read every this many metres. */
+-const BEND_STEP = 3;
++export const BEND_STEP = 3;
+ /**
+  * On Tessen's hunt after her car, farther from her than its crew sees (stage 6c), a bend's turn is read over this chord
+  * (m), the look-ahead its pursuit steers by at about 10 m/s (`LOOK`): the arc it drives through a corner of the lane's
+@@ -203,7 +203,7 @@ const turnSpeed = (curve: number): number => {
+ };
+ 
+ /** The fastest it may drive now and still take the bends ahead, each read over `chord`, at `LATERAL` and stop at the way's end. */
+-const bendSpeed = (path: LanePath, along: number, v: number, chord: number, call: boolean): number => {
++export const bendSpeed = (path: LanePath, along: number, v: number, chord: number, call: boolean): number => {
+   let most = Math.sqrt(2 * BRAKE * Math.max(0, path.length - along - PLACE_SHORT));
+   const reach = Math.min(path.length - along, 10 + (v * v) / (2 * BRAKE));
+   for (let d = BEND_STEP; d <= reach; d += BEND_STEP) {

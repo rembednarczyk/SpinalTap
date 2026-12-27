@@ -11,7 +11,8 @@ vi.mock("../src/renderer/pose-room", async (orig) => {
   return { ...a, roomToMove: (m: any, of = a.roomOf(m)) => void H.kinds.set(m, of), roomAsOf: (c: any, f: any) => { const k = H.kinds.get(f); if (k) H.kinds.set(c, k); }, setRoom: (s: any, e: boolean) => void H.easy.set(s, e) };
 });
 let scene: ReturnType<typeof armScene>;
-beforeAll(async () => { await loadGltfPlugin(); scene = armScene(); await scene.warm(); }, 60000);
+const NAGA = !!process.env.NAGA;
+beforeAll(async () => { await loadGltfPlugin(); scene = armScene(); if (NAGA) scene.stage.views.setCharacterModels({}); if (!NAGA) await scene.warm(); }, 60000);
 const kits = new WeakMap<object, any>();
 const reach = (m: AbstractMesh, step: number): number[] => {
   let k = kits.get(m);
@@ -54,9 +55,14 @@ const PLAY: Record<string, { first?: Doing; begin?: (d: any) => void; doing: Doi
   ...Object.fromEntries(ACTIVITY_IDS.map((a) => [`act-${a}`, { doing: { activity: a as ActivityId }, frames: 60 }])),
 };
 
+const bare = async (cast: string): Promise<any> => {
+  const { views } = scene.stage; views.despawn(1 as never, false); scene.stage.acts.forget(1 as never);
+  views.spawn(1 as never, (cast === "seki" ? { kind: "heroine" } : cast === "ganger" ? { kind: "enemy" } : cast === "corpo" ? { kind: "enemy", preset: "corpo" } : { kind: "npc", preset: cast }) as any, { position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, speed: 0 });
+  return { id: 1, rig: views.rigOf(1 as never)! };
+};
 const WEAPONS = { primary: null, secondary: null, melee: null, active: "secondary" };
 it.each((process.env.WHO ?? "seki,mei,hina,hana,ume,tetsu,kaito,kurosawa,sabu,setsuko,oyaji").split(","))("%s", async (cast) => {
-  const d = await scene.dressed(cast!, Number(process.env.SEED ?? 1));
+  const d = NAGA ? await bare(cast!) : await scene.dressed(cast!, Number(process.env.SEED ?? 1));
   if (process.env.LOOK) { scene.stage.views.setAppearance(d.id, { weapons: WEAPONS, garments: {}, implants: [], ...JSON.parse(process.env.LOOK) } as any); for (let i = 0; i < 300; i++) await new Promise((r) => setTimeout(r, 1)); }
   const worst = new Map<string, { v: number[]; at: string[] }>();
   const free = new Set<string>();
@@ -71,7 +77,7 @@ it.each((process.env.WHO ?? "seki,mei,hina,hana,ume,tetsu,kaito,kurosawa,sabu,se
       if (i % 4) continue;
       const deep = (n: any): void => { n.computeWorldMatrix(true); for (const c of n.getChildren(undefined, true)) deep(c); }; deep(d.rig.root);
       const own = d.rig.root.getChildMeshes(false).filter((m) => H.kinds.get(m) === "parts");
-      const drawn = [...scene.look(d).meshes.filter((m) => m.skeleton && m.getTotalVertices() > 0), ...own];
+      const drawn = [...(NAGA ? own : scene.look(d).meshes).filter((m) => m.skeleton && m.getTotalVertices() > 0)];
       for (const n of new Set(drawn.map((m) => m.skeleton!))) n.prepare(true);
       for (const m of drawn) {
         const easy = H.easy.get(m.skeleton!) === true;
@@ -84,7 +90,7 @@ it.each((process.env.WHO ?? "seki,mei,hina,hana,ume,tetsu,kaito,kurosawa,sabu,se
         }
       }
     }
-    if (name === "dead") { scene.leave(d); Object.assign(d, await scene.dressed(cast!, Number(process.env.SEED ?? 1))); }
+    if (name === "dead") { scene.leave(d); Object.assign(d, NAGA ? await bare(cast!) : await scene.dressed(cast!, Number(process.env.SEED ?? 1))); }
   }
   process.stdout.write(`${cast}: easy in ${[...free].join()}\n` + [...worst].sort().map(([k, w]) => `  ${k.padEnd(12)} ${w.v.map((v, i) => `${"-x -y -z +x +y +z".split(" ")[i]} ${v.toFixed(2)} ${w.at[i]}`).join(" | ")}`).join("\n") + "\n");
   scene.leave(d);
