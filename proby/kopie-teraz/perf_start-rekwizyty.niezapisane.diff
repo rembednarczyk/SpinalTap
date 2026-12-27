@@ -1,0 +1,13 @@
+diff --git a/packages/engine/src/renderer/garment-wear.ts b/packages/engine/src/renderer/garment-wear.ts
+index 934de7a56..e732bccb7 100644
+--- a/packages/engine/src/renderer/garment-wear.ts
++++ b/packages/engine/src/renderer/garment-wear.ts
+@@ -88,7 +88,7 @@ export class GarmentWear {
+   /** A garment is on its way to the character by the first try of its file: a loading screen waits for no other (G-2132). */
+   firstComing(who: object): boolean {
+     const w = this.wearers.get(who);
+-    return w !== undefined && [...w.coming].some((id) => !this.assets.lost(id));
++    return w !== undefined && [...this.wearers.values()].some((o) => [...o.coming].some((id) => !this.assets.lost(id)));
+   }
+ 
+   /** Resolves once every garment on its way has arrived (tests). */

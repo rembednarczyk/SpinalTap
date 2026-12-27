@@ -43,6 +43,8 @@ Pary 1 do 6 mierzono przed ostatnimi poprawkami (dalekie drzewo budowane raz, cz
 | 7 | 3–4 | 21,3 s | 17,7 s | 4,2 s | 1,0 s | 10,7 s | 6,0 s | 4276 MB | 3919 MB |
 | 8 | 7–9 | 31,4 s | 23,1 s | 5,5 s | 1,1 s | 14,0 s | 7,5 s | 4004 MB | 3870 MB |
 
+Dwie dalsze pary na tej samej wersji zrobiła niezależna kontrola (gra pokazana, przed → po): 19,9 → 15,1 s (obciążenie 4,3 i 2,9, więc na korzyść wersji „po”) i 21,1 → 14,9 s (8,8 i 8,6); „Ulice wokół ciebie” 3,4 → 0,9 i 3,6 → 0,7 s.
+
 **Cały start:** w ośmiu parach K1 do K6, 7 i 8 różnica wynosi od −8,3 do +4,4 s, mediana −2,7 s; w dwóch parach start był wolniejszy o ok. 4 s. Pewny jest tylko krótszy etap „Ulice wokół ciebie”: 2,7–4,0 s przed i 0,1–0,4 s po w rundzie 2, a z czekaniem na ubrania 4,2 i 5,5 s przed, 1,0 i 1,1 s po. Różnice najdłuższego zadania i skoku mieszczą się w szumie, w obie strony, i nie są zyskiem.
 
 **Dwie wolniejsze pary.** W K1 gra po „Shaders 100” rysowała jeszcze ok. 5 s klatek rozgrzewających (2451 wywołań zamiast 906). Najpewniej to kurtka założona w trakcie rozgrzewki: ostatni plik przyszedł po 13,2 s, razem z pierwszą klatką rozgrzewającą, a liczba buforów (4727) jest taka jak w przebiegach z kurtką przed pokazaniem gry (bez niej 4673). Nowe materiały nie są wtedy gotowe, a `start-prep.ts` rysuje, dopóki scena nie jest gotowa. Dziennik tego przebiegu nie zapisał nazwy ostatniego pliku, więc to wniosek, nie pomiar wprost. Teraz kurtki są założone przed rozgrzewką i w parach 7 i 8 jest 906 i 918 wywołań. W K6 liczba wywołań była zwykła (918), a dłużej trwało pierwsze rysowanie (5,5 s czekania na SwiftShader); przyczyny w naszym kodzie nie widać.
@@ -76,10 +78,10 @@ To mediany: w dwóch z czterech serii Rynek był po zmianie wolniejszy. W mniej 
 ## Czego nie ma
 - Po pokazaniu gry zostają kawałki naszego kodu ponad 100 ms: pierwsza klatka (0,44 s); dopasowanie ubrań (0,37 s) jest już za ekranem ładowania. Przed zmianą najdłuższy miał 0,74 s. To pojedyncze profile.
 - Za ekranem ładowania zostają zadania ok. 1 s i dłuższe: grunt komórek w pierwszej klatce (1,0 s w parze 4, 1,1 s w parze 6), auta z bliskimi komórkami po plikach rekwizytów (1,6 i 1,2 s) i pierwsze rysowanie (3,7 i 3,1 s). Dwa pierwsze to nasz kod.
-- Telefon i karta graficzna niezmierzone. Wczytanie zapisu mierzyła tylko kontrola w rundzie 2, przed czekaniem na ubrania (dwa razy: 27,4 i 25,1 s przed, 15,4 i 14,2 s po); po ostatniej poprawce zmierzono tylko nową grę.
+- Telefon i karta graficzna niezmierzone. Wczytanie zapisu mierzyła tylko kontrola w rundzie 2, przed czekaniem na ubrania (dwa razy: 27,4 i 25,1 s przed, 15,4 i 14,2 s po); po ostatniej poprawce kontrola wczytała zapis z sześcioma kurtkami (25,0 s, kurtki 5,6 s przed pokazaniem gry), bez pary „przed”.
 
 ## Testy
-`sliced-bake`, `street-props`, `start-city`, `frame-slice`, `detail-tiles`: `pnpm dowod` pada bez zmiany i przechodzi z nią. `start-pace-wiring` sprawdza podpięcie na prawdziwym `BabylonRenderer`: czekanie przed plikami, tempo startu po nich, tempo gry po starcie, zgubiony kit i kit spóźniony. `start-clothes` sprawdza na nim ubrania: gry nie ma, dopóki kurtka albo jej model jest w drodze, jest po nieudanej próbie, także gdy ponowienie trwa; limit 1800 klatek pilnuje `start-prep`. Mutacje `docs/mutacje/start-gry.json` z progami: 58 z 58. `pnpm gates` zielone. Złote hashe, migawki, zapis i budżety bez zmian.
+`sliced-bake`, `street-props`, `start-city`, `frame-slice`, `detail-tiles`: `pnpm dowod` pada bez zmiany i przechodzi z nią. `start-pace-wiring` sprawdza podpięcie na prawdziwym `BabylonRenderer`: czekanie przed plikami, tempo startu po nich, tempo gry po starcie, zgubiony kit i kit spóźniony. `start-clothes` sprawdza na nim ubrania: gry nie ma, dopóki kurtka albo jej model jest w drodze, jest po nieudanej próbie, także gdy ponowienie trwa; limit 1800 klatek pilnuje `start-prep`. Mutacje `docs/mutacje/start-gry.json` z progami: 60 z 60 (58 w jednym przebiegu, dwie dopisane po kontroli sprawdzone osobno). `pnpm gates` zielone. Złote hashe, migawki, zapis i budżety bez zmian.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
