@@ -209,13 +209,16 @@ const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
 /** The figure goes over from the pose it was last shown in to what it does next, as from a cut blow: a man stopped dead from a run. */
 export const easeFromHere = (rig: CharacterRig): void => easeOver(rig, FADE);
 
-/** What the simulation switched since the last frame that the pose may have to go over for. */
-const switched = (rig: CharacterRig, s: CutState, speed: number, low: boolean): boolean => {
-  // A stagger takes free arms out of the idle's or the kneel's at once too, and at its end gives them back (G-2058); a new one starts from upright (G-2074), and one on the way up from behind a cover adds to it.
-  if (rig.stagger > 0 !== s.stagger > 0 || rig.stagger > s.stagger || (rig.stagger > 0 && (low || rig.cover))) return true;
+/** A change of speed (m/s) in a frame that is a stop, a start or another gait, not a slide coming to its end. */
+const GAIT = 1;
+/** What the simulation switched since the last frame that the pose may have to go over for: at once, or a little every frame (one cut goes on through that). */
+const switched = (rig: CharacterRig, s: CutState, speed: number, low: boolean): "now" | "on" | null => {
+  // A stagger takes free arms out of the idle's or the kneel's at once too, and at its end gives them back (G-2058); a new one starts from upright (G-2074).
+  if (rig.stagger > 0 !== s.stagger > 0 || rig.stagger > s.stagger || Math.abs(speed - s.speed) > GAIT) return "now";
   const sw = rig.swing;
-  // Out of a blow the figure comes back no faster than out of anything else (G-2071).
-  return Math.abs(speed - s.speed) > 1e-3 || (sw !== null && sw.elapsed > sw.windup + FOLLOW);
+  // One on the way up from behind a cover adds to it, and out of a blow the figure comes back no faster than out of anything else (G-2071).
+  const goes = Math.abs(speed - s.speed) > 1e-3 || (rig.stagger > 0 && (low || !!rig.cover)) || (sw !== null && sw.elapsed > sw.windup + FOLLOW);
+  return goes ? "on" : null;
 };
 /** Seconds until a blow's pose has all of the figure at the latest, however fast it goes: the last `BLOW` of the windup, or of a short one the last quarter, are the blow's own. */
 const readyIn = ({ windup }: Swing): number => Math.min(READY * windup, Math.max(FADE, windup - BLOW));
@@ -236,21 +239,20 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
   const sw = rig.swing;
   const swung = rig.stagger > 0 && s.swing !== null && !sw;
   const begun = sw !== null && sw !== s.swing;
-  const edge = !swung && !begun && s.asked === null && switched(rig, s, speed, low);
+  const turn = !swung && !begun && s.asked === null ? switched(rig, s, speed, low) : null;
+  const edge = turn !== null;
   const fade = swung || begun || edge ? FADE : s.asked;
   s.asked = null;
-  // Started again on the way to a stand, it goes on from where it is.
-  const off = s.cut?.steps && speed >= STANDS;
-  if (s.seen && fade !== null && (!edge || !s.cut || off || rig.stagger > s.stagger)) {
-    // A short windup is all blow: nothing to go over from, but a figure whose guard was not up yet (it is with the blow).
-    const only = edge || (begun && sw.windup <= BLOW);
+  if (s.seen && fade !== null && (turn !== "on" || !s.cut)) {
+    // A short windup leaves no time to go over in: it does only from a jump, as of a figure whose guard comes up with the blow.
+    const only = edge || (begun && sw.windup <= BLOW + FADE + 1e-6);
     const [own, now] = [poseOf(rig), only ? jointsOf(rig) : []];
     layOver(rig, poseFrom(s.last), 1);
     const shown = jointsOf(rig);
     const hit = low && rig.stagger > 0 !== s.stagger > 0;
     if (!only || hit || now.some((p, i) => Vector3.Distance(p, shown[i]!) > FASTEST * dt)) {
       const pose = poseOf(rig);
-      const stops = edge && speed < STANDS && s.speed > speed && feet > 0.99 && !sw;
+      const stops = edge && speed < STANDS && s.speed > speed && feet > 0.99 && !low && !sw;
       const runs = edge && speed >= STANDS && s.speed >= STANDS && !sw;
       s.cut = { pose, fade: stops ? STOP_FADE : fade, until: begun ? Math.max(readyIn(sw), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : null, t: 0, w: 1, shown };
     }
