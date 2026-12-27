@@ -126,7 +126,7 @@ const draw = (scene: Scene, hair: Mesh, { vertices, indices }: Below): Mesh => {
   mesh.scaling.copyFrom(hair.scaling);
   mesh.material = hair.material;
   mesh.metadata = hair.metadata as unknown;
-  roomToMove(mesh);
+  roomToMove(mesh, "hair");
   // No outline taken over: the game's models draw none, so what the hair has now is the scanner's and goes with it (G-2030).
   mesh.isPickable = false;
   return mesh;

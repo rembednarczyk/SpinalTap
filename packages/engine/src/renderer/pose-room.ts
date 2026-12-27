@@ -6,13 +6,13 @@ import { isHeadBone } from "./model-rig";
  * either side, so the see-through ones are sorted as they were. `easy`: while its figure stands, walks, runs and goes about
  * its day, as nearly all on a street do (measured 0.03, 0.02 and 0.82 m for the body, 0.03, 0.06 and 0.16 for the head, 0.19,
  * 0.08 and 0.27 for hair on its springs). `wide`: in anything else it does (`figure-room.ts`), a kick, a fall or a car's
- * throw, which turns it about its hips (0.40, 0.32 and 1.04 m for the body). `parts` is the figure built of parts, which
+ * throw, which turns it about its hips (0.40, 0.32 and 1.04 m for the body, 0.05, 0.07 and 0.16 for the head). `parts` is the figure built of parts, which
  * stands in while its file is on the way and swings its umbrella, its bag and its gun with it (1.05, 0.82 and 1.22 m, and
  * 2.70, 1.62 and 1.86 at a car).
  */
 const ROOM = {
   body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },
-  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },
+  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.1, 0.12, 0.25) },
   hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },
   parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(2.9, 1.8, 2.05) },
 } as const;

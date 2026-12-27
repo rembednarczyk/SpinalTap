@@ -121,8 +121,8 @@
   {
    "nazwa": "G-2131: zapas head easy x ×0.5",
    "plik": "packages/engine/src/renderer/pose-room.ts",
-   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
-   "zamiana": "  head: { easy: new Vector3(0.025, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.1, 0.12, 0.25) },",
+   "zamiana": "  head: { easy: new Vector3(0.025, 0.08, 0.165), wide: new Vector3(0.1, 0.12, 0.25) },",
    "testy": [
     "packages/engine/test/model-bounds-parts.test.ts"
    ]
@@ -130,8 +130,8 @@
   {
    "nazwa": "G-2131: zapas head easy x ×3",
    "plik": "packages/engine/src/renderer/pose-room.ts",
-   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
-   "zamiana": "  head: { easy: new Vector3(0.15, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.1, 0.12, 0.25) },",
+   "zamiana": "  head: { easy: new Vector3(0.15, 0.08, 0.165), wide: new Vector3(0.1, 0.12, 0.25) },",
    "testy": [
     "packages/engine/test/model-bounds-parts.test.ts"
    ]
@@ -139,8 +139,8 @@
   {
    "nazwa": "G-2131: zapas head easy y ×0.5",
    "plik": "packages/engine/src/renderer/pose-room.ts",
-   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
-   "zamiana": "  head: { easy: new Vector3(0.05, 0.04, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.1, 0.12, 0.25) },",
+   "zamiana": "  head: { easy: new Vector3(0.05, 0.04, 0.165), wide: new Vector3(0.1, 0.12, 0.25) },",
    "testy": [
     "packages/engine/test/model-bounds-parts.test.ts"
    ]
@@ -148,8 +148,8 @@
   {
    "nazwa": "G-2131: zapas head easy y ×3",
    "plik": "packages/engine/src/renderer/pose-room.ts",
-   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
-   "zamiana": "  head: { easy: new Vector3(0.05, 0.24, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.1, 0.12, 0.25) },",
+   "zamiana": "  head: { easy: new Vector3(0.05, 0.24, 0.165), wide: new Vector3(0.1, 0.12, 0.25) },",
    "testy": [
     "packages/engine/test/model-bounds-parts.test.ts"
    ]
@@ -157,8 +157,8 @@
   {
    "nazwa": "G-2131: zapas head easy z ×0.5",
    "plik": "packages/engine/src/renderer/pose-room.ts",
-   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
-   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.0825), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.1, 0.12, 0.25) },",
+   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.0825), wide: new Vector3(0.1, 0.12, 0.25) },",
    "testy": [
     "packages/engine/test/model-bounds-parts.test.ts"
    ]
@@ -166,8 +166,8 @@
   {
    "nazwa": "G-2131: zapas head easy z ×3",
    "plik": "packages/engine/src/renderer/pose-room.ts",
-   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
-   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.495), wide: new Vector3(0.25, 0.2, 0.35) },",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.1, 0.12, 0.25) },",
+   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.495), wide: new Vector3(0.1, 0.12, 0.25) },",
    "testy": [
     "packages/engine/test/model-bounds-parts.test.ts"
    ]
@@ -175,8 +175,8 @@
   {
    "nazwa": "G-2131: zapas head wide x ×0.5",
    "plik": "packages/engine/src/renderer/pose-room.ts",
-   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
-   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.125, 0.2, 0.35) },",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.1, 0.12, 0.25) },",
+   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.05, 0.12, 0.25) },",
    "testy": [
     "packages/engine/test/model-bounds-parts.test.ts"
    ]
@@ -184,8 +184,8 @@
   {
    "nazwa": "G-2131: zapas head wide x ×3",
    "plik": "packages/engine/src/renderer/pose-room.ts",
-   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
-   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.75, 0.2, 0.35) },",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.1, 0.12, 0.25) },",
+   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.3, 0.12, 0.25) },",
    "testy": [
     "packages/engine/test/model-bounds-parts.test.ts"
    ]
@@ -193,8 +193,8 @@
   {
    "nazwa": "G-2131: zapas head wide y ×0.5",
    "plik": "packages/engine/src/renderer/pose-room.ts",
-   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
-   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.1, 0.35) },",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.1, 0.12, 0.25) },",
+   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.1, 0.06, 0.25) },",
    "testy": [
     "packages/engine/test/model-bounds-parts.test.ts"
    ]
@@ -202,8 +202,8 @@
   {
    "nazwa": "G-2131: zapas head wide y ×3",
    "plik": "packages/engine/src/renderer/pose-room.ts",
-   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
-   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.6, 0.35) },",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.1, 0.12, 0.25) },",
+   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.1, 0.36, 0.25) },",
    "testy": [
     "packages/engine/test/model-bounds-parts.test.ts"
    ]
@@ -211,8 +211,8 @@
   {
    "nazwa": "G-2131: zapas head wide z ×0.5",
    "plik": "packages/engine/src/renderer/pose-room.ts",
-   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
-   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.175) },",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.1, 0.12, 0.25) },",
+   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.1, 0.12, 0.125) },",
    "testy": [
     "packages/engine/test/model-bounds-parts.test.ts"
    ]
@@ -220,8 +220,8 @@
   {
    "nazwa": "G-2131: zapas head wide z ×3",
    "plik": "packages/engine/src/renderer/pose-room.ts",
-   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
-   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 1.05) },",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.1, 0.12, 0.25) },",
+   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.1, 0.12, 0.75) },",
    "testy": [
     "packages/engine/test/model-bounds-parts.test.ts"
    ]
@@ -463,17 +463,8 @@
   {
    "nazwa": "G-2131: zapas head easy połowa, na pozach",
    "plik": "packages/engine/src/renderer/pose-room.ts",
-   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
-   "zamiana": "  head: { easy: new Vector3(0.025, 0.04, 0.0825), wide: new Vector3(0.25, 0.2, 0.35) },",
-   "testy": [
-    "packages/engine/test/model-bounds-poses.test.ts"
-   ]
-  },
-  {
-   "nazwa": "G-2131: zapas head wide połowa, na pozach",
-   "plik": "packages/engine/src/renderer/pose-room.ts",
-   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },",
-   "zamiana": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.125, 0.1, 0.175) },",
+   "tekst": "  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.1, 0.12, 0.25) },",
+   "zamiana": "  head: { easy: new Vector3(0.025, 0.04, 0.0825), wide: new Vector3(0.1, 0.12, 0.25) },",
    "testy": [
     "packages/engine/test/model-bounds-poses.test.ts"
    ]
@@ -661,7 +652,7 @@
   {
    "nazwa": "G-2131: hair-under.ts bez zapasu",
    "plik": "packages/engine/src/renderer/hair-under.ts",
-   "tekst": "  roomToMove(mesh);\n",
+   "tekst": "  roomToMove(mesh, \"hair\");\n",
    "zamiana": "",
    "testy": [
     "packages/engine/test/model-bounds-poses.test.ts"
@@ -706,7 +697,7 @@
   {
    "nazwa": "G-2131: włosy pod kaskiem jak ciało",
    "plik": "packages/engine/src/renderer/hair-under.ts",
-   "tekst": "  roomToMove(mesh);\n",
+   "tekst": "  roomToMove(mesh, \"hair\");\n",
    "zamiana": "  roomToMove(mesh, \"body\");\n",
    "testy": [
     "packages/engine/test/model-bounds-poses.test.ts"

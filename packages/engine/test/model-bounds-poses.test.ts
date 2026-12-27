@@ -236,6 +236,12 @@ it.each(CLOTHES)("$cast in $worn, from other files or cut to the figure, keeps w
   if (torso) scene.stage.views.setAppearance(d.id, { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: { torso, head: HELMET }, implants: [] } as never);
   const missing = () => made.filter((end) => !scene.look(d).meshes.some((m) => m.name.endsWith(`-${end}`)));
   await vi.waitFor(() => expect(missing()).toEqual([]), { interval: 5 });
+  // Nor more room than what they hang on needs: standing, the body's leaves 0.1 m over a garment, the head's 0.35 ahead at most.
+  scene.go(d, {}, 6);
+  for (const m of drawnNow(d).filter((x) => made.some((end) => x.name.endsWith(`-${end}`)))) {
+    const over = m.getBoundingInfo().maximum.subtract(posed(m).reduce((a, b) => Vector3.Maximize(a, b)));
+    expect([m.name, over.y < 0.6, !/-(helmet|under)$/.test(m.name) || over.z < 0.6, over]).toEqual([m.name, true, true, over]);
+  }
   const worn: Record<string, Play> = { running: AFOOT.running!, "hit hard by a car": { doing: (i) => more(struckTransform(HARD!, i / 30)), at: [10, 16, 22, 28] } };
   for (const name of ["kicking", "knocked down", "out of a car"]) worn[name] = PLAYS[name]!;
   for (const [name, does] of Object.entries(worn)) {

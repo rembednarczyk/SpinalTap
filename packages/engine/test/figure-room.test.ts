@@ -108,6 +108,16 @@ it("has the wide room with its bare fists up, and with its hands full of a body"
   expect(holder.wide()).toBe(true);
 });
 
+it("takes a hit all but faded for none, one still seen for a hit", () => {
+  const him = ganger(null);
+  him.go(0.5);
+  for (const [flinch, wide] of [[0.008, false], [0.02, true]] as const) {
+    him.rig.flinch = flinch;
+    stepRoom(him.rig, STAND, undefined, DT);
+    expect(him.wide()).toBe(wide);
+  }
+});
+
 it("keeps the wide room for the two seconds the pose takes to ease back, from the last frame of the move", () => {
   const him = ganger(null);
   for (let i = 0; i < 3; i++) {

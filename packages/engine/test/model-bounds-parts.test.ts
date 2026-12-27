@@ -142,7 +142,7 @@ describe("boxSkinnedMeshes", () => {
     const { skeleton, body, face, lock, collar, fringe } = figure(modelScene());
     const meshes = [body, face, lock, collar, fringe];
     boxSkinnedMeshes(meshes);
-    const wide = [[0.45, 0.45, 1.15], [0.25, 0.2, 0.35], [0.25, 0.2, 0.35], [0.45, 0.45, 1.15], [0.25, 0.2, 0.35]];
+    const wide = [[0.45, 0.45, 1.15], [0.1, 0.12, 0.25], [0.25, 0.2, 0.35], [0.45, 0.45, 1.15], [0.25, 0.2, 0.35]];
     const easy = [[0.05, 0.1, 0.85], [0.05, 0.08, 0.165], [0.25, 0.2, 0.35], [0.05, 0.1, 0.85], [0.25, 0.2, 0.35]];
     expect(meshes.map(roomOf)).toEqual(wide);
     for (let i = 0; i < 3; i++) {
@@ -184,7 +184,7 @@ describe("boxSkinnedMeshes", () => {
     const depth = (m: AbstractMesh): number => m.getBoundingInfo().maximum.z - m.getBoundingInfo().minimum.z;
     const was = a!.map(depth);
     for (const skeleton of new Set(a!.map((m) => m.skeleton!))) setRoom(skeleton, true);
-    const less = (m: AbstractMesh): number => (/Face/.test(m.name) ? 0.37 : /Hair/.test(m.name) ? 0 : 0.6);
+    const less = (m: AbstractMesh): number => (/Face/.test(m.name) ? 0.17 : /Hair/.test(m.name) ? 0 : 0.6);
     expect(a!.map((m, i) => [m.name, Math.round((was[i]! - depth(m)) * 1e4) / 1e4])).toEqual(a!.map((m) => [m.name, less(m)]));
     expect(b!.map(depth)).toEqual(was);
   });
