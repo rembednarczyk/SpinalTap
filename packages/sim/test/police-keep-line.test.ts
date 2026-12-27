@@ -64,6 +64,18 @@ describe("what stands beside its way, its car off its line (G-1803)", () => {
     expect(turned(0.1)).toBe(2);
   });
 
+  it("one within 0.15 m beside its body, its nose past it, it drives by at 2 m/s too: at full throttle back to its line it scraped along it", () => {
+    // The other's tail 3 m behind the unit's middle, its nose 1.4 m on: short of the unit's own.
+    expect(most(0, beside(1.12 + 0.13, -3))).toBe(2);
+    expect(most(0, beside(1.12 + 0.17, -3))).toBe(Infinity);
+    // As far back as its tail, 2.3 m behind its middle.
+    expect(most(0, beside(1.2, -2.3 - 4.4 - 0.3))).toBe(2);
+    expect(most(0, beside(1.2, -2.3 - 4.4 - 0.6))).toBe(Infinity);
+    // Turned 0.1 rad to the right its tail is 0.2 m further left than its middle.
+    const turned = (yaw: number): number => besideSpeed(carOn(path, 10, 8, 0, yaw), path, 10, 0, [beside(1.12 + 0.1, -6)]);
+    expect([turned(0), turned(0.1)]).toEqual([2, Infinity]);
+  });
+
   it("slows down to stop short of it, never under the 2 m/s it steers back onto its line at", () => {
     const far = most(0.7, beside(1.2, 8.3));
     expect(far).toBeGreaterThan(3);

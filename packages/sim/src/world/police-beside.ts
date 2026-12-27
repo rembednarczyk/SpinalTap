@@ -29,7 +29,9 @@ export const besideSpeed = (car: CarState, path: LanePath, along: number, aside:
   let gap = Infinity;
   for (const o of obstacles) {
     if (o.yaw === undefined || Math.abs(o.x - car.pos.x) > reach + o.l + 4 || Math.abs(o.z - car.pos.z) > reach + o.l + 4) continue;
-    // From its nose on: one beside its body already it drives out from.
+    // Beside its body already it would touch it on its way back to its line: by it as slowly.
+    for (let d = -half.z; d < half.z; d += 0.5) if (meets(o, offWay(path, along + d, side + turned * d), 0, half.x + TOUCH)) gap = 0;
+    // From its nose on.
     for (let d = half.z; d <= Math.min(reach, half.z + BACK_ON) && d - half.z < gap; d += 0.5) {
       const p = offWay(path, along + d, aside + off * (1 - (d - half.z) / BACK_ON));
       if (SOON.some((t) => meets(o, p, t, half.x + TOUCH))) gap = d - half.z;
