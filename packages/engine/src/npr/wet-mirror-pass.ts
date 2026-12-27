@@ -28,7 +28,7 @@ export class WetMirrorPass {
     const place = ["lens", "toWorld", "wet"];
     const small = new PostProcess("wet-small", "sekiWetSmall", { uniforms: ["texel"], size: 1, camera, samplingMode });
     const trace = new PostProcess("wet-trace", "sekiWetTrace", { uniforms: [...place, "size", "view", "sky"], samplers: ["sceneSampler", "depthSampler", ...(grid ? [NEON_SAMPLER] : [])], size: 0.25, camera, samplingMode });
-    const mix = new PostProcess("wet-mix", "sekiWetMix", { uniforms: place, samplers: ["sceneSampler", "depthSampler"], size: 0.5, camera, samplingMode });
+    const mix = new PostProcess("wet-mix", "sekiWetMix", { uniforms: [...place, "texel"], samplers: ["sceneSampler", "depthSampler", "smallSampler"], size: 0.5, camera, samplingMode });
     type Effect = Parameters<NonNullable<typeof mix.onApply>>[0];
     const shared = (effect: Effect): void => {
       const lens = camera.getProjectionMatrix().m;
@@ -50,6 +50,10 @@ export class WetMirrorPass {
       effect.setFloat4("sky", c(0), c(1), c(2), light);
       if (grid) effect.setTexture(NEON_SAMPLER, materials.neon.grid);
     };
-    mix.onApply = shared;
+    mix.onApply = (effect) => {
+      shared(effect);
+      effect.setTextureFromPostProcess("smallSampler", trace);
+      effect.setFloat2("texel", 1 / engine.getRenderWidth(), 1 / engine.getRenderHeight());
+    };
   }
 }

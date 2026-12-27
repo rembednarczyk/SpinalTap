@@ -53,6 +53,19 @@ export const NEON_FIELD = {
   share: { neon: { street: 2.2, air: 1.8, tell: 3 }, own: { street: 1.02, air: 0.7, tell: 100 }, venue: { street: 3.2, air: 1.4, tell: 1 }, shop: { street: 0.2, air: 1, tell: 1 }, lamp: { street: 0.2, air: 0.4, tell: 1 }, rod: { street: 2, air: 3.2, tell: 3 } },
   pale: 0.75,
   amber: 0.6,
+  /**
+   * The same for the street the wet look has (ADR-0143 P1c). The fronts light the stone before them in their own colour, a pink one and a green one as a venue's cyan does and a warm one amber: the warm one
+   * over the lamps' paleness was grey. A sign's and a front's light on the stone holds for `near` metres and is gone at the end of them: beyond, the street mirrors them (`wet-mirror.ts`). In the mist
+   * the amber of the lamps and the fronts goes by `rose` over to `blush`: together they made it sand.
+   */
+  wet: {
+    street: { neon: 2.2, own: 1.02, venue: 2.4, shop: 2.4, lamp: 0.2, rod: 2 },
+    tell: { neon: 3, own: 100, venue: 1, shop: 3, lamp: 1, rod: 3 },
+    warm: { street: 0.9, tell: 0.3 },
+    near: [2.2, 4.4],
+    rose: 0.7,
+    blush: [0.85, 0.32, 0.5],
+  },
   white: [0.5, 0.38, 0.95],
   /** A map's boards hang high and are weak: on the street this power of their light, or none of it would come three metres off the wall. */
   low: 0.7,
@@ -101,6 +114,8 @@ const within = (ring: NeonSolid["ring"], x: number, z: number): boolean => {
 
 const mod = (a: number, n: number): number => ((a % n) + n) % n;
 const blockKey = (bx: number, bz: number): string => `${bx}:${bz}`;
+/** The warm light of a street lamp or a front. */
+const isAmber = ({ by, color: [r, g, b] }: NeonSource): boolean => (by === "shop" || by === "lamp") && r >= g && g >= b;
 const signature = (s: NeonSource): string => `${s.x.toFixed(2)},${s.y.toFixed(2)},${s.z.toFixed(2)},${s.power.toFixed(3)},${s.reach},${s.color.map((c) => c.toFixed(3)).join()}`;
 
 interface Slot {
@@ -157,6 +172,8 @@ export class NeonField {
     private readonly put: (cx: number, cz: number) => void = () => undefined,
     /** The street's height at a place; null where none is known. */
     private readonly heightAt: (x: number, z: number) => number | null = () => null,
+    /** The street is the wet look's (`NEON_FIELD.wet`). */
+    private readonly wet = false,
   ) {
     this.step = lite ? F.step.lite : F.step.full;
     this.cells = F.size / this.step;
@@ -328,6 +345,7 @@ export class NeonField {
     const [k0, k1] = range(z0, s.z, side);
     const [j0, j1] = range(job.floor, s.y, high);
     const [r, g, b] = s.color;
+    const [mr, mg, mb] = this.wet && isAmber(s) ? ([0, 1, 2] as const).map((c) => s.color[c] + (F.wet.blush[c]! - s.color[c]) * F.wet.rose) as [number, number, number] : s.color;
     const air = F.share[s.by ?? "neon"].air;
     const per = F.mist / step;
     const [across, up] = [side / per, high / per];
@@ -349,9 +367,9 @@ export class NeonField {
         sum[o + 3]! += f;
         const a = (column + Math.floor(j / per)) * 4;
         const w = Math.min(F.most, f * air);
-        sumAir[a]! += r * w;
-        sumAir[a + 1]! += g * w;
-        sumAir[a + 2]! += b * w;
+        sumAir[a]! += mr * w;
+        sumAir[a + 1]! += mg * w;
+        sumAir[a + 2]! += mb * w;
         sumAir[a + 3]! += w;
       }
     }
@@ -369,14 +387,29 @@ export class NeonField {
 
   /** A source's light on the street under a column of cells. */
   private onStreet(job: Job, s: NeonSource, o: number, dx: number, dz: number, flat: number): void {
-    const [r, g, b] = s.color;
-    const amber = (s.by === "shop" || s.by === "lamp") && r >= g && g >= b;
+    if (this.wet) return this.onWetStreet(job, s, o, dx, dz, flat);
+    const amber = isAmber(s);
     const its = this.through(s, dx, s.y - job.street[o]!, dz, flat, this.way) * F.share[s.by ?? "neon"].street * (amber ? F.amber : 1);
     if (its <= 0) return;
     const f = s.by && s.by !== "rod" ? its : its ** F.low;
     const pale = amber ? F.pale : 0;
     // By the cube of its strength: the strongest light there gives the hue, or three signs side by side would be one grey.
     for (const c of [0, 1, 2] as const) this.sums.street[4 * o + c]! += (s.color[c] + (F.white[c] - s.color[c]) * pale) * f ** 3 * F.share[s.by ?? "neon"].tell;
+    this.sums.street[4 * o + 3]! += f;
+  }
+
+  /** The same under the wet look: the fronts' own colours, near them alone. */
+  private onWetStreet(job: Job, s: NeonSource, o: number, dx: number, dz: number, flat: number): void {
+    const by = s.by ?? "neon";
+    const W = F.wet;
+    const warm = isAmber(s) && by === "shop";
+    let f = this.through(s, dx, s.y - job.street[o]!, dz, flat, this.way) * (warm ? W.warm.street : W.street[by]);
+    if (f <= 0) return;
+    if (by === "neon" || by === "rod") f **= F.low;
+    else if (by !== "lamp") f *= Math.min(1, Math.max(0, (W.near[1] - flat) / (W.near[1] - W.near[0]))) ** 2;
+    const pale = by === "lamp" ? F.pale : 0;
+    const tell = f ** 3 * (warm ? W.warm.tell : W.tell[by]);
+    for (const c of [0, 1, 2] as const) this.sums.street[4 * o + c]! += (s.color[c] + (F.white[c] - s.color[c]) * pale) * tell;
     this.sums.street[4 * o + 3]! += f;
   }
 

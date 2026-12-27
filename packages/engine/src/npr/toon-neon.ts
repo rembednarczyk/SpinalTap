@@ -56,9 +56,10 @@ export class ToonNeon {
     private readonly scene: Scene,
     on: boolean,
     lite: boolean,
+    wet = false,
   ) {
     this.air = { x: 0, y: lite ? NEON_AIR_LOOK.steps.lite : NEON_AIR_LOOK.steps.full, z: 0, w: 0 };
-    this.field = on ? new NeonField(lite, (...box) => this.solids(...box), (x, z) => this.upload(x, z), (x, z) => this.heightAt(x, z)) : null;
+    this.field = on ? new NeonField(lite, (...box) => this.solids(...box), (x, z) => this.upload(x, z), (x, z) => this.heightAt(x, z), wet) : null;
   }
 
   apply(m: ShaderMaterial): void {

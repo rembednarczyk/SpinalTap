@@ -28,6 +28,15 @@ export const WET_MIRROR_LOOK = {
   march: { high: { steps: 42, grow: 1.2 }, medium: { steps: 24, grow: 1.36 } },
   first: 0.12,
   halvings: 5,
+  /** How deep behind what is seen a ray still meets it (m): the vision has 0.25, but no round crowns of trees, behind which every other ray went on and the leaves came out as specks. */
+  thick: 1.1,
+  /** How far apart neighbours start the march, or its steps would show as bands. */
+  jitter: 0.1,
+  /**
+   * The vision's pools are wide and shallow: a film of water on the stone, which it mirrors through as standing water does, by so much. The ground is painted as before,
+   * and what stands in the puddles stays ADR-0084's: `broad` and `fine` metres to a grain and their weights, from and to where the film is.
+   */
+  film: { broad: [23, 0.72], fine: [5.3, 0.3], from: 0.47, to: 0.6, much: 0.85 },
   /** How much is mirrored looking straight down, and how much more at a grazing look: wet stone and standing water. */
   stone: [0.05, 0.62],
   water: [0.12, 0.85],
@@ -43,7 +52,9 @@ export const WET_MIRROR_LOOK = {
   gain: 1.15,
   under: 0.45,
   /** The game's picture is the screen's: a light at white was so many times brighter before the film. */
-  white: 0.7,
+  white: 0.62,
+  /** How dark a joint of the paving still makes what it mirrors. */
+  joint: 0.3,
   /** Metres over the street the lanterns hang: a ray into the sky is looked up where it goes through that height. */
   lanterns: 6,
   /** The grid's light along the mirrored ray: where it is read (m), how strong, and the most of it. */
@@ -68,6 +79,10 @@ float wetNoise(vec2 p) {
   vec2 u = fract(p);
   u = u * u * (3.0 - 2.0 * u);
   return mix(mix(wetHash(i), wetHash(i + vec2(1.0, 0.0)), u.x), mix(wetHash(i + vec2(0.0, 1.0)), wetHash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+/** How much of a mirror a place of the street is: \`water\` that stands there, or the film on the stone. */
+float wetFilm(vec2 at, float water) {
+  return max(water, ${f(L.film.much)} * smoothstep(${f(L.film.from)}, ${f(L.film.to)}, ${f(L.film.broad[1])} * wetNoise(at / ${f(L.film.broad[0])}) + ${f(L.film.fine[1])} * wetNoise(at / ${f(L.film.fine[0])} + 0.37)));
 }
 /** The roll 0..1 of the band a place of the street lies in, seen from \`high\` metres over it and \`away\` metres off. */
 float wetBand(vec2 at, float away, float high) {
@@ -146,6 +161,7 @@ export const WET_LITE_GLSL = /* glsl */ `#if defined(WET_MIRROR_LITE) && defined
 ${BANDS_GLSL}${FRESNEL_GLSL}${LIGHT_GLSL}${gridGlsl(L.grid.at.lite)}
 vec3 wetStreet(vec3 color, vec3 p, vec3 v, float dist, float standing, float known) {
   float roll = wetBand(p.xz, dist, cameraPosition.y - p.y);
+  standing = wetFilm(p.xz, standing);
   vec2 lean = (vec2(roll, fract(roll * 7.3)) - 0.5) * mix(${f(2 * L.rough.stone)}, ${f(2 * L.rough.water)}, standing) / (1.0 + dist * 0.035);
   vec3 r = reflect(-v, normalize(vec3(lean.x, 1.0, lean.y)));
   r.y = max(r.y, 0.01);
@@ -219,6 +235,7 @@ void main(void) {
   vec3 p = (toWorld * vec4(at, 1.0)).xyz;
   float away = distance(p, eye);
   float roll = wetBand(p.xz, away, eye.y - p.y);
+  water = wetFilm(p.xz, water);
   float fine = wetNoise(p.xz / 0.37);
   float broad = wetNoise(p.xz / 1.4 + 9.0);
   float lean = mix(${f(L.rough.stone)}, ${f(L.rough.water)}, water) / (1.0 + away * 0.035);
@@ -227,7 +244,7 @@ void main(void) {
   r = normalize(r);
   vec3 rv = mat3(view) * r;
   float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-  float t = ${f(L.first)} * (1.0 + 0.25 * jitter);
+  float t = ${f(L.first)} * (1.0 + ${f(L.jitter)} * jitter);
   float before = 0.0;
   float hit = -1.0;
   vec2 uv = vec2(0.0);
@@ -238,7 +255,7 @@ void main(void) {
     if (u.x < -0.02 || u.x > 1.02 || u.y < 0.0 || u.y > 1.0) break;
     float there = far(u);
     float past = a.z - there;
-    if (past > 0.0 && past < 0.25 + (t - before) * 1.6 + there * 0.01) {
+    if (past > 0.0 && past < ${f(L.thick)} + (t - before) * 1.6 + there * 0.01) {
       float lo = before;
       float hi = t;
       uv = u;
@@ -270,9 +287,9 @@ void main(void) {
     float drawn = mix(${f(L.drawn.stone)} + ${f(L.drawn.more)} * clamp(hit / 30.0, 0.0, 1.0), ${f(L.drawn.water)}, water);
     vec3 sum = vec3(0.0);
     float all = 0.0;
-    for (int i = -4; i <= 4; i++) {
-      float g = exp(-float(i * i) * 0.1);
-      vec2 o = clamp(uv + vec2((roll - 0.5) * drawn * 0.3 + (jitter - 0.5) * drawn * 0.05, (float(i) * 0.42 + (jitter - 0.5) * 0.3) * drawn), 0.001, 0.999);
+    for (int i = -6; i <= 6; i++) {
+      float g = exp(-float(i * i) * 0.045);
+      vec2 o = clamp(uv + vec2((roll - 0.5) * drawn * 0.15 + (jitter - 0.5) * drawn * 0.05, (float(i) + jitter - 0.5) * 0.28 * drawn), 0.001, 0.999);
       vec3 soft = wetUnpack(texture2D(textureSampler, o).rgb);
       sum += (water > 0.25 ? mix(soft, wetLight(texture2D(sceneSampler, o).rgb), water) : soft) * g;
       all += g;
@@ -293,18 +310,26 @@ varying vec2 vUV;
 uniform sampler2D textureSampler;
 uniform sampler2D sceneSampler;
 uniform sampler2D depthSampler;
-${PLACE_GLSL}${FRESNEL_GLSL}${LIGHT_GLSL}${PACK_GLSL}
+${PLACE_GLSL}${BANDS_GLSL}${FRESNEL_GLSL}${LIGHT_GLSL}${PACK_GLSL}
+/** The picture's light at a quarter of its size. */
+uniform sampler2D smallSampler;
+uniform vec2 texel;
 void main(void) {
   vec4 base = texture2D(sceneSampler, vUV);
   float water = wetMark(base.a);
   if (water < 0.0) { gl_FragColor = base; return; }
   float d = texture2D(depthSampler, vUV).r;
-  vec4 m = texture2D(textureSampler, vUV);
+  // Four of the half picture's own mixes: a pixel's step in it does not show.
+  vec4 m = 0.25 * (texture2D(textureSampler, vUV + 1.5 * texel) + texture2D(textureSampler, vUV - 1.5 * texel) + texture2D(textureSampler, vUV + vec2(1.5, -1.5) * texel) + texture2D(textureSampler, vUV - vec2(1.5, -1.5) * texel));
   if (d <= 0.0 || m.a <= 0.01 || wet.x <= 0.02) { gl_FragColor = vec4(base.rgb, 1.0); return; }
   vec3 ray = mat3(toWorld) * seenAt(vUV, d);
   float away = length(ray);
+  water = wetFilm(toWorld[3].xz + ray.xz, water);
   float share = wetShare(water, -ray.y / away) * wet.x * exp(-pow(away * wet.y, 2.0));
-  vec3 light = pow(max(base.rgb, 0.0), vec3(${G})) * (1.0 - ${f(L.under * 0.7)} * share) + wetUnpack(m.rgb / m.a) * share * ${f(L.gain)};
+  // The joints of the paving, darker than what is round them, stay drawn in the reflection.
+  vec3 stone = pow(max(base.rgb, 0.0), vec3(${G}));
+  float drawn = clamp((dot(stone, vec3(1.0)) + 0.002) / (dot(wetUnpack(texture2D(smallSampler, vUV).rgb), vec3(1.0)) + 0.002), ${f(L.joint)}, 1.0);
+  vec3 light = stone * (1.0 - ${f(L.under * 0.7)} * share) + wetUnpack(m.rgb / m.a) * share * drawn * ${f(L.gain)};
   gl_FragColor = vec4(wetScreen(light), 1.0);
 }
 `;
