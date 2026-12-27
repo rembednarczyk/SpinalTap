@@ -29,3 +29,9 @@ Nogi (worktree nogi, G-2070 i dalsze) zmieniają `clips/*` i `body-pose.ts`; obr
 
 ## Dopisek 27.12, 09:59
 PR #2124 (światło na bruku i w mgle: `npr/*`, `mapcity/map-city.ts`, `neon-sources.ts`, `babylon-renderer.ts`, `toon-material*.ts`) wchodzi do main. Przed bramkami scal origin/main.
+
+## Dopisek 27.12, 18:55: start etapu
+- Nogi przyjęte, PR #2136, gałąź fix/nogi-na-ziemi, sha b4558a85c (`clips/{cut-blow,body-pose,melee-clips,death-clips,stop-steps,shown-pose}.ts`, `character-animation.ts`), CI trwa. Zacznij od `git fetch origin && git merge origin/fix/nogi-na-ziemi`: zawiera też main do 280ae7479. Zatrzymanie, sprint, cios i osłona z nóg mają zostać bez zmian: ich testy (`gait-changes`, `blow-changes`, `stop-steps`, `stop-cast`, `stance-changes`, `stick-let-go-session`) są zielone po Twoim scaleniu i na końcu.
+- Gdy #2136 wejdzie do main jednym commitem, scalenie main da konflikty w tych samych plikach. Weź swoją wersję tylko tam, gdzie `git diff b4558a85c origin/main -- <plik>` jest pusty.
+- Najdłuższa droga głowy na klatkę przy zmianie tempa (nogi: do 4,8 cm przy puszczeniu gałki, 3,4 bieg do sprintu) nie rośnie przez tułów z klipu. Zmierz to na początku, bo oba systemy pochylają ciało.
+- Równolegle: figury (worktree figury: `model-bounds.ts`, `model-library.ts`, `vehicle-fleet.ts`) i mokra ulica (worktree mokro: `npr/toon-material*.ts`, `toon-shader.ts`). Zmiany w tych plikach trzymaj jak najmniejsze. Przeglądarka tylko przez seki-heavy, najwyżej jedna.

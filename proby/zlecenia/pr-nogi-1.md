@@ -126,6 +126,11 @@ Poprzedni pomiar tłumu: +13,4% (mediana par), +17,3% (iloraz median), rozrzut -
 - Cios Seki w klatce puszczenia gałki, kostka (main / teraz, pomiar kontroli): prosty 32 / 18,2 cm, pałka 2 36 / 19,0.
 - Cios Seki z chodu w kucki, prawy nadgarstek na klatkę urósł (main / teraz, pomiar kontroli): pałka 1 34,8 / 42,1 cm, ostrze 1 56,7 / 64,4. Tabela nadgarstków wyżej nie obejmuje kucania.
 - Warunki `feet > 0.99` przy `throughTo` i `gait` w `strikes` nie mają testu (mutacje kontroli przeżyły). Usunięcie `cut.w = 1` zmienia ruch najwyżej o 0,6 cm, też bez testu.
+- Z ostatniej kontroli (jej pomiar):
+  - Seki bez broni, samo puszczenie gałki z biegu w 4 albo 5 klatek, wąskie fazy kroku między tymi z tabeli: noga 19,8-20,8 cm w 3 z 7200 puszczeń.
+  - Gałka puszczona na 0-2 klatki: skoku nogi nie ma (14,0 cm, main 27-45), but bez broni sunie 46-71 cm (main 35-52), z pałką do 101.
+  - Prosty rzucony klatkę po ruszeniu: noga do 18,6 cm (main 37,1), w 15 z 96 startów gorzej niż na main, najwięcej 17,8 wobec 12,2. Bez testu.
+  - Drugie puszczenie w tym samym przejściu nie ma testu (dwie mutacje `offAgain` przeżyły); w sondzie 0 z 7560 startów ponad 15 cm.
 - Gałka przytrzymana poniżej 0,9 m/s liczy się jak postój: postać robi krok, jak przedtem przy nagłym zwolnieniu.
 - `clips/*` i `character-animation.ts` zmienia też próba tułowia (`tulow`). Pliki `arm-clear`, `arm-room`, `body-now`, `body-room` bez zmian.
 
