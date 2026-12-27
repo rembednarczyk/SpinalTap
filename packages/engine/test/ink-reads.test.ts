@@ -33,12 +33,17 @@ const sample = (t: Picture, [u, v]: readonly number[]): number[] => {
 
 let pictures: Record<string, Picture> = {};
 let reads: Record<string, number> = {};
+/** Depths read without the level given: behind a branch their neighbours are undefined on the card, which this CPU does not show. */
+let plain = 0;
 const read = (name: Value): Picture => {
   reads[name as unknown as string] = (reads[name as unknown as string] ?? 0) + 1;
   return pictures[name as unknown as string]!;
 };
 const EXTERN = {
-  texture2D: (name: Value, uv: Value) => sample(read(name), uv as number[]),
+  texture2D: (name: Value, uv: Value) => {
+    if ((name as unknown as string) === "depthSampler") plain++;
+    return sample(read(name), uv as number[]);
+  },
   textureLod: (name: Value, uv: Value, level: Value) => (level === 0 ? sample(read(name), uv as number[]) : []),
   texelFetch: (name: Value, at: Value) => {
     const [x, y] = at as [number, number];
@@ -67,7 +72,9 @@ describe("the contact shade's blur", () => {
     const depths: Picture = { w, h, at: (i, j) => [depth(i, j)], linear: true };
     const globals = { vUV: [(x + 0.5) / w, (y + 0.5) / h], texel: [2 / w, 2 / h] };
     pictures = { textureSampler: { ...half, linear: true }, depthSampler: depths };
+    plain = 0;
     const a = short(globals);
+    if (plain > 0) throw new Error("a depth behind the branch without its level");
     pictures = { textureSampler: half, depthSampler: depths };
     return { a, b: whole(globals) };
   };
@@ -129,7 +136,9 @@ describe("the hard step of the shade in the line art", () => {
       depthSampler: { w: 64, h: 64, at: (x, y) => [depths[corner(x, y)]!], linear: true },
     };
     reads = {};
+    plain = 0;
     const share = upsampled.call("upsampledShade", [d], { ...SAMPLERS, vUV: [32.5 / 64, 32.5 / 64], texel: [1 / 64, 1 / 64], shadeParams: [0, CONTACT_SHADE.strength, CONTACT_SHADE.threshold, 0] }).value as number;
+    if (plain > 0) throw new Error("a depth behind the branch without its level");
     return { share, reads };
   };
   const clamped = (v: number) => Math.min(Math.max(v, 0), 1);
@@ -146,6 +155,7 @@ describe("the hard step of the shade in the line art", () => {
     // The pass has the step's two ends from the same number.
     expect(SHADED).toContain("smoothstep(shadeParams.z - 0.03, shadeParams.z + 0.03, occ)");
     const foot = CONTACT_SHADE.threshold - SHADE_STEP;
+    expect(SHADED.match(/depthTexel\(vUV \+ o\)/g)).toHaveLength(1);
     for (const d of [3, 20, 90]) for (const depths of [[d, d, d, d], [d, d * 1.02, d, 0], [d * 0.5, d, d * 1.01, d * 3]]) {
       for (const one of [0, 1, 2, 3]) for (const [v, rest] of [[foot - 0.001, 0], [foot - 0.001, foot - 0.001], [foot + 0.001, 0], [foot + 0.001, foot + 0.001], [0.2, 0.17], [0.6, 0.1], [1, 1]] as const) {
         const shares = [0, 1, 2, 3].map((i) => (i === one ? v : rest));

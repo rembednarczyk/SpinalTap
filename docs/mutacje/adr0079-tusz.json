@@ -1,62 +1,14 @@
 {
- "opis": "Kreska i cień kontaktowy bez odczytów, które niczego nie zmieniają (ADR-0079): zasięg, cztery odczyty przed rozmyciem, stopień cienia, wejście rozmycia w jednym bajcie",
+ "opis": "Rozmycie cienia kontaktowego i stopień cienia w kresce bez odczytów, które niczego nie zmieniają (ADR-0079): cztery odczyty przed rozmyciem, próg skrótu, wejście rozmycia w jednym bajcie, głębokość za warunkiem z podanym poziomem",
  "testy": [
   "packages/engine/test/ink-reads.test.ts"
  ],
  "mutacje": [
   {
-   "nazwa": "cień kontaktowy: zasięg ×0,5",
-   "plik": "packages/engine/src/npr/contact-shade.ts",
-   "tekst": "d >= shadeParams.w)",
-   "zamiana": "d >= shadeParams.w * 0.5)"
-  },
-  {
-   "nazwa": "cień kontaktowy: zasięg ×3",
-   "plik": "packages/engine/src/npr/contact-shade.ts",
-   "tekst": "d >= shadeParams.w)",
-   "zamiana": "d >= shadeParams.w * 3.0)"
-  },
-  {
-   "nazwa": "cień kontaktowy: bez skrótu za zasięgiem",
-   "plik": "packages/engine/src/npr/contact-shade.ts",
-   "tekst": "if (d <= 0.0 || d >= shadeParams.w)",
-   "zamiana": "if (d <= 0.0)"
-  },
-  {
    "nazwa": "rozmycie: bez pytania, czy jest cień",
    "plik": "packages/engine/src/npr/contact-shade.ts",
    "tekst": "  if (!anyShare()) { gl_FragColor = vec4(0.0); return; }\n",
    "zamiana": ""
-  },
-  {
-   "nazwa": "rozmycie: cień dopiero od połowy bajtu",
-   "plik": "packages/engine/src/npr/contact-shade.ts",
-   "tekst": "texture2D(textureSampler, b).r > 0.0;",
-   "zamiana": "texture2D(textureSampler, b).r > 0.5 / 255.0;"
-  },
-  {
-   "nazwa": "rozmycie: bez rogu a",
-   "plik": "packages/engine/src/npr/contact-shade.ts",
-   "tekst": "return texture2D(textureSampler, a).r + ",
-   "zamiana": "return "
-  },
-  {
-   "nazwa": "rozmycie: bez rogu b, a",
-   "plik": "packages/engine/src/npr/contact-shade.ts",
-   "tekst": "texture2D(textureSampler, vec2(b.x, a.y)).r + ",
-   "zamiana": ""
-  },
-  {
-   "nazwa": "rozmycie: bez rogu a, b",
-   "plik": "packages/engine/src/npr/contact-shade.ts",
-   "tekst": "texture2D(textureSampler, vec2(a.x, b.y)).r + ",
-   "zamiana": ""
-  },
-  {
-   "nazwa": "rozmycie: bez rogu b",
-   "plik": "packages/engine/src/npr/contact-shade.ts",
-   "tekst": " + texture2D(textureSampler, b).r > 0.0",
-   "zamiana": " > 0.0"
   },
   {
    "nazwa": "rozmycie: rogi o teksel wcześniej",
@@ -107,24 +59,6 @@
    "zamiana": " }"
   },
   {
-   "nazwa": "kreska: zasięg ×0,5",
-   "plik": "packages/engine/src/npr/line-art.ts",
-   "tekst": "d < lineParams.w ? todaysLine",
-   "zamiana": "d < lineParams.w * 0.5 ? todaysLine"
-  },
-  {
-   "nazwa": "kreska: zasięg ×3",
-   "plik": "packages/engine/src/npr/line-art.ts",
-   "tekst": "d < lineParams.w ? todaysLine",
-   "zamiana": "d < lineParams.w * 3.0 ? todaysLine"
-  },
-  {
-   "nazwa": "kreska: na niebie za krawędzią bez tuszu",
-   "plik": "packages/engine/src/npr/line-art.ts",
-   "tekst": "dn <= 0.0 ? 1.0 : max(0.0, dn - d) / d;\n    dEdge = max(dEdge, gap);\n    nEdge = max(nEdge, 1.0 - dot(n, normalAt(at)));\n  }\n  float line",
-   "zamiana": "dn <= 0.0 ? 0.0 : max(0.0, dn - d) / d;\n    dEdge = max(dEdge, gap);\n    nEdge = max(nEdge, 1.0 - dot(n, normalAt(at)));\n  }\n  float line"
-  },
-  {
    "nazwa": "stopień cienia: próg skrótu ×0,5",
    "plik": "packages/engine/src/npr/line-art.ts",
    "tekst": "max(shares.z, shares.w)) <= shadeParams.z - ${SHADE_STEP})",
@@ -159,6 +93,66 @@
    "plik": "packages/engine/src/npr/contact-shade.ts",
    "tekst": "export const SHADE_STEP = 0.03;",
    "zamiana": "export const SHADE_STEP = 0.09;"
+  },
+  {
+   "nazwa": "rozmycie: cień dopiero od połowy bajtu",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "textureLod(textureSampler, b, 0.0).r > 0.0;",
+   "zamiana": "textureLod(textureSampler, b, 0.0).r > 0.5 / 255.0;"
+  },
+  {
+   "nazwa": "rozmycie: bez rogu a",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "return textureLod(textureSampler, a, 0.0).r + ",
+   "zamiana": "return "
+  },
+  {
+   "nazwa": "rozmycie: bez rogu b, a",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "textureLod(textureSampler, vec2(b.x, a.y), 0.0).r + ",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "rozmycie: bez rogu a, b",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "textureLod(textureSampler, vec2(a.x, b.y), 0.0).r + ",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "rozmycie: bez rogu b",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": " + textureLod(textureSampler, b, 0.0).r > 0.0",
+   "zamiana": " > 0.0"
+  },
+  {
+   "nazwa": "głębokość za warunkiem bez podanego poziomu",
+   "plik": "packages/engine/src/npr/gbuffer-formats.ts",
+   "tekst": "return textureLod(depthSampler, uv, 0.0).r;",
+   "zamiana": "return texture2D(depthSampler, uv).r;"
+  },
+  {
+   "nazwa": "głębokość za warunkiem z innego poziomu",
+   "plik": "packages/engine/src/npr/gbuffer-formats.ts",
+   "tekst": "return textureLod(depthSampler, uv, 0.0).r;",
+   "zamiana": "return textureLod(depthSampler, uv, 1.0).r;"
+  },
+  {
+   "nazwa": "stopień cienia czyta głębokość bez poziomu",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "depthTexel(vUV + o)",
+   "zamiana": "depthAt(vUV + o)"
+  },
+  {
+   "nazwa": "rozmycie czyta sąsiada bez poziomu",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "float sd = depthTexel(uv);",
+   "zamiana": "float sd = texture2D(depthSampler, uv).r;"
+  },
+  {
+   "nazwa": "stopień kreski węższy niż skrót",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "smoothstep(shadeParams.z - ${SHADE_STEP}, shadeParams.z",
+   "zamiana": "smoothstep(shadeParams.z - 0.05, shadeParams.z"
   }
  ]
 }
