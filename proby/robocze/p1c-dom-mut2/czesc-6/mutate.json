@@ -1,0 +1,1105 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "f14823701edd75e879a54f697d3a5c55801169f2",
+ "baseline": {
+  "files": 6,
+  "tests": 89,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "marsz [3: 24] w górę",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-wiring.test.ts > the passes of the wet street march in 42 steps on high and 24 longer ones on medium: AssertionError: expected [ [ '42', '1.2' ], [ '72', '1.36' ] ] to deeply equal [ [ '42', '1.2' ], [ '24', '1.36' ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "be8e34406c163f76"
+  },
+  {
+   "name": "połowienia [1: 5] w górę",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/wet-trace.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-trace.test.ts > the march still goes on from an eye as low as 60 cm to what stands far down the street: AssertionError: expected 0.0005568037692172746 to be greater than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wet-trace.test.ts"
+   ],
+   "key": "54eae1f8b57d6768"
+  },
+  {
+   "name": "telefon [3: 0.5] w górę",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/wet-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-ground.test.ts > the street of a phone the thin streaks of the lights over the street are in the light of the air 5 m along the mirrored ray, clearer than it is, thin and in groups, gone at 26 m: AssertionError: -4,0,2: expected [ 0.2934823682076376, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wet-ground.test.ts"
+   ],
+   "key": "9012d7509713a573"
+  },
+  {
+   "name": "telefon [7: 1.7] w górę",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/wet-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-ground.test.ts > the street of a phone the thin streaks of the lights over the street are in the light of the air 5 m along the mirrored ray, clearer than it is, thin and in groups, gone at 26 m: AssertionError: -1.8999999999999986,0,17.9: expected [ 0.7273006365851775, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wet-ground.test.ts"
+   ],
+   "key": "4e5a108c73b47cf4"
+  },
+  {
+   "name": "rozrzut [1: 0.04] w górę",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/wet-trace.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-trace.test.ts > the march begins over the street by the depth of a pixel, 80 cm at the most: AssertionError: expected [ 1.9536941986248553, +0, +0 ] to deeply equal [ +0, +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wet-trace.test.ts"
+   ],
+   "key": "5c5514669e4292c2"
+  },
+  {
+   "name": "błona wody [4: 0.3] w górę",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/wet-mirror.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-mirror.test.ts > how much of a mirror the street is has a film of water in wide pools, from a roll of 0.49 and all of it from 0.56, and what stands in the puddles as it is: AssertionError: expected 1 to be close to +0, received difference is 1, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ],
+   "key": "b34c9497662c2d01"
+  },
+  {
+   "name": "kamień [1: 0.05] w górę",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/wet-mirror.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-mirror.test.ts > how much of a mirror the street is mirrors 5% straight down and 62% more at a grazing look on stone, of which it holds 36%; 12% and 85% in water: AssertionError: expected 0.2772 to be close to 0.2412, received difference is 0.036000000000000004, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ],
+   "key": "08eea7e184184fe4"
+  },
+  {
+   "name": "sam kamień trzyma [1: 0.36] w górę",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/wet-mirror.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-mirror.test.ts > how much of a mirror the street is mirrors 5% straight down and 62% more at a grazing look on stone, of which it holds 36%; 12% and 85% in water: AssertionError: expected 0.7236000000000001 to be close to 0.2412, received difference is 0.48240000000000016, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ],
+   "key": "a6de3d0d412cd713"
+  },
+  {
+   "name": "rozciągnięcie [1: 0.02] w górę",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/wet-trace.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-trace.test.ts > a light in the wet street a lantern by a house is mirrored within 5 degrees of where a mirror has it, on stone and in water, and nowhere else: AssertionError: expected 6.312287218505813 to be less than 5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wet-trace.test.ts"
+   ],
+   "key": "bdc717c99b478e84"
+  },
+  {
+   "name": "pasma [2: 0.74] w górę",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/wet-trace.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-trace.test.ts > at the edge of the picture gives way to the sky and the grid over 8% of its width: AssertionError: expected 1.5661394142700242 to be close to 1, received difference is 0.5661394142700242, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wet-trace.test.ts"
+   ],
+   "key": "c1755e64c1bfa79c"
+  },
+  {
+   "name": "ciemne rzeczy [1: 0.08] w górę",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/wet-mirror.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-mirror.test.ts > what glows in the street by night is the light itself, clearer than it is, from 0.5 on; under 0.14 a thing is 8% of itself in the night's violet: AssertionError: 0.13,0.01,0.02: expected [ 0.0129123627336, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ],
+   "key": "0fe67c62b646da09"
+  },
+  {
+   "name": "biel [2: 0.12] w górę",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/wet-mirror.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-mirror.test.ts > what glows in the street by night is the light itself, clearer than it is, from 0.5 on; under 0.14 a thing is 8% of itself in the night's violet: AssertionError: 0.5,0.42,0.45: expected [ 0.05285929650160052, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ],
+   "key": "15fb1b9bc7c36843"
+  },
+  {
+   "name": "front ucięty górą [1: 2.5] w górę",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/wet-trace.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-trace.test.ts > a light in the wet street a lantern by a house is mirrored within 5 degrees of where a mirror has it, on stone and in water, and nowhere else: AssertionError: expected 5.062986799964142 to be less than 5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wet-trace.test.ts"
+   ],
+   "key": "de19432d1425eef8"
+  },
+  {
+   "name": "koło latarni [3: 3.4] w górę",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/wet-mix.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-mix.test.ts > the hard circles of the street lamps lie on top of what is mirrored, 2.25 m round each lamp's foot, as much as the lamp shines: AssertionError: 0 6: expected [ 0.1422978061632551, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-mirror.test.ts"
+   ],
+   "key": "b9edb0a55f467d35"
+  },
+  {
+   "name": "całość odbicia [1: 1] w górę",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/wet-mix.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-mix.test.ts > the wet street with its reflection has as much of it as the water, the look and the wetness leave, over a stone 31.5% of that darker, less in the haze: AssertionError: 0.9725490196078431 0.3 1: expected [ 0.41850955558061387, …(3) ] to deeply equal [ NumberCloseTo{…}, …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-mirror.test.ts"
+   ],
+   "key": "f6b31b83b44865f5"
+  },
+  {
+   "name": "wysokość lampionów [1: 6] w górę",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/wet-trace.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-trace.test.ts > a light in the wet street a lantern over the street is mirrored within 5 degrees of where a mirror has it, on stone and in water, and nowhere else: AssertionError: expected 7.152238864212016 to be less than 5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wet-trace.test.ts"
+   ],
+   "key": "9a22beff993b9d5e"
+  },
+  {
+   "name": "siatka wzdłuż promienia [4: 9.5] w górę",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/wet-mirror.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-mirror.test.ts > the light of the grid along a mirrored ray is read six times, from 1.6 m to 20 m of its way: AssertionError: expected [ …(6) ] to deeply equal [ [ NumberCloseTo{…}, …(2) ], …(5) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ],
+   "key": "d16a6de221b8fd06"
+  },
+  {
+   "name": "siatka wzdłuż promienia [8: 0.3] w górę",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/wet-mirror.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-mirror.test.ts > the light of the grid along a mirrored ray is each reading over the metres round it, a tenth of it the night's violet, 0.3 at the most: AssertionError: expected [ 0.021740638553887238, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ],
+   "key": "651e31287cc42abf"
+  },
+  {
+   "name": "znak w alfie: kamień wyżej",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/wet-mirror.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-mirror.test.ts > the mark of the wet ground in the scene's alpha is told apart from the ink's and the brush's, and from each other, half a step round it: AssertionError: expected [ -1, 0.5, 1 ] to deeply equal [ +0, 0.5, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ],
+   "key": "cda124af405a71b8"
+  },
+  {
+   "name": "grunt: sucha ulica odbija",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/wet-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-ground.test.ts > the mark of the wet ground is on the flat ground that is wet, and on the bare earth, a zebra and a deck, where no water stands; not on a lawn, a kerb or a flight: AssertionError: expected [ true, true ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wet-ground.test.ts"
+   ],
+   "key": "000dfbed694a8704"
+  },
+  {
+   "name": "malowane smugi latarń zostają",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/wet-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-ground.test.ts > what the pass takes the place of is the probe, which has no place, and the lamps' painted streaks: AssertionError: expected [ true, true ] to deeply equal [ true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wet-ground.test.ts"
+   ],
+   "key": "98d26aaed349d09d"
+  },
+  {
+   "name": "koło w innym miejscu",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/wet-mix.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-mix.test.ts > the hard circles of the street lamps lie on top of what is mirrored, 2.25 m round each lamp's foot, as much as the lamp shines: AssertionError: 0 6: expected [ 0.09852314743860408, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-mirror.test.ts"
+   ],
+   "key": "88e22ad8dec8f493"
+  },
+  {
+   "name": "promień najmniej 0,05 w górę",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/wet-trace.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-trace.test.ts > the march still goes on from an eye as low as 60 cm to what stands far down the street: AssertionError: expected 0 to be greater than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wet-trace.test.ts"
+   ],
+   "key": "6bc958ab24a407f7"
+  },
+  {
+   "name": "ostrość kałuży mocniejsza",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/wet-trace.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-trace.test.ts > the picture a reflection is read from is in standing water 70% the sharp one, on stone the small one alone: AssertionError: expected 1 to be close to 0.7, received difference is 0.30000000000000004, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wet-trace.test.ts"
+   ],
+   "key": "f33100ec4b41b025"
+  },
+  {
+   "name": "niebo w dzień jak w nocy",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/wet-trace.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-trace.test.ts > a street with nothing on it has over the picture's top the sky's own light, by night what the street takes of any thing: AssertionError: expected 0.16875849859588485 to be close to 0.3, received difference is 0.13124150140411514, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wet-trace.test.ts"
+   ],
+   "key": "c1127b736dad73eb"
+  },
+  {
+   "name": "wygładzenie: waga dalszych",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/wet-mix.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-mix.test.ts > the wet street with its reflection is read eight times round a pixel, closer together in water, each by its own weight and as far as there is something: AssertionError: expected [ 0.9999999999999989, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-mirror.test.ts"
+   ],
+   "key": "5641b16b53ba57d1"
+  },
+  {
+   "name": "funkcja: światło: kolano niżej",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/wet-mix.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-mix.test.ts > the wet street with its reflection has as much of it as the water, the look and the wetness leave, over a stone 31.5% of that darker, less in the haze: AssertionError: 0.9725490196078431 0.7 1: expected [ 0.6969059966468445, …(3) ] to deeply equal [ NumberCloseTo{…}, …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-mirror.test.ts"
+   ],
+   "key": "6066e34ee96ff7c2"
+  },
+  {
+   "name": "funkcja: pasma: największe ×0,5",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/wet-mirror.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-mirror.test.ts > how much of a mirror the street is is cut across in bands that look one size from everywhere, from 6 cm to 8 m: AssertionError: expected 0.5253164547510778 to be close to 0.5717437364345503, received difference is 0.04642728168347254, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-mirror.test.ts"
+   ],
+   "key": "0348863fdae6e161"
+  },
+  {
+   "name": "funkcja: koło: miękkość ×3",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/wet-mix.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-mix.test.ts > the hard circles of the street lamps have no edge narrower than a pixel far off, nor softer than 33 cm: AssertionError: 1.95: expected [ 0.1456227957520242, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-mirror.test.ts"
+   ],
+   "key": "599f8217468c48fb"
+  },
+  {
+   "name": "telefon: smugi: nasycenie ×0,5",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/wet-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-ground.test.ts > the street of a phone the thin streaks of the lights over the street are in the light of the air 5 m along the mirrored ray, clearer than it is, thin and in groups, gone at 26 m: AssertionError: -1.8999999999999986,0,17.9: expected [ 0.5120765347858347, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wet-ground.test.ts"
+   ],
+   "key": "21fb384dbe023f40"
+  },
+  {
+   "name": "telefon: koło bliżej",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/wet-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-ground.test.ts > the street of a phone mirrors a lamp where it stands, narrow across and drawn out up and down, 60% of its light: AssertionError: 0.2 14: expected [ 0.10857664041411409, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wet-ground.test.ts"
+   ],
+   "key": "8f65da13ca87d05e"
+  },
+  {
+   "name": "telefon: koła: wilgoć ×0,5",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/wet-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-ground.test.ts > the street of a phone mirrors a lamp where it stands, narrow across and drawn out up and down, 60% of its light: AssertionError: 0.2 14: expected [ 0.16549466145648026, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wet-ground.test.ts"
+   ],
+   "key": "acb620e4d76279de"
+  },
+  {
+   "name": "szyby telefonu: miękkość [3: 0.45] w dół",
+   "file": "packages/engine/src/npr/wet-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/wet-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-ground.test.ts > the panes a phone's street mirrors are as bright as their light at the foot and 30% of it at the top, soft at the edge and softer from farther off, with a bar in the middle: AssertionError: 3 0 0.1: expected 0.010342997364729843 to be close to 0.050480109739369, received difference is 0.040137112374639156, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wet-ground.test.ts"
+   ],
+   "key": "c9e3e181beedbf25"
+  },
+  {
+   "name": "szyby telefonu: przesunięte o 2 m",
+   "file": "packages/engine/src/npr/wet-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-wiring.test.ts > the panes of the wet ground are told to a phone's ground, each as strong as it weighs, also to a material that is made later: AssertionError: expected [ 5, 9, -1, +0, 8, 9, -1, +0 ] to deeply equal [ 5, 7, -1, +0, 8, 7, -1, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "69d7ff4eefef4b45"
+  },
+  {
+   "name": "szyby telefonu: listwa węższa",
+   "file": "packages/engine/src/npr/wet-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/wet-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-ground.test.ts > the panes a phone's street mirrors are as bright as their light at the foot and 30% of it at the top, soft at the edge and softer from farther off, with a bar in the middle: AssertionError: 3 0.05 0.1: expected 0.08834019204389708 to be close to 0.059420828884169774, received difference is 0.028919363159727304, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wet-ground.test.ts"
+   ],
+   "key": "9b1805a211cef62b"
+  },
+  {
+   "name": "źródła: szerokość ×3",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/wet-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-sources.test.ts > the light of the shop fronts of a house with doorways is of the whole open front: 2.2 for every three metres of it, and a house without a doorway has what it had: AssertionError: 1235, doors at , false: expected 51.49629629629632 to be greater than or equal to 154.48888788888894"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wet-sources.test.ts"
+   ],
+   "key": "3a44629f649df257"
+  },
+  {
+   "name": "źródła: za drzwiami zawsze od nowa",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/wet-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-sources.test.ts > the light of the shop fronts of a house with doorways is the drawn front's own, before a pane and not a shutter, and never in the doorway: AssertionError: 1235, doors at 7, true: 23.68888888888889, -1.3: expected [ 0.5310492251033824, 1, …(1) ] to deeply equal undefined"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wet-sources.test.ts"
+   ],
+   "key": "14cded45ad7c2d36"
+  },
+  {
+   "name": "dobór szyb: obrót luźniej",
+   "file": "packages/engine/src/renderer/mapcity/wet-pane-feed.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/wet-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-sources.test.ts > the panes a phone picks are picked anew once the eye has gone 10 cm or turned 1.8 degrees, or other panes are there: AssertionError: expected [ 1, +0, +0, 1, +0, +0, +0 ] to deeply equal [ 1, +0, +0, 1, +0, 1, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wet-sources.test.ts"
+   ],
+   "key": "54ff0794efe4b05f"
+  },
+  {
+   "name": "dobór szyb: bez szerokości szyby",
+   "file": "packages/engine/src/renderer/mapcity/wet-pane-feed.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/wet-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-sources.test.ts > the panes a phone picks lie before the eye, 60 degrees to each side and as much more as they are wide: AssertionError: expected [ true, false, true, false, …(2) ] to deeply equal [ Array(6) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wet-sources.test.ts"
+   ],
+   "key": "860867617c9a03aa"
+  },
+  {
+   "name": "skrawek trawnika: od początku siatki",
+   "file": "packages/engine/src/renderer/mapcity/wet-scraps.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/wet-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-sources.test.ts > a scrap of lawn on the wet street is paved under 40 square metres, its kerb and the lawns before it left as they are: AssertionError: expected [ 3, 3, 3, 8 ] to deeply equal [ 6, 3, 3, 8 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wet-sources.test.ts"
+   ],
+   "key": "31f82bcc4862cc08"
+  },
+  {
+   "name": "podłączenie: każdy materiał telefonu odbija",
+   "file": "packages/engine/src/npr/toon-material-factory.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-wiring.test.ts > the wet look is in the ground's program and every other of the city's, and what the ground does by itself on a phone alone: AssertionError: low mapTerrain: expected [ true, true ] to deeply equal [ true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "d7ec2313c4de4b71"
+  },
+  {
+   "name": "podłączenie: koło latarni ×3",
+   "file": "packages/engine/src/npr/toon-wet-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-wiring.test.ts > the street lamps' circles are where the lamps near the eye hang, whole from a quarter of their light on, and none by day: AssertionError: expected [ 1, 5, 2, 1, 9, 6, 8, 1 ] to deeply equal [ 1, 5, 2, …(5) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "475588c76684a896"
+  },
+  {
+   "name": "podłączenie: komórka bez szyb",
+   "file": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-wiring.test.ts > the city under the wet look gives the street the panes of its shop fronts, and takes them back with the house: AssertionError: expected 0 to be greater than 5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "6501569ab4c5d8b8"
+  },
+  {
+   "name": "podłączenie: szyld gry bez deski",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-wiring.test.ts > the game's own signs and lamps under the wet look give the street the board of a sign, which comes and goes with it: AssertionError: expected [] to deeply equal [ ObjectContaining{…} ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "d548688da81f8324"
+  },
+  {
+   "name": "podłączenie: przebieg: światło nieba ×0,5",
+   "file": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-wiring.test.ts > the passes of the wet street are told the lens, the camera, how wet and hazy it is, the sky, the lamps, and each picture they read: AssertionError: expected [ 0.014332726066851192, …(3) ] to deeply equal [ NumberCloseTo{…}, …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "e713fe97d08e8b79"
+  }
+ ],
+ "stopped": null
+}

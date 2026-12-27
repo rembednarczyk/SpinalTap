@@ -27,7 +27,7 @@ Reguły pościgu się nie zmieniają: wejście w ruch, trzymanie linii i nieczek
 - **Czas dojazdu:** mediana razem +3 %, ale cel 5 % trzyma się tylko łącznie. Drugie wezwanie +8 %, dodatkowe miejsca +9 %, Grafa S 220 na 24 ziarnach 18,4 → 21,0 s (+14 %). Według ulic: 3 Maja 23,4 → 25,6 s, Grafa 21,2 → 22,9 s, Lubartowska 43,1 → 51,3 s (droga z kilkoma zawrotkami, które radiowóz przedtem ścinał nawet o 11 m).
 - **Zderzenia ze stojącym autem: 18 → 4.** Cztery, które zostały, to otarcia bokiem w ciasnym skręcie o auto czekające na innym pasie niż radiowóz: Lubartowska S 626 (2 kJ, dwie sceny), S 608 (0,3 kJ) i Grafa S 407 (0,6 kJ). Te auta stoją na swoich pasach. W auto stojące przed nim na jego własnym pasie radiowóz nie uderzył ani razu.
 - **Grafa S 220, ziarno 308** (10,9 kJ w poprzedniej wersji): 0 zderzeń, dojazd 38,3 s; na bazie 27,4 s.
-- **Ściany:** zostają otarcia o barierki, najmocniejsze 8,7 kJ na 3 Maja S 227, gdzie na bazie w tej scenie uderzenia nie było.
+- **Ściany:** zostają otarcia o barierki, najmocniejsze 8,7 kJ na 3 Maja S 227 (ta sama scena na bazie: 31,7 kJ w ścianę i 9,1 kJ w stojące auto).
 - **Powroty** (poza tabelą): 8 → 4 uderzenia, najmocniejsze 32,5 → 1,4 kJ.
 - **G-2136**, osobny pomiar sprzed ostatnich poprawek, które tej reguły nie zmieniają: radiowóz zaparkowany na łuku Grafy, trasy 90 i 91, 104 sceny: zderzenia w 9 scenach (do 23,3 kJ) → 0. (Treść commita G-2136 podaje błędnie 22 miejsca, a commita 78e253b7f 5 scen migawki zamiast 4.)
 

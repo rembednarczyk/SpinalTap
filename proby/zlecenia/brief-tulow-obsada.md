@@ -41,3 +41,7 @@ PR #2124 (światło na bruku i w mgle: `npr/*`, `mapcity/map-city.ts`, `neon-sou
 - W DOMKNIĘCIU: wypisz gałęzie `arm-*.ts` i `body-*.ts` z informacją, kto z nich jeszcze korzysta; usuń te bez użytkownika razem z ich testami. Podaj w opisie PR, ile linii odeszło i ile zostało. Jeśli odejdzie 0, napisz to wprost.
 - Testy starego kodu nie mogą sprawdzać wyłącznie postaci bez klipu, której nie ma w grze: tam, gdzie gra używa klipu, próg ma mierzyć klip. Klip dostaje własne testy na całej obsadzie (dłoń w ciele, dłoń w ubraniu, skok nadgarstka na 1/60 s, droga głowy).
 - Do materiału rundy 2 dodaj 2 kadry z gry (nie z podglądu): postać z modelem w chodzie i dziecko w biegu.
+
+## Dopisek 27.12: decyzja użytkownika po filmie 1. wersji
+Użytkownik: „Ruch jest w porządku, scal tułów po poprawkach ubrań”. Ruch tułowia i rąk zostaje taki jak na filmie (stan 6aa3edfdf): nie zmieniaj go już. Poprawiasz tylko ubrania (plecak dzieci, rąbek Hany i drobne z oceny).
+Wyjątek: mniejszy zamach wolnej ręki postaci z laską (b1495ac53, Ume) zostaje, bo jest już gotowy i wynika z oceny; orkiestrator zgłosił go użytkownikowi.

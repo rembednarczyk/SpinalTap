@@ -14,7 +14,21 @@ Nocą mokry bruk i kałuże odbijają witryny, okna, szyldy i lampiony, a na wie
 - **Domy z drzwiami** (`neon-sources.ts`): witryny liczone od otworu drzwi, tak jak rysuje je ściana.
 - **Wspólne pliki:** w `toon-shader.ts` pięć wstawek z `wet-mirror.ts`; w `neon-field.ts` i `neon-air.ts` osobny zestaw liczb pod mokro; po kilka linii w `toon-material*.ts`, `scene-passes.ts`, `cell-builder.ts`, `map-signs.ts`, `prop-views.ts`.
 
-@@KOSZT@@
+## Koszt
+`?look=full` na main i na tej gałęzi, 1280×720, noc, deszcz, bez karty graficznej. Czas to zmiana dziesiątego centyla i mediany klatki. Mała maszyna: przed, po, po, przed, po 30 klatek (`medium` z wersji sprzed ostatniej poprawki telefonu). GitHub: po 16 klatek; limit 20 minut uciął ostatni start „przed”, więc na `low` i przy NEON KOI na każdej jakości za „przed” stoi jeden bieg.
+
+| Jakość | Kadr | Czas, mała maszyna | Czas, GitHub | Wywołania | Trójkąty | Obrazy na karcie |
+| --- | --- | --- | --- | --- | --- | --- |
+| `high` | deptak | +1,4% / −0,6% | +5,9% / +5,6% | 190 → 192 | 4 680 064 → 4 680 062 | 431,3 → 436,1 MB |
+| `high` | NEON KOI | +2,5% / +3,0% | −1,7% / −0,8% | 369 → 361 | 4 922 893 → 4 922 871 | jak wyżej |
+| `medium` | deptak | +1,2% / +0,3% | +0,8% / +0,6% | 178 → 180 | 4 642 960 → 4 642 958 | 392,0 → 396,9 MB |
+| `medium` | NEON KOI | +0,6% / −2,0% | +8,6% / +5,0% | 360 → 352 | 4 889 205 → 4 889 183 | jak wyżej |
+| `low` | deptak | **+3,1% / +2,1%** | +3,8% / +1,0% | 125 → 124 | 895 684 → 895 682 | 367,0 MB bez zmian |
+| `low` | NEON KOI | **+2,8% / +1,8%** | 0,0% / +1,9% | 241 → 230 | 1 007 479 → 1 007 457 | bez zmian |
+
+- Próg z planu, najwyżej +5% na `low`, jest spełniony w obu pomiarach.
+- 4,8 MB to trzy obrazy przebiegów: ćwierć, pół i cały. Wywołań ubywa przy NEON KOI, bo znikają malowane smugi szyldów.
+- Kadry to `mega` (deptak) i `prog` (NEON KOI) z kamer wizji.
 
 ## Braki z P1d-2b
 - **11 zamknięty:** sonda na mapie do 260 m od kliniki daje 0 świateł w złej barwie i 0 w otworze drzwi (było 11 i 18), z elewacjami 2077 i bez nich.
@@ -30,9 +44,9 @@ Nocą mokry bruk i kałuże odbijają witryny, okna, szyldy i lampiony, a na wie
 ## Testy
 - **Odbicia** liczone z GLSL przebiegów na procesorze, w ulicy z pudełek. Sześć świateł (szyby, szyldy, lampiony po obu stronach), na kamieniu i w wodzie, do 5° od kierunku lustrzanego; po drugiej stronie ulicy ciemno. Do tego 54 piksele przyjętego obrazu na `high` i `medium`, z tolerancją 1%.
 - **Bez `mokro`** nie ma żadnego define’a, przebiegu ani szyby, na trzech jakościach.
-@@MUTACJE@@
-@@DOWOD@@
-@@BRAMKI@@
+- **Mutacje** (`docs/mutacje/adr0143-p1c.json`): 454 z 454 pada, każda liczba wyglądu w dół i w górę oraz miejsca podłączenia. Pierwszy przebieg pokazał 19 luk, wszystkie mają testy. W drugim ruszyło 365 dotkniętych zmianą testów, reszta ma wynik z pierwszego.
+- **`pnpm dowod`:** `boot-params` i `wet-light` padają z plikami z main, przechodzą ze zmianą. Testy nowych plików nie ładują się bez nich, więc tam czerwień pokazują mutacje.
+- **`pnpm gates`:** 0 z 7 padło. Pełne testy pakietów i e2e puszcza CI.
 
 ## Znane i niesprawdzone
 - **Telefonu i prawdziwej karty graficznej nie mierzono.** Gdy telefon nie wyrobi, najpierw ujmuje się mgłę na `low`.
