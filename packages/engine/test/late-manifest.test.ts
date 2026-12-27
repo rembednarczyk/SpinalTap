@@ -19,7 +19,7 @@ const session = () => {
     shadow: { update: () => null },
     characters: {
       setCharacterModels: () => calls.push("cast"),
-      modelLoading: { start: async () => [], meshes: () => [], rest: (live: () => boolean) => (calls.push("rest"), lives.push(live)) },
+      modelLoading: { start: async () => [], clothes: () => () => false, meshes: () => [], rest: (live: () => boolean) => (calls.push("rest"), lives.push(live)) },
     },
     cityKit: async () => {},
     cityWaiting: () => 0,
