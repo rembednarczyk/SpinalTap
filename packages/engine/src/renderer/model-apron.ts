@@ -1,4 +1,5 @@
 import { type AbstractMesh, Color3, Matrix, type Mesh, MeshClass, type Scene, type TransformNode, Vector3, VertexBuffer, VertexData } from "../babylon";
+import { roomToMove } from "./pose-room";
 import { toonSourceOf } from "./model-library";
 import { type Blend, type Plane, blendSkin, clipPolygon } from "./model-shell-clip";
 
@@ -247,5 +248,6 @@ const buildShell = (scene: Scene, name: string, meshes: readonly AbstractMesh[],
   apron.rotation.copyFrom(into.rotation);
   apron.scaling.copyFrom(into.scaling);
   apron.isPickable = false;
+  roomToMove(apron);
   return apron;
 };

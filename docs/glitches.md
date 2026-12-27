@@ -5119,9 +5119,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1803 Radiowóz na Grafa uderza w auta ruchu (ok. 2 zderzenia na przejazd, do 3,7 kJ)
 - Ważność: S3 · Zasięg: radiowóz na wezwaniu przez Grafa z ruchem ulicznym
 - Opis: Znalezisko G-1799: sonda bez zaparkowanego radiowozu, ziarno 4: 2 zderzenia radiowozu z autami ruchu na przejazd; ziarno 1 z B: 3,7 kJ przy aucie zjeżdżającym przed syreną. Do tego ziarno 4 z B: po objeździe radiowóz i auto wyjeżdżające z Turystycznej czekają na siebie 64 s (klasa G-1690). Raport $S/g1799-raport.md.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (20.12)
+- Status: częściowo (27.12, #2139); wcześniej: w naprawie (27.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: sim
 - 27.12: kontrola G-1802 widziała na Grafa S 228-234 zderzenia radiowozu ze stojącymi autami ruchu przed przeszkodą, do 4,7 kJ na przejazd; tak samo na main.
+- 27.12, kontrola: pościg pieszo na Lubartowskiej S 500 daje zderzenie 73 kJ, tak samo na main; w pościgu radiowóz nadal może pojawić się w aucie. Auta zaparkowane z kafli: G-2150. Turystyczna: G-2151.
 
 ### G-1804 Goła ziemia między trawnikami przy chodniku Pączka po przesunięciu jezdni (niecala-1-2, -25,75 760,25)
 - Ważność: S4 · Zasięg: jedno miejsce na Niecałej, zachodni chodnik ulicy Pączka
@@ -5345,7 +5346,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1891 Gang dalej proponuje robotę przy przestępstwie ulicznym, które się skończyło
 - Ważność: S3 · Zasięg: zdarzenia uliczne z propozycją dołączenia, po wyniku failed i assisted
 - Opis: close() w micro-events.ts zdejmuje klucz i ai.victim, zostawia interactable i ai.crime; przyjęcie nic nie robi, lidera nie da się obezwładnić, a zranienie go nie jest napaścią. Źródło: audyt kodu 22.12 (A3, docs/plany/audyt-kodu-22-12-ai-policja.md).
-- Status: zgłoszone
+- Status: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1894 Przy trzymanym skanerze pościg wygasa w czasie rzeczywistym, a ścigający zwalniają
@@ -5640,7 +5641,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1981 traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runnerze CI bramka pada
 - Ważność: S3 · Zasięg: packages/sim/test/traffic-wreck.test.ts (ADR-0130 E4), CI „Unit test time”
 - Opis: PR #2010 (H3, bez zmian w ruchu): ziarna 2 i 3 wąskiej ulicy 18,6 i 18,2 s (79% i 77% limitu w tempie maina) na AMD EPYC 7763. Ten sam procesor w #2006: 17,4 i 15,2 s; na EPYC 9V74 12,3–14,3 s, na 9V45 8,8–9,2 s. Pomiar lokalny: 1500–2100 kroków na ziarno, prawie cały czas w sim.step przy ok. 80 autach; usunięcie 1100 encji bez aut zmienia czas o -17% do +6%, a wynik zostaje ten sam. Kierunek: krótsza scena albo mniej aut w teście, bez podnoszenia limitu i bez wyjątku.
-- Status: potwierdzone
+- Status: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: testy
 
 ### G-1986 Odświeżenie mapy kończy się na zielono, choć żadne źródło nie dało świeżych danych
@@ -5652,7 +5653,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1989 Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
 - Ważność: S3 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
 - Opis: Toasty rysuje tylko HUD (packages/ui/src/hud/hud.tsx:236), a HUD nie jest montowany na ekranach title i loading (packages/ui/src/game-ui.tsx:62). loadAsync i importAsync zgłaszają wynik wyłącznie toastem (packages/app/src/controllers/save-controller.ts:90-95, 181-184). Dotyczy też komunikatu o udanym imporcie. Nieodtworzone. Osobne zlecenie obok H1 (plan, tabela C).
-- Status: zgłoszone
+- Status: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: ui, app
 
 ### G-1995 Kolory skanera zostają na ekranie tytułowym po wyjściu z gry z włączonym skanerem
@@ -5688,7 +5689,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2000 e2e models.spec: test VRoid blisko limitu 150 s, a shard 2 blisko limitu 25 min
 - Ważność: S3 · Zasięg: CI e2e shard 2, każdy PR z e2e
 - Opis: Na wolnej maszynie w #2014 (22.12, job 157592508087) test przekroczył 150 s w sampleNow (e2e/helpers.ts:93), ponowienie wydłużyło shard ponad 25 min i GitHub przerwał zadanie, choć 10 testów przeszło. Na main ten sam test trwa 84–126 s (do 84% limitu przy zasadzie 75%), shard 810–1181 s (do 79%). Kierunek: krótsza scena i start gry w models.spec albo równiejszy podział shardów, bez wyższych limitów.
-- Status: potwierdzone
+- Status: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: e2e (QA)
 
 ### G-2001 Alchemia, dach pawilonu: torba Hebi obok Rena jest poza zasięgiem gracza
@@ -5700,13 +5701,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2002 CI: Unit tests (2) dobija do 20 minut limitu zadania
 - Ważność: S3 · Zasięg: PR-y szeroko dotykające sim
 - Opis: W #2010 zadanie Unit tests (2) trwało 19,1 min, a w #2015 wszystkie 330 plików przeszło (1172 s) i GitHub przerwał je po 20 min 2 s, już po wysłaniu wyników. Pozostałe części trwały 9-17 min, więc podział jest nierówny. Do zrobienia: wyrównać podział według czasów (ADR-0109) i skrócić najdłuższe pliki; limitu zadania nie podnosić. Pokrewne: G-1981, G-2000.
-- Status: potwierdzone
+- Status: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: tools, .github
 
 ### G-2003 Zapis gry: otwarcie bazy bez odpowiedzi blokuje autozapis do przeładowania strony
 - Ważność: S3 · Zasięg: przeglądarki, w których openDB nie kończy się wcale (np. druga karta ze starą wersją)
 - Opis: Z czytania kodu przy G-1878, nieodtworzone: gdy openDB nie odpowie ani błędem, ani sukcesem (blocked), flaga inFlight w autosave-controller.ts zostaje i kolejne autozapisy nie ruszają. Naprawa zaczyna od testu z otwarciem, które nie kończy się nigdy; możliwe rozwiązanie: limit czasu próby. Pokrewne: G-1878, G-1881, G-1994.
-- Status: zgłoszone
+- Status: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: persistence, app
 
 ### G-2004 „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak śladu po kolejnej porażce
@@ -5761,19 +5762,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2016 Test graphics-toggles.spec.ts:29 zajmuje 60 % limitu i na wolnym runnerze zatrzymuje część E2E
 - Ważność: S3 · Zasięg: CI, każdy PR z kodem gry
 - Opis: 2,4 min na main przy limicie 4 min; na runnerze 1,6 raza wolniejszym przekroczył limit, powtórka trwała 3,6 min i część E2E (3) padła na limicie 25 min (#2028, 9e1b9f4a). Test sprawdza dwie rzeczy: przełączniki efektów i rozdzielczość renderu. Propozycja: rozdzielić na dwa testy albo skrócić dojście do kadru, cel do 50 % limitu; bez podnoszenia limitów. Naprawiać razem z G-1981, G-2000, G-2002.
-- Status: potwierdzone
+- Status: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: e2e
 
 ### G-2018 Spotkanie uliczne otwiera rozmowę nad otwartym telefonem
 - Ważność: S3 · Zasięg: spotkania uliczne w czasie, gdy gracz ma otwarty telefon
 - Opis: Znalezisko autora paczki G-1982 (22.12, packages/app/src, compose.ts, onEncounter): spotkanie nie sprawdza otwartych okien, więc rozmowa pojawia się nad telefonem. Z odczytu kodu, nieodtworzone w grze.
-- Status: zgłoszone
+- Status: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: app
 
 ### G-2019 Licznik 15 s karty kontraktu biegnie pod oknem czekania
 - Ważność: S3 · Zasięg: oferta kontraktu przyjęta w czasie czekania
 - Opis: Znalezisko autora paczki G-1982 (22.12): karta oferty odlicza 15 s także wtedy, gdy zasłania ją okno czekania, więc oferta może przepaść niezauważona. Z odczytu kodu, nieodtworzone w grze.
-- Status: zgłoszone
+- Status: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: ui
 
 ### G-2020 Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
@@ -5873,7 +5874,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2047 Komunikat o przeładowaniu w ustawieniach leży pod ekranem telefonu
 - Ważność: S3 · Zasięg: ustawienia ogólne na 667 × 375, po zmianie jakości grafiki albo tekstur postaci
 - Opis: Komunikat i przycisk „Przeładuj teraz” są na samym dole długiej listy, więc po wyborze gracz ich nie widzi, dopóki nie przewinie. Zachowanie sprzed #2051, znalazł weryfikator tej zmiany. Propozycja: komunikat pod zmienionym wierszem albo przyklejony do dołu panelu.
-- Status: potwierdzone
+- Status: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: packages/ui
 
 ### G-2048 Padem w dół z lewej zakładki ustawień fokus przeskakuje język i jakość
@@ -5897,7 +5898,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2053 Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
 - Ważność: S4 · Zasięg: bramka „Unit test time”, packages/sim
 - Opis: Ziarna 2, 3, 6 i 1 idą jako pierwsze i trwają ok. 9 s, następne ok. 6 s; na wolnym runnerze 15-18 s z limitu 20 s (#2053, 23.12), a bramka liczy tempo shardu 1,11 zamiast ok. 1,5. Do sprawdzenia: skąd 3 s nadwyżki pierwszych ziaren (profil) i czy tempo shardu ma się liczyć z mediany plików zamiast obecnego odniesienia. Bez podnoszenia limitu.
-- Status: zgłoszone
+- Status: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: tools/test-time, packages/sim (testy)
 
 ### G-2054 Klip postoju idleM3 zgina postać i odwraca głowę
@@ -6120,18 +6121,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: 27.12, kontrola G-2104: Kaito i Tetsu w koszulce z X i ze skórą na nogawkach, Mei i Hina z cudzymi rękami. Tak samo przed poprawką rąk. Arkusz jednej postaci jest dobry. Najpierw sprawdzić, czy to samo zdarza się w grze przy wymianie obsady w tłumie.
 - Status: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: tools, engine
+- 27.12: arkusz ciala z sześcioma postaciami naraz (Seki, Hana, Kaito, Tetsu, Mei, Hina) ma dobre tekstury przed poprawką #2140 i po niej, więc błędu nie odtwarza; pilnuje go test model-textures. Zamknąć po obejrzeniu kolejnych wczytań w jednej otwartej stronie podglądu.
 
 ### G-2126 Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
 - Ważność: S3 · Zasięg: renderer, telefon po powrocie z tła
 - Opis: Zgłoszone przez kontrolę tańszej kreski (#2117): w grze po utracie i przywróceniu kontekstu zniknął gruby obrys Seki (OutlineRenderer), a cień kontaktowy i kreska wróciły. Niesprawdzone, czy na main było tak samo wcześniej; #2117 nie dotyka obrysu. Najpierw odtworzyć na main.
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: rendering
-
-### G-2131 Pudełko siatek postaci nie obejmuje pozy, więc część ciała może zniknąć przy brzegu kadru
-- Ważność: S4 · Zasięg: postać przy samym brzegu ekranu w ciosie, trafieniu albo leżąca
-- Opis: Pomiar z naprawy G-622: siatki ciała wystają poza obrys w osi przód-tył do 0,58 m (Kaito, cios), w leżeniu do 0,20 m. Tak samo przed G-622 i po. Kierunek: zapas pudełka z największej pozy, z pomiarem liczby rysowanych siatek.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: engine
 
 ### G-2132 Start gry ma zadanie głównego wątku trwające ponad 2 s
 - Ważność: S3 · Zasięg: każde wejście do gry; na telefonie niezmierzone
@@ -6152,24 +6148,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: engine
 
-### G-2136 Patrol ruchu uderza na łuku w zaparkowany radiowóz
-- Ważność: S4 · Zasięg: łuk Grafa, radiowóz zaparkowany na wezwaniu
-- Opis: Zderzenie 10,5 kJ: roomBeforePlayerCars czyta pas po stycznej, więc na łuku ruch hamuje za późno. Znalezisko z G-1805.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: sim
-
-### G-2137 Radiowóz bez przeszkody zahacza o mury na 3 Maja i zjeżdża z jezdni na końcu Prusa
-- Ważność: S3 · Zasięg: trasa 25 (S 130-250), trasa 106 (S 590)
-- Opis: Sonda kontroli G-1802: uderzenia do 77 kJ na 3 Maja i 2 s środkiem poza jezdnią na Prusa. Droga sondy szła po pasie ruchu co 2 m, więc najpierw potwierdzić na drogach wyznaczanych przez grę.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: sim
-
-### G-2139 vehicle-fleet: rebuild buduje bufory aut drugi raz po wczytaniu plików rekwizytów (ok. 0,75 s przy starcie)
-- Ważność: S4 · Zasięg: start gry
-- Opis: Znalezisko poprawki G-2132 (raport autora, niesprawdzone przez kontrolę): VehicleFleet.rebuild w packages/engine/src/renderer liczy bufory aut od nowa po plikach rekwizytów miasta, choć część aut się nie zmieniła; pomiar w Chromium ze SwiftShaderem.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: packages/engine/src/renderer
-
 ### G-2142 Próbny płaszcz: kreska w kucaniu, koszt i wrażliwość pół na chwilę startu, do zamknięcia przed wejściem do gry
 - Ważność: S3 · Zasięg: postacie w płaszczu (Kurosawa, Ume, część mieszkańców), dopiero po ich wejściu do gry
 - Opis: Płaszcz (ADR-0132 E3f, PR #2130) zamknięty jako narzędzie na zlecenie użytkownika z 27.12. Zostaje: (1) czarna kreska przy pasie w kucaniu u kobiety, ponad 1 cm w 20 z 84 klatek, do 2,5 cm; (2) koszt 0,50-0,87 ms na płaszcz i 18-27 ms raz przy przyjściu postaci, cel 0,5 ms; (3) przesunięcie startu o jedną klatkę 1/60 s zmienia położenie pół do 561 mm w szybkim zwrocie; kroki spoza 1/30 s do 73 mm; (4) packages/engine/src/renderer/sheet-net.ts advance(): opór liczy się z nowego kroku zamiast poprzedniego (skutek ok. 0,1 mm); (5) sheet-chains.ts show(): zanik światła w zagięciu bez testu. Obraz i koszt pokazać użytkownikowi przed wejściem do gry.
@@ -6179,8 +6157,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2143 Radiowóz na wezwaniu stoi za przeszkodą na Grafa przy dużym ruchu, choć objazd wolno
 - Ważność: S4 · Zasięg: Grafa S 258-290, porzucone auto na pasie, duży ruch
 - Opis: Kontrola G-1802, ziarna 202-204: w 3 z 4 przejazdów radiowóz stał do końca pomiaru (S 258-278), na main tak samo; w prześledzonym obok stały na prawym pasie dwa auta ruchu, przyczyna nieustalona. U autora 5 z 6 długich postojów na Biernackiego jest 36-44 m za zaparkowanym radiowozem, też bez przyczyny. Dane: v3-rad-*.out w kopii roboczej (gałąź proby/generator-22-12).
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Status: częściowo (27.12, #2139); wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: sim
+- 27.12, dwie kontrole paczki radiowozu: postoje zostają na Biernackiego S 488 (za zaparkowanym radiowozem) i S 1045 (koniec pasa tras 111 i 112), al. Tysiąclecia S 467-469 (kolejka trasy 70), 3 Maja S 142 (117 s), Ruska S 258 (106 s), Lubartowska S 616 (102 s), Narutowicza S 103 (trasa 8, za autem trasy 9, 99 s). Radiowóz i auto ruchu potrafią stać naprzeciw siebie, dopóki gracz patrzy. Droga na Lubartowskiej S 600-630 biegnie ok. 17 s poza jezdnią.
+- 27.12: także Biernackiego S 449 (trasa 70, wezwanie S 480), 108-110 s w 5 z 8 scen, przed zmianą 103-112 s.
 
 ### G-2147 Ślizg buta i resztki przeskoków przy puszczaniu gałki i ciosie w klatce zatrzymania
 - Ważność: S4 · Zasięg: Seki na padzie albo dotyku, szybkie zatrzymaj-ruszaj; cios zaczęty w klatce zatrzymania
@@ -6193,6 +6173,37 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Zgłosił autor paczki G-2139: przybycie i odjazd zaparkowanego auta budują bufory całej floty od nowa, 130-300 ms w Node (bez karty graficznej); w przeglądarce niezmierzone. Miejsce: packages/engine/src/renderer/vehicle-fleet.ts.
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: packages/engine/src/renderer
+- 27.12: potwierdzone w kodzie także przez niezależną kontrolę G-2139; ok. 680 aut, czasu w grze i na telefonie nie mierzono.
+
+### G-2149 Plecak dzieci i przechodniów to sztywne pudełko: odstaje dołem w biegu, szelki i uchwyt sterczą nad barkami
+- Ważność: S4 · Zasięg: Hina, Nao i przechodnie z dodatkiem bag
+- Opis: Dodatek bag z packages/engine/src/renderer/model-accessories.ts to proste bryły na kości klatki, bez dopasowania do ciała. Przy tułowiu z klipu (G-2110) plecak odchylał się w biegu Hiny ok. 25 stopni (przed zmianą ok. 3) i błyskał jasną ścianką; G-2110 poprawia to doraźnie. Decyzja użytkownika 27.12: zrobić lepszy model generatorem.
+- Status: później (nowy model plecak-szkolny w pierwszej partii katalogu generatora, ADR-0132 K1)
+- Pakiet właściciela: tools/blender, engine (renderer/model-accessories)
+
+### G-2150 Radiowóz na wezwaniu nie widzi aut zaparkowanych z kafli mapy i w nie wjeżdża
+- Ważność: S3 · Zasięg: Biernackiego S 499, Narutowicza S 134; każda ulica z zaparkowanymi autami przy linii radiowozu
+- Opis: obstacles() w packages/sim/src/systems/police-stages.ts czyta tylko vehicle, car i body, bez encji parkedCar. Biernackiego, trasa 70, wezwanie S 500, ziarno 11, mały ruch: radiowóz 0,1 m od swojej linii, 1 m przed końcem drogi, uderza przodem w hatchbacka, 3,1 kJ (8 uderzeń w tym punkcie przed zmianą z paczki G-1803 i po niej). Narutowicza S 134: otarcie 1,7-2,3 kJ po zakręcie. Znalezione w kontroli 27.12.
+- Status: zgłoszone
+- Pakiet właściciela: sim (systems/police-stages)
+
+### G-2151 Auto ruchu wjeżdża z pełną prędkością w stojący radiowóz przy włączaniu się na Turystycznej
+- Ważność: S3 · Zasięg: Turystyczna, trasy 94 i 95, S 330
+- Opis: Wezwanie na trasie 94, ziarno 608, mały ruch: radiowóz stoi i przepuszcza, a auto trasy 95 uderza w niego z 10,6 m/s, 18,3 kJ. Na bazie ta scena nie ma zderzenia. Znalezione w kontroli paczki G-1803 27.12.
+- Status: zgłoszone
+- Pakiet właściciela: sim (systems/traffic-drive, police-unit-body)
+
+### G-2152 Odbicia lampionów i kurtyn w mokrym bruku gasną przy kamerze pochylonej o 14-22°, a z lewej strony widać jasne strzępy
+- Ważność: S3 · Zasięg: ?look=full, noc, deszcz, deptak; high i medium
+- Opis: Ocena obrazu P1c (27.12), najważniejsza wada przyjętego obrazu: między 14° a 22° pochylenia kamery odbicia kurtyn i większości lampionów gasną do gładkiego fioletu, zostają pojedyncze ostre różowe pręty, a z lewej strony kadru białawe skośne strzępy. Druga kontrola kodu: linia leaves.x w npr/wet-mirror.ts (front ucięty górą kadru) nie ma testu i przy ścianie 3 m od oka, kamera 0,5 rad w dół, daje 7 fałszywych próbek z 1101, do 11° od lustra. Propozycja oceny: siła odbicia do 0 na ostatnich 15 % wysokości kadru źródła, w to miejsce smuga w barwie źródła o sile co najmniej 0,4.
+- Status: zgłoszone
+- Pakiet właściciela: engine (npr/wet-mirror)
+
+### G-2153 Mokra ulica w pełnej mocy: brak różu przed NEON KOI, mało odbić na Rynku, odbicia witryn mocniejsze od szyb
+- Ważność: S4 · Zasięg: ?look=full, noc, deszcz; NEON KOI, Rynek, klinika, OBRĄCZKI
+- Opis: Różnice wobec wizji po przyjętym P1c (27.12): próg NEON KOI L 0,12 h286 zamiast h325-335; cztery turkusowe szyby zlewają się w jedną taflę; p90 bruku przed kliniką 0,62 wobec 0,36 we wzorze; Rynek nas. 0,14 (cel 0,25); środek deptaka od strony KOI L 0,20 (cel 0,16); lila plama przed OBRĄCZKAMI; zielonkawy ślad przed SIECIĄ PLASTER; czarna kropkowana linia 1 px przez odbicia; mgła na low L 0,37 (cel 0,30). Zmierzyć ponownie w ocenie wzorcowego fragmentu klinika-Neon Koi.
+- Status: później
+- Pakiet właściciela: engine (npr/wet-*, neon-field, neon-air)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
