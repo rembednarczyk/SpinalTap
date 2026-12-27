@@ -11,7 +11,7 @@ sachiko/bieg-bok|Sachiko, bieg|1|04 10 16 22
 hina/chod-przod|Hina, dziecko, chód|0|
 hina/rusza-bok|Hina, rusza, biegnie, staje|0|24 60 79 86
 barman/chod-przod|Barman, fartuch, chód|0|04 14 26 38
-salaryman/rusza-bok|Urzędnik, kamizelka: rusza, biegnie, staje|0|24 60 79 86
+salaryman/rusza-bok|Urzędnik, kamizelka, rusza, biegnie, staje|0|24 60 79 86
 salaryman/bieg-przod|Urzędnik, bieg z przodu|1|
 gull-guard/sprint-bok|Strażnik, sprint|1|04 10 16 22
 tomo/bieg-tyl|Tomo, bieg z tyłu|1|04 10 16 22
@@ -20,8 +20,8 @@ bandyta/chod-bok|Bandyta, chód|0|
 ulica-k/chod-tyl|Przechodzień z puli (kobieta), chód z tyłu|0|04 14 26 38
 ulica-k/bieg-bok|Przechodzień z puli (kobieta), bieg|1|
 ulica-m/bieg-bok|Przechodzień z puli (mężczyzna), bieg|1|04 10 16 22
-kurosawa/sprint-bok|Kurosawa, luźna bluza, sprint: jasny bark|1|00 04 21 24
-hana/chod-przod-blisko|Hana, chód: rąbek spódnicy|1|08 10 28 31
+kurosawa/sprint-bok|Kurosawa, luźna bluza, sprint, jasny bark|1|00 04 21 24
+hana/chod-przod-blisko|Hana, chód, rąbek spódnicy|1|08 10 28 31
 seki/chod-przod-blisko|Seki, chód z bliska|0|04 12 20 30
 L
 ffmpeg -v error -y -f concat -safe 0 -i seg.txt -c copy -movflags +faststart film1.mp4 </dev/null; ffprobe -v error -show_entries format=duration,size -of csv film1.mp4

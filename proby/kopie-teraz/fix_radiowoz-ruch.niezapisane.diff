@@ -104,7 +104,7 @@ index 2807ae615..8b0a33d01 100644
    return { aside: 0, cap: gap <= STOP_GAP ? 0 : Math.sqrt(2 * BRAKE * (gap - STOP_GAP)) };
  };
 diff --git a/packages/sim/src/world/police-driver.ts b/packages/sim/src/world/police-driver.ts
-index 5058caedc..d8e554636 100644
+index 5058caedc..e68755281 100644
 --- a/packages/sim/src/world/police-driver.ts
 +++ b/packages/sim/src/world/police-driver.ts
 @@ -31,7 +31,7 @@ export const PLACE_SHORT = 0.5;
@@ -116,19 +116,21 @@ index 5058caedc..d8e554636 100644
  /**
   * On Tessen's hunt after her car, farther from her than its crew sees (stage 6c), a bend's turn is read over this chord
   * (m), the look-ahead its pursuit steers by at about 10 m/s (`LOOK`): the arc it drives through a corner of the lane's
-@@ -196,14 +196,17 @@ export const progressOn = (path: LanePath, x: number, z: number, from: number, b
+@@ -196,14 +196,19 @@ export const progressOn = (path: LanePath, x: number, z: number, from: number, b
  
  /** On a call it takes a turn at this share of the turn rate its stick has (`TURN`): the rest straightens it out of the turn. */
  const TURN_SHARE = 0.7;
 -/** The fastest it turns along an arc of `curve` (1/m) at `TURN_SHARE` of its turn rate, which grows with its speed; Infinity on one wide enough. */
++/** The slowest it takes a turn (m/s), however sharp. */
++const CREEP = 1;
 +/**
 + * The fastest it turns along an arc of `curve` (1/m) at `TURN_SHARE` of its turn rate, which grows with its speed; Infinity on one wide enough.
-+ * Never under `PASS_SPEED`: slower it does not steer, and aiming at under 0.3 m/s it stood for good at a turn within 3 m (Lubartowska, S 621).
++ * Never under `CREEP`: aiming at a speed `speedTo` stands at, it stood for good at a turn back within 3 m (Lubartowska, S 621).
 + */
  const turnSpeed = (curve: number): number => {
    const [still, grows] = [TURN_SHARE * TURN.rate * TURN.still, (TURN_SHARE * TURN.rate * (1 - TURN.still)) / TURN.fullAt];
 -  return curve > grows ? still / (curve - grows) : Infinity;
-+  return curve > grows ? Math.max(PASS_SPEED, still / (curve - grows)) : Infinity;
++  return curve > grows ? Math.max(CREEP, still / (curve - grows)) : Infinity;
  };
  
  /** The fastest it may drive now and still take the bends ahead, each read over `chord`, at `LATERAL` and stop at the way's end. */
@@ -138,7 +140,7 @@ index 5058caedc..d8e554636 100644
    const reach = Math.min(path.length - along, 10 + (v * v) / (2 * BRAKE));
    for (let d = BEND_STEP; d <= reach; d += BEND_STEP) {
 diff --git a/packages/sim/test/police-comes-on.test.ts b/packages/sim/test/police-comes-on.test.ts
-index 2e0e05e75..fd4f515c3 100644
+index 2e0e05e75..c2b1d893b 100644
 --- a/packages/sim/test/police-comes-on.test.ts
 +++ b/packages/sim/test/police-comes-on.test.ts
 @@ -5,7 +5,7 @@ import type { SimContext } from "../src/world/context";
@@ -150,7 +152,7 @@ index 2e0e05e75..fd4f515c3 100644
  import { HALF_L, HALF_W, SEDAN, morningOnGrafa, vehicleOn, way } from "./police-way-scene";
  
  /*
-@@ -19,15 +19,15 @@ const PATH = way(S0);
+@@ -19,22 +19,22 @@ const PATH = way(S0);
  /** Bumper to bumper `gap` m from its place to the sedan's middle: ahead of it, or behind with `behind`. */
  const ahead = (gap: number): number => AT + HALF_L + SEDAN.l + gap;
  
@@ -169,19 +171,27 @@ index 2e0e05e75..fd4f515c3 100644
    return e.car.vel.x * p.tx + e.car.vel.z * p.tz;
  };
  const driving = (e: Entity, v: number): void => void (e.vehicle!.v = v);
-@@ -71,4 +71,35 @@ describe("a unit's car comes on the board clear of the traffic (G-1803)", () =>
+ 
+ describe("a unit's car comes on the board clear of the traffic (G-1803)", () => {
+   it("at its speed with nothing near, not in one standing there", () => {
+-    expect(comesOn(() => {}, 14)).toBeCloseTo(14, 6);
++    expect(comesOn(() => {}, 10)).toBeCloseTo(10, 6);
+     expect(comesOn((sim) => void vehicleOn(sim, S0, { at: AT + 2 }), 14)).toBeNull();
+     expect(comesOn((sim) => void vehicleOn(sim, S0, { at: ahead(-0.2) }), 14)).toBeNull();
+   });
+@@ -71,4 +71,37 @@ describe("a unit's car comes on the board clear of the traffic (G-1803)", () =>
      // Off within half a second, but by it now.
      expect(behind(0.8, -20)).toBeNull();
    });
 +
 +  it("short of Grafa's corner no faster than it brakes down to what it takes it at; slower than that as it comes", () => {
-+    // The corner is some 42 m on: at its siren's pace 6 m short of it it ran 16 m wide of it.
++    // The corner is some 39 m on, taken at under 2 m/s: at its siren's pace just short of it it ran 16 m wide of it.
 +    const at = (along: number, speed: number): number => comesOn(() => {}, speed, undefined, along)!;
-+    expect(at(36, 16.6)).toBeGreaterThan(4);
-+    expect(at(36, 16.6)).toBeLessThan(9);
-+    console.log([10,20,30,36,40].map((a) => at(a, 16.6)));
-+    expect(at(36, 4)).toBeCloseTo(4, 6);
-+    expect(at(AT - 10, 16.6)).toBeGreaterThan(at(36, 16.6) + 3);
++    expect(at(30, 16.6)).toBeGreaterThan(4);
++    expect(at(30, 16.6)).toBeLessThan(5);
++    expect(at(30, 4)).toBeCloseTo(4, 6);
++    expect(at(10, 16.6)).toBeGreaterThan(13);
++    expect(at(10, 16.6)).toBeLessThan(14.5);
 +  });
 +
 +  it("on Tessen's hunt it comes on as ever: at its pace, whatever stands there", () => {
@@ -192,10 +202,12 @@ index 2e0e05e75..fd4f515c3 100644
 +    expect(comesOn(hunts, 14)).toBeCloseTo(14, 6);
 +  });
 +
-+  it("a patrol off the street called in comes on so from the call on", () => {
++  it("a patrol not on the street yet when it is called comes on so from the call on", () => {
 +    const first = (standing?: Entity): Entity | undefined => {
 +      const sim = called(3);
-+      if (standing) sim.world.add({ ...vehicleOn(sim, S0, { at: AT }), id: 1, position: { ...standing.position }, prevPosition: { ...standing.position }, yaw: standing.yaw });
++      // As in a loaded game: the patrol's place is its timetable's, its car not on the street.
++      for (const e of [...sim.world.with("vehicle")]) sim.world.remove(e);
++      if (standing) Object.assign(vehicleOn(sim, S0, { at: AT }), { position: { ...standing.position }, prevPosition: { ...standing.position }, yaw: standing.yaw });
 +      sim.step();
 +      expect(unitOf(sim)?.stage).toBe("respond");
 +      return carOf(sim);
@@ -205,6 +217,75 @@ index 2e0e05e75..fd4f515c3 100644
 +    expect(first(car)).toBeUndefined();
 +  });
  });
+diff --git a/packages/sim/test/police-corner.test.ts b/packages/sim/test/police-corner.test.ts
+index 7f836e9b3..a22720af7 100644
+--- a/packages/sim/test/police-corner.test.ts
++++ b/packages/sim/test/police-corner.test.ts
+@@ -23,6 +23,13 @@ describe("a unit on a call in a sharp corner (G-2137)", () => {
+     expect(goalAt(41, 1)).toBeLessThan(2.3);
+   });
+ 
++  it("goes on at a crawl round one it hardly turns in: under 0.3 m/s it would stand there for good", () => {
++    // Back the way it came within 1 m: a standing car's turn rate takes that at 0.4 m/s and less.
++    const back = lanePath([...Array.from({ length: 21 }, (_, k): [number, number] => [0, k]), [0.5, 20.5], ...Array.from({ length: 21 }, (_, k): [number, number] => [1, 20 - k])], Array(43).fill(12));
++    expect(goalAt(19, 0.2, 0, back)).toBeGreaterThan(0.8);
++    expect(goalAt(19, 0.2, 0, back)).toBeLessThan(1.3);
++  });
++
+   it("brakes for it sooner by the way its brakes come on late: 0.4 s of its drive", () => {
+     const brakes = (s: number): boolean => pursue(carOn(PATH, s, 9), PATH, s, 9, Infinity, 0, undefined, true).brake > 0;
+     const from = Array.from({ length: 80 }, (_, k) => 20 + k / 4).find(brakes)!;
+diff --git a/packages/sim/test/police-keep-line.test.ts b/packages/sim/test/police-keep-line.test.ts
+index 2ae2c61fa..721258252 100644
+--- a/packages/sim/test/police-keep-line.test.ts
++++ b/packages/sim/test/police-keep-line.test.ts
+@@ -1,9 +1,14 @@
+ import { describe, expect, it } from "vitest";
+ import { besideSpeed, takenBeside } from "../src/world/police-beside";
+-import { type Obstacle, lookAhead, lookOn, poseOn } from "../src/world/police-driver";
++import { type Obstacle, lookAhead, lookOn, poseOn, pursue } from "../src/world/police-driver";
++import { stepStage } from "../src/systems/police-stages";
++import { embody } from "../src/systems/police-unit-body";
++import { crewSeats } from "../src/world/police-seats";
++import { PARKED_INPUT, type PoliceUnit } from "../src/world/police-unit";
+ import type { LanePath } from "../src/world/police-lanes";
+ import { carOn, corner } from "./police-corner-scene";
+-import { driveWay, vehicleOn } from "./police-way-scene";
++import { ctxOf } from "./police-crew-scene";
++import { driveWay, morningOnGrafa, vehicleOn, way } from "./police-way-scene";
+ 
+ /*
+  * A unit on a call keeps to its line past what stands beside it (G-1803): its look-ahead does not cut the lane's corners into the
+@@ -91,6 +96,29 @@ describe("a corner with one waiting in the lane beside (G-1803)", () => {
+     expect(takenBeside(path, 10, 20, [{ x: 3, z: 20, vx: 0, vz: 0, w: 0.3, l: 0.3 }])).toBe(false);
+   });
+ 
++  it("it keeps to its line there in its lane; `aside` of it, on its way back from round something, it steers as ever (G-1802)", () => {
++    const steers = (at: number, aside: number): { got: number; line: number; ever: number } => {
++      const sim = morningOnGrafa();
++      const path = way(190);
++      vehicleOn(sim, 190, { at: at + 12, lat: 3.4 });
++      const u: PoliceUnit = { unit: 0, id: 3978000, call: { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, stage: "respond", path, along: at, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [] };
++      const ctx = ctxOf(sim);
++      const body = embody(ctx, u, 0);
++      const { pos, q, vel } = carOn(path, at, 5, aside);
++      Object.assign(body.car, { pos: { ...pos, y: body.car.pos.y }, q, vel });
++      u.aside = aside;
++      stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
++      const as = (call: boolean): number => pursue(body.car, path, u.along, 14, Infinity, u.aside, undefined, call).steer;
++      return { got: u.input.steer, line: as(true), ever: as(false) };
++    };
++    const lane = steers(34, 0);
++    expect(Math.abs(lane.line - lane.ever)).toBeGreaterThan(0.03);
++    expect(lane.got).toBeCloseTo(lane.line, 9);
++    const back = steers(100, -1.5);
++    expect(Math.abs(back.line - back.ever)).toBeGreaterThan(0.03);
++    expect(back.got).toBeCloseTo(back.ever, 9);
++  });
++
+   // Before, it ran up to 4 m wide of Grafa's corner at S 232 into it.
+   it.each([[46, 3], [50, 3.6]] as const)("round Grafa's corner it keeps clear of a car %i m on, %d m right of its way", (at, lat) => {
+     const run = driveWay(190, (sim) => void vehicleOn(sim, 190, { at, lat }), 80, 14);
 diff --git a/packages/sim/test/police-stood.test.ts b/packages/sim/test/police-stood.test.ts
 index e77d0e136..831303f7d 100644
 --- a/packages/sim/test/police-stood.test.ts

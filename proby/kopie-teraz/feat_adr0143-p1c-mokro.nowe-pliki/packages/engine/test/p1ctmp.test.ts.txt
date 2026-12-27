@@ -1,0 +1,16 @@
+// @ts-nocheck
+import { appendFileSync } from "node:fs";
+const log = (...a) => appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/p1c-dom.out", a.map((x) => typeof x === "string" ? x : JSON.stringify(x)).join(" ") + "\n");
+import { it } from "vitest";
+import { traced, seenAt, mixed, WATER, streetAt, type WetScene } from "./wet-scene";
+it("x", () => {
+  const wall = { lo: [5, 0, 0], hi: [5.2, 8, 60], color: [0.05,0.05,0.06] } as const;
+  const pane = { lo: [4.95, 0.5, 9], hi: [5.1, 2.6, 11], color: [1, 0.2, 0.6] } as const;
+  const s: WetScene = { boxes: [wall, pane], mark: () => WATER };
+  const m = seenAt(s, [5, -1.5, 10]);
+  const t0 = performance.now();
+  for (let v = m[1] - 0.12; v < m[1] + 0.12; v += 0.02) {
+    log(v.toFixed(3), [-0.06,-0.04,-0.02,0,0.02,0.04,0.06].map((d) => (traced(s, m[0] + d, v)??[-1])[0]!.toFixed(3)).join(" "));
+  }
+  log(performance.now() - t0, m, streetAt(s, ...m), mixed(s, ...m, [1,.2,.3]));
+});
