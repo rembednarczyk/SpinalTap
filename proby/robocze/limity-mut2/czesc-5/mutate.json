@@ -1,0 +1,129 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "86727f359c814f7a114e655d0b7559eb089af634",
+ "baseline": {
+  "files": 5,
+  "tests": 66,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "TIMEOUT ×0,5",
+   "file": "packages/engine/src/renderer/model-fetch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "failedFiles": [
+     "packages/engine/test/file-limit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/file-limit.test.ts > a file's download that hangs (G-2138) an unreadable body that never ends: given up on after 120000 ms, not a millisecond sooner, its connection let go, to be asked for again: AssertionError: expected [ …(2) ] to deeply equal [ undefined, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "794e75b25b757f5d"
+  },
+  {
+   "name": "zegar zostaje po końcu",
+   "file": "packages/engine/src/renderer/model-fetch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "failedFiles": [
+     "packages/engine/test/model-loader.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-loader.test.ts > fetchModelBytes with an idle limit (G-637) lets a slow download finish when chunks keep coming, however long it takes in all: AssertionError: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "533698a3374d37c9"
+  },
+  {
+   "name": "zamknięte menu pyta",
+   "file": "packages/engine/src/renderer/preview-stage.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "failedFiles": [
+     "packages/engine/test/preview-warm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-warm.test.ts > the character menu's preview closed, menu or scene, it asks for her no more (G-2140): AssertionError: expected \"vi.fn()\" to be called 1 times, but got 5 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "9f6cb94746a7c243"
+  },
+  {
+   "name": "kurtka zdjęta w trakcie i tak przychodzi",
+   "file": "packages/engine/src/renderer/garment-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "failedFiles": [
+     "packages/engine/test/menu-and-garment-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/menu-and-garment-retry.test.ts > the skinned garment (G-2130) the look changed while it comes: on once if wanted at the end, else not at all (G-2141): AssertionError: expected [ 'c0-jacket-techwear' ] to have a length of +0 but got 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "e2bc91f8b47eafae"
+  }
+ ],
+ "stopped": null
+}

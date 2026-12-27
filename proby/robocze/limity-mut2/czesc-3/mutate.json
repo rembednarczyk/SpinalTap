@@ -1,0 +1,131 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "86727f359c814f7a114e655d0b7559eb089af634",
+ "baseline": {
+  "files": 5,
+  "tests": 66,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "IDLE ×0,5",
+   "file": "packages/engine/src/renderer/model-fetch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "failedFiles": [
+     "packages/engine/test/file-limit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/file-limit.test.ts > a file's download that hangs (G-2138) a body that never starts: given up on after 30000 ms, not a millisecond sooner, its connection let go, to be asked for again: AssertionError: expected [ …(2) ] to deeply equal [ undefined, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "ff0aff02a85887f4"
+  },
+  {
+   "name": "pobranie bez sygnału przerwania",
+   "file": "packages/engine/src/renderer/model-fetch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/file-limit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/file-limit.test.ts > a file's download that hangs (G-2138) no answer: given up on after 180000 ms, not a millisecond sooner, its connection let go, to be asked for again: TypeError: Cannot read properties of undefined (reading 'aborted')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "ebbd4e4ad9ccf9d2"
+  },
+  {
+   "name": "menu nie pyta ponownie",
+   "file": "packages/engine/src/renderer/preview-stage.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "failedFiles": [
+     "packages/engine/test/preview-warm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-warm.test.ts > the character menu's preview dresses Seki in the menu left open, once the connection is back, on high quality (G-2140): AssertionError: expected \"vi.fn()\" to be called 2 times, but got 1 times",
+     "packages/engine/test/preview-warm.test.ts > the character menu's preview dresses Seki in the menu left open, once the connection is back, on low quality (G-2140): AssertionError: expected \"vi.fn()\" to be called 2 times, but got 1 times",
+     "packages/engine/test/preview-warm.test.ts > the character menu's preview opened ten times while her file waits, the menu asks as often as opened once (G-2140): AssertionError: expected \"vi.fn()\" to be called 2 times, but got 1 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 71,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "38969525ea072127"
+  },
+  {
+   "name": "zła postać próbowana co klatkę",
+   "file": "packages/engine/src/renderer/preview-stage.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "failedFiles": [
+     "packages/engine/test/preview-warm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-warm.test.ts > the character menu's preview a file that came but makes no heroine is tried by the clock too, not every frame (G-2140): AssertionError: expected \"instantiate\" to be called 1 times, but got 5 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "d8d9554613d6e8e1"
+  }
+ ],
+ "stopped": null
+}

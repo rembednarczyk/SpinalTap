@@ -10,7 +10,16 @@ Plik gry, na który serwer nigdy nie odpowiadał, nie wracał do końca sesji. S
 Start gry nie czeka dłużej: limity klatek w `start-prep.ts` są bez zmian, a na kurtkę start dalej czeka tylko do końca pierwszej próby.
 
 ## Próba w przeglądarce
-@@PROBA@@
+Jeden przebieg, Chromium bez GPU, serwer nigdy nie odpowiada na pierwszą prośbę o spis modeli. Limit 180 s skrócony do 20 s w karcie próby, nie w kodzie.
+
+| Czas | Zdarzenie |
+|---|---|
+| 1,4 s | pierwsza prośba o spis, bez odpowiedzi |
+| 18,5 s | gracz klika Start |
+| 21,5 s | limit: prośba przerwana, serwer widzi zamknięte połączenie |
+| 26,6 s | gra pokazana, postacie jako figury zastępcze |
+| 27,3 s | druga prośba o spis |
+| 46,5 s | 12 postaci w swoich modelach, każdy plik modelu pobrany raz |
 
 ## Czego nie ma
 - **Tekstury detalu są dalej bez limitu.** Babylon ładuje je przez `new Image()` i nie oddaje tego obrazu, więc nie ma czego przerwać. Zawieszona zostawia szarość zamiast wzoru.
@@ -18,7 +27,7 @@ Start gry nie czeka dłużej: limity klatek w `start-prep.ts` są bez zmian, a n
 - Telefon niesprawdzony.
 
 ## Testy
-Nowy `file-limit` (limity z obu stron co do milisekundy, 404 i 503, nagranie, zbliżenie auta i zestaw miasta po zawieszeniu), nowe przypadki w `model-manifest-retry`, `preview-warm` i `menu-and-garment-retry`. `pnpm dowod` dla każdego glitcha: pada bez zmiany, przechodzi z nią. Mutacje `docs/mutacje/limit-pobran.json`: @@MUT@@. `pnpm gates`: @@GATES@@.
+Nowy `file-limit` (limity z obu stron co do milisekundy, 404 i 503, nagranie, zbliżenie auta i zestaw miasta po zawieszeniu), nowe przypadki w `model-manifest-retry`, `preview-warm` i `menu-and-garment-retry`. `pnpm dowod` dla każdego glitcha: pada bez zmiany, przechodzi z nią. Mutacje `docs/mutacje/limit-pobran.json`: 21 z 21, progi limitu ×0,5 i ×3 padają. `pnpm gates`: zielone.
 
 Dwa istniejące testy zmieniły oczekiwanie razem z zachowaniem: G-807 w `preview-warm` i w `model-bytes` liczyły na prośbę przy samym otwarciu menu, a teraz pyta pierwsza klatka menu po przerwie zegara. Atrapy `fetch` w testach spisu oddają bajty zamiast `json()`. Złote hashe, migawki, zapis i budżety bez zmian.
 

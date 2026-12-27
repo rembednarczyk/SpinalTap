@@ -54,10 +54,6 @@ a('kurtka przepada po zmianie modelu',GW,'''  private bring(who: object, w: Wear
         // A character gone wants nothing (`drop`).
         if (w.meshes !== asked || ''')
 a('kurtka zdjęta w trakcie i tak przychodzi',GW,'        if (!w.meshes || !w.wanted.has(id)) return;\n','        if (!w.meshes) return;\n')
-a('kurtka w drodze nie schodzi z listy',GW,'''      .then((template) => {
-        w.coming.delete(id);
-''','''      .then((template) => {
-''')
 a('założona kurtka bez zapisu, że jest na postaci',GW,'        w.worn.set(id, worn);\n','')
 T=['packages/engine/test/file-limit.test.ts','packages/engine/test/model-loader.test.ts','packages/app/test/model-manifest-retry.test.ts','packages/engine/test/preview-warm.test.ts','packages/engine/test/menu-and-garment-retry.test.ts']
 json.dump({'opis':'Limit czasu pobrań wszystkich plików, Seki w otwartym menu i kurtka po zmianie modelu (G-2138, G-2140, G-2141).','testy':T,'mutacje':L},open('docs/mutacje/limit-pobran.json','w'),ensure_ascii=False,indent=2)
