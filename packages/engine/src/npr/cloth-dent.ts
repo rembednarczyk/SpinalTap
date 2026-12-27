@@ -26,6 +26,8 @@ const HANGS = 0.5;
 /** ... and so far (m) under it round the body too, each metre counting so much: a hem goes in as one, or its corner stood out as a spike. */
 const LOW = 0.15;
 const ROUND = 0.35;
+/** ... of cloth with so much room (m), none and whole; what goes by the legs has no more than the first (`readClothRoom`), or a thigh came out through the trousers in a run. */
+export const LOOSE = [0.025, 0.045] as const;
 /** Off the arm by the second (m) it gives way no more than by the first: a skirt's hem goes in with the cloth over it, but less, or it stood out in a sharp corner. */
 const HEM = [0.035, 0.075] as const;
 /** Of the light on a cloth's edge a dent has so much less: pressed in, its sides turn to the eye with the normals of an edge. */
@@ -65,13 +67,13 @@ mat4 dentRows(int i) {
   return mBones[BonesPerMesh - 3 + i];
 #endif
 }
-vec2 dentUnder(vec3 p, vec3 inward, vec3 a, vec3 b, float r) {
+vec2 dentUnder(vec3 p, vec3 inward, float loose, vec3 a, vec3 b, float r) {
   vec3 ab = b - a;
   vec3 w = p - a - ab * clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
   float u = dot(w, inward);
   vec3 aside = w - u * inward;
   float l = length(aside);
-  float round = mix(1.0, ${f(ROUND)}, smoothstep(0.0, ${f(LOW)}, -aside.y));
+  float round = mix(1.0, ${f(ROUND)}, loose * smoothstep(0.0, ${f(LOW)}, -aside.y));
   float off = max(length(aside * vec3(round, ${f(HANGS)}, round)) - r, 0.0);
   float e = (l < r ? sqrt(r * r - l * l) : -off * ${f(SLOPE)}) - u;
   float h = max(${f(SOFT)} - abs(e), 0.0) / ${f(SOFT)};
@@ -88,8 +90,9 @@ vec3 dentOf(vec3 p, float room) {
   if (strength <= 0.0 || room <= 0.001) return vec3(0.0);
   vec2 aside = vec2(l[2].w, r[2].w) - p.xz;
   vec3 inward = vec3(aside.x, 0.0, aside.y) / max(length(aside), 1e-4);
-  vec2 near = max(dentUnder(p, inward, l[0].xyz, l[1].xyz, l[0].w), dentUnder(p, inward, l[1].xyz, l[2].xyz, l[1].w));
-  near = max(near, max(dentUnder(p, inward, r[0].xyz, r[1].xyz, r[0].w), dentUnder(p, inward, r[1].xyz, r[2].xyz, r[1].w)));
+  float loose = smoothstep(${f(LOOSE[0])}, ${f(LOOSE[1])}, room);
+  vec2 near = max(dentUnder(p, inward, loose, l[0].xyz, l[1].xyz, l[0].w), dentUnder(p, inward, loose, l[1].xyz, l[2].xyz, l[1].w));
+  near = max(near, max(dentUnder(p, inward, loose, r[0].xyz, r[1].xyz, r[0].w), dentUnder(p, inward, loose, r[1].xyz, r[2].xyz, r[1].w)));
   float d = near.x;
   d += min(d, ${f(UNDER)}) * (1.0 - room / ${f(MOST_ROOM)});
   d = min(d, room) * strength;

@@ -1,5 +1,5 @@
 import { type AbstractMesh, Bone, Matrix, type Mesh, type Skeleton, Vector3, VertexBuffer } from "../babylon";
-import { DENT_FLAG, DENT_SCALE, MOST_ROOM, plainWeights } from "../npr/cloth-dent";
+import { DENT_FLAG, DENT_SCALE, LOOSE, MOST_ROOM, plainWeights } from "../npr/cloth-dent";
 import { toonSourceOf } from "./model-library";
 import { armBoneOf, isHeadBone } from "./model-rig";
 import type { DentArm, GivingCloth } from "./upper-rig";
@@ -14,6 +14,8 @@ const OFF_SKIN = 0.005;
 const OFF_LEGS = 0.012;
 /** A vertex with more of its weight than this on an arm is a sleeve's and does not give way. */
 const SLEEVE = 0.3;
+/** ... and with more than this on a leg it is a trouser leg's, not a skirt's. */
+const TROUSERS = 0.5;
 /** The skin is told in slices this high (m). */
 const SLICE = 0.02;
 
@@ -92,6 +94,8 @@ const onArm = (skeleton: Skeleton): boolean[] =>
     return false;
   });
 
+const onLeg = (skeleton: Skeleton): boolean[] => skeleton.bones.map((bone) => /_(Upper|Lower)Leg$/.test(bone.name));
+
 /** A wide sleeve is pressed to the arm this far at least (m). */
 const MOST_THICK = 0.055;
 
@@ -116,20 +120,20 @@ export const readClothRoom = (meshes: readonly AbstractMesh[], skin: Skin): void
     const s = read(mesh);
     if (!s) continue;
     done.add(geometry);
-    const arm = onArm(mesh.skeleton);
+    const [arm, leg] = [onArm(mesh.skeleton), onLeg(mesh.skeleton)];
     const middle = middleOf(mesh.skeleton);
     const weights = plainWeights(s.weights);
     for (const v of new Set(Array.from(s.triangles))) {
       const [x, y, z] = [s.at[v * 3]!, s.at[v * 3 + 1]!, s.at[v * 3 + 2]!];
-      let sleeve = 0;
-      let sum = 0;
+      let [sleeve, trousers, sum] = [0, 0, 0];
       for (let k = v * 4; k < v * 4 + 4; k++) {
         sum += weights[k]!;
         if (arm[s.bones[k]!]) sleeve += weights[k]!;
+        if (leg[s.bones[k]!]) trousers += weights[k]!;
       }
       if (sum <= 0) continue;
       const room = sleeve > SLEEVE ? 0 : Math.max(0, skin.roomAt(x, y, z, middle) - (part === "legs" ? OFF_LEGS - OFF_SKIN : 0));
-      const by = (DENT_FLAG + DENT_SCALE * room) / sum;
+      const by = (DENT_FLAG + DENT_SCALE * (trousers > TROUSERS ? Math.min(room, LOOSE[0]) : room)) / sum;
       for (let k = v * 4; k < v * 4 + 4; k++) weights[k]! *= by;
     }
     mesh.setVerticesData(VertexBuffer.MatricesWeightsKind, weights, false, 4);
