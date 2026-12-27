@@ -5930,44 +5930,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Infra / Build
 
-### G-2070 Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
-- Ważność: S3 · Zasięg: wszystkie postacie, które stają z biegu poza zaczepką osiłka
-- Opis: Kostka przesuwa się do 61 cm w jednej klatce przy zatrzymaniu z biegu. W zaczepce osiłka (ADR-0125 4b2b2) naprawia to easeFromHere, reszta gry bez zmian. Pomiar autora 4b2b2, 24.12. Miejsce: packages/engine/src/renderer/clips (przejście biegu w postój).
-- Status: w PR #2136; wcześniej: w naprawie (27.12); wcześniej: potwierdzone
-- Pakiet właściciela: Rendering / NPR
-- Ocena G-2011 (25.12): skacze też nadgarstek: 0,47-0,56 m w jednej klatce przy ruszeniu do sprintu i 0,38-0,44 m przy zatrzymaniu z biegu, tak samo na main.
-- Arena, sytuacja stop (26.12): 0,05 s po puszczeniu gałki Seki stoi już prosto, bez kroku hamującego. Trzecia kontrola paczki rąk: przy zwolnieniu ze sprintu do biegu nadgarstek przeskakuje o 461 mm u Seki i 524 u Tetsu w jednej klatce, na main 443 i 511.
-- Puszczenie sprintu: łokieć prostuje się w jednej klatce z 60 do 17 stopni i wraca przez ok. 7 klatek, a w tej samej klatce prostuje się cały tułów (gaitOf w character-animation.ts: run spada od razu, jog rośnie 3/s). Próbna łatka kontroli trzyma łokieć powyżej 60 stopni, ale zwiększa skok nadgarstka z 366 do 415 mm.
-
-### G-2071 Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jednej klatce
-- Ważność: S4 · Zasięg: NPC walczący na pięści
-- Opis: Pomiar autora 4b2b2 na main, próg płynności w naszych testach to 15 cm na klatkę. Do sprawdzenia, czy to błąd przejścia, czy naturalna prędkość ciosu. Razem z tym: przy skanerze osiłek stoi w zaczepce 2,5 s, a gest trwa 1,5 s, bo obraz nie dostaje zwolnionego czasu.
-- Status: w PR #2136; wcześniej: w naprawie (27.12); wcześniej: zgłoszone
-- Pakiet właściciela: Rendering / NPR
-
-### G-2072 Postać z pałką stoi z butem 3-9 cm nad ziemią
-- Ważność: S4 · Zasięg: wszyscy z pałką w ręku
-- Opis: Pomiar kontroli paczki G-2057 na wierzchołkach butów, 24.12, tak samo na main. Testy obsady nie obejmują pałki.
-- Status: w PR #2136; wcześniej: w naprawie (27.12); wcześniej: potwierdzone
-- Pakiet właściciela: Rendering / NPR
-- Kontrola 2 paczki G-2057 (24.12): krótkie wstanie z klęku z pałką wsuwa but do -4,3 cm (na main -8,4).
-
 ### G-2073 Przechodnie w czynnościach mają buty 2-6 cm w podłodze
 - Ważność: S3 · Zasięg: palenie, telefon, rozmowa, picie, sprzedaż
 - Opis: Na main 5-7 cm, na gałęzi paczki G-2057 2-6 cm: poziomowanie stóp (levelToes) jest w czynnościach wyłączone. Pomiar kontroli paczki, 24.12.
 - Status: potwierdzone
-- Pakiet właściciela: Rendering / NPR
-
-### G-2074 Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
-- Ważność: S3 · Zasięg: strzelcy z pistoletem za niską osłoną
-- Opis: Pomiar kontroli paczki G-2057 na wierzchołkach butów, 24.12, tak samo na main. Drugie trafienie 0,7 s po ogłuszeniu.
-- Status: w PR #2136; wcześniej: w naprawie (27.12); wcześniej: potwierdzone
-- Pakiet właściciela: Rendering / NPR
-
-### G-2075 Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
-- Ważność: S3 · Zasięg: ranni przy niskiej osłonie
-- Opis: Na main 42-48 cm, na gałęzi paczki G-2057 31-35 cm. Pomiar kontroli paczki, 24.12.
-- Status: w PR #2136; wcześniej: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 
 ### G-2076 W chwycie i w scenie pobudki stopa trzyma skręt ze stania
