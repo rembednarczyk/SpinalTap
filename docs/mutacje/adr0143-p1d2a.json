@@ -3371,6 +3371,166 @@
    "testy": [
     "packages/engine/test/neon-field.test.ts"
    ]
+  },
+  {
+   "nazwa": "materiał ścian bez siatki",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "      if (p.city === \"facade\") this.neon.apply(m);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "materiał ścian bez tekstury",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "    if (this.gl) m.setTexture(NEON_SAMPLER, (this.texture ??= this.made(this.field)));\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tekstura bez zawijania",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "TEXTURE_WRAP_ADDRESSMODE",
+   "zamiana": "TEXTURE_CLAMP_ADDRESSMODE",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tekstura bez wygładzania",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "TEXTURE_BILINEAR_SAMPLINGMODE",
+   "zamiana": "TEXTURE_NEAREST_SAMPLINGMODE",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rurki komórki bez barwy dzielnicy",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "dusk.on ? neonOf(district) : null",
+   "zamiana": "null",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "komórka bez witryn",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": ", ...shopSources(cell.frames)]",
+   "zamiana": "]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "komórka bez szyldów",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "[...signSources(signs, dusk.on ? neonOf(district) : null), ...shopSources",
+   "zamiana": "[...shopSources",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło na szybie",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "color = mix(house, color, glass.a);",
+   "zamiana": "color = house;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stałe ziarno domu w pikselu",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "floor(fract(vUV2.y) * 256.0) / 256.0",
+   "zamiana": "0.9",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "piksel bez opasek",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "neonStucco(vUV, vUV2, n, dist), known",
+   "zamiana": "0.0, known",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zabytek jak zwykły dom",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "neonMonument(color, wall), kept)",
+   "zamiana": "neonMonument(color, wall), 0.0)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "każdy dom jak zabytek",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "neonMonument(color, wall), kept)",
+   "zamiana": "neonMonument(color, wall), 1.0)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zabytek bez światła szyldu",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "neonMonument(color, wall), kept)",
+   "zamiana": "color, kept)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zabytek w czystym świetle szyldu",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "neonMonument(color, wall), kept)",
+   "zamiana": "wall, kept)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "granica światła na zabytku w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "dot(more, ${EYE}) / ${f(L.knee.room)}",
+   "zamiana": "dot(more, ${EYE}) / ${f(L.knee.room * 0.5)}",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "granica światła na zabytku w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "dot(more, ${EYE}) / ${f(L.knee.room)}",
+   "zamiana": "dot(more, ${EYE}) / ${f(L.knee.room * 3)}",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
   }
  ]
 }
