@@ -1,3 +1,5 @@
+import { fetchBytes } from "./renderer/model-fetch";
+
 /**
  * Seconds of frames before a file that failed to load is asked for again, doubled after each
  * failure up to the longest wait (G-807): a download cut off once must not leave Seki, who is
@@ -13,13 +15,15 @@ export class FileGone extends Error {}
 /** Whether a server that answered with this error may have the file later (it is down, or too busy), unlike a 404. */
 export const comesBack = (status: number): boolean => status >= 500 || status === 408 || status === 429;
 
-/** A file's bytes; throws `FileGone` when asking again is no use, another error when the connection or the server failed. */
-export const fetchFile = async (url: string): Promise<ArrayBuffer> => {
-  const res = await fetch(url);
-  if (res.ok) return res.arrayBuffer();
-  const why = `${url}: ${res.status}`;
-  throw comesBack(res.status) ? new Error(why) : new FileGone(why);
-};
+/**
+ * A file's bytes; throws `FileGone` when asking again is no use, another error when the connection or
+ * the server failed, one that never answers or stops halfway too (G-2138, the models' limits).
+ */
+export const fetchFile = (url: string): Promise<ArrayBuffer> =>
+  fetchBytes(url, ({ status }) => {
+    const why = `${url}: ${status}`;
+    return comesBack(status) ? new Error(why) : new FileGone(why);
+  });
 
 /** What `parse` makes of a file that came; a file it cannot read would come the same again (`FileGone`). */
 export const readable = <T>(parse: () => T): T => {

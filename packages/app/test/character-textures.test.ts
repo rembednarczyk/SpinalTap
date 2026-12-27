@@ -9,7 +9,8 @@ import { SETTINGS_KEY, SETTINGS_REV, loadSettings, needsReload, sanitizeSettings
 /** What the page's start gave its parts, up to the session: `main.tsx` itself runs, on a renderer that only listens. */
 const page = vi.hoisted(() => ({ calls: [] as [string, ...unknown[]][], session: null as unknown }));
 
-vi.mock("@seki/engine", () => {
+vi.mock("@seki/engine", async () => {
+  const { FileGone, fetchFile } = await vi.importActual<typeof import("../../engine/src/file-retry")>("../../engine/src/file-retry");
   const listens = (name: string) => (...args: unknown[]) => void page.calls.push([name, ...args]);
   class Stage {
     engine = {};
@@ -19,6 +20,8 @@ vi.mock("@seki/engine", () => {
     }
   }
   return {
+    FileGone,
+    fetchFile,
     Stage,
     BabylonRenderer: class {
       // The start asks nothing again within a test: what failed waits.
@@ -154,7 +157,7 @@ describe("loadCast", () => {
     const calls: unknown[][] = [];
     const listens = (name: string) => (...args: unknown[]) => void calls.push([name, ...args]);
     const scenes = { renderer: { loading: { loadCharacterModels: listens("cast"), setCharacterModels: listens("late"), setWeaponModels: listens("weapons"), retries: undefined as never } }, preview: { setModels: listens("preview"), warm: listens("warm") } };
-    const asked = vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({ heroine: { url: "seki.vrm" } }) }));
+    const asked = vi.fn(() => Promise.resolve({ ok: true, arrayBuffer: async () => new TextEncoder().encode(JSON.stringify({ heroine: { url: "seki.vrm" } })).buffer }));
     vi.stubGlobal("fetch", asked);
     loadCast(scenes, "https://x.pl/gra/models/manifest.json", "light", "https://x.pl/gra/index.html");
     const cast = { heroine: { url: "https://x.pl/gra/models/seki.vrm" } };
