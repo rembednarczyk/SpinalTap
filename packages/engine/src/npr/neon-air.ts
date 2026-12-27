@@ -43,6 +43,8 @@ export const NEON_AIR_LOOK = {
   street: { night: "#523a6a", dark: 5.8, knee: 50, full: 0.36, clear: 0.46, strong: 0.055, cold: 0.7, edge: 0.75, stepped: 0.55, drawn: 1.6, joint: 0.1, pools: 0.85, glints: 0.85 },
   /** The same under the wet look (ADR-0143 P1c): darker between the lights, and none of the point lights' pools and glints, for it mirrors the lamps themselves. */
   wet: { dark: 3.9, full: 0.3, clear: 0.52, strong: 0.045, pools: 1, glints: 1 },
+  /** The mist under the wet look: thicker where there is much light in it and thinner between, so a lamp and a curtain stand in puffs; the middle stays. */
+  puffs: { least: 0.78, more: 3.4, most: 0.23 },
   /** A dark pane lets the mist before it through: `share` of it, `most` of its light at the most (linear), in the wall's own hue so clear; its bars, darker than these, stay drawn. */
   pane: { share: 0.3, most: 0.0016, clear: 0.55, bars: [0.008, 0.03] },
   /** The vents' steam: the vision's share of the light round it, what holds it back, its own violet, and how much of what is behind it a puff hides. */
@@ -113,7 +115,13 @@ vec3 neonHaze(vec3 p, float dist) {
   }
   float top = max(max(sum.r, max(sum.g, sum.b)), 0.0001);
   float light = top * ${f(A.light)};
-  return pow(sum / top, vec3(${f(A.clear)})) * light / (1.0 + light / ${f(A.most)}) * neonAir.z;
+#ifdef WET_MIRROR
+  light *= ${f(A.puffs.least)} + ${f(A.puffs.more)} * light;
+  light /= 1.0 + light / ${f(A.puffs.most)};
+#else
+  light /= 1.0 + light / ${f(A.most)};
+#endif
+  return pow(sum / top, vec3(${f(A.clear)})) * light * neonAir.z;
 }
 #ifdef FACADE
 /** The house's colour behind a pane (\`neonHouse\`). */

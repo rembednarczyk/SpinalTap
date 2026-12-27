@@ -63,8 +63,8 @@ export const NEON_FIELD = {
     tell: { neon: 3, own: 100, venue: 1, shop: 3, lamp: 1, rod: 3 },
     warm: { street: 0.9, tell: 0.3 },
     near: [2.2, 4.4],
-    rose: 0.7,
-    blush: [0.85, 0.32, 0.5],
+    rose: 0.85,
+    blush: [0.95, 0.4, 0.44],
   },
   white: [0.5, 0.38, 0.95],
   /** A map's boards hang high and are weak: on the street this power of their light, or none of it would come three metres off the wall. */
