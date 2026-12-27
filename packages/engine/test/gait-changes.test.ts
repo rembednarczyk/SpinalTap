@@ -157,6 +157,16 @@ describe("a gamepad's stick let go over a few frames (G-2070)", () => {
       }
   });
 
+  it.each([["fists", 7, 4], ["fists", 7, 8], ["fists", 12, 4], ["fists", 12, 8], ["baton", 7, 4], ["baton", 7, 8], ["baton", 12, 4], ["baton", 12, 8]] as const)("%s: let go from a run and pushed again %s frames later, in %s frames, no knee and no head jumps", (held, rest, frames) => {
+    const again = Array.from({ length: frames }, (_, k) => shapeStick(0, (k + 1) / frames, 0.12).y * 3.5);
+    const speeds = [...letGo(3.5, 4), ...Array<number>(rest).fill(0), ...again];
+    for (let phase = 0; phase < 42; phase++) {
+      const f = moving(WHO[5 + (phase % 2)]!, held, 3.5, phase);
+      went(f, speeds.length + 10, (k) => f.go(speeds[k] ?? 3.5), (k, w) => expect(Math.max(w.head, w.legs), `phase ${phase}, frame ${k}`).toBeLessThan(FASTEST * DT));
+      f.rig.root.dispose();
+    }
+  });
+
   it.each(LET_GO)("%s (%s m/s) in %s frames to a walk, the stick held on: no step to a stand", (_, top, frames) => {
     for (const rest of [1, 1.4])
       for (const phase of PHASES) {
@@ -202,6 +212,9 @@ describe("a gamepad's stick let go over a few frames (G-2070)", () => {
     f.go(0);
     f.go(0);
     expect(stopsNow(f.rig, 0, 1, false)).toBe(true);
+    // Off again she is in them no more, however slowly she goes.
+    expect(stopsNow(f.rig, 0.0008, 1, false)).toBe(true);
+    expect(stopsNow(f.rig, 0.002, 1, false)).toBe(false);
     for (let k = 0; k < 40; k++) f.go(0);
     expect(stopsNow(f.rig, 0, 1, false)).toBe(false);
   });

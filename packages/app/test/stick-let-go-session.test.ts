@@ -32,6 +32,17 @@ it.each([["sprint", true, 4], ["sprint", true, 8], ["run", false, 3], ["run", fa
   }
 });
 
+it("her run let go and pushed again twelve frames later goes on without a jump: with her fists up a knee jumped 28 cm", () => {
+  const stick: Held[] = [0.75, 0.5, 0.25, ...Array<number>(13).fill(0), 0.25, 0.5, 0.75].map((y) => ({ moveZ: shapeStick(0, y, 0.12).y }));
+  for (const more of [0, 10, 20, 30]) {
+    const g = game();
+    g.step(70 + more, { moveZ: 1 });
+    expect(g.rig().fists).toBe(true);
+    went({ rig: g.rig(), frame: () => undefined, foot: () => 0 }, stick.length + 8, (k) => g.step(1, stick[k] ?? { moveZ: 1 }), (k, w) => expect(Math.max(w.head, w.legs), `after ${70 + more} frames, frame ${k}`).toBeLessThan(JUMP));
+    g.end();
+  }
+});
+
 it("a jab thrown as her crouched walk stops goes over from the walk (G-2071): her ankle jumped half a metre in its first frame", () => {
   for (const more of [0, 9, 18, 27]) {
     const g = game();
