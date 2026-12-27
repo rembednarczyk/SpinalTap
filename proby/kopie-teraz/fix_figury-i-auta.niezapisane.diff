@@ -186,10 +186,10 @@ index dd320b6fe..9e12d4105 100644
  
  /**
 diff --git a/packages/engine/src/renderer/pose-room.ts b/packages/engine/src/renderer/pose-room.ts
-index 30ec05ed7..0d7818a0d 100644
+index 30ec05ed7..9c98b3d26 100644
 --- a/packages/engine/src/renderer/pose-room.ts
 +++ b/packages/engine/src/renderer/pose-room.ts
-@@ -1,16 +1,87 @@
+@@ -1,16 +1,96 @@
 -import { type AbstractMesh, Vector3 } from "../babylon";
 +import { type AbstractMesh, type Bone, type Skeleton, Vector3, VertexBuffer } from "../babylon";
 +import { isHeadBone, limbRoot } from "./model-rig";
@@ -207,12 +207,12 @@ index 30ec05ed7..0d7818a0d 100644
   */
 -const ROOM = { body: new Vector3(0.45, 0.4, 1.15), head: new Vector3(0.25, 0.2, 0.35), parts: new Vector3(1.75, 1.6, 1.85) } as const;
 +const ROOM = {
-+  legs: { easy: new Vector3(0.05, 0.1, 0.7), wide: new Vector3(0.45, 0.45, 1.15) },
++  legs: { easy: new Vector3(0.05, 0.1, 0.75), wide: new Vector3(0.45, 0.45, 1.15) },
 +  arms: { easy: new Vector3(0.05, 0.1, 0.5), wide: new Vector3(0.45, 0.45, 1.15) },
 +  trunk: { easy: new Vector3(0.05, 0.05, 0.05), wide: new Vector3(0.45, 0.45, 1.15) },
-+  head: { easy: new Vector3(0.03, 0.06, 0.08), wide: new Vector3(0.25, 0.2, 0.35) },
-+  hair: { easy: new Vector3(0.1, 0.07, 0.18), wide: new Vector3(0.25, 0.2, 0.35) },
-+  parts: { easy: new Vector3(0.1, 0.1, 0.7), wide: new Vector3(2.9, 2.9, 2.9) },
++  head: { easy: new Vector3(0.05, 0.07, 0.15), wide: new Vector3(0.25, 0.2, 0.35) },
++  hair: { easy: new Vector3(0.2, 0.1, 0.25), wide: new Vector3(0.25, 0.2, 0.35) },
++  parts: { easy: new Vector3(0.65, 0.85, 1), wide: new Vector3(2.9, 1.8, 2.05) },
 +} as const;
 +export type RoomOf = keyof typeof ROOM;
  
@@ -251,7 +251,7 @@ index 30ec05ed7..0d7818a0d 100644
 +const hung = new WeakMap<Skeleton, Hung>();
 +const hungOn = (skeleton: Skeleton): Hung => {
 +  const h = hung.get(skeleton) ?? { easy: false, meshes: new Map<AbstractMesh, RoomOf>() };
-+  hung.set(skeleton, h);
++  hung.set(skeleton, h); (globalThis as unknown as { __hung?: (h: Hung) => void }).__hung?.(h);
 +  return h;
 +};
 +
@@ -259,7 +259,7 @@ index 30ec05ed7..0d7818a0d 100644
    const { minimum, maximum } = mesh.getBoundingInfo();
 -  mesh.buildBoundingInfo(minimum.subtract(ROOM[of]), maximum.add(ROOM[of]), mesh.worldMatrixFromCache);
 +  mesh.buildBoundingInfo(minimum.subtract(by), maximum.add(by), mesh.worldMatrixFromCache);
- };
++};
 +
 +/** Widens the box of a skinned mesh, as it is at rest, by what its figure's poses take. Once, as it is made: nothing measures it again. */
 +export const roomToMove = (mesh: AbstractMesh, of: RoomOf = roomOf(mesh)): void => {
@@ -287,3 +287,12 @@ index 30ec05ed7..0d7818a0d 100644
 +
 +/** The skeletons a figure's meshes hang on, each once. */
 +export const skeletonsOf = (meshes: readonly AbstractMesh[]): Skeleton[] => [...new Set(meshes.flatMap((m) => m.skeleton ?? []))];
++const G = globalThis as unknown as Record<string, unknown>;
++const ALL = new Set<Hung>();
++G.__hung = (h: Hung) => ALL.add(h);
++G.__zapas = (of: RoomOf, which: "easy" | "wide", x: number, y: number, z: number): void => {
++  const to = new Vector3(x, y, z), by = to.subtract(ROOM[of][which]);
++  for (const h of ALL) if (h.easy === (which === "easy")) for (const [m, k] of h.meshes) if (k === of && !m.isDisposed()) widen(m, by);
++  ROOM[of][which].copyFrom(to);
+ };
++G.__czynne = (): string[] => { const m = [...ALL].flatMap((h) => [...h.meshes.keys()]).find((x) => !x.isDisposed() && /^e/.test(x.name))!; const a = m.getScene().getActiveMeshes(); return a.data.slice(0, a.length).map((x) => x.name); };

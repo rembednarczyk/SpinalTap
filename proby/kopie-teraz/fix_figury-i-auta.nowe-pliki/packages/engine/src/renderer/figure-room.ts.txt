@@ -37,6 +37,9 @@ export const stepRoom = (rig: CharacterRig, t: Transform | null, model: readonly
   let s = states.get(rig);
   if (!s) states.set(rig, (s = { left: 0, own: skeletonsOf(rig.meshes) }));
   s.left = t && isEasy(rig, t) ? Math.max(0, s.left - dt) : EASE_BACK;
+  SEEN.set(rig.root.name, { left: s.left, dead: !t, speed: t?.speed, doing: rig.doing, drawn: rig.drawn, hurt: rig.hurt, guard: rig.guard, crouch: t?.crouch, car: !!t?.car, busy: rig.handsBusy, land: rig.landing, grip: !!rig.grip, at: rig.root.position.asArray().map((v) => +v.toFixed(1)) });
   for (const own of s.own) setRoom(own, s.left <= 0);
   if (model) for (const m of model) setRoom(m, s.left <= 0);
 };
+const SEEN = new Map<string, unknown>();
+(globalThis as unknown as Record<string, unknown>).__figury = () => [...SEEN];
