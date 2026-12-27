@@ -1,0 +1,121 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "305aee44d95f63c8ea46ec20e4af4bff83b4c9d6",
+ "baseline": {
+  "files": 3,
+  "tests": 25,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "najdłuższa przerwa ×3",
+   "file": "packages/engine/src/renderer/model-retry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/model-retries.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-retries.test.ts > the clock of the files that failed (G-1940) waits 5 s after a failure, twice as long after each next one, a minute at most: AssertionError: expected 80 to be 60 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-retries.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/weapon-retry.test.ts"
+   ],
+   "key": "d4e62fb5c9d0f56f"
+  },
+  {
+   "name": "czeka tylko na pierwszy plik",
+   "file": "packages/engine/src/renderer/model-retry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/model-retries.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-retries.test.ts > the clock of the files that failed (G-1940) lets go of whoever waits once every file may be asked for, and at once when it comes: AssertionError: B still waits: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/model-retries.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/weapon-retry.test.ts"
+   ],
+   "key": "4e6d22cd90b40b4c"
+  },
+  {
+   "name": "czekająca postać trzyma budżet wyglądów",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/model-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-retry.test.ts > a character's model after a failed download (G-1940) a donor that never comes: borrowers stay rigs, the others are dressed, and neither models nor requests pile up: AssertionError: expected 2 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/model-retries.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/weapon-retry.test.ts"
+   ],
+   "key": "a445e3e2ed8c8567"
+  },
+  {
+   "name": "awaria starego pliku trzyma postać",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/model-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-retry.test.ts > a manifest that changes while the models load (G-576) a file of the old manifest that fails keeps nobody waiting: AssertionError: expected undefined to be 'donor.vrm' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/model-retries.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/weapon-retry.test.ts"
+   ],
+   "key": "2ad4867181b2e102"
+  }
+ ],
+ "stopped": null
+}

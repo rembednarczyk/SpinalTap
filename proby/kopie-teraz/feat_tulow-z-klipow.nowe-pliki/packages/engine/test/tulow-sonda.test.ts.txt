@@ -24,7 +24,7 @@ it("pochylenie", async () => {
         const k = keptOff(d.rig); if (k) { if (k.turn[0] > 1e-3 || k.turn[1] > 1e-3) inside++; gap = Math.min(gap, ...k.gap); }
       }
       const r = (a: number[]) => `${Math.min(...a).toFixed(1)}..${Math.max(...a).toFixed(1)} sr ${(a.reduce((x, y) => x + y) / a.length).toFixed(1)}`;
-      appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/tulow/sonda.txt", `${cast} v${speed} szyja/biodra ${r(lean)} | glowa ${r(face)} | nadg ${(jump * 1000).toFixed(0)} | straz ${(inside / 0.6).toFixed(0)}% min ${(gap * 1000).toFixed(0)} | out ${d.rig.upper?.out.walk.toFixed(2)} ${d.rig.upper?.out.run.toFixed(2)}\n`);
+      appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/tulow/sonda.txt", `${cast} v${speed} szyja/biodra ${r(lean)} | glowa ${r(face)} | nadg ${(jump * 1000).toFixed(0)} | straz ${(inside / 0.6).toFixed(0)}% min ${(gap * 1000).toFixed(0)} | body.x ${(d.rig.body.rotation.x * 57.3).toFixed(1)} stoop ${(d.rig.stoop * 57.3).toFixed(1)} chest ${(d.rig.chest!.rotationQuaternion!.toEulerAngles().x * 57.3).toFixed(1)} chestrest ${((worldOf(bone("J_Bip_C_Chest")).z-worldOf(hips).z)*1000).toFixed(0)} | out ${d.rig.upper?.out.walk.toFixed(2)} ${d.rig.upper?.out.run.toFixed(2)}\n`);
     }
     scene.leave(d);
   }
