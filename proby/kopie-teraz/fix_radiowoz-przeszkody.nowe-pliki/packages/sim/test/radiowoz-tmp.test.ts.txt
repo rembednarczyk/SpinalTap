@@ -1,0 +1,10 @@
+import { appendFileSync } from "node:fs";
+import { it } from "vitest";
+import { SEDAN, driveWay, sedanOn } from "./police-way-scene";
+it("x", () => {
+  for (const s0 of [135, 140, 143, 145, 147, 148, 149, 158, 160, 162]) {
+    let r: unknown;
+    try { r = driveWay(s0, (sim) => sedanOn(sim, s0, { at: 80 }), 80 + SEDAN.l); } catch (e) { r = String(e); }
+    appendFileSync((globalThis as any).process.env.OUT, `${s0 + 80} ${JSON.stringify(r)}\n`);
+  }
+}, 200000);

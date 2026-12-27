@@ -17,7 +17,7 @@ Akcje na nogach nie pytały, czy Seki stoi na nogach. Mówi to teraz jedna funkc
 
 Strzelanie z okna auta, klakson, leczenie, przeładowanie, hacki i przyspieszenie refleksu działają w aucie jak dotąd.
 
-**G-2125** (test, nie gra): scena nocnych reflektorów w `npr-perf.spec.ts` czasem nie znajdowała auta, bo wynik zależał od liczby kroków przed zamrożeniem. Gracz trafia teraz na aleję w kroku skoku na 22:00; w symulacji 21 z 21 liczb kroków daje te same auta w tych samych miejscach.
+**G-2125** (test, nie gra): scena nocnych reflektorów w `npr-perf.spec.ts` czasem nie znajdowała auta, bo wynik zależał od liczby kroków przed zamrożeniem. Gracz trafia teraz na aleję w kroku skoku na 22:00; w symulacji 21 z 21 liczb kroków daje te same auta w tych samych miejscach. Kafle alei scena wczytuje tuż przed przejściem, bo krok daleko od nich je zwalnia; lokalnie w grze 2 na 2 z migawką.
 
 ## Dowód
 - Testy `off-her-feet` i `ck-cinema` padają bez zmiany i przechodzą z nią; niezależna kontrola przyjęła G-1973 do G-1976. G-2124 i dwa testy uzupełniające doszły po niej.
