@@ -108,6 +108,8 @@ describe("model bytes shared by the game and the preview", () => {
     await vi.waitFor(() => expect(s.preview.state.waiting).toBe(false));
     await s.game.preload(SEKI);
     s.preview.setViewport({ x: 0, y: 0, width: 400, height: 600 });
+    // The open menu's first frame asks (G-2140).
+    s.preview.render(0);
     await s.previewDressed();
     expect(net.times("seki.vrm")).toBe(2);
     expect(modelBytesOf(s.engine).held).toBe(0);
