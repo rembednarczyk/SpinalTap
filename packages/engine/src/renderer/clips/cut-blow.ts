@@ -39,6 +39,8 @@ const SHORT_READY = 0.95;
 const LATE = 1.25;
 /** A blow stepped through into: its arms go over by this share of the rest's. With all of it the weapon was hardly drawn back. */
 const WOUND = 0.6;
+/** A blow begun over the flight of a run brings him down to the ground no faster than this (m/s): at once, it took all of him 19 cm down in a frame. */
+const FALLS = 6;
 /** The blow itself goes at its own speed this long after it lands (s). */
 const FOLLOW = 0.06;
 
@@ -106,7 +108,7 @@ export interface Cut {
   readonly fade: number;
   /** Seconds after which none of it is left, however fast the joints go: a blow lands in its own pose. */
   readonly until: number;
-  /** A blow took over; `down`, from one standing still: he stands on the ground at once, whatever stride he was stopped in. */
+  /** A blow took over; `down`, from one standing still: he stands on the ground at once, whatever stride he was stopped in, or falls to it (`FALLS`). */
   readonly blow: boolean;
   readonly down: boolean;
   /** A blow with a short windup: its arms go at their own speed, the head and the legs no faster than out of anything else. */
@@ -170,7 +172,7 @@ const layCut = (rig: CharacterRig, under: number, pose: Pose, w: number, cut: Cu
   if (cut.arms) return layOver(rig, pose, 0, w);
   if (cut.steps) cut.steps.stand(rig, cut.t);
   layOver(rig, pose, w, cut.through ? w * WOUND : Math.min(w, Math.max(0, 1 - cut.t / cut.armsBy)));
-  rig.body.position.y += footUnder(rig) - under * (1 - w) - (cut.down ? under : pose.under) * w;
+  rig.body.position.y += footUnder(rig) - under * (1 - w) - (cut.down ? Math.min(under, pose.under + FALLS * cut.t) : pose.under) * w;
   if (cut.steps) layStep(rig, cut.steps, cut.t, stride);
   const up = cut.struck === null ? 0 : hipsAt(rig) - cut.struck;
   if (up > 0) {

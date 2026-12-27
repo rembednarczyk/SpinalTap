@@ -38,6 +38,12 @@ type Name = keyof typeof BLOWS;
 const NAMES = Object.keys(BLOWS) as Name[];
 const WEAPONS = NAMES.filter((n) => BLOWS[n].held === "baton");
 const PHASES = [0, 10, 20, 30];
+/** A run's stride, both feet and both times it flies, frame by frame. */
+const STRIDE = 42;
+/** The furthest a leg goes in a frame of a blow begun at a stop (m), where it is not `JUMP`: her jab is thrown in 0.12 s, and the second of a baton's blows steps into it. */
+const LEGS: Partial<Record<Name, number>> = { "her jab": 0.245, "baton 2": 0.182 };
+/** The second cut's own turn of the head (m a frame). */
+const HEADS: Partial<Record<Name, number>> = { "blade 2": 0.162 };
 
 const begin = (r: CharacterRig, { who, strike, windup, recovery, ...b }: Blow): void => startSwing(r, strike, windup, recovery, { own: who === "seki", ...(b.move ? { move: b.move } : {}) });
 /** The figure on its way at `came` m/s for a second and `more` frames; `blow` at a stop. */
@@ -60,14 +66,28 @@ const smoothly = (f: Figure, at: string, legs = JUMP, head = JUMP) => (k: number
 };
 
 describe("a blow begins and ends (G-2071)", () => {
-  it.each(NAMES)("%s: the head and the legs jump neither from a stand, nor stopped for it, nor thrown on the run", (name) => {
-    for (const [came, goes] of [[0, 0], [5, 0], [5, 5]] as const)
+  it.each(NAMES)("%s: the head and the legs jump neither from a stand nor thrown on the run", (name) => {
+    for (const [came, goes] of [[0, 0], [5, 5]] as const)
       for (const phase of came > 0 ? PHASES : [0]) {
         const f = ready(name, came, phase);
         begin(f.rig, BLOWS[name]);
         // A run's own stride, and her fists' own step, are as fast.
         went(f, 50, () => f.frame(goes), smoothly(f, `${came} to ${goes} m/s, phase ${phase}`, came > 0 ? 0.26 : 0.151, BLOWS[name].strike === 2 ? THIRD : JUMP));
       }
+  });
+
+  it.each(NAMES)("%s: nor stopped for it, anywhere in a run's stride: over its flight the figure falls to the ground, and is on it by the second frame", (name) => {
+    // Her weapons' short windups step the feet past each other, off the ground.
+    const steps = WEAPONS.includes(name) && BLOWS[name].who === "seki";
+    for (let phase = 0; phase < STRIDE; phase++) {
+      const f = ready(name, 5, phase);
+      begin(f.rig, BLOWS[name]);
+      went(f, landing(name) + 4, () => f.frame(0), (k, w) => {
+        smoothly(f, `stopped, phase ${phase}`, LEGS[name] ?? 0.154, HEADS[name] ?? JUMP)(k, w);
+        if (k === 1 && !steps) expect(Math.min(...shoes(f.rig)), `the foot, phase ${phase}`).toBeLessThan(0.02);
+      });
+      f.rig.root.dispose();
+    }
   });
 
   it.each(NAMES)("%s: lands in its own pose, stopped for it or not", (name) => {
