@@ -1,0 +1,347 @@
+{
+ "spec": "docs/mutacje/g1805.json",
+ "ref": "HEAD",
+ "sha": "cc927481e1b87f1c3854851ea7c1a68902bd141b",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "BRAKE_LAG 0.2",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 9,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts"
+   ],
+   "key": "40f97caca80e8a67"
+  },
+  {
+   "name": "BRAKE_LAG 1.2",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/police-stop-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-stop-short.test.ts > a unit comes to rest short of a car standing on its way (G-1805) 2.5 m from it, one of the traffic's lined up, at a slant or across the lane, braking there without creeping up: AssertionError: 0 rad: expected 14.1 to be less than 11"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts"
+   ],
+   "key": "f366808cbbcfb68e"
+  },
+  {
+   "name": "PLACE_SHORT 0.25",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 9,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts"
+   ],
+   "key": "93f372774af63319"
+  },
+  {
+   "name": "PLACE_SHORT 1.5",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/police-stop-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-stop-short.test.ts > a unit comes to rest short of a car standing on its way (G-1805) behind one parked at its call it parks at its place, a metre and a half short of it at most, not past it: AssertionError: expected 147.00756147606685 to be greater than 147.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts"
+   ],
+   "key": "b66c35bbc284635a"
+  },
+  {
+   "name": "MOVING 0.5",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/police-gap.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-gap.test.ts > the gap to a car standing on the way (G-1805) one on the move (from 1 m/s) keeps the room it had: it brakes for one it follows as before: AssertionError: expected 3.79 to be close to 6, received difference is 2.21, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts"
+   ],
+   "key": "a414f109d0a27ab9"
+  },
+  {
+   "name": "MOVING 3",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/police-gap.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-gap.test.ts > the gap to a car standing on the way (G-1805) one on the move (from 1 m/s) keeps the room it had: it brakes for one it follows as before: AssertionError: expected 6 to be less than 5.09"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts"
+   ],
+   "key": "ef94396998e5aca1"
+  },
+  {
+   "name": "STOP_GAP 1.25",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 9,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts"
+   ],
+   "key": "2f0abb6f1859ff39"
+  },
+  {
+   "name": "STOP_GAP 7.5",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/police-gap.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-gap.test.ts > the gap to another of Tessen's cars ahead (stage 6c, G-1663) reads one standing ahead from as far as it must brake to stop `SEPARATION` behind it, at every speed: AssertionError: expected [ …(5) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts"
+   ],
+   "key": "8155b0a5b1dce788"
+  },
+  {
+   "name": "SIDE_ROOM 0.2",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/police-gap.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-gap.test.ts > the gap to a car standing on the way (G-1805) is the gap between the two bodies along the way, whichever way it stands: the car stops `STOP_GAP` short of it: AssertionError: 1.0471975511965976 rad, 2.5 m: expected 2.7 to be close to 2.5, received difference is 0.20000000000000018, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts"
+   ],
+   "key": "c9e5b06ea7d15adc"
+  },
+  {
+   "name": "SIDE_ROOM 1.2",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/police-gap.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-gap.test.ts > the gap to a car standing on the way (G-1805) one at a slant with its near end off to the side: short of where the two bodies would meet, by a metre and a bit at most: AssertionError: expected 3.7 to be greater than 4.108838834764834"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts"
+   ],
+   "key": "b77c74967788eaf3"
+  },
+  {
+   "name": "odstęp jak dawniej, od pasa auta",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/police-gap.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-gap.test.ts > the gap to a car standing on the way (G-1805) is the gap between the two bodies along the way, whichever way it stands: the car stops `STOP_GAP` short of it: AssertionError: 0 rad, 2.5 m: expected 0.7900000000000001 to be close to 2.5, received difference is 1.71, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts"
+   ],
+   "key": "04babc817361edbe"
+  },
+  {
+   "name": "odstęp z połową długości zamiast rozciągłości",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/police-gap.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-gap.test.ts > the gap to a car standing on the way (G-1805) is the gap between the two bodies along the way, whichever way it stands: the car stops `STOP_GAP` short of it: AssertionError: 0.5235987755982988 rad, 2.5 m: expected 2.653557158514987 to be close to 2.5, received difference is 0.15355715851498708, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts"
+   ],
+   "key": "c0507c9a1decf85d"
+  },
+  {
+   "name": "koniec obok drogi cofa",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/police-gap.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-gap.test.ts > the gap to a car standing on the way (G-1805) one at a slant with its near end off to the side: short of where the two bodies would meet, by a metre and a bit at most: AssertionError: expected 3.465542571450509 to be greater than 4.108838834764834"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts"
+   ],
+   "key": "84167f2fc48ab51a"
+  },
+  {
+   "name": "zapas hamulca także dla aut w ruchu",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/police-gap.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-gap.test.ts > the gap to a car standing on the way (G-1805) `lag` s of its own drive less to one standing, for what its brakes take to bite; to one on the move as it is: AssertionError: expected 2 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts"
+   ],
+   "key": "e6281f779e35df8d"
+  }
+ ],
+ "stopped": null
+}

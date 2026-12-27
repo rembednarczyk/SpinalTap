@@ -1,0 +1,66 @@
+diff --git a/packages/engine/src/renderer/sheet-net.ts b/packages/engine/src/renderer/sheet-net.ts
+index f6c319f9c..9b48696f1 100644
+--- a/packages/engine/src/renderer/sheet-net.ts
++++ b/packages/engine/src/renderer/sheet-net.ts
+@@ -42,6 +42,9 @@ const SLIPS = 1.2;
+ const CALMED = 0.7;
+ /** How much tighter the cloth folds over the edge of a seat, a share. */
+ const OVER_SEAT = 0.5;
++/** How far over the belt a flap may lie on a raised thigh (m). */
++const LID = Number((globalThis as any).process?.env?.LID ?? 0);
++const EARLY = (globalThis as any).process?.env?.EARLY === '1';
+ /** The last chains of a flap, which he sits on. */
+ const TAIL = 2;
+ 
+@@ -270,10 +273,12 @@ export class SheetNet {
+       for (let pass = 0; pass < PASSES; pass++) {
+         this.pullAcross(pass % 2 === 0);
+         this.pullAlong();
++        if (EARLY && this.skin.hips >= 0) this.lid(bones);
+         for (let l = 0; l < legs.count; l++) this.clear(l);
+         legs.carry(points, before, side, this.tail);
+         if (this.beside) this.cling(this.beside);
+         if (this.under) this.layOver(this.under);
++        if (!EARLY && this.skin.hips >= 0) this.lid(bones);
+       }
+       this.keepLength();
+     }
+@@ -328,6 +333,25 @@ export class SheetNet {
+       }
+   }
+ 
++  /** A raised thigh takes the flap out over its side, not up: nothing that hangs from the belt stands higher over it than `LID`, where it stood off the thigh in a corner. */
++  private lid(bones: ArrayLike<number>): void {
++    const { points, before, rows } = this;
++    const o = this.skin.hips + 3;
++    const [x, y, z] = [bones[o]!, bones[o + 1]!, bones[o + 2]!];
++    for (let i = 0; i < points.length; i += 3) {
++      const r = (i / 3) % rows;
++      if (r < HELD) continue;
++      const b = i - (r - HELD + 1) * 3;
++      const over = (points[i]! - points[b]!) * x + (points[i + 1]! - points[b + 1]!) * y + (points[i + 2]! - points[b + 2]!) * z - LID;
++      if (over <= 0) continue;
++      for (const p of [points, before]) {
++        p[i] = p[i]! - x * over;
++        p[i + 1] = p[i + 1]! - y * over;
++        p[i + 2] = p[i + 2]! - z * over;
++      }
++    }
++  }
++
+   /** The wool of the two flaps holds together where they lap at the vent: an edge that has gone from its place beside the other's is drawn back over it, the less the further it is off. */
+   private cling(other: SheetNet): void {
+     const { points, before, rest, skin } = this;
+diff --git a/tools/blender/garments/coatchains.py b/tools/blender/garments/coatchains.py
+index c6f70927a..e65c85f6f 100644
+--- a/tools/blender/garments/coatchains.py
++++ b/tools/blender/garments/coatchains.py
+@@ -18,7 +18,7 @@ SHIN = .3  # of a shin's thickness once the knee is bent square: the calf of one
+ BEHIND = .10  # metres: how round the seat is
+ LOOSE = {'turn': .88, 'drag': 3, 'air': 4, 'down': [.6, .6, .75, .75], 'across': .6, 'soft': .02, 'calf': 1 / SHIN}  # `sheet-file.ts`: how the flaps stay behind a turn and how stiff they are
+ THIN = (.008, -.010), (.030, .020)  # metres a thigh's cone is thinner than its cloth at either end, standing and raised: whole, it stood the flap off the hip in a step under the belt
+-LIFT = .030  # metres the middle of a raised thigh's cone lies nearer its upper side: as high as it was and narrower, or the flaps hung off the seated man's thighs as two bells
++LIFT = float(__import__('os').environ.get('LIFT','.030'))  # metres the middle of a raised thigh's cone lies nearer its upper side: as high as it was and narrower, or the flaps hung off the seated man's thighs as two bells
+ SEATED = .010  # metres the hips' cone is thinner than they are
+ SUNK = .012  # metres the seat presses into one who sits
+ LAP = .010  # metres between the two flaps where they lap at the vent

@@ -1,0 +1,13 @@
+diff --git a/packages/sim/src/world/police-driver.ts b/packages/sim/src/world/police-driver.ts
+index 705953506..955b2a897 100644
+--- a/packages/sim/src/world/police-driver.ts
++++ b/packages/sim/src/world/police-driver.ts
+@@ -30,7 +30,7 @@ const LATERAL = 3.5;
+  */
+ export const BRAKE_LAG = 0.4;
+ /** It aims this much short of the place it stops at, its way's end or its place in a row (m). */
+-export const PLACE_SHORT = 0.5;
++export const PLACE_SHORT = 0.25;
+ /** The look-ahead of the pursuit: its least, its growth with the speed (s) and its most (m). */
+ const LOOK = { least: 6, per: 0.6, most: 16 } as const;
+ /** The bends ahead are read every this many metres. */

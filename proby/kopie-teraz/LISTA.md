@@ -1,5 +1,7 @@
-- feat/adr0143-p1d2-mgla: bddfb49b20c1bee5f7071581fb34ac79ab464219, worktree mgla, odtworzenie: git fetch <plik> feat/adr0143-p1d2-mgla:feat/adr0143-p1d2-mgla
+- feat/adr0143-p1d2-mgla: c6733f671058a459b3114b0e80b927eecc1c79cf, worktree mgla, odtworzenie: git fetch <plik> feat/adr0143-p1d2-mgla:feat/adr0143-p1d2-mgla
 - fix/nogi-na-ziemi: 2eceee299ee5162ecb9355d615793d3b4755d46a, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
+- fix/radiowoz-odstep: cc927481e1b87f1c3854851ea7c1a68902bd141b, worktree odstep, odtworzenie: git fetch <plik> fix/radiowoz-odstep:fix/radiowoz-odstep
 - feat/adr0132-e3f-plaszcz: adc97e17b40767b86c1e495bb99f328ed5dd32d3, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz
+- fix/pliki-po-awarii: e96947fb1847c3927aff53e63799b63214cee64d, worktree pliki, odtworzenie: git fetch <plik> fix/pliki-po-awarii:fix/pliki-po-awarii
 - fix/radiowoz-przeszkody: 7096094268045e126106730c7305d9ef8d766546, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-przeszkody:fix/radiowoz-przeszkody
 - feat/tulow-z-klipow: 72759ea98d6b9817911adc753bac2454fe374ea4, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow

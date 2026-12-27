@@ -1,0 +1,702 @@
+diff --git a/packages/engine/src/audio/samples.ts b/packages/engine/src/audio/samples.ts
+index 83ee21292..80c98e9ff 100644
+--- a/packages/engine/src/audio/samples.ts
++++ b/packages/engine/src/audio/samples.ts
+@@ -1,4 +1,5 @@
+ import type { AudioCue } from "@seki/core";
++import { FileGone, FileRetries, fetchFile } from "../file-retry";
+ 
+ /**
+  * Recorded variants of one sound. A variant is picked at random (never the same one twice in a
+@@ -86,13 +87,8 @@ export const pitchRate = (spread: number, rnd: () => number): number => {
+ 
+ export type FetchBytes = (url: string) => Promise<ArrayBuffer>;
+ 
+-const defaultFetch: FetchBytes = async (url) => {
+-  const res = await fetch(url);
+-  if (!res.ok) throw new Error(`audio ${res.status}: ${url}`);
+-  return res.arrayBuffer();
+-};
+-
+-type Entry = { state: "pending" } | { state: "ready"; buffer: AudioBuffer } | { state: "failed" };
++/** `lost`: the context to decode it with once it is asked for again; null when asking again is no use. */
++type Entry = { state: "pending" } | { state: "ready"; buffer: AudioBuffer } | { state: "failed"; lost: BaseAudioContext | null };
+ 
+ /** decodeAudioData with both the promise form and the old callback-only form (Safari < 14.1). */
+ const decode = (ctx: BaseAudioContext, bytes: ArrayBuffer): Promise<AudioBuffer> =>
+@@ -103,27 +99,42 @@ const decode = (ctx: BaseAudioContext, bytes: ArrayBuffer): Promise<AudioBuffer>
+ 
+ /**
+  * Lazily fetched and decoded recordings, cached by URL. A URL is fetched at most once, even when
+- * requested many times; a missing file or a codec the browser cannot decode marks it failed,
+- * and callers fall back to synthesis. Never throws.
++ * requested many times; a missing file or a codec the browser cannot decode marks it failed for
++ * good, and callers fall back to synthesis. One lost to the connection is fetched again when it is
++ * wanted next, once its clock lets it (G-2130); the synthesis plays till then. Never throws.
+  */
+ export class SampleBank {
+   private readonly entries = new Map<string, Entry>();
+   private readonly inflight = new Set<Promise<void>>();
+   private readonly jobs = new Map<string, Promise<void>>();
+ 
+-  constructor(private readonly fetchBytes: FetchBytes = defaultFetch) {}
++  constructor(
++    private readonly fetchBytes: FetchBytes = fetchFile,
++    /** Moved on by the owner of the bank (`SynthAudio.tick`). */
++    private readonly retries: FileRetries = new FileRetries(),
++  ) {}
+ 
+-  /** Starts loading every URL not yet requested. */
++  /** Starts loading every URL not yet requested, or lost and due again. */
+   load(ctx: BaseAudioContext, urls: readonly string[]): void {
+     for (const url of urls) {
+-      if (this.entries.has(url)) continue;
++      const known = this.entries.get(url);
++      if (known && (known.state !== "failed" || !known.lost || this.retries.waits(url))) continue;
+       this.entries.set(url, { state: "pending" });
+       const job = (async () => {
++        let bytes: ArrayBuffer;
++        try {
++          bytes = await this.fetchBytes(url);
++        } catch (err: unknown) {
++          const gone = err instanceof FileGone;
++          if (!gone) this.retries.failed(url);
++          this.entries.set(url, { state: "failed", lost: gone ? null : ctx });
++          return;
++        }
++        this.retries.loaded(url);
+         try {
+-          const buffer = await decode(ctx, await this.fetchBytes(url));
+-          this.entries.set(url, { state: "ready", buffer });
++          this.entries.set(url, { state: "ready", buffer: await decode(ctx, bytes) });
+         } catch {
+-          this.entries.set(url, { state: "failed" });
++          this.entries.set(url, { state: "failed", lost: null });
+         }
+       })();
+       this.jobs.set(url, job);
+@@ -132,16 +143,17 @@ export class SampleBank {
+     }
+   }
+ 
+-  /** Loads one URL (once) and resolves with its buffer, or null when it is missing or undecodable. */
++  /** Loads one URL (once, but for a lost one) and resolves with its buffer, or null when it is missing or undecodable. */
+   async request(ctx: BaseAudioContext, url: string): Promise<AudioBuffer | null> {
+     this.load(ctx, [url]);
+     await this.jobs.get(url);
+     return this.get(url);
+   }
+ 
+-  /** Decoded buffer, or null while pending, after a failure or when never requested. */
++  /** Decoded buffer, or null while pending, after a failure or when never requested. Wanting a lost one asks for it again. */
+   get(url: string): AudioBuffer | null {
+     const e = this.entries.get(url);
++    if (e?.state === "failed" && e.lost) this.load(e.lost, [url]);
+     return e?.state === "ready" ? e.buffer : null;
+   }
+ 
+diff --git a/packages/engine/src/audio/synth-audio.ts b/packages/engine/src/audio/synth-audio.ts
+index 94f44bcec..3a7fb0bed 100644
+--- a/packages/engine/src/audio/synth-audio.ts
++++ b/packages/engine/src/audio/synth-audio.ts
+@@ -1,4 +1,5 @@
+ import { type AudioBus, type AudioCue, type AudioListenerPose, type AudioPort, type AudioScenePort, type LightningStrike, type MusicMood, type Weather, mulberry32, rainShare } from "@seki/core";
++import { FileRetries } from "../file-retry";
+ import { AmbientScape } from "./ambience";
+ import { type AudioProbe, audioProbe } from "./audio-probe";
+ import { applyBus } from "./audio-graph";
+@@ -66,6 +67,9 @@ export class SynthAudio implements AudioPort, AudioScenePort {
+   /** One seeded stream for sample variants, noise offsets, drops, cars and footsteps. */
+   private readonly rnd = mulberry32(0x0a11e7);
+   private readonly samples: AudioSampleManifest;
++  /** When to ask again for the recordings lost to the connection (G-2130), on the context's time. */
++  private readonly retries = new FileRetries();
++  private ticked = 0;
+   /** Loaded recordings (tests, debug overlay). */
+   readonly sampleBank: SampleBank;
+   private readonly voices: SynthVoices;
+@@ -95,7 +99,7 @@ export class SynthAudio implements AudioPort, AudioScenePort {
+     this.host = new AudioContextHost(opts.createContext);
+     this.timer = new TickTimer(opts.setInterval, opts.clearInterval);
+     this.samples = opts.samples ?? {};
+-    this.sampleBank = new SampleBank(opts.fetchBytes);
++    this.sampleBank = new SampleBank(opts.fetchBytes, this.retries);
+     this.voices = new SynthVoices(opts.maxVoices ?? 40, this.sampleBank, this.samples, this.rnd);
+     this.ambient = new AmbientScape(this.voices, this.sampleBank, this.samples, this.rnd);
+     this.music = new LayeredMusic(this.voices, this.mix);
+@@ -106,7 +110,7 @@ export class SynthAudio implements AudioPort, AudioScenePort {
+     this.rooms = new RoomScape(this.voices, mulberry32(0x0005_0d00));
+     this.clock = new SoundscapeClock({ voices: this.voices, ambient: this.ambient, music: this.music, radio: this.radio, w3: this.w3, rooms: this.rooms });
+     // Voice files are many and large: their own bank, filled line by line, not with the samples.
+-    this.lines = new DialogueLines(new SampleBank(opts.fetchBytes), opts.voiceUrl, this.mix);
++    this.lines = new DialogueLines(new SampleBank(opts.fetchBytes, this.retries), opts.voiceUrl, this.mix);
+     this.speech = this.lines;
+     this.engine = new EngineLoop(this.sampleBank, this.samples.engine, () => this.host.graph, this.samples.carLoops);
+     this.hover = new HoverHum(this.sampleBank, this.samples.hoverHum, () => this.host.graph);
+@@ -246,6 +250,8 @@ export class SynthAudio implements AudioPort, AudioScenePort {
+   tick(): void {
+     const g = this.host.graph;
+     if (!g) return;
++    this.retries.update(g.ctx.currentTime - this.ticked);
++    this.ticked = g.ctx.currentTime;
+     this.lines.applyDuck(g, g.ctx.currentTime);
+     this.clock.tick(g);
+     // Its recording decoded after she got in: the engine starts on the next step.
+diff --git a/packages/engine/src/file-retry.ts b/packages/engine/src/file-retry.ts
+index c3a42410a..3c0849414 100644
+--- a/packages/engine/src/file-retry.ts
++++ b/packages/engine/src/file-retry.ts
+@@ -21,6 +21,15 @@ export const fetchFile = async (url: string): Promise<ArrayBuffer> => {
+   throw comesBack(res.status) ? new Error(why) : new FileGone(why);
+ };
+ 
++/** What `parse` makes of a file that came; a file it cannot read would come the same again (`FileGone`). */
++export const readable = <T>(parse: () => T): T => {
++  try {
++    return parse();
++  } catch (err: unknown) {
++    throw new FileGone(err instanceof Error ? err.message : String(err));
++  }
++};
++
+ interface Failure {
+   /** Seconds between the last failure and the next ask. */
+   wait: number;
+diff --git a/packages/engine/src/npr/detail-textures.ts b/packages/engine/src/npr/detail-textures.ts
+index 44eb285f5..efc970116 100644
+--- a/packages/engine/src/npr/detail-textures.ts
++++ b/packages/engine/src/npr/detail-textures.ts
+@@ -1,4 +1,5 @@
+ import { type BaseTexture, Constants, RawTexture, type Scene, Texture } from "../babylon";
++import { fileRetriesOf } from "../file-retry";
+ import { DETAIL_FILES, DETAIL_SAMPLERS, type DetailTexture } from "./detail-layers";
+ 
+ /** What a material binds: the sampler name and the texture of each detail file. */
+@@ -39,26 +40,41 @@ export class DetailTextures {
+ 
+   /** Loads the files from `base` (a folder URL ending in `/`); repeating, trilinear, mipmapped. */
+   load(base: string): void {
+-    const files = KINDS.map(
+-      (k) =>
+-        new Promise<void>((done) => {
+-          // A file that fails leaves its grey: the surfaces look as they did before the layers.
+-          const tex = new Texture(new URL(DETAIL_FILES[k], base).href, this.scene, {
+-            noMipmap: false,
+-            invertY: false,
+-            samplingMode: Texture.TRILINEAR_SAMPLINGMODE,
+-            onLoad: () => {
+-              this.current.set(k, tex);
+-              this.onSwap(DETAIL_SAMPLERS[k], tex);
+-              done();
+-            },
+-            onError: () => done(),
+-          });
+-          tex.wrapU = Texture.WRAP_ADDRESSMODE;
+-          tex.wrapV = Texture.WRAP_ADDRESSMODE;
+-          tex.anisotropicFilteringLevel = 4;
+-        }),
+-    );
++    const retries = fileRetriesOf(this.scene.getEngine());
++    const files = KINDS.map((k) => {
++      const url = new URL(DETAIL_FILES[k], base).href;
++      // A file that fails leaves its grey: the surfaces look as they did before the layers, until it
++      // comes (G-2130). The start does not wait for the next tries.
++      return this.fetch(k, url).catch(() => {
++        retries.failed(url);
++        void retries.again(url, () => this.fetch(k, url), () => !this.scene.isDisposed);
++      });
++    });
+     this.loading = Promise.all(files);
+   }
++
++  /** One try at a file; rejects when it fails (an image does not say why: a missing one is asked for as a lost one). */
++  private fetch(k: DetailTexture, url: string): Promise<void> {
++    let failed: Texture | undefined;
++    return new Promise<void>((done, fail) => {
++      const tex = (failed = new Texture(url, this.scene, {
++        noMipmap: false,
++        invertY: false,
++        samplingMode: Texture.TRILINEAR_SAMPLINGMODE,
++        onLoad: () => {
++          this.current.set(k, tex);
++          this.onSwap(DETAIL_SAMPLERS[k], tex);
++          done();
++        },
++        onError: (message) => fail(new Error(message)),
++      }));
++      tex.wrapU = Texture.WRAP_ADDRESSMODE;
++      tex.wrapV = Texture.WRAP_ADDRESSMODE;
++      tex.anisotropicFilteringLevel = 4;
++    }).catch((err: unknown) => {
++      // The failed one goes: the engine would hand it to the next try by its address.
++      failed?.dispose();
++      throw err;
++    });
++  }
+ }
+diff --git a/packages/engine/src/renderer/babylon-renderer.ts b/packages/engine/src/renderer/babylon-renderer.ts
+index b96262eb7..1916769a7 100644
+--- a/packages/engine/src/renderer/babylon-renderer.ts
++++ b/packages/engine/src/renderer/babylon-renderer.ts
+@@ -331,7 +331,7 @@ export class BabylonRenderer implements RenderPort {
+     if (options.cityKit) this.cityKit.load(options.cityKit, options.cityProps ?? null);
+     const { materials, shadow } = this;
+     const gbuffer = this.lineArt?.geometryBuffer ?? null;
+-    this.loading = new RendererLoading({ stage, materials, shadow, characters: this.characters, gbuffer, cityKit: () => Promise.all([this.cityKit.ready, this.materials.detail.ready]), cityWaiting: () => this.map.current?.waitingInReach ?? 0 });
++    this.loading = new RendererLoading({ stage, materials, shadow, characters: this.characters, gbuffer, cityKit: () => Promise.all([this.cityKit.enter(), this.materials.detail.ready]), cityWaiting: () => this.map.current?.waitingInReach ?? 0 });
+     const { characters, activities, props, crowd, vehicles, drones, cityKit, map, metro, fx, wet } = this;
+     this.stats = new RendererStats({ characters, activities, props, crowd, vehicles, drones, cityKit, map, metro, fx, wet, shadow: this.shadow });
+   }
+diff --git a/packages/engine/src/renderer/city-kit-loader.ts b/packages/engine/src/renderer/city-kit-loader.ts
+index 4ff0e1d9a..61e1b675a 100644
+--- a/packages/engine/src/renderer/city-kit-loader.ts
++++ b/packages/engine/src/renderer/city-kit-loader.ts
+@@ -1,8 +1,10 @@
+ import type { Mesh, Vector3 } from "../babylon";
+ import type { EntityId, ViewDescriptor } from "@seki/core";
++import { FileGone, type FileRetries, fetchFile, fileRetriesOf, readable } from "../file-retry";
+ import type { MoonShadow } from "../npr/moon-shadow";
+ import type { ToonMaterials } from "../npr/toon-material";
+ import { CityKit } from "./city-kit";
++import type { CityKitData } from "./city-kit-data";
+ import { type CityProps, mergeCityProps, parseCityProps } from "./city-props";
+ import { type DressBlock, isWalkedRoof } from "./dressing-plan";
+ import type { WorldDressing } from "./dressing";
+@@ -33,6 +35,11 @@ export interface CityKitLoaderDeps {
+ /**
+  * The city kit (ADR-0022): loads it in the background, holds the skinned blocks that stream in
+  * before it is ready, and tells the dressing whether it has a kit to dress around.
++ *
++ * A file lost to the connection is asked for again (G-2130), but goes in only behind the next
++ * loading screen (`enter`): a late kit builds every car's models and the props every cell of the
++ * city round the player, 0.7 to 0.9 s in one frame on a desktop, so never on the street. Till then
++ * the city stands as without the file.
+  */
+ export class CityKitLoader {
+   /** Buildings and vehicles from the city kit, once it has loaded. */
+@@ -41,6 +48,12 @@ export class CityKitLoader {
+   private daylight = 0;
+   private cityProps: CityProps | null = null;
+   private settled: Promise<unknown> = Promise.resolve();
++  private kitUrl = "";
++  private propsUrls: readonly string[] = [];
++  /** The props files in, merged in the order of their list whenever they came: the seeds pick models by it. */
++  private readonly files = new Map<string, CityProps>();
++  /** Bytes of the files that came late, until the next loading screen. */
++  private readonly late = new Map<string, ArrayBuffer>();
+ 
+   constructor(private readonly deps: CityKitLoaderDeps) {}
+ 
+@@ -54,6 +67,12 @@ export class CityKitLoader {
+     return this.settled;
+   }
+ 
++  /** A loading screen waits for the first load, as `ready`, and puts in what has come late by now; it waits for no other try. */
++  enter(): Promise<unknown> {
++    this.settled = this.settled.then(() => this.putIn());
++    return this.settled;
++  }
++
+   /** The facade props once they have loaded (ADR-0058). */
+   get props(): CityProps | null {
+     return this.cityProps;
+@@ -68,31 +87,91 @@ export class CityKitLoader {
+     const { scene } = this.deps.stage;
+     const token = {};
+     scene.addPendingData(token);
++    this.kitUrl = url;
++    this.propsUrls = propsUrl === null ? [] : typeof propsUrl === "string" ? [propsUrl] : propsUrl;
+     const kit = CityKit.load(url)
+       .then((data) => {
+         if (scene.isDisposed) return false;
+-        this.city = new CityKit(scene, this.deps.materials, this.deps.stage.glow, data, {
+-          onCovered: (box) => this.stepBack(box),
+-          walkedRoof: (center, size) => isWalkedRoof({ center, size }, this.deps.blocks()),
+-          lite: this.deps.lite === true,
+-        });
+-        this.city.setDaylight(this.daylight);
+-        for (const [id, p] of this.pendingSkins) this.city.add(id, p.view.skin, p.view.size, p.center, p.box);
+-        this.pendingSkins.clear();
+-        this.deps.dressing.setKit("kit");
++        this.takeKit(data);
+         return true;
+       })
+       .catch((err: unknown) => {
+         console.warn(`[city] ${url} failed to load, keeping plain blocks`, err);
+-        this.pendingSkins.clear();
++        // The blocks wait on for a kit that may come (the props are asked for after it, as at the start).
++        if (err instanceof FileGone) this.pendingSkins.clear();
++        else {
++          this.retries.failed(url);
++          void this.again(url).then((came) => came && this.propsUrls.forEach((u) => void this.again(u)));
++        }
+         // The plain blocks get the procedural facades of every chunk (W9).
+         this.deps.dressing.setKit("bare");
+         return false;
+       })
+       .finally(() => scene.removePendingData(token));
+-    const props = propsUrl === null ? [] : typeof propsUrl === "string" ? [propsUrl] : propsUrl;
+     // Ready once every props file has loaded or failed, not just the first (the loading screen waits on it).
+-    this.settled = kit.then((loaded) => (loaded && props.length > 0 ? this.loadProps(props) : undefined));
++    this.settled = kit.then((loaded) => (loaded && this.propsUrls.length > 0 ? this.loadProps(this.propsUrls) : undefined));
++  }
++
++  private takeKit(data: CityKitData): void {
++    const { scene, glow } = this.deps.stage;
++    this.city = new CityKit(scene, this.deps.materials, glow, data, {
++      onCovered: (box) => this.stepBack(box),
++      walkedRoof: (center, size) => isWalkedRoof({ center, size }, this.deps.blocks()),
++      lite: this.deps.lite === true,
++    });
++    this.city.setDaylight(this.daylight);
++    for (const [id, p] of this.pendingSkins) this.city.add(id, p.view.skin, p.view.size, p.center, p.box);
++    this.pendingSkins.clear();
++    this.deps.dressing.setKit("kit");
++  }
++
++  /** Asks for a file until it comes, for the next loading screen; false when it will not. */
++  private async again(url: string): Promise<boolean> {
++    const live = () => !this.deps.stage.scene.isDisposed;
++    const bytes = await this.retries.again(url, () => fetchFile(url), live);
++    if (!bytes || !live()) return false;
++    this.late.set(url, bytes);
++    return true;
++  }
++
++  private get retries(): FileRetries {
++    return fileRetriesOf(this.deps.stage.scene.getEngine());
++  }
++
++  /** The files that came late go in: the kit first, the props together with those in already. */
++  private async putIn(): Promise<void> {
++    const late = [...this.late];
++    this.late.clear();
++    let props = false;
++    for (const [url, bytes] of late) {
++      try {
++        if (url === this.kitUrl) {
++          const data = await CityKit.read(bytes);
++          if (this.deps.stage.scene.isDisposed) return;
++          this.takeKit(data);
++        } else {
++          this.files.set(url, parseCityProps(bytes));
++          props = true;
++        }
++      } catch (err: unknown) {
++        console.warn(`[city] ${url} came late and cannot be read, keeping the city without it`, err);
++      }
++    }
++    if (props) this.takeProps();
++  }
++
++  private takeProps(): void {
++    const files = this.propsUrls.flatMap((url) => this.files.get(url) ?? []);
++    let props: CityProps;
++    try {
++      props = files.reduce(mergeCityProps);
++    } catch (err: unknown) {
++      console.warn("[city] the props files do not fit together, keeping the procedural decor", err);
++      return;
++    }
++    this.cityProps = props;
++    this.city?.setProps(props);
++    this.deps.onProps?.(props);
+   }
+ 
+   /**
+@@ -103,26 +182,23 @@ export class CityKitLoader {
+     const { scene } = this.deps.stage;
+     const token = {};
+     scene.addPendingData(token);
+-    const one = async (url: string): Promise<CityProps | null> => {
++    const one = async (url: string): Promise<void> => {
+       try {
+-        const res = await fetch(url);
+-        if (!res.ok) throw new Error(`city props ${url}: ${res.status}`);
+-        return parseCityProps(await res.arrayBuffer());
++        const bytes = await fetchFile(url);
++        this.files.set(url, readable(() => parseCityProps(bytes)));
+       } catch (err: unknown) {
+         console.warn(`[city] ${url} failed to load, keeping the procedural decor`, err);
+-        return null;
++        if (!(err instanceof FileGone)) {
++          this.retries.failed(url);
++          void this.again(url);
++        }
+       }
+     };
+     return Promise.all(urls.map(one))
+-      .then((files) => {
+-        const loaded = files.filter((f): f is CityProps => f !== null);
+-        if (scene.isDisposed || loaded.length === 0) return;
+-        const props = loaded.reduce(mergeCityProps);
+-        this.cityProps = props;
+-        this.city?.setProps(props);
+-        this.deps.onProps?.(props);
++      .then(() => {
++        if (!scene.isDisposed && this.files.size > 0) this.takeProps();
+       })
+-      .catch((err: unknown) => console.warn("[city] the props files do not fit together, keeping the procedural decor", err))
++      .catch((err: unknown) => console.warn("[city] the props cannot go in, keeping the procedural decor", err))
+       .finally(() => scene.removePendingData(token));
+   }
+ 
+diff --git a/packages/engine/src/renderer/city-kit.ts b/packages/engine/src/renderer/city-kit.ts
+index de73fd205..255c28e46 100644
+--- a/packages/engine/src/renderer/city-kit.ts
++++ b/packages/engine/src/renderer/city-kit.ts
+@@ -1,5 +1,6 @@
+ import type { BlockSkin, EntityId, Vec3 } from "@seki/core";
+ import { Color3, Constants, type GlowLayer, type Mesh, MeshClass, RawTexture, type Scene, type ShaderMaterial, Texture, VertexData } from "../babylon";
++import { fetchFile, readable } from "../file-retry";
+ import { KIT_GRID, kitDetailCodes } from "../npr/detail-kit";
+ import { theMaterial, type ToonMaterials } from "../npr/toon-material";
+ import {
+@@ -171,9 +172,12 @@ export class CityKit {
+ 
+   /** Fetches and parses the kit. */
+   static async load(url: string): Promise<CityKitData> {
+-    const res = await fetch(url);
+-    if (!res.ok) throw new Error(`city kit ${url}: ${res.status}`);
+-    const data = parseCityKit(await res.arrayBuffer());
++    return CityKit.read(await fetchFile(url));
++  }
++
++  /** The kit out of its file's bytes; throws `FileGone` when they are no kit. */
++  static async read(bytes: ArrayBuffer): Promise<CityKitData> {
++    const data = readable(() => parseCityKit(bytes));
+     // The sign labels are drawn with the UI font.
+     if (typeof document !== "undefined") await document.fonts.ready;
+     return data;
+diff --git a/packages/engine/src/renderer/garment-assets.ts b/packages/engine/src/renderer/garment-assets.ts
+index 360ea0748..d1198b92c 100644
+--- a/packages/engine/src/renderer/garment-assets.ts
++++ b/packages/engine/src/renderer/garment-assets.ts
+@@ -4,6 +4,7 @@ import type { ToonMaterials } from "../npr/toon-material";
+ import { clothRemainder, uncoveredTriangles } from "./garment-cover";
+ import { type BodySurface, type FittedGarment, type GarmentGeometry, type TargetSkeleton, fitGarment } from "./garment-fit";
+ import { type SourceMaterial, readSourceMaterial, toonSourceOf } from "./model-library";
++import { type FileRetries, fileRetriesOf } from "../file-retry";
+ import { fetchModelBytes } from "./model-fetch";
+ 
+ /**
+@@ -176,19 +177,27 @@ export const bodySurfaceOf = (meshes: readonly AbstractMesh[], skeleton: Skeleto
+ export class GarmentAssets {
+   private readonly templates = new Map<SkinnedGarmentId, Promise<GarmentTemplate | null>>();
+   private readonly fits = new WeakMap<object, Map<SkinnedGarmentId, Fit>>();
++  private readonly retries: FileRetries;
+ 
+   constructor(
+     private readonly scene: Scene,
+     private readonly materials: ToonMaterials,
+     private readonly fetchBytes: (url: string) => Promise<ArrayBuffer> = fetchModelBytes,
+-  ) {}
++  ) {
++    this.retries = fileRetriesOf(scene.getEngine());
++  }
+ 
+   /** The garment file, or null when it cannot be had (the character keeps its own cloth). */
+   template(id: SkinnedGarmentId): Promise<GarmentTemplate | null> {
+     let pending = this.templates.get(id);
+     if (!pending) {
+-      pending = this.load(id).catch(() => {
++      const { url } = GARMENT_ASSETS[id];
++      pending = this.load(id).then((t) => {
++        this.retries.loaded(url);
++        return t;
++      }, () => {
+         this.templates.delete(id);
++        this.retries.failed(url);
+         return null;
+       });
+       this.templates.set(id, pending);
+@@ -196,6 +205,12 @@ export class GarmentAssets {
+     return pending;
+   }
+ 
++  /** Resolves once a garment's file may be asked for again, or has come; null when it has not failed lately (G-2130). */
++  again(id: SkinnedGarmentId): Promise<void> | null {
++    const { url } = GARMENT_ASSETS[id];
++    return this.retries.waits(url) ? this.retries.due([url]) : null;
++  }
++
+   /**
+    * Puts the garment on a dressed model's skeleton (that of its body) and draws only the uncovered
+    * triangles of the cloth under it.
+diff --git a/packages/engine/src/renderer/garment-wear.ts b/packages/engine/src/renderer/garment-wear.ts
+index 6e4a7798d..3d5f0c3e0 100644
+--- a/packages/engine/src/renderer/garment-wear.ts
++++ b/packages/engine/src/renderer/garment-wear.ts
+@@ -11,6 +11,8 @@ interface Wearer {
+   readonly worn: Map<SkinnedGarmentId, WornGarment>;
+   /** Garments on their way (the file loading), so a look set twice asks once. */
+   readonly coming: Set<SkinnedGarmentId>;
++  /** Garments whose file failed: asked for again by its clock (G-2130). */
++  readonly later: Set<SkinnedGarmentId>;
+   wanted: Map<SkinnedGarmentId, string | null>;
+ }
+ 
+@@ -36,7 +38,7 @@ export class GarmentWear {
+     let w = this.wearers.get(who);
+     if (!w) {
+       if (!meshes) return;
+-      w = { meshes, worn: new Map(), coming: new Set(), wanted: new Map() };
++      w = { meshes, worn: new Map(), coming: new Set(), later: new Set(), wanted: new Map() };
+       this.wearers.set(who, w);
+     }
+     if (w.meshes !== meshes) this.takeOffAll(w);
+@@ -53,7 +55,7 @@ export class GarmentWear {
+         this.repaint(worn, tint);
+         this.assets.follow(worn);
+       }
+-      else if (meshes && !w.coming.has(id)) this.bring(who, w, id, name, meshes);
++      else if (meshes && !w.coming.has(id) && !this.wait(who, w, id, name)) this.bring(who, w, id, name, meshes);
+     }
+     if (!meshes && w.coming.size === 0) this.wearers.delete(who);
+   }
+@@ -94,7 +96,7 @@ export class GarmentWear {
+       .wear(id, meshes, name, w.wanted.get(id) ?? null)
+       .then((worn) => {
+         w.coming.delete(id);
+-        if (!worn) return;
++        if (!worn) return void this.wait(who, w, id, name);
+         // The model, the look or the character may have changed while the file loaded.
+         if (this.wearers.get(who) !== w || w.meshes !== meshes || !w.wanted.has(id) || w.worn.has(id)) {
+           this.assets.takeOff(worn);
+@@ -108,6 +110,19 @@ export class GarmentWear {
+       .catch(() => w.coming.delete(id));
+   }
+ 
++  /** The garment's file failed: true while its clock runs; the character puts it on once the file comes, if it still wants it. */
++  private wait(who: object, w: Wearer, id: SkinnedGarmentId, name: string): boolean {
++    const again = this.assets.again(id);
++    if (!again || w.later.has(id)) return again !== null;
++    w.later.add(id);
++    void again.then(() => {
++      w.later.delete(id);
++      if (this.wearers.get(who) !== w || !w.meshes || !w.wanted.has(id) || w.worn.has(id) || w.coming.has(id)) return;
++      this.bring(who, w, id, name, w.meshes);
++    });
++    return true;
++  }
++
+   private repaint(worn: WornGarment, tint: string | null): void {
+     void this.assets.template(worn.id).then((t) => {
+       if (t && !worn.mesh.isDisposed()) this.assets.paint(worn.mesh, t, tint);
+diff --git a/packages/engine/src/renderer/preview-stage.ts b/packages/engine/src/renderer/preview-stage.ts
+index e1e12fd31..cb2977e37 100644
+--- a/packages/engine/src/renderer/preview-stage.ts
++++ b/packages/engine/src/renderer/preview-stage.ts
+@@ -1,5 +1,6 @@
+ import { type AppearanceDescriptor, type GarmentMeshId, type WeaponLook, type WeaponSlot, sameAppearance } from "@seki/core";
+ import { Color4, type Engine, EngineStore, FreeCamera, MeshBuilder, Scene, TransformNode, Vector3, Viewport } from "../babylon";
++import { fileRetriesOf } from "../file-retry";
+ import type { LightingRig } from "../npr/lighting";
+ import { ToonMaterials } from "../npr/toon-material";
+ import { type CharacterRig, animateRig, buildHeroine } from "./characters";
+@@ -185,6 +186,8 @@ export class PreviewStage {
+    * the canvas was resized, since the canvas keeps its last picture.
+    */
+   render(dt: number): void {
++    // The game's frames stand still under the menu: what failed to load is asked for on the menu's (G-2130).
++    fileRetriesOf(this.engine).update(dt);
+     const frame = this.engine.frameId;
+     if (frame !== this.lastFrame + 1) this.dirty = true;
+     this.lastFrame = frame;
+diff --git a/packages/engine/src/renderer/vehicle-closeup-files.ts b/packages/engine/src/renderer/vehicle-closeup-files.ts
+index f972b6053..b36de29a0 100644
+--- a/packages/engine/src/renderer/vehicle-closeup-files.ts
++++ b/packages/engine/src/renderer/vehicle-closeup-files.ts
+@@ -1,14 +1,9 @@
++import { FileGone, FileRetries, fetchFile } from "../file-retry";
+ import { type CityProps, parseCityProps } from "./city-props";
+ 
+ /** Fetches a file's bytes (the browser's `fetch`; tests give their own). */
+ export type FetchBytes = (url: string) => Promise<ArrayBuffer>;
+ 
+-const fetchBytes: FetchBytes = async (url) => {
+-  const res = await fetch(url);
+-  if (!res.ok) throw new Error(`vehicle close-up ${url}: ${res.status}`);
+-  return res.arrayBuffer();
+-};
+-
+ type State = { readonly kind: "loading" } | { readonly kind: "failed" } | { readonly kind: "loaded"; readonly props: CityProps };
+ 
+ /**
+@@ -17,8 +12,9 @@ type State = { readonly kind: "loading" } | { readonly kind: "failed" } | { read
+  * within reach of a close-up and let go when no fleet wears it any more. Lazy Load (Fowler,
+  * "Patterns of Enterprise Application Architecture", the virtual proxy's variant): the first ask
+  * starts the load and answers null, the asks after it the file once it is in. Unlike the pattern,
+- * a file can go again (its users released, the next ask loads it anew), and one that failed is not
+- * asked for again: its vehicles keep their near version.
++ * a file can go again (its users released, the next ask loads it anew), and one that is not there or
++ * cannot be read is not asked for again: its vehicles keep their near version. One lost to the
++ * connection is asked for by the next ask its clock lets through (G-2130).
+  */
+ export class CloseUpFiles {
+   private readonly files = new Map<string, State>();
+@@ -29,29 +25,40 @@ export class CloseUpFiles {
+     private readonly url: (name: string) => string,
+     /** A file let go: what it brought (its skins' materials) goes with it. */
+     private readonly onLetGo: (name: string, props: CityProps) => void = () => undefined,
+-    private readonly fetch: FetchBytes = fetchBytes,
++    private readonly fetch: FetchBytes = fetchFile,
++    private readonly retries: FileRetries = new FileRetries(),
+   ) {}
+ 
+-  /** The file `name` for `user` once it is in; null while it loads (the first ask starts it) or when it failed. */
++  /** The file `name` for `user` once it is in; null while it loads (the first ask starts it), when it failed or while its next try waits. */
+   get(name: string, user: object): CityProps | null {
+     const users = this.users.get(name) ?? new Set<object>();
+     users.add(user);
+     this.users.set(name, users);
+     const state = this.files.get(name);
+     if (state) return state.kind === "loaded" ? state.props : null;
++    const url = this.url(name);
++    if (this.retries.waits(url)) return null;
+     // This load's own state: the answer to a load let go while it came (released, then asked for anew) is
+     // nobody's and must not overwrite the newer load's state (the verifier of PR #1347).
+     const loading: State = { kind: "loading" };
+     this.files.set(name, loading);
+-    this.fetch(this.url(name))
++    let came = false;
++    this.fetch(url)
+       .then((bytes) => {
++        came = true;
+         if (this.files.get(name) !== loading) return;
++        this.retries.loaded(url);
+         this.files.set(name, { kind: "loaded", props: parseCityProps(bytes) });
+       })
+       .catch((err: unknown) => {
+-        if (this.files.get(name) !== loading) return;
++        const lost = !came && !(err instanceof FileGone);
++        const now = this.files.get(name);
++        // A lost load nobody has replaced counts, let go or not: the next ask waits for the clock.
++        if (lost && (now === loading || now === undefined)) this.retries.failed(url);
++        if (now !== loading) return;
+         console.warn(`[vehicles] ${name} failed to load, keeping the near versions`, err);
+-        this.files.set(name, { kind: "failed" });
++        if (lost) this.files.delete(name);
++        else this.files.set(name, { kind: "failed" });
+       });
+     return null;
+   }
+diff --git a/packages/engine/src/renderer/vehicle-views.ts b/packages/engine/src/renderer/vehicle-views.ts
+index 32dc43ddd..c0a81aa83 100644
+--- a/packages/engine/src/renderer/vehicle-views.ts
++++ b/packages/engine/src/renderer/vehicle-views.ts
+@@ -1,4 +1,5 @@
+ import type { EntityId, Transform } from "@seki/core";
++import { fileRetriesOf } from "../file-retry";
+ import type { CarAt } from "./alchemia/parking-traffic";
+ import { CarSmoke, SmokingCars } from "./car-smoke";
+ import { VehicleIndicators } from "./vehicle-indicators";
+@@ -62,7 +63,7 @@ export class VehicleViews {
+   constructor(private readonly deps: VehicleViewsDeps) {
+     const at = deps.closeUps;
+     // A file let go takes its skins' materials with it.
+-    this.closeUpFiles = at ? new CloseUpFiles(at.url, (_, props) => this.releaseSkins(props.skins?.keys() ?? []), at.fetch) : null;
++    this.closeUpFiles = at ? new CloseUpFiles(at.url, (_, props) => this.releaseSkins(props.skins?.keys() ?? []), at.fetch, fileRetriesOf(deps.scene.getEngine())) : null;
+     const lod = VEHICLE_LOD[deps.quality];
+     this.glass = lod.high + lod.driving > 0 ? new VehicleGlass(deps.scene, lod.highReach) : null;
+     this.glass?.setRig(deps.rig?.() ?? NIGHT_RIG);
