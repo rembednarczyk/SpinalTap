@@ -58,7 +58,7 @@ describe("the city's detail in a game stepped by hand", () => {
     }
     const near = { x: 20, y: 2, z: 20 };
     sliced.update(near);
-    whole.update(near, true);
+    whole.update(near, "whole");
     expect(sliced.waiting).toBe(1);
     expect(whole.waiting).toBe(0);
     expect(whole.stats.groups).toBe(1);
