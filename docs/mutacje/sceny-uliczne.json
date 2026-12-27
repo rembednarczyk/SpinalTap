@@ -11,8 +11,8 @@
   "mutacje": [
     { "nazwa": "G-2127: scena nie pyta o walkę", "plik": "packages/sim/src/world/street-scenes.ts", "tekst": "if (!freeHands(ctx, player) || playerEngaged(ctx, player)) return false;", "zamiana": "if (!freeHands(ctx, player) || !playerEngaged) return false;" },
     { "nazwa": "G-2127: scena nie pyta, czy Seki stoi na nogach", "plik": "packages/sim/src/world/street-scenes.ts", "tekst": "if (!freeHands(ctx, player) || playerEngaged(ctx, player)) return false;", "zamiana": "if (!freeHands || playerEngaged(ctx, player)) return false;" },
-    { "nazwa": "G-2127: scena gra się nad ciałem swojej postaci", "plik": "packages/sim/src/world/street-scenes.ts", "tekst": "  return !actor || !incapacitated(ctx, actor);", "zamiana": "  return !actor || !!incapacitated;" },
-    { "nazwa": "G-2127: scena bez postaci na miejscu nie rusza", "plik": "packages/sim/src/world/street-scenes.ts", "tekst": "  return !actor || !incapacitated(ctx, actor);", "zamiana": "  return !!actor && !incapacitated(ctx, actor);" },
+    { "nazwa": "G-2127: scena gra się nad ciałem swojej postaci", "plik": "packages/sim/src/world/street-scenes.ts", "tekst": "  return actor !== null && !incapacitated(ctx, actor);", "zamiana": "  return actor !== null && !!incapacitated;" },
+    { "nazwa": "G-2127: scena bez postaci na miejscu nie rusza", "plik": "packages/sim/src/world/street-scenes.ts", "tekst": "  if (!def.npcKey) return true;\n", "zamiana": "" },
     { "nazwa": "G-2127: postać pojawia się dopiero ze startem", "plik": "packages/sim/src/world/street-scenes.ts", "tekst": "    stage(ctx, def, player);\n", "zamiana": "    if (ready(ctx, def, player)) stage(ctx, def, player);\n" },
     { "nazwa": "wolne ręce: auto nie przeszkadza", "plik": "packages/sim/src/world/on-foot.ts", "tekst": "!playerHeld(ctx) && !offHerFeet(ctx) &&", "zamiana": "!playerHeld(ctx) &&" },
     { "nazwa": "wolne ręce: chwyt nie przeszkadza", "plik": "packages/sim/src/world/on-foot.ts", "tekst": "!playerHeld(ctx) && !offHerFeet(ctx) &&", "zamiana": "!!playerHeld && !offHerFeet(ctx) &&" },
