@@ -2,6 +2,101 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2075 Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
+- Ważność: S3 · Zasięg: ranni przy niskiej osłonie
+- Opis: Na main 42-48 cm, na gałęzi paczki G-2057 31-35 cm. Pomiar kontroli paczki, 24.12.
+- Status: naprawione (27.12, 2136 scalony); wcześniej: w PR #2136; wcześniej: w naprawie (27.12); wcześniej: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2074 Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
+- Ważność: S3 · Zasięg: strzelcy z pistoletem za niską osłoną
+- Opis: Pomiar kontroli paczki G-2057 na wierzchołkach butów, 24.12, tak samo na main. Drugie trafienie 0,7 s po ogłuszeniu.
+- Status: naprawione (27.12, 2136 scalony); wcześniej: w PR #2136; wcześniej: w naprawie (27.12); wcześniej: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2072 Postać z pałką stoi z butem 3-9 cm nad ziemią
+- Ważność: S4 · Zasięg: wszyscy z pałką w ręku
+- Opis: Pomiar kontroli paczki G-2057 na wierzchołkach butów, 24.12, tak samo na main. Testy obsady nie obejmują pałki.
+- Status: naprawione (27.12, 2136 scalony); wcześniej: w PR #2136; wcześniej: w naprawie (27.12); wcześniej: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+- Kontrola 2 paczki G-2057 (24.12): krótkie wstanie z klęku z pałką wsuwa but do -4,3 cm (na main -8,4).
+
+### G-2071 Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jednej klatce
+- Ważność: S4 · Zasięg: NPC walczący na pięści
+- Opis: Pomiar autora 4b2b2 na main, próg płynności w naszych testach to 15 cm na klatkę. Do sprawdzenia, czy to błąd przejścia, czy naturalna prędkość ciosu. Razem z tym: przy skanerze osiłek stoi w zaczepce 2,5 s, a gest trwa 1,5 s, bo obraz nie dostaje zwolnionego czasu.
+- Status: naprawione (27.12, 2136 scalony); wcześniej: w PR #2136; wcześniej: w naprawie (27.12); wcześniej: zgłoszone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2070 Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
+- Ważność: S3 · Zasięg: wszystkie postacie, które stają z biegu poza zaczepką osiłka
+- Opis: Kostka przesuwa się do 61 cm w jednej klatce przy zatrzymaniu z biegu. W zaczepce osiłka (ADR-0125 4b2b2) naprawia to easeFromHere, reszta gry bez zmian. Pomiar autora 4b2b2, 24.12. Miejsce: packages/engine/src/renderer/clips (przejście biegu w postój).
+- Status: naprawione (27.12, 2136 scalony); wcześniej: w PR #2136; wcześniej: w naprawie (27.12); wcześniej: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+- Ocena G-2011 (25.12): skacze też nadgarstek: 0,47-0,56 m w jednej klatce przy ruszeniu do sprintu i 0,38-0,44 m przy zatrzymaniu z biegu, tak samo na main.
+- Arena, sytuacja stop (26.12): 0,05 s po puszczeniu gałki Seki stoi już prosto, bez kroku hamującego. Trzecia kontrola paczki rąk: przy zwolnieniu ze sprintu do biegu nadgarstek przeskakuje o 461 mm u Seki i 524 u Tetsu w jednej klatce, na main 443 i 511.
+- Puszczenie sprintu: łokieć prostuje się w jednej klatce z 60 do 17 stopni i wraca przez ok. 7 klatek, a w tej samej klatce prostuje się cały tułów (gaitOf w character-animation.ts: run spada od razu, jog rośnie 3/s). Próbna łatka kontroli trzyma łokieć powyżej 60 stopni, ale zwiększa skok nadgarstka z 366 do 415 mm.
+
+### G-2146 Wspomnienie może otworzyć się, gdy Seki jedzie autem albo jest w locie
+- Ważność: S4 · Zasięg: session-loop.ts playPendingRecall
+- Opis: Z kodu, przy G-2128 (autor i kontrola, bez sondy): warunkiem jest tylko isCalm; sceny uliczne pytają też o freeHands.
+- Status: naprawione (27.12, 2135 scalony); wcześniej: w PR #2135; wcześniej: w naprawie (27.12)
+- Pakiet właściciela: app
+
+### G-2145 Scena uliczna z postacią zabitą w walce gra się bez nikogo albo z postacią żywą po wczytaniu
+- Ważność: S3 · Zasięg: sceny uliczne, postać zginęła przed sceną
+- Opis: Sonda kontroli G-2127: po odejściu na 60-100 m i powrocie scena nie rusza (dobrze), po 250 m gra się bez nikogo i zapisuje jako obejrzana, a po zapisie i wczytaniu na miejscu postać stoi żywa (60 HP) i gra scenę.
+- Status: naprawione (27.12, 2135 scalony); wcześniej: w PR #2135; wcześniej: w naprawie (27.12)
+- Pakiet właściciela: packages/sim
+
+### G-2144 Postać sceny ulicznej nie staje ponownie po odejściu Seki, a scena gra się bez niej
+- Ważność: S3 · Zasięg: sceny uliczne z postacią, powrót z ponad ok. 100 m
+- Opis: Sonda kontroli G-2127 (s7_pachinko): po ucieczce na 14-60 m postać stoi, po 120, 250 i 500 m jej nie ma, a scena rusza bez niej i przepada. street2.npcs trzyma id postaci usuniętej z kawałkiem mapy, więc stage() nie stawia nowej (street-scenes.ts actorOf). Na main tak samo.
+- Status: naprawione (27.12, 2135 scalony); wcześniej: w PR #2135; wcześniej: w naprawie (27.12)
+- Pakiet właściciela: packages/sim
+
+### G-2128 Wspomnienie ustawia rozmowę bez zdjęcia celu: postać obok może grać w nim rozmowę
+- Ważność: S4 · Zasięg: sim i app, wspomnienia
+- Opis: Z kodu, przy naprawie G-1980: session-loop.ts:116 ustawia dialogueActive bez czyszczenia focusId, a activity-system bierze za rozmówcę focusId, gdy talkingTo jest puste. Do potwierdzenia sondą. Łączy się z H9b.
+- Status: naprawione (27.12, 2133 scalony); wcześniej: w PR; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: app
+
+### G-2127 Jednorazowa scena uliczna może otworzyć się pod ostrzałem i przepaść
+- Ważność: S4 · Zasięg: sim, sceny uliczne
+- Opis: Z kodu, przy kontroli #2119: runEncounters nie sprawdza trwającej walki ani jazdy autem, a scena jest zapisana jako obejrzana przy starcie. Otwarta w walce ginie po pierwszym strzale i nie wraca. Do sprawdzenia sondą: czy sceny startują w pościgu i alarmie.
+- Status: naprawione (27.12, 2133 scalony); wcześniej: w PR; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: packages/sim
+
+### G-2135 Radiowóz objeżdżający zaparkowany radiowóz zakleszcza się z autem z przeciwka albo uderza w auto na lewym pasie
+- Ważność: S3 · Zasięg: radiowóz na wezwaniu omija zaparkowany radiowóz (G-1799)
+- Opis: Kontrola G-1802 na main: na ulicy dwukierunkowej nos w nos z ustępującym autem w 15 z 16 prób; przy aucie stojącym 14-30 m dalej na lewym pasie zderzenie 5,1-9,1 kJ na auto. Przed zakrętem Grafa w rondo (S 205-225) zjeżdża z jezdni na 1,2-2,2 s przy 13-15 m/s. Przyczyna: wayRoundFree liczy tylko minięcie, bez powrotu na pas. Naprawiać razem z G-1802.
+- Status: naprawione (27.12, 2132 scalony); wcześniej: w PR #2132; wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: sim
+
+### G-1802 Radiowóz na wezwaniu nie objeżdża wraku ruchu ani auta bez kierowcy na pasie
+- Ważność: S3 · Zasięg: radiowóz na wezwaniu, wrak albo porzucone auto na jego pasie
+- Opis: Znalezisko G-1799 (agent a55582c2): goRound w world/police-driver.ts objeżdża tylko przeszkody pass, a obstacles() w police-call-system.ts daje pass ciałom i (po G-1799) zaparkowanym jednostkom; wrak ruchu i sedan bez kierowcy dają postój 81,8 s na Grafa, potem przejazd duchem bez wzroku graczki. Objazd wraku jest tylko w traffic-wrecks.ts dla ruchu. Uwaga: test G-1164 z autem w poprzek pasa zakłada dziś, że radiowóz utknie. Raport $S/g1799-raport.md. Po scaleniu G-1799.
+- Status: naprawione (27.12, 2132 scalony); wcześniej: w PR #2132; wcześniej: potwierdzone (27.12), węższa próba po decyzji użytkownika; wcześniej: potwierdzone (27.12), czeka na decyzję o zakresie; wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: sim
+- 27.12: dwie rundy, dwa razy NIE PRZYJĘTE. Kod próby: gałąź proby/radiowoz-objazd (709609426). Na Grafa działa (wrak S 290 0/6 → 6/6), na ulicy dwukierunkowej radiowóz staje nos w nos z autem z przeciwka (Prusa, Biernackiego do 105,7 s), a wracając na pas, uderza w auto stojące na lewym pasie 14-30 m za wrakiem (4,5-8,4 kJ). Potrzebne: wolny lewy pas aż do powrotu na swój, liczony z czasem powrotu, testy na Prusa i Biernackiego.
+
+### G-2141 Kurtka ginie, gdy model postaci zmieni się w czasie jej pobierania
+- Ważność: S3 · Zasięg: postać, której model podmienia się podczas pobierania pliku kurtki; rzadkie, w grze niewidziane
+- Opis: Z kodu, bez testu, starsze niż G-2132: `GarmentWear.bring` (packages/engine/src/renderer/garment-wear.ts) po pobraniu zdejmuje kurtkę, bo `w.meshes` jest już inne, a `sync` przy zmianie modelu nie poprosił o nową, bo `coming` jeszcze ją miał. Postać zostaje bez kurtki do następnej zmiany stroju. Kierunek: po zdjęciu poprosić ponownie dla bieżących siatek.
+- Status: naprawione (27.12, 2131 scalony); wcześniej: w PR #2131; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: engine
+
+### G-2140 Podgląd w menu: gdy plik Seki padnie przy otwartym menu, Seki stoi jako figura zastępcza mimo powrotu sieci, aż do ponownego otwarcia
+- Ważność: S4 · Zasięg: menu postaci po zerwanym połączeniu
+- Opis: Znalezisko kontroli G-2129/G-2130 (sonda: 150 s po powrocie sieci bez nowej prośby; na main tak samo). packages/engine/src/renderer/preview-stage.ts pyta o plik Seki ponownie tylko w setViewport, czyli przy otwarciu menu, i nie patrzy na zegar FileRetries: 10 otwarć w 10 s to 10 próśb.
+- Status: naprawione (27.12, 2131 scalony); wcześniej: w PR #2131; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2138 Pobrania spisu modeli, dźwięków, zbliżeń aut i elementów miasta nie mają limitu czasu: gdy serwer nigdy nie odpowie, plik nie wraca
+- Ważność: S3 · Zasięg: start gry i dźwięk przy zawieszonym połączeniu
+- Opis: Znalezisko poprawki G-2129/G-2130. Samo fetch(url) bez przerwania w packages/engine/src/audio/samples.ts, renderer/{city-kit-loader,city-kit,vehicle-closeup-files}.ts i w odczycie spisu modeli; limit mają tylko modele (renderer/model-fetch.ts) i kafle mapy (app/src/map-tiles-fetch.ts). Ponawianie z G-2130 rusza dopiero po błędzie, więc zawieszona prośba nie wraca nigdy. Potwierdzone odczytem kodu, bez próby w przeglądarce.
+- Status: naprawione (27.12, 2131 scalony); wcześniej: w PR #2131; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: packages/engine/src/renderer, packages/engine/src/audio
+
 ### G-2130 Dźwięki, elementy miasta, zbliżenia aut i tekstury detalu nie wracają po nieudanym pobraniu
 - Ważność: S4 · Zasięg: zerwane połączenie w trakcie gry
 - Opis: Tabela z paczki G-1940, trzy wiersze sprawdzone przez kontrolę: audio/samples.ts, city-kit-loader.ts, vehicle-closeup-files.ts, detail-textures.ts zapamiętują awarię na stałe; garment-wear.ts i broń w podglądzie menu nie ponawiają same. Kierunek: jeden zegar ponowień (model-retry.ts).

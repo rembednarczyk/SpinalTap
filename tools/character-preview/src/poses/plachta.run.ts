@@ -73,7 +73,7 @@ it("measures a sheet", async () => {
   const joints = model.sheets.flatMap((s) => s.joints.flat()).map((n) => scene.getTransformNodeByName(`${model.prefix}${n}`)!);
   /** Plays every `every`-th picture of a clip from its picture `first` on; gives where the joints were at each, and the microseconds a picture took. */
   const play = (clip: readonly Picture[], every: number, reach = 12, first = 1): { seen: Vector3[][]; cost: number } => {
-    const sheets = model.sheets.map((s) => SheetChains.create(model.root, s, model.prefix)!);
+    const sheets = SheetChains.allOf(model.root, model.sheets, model.prefix);
     const seen: Vector3[][] = [];
     let [spent, count] = [0, 0];
     for (let i = first; i < clip.length; i += every) {
@@ -111,9 +111,9 @@ it("measures a sheet", async () => {
   });
   let hang = 0;
   for (let i = 0; i < 20; i++) {
-    const sheet = SheetChains.create(model.root, model.sheets[0]!, model.prefix)!;
+    const sheets = SheetChains.allOf(model.root, model.sheets, model.prefix);
     const from = performance.now();
-    sheet.update(1 / FPS, 0, 12);
+    for (const s of sheets) s.update(1 / FPS, 0, 12);
     hang += (performance.now() - from) / 20;
   }
   lines.push(`przyjście postaci: ${hang.toFixed(2)} ms raz`);
