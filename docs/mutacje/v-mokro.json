@@ -1,0 +1,156 @@
+{
+ "opis": "v-mokro: mutacje weryfikatora P1c",
+ "testy": [
+  "packages/engine/test/wet-mirror.test.ts",
+  "packages/engine/test/wet-trace.test.ts",
+  "packages/engine/test/wet-mix.test.ts",
+  "packages/engine/test/wet-ground.test.ts",
+  "packages/engine/test/wet-light.test.ts",
+  "packages/engine/test/wet-sources.test.ts",
+  "packages/engine/test/wet-wiring.test.ts",
+  "packages/engine/test/city-look-wiring.test.ts",
+  "packages/engine/test/paint-pass.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "przebiegi bez głębi",
+   "plik": "packages/engine/src/npr/scene-passes.ts",
+   "tekst": "new WetMirrorPass(scene, camera, { materials, quality, depth: () => lineArt?.geometryBuffer ?? null })",
+   "zamiana": "new WetMirrorPass(scene, camera, { materials, quality, depth: () => null })",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "normalne zamiast głębi",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "GeometryBufferRenderer.DEPTH_TEXTURE_TYPE",
+   "zamiana": "GeometryBufferRenderer.NORMAL_TEXTURE_TYPE",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "siatka neonów pusta w marszu",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "materials.neon.grid)",
+   "zamiana": "null)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "nałożenie nie zna próbnika głębi",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "samplers: [\"sceneSampler\", \"depthSampler\", \"smallSampler\"]",
+   "zamiana": "samplers: [\"sceneSampler\", \"smallSampler\"]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "marsz nie zna próbnika głębi",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "samplers: [\"sceneSampler\", \"depthSampler\", ...(grid",
+   "zamiana": "samplers: [\"sceneSampler\", ...(grid",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "nałożenie nie zna latarń",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "\"texel\", \"lamps\"]",
+   "zamiana": "\"texel\"]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "marsz nie zna nieba",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "\"size\", \"view\", \"sky\"]",
+   "zamiana": "\"size\", \"view\"]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "przebiegi nie znają wilgoci",
+   "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "tekst": "[\"lens\", \"toWorld\", \"wet\"]",
+   "zamiana": "[\"lens\", \"toWorld\"]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pomniejszony obraz dwa razy jaśniejszy",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "wetPack(0.25 * (lightAt",
+   "zamiana": "wetPack(0.5 * (lightAt",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pomniejszony obraz z jednego rogu",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "lightAt(vec2(1.0, -1.0)) + lightAt(vec2(-1.0, 1.0))",
+   "zamiana": "lightAt(vec2(-1.0, -1.0)) + lightAt(vec2(-1.0, -1.0))",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "elewacje 2077: drzwi na odwrót",
+   "plik": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+   "tekst": "designOf(f) !== null",
+   "zamiana": "designOf(f) === null",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "elewacje 2077: liczone dalej także bez nich",
+   "plik": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+   "tekst": "cityLook.facades && designOf",
+   "zamiana": "designOf",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "telefon dobiera szyby także za plecami",
+   "plik": "packages/engine/src/renderer/mapcity/lamp-halos.ts",
+   "tekst": "this.panes?.aim(eye, f ? { x: f.x, z: f.z } : null)",
+   "zamiana": "this.panes?.aim(eye, null)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "skrawek brukuje też wcześniejsze trawniki",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "paveScrap(ground, from, entries",
+   "zamiana": "paveScrap(ground, 0, entries",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "telefon: odbicie przed światłem bruku",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "${NEON_STREET_GLSL}${WET_LITE_MAIN_GLSL}",
+   "zamiana": "${WET_LITE_MAIN_GLSL}${NEON_STREET_GLSL}",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "promień blisko oka urwany",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "if (a.z < 0.05) break;",
+   "zamiana": "if (a.z < 6.0) break;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "lampiony: dal 120 -> 20 m",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "/ r.y, 120.0)",
+   "zamiana": "/ r.y, 20.0)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "lampiony: smuga jak z bliska",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "hit = 12.0;",
+   "zamiana": "hit = 1.0;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "front ucięty kadrem: promień wstecz",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "rv.z > 0.01)",
+   "zamiana": "rv.z > 0.9)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "nałożenie: próg brzegu odbicia",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "if (m.a <= 0.01)",
+   "zamiana": "if (m.a <= 0.9)",
+   "oczekiwanie": "pada"
+  }
+ ]
+}
