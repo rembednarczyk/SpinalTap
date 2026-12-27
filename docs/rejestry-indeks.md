@@ -5,18 +5,12 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (11):
-- G-576 · S4 · w naprawie · packages/engine (renderer: modele) · `donorsOf` po `setManifest` wpisuje dawców starego manifestu
-- G-591 · S4 · w naprawie · packages/engine (renderer: modele) · `setManifest` z innym manifestem zostawia pliki starego w pamięci
+Glitche w naprawie i w PR (5):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
-- G-1940 · S3 · w naprawie · engine · Jedno nieudane pobranie modelu zostawia postacie tła z pożyczanym ubraniem bez…
-- G-1946 · S4 · w naprawie · engine · Broń po nieudanym pobraniu zostaje zastępczą bryłą albo niewidoczna do końca se…
-- G-2070 · S3 · w naprawie · Rendering / NPR · Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
-- G-2071 · S4 · w naprawie · Rendering / NPR · Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jedn…
-- G-2072 · S4 · w naprawie · Rendering / NPR · Postać z pałką stoi z butem 3-9 cm nad ziemią
-- G-2074 · S3 · w naprawie · Rendering / NPR · Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
-- G-2075 · S3 · w naprawie · Rendering / NPR · Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
+- G-1979 · S3 · w naprawie · packages/sim · Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
+- G-1980 · S4 · w naprawie · packages/sim · Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
+- G-2124 · S3 · w naprawie · sim · Z fotela auta da się chwycić strażnika i podnieść ciało
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
@@ -109,7 +103,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (941: ID · ważność · status · pakiet · tytuł)
+## Glitche (949: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -294,10 +288,10 @@ Decyzje z 7 dni do 20.12 (76):
 - G-555 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Import nie rysuje obszarów `highway=service` z `area=yes`
 - G-565 · S4 · zgłoszone · tools/osm-import (szerokość jezdni) · Jezdnia Ruskiej przy Szkolnej i przy Targu na Ruskiej węższa od prawdziwej
 - G-566 · S4 · zgłoszone · tools/osm-import (korekty budynków) · Wcięcie Nadstawnej 4 to w grze otwarte podwórze, a w rzeczywistości niski dach
-- G-576 · S4 · w naprawie · packages/engine (renderer: modele) · `donorsOf` po `setManifest` wpisuje dawców starego manifestu
+- G-576 · S4 · zgłoszone · packages/engine (renderer: modele) · `donorsOf` po `setManifest` wpisuje dawców starego manifestu
 - G-585 · S4 · zgłoszone · packages/engine (renderer: modele), too… · Na telefonie same pliki dawców ubrań przekraczają limit plików modeli
 - G-590 · S4 · zgłoszone · packages/engine (renderer: modele) · Na telefonie plik obsady spoza dawców nie czeka 30 s i pobiera się przy każdym…
-- G-591 · S4 · w naprawie · packages/engine (renderer: modele) · `setManifest` z innym manifestem zostawia pliki starego w pamięci
+- G-591 · S4 · zgłoszone · packages/engine (renderer: modele) · `setManifest` z innym manifestem zostawia pliki starego w pamięci
 - G-595 · S3 · częściowo · packages/engine (renderer: pojazdy) · Cała flota zaparkowanych aut jest aktywna, gdy jej obrys zahacza o stożek widoku
 - G-622 · S4 · zgłoszone · packages/engine (renderer: modele) · Loader glTF liczy pozycje skóry na CPU dla każdego prymitywu
 - G-630 · S4 · zgłoszone · tools/osm-import · Budynki LoD1 dopasowane luźno (IoU 0,5–0,7) zostają przy starej wysokości
@@ -910,6 +904,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1879 · S3 · zgłoszone · engine (audio) · iOS: po rozmowie lub Siri gra zostaje bez dźwięku (AudioContext „interrupted”)
 - G-1880 · S4 · zgłoszone · sim · Wyciek nasłuchu Disturbance systemu ruchu przy każdym wczytaniu
 - G-1882 · S4 · zgłoszone · app · Komunikat „wczytano” ginie, gdy kafle mapy dochodzą asynchronicznie
+- G-1884 · S4 · zgłoszone · ui · Portfel w HUD zawsze w formacie pl-PL, także w wersji angielskiej
 - G-1885 · S4 · zgłoszone · app · Przytrzymanie F5 lub F9 zapisuje albo wczytuje w kółko
 - G-1886 · S4 · zgłoszone · app · Eksport zapisu może się urwać w Safari (revokeObjectURL po 0 ms)
 - G-1887 · S4 · zgłoszone · sim · Wczytanie w aucie zmienia obrót gracza, a w trakcie wsiadania pozycję o 1–3 m
@@ -945,26 +940,34 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1937 · S4 · zgłoszone · sim · Włamanie do auta z ukrytym ciałem daje pusty bagażnik
 - G-1938 · S4 · zgłoszone · sim · Spłoszony kierowca nie zwalnia na zawrotce
 - G-1939 · S4 · zgłoszone · sim · Deszcz nie zmienia przyczepności auta: parametr grip nie jest podawany
-- G-1940 · S3 · w naprawie · engine · Jedno nieudane pobranie modelu zostawia postacie tła z pożyczanym ubraniem bez…
+- G-1940 · S3 · zgłoszone · engine · Jedno nieudane pobranie modelu zostawia postacie tła z pożyczanym ubraniem bez…
 - G-1941 · S3 · zgłoszone · app, engine · W pauzie obraz drży, a kroki dalej są odmierzane
 - G-1942 · S4 · zgłoszone · ui · Przycisk „Użyj” na dotyku zostaje wciśnięty, gdy zniknie pod palcem
 - G-1943 · S4 · zgłoszone · ui · Przycisk kucania na dotyku świeci po wysiadce z auta
 - G-1944 · S4 · zgłoszone · engine (audio) · Krople i syk aut słychać z pełną głośnością w metrze i pokojach
 - G-1945 · S4 · zgłoszone · engine (camera) · Trafienie w bezruchu przechyla kamerę bez wstrząsu
-- G-1946 · S4 · w naprawie · engine · Broń po nieudanym pobraniu zostaje zastępczą bryłą albo niewidoczna do końca se…
+- G-1946 · S4 · zgłoszone · engine · Broń po nieudanym pobraniu zostaje zastępczą bryłą albo niewidoczna do końca se…
 - G-1947 · S4 · zgłoszone · engine (input) · Jedna odmowa blokady kursora wyłącza ją do przeładowania strony
 - G-1948 · S4 · zgłoszone · engine (camera) · Kąt widzenia skacze na ok. 1 s po wczytaniu w aucie
 - G-1949 · S4 · zgłoszone · engine (camera) · Za kierownicą kamera liczy te same promienie dwa razy
 - G-1950 · S4 · zgłoszone · engine · Szablony wyglądu tłumu nigdy nie są zwalniane
+- G-1953 · S3 · zgłoszone · ui · Breach Protocol nie reaguje na pada ani Escape
 - G-1954 · S4 · zgłoszone · ui · Mapa miasta: punkt GPS i śledzenie przestępstwa tylko myszą albo palcem
 - G-1957 · S4 · zgłoszone · ui · Ekwipunek: klawisze działają na siatkę pod arkuszem wyrzucenia rzadkiego przedm…
 - G-1958 · S4 · zgłoszone · ui · Podgląd leczenia pomija perk Polowy medyk
 - G-1959 · S4 · zgłoszone · ui · Przytrzymane E zamyka świeży sklep i kiosk albo bierze cały łup
 - G-1960 · S4 · zgłoszone · ui · Ponowny import tego samego pliku zapisu nic nie robi
 - G-1961 · S4 · zgłoszone · app · Pusta strona, gdy nie dojdzie główny moduł gry
+- G-1962 · S4 · zgłoszone · ui · Liczby po polsku z kropką zamiast przecinka
 - G-1963 · S4 · zgłoszone · engine · Kamera po wczytaniu trzyma przeładowanie, odrzut i drgania z poprzedniej gry
 - G-1970 · S3 · zgłoszone · sim · Radiowóz na końcu trasy patrolu obraca się w miejscu, gdy Seki patrzy
 - G-1971 · S4 · zgłoszone · sim · Wzorzec police-lanes-main bierze denser z kodu, który sprawdza
+- G-1973 · S3 · potwierdzone · sim · Zryw za kierownicą daje chwilę nietykalności
+- G-1974 · S3 · potwierdzone · sim · Wsiadanie do auta w locie kasuje obrażenia od upadku
+- G-1975 · S3 · potwierdzone · sim · Seki z ostrzem zamachuje się w drodze do drzwi auta i za kierownicą
+- G-1976 · S4 · zgłoszone · sim · Siadanie na leżaku nie kończy podciągania
+- G-1979 · S3 · w naprawie · packages/sim · Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
+- G-1980 · S4 · w naprawie · packages/sim · Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
 - G-1981 · S3 · potwierdzone · testy · traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runne…
 - G-1986 · S3 · potwierdzone · tools, .github · Odświeżenie mapy kończy się na zielono, choć żadne źródło nie dało świeżych dan…
 - G-1989 · S3 · zgłoszone · ui, app · Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
@@ -1013,12 +1016,12 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2056 · S3 · zgłoszone · packages/engine/src/renderer/clips · Postawa z pałką i ostrzem wisi 12-14 cm nad ziemią
 - G-2064 · S4 · zgłoszone · ui · Klawisz Tab wychodzi z okna czekania na elementy HUD pod spodem
 - G-2067 · S4 · zgłoszone · Infra / Build · Strażnik lżejszych tekstur nie widzi zmiany opcji kodowania
-- G-2070 · S3 · w naprawie · Rendering / NPR · Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
-- G-2071 · S4 · w naprawie · Rendering / NPR · Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jedn…
-- G-2072 · S4 · w naprawie · Rendering / NPR · Postać z pałką stoi z butem 3-9 cm nad ziemią
+- G-2070 · S3 · potwierdzone · Rendering / NPR · Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
+- G-2071 · S4 · zgłoszone · Rendering / NPR · Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jedn…
+- G-2072 · S4 · potwierdzone · Rendering / NPR · Postać z pałką stoi z butem 3-9 cm nad ziemią
 - G-2073 · S3 · potwierdzone · Rendering / NPR · Przechodnie w czynnościach mają buty 2-6 cm w podłodze
-- G-2074 · S3 · w naprawie · Rendering / NPR · Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
-- G-2075 · S3 · w naprawie · Rendering / NPR · Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
+- G-2074 · S3 · potwierdzone · Rendering / NPR · Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
+- G-2075 · S3 · potwierdzone · Rendering / NPR · Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
 - G-2076 · S4 · potwierdzone · Rendering / NPR · W chwycie i w scenie pobudki stopa trzyma skręt ze stania
 - G-2077 · S3 · potwierdzone · Rendering / NPR · But wisi 5-9 cm nad ziemią, gdy w chodzie obie stopy powinny stać
 - G-2080 · S4 · potwierdzone · Rendering / NPR · W chodzie w kucki kostka zgina się do 61 stopni
@@ -1044,13 +1047,12 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2115 · S4 · potwierdzone · engine · Farba: brak testów kolejności malunku i zakresu sterczyn zamku
 - G-2116 · S3 · potwierdzone · Rendering / NPR · Ciosy wręcz trafiają, choć pięść albo pałka zatrzymuje się w powietrzu przed ce…
 - G-2117 · S4 · potwierdzone · Rendering / NPR · Przedramię Hiny i Nao w biegu oraz ręce rannej Hany idącej bokiem wchodzą w ubr…
-- G-2118 · S4 · częściowo · Infra / Build · Cztery testy trwają w CI 9-11 s i na wolnej maszynie GitHuba przekraczają limit…
+- G-2118 · S4 · potwierdzone · Infra / Build · Cztery testy trwają w CI 9-11 s i na wolnej maszynie GitHuba przekraczają limit…
 - G-2121 · S4 · potwierdzone · engine, sim · Kucający za murkiem wystaje głową nad jego górę
 - G-2122 · S4 · potwierdzone · engine · Seki kuca w symulacji cztery razy szybciej niż na obrazie
 - G-2123 · S4 · potwierdzone · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
+- G-2124 · S3 · w naprawie · sim · Z fotela auta da się chwycić strażnika i podnieść ciało
 - G-2126 · S3 · zgłoszone · rendering · Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
-- G-2127 · S4 · zgłoszone · packages/sim · Jednorazowa scena uliczna może otworzyć się pod ostrzałem i przepaść
-- G-2128 · S4 · zgłoszone · app · Wspomnienie ustawia rozmowę bez zdjęcia celu: postać obok może grać w nim rozmo…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

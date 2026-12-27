@@ -21,7 +21,6 @@ import { readHookTerminal } from "../world/hook-tracker";
 import { helpPasserBy } from "../world/micro-events";
 import { tipArtist } from "../world/stage-tips";
 import { STAND_PROMPT, buyTicket, isSeated, standUp } from "../world/cinema-seat";
-import { inFlight } from "../world/on-foot";
 import { GRAB_PROMPT, TAKEDOWN_PROMPT } from "../world/takedown";
 import { CARRY_HOLD_SECONDS, CARRY_PROMPT, DROP_PROMPT, FREEZER_PROMPT, HIDE_PROMPT, NO_ROOM_PROMPT, SEARCH_PROMPT, TRUNK_PROMPT } from "../world/bodies";
 import { carryBody } from "./carry-system";
@@ -243,12 +242,10 @@ export const interactionSystem: System = {
     const { best, bestDist } = nearest(ctx, player);
     const action = bodyAction(ctx, bestDist);
     // Nothing else in reach: a car of her own, else a street car she can take, holds the prompt (the vehicle system takes it).
-    // None in the air (G-1974): the key does nothing at a car there.
-    const free = !action && !best && !inFlight(player);
-    const car = free ? (ownCarToEnter(ctx, player) ?? carToTake(ctx, player)) : null;
+    const car = !action && !best ? (ownCarToEnter(ctx, player) ?? carToTake(ctx, player)) : null;
     // Then Tessen's patrol car standing empty (ADR-0116 §6), then a parked car she can break into (ADR-0097 §3).
-    const police = free && !car ? policeCarToTake(ctx, player) : null;
-    const parked = free && !car && !police ? parkedCarToBreak(ctx, player) : null;
+    const police = !action && !best && !car ? policeCarToTake(ctx, player) : null;
+    const parked = !action && !best && !car && !police ? parkedCarToBreak(ctx, player) : null;
     const focusId = action ? action.id : (best?.id ?? car?.id ?? police?.id ?? parked?.id ?? null);
     const prompt = action ? action.prompt : (best?.interactable.prompt ?? (car ? TAKE_CAR_PROMPT : police ? TAKE_POLICE_PROMPT : parked ? BREAK_IN_PROMPT : null));
     if (focusId !== session.focusId || prompt !== session.focusPrompt) {

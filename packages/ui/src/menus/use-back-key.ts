@@ -17,8 +17,7 @@ const returnFocus = (opener: Element | null): void => {
  * Escape (the pad's B, ADR-0107) closes this sheet, not the screen under it: heard in the capture
  * phase, before the screen's own keys, and marked handled so the screen leaves it. Only while the
  * sheet is `drawn`: one that renders nothing leaves B to the screen (G-1835). On closing, the focus
- * goes back to what had it when the sheet first rendered (its opener). An Escape held since before
- * the sheet came up closes nothing: a press closes once.
+ * goes back to what had it when the sheet first rendered (its opener).
  */
 export const useBackKey = (onBack: () => void, drawn = true): void => {
   const latest = useRef(onBack);
@@ -30,7 +29,7 @@ export const useBackKey = (onBack: () => void, drawn = true): void => {
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== "Escape" || e.defaultPrevented) return;
       e.preventDefault();
-      if (!e.repeat) latest.current();
+      latest.current();
     };
     window.addEventListener("keydown", onKey, true);
     return () => {

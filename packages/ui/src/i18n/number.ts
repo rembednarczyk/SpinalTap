@@ -7,18 +7,7 @@ import { useUi } from "../use-ui";
  */
 const TAG: Readonly<Record<Locale, string>> = { en: "en-US", pl: "pl-PL" };
 
-/** Building a format takes about 20 µs and using one under 1 µs, and a clock on the HUD asks every frame: one is kept for each language and options. */
-const FORMATS = new Map<string, Intl.NumberFormat>();
-
-export const formatNumber = (locale: Locale, n: number, options?: Intl.NumberFormatOptions): string => {
-  const key = `${locale}${options ? JSON.stringify(options) : ""}`;
-  let format = FORMATS.get(key);
-  if (!format) FORMATS.set(key, (format = new Intl.NumberFormat(TAG[locale], options)));
-  return format.format(n);
-};
-
-/** Exactly one decimal, for `formatNumber`: the seconds of a clock, the kilometres of a route ("1,0", "1.0"). */
-export const ONE_DECIMAL: Intl.NumberFormatOptions = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
+export const formatNumber = (locale: Locale, n: number, options?: Intl.NumberFormatOptions): string => n.toLocaleString(TAG[locale], options);
 
 /** The sign of the city's money, zloty, the same in both languages (G-2023); after the number, as Poles write it. */
 export const CURRENCY = "zł";

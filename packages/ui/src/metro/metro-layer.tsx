@@ -2,7 +2,7 @@ import { memo, useMemo } from "react";
 import type { Locale, MetroStationId } from "@seki/core";
 import "./metro.css";
 import { useT } from "../i18n/use-t";
-import { ONE_DECIMAL, formatNumber, useLocale } from "../i18n/number";
+import { formatNumber, useLocale } from "../i18n/number";
 import { type MapBox, svgPoints } from "../store/map-vm";
 import type { MapMetroEntranceVm, MapMetroPlannedVm, MapMetroStationVm, MapMetroVm } from "../store/metro-vm";
 import { type NameItem, type NamePlace, type Placed, nameOffset, noteOffset, pinToView, placeNames } from "./metro-labels";
@@ -44,7 +44,7 @@ const TAG = 13;
 const PIN_INSET = 34;
 
 /** A distance in kilometres to one decimal, as the language writes it. */
-export const kmOf = (locale: Locale, metres: number): string => formatNumber(locale, Math.round(metres / 100) / 10, ONE_DECIMAL);
+export const kmOf = (locale: Locale, metres: number): string => formatNumber(locale, Math.round(metres / 100) / 10, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 const xy = (x: number, z: number) => `translate(${x.toFixed(1)} ${(-z).toFixed(1)})`;
 

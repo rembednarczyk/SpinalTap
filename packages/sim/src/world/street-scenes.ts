@@ -71,7 +71,7 @@ const begin = (ctx: SimContext, def: EncounterDef): void => {
   const domain = ctx.state.domain;
   ctx.state.domain = { ...domain, encounters: markEncounter(domain.encounters, def, domain.clock) };
   ctx.session.street2.encounter = def.id;
-  // No partner named, unlike a talk opened with the key.
+  // No partner named: `talkingTo` keeps the last talk's, unlike a talk opened with the key.
   openTalk(ctx.session);
   ctx.bus.emit("InteractionFocusChanged", { targetId: null, prompt: null });
   ctx.bus.emit("EncounterStarted", { encounterId: def.id, knot: def.knot, npcId: actorOf(ctx, def) });

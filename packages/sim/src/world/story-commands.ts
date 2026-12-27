@@ -20,10 +20,11 @@ import {
 } from "@seki/core";
 import type { SimContext } from "./context";
 import { adjustReputation, grantMemory, raiseFlag } from "./domain-ops";
-import { finishTalk } from "./end-talk";
+import { closeTalk } from "./focus";
 import { returnMembersAfterWait } from "./gang-return";
 import { inCreationOrder } from "./ordering";
 import { placeOnSchedule, planFor } from "./schedule";
+import { endEncounter } from "./street-scenes";
 
 type Command<K extends GameCommand["type"]> = Extract<GameCommand, { type: K }>;
 
@@ -38,7 +39,12 @@ export const applyAlias = (ctx: SimContext, cmd: Command<"set-alias">): void => 
   ctx.state.domain = { ...ctx.state.domain, character: setAlias(ctx.state.domain.character, cmd.alias) };
 };
 
-export const endDialogue = (ctx: SimContext): void => finishTalk(ctx);
+export const endDialogue = (ctx: SimContext): void => {
+  // The focus stays as it is: the interaction system finds what is in reach in this same step.
+  closeTalk(ctx.session);
+  // A street encounter's scene is over (ADR-0034).
+  endEncounter(ctx);
+};
 
 /** A main-thread choice; the first answer sticks, a repeat changes nothing. */
 export const storyChoice = (ctx: SimContext, cmd: Command<"story-choice">): void => {

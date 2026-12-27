@@ -218,7 +218,6 @@ export class ToonMaterials {
       this.look.applyRimTint(m);
       this.wet.apply(key, m);
       this.dusk.apply(m);
-      this.neon.apply(m);
     }
     return m;
   }

@@ -1,7 +1,6 @@
 import { cooldownRateOf, dashCooldownScale, hasPerk, staminaRegenScale, workingCyberware } from "@seki/core";
 import type { Entity, PerkState } from "../world/components";
 import type { SimContext, System } from "../world/context";
-import { offHerFeet } from "../world/on-foot";
 import { playerHeld } from "../world/takedown";
 import { rolling } from "../world/roll";
 
@@ -49,9 +48,9 @@ const carryDash = (p: Mover, s: PerkState, dt: number): void => {
   p.velocity = { x: p.velocity.x * k, y: 0, z: p.velocity.z * k };
 };
 
-/** Can a dash start now? Legs implant, cooldown, on her feet (not in a car or the lounger, G-1973), not on a ladder or a ledge, not off balance or rolling (ADR-0126), one in the air. */
+/** Can a dash start now? Legs implant, cooldown, not on a ladder or a ledge, not off balance or rolling (ADR-0126), one in the air. */
 const canDash = (ctx: SimContext, p: Entity, s: PerkState, grounded: boolean): boolean => {
-  if (!ctx.input.dash || playerHeld(ctx) || offHerFeet(ctx)) return false;
+  if (!ctx.input.dash || playerHeld(ctx)) return false;
   if (!hasPerk(workingCyberware(ctx.state.domain), "dash") || s.dashCooldown > 0) return false;
   if (p.climb || p.mantle || (p.melee?.stagger ?? 0) > 0 || rolling(p)) return false;
   return grounded || !s.airDash;

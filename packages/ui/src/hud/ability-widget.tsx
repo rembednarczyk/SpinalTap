@@ -1,4 +1,3 @@
-import { ONE_DECIMAL, formatNumber, useLocale } from "../i18n/number";
 import { useT, useText } from "../i18n/use-t";
 import { useUi } from "../use-ui";
 
@@ -6,7 +5,6 @@ import { useUi } from "../use-ui";
 export const AbilityWidget = () => {
   const tx = useText();
   const t = useT();
-  const locale = useLocale();
   const ability = useUi((s) => s.ability);
   const medkits = useUi((s) => s.medkits);
   const ready = ability ? ability.cooldown <= 0 : false;
@@ -23,7 +21,7 @@ export const AbilityWidget = () => {
               <div className="gear__fill" style={{ width: `${active ? 100 : pct}%` }} />
             </div>
           </div>
-          <span className="gear__state">{active ? `${formatNumber(locale, ability.activeTime, ONE_DECIMAL)} s` : ready ? t("hud.ability.ready") : `${Math.ceil(ability.cooldown)} s`}</span>
+          <span className="gear__state">{active ? `${ability.activeTime.toFixed(1)} s` : ready ? t("hud.ability.ready") : `${Math.ceil(ability.cooldown)} s`}</span>
         </div>
       )}
       <div className="gear__item">

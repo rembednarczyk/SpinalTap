@@ -260,7 +260,7 @@ const SellLine = ({ item, terms }: { readonly item: TradeItemVm; readonly terms:
       <span className="shop__line-meta">
         {item.rarity ? rarityLabel(t, item.rarity) : categoryLabel(t, item.category)}
         {item.level !== undefined && ` · ${t("inventory.detail.level", { level: item.level })}`}
-        {item.condition !== null && ` · ${t("shop.condition", { pct: Math.round(item.condition) })}`}
+        {item.condition !== null && ` · ${t("shop.condition", { pct: item.condition })}`}
       </span>
       {blocked === null && <QuantityField value={qty} max={item.qty} onChange={setQty} />}
       <button type="button" className="shop__buy" disabled={blocked !== null} onClick={() => intents.sellItem(item.ref, qty)}>
@@ -316,7 +316,7 @@ export const RepairTab = ({ terms }: { readonly terms: ShopTerms }) => {
             <li key={item.key} className={`shop__line${rarityClass(item)}`} data-testid="shop-repair-line">
               <span className="shop__line-name">{tx(item.name)}</span>
               <span className="shop__line-meta">
-                {t("shop.condition", { pct: Math.round(item.condition ?? 100) })}
+                {t("shop.condition", { pct: item.condition ?? 100 })}
                 {quote.parts > 0 && ` · ${t("shop.repair.partsUsed", { count: quote.parts })}`}
               </span>
               <button type="button" className="shop__buy" disabled={locked || eddies < quote.price} onClick={() => intents.repairItem(item.key, parts)}>
