@@ -33,8 +33,8 @@ interface Triangle {
   readonly reach: number;
 }
 const [p, q, to] = [new Vector3(), new Vector3(), new Vector3()];
-/** Whether the line from `from` along `way` meets the triangle over the skin or hardly under it. */
-const covers = ({ a, ab, ac, reach }: Triangle, from: Vector3, way: Vector3): boolean => {
+/** Whether the line from `from` along `way` meets the triangle over the skin, at most `most` over it (m), or hardly under it. */
+const covers = ({ a, ab, ac, reach }: Triangle, from: Vector3, way: Vector3, most = Infinity): boolean => {
   // Most are nowhere near the line.
   const [x, y, z] = [a.x - from.x, a.y - from.y, a.z - from.z];
   const along = x * way.x + y * way.y + z * way.z;
@@ -48,7 +48,7 @@ const covers = ({ a, ab, ac, reach }: Triangle, from: Vector3, way: Vector3): bo
   Vector3.CrossToRef(to, ab, q);
   const v = Vector3.Dot(way, q) / det;
   const t = Vector3.Dot(ac, q) / det;
-  return v >= 0 && u + v <= 1 && t >= -UNDER;
+  return v >= 0 && u + v <= 1 && t >= -UNDER && t <= most;
 };
 
 const done = new WeakSet<object>();
@@ -89,5 +89,57 @@ export const hideSkinUnder = (meshes: readonly AbstractMesh[]): void => {
     const left: number[] = [];
     for (let i = 0; i < ix.length; i += 3) if (![0, 1, 2].every((k) => covered(ix[i + k]!))) left.push(ix[i]!, ix[i + 1]!, ix[i + 2]!);
     if (left.length < ix.length) (m as Mesh).setIndices(left, m.getTotalVertices());
+  }
+};
+
+/** Cloth nearer than this over the back's skin lies on it (m): of a wide hood the neck stays, one looks in there. */
+const LIES = 0.04;
+/** The skin of the back is drawn so far from where no cloth lies on it (m). */
+const EDGE = 0.035;
+/** Skin with so much of its weight on these is a limb's, not the back's: a skirt is lifted off the thighs, a sleeve is wide. */
+const LIMB = /_[LR]_((Upper|Lower)(Leg|Arm)|Foot|ToeBase|Hand)$/;
+const LIMBS = 0.2;
+/** The cloth is told in slices this high (m). */
+const SLICE = 0.02;
+
+const backDone = new WeakSet<object>();
+
+/** Leaves the skin of the back out of the file's own geometry where the top lies on it, once: bent and turned by a gait's clip it came out at the collarbone. */
+export const hideSkinOfBack = (meshes: readonly AbstractMesh[]): void => {
+  const partOf = (m: AbstractMesh) => toonSourceOf(m)?.source.part;
+  const cloth = new Map<number, Triangle[]>();
+  for (const m of meshes) {
+    const [pos, ix] = partOf(m) === "torso" && m.skeleton ? [m.getVerticesData(VertexBuffer.PositionKind), m.getIndices()] : [];
+    if (!pos || !ix) continue;
+    for (let i = 0; i < ix.length; i += 3) {
+      const [a, b, c] = [at(pos, ix[i]!), at(pos, ix[i + 1]!), at(pos, ix[i + 2]!)];
+      const [lo, hi] = [Math.min(a.y, b.y, c.y), Math.max(a.y, b.y, c.y)];
+      const t: Triangle = { a, ab: b.subtractInPlace(a), ac: c.subtractInPlace(a), reach: Math.max(b.lengthSquared(), c.lengthSquared()) };
+      // Every slice a line of `LIES` may start in to meet it.
+      for (let s = Math.floor((lo - LIES) / SLICE); s <= Math.floor((hi + LIES) / SLICE); s++) {
+        const slice = cloth.get(s);
+        if (slice) slice.push(t);
+        else cloth.set(s, [t]);
+      }
+    }
+  }
+  for (const m of meshes) {
+    const geometry = (m as Mesh).geometry;
+    if (!geometry || !m.skeleton || partOf(m) !== "skin" || backDone.has(geometry)) continue;
+    const [pos, out, bones, weights, ix] = [m.getVerticesData(VertexBuffer.PositionKind), m.getVerticesData(VertexBuffer.NormalKind), m.getVerticesData(VertexBuffer.MatricesIndicesKind), m.getVerticesData(VertexBuffer.MatricesWeightsKind), m.getIndices()];
+    if (!pos || !out || !bones || !weights || !ix) continue;
+    backDone.add(geometry);
+    const limb = m.skeleton.bones.map((b) => LIMB.test(b.name));
+    const [bare, under] = [[] as Vector3[], [] as (readonly [number, Vector3])[]];
+    for (const v of new Set(ix)) {
+      const [from, way] = [at(pos, v), at(out, v)];
+      const lies = cloth.get(Math.floor(from.y / SLICE))?.some((t) => covers(t, from, way, LIES));
+      if (!lies) bare.push(from);
+      else if ([0, 1, 2, 3].reduce((sum, k) => sum + (limb[bones[v * 4 + k]!] ? weights[v * 4 + k]! : 0), 0) < LIMBS) under.push([v, from]);
+    }
+    const hidden = new Set(under.flatMap(([v, p]) => (bare.some((b) => Vector3.DistanceSquared(b, p) < EDGE * EDGE) ? [] : [v])));
+    const left: number[] = [];
+    for (let i = 0; i < ix.length; i += 3) if (![0, 1, 2].every((k) => hidden.has(ix[i + k]!))) left.push(ix[i]!, ix[i + 1]!, ix[i + 2]!);
+    if (left.length > 0 && left.length < ix.length) (m as Mesh).setIndices(left, m.getTotalVertices());
   }
 };

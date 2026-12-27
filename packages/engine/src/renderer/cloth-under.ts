@@ -166,25 +166,21 @@ export const hideSkinUnderTucked = (meshes: readonly AbstractMesh[]): void => {
     if (partOf(m) !== "skin" || !m.skeleton || !geometry || done.has(geometry)) continue;
     done.add(geometry);
     const own = read(m);
-    const [top, legs] = ["torso", "legs"].map((part) => new Top(meshes.filter((t) => partOf(t) === part && t.skeleton === m.skeleton).flatMap((t) => read(t) ?? [])));
     if (!own) continue;
+    const [top, legs] = (["torso", "legs"] as const).map((part) => new Top(meshes.filter((t) => partOf(t) === part && t.skeleton === m.skeleton).flatMap((t) => read(t) ?? []))) as [Top, Top];
     const [mx, mz] = middleOf(m.skeleton);
-    const known = new Map<number, boolean>();
     const covered = (v: number): boolean => {
-      let is = known.get(v);
-      if (is === undefined) {
-        const [x, y, z] = [own.at[v * 3]!, own.at[v * 3 + 1]!, own.at[v * 3 + 2]!];
-        const long = Math.hypot(x - mx, z - mz) || 1;
-        const [dx, dz] = [(x - mx) / long, (z - mz) / long];
-        is = [0, MOUTH].every((down) => legs!.over(x, y - down, z, dx, dz)) && !!top!.overOrHem(x, y, z, dx, dz, BELOW + MOUTH);
-        known.set(v, is);
-      }
-      return is;
+      const [x, y, z] = [own.at[v * 3]!, own.at[v * 3 + 1]!, own.at[v * 3 + 2]!];
+      const long = Math.hypot(x - mx, z - mz) || 1;
+      const [dx, dz] = [(x - mx) / long, (z - mz) / long];
+      return [0, MOUTH].every((down) => legs.over(x, y - down, z, dx, dz)) && !!top.overOrHem(x, y, z, dx, dz, BELOW + MOUTH);
     };
+    const known = new Map<number, boolean>();
     const left: number[] = [];
     for (let i = 0; i < own.triangles.length; i += 3) {
       const t = [own.triangles[i]!, own.triangles[i + 1]!, own.triangles[i + 2]!];
-      if (!t.every(covered)) left.push(...t);
+      for (const v of t) if (!known.has(v)) known.set(v, covered(v));
+      if (!t.every((v) => known.get(v))) left.push(...t);
     }
     if (left.length > 0 && left.length < own.triangles.length) (m as Mesh).setIndices(left, m.getTotalVertices());
   }

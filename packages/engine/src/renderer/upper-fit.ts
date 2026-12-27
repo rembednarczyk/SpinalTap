@@ -11,7 +11,7 @@ import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
 import { type HumanoidRetarget, armBoneOf, isHeadBone } from "./model-rig";
 import { toonSourceOf } from "./model-library";
 import type { ModelVariant } from "./model-variant";
-import { hideSkinUnder } from "./skin-under";
+import { hideSkinOfBack, hideSkinUnder } from "./skin-under";
 import { SkirtCloth } from "./skirt-cloth";
 import { hideSkinUnderTucked, tuckUnderTop } from "./cloth-under";
 import { DentRows, type Skin, clothSkeletons, foreThick, middleOf, readClothRoom, skinOf } from "./cloth-room";
@@ -163,6 +163,7 @@ export const readFigure = (meshes: readonly AbstractMesh[]): BareFigure | null =
   // Last: what is under a sleeve or a belt is not drawn, but it is there.
   hideSkinUnderTucked(meshes);
   hideSkinUnder(meshes);
+  hideSkinOfBack(meshes);
   return read;
 };
 
