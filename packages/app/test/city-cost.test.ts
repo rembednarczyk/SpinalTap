@@ -129,16 +129,17 @@ describe("the run", () => {
     expect(CITY_RUN.length * (SETTLE_MS + MEASURE_MS)).toBe(351_000);
   });
 
-  it("asks the graphics card in seven ways within five minutes, each between two bases", () => {
-    expect(CARD_RUN.filter((v) => v !== "base")).toEqual(["resolution", "double", "read", "three", "first", "ink", "even"]);
-    expect(CARD_RUN.flatMap((v, i) => (v === "base" ? [i] : []))).toEqual([0, 2, 4, 6, 8, 10, 12, 14]);
-    expect(CARD_RUN.length * (CARD_TIMES.settle + CARD_TIMES.measure)).toBe(285_000);
+  it("asks the graphics card in eight ways within five minutes, the furniture three times, each time between two bases", () => {
+    expect(CARD_RUN.filter((v) => v !== "base")).toEqual(["tiles", "resolution", "tiles", "still", "ink", "tiles", "read", "two", "first", "even"]);
+    expect(CARD_RUN.flatMap((v, i) => (v === "base" ? [i] : []))).toEqual([0, 2, 4, 6, 9, 11, 16]);
+    for (const [i, v] of CARD_RUN.entries()) if (v === "tiles") expect([CARD_RUN[i - 1], CARD_RUN[i + 1]]).toEqual(["base", "base"]);
+    expect(CARD_RUN.length * (CARD_TIMES.settle + CARD_TIMES.measure)).toBe(280_500);
   });
 
-  it("keeps the shorter times of that run: 3 s to the rest, 3 s after it, 8 s in all, then 11 s", () => {
-    const { run, log } = runOf(["base", "double"], undefined, undefined, CARD_TIMES);
+  it("keeps the shorter times of that run: 3 s to the rest, 3 s after it, 7 s in all, then 9.5 s", () => {
+    const { run, log } = runOf(["base", "still"], undefined, undefined, CARD_TIMES);
     run.tick(0, true);
-    expect(run.leftOfAll(0)).toBe(38_000);
+    expect(run.leftOfAll(0)).toBe(33_000);
     run.tick(2999, true);
     expect(log).toEqual(["apply base"]);
     run.tick(3000, true);
@@ -147,14 +148,14 @@ describe("the run", () => {
     run.tick(8999, true);
     expect(run.phase).toBe("settle");
     run.tick(9000, true);
-    expect([run.phase, run.left(9000)]).toEqual(["measure", 11_000]);
-    run.tick(20_000, true);
-    expect([run.variant, run.left(20_000), run.leftOfAll(20_000)]).toEqual(["double", 8_000, 19_000]);
-    run.tick(23_000, true);
-    run.rested(24_000);
-    run.tick(27_999, true);
+    expect([run.phase, run.left(9000)]).toEqual(["measure", 9_500]);
+    run.tick(18_500, true);
+    expect([run.variant, run.left(18_500), run.leftOfAll(18_500)]).toEqual(["still", 7_000, 16_500]);
+    run.tick(21_500, true);
+    run.rested(22_000);
+    run.tick(25_499, true);
     expect(run.phase).toBe("settle");
-    run.tick(28_000, true);
+    run.tick(25_500, true);
     expect(run.phase).toBe("measure");
   });
 
@@ -247,14 +248,14 @@ describe("the line to copy", () => {
   const t = translator("pl");
   const window = (variant: CostVariant, mean: number, more: Partial<CostWindow> = {}): CostWindow => ({ variant, mean, cpu: 9, step: 2, draw: 5, work: CITY_WORK, pace: 2, p95: 40, count: 500, gpu: null, period: 8.33, limit: null, floor: null, beats: null, refused: 0, idle: 0, calls: 479, triangles: 5_343_000, image: "1833x616", ...more });
   const windows = [window("base", 30, { beats: [0.1, 0.7, 0.2], refused: 10, idle: 1.5 }), window("resolution", 25, { image: "1296x436", gpu: 11.25, limit: 25.01 }), window("base", 32, { pace: 2.13, limit: 30, p95: 44, beats: [0.2, 0.6, 0.2], refused: 30, idle: 2.5 })];
-  const machine = { run: "city", quality: "high", screen: "806x327 @3.25", card: "Adreno", gpuTime: true } as const;
+  const machine = { run: "city", street: false, quality: "high", screen: "806x327 @3.25", browser: "Chrome 143", card: "Adreno", gpuTime: true } as const;
 
   it("has the machine, every window against the base, the bases' spread and the hitches", () => {
     const m = new CostMeter(0, Infinity);
     m.add(frame(45_000, 468, { cpu: 21, programs: 2, names: ["facade", "rain"], buffers: 12, bufferBytes: 3.5 * 1024 * 1024, textures: 1 }), "baza");
     const line = costLine(machine, windows, { count: 3, long: m.long }, t);
     expect(line.split(" | ")).toEqual([
-      "koszt miasta części: high 1833x616, ekran 806x327 @3.25, odświeżanie 8.3 ms (120 Hz), karta Adreno, czas GPU jest, średnie bez klatek ponad 100 ms (p95 i liczba klatek z nimi); odświeżenia: ile % klatek trwa 1/2/3+; opuszczone: przez ogranicznik (procesor odświeżeń bez rysunku na klatkę)",
+      "koszt miasta części: high 1833x616, ekran 806x327 @3.25, przeglądarka Chrome 143, odświeżanie 8.3 ms (120 Hz), karta Adreno, czas GPU jest, średnie bez klatek ponad 100 ms (p95 i liczba klatek z nimi); odświeżenia: ile % klatek trwa 1/2/3+; opuszczone: przez ogranicznik (procesor odświeżeń bez rysunku na klatkę)",
       "baza ×2 30.0 / 32.0, przy granicy 30.0 (1/2), p95 40.0–44.0, procesor 9.0 (krok 2.0, rysowanie 5.0), odświeżenia 15/65/20%, opuszczone 10–30 (1.5–2.5), GPU brak, wywołania 479, trójkąty 5343k, klatek 500, pętla 2.00–2.13",
       "połowa pikseli 25.0 (-6.0), przy granicy 25.0, p95 40.0, procesor 9.0 (krok 2.0, rysowanie 5.0), GPU 11.3, klatek 500, pętla 2.00, obraz 1296x436",
       "rysowanie 12.0: cień 3.50, bufor 2.10, obraz 5.00, efekty 1.40",

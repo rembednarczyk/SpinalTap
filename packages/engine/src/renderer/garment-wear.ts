@@ -11,6 +11,8 @@ interface Wearer {
   readonly worn: Map<SkinnedGarmentId, WornGarment>;
   /** Garments on their way (the file loading), so a look set twice asks once. */
   readonly coming: Set<SkinnedGarmentId>;
+  /** Garments whose file failed: asked for again by its clock (G-2130). */
+  readonly later: Set<SkinnedGarmentId>;
   wanted: Map<SkinnedGarmentId, string | null>;
 }
 
@@ -27,6 +29,8 @@ export class GarmentWear {
     /** The colour of a garment tint (`GARMENT_TINT`), or null for the garment's own. */
     private readonly tintOf: (key: PaletteKey) => string | null,
     private readonly onMeshes: (meshes: AbstractMesh[]) => void,
+    /** A garment has arrived on a character. */
+    private readonly onWorn: (who: object) => void = () => undefined,
   ) {}
 
   /** The character's look and model meshes now (null: no model); garments come and go to match. */
@@ -34,7 +38,7 @@ export class GarmentWear {
     let w = this.wearers.get(who);
     if (!w) {
       if (!meshes) return;
-      w = { meshes, worn: new Map(), coming: new Set(), wanted: new Map() };
+      w = { meshes, worn: new Map(), coming: new Set(), later: new Set(), wanted: new Map() };
       this.wearers.set(who, w);
     }
     if (w.meshes !== meshes) this.takeOffAll(w);
@@ -51,7 +55,7 @@ export class GarmentWear {
         this.repaint(worn, tint);
         this.assets.follow(worn);
       }
-      else if (meshes && !w.coming.has(id)) this.bring(who, w, id, name, meshes);
+      else if (meshes && !w.coming.has(id) && !this.wait(who, w, id, name)) this.bring(who, w, id, name, meshes);
     }
     if (!meshes && w.coming.size === 0) this.wearers.delete(who);
   }
@@ -76,9 +80,14 @@ export class GarmentWear {
     this.wearers.delete(who);
   }
 
+  /** Garments on their way to the characters. */
+  get loading(): number {
+    return [...this.wearers.values()].reduce((n, w) => n + w.coming.size, 0);
+  }
+
   /** Resolves once every garment on its way has arrived (tests). */
   async settled(): Promise<void> {
-    while ([...this.wearers.values()].some((w) => w.coming.size > 0)) await new Promise((r) => setTimeout(r, 0));
+    while (this.loading > 0) await new Promise((r) => setTimeout(r, 0));
   }
 
   private bring(who: object, w: Wearer, id: SkinnedGarmentId, name: string, meshes: readonly AbstractMesh[]): void {
@@ -87,7 +96,7 @@ export class GarmentWear {
       .wear(id, meshes, name, w.wanted.get(id) ?? null)
       .then((worn) => {
         w.coming.delete(id);
-        if (!worn) return;
+        if (!worn) return void this.wait(who, w, id, name);
         // The model, the look or the character may have changed while the file loaded.
         if (this.wearers.get(who) !== w || w.meshes !== meshes || !w.wanted.has(id) || w.worn.has(id)) {
           this.assets.takeOff(worn);
@@ -96,8 +105,22 @@ export class GarmentWear {
         this.repaint(worn, w.wanted.get(id) ?? null);
         w.worn.set(id, worn);
         this.onMeshes(GarmentAssets.meshesOf(worn));
+        this.onWorn(who);
       })
       .catch(() => w.coming.delete(id));
+  }
+
+  /** The garment's file failed: true while its clock runs; the character puts it on once the file comes, if it still wants it. */
+  private wait(who: object, w: Wearer, id: SkinnedGarmentId, name: string): boolean {
+    const again = this.assets.again(id);
+    if (!again || w.later.has(id)) return again !== null;
+    w.later.add(id);
+    void again.then(() => {
+      w.later.delete(id);
+      if (this.wearers.get(who) !== w || !w.meshes || !w.wanted.has(id) || w.worn.has(id) || w.coming.has(id)) return;
+      this.bring(who, w, id, name, w.meshes);
+    });
+    return true;
   }
 
   private repaint(worn: WornGarment, tint: string | null): void {

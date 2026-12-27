@@ -1,5 +1,6 @@
 import { Color3, Color4, Constants, DynamicTexture, type Mesh, MeshBuilder, MeshClass, ParticleSystem, type Scene, ShaderMaterial, Vector3 } from "../babylon";
 import { DUSK, DUSK_SKY_GLSL } from "../npr/dusk-look";
+import { NEON } from "../npr/neon-look";
 import { type LightingRig, mixHex } from "../npr/lighting";
 import { STREET_FIELD_GLSL, WATER_GLSL } from "../npr/water-mask";
 
@@ -7,10 +8,18 @@ const SKY_VERTEX = /* glsl */ `
 precision highp float;
 attribute vec3 position;
 uniform mat4 worldViewProjection;
+#ifdef DUSK
+uniform mat4 world;
+varying float vHigh;
+#endif
 varying vec3 vDir;
 void main(void) {
   vDir = position;
   gl_Position = worldViewProjection * vec4(position, 1.0);
+#ifdef DUSK
+  // The dome goes with the eye: how high over the city that is.
+  vHigh = world[3].y;
+#endif
 }
 `;
 
@@ -79,6 +88,8 @@ uniform float coverHi;
 #ifdef DUSK
 /** How much of the night's dusk there is (ADR-0143 P1b). */
 uniform float duskNow;
+/** How high the eye is (m). */
+varying float vHigh;
 #endif
 float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
 float noise(vec2 p) {
@@ -250,6 +261,8 @@ export class Atmosphere {
     rig: LightingRig,
     /** The dusk of the trial look (ADR-0143 P1b) is compiled into the sky. */
     private readonly dusk = false,
+    /** The neons' light (P1d-2) is: it has a clearer plum over the roofs. */
+    private readonly neons = false,
   ) {
     this.buildSky(rig);
   }
@@ -388,8 +401,8 @@ export class Atmosphere {
     const sky = MeshBuilder.CreateSphere("sky", { diameter: SKY_DIAMETER, segments: 24, sideOrientation: MeshClass.BACKSIDE }, this.scene);
     const m = new ShaderMaterial("sky", this.scene, { vertexSource: SKY_VERTEX, fragmentSource: SKY_FRAGMENT }, {
       attributes: ["position"],
-      uniforms: ["worldViewProjection", "zenith", "horizon", "cityGlow", "cloudLit", "flash", "coverLo", "coverHi", ...(this.dusk ? ["duskNow"] : [])],
-      ...(this.dusk ? { defines: [DUSK] } : {}),
+      uniforms: ["worldViewProjection", "zenith", "horizon", "cityGlow", "cloudLit", "flash", "coverLo", "coverHi", ...(this.dusk ? ["duskNow", "world"] : [])],
+      ...(this.dusk ? { defines: [DUSK, ...(this.neons ? [NEON] : [])] } : {}),
     });
     if (this.dusk) m.setFloat("duskNow", 1);
     m.setColor3("zenith", Color3.FromHexString(NIGHT_ZENITH));

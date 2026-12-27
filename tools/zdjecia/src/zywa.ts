@@ -10,17 +10,22 @@ import { freemem } from "node:os";
 import { join, resolve } from "node:path";
 import { openGame, setHour, shoot, type Game } from "./game.ts";
 import { setAsleep, swapTexts } from "./podmiana.ts";
+import { openArena, strip, type StripOrder } from "./pasek.ts";
 import { picturesOf } from "./run.ts";
-import { parsePlan, type Photo } from "./spec.ts";
+import { parsePlan } from "./spec.ts";
 import { changedOutsideText, openTextReader, readSources, type Sources, type TextReader, type Texts } from "./teksty.ts";
 
 /** An open game takes 4.6 GB; what is left has to carry the other work on the machine. */
-const FREE_GB = 7;
+export const FREE_GB = 7;
+/** The arena without the city takes less. */
+export const ARENA_FREE_GB = 3;
 /** An open game nobody asks anything gives its memory back. */
 const IDLE_MS = 30 * 60_000;
 
 export interface Order {
   readonly plan: unknown;
+  /** Strips of the arena instead of the plan's photos. */
+  readonly arena: StripOrder | null;
   readonly out: string;
   /** Take the shader texts only, though something else changed too. */
   readonly textsOnly: boolean;
@@ -32,10 +37,20 @@ export interface State {
 }
 export const statePath = (root: string): string => join(root, "reports/podglad/stan.json");
 
+/** A page the process keeps open: the game with some parameters, or the arena. */
+interface Page {
+  readonly key: string;
+  readonly open: (dist: string) => Promise<Game>;
+  /** Free memory it needs to start, GB. */
+  readonly free: number;
+  /** The game's clock; the arena takes the hour with each situation. */
+  readonly hour: number | null;
+}
+
 interface Open {
   readonly game: Game;
   readonly key: string;
-  hour: number;
+  hour: number | null;
   /** What the page is made of now. */
   sources: Sources;
   texts: Texts;
@@ -66,29 +81,21 @@ class Preview {
   }
 
   async run(o: Order, say: (line: string) => void): Promise<boolean> {
-    const plan = parsePlan(o.plan, null);
-    if (plan.scripts.length > 0) throw new Error("skrypty: tylko w pnpm zdjecia");
+    const { arena } = o;
+    const plan = arena ? null : parsePlan(o.plan, null);
+    if (plan && plan.scripts.length > 0) throw new Error("skrypty: tylko w pnpm zdjecia");
     mkdirSync(o.out, { recursive: true });
     const sources = readSources(this.#root);
     this.#reader ??= await openTextReader(this.#root);
-    const texts = await this.#reader.read(sources);
+    const is = { sources, texts: await this.#reader.read(sources) };
     try {
-      for (const p of plan.photos) {
-        const again = () => this.#start(p, JSON.stringify([p.params, p.size]), { sources, texts }, "strona padła, zwykle z braku pamięci", say);
-        let game = await this.#ready(p, { sources, texts }, o.textsOnly, say).catch((e: unknown) => (this.#open && pageLost(e) ? again() : Promise.reject(e as Error)));
-        if (!game) return false;
-        for (const { name, camera } of picturesOf(p)) {
-          const from = Date.now();
-          const file = join(o.out, `${name}.png`);
-          const { page } = game;
-          const picture = await shoot(page, camera).catch(async (e: unknown) => {
-            if (!pageLost(e)) throw e;
-            game = await again();
-            return shoot(game.page, camera);
-          });
-          writeFileSync(file, picture);
-          say(`${file}  ${seconds(from)}`);
-        }
+      if (arena) {
+        const page: Page = { key: JSON.stringify(["arena", arena.params, arena.size]), open: (dist) => openArena(dist, arena.params, arena.situations[0]!, arena.size, say), free: ARENA_FREE_GB, hour: null };
+        return await this.#take(page, arena.situations.map((name) => ({ name, take: (g) => strip(g.page, name, arena.hour, arena.size) })), is, o, say);
+      }
+      for (const p of plan!.photos) {
+        const page: Page = { key: JSON.stringify([p.params, p.size]), open: (dist) => openGame(dist, p.params, p.hour, p.size, say), free: FREE_GB, hour: p.hour };
+        if (!(await this.#take(page, picturesOf(p).map(({ name, camera }) => ({ name, take: (g) => shoot(g.page, camera) })), is, o, say))) return false;
       }
     } finally {
       if (this.#open) await setAsleep(this.#open.game.page, true);
@@ -96,12 +103,30 @@ class Preview {
     return true;
   }
 
-  /** The game with this photo's parameters, up to date and awake; null: the new texts do not compile. */
-  async #ready(p: Photo, is: { sources: Sources; texts: Texts }, textsOnly: boolean, say: (line: string) => void): Promise<Game | null> {
-    const key = JSON.stringify([p.params, p.size]);
+  /** The pictures of one page into the order's folder; false when the new texts do not compile. */
+  async #take(p: Page, pictures: readonly { readonly name: string; readonly take: (game: Game) => Promise<Buffer> }[], is: { sources: Sources; texts: Texts }, o: Order, say: (line: string) => void): Promise<boolean> {
+    const again = () => this.#start(p, is, "strona padła, zwykle z braku pamięci", say);
+    let game = await this.#ready(p, is, o.textsOnly, say).catch((e: unknown) => (this.#open && pageLost(e) ? again() : Promise.reject(e as Error)));
+    if (!game) return false;
+    for (const { name, take } of pictures) {
+      const from = Date.now();
+      const file = join(o.out, `${name}.png`);
+      const picture = await take(game).catch(async (e: unknown) => {
+        if (!pageLost(e)) throw e;
+        game = await again();
+        return take(game);
+      });
+      writeFileSync(file, picture);
+      say(`${file}  ${seconds(from)}`);
+    }
+    return true;
+  }
+
+  /** The page up to date and awake; null: the new texts do not compile. */
+  async #ready(p: Page, is: { sources: Sources; texts: Texts }, textsOnly: boolean, say: (line: string) => void): Promise<Game | null> {
     const open = this.#open;
-    const step: Step = !open ? { kind: "start", why: "nie ma otwartej gry" } : open.key !== key ? { kind: "start", why: "inne parametry albo rozmiar" } : stepOf(open, is, textsOnly);
-    if (!open || step.kind === "start") return this.#start(p, key, is, step.kind === "start" ? step.why : "", say);
+    const step: Step = !open ? { kind: "start", why: "nie ma otwartej gry" } : open.key !== p.key ? { kind: "start", why: "inna strona, parametry albo rozmiar" } : stepOf(open, is, textsOnly);
+    if (!open || step.kind === "start") return this.#start(p, is, step.kind === "start" ? step.why : "", say);
     await setAsleep(open.game.page, false);
     if (step.kind === "podmiana") {
       const from = Date.now();
@@ -116,25 +141,26 @@ class Preview {
       // With `textsOnly` the rest of the change stays owed, and the next order names it again.
       if (!textsOnly) open.sources = is.sources;
     }
-    if (open.hour !== p.hour) {
+    if (p.hour !== null && open.hour !== p.hour) {
       await setHour(open.game.page, p.hour);
       open.hour = p.hour;
     }
     return open.game;
   }
 
-  async #start(p: Photo, key: string, is: { sources: Sources; texts: Texts }, why: string, say: (line: string) => void): Promise<Game> {
+  async #start(p: Page, is: { sources: Sources; texts: Texts }, why: string, say: (line: string) => void): Promise<Game> {
     say(`nowy start (${why})`);
     await this.close();
     const free = freemem() / 1e9;
-    if (free < FREE_GB) throw new Error(`wolne ${free.toFixed(1)} GB pamięci, a otwarta gra potrzebuje ${FREE_GB}: zamknij inny podgląd (pnpm podglad --stop) albo użyj pnpm zdjecia --ci`);
+    if (free < p.free) throw new Error(`wolne ${free.toFixed(1)} GB pamięci, a otwarta strona potrzebuje ${p.free}: zamknij inny podgląd (pnpm podglad --stop) albo użyj pnpm zdjecia --ci`);
     const from = Date.now();
     const dist = join(this.#root, "reports/podglad/dist");
-    const b = spawnSync("pnpm", ["--filter", "@seki/app", "exec", "vite", "build", "--logLevel", "error", "--outDir", dist, "--emptyOutDir"], { cwd: this.#root, encoding: "utf8" });
+    // The texts' reader is a Vite server, which leaves `development` in this process's environment: the build would take React's slow code.
+    const b = spawnSync("pnpm", ["--filter", "@seki/app", "exec", "vite", "build", "--logLevel", "error", "--outDir", dist, "--emptyOutDir"], { cwd: this.#root, encoding: "utf8", env: { ...process.env, NODE_ENV: "production" } });
     if (b.status !== 0) throw new Error(`gra się nie buduje:\n${`${b.stdout}${b.stderr}`.trim().slice(-1500)}`);
     const built = seconds(from);
-    const game = await openGame(dist, p.params, p.hour, p.size, say);
-    this.#open = { game, key, hour: p.hour, ...is };
+    const game = await p.open(dist);
+    this.#open = { game, key: p.key, hour: p.hour, ...is };
     say(`build ${built}, start ${game.seconds} s`);
     return game;
   }

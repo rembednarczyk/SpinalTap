@@ -3,7 +3,7 @@ import type { Message } from "../message";
 
 /** Polish texts of the city's cost trial: the English keys. */
 export const plCityCost = {
-  "cityCost.header": "koszt miasta {run}: {quality} {image}, ekran {screen}, odświeżanie {period}, karta {card}, czas GPU {gpu}, średnie bez klatek ponad 100 ms (p95 i liczba klatek z nimi); odświeżenia: ile % klatek trwa 1/2/3+; opuszczone: przez ogranicznik (procesor odświeżeń bez rysunku na klatkę)",
+  "cityCost.header": "koszt miasta {run}: {quality} {image}, ekran {screen}, przeglądarka {browser}, odświeżanie {period}, karta {card}, czas GPU {gpu}, średnie bez klatek ponad 100 ms (p95 i liczba klatek z nimi); odświeżenia: ile % klatek trwa 1/2/3+; opuszczone: przez ogranicznik (procesor odświeżeń bez rysunku na klatkę)",
   "cityCost.run.city": "części",
   "cityCost.run.card": "karta",
   "cityCost.run.look": "wygląd",
@@ -48,9 +48,11 @@ export const plCityCost = {
   "cityCost.part.far": "bez dalekiego miasta",
   "cityCost.part.resolution": "połowa pikseli",
   "cityCost.part.simulation": "bez symulacji",
-  "cityCost.part.double": "dwa razy więcej pikseli",
+  "cityCost.part.still": "bufor geometrii stoi",
+  "cityCost.part.tiles": "meble tylko w kadrze",
+  "cityCost.part.street": "Krakowskie Przedmieście",
   "cityCost.part.read": "odczyt piksela po klatce",
-  "cityCost.part.three": "3 klatki w locie",
+  "cityCost.part.two": "2 klatki w locie",
   "cityCost.part.first": "pytanie na początku",
   "cityCost.part.even": "równe 30 kl./s",
   "cityCost.part.ink-look": "wygląd kreska",
@@ -63,8 +65,9 @@ export const plCityCost = {
   "cityCost.waiting": "{at} z {of}: {name}, czeka na grę",
   "cityCost.left": "zostało {time}",
   "cityCost.done": "Gotowe: skopiuj wynik",
-  "cityCost.pacer.blocks": "Ogranicznik blokuje klatkę o {gain} ms: wstrzymał rysunek {refused} razy na 100 klatek (3 klatki w locie {three}, pytanie na początku {first}, szum {noise})",
-  "cityCost.pacer.free": "Ogranicznik nie blokuje klatki: wstrzymał rysunek {refused} razy na 100 klatek (3 klatki w locie {three} ms, pytanie na początku {first} ms, szum {noise})",
+  "cityCost.pacer.blocks": "Ogranicznik blokuje klatkę o {gain} ms: wstrzymał rysunek {refused} razy na 100 klatek (2 klatki w locie {two}, pytanie na początku {first}, szum {noise})",
+  "cityCost.pacer.free": "Ogranicznik nie blokuje klatki: wstrzymał rysunek {refused} razy na 100 klatek (2 klatki w locie {two} ms, pytanie na początku {first} ms, szum {noise})",
+  "cityCost.pacer.waits": "Ogranicznik czeka na zgłoszenie gotowej klatki: wstrzymał rysunek {refused} razy na 100 klatek, a czy luźniejszy skróciłby klatkę, ten pomiar nie sprawdza (2 klatki w locie {two} ms, pytanie na początku {first} ms, szum {noise})",
   "cityCost.pacer.idle": "odświeżenia bez rysunku biorą {idle} ms procesora na klatkę, z pytaniem na początku {idleFirst} ms",
   "cityCost.holds.nothing": "Klatki nic nie trzyma: trwa {mean} ms, czyli jedno odświeżenie ekranu ({period} ms).",
   "cityCost.holds.screen": "Klatkę trzyma ekran: procesor zajmuje średnio {cpu} ms, klatka czeka na pełne odświeżenie (co {period} ms) i trwa {mean} ms; skrócą się tylko te klatki, w których procesor zmieści się w {next} ms.",
@@ -74,4 +77,7 @@ export const plCityCost = {
   "cityCost.holds.pacer": "Klatkę trzyma nasz ogranicznik: trwa {mean} ms, a zmiana „{name}” skraca ją o {gain} ms.",
   "cityCost.holds.unknown": "Pomiar nie rozstrzyga, co trzyma klatkę: trwa {mean} ms, procesorowi i ekranowi wystarczy {floor}, karta zajmuje od {least} do {most} ms, a różnice poniżej {noise} ms to szum.",
   "cityCost.holds.refresh": "Pomiar nie rozstrzyga, co trzyma klatkę: ekran zmienił w trakcie częstotliwość odświeżania, powtórz go.",
+  "cityCost.saves.ink": "Kreska kosztuje {ink} ms: drugie rysowanie miasta do bufora geometrii {geometry}, przebiegi na cały obraz {passes} (szum {noise}).",
+  "cityCost.saves.tiles": "Meble spoza kadru kosztują {mean} ±{error} ms ({each}), {triangles} tys. trójkątów na klatkę: kafle 64 m nie oszczędzą więcej.",
+  "cityCost.saves.tilesHeld": "Meble spoza kadru kosztują {mean} ±{error} ms ({each}), {triangles} tys. trójkątów na klatkę. Ekran albo procesor trzymał okno, więc mogą kosztować więcej.",
 } as const satisfies Readonly<Record<CityCostKey, Message>>;

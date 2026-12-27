@@ -33,7 +33,8 @@ void main(void) {
 }
 `;
 
-const FRAGMENT = /* glsl */ `
+/** `glow`: how strong the light in the air round a lamp is, as GLSL; its pool on the ground stays. */
+const fragment = (glow: string, pool = "vColor") => /* glsl */ `
 precision highp float;
 varying vec2 vUV;
 varying vec3 vColor;
@@ -44,11 +45,17 @@ uniform float fogDensity;
 void main(void) {
   float r = length(vUV);
   float k = max(1.0 - r, 0.0);
-  float a = vKind < 0.5 ? pow(k, 2.2) * 0.85 + pow(k, 9.0) * 0.7 : pow(k, 1.5) * 0.38;
+  float a = vKind < 0.5 ? ${glow} : pow(k, 1.5) * 0.38;
   a *= intensity * exp(-fogDensity * vDist * 0.6);
-  gl_FragColor = vec4(vColor * a, a);
+  vec3 c = vKind < 0.5 ? vColor : ${pool};
+  gl_FragColor = vec4(c * a, a);
 }
 `;
+
+/** Among the neons (ADR-0143 P1d-2) a lamp's wide light is this much, or it turns the front behind it brown; its core stays. */
+const HALO = { soft: 0.3, core: 0.7 };
+/** And its pool on the street this much, so far over to a pale violet: the light of the signs is what tells there (`neon-air.ts`). */
+const POOL = { left: 0.45, pale: 0.75 };
 
 /**
  * The street lamps' halos (ADR-0047): camera-facing additive sprites at every light and soft
@@ -58,8 +65,8 @@ void main(void) {
 export class PropHaloMaterial {
   readonly material: ShaderMaterial;
 
-  constructor(scene: Scene) {
-    const m = new ShaderMaterial("street-prop-halos", scene, { vertexSource: VERTEX, fragmentSource: FRAGMENT }, {
+  constructor(scene: Scene, soft = false) {
+    const m = new ShaderMaterial("street-prop-halos", scene, { vertexSource: VERTEX, fragmentSource: fragment(soft ? `${HALO.soft} * pow(k, 2.2) + ${HALO.core} * pow(k, 9.0)` : "pow(k, 2.2) * 0.85 + pow(k, 9.0) * 0.7", soft ? `mix(vColor, vec3(0.62, 0.54, 0.86) * max(vColor.r, vColor.g), ${POOL.pale}) * ${POOL.left}` : "vColor") }, {
       attributes: ["position", "color", "uv", "uv2"],
       uniforms: ["view", "viewProjection", "cameraPosition", "intensity", "fogDensity"],
       needAlphaBlending: true,

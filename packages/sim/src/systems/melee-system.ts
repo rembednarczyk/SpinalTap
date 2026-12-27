@@ -20,6 +20,7 @@ import { dealDamage } from "../world/deal-damage";
 import { bodyHeightOf } from "../world/hitboxes";
 import { chestOf, clearShot, eyeOf } from "../world/hitscan";
 import { KNOCKBACK_SPEED, KNOCKBACK_TIME } from "../world/knockback";
+import { offHerFeet } from "../world/on-foot";
 import { inCreationOrder } from "../world/ordering";
 import { FIST_COMBAT_TIME } from "../world/player-weapon";
 import { incapacitated, playerHeld } from "../world/takedown";
@@ -230,7 +231,8 @@ export const meleeSystem: System = {
   name: "melee",
   run(ctx) {
     const enemyDt = ctx.dt * worldTimeScale(ctx);
-    const frozen = playerHeld(ctx);
+    // In a car or the lounger no blow of hers starts or lands (G-1975).
+    const frozen = playerHeld(ctx) || offHerFeet(ctx);
     for (const f of inCreationOrder(ctx.world.with("melee", "combatant"))) {
       const m = f.melee;
       const dt = f.player ? ctx.dt : enemyDt;
@@ -243,7 +245,7 @@ export const meleeSystem: System = {
       // Its own melee weapon, or the fists of an NPC whose gun ran dry (ADR-0125 stage 4a).
       const weapon = meleeWeaponOf(f);
       const profile = weapon?.melee;
-      // Switching to a gun, holstering, a conversation, death, both hands on a ladder or a takedown end any swing.
+      // Switching to a gun, holstering, a conversation, a car, death, both hands on a ladder or a takedown end any swing.
       if (!weapon || !profile || f.combatant.holstered || (f.health?.current ?? 1) <= 0 || (f.player && frozen) || f.climb || f.mantle || incapacitated(ctx, f)) {
         toIdle(f);
         m.combo = 0;

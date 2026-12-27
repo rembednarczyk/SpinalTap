@@ -63,7 +63,7 @@ export const readHookTerminal = (ctx: SimContext, terminal: Entity): void => {
   const h = c ? hooksOfKind(contractKind(c)).find((x) => x.knot === knot) : undefined;
   if (!c || !h || !knot) return;
   findHook(ctx, c, h);
-  // A mail has nobody to talk to; `talkingTo` is not cleared, it keeps the last talk's partner.
+  // A mail has nobody to talk to.
   openTalk(ctx.session);
   ctx.bus.emit("InteractionFocusChanged", { targetId: null, prompt: null });
   ctx.bus.emit("InteractionStarted", { targetId: terminal.id, dialogueId: knot, kind: "dialogue" });

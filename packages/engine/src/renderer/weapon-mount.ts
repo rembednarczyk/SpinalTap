@@ -152,7 +152,7 @@ const placeHandle = (grip: TransformNode, kind: MeleeKind): void => {
 /**
  * Loads weapon models once and mounts instances under hands, holsters and the viewmodel. The
  * caller keeps the procedural placeholder until the mount resolves, so a missing or broken
- * file only means the old box pistol.
+ * file only means the old box pistol, until it comes.
  */
 export class WeaponMounts {
   constructor(
@@ -175,19 +175,26 @@ export class WeaponMounts {
     return !!this.manifest[kind];
   }
 
-  /** Resolves to the pivot holding the model, or null without a model or once `parent` is gone. */
+  /**
+   * Resolves to the pivot holding the model, or null without a model or once `parent` is gone. A file
+   * that failed is asked for again by its clock (`FileRetries`, G-1946) while the manifest names it.
+   */
   async mount(parent: TransformNode, kind: WeaponKind, name: string, space: MountSpace): Promise<TransformNode | null> {
     const url = this.manifest[kind];
     if (!url) return null;
-    let model: ModelInstance;
-    try {
-      // In FPP the inverted hull (`IMPORTED_OUTLINE_WIDTH` along the normals) stands off the gun
-      // half a metre from the eye by some 9 pixels, a dark shell round it, split at its hard edges,
-      // besides the ink lines on its own silhouette: there the line-art pass draws the one contour.
-      model = await this.library.instantiate({ url, preset: "importedProp", outline: space !== "view" }, name);
-    } catch (err: unknown) {
-      console.warn(`[weapons] ${url} failed to load`, err);
-      return null;
+    let model: ModelInstance | null = null;
+    while (!model) {
+      try {
+        // In FPP the inverted hull (`IMPORTED_OUTLINE_WIDTH` along the normals) stands off the gun
+        // half a metre from the eye by some 9 pixels, a dark shell round it, split at its hard edges,
+        // besides the ink lines on its own silhouette: there the line-art pass draws the one contour.
+        model = await this.library.instantiate({ url, preset: "importedProp", outline: space !== "view" }, name);
+      } catch (err: unknown) {
+        const { retries } = this.library;
+        console.warn(`[weapons] ${url} failed to load, asking again in ${retries.failed(url)} s`, err);
+        await retries.due([url]);
+        if (parent.isDisposed() || this.manifest[kind] !== url) return null;
+      }
     }
     if (parent.isDisposed()) {
       model.dispose();

@@ -6,6 +6,8 @@ import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
 import { PANES_GLSL, PANES_KEPT_GLSL, PANES_MAIN_GLSL, PANES_PAINT_GLSL, PANES_UP_GLSL } from "./toon-panes";
 import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
 import { MOON_SHADOW_GLSL } from "./toon-moon-shadow";
+import { NEON_AIR_GLSL, NEON_GLINT_GLSL, NEON_MIST_GLSL, NEON_STREET_GLSL, NEON_STREET_LAMP_GLSL } from "./neon-air";
+import { NEON_GLSL, NEON_MAIN_GLSL, NEON_PAINT_GLSL } from "./neon-look";
 import { SURFACE_GLSL } from "./toon-surface";
 import { WALL_COAT_GLSL, WALL_HAZE_GLSL, WALL_PAINT, WALL_PAINT_GLSL, WALL_SHADE_GLSL, WALL_SUN_GLSL } from "./wall-paint";
 import { PAINT_MARKS_GLSL } from "./paint-look";
@@ -214,7 +216,7 @@ float gridLine(float x, float period, float w) {
   float d = abs(fract(x / period + 0.5) - 0.5) * period;
   return 1.0 - step(w, d);
 }
-${DETAIL_GLSL}${KIT_DETAIL_GLSL}${DUSK_GLSL}${FACADE_GLSL}${DUSK_WALL_GLSL}${ROOMS_GLSL}${PANES_GLSL}${GROUND_GLSL}
+${DETAIL_GLSL}${KIT_DETAIL_GLSL}${DUSK_GLSL}${FACADE_GLSL}${NEON_GLSL}${NEON_AIR_GLSL}${DUSK_WALL_GLSL}${ROOMS_GLSL}${PANES_GLSL}${GROUND_GLSL}
 ${WATER_GLSL}${WET_REFLECTION_GLSL}
 #ifdef WATER_MASK
 ${SETT_JOINT_GLSL}
@@ -270,10 +272,10 @@ void main(void) {
   float dist = length(cameraPosition - vWorldPos);
 ${DUSK_KEPT_GLSL}${PANES_KEPT_GLSL}#ifdef FACADE
   albedo = facadePaint(albedo, vUV, vUV2, n, vWorldPos, dist);
-#ifdef DUSK
+${NEON_PAINT_GLSL.before}#ifdef DUSK
   albedo = mix(duskPaint(albedo), albedo, kept * duskNow.x);
 #endif
-${WALL_COAT_GLSL}${PANES_PAINT_GLSL}#endif
+${NEON_PAINT_GLSL.after}${WALL_COAT_GLSL}${PANES_PAINT_GLSL}#endif
 #ifdef MAP_GROUND
   albedo = groundPaint(albedo, vUV, vUV2, vWorldPos, dist);
 #endif
@@ -329,7 +331,7 @@ ${PANES_UP_GLSL}#else
 #endif
     vec2 sky = duskLight(up, kept);
     lit = ambientColor * sky.x + sunColor * moon * sky.y;
-    lamp = ${duskLamp("up")};
+    lamp = ${duskLamp("up")};${NEON_STREET_LAMP_GLSL}
   }
 #endif
   if (fill > 0.0) {
@@ -366,7 +368,7 @@ ${PANES_UP_GLSL}#else
     }
   }
 
-#ifdef ENV_REFLECT
+${NEON_GLINT_GLSL}#ifdef ENV_REFLECT
   // Wet ground mirrors the probe in a few flat steps (cel paint), strongest in the puddles and
   // at grazing angles; walls and dry dressing stay matte.
   float wetK = min(g, 1.0);
@@ -473,8 +475,8 @@ ${ROOMS_MAIN_GLSL}${PANES_MAIN_GLSL}#ifdef DUSK
 #else
   if (abs(n.y) < 0.5) color += albedo * mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, vUV.y)) * 0.22 * night * (1.0 - glass.a);
 #endif
-${WALL_SHADE_GLSL}#endif
-  float fog = 1.0 - exp(-pow(dist * fogDensity, 2.0));
+${NEON_MAIN_GLSL}${WALL_SHADE_GLSL}#endif
+${NEON_STREET_GLSL}  float fog = 1.0 - exp(-pow(dist * fogDensity, 2.0));
 #ifdef FACADE
   fog *= 1.0 - 0.4 * facadeGlow;
 #endif
@@ -489,7 +491,7 @@ ${WALL_SHADE_GLSL}#endif
 #endif
   fog *= 1.0 - 0.35 * litFlag;
 #endif
-${WALL_HAZE_GLSL}#if defined(ALPHABLEND) && defined(TEXTURE)
+${WALL_HAZE_GLSL}${NEON_MIST_GLSL}#if defined(ALPHABLEND) && defined(TEXTURE)
   gl_FragColor = vec4(color, texel.a);
 ${INK_MARK_GLSL}#else
   gl_FragColor = vec4(color, 1.0);

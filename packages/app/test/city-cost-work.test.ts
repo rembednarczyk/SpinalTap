@@ -121,7 +121,7 @@ describe("the phone's pace", () => {
 describe("the line to copy of a whole run", () => {
   it("stays short enough to paste on a phone: the seven bases are told together", () => {
     const windows = CITY_RUN.map((variant, i) => window(variant, 30 + i / 10, { limit: 33.1, beats: [0.2, 0.6, 0.2], refused: 100 + i, idle: 2 }));
-    const line = costLine({ run: "city", quality: "high", screen: "806x271 @3.25", card: "ANGLE (Qualcomm, Adreno (TM) 750, OpenGL ES 3.2)", gpuTime: false }, windows, { count: 0, long: [] }, t);
+    const line = costLine({ run: "city", street: false, quality: "high", screen: "806x271 @3.25", browser: "", card: "ANGLE (Qualcomm, Adreno (TM) 750, OpenGL ES 3.2)", gpuTime: false }, windows, { count: 0, long: [] }, t);
     expect(line.split(" | ")).toHaveLength(1 + 1 + 6 + 2 + 1 + 1);
     expect(line.split(" | ")[1]).toBe("baza ×7 30.0 / 30.2 / 30.4 / 30.6 / 30.8 / 31.0 / 31.2, przy granicy 33.1, p95 40.0, procesor 23.9 (krok 2.0, rysowanie 12.0), odświeżenia 20/60/20%, opuszczone 100–112 (2.0), wywołania 479, trójkąty 5343k, klatek 500, pętla 2.00");
     // The same windows took 2221 characters with a row a base (25.12), without the refreshes and the pacer.
@@ -129,14 +129,14 @@ describe("the line to copy of a whole run", () => {
   });
 
   it("tells of a base drawn in another size: a phone's address bar came back on the way", () => {
-    const line = costLine({ run: "city", quality: "high", screen: "", card: "", gpuTime: false }, [window("base", 30), window("base", 33, { image: "1833x896" })], { count: 0, long: [] }, t);
+    const line = costLine({ run: "city", street: false, quality: "high", screen: "", browser: "", card: "", gpuTime: false }, [window("base", 30), window("base", 33, { image: "1833x896" })], { count: 0, long: [] }, t);
     expect(line.split(" | ")[1]).toMatch(/^baza ×2 30\.0 \/ 33\.0, .*, obraz 1833x896$/);
   });
 
   it("names what a part draws only where the bases drew something else", () => {
     const calls = [364, 360, 362, 359, 364, 365, 368];
     const windows = calls.map((n, i) => window((["base", "shadow", "ink", "post", "far", "wet", "base"] as const)[i]!, 30, { calls: n, triangles: 5_000_000 + (i === 4 ? 9_000 : i * 1000) }));
-    const line = costLine({ run: "city", quality: "high", screen: "", card: "", gpuTime: false }, windows, { count: 0, long: [] }, t).split(" | ");
+    const line = costLine({ run: "city", street: false, quality: "high", screen: "", browser: "", card: "", gpuTime: false }, windows, { count: 0, long: [] }, t).split(" | ");
     expect(line.slice(1, 7).map((e) => /wywołania [^,]*/.exec(e)?.[0] ?? null)).toEqual(["wywołania 364–368", "wywołania 360", "wywołania 362", "wywołania 359", "wywołania 364", null]);
   });
 });

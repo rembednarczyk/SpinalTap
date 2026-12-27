@@ -21,7 +21,8 @@ export interface CardEvidence {
   /** So far apart two windows of the same picture may be. */
   readonly noise: number;
   readonly half: number;
-  readonly three: number;
+  /** With two frames in flight in place of the game's three: what the third one gives, as the game never lets a fourth. */
+  readonly two: number;
   readonly first: number;
   /** What half of the pixels take off the time past `floor`: that time stands still where the processor's own wanders. */
   readonly late: number;
@@ -43,8 +44,14 @@ export type Holder = "nothing" | "screen" | "card" | "both" | "pacer" | "unknown
 
 const meanOf = (all: readonly number[]): number => all.reduce((a, b) => a + b, 0) / all.length;
 
-/** The furthest a base stands from the line between the two round it: the same line the parts are held against. */
-const noiseOf = (bases: readonly number[]): number => Math.max(0, ...bases.slice(1, -1).map((b, i) => Math.abs(b - (bases[i]! + bases[i + 2]!) / 2)));
+/** The furthest a base stands from the line between the two round it, each at its place in the run: the same line the parts are held against. */
+const noiseOf = (windows: readonly { readonly variant: CostVariant; readonly mean: number }[]): number => {
+  const bases = windows.flatMap(({ variant, mean }, at) => (variant === "base" ? [{ at, mean }] : []));
+  return Math.max(0, ...bases.slice(1, -1).map(({ at, mean }, i) => {
+    const [from, to] = [bases[i]!, bases[i + 2]!];
+    return Math.abs(mean - from.mean - ((to.mean - from.mean) * (at - from.at)) / (to.at - from.at));
+  }));
+};
 
 /** The evidence of a whole run; "refresh" where the screen changed its rate on the way, null of any other run. */
 export const cardEvidence = (windows: readonly MeasuredWindow[]): CardEvidence | "refresh" | null => {
@@ -53,28 +60,27 @@ export const cardEvidence = (windows: readonly MeasuredWindow[]): CardEvidence |
   const read = windows[at("read")];
   const first = windows[at("first")];
   const fewer = windows[at("resolution")];
-  if (!read || !first || !fewer || at("three") < 0) return null;
-  const [half, three, asked] = [against[at("resolution")]!, against[at("three")]!, against[at("first")]!];
+  if (!read || !first || !fewer || at("two") < 0) return null;
+  const [half, two, asked] = [against[at("resolution")]!, against[at("two")]!, against[at("first")]!];
   const past = windows.map((w) => ({ ...w, mean: w.mean - (w.floor ?? 0) }));
   const late = againstBase(past)[at("resolution")]!;
   const bases = windows.filter((w) => w.variant === "base");
   const periods = bases.flatMap((w) => w.period ?? []);
   const floors = bases.flatMap((w) => w.floor ?? []);
-  if (half === "refresh" || late === "refresh" || three === "refresh" || asked === "refresh" || periods.length === 0 || floors.length === 0 || periods.some((p) => !sameRefresh(p, periods[0]!))) return "refresh";
+  if (half === "refresh" || late === "refresh" || two === "refresh" || asked === "refresh" || periods.length === 0 || floors.length === 0 || periods.some((p) => !sameRefresh(p, periods[0]!))) return "refresh";
   const period = meanOf(periods);
-  const means = bases.map((w) => w.mean);
   const wait = read.work?.ask ?? 0;
   return {
-    mean: meanOf(means),
+    mean: meanOf(bases.map((w) => w.mean)),
     cpu: meanOf(bases.map((w) => w.cpu)),
     period,
     floor: meanOf(floors),
-    noise: Math.max(NEAR * period, noiseOf(means)),
+    noise: Math.max(NEAR * period, noiseOf(windows)),
     half,
-    three,
+    two,
     first: asked,
     late: -late,
-    lateNoise: Math.max(LATE_SHARE * period, noiseOf(past.flatMap((w) => (w.variant === "base" ? [w.mean] : [])))),
+    lateNoise: Math.max(LATE_SHARE * period, noiseOf(past)),
     p95: meanOf(bases.map((w) => w.p95)),
     halfP95: fewer.p95,
     card: [wait, wait + (read.work ? workOf(read.work, DRAW_PARTS) : 0)],
@@ -84,16 +90,17 @@ export const cardEvidence = (windows: readonly MeasuredWindow[]): CardEvidence |
   };
 };
 
-/** How much shorter the frame is without the pacer in its way: the better of its two windows, but no more than it held back, nor than the processor and the screen leave unexplained. */
-const pacerGain = ({ mean, floor, three, first, held }: CardEvidence): number => Math.min(held, mean - floor, -Math.min(three, first));
+/** How much shorter the frame is with the pacer asked first, but no more than it held back, nor than the processor and the screen leave unexplained. */
+const pacerGain = ({ mean, floor, first, held }: CardEvidence): number => Math.min(held, mean - floor, -first);
 
 /** The refresh the processor would have to make next. */
 const nextOf = ({ floor, period }: CardEvidence): number => Math.max(1, Math.ceil(floor / period - NEAR) - 1) * period;
 
 /**
- * What holds the frame. Nothing: it is drawn on every refresh. The pacer: it holds frames back, and easing it takes off no
- * less than half of the pixels do, and at least half of what the processor and the screen do not explain. The card: it may
- * take as long as the frame, which lasts longer than explained, and fewer pixels shorten it or the pacer waits for the card.
+ * What holds the frame. Nothing: it is drawn on every refresh. The pacer: it holds frames back, and asking it first takes off
+ * no less than half of the pixels do, and at least half of what the processor and the screen do not explain. The card: it may
+ * take as long as the frame, which lasts longer than explained, and fewer pixels shorten it, or the pacer waits for a card that
+ * surely takes that long (no window eases the pacer, and a browser that tells late of a finished frame makes it wait, too).
  * The screen: the processor misses a refresh and the frame waits for the next one. Both: so it does, and fewer pixels
  * shorten it still.
  */
@@ -105,14 +112,15 @@ export const holderOf = (e: CardEvidence): Holder => {
   if (gain > e.noise && gain >= -e.half && gain >= PACER_SHARE * excess) return "pacer";
   const fits = e.card[1] > e.mean - e.noise;
   const fewer = -e.half > e.noise;
-  if (excess > e.noise) return fits && (fewer || e.held > e.noise) ? "card" : "unknown";
+  if (excess > e.noise) return fits && (fewer || (e.held > e.noise && e.card[0] > e.mean - e.noise)) ? "card" : "unknown";
   if (e.floor <= everyRefresh) return "unknown";
   return fits && (fewer || e.late > e.lateNoise) ? "both" : "screen";
 };
 
 /**
  * Whether our pacer blocks the frame and what its empty turns cost, then in one sentence what holds the frame; no row of
- * another run. The pacer is blamed by the same rule in both: a gain past the noise alone comes of windows apart, too.
+ * another run. The pacer is blamed by the same rule in both: a gain past the noise alone comes of windows apart, too. Where it
+ * held back more than the noise and is not to blame, the row says only that: no window lets more frames in flight than the game.
  */
 export const verdictRows = (windows: readonly MeasuredWindow[], t: Translate): readonly string[] => {
   const e = cardEvidence(windows);
@@ -130,11 +138,11 @@ export const verdictRows = (windows: readonly MeasuredWindow[], t: Translate): r
     next: ms(next),
     noise: ms(e.noise),
     half: signed(e.half),
-    three: signed(e.three),
+    two: signed(e.two),
     first: signed(e.first),
     gain: ms(gain),
     refused: Math.round((e.held / e.period) * 100),
-    name: t(e.three <= e.first ? "cityCost.part.three" : "cityCost.part.first"),
+    name: t("cityCost.part.first"),
     least: ms(e.card[0]),
     most: ms(e.card[1]),
     p95: ms(e.p95),
@@ -144,5 +152,34 @@ export const verdictRows = (windows: readonly MeasuredWindow[], t: Translate): r
   };
   // A card that may miss that refresh too: a faster processor would only wait for it instead.
   const held = holder === "screen" && e.card[1] > next ? "screenThenCard" : holder;
-  return [`${t(holder === "pacer" ? "cityCost.pacer.blocks" : "cityCost.pacer.free", values)}; ${t("cityCost.pacer.idle", values)}`, t(`cityCost.holds.${held}`, values)];
+  const pacer = holder === "pacer" ? "blocks" : e.held > e.noise ? "waits" : "free";
+  return [`${t(`cityCost.pacer.${pacer}`, values)}; ${t("cityCost.pacer.idle", values)}`, t(`cityCost.holds.${held}`, values)];
+};
+
+/**
+ * What of the card's work could go without a change of the picture: the ink's cost told apart, the city drawn again for its
+ * geometry buffer and the passes that read it, then what the furniture out of view costs, the mean of its windows with how far
+ * that mean may be off (its standard error). "≥" where the screen or the processor held a window: it may have saved more. No row
+ * where the run has no such windows, or the screen changed its rate.
+ */
+export const savingRows = (windows: readonly (MeasuredWindow & Pick<CostSample, "limit"> & { readonly triangles: number })[], t: Translate): readonly string[] => {
+  const e = cardEvidence(windows);
+  if (e === null || e === "refresh") return [];
+  const against = againstBase(windows);
+  const of = (variant: CostVariant) => windows.flatMap((w, i) => (w.variant === variant ? [{ saved: -Number(against[i]), least: w.limit !== null, triangles: w.triangles }] : []));
+  const ms = (value: number, least = false) => `${least ? "≥" : ""}${signed(value).replace("+", "")}`;
+  const [[ink], [still], tiles] = [of("ink"), of("still"), of("tiles")];
+  const rows: string[] = [];
+  if (ink && still) {
+    const passes = still.least ? "?" : ms(ink.saved - still.saved, ink.least);
+    rows.push(t("cityCost.saves.ink", { ink: ms(ink.saved, ink.least), geometry: ms(still.saved, still.least), passes, noise: ms(e.noise) }));
+  }
+  if (tiles.length > 1) {
+    const mean = meanOf(tiles.map((w) => w.saved));
+    const error = Math.sqrt(tiles.reduce((sum, w) => sum + (w.saved - mean) ** 2, 0) / (tiles.length - 1) / tiles.length);
+    const triangles = meanOf(of("base").map((w) => w.triangles)) - meanOf(tiles.map((w) => w.triangles));
+    const held = tiles.some((w) => w.least);
+    rows.push(t(held ? "cityCost.saves.tilesHeld" : "cityCost.saves.tiles", { mean: ms(mean, held), error: ms(error), each: tiles.map((w) => ms(w.saved)).join(" / "), triangles: Math.round(triangles / 1000) }));
+  }
+  return rows;
 };

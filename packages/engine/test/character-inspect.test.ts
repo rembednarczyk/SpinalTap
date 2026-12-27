@@ -1,3 +1,4 @@
+import { GARMENT_CATALOG } from "@seki/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Vector3 } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
@@ -17,7 +18,7 @@ afterEach(() => {
 
 const AT = { position: { x: 5, y: 0, z: 2 }, yaw: 0, pitch: 0, speed: 0 };
 
-const dressed = async () => {
+const dressed = async (kind: "npc" | "enemy" = "npc") => {
   vi.stubGlobal("fetch", (url: string) => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(readModelFile(url).slice().buffer) }));
   const scene = modelScene();
   const views = new CharacterViews({
@@ -25,12 +26,12 @@ const dressed = async () => {
     materials: new ToonMaterials(scene),
     shadow: { addCaster: () => undefined } as unknown as MoonShadow,
     camera: { camera: { position: new Vector3(2, 1.6, 2) } } as unknown as CameraRig,
-    cameraTarget: () => 1,
+    cameraTarget: () => (kind === "npc" ? 1 : null),
     lift: () => 0,
   });
   const stats = new RendererStats({ characters: views } as unknown as RendererStatsDeps);
   views.setCharacterModels({ cast: { mori: { url: "ganger.vrm" } } });
-  views.spawn(1, { kind: "npc", preset: "ripperdoc", cast: "mori" }, AT);
+  views.spawn(1, kind === "npc" ? { kind, preset: "ripperdoc", cast: "mori" } : { kind, preset: "ganger", cast: "mori" }, AT);
   const before = stats.wornBy(1);
   for (let i = 0; i < 4000 && views.modelCounts.loading > 0; i++) await new Promise((ok) => setTimeout(ok, 0));
   for (let i = 0; i < 20; i++) views.update(1 / 30, false);
@@ -63,6 +64,14 @@ const facingOf = (p: FigurePart) => {
 };
 
 const boneAt = (s: FigureShape, name: string) => s.boneAt[s.boneNames.indexOf(name)]!;
+
+it("counts a jacket still on its way to a character that stands dressed (ADR-0144)", async () => {
+  const { views, stats } = await dressed("enemy");
+  expect(stats.garmentsLoading).toBe(0);
+  views.setAppearance(1, { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: { torso: GARMENT_CATALOG.hebi_jacket.look }, implants: [] });
+  expect([stats.modelsLoading, stats.garmentsLoading]).toEqual([0, 1]);
+  await vi.waitFor(() => expect(stats.garmentsLoading).toBe(0));
+});
 
 describe("a dressed character's geometry", () => {
   it("is read in the file's bind pose and in the one on screen", async () => {
@@ -101,7 +110,12 @@ describe("a dressed character's geometry", () => {
   });
 
   it("keeps each part's own vertices, its bones and its front", async () => {
-    const { worn } = await dressed();
+    const { worn, views } = await dressed();
+    // In a jump: the arms are off the sides, where the cloth folds under them.
+    for (let i = 0; i < 20; i++) {
+      views.move(1, { ...AT, air: 3 });
+      views.update(1 / 30, false);
+    }
     for (const pose of ["bind", "posed"] as const) {
       const shape = figureShape(worn, pose);
       const names = shape.parts.map((p) => p.name);

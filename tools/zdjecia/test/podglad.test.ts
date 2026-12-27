@@ -3,10 +3,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { strip } from "../src/pasek.ts";
 import { parsePodgladArgs } from "../src/podglad.ts";
 import { compilerLines, swapTexts } from "../src/podmiana.ts";
 import { changedOutsideText, codeOutsideText, openTextReader, readSources, type Sources, type TextReader, type Texts } from "../src/teksty.ts";
-import { pageLost, stepOf } from "../src/zywa.ts";
+import { ARENA_FREE_GB, FREE_GB, pageLost, stepOf } from "../src/zywa.ts";
 
 /** `pnpm podglad` (decision of the user 26.12): what of a change can go into a game already open. No browser here. */
 
@@ -136,7 +137,8 @@ describe("a swap in the open game", () => {
       createEffect: (n: { vertexSource: string; fragmentSource: string; vertexToken?: string; fragmentToken?: string }) => (programs[`${n.vertexToken ?? n.vertexSource}+${n.fragmentToken ?? n.fragmentSource}`] ??= effect(n)),
     };
     const ask = () => engine.createEffect({ vertexSource: "v", fragmentSource: fragment });
-    const page = { evaluate: (run: (arg: unknown) => unknown, arg: unknown) => run(arg) } as unknown as Parameters<typeof swapTexts>[0];
+    const windows: unknown[] = [];
+    const page = { setViewportSize: async (size: unknown) => void windows.push(size), evaluate: (run: (arg: unknown) => unknown, arg: unknown) => run(arg) } as unknown as Parameters<typeof swapTexts>[0];
     ask();
     vi.stubGlobal("window", { __kamera: { getScene: () => ({ getEngine: () => engine }) } });
     return { engine, live, page, ask };
@@ -179,6 +181,14 @@ it("says a shader's error once, without the engine's stack", () => {
   expect(compilerLines([of(318), of(322), "Error: other"])).toEqual(["Error: FRAGMENT SHADER ERROR: 'x' : undeclared identifier", "Error: other"]);
 });
 
+it("asks for more free memory than a page was seen to take, and for less than this machine has", () => {
+  // Measured 26.12: the game 4.6 GB, the arena 1.8 GB; the machine has 16.
+  expect(FREE_GB).toBeGreaterThan(4.6);
+  expect(FREE_GB).toBeLessThan(12);
+  expect(ARENA_FREE_GB).toBeGreaterThan(2);
+  expect(ARENA_FREE_GB).toBeLessThan(FREE_GB);
+});
+
 describe("the command's words", () => {
   it("makes a list of the frames named", () => {
     const { order } = parsePodgladArgs(["mega", "prog", "--parametry", "look=full", "--godzina", "13", "--rozmiar", "640x360", "--sam-shader", "--out", "/tmp/x"]);
@@ -190,10 +200,43 @@ describe("the command's words", () => {
     [["mega", "--rozmiar", "640"], "--rozmiar"],
     [["mega", "--godzina", "x"], "godzina"],
     [["lista.json", "--godzina", "13"], "podaj ją samą"],
+    [["--arena"], "podaj sytuację areny"],
+    [["--arena", "stop", "--godzina", "24"], "od 0 do 24"],
+    [["--arena", "stop", "--godzina=-1"], "od 0 do 24"],
+    [["--arena", "stop", "--rozmiar", "480"], "--rozmiar"],
   ])("refuses %j", (argv, why) => {
     expect(() => parsePodgladArgs(argv)).toThrow(why);
   });
+  it("orders strips of the arena, at 13 in a window wide enough for each unless told otherwise", () => {
+    expect(parsePodgladArgs(["--arena", "stop", "cios"]).order).toMatchObject({ plan: null, arena: { situations: ["stop", "cios"], params: "", hour: 13, size: [1056, 480] } });
+    expect(parsePodgladArgs(["--arena", "chod", "--godzina", "0", "--rozmiar", "320x640", "--parametry", "look=full"]).order.arena).toEqual({ situations: ["chod"], params: "look=full", hour: 0, size: [320, 640] });
+    expect(parsePodgladArgs(["mega"]).order.arena).toBeNull();
+  });
   it("closes without a frame", () => {
     expect(parsePodgladArgs(["--stop"]).stop).toBe(true);
+  });
+});
+
+describe("a strip of the arena", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it("plays the situation once, both cameras at each moment, and names the moments", async () => {
+    const asked: string[] = [];
+    const arena = {
+      open: async (name: string, { hour }: { hour: number }) => (asked.push(`${name} ${hour}`), [{ seconds: 0.5, act: "garda" }, { seconds: 2.835, act: "cios" }]),
+      aspect: () => 2 / 3,
+      shoot: (frame: number, view: string) => (asked.push(`${frame} ${view}`), `${view}${frame}`),
+    };
+    vi.stubGlobal("window", { __arena: arena });
+    let drawn: unknown;
+    // The page's part that draws needs a canvas: here it only hands over what it was given.
+    const windows: unknown[] = [];
+    const page = { setViewportSize: async (size: unknown) => void windows.push(size), evaluate: async (f: (a: unknown) => unknown, a: object | string) => (typeof a === "object" && "rows" in a ? ((drawn = a), `data:image/png;base64,${Buffer.from("png").toString("base64")}`) : f(a)) };
+    expect((await strip(page as never, "cios", 21, [1056, 480])).toString()).toBe("png");
+    expect(windows).toEqual([{ width: 320, height: 480 }]);
+    expect(asked).toEqual(["cios 21", "0 bok", "0 przod", "1 bok", "1 przod"]);
+    expect(drawn).toEqual({ rows: [["bok0", "bok1"], ["przod0", "przod1"]], captions: ["0,50 s  garda", "2,83 s  cios"], title: "arena: cios, godz. 21", names: ["z boku", "z przodu"] });
+    // No wider than the order's window: the page shows the situation smaller there.
+    await strip(page as never, "cios", 21, [300, 480]);
+    expect(windows.at(-1)).toEqual({ width: 300, height: 480 });
   });
 });

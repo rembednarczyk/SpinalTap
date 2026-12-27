@@ -1,14 +1,16 @@
 import type { AbstractMesh } from "../../babylon";
 import { WET_PROBE_STRENGTH } from "../../npr/toon-environment";
 import type { BabylonRenderer } from "../babylon-renderer";
+import { SLOW_IN_FLIGHT } from "../gpu-pacer";
 import type { Stage } from "../stage";
+import { furnitureInView } from "./furniture-in-view";
 
 /**
  * The parts of the city's picture the cost trial takes out one at a time (ADR-0079 E3b, `?koszt=`), and what `?koszt=karta`
- * does to the graphics card in their place: more pixels, a third frame in flight, a wait for each frame. In the order they go
- * out together: the ink hands the scene's multisampling to the pass behind it before the effects leave the chain.
+ * does to the graphics card in their place: a geometry buffer that stands still, only the furniture in view, two frames in
+ * flight in place of three, a wait for each frame. In the order they go out together: the ink hands the scene's multisampling to the pass behind it before the effects leave the chain.
  */
-export const CITY_PARTS = ["shadow", "ink", "outline", "post", "wet", "furniture", "far", "resolution", "double", "three", "read"] as const;
+export const CITY_PARTS = ["shadow", "ink", "outline", "post", "wet", "furniture", "far", "resolution", "still", "tiles", "two", "read"] as const;
 export type CityPart = (typeof CITY_PARTS)[number];
 
 export interface CityCostDeps {
@@ -43,9 +45,10 @@ export class CityCost {
       case "wet": return this.wet();
       case "furniture": return this.hidden(FURNITURE);
       case "far": return this.hidden(FAR);
-      case "resolution": return this.pixels(1 / 2);
-      case "double": return this.pixels(2);
-      case "three": return this.inFlight(3);
+      case "resolution": return this.pixels();
+      case "still": return this.still();
+      case "tiles": return furnitureInView(this.deps.stage.scene.meshes, this.deps.stage.scene.frustumPlanes);
+      case "two": return this.inFlight(SLOW_IN_FLIGHT);
       case "read": return this.read();
     }
   }
@@ -93,6 +96,18 @@ export class CityCost {
       lineArt.setContactShade(shade);
       buffer.refreshRate = every;
     };
+  }
+
+  /**
+   * The geometry buffer stands still, and the line art with the contact shade go on reading it. Against `ink` it tells the
+   * city drawn a second time from the passes that read it (ADR-0079 K1). The ink of a still camera stays, but for what moves.
+   */
+  private still(): () => void {
+    const buffer = this.deps.renderer.lineArt?.geometryBuffer.getGBuffer();
+    if (!buffer) return () => {};
+    const every = buffer.refreshRate;
+    buffer.refreshRate = Infinity;
+    return () => (buffer.refreshRate = every);
   }
 
   /** The figures' outlines, a second draw of each. */
@@ -146,15 +161,15 @@ export class CityCost {
     };
   }
 
-  /** `share` of the pixels. */
-  private pixels(share: number): () => void {
+  /** Half of the pixels. */
+  private pixels(): () => void {
     const { engine } = this.deps.stage;
     const level = engine.getHardwareScalingLevel();
     const scale = (to: number) => {
       engine.setHardwareScalingLevel(to);
       engine.resize();
     };
-    scale(level / Math.sqrt(share));
+    scale(level * Math.SQRT2);
     return () => scale(level);
   }
 

@@ -3,7 +3,7 @@ import type { Translate } from "@seki/ui";
 import type { CityCostParams } from "./boot-params";
 import { type CostSample, type LongFrame, meanWork } from "./city-cost-meter";
 import { type CostVariant, againstBase, baseSpread, cpuAtFirstPace, signed } from "./city-cost-run";
-import { verdictRows } from "./city-cost-verdict";
+import { savingRows, verdictRows } from "./city-cost-verdict";
 import { sameRefresh } from "./screen-period";
 
 /** One variant's window with what was drawn in it. */
@@ -22,9 +22,13 @@ export interface CostWindow extends CostSample {
 /** What the machine is; only on the screen and in the copied line. */
 export interface CostMachine {
   readonly run: CityCostParams["run"];
+  /** On Krakowskie Przedmieście in place of the Rynek (`,ulica`). */
+  readonly street: boolean;
   readonly quality: string;
   /** The page's size with the pixel ratio. */
   readonly screen: string;
+  /** Its name, main version and whether it is a WebView (`browserName`): each leaves the page another height. */
+  readonly browser: string;
   /** The graphics card's name as the browser gives it. */
   readonly card: string;
   readonly gpuTime: boolean;
@@ -163,12 +167,13 @@ export const costLine = (machine: CostMachine, windows: readonly CostWindow[], h
   const bases = windows.filter((w) => w.variant === "base");
   const told = { image: windows[0]?.image ?? "", period: shortestPeriod(windows), gpuTime: machine.gpuTime, bases };
   return [
-    t("cityCost.header", { run: t(`cityCost.run.${machine.run}`), quality: machine.quality, image: told.image, screen: machine.screen, period: periodText(told.period, t), card: machine.card, gpu: t(machine.gpuTime ? "cityCost.yes" : "cityCost.no") }),
+    t("cityCost.header", { run: `${t(`cityCost.run.${machine.run}`)}${machine.street ? `, ${partName("street", t)}` : ""}`, quality: machine.quality, image: told.image, screen: machine.screen, browser: machine.browser, period: periodText(told.period, t), card: machine.card, gpu: t(machine.gpuTime ? "cityCost.yes" : "cityCost.no") }),
     ...(bases.length > 0 ? [entry(bases, null, { ...told, bases: [] }, t)] : []),
     ...windows.flatMap((w, i) => (w.variant === "base" ? [] : [entry([w], against[i]!, told, t)])),
     ...workRows(windows, t),
     ...(bases.length > 1 ? [spreadRow(windows, t)] : []),
     ...hitchRows(hitches, t),
     ...verdictRows(windows, t),
+    ...savingRows(windows, t),
   ].join(" | ");
 };

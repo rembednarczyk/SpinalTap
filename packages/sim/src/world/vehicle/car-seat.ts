@@ -6,6 +6,7 @@ import { type CarState, forwardSpeed } from "./state";
 import { type CarActState, seatInWorld, startAct, stepAct } from "./car-act";
 import { exitSpot } from "./door-approach";
 import { floorOf, roomAt, wayOut } from "./beside-car";
+import { lockAttack } from "../takedown";
 import { PITCH_LIMIT } from "../../systems/player-control-system";
 import { leftCar, satDown } from "./break-in";
 
@@ -28,7 +29,8 @@ export type Car = Entity & { car: CarState };
 
 /**
  * The player in her seat: at the car, still, her body out of the way of the street. Sitting down
- * (`snap`) she is there at once; driving on, her last place stays her step's start
+ * (`snap`) she is there at once, facing as the car does: her last step's heading left as it was, by the
+ * door, she and her clip lay a quarter turn off for a frame (G-2119); driving on, her last place stays her step's start
  * (`interpolationSystem`), so she is drawn between the steps as the car is. Set to her new place
  * every step, she jumped from step to step while the car glided, and the camera behind her shook
  * (user's notes of 21.11).
@@ -36,7 +38,10 @@ export type Car = Entity & { car: CarState };
 export const placeSeat = (player: Entity, car: Car, snap = true): void => {
   player.seated = car.id;
   player.position = { x: car.position.x, y: car.position.y, z: car.position.z };
-  if (snap) player.prevPosition = { ...player.position };
+  if (snap) {
+    player.prevPosition = { ...player.position };
+    player.yaw = player.prevYaw = attitude(car.car.q).yaw;
+  }
   player.velocity = { x: 0, y: 0, z: 0 };
   player.fall = undefined;
 };
@@ -50,6 +55,8 @@ const stepOut = (ctx: SimContext, player: Entity, car: Car, at: V3): void => {
   ctx.session.carAct = null;
   delete player.seated;
   delete player.carPose;
+  // The button held in the car is no blow and no shot on her feet (G-1975).
+  lockAttack(ctx);
   footCamera(ctx, player);
   // A car she broke into: where she left it (ADR-0116 stage 8d2).
   leftCar(ctx, car);

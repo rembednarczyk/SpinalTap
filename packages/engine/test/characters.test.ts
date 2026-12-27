@@ -243,12 +243,14 @@ describe("run cycle", () => {
   };
 
   it("sprints with higher heels, pumping bent arms and a forward lean", () => {
-    const walk = sample(4.2);
+    const jog = sample(4.2);
     const run = sample(6.9);
-    expect(run.knee).toBeGreaterThan(walk.knee + 0.4);
+    expect(run.knee).toBeGreaterThan(jog.knee + 0.4);
     expect(run.elbow).toBeLessThan(-1.2);
-    expect(walk.elbow).toBeGreaterThan(-0.7);
-    expect(run.lean).toBeGreaterThan(walk.lean + 0.15);
+    expect(run.lean).toBeGreaterThan(jog.lean + 0.15);
+    // A jog's arms are bent as a run's (G-2104); a walk's hang.
+    expect(jog.elbow).toBeLessThan(-1.2);
+    expect(sample(1.4).elbow).toBeGreaterThan(-0.7);
   });
 });
 

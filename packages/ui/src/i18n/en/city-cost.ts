@@ -2,7 +2,7 @@ import type { Message } from "../message";
 
 /** English texts of the city's cost trial (ADR-0079 E3b, `?koszt=`). */
 export const enCityCost = {
-  "cityCost.header": "city cost {run}: {quality} {image}, screen {screen}, refresh {period}, card {card}, GPU time {gpu}, means without frames over 100 ms (p95 and the count with them); refreshes: % of frames that last 1/2/3+; skipped: by the pacer (CPU of refreshes without a picture, a frame)",
+  "cityCost.header": "city cost {run}: {quality} {image}, screen {screen}, browser {browser}, refresh {period}, card {card}, GPU time {gpu}, means without frames over 100 ms (p95 and the count with them); refreshes: % of frames that last 1/2/3+; skipped: by the pacer (CPU of refreshes without a picture, a frame)",
   "cityCost.run.city": "parts",
   "cityCost.run.card": "card",
   "cityCost.run.look": "look",
@@ -47,9 +47,11 @@ export const enCityCost = {
   "cityCost.part.far": "no far city",
   "cityCost.part.resolution": "half the pixels",
   "cityCost.part.simulation": "no simulation",
-  "cityCost.part.double": "twice the pixels",
+  "cityCost.part.still": "the geometry buffer standing still",
+  "cityCost.part.tiles": "only the furniture in view",
+  "cityCost.part.street": "Krakowskie Przedmieście",
   "cityCost.part.read": "a pixel read after the frame",
-  "cityCost.part.three": "3 frames in flight",
+  "cityCost.part.two": "2 frames in flight",
   "cityCost.part.first": "pacer asked first",
   "cityCost.part.even": "even 30 fps",
   "cityCost.part.ink-look": "look: ink",
@@ -62,8 +64,9 @@ export const enCityCost = {
   "cityCost.waiting": "{at} of {of}: {name}, waiting for the game",
   "cityCost.left": "left {time}",
   "cityCost.done": "Done: copy the result",
-  "cityCost.pacer.blocks": "The pacer blocks the frame by {gain} ms: it held the picture back {refused} times in 100 frames (3 frames in flight {three}, asked first {first}, noise {noise})",
-  "cityCost.pacer.free": "The pacer does not block the frame: it held the picture back {refused} times in 100 frames (3 frames in flight {three} ms, asked first {first} ms, noise {noise})",
+  "cityCost.pacer.blocks": "The pacer blocks the frame by {gain} ms: it held the picture back {refused} times in 100 frames (2 frames in flight {two}, asked first {first}, noise {noise})",
+  "cityCost.pacer.free": "The pacer does not block the frame: it held the picture back {refused} times in 100 frames (2 frames in flight {two} ms, asked first {first} ms, noise {noise})",
+  "cityCost.pacer.waits": "The pacer waits to be told of a finished frame: it held the picture back {refused} times in 100 frames, and whether a looser one would shorten the frame this measurement does not test (2 frames in flight {two} ms, asked first {first} ms, noise {noise})",
   "cityCost.pacer.idle": "refreshes without a picture take {idle} ms of the CPU a frame, {idleFirst} ms with it asked first",
   "cityCost.holds.nothing": "Nothing holds the frame: it lasts {mean} ms, one refresh of the screen ({period} ms).",
   "cityCost.holds.screen": "The screen holds the frame: the CPU takes {cpu} ms on average, the frame waits for a whole refresh (every {period} ms) and lasts {mean} ms; only the frames whose CPU work fits in {next} ms will get shorter.",
@@ -73,6 +76,9 @@ export const enCityCost = {
   "cityCost.holds.pacer": "Our pacer holds the frame: it lasts {mean} ms, and “{name}” takes {gain} ms off it.",
   "cityCost.holds.unknown": "The measurement does not tell what holds the frame: it lasts {mean} ms, {floor} would do for the CPU and the screen, the card takes {least} to {most} ms, and differences under {noise} ms are noise.",
   "cityCost.holds.refresh": "The measurement does not tell what holds the frame: the screen changed its refresh rate on the way, run it again.",
+  "cityCost.saves.ink": "The ink costs {ink} ms: the city drawn a second time into the geometry buffer {geometry}, the passes over the picture {passes} (noise {noise}).",
+  "cityCost.saves.tiles": "The furniture out of view costs {mean} ±{error} ms ({each}), {triangles}k triangles a frame: tiles of 64 m would save no more.",
+  "cityCost.saves.tilesHeld": "The furniture out of view costs {mean} ±{error} ms ({each}), {triangles}k triangles a frame. The screen or the processor held a window, so it may cost more.",
 } as const satisfies Readonly<Record<string, Message>>;
 
 export type CityCostKey = keyof typeof enCityCost;
