@@ -7,7 +7,6 @@ import type { CharacterRig } from "./characters";
 import { FACTION_COLORS } from "./faction-colors";
 import { GarmentAssets, isSkinnedGarment } from "./garment-assets";
 import { GarmentDresser } from "./garment-dress";
-import { skinnedGarmentsOf } from "./garment-wear";
 import { recolorSkin } from "./character-skin";
 import type { VariantHat } from "./model-dress";
 import { toonSourceOf } from "./model-library";
@@ -218,12 +217,6 @@ export class Loadouts {
   /** Garment add-ons on a character, and whether they hang on the imported model's bones. */
   attachments(rig: CharacterRig): { id: GarmentMeshId; onModel: boolean }[] {
     return this.dress.attachments(rig);
-  }
-
-  /** The character's look asks for a skinned garment (ADR-0086), which comes once it has its model. */
-  wantsSkinned(rig: CharacterRig): boolean {
-    const s = this.states.get(rig);
-    return s !== undefined && skinnedGarmentsOf(s.look).length > 0;
   }
 
   /** Model meshes recoloured by a garment tint right now. */

@@ -108,7 +108,7 @@ describe("the city under the neons", () => {
     const scene = new Scene(new NullEngine());
     const materials = new ToonMaterials(scene, NIGHT_RIG, null, NEONS);
     const city = new MapCity({ scene, materials, shadow: null, quality: "high", signAtlas: RawTexture.CreateRGBATexture(new Uint8Array(4), 1, 1, scene) });
-    city.pace = "whole";
+    city.stepped = true;
     return { city, neon: materials.neon };
   };
 
