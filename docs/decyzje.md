@@ -804,4 +804,6 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 
 **Kolejność ciężkich prac (użytkownik, 27.12):** „Tak, przesuń mokrą ulicę przed ciało Moriego”. Kolejka ciężkich miejsc: tułów z ustępującym ubraniem dla całej obsady, mokra ulica (ADR-0143 P1c, z brakami światła z P1d-2b), potem ciało Moriego (ADR-0132 E4). Powód: mokra ulica daje miastu więcej z wizji niż etap generatora, a Mori wchodzi do gry i tak dopiero w E7.
 
+**Ściany przed światłem na postaciach (użytkownik, 27.12):** „Tak, zacznij od ścian, światło na postaciach potem”. Po tułowiu w wolne ciężkie miejsce wchodzą ściany pełnej mocy w trzech porcjach (P3a-3: ubytki, wilgoć, stiuk i sieć; ściany nadbudów; zdobienia), a światło neonów na postaciach (P1d-2, porcja c, wyłączone domyślnie, najpierw arkusz z Seki) po nich. Ściany mają dobrze wyglądać bez plam farby.
+
 **Płaszcz próbny, zamknięcie (użytkownik, 27.12):** „Tak, zrób tę jedną wąską rundę płaszcza i zamknij”. Runda obejmuje szarą plamę na połach, obrys rękawów, szew z tyłu przy pasie i róg materiału w kucaniu; poły sztywniejsze od wzoru w szybkim zwrocie i równe fałdy zostają. Płaszcz zostaje w generatorze jako narzędzie i wejdzie do gry dopiero z gotowymi postaciami.
