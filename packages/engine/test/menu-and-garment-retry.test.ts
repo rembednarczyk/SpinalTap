@@ -10,7 +10,7 @@ import { ModelLibrary } from "../src/renderer/model-library";
 import { HumanoidRetarget } from "../src/renderer/model-rig";
 import { PreviewStage } from "../src/renderer/preview-stage";
 import { WeaponMounts } from "../src/renderer/weapon-mount";
-import { disposeModelScenes, modelScene, serveModels, skipSkinnedBounds } from "./game-models";
+import { disposeModelScenes, modelScene, serveModels } from "./game-models";
 import { weaponUrl } from "./weapon-files";
 
 /** The weapon in the menu's preview and the skinned garment, lost to the connection, come back by their files' clocks (G-2130). */
@@ -78,7 +78,6 @@ describe("the skinned garment (G-2130)", () => {
   const BARE: AppearanceDescriptor = { ...JACKET, garments: {} };
   /** Characters of one file dressed over their rigs, in the jacket, its file lost `fails` times. */
   const street = async (fails: number, people: number) => {
-    skipSkinnedBounds();
     serveModels();
     const disk = globalThis.fetch;
     let asked = 0;
