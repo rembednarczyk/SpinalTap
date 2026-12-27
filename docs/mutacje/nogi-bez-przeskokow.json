@@ -1743,8 +1743,8 @@
   {
    "nazwa": "postawa nie wchodzi od razu przy puszczonej gałce",
    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-   "tekst": "|| halts(s, speed) || !!s.cut?.steps)",
-   "zamiana": "|| !!s.cut?.steps)",
+   "tekst": "|| halts(s, speed) || (!!s.cut?.steps",
+   "zamiana": "|| (!!s.cut?.steps",
    "testy": [
     "packages/engine/test/gait-changes.test.ts"
    ]
@@ -1752,7 +1752,7 @@
   {
    "nazwa": "postawa nie idzie za krokami do stania",
    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-   "tekst": " || !!s.cut?.steps) &&",
+   "tekst": " || (!!s.cut?.steps && !s.cut.offAgain)) &&",
    "zamiana": ") &&",
    "testy": [
     "packages/engine/test/gait-changes.test.ts"
@@ -1842,7 +1842,7 @@
   {
    "nazwa": "ruszenie zaraz po puszczeniu gałki stawia postawę od razu",
    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-   "tekst": " && speed <= s.speed + 1e-3 &&",
+   "tekst": " && !goesOff(s, speed) &&",
    "zamiana": " &&",
    "testy": [
     "packages/engine/test/gait-changes.test.ts"
@@ -1851,8 +1851,8 @@
   {
    "nazwa": "wzrost prędkości, który kończy zatrzymanie, ×0,5",
    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-   "tekst": " && speed <= s.speed + 1e-3 &&",
-   "zamiana": " && speed <= s.speed + 0.5e-3 &&",
+   "tekst": "const OFF = 1e-3;",
+   "zamiana": "const OFF = 0.5e-3;",
    "testy": [
     "packages/engine/test/gait-changes.test.ts"
    ]
@@ -1860,8 +1860,17 @@
   {
    "nazwa": "wzrost prędkości, który kończy zatrzymanie, ×3",
    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-   "tekst": " && speed <= s.speed + 1e-3 &&",
-   "zamiana": " && speed <= s.speed + 3e-3 &&",
+   "tekst": "const OFF = 1e-3;",
+   "zamiana": "const OFF = 3e-3;",
+   "testy": [
+    "packages/engine/test/gait-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lekko wychylona gałka po puszczeniu znowu stawia postawę od razu",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "(!!s.cut?.steps && !s.cut.offAgain)",
+   "zamiana": "!!s.cut?.steps",
    "testy": [
     "packages/engine/test/gait-changes.test.ts"
    ]

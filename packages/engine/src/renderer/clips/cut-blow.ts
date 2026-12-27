@@ -126,6 +126,8 @@ export interface Cut {
   readonly through: boolean;
   /** The steps to a stand, or through into a blow; null for none. */
   steps: Steps | null;
+  /** She has gone faster since it began: its steps do not stop her any more, however slowly she goes on. */
+  offAgain: boolean;
   t: number;
   w: number;
   /** Where the joints were last shown. */
@@ -247,7 +249,7 @@ export const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
 };
 
 /** A cut of the pose the figure has now, that gives way in `fade` seconds, `until` at the latest (`stepCut`, by the caller): a death's (`death-clips.ts`). */
-export const cutHere = (rig: CharacterRig, fade: number, until: number): Cut => ({ pose: poseOf(rig), fade, until, blow: false, down: false, falls: false, quick: false, armsBy: Infinity, arms: false, through: false, struck: hipsAt(rig), off: null, steps: null, t: 0, w: 1, shown: jointsOf(rig) });
+export const cutHere = (rig: CharacterRig, fade: number, until: number): Cut => ({ pose: poseOf(rig), fade, until, blow: false, down: false, falls: false, quick: false, armsBy: Infinity, arms: false, through: false, struck: hipsAt(rig), off: null, steps: null, offAgain: false, t: 0, w: 1, shown: jointsOf(rig) });
 
 /** The figure goes over from the pose it was last shown in to what it does next, as from a cut blow: a man stopped dead from a run. */
 export const easeFromHere = (rig: CharacterRig): void => easeOver(rig, FADE);
@@ -255,10 +257,14 @@ export const easeFromHere = (rig: CharacterRig): void => easeOver(rig, FADE);
 /** Slowed down over some frames the last of it is less than a gait (a gamepad's stick let go): what a run goes on with, laid over that run, does not hold a stand back (G-2070). */
 const halts = (s: CutState, speed: number): boolean => speed < STANDS && !!s.cut?.off;
 
-/** The simulation has just stopped the figure on its feet, or it is in its steps still and not off again (the fight stance goes as slowly as it came, a knee jumped 20 to 44 cm): it comes to its stand in them, from the pose it was last shown in. Ask before `easeCuts`. */
+/** How much faster (m/s) than the frame before a figure is off again. */
+const OFF = 1e-3;
+const goesOff = (s: CutState, speed: number): boolean => speed > s.speed + OFF;
+
+/** The simulation has just stopped the figure on its feet, or it is in its steps still and not off again (the fight stance goes as slowly as it came then, a knee jumped 20 to 44 cm): it comes to its stand in them, from the pose it was last shown in. Ask before `easeCuts`. */
 export const stopsNow = (rig: CharacterRig, speed: number, feet: number, low: boolean): boolean => {
   const s = stateOf(rig);
-  return s.seen && speed < STANDS && speed <= s.speed + 1e-3 && (s.speed - speed > GAIT || halts(s, speed) || !!s.cut?.steps) && feet > 0.99 && !low && !rig.swing && rig.stagger <= 0;
+  return s.seen && speed < STANDS && !goesOff(s, speed) && (s.speed - speed > GAIT || halts(s, speed) || (!!s.cut?.steps && !s.cut.offAgain)) && feet > 0.99 && !low && !rig.swing && rig.stagger <= 0;
 };
 
 /** A change of speed (m/s) in a frame that is a stop, a start or another gait, not a slide coming to its end. */
@@ -304,6 +310,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
   const fade = swung || begun || edge ? FADE : s.asked;
   s.asked = null;
   const stopped = stopsNow(rig, speed, feet, low);
+  if (s.cut && goesOff(s, speed)) s.cut.offAgain = true;
   const gait = Math.abs(speed - s.speed) > GAIT;
   // Stopped or off in the middle of a weapon's swing the legs go over, and till it has landed its arms strike on (G-2071).
   const swings = edge && sw !== null && !!rig.melee && !rig.fists;
@@ -337,7 +344,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
       const runs = edge && speed >= STANDS && s.speed >= STANDS && !sw;
       const through = quick && !rig.fists && speed < STANDS && feet > 0.99 && !low ? throughTo(rig, sw) : null;
       const down = begun && speed < STANDS && feet > 0.99;
-      s.cut = { pose, fade: stops && !sw ? STOP_FADE : fade, blow: begun, through: through !== null, struck: null, down, falls: down && !!sw.own, quick: quick || strikes, armsBy: strikes ? Math.max(dt, SHORT_READY * (sw.windup - sw.elapsed)) : Infinity, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, t: 0, w: 1, shown: shown.slice() };
+      s.cut = { pose, fade: stops && !sw ? STOP_FADE : fade, blow: begun, through: through !== null, struck: null, down, falls: down && !!sw.own, quick: quick || strikes, armsBy: strikes ? Math.max(dt, SHORT_READY * (sw.windup - sw.elapsed)) : Infinity, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, offAgain: false, t: 0, w: 1, shown: shown.slice() };
       layShown(rig, s.nodes, s.own);
     }
   }
