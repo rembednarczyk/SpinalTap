@@ -395,6 +395,9 @@ describe("a floodlit monument among the neons", () => {
   it("takes the light of a sign by it, by a quarter of the screen's white at the most", () => {
     const more = (light: number, shade = false) => seenOf(wall({ paint: PLASTER, light, shade })) - seenOf(dusk(PLASTER, shade));
     expect(more(1)).toBeGreaterThan(more(0) + 0.05);
+    // Right by a sign the plaster would be 0.28 brighter without the limit.
+    expect(more(4)).toBeGreaterThan(more(1));
+    expect(more(4)).toBeLessThan(0.2);
     // So much more for a light that would have it `x` brighter: x / (1 + x / 0.25).
     const color: Rgb = [0.2, 0.2, 0.2];
     for (const [x, is] of [[0.05, 0.05 / 1.2], [0.25, 0.125], [1, 0.2], [100, 0.2494]] as const) expect(seenOf(monument(color, color.map((c) => c + x) as unknown as Rgb))).toBeCloseTo(0.2 + is, 3);
