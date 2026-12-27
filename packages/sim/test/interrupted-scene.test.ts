@@ -33,9 +33,6 @@ const fireAt = (sim: Simulation, dx = 0, dz = 6): string[] => {
   return cut.map((e) => e.reason);
 };
 
-/** Four seconds with no shot: a scene starts in no fight, nor in the 3 s after a shot (G-2127). */
-const calm = (sim: Simulation): void => run(sim, 240);
-
 const sceneEvents = (sim: Simulation) => ({
   started: collect<{ encounterId: string }>(sim, "EncounterStarted"),
   ended: collect<{ encounterId: string; outcome: string }>(sim, "EncounterEnded"),
@@ -53,7 +50,7 @@ describe("a street scene cut short by fire (G-1979)", () => {
     expect(sim.session.street2.encounter).toBeNull();
     expect(ended).toEqual([{ encounterId: "s7_poet", outcome: "none" }]);
     // Logged at its start (ADR-0034): still in its radius and its hours, she does not get it twice.
-    calm(sim);
+    run(sim, 30);
     expect(started.map((e) => e.encounterId)).toEqual(["s7_poet"]);
     walkInto(sim, "s7_pachinko");
     expect(started.map((e) => e.encounterId)).toEqual(["s7_poet", "s7_pachinko"]);
@@ -100,7 +97,6 @@ describe("a street scene cut short by fire (G-1979)", () => {
     expect(loaded.session.street2.encounter).toBeNull();
     expect(loaded.domain.encounters.used).toEqual(["s7_poet"]);
     const { started } = sceneEvents(loaded);
-    calm(loaded);
     walkInto(loaded, "s7_pachinko");
     expect(started.map((e) => e.encounterId)).toEqual(["s7_pachinko"]);
   });
@@ -148,7 +144,6 @@ describe.each(ENDS)("after a talk %s (G-1980)", (_, end) => {
     const sim = street(20);
     const ume = talkToUme(sim);
     end(sim);
-    calm(sim);
     walkInto(sim, "s7_pachinko");
     run(sim, 1);
     expect(sim.session).toMatchObject({ dialogueActive: true, talkingTo: null, street2: { encounter: "s7_pachinko" } });

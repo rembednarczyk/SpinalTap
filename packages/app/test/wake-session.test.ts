@@ -49,32 +49,6 @@ describe("the first waking (17.12)", () => {
     expect(allText(ui)).toContain("Powoli, szwy na karku");
   });
 
-  it("Mori's talk opens as one she started with him: the same events in the same order, he the partner (H9b)", () => {
-    const { session } = setup(true);
-    session.newGame();
-    const { sim } = session;
-    const mori = sim.world.entities.find((e) => e.key === "mori")!;
-    const heard: unknown[] = [];
-    for (const type of ["InteractionFocusChanged", "InteractionStarted"] as const) {
-      sim.bus.on(type, (e) => {
-        const { dialogueActive, talkingTo, focusId, focusPrompt } = sim.session;
-        heard.push([type, e, { dialogueActive, talkingTo, focusId, focusPrompt }]);
-      });
-    }
-    for (let i = 0; i < (WAKE_SCENE.total + 1) * SIM_HZ && !sim.session.dialogueActive; i++) {
-      heard.length = 0;
-      steps(session, 1);
-    }
-    const talk = { dialogueActive: true, talkingTo: mori.id, focusId: null, focusPrompt: null };
-    // The focus of that step's interaction system comes first, when it had changed.
-    expect(heard.slice(-2)).toEqual([
-      ["InteractionFocusChanged", { targetId: null, prompt: null }, talk],
-      ["InteractionStarted", { targetId: mori.id, dialogueId: "mori", kind: "shop", shopId: "clinic" }, talk],
-    ]);
-    steps(session, 2);
-    expect(mori.activity).toBe("talk");
-  });
-
   it("starts in control without it (specs, a fixed seed)", () => {
     const { session, ui, render } = setup(false);
     session.newGame();

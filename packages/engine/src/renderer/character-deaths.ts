@@ -1,7 +1,7 @@
 import { deathSink } from "./character-animation";
 import { type CharacterRig, animateRig, deathFinished, startDeath } from "./characters";
 import { slackHands } from "./finger-pose";
-import { deathPosed, poseDeathFromClip } from "./clips/death-clips";
+import { deathPosed, dieFromHere, poseDeathFromClip } from "./clips/death-clips";
 import { endKnockdown, poseKnockdown } from "./clips/knockdown-clips";
 
 /**
@@ -55,6 +55,7 @@ export class CharacterDeaths {
   }
 
   fall(rig: CharacterRig): void {
+    dieFromHere(rig);
     startDeath(rig);
     this.dying.push(rig);
   }
@@ -68,6 +69,7 @@ export class CharacterDeaths {
   /** Dead and kept in its view (ADR-0119 E0): it falls, or lies on its ragdoll when `ragdoll`, then holds the pose. */
   keep(rig: CharacterRig, ragdoll: boolean): void {
     if (ragdoll) this.onRagdoll(rig);
+    dieFromHere(rig);
     startDeath(rig);
     this.kept.set(rig, false);
   }
@@ -141,7 +143,7 @@ export class CharacterDeaths {
     animateRig(rig, 0, dt);
     // Killed while knocked down (ADR-0125 etap 3b): it lies on from the knockdown's pose, the death clip only straightens the root.
     poseKnockdown(rig);
-    poseDeathFromClip(rig);
+    poseDeathFromClip(rig, dt);
     slackHands(rig, slackOf(rig.dying ?? 0));
     return false;
   }

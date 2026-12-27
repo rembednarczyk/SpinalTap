@@ -8,7 +8,6 @@ import { inCreationOrder } from "../world/ordering";
 import { grantXp, noteFight } from "../world/progression-ops";
 import { disturb, isContractTarget, noteTally, offend } from "../world/street";
 import { contractTargetKey } from "../world/neutralize";
-import { sceneKeyOf } from "../world/street-scenes";
 import { perksOf } from "./perk-system";
 
 /** A body is noticed this far (ADR-0029). */
@@ -158,11 +157,10 @@ export const deathSystem: System = {
         }
         continue;
       }
-      const key = e.key ?? sceneKeyOf(ctx, e);
-      if (key) {
-        raiseFlag(ctx, deadFlag(key));
+      if (e.key) {
+        raiseFlag(ctx, deadFlag(e.key));
         // Held down and now dead (killed, hidden away): `dead:` alone stands for it, one neutralization.
-        lowerFlag(ctx, downFlag(key));
+        lowerFlag(ctx, downFlag(e.key));
       }
       const byPlayer = playerId !== undefined && e.lastHitBy === playerId;
       // A character's body stays (ADR-0119), and so one knocked out first (ADR-0065); one stowed
