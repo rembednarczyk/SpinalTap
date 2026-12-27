@@ -32,6 +32,8 @@ const UPPERS = new Map<LegClip, BodyClip>([
 
 /** An arm with a walking stick swings so much of the clip's way: any further and the stick hung over the ground. */
 const LEANT = 0.4;
+/** ... and the other arm of one who leans on a stick so much: all of it threw the hand as high as the waist, far ahead of a bent back. */
+const LEANT_FREE = 0.7;
 /** How fast the torso and the arms go over into the clips, out of them and from the walk to the run (per second): the speed is there within a frame. */
 const EASE = 4;
 /** ... and the chest, slower: with the lean of the body itself and a stand's on top, the head went on by 1 cm more in a frame. */
@@ -118,5 +120,5 @@ export const poseUpper = (rig: CharacterRig, speed: number, moving: number, dt: 
   Quaternion.SlerpToRef(Quaternion.Identity(), lean.multiply(torso.chest), smooth(s.chest), chest.rotationQuaternion!);
   if (w <= 0 || f.share <= 0 || rig.dying !== null) return;
   const out = upper.out.walk + (upper.out.run - upper.out.walk) * s.run;
-  for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, side === 1 && upper.cane ? w * LEANT : w);
+  for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, upper.cane ? w * (side === 1 ? LEANT : LEANT_FREE) : w);
 };
