@@ -6,7 +6,7 @@ import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
 import { PANES_GLSL, PANES_KEPT_GLSL, PANES_MAIN_GLSL, PANES_PAINT_GLSL, PANES_UP_GLSL } from "./toon-panes";
 import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
 import { MOON_SHADOW_GLSL } from "./toon-moon-shadow";
-import { NEON_AIR_GLSL, NEON_MIST_GLSL, NEON_STREET_GLSL, NEON_STREET_LAMP_GLSL } from "./neon-air";
+import { NEON_AIR_GLSL, NEON_GLINT_GLSL, NEON_MIST_GLSL, NEON_STREET_GLSL, NEON_STREET_LAMP_GLSL } from "./neon-air";
 import { NEON_GLSL, NEON_MAIN_GLSL, NEON_PAINT_GLSL } from "./neon-look";
 import { SURFACE_GLSL } from "./toon-surface";
 import { WALL_COAT_GLSL, WALL_HAZE_GLSL, WALL_PAINT, WALL_PAINT_GLSL, WALL_SHADE_GLSL, WALL_SUN_GLSL } from "./wall-paint";
@@ -368,7 +368,7 @@ ${PANES_UP_GLSL}#else
     }
   }
 
-#ifdef ENV_REFLECT
+${NEON_GLINT_GLSL}#ifdef ENV_REFLECT
   // Wet ground mirrors the probe in a few flat steps (cel paint), strongest in the puddles and
   // at grazing angles; walls and dry dressing stay matte.
   float wetK = min(g, 1.0);

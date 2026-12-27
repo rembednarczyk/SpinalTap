@@ -1,4 +1,5 @@
 import { Constants, RawTexture3D, type Scene, type ShaderMaterial } from "../babylon";
+import { FILM } from "./film-curve";
 import { NEON_FIELD, NeonField, type NeonSolid } from "./neon-field";
 import { NEON_AIR, NEON_AIR_LOOK, NEON_AIR_SAMPLER } from "./neon-air";
 import { NEON, NEON_SAMPLER } from "./neon-look";
@@ -13,6 +14,12 @@ interface Card {
   readonly UNPACK_IMAGE_HEIGHT: number;
   pixelStorei(name: number, value: number): void;
   texSubImage3D(target: number, level: number, x: number, y: number, z: number, width: number, height: number, depth: number, format: number, type: number, data: Uint8Array, offset: number): void;
+}
+
+interface Rgb {
+  readonly r: number;
+  readonly g: number;
+  readonly b: number;
 }
 
 /** Seconds the street's height under the mist takes to follow the eye over a step or down a slope. */
@@ -64,6 +71,19 @@ export class ToonNeon {
   /** A building came or went over a box. */
   touch(b: { readonly minX: number; readonly minZ: number; readonly maxX: number; readonly maxZ: number }): void {
     this.field?.touch(b.minX, b.minZ, b.maxX, b.maxZ);
+  }
+
+  /** The colour (the screen's) steam takes at a place from the light round it: by day and where no light is known its own `tint`. */
+  steamAt(x: number, y: number, z: number, tint: Rgb): Rgb {
+    const l = this.field?.lightAt(x, y, z);
+    const share = this.air.z;
+    if (!l || share <= 0) return tint;
+    const S = NEON_AIR_LOOK.steam;
+    const c = (i: 0 | 1 | 2): number => {
+      const own = (parseInt(S.own.slice(1 + 2 * i, 3 + 2 * i), 16) / 255) ** FILM.gamma;
+      return Math.min(1, ((l[i] / (1 + S.held * l[3])) * S.light + own * S.least) / S.over) ** (1 / FILM.gamma);
+    };
+    return { r: tint.r + (c(0) - tint.r) * share, g: tint.g + (c(1) - tint.g) * share, b: tint.b + (c(2) - tint.b) * share };
   }
 
   /** Blocks of the light still to be written: the player does not wait for them. */

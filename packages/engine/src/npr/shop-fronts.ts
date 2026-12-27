@@ -14,7 +14,7 @@ const LIGHTS = [
 
 export const SHOP_ROLL = {
   /** A roll: the seed's bin and the front's number times these, more by this, in so many parts; the light's so that the story's fronts by the clinic come out as the vision has them. */
-  light: [95, 2, 40, 103],
+  light: [40, 2, 32, 107],
   shutter: [2, 37, 14, 101],
   /** Shutters from this roll on. */
   shut: 0.8,
@@ -28,7 +28,7 @@ export const SHOP_LIGHT = LIGHTS.map(([from, c]) => (from > 0 ? `h > ${f(from)} 
 const rolled = ([a, b, k, parts]: readonly [number, number, number, number]): string => `mod(floor(seed * 256.0) * ${f(a)} + c * ${f(b)} + ${f(k)}, ${f(parts)}) / ${f(parts)}`;
 
 export const SHOP_ROLL_GLSL = /* glsl */ `
-/** The roll for the light of the front `c` of a wall, and the one for its shutter. */
+/** The roll for the light of the front c of a wall, and the one for its shutter. */
 float shopLit(float c, float seed) {
 #ifdef NEON
   return ${rolled(SHOP_ROLL.light)};
