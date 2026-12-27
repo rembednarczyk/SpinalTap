@@ -43,17 +43,6 @@ describe("the clock of the files that failed (G-1940)", () => {
     expect(retries.failed(A)).toBe(FILE_RETRY_S);
   });
 
-  it("a file is lost from its failure till it comes, its next try under way too (G-2132)", () => {
-    const retries = new FileRetries();
-    expect(retries.lost(A)).toBe(false);
-    retries.failed(A);
-    expect([retries.lost(A), retries.lost(B)]).toEqual([true, false]);
-    retries.update(FILE_RETRY_S);
-    expect([retries.waits(A), retries.lost(A)]).toEqual([false, true]);
-    retries.loaded(A);
-    expect(retries.lost(A)).toBe(false);
-  });
-
   it("forgets a failure nobody asked about for a minute after its wait, not sooner", () => {
     for (const [quiet, wait] of [[FILE_RETRY_MAX_S - 1, 2 * FILE_RETRY_S], [FILE_RETRY_MAX_S, FILE_RETRY_S]] as const) {
       const retries = new FileRetries();

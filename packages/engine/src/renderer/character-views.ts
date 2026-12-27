@@ -113,8 +113,6 @@ export interface CharacterViewsDeps {
 export interface ModelLoading {
   /** Starts loading the models of the characters in the scene, the heroine's and every weapon: one promise per file. */
   start(): Promise<unknown>[];
-  /** Asks whether a skinned garment (ADR-0086) of the characters in the scene now is still on its first way (G-2132). */
-  clothes(): () => boolean;
   /** Loads the background roles' models the start did not, one file at a time, while `live` says so. */
   rest(live?: () => boolean): Promise<void>;
   /** Model files in memory now, weapons' too; a file nobody wears goes after a while (ADR-0076 stage 4b). */
@@ -480,10 +478,6 @@ export class CharacterViews implements FxActors {
   get modelLoading(): ModelLoading {
     return {
       start: () => [...this.models.preload([...this.views.values()].map((v) => v.model)), ...this.kit.preload()],
-      clothes: () => {
-        const rigs = [...this.views.values()].map((v) => v.rig);
-        return () => rigs.some((rig) => this.models.garmentComing(rig));
-      },
       rest: (live) => this.models.prefetch(live),
       loaded: () => this.models.loadedFiles(),
       meshes: () => this.library.templateMeshes(),
