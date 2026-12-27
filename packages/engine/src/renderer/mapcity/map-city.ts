@@ -120,6 +120,7 @@ export class MapCity {
     this.lod = MAP_LOD[deps.quality];
     this.queue = new CellQueue({ cells: this.cells, builder: this.builder, names: this.names, now: deps.now ?? (() => performance.now()) });
     deps.materials.neon.solids = (...box) => this.entries.solidsIn(...box);
+    deps.materials.neon.heightAt = (x, z) => this.entries.heightAt(x, z);
     const terrain = deps.materials.get("mapTerrain");
     // Terrain gives way in depth to the surfaces laid on it, at any distance.
     terrain.zOffset = 2;
@@ -357,6 +358,7 @@ export class MapCity {
   /** Night 0 .. day 1 (ADR-0017): lit windows and shop fronts follow, the neon dims. */
   setDaylight(daylight: number): void {
     this.look.setDaylight(daylight);
+    this.deps.materials.neon.night = 1 - Math.max(0, Math.min(1, daylight));
     this.furniture.setDaylight(daylight);
   }
 

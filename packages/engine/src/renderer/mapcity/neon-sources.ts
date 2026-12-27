@@ -1,8 +1,9 @@
 import { DISTRICT_PALETTES } from "../../npr/district-palette";
 import { DUSK_LOOK } from "../../npr/dusk-look";
 import type { NeonSource } from "../../npr/neon-field";
+import { shopLight, shopWide } from "../../npr/shop-fronts";
 import type { MeshSink } from "../mesh-sink";
-import { type FacadeFrame, hiddenWall } from "./facade-frame";
+import { type FacadeFrame, hiddenWall, seedBin } from "./facade-frame";
 import { ROD_SEED } from "./neon-curtain";
 import { LAMP_SEED, LANTERN_SEED, MAP_SIGN_KIND, NEAR_ONLY } from "./sign-plan";
 
@@ -28,8 +29,8 @@ export const NEON_POWER = {
   /** A curtain's rod: the vision has every third at 0.55. */
   rod: { power: 0.183, reach: 6 },
   lantern: { power: 0.1, reach: 3.8 },
-  /** A shop front throws its light over the street: one every so many metres of it. */
-  shop: { every: 4, power: 0.25, reach: 8, out: 0.5, light: [0.84, 0.72, 0.5] },
+  /** A shop front throws its light over the street: one every so many metres of it, this strong for a whole one, so far off the wall, which has the front's light of its own (`shopSpill`), and so high. */
+  shop: { every: 3, power: 2.2, reach: 8, out: 1.3, up: 1.3 },
   /** A street lamp. */
   lamp: { power: 0.9, reach: 14 },
 } as const;
@@ -138,7 +139,7 @@ export const signSources = (sink: MeshSink, neon: readonly [string, string] | nu
 const ofHeap = ({ area, x, y, z, n, color, what }: Heap): NeonSource[] => {
   const at = { x: x / area, y: y / area, z: z / area, color: linear(color) };
   if (what === "lantern") return [{ ...at, power: P.lantern.power, reach: P.lantern.reach }];
-  if (what === "rod") return [{ ...at, power: P.rod.power, reach: P.rod.reach }];
+  if (what === "rod") return [{ ...at, power: P.rod.power, reach: P.rod.reach, by: "rod" }];
   const len = Math.hypot(...n) || 1;
   const out: Colour = [n[0] / len, n[1] / len, n[2] / len];
   const S = P.sign;
@@ -147,16 +148,23 @@ const ofHeap = ({ area, x, y, z, n, color, what }: Heap): NeonSource[] => {
   return what === "holo" ? [board] : [board, { ...board, power: power * P.close.gain, reach: P.close.reach }];
 };
 
-/** The light of the shop fronts over the street before them: the mean of their colours, which the shader alone draws (`SHOP_LIGHT`). */
+/** The light of the shop fronts over the street before them, each in the front's own colour; none from a shutter. A cyan one is a venue's and tells there as its neon does. */
 export const shopSources = (frames: readonly FacadeFrame[]): NeonSource[] => {
   const S = P.shop;
   return frames.flatMap((f) => (!f.style.shopfront || f.b.lifted ? [] : f.walls.flatMap((w) => {
     if (w.bay <= 0 || w.length < 3 || hiddenWall(f, w)) return [];
-    const count = Math.max(1, Math.round(w.length / S.every));
-    return Array.from({ length: count }, (_, i): NeonSource => {
-      const t = (i + 0.5) / count;
-      return { x: w.a.x + (w.b.x - w.a.x) * t + w.nx * S.out, y: f.b.base + f.ground * 0.5, z: w.a.z + (w.b.z - w.a.z) * t + w.nz * S.out, color: S.light, power: S.power, reach: S.reach, n: [w.nx, 0, w.nz] };
-    });
+    const seed = seedBin(f.style.seed);
+    const wide = w.bay * shopWide(seed);
+    return Array.from({ length: Math.ceil(w.length / wide - 0.01) }, (_, c): NeonSource[] => {
+      const light = shopLight(seed, c);
+      if (!light) return [];
+      const [from, to] = [c * wide, Math.min((c + 1) * wide, w.length)];
+      const count = Math.max(1, Math.round((to - from) / S.every));
+      return Array.from({ length: count }, (_, i) => {
+        const t = (from + ((to - from) * (i + 0.5)) / count) / w.length;
+        return { x: w.a.x + (w.b.x - w.a.x) * t + w.nx * S.out, y: f.b.base + S.up, z: w.a.z + (w.b.z - w.a.z) * t + w.nz * S.out, color: linear(light), power: (S.power * (to - from)) / count / S.every, reach: S.reach, n: [w.nx, 0, w.nz] as const, ...(light[2] > light[1] && light[1] > light[0] ? { by: "venue" as const } : { by: "shop" as const }) };
+      });
+    }).flat();
   })));
 };
 
@@ -175,14 +183,14 @@ export const propSources = (view: { readonly kind: string; readonly size?: { rea
   return Array.from({ length: nu * nv }, (_, i): NeonSource[] => {
     const along = (((i % nu) + 0.5) / nu - 0.5) * wide;
     const up = ((Math.floor(i / nu) + 0.5) / nv - 0.5) * view.size!.y;
-    const board: NeonSource = { x: at.x + n[0] * S.out - n[2] * along, y: y + up, z: at.z + n[2] * S.out + n[0] * along, color: linear(color), power, reach: P.own.reach, n };
+    const board: NeonSource = { x: at.x + n[0] * S.out - n[2] * along, y: y + up, z: at.z + n[2] * S.out + n[0] * along, color: linear(color), power, reach: P.own.reach, n, by: "own" };
     return [board, { ...board, power: power * P.close.own, reach: P.close.reach }];
   }).flat();
 };
 
 /** The street lamps, from the list the wet street mirrors. */
 export const lampSources = (lamps: readonly { readonly x: number; readonly y: number; readonly z: number; readonly color: Colour }[]): NeonSource[] =>
-  lamps.map(({ x, y, z, color }) => ({ x, y, z, color: linear(color), power: P.lamp.power, reach: P.lamp.reach }));
+  lamps.map(({ x, y, z, color }) => ({ x, y, z, color: linear(color), power: P.lamp.power, reach: P.lamp.reach, by: "lamp" }));
 
 /** The two neons of a place's district; the tubes keep their own colour without the dusk. */
 export const neonOf = (district: keyof typeof DISTRICT_PALETTES | null): readonly [string, string] => DISTRICT_PALETTES[district ?? "shinsekai-7"].neon;

@@ -23,7 +23,6 @@ import { FaceRig } from "./face";
 import { ModelBytes } from "./model-bytes";
 import { mayHaveHoles } from "./model-holes";
 import { readOrToday, reportTextures } from "./model-ktx2";
-import { ModelRetries } from "./model-retry";
 import { armBoneOf, isFootBone, isHeadBone } from "./model-rig";
 import { wearShorts } from "./model-shorts";
 import type { VariantDress } from "./model-variant";
@@ -337,8 +336,6 @@ export class ModelLibrary {
   private readonly containers = new Map<string, Promise<Loaded>>();
   /** Files whose container is ready (ADR-0076 stage 4a: the background fetch skips these). */
   private readonly ready = new Map<string, Loaded>();
-  /** When to ask again for the files that failed (G-1940). */
-  readonly retries = new ModelRetries();
 
   constructor(
     private readonly scene: Scene,
@@ -480,7 +477,6 @@ export class ModelLibrary {
         reportTextures(spec.url, container.textures);
         const loaded = { container, springs, sheets, expressions, soles: readSoles(container.meshes, isFootBone), armsOut: readArmsOut(container.meshes, { armBoneOf, isHeadBone }) };
         this.ready.set(spec.url, loaded);
-        this.retries.loaded(spec.url);
         return loaded;
       })();
       this.containers.set(spec.url, pending);
@@ -488,7 +484,6 @@ export class ModelLibrary {
       const failed = pending;
       failed.catch(() => {
         if (this.containers.get(spec.url) === failed) this.containers.delete(spec.url);
-        this.retries.failed(spec.url);
       });
     }
     return pending;
