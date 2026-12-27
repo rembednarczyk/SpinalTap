@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { besideSpeed } from "../src/world/police-beside";
+import { besideSpeed, takenBeside } from "../src/world/police-beside";
 import { type Obstacle, lookAhead, lookOn, offWay, poseOn } from "../src/world/police-driver";
 import type { LanePath } from "../src/world/police-lanes";
 import { carOn, corner } from "./police-corner-scene";
+import { driveWay, vehicleOn } from "./police-way-scene";
 
 /*
  * A unit on a call keeps to its line past what stands beside it (G-1803): its look-ahead does not cut the lane's corners into the
@@ -65,10 +66,34 @@ describe("what stands beside its way, its car off its line (G-1803)", () => {
     expect(most(0.7, beside(1.2, 3))).toBe(2);
   });
 
+  it("is read the way it stops in and 6 m past its nose", () => {
+    const at = (from: number): number => besideSpeed(carOn(path, 10, 1, 0.7), path, 10, 0, [beside(1.2, from)]);
+    expect(at(9)).toBeLessThan(Infinity);
+    expect(at(9.6)).toBe(Infinity);
+  });
+
   it("one driving is read a second on, not further; a body is not its matter", () => {
     const crossing = (vx: number): Obstacle => beside(1.6 + 3, 4, { vx: -vx });
     expect(most(0, crossing(3.6))).toBeLessThan(Infinity);
     expect(most(0, crossing(3.1))).toBe(Infinity);
     expect(most(0.7, { ...beside(1.2, 3), yaw: undefined })).toBe(Infinity);
+  });
+});
+
+describe("a corner with one waiting in the lane beside (G-1803)", () => {
+  it("one 1.5 to 5 m off its way there, as far on as it is asked for, takes the lane; a body does not", () => {
+    const path = corner(5);
+    const at = (off: number, on: number, yaw: number | undefined = 0): boolean => takenBeside(path, 10, 20, [{ x: off, z: 10 + on, vx: 0, vz: 0, w: 0.9, l: 2.2, yaw }]);
+    expect([1.4, 1.6, 4.9, 5.1].map((off) => at(off, 10))).toEqual([false, true, true, false]);
+    expect(at(-3, 10)).toBe(true);
+    expect([-1.5, -0.5, 20.5, 21.5].map((on) => at(3, on))).toEqual([false, true, true, false]);
+    expect(takenBeside(path, 10, 20, [{ x: 3, z: 20, vx: 0, vz: 0, w: 0.3, l: 0.3 }])).toBe(false);
+  });
+
+  // Before, it ran up to 4 m wide of Grafa's corner at S 232 into it.
+  it.each([[46, 3], [50, 3.6]] as const)("round Grafa's corner it keeps clear of a car %i m on, %d m right of its way", (at, lat) => {
+    const run = driveWay(190, (sim) => void vehicleOn(sim, 190, { at, lat }), 80, 14);
+    expect(run.hits).toBe(0);
+    expect(run.passed).toBeGreaterThan(0);
   });
 });

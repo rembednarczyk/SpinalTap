@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { Entity, Simulation } from "../src";
-import { comeOn } from "../src/systems/police-unit-body";
+import { comeOn, stepBody } from "../src/systems/police-unit-body";
+import type { SimContext } from "../src/world/context";
 import { PARKED_INPUT, type PoliceUnit } from "../src/world/police-unit";
 import { crewSeats } from "../src/world/police-seats";
 import { poseOn } from "../src/world/police-driver";
 import { ctxOf } from "./police-crew-scene";
-import { HALF_L, SEDAN, morningOnGrafa, vehicleOn, way } from "./police-way-scene";
+import { HALF_L, HALF_W, SEDAN, morningOnGrafa, vehicleOn, way } from "./police-way-scene";
 
 /*
  * A unit's car comes on the board only where the traffic leaves it room (G-1803): called in on a lane it came on in one of the traffic's
@@ -18,12 +19,12 @@ const PATH = way(S0);
 /** Bumper to bumper `gap` m from its place to the sedan's middle: ahead of it, or behind with `behind`. */
 const ahead = (gap: number): number => AT + HALF_L + SEDAN.l + gap;
 
-const comesOn = (put: (sim: Simulation) => void, speed: number): number | null => {
+const comesOn = (put: (sim: Simulation) => void, speed: number, on = (ctx: SimContext, u: PoliceUnit): void => comeOn(ctx, u, speed)): number | null => {
   const sim = morningOnGrafa();
   sim.step();
   put(sim);
   const u: PoliceUnit = { unit: 0, id: 3978000, call: { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, stage: "respond", path: PATH, along: AT, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [] };
-  comeOn(ctxOf(sim), u, speed);
+  on(ctxOf(sim), u);
   const e = sim.world.with("car").entities.find((c) => c.id === u.id);
   if (!e) return null;
   const p = poseOn(PATH, AT);
@@ -36,6 +37,22 @@ describe("a unit's car comes on the board clear of the traffic (G-1803)", () => 
     expect(comesOn(() => {}, 14)).toBeCloseTo(14, 6);
     expect(comesOn((sim) => void vehicleOn(sim, S0, { at: AT + 2 }), 14)).toBeNull();
     expect(comesOn((sim) => void vehicleOn(sim, S0, { at: ahead(-0.2) }), 14)).toBeNull();
+  });
+
+  it("nor with one 0.3 m beside its tail; 0.6 m beside it, it does", () => {
+    const beside = (room: number): number | null => comesOn((sim) => void vehicleOn(sim, S0, { at: AT - 3, lat: HALF_W + SEDAN.w + room }), 0);
+    expect(beside(0.3)).toBeNull();
+    expect(beside(0.6)).toBe(0);
+  });
+
+  it("near her out of her sight it comes on so too, one with no body yet", () => {
+    const steps = (put: (sim: Simulation) => void): boolean => comesOn(put, 14, (ctx, u) => {
+      const here = poseOn(PATH, AT);
+      const player = { position: { x: here.x - here.tx * 200, y: 0, z: here.z - here.tz * 200 }, yaw: Math.atan2(-here.tx, -here.tz) } as Entity;
+      stepBody(ctx, player, u, here, 14, 1 / 60);
+    }) !== null;
+    expect(steps(() => {})).toBe(true);
+    expect(steps((sim) => void vehicleOn(sim, S0, { at: AT + 2 }))).toBe(false);
   });
 
   it("behind one at the speed it can stop at, `STOP_GAP` short of it", () => {

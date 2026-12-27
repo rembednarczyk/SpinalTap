@@ -1,5 +1,5 @@
 import { bodySpec } from "@seki/core";
-import { BRAKE, LOOK_ON, type Obstacle, PASS_SPEED, STOP_GAP, meets, offWay } from "./police-driver";
+import { BRAKE, LOOK_ON, type Obstacle, PASS_SPEED, STOP_GAP, meets, offWay, poseOn } from "./police-driver";
 import type { LanePath } from "./police-lanes";
 import { offIts } from "./police-round";
 import { type CarState, forwardSpeed } from "./vehicle/state";
@@ -37,3 +37,19 @@ export const besideSpeed = (car: CarState, path: LanePath, along: number, aside:
   }
   return gap === Infinity ? Infinity : Math.max(PASS_SPEED, Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
 };
+
+/** A vehicle this far off the way (m) is in the lane beside it: nearer it is on its own, farther two lanes off. */
+const LANE_BESIDE = { from: 1.5, to: 5 } as const;
+
+/** Is one of the vehicles in the lane beside the way, within `ahead` m on along it? There it takes no corner wide into that lane (G-1803). */
+export const takenBeside = (path: LanePath, along: number, ahead: number, obstacles: readonly Obstacle[]): boolean =>
+  obstacles.some((o) => {
+    if (o.yaw === undefined) return false;
+    for (let d = 0; d <= ahead; d += 2) {
+      const p = poseOn(path, along + d);
+      const [dx, dz] = [o.x - p.x, o.z - p.z];
+      const off = Math.abs(dx * p.tz - dz * p.tx);
+      if (Math.abs(dx * p.tx + dz * p.tz) <= 1 && off > LANE_BESIDE.from && off < LANE_BESIDE.to) return true;
+    }
+    return false;
+  });

@@ -6,7 +6,8 @@
     "packages/sim/test/police-comes-on.test.ts",
     "packages/sim/test/traffic-parked-bend.test.ts",
     "packages/sim/test/traffic-parked-bend-street.test.ts",
-    "packages/sim/test/police-stood.test.ts"
+    "packages/sim/test/police-stood.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
   ],
   "mutacje": [
     {
@@ -294,6 +295,76 @@
       "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "t, { points: mine, step: WAY_STEP })",
       "zamiana": "t)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "KEEPS_ON 10",
+      "plik": "packages/sim/src/world/police-one-way.ts",
+      "tekst": "export const KEEPS_ON = 20;",
+      "zamiana": "export const KEEPS_ON = 10;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "KEEPS_ON 60",
+      "plik": "packages/sim/src/world/police-one-way.ts",
+      "tekst": "export const KEEPS_ON = 20;",
+      "zamiana": "export const KEEPS_ON = 60;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LANE_BESIDE { from: 0.75, to: 5 }",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "{ from: 1.5, to: 5 }",
+      "zamiana": "{ from: 0.75, to: 5 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LANE_BESIDE { from: 4.5, to: 5 }",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "{ from: 1.5, to: 5 }",
+      "zamiana": "{ from: 4.5, to: 5 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LANE_BESIDE { from: 1.5, to: 2.5 }",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "{ from: 1.5, to: 5 }",
+      "zamiana": "{ from: 1.5, to: 2.5 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LANE_BESIDE { from: 1.5, to: 15 }",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "{ from: 1.5, to: 5 }",
+      "zamiana": "{ from: 1.5, to: 15 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pas obok niepodpięty",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": " || takenBeside(u.path, u.along, KEEPS_ON, near)",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pas trzymany niepodpięty",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "call && (keepsLine",
+      "zamiana": "false && (keepsLine",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "koniec drogi bez przedłużenia",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const past = call ? Math.max(0, along + look - path.length) : 0;",
+      "zamiana": "const past = 0;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "obie strony ulicy",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "const call = !hunt && ",
+      "zamiana": "const call = ",
       "oczekiwanie": "pada"
     }
   ]

@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { lookOn, pursue } from "../src/world/police-driver";
+import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { lanePath } from "../src/world/police-lanes";
+import { keepsLine, oneWayBeside } from "../src/world/police-one-way";
 import { carOn, corner } from "./police-corner-scene";
 import { driveWay, onStreet } from "./police-way-scene";
 
@@ -11,7 +14,7 @@ import { driveWay, onStreet } from "./police-way-scene";
 
 const PATH = corner(4);
 /** The speed `pursue` aims at, read off its throttle (0.5 per m/s) of a car at `v` just under it. */
-const goalAt = (s: number, v: number, yaw = 0, path = PATH): number => v + 2 * pursue(carOn(path, s, v, 0, yaw), path, s, 14, Infinity).throttle;
+const goalAt = (s: number, v: number, yaw = 0, path = PATH, side = 0): number => v + 2 * pursue(carOn(path, s, v, side, yaw), path, s, 14, Infinity, 0, undefined, true).throttle;
 
 describe("a unit on a call in a sharp corner (G-2137)", () => {
   it("turns into it at the speed its car turns at with 0.7 of its stick, there already as it comes to it", () => {
@@ -21,7 +24,7 @@ describe("a unit on a call in a sharp corner (G-2137)", () => {
   });
 
   it("brakes for it sooner by the way its brakes come on late: 0.4 s of its drive", () => {
-    const brakes = (s: number): boolean => pursue(carOn(PATH, s, 9), PATH, s, 9, Infinity).brake > 0;
+    const brakes = (s: number): boolean => pursue(carOn(PATH, s, 9), PATH, s, 9, Infinity, 0, undefined, true).brake > 0;
     const from = Array.from({ length: 80 }, (_, k) => 20 + k / 4).find(brakes)!;
     expect(from).toBeGreaterThan(26);
     expect(from).toBeLessThan(29.5);
@@ -33,6 +36,16 @@ describe("a unit on a call in a sharp corner (G-2137)", () => {
     expect(goalAt(10, 3, 0, straight)).toBe(5);
   });
 
+  it("back onto its line no faster than its sideways grip takes the arc, nor than it straightens out on it", () => {
+    const straight = corner(50);
+    // 0.17 rad off, the arc to its point 5.4 m on 0.063 1/m: 3.5 m/s² of grip at 7.5 m/s.
+    expect(goalAt(10, 6, 0.17, straight)).toBeCloseTo(7.5, 0);
+    // 2.5 m left of its line, turned right at its point 3 m on: straight there, 0.7 rad to turn back on the way.
+    const out = goalAt(10, 2, Math.atan2(2.5, 3), straight, -2.5);
+    expect(out).toBeGreaterThan(2.6);
+    expect(out).toBeLessThan(3.5);
+  });
+
   it("looks near till it is within 0.05 rad of its lane's heading, then the full way on", () => {
     const near = 3 + 0.6 * (5 - 2);
     const look = (yaw: number): number => lookOn(carOn(PATH, 10, 5, 0, yaw), PATH, 10);
@@ -40,6 +53,30 @@ describe("a unit on a call in a sharp corner (G-2137)", () => {
     expect(look(-0.04)).toBeCloseTo(9, 6);
     expect(look(0.06)).toBeCloseTo(near, 2);
     expect(look(-0.06)).toBeCloseTo(near, 2);
+  });
+
+  it("keeps to its line on a two-way street and 20 m before one; not on one all its own way", () => {
+    const wayOf = (street: string) => {
+      const { points, speed } = TRAFFIC_ROUTES.find((r) => r.street === street)!;
+      return lanePath(points, points.map(() => speed));
+    };
+    expect([150, 200, 250].map((s) => keepsLine(wayOf("3 Maja"), s))).toEqual([true, true, true]);
+    // Where a stretch all one way, 40 m of it at least, ends and one both ways begins.
+    const ends = TRAFFIC_ROUTES.flatMap((r) => {
+      const path = lanePath(r.points, r.points.map(() => r.speed));
+      const s = Array.from({ length: Math.max(0, Math.floor(path.length) - 41) }, (_, k) => k + 40).find((k) => oneWayBeside(path, k - 40, k) && !oneWayBeside(path, k + 1, k + 1));
+      return s === undefined ? [] : [{ path, s }];
+    });
+    expect(ends.length).toBeGreaterThan(5);
+    for (const { path, s } of ends) expect([keepsLine(path, s - 21), keepsLine(path, s - 18)]).toEqual([false, true]);
+  });
+
+  it("comes to rest straight in its lane at its way's end, not turned at that point", () => {
+    const straight = corner(50);
+    // 0.3 m left of its line and 1 m short of the end: aimed at the end itself it would turn 0.3 rad into it.
+    const s = straight.length - 1;
+    const at = (call: boolean): number => Math.abs(pursue(carOn(straight, s, 2, -0.3), straight, s, 14, Infinity, 0, undefined, call).steer);
+    expect(at(true)).toBeLessThan(0.5 * at(false));
   });
 
   it("down 3 Maja and round its corner it hits nothing and stays on the carriageway", () => {

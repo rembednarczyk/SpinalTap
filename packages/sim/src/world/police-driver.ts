@@ -327,22 +327,24 @@ export const speedTo = (v: number, goal: number, steer: number): DriveInput => {
  * The driver's controls this step: the wheel by pure pursuit of the point `LOOK` ahead on the way, as
  * the turn rate the steering assist holds (`hover.ts`: the stick asks for `rate·authority` at most); the
  * speed by the least of `cruise`, the bends ahead (read over `chord`), the way's end and the gap ahead (Gipps: it stops
- * `STOP_GAP` short), by throttle and brake; the air brake on once it should stand.
+ * `STOP_GAP` short), by throttle and brake; the air brake on once it should stand. On a `call`, in its lane, it keeps to its
+ * line and takes a sharp corner as slowly as it turns (G-1803, G-2137); on the hunt and going round something it drives as ever.
  */
-export const pursue = (car: CarState, path: LanePath, along: number, cruise: number, gap: number, aside = 0, chord = BEND_STEP): DriveInput => {
+export const pursue = (car: CarState, path: LanePath, along: number, cruise: number, gap: number, aside = 0, chord = BEND_STEP, call = false): DriveInput => {
   const v = forwardSpeed(car);
   const speed = Math.abs(v);
-  // On a call, not going round anything: on Tessen's hunt after her car it cuts the corners (`CHASE_CHORD`).
-  const call = chord === BEND_STEP && cruise > PASS_SPEED;
   // Going round a body it looks nearer, to be off its way within the room it stopped short of it.
   const look = cruise <= PASS_SPEED ? PASS_LOOK : call ? lookOn(car, path, along) : lookAhead(speed);
-  const to = offWay(path, along + look, aside);
+  const end = offWay(path, along + look, aside);
+  // On a call it aims on past its way's end the way it runs there, to come to rest straight in its lane, not turned at that point.
+  const past = call ? Math.max(0, along + look - path.length) : 0;
+  const to = { ...end, x: end.x + end.tx * past, z: end.z + end.tz * past };
   const { steer, alpha } = steerAt(car, to);
   let goal = Math.min(cruise, bendSpeed(path, along, speed, chord, call), Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
   // Facing away from its way (a sharp turn from a standstill): round slowly.
   if (Math.abs(alpha) > 1.2) goal = Math.min(goal, 3);
-  // Nor, on a call, faster than the arc it drives back onto its way and the one it straightens out on there (regulated pure pursuit,
-  // Macenski et al. 2023; G-2137): out of a corner, turned off its way yet, it read the straight ahead and drove off across the road into the
+  // Nor, on a call, faster than the arc back onto its way and the one it straightens out on there (regulated pure pursuit,
+  // Macenski et al. 2023; G-2137): out of a corner, still turned, it read the straight ahead and drove off across the road into the
   // wall there (87 kJ, 3 Maja), and back over its lane into the one on its right.
   if (call) {
     const curve = Math.max(2 * Math.abs(Math.sin(alpha)), turnedOff(car, to)) / Math.max(1, Math.hypot(to.x - car.pos.x, to.z - car.pos.z));
