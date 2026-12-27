@@ -1,12 +1,13 @@
-import { DEPTH_TEXEL_GLSL, GB_FORMAT, NORMAL_DECODE_GLSL } from "./gbuffer-formats";
+import { NORMAL_DECODE_GLSL } from "./gbuffer-formats";
 
 /**
  * Contact shade in the cel style (graphics backlog 13.11, step 2): corners, the feet of walls,
  * the ground under cars and benches and the underside of arcades darken in one hard step, the
  * way an anime background painter lays a shadow shape, not a soft realistic falloff.
  *
- * It is computed in front of the line art from the same geometry buffer (linear view depth and view-space normals): twelve
- * depth reads per half-resolution pixel of a floor, around a disc whose radius is a fixed distance in the world, then a blur.
+ * It is computed in the line-art pass from the same geometry buffer (linear view depth and
+ * view-space normals), so it costs no pass and no draw call of its own: twenty-four depth reads per
+ * pixel around a disc whose radius is a fixed distance in the world.
  */
 
 /** Shading of one quality tier, or null when off. */
@@ -20,9 +21,6 @@ export interface ContactShade {
 }
 
 export const CONTACT_SHADE: ContactShade = { radius: 1.0, strength: 0.6, threshold: 0.18 };
-
-/** Half the width of the hard step round `ContactShade.threshold`, as the line art draws it. */
-export const SHADE_STEP = 0.03;
 
 /** Cool shadow tint the shade multiplies by (the moon shadow's family of colours). */
 export const CONTACT_SHADE_TINT = [0.42, 0.47, 0.6] as const;
@@ -127,13 +125,9 @@ void main(void) {
 `;
 
 /**
- * Pass 2: a 4x4 box blur of the half-resolution share (one period of the occlusion pass's rotation pattern), drawn at full
- * resolution into the line art's input. It keeps to one surface (weights fall with the relative depth difference), so the
- * shade's edge comes out smooth for the hard step without bleeding across a silhouette.
- *
- * Most of the picture has no shade under any of the sixteen samples, and their mean is 0 then whatever the depths say, so the
- * shares come first and the depths only where one of them is there (ADR-0079). The shares stay plain reads of an unfiltered
- * target: on odd sizes the samples lie on the edge of two texels, and picking the texel in the shader picks another one.
+ * Pass 2 (half resolution): a 4x4 box blur (one period of the occlusion pass's rotation pattern) that keeps to one surface (weights fall with the relative
+ * depth difference), so the shade's edge comes out smooth for the hard step without bleeding
+ * across a silhouette.
  */
 export const CONTACT_BLUR_FRAGMENT = /* glsl */ `
 precision highp float;
@@ -141,30 +135,21 @@ varying vec2 vUV;
 uniform sampler2D textureSampler;
 uniform sampler2D depthSampler;
 uniform vec2 texel;
-${DEPTH_TEXEL_GLSL}
-vec2 sampleAt(float x, float y) { return vUV + (vec2(x, y) - 1.5) * texel; }
-float shareAt(float x, float y) { return texture2D(textureSampler, sampleAt(x, y)).r; }
-vec4 shareRow(float y) { return vec4(shareAt(0.0, y), shareAt(1.0, y), shareAt(2.0, y), shareAt(3.0, y)); }
-
 void main(void) {
-  float d = depthTexel(vUV);
+  float d = texture2D(depthSampler, vUV).r;
   if (d <= 0.0) { gl_FragColor = vec4(0.0); return; }
-  mat4 shares = mat4(shareRow(0.0), shareRow(1.0), shareRow(2.0), shareRow(3.0));
-  if (dot(shares[0] + shares[1] + shares[2] + shares[3], vec4(1.0)) <= 0.0) { gl_FragColor = vec4(0.0); return; }
   float sum = 0.0;
   float wsum = 0.0;
   for (int y = 0; y < 4; y++) {
     for (int x = 0; x < 4; x++) {
-      float sd = depthTexel(sampleAt(float(x), float(y)));
+      vec2 uv = vUV + (vec2(float(x), float(y)) - 1.5) * texel;
+      float sd = texture2D(depthSampler, uv).r;
       // Equal weights over the period, times staying on the same surface (relative depth difference).
       float w = exp(-abs(sd - d) / (0.03 * d + 1e-3));
-      sum += shares[y][x] * w;
+      sum += texture2D(textureSampler, uv).r * w;
       wsum += w;
     }
   }
   gl_FragColor = vec4(sum / max(wsum, 1e-4), 0.0, 0.0, 1.0);
 }
 `;
-
-/** The format of the occlusion pass's target: the share is one byte on WebGL2, Babylon's default (RGBA) before it. */
-export const shareFormat = (webGLVersion: number): number => (webGLVersion >= 2 ? GB_FORMAT.r : GB_FORMAT.rgba);
