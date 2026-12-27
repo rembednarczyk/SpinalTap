@@ -1,0 +1,161 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "ddfe163d90f47f6bc07a179d2192946bbd21a7e4",
+ "baseline": {
+  "files": 5,
+  "tests": 42,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "miejsce bez modeli w wierzchołkach",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) puts whole models in place after the parts with the bytes `bake` gives them, a model a step (G-2132): RangeError: offset is out of bounds"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "eadfb9b5f732f715"
+  },
+  {
+   "name": "model bez kolorów",
+   "file": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) puts whole models in place after the parts with the bytes `bake` gives them, a model a step (G-2132): AssertionError: colors: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "ea2deeb6db54e579"
+  },
+  {
+   "name": "bez czekania na pliki",
+   "file": "packages/engine/src/renderer/mapcity/frame-slice.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 42,
+    "failedFiles": [
+     "packages/engine/test/frame-slice.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/frame-slice.test.ts > the slice of a frame for baking detail (G-2132) is none while the props files are on their way: AssertionError: expected 200 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "2e4865ad854a8a9d"
+  },
+  {
+   "name": "tempo startu w grze",
+   "file": "packages/engine/src/renderer/renderer-loading.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 42,
+    "failedFiles": [
+     "packages/engine/test/start-city.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-city.test.ts > the start's city behind the loading screen (ADR-0115 B1) builds no near detail before the props files it is built with come, then all of it before the city stage ends (G-2132): AssertionError: expected [ 'start', +0 ] to deeply equal [ 'play', +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "554d687fe28362c5"
+  },
+  {
+   "name": "CHUNK ×3",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 37,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) converts the parts some eight thousand vertices at a time: AssertionError: expected [ 17000 ] to deeply equal [ 8200, 8200, 600 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "e6bb8893e2456df4",
+   "auto": {
+    "constant": "CHUNK",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

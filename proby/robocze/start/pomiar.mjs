@@ -70,6 +70,13 @@ for (const arg of process.argv.slice(3)) {
   const sieć = D.res.filter((x) => x[1] >= start && x[0] < pok);
   console.log(`sieć w czasie startu: ${sieć.length} plików, od ${sieć.length ? r(Math.min(...sieć.map((x) => x[0])) - start) : '-'} do ${sieć.length ? r(Math.max(...sieć.map((x) => x[1])) - start) : '-'} ms`);
   if (!prof) {
+    if (process.env.KADRY) { // Draw calls and triangles from fixed places, the game frozen, everything baked.
+      await page.evaluate(() => window.__seki.setPaused(true));
+      const p = await page.evaluate(() => window.__seki.state().player), w = [];
+      for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; w.push(await page.evaluate(async ([p, a]) => { const s = window.__seki; s.view({ x: p.x + Math.sin(a) * 3, y: p.y + 1.6, z: p.z + Math.cos(a) * 3 }, { x: p.x, y: p.y + 1, z: p.z }); let c = 0; const t0 = performance.now(); await new Promise((ok) => { const f = () => { c = s.citySettled() ? c + 1 : 0; if (c > 6 || performance.now() - t0 > 25000) ok(); else requestAnimationFrame(f); }; f(); }); const q = s.perf(), pr = Object.entries(q.byName ?? {}).filter(([k]) => /^props/.test(k)); return `${q.drawCalls} rys. ${q.triangles ?? '-'} tr. props ${JSON.stringify(pr)}`; }, [p, a])); }
+      console.log('kadry: ' + w.join(' | '));
+      await page.evaluate(() => { window.__seki.view(null); window.__seki.setPaused(false); });
+    }
     // Skok: teleport o kilkaset metrów, do ustalonego miasta.
     const skok = await page.evaluate(async () => {
       const s = window.__seki, t0 = performance.now(), n0 = globalThis.__lt.length;

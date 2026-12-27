@@ -1,0 +1,16 @@
+import { it, expect } from "vitest";
+import { type Held, figure } from "./stance-rig";
+it("bench", () => {
+  const rows: string[] = [];
+  const cases: [Held, number, number][] = [["nothing", 0, 0], ["nothing", 1.4, 0], ["nothing", 5, 0], ["pistol", 1.4, 0], ["rifle", 0, 0], ["fists", 1.4, 0], ["baton", 0, 0], ["baton", 0, 1], ["nothing", 0, 1]];
+  for (const [held, speed, crouch] of cases) for (const after of [false, true]) {
+    const cast = Array.from({ length: 8 }, (_, i) => figure("man", i % 5, held, 0.2));
+    if (after) for (let k = 0; k < 90; k++) for (const f of cast) f.frame(k < 40 ? 5 : 0, 0);
+    const run = (n: number) => { const t = performance.now(); for (let k = 0; k < n; k++) for (const f of cast) f.frame(speed, crouch); return performance.now() - t; };
+    run(200);
+    let best = Infinity;
+    for (let r = 0; r < 8; r++) best = Math.min(best, run(200));
+    rows.push(`${held} ${speed} ${crouch} ${after ? "after a stop" : ""}: ${(best / 1.6).toFixed(1)} us`);
+  }
+  expect(rows).toEqual([]);
+}, 120000);
