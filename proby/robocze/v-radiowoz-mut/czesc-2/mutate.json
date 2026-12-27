@@ -1,0 +1,117 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "9f1718e3a8120e669f181c30576b9597cb488fe9",
+ "baseline": {
+  "files": 5,
+  "tests": 60,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "v2 lag także dla aut w ruchu",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 60,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-chase.test.ts"
+   ],
+   "key": "ae19ce6d27a7c4e9"
+  },
+  {
+   "name": "v4 inWayRound bez czasu",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 52,
+    "failedFiles": [
+     "packages/sim/test/police-round-parked.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-parked.test.ts > which side it goes round a parked car on, and when it waits (G-1799) one coming the other way in the left lane: round it only if that one gets there after A has gone by at `PASS_SPEED`: AssertionError: expected -1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-chase.test.ts"
+   ],
+   "key": "49ab32da3e4df4e0"
+  },
+  {
+   "name": "v6 onWayBack liczy też auta przed wrakiem",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 60,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-chase.test.ts"
+   ],
+   "key": "647aa617f39c9448"
+  },
+  {
+   "name": "v8 miejsce wraku znów na wprost",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 60,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-chase.test.ts"
+   ],
+   "key": "a3fe9e2f1a8203dd"
+  }
+ ],
+ "stopped": null
+}
