@@ -1,5 +1,4 @@
-- perf/trzecia-klatka: 7c65a48552aa4b97e80129c902c1a7903e037128, worktree klatki, odtworzenie: git fetch <plik> perf/trzecia-klatka:perf/trzecia-klatka
-- feat/adr0143-p1d2-mgla: 4834e43546ae7577d4bac24042f785aca4c23723, worktree mgla, odtworzenie: git fetch <plik> feat/adr0143-p1d2-mgla:feat/adr0143-p1d2-mgla
+- perf/trzecia-klatka: 90d1e84f2380d920e88fe1bbc22dfac246221119, worktree klatki, odtworzenie: git fetch <plik> perf/trzecia-klatka:perf/trzecia-klatka
+- feat/adr0143-p1d2-mgla: f8f97690f0cc420e65fc97aa46ca8abd4195d3a2, worktree mgla, odtworzenie: git fetch <plik> feat/adr0143-p1d2-mgla:feat/adr0143-p1d2-mgla
 - feat/adr0132-e3f-plaszcz: ae2a2b6284c487912402e815f565803120e9ca75, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz
 - fix/rece-w-ciele: 474bf05ab1c60b29c391d9058e7bb5cbbc416c77, worktree rece, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
-- feat/adr0143-p1d2-swiatlo-sciany: e7f80a2a8cbbc37921958137364afbf431a49167, worktree swiatlo, odtworzenie: git fetch <plik> feat/adr0143-p1d2-swiatlo-sciany:feat/adr0143-p1d2-swiatlo-sciany

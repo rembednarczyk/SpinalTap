@@ -38,7 +38,9 @@ Atrapa telefonu dobrana do pomiarów z 26.12 (średnia z sześciu ziaren):
 - **Symulacja:** ok. 60 kroków na sekundę przy dwóch i trzech klatkach.
 - **Czyszczenie kolejki:** testy utraty kontekstu, długiej przerwy bez odświeżeń (tło, wczytanie zapisu) i rozgrzewki (`gpu-pacer.test.ts`).
 - **Mutacje:** `docs/mutacje/adr0079-c1.json`, 12 z 12 zgodnie z oczekiwaniem, progi 300 ms i 60 klatek z obu stron.
-@E2E@
+- **Bramki lokalnie:** 7 z 7 zielone, hashe bez zmian. Po nich zmieniły się tylko komentarze i nazwa jednego testu.
+- **Przeglądarka bez karty (SwiftShader):** na starcie tytułu najwyżej dwie klatki w locie, tak samo jak z limitem dwóch. Z `e2e/gpu-queue.spec.ts` przeszły podgląd postaci (1 klatka naprzód, limit 3) i powrót po utracie kontekstu, oba na pierwszej, łagodniejszej wersji reguły.
+- **Test tytułu z tego speca lokalnie nie przeszedł** trzy razy na trzy: tytuł nie był gotowy w 60 s. Na tej maszynie start trwa 51-73 s, a z limitem dwóch 51-58 s, więc próg jest na granicy. Kolejkę zmierzył osobny skrypt bez tego progu: 2, 1, 1 klatki naprzód przy limicie 3. Rozstrzyga CI.
 
 ## Czego nie sprawdzono
 - Prawdziwego telefonu z tą wersją: klatki, nagrzewania i tego, czy opóźnienie sterowania czuć.
