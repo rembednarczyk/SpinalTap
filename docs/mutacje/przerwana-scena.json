@@ -9,6 +9,7 @@
   "mutacje": [
     { "nazwa": "G-1979: scena zostaje po końcu rozmowy", "plik": "packages/sim/src/world/end-talk.ts", "tekst": "  endEncounter(ctx);", "zamiana": "  void endEncounter;" },
     { "nazwa": "G-1979: przerwanie gasi tylko rozmowę", "plik": "packages/sim/src/world/end-talk.ts", "tekst": "  finishTalk(ctx);\n  ctx.bus", "zamiana": "  closeTalk(ctx.session);\n  ctx.bus" },
+    { "nazwa": "G-1979: scenę kończy tylko obrażenie, strzał obok gasi samą rozmowę", "plik": "packages/sim/src/world/end-talk.ts", "tekst": "  finishTalk(ctx);\n  ctx.bus", "zamiana": "  if (reason === \"damage\") finishTalk(ctx);\n  else closeTalk(ctx.session);\n  ctx.bus" },
     { "nazwa": "G-1980: przerwanie zostawia rozmówcę", "plik": "packages/sim/src/world/end-talk.ts", "tekst": "  finishTalk(ctx);\n  ctx.bus", "zamiana": "  ctx.session.dialogueActive = false;\n  endEncounter(ctx);\n  ctx.bus" },
     { "nazwa": "przerwanie nic nie kończy", "plik": "packages/sim/src/world/end-talk.ts", "tekst": "  finishTalk(ctx);\n  ctx.bus", "zamiana": "  ctx.bus" },
     { "nazwa": "zwykły koniec zostawia rozmówcę", "plik": "packages/sim/src/world/focus.ts", "tekst": "  session.talkingTo = null;", "zamiana": "  void session;" },
