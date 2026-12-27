@@ -16,6 +16,8 @@ export interface FilmShot {
   readonly yaw: number;
   /** A box under him where he sits. */
   readonly seat: boolean;
+  /** How high the box is for one who sits lower or higher than the clip's own figure (m). */
+  readonly seatHeight?: number;
 }
 
 /** The figure's number in the film: the engine takes the idle from it (`figureSeed`), and by this one he stands upright with his feet together, clear of the box. */
@@ -25,7 +27,7 @@ export const CALM = 7247;
 export const SEAT = { size: { x: 0.42, y: 0.53, z: 0.4 }, back: 0.3 } as const;
 
 /** Where the box of a shot stands: behind the figure's back, whichever way he faces. */
-export const seatAt = (yaw: number): Place => [-Math.sin(yaw) * SEAT.back, SEAT.size.y / 2, -Math.cos(yaw) * SEAT.back];
+export const seatAt = (yaw: number, height: number = SEAT.size.y): Place => [-Math.sin(yaw) * SEAT.back, height / 2, -Math.cos(yaw) * SEAT.back];
 
 /** What the figure of a shot does at a moment of it. */
 export const doingAt = (shot: Pick<FilmShot, "doing" | "yaw">, t: number): Stance => {
@@ -38,10 +40,10 @@ export const doingAt = (shot: Pick<FilmShot, "doing" | "yaw">, t: number): Stanc
   return { ...now, yaw };
 };
 
-const MOVES: readonly (Pick<FilmShot, "name" | "seconds" | "doing"> & { readonly low?: boolean; readonly ahead?: number })[] = [
+const MOVES: readonly (Pick<FilmShot, "name" | "seconds" | "doing"> & { readonly low?: boolean; readonly ahead?: number; readonly gait?: boolean })[] = [
   { name: "stanie", seconds: 2.5, doing: [] },
-  { name: "chód", seconds: 4, doing: [{ from: -9, stance: { speed: 1.4 } }] },
-  { name: "bieg", seconds: 4, doing: [{ from: -9, stance: { speed: 5 } }] },
+  { name: "chód", seconds: 4, doing: [{ from: -9, stance: { speed: 1.4 } }], gait: true },
+  { name: "bieg", seconds: 4, doing: [{ from: -9, stance: { speed: 5 } }], gait: true },
   {
     name: "zwrot",
     seconds: 4,
@@ -54,11 +56,13 @@ const MOVES: readonly (Pick<FilmShot, "name" | "seconds" | "doing"> & { readonly
   { name: "kucanie", seconds: 4.5, doing: [{ from: 0.5, stance: { crouch: 1 } }, { from: 3.2, stance: {} }], low: true, ahead: 0.15 },
 ];
 
-/** Every movement from the front, then from the side; the camera frames the clothes, from the chest down, and looks at each figure straight on. `ahead`: metres it
- * stands before him at his side, where a movement reaches forward. */
-export const clothShots = (): FilmShot[] =>
-  MOVES.flatMap(({ name, seconds, doing, low, ahead = 0 }) =>
-    ([["z przodu", 0], ["z boku", Math.PI / 2]] as const).map(([side, yaw]): FilmShot => ({
+const SIDES = [["z przodu", 0], ["z boku", Math.PI / 2]] as const;
+/** A walk and a run once more, for a coat's flaps and its vent, and three seconds of each: the film stays under a minute. */
+const BEHIND = [["od tyłu", Math.PI], ["ze skosa", Math.PI * 0.75]] as const;
+
+const taken = (moves: typeof MOVES, sides: readonly (readonly [string, number])[]): FilmShot[] =>
+  moves.flatMap(({ name, seconds, doing, low, ahead = 0 }) =>
+    sides.map(([side, yaw]): FilmShot => ({
       name: `${name}, ${side}`,
       width: 424,
       height: 640,
@@ -70,3 +74,7 @@ export const clothShots = (): FilmShot[] =>
       seat: name === "siad",
     })),
   );
+
+/** Every movement from the front, then from the side, and last the gaits from behind; the camera frames the clothes, from the chest down, and looks at each figure straight on. `ahead`: metres it
+ * stands before him at his side, where a movement reaches forward. */
+export const clothShots = (): FilmShot[] => [...taken(MOVES, SIDES), ...taken(MOVES.filter((m) => m.gait).map((m) => ({ ...m, seconds: 3 })), BEHIND)];
