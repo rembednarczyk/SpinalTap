@@ -1,0 +1,11 @@
+import { createRequire } from "node:module"; import { readFileSync } from "node:fs";
+const r=createRequire("/home/user/SpinalTap/.claude/worktrees/swiatlo/package.json"); const {chromium}=r("@playwright/test");
+const src=readFileSync("/tmp/claude-0/s/999399459739/scratchpad/v-p1d2a7-frag.txt","utf8");
+const i=src.indexOf("#ifdef DUSK\n    // A monument"); const e=src.indexOf("#endif\n",i);
+const bad=src.slice(0,i)+src.slice(i+12,e)+src.slice(e+7);
+const b=await chromium.launch({args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]}); const p=await b.newPage();
+const sets=[["FACADE"],["FACADE","NEON"],["FACADE","NEON","PAINTED"],["FACADE","NEON","DUSK"],["FACADE","NEON","DUSK","PAINTED"]];
+const out=await p.evaluate(({src,bad,sets})=>{const g=document.createElement("canvas").getContext("webgl2");if(!g)return "brak webgl2";
+const c=(s,d)=>{const h=g.createShader(g.FRAGMENT_SHADER);const t="#version 300 es\nprecision highp float;precision highp int;\n#define varying in\n#define texture2D texture\n#define textureCube texture\n#define gl_FragColor glFragColor\nout vec4 glFragColor;\n"+["UV1","UV2","VERTEXCOLOR",...d].map(x=>"#define "+x+"\n").join("")+s.replace(/#extension.*\n/g,"");g.shaderSource(h,t);g.compileShader(h);return g.getShaderParameter(h,g.COMPILE_STATUS)?"OK":g.getShaderInfoLog(h).slice(0,300)};
+return [...sets.map(d=>d.join("+")+": "+c(src,d)),"bez oslony FACADE+NEON: "+c(bad,["FACADE","NEON"])]},{src,bad,sets});
+console.log(out); await b.close();
