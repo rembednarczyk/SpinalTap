@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "861a31433b1c7a5cfd95ff3a92707464e09bef31",
+ "baseline": {
+  "files": 3,
+  "tests": 91,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "dom przy szyldzie w szarym świetle",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > the light in a pixel of a wall is of the colour of the sign that lights it, with the dusk: AssertionError: expected 1.0641777886611465 to be greater than 1.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "8fd9e8d9e69b3741"
+  },
+  {
+   "name": "dzielnica komórki z zamienionych x i z",
+   "file": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the city's lights in the air have the tubes in the neon of the district the cell's middle lies in: AssertionError: expected [ [ 0.3302002579737794, …(2) ], …(31) ] to deeply equal [ [ NumberCloseTo{…}, …(2) ], …(31) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ],
+   "key": "464ffc601272f9d5"
+  },
+  {
+   "name": "dom odświeża tylko swój bok x",
+   "file": "packages/engine/src/npr/toon-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the city's lights in the air stop at a house over many blocks, along z, wherever its corner is: AssertionError: expected 0.06662053056516723 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ],
+   "key": "b057f65be92d31cb"
+  },
+  {
+   "name": "opaska w pikselu bez odległości",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > the light in a pixel of a wall has the frame round a window from near by, and none 130 m off: AssertionError: expected 1.4429619777111653 to be close to 1, received difference is 0.4429619777111653, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "06b987e5ef2e2420"
+  },
+  {
+   "name": "lampiony zlane w jeden",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/neon-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-sources.test.ts > the light of a rod and a lantern is one for all its sides, all round: AssertionError: expected [ …(2) ] to deeply equal [ { x: NumberCloseTo{…}, …(5) } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "5dbdf209cbc49e21"
+  }
+ ],
+ "stopped": null
+}

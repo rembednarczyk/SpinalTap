@@ -120,7 +120,7 @@ index 85fbb77a6..7c7ff6199 100644
      const oy = this.off[1]!;
      const oz = this.off[2]!;
 diff --git a/packages/engine/src/renderer/sheet-net.ts b/packages/engine/src/renderer/sheet-net.ts
-index 34365fdf3..596258eb9 100644
+index 34365fdf3..4a15952c1 100644
 --- a/packages/engine/src/renderer/sheet-net.ts
 +++ b/packages/engine/src/renderer/sheet-net.ts
 @@ -10,6 +10,8 @@ import { FRAME, SheetSkin, length } from "./sheet-skin";
@@ -137,8 +137,8 @@ index 34365fdf3..596258eb9 100644
  const DEEPEST = 0.07;
  const BESIDE = 0.06;
 +/** How the two flaps of a coat keep together at the vent: the share of the gap between them that a pass takes up at most, and the gap at which they let go of each other (m). */
-+const CLING = 0.2;
-+const APART = 0.22;
++const CLING = 0.17;
++const APART = 0.5;
 +/** The speed at which the one slips off the other and nothing holds them (m/s). */
 +const SLIPS = 1.2;
 +/** How much of what brings them together is not their own speed after it. */

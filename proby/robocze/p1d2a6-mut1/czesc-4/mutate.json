@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "861a31433b1c7a5cfd95ff3a92707464e09bef31",
+ "baseline": {
+  "files": 3,
+  "tests": 91,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "neony tylko z mrokiem",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > the light in a pixel of a wall is of the colour of the sign that lights it, without it: AssertionError: expected 1 to be greater than 1.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "86c4948eb3de04a3"
+  },
+  {
+   "name": "komórka oddaje światła przed paskami straganów",
+   "file": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the city's lights in the air are the strips along the canopies of a market too, which are drawn after all else: AssertionError: expected [ …(180) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ],
+   "key": "bd902f356e727a83"
+  },
+  {
+   "name": "kolor domu dopiero ze światłem siatki",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > the light in a pixel of a wall leaves a house its colour and its stucco where none of the light is known, far off and before it has come up: AssertionError: expected 0.562373246841485 to be greater than 0.85"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "3f11bbb6ffe9ae98"
+  },
+  {
+   "name": "jasność tynku po farbie ściany",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > the light in a pixel of a wall goes under the brush: a dark streak and a dark stroke on a pastel wall stay dark in it: AssertionError: expected 1.0007507496985366 to be less than 0.94"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "eff0e39c05ebaeaa"
+  },
+  {
+   "name": "pręt na dłuższe kawałki",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/neon-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-sources.test.ts > what of the rods and the lanterns is one is a rod's pieces to 1.6 m up it: AssertionError: expected 1 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "dd258ce165eb45a4"
+  }
+ ],
+ "stopped": null
+}

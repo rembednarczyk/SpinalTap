@@ -53,8 +53,16 @@ Pary z maszyn GitHuba, 640 × 360, bez karty graficznej, `?look=full` przed (mai
 
 ## Testy
 - Progi z obu stron: `neon-look.test.ts` (kolor, stopnie światła, jasność, stiuk), `neon-field.test.ts` (siatka i zasłanianie), `neon-sources.test.ts` (siła i zasięg źródeł), `neon-wiring.test.ts` (podłączenie do miasta, szyldów gry, latarni i telefonu), do tego niebo w `dusk-look.test.ts`.
-- Mutacje na maszynach GitHuba: `docs/mutacje/adr0143-p1d2a.json`, 351 mutacji. Pierwsze 335 zgodnych przed poprawką zabytków (333 padają, dwie zmieniają znak „tu nie ma dachu” i mają przechodzić, bo nic od nich nie zależy). Po niej puszczone tylko 16 nowych i 3 dotknięte: 19 z 19 zgodnych.
-- **Bez testu** zostają drobne podłączenia znalezione przez weryfikatora: wysokość oka w niebie nad dachami, zmiana wysokości okna siatki w trakcie liczenia, dwa domy nad tym samym metrem, źródło, któremu zmienia się tylko x albo zasięg.
+- Domknięcie po niezależnej kontroli (tylko testy, kod gry bez zmian): barwa światła na pikselu (szyld różowy, turkusowy i żółty dają na ścianie różne kolory, także na markizie i na zabytku), rurki w barwie dzielnicy środka komórki (komórka kanału), sam `?look=neony` bez mroku. Do tego: dom przez wiele bloków siatki, kolor domu i jasność zabytku tam, gdzie światła siatki nie ma (ponad 112 m i tuż po starcie), opaska okna z daleka, kolejność światła i farby, paski neonów na straganach, lampiony i pręty zlewane w jedno źródło, spód siatki po skoku.
+- Mutacje na maszynach GitHuba: `docs/mutacje/adr0143-p1d2a.json`, 372 mutacje. Pierwsze 335 zgodnych przed poprawką zabytków (333 padają, dwie zmieniają znak „tu nie ma dachu” i mają przechodzić, bo nic od nich nie zależy). Po niej puszczone tylko 16 nowych i 3 dotknięte: 19 z 19 zgodnych. Przy domknięciu puszczone tylko 21 nowych: 21 z 21 zgodnych. Całej listy naraz na ostatnim commicie nie puszczano.
+- **Bez testu** zostają:
+  - wysokość oka w niebie nad dachami;
+  - zmiana wysokości okna siatki w trakcie liczenia: blok już gotowy i blok zaczęty na starej wysokości, razem ze starym światłem w skrajnych 8 m, dopóki blok się nie przeliczy;
+  - dwa domy nad tym samym metrem (liczy się wyższy);
+  - źródło, któremu zmienia się tylko x albo tylko zasięg;
+  - sam `?look=neony` na karcie graficznej: test liczy shader na procesorze, a zdjęcia i pomiary są z `full`;
+  - kolejność światła i farby jest sprawdzona na jednym pastelowym tynku, barwa światła na trzech szyldach i trzech tynkach, nie na wszystkich.
+  Światła masztów migają i z założenia nie świecą na ściany, więc ich kolejność w komórce nic nie zmienia.
 - `pnpm dowod`: testy nieba, lampionów i `?look=` padają z plikami z main, przechodzą ze zmianą.
 - `pnpm gates` zielone, hash symulacji bez zmian.
 - **Bez parametru:** tekst shadera ścian i ziemi jest ten sam co w main w 512 z 512 zestawów opcji, a nieba bez mroku też. Zdjęcia nie są powtarzalne co do piksela, bo szyldy, kurtyny neonów, kałuże i drony się ruszają. W sześciu kadrach para main i ta gałąź różni się na 2–12% pikseli, para main i main na 2–11%. Na ścianach obejrzanych kadrów różnic powyżej 8 z 255 nie ma.

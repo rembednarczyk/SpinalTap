@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/999399459739/scratchpad/oc-rece5/mut && /home/user/bin/seki-heavy timeout 900 pnpm mutate /tmp/claude-0/s/999399459739/scratchpad/oc-rece5/mut.json --out /tmp/claude-0/s/999399459739/scratchpad/oc-rece5/mut-out > /tmp/claude-0/s/999399459739/scratchpad/oc-rece5/mut.log 2>&1; echo "rc=$?" > /tmp/claude-0/s/999399459739/scratchpad/oc-rece5/mut.koniec

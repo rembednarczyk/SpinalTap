@@ -1,0 +1,69 @@
+{
+ "opis": "wlasne",
+ "testy": [
+  "packages/engine/test/arm-limp.test.ts",
+  "packages/engine/test/arm-jog.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "lekko ranny (0,3): ramie bieglego do pelnego utykania",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "pacedArm(swing, jog, limpOf(rig.hurt ?? 0))",
+   "zamiana": "pacedArm(swing, jog, Math.floor(limpOf(rig.hurt ?? 0)))",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts",
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lekko ranny: od razu pelne ramie rannego",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "pacedArm(swing, jog, limpOf(rig.hurt ?? 0))",
+   "zamiana": "pacedArm(swing, jog, Math.ceil(limpOf(rig.hurt ?? 0)))",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts",
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zapas lekko rannego: jak pelny",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "const drags = hurt * (1 - shown.still);",
+   "zamiana": "const drags = Math.ceil(hurt) * (1 - shown.still);",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts",
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zapas lekko rannego: zaden",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "const drags = hurt * (1 - shown.still);",
+   "zamiana": "const drags = Math.floor(hurt) * (1 - shown.still);",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts",
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lokiec rannego 0,35",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "elbowX: -0.45",
+   "zamiana": "elbowX: -0.35",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts",
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lokiec rannego 0,6",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "elbowX: -0.45",
+   "zamiana": "elbowX: -0.6",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts",
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  }
+ ]
+}

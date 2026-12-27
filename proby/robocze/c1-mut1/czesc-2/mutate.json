@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "9b83434a0331b9bc84172d153450fd333c9e738a",
+ "baseline": {
+  "files": 2,
+  "tests": 51,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "KEEPS_UP_MS ×3",
+   "file": "packages/engine/src/renderer/gpu-pacer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/gpu-pacer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gpu-pacer.test.ts > GPU pacer (G-029) lets two frames in flight before the first is done, three once the card keeps up, two while it does not (ADR-0079 C1): AssertionError: expected 900 to be 300 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/gpu-pacer.test.ts"
+   ],
+   "key": "b56fcc74aea8aaad"
+  },
+  {
+   "name": "wolna karta z jedną",
+   "file": "packages/engine/src/renderer/gpu-pacer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/gpu-pacer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gpu-pacer.test.ts > the warm-up under the loading screen draws no more than two frames ahead of the GPU, however fast its last ones were: AssertionError: expected 1 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/gpu-pacer.test.ts"
+   ],
+   "key": "c1282e957999a7c1"
+  },
+  {
+   "name": "rozgrzewka z trzema klatkami",
+   "file": "packages/engine/src/renderer/start-prep.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/gpu-pacer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gpu-pacer.test.ts > the warm-up under the loading screen draws no more than two frames ahead of the GPU, however fast its last ones were: AssertionError: expected 3 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/gpu-pacer.test.ts"
+   ],
+   "key": "1d0f8035e2429a85"
+  },
+  {
+   "name": "okno 2 klatek liczone jako zysk ogranicznika",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 39,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the rule the pacer: asking it first takes off half of the unexplained, and more than the noise: AssertionError: expected [ 'pacer', 'unknown', 'unknown', …(2) ] to deeply equal [ 'pacer', 'unknown', 'unknown', …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts"
+   ],
+   "key": "32b09c3fd3661b70"
+  }
+ ],
+ "stopped": null
+}

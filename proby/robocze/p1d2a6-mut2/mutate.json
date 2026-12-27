@@ -1,0 +1,33 @@
+{
+ "spec": "docs/mutacje/adr0143-p1d2a.json",
+ "ref": "HEAD",
+ "sha": "d30edbee18b78495f5af3c1d75444414e7e06441",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "spód siatki po skoku",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/neon-field.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-field.test.ts > the light of the neons in the air has its foot 8 m under the street and goes with it in steps of 8, with half a step to spare: AssertionError: expected [ 16, 16 ] to deeply equal [ 16, 24 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts"
+   ],
+   "key": "246969b1113cb7e0"
+  }
+ ],
+ "stopped": null
+}

@@ -1,27 +1,51 @@
-## Co
-ADR-0115, krok C1: czytelnicy scenerii w engine (trasy dronów i patroli, meble barier, emitery dźwięku pokoi) biorą tylko chunki w pierścieniach. W grze engine nie buduje całego `WORLD_SCENERY` ani `worldSceneryId`.
+Na telefonie, którego karta graficzna nadąża, gra przygotowuje trzecią klatkę, zanim karta skończy poprzednie dwie (ADR-0079 C1, G-2103). Obraz i symulacja się nie zmieniają.
 
-- 11538665 `test(sim)`: uwagi weryfikatora #1377 (test kolejności źródeł w slocie chunka, głośny błąd widoku z chunkiem spoza katalogu, 7543 widoki scenerii w ADR).
-- fac7c7b5 `feat(engine)`: bloki mebli barier per chunk.
-- c57c9786 `feat(engine)`: emitery dźwięku pokoi z bliskiego pierścienia.
-- 2e3a9076 `feat(engine)`: `LanePlanner`, trasy dronów i patroli z trzymanych chunków, przeplanowanie w krokach w budżecie klatki.
-- 968631d2 `docs(adr)`: „Wykonanie (C1, 5.12)” w ADR-0115.
+## Co się poprawi dla gracza
+W pomiarach użytkownika (26.12, `?koszt=karta`, to samo ustawienie włączone tylko na okno pomiaru):
 
-## Liczby
-- Lista całego miasta przy rozruchu: 833 ms na main, teraz nie powstaje.
-- Trasy dronów i patroli: 277 ms w jednej klatce tytułu na main, teraz 267 ms w 3 klatkach (najdłuższa 200 ms pod SwiftShaderem).
-- Node: czytelnicy engine 842 → 748 ms, heap 211,2 → 205,5 MB.
-- Ekran ładowania i rozruch strony: w rozrzucie.
+| Miejsce | Klatka dziś | Z trzema klatkami | p95 dziś | p95 z trzema |
+|---|---|---|---|---|
+| Krakowskie Przedmieście | 37,5 ms | 30,8 ms | 56-63 ms | 48,8 ms |
+| Rynek | 29,0 ms | 26,1 ms | 50-54 ms | 36,4 ms |
 
-## Sprawdzone
-typecheck, lint, depcheck, build, code-health; testy sim, engine i app (5718); `hashes:check`; `scan:diff` 4801 → 4801; skróty struktur E1b równe main; 12 sond mutacyjnych czerwonych. Trasy, meble i emitery na starcie jak na main.
+Tej wersji na telefonie jeszcze nie zmierzono.
 
-## Ryzyka
-- Flota patroli to 10 najdłuższych tras z trzymanych chunków, więc poza startem może wybrać inną ulicę niż main.
-- W `lublin-preview` nie latają drony ani patrole (id widoków spoza kafli).
-- Krok planu do 16 ms na ciepło przy budżecie 8 ms.
+## Co się zmienia
+- **`GpuPacer`:** trzy klatki w locie, gdy ostatnia gotowa klatka skończyła się najwyżej 300 ms po narysowaniu. Dwie w pozostałych przypadkach: zanim pierwsza jest gotowa, na wolnej karcie, po utracie kontekstu i po powrocie z tła.
+  - Mierzony czas zamiast nazwy karty, bo obejmuje też słaby telefon, a wolna karta nie wyjdzie na szybką: sygnał gotowej klatki może się tylko spóźnić.
+- **Ekran ładowania:** klatki rozgrzewki dalej najwyżej dwie naprzód, na każdej karcie (`canWarmUp`).
+- **`?koszt=karta`:** okno „2 klatki w locie” w miejscu „3 klatki w locie”, liczba okien i czas biegu bez zmian. „Równe 30 kl./s” idzie teraz z trzema klatkami.
+  - Żadne okno nie luzuje już ogranicznika, więc wynik nie twierdzi, że ogranicznik nie blokuje klatki, gdy ten wstrzymywał rysunek. Mówi wtedy, że pomiar tego nie sprawdza.
+  - Kartę wskazuje przez wstrzymania tylko wtedy, gdy sama na pewno pracuje tak długo jak klatka. Bez tego atrapa z kartą 13 ms i spóźnionym sygnałem dawała fałszywe „klatkę trzyma karta”.
+- **Nagłówek wyniku** podaje przeglądarkę, np. `Chrome 143` albo `Chrome 143 WebView`. Bez modelu telefonu, systemu i pełnej wersji. Nic nie jest wysyłane.
 
-Dług: C2 (`far-city`, `signage-plan`, `dressing`, `radio-speakers`), B2 (`city-map`, `walk-grid`).
+## Czego nie wprowadzono: pytanie karty na początku odświeżenia
+Oszczędza procesor w pustych odświeżeniach, ale nie skraca klatki. Pytanie pada przed przygotowaniem klatki, więc sygnał, który przyszedłby w jego trakcie, czeka do następnego odświeżenia. Na atrapie ulicy z trzema klatkami: 31,8 ms wobec 31,7. Puste odświeżenia i tak prawie znikają (3,1 → 0,1 ms procesora na klatkę).
+
+## Dowód
+Atrapa telefonu dobrana do pomiarów z 26.12 (średnia z sześciu ziaren):
+
+| | Klatka, 2 → 3 | p95 | Od ruchu gałki do obrazu |
+|---|---|---|---|
+| ulica | 37,3 → 31,7 ms | 51,7 → 39,6 | 69,8 → 66,7 ms |
+| Rynek | 29,1 → 24,6 ms | 38,5 → 35,4 | 55,4 → 54,4 ms |
+| karta 45 ms, sama trzyma klatkę | 44,9 → 45,0 ms | 50,7 → 50,8 | 121 → 166 ms |
+
+- **Koszt:** gdy klatkę trzyma sama karta, trzecia klatka nic nie skraca, a obraz spóźnia się o jeszcze jedną klatkę karty.
+- **Kolejka:** karta 45 i 90 ms najwyżej trzy klatki, 500 ms najwyżej dwie (`frames-in-flight.test.ts`).
+- **Symulacja:** ok. 60 kroków na sekundę przy dwóch i trzech klatkach.
+- **Czyszczenie kolejki:** testy utraty kontekstu, długiej przerwy bez odświeżeń (tło, wczytanie zapisu) i rozgrzewki (`gpu-pacer.test.ts`).
+- **Mutacje:** `docs/mutacje/adr0079-c1.json`, 12 z 12 zgodnie z oczekiwaniem, próg 300 ms i obie liczby klatek z obu stron.
+@E2E@
+
+## Czego nie sprawdzono
+- Prawdziwego telefonu z tą wersją: klatki, nagrzewania i tego, czy opóźnienie sterowania czuć.
+- Marszu, tłumu i nowego wyglądu.
+- Równych 30 kl./s z trzema klatkami. Rozstrzygnie to nowy pomiar.
+
+## Adresy pomiaru po wejściu na main
+- Rynek: <https://seki-senshi.onrender.com/?quality=high&crowd=off&koszt=karta>
+- Krakowskie: <https://seki-senshi.onrender.com/?quality=high&crowd=off&koszt=karta,ulica>
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
