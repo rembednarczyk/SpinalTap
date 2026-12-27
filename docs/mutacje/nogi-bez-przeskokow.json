@@ -10,7 +10,8 @@
   "packages/engine/test/npc-blows.test.ts",
   "packages/engine/test/stance-changes.test.ts",
   "packages/engine/test/weapon-stance.test.ts",
-  "packages/engine/test/death-from-here.test.ts"
+  "packages/engine/test/death-from-here.test.ts",
+  "packages/engine/test/cover-wounded.test.ts"
  ],
  "mutacje": [
   {
@@ -1367,8 +1368,8 @@
   {
    "nazwa": "stopa do ciosu w powietrzu",
    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-   "tekst": "down: begun && speed < STANDS && feet > 0.99",
-   "zamiana": "down: false",
+   "tekst": "      const down = begun && speed < STANDS && feet > 0.99;\n",
+   "zamiana": "      const down = false;\n",
    "testy": [
     "packages/engine/test/npc-blows.test.ts",
     "packages/engine/test/blow-changes.test.ts"
@@ -1557,6 +1558,141 @@
     "packages/engine/test/npc-blows.test.ts",
     "packages/engine/test/stance-changes.test.ts",
     "packages/engine/test/weapon-stance.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FALLS ×0,5 (cut)",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "const FALLS = 6;",
+   "zamiana": "const FALLS = 3;",
+   "testy": [
+    "packages/engine/test/blow-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FALLS ×3 (cut)",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "const FALLS = 6;",
+   "zamiana": "const FALLS = 18;",
+   "testy": [
+    "packages/engine/test/blow-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przeciwnik opada do ciosu jak Seki",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "falls: down && !!sw.own",
+   "zamiana": "falls: down",
+   "testy": [
+    "packages/engine/test/npc-blows.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wejście rannego za osłonę bez przejścia",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "rig.cover ? \"legs\" : null",
+   "zamiana": "null",
+   "testy": [
+    "packages/engine/test/cover-wounded.test.ts"
+   ]
+  },
+  {
+   "nazwa": "za osłoną także ręce mają granicę prędkości",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "turn === \"legs\" ? isArm(i) : ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/cover-wounded.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przejście za osłoną zaczyna się co klatkę od nowa",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "(turn === null || turn === \"now\" || !s.cut)",
+   "zamiana": "(turn !== \"on\" || !s.cut)",
+   "testy": [
+    "packages/engine/test/cover-wounded.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zatrzymanie w kucki krokami",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "feet > 0.99 && !low && (!sw || strikes)",
+   "zamiana": "feet > 0.99 && (!sw || strikes)",
+   "testy": [
+    "packages/engine/test/gait-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stopniowe zwalnianie nie liczy się",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "const goes = Math.abs(speed - s.speed) > 1e-3 || ",
+   "zamiana": "const goes = ",
+   "testy": [
+    "packages/engine/test/gait-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szybki cios pięścią ze stania jak bronią",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "!(rig.fists && speed < STANDS)",
+   "zamiana": "true",
+   "testy": [
+    "packages/engine/test/blow-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przy zatrzymaniu od razu tylko postój, bez postawy bojowej",
+   "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+   "tekst": "[s.idle, s.fightStill] = [target, still];",
+   "zamiana": "s.idle = target;",
+   "testy": [
+    "packages/engine/test/gait-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "postawa z bronią w chodzie też stoi na ziemi",
+   "plik": "packages/engine/src/renderer/clips/melee-clips.ts",
+   "tekst": "standOn(rig, under, w * still);",
+   "zamiana": "standOn(rig, under, w);",
+   "testy": [
+    "packages/engine/test/weapon-stance.test.ts"
+   ]
+  },
+  {
+   "nazwa": "nieprzytomny pada z pozy",
+   "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+   "tekst": "rig.dying !== null || rig.knockout > 0 || rig.carried > 0",
+   "zamiana": "rig.dying !== null || rig.carried > 0",
+   "testy": [
+    "packages/engine/test/death-from-here.test.ts"
+   ]
+  },
+  {
+   "nazwa": "niesiony pada z pozy",
+   "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+   "tekst": "rig.dying !== null || rig.knockout > 0 || rig.carried > 0",
+   "zamiana": "rig.dying !== null || rig.knockout > 0",
+   "testy": [
+    "packages/engine/test/death-from-here.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stopa na stopniu zostaje niżej",
+   "plik": "packages/engine/src/renderer/clips/stop-steps.ts",
+   "tekst": "    gone.y = 0;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/stop-steps.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w kucki z pochyleniem sprintu",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "const run = smooth(easeSprint(rig, speed, dt)) * (1 - c);",
+   "zamiana": "const run = smooth(easeSprint(rig, speed, dt));",
+   "testy": [
+    "packages/engine/test/gait-changes.test.ts"
    ]
   }
  ]
