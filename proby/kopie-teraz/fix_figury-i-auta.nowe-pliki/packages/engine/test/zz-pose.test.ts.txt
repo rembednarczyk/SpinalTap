@@ -1,0 +1,80 @@
+declare const process: any;
+import { ACTIVITY_IDS, type ActivityId } from "@seki/core";
+import { beforeAll, it } from "vitest";
+import { type AbstractMesh, type Mesh, VertexBuffer, loadGltfPlugin } from "../src/babylon";
+import { startDeath, startStagger, startSwing } from "../src/renderer/characters";
+import { type Doing, CAST, armScene } from "./arm-scene";
+
+let scene: ReturnType<typeof armScene>;
+beforeAll(async () => { await loadGltfPlugin(); scene = armScene(); await scene.warm(); }, 60000);
+const kits = new WeakMap<object, { p: Float32Array; j: any; w: any; n: number }>();
+/** Extents of its own drawn vertices in the box's frame. */
+const reach = (m: AbstractMesh, step: number): number[] => {
+  let k = kits.get(m);
+  if (!k) {
+    const P = m.getVerticesData(VertexBuffer.PositionKind)!, J = m.getVerticesData(VertexBuffer.MatricesIndicesKind)!, W = m.getVerticesData(VertexBuffer.MatricesWeightsKind)!;
+    const used = [...new Set(m.getIndices()!)].filter((_, i) => i % step === 0);
+    k = { n: used.length, p: Float32Array.from(used.flatMap((v) => [P[v * 3]!, P[v * 3 + 1]!, P[v * 3 + 2]!])), j: used.flatMap((v) => [0, 1, 2, 3].map((q) => J[v * 4 + q]!)), w: Float32Array.from(used.flatMap((v) => [0, 1, 2, 3].map((q) => W[v * 4 + q]!))) };
+    kits.set(m, k);
+  }
+  const M = m.skeleton!.getTransformMatrices(m as Mesh);
+  const out = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < k.n; i++) {
+    const [x, y, z] = [k.p[i * 3]!, k.p[i * 3 + 1]!, k.p[i * 3 + 2]!];
+    let [a, b, c, s] = [0, 0, 0, 0];
+    for (let q = 0; q < 4; q++) { const w = k.w[i * 4 + q]!; if (w === 0) continue; const o = k.j[i * 4 + q]! * 16; s += w; a += w * (M[o]! * x + M[o + 4]! * y + M[o + 8]! * z + M[o + 12]!); b += w * (M[o + 1]! * x + M[o + 5]! * y + M[o + 9]! * z + M[o + 13]!); c += w * (M[o + 2]! * x + M[o + 6]! * y + M[o + 10]! * z + M[o + 14]!); }
+    [a, b, c].forEach((v, d) => { out[d] = Math.min(out[d]!, v / s); out[d + 3] = Math.max(out[d + 3]!, v / s); });
+  }
+  return out;
+};
+const T = (over: object) => over as any;
+const PLAY: Record<string, { first?: Doing; begin?: (d: any) => void; doing: Doing | ((i: number) => Doing); frames: number }> = {
+  stand: { doing: {}, frames: 10 }, walk: { doing: { speed: 1.4 }, frames: 40 }, run: { doing: { speed: 3.5 }, frames: 30 }, sprint: { doing: { speed: 6 }, frames: 30 }, back: { doing: { speed: 1.4, way: [0, -1] }, frames: 30 }, aside: { doing: { speed: 1.4, way: [1, 0] }, frames: 30 },
+  crouch: { doing: { with: { crouch: 1 } }, frames: 30 }, sneak: { doing: { speed: 1.4, with: { crouch: 1 } }, frames: 40 },
+  hurt: { doing: { with: { hurt: 1 } }, frames: 30 }, hurtwalk: { doing: { speed: 1.2, with: { hurt: 1 } }, frames: 40 },
+  air: { doing: (i) => ({ speed: 2, with: { air: 5 - i * 0.35 } }), frames: 28 },
+  roll: { doing: (i) => ({ speed: 4, with: T({ crouch: 1, moves: { roll: i / 30 } }) }), frames: 32 },
+  dodge: { doing: (i) => ({ with: T({ guard: 1, moves: { dodge: { t: i / 30, side: 1 } } }) }), frames: 14 },
+  climb: { doing: { with: { climb: 1 } }, frames: 45 },
+  coverlow: { doing: { with: T({ crouch: 1, cover: { amount: 1, lateral: 0, low: true } }) }, frames: 40 }, coverlean: { doing: { with: T({ cover: { amount: 1, lateral: 1, low: false } }) }, frames: 40 }, coverleanL: { doing: { with: T({ cover: { amount: 1, lateral: -1, low: false } }) }, frames: 40 },
+  grabhold: { doing: { with: T({ grab: "hold" }) }, frames: 40 }, grabchoke: { doing: { with: T({ grab: "choke" }) }, frames: 60 }, grabkill: { doing: { with: T({ grab: "kill" }) }, frames: 60 },
+  driver: { doing: { with: T({ seat: "driver" }) }, frames: 30 },
+  lying: { doing: { with: { unconscious: true } }, frames: 75 }, rise: { first: { with: { unconscious: true } }, doing: {}, frames: 75 },
+  dead: { begin: (d) => startDeath(d.rig), doing: {}, frames: 90 },
+  stagger: { begin: (d) => startStagger(d.rig, 0.7), doing: {}, frames: 24 }, knockdown: { begin: (d) => startStagger(d.rig, 5), doing: {}, frames: 160 },
+  ...Object.fromEntries([0, 1, 2, 3].map((s) => [`blow${s}`, { begin: (d: any) => startSwing(d.rig, s, 0.2, 0.4), doing: { with: { guard: 1 } }, frames: 22 }])),
+  ...Object.fromEntries((["heavy", "kick"] as const).map((move) => [move, { begin: (d: any) => startSwing(d.rig, 0, 0.35, 0.5, { move, own: true }), doing: { with: { guard: 1 } }, frames: 30 }])),
+  ...Object.fromEntries(ACTIVITY_IDS.map((a) => [`act-${a}`, { doing: { activity: a as ActivityId }, frames: 60 }])),
+};
+it.each(process.env.WHO ? process.env.WHO.split(",") : [...CAST, "ganger"])("%s", async (cast: string) => {
+  const d = await scene.dressed(cast);
+  const worst = new Map<string, { v: number[]; at: string[] }>();
+  const kindOf = (n: string) => n.replace(/^e\d+-(m-)?/, "").replace(/_primitive\d+$|\d+$/, "").replace(/^v-/, "");
+  for (const [name, p] of Object.entries(PLAY)) {
+    scene.go(d, {}, 6);
+    if (p.first) scene.go(d, p.first, 60);
+    p.begin?.(d);
+    for (let i = 0; i < p.frames; i++) {
+      scene.go(d, typeof p.doing === "function" ? p.doing(i) : p.doing, 1);
+      if (i % 3) continue;
+      const root = d.rig.root; root.computeWorldMatrix(true);
+      const drawn = scene.look(d).meshes.filter((m) => m.skeleton && m.getTotalVertices() > 0);
+      for (const n of new Set(drawn.map((m) => m.skeleton!))) { for (const b of n.bones) b.getTransformNode()?.computeWorldMatrix(true); n.prepare(true); }
+      const seen = new Set<string>();
+      for (const m of drawn) {
+        const e = reach(m, 9), b = m.getBoundingInfo();
+        const k = kindOf(m.name);
+        const w = worst.get(k) ?? { v: [0, 0, 0, 0, 0, 0], at: ["", "", "", "", "", ""] }; worst.set(k, w);
+        const lo = b.minimum.asArray(), hi = b.maximum.asArray();
+        for (let q = 0; q < 3; q++) { if (lo[q]! - e[q]! > w.v[q]!) { w.v[q] = lo[q]! - e[q]!; w.at[q] = name; } if (e[q + 3]! - hi[q]! > w.v[q + 3]!) { w.v[q + 3] = e[q + 3]! - hi[q]!; w.at[q + 3] = name; } }
+        void seen;
+      }
+    }
+    if (name === "dead") { scene.leave(d); Object.assign(d, await scene.dressed(cast)); }
+  }
+  const some = scene.look(d).meshes.find((m) => m.skeleton)!;
+  process.stdout.write(`${cast} scale ${some.getAbsolutePosition().y.toFixed(2)}\n` + [...worst].map(([k, w]) => `  ${k.padEnd(24)} ${w.v.map((v, i) => `${"-x -y -z +x +y +z".split(" ")[i]} ${v.toFixed(2)} ${w.at[i]}`).join(" | ")}`).join("\n") + "\n");
+  const one = new Map<string, string>(); for (const m of scene.look(d).meshes) if (m.skeleton) { const b = m.getBoundingInfo(); one.set(kindOf(m.name), [b.minimum, b.maximum].map((v) => v.asArray().map((x) => x.toFixed(2)).join(",")).join(" .. ")); }
+  process.stdout.write([...one].map(([k, v]) => `    box ${k} ${v}`).join("\n") + "\n");
+  scene.leave(d);
+}, 120000);

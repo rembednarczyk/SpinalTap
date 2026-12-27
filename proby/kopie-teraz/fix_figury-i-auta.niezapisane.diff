@@ -127,7 +127,7 @@ index 4f9b65bd9..42a33aa1d 100644
        m.shown = "none";
        m.tail = 1;
 diff --git a/packages/engine/src/renderer/vehicle-views.ts b/packages/engine/src/renderer/vehicle-views.ts
-index 9be2582b8..20d686261 100644
+index 9be2582b8..a1f4adcb2 100644
 --- a/packages/engine/src/renderer/vehicle-views.ts
 +++ b/packages/engine/src/renderer/vehicle-views.ts
 @@ -5,6 +5,7 @@ import { CarSmoke, SmokingCars } from "./car-smoke";
@@ -147,3 +147,17 @@ index 9be2582b8..20d686261 100644
      this.driving = new Fleet(fleet, "vehicles", "driving");
      this.parked = new Fleet(fleet, "parked", "high");
      this.smoke = new CarSmoke(deps.scene);
+@@ -169,11 +170,13 @@ export class VehicleViews {
+     if (this.deps.rig) this.glass?.setRig(this.deps.rig());
+     // The rear lamps off the motion, the position lamps after last frame's dipped beam (its level is stepped below).
+     this.tails.step(settle || stepped ? null : dt);
++    const t0 = performance.now();
+     this.driving.update(kit, eye, dt, (id) => {
+       const beam = this.headlights.levelOf(id);
+       return this.own.rear(id, beam) ?? this.tails.rear(id, beam);
+     });
+     this.parked.update(kit, eye, dt);
++    if (performance.now() - t0 > 15) console.log(`[flota] ${Math.round(performance.now())}: ${Math.round(performance.now() - t0)} ms, ${this.size} aut, rekwizyty ${kit.loadedProps !== null}`);
+     this.pickSmoke(eye);
+     this.smoke.update(dt, this.smokers.cars, this.smokers.count);
+     const y = this.deps.scene.activeCamera?.globalPosition.y ?? 0;
