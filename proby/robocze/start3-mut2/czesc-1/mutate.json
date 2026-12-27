@@ -1,0 +1,149 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "c1496bb2ff48ff4ba65c35e4d3f695e312a2d8a5",
+ "baseline": {
+  "files": 10,
+  "tests": 94,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "model zgubiony, start czeka na ponowienie",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 57,
+    "failedFiles": [
+     "packages/engine/test/start-clothes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-clothes.test.ts > the garments of a start's characters (G-2132) ganger.vrm lost and asked for again while another's model is on its way: the start waits for the other alone: AssertionError: expected [ false, 1, 1 ] to deeply equal [ true, 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts"
+   ],
+   "key": "b262eaa6507a81bc"
+  },
+  {
+   "name": "model pod kurtkę bez czekania",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 57,
+    "failedFiles": [
+     "packages/engine/test/start-clothes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-clothes.test.ts > the garments of a start's characters (G-2132) asks only for the models a skinned garment goes on, while their character is there: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts"
+   ],
+   "key": "18fa7c60c5de70e5"
+  },
+  {
+   "name": "czeka na modele bez ubrań",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 57,
+    "failedFiles": [
+     "packages/engine/test/start-clothes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-clothes.test.ts > the garments of a start's characters (G-2132) asks only for the models a skinned garment goes on, while their character is there: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts"
+   ],
+   "key": "bc14d1c4a11f4793"
+  },
+  {
+   "name": "zgubiony plik dawcy nie liczy się",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 64,
+    "failedFiles": [
+     "packages/engine/test/start-clothes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-clothes.test.ts > the garments of a start's characters (G-2132) a lost file that lends its cloth to the model is not waited for the second time either: AssertionError: expected [ true, 2, 1 ] to deeply equal [ false, 2, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/frame-slice.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts"
+   ],
+   "key": "fcfa656ccdd207bc"
+  }
+ ],
+ "stopped": null
+}

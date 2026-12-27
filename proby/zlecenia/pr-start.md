@@ -1,12 +1,14 @@
 Część G-2132
 
-Start gry wypiekał szczegół ulic po 8 ms z klatki, w której nic się nie rysuje, część pracy robił dwa razy, a drzewa przepuszczał przez zwykłe tablice. Teraz etap „Ulice wokół ciebie” prawie znika, a cały start jest krótszy o ok. 1 do 4 s przy obciążeniu maszyny 4 do 8. Cel poniżej 1 s na zadanie nie jest osiągnięty. Najdłuższe zadanie to pierwsze rysowanie, w którym główny wątek czeka na SwiftShader, ale przed nim zostają też inne zadania ok. 1 s i dłuższe (niżej, „Czego nie ma”).
+Start gry wypiekał szczegół ulic po 8 ms z klatki, w której nic się nie rysuje, część pracy robił dwa razy, a drzewa przepuszczał przez zwykłe tablice. Teraz etap „Ulice wokół ciebie” trwa ok. 1 s zamiast ok. 4 do 5,5 s, razem z czekaniem na kurtki postaci. Czas całego startu skacze między przebiegami bardziej niż ten zysk, więc podaję go jako rozrzut (niżej), bez obietnicy. Cel poniżej 1 s na zadanie nie jest osiągnięty. Najdłuższe zadanie to pierwsze rysowanie, w którym główny wątek czeka na SwiftShader, ale przed nim zostają też inne zadania ok. 1 s i dłuższe (niżej, „Czego nie ma”).
 
 ## Zmiana
 - **Modele drzew i słupków prosto do buforów siatki** (`placeModel`, `sliced-bake.ts`, `detail-tiles.ts`). Wokół startu powstaje ok. 10,5 mln wierzchołków, głównie drzew. Skrót bajtów ośmiu bloków jest ten sam przed i po.
 - **Szczegół czeka na pliki rekwizytów.** Bliskie komórki i bloki upieczone przed nimi szły do kosza. Czekanie kończy się najpóźniej z etapem `cityKit` (1800 klatek).
 - **100 ms z klatki za ekranem ładowania** dla bloków, na które czeka start. Bloki na zapas i gra po starcie mają dotychczasowy przydział.
 - **Dalekie drzewo budowane raz na gatunek** (`farModel`). Na jakości Low (dla słabszych telefonów, domyślna jest High) wypiek pyta o ten sam model ok. siedmiu razy.
+- **Start czeka na ubrania w drodze.** Przy krótszym etapie ulic gra pokazywała się przed założeniem kurtek (do 8 s po pokazaniu). Teraz po etapie ulic, przed programami karty, start czeka na ubrania postaci, które są w scenie na jego początku, i na modele, na które idą. Limit to 1800 klatek, jak przy plikach. Plik zgubiony nie trzyma startu: liczy się pierwsza próba, nie ponowienia. Wczytanie zapisu idzie tą samą drogą.
+- **Zerwane połączenie (#2127).** Szczegół miasta czeka na `cityKit.enter()`, czyli na pierwszą próbę plików, nie na ponowienia zegara. Plik, który przyszedł późno, wchodzi za następnym ekranem ładowania, zanim start upiecze szczegół, więc nic nie piecze się dwa razy.
 - `MapCity.stepped` i nowe tempo to jedno pole `pace`.
 
 ## Pomiar
@@ -21,9 +23,29 @@ Chromium bez GPU, 640×360, `?seed=3`, Neon Koi, przebiegi na przemian. Maszyna 
 | 5 (kontrola) | 6–8 | 14,9 s | 13,8 s | 2,9 s | 3,3 s | 6,8 s | 7,1 s |
 | 6 (kontrola) | 6 | 20,0 s | 16,6 s | 5,0 s | 3,1 s | 9,2 s | 6,5 s |
 
-Potwierdzony jest tylko krótszy start: 1,1 do 3,4 s w parach 3 do 6. Różnice najdłuższego zadania i skoku mieszczą się w szumie, w obie strony, i nie są zyskiem. Pary mierzono na domyślnej jakości High, przed ostatnią poprawką (dalekie drzewo budowane raz), która w szczególe bloku zmienia tylko jakość Low.
+Pary 1 do 6 mierzono przed ostatnimi poprawkami (dalekie drzewo budowane raz, czekanie na ubrania).
 
-Etap „Ulice wokół ciebie”: 3,9 i 5,9 s przed, 0,4 i 0,3 s po (pary 1 i 2).
+**Pary kontroli z rundy 2** (niezależna kontrola, wersja bez czekania na ubrania), sam czas do pokazania gry:
+
+| Para | Przed | Po |
+|---|---|---|
+| K1 | 15,5 s | 19,9 s |
+| K2 | 21,0 s | 17,7 s |
+| K3 | 14,8 s | 13,8 s |
+| K4 | 14,9 s | 12,8 s |
+| K5 (kurtka opóźniona o 1 s) | 22,3 s | 14,3 s |
+| K6 | 15,6 s | 19,6 s |
+
+**Pary po ostatniej poprawce** (z czekaniem na ubrania, main 9985a5048 na przemian z tą gałęzią):
+
+| Para | Obciążenie | Gra pokazana, przed | po | „Ulice wokół ciebie”, przed | po | Kurtki przed pokazaniem gry, przed | po | Pamięć, przed | po |
+|---|---|---|---|---|---|---|---|---|---|
+| 7 | 3–4 | 21,3 s | 17,7 s | 4,2 s | 1,0 s | 10,7 s | 6,0 s | 4276 MB | 3919 MB |
+| 8 | 7–9 | 31,4 s | 23,1 s | 5,5 s | 1,1 s | 14,0 s | 7,5 s | 4004 MB | 3870 MB |
+
+**Cały start:** w ośmiu parach K1 do K6, 7 i 8 różnica wynosi od −8,3 do +4,4 s, mediana −2,7 s; w dwóch parach start był wolniejszy o ok. 4 s. Pewny jest tylko krótszy etap „Ulice wokół ciebie”: 2,7–4,0 s przed i 0,1–0,4 s po w rundzie 2, a z czekaniem na ubrania 4,2 i 5,5 s przed, 1,0 i 1,1 s po. Różnice najdłuższego zadania i skoku mieszczą się w szumie, w obie strony, i nie są zyskiem.
+
+**Dwie wolniejsze pary.** W K1 gra po „Shaders 100” rysowała jeszcze ok. 5 s klatek rozgrzewających (2451 wywołań zamiast 906). Kurtka przyszła wtedy na początku rozgrzewki (ostatni plik po 13,2 s, pierwsza klatka rozgrzewająca też). Jej nowe materiały nie są gotowe, a `start-prep.ts` rysuje, dopóki scena nie jest gotowa. Wniosek jest z kolejności zdarzeń w dzienniku, bez osobnego profilu. Teraz kurtki są założone przed rozgrzewką i w parach 7 i 8 jest 906 i 918 wywołań. W K6 liczba wywołań była zwykła (918), a dłużej trwało pierwsze rysowanie (5,5 s czekania na SwiftShader); przyczyny w naszym kodzie nie widać.
 
 Najdłuższe zadanie to programy karty (ok. 0,3 s naszego kodu) i pierwsza klatka rozgrzewająca, w której główny wątek czeka na SwiftShader. Podział „0,76 s wypieku w zadaniu 2,1 s” ze zgłoszenia wynikał z przesunięcia zegara profilu o ok. 2 s względem listy zadań.
 
@@ -40,7 +62,7 @@ Rysowania w czterech stałych kadrach: 539, 338, 314, 312 przed i 540, 338, 313,
 | 5 (kontrola) | 1608 + 3238 = 4846 | 1606 + 2514 = 4120 | −15 % |
 | 6 (kontrola) | 1499 + 2716 = 4215 | 1605 + 2637 = 4242 | +1 % |
 
-Suma skacze głównie przez proces strony, więc jej spadek to nie zysk. Proces karty ma po zmianie zawsze ok. 1,6 GB; przed zmianą było to 1,5 albo 1,6 GB (cztery i dwa przebiegi). Po 30 s gry jest równo (1612 i 1605 MB, para 3).
+Suma skacze głównie przez proces strony, więc jej spadek to nie zysk. Proces karty ma po zmianie zawsze ok. 1,6 GB; przed zmianą było to 1,5 albo 1,6 GB (cztery i dwa przebiegi). W parach 7 i 8 suma spadła o 8 i 3 %. Po 30 s gry jest równo (1612 i 1605 MB, para 3).
 
 **Wypiek na jakości Low** (Node, cały szczegół wokół miejsca naraz, mediana z czterech serii po 20 powtórzeń, serie na przemian):
 
@@ -49,15 +71,15 @@ Suma skacze głównie przez proces strony, więc jej spadek to nie zysk. Proces 
 | Rynek | 185 ms | 175 ms |
 | (20, −20) | 190 ms | 158 ms |
 
-W mniej więcej połowie powtórzeń po zmianie w okno pomiaru wpada duże sprzątanie pamięci V8, przed zmianą w żadnym, więc mediana czasu procesora na Rynku jest wyższa (253 zamiast 193 ms; w drugim miejscu 162 zamiast 196). Ze sprzątaniem wymuszonym przed każdym wypiekiem (jedna seria, 11 powtórzeń) czas jest równy w granicy szumu: 184 przed i 189 ms po na Rynku, 183 i 175 ms w drugim miejscu. Telefonu nie mierzono.
+To mediany: w dwóch z czterech serii Rynek był po zmianie wolniejszy. W mniej więcej połowie powtórzeń po zmianie w okno pomiaru wpada duże sprzątanie pamięci V8, przed zmianą w żadnym, więc mediana czasu procesora na Rynku jest wyższa (253 zamiast 193 ms; w drugim miejscu 162 zamiast 196). Ze sprzątaniem wymuszonym przed każdym wypiekiem (jedna seria, 11 powtórzeń) czas jest równy w granicy szumu: 184 przed i 189 ms po na Rynku, 183 i 175 ms w drugim miejscu. Telefonu nie mierzono.
 
 ## Czego nie ma
-- Po pokazaniu gry zostają kawałki naszego kodu ponad 100 ms: pierwsza klatka (0,44 s) i dopasowanie ubrań (0,37 s). Przed zmianą najdłuższy miał 0,74 s. To pojedyncze profile.
+- Po pokazaniu gry zostają kawałki naszego kodu ponad 100 ms: pierwsza klatka (0,44 s); dopasowanie ubrań (0,37 s) jest już za ekranem ładowania. Przed zmianą najdłuższy miał 0,74 s. To pojedyncze profile.
 - Za ekranem ładowania zostają zadania ok. 1 s i dłuższe: grunt komórek w pierwszej klatce (1,0 s w parze 4, 1,1 s w parze 6), auta z bliskimi komórkami po plikach rekwizytów (1,6 i 1,2 s) i pierwsze rysowanie (3,7 i 3,1 s). Dwa pierwsze to nasz kod.
-- Telefon i karta graficzna niezmierzone. Wczytanie zapisu idzie tą samą drogą, ale zmierzono tylko nową grę i teleport.
+- Telefon i karta graficzna niezmierzone. Wczytanie zapisu mierzyła tylko kontrola w rundzie 2, przed czekaniem na ubrania (dwa razy: 27,4 i 25,1 s przed, 15,4 i 14,2 s po); po ostatniej poprawce zmierzono tylko nową grę.
 
 ## Testy
-`sliced-bake`, `street-props`, `start-city`, `frame-slice`, `detail-tiles`: `pnpm dowod` pada bez zmiany i przechodzi z nią. `start-pace-wiring` sprawdza podpięcie na prawdziwym `BabylonRenderer`: czekanie przed plikami, tempo startu po nich, tempo gry po starcie. Mutacje `docs/mutacje/start-gry.json` z progami: 41 z 41. `pnpm gates` zielone. Złote hashe, migawki, zapis i budżety bez zmian.
+`sliced-bake`, `street-props`, `start-city`, `frame-slice`, `detail-tiles`: `pnpm dowod` pada bez zmiany i przechodzi z nią. `start-pace-wiring` sprawdza podpięcie na prawdziwym `BabylonRenderer`: czekanie przed plikami, tempo startu po nich, tempo gry po starcie, zgubiony kit i kit spóźniony. `start-clothes` sprawdza na nim ubrania: gry nie ma, dopóki kurtka albo jej model jest w drodze, jest po nieudanej próbie, także gdy ponowienie trwa; limit 1800 klatek pilnuje `start-prep`. Mutacje `docs/mutacje/start-gry.json` z progami: 58 z 58. `pnpm gates` zielone. Złote hashe, migawki, zapis i budżety bez zmian.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

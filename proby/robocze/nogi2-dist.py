@@ -1,7 +1,7 @@
 # sytuacje do filmu dopisane w zbudowanej arenie (tylko dane i drugie trafienie)
 import re,glob,shutil,subprocess
 S='/tmp/claude-0/s/999399459739/scratchpad/'
-for w,src in (('przed',S+'pm/nogi1/dist-przed'),('po',S+'pm/nogi1/dist-po')):
+for w,src in (('przed',S+'pm/nogi1/dist-przed'),('po',S+'nogi2-dist-po')):
     d=f'{S}nogi2-dist-film-{w}'; shutil.rmtree(d,ignore_errors=True); subprocess.run(['cp','-r',src,d],check=True)
     f=glob.glob(d+'/assets/arena-main-*.js')[0]; s=open(f).read()
     z,E,en=re.search(r'cios:\{seed:7,start:\{x:0,z:([^,]+),yaw:(\w+)\},enemies:(\[.*?\]),acts:',s).groups()

@@ -51,7 +51,7 @@ const run = (seed: number, kind: string, at: number, watch: boolean, both: boole
   const e = lanePose(GRAFA, S0 + LEN + 20, 7.4);
   const a: any = { unit: A, id: patrolId(A), call: { at: { x: e.x, y: 0, z: e.z }, kind: "secure", seconds: 60 }, stage: "respond", path, along: 0, left: 600, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [] };
   const hits: any[] = []; const midAt: any[] = [];
-  let t = 0;
+  let t = 0, bGone = -1;
   sim.bus.on("VehicleHit", (h: any) => {
     if (h.vehicleId !== a.id && h.other !== a.id) return;
     const o: any = [...sim.world].find((x) => x.id === (h.vehicleId === a.id ? h.other : h.vehicleId));
@@ -70,6 +70,12 @@ const run = (seed: number, kind: string, at: number, watch: boolean, both: boole
     if (both) teleportPlayer(sim, spot, look(d0)); else if (watch) { if (d0) teleportPlayer(sim, spot, Math.atan2(d0.position.x - spot.x, d0.position.z - spot.z)); }
     else teleportPlayer(sim, spot, d0 ? Math.atan2(spot.x - d0.position.x, spot.z - d0.position.z) : pose.yaw);
     sim.step(); t = i / 60;
+    // B, its call over, is off the street: with no way back to its beat from here it would stand for ever in her sight.
+    if (env.LEAVES && b.stage === "remount" && b.left <= 1) {
+      const [units, k] = [sim.session.police.units as any[], (sim.session.police.units as any[]).findIndex((x) => x.id === b.id)];
+      if (k >= 0) { units.splice(k, 1); const e2 = [...sim.world].find((x) => x.id === b.id); if (e2) sim.world.remove(e2); bGone = t; }
+    }
+    if (env.TB && i % 300 === 0) { const bc: any = [...sim.world.with("car")].find((x) => x.id === b.id); (globalThis as any).process.stderr.write(`B ${t.toFixed(0)} ${b.stage} left ${b.left.toFixed(1)} al ${b.along.toFixed(0)} body ${bc ? Math.hypot(bc.car.vel.x, bc.car.vel.z).toFixed(1) : "-"} | A ${a.along.toFixed(0)}\n`); }
     const d = [...sim.world.with("car")].find((x) => x.id === a.id);
     if (!d) { bodyless++; const p = lanePose(GRAFA, S0 + a.along); if ([...sim.world.with("vehicle")].some((v) => Math.hypot(v.position.x - p.x, v.position.z - p.z) < 1.5) || [...sim.world.with("car")].some((v) => Math.hypot(v.position.x - p.x, v.position.z - p.z) < 1.5)) ghostThrough++; }
     stand = d && Math.hypot(d.car.vel.x, d.car.vel.z) < 0.5 ? stand + 1 / 60 : 0;
@@ -83,7 +89,7 @@ const run = (seed: number, kind: string, at: number, watch: boolean, both: boole
     if (wreckId >= 0 && wreckGone < 0 && ![...sim.world].some((x) => x.id === wreckId)) wreckGone = t;
     off = i + 1;
   }
-  return { seed, kind, at, watch, t: +(off / 60).toFixed(1), arrived: a.stage !== "respond", stood: +longest.toFixed(1), where: +where.toFixed(0), bodyless: +(bodyless / 60).toFixed(1), through: ghostThrough, aside: +aside.toFixed(2), left: +left.toFixed(1), endLat: +leftV.toFixed(1), mid: +mid.toFixed(2), midAt: midAt.filter((_, k) => k % 15 === 0), hits: hits.length, J: hits.reduce((s, h) => s + h[2], 0), wreckAt, wreckGone, list: hits };
+  return { bGone, seed, kind, at, watch, t: +(off / 60).toFixed(1), arrived: a.stage !== "respond", stood: +longest.toFixed(1), where: +where.toFixed(0), bodyless: +(bodyless / 60).toFixed(1), through: ghostThrough, aside: +aside.toFixed(2), left: +left.toFixed(1), endLat: +leftV.toFixed(1), mid: +mid.toFixed(2), midAt: midAt.filter((_, k) => k % 15 === 0), hits: hits.length, J: hits.reduce((s, h) => s + h[2], 0), wreckAt, wreckGone, list: hits };
 };
 it("traf", () => {
   const out: any[] = [];
