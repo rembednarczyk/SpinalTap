@@ -157,7 +157,7 @@ export class CityKitLoader {
         console.warn(`[city] ${url} came late and cannot be read, keeping the city without it`, err);
       }
     }
-    if (props) this.takeProps();
+    if (props && !this.deps.stage.scene.isDisposed) this.takeProps();
   }
 
   private takeProps(): void {

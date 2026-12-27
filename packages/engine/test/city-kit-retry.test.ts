@@ -179,5 +179,11 @@ describe("the city's files lost to the connection (G-2130)", () => {
     late.scene.dispose();
     await late.loader.enter();
     expect(late.loader.kit).toBeNull();
+    const props = stage({ [PROPS[0]!]: ["lost", "ok"] });
+    await props.loader.enter();
+    await props.seconds(5);
+    props.scene.dispose();
+    await props.loader.enter();
+    expect(props.given).toHaveLength(1);
   });
 });
