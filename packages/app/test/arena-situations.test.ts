@@ -323,6 +323,8 @@ it("auto: her car's stop lamps are told of each step, as the game's loop tells t
   expect(during("rusza").at(-1)).toEqual({ id, braking: false, reversing: false });
   expect(during("hamuje")[0]).toEqual({ id, braking: true, reversing: false });
   expect(during("wysiada").at(-1)).toBeNull();
+  // Nobody pulls the stalk here.
+  expect(render.lamps.every(([, press]) => press === 0)).toBe(true);
 });
 
 describe("a figure's size in the picture", () => {
