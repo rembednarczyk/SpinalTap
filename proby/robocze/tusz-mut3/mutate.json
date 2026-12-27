@@ -1,0 +1,657 @@
+{
+ "spec": "docs/mutacje/adr0079-tusz.json",
+ "ref": "HEAD",
+ "sha": "3aa2a51831e3e54077ff1c5aedac0069a1ab2585",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "rozmycie: bez pytania, czy jest cień",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur reads four times where no sample has a share, and sees a share of one step under any of the sixteen: AssertionError: expected { Object (depthSampler, textureSampler) } to deeply equal { depthSampler: 1, textureSampler: 4 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "f8b0ba30458a2613"
+  },
+  {
+   "name": "rozmycie: rogi o teksel wcześniej",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur gives each pixel what the whole blur gives, on even and odd pictures and at their edges: AssertionError: 9, 0 of 24x14: expected +0 to be 0.00010077451519676763 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "9de8876157a53f9e"
+  },
+  {
+   "name": "rozmycie: rogi o teksel dalej",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur gives each pixel what the whole blur gives, on even and odd pictures and at their edges: AssertionError: 21, 3 of 24x14: expected +0 to be 0.0585659767583902 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "4e6586f05d72ed43"
+  },
+  {
+   "name": "rozmycie: próbka z filtrem",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur gives each pixel what the whole blur gives, on even and odd pictures and at their edges: AssertionError: 0, 0 of 24x14: expected 0.002439273778103085 to be 0.00279001469777496 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "d1f3f1f904777bf3"
+  },
+  {
+   "name": "rozmycie: próbka bez przycięcia do brzegu",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur gives each pixel what the whole blur gives, on even and odd pictures and at their edges: Error: a fetch outside of the texture"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "b02c525f47a4decc"
+  },
+  {
+   "name": "wejście rozmycia bez filtra",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur takes its input as one filtered byte on WebGL2, as Babylon makes it before: AssertionError: expected { samplingMode: 1, textureFormat: 6 } to deeply equal { samplingMode: 2, textureFormat: 6 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "25e9640f1d959bc5"
+  },
+  {
+   "name": "wejście rozmycia w czterech bajtach",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur takes its input as one filtered byte on WebGL2, as Babylon makes it before: AssertionError: expected { samplingMode: 2, textureFormat: 5 } to deeply equal { samplingMode: 2, textureFormat: 6 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "37125722bdd32ef9"
+  },
+  {
+   "name": "jeden bajt także przed WebGL2",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur takes its input as one filtered byte on WebGL2, as Babylon makes it before: AssertionError: expected { samplingMode: 2, textureFormat: 6 } to deeply equal { samplingMode: 1, textureFormat: 5 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "db6e12d27534da7b"
+  },
+  {
+   "name": "przebieg nie bierze wejścia z shareTarget",
+   "file": "packages/engine/src/npr/contact-shade-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur takes its input as one filtered byte on WebGL2, as Babylon makes it before: AssertionError: expected { samplingMode: 1, textureFormat: 5 } to deeply equal { samplingMode: 2, textureFormat: 6 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "33790e96697943c6"
+  },
+  {
+   "name": "stopień cienia: próg skrótu ×0,5",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the hard step of the shade in the line art weighs the shares by the depths only where one of the four reaches the step, and comes out on it as without the short cut: AssertionError: 3 m, 0.149,0,0,0, 3,3,3,3: expected { textureSampler: 4, depthSampler: 4 } to deeply equal { textureSampler: 4 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "8e7aa504de7d37dd"
+  },
+  {
+   "name": "stopień cienia: próg skrótu ×3",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the hard step of the shade in the line art weighs the shares by the depths only where one of the four reaches the step, and comes out on it as without the short cut: AssertionError: 3 m, 0.151,0,0,0, 3,3,3,3: expected { textureSampler: 4 } to deeply equal { textureSampler: 4, depthSampler: 4 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "9f825d8104e58018"
+  },
+  {
+   "name": "stopień cienia: skrót pyta trzy rogi",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the hard step of the shade in the line art weighs the shares by the depths only where one of the four reaches the step, and comes out on it as without the short cut: AssertionError: 3 m, 0,0,0,0.151, 3,3,3,3: expected { textureSampler: 4 } to deeply equal { textureSampler: 4, depthSampler: 4 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "51654f435b2cc0cc"
+  },
+  {
+   "name": "stopień cienia: udziały w złej kolejności",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the hard step of the shade in the line art weighs the shares by the depths only where one of the four reaches the step, and comes out on it as without the short cut: AssertionError: 3 m, 0.2,0.17,0.17,0.17, 3,3.06,3,0: expected 0.2591001461946423 to be close to 0.5655671690926399, received difference is 0.30646702289799765, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "a830ec6633f07f63"
+  },
+  {
+   "name": "SHADE_STEP ×0,5",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the hard step of the shade in the line art weighs the shares by the depths only where one of the four reaches the step, and comes out on it as without the short cut: AssertionError: expected 0.015 to be 0.03 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "c4796ed54ae45bd7"
+  },
+  {
+   "name": "SHADE_STEP ×3",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the hard step of the shade in the line art weighs the shares by the depths only where one of the four reaches the step, and comes out on it as without the short cut: AssertionError: expected 0.09 to be 0.03 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "13a36dff19a67582"
+  },
+  {
+   "name": "rozmycie: cień dopiero od połowy bajtu",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur gives each pixel what the whole blur gives, on even and odd pictures and at their edges: AssertionError: 9, 0 of 24x14: expected +0 to be 0.00010077451519676763 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "75ec6c45d5be3da7"
+  },
+  {
+   "name": "rozmycie: bez rogu a",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur gives each pixel what the whole blur gives, on even and odd pictures and at their edges: AssertionError: 19, 5 of 24x14: expected +0 to be 0.057751965845360395 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "27f95d6bc31f2a23"
+  },
+  {
+   "name": "rozmycie: bez rogu b, a",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur gives each pixel what the whole blur gives, on even and odd pictures and at their edges: AssertionError: 9, 7 of 24x14: expected +0 to be 0.11436809641086032 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "6282b663a8007dbc"
+  },
+  {
+   "name": "rozmycie: bez rogu a, b",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur gives each pixel what the whole blur gives, on even and odd pictures and at their edges: AssertionError: 13, 0 of 24x14: expected +0 to be 0.00005038725760442517 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "0c849f55554e494d"
+  },
+  {
+   "name": "rozmycie: bez rogu b",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur gives each pixel what the whole blur gives, on even and odd pictures and at their edges: AssertionError: 9, 0 of 24x14: expected +0 to be 0.00010077451519676763 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "92c2cacaf0c29e51"
+  },
+  {
+   "name": "głębokość za warunkiem bez podanego poziomu",
+   "file": "packages/engine/src/npr/gbuffer-formats.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur gives each pixel what the whole blur gives, on even and odd pictures and at their edges: Error: a depth behind the branch without its level"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "c5ccb9407cecfc09"
+  },
+  {
+   "name": "głębokość za warunkiem z innego poziomu",
+   "file": "packages/engine/src/npr/gbuffer-formats.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur gives each pixel what the whole blur gives, on even and odd pictures and at their edges: Error: d has no value"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "ecaaf8c81515d315"
+  },
+  {
+   "name": "stopień cienia czyta głębokość bez poziomu",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the hard step of the shade in the line art weighs the shares by the depths only where one of the four reaches the step, and comes out on it as without the short cut: AssertionError: Target cannot be null or undefined."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "ea541756ef315a3e"
+  },
+  {
+   "name": "rozmycie czyta sąsiada bez poziomu",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur gives each pixel what the whole blur gives, on even and odd pictures and at their edges: Error: a depth behind the branch without its level"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "9987ad96677c956a"
+  },
+  {
+   "name": "stopień kreski węższy niż skrót",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the hard step of the shade in the line art weighs the shares by the depths only where one of the four reaches the step, and comes out on it as without the short cut: AssertionError: expected '\\nprecision highp float;\\nvarying vec…' to contain 'smoothstep(shadeParams.z - 0.03, shad…'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "7d986b2d70a0b857"
+  },
+  {
+   "name": "skrót stopnia także w kresce próbnej",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the hard step of the shade in the line art stays as it was under the painted ink: all four depths, read plainly, whatever the shares: AssertionError: expected { textureSampler: 4 } to deeply equal { textureSampler: 4, depthSampler: 4 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "1b9dfff604cb3e59"
+  },
+  {
+   "name": "kreska próbna czyta głębokość z podanym poziomem",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the hard step of the shade in the line art stays as it was under the painted ink: all four depths, read plainly, whatever the shares: AssertionError: expected +0 to be 4 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "7a2ff4262dcc46e5"
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "e0e60976ceb4032487bee5af0a82a8f1ef9a6ad1",
+ "baseline": {
+  "files": 2,
+  "tests": 21,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "offHerFeet bez wsiadania i wysiadania",
+   "file": "packages/sim/src/world/on-foot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/sim/test/off-her-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/off-her-feet.test.ts > the dash off her feet (G-1973) does nothing and costs nothing from the press of getting in to the end of getting out: AssertionError: expected { dash: 0.08000000000000002, …(7) } to match object { dash: +0, dashCooldown: +0, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/off-her-feet.test.ts"
+   ],
+   "key": "e5ccc832cf88f321"
+  },
+  {
+   "name": "podpowiedź auta w locie",
+   "file": "packages/sim/src/systems/interaction-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/sim/test/off-her-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/off-her-feet.test.ts > getting into a car in the air (G-1974) does not take the fall's damage off her: 12 m hurt the same with the key pressed all the way as without: AssertionError: from 12 m: expected [ 'prompt.car.take', …(5) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/off-her-feet.test.ts"
+   ],
+   "key": "5c503eb91f6ab97a"
+  },
+  {
+   "name": "atak trzymany przy wysiadaniu",
+   "file": "packages/sim/src/world/vehicle/car-seat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/sim/test/off-her-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/off-her-feet.test.ts > a blow off her feet (G-1975) none with the attack held from the press of getting in till she lets go of it out of the car: baton: AssertionError: expected [ 3, 2 ] to deeply equal [ +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/off-her-feet.test.ts"
+   ],
+   "key": "2817a22d7a66a393"
+  },
+  {
+   "name": "leżak bez końca ruchu na nogach",
+   "file": "packages/sim/src/world/cinema-seat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/ck-cinema.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/ck-cinema.test.ts > the outdoor cinema's ticket and lounger (ADR-0111 stage 2b2) ends what she was doing on her feet: out of a pull-up she sits in her lounger and stays there (G-1976): AssertionError: expected 3.6055512754639896 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/ck-cinema.test.ts"
+   ],
+   "key": "3bc23fba6be07799"
+  }
+ ],
+ "stopped": null
+}

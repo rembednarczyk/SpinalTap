@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "3aa2a51831e3e54077ff1c5aedac0069a1ab2585",
+ "baseline": {
+  "files": 1,
+  "tests": 5,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wejście rozmycia bez filtra",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur takes its input as one filtered byte on WebGL2, as Babylon makes it before: AssertionError: expected { samplingMode: 1, textureFormat: 6 } to deeply equal { samplingMode: 2, textureFormat: 6 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "25e9640f1d959bc5"
+  },
+  {
+   "name": "stopień cienia: skrót pyta trzy rogi",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the hard step of the shade in the line art weighs the shares by the depths only where one of the four reaches the step, and comes out on it as without the short cut: AssertionError: 3 m, 0,0,0,0.151, 3,3,3,3: expected { textureSampler: 4 } to deeply equal { textureSampler: 4, depthSampler: 4 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "51654f435b2cc0cc"
+  },
+  {
+   "name": "rozmycie: bez rogu b, a",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur gives each pixel what the whole blur gives, on even and odd pictures and at their edges: AssertionError: 9, 7 of 24x14: expected +0 to be 0.11436809641086032 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "6282b663a8007dbc"
+  },
+  {
+   "name": "rozmycie czyta sąsiada bez poziomu",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur gives each pixel what the whole blur gives, on even and odd pictures and at their edges: Error: a depth behind the branch without its level"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "9987ad96677c956a"
+  }
+ ],
+ "stopped": null
+}

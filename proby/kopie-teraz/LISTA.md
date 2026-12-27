@@ -3,3 +3,4 @@
 - feat/adr0132-e3f-plaszcz: adc97e17b40767b86c1e495bb99f328ed5dd32d3, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz
 - fix/rece-w-ciele: eec46235beaa41f25dfc7aa4fed8510411889b27, worktree rece, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
 - perf/tanszy-tusz: 3aa2a51831e3e54077ff1c5aedac0069a1ab2585, worktree tusz, odtworzenie: git fetch <plik> perf/tanszy-tusz:perf/tanszy-tusz
+- fix/auto-wsiadanie: e0e60976ceb4032487bee5af0a82a8f1ef9a6ad1, worktree wsiadanie, odtworzenie: git fetch <plik> fix/auto-wsiadanie:fix/auto-wsiadanie

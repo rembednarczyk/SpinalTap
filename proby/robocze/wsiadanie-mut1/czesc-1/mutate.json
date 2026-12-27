@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "e0e60976ceb4032487bee5af0a82a8f1ef9a6ad1",
+ "baseline": {
+  "files": 3,
+  "tests": 32,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "zryw bez pytania o nogi",
+   "file": "packages/sim/src/systems/perk-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/sim/test/off-her-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/off-her-feet.test.ts > the dash off her feet (G-1973) does nothing and costs nothing from the press of getting in to the end of getting out: AssertionError: expected { dash: 0.08000000000000002, …(7) } to match object { dash: +0, dashCooldown: +0, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/off-her-feet.test.ts"
+   ],
+   "key": "6da06b08c392a282"
+  },
+  {
+   "name": "nietykalność zrywu jedzie do auta",
+   "file": "packages/sim/src/world/on-foot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/sim/test/off-her-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/off-her-feet.test.ts > the dash off her feet (G-1973) begun before the press ends with it, its moment of bullets passing by too; its wait runs on: AssertionError: expected { dash: +0, …(7) } to match object { dash: +0, iframes: +0 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/off-her-feet.test.ts"
+   ],
+   "key": "5d42033361e05bab"
+  },
+  {
+   "name": "lot także w podciąganiu",
+   "file": "packages/sim/src/world/on-foot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/vehicle-boarding-on-foot.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/vehicle-boarding-on-foot.test.ts > nothing of her on foot goes with her into a car (G-1933) her own car: AssertionError: expected null not to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/vehicle-boarding-on-foot.test.ts"
+   ],
+   "key": "1facbf089d58e740"
+  },
+  {
+   "name": "zamek ataku dopiero od następnego kroku",
+   "file": "packages/sim/src/world/takedown.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/sim/test/off-her-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/off-her-feet.test.ts > a blow off her feet (G-1975) none with the attack held from the press of getting in till she lets go of it out of the car: baton: AssertionError: expected [ 1, 1 ] to deeply equal [ +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/off-her-feet.test.ts"
+   ],
+   "key": "a842af7d0fab7c9f"
+  },
+  {
+   "name": "bilet w locie",
+   "file": "packages/sim/src/world/cinema-seat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/ck-cinema.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/ck-cinema.test.ts > the outdoor cinema's ticket and lounger (ADR-0111 stage 2b2) sells no seat to her in the air, where sitting down would take the fall off her (G-1974): AssertionError: expected [ { show: '1:cinema', …(1) }, 110 ] to deeply equal [ undefined, 120 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/ck-cinema.test.ts"
+   ],
+   "key": "44a500c3f04dfeae"
+  }
+ ],
+ "stopped": null
+}
