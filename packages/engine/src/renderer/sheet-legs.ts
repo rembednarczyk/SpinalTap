@@ -14,7 +14,9 @@ const SITS = [0.45, 0.8] as const;
 const RISES = 0.25;
 /** The most the seat lifts a point in a pass (m), and how far ahead of the hips it leaves it. */
 const UP = 0.02;
-const UNDER_THIGH = 0.05;
+const UNDER_THIGH = 0.12;
+/** How much faster than up his weight draws the tail forward: slack, it stood off behind him in a bag. */
+const DRAWN = 2;
 /** How far over the seat (m) the thighs' cones let the cloth be. */
 const PRESSED = 0.04;
 
@@ -34,6 +36,7 @@ export class SheetLegs {
   private readonly bend: Float64Array;
   /** Which of the legs are the thighs; what is under them (`sit`): the middle of the hips, the ways down and ahead, the level; how much he sits, 0..1. */
   private readonly thighs: readonly number[];
+  readonly shins: readonly number[];
   private readonly seat = new Float64Array(10);
   seated = 0;
   /** How hard the legs hold what is pressed on them, a share of the press. */
@@ -54,6 +57,7 @@ export class SheetLegs {
     this.ends = new Float64Array(this.count * 6);
     this.thick = new Float64Array(this.count * 2);
     this.bend = new Float64Array(this.count);
+    this.shins = spec.legs.flatMap((l, n) => (l.bone.endsWith("LowerLeg") ? [n] : []));
     this.thighs = spec.legs.flatMap((l, n) => (l.bone.endsWith("UpperLeg") ? [n] : []));
   }
 
@@ -111,7 +115,7 @@ export class SheetLegs {
       }
       if (deep <= 0) continue;
       const on = Math.min(deep, UP) * this.seated;
-      const forth = Math.min(on, Math.max(0, UNDER_THIGH - ahead));
+      const forth = Math.min(on * DRAWN, Math.max(0, UNDER_THIGH - ahead));
       for (let k = 0; k < 3; k++) {
         const by = seat[6 + k]! * forth - seat[3 + k]! * on;
         points[i + k]! += by;
@@ -142,8 +146,8 @@ export class SheetLegs {
   }
 
   /** Writes to `off` the way from leg `l` to a place, square to its bone, and gives how thick the leg is there. */
-  private measure(l: number, x: number, y: number, z: number): number {
-    const { ends, thick, off } = this;
+  private measure(l: number, x: number, y: number, z: number, whole = 1): number {
+    const { ends, thick, off, bend } = this;
     const e = l * 6;
     const ax = ends[e]!;
     const ay = ends[e + 1]!;
@@ -155,12 +159,12 @@ export class SheetLegs {
     off[0] = x - ax - dx * t;
     off[1] = y - ay - dy * t;
     off[2] = z - az - dz * t;
-    return thick[l * 2]! + (thick[l * 2 + 1]! - thick[l * 2]!) * t + this.spec.room;
+    return (thick[l * 2]! + (thick[l * 2 + 1]! - thick[l * 2]!) * t) * (1 + (whole - 1) * bend[l]!) + this.spec.room;
   }
 
-  /** Writes to `out` the way out of a leg for a place, and says whether it was inside. */
-  pushOut(l: number, x: number, y: number, z: number, out: Float64Array): boolean {
-    const reach = this.measure(l, x, y, z);
+  /** Writes to `out` the way out of a leg for a place, and says whether it was inside; `whole`: how many times thicker the leg is when it is bent square. */
+  pushOut(l: number, x: number, y: number, z: number, out: Float64Array, whole = 1): boolean {
+    const reach = this.measure(l, x, y, z, whole);
     const ox = this.off[0]!;
     const oy = this.off[1]!;
     const oz = this.off[2]!;

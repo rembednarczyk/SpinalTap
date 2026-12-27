@@ -16,8 +16,10 @@ AROUND = (50, 92), (92, 92)  # per cent of the trousers' points round a standing
 BENT = (90, 85), (85, 85)  # as `chains.BENT`: a flap lies on the thigh's side too, where the hip is widest
 SHIN = .3  # of a shin's thickness once the knee is bent square: the calf of one who runs or kneels parts the flap at the vent, as Blender's cloth has it; whole, it threw the corner up and stood it off behind him
 BEHIND = .10  # metres: how round the seat is
-LOOSE = {'turn': 1, 'drag': 3, 'air': 2, 'down': [.6, .6, .75, .75], 'across': .8, 'soft': .02}  # `sheet-file.ts`: how the flaps stay behind a turn and how stiff they are
-THIN = (.008, -.010), (0, -.010)  # metres a thigh's cone is thinner than its cloth at either end, standing and raised: whole, it stood the flap off the hip in a step under the belt
+LOOSE = {'turn': .88, 'drag': 3, 'air': 4, 'down': [.6, .6, .75, .75], 'across': .6, 'soft': .02, 'calf': 1 / SHIN}  # `sheet-file.ts`: how the flaps stay behind a turn and how stiff they are
+THIN = (.008, -.010), (.030, .020)  # metres a thigh's cone is thinner than its cloth at either end, standing and raised: whole, it stood the flap off the hip in a step under the belt
+LIFT = .030  # metres the middle of a raised thigh's cone lies nearer its upper side: as high as it was and narrower, or the flaps hung off the seated man's thighs as two bells
+SEATED = .010  # metres the hips' cone is thinner than they are
 SUNK = .012  # metres the seat presses into one who sits
 LAP = .010  # metres between the two flaps where they lap at the vent
 GRIP, FOLDS = .2, .65  # as `chains.HOLDS` and `chains.FOLDS`; the wool of a coat folds less than an apron's canvas
@@ -73,7 +75,7 @@ def seat(who):
     near = who.legs[(np.abs(who.legs[:, 0]) < .10) & (np.abs(who.legs[:, 1] - hip) < .07)]
     back = near[np.argmax(near[:, 2])]
     ends = [np.array([x, back[1], back[2] - BEHIND]) for x in (-.07, .07)]
-    return [('J_Bip_C_Hips', 'J_Bip_C_Hips', *[(*ends, [BEHIND] * 2)] * 2)]
+    return [('J_Bip_C_Hips', 'J_Bip_C_Hips', *[(*ends, [BEHIND - SEATED] * 2)] * 2)]
 
 
 def sat_on(who):
@@ -94,8 +96,19 @@ def legs_of(who, side):
                 bent = (*bent[:2], [r * SHIN for r in bent[2]])
             else:
                 stands, bent = ((*c[:2], [r - x for r, x in zip(c[2], thin)]) for c, thin in zip((stands, bent), THIN))
+                bent = (*(q - [0, 0, LIFT] for q in bent[:2]), bent[2])
             out.append((bone, over, stands, bent))
     return out + chains.belly(who) + seat(who)
+
+
+def axes(at):
+    """[chain, joint, 3 x 3] the axes of the joints of the chains `at`, in columns: across the cloth, down it and square to it (`SheetSkin.lean`)."""
+    at = np.round(at[:, HELD - 1:], 6)
+    left, right = np.maximum(np.arange(CHAINS) - 1, 0), np.minimum(np.arange(CHAINS) + 1, CHAINS - 1)
+    wide = at[right] - at[left]
+    unit = lambda v: v / np.linalg.norm(v, axis=-1, keepdims=True)
+    down, out = unit(at[:, 1:] - at[:, :-1]), unit(np.cross((wide[:, 1:] + wide[:, :-1]) / 2, at[:, 1:] - at[:, :-1]))
+    return np.stack([np.cross(down, out), down, out], -1)
 
 
 def hung(who, made, places, material):
@@ -119,7 +132,7 @@ def hung(who, made, places, material):
         legs = [{'bone': bone, **cone(bone, *stands), 'over': over, 'bent': cone(bone, *bent)} for bone, over, stands, bent in legs_of(who, letter)]
         entries.append({'joints': joints[-1], 'rest': rounded(at), 'hold': hold, 'bulge': rounded(middle - (at[:-1] + at[1:]) / 2), 'legs': legs, 'copies': [c[:2] for c in copies[-1]],
                         'room': rounded(ROOM[side > 0]), 'grip': rounded(material['tarcie'] * GRIP), 'fold': rounded(min(cloth.stiff, FOLDS)), 'loose': {**LOOSE, 'seat': rounded(seat_), **({'over': {'sheet': 0, 'by': LAP}} if side > 0 else {})}})
-        nodes.append([(n, q) for chain, x in zip(joints[-1], at) for n, q in zip(chain, x[HELD - 1:])])
+        nodes.append([(n, q, m) for chain, x, turns in zip(joints[-1], at, axes(at)) for n, q, m in zip(chain, x[HELD - 1:], turns)])
     first = sum(map(len, copies))
     count, weights = CHAINS * JOINTS, {}
     for e in made.values():

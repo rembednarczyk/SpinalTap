@@ -176,6 +176,8 @@ export class SheetChains {
   /** Hangs this sheet's last chain over that of `low`, which is moved first. */
   private layOver(low: SheetChains): void {
     this.net.under = low.net;
+    this.net.beside = low.net;
+    low.net.beside = this.net;
   }
 
   /** How much of what is seen moves as cloth, 0..1. */
@@ -275,14 +277,15 @@ export class SheetChains {
     const smooth = this.share * this.share * (3 - 2 * this.share);
     const bones = this.skeleton.at;
     for (const { node, bone } of this.copies) this.put(node, bones, bone * 12, bones, bone * 12 + 9, 2 * (1 - smooth));
-    const { points, rows, skin } = this.net;
+    if (smooth > 0) this.net.show();
+    const { shown: points, rows, skin } = this.net;
     if (smooth > 0) skin.lay(points);
     this.joints.forEach((chain, c) =>
       chain.forEach((node, r) => {
         const i = c * rows + r + HELD - 1;
         const o = i * FRAME;
         this.put(node, skin.frames, o, points, i * 3, 2 * smooth);
-        node.scaling.set(node.scaling.x * skin.frames[o + 9]!, node.scaling.y * skin.frames[o + 10]!, node.scaling.z);
+        node.scaling.set(node.scaling.x * skin.frames[o + 9]!, node.scaling.y * skin.frames[o + 10]!, node.scaling.z * skin.frames[o + 11]!);
       }),
     );
   }

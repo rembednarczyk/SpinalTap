@@ -10,6 +10,9 @@ import { HELD, type SheetSpec } from "./sheet-file";
 const SURE = 0.1;
 /** Numbers of a frame: three columns of the turn, then how much of its size at rest is left along each. */
 export const FRAME = 12;
+/** How much longer than the cloth between its folds a coat's flap is at rest, a share: from it, by how much deeper they get where it is drawn together, and shallower where it is taut. */
+const FULL = 0.12;
+const DEEPER = [0.6, 1.7] as const;
 /** The middle chain's own share of the cloth it hangs, and that of each beside it (`rounded_over` in `chains.py`). */
 const MIDDLE = 0.75;
 
@@ -51,23 +54,30 @@ export class SheetSkin {
   private readonly parts: readonly Part[];
   /** The two ways of each joint's piece at rest, turned about: nine numbers for each point. */
   private readonly inverse: Float64Array;
+  /** The axes of each joint's piece at rest, column by column: nine numbers for each point. */
+  private readonly axes: Float64Array;
   /** The two ways themselves: six numbers for each point. */
   private readonly lain: Float64Array;
   private readonly rest: Float64Array;
   private readonly chains: number;
   private readonly rows: number;
+  /** Whether the joints lie along the cloth, across, down and square to it, as a coat's round the hips do, not along the file's axes: then its folds go deeper and shallower. */
+  private readonly along: boolean;
 
-  constructor(spec: Pick<SheetSpec, "rest" | "bulge">) {
+  constructor(spec: Pick<SheetSpec, "rest" | "bulge" | "loose">) {
+    this.along = spec.loose !== undefined;
     this.chains = spec.rest.length;
     this.rows = spec.rest[0]!.length;
     this.rest = Float64Array.from(spec.rest.flat(2));
     this.frames = new Float64Array((this.rest.length / 3) * FRAME);
     this.inverse = new Float64Array(this.rest.length * 3);
+    this.axes = new Float64Array(this.rest.length * 3);
     this.lain = new Float64Array(this.rest.length * 2);
     this.eachJoint((c, r) => {
       this.ways(this.rest, c, r);
       this.lain.set(WAYS.subarray(0, 6), (c * this.rows + r) * 6);
       invert(WAYS, this.inverse, (c * this.rows + r) * 9);
+      if (this.along) this.lean((c * this.rows + r) * 9);
     });
     const made = this.columns(spec).flatMap(({ shares, at }) => {
       const out: ReturnType<SheetSkin["spot"]>[] = [];
@@ -113,15 +123,33 @@ export class SheetSkin {
       }
       for (const j of joints) {
         const point = (c * rows + j) * 3;
-        const [x, y, z] = [place[0]! - rest[point]!, place[1]! - rest[point + 1]!, place[2]! - rest[point + 2]!];
+        const off = [place[0]! - rest[point]!, place[1]! - rest[point + 1]!, place[2]! - rest[point + 2]!];
+        const [x, y, z] = this.along ? [0, 3, 6].map((k) => off.reduce((sum, v, j) => sum + v * this.axes[point * 3 + k + j]!, 0)) as [number, number, number] : (off as [number, number, number]);
         parts.push({ share: joints.length === 1 ? share : share / 2, frame: (c * rows + j) * FRAME, point, x, y, z });
       }
     });
     return { spot: { points, shares: carried, pull: 1 / carried.reduce((sum, s) => sum + s * s, 0) }, parts };
   }
 
+  /** Turns the numbers of `inverse` from `o` on to the joint's own axes (`coatchains.axes`), and keeps these. */
+  private lean(o: number): void {
+    const own = this.inverse.slice(o, o + 9);
+    const down = length(WAYS[3]!, WAYS[4]!, WAYS[5]!) || 1;
+    const [x, y, z] = [WAYS[3]! / down, WAYS[4]! / down, WAYS[5]! / down];
+    const [u, v, w] = [WAYS[6]!, WAYS[7]!, WAYS[8]!];
+    this.axes.set([y * w - z * v, z * u - x * w, x * v - y * u, x, y, z, u, v, w], o);
+    for (let q = 0; q < 9; q++) this.inverse[o + q] = [0, 1, 2].reduce((sum, j) => sum + this.axes[o + Math.floor(q / 3) * 3 + j]! * own[j * 3 + (q % 3)]!, 0);
+  }
+
   private eachJoint(each: (c: number, r: number) => void): void {
     for (let c = 0; c < this.chains; c++) for (let r = HELD - 1; r + 1 < this.rows; r++) each(c, r);
+  }
+
+  /** Writes to `out` the way across the cloth at joint `n` now, a metre long, and gives how far (x, y, z) went that way at rest. */
+  across(n: number, x: number, y: number, z: number, out: Float64Array): number {
+    const { axes, frames } = this;
+    for (let k = 0; k < 3; k++) out[k] = frames[n * FRAME + k]!;
+    return axes[n * 9]! * x + axes[n * 9 + 1]! * y + axes[n * 9 + 2]! * z;
   }
 
   /** Lays the frames and the spots as the chains' `points` lie. */
@@ -164,7 +192,7 @@ export class SheetSkin {
   }
 
   /**
-   * The cloth's own x and y go where the two ways took them. Where it is drawn aslant the two are no longer square, and a frame is: each gives way by half,
+   * The cloth's own x and y (of a coat its ways across and down) go where the two ways took them. Where it is drawn aslant the two are no longer square, and a frame is: each gives way by half,
    * so neither the edge of the cloth nor its folds stand off.
    */
   private frameAt(points: Float64Array, c: number, r: number): void {
@@ -200,7 +228,7 @@ export class SheetSkin {
     f[o + 8] = f[o]! * f[o + 4]! - f[o + 1]! * f[o + 3]!;
     f[o + 9] = wide;
     f[o + 10] = long;
-    f[o + 11] = 1;
+    f[o + 11] = this.along ? Math.min(DEEPER[1], Math.max(DEEPER[0], Math.sqrt(Math.max(0, 1 + (1 - wide) / FULL)))) : 1;
   }
 }
 

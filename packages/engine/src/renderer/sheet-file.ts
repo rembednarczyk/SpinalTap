@@ -39,6 +39,8 @@ export interface SheetLoose {
   readonly soft: number;
   /** How far under the thighs' joints lies what he sits on (m). */
   readonly seat: number;
+  /** How many times thicker than its cone a shin bent square is for what is shown. */
+  readonly calf?: number;
   /** The number of an earlier sheet of the file whose last chain hangs under this one's last, and how far off it stays (m). */
   readonly over?: { readonly sheet: number; readonly by: number };
 }
@@ -91,7 +93,7 @@ export const HELD = 2;
 
 const isLoose = (v: unknown): v is SheetLoose => {
   const l = v as SheetLoose;
-  return !!l && [l.turn, l.drag, l.air, l.across, l.soft, l.seat].every(Number.isFinite) && listOf(l.down, (x): x is number => Number.isFinite(x)) && (l.over === undefined || (Number.isInteger(l.over.sheet) && Number.isFinite(l.over.by)));
+  return !!l && [l.turn, l.drag, l.air, l.across, l.soft, l.seat].every(Number.isFinite) && listOf(l.down, (x): x is number => Number.isFinite(x)) && (l.calf === undefined || Number.isFinite(l.calf)) && (l.over === undefined || (Number.isInteger(l.over.sheet) && Number.isFinite(l.over.by)));
 };
 
 const isSheet = (v: unknown): v is SheetSpec => {
