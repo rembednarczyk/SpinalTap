@@ -106,7 +106,7 @@ const texturesOf = (value: string | null): CharacterTextures | null => (value ==
 const lookOf = (value: string | null): BootParams["look"] => {
   const parts = value?.split(",") ?? [];
   const on = (part: string) => parts.includes(part) || parts.includes("full");
-  const look = { ink: on("kreska"), rooms: on("okna"), towers: on("wieze"), dusk: on("mrok"), paint: parts.includes("farba"), facades: parts.includes("elewacje"), neons: on("neony"), wet: parts.includes("mokro") };
+  const look = { ink: on("kreska"), rooms: on("okna"), towers: on("wieze"), dusk: on("mrok"), paint: parts.includes("farba"), facades: parts.includes("elewacje"), neons: on("neony"), wet: on("mokro") };
   return look.ink || look.rooms || look.towers || look.dusk || look.paint || look.facades || look.neons || look.wet ? look : null;
 };
 

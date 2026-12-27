@@ -89,8 +89,9 @@ describe("bootParams", () => {
     expect(bootParams("?look=elewacje").look).toEqual({ ...today, facades: true });
     expect(bootParams("?look=farba").look).toEqual({ ...today, paint: true });
     expect(bootParams("?look=neony").look).toEqual({ ...today, neons: true });
+    expect(bootParams("?look=mokro").look).toEqual({ ...today, wet: true });
     // The fronts of 2077 join `full` once P3a is accepted, the paint if the user takes it once the whole look is there (26.12).
-    const full = { ink: true, rooms: true, towers: true, facades: false, dusk: true, paint: false, neons: true, wet: false };
+    const full = { ink: true, rooms: true, towers: true, facades: false, dusk: true, paint: false, neons: true, wet: true };
     expect(bootParams("?look=full").look).toEqual(full);
     expect(bootParams("?look=full,elewacje").look).toEqual({ ...full, facades: true });
     expect(bootParams("?look=full,farba").look).toEqual({ ...full, paint: true });
