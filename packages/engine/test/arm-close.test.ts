@@ -1,4 +1,4 @@
-import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { setWeaponDrawn } from "../src/renderer/characters";
 import { CAST, armScene, worldOf } from "./arm-scene";
 
@@ -24,6 +24,7 @@ const farthest = (cast: string): number => (["tetsu", "kaito", "kurosawa"].inclu
 const OUT: Readonly<Record<string, readonly [number, number]>> = { seki: [25, 11], mei: [26, 11], hina: [26, 11], hana: [27, 13], ume: [19, 9], tetsu: [16, 4], kaito: [16, 4], kurosawa: [25, 8] };
 
 const scene = armScene();
+beforeAll(scene.warm, 20_000);
 afterAll(() => scene.stage.scene.getEngine().dispose());
 afterEach(() => vi.unstubAllGlobals());
 

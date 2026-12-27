@@ -1,4 +1,4 @@
-import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Vector3 } from "../src/babylon";
 import { setWeaponDrawn, startStagger, startSwing } from "../src/renderer/characters";
 import { type Doing, CAST, armScene, worldOf } from "./arm-scene";
@@ -9,6 +9,7 @@ import { type Doing, CAST, armScene, worldOf } from "./arm-scene";
 const [HAND, FORE] = [0.005, 0.0055];
 
 const scene = armScene();
+beforeAll(scene.warm, 20_000);
 afterAll(() => scene.stage.scene.getEngine().dispose());
 afterEach(() => vi.unstubAllGlobals());
 

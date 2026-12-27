@@ -1,4 +1,4 @@
-import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Vector3 } from "../src/babylon";
 import { jogOf, jogShown } from "../src/renderer/arm-room";
 import { setWeaponDrawn, startReload } from "../src/renderer/characters";
@@ -13,6 +13,7 @@ const IN = 0.0005;
 const JOG: Doing = { speed: 3.5 };
 
 const scene = armScene();
+beforeAll(scene.warm, 20_000);
 afterAll(() => scene.stage.scene.getEngine().dispose());
 afterEach(() => vi.unstubAllGlobals());
 

@@ -1,4 +1,4 @@
-import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { type TransformNode, Vector3 } from "../src/babylon";
 import { clearArms } from "../src/renderer/arm-clear";
 import type { CharacterRig } from "../src/renderer/character-rig";
@@ -69,6 +69,7 @@ describe("the distances round a body", () => {
 
 describe("a hanging arm", () => {
   const scene = armScene();
+  beforeAll(scene.warm, 20_000);
   afterAll(() => scene.stage.scene.getEngine().dispose());
   afterEach(() => vi.unstubAllGlobals());
 

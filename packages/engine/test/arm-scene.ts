@@ -91,6 +91,8 @@ export const armScene = () => {
     await stage.ready();
     return look(id);
   };
+  /** Reads the game's cast in, for a file's `beforeAll`: the first figure of the cast has all of it to wait for, about 8 s on CI. */
+  const warm = async (): Promise<void> => stage.views.despawn((await dressed("mei")).id, false);
   type Dressed = Awaited<ReturnType<typeof dressed>>;
   const frame = ({ id }: Dressed, { speed = 0, way = [0, 1], spin = 0, activity, with: more }: Doing): void => {
     x += way[0] * speed * DT;
@@ -143,5 +145,5 @@ export const armScene = () => {
   const go = (d: Dressed, doing: Doing, frames = 45): void => {
     for (let i = 0; i < frames; i++) frame(d, doing);
   };
-  return { stage, dressed, look: ({ id }: Dressed) => look(id), watch, go, leave: ({ id }: Dressed) => stage.views.despawn(id, false) };
+  return { stage, warm, dressed, look: ({ id }: Dressed) => look(id), watch, go, leave: ({ id }: Dressed) => stage.views.despawn(id, false) };
 };
