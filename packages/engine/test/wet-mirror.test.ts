@@ -1,0 +1,122 @@
+import { describe, expect, it } from "vitest";
+import { INK_MARK } from "../src/npr/painted-ink";
+import { PAINT_MARK } from "../src/npr/paint-look";
+import { WET_MARK, WET_MIX_FRAGMENT, wetTraceFragment } from "../src/npr/wet-mirror";
+import { type Value, glslProgram } from "./glsl-functions";
+import { EYES, band, circle, dot, film, filmRoll, glow, hue, inCircle, screen, share } from "./wet-look";
+import { light } from "./wet-scene";
+
+/** What the wet street mirrors with and how (ADR-0143 P1c, `wet-mirror.ts`): the accepted picture's numbers, each from both sides, its GLSL run on the CPU. */
+
+const near = (v: number, digits = 6) => expect.closeTo(v, digits) as number;
+let read: number[][] = [];
+let held: (at: readonly number[]) => number[] = () => [0, 0, 0, 0];
+const trace = glslProgram(wetTraceFragment("high", true), [], { texture: (_, at) => (read.push([...(at as number[])]), held(at as number[])) });
+const last = glslProgram(WET_MIX_FRAGMENT);
+const num = (name: string, ...args: Value[]): number => trace.call(name, args).value as number;
+const vec = (name: string, args: Value[], of = trace, globals = {}): number[] => of.call(name, args, globals).value as number[];
+/** Places of the city, half a metre to three apart. */
+const PLACES = Array.from({ length: 160 }, (_, i) => [320 + ((i * 7.3) % 61), -90 + ((i * 4.9) % 53)] as const);
+
+describe("how much of a mirror the street is", () => {
+  it("has a film of water in wide pools, from a roll of 0.49 and all of it from 0.56, and what stands in the puddles as it is", () => {
+    for (const at of PLACES) for (const water of [0, 0.5, 1]) expect(num("wetFilm", [...at], water)).toBeCloseTo(film(at, water), 6);
+    const rolls = PLACES.map((at) => [filmRoll(at), num("wetFilm", [...at], 0)] as const);
+    const ends = [rolls.filter(([r]) => r < 0.49), rolls.filter(([r]) => r > 0.56), rolls.filter(([r]) => r > 0.495 && r < 0.555)];
+    expect(ends.map((some) => some.length > 3)).toEqual([true, true, true]);
+    expect(new Set(ends[0]!.map(([, f]) => f))).toEqual(new Set([0]));
+    expect(new Set(ends[1]!.map(([, f]) => f))).toEqual(new Set([1]));
+    for (const [, f] of ends[2]!) expect(f > 0 && f < 1).toBe(true);
+  });
+
+  it("mirrors 5% straight down and 62% more at a grazing look on stone, of which it holds 36%; 12% and 85% in water", () => {
+    for (const water of [0, 0.5, 1]) for (const down of [0, 0.02, 0.1, 0.5, 1]) expect(last.call("wetShare", [water, down]).value).toBeCloseTo(share(water, down), 9);
+    expect([[0, 1], [0, 0], [1, 1], [1, 0]].map(([w, d]) => last.call("wetShare", [w!, d!]).value)).toEqual([0.05 * 0.36, 0.67 * 0.36, 0.12, 0.97].map((v) => near(v)));
+  });
+
+  it("is cut across in bands that look one size from everywhere, from 6 cm to 8 m", () => {
+    for (const at of PLACES.slice(0, 60)) for (const [away, high] of [[0.5, 1.6], [3, 1.6], [12, 1.6], [12, 0.2], [25, 1.6], [60, 1.6], [90, 20]] as const) expect(num("wetBand", [...at], away, high)).toBeCloseTo(band(at, away, high), 6);
+  });
+});
+
+describe("the light of the picture", () => {
+  it("is as many times brighter than the screen's as it nears white, and goes back over 0.6 so that it keeps its hue", () => {
+    for (const c of [[0.2, 0.1, 0.05], [0.9, 0.3, 0.5], [1, 1, 1], [1.2, 0.4, 0]]) expect(vec("wetLight", [c])).toEqual(light(c).map((v) => near(v)));
+    expect(vec("wetLight", [[1, 0, 0]])[0]).toBeCloseTo(1 / 0.38, 6);
+    for (const c of [[0.1, 0.02, 0.3], [0.59, 0.1, 0.2], [0.61, 0.1, 0.2], [0.8, 0.3, 0.5], [5, 1, 2]]) expect(vec("wetScreen", [c])).toEqual(screen(c).map((v) => near(v)));
+    expect(vec("wetScreen", [[50, 50, 50]])[0]).toBeCloseTo(1, 6);
+  });
+
+  it("is carried in eight bits up to seven times white", () => {
+    for (const x of [0, 0.01, 1, 6.9]) expect(vec("wetUnpack", [vec("wetPack", [[x, x, x]])])[0]).toBeCloseTo(x, 6);
+    expect(vec("wetPack", [[7, 7, 7]])).toEqual([near(1), near(1), near(1)]);
+  });
+});
+
+describe("what glows in the street by night", () => {
+  it("is the light itself, clearer than it is, from 0.5 on; under 0.14 a thing is 8% of itself in the night's violet", () => {
+    for (const c of [[0.13, 0.01, 0.02], [0.15, 0.01, 0.02], [0.3, 0.05, 0.1], [0.49, 0.1, 0.1], [0.51, 0.1, 0.1], [2, 0.3, 0.9], [0.1, 0.1, 0.1], [0.4, 0.4, 0.4], [0.5, 0.42, 0.45], [1.5, 1.5, 1.5], [1.7, 1.1, 1.3]]) expect(vec("wetGlow", [c]), c.join()).toEqual(glow(c).map((v) => near(v)));
+    const dark = [0.13, 0.01, 0.02];
+    expect(vec("wetGlow", [dark])).toEqual(hue("#523a6a").map((v) => near(v * 0.08 * dot(dark, EYES))));
+    // Red alone, over the second: 1.45 times as far from its grey.
+    const [r] = vec("wetGlow", [[1, 0, 0]]) as [number];
+    expect(r).toBeCloseTo(0.2126 + 1.45 * (1 - 0.2126), 6);
+  });
+
+  it("is of a grey thing 32%, and only where it is 3.2 times as bright", () => {
+    expect(vec("wetGlow", [[1.61, 1.61, 1.61]])[1]).toBeCloseTo(0.32 * 1.61, 6);
+    const grey = (x: number): number => vec("wetGlow", [[x, x, x]])[1]! / x;
+    expect(grey(0.44)).toBeCloseTo(0.08 * hue("#523a6a")[1]!, 6);
+    expect(grey(0.47)).toBeGreaterThan(grey(0.44));
+    expect(grey(1.55)).toBeLessThan(0.32);
+  });
+});
+
+describe("the light of the grid along a mirrored ray", () => {
+  const along = (p: number[], r: number[]): number[] => (read = [], vec("wetGrid", [p, r], trace, { neonField: 0 }));
+
+  it("is read six times, from 1.6 m to 20 m of its way", () => {
+    held = () => [0, 0, 0, 0];
+    along([10, 1, -20], [0.6, 0, 0.8]);
+    expect(read).toEqual([1.6, 3.4, 6, 9.5, 14, 20].map((t) => [near((10 + 0.6 * t) / 256, 4), near(1 / 40), near((-20 + 0.8 * t) / 256, 4)]));
+  });
+
+  it("is each reading over the metres round it, a tenth of it the night's violet, 0.3 at the most", () => {
+    const wide = [1.7, 2.2, 3.05, 4, 5.25, 7];
+    for (const strong of [0.05, 0.4, 3]) {
+      const sum = [0, 0, 0];
+      const c = [strong, 0.3 * strong, 0.6 * strong];
+      held = ([x]) => { const k = 1 + 20 * x!; return [...c.map((v) => Math.sqrt((v * k) / 12)), Math.sqrt((strong * k) / 12)]; };
+      [1.6, 3.4, 6, 9.5, 14, 20].forEach((t, i) => { const k = 1 + (20 * t) / 256; c.forEach((v, j) => (sum[j]! += (v * k * wide[i]! * strong * k) / (0.4 + strong * k))); });
+      const night = hue("#523a6a").map((v) => v * dot(sum, EYES));
+      const its = sum.map((v, i) => 0.05 * (0.1 * night[i]! + 0.9 * v));
+      expect(along([0, 0, 0], [1, 0, 0])).toEqual(its.map((v) => near(v / (1 + Math.max(...its) / 0.3), 5)));
+    }
+  });
+});
+
+describe("the hard circle of a lamp's light", () => {
+  it("is 2.25 m wide, brighter to 1.24 m, of a lamp that hangs higher than 3 m and wholly from 3.4", () => {
+    for (const d of [0, 1.2, 1.23, 1.25, 1.3, 2, 2.2, 2.24, 2.26, 2.3, 3]) for (const under of [2.9, 3.1, 3.3, 3.5, 6]) for (const soft of [0, 0.1, 0.5]) expect(last.call("wetCircle", [d, under, soft]).value).toBeCloseTo(circle(d, under, soft), 9);
+    const at = (d: number, under = 6): number => last.call("wetCircle", [d, under, 0]).value as number;
+    expect([at(1.2), at(1.28), at(2.21), at(2.29), at(0, 2.99), at(0, 3.41)]).toEqual([1, 0.7, 0.7, 0, 0, 1].map((v) => near(v)));
+  });
+
+  it("lifts the stone by 0.075 in the lamp's amber, of which it takes 80%, and leaves what already shines there", () => {
+    for (const c of [[0.1, 0.05, 0.2], [0.24, 0.24, 0.24], [0.3, 0.45, 0.6], [0.9, 0.6, 0.7]]) for (const on of [0, 0.3, 0.7, 0.8, 1]) expect(vec("wetLit", [c, on], last)).toEqual(inCircle(c, on).map((v) => near(v)));
+    const stone = [0.1, 0.05, 0.2];
+    expect(dot(vec("wetLit", [stone, 1], last), EYES) - dot(stone, EYES)).toBeCloseTo(0.075, 6);
+  });
+});
+
+describe("the mark of the wet ground in the scene's alpha", () => {
+  it("is told apart from the ink's and the brush's, and from each other, half a step round it", () => {
+    const of = (byte: number): number => num("wetMark", byte / 255);
+    expect([248, 244.5, 241].map(of)).toEqual([0, 0.5, 1]);
+    for (const [byte, its] of [[248, 0], [244.5, 0.5], [241, 1]] as const) for (const off of [-1.7, 1.7]) expect(of(byte + off)).toBe(its);
+    expect([249.8, 239.2].map(of)).toEqual([-1, -1]);
+    for (const other of [1, ...Object.values(INK_MARK), ...Object.values(PAINT_MARK)]) expect(num("wetMark", other), String(other)).toBe(-1);
+    // The water is the farthest down: half of it and half of something solid reads as less wet, never as more.
+    expect(WET_MARK.water < WET_MARK.rim && WET_MARK.rim < WET_MARK.stone).toBe(true);
+  });
+});
