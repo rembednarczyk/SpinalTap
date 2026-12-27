@@ -52,7 +52,7 @@ index a1dbacc1c..5adb734a5 100644
      ? poseIdle(rig, s, target, dt, leftBy(whole)) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch, leftBy(whole)) + poseFists(rig, s.fightStill, crouchShown(rig), dt) + poseTaunt(rig, s.fightStill, crouchShown(rig), dt) + poseMelee(rig, s.fightStill, crouchShown(rig)) + poseAir(rig, whole.air) + poseRoll(rig, whole.roll) + poseCover(rig, whole.cover) + poseLadderOut(rig, whole.out) + poseDodge(rig) + poseMove(rig, s.fightStill, crouchShown(rig)) + poseNpcBlow(rig, s.fightStill, crouchShown(rig)) + poseHit(rig, s, dt, feet) + poseReload(rig, dt, feet) + poseRecoil(rig, dt, feet)
      : 0;
 diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
-index 21d3bf929..d27ca1fc8 100644
+index 21d3bf929..13fe0e636 100644
 --- a/packages/engine/src/renderer/clips/cut-blow.ts
 +++ b/packages/engine/src/renderer/clips/cut-blow.ts
 @@ -20,6 +20,9 @@ const FADE = 0.1;
@@ -70,7 +70,7 @@ index 21d3bf929..d27ca1fc8 100644
  const BLOW = 0.2;
  const READY = 0.75;
 +/** The player's windups, up to this long (s), are over before that: hers thrown on the run took the head 23 cm aside in a frame. They go over as long as the windup but its last, slower at first. */
-+const SHORT = 0.15;
++const SHORT = 0.25;
 +const SHORT_READY = 0.95;
 +const LATE = 1.25;
  /** The blow itself goes at its own speed this long after it lands (s). */
@@ -88,8 +88,8 @@ index 21d3bf929..d27ca1fc8 100644
  
 +/** Which of them are the arms' and what they hold. */
 +const ARMS: ReadonlySet<number> = new Set([6, 7, 8, 9, 10, 11, 12]);
-+/** And the legs'. */
-+const LEGS: ReadonlySet<number> = new Set([2, 3, 4, 5, 13, 14]);
++/** The last of the torso's and the head's, which come first. */
++const HEAD = 1;
 +
  interface Cut {
    readonly pose: Pose;
@@ -189,14 +189,17 @@ index 21d3bf929..d27ca1fc8 100644
  
  /**
   * After all of the frame's poses: keeps the figure's pose as shown, and once a stagger cut a swing, the
-@@ -243,24 +283,28 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
+@@ -243,24 +283,30 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
    const edge = turn !== null;
    const fade = swung || begun || edge ? FADE : s.asked;
    s.asked = null;
-+  const stopped = stopsNow(rig, speed, feet, low);
-   if (s.seen && fade !== null && (turn !== "on" || !s.cut)) {
+-  if (s.seen && fade !== null && (turn !== "on" || !s.cut)) {
 -    // A short windup leaves no time to go over in: it does only from a jump, as of a figure whose guard comes up with the blow.
 -    const only = edge || (begun && sw.windup <= BLOW + FADE + 1e-6);
++  const stopped = stopsNow(rig, speed, feet, low);
++  // Crouched and stopped for the blow he is down on his feet at once: half way out of the walk they stood off the ground.
++  const squat = begun && low && speed < STANDS && s.speed >= STANDS;
++  if (s.seen && fade !== null && !squat && (turn !== "on" || !s.cut)) {
 +    // Standing, her fists' windup is all the blow's; a longer one leaves no time to go over in either: it does only from a jump, as of a figure whose guard comes up with the blow.
 +    const quick = begun && sw.windup <= SHORT + 1e-6 && !(rig.fists && speed < STANDS);
 +    const only = (edge && !stopped) || (begun && !quick && sw.windup <= BLOW + FADE + 1e-6);
@@ -205,9 +208,9 @@ index 21d3bf929..d27ca1fc8 100644
      const shown = jointsOf(rig);
      const hit = low && rig.stagger > 0 !== s.stagger > 0;
 -    if (!only || hit || now.some((p, i) => Vector3.Distance(p, shown[i]!) > FASTEST * dt)) {
-+    // The legs of a run go as far in a frame by themselves.
++    // The limbs of a run go as far in a frame by themselves.
 +    const strides = begun && speed >= STANDS;
-+    if (!only || hit || now.some((p, i) => !(strides && LEGS.has(i)) && Vector3.Distance(p, shown[i]!) > FASTEST * dt)) {
++    if (!only || hit || now.some((p, i) => !(strides && i > HEAD) && Vector3.Distance(p, shown[i]!) > FASTEST * dt)) {
        const pose = poseOf(rig);
        const stops = edge && speed < STANDS && s.speed > speed && feet > 0.99 && !low && !sw;
        const runs = edge && speed >= STANDS && s.speed >= STANDS && !sw;

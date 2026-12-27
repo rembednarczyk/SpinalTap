@@ -1,0 +1,2 @@
+cd /home/user/SpinalTap/.claude/worktrees/mori-cialo
+python3 -I tools/blender/characters/head.py --out /tmp/claude-0/s/999399459739/scratchpad/0132-e4/glowa.vrm --hair A && python3 -I tools/blender/garments/garmentbuild.py --card tools/blender/characters/chars/mori/karta.json --ubrania koszula,spodnie,fartuch --out /tmp/claude-0/s/999399459739/scratchpad/0132-e4/mori-przed.vrm --baza /tmp/claude-0/s/999399459739/scratchpad/0132-e4/glowa.vrm --plachta lancuszki-rzad
