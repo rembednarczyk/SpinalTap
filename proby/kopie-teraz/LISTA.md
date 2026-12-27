@@ -1,4 +1,5 @@
 - feat/adr0143-p1d2-mgla: a0d10c2909e474b2929b37f0883eeb971fb7bf1e, worktree mgla, odtworzenie: git fetch <plik> feat/adr0143-p1d2-mgla:feat/adr0143-p1d2-mgla
+- fix/arena-oslona-auto: d0b7388102d22697dfffc2c53e843b229d867014, worktree oslona, odtworzenie: git fetch <plik> fix/arena-oslona-auto:fix/arena-oslona-auto
 - feat/adr0132-e3f-plaszcz: adc97e17b40767b86c1e495bb99f328ed5dd32d3, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz
 - fix/rece-w-ciele: 84a0b2f97117a89600f03cf08bdaeda3c39c5a3b, worktree rece, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
-- perf/tanszy-tusz: 81e6df314e80c6565a33ba4ac2a6ca9f209505a1, worktree tusz, odtworzenie: git fetch <plik> perf/tanszy-tusz:perf/tanszy-tusz
+- perf/tanszy-tusz: 52aeab77b229fe6df87e5f1c41487297c684cda4, worktree tusz, odtworzenie: git fetch <plik> perf/tanszy-tusz:perf/tanszy-tusz
