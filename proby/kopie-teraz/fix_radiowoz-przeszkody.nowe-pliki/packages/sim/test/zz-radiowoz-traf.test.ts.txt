@@ -49,7 +49,7 @@ const run = (seed: number, kind: string, at: number, watch: boolean, both: boole
   for (let i = 0; i < 3600 && near(15, p0.x, p0.z); i++) sim.step();
   const e = lanePose(GRAFA, S0 + LEN + 20, 7.4);
   const a: any = { unit: A, id: patrolId(A), call: { at: { x: e.x, y: 0, z: e.z }, kind: "secure", seconds: 60 }, stage: "respond", path, along: 0, left: 600, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [] };
-  const hits: any[] = [];
+  const hits: any[] = []; const midAt: any[] = [];
   let t = 0;
   sim.bus.on("VehicleHit", (h: any) => {
     if (h.vehicleId !== a.id && h.other !== a.id) return;
@@ -70,7 +70,7 @@ const run = (seed: number, kind: string, at: number, watch: boolean, both: boole
     if (!d) { bodyless++; const p = lanePose(GRAFA, S0 + a.along); if ([...sim.world.with("vehicle")].some((v) => Math.hypot(v.position.x - p.x, v.position.z - p.z) < 1.5) || [...sim.world.with("car")].some((v) => Math.hypot(v.position.x - p.x, v.position.z - p.z) < 1.5)) ghostThrough++; }
     stand = d && Math.hypot(d.car.vel.x, d.car.vel.z) < 0.5 ? stand + 1 / 60 : 0;
     if (d) { const on = poseOn(path, a.along); const lat = (d.position.x - on.x) * on.tz - (d.position.z - on.z) * on.tx; leftV = lat;
-      if (stand > 0 && lat < -1.5) left += 1 / 60; if (!onRoad(d.position.x, d.position.z)) mid += 1 / 60; }
+      if (stand > 0 && lat < -1.5) left += 1 / 60; if (!onRoad(d.position.x, d.position.z)) { mid += 1 / 60; midAt.push([+t.toFixed(1), Math.round(S0 + a.along), +a.aside.toFixed(1), +Math.hypot(d.car.vel.x, d.car.vel.z).toFixed(0)]); } }
     if (d && env.TR && t >= Number(env.TR.split(",")[0]) && t <= Number(env.TR.split(",")[1]) && i % 12 === 0) { const on = poseOn(path, a.along); const f = Math.sin(d.yaw), g = Math.cos(d.yaw);
       const near = [...sim.world.with("vehicle")].map((e: any) => { const dx = e.position.x - d.position.x, dz = e.position.z - d.position.z; return { r: Math.hypot(dx, dz), s: `${TRAFFIC_ROUTES[e.vehicle.route]!.street}/${e.vehicle.s.toFixed(0)} fwd ${(dx * f + dz * g).toFixed(1)} right ${(dx * g - dz * f).toFixed(1)} yaw ${(e.yaw - d.yaw).toFixed(2)} v ${e.vehicle.v.toFixed(1)}` }; }).sort((x, y) => x.r - y.r).slice(0, 3).filter((x) => x.r < 14).map((x) => x.s);
       (globalThis as any).process.stderr.write(`T ${t.toFixed(1)} S${(S0 + a.along).toFixed(0)} as ${a.aside.toFixed(2)} lat ${((d.position.x - on.x) * on.tz - (d.position.z - on.z) * on.tx).toFixed(2)} v ${Math.hypot(d.car.vel.x, d.car.vel.z).toFixed(1)} yaw ${(d.yaw - Math.atan2(on.tx, on.tz)).toFixed(2)} | ${near.join(" ; ")}` + "\n"); }
@@ -79,7 +79,7 @@ const run = (seed: number, kind: string, at: number, watch: boolean, both: boole
     if (wreckId >= 0 && wreckGone < 0 && ![...sim.world].some((x) => x.id === wreckId)) wreckGone = t;
     off = i + 1;
   }
-  return { seed, kind, at, watch, t: +(off / 60).toFixed(1), arrived: a.stage !== "respond", stood: +longest.toFixed(1), where: +where.toFixed(0), bodyless: +(bodyless / 60).toFixed(1), through: ghostThrough, aside: +aside.toFixed(2), left: +left.toFixed(1), endLat: +leftV.toFixed(1), mid: +mid.toFixed(2), hits: hits.length, J: hits.reduce((s, h) => s + h[2], 0), wreckAt, wreckGone, list: hits };
+  return { seed, kind, at, watch, t: +(off / 60).toFixed(1), arrived: a.stage !== "respond", stood: +longest.toFixed(1), where: +where.toFixed(0), bodyless: +(bodyless / 60).toFixed(1), through: ghostThrough, aside: +aside.toFixed(2), left: +left.toFixed(1), endLat: +leftV.toFixed(1), mid: +mid.toFixed(2), midAt: midAt.filter((_, k) => k % 15 === 0), hits: hits.length, J: hits.reduce((s, h) => s + h[2], 0), wreckAt, wreckGone, list: hits };
 };
 it("traf", () => {
   const out: any[] = [];
