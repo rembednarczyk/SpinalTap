@@ -1,0 +1,13 @@
+diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
+index b68655378..61fdd3112 100644
+--- a/packages/engine/src/renderer/clips/cut-blow.ts
++++ b/packages/engine/src/renderer/clips/cut-blow.ts
+@@ -231,7 +231,7 @@ export const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
+       if (tooFar(wish, stride)) cut.w = upTo(Math.min(was, most), wish, (w) => tooFar(w, stride));
+       lay(cut.w, stride);
+     } else {
+-      if (own && tooFar(cut.w)) {
++      if (own) {
+         // The run it is laid over changed that much by itself, slowed a little less than a gait: on from where she was shown.
+         layShown(rig, s.nodes, s.last);
+         pose = poseOf(rig);

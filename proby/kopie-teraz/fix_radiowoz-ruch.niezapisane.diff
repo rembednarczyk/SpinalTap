@@ -70,6 +70,30 @@ index dad9745d1..e62dea20e 100644
    }
    return allowed;
  };
+diff --git a/packages/sim/src/systems/traffic-siren.ts b/packages/sim/src/systems/traffic-siren.ts
+index 9f366969e..2807ae615 100644
+--- a/packages/sim/src/systems/traffic-siren.ts
++++ b/packages/sim/src/systems/traffic-siren.ts
+@@ -46,6 +46,11 @@ const SIREN_LOOK = 40;
+ const LOOK_STEP = 2;
+ const CROSS_LOOK = 25;
+ const CROSS_NEAR = 70;
++/**
++ * A car on a call that has stood on its way this long (s) crosses nobody's way: the traffic goes on over the crossing (G-2143).
++ * Else one that stopped for it with its nose on the car's way, or held those the car waits behind, stood with it for good.
++ */
++const STOOD = 3;
+ /** Margin a vehicle stopping for the car keeps beside its body (m), the gap it stops short with, and its braking (m/s²): the traffic's (rules of the game, `traffic-yield.ts`). */
+ const CROSS_MARGIN = 0.5;
+ const STOP_GAP = 1.2;
+@@ -118,6 +123,7 @@ const sirenWay = (u: PoliceUnit, back: number): Way => {
+ const crossingAhead = (cars: readonly SirenCar[], lane: TrafficRoute, s: number, at: Pose, half: Half): number => {
+   let most = Infinity;
+   for (const { u, car, half: own } of cars) {
++    if (u.stuck > STOOD) continue;
+     if (Math.abs(car.position.x - at.x) > CROSS_NEAR || Math.abs(car.position.z - at.z) > CROSS_NEAR) continue;
+     const reach = own.x + half.w + CROSS_MARGIN;
+     const { way, box } = sirenWay(u, own.z);
 diff --git a/packages/sim/src/systems/traffic-yield.ts b/packages/sim/src/systems/traffic-yield.ts
 index 60ae6199e..9664af311 100644
 --- a/packages/sim/src/systems/traffic-yield.ts
@@ -84,3 +108,69 @@ index 60ae6199e..9664af311 100644
 +  hold(out, roomBeforePlayerCars(ctx, self.position.y, pose, st.half, far, BRAKE, FOLLOW_GAP, SIDE_MARGIN, t, { points: mine, step: WAY_STEP }));
    return out;
  };
+diff --git a/packages/sim/src/world/police-driver.ts b/packages/sim/src/world/police-driver.ts
+index 58d2e5e4e..a86dc12a6 100644
+--- a/packages/sim/src/world/police-driver.ts
++++ b/packages/sim/src/world/police-driver.ts
+@@ -195,7 +195,7 @@ export const progressOn = (path: LanePath, x: number, z: number, from: number, b
+ };
+ 
+ /** On a call it takes a turn at this share of the turn rate its stick has (`TURN`): the rest straightens it out of the turn. */
+-const TURN_SHARE = 0.9;
++const TURN_SHARE = 0.7;
+ /** The fastest it turns along an arc of `curve` (1/m) at `TURN_SHARE` of its turn rate, which grows with its speed; Infinity on one wide enough. */
+ const turnSpeed = (curve: number): number => {
+   const [still, grows] = [TURN_SHARE * TURN.rate * TURN.still, (TURN_SHARE * TURN.rate * (1 - TURN.still)) / TURN.fullAt];
+@@ -260,29 +260,30 @@ export const gapAhead = (car: CarState, path: LanePath, along: number, obstacles
+ /** The look-ahead of the pursuit at `speed` (m/s). */
+ export const lookAhead = (speed: number): number => Math.min(LOOK.most, LOOK.least + LOOK.per * speed);
+ 
+-/** On a call its look-ahead cuts the lane's corners by this much at most (m): a unit is 1.12 m wide to each side, the lane beside may run 2.6 m off (G-1803). */
++/** On a call its look-ahead takes it off its way by this much at most (m): a unit is 1.12 m wide to each side, the lane beside may run 2.6 m off (G-1803). */
+ const CUT = 0.5;
+-/** The look-ahead is shortened to that in steps of this much, never under `PASS_LOOK` (m). */
++/** The look-ahead is shortened to that in steps of this much (m). */
+ const LOOK_BACK = 0.5;
+ 
+ /**
+- * The look-ahead on its way, `most` at most (m), whose straight line leaves the way by `CUT` at most (G-1803): the full
+- * one round a corner drew it into the queue standing in the lane beside, and into the wall inside the corner.
++ * The look-ahead at `speed` on its way `aside` whose straight line from the car leaves the way by `CUT` at most (G-1803), at
++ * the least what it grows with the speed by, never under `PASS_LOOK`: the full one round a corner drew it into the queue standing in
++ * the lane beside, and into the wall inside the corner.
+  */
+-export const lookOn = (path: LanePath, along: number, most: number): number => {
+-  const from = poseOn(path, along);
+-  for (let look = most; look > PASS_LOOK; look -= LOOK_BACK) {
+-    const to = poseOn(path, along + look);
+-    const [dx, dz] = [to.x - from.x, to.z - from.z];
++export const lookOn = (at: { readonly x: number; readonly z: number }, path: LanePath, along: number, aside: number, speed: number): number => {
++  const least = PASS_LOOK + LOOK.per * speed;
++  for (let look = lookAhead(speed); look > least; look -= LOOK_BACK) {
++    const to = offWay(path, along + look, aside);
++    const [dx, dz] = [to.x - at.x, to.z - at.z];
+     const len = Math.max(1e-9, Math.hypot(dx, dz));
+     let off = 0;
+-    for (let d = 1; d < look; d++) {
+-      const p = poseOn(path, along + d);
+-      off = Math.max(off, Math.abs((p.x - from.x) * dz - (p.z - from.z) * dx) / len);
++    for (let d = 0; d < look && off <= CUT; d++) {
++      const p = offWay(path, along + d, aside);
++      off = Math.abs((p.x - at.x) * dz - (p.z - at.z) * dx) / len;
+     }
+     if (off <= CUT) return look;
+   }
+-  return PASS_LOOK;
++  return least;
+ };
+ 
+ /** The wheel to `target` (pure pursuit, Coulter), within the turn the car has at its speed; also its angle off it (rad). */
+@@ -322,7 +323,7 @@ export const pursue = (car: CarState, path: LanePath, along: number, cruise: num
+   const v = forwardSpeed(car);
+   const speed = Math.abs(v);
+   // Going round a body it looks nearer, to be off its way within the room it stopped short of it.
+-  const look = cruise <= PASS_SPEED ? PASS_LOOK : chord === BEND_STEP ? lookOn(path, along, lookAhead(speed)) : lookAhead(speed);
++  const look = cruise <= PASS_SPEED ? PASS_LOOK : chord === BEND_STEP ? lookOn(car.pos, path, along, aside, speed) : lookAhead(speed);
+   const to = offWay(path, along + look, aside);
+   const { steer, alpha } = steerAt(car, to);
+   let goal = Math.min(cruise, bendSpeed(path, along, speed, chord), Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));

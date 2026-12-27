@@ -1,0 +1,20 @@
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import { shapeStick } from "../src/input/keymap";
+import { DT, type Held, figure, went } from "./stance-rig";
+const WHO = [["man", 0], ["man", 2], ["seki", 0], ["seki", 1]] as const;
+it("x", () => {
+  const out: string[] = [];
+  for (const held of ["nothing", "baton"] as Held[])
+    for (const [who, idle] of WHO)
+      for (const [top, frames, rest] of [[3.5, 3, 1.6], [3.5, 5, 1.6], [3.5, 5, 1], [3.5, 5, 0], [5.95, 4, 1.6], [5.95, 8, 1.6], [5.95, 8, 0], [5.95, 8, 3.5], [5.95, 6, 2.5]] as const)
+        for (let phase = 0; phase < 42; phase += 2) {
+          const f = figure(who, idle, held, 0.3);
+          const go = (v: number): void => { f.rig.root.position.z += v * DT; f.frame(v); };
+          for (let k = 0; k < 60 + phase; k++) go(top);
+          const w = went(f, frames + 20, (k) => go(k < frames ? Math.max(rest, shapeStick(0, 1 - (k + 1) / frames, 0.12).y * top) : rest));
+          out.push(`${held}|${who}${idle}|${top}/${frames}/${rest}|${phase}|${w.map((x) => [x.ankles[0], x.ankles[1], x.head, x.legs].map((v) => (v * 100).toFixed(2)).join(",")).join(" ")}`);
+          f.rig.root.dispose();
+        }
+  writeFileSync(process.env.OUT!, out.join("\n"));
+}, 600000);

@@ -1,114 +1,186 @@
-diff --git a/packages/sim/test/street-scene-start.test.ts b/packages/sim/test/street-scene-start.test.ts
-index ebe4384b8..a71f7335a 100644
---- a/packages/sim/test/street-scene-start.test.ts
-+++ b/packages/sim/test/street-scene-start.test.ts
-@@ -1,6 +1,6 @@
- import { describe, expect, it } from "vitest";
--import { EMPTY_INPUT, type InputFrame, type VehicleModel } from "@seki/core";
--import { type Entity, type SimContext, type Simulation, ground } from "../src";
-+import { EMPTY_INPUT, type EncounterDef, type InputFrame, type VehicleModel } from "@seki/core";
-+import { type Entity, type SimContext, Simulation, ground } from "../src";
- import { ENCOUNTERS } from "../src/content/encounters";
- import { threaten } from "../src/systems/combat-system";
- import { runEncounters } from "../src/world/street-scenes";
-@@ -190,3 +190,100 @@ describe("a street scene waits for her to stand on her feet (G-2127)", () => {
-     expect(started.map((e) => e.npcId)).toEqual([poet!.id]);
+diff --git a/packages/app/src/session-loop.ts b/packages/app/src/session-loop.ts
+index 5a7333edc..7cbfe691b 100644
+--- a/packages/app/src/session-loop.ts
++++ b/packages/app/src/session-loop.ts
+@@ -1,5 +1,5 @@
+ import { EMPTY_INPUT, type InputFrame, pendingScene } from "@seki/core";
+-import { type RenderSync, SIM_HZ, type Simulation, openTalk } from "@seki/sim";
++import { type RenderSync, SIM_HZ, type Simulation, freeHands, openTalk } from "@seki/sim";
+ import { type UiStore, patchUi } from "@seki/ui";
+ import type { Controllers } from "./controllers/compose";
+ import { isCalm } from "./controllers/hud-sync";
+@@ -105,14 +105,16 @@ export class SessionLoop {
+ 
+   /**
+    * A recovered memory plays as a flashback as soon as the player is free again (after the
+-   * conversation or the clinic that triggered it), and so does the opening of act II. Driven
++   * conversation or the clinic that triggered it), and so do the openings of acts II and III and
++   * the epilogue: on her feet, as a street scene, not at the wheel or in the air (G-2146). Driven
+    * by domain state, so it survives a save.
+    */
+   private playPendingRecall(): void {
+     const simulation = this.deps.sim();
+     if (!this.deps.screen.inControl || simulation.session.gameOver) return;
+     const scene = pendingScene(simulation.domain);
+-    if (!scene || !isCalm(simulation)) return;
++    const player = simulation.player();
++    if (!scene || !player || !isCalm(simulation) || !freeHands(simulation, player)) return;
+     // A talk with nobody: whoever is in focus does not play it, nor does their prompt come back after it (G-2128).
+     openTalk(simulation.session);
+     simulation.bus.emit("InteractionFocusChanged", { targetId: null, prompt: null });
+diff --git a/packages/app/test/recall-partner.test.ts b/packages/app/test/recall-partner.test.ts
+index 290cd1de9..278878013 100644
+--- a/packages/app/test/recall-partner.test.ts
++++ b/packages/app/test/recall-partner.test.ts
+@@ -1,7 +1,9 @@
+ import { beforeAll, describe, expect, it } from "vitest";
+-import { ACT_THREE_ENDING_FLAG, ACT_THREE_EPILOGUE, type DomainEvents, seenFlag } from "@seki/core";
++import { ACT_THREE_ENDING_FLAG, ACT_THREE_EPILOGUE, ACT_THREE_OPENING, ACT_TWO_OPENING, type DomainEvents, type DomainState, EMPTY_INPUT, QUEST_MIRROR, QUEST_SOURCE, pendingScene, recallDialogueId, seenFlag } from "@seki/core";
++import { METRO_STATIONS, SIM_HZ } from "@seki/sim";
++import { carAt, streetSim } from "../../sim/test/helpers";
+ import { RECALL_CALM_TICKS } from "../src/game-session";
+-import { CITY_BUILD_MS, buildCity, finishDialogue, setup, steps, teleport } from "./story-helpers";
++import { CITY_BUILD_MS, buildCity, finishDialogue, frame, setup, steps, teleport } from "./story-helpers";
+ 
+ /*
+  * G-2128: a scene that plays on its own (a flashback, an act's opening, the epilogue) is a talk with nobody. It opened
+@@ -82,3 +84,90 @@ describe("after such a scene (G-2128)", () => {
+     expect(ui.getState().prompt).toBe(before);
    });
  });
 +
-+/** Whoever stands or lies within a metre of a scene's point, the crowd aside. */
-+const atPoint = (sim: Simulation, def: EncounterDef): Entity[] =>
-+  [...sim.world].filter((e) => !e.player && !e.passerby && e.view?.kind === "npc" && Math.hypot(e.position.x - def.at.x, e.position.z - def.at.z) < 1);
-+
-+/** `d` metres east of the scene's point, along the city: past some 100 m its piece of the map falls asleep. */
-+const away = (d: number) => ground(POET.at.x + d, POET.at.z);
-+
-+/** The poet in his place, she by him and no scene yet: a shot has just been fired. */
-+const shotByPoet = () => {
-+  const t = evening();
-+  teleportPlayer(t.sim, by(3));
-+  threaten(ctxOf(t.sim), "gunfire", 7);
-+  run(t.sim, 2);
-+  const [poet] = atPoint(t.sim, POET);
-+  expect(poet?.view).toMatchObject({ cast: "shiro" });
-+  return { ...t, poet: poet! };
++/** The act of `quest` has begun, its opening not played yet. */
++const actBegun = (quest: string) => (s: Session): void => {
++  const { holder } = s.sim as unknown as { holder: { domain: DomainState } };
++  holder.domain = { ...holder.domain, quests: { ...holder.domain.quests, [quest]: { status: "active", stepIndex: 0 } } };
 +};
 +
-+describe("the one who plays a street scene is there when she comes back (G-2144)", () => {
-+  it.each([60, 120, 250, 500])("from %i m: once in his place, and the scene plays with him", (d) => {
-+    const { sim, started, poet } = shotByPoet();
-+    teleportPlayer(sim, away(d));
-+    run(sim, 3 * HZ + 5);
-+    expect([...sim.world].some((e) => e.id === poet.id), "his piece of the map is still in").toBe(d < 100);
-+    // Seen from outside the scene's radius, and still one after another round.
-+    for (const out of [away(d), by(40)]) {
-+      teleportPlayer(sim, by(14));
-+      run(sim, 2);
-+      expect(atPoint(sim, POET)).toHaveLength(1);
-+      teleportPlayer(sim, out);
-+      run(sim, 2);
++/** What plays on its own, and the knot it opens. */
++const ALONE: readonly [string, (s: Session) => void, string][] = [
++  ["a flashback", SCENES[0]![1], recallDialogueId("courier_case")],
++  ["act II's opening", actBegun(QUEST_MIRROR.id), ACT_TWO_OPENING],
++  ["act III's opening", actBegun(QUEST_SOURCE.id), ACT_THREE_OPENING],
++  ["the epilogue", SCENES[1]![1], ACT_THREE_EPILOGUE],
++];
++
++/** A new game with her in the street, and whether a talk is up. */
++const inStreet = () => {
++  const { session, ui } = setup();
++  session.newGame();
++  steps(session, 1);
++  const { x, y, z } = streetSim({ seed: 1 }).player()!.position;
++  teleport(session, x, z, 0, 0, y);
++  steps(session, 1);
++  return { session, at: { x, y, z }, open: () => ui.getState().dialogue !== null };
++};
++
++describe.each(ALONE)("%s waits for her to stand on her feet, as a street scene does (G-2146)", (_, due, knot) => {
++  it("neither at the wheel nor getting out: it plays as soon as she is out", () => {
++    const { session, at, open } = inStreet();
++    const { sim } = session;
++    const zero = { x: 0, y: 0, z: 0 };
++    const car = sim.world.add({ id: 990_001, position: { ...at }, prevPosition: { ...at }, yaw: 0, prevYaw: 0, pitch: 0, velocity: zero, view: { kind: "vehicle", model: "sedan", tint: 0 }, car: carAt(sim, "sedan", at.x, at.z, 0, at.y) });
++    sim.session.driving = car.id;
++    due(session);
++    steps(session, 30);
++    expect(sim.session.driving).toBe(car.id);
++    expect(pendingScene(sim.domain)).toBe(knot);
++    expect(open()).toBe(false);
++    session.step(frame({ interact: true }));
++    for (let i = 0; i < 5 * SIM_HZ && sim.session.driving !== null; i++) {
++      expect(open()).toBe(false);
++      session.step(EMPTY_INPUT);
 +    }
-+    expect(started).toEqual([]);
-+    teleportPlayer(sim, by(3));
-+    run(sim, 1);
-+    const there = atPoint(sim, POET);
-+    expect(there).toHaveLength(1);
-+    expect(started).toMatchObject([{ encounterId: "s7_poet", npcId: there[0]!.id }]);
++    expect(sim.session.driving).toBeNull();
++    steps(session, 2);
++    expect(open()).toBe(true);
++  });
++
++  it("nor in the air: it plays as she lands", () => {
++    const { session, at, open } = inStreet();
++    teleport(session, at.x, at.z, 0, 0, at.y + 2);
++    steps(session, 3);
++    due(session);
++    let inAir = 0;
++    for (; inAir < 2 * SIM_HZ; inAir++) {
++      session.step(EMPTY_INPUT);
++      if (session.sim.player()!.fall === undefined) break;
++      expect(open()).toBe(false);
++    }
++    expect(inAir).toBeGreaterThan(5);
++    steps(session, 1);
++    expect(open()).toBe(true);
++  });
++
++  it("due on a metro ride, it plays on the platform she comes out on, in a game loaded in the car", () => {
++    const { session } = inStreet();
++    const kiosk = METRO_STATIONS.find((s) => s.id === "shinsekai")!.entrances[0]!;
++    teleport(session, kiosk.ticket.x, kiosk.ticket.z, kiosk.ticketYaw, 0, kiosk.ticket.y);
++    session.debug.openMetro("shinsekai");
++    session.intents.selectMetroStop("kanal");
++    session.intents.buyMetroTicket();
++    session.step(EMPTY_INPUT);
++    expect(session.sim.domain.metro.ride).not.toBeNull();
++    due(session);
++    session.sim.applyPendingCommands();
++    const next = setup();
++    next.session.restore(session.saves.snapshot(), false);
++    const { sim } = next.session;
++    for (let i = 0; i < 30 * SIM_HZ && sim.domain.metro.ride; i++) {
++      expect(next.ui.getState().dialogue).toBeNull();
++      next.session.step(EMPTY_INPUT);
++    }
++    expect(sim.domain.metro.ride).toBeNull();
++    steps(next.session, 1);
++    expect(next.ui.getState().dialogue).not.toBeNull();
 +  });
 +});
-+
-+describe("one killed before the scene stays dead (G-2145)", () => {
-+  const reload = (sim: Simulation): Simulation => {
-+    sim.calmForSave();
-+    return Simulation.fromSnapshot(JSON.parse(JSON.stringify(sim.snapshot(null, "t", ""))));
-+  };
-+
-+  it.each([
-+    ["gone 250 m off and back", 250, false],
-+    ["saved and loaded on the spot", 0, true],
-+    ["saved and loaded 250 m off", 250, true],
-+  ] as const)("%s: nobody plays it, and it is not logged as played", (_, d, load) => {
-+    const { sim: first, poet, started } = shotByPoet();
-+    poet.health = { ...poet.health!, current: 0 };
-+    run(first, 1);
-+    expect(corpse(first, poet.id)?.downed.dead).toBe(true);
-+    if (d > 0) teleportPlayer(first, away(d));
-+    run(first, 3 * HZ + 5);
-+    const sim = load ? reload(first) : first;
-+    const again = collect<{ encounterId: string }>(sim, "EncounterStarted");
-+    for (const dz of [14, 3]) {
-+      teleportPlayer(sim, by(dz));
-+      run(sim, 5);
-+      expect(atPoint(sim, POET).filter((e) => !e.downed?.dead)).toEqual([]);
-+    }
-+    expect([started, again]).toEqual([[], []]);
-+    expect(sim.domain.encounters.used).toEqual([]);
-+    expect(sim.domain.flags.filter((f) => f.startsWith("paid:"))).toEqual([]);
-+  });
-+
-+  it("one with no name in the story too, his body cleared away before her eyes", () => {
-+    const def = ENCOUNTERS.find((e) => e.id === "s7_salaryman")!;
-+    const sim = street(2);
-+    for (const g of [...sim.world.with("ai")]) sim.world.remove(g);
-+    const started = collect(sim, "EncounterStarted");
-+    const near = (dz: number) => ground(def.at.x, def.at.z + dz);
-+    teleportPlayer(sim, near(14));
-+    run(sim, 1);
-+    const [man] = atPoint(sim, def);
-+    man!.health = { ...man!.health!, current: 0 };
-+    run(sim, 1);
-+    // As the corpses' pool does (`clearCorpses`): out of the world, its chunk still in.
-+    sim.world.remove(corpse(sim, man!.id)!);
-+    teleportPlayer(sim, near(2));
-+    run(sim, 5);
-+    expect(atPoint(sim, def)).toEqual([]);
-+    expect(started).toEqual([]);
-+  });
-+
-+  it("the others' scenes play on", () => {
-+    const { sim, poet } = shotByPoet();
-+    poet.health = { ...poet.health!, current: 0 };
-+    run(sim, 1);
-+    expect(sim.domain.flags.filter((f) => f.startsWith("dead:"))).toEqual(["dead:enc-shiro"]);
-+  });
-+});
+diff --git a/packages/sim/src/index.ts b/packages/sim/src/index.ts
+index aaefbd03b..5787e2980 100644
+--- a/packages/sim/src/index.ts
++++ b/packages/sim/src/index.ts
+@@ -80,6 +80,7 @@ export {
+ export { GRAB_PROMPT, TAKEDOWN_PROMPT } from "./world/takedown";
+ // How the app opens a talk nobody pressed the key for (a flashback, the first waking): the fields' one writer (ADR-0031 H9).
+ export { openTalk } from "./world/focus";
++export { freeHands } from "./world/on-foot";
+ export { LADDER_DROP_MIN, LADDER_OFF_TIME } from "./world/ladder-off";
+ export { LADDER_TOP_TIME, ladderTopAt } from "./world/ladder-top";
+ export { playerStatsOf } from "./world/player-stats";
+diff --git a/packages/sim/src/world/on-foot.ts b/packages/sim/src/world/on-foot.ts
+index 5cb58c703..30dc7f7a1 100644
+--- a/packages/sim/src/world/on-foot.ts
++++ b/packages/sim/src/world/on-foot.ts
+@@ -13,7 +13,7 @@ import { playerHeld } from "./takedown";
+  * She is off her feet: in a car from the press of getting in to the end of getting out (`driving` holds all of it),
+  * or in the cinema's lounger. What she does on her feet asks here and does nothing meanwhile (the dash, G-1973).
+  */
+-export const offHerFeet = (ctx: SimContext): boolean => ctx.session.driving !== null || ctx.session.street2.seated !== undefined;
++export const offHerFeet = (ctx: Pick<SimContext, "session">): boolean => ctx.session.driving !== null || ctx.session.street2.seated !== undefined;
+ 
+ /**
+  * In the air: a jump or a fall, not a pull-up or a ladder. Steps, kerbs and slopes keep her on the ground (`SNAP_DOWN`).
+@@ -21,8 +21,8 @@ export const offHerFeet = (ctx: SimContext): boolean => ctx.session.driving !==
+  */
+ export const inFlight = (p: Entity): boolean => p.fall !== undefined && !p.climb && !p.mantle;
+ 
+-/** She is free to pick a body up or to be stopped for a street scene: on her feet, not held, hands empty. */
+-export const freeHands = (ctx: SimContext, player: Entity): boolean =>
++/** She is free to pick a body up or to be stopped for a street scene or a flashback: on her feet, not held, hands empty. */
++export const freeHands = (ctx: Pick<SimContext, "session">, player: Entity): boolean =>
+   !playerHeld(ctx) && !offHerFeet(ctx) && ctx.session.carrying === null && !player.climb && !player.mantle && player.fall === undefined;
+ 
+ /** Ends her movement on foot: a ladder, a pull-up, a jump or a fall, a roll, a dodge, a dash, the slow walk after a landing. */
+diff --git a/packages/sim/src/world/takedown.ts b/packages/sim/src/world/takedown.ts
+index 263deaca7..58c5d43fd 100644
+--- a/packages/sim/src/world/takedown.ts
++++ b/packages/sim/src/world/takedown.ts
+@@ -10,7 +10,7 @@ export const incapacitated = (ctx: SimContext, e: Entity): boolean =>
+   !!e.unconscious || !!e.struck || e.rising !== undefined || ctx.session.takedown?.target === e.id;
+ 
+ /** The player does not act for herself: a conversation or the shop, death, or a takedown under way. */
+-export const playerHeld = (ctx: SimContext): boolean => ctx.session.dialogueActive || ctx.session.gameOver || ctx.session.takedown !== null;
++export const playerHeld = (ctx: Pick<SimContext, "session">): boolean => ctx.session.dialogueActive || ctx.session.gameOver || ctx.session.takedown !== null;
+ 
+ /**
+  * The step's input with the attack button eaten while it is still held from a takedown's end

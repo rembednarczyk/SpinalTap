@@ -1,0 +1,32 @@
+import { appendFileSync } from "node:fs";
+import { it } from "vitest";
+import { shapeStick } from "../src/input/keymap";
+import { DT, type Figure, type Held, figure, shoes, went } from "./stance-rig";
+const WHO = [["man", 0], ["man", 1], ["man", 2], ["man", 3], ["man", 4], ["seki", 0], ["seki", 1]] as const;
+const OUT = process.env.OUT!;
+const moving = ([who, idle]: (typeof WHO)[number], held: Held, speed: number, more = 0): Figure & { go: (v: number) => void } => {
+  const f = figure(who, idle, held, 0.3);
+  const go = (v: number): void => { f.rig.root.position.z += v * DT; f.frame(v); };
+  for (let k = 0; k < 60 + more; k++) go(speed);
+  return { ...f, go };
+};
+const letGo = (top: number, frames: number): number[] => Array.from({ length: frames }, (_, k) => Math.max(0, shapeStick(0, 1 - (k + 1) / frames, 0.12).y * top));
+for (const [top, frames] of [[5.95, 4], [5.95, 8], [3.5, 3], [3.5, 5], [5.95, 1], [3.5, 1]] as const)
+  it(`${top} ${frames}`, () => {
+    for (const held of ["nothing", "fists", "baton"] as const)
+      for (const who of WHO)
+        for (let phase = 0; phase < 42; phase++) {
+          const speeds = letGo(top, frames);
+          const f = moving(who, held, top, phase);
+          const slid = [0, 0];
+          let was = shoes(f.rig), head = 0, legs = 0;
+          went(f, frames + 32, (k) => f.go(speeds[k] ?? 0), (k, w) => {
+            const now = shoes(f.rig);
+            head = Math.max(head, w.head); legs = Math.max(legs, w.legs);
+            if (k < frames + 20) for (const s of [0, 1] as const) if ((speeds[k] ?? 0) === 0 && Math.max(was[s], now[s]) < 0.003) slid[s]! += w.ankles[s];
+            was = now;
+          });
+          appendFileSync(OUT, `${top}/${frames} ${held} ${who.join("")} ${phase} ${(Math.max(...slid) * 100).toFixed(2)} ${(legs * 100).toFixed(2)} ${(head * 100).toFixed(2)}\n`);
+          f.rig.root.dispose();
+        }
+  }, 600000);
