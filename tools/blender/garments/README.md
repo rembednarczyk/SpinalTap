@@ -5,13 +5,14 @@ Ubranie składa się z elementów krawieckich, a postać z warstw ubrań. Pliki 
 ```
 python3 -I tools/blender/garments/gcard.py                      # karty biblioteki, zwykły Python, także w CI
 python3 -I tools/blender/garments/garmentbuild.py --card tools/blender/characters/chars/<id>/karta.json \
-    --ubrania koszula,spodnie[,fartuch] --out postac.vrm [--baza glowa.vrm] [--polaczone] [--bez-wyciec] [--plachta lancuszki-rzad|stala]
+    --ubrania koszula,spodnie[,fartuch|,plaszcz] --out postac.vrm [--baza glowa.vrm] [--polaczone] [--bez-wyciec] [--plachta lancuszki-rzad|stala]
 python3 -I tools/blender/garments/garmentcheck.py --pozy pozy.json postac.vrm …
 python3 -I tools/blender/garments/garmentsheet.py --out katalog --card … --ubrania … [--pozy pozy.json] postac.vrm …
 python3 -I tools/blender/garments/test/test_garments.py [Corner|Sewn|Poses]   # numpy, scipy, Pillow, Node; 10–25 min
 python3 -I tools/blender/garments/wzor.py --card … --baza glowa.vrm --out wzor.npz [--kroki 0,9,12]   # Blender 4.0, ok. 1 min na krok
 python3 -I tools/blender/garments/test/test_wzor.py [Settings|Measures|Cloth|Hanging|Stride|Kneel]   # dwie pierwsze klasy bez Blendera; Hanging, Stride i Kneel ok. minuty na krok
 python3 -I tools/blender/garments/test/test_chains.py [Numbers|Files]   # pierwsza klasa w sekundę, druga buduje trzy pliki, ok. minuty
+python3 -I tools/blender/garments/test/test_coat.py [--zapisz]   # próbny płaszcz na dwóch ciałach, pół minuty; --zapisz odnawia dane pół dla testów silnika
 python3 -I tools/blender/garments/ruch.py wzor|miara …   # łańcuszki w ruchu gry wobec tkaniny z Blendera, niżej
 ```
 
@@ -76,3 +77,12 @@ Dół fartucha wisi na trzech łańcuszkach po cztery stawy, od paska do rąbka,
 Ruch liczy `packages/engine/src/renderer/sheet-net.ts`: opadanie, nitki wzdłuż, w poprzek i na skos, odpychanie od ud, goleni i pachwiny (stożki o grubości nogi w spodniach; `spring-bones.ts` ma jedną kulę o promieniu 7,5 cm w połowie uda i nic na goleni, a jego łańcuszki nie trzymają się sąsiadów) i tarcie o nogę. O drogę nóg pyta w miejscach tkaniny także między łańcuszkami, bo ramka stawu (`sheet-skin.ts`) obraca się i w dół łańcuszka, i w poprzek do sąsiadów. Tkanina, do której noga dopiero się zbliża, ustępuje przed nią stopniowo (9 cm powietrza, `AIR` i `CUSHION` w `sheet-legs.ts`), a pchnięcie nogi nie daje jej pędu na zewnątrz, więc udo w biegu jej nie podrzuca. Naprzód idzie na stałe co 1/30 s, a klatka pośrednia pokazuje drogę od ostatniego takiego momentu (`GATHER` w `sheet-chains.ts`), więc przy 30, 60 i 120 klatkach na sekundę płachta leży tak samo.
 
 `ruch.py wzor` wiesza tkaninę w Blenderze na tych samych nogach klatka po klatce (1–2 min na klip), a `ruch.py miara` porównuje z nią gotowe pliki (`--co-ile 1`: spodnie przed płachtą w każdej klatce, ok. 2 s na klatkę). Pozy daje `tools/character-preview/src/poses` z `SEKI_POZY_PLACHTA=1`. Wyniki na Morim są w ADR-0132, „Fartuch na łańcuszkach”.
+
+## Próbny płaszcz (`coat.py`, `coatchains.py`)
+
+Wełniany płaszcz do kolan, rozpięty, z rozcięciem z tyłu, na karcie `garments/plaszcz.json`. Użytkownik zamknął próbę 27.12: zostaje w generatorze, a do gry wejdzie z gotowymi postaciami (ADR-0132, „Płaszcz próbny”).
+
+- **Krój** (`coat.py`): góra leży nad koszulą, od paska w dół wiszą dwie poły z fałdami, podszewką i zagiętym brzegiem. Szew na plecach i brzeg lewej poły to jedna linia; prawa wchodzi pod lewą o `zaklad_rozciecia_mm`.
+- **Łańcuszki** (`coatchains.py`): pięć na połę, po cztery stawy, ułożone wzdłuż tkaniny. Wpis w `extras.sheets` ma dodatkowo `loose`: opóźnienie za zwrotem, opór, sztywność, wysokość siedziska, grubość łydki dla obrazu, siatkę ze słabszym światłem brzegowym (`mesh`) i połę, na której leży ta druga (`over`). Znaczenie pól: `SheetLoose` w `packages/engine/src/renderer/sheet-file.ts`.
+- **Wzór z Blendera** (`coatsim.py`): te same nogi klatka po klatce, z prawdziwymi pozami filmu (`SEKI_POZY_FILM=1`). Służy tylko do porównania.
+- Testy silnika (`packages/engine/test/coat-*.test.ts`) stoją na danych z pliku Kurosawy (`coat-sheets.json`). Po zmianie kroju albo stałych `test_coat.py` powie, że się rozeszły; `--zapisz` je odnawia, a położenia pół w `coat-flaps.test.ts` trzeba wtedy obejrzeć na filmie i wpisać od nowa.

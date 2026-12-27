@@ -17,7 +17,8 @@ SPAN = {'grubosc_mm': (.1, 4), 'ciezar_g_m2': (30, 2500), 'zgiecie_uNm': (.5, 20
 SEWN = {  # millimetres (thickness, room) each element was built with before the cards of the materials: the files of the cast have not changed with them
     'koszula': {'przod': (1.5, 12), 'plecy': (1.5, 12), 'rekaw_L': (1.5, 12), 'rekaw_R': (1.5, 12), 'mankiet_L': (5, 0), 'mankiet_R': (5, 0), 'kolnierz': (3, 3), 'listwa': (4, 0), 'kieszen': (4, 3)},
     'spodnie': {'nogawki': (1.5, 20), 'pasek': (4, 0), 'klamra': (6, 0)},
-    'fartuch': {'przod': (5, 9), 'kieszen': (5, 3), 'szelka_L': (4, 0), 'szelka_R': (4, 0), 'troczek': (4, 0), 'klamra': (6, 0)}}
+    'fartuch': {'przod': (5, 9), 'kieszen': (5, 3), 'szelka_L': (4, 0), 'szelka_R': (4, 0), 'troczek': (4, 0), 'klamra': (6, 0)},
+    'plaszcz': {'przod_L': (4, 25), 'przod_R': (4, 25), 'plecy_L': (4, 25), 'plecy_R': (4, 25), 'rekaw_L': (4, 25), 'rekaw_R': (4, 25), 'kolnierz': (6, 3)}}
 
 
 def faults(elements=ELEMENTS, garments=GARMENTS, materials=MATERIALS):
