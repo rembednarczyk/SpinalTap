@@ -55,7 +55,7 @@ export class GarmentWear {
         this.repaint(worn, tint);
         this.assets.follow(worn);
       }
-      else if (meshes && !w.coming.has(id) && !this.wait(who, w, id, name)) this.bring(who, w, id, name, meshes);
+      else if (meshes && !w.coming.has(id) && !this.wait(who, w, id, name)) this.bring(who, w, id, name);
     }
     if (!meshes && w.coming.size === 0) this.wearers.delete(who);
   }
@@ -96,19 +96,17 @@ export class GarmentWear {
     while (this.loading > 0) await new Promise((r) => setTimeout(r, 0));
   }
 
-  private bring(who: object, w: Wearer, id: SkinnedGarmentId, name: string, meshes: readonly AbstractMesh[]): void {
+  /** Puts the garment on once its file is in: on the model the character has by then, if it still wants it (G-2141). */
+  private bring(who: object, w: Wearer, id: SkinnedGarmentId, name: string): void {
     w.coming.add(id);
     void this.assets
-      .wear(id, meshes, name, w.wanted.get(id) ?? null)
-      .then((worn) => {
+      .template(id)
+      .then((template) => {
         w.coming.delete(id);
-        if (!worn) return void this.wait(who, w, id, name);
-        // The model, the look or the character may have changed while the file loaded.
-        if (this.wearers.get(who) !== w || w.meshes !== meshes || !w.wanted.has(id) || w.worn.has(id)) {
-          this.assets.takeOff(worn);
-          return;
-        }
-        this.repaint(worn, w.wanted.get(id) ?? null);
+        if (this.wearers.get(who) !== w || !w.meshes || !w.wanted.has(id) || w.worn.has(id)) return;
+        if (!template) return void this.wait(who, w, id, name);
+        const worn = this.assets.wear(id, template, w.meshes, name, w.wanted.get(id) ?? null);
+        if (!worn) return;
         w.worn.set(id, worn);
         this.onMeshes(GarmentAssets.meshesOf(worn));
         this.onWorn(who);
@@ -124,7 +122,7 @@ export class GarmentWear {
     void again.then(() => {
       w.later.delete(id);
       if (this.wearers.get(who) !== w || !w.meshes || !w.wanted.has(id) || w.worn.has(id) || w.coming.has(id)) return;
-      this.bring(who, w, id, name, w.meshes);
+      this.bring(who, w, id, name);
     });
     return true;
   }

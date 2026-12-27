@@ -4,10 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Scene } from "../src/babylon";
 import { FILE_RETRY_S, fileRetriesOf } from "../src/file-retry";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { buildCivilian } from "../src/renderer/characters";
+import { type CharacterRig, buildCivilian } from "../src/renderer/characters";
 import { GARMENT_ASSETS, GarmentAssets } from "../src/renderer/garment-assets";
 import { Loadouts } from "../src/renderer/loadout";
-import { ModelLibrary } from "../src/renderer/model-library";
+import { type ModelInstance, ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
 import { HumanoidRetarget } from "../src/renderer/model-rig";
 import { PreviewStage } from "../src/renderer/preview-stage";
 import { WeaponMounts } from "../src/renderer/weapon-mount";
@@ -78,7 +78,7 @@ describe("the skinned garment (G-2130)", () => {
   const JACKET: AppearanceDescriptor = { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: { torso: GARMENT_CATALOG.hebi_jacket.look }, implants: [] };
   const BARE: AppearanceDescriptor = { ...JACKET, garments: {} };
   /** The jacket's file served from disk, lost `fails` times: the asks for it and the most under way at once. */
-  const serveJacket = (fails: number) => {
+  const serveJacket = (fails: number, held: Promise<void> | null = null) => {
     serveModels();
     const disk = globalThis.fetch;
     const net = { asked: 0, now: 0, peak: 0 };
@@ -86,7 +86,7 @@ describe("the skinned garment (G-2130)", () => {
       if (!url.includes("jacket-techwear")) return disk(url);
       net.asked++;
       net.peak = Math.max(net.peak, ++net.now);
-      await new Promise((ok) => setTimeout(ok, 0));
+      await (held ?? new Promise((ok) => setTimeout(ok, 0)));
       net.now--;
       if (fails-- > 0) throw new TypeError("Failed to fetch");
       return disk(url);
@@ -94,19 +94,21 @@ describe("the skinned garment (G-2130)", () => {
     return net;
   };
   /** Characters of one file dressed over their rigs, in the jacket, its file lost `fails` times. */
-  const street = async (fails: number, people: number) => {
-    const net = serveJacket(fails);
+  const street = async (fails: number, people: number, held: Promise<void> | null = null) => {
+    const net = serveJacket(fails, held);
     const scene = modelScene();
     const materials = new ToonMaterials(scene);
     const library = new ModelLibrary(scene, materials);
     const loadouts = new Loadouts(scene, materials, new WeaponMounts(library), () => undefined);
-    const rigs = [];
+    const rigs: CharacterRig[] = [];
+    const models: ModelInstance[] = [];
     for (let i = 0; i < people; i++) {
       const model = await library.instantiate({ url: "ganger.vrm" }, `c${i}`);
       const rig = buildCivilian(scene, materials, `r${i}`, false);
       loadouts.set(rig, JACKET, `c${i}`);
       loadouts.setModel(rig, { retarget: HumanoidRetarget.create(rig, model.root, model.prefix)!, meshes: model.meshes });
       rigs.push(rig);
+      models.push(model);
     }
     const seconds = async (n: number) => {
       await loadouts.dress.settled();
@@ -118,7 +120,7 @@ describe("the skinned garment (G-2130)", () => {
       }
     };
     const jackets = () => scene.meshes.filter((m) => /^c\d-jacket-techwear$/.test(m.name)).map((m) => m.name).sort();
-    return { scene, loadouts, rigs, seconds, jackets, asked: () => net.asked };
+    return { scene, materials, library, loadouts, rigs, models, seconds, jackets, asked: () => net.asked };
   };
 
   it("lost twice: two characters stand in their own cloth, then both wear it, one ask for both", async () => {
@@ -163,6 +165,99 @@ describe("the skinned garment (G-2130)", () => {
     await s.seconds(0);
     expect(s.jackets()).toHaveLength(1);
     expect(made).toBe(1);
+  });
+
+  /** One character with the jacket's file on its way till `come`, lost `fails` times: what changes on it meanwhile. */
+  const onItsWay = async (fails = 0) => {
+    let come = (): void => undefined;
+    const s = await street(fails, 1, new Promise((ok) => (come = ok)));
+    const rig = s.rigs[0]!;
+    const wearModel = (who: CharacterRig, model: ModelInstance) => s.loadouts.setModel(who, { retarget: HumanoidRetarget.create(who, model.root, model.prefix)!, meshes: model.meshes });
+    /** A model's tops: whether each is drawn. */
+    const tops = (model: ModelInstance) => model.meshes.filter((m) => toonSourceOf(m)?.source.garment === "torso").map((m) => m.isEnabled(false));
+    /** The model whose skeleton the only jacket follows. */
+    const jacketOn = (...models: ModelInstance[]) => {
+      const worn = s.scene.meshes.filter((m) => m.name.endsWith("-jacket-techwear"));
+      expect(worn).toHaveLength(1);
+      return models.findIndex((model) => model.meshes.some((m) => m.skeleton === worn[0]!.skeleton));
+    };
+    return { ...s, rig, come, wearModel, tops, jacketOn, model: (url: string, name: string) => s.library.instantiate({ url }, name) };
+  };
+
+  it("its character changing models meanwhile, twice or there and back, wears it on the last one, for one ask (G-2141)", async () => {
+    for (const back of [false, true]) {
+      const s = await onItsWay();
+      const first = s.models[0]!;
+      const others = [await s.model("kaito.vrm", "k"), await s.model("ganger.vrm", "g")];
+      const last = back ? first : others[1]!;
+      s.wearModel(s.rig, others[0]!);
+      expect(s.loadouts.dress.firstComing(s.rig)).toBe(true);
+      s.wearModel(s.rig, last);
+      s.come();
+      await s.seconds(0);
+      expect(s.jacketOn(last), back ? "back" : "twice").toBe(0);
+      expect(new Set(s.tops(last))).toEqual(new Set([false]));
+      for (const m of [first, ...others]) if (m !== last) expect(new Set(s.tops(m))).toEqual(new Set([true]));
+      expect(s.asked()).toBe(1);
+      expect(s.loadouts.dress.firstComing(s.rig)).toBe(false);
+    }
+  });
+
+  it("changing models once while it comes, or while it is lost, the character wears it on the new one (G-2141)", async () => {
+    for (const fails of [0, 1]) {
+      const s = await onItsWay(fails);
+      const next = await s.model("kaito.vrm", "k");
+      s.wearModel(s.rig, next);
+      s.come();
+      await s.seconds(0);
+      // A start waits for the first try alone.
+      expect(s.loadouts.dress.firstComing(s.rig)).toBe(false);
+      expect(s.jackets()).toHaveLength(1 - fails);
+      await s.seconds(5 * fails);
+      expect(s.jacketOn(next)).toBe(0);
+      expect(s.asked()).toBe(1 + fails);
+    }
+  });
+
+  it("the model gone while it comes: nobody wears it, and the next model does without another ask (G-2141)", async () => {
+    const s = await onItsWay();
+    s.loadouts.setModel(s.rig, null);
+    s.come();
+    await s.seconds(0);
+    expect(s.jackets()).toEqual([]);
+    const next = await s.model("kaito.vrm", "k");
+    s.wearModel(s.rig, next);
+    await s.seconds(0);
+    expect(s.jacketOn(next)).toBe(0);
+    expect(s.asked()).toBe(1);
+  });
+
+  it("the look changed while it comes: on once if wanted at the end, else not at all (G-2141)", async () => {
+    for (const wanted of [true, false]) {
+      const s = await onItsWay();
+      for (const look of [BARE, JACKET, BARE]) s.loadouts.set(s.rig, look, "c0");
+      if (wanted) s.loadouts.set(s.rig, JACKET, "c0");
+      s.come();
+      await s.seconds(0);
+      expect(s.jackets()).toHaveLength(wanted ? 1 : 0);
+      expect(new Set(s.tops(s.models[0]!))).toEqual(new Set([!wanted]));
+      expect(s.asked()).toBe(1);
+    }
+  });
+
+  it("its character gone, its model handed to another in the jacket: that one alone wears it, over no top (G-2141)", async () => {
+    const s = await onItsWay();
+    const model = s.models[0]!;
+    s.loadouts.dispose(s.rig);
+    const next = buildCivilian(s.scene, s.materials, "next", false);
+    s.loadouts.set(next, JACKET, "next");
+    s.wearModel(next, model);
+    s.come();
+    await s.seconds(0);
+    expect(s.jacketOn(model)).toBe(0);
+    expect(s.loadouts.dress.garments(next)).toEqual(["jacket-techwear"]);
+    expect(new Set(s.tops(model))).toEqual(new Set([false]));
+    expect(s.asked()).toBe(1);
   });
 
   /** The game's scene and the menu's preview on one engine: each with its own garments, the jacket's file one for both. */
