@@ -34,6 +34,6 @@
     { "nazwa": "łańcuch słupka bez własnego obrotu", "plik": "packages/engine/src/renderer/mapcity/detail-tiles.ts", "tekst": "at: { ...p, yaw: c.yaw }", "zamiana": "at: p" },
     { "nazwa": "własne kawałki bloku poza zakresem", "plik": "packages/engine/src/renderer/mapcity/detail-tiles.ts", "tekst": "[[0, this.own], ...this.tiles.map", "zamiana": "[[0, 0], ...this.tiles.map" },
     { "nazwa": "renderer nie podaje tempa miastu", "plik": "packages/engine/src/renderer/babylon-renderer.ts", "tekst": "    if (city) city.pace = this.loading.pace;\n", "zamiana": "" },
-    { "nazwa": "renderer nie podaje plików rekwizytów", "plik": "packages/engine/src/renderer/babylon-renderer.ts", "tekst": "props: () => this.cityKit.ready, ", "zamiana": "" }
+    { "nazwa": "renderer nie podaje plików rekwizytów", "plik": "packages/engine/src/renderer/babylon-renderer.ts", "tekst": "props: () => this.cityKit.enter(), ", "zamiana": "" }
   ]
 }
