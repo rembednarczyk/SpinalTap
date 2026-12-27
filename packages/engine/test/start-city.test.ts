@@ -63,7 +63,7 @@ const world = (keep: Keep = buildings) => {
   scene.isReady = () => true;
   new FreeCamera("eye", Vector3.Zero(), scene);
   const loading = new RendererLoading({
-    stage: { scene, pacer: { canDraw: true, drawn: () => {} } } as unknown as Stage,
+    stage: { scene, pacer: { canDraw: true, canWarmUp: true, drawn: () => {} } } as unknown as Stage,
     materials,
     shadow: { update: () => null } as unknown as MoonShadow,
     characters: { modelLoading: { start: () => [], meshes: () => [], rest: () => {} } } as unknown as CharacterViews,

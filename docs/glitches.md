@@ -6040,6 +6040,8 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 - Ocena G-2011 (25.12): skacze też nadgarstek: 0,47-0,56 m w jednej klatce przy ruszeniu do sprintu i 0,38-0,44 m przy zatrzymaniu z biegu, tak samo na main.
+- Arena, sytuacja stop (26.12): 0,05 s po puszczeniu gałki Seki stoi już prosto, bez kroku hamującego. Trzecia kontrola paczki rąk: przy zwolnieniu ze sprintu do biegu nadgarstek przeskakuje o 461 mm u Seki i 524 u Tetsu w jednej klatce, na main 443 i 511.
+- Puszczenie sprintu: łokieć prostuje się w jednej klatce z 60 do 17 stopni i wraca przez ok. 7 klatek, a w tej samej klatce prostuje się cały tułów (gaitOf w character-animation.ts: run spada od razu, jog rośnie 3/s). Próbna łatka kontroli trzyma łokieć powyżej 60 stopni, ale zwiększa skok nadgarstka z 366 do 415 mm.
 
 ### G-2071 Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jednej klatce
 - Ważność: S4 · Zasięg: NPC walczący na pięści
@@ -6214,6 +6216,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: engine
 - Przyczyna znana (26.12, ?koszt=karta na telefonie): klatkę trzyma karta graficzna, 35,5-48,4 ms pracy na klatkę 31,5 ms; GpuPacer jej nie blokuje. Połowa pikseli -6,5 ms, bez kreski i bufora geometrii -6,4 ms. Naprawa: K1-K3 w docs/plany/odchudzanie-miasta.md, potem równe 30 kl./s.
+- 26.12 (#2109, B1): zaparkowane i jadące auta wysyłają na kartę tylko to, co widać: Krakowskie 11,41 do 6,29 mln trójkątów na klatkę, dach 11,13 do 6,02, Rynek bez zmian. Czeka na pomiar użytkownika na telefonie: ?quality=high&crowd=off&koszt=karta i &koszt=karta,ulica.
+- Piąty pomiar (26.12, Rynek): klatka 29,0 ms, p95 50-54; kosztują przebiegi kreski i cienia kontaktowego, a drugie rysowanie miasta mieści się w szumie; równe 30 kl./s bez zgubionej klatki; meble spoza kadru 1,1 ms. Tabela w ADR-0079.
+- Szósty pomiar (26.12, Krakowskie, ciepły telefon): klatka 37,5 ms, p95 56-63; trzyma ją GpuPacer, 3 klatki w locie dają 30,8 ms i p95 49; równe 30 kl./s nie trzyma się (50% klatek na 3 odświeżenia). Naprawa C1 w docs/plany/odchudzanie-miasta.md: trzecia klatka w locie i puste odświeżenia bez przygotowania klatki.
 
 ### G-2104 Ręce wiszą za daleko od ciała w staniu i chodzie
 - Ważność: S2 · Zasięg: wszystkie postacie, najbardziej w spódnicach (Seki, Mei, Hana, Ume)
@@ -6239,6 +6244,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: ADR-0090 pkt 4 (17.11) zostawił górę ciała proceduralną. poseBody nie skręca tułowia, a pochylenie i ręce biegu zaczynają się od 5 m/s (nogi biegną od 2-4 m/s); retarget nie rusza kręgosłupa ani klatki. W klipach biegu pochylenie 5-14 stopni, skręt barków wobec bioder do 29, łokieć 76-121; w chodzie skręt do 22, łokieć 25-66. Uwaga użytkownika 26.12.
 - Status: zgłoszone (brief gotowy, start po scaleniu paczki rąk G-2104)
 - Pakiet właściciela: engine (renderer/clips, model-rig), tools/animations
+- 27.12, użytkownik: ręce zostają w naturalnym położeniu dla modelu, a ubranie ugina się pod nimi. Próba razem z tułowiem na Seki, Hanie i Kurosawie; zapis w docs/decyzje.md.
 
 ### G-2111 Testy generatora fartucha (test_chains.py, test_garments.py) nie są w bramkach ani w CI
 - Ważność: S3 · Zasięg: tools/blender/garments/test
@@ -6269,6 +6275,37 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kod jest dobry, ale mutacje przechodzą: from = 0 nadpisałoby znak elewacji wszystkiego, co leży w siatce przed sterczynami, także bez ?look=; zamiana kolejności dwóch wstawek zmieniłaby odcień ram okien nadbudów. Znalezione w kontroli P1d-1.
 - Status: potwierdzone
 - Pakiet właściciela: engine
+
+### G-2116 Ciosy wręcz trafiają, choć pięść albo pałka zatrzymuje się w powietrzu przed celem
+- Ważność: S3 · Zasięg: ciosy pięścią Seki i pałką osiłka Hebi, widoczne z boku i z przodu; pozostałe bronie białe i kopnięcia nie sprawdzone
+- Opis: Arena mechanik, sytuacja cios (26.12, polecenie użytkownika, żeby dopisać): pierwsza pięść Seki kończy ok. 30 cm przed tułowiem Hebi, druga ok. 80 cm (Hebi już się cofnął), pałka Hebi ok. 40 cm od jej głowy; błysk trafienia i odchylenie są, więc trafienie liczy symulacja. Odległości to szacunek z klatek, przed poprawką zmierzyć na wierzchołkach. Trafienie rozstrzyga meleeReach (packages/core/src/combat/melee.ts): odległość środków minus promień celu wobec zasięgu broni, a klip ciosu o odległości do celu nie wie. Kierunek: przy ciosie dosunąć obraz atakującego albo ramię do celu, bez zmiany zasięgu i obrażeń; zmiana zasięgu należy do decyzji użytkownika. Powtórzenie po wejściu kroku 2 areny: pnpm podglad --arena cios --out <katalog>.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+- Zasięgi w symulacji (packages/core/src/items/catalog.ts): pięści 1,5 m, pałka 2,2 m, liczone od środka atakującego do brzegu ciała celu, więc cios trafia dalej, niż sięga ramię z klipu.
+
+### G-2117 Przedramię Hiny i Nao w biegu oraz ręce rannej Hany idącej bokiem wchodzą w ubranie
+- Ważność: S4 · Zasięg: Hina i Nao (dzieci) w biegu, najwięcej przy 4,2 m/s i w biegu tyłem; Hana ranna w kroku w lewo
+- Opis: Trzecia kontrola paczki rąk (26.12), pomiar na wierzchołkach: Hina i Nao przedramię 5-11 mm w ubraniu (main 0-1); Hana lewa dłoń 12 mm i prawe przedramię 16 mm w spódnicy (main dłoń 45, przedramię 10). Test autora przy 3,5 m/s tego nie zgłasza. Miejsce: packages/engine/src/renderer/arm-clear.ts i arm-room.ts.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2118 Cztery testy trwają w CI 9-11 s i na wolnej maszynie GitHuba przekraczają limit 20 s
+- Ważność: S4 · Zasięg: Unit tests (2): baked-terrain (2 testy), glitch-scan sign-in-cornice, model-background-load
+- Opis: PR #2108, 26.12: grupa trwała 1174 s zamiast 777-819, te cztery testy 21,7-25,4 s i zadanie przerwał limit 20 minut. Na zwykłej maszynie 9,0-10,9 s, czyli wokół 50% limitu. Kierunek: policzyć wspólną scenę albo tabelę raz w beforeAll z własnym limitem albo podzielić przez it.each; limitów nie podnosić.
+- Status: potwierdzone
+- Pakiet właściciela: Infra / Build
+
+### G-2119 Przy wsiadaniu do auta przez jedną klatkę Seki stoi pół metra dalej
+- Ważność: S4 · Zasięg: arena auto 0,60 s, tempo ×0,5; ten sam zapis pozycji idzie do renderera gry
+- Opis: 26.12, arena krok 3 i kontrola: symulacja przestawia ją w jednym kroku od drzwi na środek auta (1,7 m, ok. 1,7 rad), a obraz między krokami dostaje punkt i zwrot w połowie drogi. Kierunek: przeskok pozycji bez interpolacji (jak przy teleporcie). Widać też sięganie ręką do ziemi obok progu. Obrazu w pełnej grze nie oglądano.
+- Status: potwierdzone
+- Pakiet właściciela: sim
+
+### G-2120 Hebi strzela przez murek, gdy na obrazie jeszcze kuca
+- Ważność: S3 · Zasięg: arena oslona 2,98 s (trafia Seki) i oslona-ranny 2,65 s; murek 1,2 m
+- Opis: 26.12, arena krok 3: przy strzale symulacja ma go prawie prosto (crouch < 0,3), a obraz pokazuje go w kucki, bo poza wstaje wolniej niż symulacja. Kucający Hebi wystaje też czubkiem głowy nad murek 1,2 m, a Seki po rozkazie schowania się w 0,5 s jest dopiero w połowie drogi. Kierunek: wspólny czas wstawania w symulacji i w pozie, dowód paskiem z areny.
+- Status: potwierdzone
+- Pakiet właściciela: engine, sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

@@ -2,6 +2,7 @@ import { type Contract, type ContractOnSite, type EntityId, type EntitySnapshot,
 import type { World } from "miniplex";
 import { type ChunkDef, type DistrictId, WORLD_CHUNKS, WORLD_DEVICES, WORLD_METRO, chunkAt, distanceToRect, worldNav } from "../content/world-map";
 import { type NavGraph, mergeNav } from "../content/builders";
+import { type CoverPlan, coverPlan } from "../content/cover-points";
 import type { DeviceDef } from "../content/devices";
 import { isEscortKey } from "../content/cast";
 import type { MetroStationDef } from "../content/metro";
@@ -105,6 +106,8 @@ export class WorldStreamer {
   readonly ground: GroundField;
   /** The level graph NPCs take between floors (ADR-0021): the city's, or a world of its own's (`ChunkDef.nav`). */
   readonly nav: NavGraph;
+  /** The cover points gunners take (ADR-0089 stage 7a): the city's, and a world of its own's (`ChunkDef.cover`). */
+  readonly cover: CoverPlan;
   /**
    * The difficulty's `npcHealth` (ADR-0066) and the player's level (ADR-0059), read when a
    * character appears; the simulation sets it. The districts are these chunks'.
@@ -130,6 +133,7 @@ export class WorldStreamer {
       chunks === WORLD_CHUNKS ? cityGroundPlan(chunks) : undefined,
     );
     this.nav = chunks === WORLD_CHUNKS ? worldNav() : mergeNav(...chunks.flatMap((c) => (c.nav ? [c.nav] : [])));
+    this.cover = coverPlan(chunks.flatMap((c) => c.cover ?? []));
     this.catalog = new StreamCatalog(ids, chunks, devices, metro);
     this.passerbyIds = this.catalog.passerbyIds;
     this.entityIds = this.catalog;

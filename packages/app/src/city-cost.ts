@@ -2,6 +2,7 @@ import { EMPTY_INPUT, type InputFrame } from "@seki/core";
 import { CITY_PARTS, CityCost, FrameCost, countCityWork } from "@seki/engine";
 import { translator } from "@seki/ui";
 import type { CityCostParams } from "./boot-params";
+import { browserName } from "./browser-name";
 import { CostMeter, LONG_KEPT, type LongFrame } from "./city-cost-meter";
 import { type CostHitches, type CostMachine, type CostWindow, costLine, costRows, hitchRows, manualText, partName, spreadRow, workRows } from "./city-cost-report";
 import { CARD_RUN, CARD_TIMES, CITY_RUN, CostRun, type CostVariant, LOOK_RUN, drawsPage, loadedBy, lookPage } from "./city-cost-run";
@@ -193,6 +194,7 @@ const machineOf = ({ stage, quality, params }: CityCostHost, gpuTime: boolean): 
   street: params.off.includes("street"),
   quality,
   screen: `${window.innerWidth}x${window.innerHeight} @${window.devicePixelRatio}`,
+  browser: browserName(navigator),
   card: stage.engine.getGlInfo().renderer,
   gpuTime,
 });

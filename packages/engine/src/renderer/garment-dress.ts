@@ -106,6 +106,11 @@ export class GarmentDresser {
     return this.wear.worn(rig);
   }
 
+  /** Skinned garments on their way to the characters' models. */
+  get loading(): number {
+    return this.wear.loading;
+  }
+
   /** Resolves once the skinned garments on their way have arrived (tests). */
   settled(): Promise<void> {
     return this.wear.settled();

@@ -1,6 +1,6 @@
 # ADR-0144: Arena mechanik
 
-Status: Przyjęty (26.12; decyzja użytkownika w `docs/decyzje.md`, „Szybsze etapy: pięć zmian”, pkt 6: „arena mechanik (plac z przeciwnikami, osłoną, schodami i autem, gotowe sytuacje, także pod linkiem na telefon), przed paczką nóg”). Krok 1 (wspólne części) i krok 2 (strona, trzy sytuacje, pasek klatek) w kodzie.
+Status: Przyjęty (26.12; decyzja użytkownika w `docs/decyzje.md`, „Szybsze etapy: pięć zmian”, pkt 6: „arena mechanik (plac z przeciwnikami, osłoną, schodami i autem, gotowe sytuacje, także pod linkiem na telefon), przed paczką nóg”). Krok 1 (wspólne części), krok 2 (strona, trzy sytuacje, pasek klatek) i krok 3 (osłona, auto, panel, link na telefon) w kodzie.
 
 ## Kontekst
 - Ruch (nogi, ręce, tułów, osłona, cios) ocenia się w pełnej grze: tytuł z nową grą zajmuje w CI, bez karty graficznej, 52–63 s (pomiar z #2094, komentarz w `e2e/npr-perf.spec.ts`) i trudno powtórzyć tę samą chwilę.
@@ -41,7 +41,7 @@ Próba w tabeli co krok przywracała Seki pełne zdrowie, żeby 60 s nie skończ
 
 ## Strona i pasek (krok 2)
 - `app/src/arena/`: `place.ts` plac 80×80 m poza miastem z miarą co metr, schodami i pochylnią na 3 m; `situations.ts` sytuacje jako dane; `arena-run.ts` symulacja z rysowaniem, bez przeglądarki; `arena-main.ts` strona.
-- Klatka powstaje na żądanie: krok symulacji, stały czas `SIM_DT`, dwa rysowania. Gra rysuje między krokami, arena zawsze na końcu kroku, więc ta sama chwila jest w grze o jeden krok dalej.
+- Klatka powstaje na żądanie: krok symulacji, stały czas `SIM_DT`, dwa rysowania. Gra rysuje między krokami, a pasek zawsze na końcu kroku, więc ta sama chwila jest w grze o jeden krok dalej. Panel (krok 3) rysuje jak gra, także między krokami.
 - Powtarzalna jest symulacja, a nie każdy piksel: oczy, sylwetka Hebi i pasy w błysku różnią się między otwarciami (`docs/agenci-kroki/zdjecia.md`). Twarz trzyma licznik mrugnięć w modelu, który wraca z puli silnika; strona nie ma jak go wyzerować bez zmiany w `engine`.
 - Strona czeka na pliki strojów (`quiet.ts`). `modelsLoading` ich nie liczy: w pierwszej próbie kurtka Hebi pojawiała się dopiero w 0,9 s.
 - Pasek robi `pnpm podglad --arena`, w tym samym procesie co podgląd miasta (`docs/agenci-kroki/zdjecia.md`).
@@ -54,7 +54,26 @@ Próba w tabeli co krok przywracała Seki pełne zdrowie, żeby 60 s nie skończ
 | kod, który pobiera zwykła gra | 7 006 488 → 7 007 591 B (+1,1 kB, po gzip też +1,1 kB), dwa pliki więcej, bo wspólne części są osobno |
 | paczka samej areny | 6,6 kB, tylko pod `?arena` |
 
+## Osłona, auto i panel (krok 3)
+- **Trzy sytuacje**: `oslona`, `oslona-ranny`, `auto`. Dane sytuacji mają teraz także murki, auto, zdrowie wroga i miejsce w fabule (flagi, poziom, broń).
+- **Strzelec walczy regułami gry**, a nie skryptem areny: przed flagą `met_fixer` Hebi oszczędzają nową, która nie ma żadnej broni palnej, i dlatego w kroku 1 strzelec stał. W obu sytuacjach Seki ma pistolet, więc walka ruszyłaby i bez flagi; flaga jest w danych, żeby stan zgadzał się z fabułą. Osłony szuka dopiero od 5. poziomu Seki (niżej to nowicjusze).
+- **`sim`, dwie rzeczy, których świat spoza miasta nie miał**: `ChunkDef.cover` (punkty osłony kafla, obok miejskich `COVER_POINTS`) i `standingCar` (auto stojące w stanie startu). Miasto ma te same punkty co przedtem, złoty hash bez zmian.
+- **`engine`, jedna liczba do odczytu**: `stats.garmentsLoading`. Plik kurtki był już pobrany, a kurtki jeszcze nie było na postaci, i w pierwszej klatce `oslona` Hebi stał bez niej. Strona czeka teraz, aż liczba spadnie do zera.
+- **Kadr z danych**: sytuacja mówi, ile razy szerszy niż wyższy ma być obraz, żeby zmieścić wszystkich. W węższym oknie kamera poszerza kąt, więc postacie są mniejsze, ale całe. Test liczy to dla każdej klatki i obu kamer.
+- **Kamera idzie za obrazem, a nie za symulacją**: celuje w miejsce, w którym postać jest narysowana między krokami. Celowana w koniec kroku szarpała postacią na każdym kroku, co w zwolnionym tempie wyglądało jak błąd ruchu. W `auto` idzie za autem, bo przy drzwiach Seki zmienia miejsce o 1,7 m w jednym kroku.
+- **Światła stop jej auta**: gra podaje je rendererowi wprost z pętli (`feedOwnCarLamps` w `main.tsx`), poza `RenderPort`, i tak samo robi arena w `arena-run.ts`. Test zgodności z sesją gry porównuje tylko `RenderPort`, więc światła mają własny test. Tak samo poza nim są rzeczy, których arena nie woła: dźwięk, skaner, scena przed Centrum Kultury i ramię, znad którego patrzy kamera gry.
+- **Panel** (`arena-panel.ts`) to zwykłe elementy strony, a zegar sytuacji (`arena-play.ts`) nie zna przeglądarki. Zwolnione tempo robi gra: pełne kroki symulacji i obraz między nimi. Teksty PL i EN są w `packages/ui/src/i18n`, poza katalogiem gry, więc gra ich nie pobiera.
+- **Pliki miasta**: strona bierze tylko dwa, z autem `sedan`. Inny model auta w sytuacji wymaga dopisania jego pliku w `arena-main.ts`.
+- **Adres**: `https://seki-senshi.onrender.com/?arena=<sytuacja>&godzina=<0–23>`, ta sama strona co gra. Działa po wejściu zmiany na main.
+
+| pomiar (26.12) | wynik |
+|---|---|
+| kod, który pobiera zwykła gra | 7 040 983 → 7 041 632 B (+0,6 kB, po gzip +0,4 kB) |
+| paczka samej areny | 6,6 → 15,4 kB, tylko pod `?arena` |
+| pasek na otwartej stronie | `cios` 11 s, `oslona-ranny` 15 s, `oslona` 20 s, `auto` 22 s |
+| start strony (ta maszyna, bez karty graficznej) | 8–13 s |
+
 ## Konsekwencje
-- Strona areny otwiera te same kafle co gra. `sim` i `engine` nie wymagają dla niej zmian.
+- Strona areny otwiera te same kafle co gra. Zmian w `sim` i `engine` wymagało tylko to, co wymienia krok 3.
 - Nowy argument `RenderSync.sync` albo nowy stan świata dla renderera dopisuje się w `world-view.ts` i w `PlainWorld`.
-- Krok 3: osłona, auto, panel dla człowieka i link na telefon.
+- Nowa sytuacja to nowy wiersz `SITUATIONS`: panel, pasek i test zgodności z sesją gry biorą ją same.
