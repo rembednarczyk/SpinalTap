@@ -356,7 +356,7 @@ describe("the sky and the neon", () => {
     // What the roofs' plum has over the street's, by its channels.
     plums.forEach((plum, i) => {
       expect([1.6, 11.9, 18, 24.1, 60].map((high) => over(high, i) / plum)).toEqual([0, 0, 0.5, 1, 1].map((v) => expect.closeTo(v, 3) as number));
-      expect(over(14.5, i)).toBeGreaterThan(0.02 * plum);
+      expect(over(14.5, i)).toBeGreaterThan(0.04 * plum);
       expect(over(21.5, i)).toBeLessThan(0.96 * plum);
     });
     // At the street's level it is the dusk's own.

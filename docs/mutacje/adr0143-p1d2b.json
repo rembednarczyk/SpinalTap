@@ -3470,6 +3470,56 @@
    "testy": [
     "packages/engine/test/neon-air.test.ts"
    ]
+  },
+  {
+   "nazwa": "znane: blok do odświeżenia nie cofa światła",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "if (s.bx !== bx || s.bz !== bz) far =",
+   "zamiana": "if (s.bx !== bx || s.bz !== bz || s.dirty) far =",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-street.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mgła: bajt najwyżej pełny",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "Math.min(1, (thick * sumAir[from + c]!) / per ** 3 / F.most)",
+   "zamiana": "(thick * sumAir[from + c]!) / per ** 3 / F.most",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-street.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mgła: blok bez światła poprzedniego",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "[this.sum, this.sums.street, this.sums.air]",
+   "zamiana": "[this.sum, this.sums.street]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-street.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dach na drodze liczony od złego końca",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "s.y - dy * (1 - way[q]!) <",
+   "zamiana": "s.y - dy * way[q]! <",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-street.test.ts"
+   ]
+  },
+  {
+   "nazwa": "witryna: położenie od złego końca ściany",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "(from + ((to - from) * (i + 0.5)) / count) / w.length",
+   "zamiana": "1 - (from + ((to - from) * (i + 0.5)) / count) / w.length",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
   }
  ]
 }

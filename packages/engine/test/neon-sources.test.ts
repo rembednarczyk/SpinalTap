@@ -6,6 +6,7 @@ import { MeshSink, type Vec } from "../src/renderer/mesh-sink";
 import { type MapBuilding, facadeFrame, seedBin } from "../src/renderer/mapcity/facade-frame";
 import { ROD_SEED } from "../src/renderer/mapcity/neon-curtain";
 import { lampSources, neonOf, propSources, shopSources, signSources, tubeColour } from "../src/renderer/mapcity/neon-sources";
+import { walls } from "../src/renderer/mapcity/facade-plan";
 import { cleanRing } from "../src/renderer/mapcity/polygon";
 import { LAMP_SEED, LANTERN_SEED, MAP_SIGN_KIND, NEAR_ONLY } from "../src/renderer/mapcity/sign-plan";
 
@@ -151,7 +152,31 @@ describe("the light of the shop fronts", () => {
     expect(lit.length).toBeGreaterThan(0);
     expect(its.map((s) => s.color)).toEqual(lit.map((c) => c.map((v) => near(v ** 2.2))));
     const each = wide / Math.max(1, Math.round(wide / 3));
-    expect(its[0]).toEqual({ x: expect.any(Number) as number, y: near(2 + 1.3), z: near(wall.a.z - 1.3), color: expect.any(Array) as unknown, power: near((2.2 * each) / 3), reach: 8, n: [wall.nx, 0, wall.nz], by: expect.stringMatching(/^(shop|venue)$/) as string });
+    // Along the wall from its start, two to a whole front and one to the half that is left.
+    expect(its.map((s) => s.x)).toEqual([9, 27, 45, 63, 81, 99, 117].map((x) => near(x / 7)));
+    expect(its[0]).toEqual({ x: near(9 / 7), y: near(2 + 1.3), z: near(wall.a.z - 1.3), color: expect.any(Array) as unknown, power: near((2.2 * each) / 3), reach: 8, n: [wall.nx, 0, wall.nz], by: expect.stringMatching(/^(shop|venue)$/) as string });
+  });
+
+  it("falls before the very front of the drawn wall whose colour it has", () => {
+    const colours = new Set<string>();
+    for (const look of [1235, 7, 90, 411, 2024, 5000, 3]) {
+      const f = frame({ look });
+      const sink = new MeshSink();
+      walls(sink, f, f.eave, [1, 1, 1, 1], "upper");
+      const seed = seedBin(f.style.seed);
+      for (const s of shopSources([f])) {
+        const wall = f.walls.find((w) => w.nx === s.n![0] && w.nz === s.n![2])!;
+        // The wall's quad, whose texture the shader counts the fronts by: how far along it the light is.
+        const v = Array.from({ length: sink.positions.length / 12 }, (_, q) => 4 * q).find((q) => Math.abs(sink.normals[3 * q]! - wall.nx) + Math.abs(sink.normals[3 * q + 2]! - wall.nz) < 1e-6)!;
+        const [ax, az, bx, bz] = [0, 2, 3, 5].map((k) => sink.positions[3 * v + k]!) as [number, number, number, number];
+        const t = ((s.x - ax) * (bx - ax) + (s.z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2);
+        const u = sink.uvs[2 * v]! + (sink.uvs[2 * v + 2]! - sink.uvs[2 * v]!) * t;
+        const drawn = shopLight(seed, Math.floor(u / (wall.bay * shopWide(seed))));
+        expect(drawn && drawn.map((c) => near(c ** 2.2)), `${look} at ${s.x}, ${s.z}`).toEqual(s.color);
+        colours.add(s.color.join());
+      }
+    }
+    expect(colours.size).toBeGreaterThan(2);
   });
 
   it("is a venue's where it is cyan and a shop's where not, and of a front that is cut short as much weaker", () => {

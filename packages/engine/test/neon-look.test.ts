@@ -399,7 +399,7 @@ describe("the light in a pixel of a wall", () => {
     expect(cyan[1]! / pink[1]!).toBeGreaterThan(1.15);
     expect(yellow[1]! / pink[1]!).toBeGreaterThan(1.1);
     // An amber light turns a cold house a quarter as far (`glow.warm`).
-    expect(yellow[2]! / pink[2]!).toBeGreaterThan(0.95);
+    expect(yellow[2]! / pink[2]!).toBeGreaterThan(1);
     // An awning keeps its own paint, with the colour of the light on that.
     expect(awning[0]![0]! / awning[1]![0]!).toBeGreaterThan(1.15);
     expect(awning[1]![2]! / awning[2]![2]!).toBeGreaterThan(1.05);
@@ -409,7 +409,7 @@ describe("the light in a pixel of a wall", () => {
     // In the shade, where 88% of a house is in its one colour.
     const shade = { sunDir: [0, 0, -1], baseColor: [0.46, 0.5, 0.5], vUV2: [...plainMeta(0.2)] };
     const [on, off, before] = [pixel(shade, by(PINK, 1.4), ["FACADE", NEON]), pixel(shade, undefined, ["FACADE", NEON]), pixel(shade, undefined, ["FACADE"])].map((c) => c.slice(0, 3)) as [number[], number[], number[]];
-    expect(seenOf(on)).toBeGreaterThan(1.25 * seenOf(off));
+    expect(seenOf(on)).toBeGreaterThan(1.3 * seenOf(off));
     expect(shareOf(off, hexOf(HOUSES.plum))).toBeGreaterThan(0.8);
     expect(shareOf(before, hexOf(HOUSES.plum))).toBeLessThan(0.2);
   });
@@ -445,7 +445,7 @@ describe("the light in a pixel of a wall", () => {
 
   it("goes by the seed of the house: of two cold ones the one is plum, the other slate", () => {
     const [plum, slate] = [0.2, 0.8].map((seed) => pixel({ baseColor: [0.46, 0.5, 0.5], vUV2: [...plainMeta(seed)] })) as [number[], number[]];
-    expect(plum[0]! / plum[2]!).toBeGreaterThan(0.85);
+    expect(plum[0]! / plum[2]!).toBeGreaterThan(0.95);
     expect(slate[0]! / slate[2]!).toBeLessThan(0.7);
   });
 });

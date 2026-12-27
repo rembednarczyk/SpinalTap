@@ -121,6 +121,15 @@ describe("the light on the street", () => {
       expect(street(open, 18, 8)[3]).toBe(0);
     }
   });
+
+  it("goes over a low house by the light and not over the same one by the place", () => {
+    const low = (x: number): NeonSolid => ({ ring: [{ x: x - 1.1, z: -20 }, { x: x + 1.1, z: -20 }, { x: x + 1.1, z: 30 }, { x: x - 1.1, z: 30 }], top: 5 });
+    // A light 8 m up and a place 9 m off: the way is 5.5 m high over the house by the light, 2.1 m at the most over the one by the place.
+    const at = (...solids: NeonSolid[]): number => street(lit([lamp({ y: 8, by: "own", power: 200, reach: 14 })], { solids }), 17, 8)[3]!;
+    expect(at()).toBeGreaterThan(0.1);
+    expect(at(low(11))).toBe(at());
+    expect(at(low(16))).toBe(0);
+  });
 });
 
 describe("the light in the mist", () => {
@@ -157,6 +166,25 @@ describe("the light in the mist", () => {
     // The cell's corner metre and the three by it with all they may have, of the 64.
     expect(one(4000)).toBeCloseTo((4 * 12) / 64, 1);
     expect(one(20)).toBeGreaterThan(0.15);
+  });
+
+  it("holds 12 at the most, colour and strength, however many lights there are", () => {
+    // Eight lights in one cell, each with all a metre may have: in the thinnest mist twice what a byte holds.
+    const f = lit(Array.from({ length: 8 }, () => lamp({ x: 10, y: 2, z: 10, power: 4000, by: "shop" })));
+    const o = 4 * (2 * 10 * 64 + 2);
+    expect([...f.mist.subarray(o, o + 4)]).toEqual([255, 0, 0, 255]);
+  });
+
+  it("is of each block's own lights: none of those of a block written before it", () => {
+    const f = lit([lamp({ x: 10, y: 2, z: 10, power: 3, by: "shop" })]);
+    expect(mist(f, 10, 2, 10)[3]).toBeGreaterThan(0.5);
+    // The same cell of blocks further on, which are written later.
+    for (const [x, z] of [[42, 10], [10, 42], [-86, 10], [106, 106]] as const) expect(mist(f, x, 2, z)).toEqual([0, 0, 0, 0]);
+    // And written again it is what it was.
+    const before = mist(f, 10, 2, 10);
+    f.touch(8, 8, 9, 9);
+    f.write(() => false);
+    expect(mist(f, 10, 2, 10)).toEqual(before);
   });
 
   it("lies in banks of 33 and 10 m, a quarter thick between them", () => {
@@ -217,6 +245,14 @@ describe("what is known of the light", () => {
     const slots = (g as unknown as { slots: { bx: number; bz: number }[] }).slots;
     slots.find((s) => s.bx === 4 && s.bz === 3)!.bx = NaN;
     expect([g.written(), g.written(true)]).toEqual([64, 80]);
+  });
+
+  it("goes as far as before while a block's new light is not written yet: the old one is there", () => {
+    const f = lit([]);
+    f.give("b", [lamp()]);
+    f.write(() => true);
+    expect(f.pending).toBeGreaterThan(0);
+    expect([f.written(), f.written(true)]).toEqual([112, 112]);
   });
 });
 

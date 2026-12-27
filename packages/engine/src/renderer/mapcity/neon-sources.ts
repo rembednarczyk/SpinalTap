@@ -148,7 +148,8 @@ const ofHeap = ({ area, x, y, z, n, color, what }: Heap): NeonSource[] => {
   return what === "holo" ? [board] : [board, { ...board, power: power * P.close.gain, reach: P.close.reach }];
 };
 
-/** The light of the shop fronts over the street before them, each in the front's own colour; none from a shutter. A cyan one is a venue's and tells there as its neon does. */
+/** The light of the shop fronts over the street before them, each in the front's own colour; none from a shutter. A cyan one is a venue's and tells there as its neon does.
+ * The fronts are counted from the wall's start, and past a doorway the drawn wall counts anew (`walls`): there a light may have another front's colour, stand before a shutter or in the doorway (to P1c, ADR-0143). */
 export const shopSources = (frames: readonly FacadeFrame[]): NeonSource[] => {
   const S = P.shop;
   return frames.flatMap((f) => (!f.style.shopfront || f.b.lifted ? [] : f.walls.flatMap((w) => {
