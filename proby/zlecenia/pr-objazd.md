@@ -47,3 +47,17 @@ Reguła zostaje: kosztuje 2 dojazdy na 32, a znika 11 przejazdów ze zderzeniem 
 
 Znikanie zaparkowanego radiowozu to uproszczenie sondy. Z tego miejsca nie ma on drogi do swojego rejonu, więc w grze stałby, dopóki Seki patrzy, a radiowóz za nim czekałby razem z nim. W takiej wersji pomiaru na Prusa i Biernackiego dojeżdża 5 z 32 na main i 0 z 32 po zmianie.
 
+## Dowód
+- `pnpm dowod` na `police-one-way`, `police-round-lane`, `police-round-wreck` i `police-round-parked`: padają bez zmiany, przechodzą z nią. Testy stoją na prawdziwych ulicach (Grafa, Prusa, Biernackiego), z autem z przeciwka i bez.
+- Mutacje z progami automatycznymi (`--ci`): `docs/mutacje/radiowoz-przeszkody.json` 98/98 zgodnie z oczekiwaniem, w tym dwie dotyczą gęstości szukania i mają przechodzić; `docs/mutacje/g1799.json` 30/30. Wpisy powtórzone w `g1805.json` są usunięte.
+- Wszystkie testy `police*`, `traffic*` i `determinism*`: 762/762. Złote hashe i migawki bez zmian względem main.
+- `pnpm gates`: 7/7. `tools/test-related/test/select.test.ts` przechodzi.
+- Nie sprawdzono: e2e, przejazdów z ruchem na ulicach innych niż Grafa, Prusa i Biernackiego.
+
+## Znane ograniczenia
+- Przy ciele leżącym tuż przed zakrętem Grafa (S 215) radiowóz schodzi z jezdni na ok. 1 s. To omijanie ciał, którego ta zmiana nie obejmuje; nie porównałem go z main.
+- Auto, które w ogóle nie hamuje, nadal może uderzyć w radiowóz na lewym pasie (scena wymuszona na jednokierunkowej Grafa).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01McRze6DNdAXwfbhXHmUAQM
