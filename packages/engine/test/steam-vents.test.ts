@@ -70,6 +70,30 @@ describe("the street's steam (#957)", () => {
   });
 });
 
+describe("the steam among the neons (ADR-0143 P1d-2)", () => {
+  it("takes the light a man high over its vent and by the signs 5 m up, as thin as ever, while it steams", () => {
+    const puffs: Partial<ParticleSystem>[] = [];
+    const make = (): ParticleSystem => {
+      const ps = { start: () => {}, stop: () => {}, reset: () => {} } as unknown as ParticleSystem;
+      puffs.push(ps);
+      return ps;
+    };
+    const steam = new SteamVents(new Scene(new NullEngine()), [{ at: { x: 3, y: 2, z: 4 }, tint, rate: 20 }, { at: { x: 400, y: 0, z: 0 }, tint, rate: 20 }], make);
+    const asked: number[][] = [];
+    const neon = { field: {}, steamAt: (x: number, y: number, z: number, own: unknown) => (expect(own).toBe(tint), asked.push([x, y, z]), { r: y / 10, g: 0.2, b: 0.1 }) } as unknown as Parameters<SteamVents["follow"]>[1];
+    // The first look only starts it; without the neons it keeps its colour.
+    steam.follow({ x: 0, z: 0 }, neon);
+    steam.follow({ x: 0, z: 0 });
+    steam.follow({ x: 0, z: 0 }, { ...neon!, field: null });
+    expect(asked).toEqual([]);
+    steam.follow({ x: 0, z: 0 }, neon);
+    expect(asked).toEqual([[3, 3.5, 4], [3, 7, 4]]);
+    const { color1, color2, colorDead } = puffs[0]!;
+    expect([color1!, color2!, colorDead!].map((c) => [c.r, c.g, c.b, c.a])).toEqual([[0.35, 0.2, 0.1, 0.3], [0.7, 0.2, 0.1, expect.closeTo(0.24, 6)], [0.7, 0.2, 0.1, 0]]);
+    expect(puffs[1]!.color1).toBeUndefined();
+  });
+});
+
 describe("the steam by the look of the city (ADR-0143, P3a-2)", () => {
   /** Where a renderer with these materials steams. */
   const places = (facades: boolean, reference = false): readonly { readonly x: number; readonly z: number }[] | null => {

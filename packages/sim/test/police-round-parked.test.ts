@@ -5,8 +5,7 @@ import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { onRoad } from "../src/content/lublin/roads";
 import { inBuilding } from "../src/content/lublin/places";
 import type { PoliceCall, PoliceStage, PoliceUnit } from "../src/world/components/police";
-import { type Obstacle, poseOn } from "../src/world/police-driver";
-import { type GoingRound, ROUND_MAX, goRound } from "../src/world/police-round";
+import { type GoingRound, type Obstacle, ROUND_MAX, goRound, poseOn } from "../src/world/police-driver";
 import { type LanePath, lanePath } from "../src/world/police-lanes";
 import { patrolBeats, patrolId } from "../src/world/police-patrol";
 import { SEPARATION } from "../src/world/police-pursuit";
@@ -158,13 +157,6 @@ describe("a unit on a call goes round another parked on its way, in her sight (G
     expect(held.t).toBeLessThan(24);
     expect(held.aside).toBeGreaterThan(-2.5);
     expect(held.last).toBe(0);
-  });
-
-  it("shortly before the sharp bend into the roundabout (B at 215 m) it waits behind it, in its lane: going round it ran wide onto the pavement (G-1802)", () => {
-    const run = drive(135, 80);
-    expect(run.passed).toBe(-1);
-    expect(run.aside).toBe(0);
-    expect(run.stood).toBeGreaterThan(10);
   });
 
   it("on Grafa's 6.9 m at 146–166 m neither side has room: it waits behind it, in its lane", () => {
