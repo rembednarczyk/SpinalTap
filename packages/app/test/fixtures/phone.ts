@@ -32,16 +32,6 @@ export interface PhoneTimes {
   readonly change?: readonly [number, number];
 }
 
-/** What the phone did in a window. */
-export interface PhoneWindow {
-  readonly steps: number;
-  readonly frames: number;
-  readonly moved: number;
-  readonly queue: number;
-  /** From a move of the stick to its picture, on average (ms). */
-  readonly stick: number;
-}
-
 const observable = () => {
   const runs = new Set<() => void>();
   return { add: (run: () => void) => runs.add(run), run: () => runs.forEach((r) => r()) };
@@ -60,8 +50,6 @@ export const runOnPhone = (times: PhoneTimes, variants: readonly CostVariant[] =
   /** What the variant on the screen does to the frame. */
   const of = { share: 1, read: false, rest: vertices + buffer + passes + unseen };
   const fences = new Map<object, number>();
-  /** When the card is done with each frame it still has. */
-  const queued: number[] = [];
   const pacer = new GpuPacer({
     SYNC_GPU_COMMANDS_COMPLETE: 1, SYNC_STATUS: 2, SIGNALED: 3,
     fenceSync: () => {
@@ -72,23 +60,16 @@ export const runOnPhone = (times: PhoneTimes, variants: readonly CostVariant[] =
     getSyncParameter: (sync) => (unpaced || fences.get(sync)! <= now ? 3 : 4),
     deleteSync: (sync) => void fences.delete(sync!),
     isContextLost: () => false,
-  }, undefined, () => now);
-  const own = pacer.maxInFlight;
+  });
   const [begin, end, before, after] = [observable(), observable(), observable(), observable()];
   let refresh = 0;
   const engine = { onBeginFrameObservable: begin, onEndFrameObservable: end, getDeltaTime: () => refresh };
-  /** Steps and frames of the open window, the time the frames moved the picture by, and the most frames the card had to do at once. */
-  const seen = { steps: 0, frames: 0, moved: 0, queue: 0 };
-  /**
-   * The stick, moved at any moment: the steps read it, and a frame shows what they read once the card has done it, on the next
-   * refresh. `waits`: over the window's frames, the time from every such moment to its picture, summed (ms²), and `over` how long.
-   */
-  const stick = { read: 0, shown: 0, waits: 0, over: 0 };
-  const perWindow: Partial<Record<CostVariant, PhoneWindow>> = {};
+  /** Steps and frames of the open window, and the time the frames moved the picture by. */
+  const seen = { steps: 0, frames: 0, moved: 0 };
+  const perWindow: Partial<Record<CostVariant, { readonly steps: number; readonly frames: number; readonly moved: number }>> = {};
   const loop = new FixedStepLoop({ now: () => now }, {
     update: () => cost.step(() => {
       seen.steps++;
-      stick.read = now;
       spend(step);
     }),
     render: () => {
@@ -97,11 +78,6 @@ export const runOnPhone = (times: PhoneTimes, variants: readonly CostVariant[] =
       before.run();
       spend(draw);
       cardFree = Math.max(cardFree, now) + about(pixels * of.share + of.rest);
-      const on = beat + Math.ceil((cardFree - beat) / period()) * period();
-      const span = stick.read - stick.shown;
-      stick.waits += span * (on - stick.read + span / 2);
-      stick.over += span;
-      stick.shown = stick.read;
       after.run();
       if (of.read) {
         cost.split.enter("ask");
@@ -110,9 +86,6 @@ export const runOnPhone = (times: PhoneTimes, variants: readonly CostVariant[] =
       }
       pacer.drawn();
       seen.frames++;
-      queued.push(cardFree);
-      while (queued[0]! <= now) queued.shift();
-      seen.queue = Math.max(seen.queue, queued.length);
       seen.moved += engine.getDeltaTime();
     },
   });
@@ -132,7 +105,7 @@ export const runOnPhone = (times: PhoneTimes, variants: readonly CostVariant[] =
     apply: (variant) => {
       Object.assign(of, { share: variant === "resolution" ? 0.5 : 1, read: variant === "read" });
       of.rest = vertices + (variant === "ink" || variant === "still" ? 0 : buffer) + (variant === "ink" ? 0 : passes) + (variant === "tiles" ? 0 : unseen);
-      pacer.maxInFlight = variant === "two" ? 2 : own;
+      pacer.maxInFlight = variant === "three" ? 3 : 2;
       gate.set(variant === "first" || variant === "even" ? variant : null);
     },
     rest: () => {
@@ -142,11 +115,10 @@ export const runOnPhone = (times: PhoneTimes, variants: readonly CostVariant[] =
     open: () => {
       meter.reset();
       cost.skip();
-      Object.assign(seen, { steps: 0, frames: 0, moved: 0, queue: 0 });
-      Object.assign(stick, { waits: 0, over: 0 });
+      Object.assign(seen, { steps: 0, frames: 0, moved: 0 });
     },
     close: (variant) => {
-      perWindow[variant] = { ...seen, stick: stick.waits / stick.over };
+      perWindow[variant] = { ...seen };
       windows.push({ ...meter.sample(), variant, pace: null, calls: 364, triangles: 5_190_000, image: "1833x616" });
     },
     stop: () => {},

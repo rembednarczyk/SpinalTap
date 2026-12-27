@@ -1,0 +1,309 @@
+/**
+ * The coloured light of the city in the air (ADR-0143 P1d-2, `?look=neony`): every sign, tube, rod, lantern, shop front and
+ * street lamp of the map written once into a grid of cells, dark behind the buildings, so how many there are costs a pixel
+ * nothing. After the vision's `swiatlo.js` (`docs/plany/karta-wizji.md`, "Światło neonów na powierzchniach"). Pattern:
+ * irradiance volumes with a toroidal window, as a clipmap: the grid goes with the eye in blocks, and a cell always lies at
+ * its place in the world modulo the grid, so a step only writes the blocks that come in, out where the light has faded.
+ * Pure data: the texture is `toon-neon.ts`, the sources are read off the city's plans by `renderer/mapcity/neon-sources.ts`.
+ */
+
+/** A light: its place, its colour in linear light, how strong, how far it reaches (m) and which way it looks (none: all round). */
+export interface NeonSource {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly color: readonly [number, number, number];
+  readonly power: number;
+  readonly reach: number;
+  readonly n?: readonly [number, number, number];
+}
+
+/** A building in the light's way: where its outline is and how high it stands (world y). */
+export interface NeonSolid {
+  readonly ring: readonly { readonly x: number; readonly z: number }[];
+  readonly top: number;
+}
+
+export const NEON_FIELD = {
+  /** Metres to a side of the window and up it, and to a side of the blocks it is written in. */
+  size: 256,
+  tall: 40,
+  block: 16,
+  /** Metres to a cell on a computer and on a phone: the vision has 1. */
+  step: { full: 1, lite: 2 },
+  /** How far under the street the window's foot lies, and in what steps it follows the street (m). */
+  under: 8,
+  rise: 8,
+  /** The most light a cell holds; it is kept as the root of its share of this, so that the dim ones have steps enough. */
+  most: 12,
+  /** The farthest any source reaches (m): a block needs those of its neighbours alone. */
+  reach: 14,
+  /** Metres from the eye the light on the walls begins to go and is gone, under the blocks that are not written yet. */
+  fade: [96, 112],
+  /** The eye going further than this at once has the light come up again (m). */
+  jump: 48,
+} as const;
+
+const F = NEON_FIELD;
+const BLOCKS = F.size / F.block;
+const NO_SOLID = -99;
+
+/** What the source gives at a distance `d` from it: the vision's falloff, 0 from its reach on. */
+export const neonFalloff = (d: number, reach: number): number => {
+  if (d >= reach) return 0;
+  const f = 1 - (d / reach) ** 3;
+  return (f * f) / (d * d * 0.55 + 0.6);
+};
+
+/** The corners of a metre from its middle, a little within it. */
+const CORNERS = [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]] as const;
+const within = (ring: NeonSolid["ring"], x: number, z: number): boolean => {
+  let inside = false;
+  for (let a = 0, b = ring.length - 1; a < ring.length; b = a++) {
+    const [p, q] = [ring[a]!, ring[b]!];
+    if (p.z > z !== q.z > z && x < ((q.x - p.x) * (z - p.z)) / (q.z - p.z) + p.x) inside = !inside;
+  }
+  return inside;
+};
+
+const mod = (a: number, n: number): number => ((a % n) + n) % n;
+const blockKey = (bx: number, bz: number): string => `${bx}:${bz}`;
+const signature = (s: NeonSource): string => `${s.x.toFixed(2)},${s.y.toFixed(2)},${s.z.toFixed(2)},${s.power.toFixed(3)},${s.reach},${s.color.map((c) => c.toFixed(3)).join()}`;
+
+interface Slot {
+  bx: number;
+  bz: number;
+  floor: number;
+  dirty: boolean;
+}
+
+/** A block half written: its light so far and the source to go on from. */
+interface Job {
+  readonly slot: Slot;
+  readonly at: number;
+  readonly bx: number;
+  readonly bz: number;
+  readonly floor: number;
+  readonly sources: readonly NeonSource[];
+  next: number;
+}
+
+export class NeonField {
+  readonly step: number;
+  /** Cells to a side of the window, up it, and to a side of a block. */
+  readonly cells: number;
+  readonly high: number;
+  readonly side: number;
+  /** The grid, four bytes to a cell (the colour and the strength), x first, then y, then z. */
+  readonly data: Uint8Array;
+  /** The foot of the window (world y). */
+  floor = -F.under;
+  private readonly slots: Slot[] = Array.from({ length: BLOCKS * BLOCKS }, () => ({ bx: NaN, bz: NaN, floor: NaN, dirty: true }));
+  /** The sources by the block they lie in, by who gave them. */
+  private readonly given = new Map<string, Map<string, { readonly list: readonly NeonSource[]; readonly sign: string }>>();
+  private readonly solidTops = new Map<string, Float32Array>();
+  private readonly sum: Float32Array;
+  private job: Job | null = null;
+  private eye: { readonly x: number; readonly z: number } | null = null;
+  /** Blocks of the window still to be written. */
+  pending = 0;
+
+  constructor(
+    lite: boolean,
+    /** The buildings whose outlines meet a box: they are in the light's way. */
+    private readonly solids: (minX: number, minZ: number, maxX: number, maxZ: number) => readonly NeonSolid[],
+    /** A block was written, its first cells in the grid (x, z): the texture takes it. */
+    private readonly written: (cx: number, cz: number) => void = () => undefined,
+  ) {
+    this.step = lite ? F.step.lite : F.step.full;
+    this.cells = F.size / this.step;
+    this.high = F.tall / this.step;
+    this.side = F.block / this.step;
+    this.data = new Uint8Array(4 * this.cells * this.high * this.cells);
+    this.sum = new Float32Array(4 * this.side * this.high * this.side);
+  }
+
+  /** The sources somebody (`owner`: a cell of the city, the lamps) gives now, in place of those it gave before; only the blocks they change are written again. */
+  give(owner: string, sources: readonly NeonSource[]): void {
+    const now = new Map<string, NeonSource[]>();
+    for (const s of sources) {
+      const key = blockKey(Math.floor(s.x / F.block), Math.floor(s.z / F.block));
+      const list = now.get(key);
+      if (list) list.push(s);
+      else now.set(key, [s]);
+    }
+    for (const [key, by] of this.given) {
+      if (!by.has(owner) || now.has(key)) continue;
+      by.delete(owner);
+      this.touchBlock(key);
+    }
+    for (const [key, list] of now) {
+      const sign = list.map(signature).join(";");
+      const by = this.given.get(key) ?? new Map<string, { readonly list: readonly NeonSource[]; readonly sign: string }>();
+      this.given.set(key, by);
+      if (by.get(owner)?.sign === sign) continue;
+      by.set(owner, { list, sign });
+      this.touchBlock(key);
+    }
+  }
+
+  /** A building came or went over a box: what it hid is lit, what it hides goes dark. */
+  touch(minX: number, minZ: number, maxX: number, maxZ: number): void {
+    const [x0, x1] = [Math.floor(minX / F.block), Math.floor(maxX / F.block)];
+    const [z0, z1] = [Math.floor(minZ / F.block), Math.floor(maxZ / F.block)];
+    for (let bx = x0; bx <= x1; bx++) for (let bz = z0; bz <= z1; bz++) {
+      this.solidTops.delete(blockKey(bx, bz));
+      this.touchBlock(blockKey(bx, bz));
+    }
+  }
+
+  /** The light of a block changed: it and its neighbours are written again, the old light in them till then. */
+  private touchBlock(key: string): void {
+    const [bx, bz] = key.split(":").map(Number) as [number, number];
+    for (const s of this.slots) {
+      if (Math.abs(s.bx - bx) > 1 || Math.abs(s.bz - bz) > 1) continue;
+      s.dirty = true;
+      if (this.job?.slot === s) this.job = null;
+    }
+  }
+
+  /** The window goes to the eye over a street this high; true when it went so far that nothing in it is of here. */
+  aim(x: number, z: number, street: number): boolean {
+    const jumped = this.eye === null || Math.hypot(x - this.eye.x, z - this.eye.z) > F.jump;
+    this.eye = { x, z };
+    const foot = street - F.under;
+    // Half a step of slack: on a slope between two steps the window would go up and down with every pace.
+    if (jumped || foot < this.floor || foot >= this.floor + 1.5 * F.rise) this.floor = Math.floor(foot / F.rise) * F.rise;
+    return jumped;
+  }
+
+  /** Writes the blocks that are due, the nearest to the eye first, till `until` says the time is spent. */
+  write(until: () => boolean): void {
+    if (!this.eye) return;
+    const due = this.due();
+    this.pending = due.length;
+    for (const { at, bx, bz } of due) {
+      if (!this.job || this.job.at !== at || this.job.bx !== bx || this.job.bz !== bz || this.job.floor !== this.floor) this.job = this.begin(at, bx, bz);
+      while (this.job.next < this.job.sources.length) {
+        this.splat(this.job, this.job.sources[this.job.next++]!);
+        if (until()) return;
+      }
+      this.finish(this.job);
+      this.job = null;
+      this.pending--;
+      if (until()) return;
+    }
+  }
+
+  private due(): { at: number; bx: number; bz: number; d: number }[] {
+    const { x, z } = this.eye!;
+    const [x0, z0] = [Math.round(x / F.block) - BLOCKS / 2, Math.round(z / F.block) - BLOCKS / 2];
+    const out: { at: number; bx: number; bz: number; d: number }[] = [];
+    for (let i = 0; i < BLOCKS; i++) for (let k = 0; k < BLOCKS; k++) {
+      const [bx, bz] = [x0 + i, z0 + k];
+      const at = mod(bz, BLOCKS) * BLOCKS + mod(bx, BLOCKS);
+      const s = this.slots[at]!;
+      if (s.bx === bx && s.bz === bz && s.floor === this.floor && !s.dirty) continue;
+      out.push({ at, bx, bz, d: Math.hypot((bx + 0.5) * F.block - x, (bz + 0.5) * F.block - z) });
+    }
+    return out.sort((a, b) => a.d - b.d);
+  }
+
+  private begin(at: number, bx: number, bz: number): Job {
+    const sources: NeonSource[] = [];
+    for (let i = bx - 1; i <= bx + 1; i++) for (let k = bz - 1; k <= bz + 1; k++) {
+      for (const { list } of this.given.get(blockKey(i, k))?.values() ?? []) {
+        for (const s of list) if (s.y + s.reach > this.floor && s.y - s.reach < this.floor + F.tall) sources.push(s);
+      }
+    }
+    this.sum.fill(0);
+    return { slot: this.slots[at]!, at, bx, bz, floor: this.floor, sources, next: 0 };
+  }
+
+  /** The tops of the buildings over a block, metre by metre; `NO_SOLID` over the street and in a metre a wall runs through, or a wall would stand in the way of the light along it. */
+  private topsOf(bx: number, bz: number): Float32Array {
+    const key = blockKey(bx, bz);
+    const kept = this.solidTops.get(key);
+    if (kept) return kept;
+    const tops = new Float32Array(F.block * F.block).fill(NO_SOLID);
+    const [x0, z0] = [bx * F.block, bz * F.block];
+    for (const { ring, top } of this.solids(x0, z0, x0 + F.block, z0 + F.block)) {
+      for (let k = 0; k < F.block; k++) for (let i = 0; i < F.block; i++) {
+        const [x, z] = [x0 + i + 0.5, z0 + k + 0.5];
+        if (CORNERS.every(([dx, dz]) => within(ring, x + dx, z + dz))) tops[k * F.block + i] = Math.max(tops[k * F.block + i]!, top);
+      }
+    }
+    if (this.solidTops.size > 4 * BLOCKS * BLOCKS) this.solidTops.clear();
+    this.solidTops.set(key, tops);
+    return tops;
+  }
+
+  private topAt(x: number, z: number): number {
+    const [cx, cz] = [Math.floor(x), Math.floor(z)];
+    return this.topsOf(Math.floor(cx / F.block), Math.floor(cz / F.block))[mod(cz, F.block) * F.block + mod(cx, F.block)]!;
+  }
+
+  /** The roofs over the way from (x, z) to the source, metre by metre: how far along it (0..1) and how high each stands. */
+  private wayFrom(x: number, z: number, s: NeonSource, flat: number): void {
+    const { way } = this;
+    way.length = 0;
+    const n = Math.floor(flat);
+    for (let i = 1; i < n; i++) {
+      const t = i / n;
+      const top = this.topAt(x + (s.x - x) * t, z + (s.z - z) * t);
+      if (top > NO_SOLID) way.push(t, top);
+    }
+  }
+
+  private readonly way: number[] = [];
+
+  /** Adds a source's light to the block's cells. */
+  private splat(job: Job, s: NeonSource): void {
+    const { step, side, high, sum, way } = this;
+    const [x0, z0] = [job.bx * F.block, job.bz * F.block];
+    const range = (from: number, at: number, count: number): [number, number] => [Math.max(0, Math.ceil((at - s.reach - from) / step - 0.5)), Math.min(count - 1, Math.floor((at + s.reach - from) / step - 0.5))];
+    const [i0, i1] = range(x0, s.x, side);
+    const [k0, k1] = range(z0, s.z, side);
+    const [j0, j1] = range(job.floor, s.y, high);
+    const [r, g, b] = s.color;
+    for (let k = k0; k <= k1; k++) for (let i = i0; i <= i1; i++) {
+      const [x, z] = [x0 + (i + 0.5) * step, z0 + (k + 0.5) * step];
+      const [dx, dz] = [s.x - x, s.z - z];
+      const flat = Math.hypot(dx, dz);
+      if (flat >= s.reach) continue;
+      this.wayFrom(x, z, s, flat);
+      for (let j = j0; j <= j1; j++) {
+        const y = job.floor + (j + 0.5) * step;
+        const dy = s.y - y;
+        const d = Math.hypot(flat, dy);
+        let f = neonFalloff(d, s.reach) * s.power;
+        if (f <= 0) continue;
+        if (s.n) f *= Math.max(0.12, 0.5 - (0.5 * (s.n[0] * dx + s.n[1] * dy + s.n[2] * dz)) / (d + 0.3));
+        let shut = false;
+        for (let q = 0; q < way.length && !shut; q += 2) shut = y + dy * way[q]! < way[q + 1]!;
+        if (shut) continue;
+        const o = ((k * side + i) * high + j) * 4;
+        sum[o]! += r * f;
+        sum[o + 1]! += g * f;
+        sum[o + 2]! += b * f;
+        sum[o + 3]! += f;
+      }
+    }
+  }
+
+  /** The block's light goes into the grid whole, so a pixel never sees half of it. */
+  private finish(job: Job): void {
+    const { side, high, cells, sum, data } = this;
+    const [cx, cz] = [mod(job.bx, BLOCKS) * side, mod(job.bz, BLOCKS) * side];
+    const foot = Math.round(job.floor / this.step);
+    for (let k = 0; k < side; k++) for (let j = 0; j < high; j++) {
+      const row = ((cz + k) * high + mod(foot + j, high)) * cells + cx;
+      for (let i = 0; i < side; i++) {
+        const from = ((k * side + i) * high + j) * 4;
+        for (let c = 0; c < 4; c++) data[(row + i) * 4 + c] = Math.round(255 * Math.sqrt(Math.min(1, sum[from + c]! / F.most)));
+      }
+    }
+    Object.assign(job.slot, { bx: job.bx, bz: job.bz, floor: job.floor, dirty: false });
+    this.written(cx, cz);
+  }
+}

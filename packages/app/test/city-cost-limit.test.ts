@@ -14,7 +14,7 @@ const HZ60 = 1000 / 60;
 /** `turn`: the longest since the drawn frame before began; `gap`: from its beat to this one's. */
 const frame = (at: number, ms: number, turn = 9, gap = ms): FrameRecord => ({ at, ms, cpu: turn, turn, step: 2, draw: 5, work: NO_WORK, idle: 0, refused: 0, gap, programs: 0, names: [], buffers: 0, bufferBytes: 0, textures: 0 });
 
-/** 15 s of a phone: the page turns with the screen, the processor takes `cpu` and the card `gpu` a frame (each ±20%), two frames in flight, the least of `GpuPacer`. `rests`: the browser itself gives no turn while the card is behind, and the period is known from the rest. */
+/** 15 s of a phone: the page turns with the screen, the processor takes `cpu` and the card `gpu` a frame (each ±20%), two frames in flight as in `GpuPacer`. `rests`: the browser itself gives no turn while the card is behind, and the period is known from the rest. */
 const phone = (hz: number, cpu: number, gpu: number, rests = false) => {
   const m = new CostMeter(0, Infinity, rests ? 1000 / hz : null);
   let seed = 1;
@@ -213,7 +213,7 @@ describe("a screen that changes its refresh rate", () => {
       `bez cienia: 28.3 ${APART}, odświeżanie 60 Hz, przy granicy 28.3`,
       "baza: 30.0, odświeżanie 60 Hz, przy granicy 29.3",
     ]);
-    const line = costLine({ run: "city", street: false, quality: "high", screen: "806x271 @3.25", browser: "", card: "Adreno", gpuTime: false }, light.windows, { count: 0, long: [] }, t).split(" | ");
+    const line = costLine({ run: "city", street: false, quality: "high", screen: "806x271 @3.25", card: "Adreno", gpuTime: false }, light.windows, { count: 0, long: [] }, t).split(" | ");
     expect(line[0]).toContain("odświeżanie 8.3 ms (120 Hz)");
     expect(line[2]).toBe(`bez kreski i bufora geometrii 16.7 ${APART}, odświeżanie 60 Hz, przy granicy 16.7, p95 18.2, procesor 6.0 (krok 2.0, rysowanie 5.0), odświeżenia 100/0/0%, klatek 930`);
   });
