@@ -206,12 +206,17 @@ export class CharacterModels {
     }
     this.loading.set(rig, spec.url);
     const own = pooled ? Promise.resolve(pooled) : library.instantiate(spec, `${name}-m`);
+    const files = [spec.url, ...lenders];
+    const report = (err: unknown): void => {
+      const failed = files.find((url) => library.retries.waits(url)) ?? spec.url;
+      console.warn(`[models] ${failed} failed to load, asking again in ${library.retries.failed(failed)} s`, err);
+    };
+    const retry = (): void => {
+      this.loading.delete(rig);
+      this.giveBack(wearing);
+      this.again(rig, choice, name, manifest === this.manifest ? files : []);
+    };
     Promise.all([own, needs ? this.donorsOf(spec) : NO_DONORS])
-      .catch((err: unknown) => {
-        // A donor failed, not the model: that waits in the pool for the next try, also when it is still on its way.
-        own.then((model) => this.pooled(model, poolKey), () => undefined);
-        throw err;
-      })
       .then(([model, donors]) => {
         this.loading.delete(rig);
         // Gone, or a new manifest came meanwhile (G-576): the model is for the next one, a rig still here is dressed anew.
@@ -221,14 +226,16 @@ export class CharacterModels {
           return this.again(rig, choice, name, []);
         }
         this.attach(rig, model, { url: spec.url, lenders, poolKey, who, name, wearing, donors, stillBody });
+      }, async (err: unknown) => {
+        report(err);
+        // A donor failed, not the model: that goes to the pool for the next try. The next try waits for one still on its
+        // way, or it would find the pool empty and make a second (G-1940).
+        await own.then((model) => this.pooled(model, poolKey), () => undefined);
+        retry();
       })
       .catch((err: unknown) => {
-        this.loading.delete(rig);
-        this.giveBack(wearing);
-        const files = [spec.url, ...lenders];
-        const failed = files.find((url) => library.retries.waits(url)) ?? spec.url;
-        console.warn(`[models] ${failed} failed to load, asking again in ${library.retries.failed(failed)} s`, err);
-        this.again(rig, choice, name, manifest === this.manifest ? files : []);
+        report(err);
+        retry();
       });
   }
 
