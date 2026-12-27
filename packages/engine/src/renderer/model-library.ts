@@ -5,6 +5,7 @@ import {
   type Mesh,
   type BaseTexture,
   Color3,
+  LoadAssetContainerAsync,
   type Scene,
   type Texture,
   type TransformNode,
@@ -12,6 +13,7 @@ import {
   loadGltfPlugin,
 } from "../babylon";
 import type { CastKey } from "@seki/core";
+import { type FileRetries, fileRetriesOf } from "../file-retry";
 import { markSolid } from "../npr/cut-outs";
 import { applyOutline } from "../npr/outline";
 import type { Leggings } from "../npr/toon-material-factory";
@@ -19,11 +21,9 @@ import { leggingsOn } from "./model-coverings";
 import type { PresetName } from "../npr/presets";
 import { importedWith, type ToonMaterials } from "../npr/toon-material";
 import { FaceRig } from "./face";
-import { boxSkinnedMeshes, cloneBoxed, loadUnboxed } from "./model-bounds";
 import { ModelBytes } from "./model-bytes";
 import { mayHaveHoles } from "./model-holes";
 import { readOrToday, reportTextures } from "./model-ktx2";
-import { ModelRetries } from "./model-retry";
 import { armBoneOf, isFootBone, isHeadBone } from "./model-rig";
 import { wearShorts } from "./model-shorts";
 import type { VariantDress } from "./model-variant";
@@ -337,19 +337,21 @@ export class ModelLibrary {
   private readonly containers = new Map<string, Promise<Loaded>>();
   /** Files whose container is ready (ADR-0076 stage 4a: the background fetch skips these). */
   private readonly ready = new Map<string, Loaded>();
-  /** When to ask again for the files that failed (G-1940). */
-  readonly retries = new ModelRetries();
+  /** When to ask again for the files that failed (G-1940): the engine's clocks, one for both scenes. */
+  readonly retries: FileRetries;
 
   constructor(
     private readonly scene: Scene,
     private readonly materials: ToonMaterials,
     /** The engine's downloads (`modelBytesOf`) when another library on it reads the same files (G-808). */
     private readonly bytes: ModelBytes = new ModelBytes(),
-  ) {}
+  ) {
+    this.retries = fileRetriesOf(scene.getEngine());
+  }
 
   async instantiate(spec: CharacterModelSpec, name: string): Promise<ModelInstance> {
     const { container, springs, sheets, expressions, soles, armsOut } = await this.load(spec);
-    const entries = cloneBoxed(container, (n) => `${name}-${n}`);
+    const entries = container.instantiateModelsToScene((n) => `${name}-${n}`, false, { doNotInstantiate: true });
     const root = entries.rootNodes[0] as TransformNode | undefined;
     if (!root) throw new Error(`Model ${spec.url} has no root node`);
     if (spec.shorts) wearShorts(root.getChildMeshes(false), (m) => toonSourceOf(m)?.source.part ?? null, `${name}-`);
@@ -464,7 +466,7 @@ export class ModelLibrary {
         let sheets: readonly SheetSpec[] = [];
         let expressions: VrmExpressions | null = null;
         let vrm = false;
-        const read = (source: string | Uint8Array) => loadUnboxed(source, this.scene, extension ?? (typeof source === "string" ? undefined : ".glb"));
+        const read = (source: string | Uint8Array) => LoadAssetContainerAsync(source, this.scene, { pluginExtension: extension ?? (typeof source === "string" ? undefined : ".glb") });
         let container: AssetContainer;
         if (extension === ".glb" || /\.glb(\?|#|$)/i.test(spec.url)) {
           const bytes = await this.bytes.get(spec.url);
@@ -477,7 +479,6 @@ export class ModelLibrary {
           if (texture && !mayHaveHoles(spec.url, m.name)) markSolid(texture);
         }
         convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !vrm);
-        boxSkinnedMeshes(container.meshes);
         reportTextures(spec.url, container.textures);
         const loaded = { container, springs, sheets, expressions, soles: readSoles(container.meshes, isFootBone), armsOut: readArmsOut(container.meshes, { armBoneOf, isHeadBone }) };
         this.ready.set(spec.url, loaded);

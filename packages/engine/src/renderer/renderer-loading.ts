@@ -1,5 +1,6 @@
 import { type PrepareStage, SCENERY_NEAR_RADIUS, type Vec3 } from "@seki/core";
 import type { BaseTexture, GeometryBufferRenderer } from "../babylon";
+import { type FileRetries, fileRetriesOf } from "../file-retry";
 import type { MoonShadow } from "../npr/moon-shadow";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { CharacterViews } from "./character-views";
@@ -142,6 +143,11 @@ export class RendererLoading {
   compressTextures(source: Ktx2Source): void {
     const { engine } = this.deps.stage;
     modelBytesOf(engine).source = compressedModelBytes(engine, source);
+  }
+
+  /** When to ask again for the files that failed, on the frames' time. */
+  get retries(): FileRetries {
+    return fileRetriesOf(this.deps.stage.engine);
   }
 
   /** Imported character models (models/manifest.json); characters on screen are dressed too. */

@@ -24,13 +24,6 @@ import { type CarState, forwardSpeed } from "./vehicle/state";
 /** Comfortable braking and the sideways acceleration it takes bends at (m/s²): below the car's 9 and 8.5. */
 const BRAKE = 4;
 const LATERAL = 3.5;
-/**
- * Braking to a stop, its speed runs this far behind the one it aims at (s of its drive): `BRAKE_GAIN` brakes at `BRAKE` only
- * some 1.4 m/s over it. Not reckoned with, it came to rest 1.4 m past where it stops (G-1805).
- */
-export const BRAKE_LAG = 0.4;
-/** It aims this much short of the place it stops at, its way's end or its place in a row (m). */
-export const PLACE_SHORT = 0.5;
 /** The look-ahead of the pursuit: its least, its growth with the speed (s) and its most (m). */
 const LOOK = { least: 6, per: 0.6, most: 16 } as const;
 /** The bends ahead are read every this many metres. */
@@ -91,7 +84,7 @@ export interface Obstacle {
 
 /**
  * Is the car's middle at `p` in the way of obstacle `o` moved on by `t` s: within `room` (m) of its disc, or of its box
- * if it has a heading.
+ * if it has a heading (the gap then as the disc's for one lined up with the way, so a car followed keeps its distance).
  */
 const meets = (o: Obstacle, p: { x: number; z: number }, t: number, room: number): boolean => {
   const [dx, dz] = [p.x - o.x - o.vx * t, p.z - o.z - o.vz * t];
@@ -106,37 +99,14 @@ const meets = (o: Obstacle, p: { x: number; z: number }, t: number, room: number
   return Math.hypot(ex, ez) < room;
 };
 
-/** `o`'s half extents across and along a way heading (`tx`, `tz`): a body's disc, a car's box turned to it. */
-const extentOn = (o: Obstacle, tx: number, tz: number): { w: number; l: number } => {
-  if (o.yaw === undefined) return { w: o.w, l: o.l };
-  const along = Math.abs(Math.sin(o.yaw) * tx + Math.cos(o.yaw) * tz);
-  const across = Math.sqrt(Math.max(0, 1 - along * along));
-  return { w: o.w * along + o.l * across, l: o.l * along + o.w * across };
-};
-
-/** Slower than this (m/s) an obstacle stands: it keeps only `SIDE_ROOM` beside it, so two cars waiting for each other move off. */
-const MOVING = 1;
-/** Is `o` a car standing, or all but? */
-const standing = (o: Obstacle): boolean => o.yaw !== undefined && Math.hypot(o.vx, o.vz) < MOVING;
-
-/**
- * From the first place `p` on the way within the car's room of `o` moved on by `t` s (`meets`) to `o` itself (m). A car standing: on to its near
- * end along the way, whichever way it stands (G-1805: read short of `p`, it held the car `room` and its half width further
- * back); never back from `p`: that end is then beside the way. A body, or a car on the move, keeps more room: short of `p`
- * by its half size.
- */
-const shortOf = (o: Obstacle, p: { x: number; z: number; tx: number; tz: number }, t: number): number => {
-  if (o.yaw === undefined) return -o.l;
-  if (!standing(o)) return -o.w;
-  return Math.max(0, (o.x + o.vx * t - p.x) * p.tx + (o.z + o.vz * t - p.z) * p.tz - extentOn(o, p.tx, p.tz).l);
-};
-
 /** How it goes round a body on its way: its way's offset to the side (m, right of it as the traffic's `lanePose`) and how long a body has held it up (s). */
 export interface GoingRound {
   aside: number;
   blocked: number;
 }
 
+/** Slower than this (m/s) an obstacle stands: it keeps only `SIDE_ROOM` beside it, so two cars waiting for each other move off. */
+const MOVING = 1;
 /** An obstacle crosses the way where its heading is more than this off the way's (rad) and less than this off the way back. */
 const ACROSS = Math.PI / 6;
 
@@ -211,7 +181,7 @@ export const progressOn = (path: LanePath, x: number, z: number, from: number, b
 
 /** The fastest it may drive now and still take the bends ahead, each read over `chord`, at `LATERAL` and stop at the way's end. */
 const bendSpeed = (path: LanePath, along: number, v: number, chord: number): number => {
-  let most = Math.sqrt(2 * BRAKE * Math.max(0, path.length - along - PLACE_SHORT));
+  let most = Math.sqrt(2 * BRAKE * Math.max(0, path.length - along - 0.5));
   const reach = Math.min(path.length - along, 10 + (v * v) / (2 * BRAKE));
   for (let d = BEND_STEP; d <= reach; d += BEND_STEP) {
     // The turn over the chord ending `d` ahead; near the car it reaches back past it, over the arc it is on.
@@ -229,9 +199,9 @@ const bendSpeed = (path: LanePath, along: number, v: number, chord: number): num
  * The gap to the nearest obstacle on the way ahead (m), past both bodies; Infinity with none. A moving one
  * is read where it is and where it drives in the next seconds (`FORESEE`): a car crossing or coming into
  * the way closes it before it is on it. One behind the car's middle is not ahead of it (a car following
- * it would otherwise stop it). To a car standing it is less what the driver's braking takes to bite (`lag` s of its drive).
+ * it would otherwise stop it).
  */
-export const gapAhead = (car: CarState, path: LanePath, along: number, obstacles: readonly Obstacle[], aside = 0, lag = 0): number => {
+export const gapAhead = (car: CarState, path: LanePath, along: number, obstacles: readonly Obstacle[], aside = 0): number => {
   const half = bodySpec(car.model).half;
   const v = Math.max(0, forwardSpeed(car));
   const reach = half.z + 6 + (v * v) / (2 * BRAKE);
@@ -249,9 +219,8 @@ export const gapAhead = (car: CarState, path: LanePath, along: number, obstacles
     const times = room > half.x + SIDE_ROOM ? FORESEE_ACROSS : FORESEE;
     for (let d = 0; d <= ahead && d - half.z - o.l < gap; d += 1) {
       const p = offWay(path, along + d, aside);
-      const t = times.find((at) => meets(o, p, at, room));
-      if (t !== undefined) {
-        gap = d - half.z + shortOf(o, p, t) - (standing(o) ? lag * v : 0) - (o.pass && o.yaw === undefined ? BODY_ROOM : 0) - (o.room ?? 0);
+      if (times.some((t) => meets(o, p, t, room))) {
+        gap = d - half.z - (o.yaw === undefined ? o.l : o.w) - (o.pass && o.yaw === undefined ? BODY_ROOM : 0) - (o.room ?? 0);
         break;
       }
     }
@@ -318,6 +287,14 @@ interface Passed {
   readonly w: number;
   readonly l: number;
 }
+
+/** `o`'s half extents across and along a way heading (`tx`, `tz`): a body's disc, a car's box turned to it. */
+const extentOn = (o: Obstacle, tx: number, tz: number): { w: number; l: number } => {
+  if (o.yaw === undefined) return { w: o.w, l: o.l };
+  const along = Math.abs(Math.sin(o.yaw) * tx + Math.cos(o.yaw) * tz);
+  const across = Math.sqrt(Math.max(0, 1 - along * along));
+  return { w: o.w * along + o.l * across, l: o.l * along + o.w * across };
+};
 
 /**
  * The nearest one it may go round (`pass`) in its way or beside it, ahead of its tail; null with none. A body from beside

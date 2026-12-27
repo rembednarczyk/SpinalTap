@@ -9,7 +9,7 @@ import { type CharacterModelManifest, ModelLibrary, toonSourceOf } from "../src/
 import { MODEL_LINGER_S } from "../src/renderer/model-memory";
 import { backgroundVariantOf, variantOf } from "../src/renderer/model-variant";
 import { WeaponMounts } from "../src/renderer/weapon-mount";
-import { disposeModelScenes, modelScene, readModelFile } from "./game-models";
+import { disposeModelScenes, modelScene, readModelFile, skipSkinnedBounds } from "./game-models";
 
 /**
  * A model file that failed to download (G-1940): it is asked for again until it comes, a character
@@ -111,6 +111,7 @@ const stage = (manifest: CharacterModelManifest = MANIFEST) => {
 };
 
 beforeEach(() => {
+  skipSkinnedBounds();
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
 });
 
