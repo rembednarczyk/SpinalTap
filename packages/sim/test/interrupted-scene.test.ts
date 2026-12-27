@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
-import type { SaveSnapshot } from "@seki/core";
-import { Simulation, ground } from "../src";
+import { type Contract, EMPTY_INPUT, type InputFrame, type SaveSnapshot } from "@seki/core";
+import { type SimContext, Simulation, ground } from "../src";
+import { CONTRACT_HOOKS } from "../src/content/contract-hooks";
 import { ENCOUNTERS } from "../src/content/encounters";
 import { gangerAt } from "./corpse-scenes";
-import { collect, run, teleportPlayer } from "./helpers";
+import { byKey, collect, input, run, standInFront, teleportPlayer } from "./helpers";
 import { enterKanal, street } from "./micro-scenes";
 
 /**
  * A street scene cut short by fire (ADR-0016, ADR-0034): a real scene of the table, a real gunman, and what comes
- * after it. The scene is over as when its dialogue closes, the app sending no `end-dialogue` for it (G-1979).
+ * after it. The scene is over as when its dialogue closes, the app sending no `end-dialogue` for it (G-1979), and
+ * nobody is left as the partner of what opens next with none (G-1980).
  */
 
 const sceneAt = (id: string) => ENCOUNTERS.find((e) => e.id === id)!.at;
@@ -21,10 +23,10 @@ const walkInto = (sim: Simulation, id: string): void => {
 };
 
 /** A ganger 6 m off fires at her until the talk is cut short, and is gone. */
-const fireAt = (sim: Simulation): string[] => {
+const fireAt = (sim: Simulation, dx = 0, dz = 6): string[] => {
   const cut = collect<{ reason: string }>(sim, "DialogueInterrupted");
   const p = sim.player()!.position;
-  const gunman = gangerAt(sim, 90_010, ground(p.x, p.z + 6), 1e6);
+  const gunman = gangerAt(sim, 90_010, ground(p.x + dx, p.z + dz), 1e6);
   gunman.ai!.alerted = true;
   for (let i = 0; i < 480 && cut.length === 0; i++) sim.step();
   sim.world.remove(gunman);
@@ -111,5 +113,59 @@ describe("a street scene cut short by fire (G-1979)", () => {
     for (let i = 0; i < 480 && threat() === null; i++) sim.step();
     expect(threat()).not.toBeNull();
     expect([started, ended, cut]).toEqual([[], [], []]);
+  });
+});
+
+/** What the character `id` does; it has to be in the world. */
+const doing = (sim: Simulation, id: number) => [...sim.world].find((e) => e.id === id)!.activity;
+
+/** She talks to Ume, sweeping the street 22 m from the pachinko's scene, by the key; her id. */
+const talkToUme = (sim: Simulation): number => {
+  teleportPlayer(sim, ground(328, -70));
+  run(sim, 2);
+  standInFront(sim, byKey(sim, "ume")!, 1.2);
+  run(sim, 1);
+  const opened = collect<{ targetId: number }>(sim, "InteractionStarted");
+  sim.step(input({ interact: true }));
+  run(sim, 1);
+  const id = opened[0]!.targetId;
+  expect(doing(sim, id)).toBe("talk");
+  return id;
+};
+
+/** The two ends of a talk: by its dialogue, and by fire. */
+const ENDS: readonly [string, (sim: Simulation) => void][] = [
+  ["closed", (sim) => (sim.enqueue({ type: "end-dialogue" }), sim.step())],
+  ["cut short by fire", (sim) => void expect(fireAt(sim, -6, 0)).toHaveLength(1)],
+];
+
+describe.each(ENDS)("after a talk %s (G-1980)", (_, end) => {
+  it("a street scene has nobody of the last talk playing it", () => {
+    const sim = street(20);
+    const ume = talkToUme(sim);
+    end(sim);
+    walkInto(sim, "s7_pachinko");
+    run(sim, 1);
+    expect(sim.session).toMatchObject({ dialogueActive: true, talkingTo: null, street2: { encounter: "s7_pachinko" } });
+    expect(doing(sim, ume)).not.toBe("talk");
+  });
+
+  it("a mail at a terminal has nobody to talk to", () => {
+    const sim = street(20);
+    const ume = talkToUme(sim);
+    end(sim);
+    const mail = CONTRACT_HOOKS.find((h) => h.id === "hook_infiltrate_1")!;
+    const position = { ...sim.player()!.position };
+    const interactable = { kind: "read", dialogueId: mail.knot, prompt: "p", radius: 1 } as const;
+    sim.world.add({ id: 990_001, position, prevPosition: position, yaw: 0, prevYaw: 0, pitch: 0, interactable });
+    const active = { id: "c4", kind: "infiltrate", siteId: "tessen_office", targets: 0, reward: 1, status: "active" } as Contract;
+    const { state } = (sim as unknown as { context(i: InputFrame): SimContext }).context(EMPTY_INPUT);
+    state.domain = { ...state.domain, contracts: { ...state.domain.contracts, active } };
+    const read = collect<{ dialogueId: string }>(sim, "InteractionStarted");
+    sim.step(input({ interact: true }));
+    run(sim, 1);
+    expect(read.map((e) => e.dialogueId)).toEqual([mail.knot]);
+    expect(sim.session).toMatchObject({ dialogueActive: true, talkingTo: null });
+    expect(doing(sim, ume)).not.toBe("talk");
   });
 });
