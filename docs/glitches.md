@@ -1179,7 +1179,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import (korekty budynków)
 
 ### G-576 `donorsOf` po `setManifest` wpisuje dawców starego manifestu
-- Status: w naprawie (27.12); wcześniej: zgłoszone (8.11, weryfikator #407; istniało na main)
+- Status: w PR #2122; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (8.11, weryfikator #407; istniało na main)
 - Ważność: S4 · Zasięg: obietnica dla starego manifestu rozstrzyga się po `clear()` i wpisuje `donorsReady`; w grze manifest ustawia się raz, skutek teoretyczny
 - Pakiet właściciela: packages/engine (renderer: modele)
 
@@ -1194,7 +1194,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine (renderer: modele)
 
 ### G-591 `setManifest` z innym manifestem zostawia pliki starego w pamięci
-- Status: w naprawie (27.12); wcześniej: zgłoszone (8.11, weryfikator #410)
+- Status: w PR #2122; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (8.11, weryfikator #410)
 - Ważność: S4 · Zasięg: przegląd `ModelMemory` widzi tylko `manifestFiles` nowego manifestu; dziś manifest przychodzi raz na renderer, skutek teoretyczny
 - Pakiet właściciela: packages/engine (renderer: modele)
 
@@ -1204,7 +1204,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine (renderer: pojazdy)
 
 ### G-622 Loader glTF liczy pozycje skóry na CPU dla każdego prymitywu
-- Status: potwierdzone (27.12); wcześniej: zgłoszone (11.11, naprawiacz G-620; do sprawdzenia w przeglądarce)
+- Status: w naprawie (27.12); wcześniej: potwierdzone (27.12); wcześniej: zgłoszone (11.11, naprawiacz G-620; do sprawdzenia w przeglądarce)
 - Ważność: S4 · Zasięg: `refreshBoundingInfo(true, true)` przy wczytywaniu VRM kosztuje 40–450 ms na plik w NullEngine; jeśli tak samo w przeglądarce, wydłuża wczytywanie postaci; inne testy modeli (`model-textures`, `model-cast-colours`, `model-donors`, `model-figure*`) też nie zwalniają silników
 - Pakiet właściciela: packages/engine (renderer: modele)
 - 27.12, pomiar w NullEngine: obrys skóry to ponad połowa czasu testu wczytującego obsadę (3,9 s do 1,7 s po pominięciu). W przeglądarce niezmierzone. Loader pomija liczenie, gdy geometria ma useBoundingInfoFromGeometry; klony liczą je osobno w Mesh._copySource. Przed zmianą w grze sprawdzić odrzucanie postaci poza kadrem.
@@ -5560,7 +5560,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1940 Jedno nieudane pobranie modelu zostawia postacie tła z pożyczanym ubraniem bez modelu do końca sesji
 - Ważność: S3 · Zasięg: zerwane połączenie przy ładowaniu; przy ponowieniach zgubione modele gromadzą się w punkcie (0, 0, 0), 5 na 5 prób
 - Opis: character-models.ts:272 zapamiętuje odrzuconą obietnicę dawców. Podobne: G-576. Poprawka: usuwać wpis przy odmowie i zwalniać gotowy egzemplarz. Źródło: audyt kodu 22.12 (K2, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
-- Status: w naprawie (27.12); wcześniej: zgłoszone
+- Status: w PR #2122; wcześniej: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1941 W pauzie obraz drży, a kroki dalej są odmierzane
@@ -5596,7 +5596,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1946 Broń po nieudanym pobraniu zostaje zastępczą bryłą albo niewidoczna do końca sesji
 - Ważność: S4 · Zasięg: zerwane połączenie; widok z oczu i broń w dłoni
 - Opis: ViewWeapon.load i weapon-dress.ts nie ponawiają pobrania. Źródło: audyt kodu 22.12 (K8, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
-- Status: w naprawie (27.12); wcześniej: zgłoszone
+- Status: w PR #2122; wcześniej: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1947 Jedna odmowa blokady kursora wyłącza ją do przeładowania strony
