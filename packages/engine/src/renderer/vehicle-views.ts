@@ -1,5 +1,4 @@
 import type { EntityId, Transform } from "@seki/core";
-import { fileRetriesOf } from "../file-retry";
 import type { CarAt } from "./alchemia/parking-traffic";
 import { CarSmoke, SmokingCars } from "./car-smoke";
 import { VehicleIndicators } from "./vehicle-indicators";
@@ -63,7 +62,7 @@ export class VehicleViews {
   constructor(private readonly deps: VehicleViewsDeps) {
     const at = deps.closeUps;
     // A file let go takes its skins' materials with it.
-    this.closeUpFiles = at ? new CloseUpFiles(at.url, (_, props) => this.releaseSkins(props.skins?.keys() ?? []), at.fetch, fileRetriesOf(deps.scene.getEngine())) : null;
+    this.closeUpFiles = at ? new CloseUpFiles(at.url, (_, props) => this.releaseSkins(props.skins?.keys() ?? []), at.fetch) : null;
     const lod = VEHICLE_LOD[deps.quality];
     this.glass = lod.high + lod.driving > 0 ? new VehicleGlass(deps.scene, lod.highReach) : null;
     this.glass?.setRig(deps.rig?.() ?? NIGHT_RIG);

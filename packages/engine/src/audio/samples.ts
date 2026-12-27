@@ -1,5 +1,4 @@
 import type { AudioCue } from "@seki/core";
-import { FileGone, FileRetries, fetchFile } from "../file-retry";
 
 /**
  * Recorded variants of one sound. A variant is picked at random (never the same one twice in a
@@ -87,8 +86,13 @@ export const pitchRate = (spread: number, rnd: () => number): number => {
 
 export type FetchBytes = (url: string) => Promise<ArrayBuffer>;
 
-/** `lost`: the context to decode it with once it is asked for again; null when asking again is no use. */
-type Entry = { state: "pending" } | { state: "ready"; buffer: AudioBuffer } | { state: "failed"; lost: BaseAudioContext | null };
+const defaultFetch: FetchBytes = async (url) => {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`audio ${res.status}: ${url}`);
+  return res.arrayBuffer();
+};
+
+type Entry = { state: "pending" } | { state: "ready"; buffer: AudioBuffer } | { state: "failed" };
 
 /** decodeAudioData with both the promise form and the old callback-only form (Safari < 14.1). */
 const decode = (ctx: BaseAudioContext, bytes: ArrayBuffer): Promise<AudioBuffer> =>
@@ -99,42 +103,27 @@ const decode = (ctx: BaseAudioContext, bytes: ArrayBuffer): Promise<AudioBuffer>
 
 /**
  * Lazily fetched and decoded recordings, cached by URL. A URL is fetched at most once, even when
- * requested many times; a missing file or a codec the browser cannot decode marks it failed for
- * good, and callers fall back to synthesis. One lost to the connection is fetched again when it is
- * wanted next, once its clock lets it (G-2130); the synthesis plays till then. Never throws.
+ * requested many times; a missing file or a codec the browser cannot decode marks it failed,
+ * and callers fall back to synthesis. Never throws.
  */
 export class SampleBank {
   private readonly entries = new Map<string, Entry>();
   private readonly inflight = new Set<Promise<void>>();
   private readonly jobs = new Map<string, Promise<void>>();
 
-  constructor(
-    private readonly fetchBytes: FetchBytes = fetchFile,
-    /** Moved on by the owner of the bank (`SynthAudio.tick`). */
-    private readonly retries: FileRetries = new FileRetries(),
-  ) {}
+  constructor(private readonly fetchBytes: FetchBytes = defaultFetch) {}
 
-  /** Starts loading every URL not yet requested, or lost and due again. */
+  /** Starts loading every URL not yet requested. */
   load(ctx: BaseAudioContext, urls: readonly string[]): void {
     for (const url of urls) {
-      const known = this.entries.get(url);
-      if (known && (known.state !== "failed" || !known.lost || this.retries.waits(url))) continue;
+      if (this.entries.has(url)) continue;
       this.entries.set(url, { state: "pending" });
       const job = (async () => {
-        let bytes: ArrayBuffer;
         try {
-          bytes = await this.fetchBytes(url);
-        } catch (err: unknown) {
-          const gone = err instanceof FileGone;
-          if (!gone) this.retries.failed(url);
-          this.entries.set(url, { state: "failed", lost: gone ? null : ctx });
-          return;
-        }
-        this.retries.loaded(url);
-        try {
-          this.entries.set(url, { state: "ready", buffer: await decode(ctx, bytes) });
+          const buffer = await decode(ctx, await this.fetchBytes(url));
+          this.entries.set(url, { state: "ready", buffer });
         } catch {
-          this.entries.set(url, { state: "failed", lost: null });
+          this.entries.set(url, { state: "failed" });
         }
       })();
       this.jobs.set(url, job);
@@ -143,17 +132,16 @@ export class SampleBank {
     }
   }
 
-  /** Loads one URL (once, but for a lost one) and resolves with its buffer, or null when it is missing or undecodable. */
+  /** Loads one URL (once) and resolves with its buffer, or null when it is missing or undecodable. */
   async request(ctx: BaseAudioContext, url: string): Promise<AudioBuffer | null> {
     this.load(ctx, [url]);
     await this.jobs.get(url);
     return this.get(url);
   }
 
-  /** Decoded buffer, or null while pending, after a failure or when never requested. Wanting a lost one asks for it again. */
+  /** Decoded buffer, or null while pending, after a failure or when never requested. */
   get(url: string): AudioBuffer | null {
     const e = this.entries.get(url);
-    if (e?.state === "failed" && e.lost) this.load(e.lost, [url]);
     return e?.state === "ready" ? e.buffer : null;
   }
 

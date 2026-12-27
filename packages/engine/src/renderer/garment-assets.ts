@@ -5,7 +5,6 @@ import { clothRemainder, uncoveredTriangles } from "./garment-cover";
 import { type BodySurface, type FittedGarment, type GarmentGeometry, type TargetSkeleton, fitGarment } from "./garment-fit";
 import { loadUnboxed } from "./model-bounds";
 import { type SourceMaterial, readSourceMaterial, toonSourceOf } from "./model-library";
-import { type FileRetries, fileRetriesOf } from "../file-retry";
 import { fetchModelBytes } from "./model-fetch";
 
 /**
@@ -178,38 +177,24 @@ export const bodySurfaceOf = (meshes: readonly AbstractMesh[], skeleton: Skeleto
 export class GarmentAssets {
   private readonly templates = new Map<SkinnedGarmentId, Promise<GarmentTemplate | null>>();
   private readonly fits = new WeakMap<object, Map<SkinnedGarmentId, Fit>>();
-  private readonly retries: FileRetries;
 
   constructor(
     private readonly scene: Scene,
     private readonly materials: ToonMaterials,
     private readonly fetchBytes: (url: string) => Promise<ArrayBuffer> = fetchModelBytes,
-  ) {
-    this.retries = fileRetriesOf(scene.getEngine());
-  }
+  ) {}
 
   /** The garment file, or null when it cannot be had (the character keeps its own cloth). */
   template(id: SkinnedGarmentId): Promise<GarmentTemplate | null> {
     let pending = this.templates.get(id);
     if (!pending) {
-      const { url } = GARMENT_ASSETS[id];
-      pending = this.load(id).then((t) => {
-        this.retries.loaded(url);
-        return t;
-      }, () => {
+      pending = this.load(id).catch(() => {
         this.templates.delete(id);
-        this.retries.failed(url);
         return null;
       });
       this.templates.set(id, pending);
     }
     return pending;
-  }
-
-  /** Resolves once a garment's file may be asked for again, or has come; null when it has not failed lately (G-2130). */
-  again(id: SkinnedGarmentId): Promise<void> | null {
-    const { url } = GARMENT_ASSETS[id];
-    return this.retries.waits(url) ? this.retries.due([url]) : null;
   }
 
   /**
