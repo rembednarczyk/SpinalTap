@@ -1,0 +1,117 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "159980256846357646f1ae2491620b0687d0f675",
+ "baseline": {
+  "files": 4,
+  "tests": 71,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "stojacy obok do minięcia blokuje dalej czytany",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 59,
+    "failedFiles": [
+     "packages/sim/test/police-round-parked.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-parked.test.ts > which side it goes round a parked car on, and when it waits (G-1799) one standing beside the way round: within `SIDE_ROOM` of A's side there it waits: AssertionError: expected +0 to be -1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 38,
+   "tests": [
+    "packages/sim/test/police-one-way.test.ts",
+    "packages/sim/test/police-round-lane.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "bae102f5c3f09c2a"
+  },
+  {
+   "name": "kolejka liczona od radiowozu",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 71,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 37,
+   "tests": [
+    "packages/sim/test/police-one-way.test.ts",
+    "packages/sim/test/police-round-lane.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "7bf3dd92f158eba1"
+  },
+  {
+   "name": "czas przewidywania x0,5",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 59,
+    "failedFiles": [
+     "packages/sim/test/police-round-parked.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-parked.test.ts > which side it goes round a parked car on, and when it waits (G-1799) one coming the other way in the left lane: round it only if that one gets there after A has gone by at `PASS_SPEED`: AssertionError: expected -1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 36,
+   "tests": [
+    "packages/sim/test/police-one-way.test.ts",
+    "packages/sim/test/police-round-lane.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "742f4eb74e523f8f"
+  },
+  {
+   "name": "odsuniecie zawsze pelny ROUND_MAX",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 71,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 37,
+   "tests": [
+    "packages/sim/test/police-one-way.test.ts",
+    "packages/sim/test/police-round-lane.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "cfa095748e2e2d87"
+  }
+ ],
+ "stopped": null
+}

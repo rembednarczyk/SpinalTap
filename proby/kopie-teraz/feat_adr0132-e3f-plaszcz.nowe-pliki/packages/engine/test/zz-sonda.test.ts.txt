@@ -1,0 +1,46 @@
+import { it } from "vitest";
+import { appendFileSync } from "node:fs";
+import { FLAPS, coatFigure, crouch, running, seated, type CoatFigure } from "./coat-figure";
+const OUT = process.env.V_OUT!;
+const log = (s: string): void => appendFileSync(OUT, s + "\n");
+const all = (f: CoatFigure): number[] => ([0, 1] as const).flatMap((q) => [0, 1, 2, 3, 4].flatMap((c) => [0, 1, 2, 3].flatMap((r) => f.at(q, c, r).asArray().map((v) => v * 1000))));
+const max = (a: number[], b: number[]): number => Math.max(...a.map((v, i) => Math.abs(v - b[i]!)));
+const S: Record<string, (f: CoatFigure, t: number) => void> = {
+  bieg: (f, t) => running(f, t),
+  "bieg ze zwrotem": (f, t) => { running(f, t); f.turn(2 * Math.sin(3 * t)); },
+  zwrot: (f, t) => f.turn(Math.min(t, 0.4) * 2.5 * Math.PI),
+  siad: (f, t) => seated(f, Math.min(1, t * 2.5)),
+  kucanie: (f, t) => crouch(f, Math.min(1, t * 2.5)),
+  "kucanie drugie": (f, t) => { const m = Math.min(1, t * 2.5); f.pose(0.1 * m, 1.45 * m, 1.7 * m, 1.5 * m, 0.45 * m); },
+};
+it("sonda", () => {
+  const dump: Record<string, number[]> = {};
+  for (const [name, move] of Object.entries(S)) {
+    const at = (fps: number, sec = 1.2): number[] => { const f = coatFigure(); f.run(1 / fps, undefined, fps); f.run(sec, (t) => move(f, t), fps); return all(f); };
+    const base = at(30);
+    dump[name] = base;
+    for (let s = 1; s <= 12; s++) dump[`${name}@${s}`] = at(30, s / 10);
+    log(`${name}: ` + [15, 20, 45, 60, 90, 120, 145, 240].map((n) => `${n}kl ${max(base, at(n)).toFixed(2)}mm`).join(", ") + ` nan ${base.some((v) => !Number.isFinite(v))}`);
+  }
+  // Pause, stall, reach.
+  const f = coatFigure();
+  f.run(1, (t) => running(f, t), 30);
+  const a = all(f); for (const s of f.sheets) for (let i = 0; i < 5; i++) s.update(0, 0, 12);
+  log(`pauza ${max(a, all(f)).toFixed(3)}mm`);
+  for (const s of f.sheets) s.update(1.5, 0, 12);
+  log(`zaciecie 1.5s ruch ${max(a, all(f)).toFixed(1)}mm nan ${all(f).some((v) => !Number.isFinite(v))}`);
+  const g = coatFigure();
+  g.run(1.2, (t) => crouch(g, Math.min(1, t * 2.5)), 30);
+  const lean = (): number => Math.max(...FLAPS.flatMap((s) => s.joints.flat()).map((n) => Math.abs(g.node(n).getPivotMatrix().m[9]!)));
+  log(`kuca pochylenie ${lean().toFixed(3)}`);
+  const share = (d: number): number => { for (let i = 0; i < 30; i++) for (const s of g.sheets) s.update(1 / 30, d, 12); return g.sheets[0]!.moving; };
+  log(`odleglosc 11.9:${share(11.9)} 13.7:${share(13.7)} 13.9:${share(13.9)} 12.1:${share(12.1)} 11.9:${share(11.9)} 0-zasieg pochylenie ${(share(20), lean().toFixed(3))}`);
+  g.pose(0, 0); share(1); log(`po wstaniu pochylenie ${lean().toFixed(4)}`);
+  for (const [n, m] of [["lewe", 1], ["prawe", 0]] as const) {
+    const h = coatFigure();
+    h.run(1.5, (t) => (m ? crouch(h, Math.min(1, t * 2.5)) : S["kucanie drugie"]!(h, t)), 30);
+    const flap = m ? 0 : 1;
+    log(`kucanie ${n}: rog nad pasem mm ` + [0, 1, 2, 3, 4].map((c) => [1, 2, 3].map((r) => ((h.at(flap, c, r).y - h.at(flap, c, 0).y) * 1000).toFixed(0)).join("/")).join(" "));
+  }
+  if (process.env.V_DUMP) appendFileSync(process.env.V_DUMP, JSON.stringify(dump));
+}, 120000);

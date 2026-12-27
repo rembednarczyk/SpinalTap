@@ -44,7 +44,7 @@ Bez ciosu nadgarstek skacze mniej: zatrzymanie z biegu 21,2 / 4,1 cm, ze sprintu
 
 ## Zmiany po przyjęciu obrazu, do obejrzenia
 
-@@FILM@@
+Film przed i po, obok siebie, 4x wolniej, 19 s: `pm/nogi1/film-po-kontroli.mp4` w scratchpadzie sesji. Pięć scen, każda trzy razy: zatrzymanie w pół zamachu pałką, cios w klatce zatrzymania, ranny za niską osłonę, słabsze trafienie w zachwianiu, zatrzymanie z biegu (Seki; najgorszy przypadek bioder miał Kurosawa).
 
 1. **Zatrzymanie w połowie zamachu bronią** (f99d9cb43): nogi dochodzą krokami, ręka kończy cios na czas.
 2. **Słabsze trafienie w trakcie zachwiania** (d16340bbd): głowa bez skoku.

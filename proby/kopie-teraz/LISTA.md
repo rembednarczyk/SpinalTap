@@ -1,5 +1,6 @@
+- fix/limit-pobran: 23711707b4ddd95b78056ac05315645c5a41f768, worktree limity, odtworzenie: git fetch <plik> fix/limit-pobran:fix/limit-pobran
 - fix/nogi-na-ziemi: 8a5525abe68a4655ebca8636c1ab51b4551eaa1e, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
-- feat/adr0132-e3f-plaszcz: 8ffc3e79b8b7b7e2de66c0293be572b40fdb1ccb, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz
+- feat/adr0132-e3f-plaszcz: 9a3354e1e32b93ed7da26433c6863c9ef800fa16, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz
 - fix/radiowoz-przeszkody: 159980256846357646f1ae2491620b0687d0f675, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-przeszkody:fix/radiowoz-przeszkody
 - perf/start-rekwizyty: be2f5344f967c7ed735f12be0a100546dfefa449, worktree start, odtworzenie: git fetch <plik> perf/start-rekwizyty:perf/start-rekwizyty
 - feat/tulow-z-klipow: 72759ea98d6b9817911adc753bac2454fe374ea4, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow

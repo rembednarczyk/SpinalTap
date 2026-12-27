@@ -1,0 +1,16 @@
+# G-2138, G-2140, G-2141: zawieszone pobranie, Seki w otwartym menu, ginąca kurtka
+Zasady: S/brief-rules.md, umiejętność glitch-triage. S=/tmp/claude-0/s/999399459739/scratchpad. Worktree /home/user/SpinalTap/.claude/worktrees/limity, gałąź fix/limit-pobran od be2f5344f (PR #2128, zaraz wejdzie do main; `--base be2f5344f` w `pnpm dowod`). Wpisy: `python3 -I tools/rejestry/rej.py show G-2138` w /home/user/SpinalTap/.claude/worktrees/rejestr-1374 (tylko odczyt). Praca LEKKA: jeden vitest naraz, przeglądarka raz na końcu przez seki-heavy.
+
+## Osobny commit i test na glitch
+1. **G-2138 (S3)**: `packages/engine/src/file-retry.ts` robi `fetch(url)` bez przerwania, a idą tamtędy spis modeli, dźwięki, zbliżenia aut i pliki miasta. Zawieszona prośba nie wraca nigdy. Limit już istnieje w `renderer/model-fetch.ts` (180 s na nagłówki, 30 s bez nowego kawałka, 120 s bez czytelnego body) i ma swoje uzasadnienie (G-637, G-809): użyj TEGO SAMEGO kodu, bez drugiej kopii i bez nowych liczb. Zachowaj rozróżnienie `FileGone` (404) od awarii i kolejne próby zegara. Sprawdź `npr/detail-textures.ts` (tekstura Babylona, nie fetch): jeśli limitu nie da się dodać tanio, napisz to wprost. Sprawdź, czy start gry nie czeka dłużej niż dziś, gdy spis modeli wisi (limity klatek w `start-prep.ts` zostają), i czy przerwane pobranie zwalnia połączenie.
+2. **G-2140 (S4)**: `renderer/preview-stage.ts` pyta o plik Seki tylko w `setViewport` i nie patrzy na zegar `FileRetries`. Cel: przy otwartym menu Seki wraca sama po powrocie sieci, a wielokrotne otwieranie menu w trakcie czekania nie dokłada próśb. Zamknięcie menu i sceny w trakcie czekania niczego nie zostawia.
+3. **G-2141 (S3)**: `renderer/garment-wear.ts` `bring`: gdy siatki postaci zmienią się w czasie pobierania kurtki, gotowa kurtka jest zdejmowana, a nikt nie prosi o nową. Cel: postać dostaje kurtkę na bieżących siatkach, jedna prośba o plik. Sprawdź też zmianę stroju w trakcie, odejście postaci i zmianę modelu dwa razy. Start gry czeka na `firstComing`: nie wydłuż go ponad pierwszą próbę.
+
+## Warunki
+Bez awarii sieci te same prośby o pliki, ta sama liczba, ten sam obraz. Bez `Date.now`. W testach zegar sterowany (vi.useFakeTimers), bez czekania naprawdę. Zanim napiszesz nowy plik testu, sprawdź, czy nie istnieje. Nowy test najwyżej 50 % limitu 20 s w CI (CI 3,5-5 razy wolniejsze).
+
+## Dowód
+Test każdego glitcha pada bez poprawki. Mutacje docs/mutacje/limit-pobran.json, `--ci` (S/mutacje-ci.md). Bramki raz: `VITEST_MAX_WORKERS=2 GATES_TSC_JOBS=2 /home/user/bin/seki-heavy timeout 3500 pnpm gates`; bramki biorą tylko 40 najbliższych testów, więc puść też sam z nazwy testy samples, city-kit, vehicle-closeup, model-manifest, preview, garment. Przeglądarka: jedna próba ze spisem modeli, który nigdy nie odpowiada (gra startuje), limit skrócony w próbie, nie w kodzie. Opis PR S/pr-limity.md, pierwszy wiersz „Naprawia: G-…” tylko w pełni domknięte, zakończenie jak w S/pr-start.md; changelog.d tylko, gdy gracz coś zobaczy; zdanie w ADR-0076.
+
+## Kolizje
+`garment-wear.ts` i `city-kit-loader.ts` zmienia #2128 (masz go w bazie). Tułów (worktree tulow) zmienia `character-models.ts` i `upper-*`: nie ruszaj. Rejestru nie edytujesz; znaleziska poboczne w raporcie.
