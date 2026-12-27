@@ -1,11 +1,25 @@
 /**
- * Seconds of frames before a model file that failed to load is asked for again, doubled after each
+ * Seconds of frames before a file that failed to load is asked for again, doubled after each
  * failure up to the longest wait (G-807): a download cut off once must not leave Seki, who is
  * never spawned again, a procedural rig for the rest of the game, nor a missing file be asked
  * for every frame.
  */
-export const MODEL_RETRY_S = 5;
-export const MODEL_RETRY_MAX_S = 60;
+export const FILE_RETRY_S = 5;
+export const FILE_RETRY_MAX_S = 60;
+
+/** Asking again would bring the same: the server has no such file, or what came cannot be read. */
+export class FileGone extends Error {}
+
+/** Whether a server that answered with this error may have the file later (it is down, or too busy), unlike a 404. */
+export const comesBack = (status: number): boolean => status >= 500 || status === 408 || status === 429;
+
+/** A file's bytes; throws `FileGone` when asking again is no use, another error when the connection or the server failed. */
+export const fetchFile = async (url: string): Promise<ArrayBuffer> => {
+  const res = await fetch(url);
+  if (res.ok) return res.arrayBuffer();
+  const why = `${url}: ${res.status}`;
+  throw comesBack(res.status) ? new Error(why) : new FileGone(why);
+};
 
 interface Failure {
   /** Seconds between the last failure and the next ask. */
@@ -17,17 +31,18 @@ interface Failure {
 
 /**
  * When to ask again for the files that failed, one clock per file for everyone who needs it
- * (G-1940): characters, the donors of their clothes, weapons. However many wait for a file, it is asked for
+ * (G-1940): characters, the donors of their clothes, weapons, and every other file of the game
+ * (G-2129, G-2130). However many wait for a file, it is asked for
  * as often as for one. The clocks run on the frames' time (`update`).
  */
-export class ModelRetries {
+export class FileRetries {
   private readonly failures = new Map<string, Failure>();
 
   /** The file failed; returns the seconds until the next ask. A second failure during a wait does not lengthen it. */
   failed(url: string): number {
     const last = this.failures.get(url);
     if (last && last.left > 0) return last.wait;
-    const wait = last ? Math.min(MODEL_RETRY_MAX_S, last.wait * 2) : MODEL_RETRY_S;
+    const wait = last ? Math.min(FILE_RETRY_MAX_S, last.wait * 2) : FILE_RETRY_S;
     this.failures.set(url, { wait, left: wait, waiting: [] });
     return wait;
   }
@@ -53,12 +68,40 @@ export class ModelRetries {
     }
   }
 
+  /**
+   * Asks for a file until it comes, each time once its clock lets it: what `ask` brought, or null
+   * when it is no use (`FileGone`) or nobody needs it any more (`live`).
+   */
+  async again<T>(url: string, ask: () => Promise<T>, live: () => boolean = () => true): Promise<T | null> {
+    for (;;) {
+      await this.due([url]);
+      if (!live()) return null;
+      try {
+        const file = await ask();
+        this.loaded(url);
+        return file;
+      } catch (err: unknown) {
+        if (err instanceof FileGone) return null;
+        this.failed(url);
+      }
+    }
+  }
+
   update(dt: number): void {
     for (const [url, f] of this.failures) {
       f.left -= dt;
       if (f.left <= 0) for (const go of f.waiting.splice(0)) go();
       // Nobody has asked since: a failure long after starts from the short wait again.
-      if (f.left <= -MODEL_RETRY_MAX_S) this.failures.delete(url);
+      if (f.left <= -FILE_RETRY_MAX_S) this.failures.delete(url);
     }
   }
 }
+
+const perEngine = new WeakMap<object, FileRetries>();
+
+/** The clocks of the engine's files, shared by the game's scene and the menu's preview (ADR-0015): whichever is drawn moves them. */
+export const fileRetriesOf = (engine: object): FileRetries => {
+  let retries = perEngine.get(engine);
+  if (!retries) perEngine.set(engine, (retries = new FileRetries()));
+  return retries;
+};
