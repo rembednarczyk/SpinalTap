@@ -123,11 +123,11 @@ describe("a street scene waits for the game's panels (G-2018)", () => {
   it("does not start with one up; it starts on the first step without", () => {
     const { sim, ids } = evening();
     teleportPlayer(sim, by(3));
-    sim.session.panelUp = true;
+    sim.session.street2.panelUp = true;
     run(sim, 2 * HZ);
     expect(ids()).toEqual([]);
     expect(sim.domain.encounters.used).toEqual([]);
-    sim.session.panelUp = false;
+    sim.session.street2.panelUp = false;
     run(sim, 1);
     expect(ids()).toEqual(["s7_poet"]);
   });

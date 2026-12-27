@@ -12,11 +12,6 @@ import type { WorldStreamer } from "./streaming";
 export interface SessionState {
   dialogueActive: boolean;
   gameOver: boolean;
-  /**
-   * The game has a panel up that takes the controls (the phone, a breach): the world goes on, but no street scene
-   * starts over it (G-2018). The game says so before each step. Transient, not saved.
-   */
-  panelUp?: boolean;
   focusId: EntityId | null;
   /** Prompt shown for the focused entity; it can change while focus stays (a stall closing). */
   focusPrompt: string | null;
@@ -132,6 +127,11 @@ export interface StreetScenes {
   ticket?: string;
   /** She sits in a lounger of the cinema (ADR-0111): its show and the lounger's spot. Not saved: a loaded game stands her by it. */
   seated?: { readonly show: string; readonly seat: string };
+  /**
+   * The game has a panel up that takes the controls (the phone, a breach): the world goes on, but no street scene
+   * starts over it (G-2018). The game says so before each step. Not saved.
+   */
+  panelUp?: boolean;
 }
 
 /** A micro-event in progress: who is in it, where, and what ends it. Transient, not saved. */
