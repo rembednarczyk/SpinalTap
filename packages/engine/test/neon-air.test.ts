@@ -170,7 +170,7 @@ describe("the mist", () => {
 });
 
 describe("the mist before a dark pane", () => {
-  const pane = (light: number, own = 1, behind: Rgb = WHITE): number[] => call("neonPane", [grey(light), own], { neonBehind: behind });
+  const pane = (light: number, own = 1, behind: Rgb = WHITE): number[] => call("neonPane", [grey(light), own], { neonBehind: [...behind] });
 
   it("is 30% of it, 0.0016 at the most", () => {
     for (const light of [0.0005, 0.004, 0.1]) expect(seenOf(pane(light))).toBeCloseTo((0.3 * light) / (1 + (0.3 * light) / 0.0016), 7);

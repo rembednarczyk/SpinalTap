@@ -154,6 +154,26 @@ describe("the light of the shop fronts", () => {
     expect(its[0]).toEqual({ x: expect.any(Number) as number, y: near(2 + 1.3), z: near(wall.a.z - 1.3), color: expect.any(Array) as unknown, power: near((2.2 * each) / 3), reach: 8, n: [wall.nx, 0, wall.nz], by: expect.stringMatching(/^(shop|venue)$/) as string });
   });
 
+  it("is a venue's where it is cyan and a shop's where not, and of a front that is cut short as much weaker", () => {
+    const kinds = new Set<string>();
+    for (const look of [1235, 7, 90, 411, 2024, 5000]) {
+      const f = frame({ look });
+      for (const s of shopSources([f])) {
+        const cyan = Math.abs(s.color[0] - 0.35 ** 2.2) < 1e-9;
+        expect(s.by).toBe(cyan ? "venue" : "shop");
+        kinds.add(s.by!);
+      }
+      // All the light of a wall is 2.2 for every three metres of its open fronts.
+      const [seed, open] = [seedBin(f.style.seed), f.walls.filter((w) => w.bay > 0 && w.length >= 3)];
+      const metres = open.reduce((sum, w) => {
+        const wide = w.bay * shopWide(seed);
+        return sum + Array.from({ length: Math.ceil(w.length / wide - 0.01) }, (_, c) => (shopLight(seed, c) ? Math.min((c + 1) * wide, w.length) - c * wide : 0)).reduce((a, b) => a + b, 0);
+      }, 0);
+      expect(shopSources([f]).reduce((sum, s) => sum + s.power, 0)).toBeCloseTo((2.2 * metres) / 3, 5);
+    }
+    expect(kinds).toEqual(new Set(["venue", "shop"]));
+  });
+
   it("is none of a house without them, one that is lifted, and a wall under three metres", () => {
     expect(shopSources([frame({ shopfront: false })])).toEqual([]);
     const lifted = frame();

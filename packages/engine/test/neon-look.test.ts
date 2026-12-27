@@ -13,6 +13,7 @@ import { toonPixel } from "./toon-pixel";
 /** The neons' light on the walls (ADR-0143 P1d-2, `?look=neony`): the accepted picture's numbers, each from both sides, its GLSL run on the CPU. */
 
 const near = (v: number, digits = 3) => expect.closeTo(v, digits) as number;
+const ease = (a: number, b: number, v: number): number => { const t = (v - a) / (b - a); return t * t * (3 - 2 * t); };
 /** A colour in linear light, as the wall adds it up. */
 const linear = (c: readonly number[]): number[] => c.map((x) => Math.max(x, 0) ** 2.2);
 
@@ -203,6 +204,9 @@ describe("how bright a wall is", () => {
   it("is of each colour so bright, an ochre one the brighter and no roof of tiles", () => {
     expect(bright(MAUVE, 0.05) / 0.05).toBeCloseTo(1.28, 4);
     expect(bright(OCHRE, 0.05) / 0.05).toBeCloseTo(1.15, 4);
+    // A cold one of plum, and a slate one as it is.
+    expect(bright(COLD, 0.05, { seed: 0.49 }) / 0.05).toBeCloseTo(1.4, 4);
+    expect(bright(COLD, 0.05, { seed: 0.51 }) / 0.05).toBeCloseTo(1, 4);
     // How much of the ochre's there is by how clear it is, and by its red over its green.
     const share = (p: Rgb): number => (bright(p, 0.05) / 0.05 - 0.88) / 0.27;
     const clear = (c: number): number => share([0.6, 0.48, 0.6 * (1 - c)]);
@@ -263,6 +267,27 @@ describe("a wall by a sign", () => {
     expect(wide(0.951)).toBeCloseTo(full, 2);
     expect(wide(0.74)).toBeGreaterThan(0.02);
     expect(wide(0.9)).toBeLessThan(0.96 * full);
+  });
+
+  it("knows one on a house that is neither violet nor wine by a light clearer than 35%, wholly from 70%", () => {
+    // So far off its colour goes over by 8% of what it is known by.
+    const wide = (clear: number): number => turned(WARM, "slate", [1, 1 - clear, 1 - clear], 0.119) / 0.08 / ease(0.02, 0.2, 0.119);
+    expect([0.349, 0.525, 0.701].map(wide)).toEqual([near(0), near(0.5), near(1)]);
+    expect(wide(0.4)).toBeGreaterThan(0.04);
+    expect(wide(0.65)).toBeLessThan(0.96);
+  });
+
+  it("goes three quarters less over to an amber light and a lamp's, but for a tan house", () => {
+    const share = (neon: Rgb): number => turned(WARM, "slate", neon, 1) / 0.55;
+    expect(share([1, 0.6, 0.1])).toBeCloseTo(0.25, 3);
+    expect(turned(WINE, "wine", [1, 0.6, 0.1], 1)).toBeCloseTo(0.66, 3);
+    // Amber is a green over the blue, wholly from twice it, and a red over nine tenths of the green, wholly from 1.3 of it.
+    expect([[1, 0.5, 0.501], [1, 0.6, 0.4], [1, 0.6, 0.299]].map((c) => share(c as unknown as Rgb))).toEqual([near(1), near(1 - 0.375), near(0.25)]);
+    expect([[0.899, 1, 0.1], [1, 1 / 1.1, 0.1], [1, 1 / 1.301, 0.1]].map((c) => share(c as unknown as Rgb))).toEqual([near(1), near(1 - 0.375), near(0.25)]);
+    expect(share([1, 0.6, 0.5])).toBeLessThan(0.95);
+    expect(share([1, 0.6, 0.33])).toBeGreaterThan(0.26);
+    expect(share([0.98, 1, 0.1])).toBeLessThan(0.95);
+    expect(share([1, 1 / 1.23, 0.1])).toBeGreaterThan(0.26);
   });
 
   it("is lilac by a pale cold board, and in its own light by a pale warm one", () => {
