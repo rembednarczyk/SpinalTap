@@ -1,0 +1,13 @@
+import { serwer } from '../pm/lib.mjs';
+import { createRequire } from 'node:module'; import { execSync } from 'node:child_process'; import { join } from 'node:path';
+const { chromium } = createRequire(join(execSync('npm root -g').toString().trim(), 'x.js'))('playwright');
+const s = await serwer(process.argv[2]);
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-watchdog'] });
+const page = await b.newPage({ viewport: { width: 640, height: 360 } });
+page.on('console', (m) => m.text().includes('[flota]') && console.log(m.text())); page.on('pageerror', (e) => console.log('błąd', e.message));
+const klik = async (n) => page.evaluate(async (n) => { const koniec = performance.now() + 120000; for (;;) { const g = [...document.querySelectorAll('[data-testid="title-screen"] button')].find((x) => x.textContent?.trim() === n && !x.disabled); if (g) { g.click(); return; } if (performance.now() > koniec) throw new Error(n); await new Promise((r) => setTimeout(r, 50)); } }, n);
+await page.goto(`${s.url}?seed=3&weather=clear`);
+await klik('New Game'); await klik('Start'); console.log('start', await page.evaluate(() => Math.round(performance.now())));
+await page.waitForFunction(() => window.__seki?.state().screen === 'playing', null, { timeout: 300000 });
+console.log('gra', await page.evaluate(() => Math.round(performance.now())));
+await b.close(); s.stop();

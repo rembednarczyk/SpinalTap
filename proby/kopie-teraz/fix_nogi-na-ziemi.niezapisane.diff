@@ -1,0 +1,17 @@
+diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
+index 05ad85b79..42f6f3516 100644
+--- a/packages/engine/src/renderer/clips/cut-blow.ts
++++ b/packages/engine/src/renderer/clips/cut-blow.ts
+@@ -255,10 +255,10 @@ export const easeFromHere = (rig: CharacterRig): void => easeOver(rig, FADE);
+ /** Slowed down over some frames the last of it is less than a gait (a gamepad's stick let go): what a run goes on with, laid over that run, does not hold a stand back (G-2070). */
+ const halts = (s: CutState, speed: number): boolean => speed < STANDS && !!s.cut?.off;
+ 
+-/** The simulation has just stopped the figure on its feet, or it is in its steps still: it comes to its stand in them, from the pose it was last shown in. Ask before `easeCuts`. */
++/** The simulation has just stopped the figure on its feet, or it is in its steps still and not off again (the fight stance goes as slowly as it came, a knee jumped 20 to 44 cm): it comes to its stand in them, from the pose it was last shown in. Ask before `easeCuts`. */
+ export const stopsNow = (rig: CharacterRig, speed: number, feet: number, low: boolean): boolean => {
+   const s = stateOf(rig);
+-  return s.seen && speed < STANDS && (s.speed - speed > GAIT || halts(s, speed) || !!s.cut?.steps) && feet > 0.99 && !low && !rig.swing && rig.stagger <= 0;
++  return s.seen && speed < STANDS && speed <= s.speed + 1e-3 && (s.speed - speed > GAIT || halts(s, speed) || !!s.cut?.steps) && feet > 0.99 && !low && !rig.swing && rig.stagger <= 0;
+ };
+ 
+ /** A change of speed (m/s) in a frame that is a stop, a start or another gait, not a slide coming to its end. */
