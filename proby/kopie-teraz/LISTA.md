@@ -1,5 +1,5 @@
-- feat/adr0143-p1c-mokro: 928151c10bf737c0b4404af1493b4ff0b562bcf1, worktree mokro, odtworzenie: git fetch <plik> feat/adr0143-p1c-mokro:feat/adr0143-p1c-mokro
-- fix/nogi-na-ziemi: ba599e3af6ae5a4d5cecff1626155627071e9ac7, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
+- feat/adr0143-p1c-mokro: c0f3d5c2366e390740c3f3e014543a2598978986, worktree mokro, odtworzenie: git fetch <plik> feat/adr0143-p1c-mokro:feat/adr0143-p1c-mokro
+- fix/nogi-na-ziemi: 864676142321308460fa3b94c474515751334845, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
 - fix/radiowoz-przeszkody: 50db27cc8dc4a802791e00c4132a6f1aff98fdfc, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-przeszkody:fix/radiowoz-przeszkody
 - fix/radiowoz-ruch: 50db27cc8dc4a802791e00c4132a6f1aff98fdfc, worktree radiowoz2, odtworzenie: git fetch <plik> fix/radiowoz-ruch:fix/radiowoz-ruch
 - fix/sceny-uliczne: f4d9fc6ef4d364eb98af75b2e75de99bd0257e15, worktree sceny, odtworzenie: git fetch <plik> fix/sceny-uliczne:fix/sceny-uliczne

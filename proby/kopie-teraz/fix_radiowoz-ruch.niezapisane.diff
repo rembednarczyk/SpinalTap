@@ -1,0 +1,45 @@
+diff --git a/packages/sim/src/world/police-driver.ts b/packages/sim/src/world/police-driver.ts
+index 800b55c1c..7bf1ed743 100644
+--- a/packages/sim/src/world/police-driver.ts
++++ b/packages/sim/src/world/police-driver.ts
+@@ -247,6 +247,31 @@ export const gapAhead = (car: CarState, path: LanePath, along: number, obstacles
+ /** The look-ahead of the pursuit at `speed` (m/s). */
+ export const lookAhead = (speed: number): number => Math.min(LOOK.most, LOOK.least + LOOK.per * speed);
+ 
++/** On a call its look-ahead cuts the lane's corners by this much at most (m): a unit is 1.12 m wide to each side, the lane beside may run 2.6 m off (G-1803). */
++const CUT = 0.3;
++/** The look-ahead is shortened to that in steps of this much, never under `PASS_LOOK` (m). */
++const LOOK_BACK = 0.5;
++
++/**
++ * The look-ahead on its way, `most` at most (m), whose straight line leaves the way by `CUT` at most (G-1803): the full
++ * one round a corner drew it into the queue standing in the lane beside, and into the wall inside the corner.
++ */
++export const lookOn = (path: LanePath, along: number, most: number): number => {
++  const from = poseOn(path, along);
++  for (let look = most; look > PASS_LOOK; look -= LOOK_BACK) {
++    const to = poseOn(path, along + look);
++    const [dx, dz] = [to.x - from.x, to.z - from.z];
++    const len = Math.max(1e-9, Math.hypot(dx, dz));
++    let off = 0;
++    for (let d = 1; d < look; d++) {
++      const p = poseOn(path, along + d);
++      off = Math.max(off, Math.abs((p.x - from.x) * dz - (p.z - from.z) * dx) / len);
++    }
++    if (off <= CUT) return look;
++  }
++  return PASS_LOOK;
++};
++
+ /** The wheel to `target` (pure pursuit, Coulter), within the turn the car has at its speed; also its angle off it (rad). */
+ export const steerAt = (car: CarState, target: { readonly x: number; readonly z: number }): { steer: number; alpha: number } => {
+   const speed = Math.abs(forwardSpeed(car));
+@@ -284,7 +309,7 @@ export const pursue = (car: CarState, path: LanePath, along: number, cruise: num
+   const v = forwardSpeed(car);
+   const speed = Math.abs(v);
+   // Going round a body it looks nearer, to be off its way within the room it stopped short of it.
+-  const look = cruise <= PASS_SPEED ? PASS_LOOK : lookAhead(speed);
++  const look = cruise <= PASS_SPEED ? PASS_LOOK : chord === BEND_STEP ? lookOn(path, along, lookAhead(speed)) : lookAhead(speed);
+   const { steer, alpha } = steerAt(car, offWay(path, along + look, aside));
+   let goal = Math.min(cruise, bendSpeed(path, along, speed, chord), Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
+   // Facing away from its way (a sharp turn from a standstill): round slowly.

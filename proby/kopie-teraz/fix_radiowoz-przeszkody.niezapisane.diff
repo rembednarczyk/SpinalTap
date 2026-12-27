@@ -1,0 +1,102 @@
+diff --git a/packages/sim/test/police-round-lane.test.ts b/packages/sim/test/police-round-lane.test.ts
+index b51b5f075..f336d1f9a 100644
+--- a/packages/sim/test/police-round-lane.test.ts
++++ b/packages/sim/test/police-round-lane.test.ts
+@@ -94,9 +94,13 @@ describe("on Grafa a unit goes round only with the left lane free till it is bac
+       expect(goes.along).toBeGreaterThan(160);
+     });
+ 
+-  it("past another unit parked on its call the same (G-2135)", () => {
+-    const parked: Put = (sim, s0) => parkedOn(sim, s0, AT);
++  const parked: Put = (sim, s0) => parkedOn(sim, s0, AT);
++
++  it("one standing there 18 m past another unit parked on its call: it waits too (G-2135)", () => {
+     expect(run(18, parked, 25).aside).toBe(0);
++  });
++
++  it("one standing there 30 m past another unit parked on its call: it goes round too (G-2135)", () => {
+     const goes = run(30, parked);
+     expect(goes.passed).toBeGreaterThan(0);
+     expect(goes.hits).toBe(0);
+diff --git a/packages/sim/test/police-round-wreck.test.ts b/packages/sim/test/police-round-wreck.test.ts
+index f1be86530..ac972abf2 100644
+--- a/packages/sim/test/police-round-wreck.test.ts
++++ b/packages/sim/test/police-round-wreck.test.ts
+@@ -71,23 +71,26 @@ describe("where a unit on a call waits behind it instead (G-1802)", () => {
+     waits((sim) => void vehicleOn(sim, 100, { at: 56 }, 1), 100, 56 + SEDAN.l);
+   });
+ 
+-  it("a wreck in a queue: with one waiting less than 30 m past it, it has no room to come back to its lane; with more it goes round", () => {
+-    // Between the wreck's nose and the tail of the one waiting past it.
+-    const queue = (gap: number) => (sim: Simulation): void => {
+-      wreck()(sim);
+-      vehicleOn(sim, S0, { at: PAST + gap + SEDAN.l });
+-    };
+-    waits(queue(8));
+-    waits(queue(29));
++  /** The wreck and one waiting past it, `gap` m from its nose to the tail of that one. */
++  const queue = (gap: number) => (sim: Simulation): void => {
++    wreck()(sim);
++    vehicleOn(sim, S0, { at: PAST + gap + SEDAN.l });
++  };
++
++  it.each([8, 29])("a wreck in a queue, one waiting %i m past it: less than 30 m, no room to come back to its lane", (gap) => waits(queue(gap)));
++
++  it("a wreck in a queue with one waiting 31 m past it: it goes round it", () => {
+     const run = driveWay(S0, queue(31), PAST, 40);
+     expect(run.passed).toBeGreaterThan(0);
+     expect(run.hits).toBe(0);
+-    // Another wreck so near does not hold it: it goes round both.
++    // Behind it then, back over more than half of the way across.
++    expect(run.lat).toBeGreaterThan(-1.6);
++  });
++
++  it("another wreck 8 m past the first does not hold it: it goes round both", () => {
+     const two = driveWay(S0, (sim) => [AT, AT + 8].forEach((at) => vehicleOn(sim, S0, { at }, 1)), AT + 8 + SEDAN.l);
+     expect(two.passed).toBeGreaterThan(0);
+     expect(two.hits).toBe(0);
+-    // Behind it then, back over more than half of the way across.
+-    expect(run.lat).toBeGreaterThan(-1.6);
+   });
+ });
+ 
+@@ -95,23 +98,24 @@ describe("a wreck by a bend (G-1802)", () => {
+   // Grafa turns by 1.4 rad within a few metres at 232 m, into the roundabout.
+   const at = (s: number, put = vehicleOn) => driveWay(s - AT, (sim) => void put(sim, s - AT, { at: AT }, 1), PAST, 35);
+ 
+-  it("short of it by more than 30 m past the wreck, it goes round it and comes back slowly, on the carriageway round the bend", () => {
+-    for (const s of [190, 196]) {
+-      const run = at(s);
+-      expect(run.passed, `${s} m`).toBeGreaterThan(0);
+-      expect(run.off, `${s} m`).toBe(0);
+-      expect(run.hits, `${s} m`).toBe(0);
+-    }
++  it.each([190, 196])("at %i m, short of it by more than 30 m past the wreck, it goes round it and comes back slowly, on the carriageway round the bend", (s) => {
++    const run = at(s);
++    expect(run.passed).toBeGreaterThan(0);
++    expect(run.off).toBe(0);
++    expect(run.hits).toBe(0);
+   });
+ 
+-  it("nearer to it, or in it, it waits in its own lane: it does not stand beside it in the other, nor run wide onto the pavement", () => {
+-    for (const [s, put] of [[202, vehicleOn], [215, sedanOn], [221, vehicleOn], [229, vehicleOn]] as const) {
+-      const run = at(s, put);
+-      expect(run.passed, `${s} m`).toBe(-1);
+-      expect(run.aside, `${s} m`).toBe(0);
+-      expect(Math.abs(run.lat), `${s} m`).toBeLessThan(0.3);
+-      expect(run.off, `${s} m`).toBe(0);
+-    }
++  it.each([
++    [202, vehicleOn],
++    [215, sedanOn],
++    [221, vehicleOn],
++    [229, vehicleOn],
++  ] as const)("at %i m, nearer to it, or in it, it waits in its own lane: it does not stand beside it in the other, nor run wide onto the pavement", (s, put) => {
++    const run = at(s, put);
++    expect(run.passed).toBe(-1);
++    expect(run.aside).toBe(0);
++    expect(Math.abs(run.lat)).toBeLessThan(0.3);
++    expect(run.off).toBe(0);
+   });
+ 
+   it("just past it, it goes round it, farther aside than on the straight, without touching it", () => {

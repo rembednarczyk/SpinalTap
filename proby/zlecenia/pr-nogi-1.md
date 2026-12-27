@@ -73,9 +73,9 @@ Poprzedni pomiar tłumu: +13,4% (mediana par), +17,3% (iloraz median), rozrzut -
 
 ## Testy
 
-- Nowe: `gait-changes` (też puszczona gałka, 42 fazy), `blow-changes` (cały krok, 42 fazy), `stick-let-go-session` (puszczona gałka i prosty z chodu w kucki całą drogą gry), `stop-steps`, `stagger-again`, `cover-wounded`, `death-from-here`, `weapon-stance`, `stop-cast`. Najdłuższy trwa 4,1 s przy limicie 20 s.
+- Nowe: `gait-changes` (też puszczona gałka, 42 fazy), `blow-changes` (cały krok, 42 fazy), `stick-let-go-session` (puszczona gałka i prosty z chodu w kucki całą drogą gry), `stop-steps`, `stagger-again`, `cover-wounded`, `death-from-here`, `weapon-stance`, `stop-cast`. Najdłuższy w biegu bramek trwał 3,7 s przy limicie 20 s; `stick-let-go-session` (tam 10,6 s) jest po nim skrócony, osobno do 1,7 s na przypadek.
 - Mutacje `docs/mutacje/nogi-bez-przeskokow.json` z `--auto-progi`: 167 z 167 zgodnych z oczekiwaniem (65 wyników przeniesionych z poprzedniego przebiegu, bo ich pliki się nie zmieniły), w tym 12 nowych: puszczona gałka, cios w kucki i cztery warunki, które wcześniej nie miały testu. Cztery mają oczekiwanie „przechodzi”: `HEAD` w obie strony, `WAITS ×0,5` i zapas tablicy stawów `JOINTS ×3`. `WAITS` nie ma więc testu od dołu.
-- `pnpm dowod` dla `stick-let-go-session`, `gait-changes` i `blow-changes`: z `cut-blow.ts` sprzed ostatniej rundy (8a5525abe) pada 22 z 130 testów, ze zmianą przechodzą wszystkie. Wcześniejszy dowód wobec main: `blow-changes`, `stagger-again` i `cover-wounded`, 46 z 78.
+- `pnpm dowod` dla `stick-let-go-session`, `gait-changes` i `blow-changes`: z `cut-blow.ts` sprzed ostatniej rundy (8a5525abe) pada 22 z 130 testów, ze zmianą przechodzą wszystkie (skrócony potem `stick-let-go-session` sprawdzony tak samo: 4 z 5). Wcześniejszy dowód wobec main: `blow-changes`, `stagger-again` i `cover-wounded`, 46 z 78.
 - `pnpm gates`: zielone, 774 testy powiązane, złote hashe bez zmian. Pełne testy pakietów i e2e puszcza CI.
 
 ## Znane i poza zakresem
