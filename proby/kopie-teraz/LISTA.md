@@ -1,5 +1,5 @@
-- feat/adr0143-p1c-mokro: 13e798520245b7490f7a3a3e82aa86499927ca37, worktree mokro, odtworzenie: git fetch <plik> feat/adr0143-p1c-mokro:feat/adr0143-p1c-mokro
+- feat/adr0143-p1c-mokro: 6917e6b8a2a80be6eba2c807ffe946b22a79ac35, worktree mokro, odtworzenie: git fetch <plik> feat/adr0143-p1c-mokro:feat/adr0143-p1c-mokro
 - fix/nogi-na-ziemi: 5382cbc4855425d655a3c6171c7e05574dbb34d4, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
-- fix/radiowoz-ruch: 815e1d8d5e75378fa8f4015eca263897f083c3ae, worktree radiowoz2, odtworzenie: git fetch <plik> fix/radiowoz-ruch:fix/radiowoz-ruch
+- fix/radiowoz-ruch: 89181f69f6eea2a777c4946b283d8cb9deccc7c6, worktree radiowoz2, odtworzenie: git fetch <plik> fix/radiowoz-ruch:fix/radiowoz-ruch
 - fix/postac-sceny: 5c9bbfd1b407b106ffba79bd2faa1979d2fe6252, worktree sceny2, odtworzenie: git fetch <plik> fix/postac-sceny:fix/postac-sceny
 - feat/tulow-z-klipow: 72759ea98d6b9817911adc753bac2454fe374ea4, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow

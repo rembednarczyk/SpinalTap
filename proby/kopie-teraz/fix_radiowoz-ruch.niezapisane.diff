@@ -1,233 +1,59 @@
-diff --git a/packages/sim/src/systems/police-stages.ts b/packages/sim/src/systems/police-stages.ts
-index 4ca6a8e9b..5d0e889f6 100644
---- a/packages/sim/src/systems/police-stages.ts
-+++ b/packages/sim/src/systems/police-stages.ts
-@@ -2,6 +2,7 @@ import { type EntityId, PATROL_SIGHT, bodySpec } from "@seki/core";
- import type { Entity } from "../world/components";
- import type { SimContext } from "../world/context";
- import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
-+import { besideSpeed } from "../world/police-beside";
- import { gapRound, goRound, mayRound } from "../world/police-round";
- import { oneCall, rowPlace } from "../world/police-row";
- import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/police-crew";
-@@ -138,7 +139,8 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
-   // junctions it takes on the carriageway).
-   const far = player !== null && flat(car.pos, player.position) > PATROL_SIGHT;
-   const chord = far && ctx.session.driving !== null && tessenHunts(ctx.state.domain.heat) ? CHASE_CHORD : undefined;
--  u.input = pursue(car, u.path, u.along, Math.min(most, speedOn(u.path, u.along) * paceOf(u)), gap, u.aside, chord);
-+  const beside = chord === undefined ? besideSpeed(car, u.path, u.along, u.aside, near) : Infinity;
-+  u.input = pursue(car, u.path, u.along, Math.min(most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, u.aside, chord);
-   if (place < u.path.length && place - u.along <= ARRIVED.gap && Math.abs(forwardSpeed(car)) < ARRIVED.speed) return true;
-   const v = forwardSpeed(car);
-   // Stuck: standing short of the end of its way (a thing on it it does not get by or round: a car across it, a body where there is no room).
-diff --git a/packages/sim/src/systems/traffic-player-cars.ts b/packages/sim/src/systems/traffic-player-cars.ts
-index dad9745d1..e62dea20e 100644
---- a/packages/sim/src/systems/traffic-player-cars.ts
-+++ b/packages/sim/src/systems/traffic-player-cars.ts
-@@ -12,26 +12,55 @@ const extentOn = (yaw: number, h: { readonly x: number; readonly z: number }, po
-   return { ext: h.z * along + h.x * across, side: h.z * across + h.x * along };
+diff --git a/packages/sim/src/systems/police-unit-body.ts b/packages/sim/src/systems/police-unit-body.ts
+index 7f669676f..00d589af9 100644
+--- a/packages/sim/src/systems/police-unit-body.ts
++++ b/packages/sim/src/systems/police-unit-body.ts
+@@ -50,9 +50,8 @@ const carOn = (ctx: SimContext, u: PoliceUnit, speed: number): CarState => {
+   return car;
  };
  
-+type Seen = { readonly fwd: number; readonly at: Pose };
-+
-+/** The lane bends away from the straight line ahead where it runs this far off it (m); up to there the straight reading holds, as ever. */
-+const BENT = 0.1;
-+
-+/**
-+ * Where on the way ahead (`way`, a point every `step` m of the lane from the vehicle on) the car at (x, z) is, the lane bending on
-+ * the way there: how far along it (m), and the lane's heading there. Null on the straight, or with the car past the way's end.
-+ */
-+const onBend = (x: number, z: number, pose: Pose, way: readonly { readonly x: number; readonly z: number }[], step: number): Seen | null => {
-+  let near = 0;
-+  let best = Infinity;
-+  for (let k = 0; k < way.length; k++) {
-+    const d = (way[k]!.x - x) ** 2 + (way[k]!.z - z) ** 2;
-+    if (d < best) [near, best] = [k, d];
-+  }
-+  if (near === 0 || near === way.length - 1) return null;
-+  const [p, a, b] = [way[near]!, way[near - 1]!, way[near + 1]!];
-+  if (Math.abs((p.x - pose.x) * pose.tz - (p.z - pose.z) * pose.tx) < BENT) return null;
-+  const len = Math.max(1e-9, Math.hypot(b.x - a.x, b.z - a.z));
-+  const at = { x: p.x, z: p.z, tx: (b.x - a.x) / len, tz: (b.z - a.z) / len };
-+  return { fwd: near * step + (x - p.x) * at.tx + (z - p.z) * at.tz, at };
-+};
-+
- /**
-- * The player's cars with physics (ADR-0097) seen by the street's traffic: the most a vehicle of the
-+ * The player's cars with physics (ADR-0097) and Tessen's on a call seen by the street's traffic: the most a vehicle of the
-  * traffic at `pose`, `half` its half length and width, may drive to stop `gap0` short of the nearest
-  * of them in its way, within `reach` (m/s; Infinity with none). As the vehicle ahead going its way
-  * (the safe speed of the car-following model, Gipps 1981: its reaction's way and both braking ways), with the car's
-- * footprint turned to the lane.
-+ * footprint turned to the lane. One of Tessen's is read along the lane's bend too (`way`, G-2136): straight ahead of a
-+ * vehicle in Grafa's bend one parked round it was beside the way till 6 m short of it.
-  */
--export const roomBeforePlayerCars = (ctx: SimContext, y: number, pose: Pose, half: Half, reach: number, brake: number, gap0: number, margin: number, reaction = CIVIL_REACTION): number => {
-+export const roomBeforePlayerCars = (ctx: SimContext, y: number, pose: Pose, half: Half, reach: number, brake: number, gap0: number, margin: number, reaction = CIVIL_REACTION, way: { readonly points: () => readonly { readonly x: number; readonly z: number }[]; readonly step: number } | null = null): number => {
-   let allowed = Infinity;
-   for (const c of ctx.world.with("car")) {
-     if (Math.abs(c.position.y - y) > 2) continue;
--    const dx = c.position.x - pose.x;
--    const dz = c.position.z - pose.z;
--    const fwd = dx * pose.tx + dz * pose.tz;
--    if (fwd <= 0 || fwd > reach + 6) continue;
--    const { ext, side } = extentOn(c.yaw, bodySpec(c.car.model).half, pose);
--    if (Math.abs(dx * pose.tz - dz * pose.tx) > half.w + side + margin) continue;
--    const gap = fwd - half.l - ext;
--    // Behind it as behind the vehicle ahead, at its speed along the lane (art. 19 ust. 2 pkt 3 PoRD; ADR-0133 point 3).
--    allowed = Math.min(allowed, safeSpeed(gap, Math.max(0, c.car.vel.x * pose.tx + c.car.vel.z * pose.tz), gap0, brake, reaction));
-+    const h = bodySpec(c.car.model).half;
-+    const hold = ({ fwd, at }: Seen): void => {
-+      if (fwd <= 0 || fwd > reach + 6) return;
-+      const { ext, side } = extentOn(c.yaw, h, at);
-+      if (Math.abs((c.position.x - at.x) * at.tz - (c.position.z - at.z) * at.tx) > half.w + side + margin) return;
-+      // Behind it as behind the vehicle ahead, at its speed along the lane (art. 19 ust. 2 pkt 3 PoRD; ADR-0133 point 3).
-+      allowed = Math.min(allowed, safeSpeed(fwd - half.l - ext, Math.max(0, c.car.vel.x * at.tx + c.car.vel.z * at.tz), gap0, brake, reaction));
-+    };
-+    const [dx, dz] = [c.position.x - pose.x, c.position.z - pose.z];
-+    hold({ fwd: dx * pose.tx + dz * pose.tz, at: pose });
-+    if (!way || !c.police || Math.hypot(dx, dz) > reach + 6) continue;
-+    const bend = onBend(c.position.x, c.position.z, pose, way.points(), way.step);
-+    if (bend) hold(bend);
-   }
-   return allowed;
- };
-diff --git a/packages/sim/src/systems/traffic-siren.ts b/packages/sim/src/systems/traffic-siren.ts
-index 9f366969e..2807ae615 100644
---- a/packages/sim/src/systems/traffic-siren.ts
-+++ b/packages/sim/src/systems/traffic-siren.ts
-@@ -46,6 +46,11 @@ const SIREN_LOOK = 40;
- const LOOK_STEP = 2;
- const CROSS_LOOK = 25;
- const CROSS_NEAR = 70;
-+/**
-+ * A car on a call that has stood on its way this long (s) crosses nobody's way: the traffic goes on over the crossing (G-2143).
-+ * Else one that stopped for it with its nose on the car's way, or held those the car waits behind, stood with it for good.
-+ */
-+const STOOD = 3;
- /** Margin a vehicle stopping for the car keeps beside its body (m), the gap it stops short with, and its braking (m/s²): the traffic's (rules of the game, `traffic-yield.ts`). */
- const CROSS_MARGIN = 0.5;
- const STOP_GAP = 1.2;
-@@ -118,6 +123,7 @@ const sirenWay = (u: PoliceUnit, back: number): Way => {
- const crossingAhead = (cars: readonly SirenCar[], lane: TrafficRoute, s: number, at: Pose, half: Half): number => {
-   let most = Infinity;
-   for (const { u, car, half: own } of cars) {
-+    if (u.stuck > STOOD) continue;
-     if (Math.abs(car.position.x - at.x) > CROSS_NEAR || Math.abs(car.position.z - at.z) > CROSS_NEAR) continue;
-     const reach = own.x + half.w + CROSS_MARGIN;
-     const { way, box } = sirenWay(u, own.z);
-diff --git a/packages/sim/src/systems/traffic-yield.ts b/packages/sim/src/systems/traffic-yield.ts
-index 60ae6199e..9664af311 100644
---- a/packages/sim/src/systems/traffic-yield.ts
-+++ b/packages/sim/src/systems/traffic-yield.ts
-@@ -315,7 +315,7 @@ export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<Enti
-     // Behind it as far as it would take to stop should it brake (art. 19 ust. 2 pkt 3 PoRD, Gipps; ADR-0133 point 3).
-     hold(out, safeSpeed(fwd - st.half.l - o.vehicle.half.l, Math.max(0, o.vehicle.v * along), FOLLOW_GAP, BRAKE, t));
-   }
--  // The player's cars with physics, left standing or driven: as the vehicle ahead.
--  hold(out, roomBeforePlayerCars(ctx, self.position.y, pose, st.half, far, BRAKE, FOLLOW_GAP, SIDE_MARGIN, t));
-+  // The cars with physics, the player's left standing or driven and Tessen's on a call: as the vehicle ahead.
-+  hold(out, roomBeforePlayerCars(ctx, self.position.y, pose, st.half, far, BRAKE, FOLLOW_GAP, SIDE_MARGIN, t, { points: mine, step: WAY_STEP }));
-   return out;
- };
-diff --git a/packages/sim/src/world/police-driver.ts b/packages/sim/src/world/police-driver.ts
-index 58d2e5e4e..80866dd21 100644
---- a/packages/sim/src/world/police-driver.ts
-+++ b/packages/sim/src/world/police-driver.ts
-@@ -195,7 +195,7 @@ export const progressOn = (path: LanePath, x: number, z: number, from: number, b
- };
- 
- /** On a call it takes a turn at this share of the turn rate its stick has (`TURN`): the rest straightens it out of the turn. */
--const TURN_SHARE = 0.9;
-+const TURN_SHARE = 0.7;
- /** The fastest it turns along an arc of `curve` (1/m) at `TURN_SHARE` of its turn rate, which grows with its speed; Infinity on one wide enough. */
- const turnSpeed = (curve: number): number => {
-   const [still, grows] = [TURN_SHARE * TURN.rate * TURN.still, (TURN_SHARE * TURN.rate * (1 - TURN.still)) / TURN.fullAt];
-@@ -260,29 +260,41 @@ export const gapAhead = (car: CarState, path: LanePath, along: number, obstacles
- /** The look-ahead of the pursuit at `speed` (m/s). */
- export const lookAhead = (speed: number): number => Math.min(LOOK.most, LOOK.least + LOOK.per * speed);
- 
--/** On a call its look-ahead cuts the lane's corners by this much at most (m): a unit is 1.12 m wide to each side, the lane beside may run 2.6 m off (G-1803). */
-+/** On a call its look-ahead takes it off its way by this much at most (m): a unit is 1.12 m wide to each side, the lane beside may run 2.6 m off (G-1803). */
- const CUT = 0.5;
--/** The look-ahead is shortened to that in steps of this much, never under `PASS_LOOK` (m). */
-+/** The look-ahead is shortened to that in steps of this much (m). */
- const LOOK_BACK = 0.5;
-+/** Turned further than this off its way (rad) it is not out of the corner yet. */
-+const STRAIGHT = 0.05;
-+
-+/** How far its car is turned off the way's heading `at` (rad). */
-+const turnedOff = (car: CarState, at: { readonly tx: number; readonly tz: number }): number => {
-+  const yaw = attitude(car.q).yaw;
-+  return Math.abs(Math.atan2(Math.sin(yaw) * at.tz - Math.cos(yaw) * at.tx, Math.sin(yaw) * at.tx + Math.cos(yaw) * at.tz));
-+};
+-/** Behind its tail it comes on the board clear of the traffic by this much (m), now and as both drive on for these seconds. */
+-const TAIL_ROOM = 1;
+-const TAIL_TIMES = [0, 0.5, 1] as const;
++/** From its tail on it comes on the board clear of the traffic, by the room it keeps beside its way, now and as both drive on for these seconds. */
++const COMING_UP = [0, 0.5, 1] as const;
  
  /**
-- * The look-ahead on its way, `most` at most (m), whose straight line leaves the way by `CUT` at most (G-1803): the full
-- * one round a corner drew it into the queue standing in the lane beside, and into the wall inside the corner.
-+ * The look-ahead on its way whose straight line leaves the way by `CUT` at most (G-1803), at the least `PASS_LOOK` and what it
-+ * grows with the speed by past `PASS_SPEED`: the full one round a corner drew it into the queue standing in the lane beside, and
-+ * into the wall inside the corner. The least one till it is straight out of the corner; then the full one, back to its lane's line gently.
-  */
--export const lookOn = (path: LanePath, along: number, most: number): number => {
-+export const lookOn = (car: CarState, path: LanePath, along: number): number => {
-+  const speed = Math.abs(forwardSpeed(car));
-+  const least = PASS_LOOK + LOOK.per * Math.max(0, speed - PASS_SPEED);
-   const from = poseOn(path, along);
--  for (let look = most; look > PASS_LOOK; look -= LOOK_BACK) {
-+  if (turnedOff(car, from) > STRAIGHT) return least;
-+  for (let look = lookAhead(speed); look > least; look -= LOOK_BACK) {
-     const to = poseOn(path, along + look);
-     const [dx, dz] = [to.x - from.x, to.z - from.z];
-     const len = Math.max(1e-9, Math.hypot(dx, dz));
-     let off = 0;
--    for (let d = 1; d < look; d++) {
-+    for (let d = 1; d < look && off <= CUT; d++) {
-       const p = poseOn(path, along + d);
--      off = Math.max(off, Math.abs((p.x - from.x) * dz - (p.z - from.z) * dx) / len);
-+      off = Math.abs((p.x - from.x) * dz - (p.z - from.z) * dx) / len;
+  * The speed it comes on the board at (m/s), `speed` at most: what it can stop from behind the traffic on its way. Null
+@@ -69,8 +68,8 @@ const comesOnAt = (ctx: SimContext, u: PoliceUnit, speed: number): number | null
+   const at = Math.min(speed, Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
+   const half = bodySpec(car.model).half;
+   const here = poseOn(u.path, u.along);
+-  for (const t of TAIL_TIMES)
+-    for (let d = -half.z - TAIL_ROOM; d <= 0; d += 0.5) {
++  for (const t of COMING_UP)
++    for (let d = -half.z; d <= 0; d += 0.5) {
+       const p = { x: here.x + here.tx * (d + at * t), z: here.z + here.tz * (d + at * t) };
+       if (traffic.some((o) => meets(o, p, t, half.x + SIDE_ROOM))) return null;
      }
-     if (off <= CUT) return look;
+diff --git a/packages/sim/src/world/police-beside.ts b/packages/sim/src/world/police-beside.ts
+index 091fe6d1d..71d47d5cc 100644
+--- a/packages/sim/src/world/police-beside.ts
++++ b/packages/sim/src/world/police-beside.ts
+@@ -11,7 +11,7 @@ import { type CarState, forwardSpeed } from "./vehicle/state";
+  * stop: standing it does not steer.
+  */
+ 
+-/** Its car is back on its line this far on (m), its place off it running out evenly. */
++/** Its nose is back on its line this far on (m), its place off it running out evenly. */
+ const BACK_ON = 10;
+ /** Nearer than this beside its body (m) it would touch: less than `SIDE_ROOM`, which it keeps from what its way passes. */
+ const TOUCH = 0.15;
+@@ -22,14 +22,16 @@ const SOON = [0, 0.5, 1] as const;
+ export const besideSpeed = (car: CarState, path: LanePath, along: number, aside: number, obstacles: readonly Obstacle[]): number => {
+   const half = bodySpec(car.model).half;
+   const v = Math.max(0, forwardSpeed(car));
+-  const off = offIts(car, path, along).side - aside;
++  // Its nose's place off its line: turned out yet it is further off than its middle.
++  const { side, turned } = offIts(car, path, along);
++  const off = side + turned * half.z - aside;
+   const reach = half.z + LOOK_ON + (v * v) / (2 * BRAKE);
+   let gap = Infinity;
+   for (const o of obstacles) {
+     if (o.yaw === undefined || Math.abs(o.x - car.pos.x) > reach + o.l + 4 || Math.abs(o.z - car.pos.z) > reach + o.l + 4) continue;
+     // From its nose on: one beside its body already it drives out from.
+     for (let d = half.z; d <= Math.min(reach, half.z + BACK_ON) && d - half.z < gap; d += 0.5) {
+-      const p = offWay(path, along + d, aside + off * Math.max(0, 1 - d / BACK_ON));
++      const p = offWay(path, along + d, aside + off * (1 - (d - half.z) / BACK_ON));
+       if (SOON.some((t) => meets(o, p, t, half.x + TOUCH))) gap = d - half.z;
+     }
    }
--  return PASS_LOOK;
-+  return least;
- };
- 
- /** The wheel to `target` (pure pursuit, Coulter), within the turn the car has at its speed; also its angle off it (rad). */
-@@ -322,15 +334,18 @@ export const pursue = (car: CarState, path: LanePath, along: number, cruise: num
-   const v = forwardSpeed(car);
-   const speed = Math.abs(v);
-   // Going round a body it looks nearer, to be off its way within the room it stopped short of it.
--  const look = cruise <= PASS_SPEED ? PASS_LOOK : chord === BEND_STEP ? lookOn(path, along, lookAhead(speed)) : lookAhead(speed);
-+  const look = cruise <= PASS_SPEED ? PASS_LOOK : chord === BEND_STEP ? lookOn(car, path, along) : lookAhead(speed);
-   const to = offWay(path, along + look, aside);
-   const { steer, alpha } = steerAt(car, to);
-   let goal = Math.min(cruise, bendSpeed(path, along, speed, chord), Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
-   // Facing away from its way (a sharp turn from a standstill): round slowly.
-   if (Math.abs(alpha) > 1.2) goal = Math.min(goal, 3);
--  // Nor, on a call, faster than the arc it drives back onto its way (regulated pure pursuit, Macenski et al. 2023; G-2137): out of
--  // a corner, turned off its way yet, it read the straight ahead and drove off across the road into the wall there (87 kJ, 3 Maja).
--  const curve = (2 * Math.abs(Math.sin(alpha))) / Math.max(1, Math.hypot(to.x - car.pos.x, to.z - car.pos.z));
--  if (chord === BEND_STEP) goal = Math.min(goal, Math.sqrt(LATERAL / Math.max(1e-9, curve)), turnSpeed(curve));
-+  // Nor, on a call, faster than the arc it drives back onto its way and the one it straightens out on there (regulated pure pursuit,
-+  // Macenski et al. 2023; G-2137): out of a corner, turned off its way yet, it read the straight ahead and drove off across the road into the
-+  // wall there (87 kJ, 3 Maja), and back over its lane into the one on its right.
-+  if (chord === BEND_STEP) {
-+    const curve = Math.max(2 * Math.abs(Math.sin(alpha)), turnedOff(car, to)) / Math.max(1, Math.hypot(to.x - car.pos.x, to.z - car.pos.z));
-+    goal = Math.min(goal, Math.sqrt(LATERAL / Math.max(1e-9, curve)), turnSpeed(curve));
-+  }
-   return speedTo(v, goal, steer);
- };
-diff --git a/packages/sim/src/world/police-round.ts b/packages/sim/src/world/police-round.ts
-index 1ce302dce..4aac2867f 100644
---- a/packages/sim/src/world/police-round.ts
-+++ b/packages/sim/src/world/police-round.ts
-@@ -235,7 +235,7 @@ const roundCar = (car: CarState, path: LanePath, along: number, aside: number, b
- };
- 
- /** How far right of its way its car is (m), and how far right of it it is turned (its sine). */
--const offIts = (car: CarState, path: LanePath, along: number): { side: number; turned: number } => {
-+export const offIts = (car: CarState, path: LanePath, along: number): { side: number; turned: number } => {
-   const p = poseOn(path, along);
-   const yaw = attitude(car.q).yaw;
-   return { side: (car.pos.x - p.x) * p.tz - (car.pos.z - p.z) * p.tx, turned: Math.sin(yaw) * p.tz - Math.cos(yaw) * p.tx };

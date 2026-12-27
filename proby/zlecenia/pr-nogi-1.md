@@ -57,11 +57,13 @@ Film przed i po (przyjęty przez orkiestratora 27.12), obok siebie, 4x wolniej, 
 4. **Cios Seki w klatce zatrzymania** (0eda54747, eb004f7ac): opada do ciosu, głowa z 17,8-19,1 cm (poprzednia wersja tej gałęzi) do najwyżej 16,2 cm.
 5. **Ciężko ranny wchodzi za niską osłonę** (ab3843d67): stopa bez skoku.
 
-Puszczona gałka (77ff8c679, e4ce49444) i cios Seki z chodu w kucki (b880604f5) doszły po filmie i nie były oglądane. Nagłe zatrzymanie, bieg, sprint, ciosy, trafienia i śmierć porównane klatka po klatce z wersją z filmu (5 rodzajów trzymania, 3 postacie, jedna faza kroku): różnica 0,0 mm.
+Puszczona gałka (77ff8c679, e4ce49444) i cios Seki z chodu w kucki (b880604f5) doszły po filmie i nie były oglądane. Nagłe zatrzymanie, bieg, sprint, ciosy, trafienia i śmierć porównane klatka po klatce z wersją z filmu (5 rodzajów trzymania, 3 postacie, jedna faza kroku): różnica 0,0 mm, także po e4ce49444. Ta poprawka zmienia tylko zwalnianie: w ok. 7% przebiegów kostka idzie w jednej klatce do 7,7 cm inaczej, a głowa Seki przy zwalnianiu do chodu w 5 klatek ma 0,9 zamiast 2,1-2,3 cm na klatkę.
 
 ## Koszt
 
 12 par na przemian, 24 postaci, Node, maszyna współdzielona, pomiar po ostatnich poprawkach wobec main 13feca6fa. Pojedyncze pary mają duży rozrzut, więc podane są obie miary:
+
+Pomiar sprzed e4ce49444, niepowtórzony; ta poprawka usuwa jedno sprawdzenie i działa tylko przy zwalnianiu.
 
 | Scena | Mediana par | Iloraz median | Rozrzut par |
 | --- | --- | --- | --- |
@@ -74,9 +76,10 @@ Poprzedni pomiar tłumu: +13,4% (mediana par), +17,3% (iloraz median), rozrzut -
 ## Testy
 
 - Nowe: `gait-changes` (też puszczona gałka, 42 fazy), `blow-changes` (cały krok, 42 fazy), `stick-let-go-session` (puszczona gałka i prosty z chodu w kucki całą drogą gry), `stop-steps`, `stagger-again`, `cover-wounded`, `death-from-here`, `weapon-stance`, `stop-cast`. Najdłuższy w biegu bramek trwał 3,7 s przy limicie 20 s; `stick-let-go-session` (tam 10,6 s) jest po nim skrócony, osobno do 1,7 s na przypadek.
-- Mutacje `docs/mutacje/nogi-bez-przeskokow.json` z `--auto-progi`: 167 z 167 zgodnych z oczekiwaniem (65 wyników przeniesionych z poprzedniego przebiegu, bo ich pliki się nie zmieniły), w tym 12 nowych: puszczona gałka, cios w kucki i cztery warunki, które wcześniej nie miały testu. Cztery mają oczekiwanie „przechodzi”: `HEAD` w obie strony, `WAITS ×0,5` i zapas tablicy stawów `JOINTS ×3`. `WAITS` nie ma więc testu od dołu.
+- Mutacje `docs/mutacje/nogi-bez-przeskokow.json` z `--auto-progi`: 169 ze 169 zgodnych z oczekiwaniem (66 wyników przeniesionych z poprzedniego przebiegu, bo ich pliki się nie zmieniły), w tym 14 nowych: puszczona gałka, cios w kucki i cztery warunki, które wcześniej nie miały testu. Cztery mają oczekiwanie „przechodzi”: `HEAD` w obie strony, `WAITS ×0,5` i zapas tablicy stawów `JOINTS ×3`. `WAITS` nie ma więc testu od dołu.
 - `pnpm dowod` dla `stick-let-go-session`, `gait-changes` i `blow-changes`: z `cut-blow.ts` sprzed ostatniej rundy (8a5525abe) pada 22 z 130 testów, ze zmianą przechodzą wszystkie (skrócony potem `stick-let-go-session` sprawdzony tak samo: 4 z 5). Wcześniejszy dowód wobec main: `blow-changes`, `stagger-again` i `cover-wounded`, 46 z 78.
-- `pnpm gates`: zielone, 774 testy powiązane, złote hashe bez zmian. Pełne testy pakietów i e2e puszcza CI.
+- Usunięty warunek `tooFar(cut.w)` (e4ce49444): `gait-changes` pada z poprzednią wersją (864676142) w 2 z 41 testów, ze zmianą przechodzi.
+- `pnpm gates`: zielone, 776 testów powiązanych, złote hashe bez zmian. Pełne testy pakietów i e2e puszcza CI.
 
 ## Znane i poza zakresem
 
@@ -98,6 +101,10 @@ Poprzedni pomiar tłumu: +13,4% (mediana par), +17,3% (iloraz median), rozrzut -
   | nic | 30,2 / 10,9 | 37,5 / **35,0** (postawa 2) | 31,3 / 14,8 | 43,2 / 23,1 (postawa 2) |
 
   Ponad 19 cm sunie w 25 z 3528 startów (main 2422). Przy nagłym zatrzymaniu najwyżej 8,0 cm z bronią i pięściami, 11,5 bez broni. Test w `gait-changes` pilnuje ślizgu tylko u Seki z pałką i pięściami, w 4 fazach, do 20 cm, więc tych maksimów nie łapie.
+- Przy wolniejszym końcu gałki but Seki z pałką sunie dalej niż na main (main / teraz, pomiar kontroli): prędkość malejąca o połowę co klatkę 19,5 / 33,7 cm, koniec od 1,0 do 0,2 m/s 19,6 / 34,3. Main ma za to w tym miejscu skok kostki w jednej klatce.
+- Cios Seki w klatce puszczenia gałki, kostka (main / teraz, pomiar kontroli): prosty 32 / 18,2 cm, pałka 2 36 / 19,0.
+- Cios Seki z chodu w kucki, prawy nadgarstek na klatkę urósł (main / teraz, pomiar kontroli): pałka 1 34,8 / 42,1 cm, ostrze 1 56,7 / 64,4. Tabela nadgarstków wyżej nie obejmuje kucania.
+- Warunki `feet > 0.99` przy `throughTo` i `gait` w `strikes` nie mają testu (mutacje kontroli przeżyły). Usunięcie `cut.w = 1` zmienia ruch najwyżej o 0,6 cm, też bez testu.
 - Gałka przytrzymana poniżej 0,9 m/s liczy się jak postój: postać robi krok, jak przedtem przy nagłym zwolnieniu.
 - `clips/*` i `character-animation.ts` zmienia też próba tułowia (`tulow`). Pliki `arm-clear`, `arm-room`, `body-now`, `body-room` bez zmian.
 
