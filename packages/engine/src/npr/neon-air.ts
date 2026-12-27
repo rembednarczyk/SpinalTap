@@ -15,7 +15,7 @@ export const NEON_AIR_SAMPLER = "neonMist";
 
 export const NEON_AIR_LOOK = {
   /** Readings on the way on a computer and on a phone, how far they go (m) and how they thin out with it. */
-  steps: { full: 8, lite: 3 },
+  steps: { full: 8, lite: 4 },
   far: 96,
   thin: 1.6,
   /** The vision's share of the light that a metre of the mist throws to the eye (its density is in the grid's mean, `mistDensity`); the game's lamps are a quarter as strong as the vision's or less. */
