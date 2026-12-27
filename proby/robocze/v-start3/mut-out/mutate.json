@@ -1,0 +1,229 @@
+{
+ "spec": "../mut.json",
+ "ref": "HEAD",
+ "sha": "c1496bb2ff48ff4ba65c35e4d3f695e312a2d8a5",
+ "baseline": {
+  "files": 5,
+  "tests": 43,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "some->every w clothes",
+   "file": "packages/engine/src/renderer/character-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/start-clothes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-clothes.test.ts > the garments of a start's characters (G-2132) the game shows once the jacket on its way is on: a save loaded after it: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "e91a5eb15e2c0bd5"
+  },
+  {
+   "name": "lost->waits w kurtce",
+   "file": "packages/engine/src/renderer/garment-assets.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/start-clothes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-clothes.test.ts > the garments of a start's characters (G-2132) jacket-techwear lost and asked for again while another's model is on its way: the start waits for the other alone: AssertionError: expected [ false, 2, +0 ] to deeply equal [ true, 2, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "d196e6e9d653bdb0"
+  },
+  {
+   "name": "firstComing: kurtka kogokolwiek",
+   "file": "packages/engine/src/renderer/garment-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 43,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "f4bdc14511ff8aad"
+  },
+  {
+   "name": "czekanie po kompilacji sceny",
+   "file": "packages/engine/src/renderer/start-prep.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 43,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "80e6c5faaa081c19"
+  },
+  {
+   "name": "lost po dostarczeniu pliku",
+   "file": "packages/engine/src/file-retry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/file-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/file-retry.test.ts > the clock of the files that failed (G-1940) starts from the short wait after the file has come: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "b07bd57bd50e1438"
+  },
+  {
+   "name": "enter bez wkładania spóźnionych",
+   "file": "packages/engine/src/renderer/city-kit-loader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-pace-wiring.test.ts > the renderer's pace of the city's detail at a start (G-2132) holds the detail for the first try of a lost kit alone, and at the next start for the kit that came late to go in (G-2130): AssertionError: expected [ true, [] ] to deeply equal [ true, [ 'hold' ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "06965fee02b04ea7"
+  },
+  {
+   "name": "hold bez warunku awaitsFiles",
+   "file": "packages/engine/src/renderer/renderer-loading.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/start-city.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-city.test.ts > the start's city behind the loading screen (ADR-0115 B1) holds the detail for the props alone, not for the models still on their way, and not past the city kit's stage (G-2132): AssertionError: expected [ 'hold', 'play' ] to deeply equal [ 'hold', 'start' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "e7b3552994e4cf9b"
+  },
+  {
+   "name": "ubrania pytane po starcie plików",
+   "file": "packages/engine/src/renderer/renderer-loading.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 5,
+    "tests": 43,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/start-clothes.test.ts",
+    "packages/engine/test/start-prep.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/start-city.test.ts"
+   ],
+   "key": "e59e9ef5b2594169"
+  }
+ ],
+ "stopped": null
+}
