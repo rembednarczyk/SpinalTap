@@ -1,0 +1,92 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "fb660bc16892b6a4637f1c5345c3ad8bdb44fbc0",
+ "baseline": {
+  "files": 2,
+  "tests": 25,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2018: scena nie pyta o okno",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 25,
+    "failedFiles": [
+     "packages/app/test/encounter-panel-session.test.ts",
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/encounter-panel-session.test.ts > a street scene and an open panel (G-2018) phone: it waits under it and starts once it is gone: AssertionError: expected [ 'kanal_vending' ] to deeply equal []",
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for the game's panels (G-2018) does not start with one up; it starts on the first step without: AssertionError: expected [ 's7_poet' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/encounter-panel-session.test.ts"
+   ],
+   "key": "58f06641c6f50fd0"
+  },
+  {
+   "name": "G-2018: gra nie mówi o oknie",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/encounter-panel-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/encounter-panel-session.test.ts > a street scene and an open panel (G-2018) phone: it waits under it and starts once it is gone: AssertionError: expected [ 'kanal_vending' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/encounter-panel-session.test.ts"
+   ],
+   "key": "c8e69b8ed46bf98f"
+  },
+  {
+   "name": "G-2018: okno zostaje na zawsze",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/encounter-panel-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/encounter-panel-session.test.ts > a street scene and an open panel (G-2018) phone: it waits under it and starts once it is gone: AssertionError: expected [] to deeply equal [ 'kanal_vending' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/encounter-panel-session.test.ts"
+   ],
+   "key": "7f40eb86e2dd19f0"
+  }
+ ],
+ "stopped": null
+}

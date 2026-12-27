@@ -1,0 +1,155 @@
+diff --git a/packages/engine/src/renderer/cloth-under.ts b/packages/engine/src/renderer/cloth-under.ts
+index 01ca78c80..306b69ceb 100644
+--- a/packages/engine/src/renderer/cloth-under.ts
++++ b/packages/engine/src/renderer/cloth-under.ts
+@@ -166,25 +166,21 @@ export const hideSkinUnderTucked = (meshes: readonly AbstractMesh[]): void => {
+     if (partOf(m) !== "skin" || !m.skeleton || !geometry || done.has(geometry)) continue;
+     done.add(geometry);
+     const own = read(m);
+-    const [top, legs] = ["torso", "legs"].map((part) => new Top(meshes.filter((t) => partOf(t) === part && t.skeleton === m.skeleton).flatMap((t) => read(t) ?? [])));
+     if (!own) continue;
++    const [top, legs] = (["torso", "legs"] as const).map((part) => new Top(meshes.filter((t) => partOf(t) === part && t.skeleton === m.skeleton).flatMap((t) => read(t) ?? []))) as [Top, Top];
+     const [mx, mz] = middleOf(m.skeleton);
+-    const known = new Map<number, boolean>();
+     const covered = (v: number): boolean => {
+-      let is = known.get(v);
+-      if (is === undefined) {
+-        const [x, y, z] = [own.at[v * 3]!, own.at[v * 3 + 1]!, own.at[v * 3 + 2]!];
+-        const long = Math.hypot(x - mx, z - mz) || 1;
+-        const [dx, dz] = [(x - mx) / long, (z - mz) / long];
+-        is = [0, MOUTH].every((down) => legs!.over(x, y - down, z, dx, dz)) && !!top!.overOrHem(x, y, z, dx, dz, BELOW + MOUTH);
+-        known.set(v, is);
+-      }
+-      return is;
++      const [x, y, z] = [own.at[v * 3]!, own.at[v * 3 + 1]!, own.at[v * 3 + 2]!];
++      const long = Math.hypot(x - mx, z - mz) || 1;
++      const [dx, dz] = [(x - mx) / long, (z - mz) / long];
++      return [0, MOUTH].every((down) => legs.over(x, y - down, z, dx, dz)) && !!top.overOrHem(x, y, z, dx, dz, BELOW + MOUTH);
+     };
++    const known = new Map<number, boolean>();
+     const left: number[] = [];
+     for (let i = 0; i < own.triangles.length; i += 3) {
+       const t = [own.triangles[i]!, own.triangles[i + 1]!, own.triangles[i + 2]!];
+-      if (!t.every(covered)) left.push(...t);
++      for (const v of t) if (!known.has(v)) known.set(v, covered(v));
++      if (!t.every((v) => known.get(v))) left.push(...t);
+     }
+     if (left.length > 0 && left.length < own.triangles.length) (m as Mesh).setIndices(left, m.getTotalVertices());
+   }
+diff --git a/packages/engine/src/renderer/skin-under.ts b/packages/engine/src/renderer/skin-under.ts
+index 4353f365b..c45283bbe 100644
+--- a/packages/engine/src/renderer/skin-under.ts
++++ b/packages/engine/src/renderer/skin-under.ts
+@@ -33,8 +33,8 @@ interface Triangle {
+   readonly reach: number;
+ }
+ const [p, q, to] = [new Vector3(), new Vector3(), new Vector3()];
+-/** Whether the line from `from` along `way` meets the triangle over the skin or hardly under it. */
+-const covers = ({ a, ab, ac, reach }: Triangle, from: Vector3, way: Vector3): boolean => {
++/** Whether the line from `from` along `way` meets the triangle over the skin, at most `most` over it (m), or hardly under it. */
++const covers = ({ a, ab, ac, reach }: Triangle, from: Vector3, way: Vector3, most = Infinity): boolean => {
+   // Most are nowhere near the line.
+   const [x, y, z] = [a.x - from.x, a.y - from.y, a.z - from.z];
+   const along = x * way.x + y * way.y + z * way.z;
+@@ -48,7 +48,7 @@ const covers = ({ a, ab, ac, reach }: Triangle, from: Vector3, way: Vector3): bo
+   Vector3.CrossToRef(to, ab, q);
+   const v = Vector3.Dot(way, q) / det;
+   const t = Vector3.Dot(ac, q) / det;
+-  return v >= 0 && u + v <= 1 && t >= -UNDER;
++  return v >= 0 && u + v <= 1 && t >= -UNDER && t <= most;
+ };
+ 
+ const done = new WeakSet<object>();
+@@ -91,3 +91,55 @@ export const hideSkinUnder = (meshes: readonly AbstractMesh[]): void => {
+     if (left.length < ix.length) (m as Mesh).setIndices(left, m.getTotalVertices());
+   }
+ };
++
++/** Cloth nearer than this over the back's skin lies on it (m): of a wide hood the neck stays, one looks in there. */
++const LIES = 0.04;
++/** The skin of the back is drawn so far from where no cloth lies on it (m). */
++const EDGE = 0.035;
++/** Skin with so much of its weight on these is a limb's, not the back's: a skirt is lifted off the thighs, a sleeve is wide. */
++const LIMB = /_[LR]_((Upper|Lower)(Leg|Arm)|Foot|ToeBase|Hand)$/;
++const LIMBS = 0.2;
++/** The cloth is told in slices this high (m). */
++const SLICE = 0.02;
++
++const backDone = new WeakSet<object>();
++
++/** Leaves the skin of the back out of the file's own geometry where the top lies on it, once: bent and turned by a gait's clip it came out at the collarbone. */
++export const hideSkinOfBack = (meshes: readonly AbstractMesh[]): void => {
++  const partOf = (m: AbstractMesh) => toonSourceOf(m)?.source.part;
++  const cloth = new Map<number, Triangle[]>();
++  for (const m of meshes) {
++    const [pos, ix] = partOf(m) === "torso" && m.skeleton ? [m.getVerticesData(VertexBuffer.PositionKind), m.getIndices()] : [];
++    if (!pos || !ix) continue;
++    for (let i = 0; i < ix.length; i += 3) {
++      const [a, b, c] = [at(pos, ix[i]!), at(pos, ix[i + 1]!), at(pos, ix[i + 2]!)];
++      const [lo, hi] = [Math.min(a.y, b.y, c.y), Math.max(a.y, b.y, c.y)];
++      const t: Triangle = { a, ab: b.subtractInPlace(a), ac: c.subtractInPlace(a), reach: Math.max(b.lengthSquared(), c.lengthSquared()) };
++      // Every slice a line of `LIES` may start in to meet it.
++      for (let s = Math.floor((lo - LIES) / SLICE); s <= Math.floor((hi + LIES) / SLICE); s++) {
++        const slice = cloth.get(s);
++        if (slice) slice.push(t);
++        else cloth.set(s, [t]);
++      }
++    }
++  }
++  for (const m of meshes) {
++    const geometry = (m as Mesh).geometry;
++    if (!geometry || !m.skeleton || partOf(m) !== "skin" || backDone.has(geometry)) continue;
++    const [pos, out, bones, weights, ix] = [m.getVerticesData(VertexBuffer.PositionKind), m.getVerticesData(VertexBuffer.NormalKind), m.getVerticesData(VertexBuffer.MatricesIndicesKind), m.getVerticesData(VertexBuffer.MatricesWeightsKind), m.getIndices()];
++    if (!pos || !out || !bones || !weights || !ix) continue;
++    backDone.add(geometry);
++    const limb = m.skeleton.bones.map((b) => LIMB.test(b.name));
++    const [bare, under] = [[] as Vector3[], [] as (readonly [number, Vector3])[]];
++    for (const v of new Set(ix)) {
++      const [from, way] = [at(pos, v), at(out, v)];
++      const lies = cloth.get(Math.floor(from.y / SLICE))?.some((t) => covers(t, from, way, LIES));
++      if (!lies) bare.push(from);
++      else if ([0, 1, 2, 3].reduce((sum, k) => sum + (limb[bones[v * 4 + k]!] ? weights[v * 4 + k]! : 0), 0) < LIMBS) under.push([v, from]);
++    }
++    const hidden = new Set(under.flatMap(([v, p]) => (bare.some((b) => Vector3.DistanceSquared(b, p) < EDGE * EDGE) ? [] : [v])));
++    const left: number[] = [];
++    for (let i = 0; i < ix.length; i += 3) if (![0, 1, 2].every((k) => hidden.has(ix[i + k]!))) left.push(ix[i]!, ix[i + 1]!, ix[i + 2]!);
++    if (left.length > 0 && left.length < ix.length) (m as Mesh).setIndices(left, m.getTotalVertices());
++  }
++};
+diff --git a/packages/engine/src/renderer/upper-fit.ts b/packages/engine/src/renderer/upper-fit.ts
+index 378d5909c..50a70e898 100644
+--- a/packages/engine/src/renderer/upper-fit.ts
++++ b/packages/engine/src/renderer/upper-fit.ts
+@@ -11,7 +11,7 @@ import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
+ import { type HumanoidRetarget, armBoneOf, isHeadBone } from "./model-rig";
+ import { toonSourceOf } from "./model-library";
+ import type { ModelVariant } from "./model-variant";
+-import { hideSkinUnder } from "./skin-under";
++import { hideSkinOfBack, hideSkinUnder } from "./skin-under";
+ import { SkirtCloth } from "./skirt-cloth";
+ import { hideSkinUnderTucked, tuckUnderTop } from "./cloth-under";
+ import { DentRows, type Skin, clothSkeletons, foreThick, middleOf, readClothRoom, skinOf } from "./cloth-room";
+@@ -163,6 +163,7 @@ export const readFigure = (meshes: readonly AbstractMesh[]): BareFigure | null =
+   // Last: what is under a sleeve or a belt is not drawn, but it is there.
+   hideSkinUnderTucked(meshes);
+   hideSkinUnder(meshes);
++  hideSkinOfBack(meshes);
+   return read;
+ };
+ 
+diff --git a/packages/engine/test/character-inspect.test.ts b/packages/engine/test/character-inspect.test.ts
+index 10b5f2d30..2263f0788 100644
+--- a/packages/engine/test/character-inspect.test.ts
++++ b/packages/engine/test/character-inspect.test.ts
+@@ -104,9 +104,9 @@ describe("a dressed character's geometry", () => {
+     expect(y).toBeLessThan(face.hi[1]!);
+     expect(z).toBeGreaterThan(1.5);
+ 
+-    // Without the skin under the shoulders of his clothes, 628 triangles (`skin-under.ts`), the 128 of his trousers' belt under the top and the 330 of the skin under it (`cloth-under.ts`).
++    // Without the skin under the shoulders of his clothes, 628 triangles (`skin-under.ts`), the 128 of his trousers' belt under the top with the 330 of the skin under it (`cloth-under.ts`), and 701 of his back (`skin-under.ts`).
+     const facts = figureFacts(worn);
+-    expect(facts).toMatchObject({ masculine: true, springs: false, face: ["blink", "a", "i", "u", "e", "o"], meshes: 14, triangles: 14026 });
++    expect(facts).toMatchObject({ masculine: true, springs: false, face: ["blink", "a", "i", "u", "e", "o"], meshes: 14, triangles: 13325 });
+     views.despawn(1, false);
+   });
+ 

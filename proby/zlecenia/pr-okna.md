@@ -16,7 +16,7 @@ Sześć usterek okien, komunikatów i zapisu. Każda najpierw odtworzona testem,
 - G-2019: wpis mówi o ofercie kontraktu, a 15 s ma karta rozliczenia po kontrakcie. Innej karty z takim licznikiem nie ma.
 
 ## Testy
-`pnpm dowod` dla każdego wpisu: pada bez zmiany, przechodzi z nią. Mutacje `docs/mutacje/okna-i-zapis.json`: @MUT@. `pnpm gates`: @GATES@. Zrzuty 667 × 375 i 1280 × 720 tytułu, ładowania i ustawień obejrzane. Złote hashe i schemat zapisu bez zmian.
+`pnpm dowod` dla każdego wpisu: pada bez zmiany, przechodzi z nią. Mutacje `docs/mutacje/okna-i-zapis.json`: 30 z 30. `pnpm gates`: zielone. Zrzuty 667 × 375 i 1280 × 720 tytułu, ładowania i ustawień obejrzane. Złote hashe i schemat zapisu bez zmian.
 
 Test warstw HUD-u (`ui-scale-layers`) sprawdza teraz, że komunikat leży na skalowanej warstwie, a nie że leży w samym HUD-zie. `e2e/dialogue-fit` dostał kolumnę komunikatów w liście mierzonych części.
 
