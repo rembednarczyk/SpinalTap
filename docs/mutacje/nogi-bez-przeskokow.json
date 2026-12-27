@@ -1694,6 +1694,24 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts"
    ]
+  },
+  {
+   "nazwa": "zachwianie za wysoką osłoną bez przejścia",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "(low || !!rig.cover)",
+   "zamiana": "low",
+   "testy": [
+    "packages/engine/test/stagger-again.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zachwianie w klęku bez osłony bez przejścia",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "(low || !!rig.cover)",
+   "zamiana": "!!rig.cover",
+   "testy": [
+    "packages/engine/test/stagger-again.test.ts"
+   ]
   }
  ]
 }

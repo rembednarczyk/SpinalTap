@@ -39,9 +39,10 @@ describe("hit again in a stagger (G-2074, G-2075)", () => {
   it.each(["nothing", "pistol", "baton"] as const)("%s: nor does a hit weaker than the first, that ends sooner than it would have", (held) => {
     for (const [crouch, cover] of [[1, "low"], [1, null], [0, null], [0, "high"]] as const)
       for (const [first, second] of [[0.8, 0.3], [0.6, 0.45], [0.45, 0.2]] as const)
-        for (const again of [8, 14]) {
+        for (const again of [4, 8, 14]) {
           const f = figure("man", 0, held, 0.5, crouch);
           f.rig.cover = cover ? { amount: 1, lateral: 0, low: cover === "low" } : null;
+          for (let k = 0; k < 40; k++) f.frame(0, stepCover(f.rig, crouch, DT), {});
           const seen = went(f, 45, (k) => {
             if (k === 0 || k === again) hit(f, k === 0 ? first : second);
             f.frame(0, stepCover(f.rig, crouch, DT), {});
