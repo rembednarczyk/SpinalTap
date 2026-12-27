@@ -1,0 +1,209 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "198f10edd1c860aef2e40e5b80ca9e76115b03ff",
+ "baseline": {
+  "files": 9,
+  "tests": 141,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "bez flagi met_fixer",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 52,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > oslona gives her what the story has given her by then: past the fixer, no novice, a gun with three more magazines: AssertionError: expected [ false, 5, 'secondary' ] to deeply equal [ true, 5, 'secondary' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "7fb92328ed255ca8"
+  },
+  {
+   "name": "wąskie okno ucina boki",
+   "file": "packages/app/src/arena/arena-camera.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 52,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > a figure's size in the picture smaller in a window too narrow for the situation, by as much as the window is: AssertionError: expected 0.6157883832488646 to be close to 0.3078941916244323, received difference is 0.3078941916244323, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "f078c4c3a8f8de9d"
+  },
+  {
+   "name": "spóźnione wczytanie wygrywa",
+   "file": "packages/app/src/arena/arena-play.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/app/test/arena-play.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-play.test.ts > a situation played by hand does nothing while its files load, and only the last situation asked for counts: AssertionError: expected { situation: 'auto', hour: 21, …(6) } to match object { situation: 'auto', loading: true }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "key": "77a58c4f9c03fe86"
+  },
+  {
+   "name": "przycisk kamery stoi",
+   "file": "packages/app/src/arena/arena-panel.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/app/test/arena-play.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-play.test.ts > the panel plays, pauses, steps, starts anew and changes the speed and the camera, saying what is on: AssertionError: expected [ 'Z boku', 'bok' ] to deeply equal [ 'Z przodu', 'przod' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "key": "b3ffceaa4cf1fa48"
+  },
+  {
+   "name": "ostatni obraz za końcem kroku",
+   "file": "packages/app/src/arena/arena-play.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/app/test/arena-play.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-play.test.ts > a situation played by hand played again at its end starts anew, at the same hour: AssertionError: expected [ false, 3 ] to deeply equal [ false, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "key": "7781085cdf999324"
+  },
+  {
+   "name": "TOUCH ×0,5",
+   "file": "packages/app/src/arena/arena-panel.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 75,
+    "failedFiles": [
+     "packages/app/test/arena-play.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-play.test.ts > the panel has no part lower or narrower than a finger: AssertionError: expected [ 'situation', '22px', false ] to deeply equal [ 'situation', '44px', true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-play.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "tools/zdjecia/test/podglad.test.ts",
+    "packages/sim/test/own-world-cover.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "7ed4f982a80a1065",
+   "auto": {
+    "constant": "TOUCH",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "COVER_REACH ×0,5",
+   "file": "packages/sim/src/systems/ai/ganger-cover.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 106,
+    "failedFiles": [
+     "packages/sim/test/own-world-cover.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/own-world-cover.test.ts > a world of its own has a gunner go to a point within 15 m of him, not to one farther: AssertionError: expected [ undefined, undefined ] to deeply equal [ 'floor-1', undefined ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-play.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "tools/zdjecia/test/podglad.test.ts",
+    "packages/sim/test/own-world-cover.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "40bcb1fbba73348c",
+   "auto": {
+    "constant": "COVER_REACH",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}

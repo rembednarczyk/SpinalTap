@@ -1,0 +1,209 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "198f10edd1c860aef2e40e5b80ca9e76115b03ff",
+ "baseline": {
+  "files": 9,
+  "tests": 141,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "murek w poprzek",
+   "file": "packages/app/src/arena/place.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 52,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the fight from cover oslona: she rises, hits him and ducks, he hides, then rises and hits her; each hit in the step of a picture: AssertionError: expected [ 'hers' ] to deeply equal [ 'hers', 'his', 'his' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "db11b66a673d943e"
+  },
+  {
+   "name": "kamera idzie za nią mimo punktu",
+   "file": "packages/app/src/arena/arena-camera.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 52,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the arena's cameras on a spot of the arena stay there, whatever she does, and mind no wall before them: AssertionError: expected { x: 2, y: 0.95, z: 2 } to deeply equal { x: -1996, y: 0.95, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "70d2b05cd429209a"
+  },
+  {
+   "name": "tempo bez skutku",
+   "file": "packages/app/src/arena/arena-play.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/app/test/arena-play.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-play.test.ts > a situation played by hand at 0.5 of the speed the picture moves as much slower, evenly, and between the steps: AssertionError: expected 1 to be close to 0.5, received difference is 0.5, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "key": "6eb827275210b261"
+  },
+  {
+   "name": "panel nie pokazuje stanu",
+   "file": "packages/app/src/arena/arena-panel.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/app/test/arena-play.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-play.test.ts > the panel plays, pauses, steps, starts anew and changes the speed and the camera, saying what is on: AssertionError: expected '0,00 / 1,50 s' to be '0,03 / 1,50 s' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "key": "d7468aa14cc4d492"
+  },
+  {
+   "name": "kamera nie zna alfy obrazu",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 52,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > at a tenth of the speed, between the steps too stop, bok: her stands still in the picture, not shaken once a step: AssertionError: expected [ false, false ] to deeply equal [ true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "17efa43d9ad90c67"
+  },
+  {
+   "name": "AIM_Y ×3",
+   "file": "packages/app/src/arena/arena-camera.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 84,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the arena's cameras on a spot of the arena stay there, whatever she does, and mind no wall before them: AssertionError: expected { x: -1996, y: 2.85, z: -2004 } to deeply equal { x: -1996, y: 0.95, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-play.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "tools/zdjecia/test/podglad.test.ts",
+    "packages/sim/test/own-world-cover.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "85861c498bbec7db",
+   "auto": {
+    "constant": "AIM_Y",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "SPARE_MAGAZINES ×3",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 84,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > oslona gives her what the story has given her by then: past the fixer, no novice, a gun with three more magazines: AssertionError: expected 108 to be 36 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-play.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "tools/zdjecia/test/podglad.test.ts",
+    "packages/sim/test/own-world-cover.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "40ddce82c89efccd",
+   "auto": {
+    "constant": "SPARE_MAGAZINES",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

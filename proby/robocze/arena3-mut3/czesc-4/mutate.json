@@ -1,0 +1,209 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "198f10edd1c860aef2e40e5b80ca9e76115b03ff",
+ "baseline": {
+  "files": 9,
+  "tests": 141,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "murek za plecami",
+   "file": "packages/app/src/arena/place.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 52,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the fight from cover oslona: she rises, hits him and ducks, he hides, then rises and hits her; each hit in the step of a picture: AssertionError: expected [ 'hers', 'his', 'his', 'his' ] to deeply equal [ 'hers', 'his', 'his' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "b66f897f5ba9ea84"
+  },
+  {
+   "name": "kamera obraca się z nią",
+   "file": "packages/app/src/arena/arena-camera.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 52,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the arena's cameras on a spot of the arena stay there, whatever she does, and mind no wall before them: AssertionError: expected { Object (x, y, ...) } to deeply equal { x: -1996, y: 0.95, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "36f18dd7abc5fbcf"
+  },
+  {
+   "name": "skok po ukrytej karcie",
+   "file": "packages/app/src/arena/arena-play.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/app/test/arena-play.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-play.test.ts > a situation played by hand does not leap after a hidden tab: a frame counts for a tenth of a second at most: AssertionError: expected 100 to be 12 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "key": "1fef37b203ccfd25"
+  },
+  {
+   "name": "lista sytuacji bez skutku",
+   "file": "packages/app/src/arena/arena-panel.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/app/test/arena-play.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-play.test.ts > the panel has every situation and every hour, and opens the one chosen: AssertionError: expected [ 'stop 13', 'stop 0' ] to deeply equal [ 'stop 13', 'oslona-ranny 13', …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "key": "968abcbadae7f30c"
+  },
+  {
+   "name": "kamera auta idzie za nią i skacze przy drzwiach",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 52,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > everyone a view is for stands in it whole at every picture auto: AssertionError: expected { step: 30, view: 'bok', …(2) } to deeply equal { step: 30, view: 'bok', …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "ad227cda59da9530"
+  },
+  {
+   "name": "STEP_DEEP ×0,5",
+   "file": "packages/app/src/arena/arena-camera.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 84,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the arena's cameras look down a flight of steps ahead of her from high enough to see her ankles over every step drawn: AssertionError: expected 5.6 to be close to 4.1, received difference is 1.5, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-play.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "tools/zdjecia/test/podglad.test.ts",
+    "packages/sim/test/own-world-cover.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "b5ebea0eec479363",
+   "auto": {
+    "constant": "STEP_DEEP",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "AT_CHEST ×0,5",
+   "file": "packages/app/src/arena/situations.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 84,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > her shot from behind the wall goes to his chest: AssertionError: expected 1.414744435409656 to be less than 1.38"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-play.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "tools/zdjecia/test/podglad.test.ts",
+    "packages/sim/test/own-world-cover.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "0b63fb8fcd9e37e6",
+   "auto": {
+    "constant": "AT_CHEST",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}

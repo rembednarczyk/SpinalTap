@@ -1,0 +1,443 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "334e94e726743042bd46810e8e5066866538a305",
+ "baseline": {
+  "files": 9,
+  "tests": 284,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "MOST_OUT 0,2",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) hana walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.06468799580922052 to be less than 0.06"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts"
+   ],
+   "key": "f7f2748d52bb6516"
+  },
+  {
+   "name": "BAG_ROOM bez zapasu",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) hina: the bag hangs in the right hand beside the leg, standing and walking: AssertionError: expected 0.03966157704441335 to be greater than 0.04"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ],
+   "key": "039c1839d6d22d1a"
+  },
+  {
+   "name": "LEAD 3",
+   "file": "packages/engine/src/renderer/skirt-sides.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 99,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) ume walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.031553764089596925 to be less than 0.031"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ],
+   "key": "4a463407fb7b9f17"
+  },
+  {
+   "name": "ARMS_DOWN 6",
+   "file": "packages/engine/src/renderer/character-activities.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/engine/test/arm-flung.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-flung.test.ts > from the phone into a walk (G-2096) mei: the hand comes down by the body in one move: AssertionError: expected 0.07881573457379613 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/arm-flung.test.ts"
+   ],
+   "key": "4a05a7c1946a3b1a"
+  },
+  {
+   "name": "FIST 0",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) tetsu: the bag hangs in the right hand beside the leg, standing and walking: AssertionError: expected 0.030249530473236683 to be greater than 0.04"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ],
+   "key": "bcbdaa7abcd2a9b7"
+  },
+  {
+   "name": "ELBOW_OUT 1.8",
+   "file": "packages/engine/src/renderer/carried-load.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > the arms of a carrier (G-1399) mei: the fingers point ahead and a little down along the crate, the elbows down, not out: AssertionError: expected 0.5766509405863866 to be less than 0.53"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ],
+   "key": "80a4bdd526a9281a"
+  },
+  {
+   "name": "OF_HAND 12",
+   "file": "packages/engine/src/renderer/hand-spots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 84,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts",
+     "packages/engine/test/arm-flung.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) seki walking: both hands out of the clothes, 3 cm off them on average and never far: TypeError: Cannot read properties of null (reading 'outside')",
+     "packages/engine/test/arm-flung.test.ts > arms flung out seki staggered by a heavy blow: they fly out of the body, not into it (G-2092): TypeError: Cannot read properties of null (reading 'outside')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-load.test.ts"
+   ],
+   "key": "e2bf861b044c5471"
+  },
+  {
+   "name": "BACK 40",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 102,
+    "failedFiles": [
+     "packages/engine/test/arm-flung.test.ts",
+     "packages/engine/test/arm-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-flung.test.ts > from the phone into a walk (G-2096) mei: the hand comes down by the body in one move: AssertionError: expected 0.041990438996338815 to be less than 0.04",
+     "packages/engine/test/arm-poses.test.ts > turning on the spot (G-2097) hana: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive4, frame 16: expected 0.020175237088337256 to be less than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-load.test.ts"
+   ],
+   "key": "c18f992c6411cbe1"
+  },
+  {
+   "name": "LIFTED 0,9",
+   "file": "packages/engine/src/renderer/body-now.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 76,
+    "failedFiles": [
+     "packages/engine/test/arm-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-poses.test.ts > crouched, walking (G-2097) ume: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive0, frame 15: expected 0.00701467052729437 to be less than 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts"
+   ],
+   "key": "69142b743b6e409e"
+  },
+  {
+   "name": "BAND 0.01",
+   "file": "packages/engine/src/renderer/arm-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 119,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) ume walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.06065897680850398 to be less than 0.06"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-room.test.ts",
+    "packages/engine/test/arm-close.test.ts"
+   ],
+   "key": "70b35270f1e6409a"
+  },
+  {
+   "name": "HUNG 1,3",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 102,
+    "failedFiles": [
+     "packages/engine/test/arm-flung.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-flung.test.ts > arms flung out seki staggered by a heavy blow: they fly out of the body, not into it (G-2092): AssertionError: expected 0.042245709518970116 to be greater than 0.06"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-poses.test.ts"
+   ],
+   "key": "98f94583473c0ed5"
+  },
+  {
+   "name": "LIFT.most 0,1",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 41,
+    "failedFiles": [
+     "packages/engine/test/arm-rest.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-rest.test.ts > hurt, standing, the whole of its clip kaito, id 1: no hand in the body, no wrist jumps: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive6, frame 44: expected 0.03679994195870244 to be less than 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/arm-rest.test.ts"
+   ],
+   "key": "cd11e17fc24f591a"
+  },
+  {
+   "name": "LAP 0,3",
+   "file": "packages/engine/src/renderer/hands-on-thighs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 41,
+    "failedFiles": [
+     "packages/engine/test/arm-rest.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-rest.test.ts > hurt, standing, the whole of its clip hana: hurt, sitting down, the hand stays on the skirt: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive4, frame 12: expected 0.04285727471239307 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 40,
+   "tests": [
+    "packages/engine/test/arm-rest.test.ts"
+   ],
+   "key": "6b075a69d038e0cf"
+  },
+  {
+   "name": "ASIDE 0,08",
+   "file": "packages/engine/src/renderer/hands-on-thighs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 41,
+    "failedFiles": [
+     "packages/engine/test/arm-rest.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-rest.test.ts > hurt, standing, the whole of its clip kaito, id 1: no hand in the body, no wrist jumps: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive6, frame 112: expected 0.013971840276733209 to be less than 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/arm-rest.test.ts"
+   ],
+   "key": "d19010601b25184c"
+  },
+  {
+   "name": "z uda schodzą jak od ucha",
+   "file": "packages/engine/src/renderer/character-activities.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 41,
+    "failedFiles": [
+     "packages/engine/test/arm-rest.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-rest.test.ts > seated seki getting up: the hands come along: AssertionError: expected 0.13741125210998356 to be less than 0.115"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 46,
+   "tests": [
+    "packages/engine/test/arm-rest.test.ts"
+   ],
+   "key": "0ce90d46c0e67453"
+  },
+  {
+   "name": "śmierć, lewa do ciała",
+   "file": "packages/engine/src/renderer/character-animation.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/engine/test/arm-signs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-signs.test.ts > the way of the arms both arms fall out from the body in death: AssertionError: expected -0.9 to be greater than 0.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/arm-signs.test.ts"
+   ],
+   "key": "384bf9cc27fce492"
+  },
+  {
+   "name": "ranny biegnie: zapas jak u biegnącego",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 51,
+    "failedFiles": [
+     "packages/engine/test/arm-limp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-limp.test.ts > limping at a jog seki, pace 2, 2.97 m/s, hurt 0.5: both arms hang and swing, neither further back than unhurt: AssertionError: expected 0.0429914087279471 to be greater than 0.0435"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/arm-limp.test.ts"
+   ],
+   "key": "490bdce511935e3d"
+  }
+ ],
+ "stopped": null
+}

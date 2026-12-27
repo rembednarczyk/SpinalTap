@@ -4,6 +4,7 @@ Nocą szyldy, witryny, latarnie, rurki, pręty i lampiony świecą na ściany ka
 - **Własny kolor domu:** każda kamienica jest nocą w jednym ciemnym kolorze według swojego tynku: granat, fiolet, bordo, jagoda albo śliwka. Wcześniej gasła do szarości i czerni.
 - **Światło szyldów i witryn** dochodzi po ścianie do trzeciego piętra i słabnie ku górze. Przy samym szyldzie ściana jest do 1,5 raza jaśniejsza i przechodzi w jego barwę.
 - **Opaski okien i gzymsy** są 1,4–1,45 raza jaśniejsze od ściany. Okna pięter nad wejściami do wnętrz są całe; wcześniej wejście ucinało je w połowie.
+- **Zabytki** ze światłem z mroku (P1b) zachowują własną barwę i jasność; światło szyldu może do nich dojść, najwyżej o 0,25 jasności ekranu. Na Placu Łokietka mur Bramy Krakowskiej ma medianę 0,183 (z samym mrokiem 0,182), a dom obok 0,106 (z samym mrokiem 0,091).
 - **Niebo** jest śliwkowe zamiast prawie czarnego, z wysokości dachów mocniej. Tę zmianę ma też sam `mrok`.
 - Poświata latarni jest słabsza (przebarwiała mur na brązowo), a lampiony z daleka jaśniejsze (0,92 zamiast 0,75, tylko z `elewacje`).
 
@@ -22,7 +23,7 @@ Kadry są z przyjętego obrazu (`ab62f4cbe`), „przed” to farba bez tej zmian
 | klinika, 3. piętro | 0,158 / 0,39 | 0,066 / 0,30 | 0,141 / 0,41 | 0,141 / 0,39 |
 | sąsiad kliniki | 0,275 / 0,44 | 0,178 / 0,42 | 0,243 / 0,44 | 0,221 / 0,52 |
 | deptak, lewa pierzeja | 0,080 / 0,52 | 0,068 / 0,35 | 0,107 / 0,50 | 0,107 / 0,51 |
-| deptak, kościół | 0,142 / 0,50 | 0,059 / 0,37 | 0,093 / 0,44 | 0,095 / 0,46 |
+| deptak, kościół (po: zależnie od chwili zdjęcia do 0,115) | 0,142 / 0,50 | 0,059 / 0,37 | 0,093 / 0,44 | 0,095 / 0,46 |
 | deptak, prawa pierzeja | 0,091 / 0,50 | 0,058 / 0,42 | 0,117 / 0,56 | 0,114 / 0,60 |
 | niebo nad deptakiem | 0,043 | 0,028 | 0,062 | 0,062 |
 | niebo nad dachami | 0,112 | 0,020 | 0,073 | 0,074 |
@@ -42,6 +43,8 @@ Pary z maszyn GitHuba, 640 × 360, bez karty graficznej, `?look=full` przed (mai
 - **Odczyty tekstur:** jeden więcej na piksel elewacji, na każdej jakości. Bez nowego przebiegu i drugiego rysowania miasta.
 - **Pamięć:** 10,5 MB na komputerze i 1,3 MB na `low`, raz w pamięci i raz na karcie.
 - **Procesor** (Node na tej maszynie, miasto przy klinice): całe okno liczy się 0,9–1,2 s na `high` i 0,25 s na `low`, rozłożone na 270–360 i ok. 75 klatek. Przejście 16 m to 27–73 ms (`low` 8–18 ms). Limit 3 ms na klatkę bywa przekroczony: zwykle do 5 ms, najdłuższa klatka 10 ms. Gdy nie ma co liczyć, 0,01–0,02 ms.
+- **Skutek dla gracza:** po starcie i po skoku o ponad 48 m ściany są bez światła neonów, aż policzy się całe okno, na `high` ok. 5–6 s przy 60 kl./s. Gdy ulica podniesie się albo opadnie o 8 m, skrajne 8 m wysokości siatki przez ten czas ma stare światło; w grze tego nie oglądano.
+- Pomiary są sprzed poprawki zabytków. Ona dodaje kilka działań na piksel ściany, bez odczytu tekstury, i nie była mierzona osobno.
 - **Telefon nie był mierzony.** Gdy nie wyrobi, najpierw ujmuje się całe `neony` z `full` na `low`: rzadsza siatka oszczędza pamięć i procesor, a nie piksele.
 
 ## Czego obraz nie spełnia
@@ -50,10 +53,12 @@ Pary z maszyn GitHuba, 640 × 360, bez karty graficznej, `?look=full` przed (mai
 
 ## Testy
 - Progi z obu stron: `neon-look.test.ts` (kolor, stopnie światła, jasność, stiuk), `neon-field.test.ts` (siatka i zasłanianie), `neon-sources.test.ts` (siła i zasięg źródeł), `neon-wiring.test.ts` (podłączenie do miasta, szyldów gry, latarni i telefonu), do tego niebo w `dusk-look.test.ts`.
-- Mutacje na maszynach GitHuba: `docs/mutacje/adr0143-p1d2a.json`, 335 z 335 zgodnych. 333 mają paść i padają. Dwie zmieniają znak „tu nie ma dachu” i mają przechodzić, bo nic od nich nie zależy.
+- Mutacje na maszynach GitHuba: `docs/mutacje/adr0143-p1d2a.json`, 351 mutacji. Pierwsze 335 zgodnych przed poprawką zabytków (333 padają, dwie zmieniają znak „tu nie ma dachu” i mają przechodzić, bo nic od nich nie zależy). Po niej puszczone tylko 16 nowych i 3 dotknięte: 19 z 19 zgodnych.
+- **Bez testu** zostają drobne podłączenia znalezione przez weryfikatora: wysokość oka w niebie nad dachami, zmiana wysokości okna siatki w trakcie liczenia, dwa domy nad tym samym metrem, źródło, któremu zmienia się tylko x albo zasięg.
 - `pnpm dowod`: testy nieba, lampionów i `?look=` padają z plikami z main, przechodzą ze zmianą.
 - `pnpm gates` zielone, hash symulacji bez zmian.
 - **Bez parametru:** tekst shadera ścian i ziemi jest ten sam co w main w 512 z 512 zestawów opcji, a nieba bez mroku też. Zdjęcia nie są powtarzalne co do piksela, bo szyldy, kurtyny neonów, kałuże i drony się ruszają. W sześciu kadrach para main i ta gałąź różni się na 2–12% pikseli, para main i main na 2–11%. Na ścianach obejrzanych kadrów różnic powyżej 8 z 255 nie ma.
-- **Po domknięciu** obraz `?look=full` jest ten sam co przyjęty: sześć kadrów, różnice powyżej 8 z 255 tylko na rzeczach w ruchu.
+- **Zabytki:** test piksela ze znakiem zabytku, mrokiem i neonami; kadry Bramy Krakowskiej z trzech stron, także z farbą.
+- **Po domknięciu** obraz `?look=full` jest ten sam co przyjęty: sześć kadrów, różnice powyżej 8 z 255 tylko na rzeczach w ruchu; po poprawce zabytków powtórzone na trzech (klinika, deptak, dachy). Zmieniają się tylko mury zabytków.
 
 Przy testach znalazł się jeden błąd, poprawiony tutaj: szyld albo lampa pod ulicą świeciły na ściany nad nią, gdy teren doczytał się po nich. Żaden z 30 szyldów i lamp gry na mapie Lublina nie leży dziś pod ulicą, więc obrazu to nie zmienia. Podziemi (W-3, Trasa Podziemna) nie sprawdzałem.

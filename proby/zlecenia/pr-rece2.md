@@ -6,7 +6,7 @@ Ręka, która niczego celowo nie dotyka, wisi przy ciele i nie wchodzi w ciało 
 - **G-2104** (ręce za daleko od ciała): jeden kąt na cały krok musiał minąć najszersze miejsce. `arm-clear.ts` ustawia rękę w każdej klatce według odległości od ciała, które stoi teraz (`body-now.ts`). Przy ruszaniu i stawaniu ręka przechodzi sprzed biodra płynnie.
 - **G-2104, zwykły bieg 3,5 m/s** (podstawowe tempo Seki): nogi biegły z klipu już od 2 m/s, a ręce machały proste jak w chodzie. Mają teraz pozę truchtu (`jogArm`, `jogOf` w `arm-room.ts`): ramię w tył, łokieć zgięty 69 do 85 stopni, dłoń przy pasie. Przejście do niej i z niej trwa 0,3 s. Reguła działa od 2 do 5,5 m/s. Ręka z bronią zostaje przy broni.
 - **G-2104, ranny idzie**: ręka omijała udo chorej nogi z zapasem trzymanym przez cały krok. Teraz odsuwa się i wraca szybciej (`LIMPS`).
-- **G-2104, ranny szybszy niż chód** (Seki poniżej połowy zdrowia, 2,45 do 3,5 m/s): ramię biegnącego, trzymane w tyle, dodawało się do skłonu tułowia z klipu utykania i prawy łokieć sterczał w tył. Ranni mają przy tej prędkości własne ramię (`limpArm`, `pacedArm` w `arm-room.ts`): zwisa ze zgiętego tułowia i lekko się kołysze. Przejście idzie płynnie za tym, jak bardzo postać utyka. Lewa ręka jest z klipu utykania, jak w chodzie rannych. Przy długiej spódnicy (`BodyRoom.long`, w obsadzie tylko Hana) obie dłonie odchodzą dalej i wracają wolniej.
+- **G-2104, ranny szybszy niż chód** (Seki poniżej połowy zdrowia, 2,45 do 3,5 m/s): ramię biegnącego, trzymane w tyle, dodawało się do skłonu tułowia z klipu utykania i prawy łokieć sterczał w tył. Ranni mają przy tej prędkości własne ramię (`limpArm`, `pacedArm` w `arm-room.ts`): zwisa ze zgiętego tułowia i lekko się kołysze. Przejście idzie płynnie za tym, jak bardzo postać utyka. Lewa ręka jest z klipu utykania, jak w chodzie rannych. Przy długiej spódnicy (`BodyRoom.long`, z ośmiu mierzonych postaci tylko Hana) obie dłonie odchodzą dalej i wracają wolniej.
 - **G-2092, G-2093** (znak): ogłuszenie i skok skręcały ręce do ciała. Pozy podają „o ile od ciała”, a znak stawia jedna funkcja `outBy`. Przy wybiciu ręka wychodzi ze zwisu przez cztery klatki.
 - **G-2094** (daleki tłum): telefon, picie i zamiatanie miały ręce w tułowiu.
 - **G-2095** (sprint z przodu): dłoń z przodu wymachu idzie do osi, nie na zewnątrz.
@@ -51,8 +51,8 @@ Odstęp to średnia odległość dłoni od ciała i ubrania, w mm. „W ciele”
 | Kurosawa | 105 / 110 | 17 / 20 | 32 / 26 | 62 / 72 | 73 / 36 | 18 / 0 | 0 / 0 |
 
 - W biegu dłoń jest 0 mm w ciele, a skok nadgarstka to 17 do 30 mm na klatkę (main 29 do 80).
-- W chodzie ranni mają ręce szerzej niż na main tam, gdzie main ma dłoń w ubraniu. Wyjątek: prawa ręka Seki, 31 do 35 mm wobec 31 na main, gdzie dłoń nie była w ciele. Średni kąt ramienia widziany z przodu, lewa: Hana i Kurosawa 29 stopni (main 21), Hina i Mei 24 (21), Seki 23 (21). Klip przechyla tułów w bok od chorej nogi, a jej udo wypycha spódnicę.
-- Prawa ręka Seki na main, bieg: w tym pomiarze trzyma pistolet, więc b.d. Pomiar kontroli z pistoletem w kaburze: 80 mm. Wartość 31 mm dla rannej pochodzi z tego samego pomiaru kontroli.
+- W chodzie ranni mają ręce szerzej niż na main tam, gdzie main ma dłoń w ubraniu. Wyjątek: prawa ręka Seki, 35 mm wobec 31 na main (pomiar kontroli), gdzie dłoń nie była w ciele. Średni kąt ramienia widziany z przodu, lewa: Hana i Kurosawa 29 stopni (main 21), Hina i Mei 24 (21), Seki 23 (21). Klip przechyla tułów w bok od chorej nogi, a jej udo wypycha spódnicę.
+- Prawa ręka Seki na main, bieg: w tym pomiarze trzyma pistolet, więc b.d. Wartość 31 mm dla rannej pochodzi z pomiaru kontroli z pistoletem w kaburze.
 - Ranna Hana ma prawą dłoń do 17 mm w spódnicy przez jedną klatkę innego miejsca cyklu (main 54).
 - Zatrzymanie z biegu: nadgarstek do 97 mm w klatce u Kaito, Tetsu i Kurosawy, 51 do 66 u pozostałych. Przed tą zmianą 80 u Seki, 74 u Hany.
 
@@ -95,9 +95,9 @@ Prędkość i rana jak w grze: 2,45 m/s i rana 1; 2,65 i 0,8; 2,97 i 0,5; 3,5 i 
 | Kurosawa | 2,97 | 96 / 95 | 92 / 57 | 0 / 0 | 0 / 0 | 36 / 75 | 39 / 38 |
 | Kurosawa | 3,5 | 97 / 103 | 95 / 56 | 0 / 0 | 0 / 0 | 42 / 87 | 42 / 41 |
 
-- Ramię w tył, średnio, prawa ręka przy 2,45 / 2,65 / 2,97 / 3,5 m/s: Seki 18 / 22 / 26 / 27 stopni (zdrowa 21 / 34 / 45 / 41, przed tą rundą 40 / 52 / 61 / 61), Hana 23 / 27 / 36 / 31, Kaito 23 / 27 / 30 / 31, Ume 23 / 26 / 30 / 30. Lewa u tych czterech 14 do 20. Średnio żadna nie jest dalej w tyle niż u zdrowej tej samej postaci; w najdalszej klatce tylko u Ume przy 2,45 m/s, o jeden stopień.
+- Ramię w tył, średnio, prawa ręka przy 2,45 / 2,65 / 2,97 / 3,5 m/s: Seki 18 / 22 / 26 / 27 stopni (zdrowa 21 / 34 / 45 / 41, przed tą rundą 40 / 52 / 61 / 61), Hana 23 / 27 / 36 / 31, Kaito 23 / 27 / 30 / 31, Ume 21 / 26 / 30 / 30. Lewa u tych czterech 14 do 20. Średnio żadna nie jest dalej w tyle niż u zdrowej tej samej postaci; w najdalszej klatce tylko u Ume przy 2,45 m/s, o jeden stopień.
 - Skok prawego nadgarstka jest mniejszy niż na main u siedmiu postaci. U Ume przy 2,45 i 2,65 m/s jest o 1 do 2 mm większy; na main jej dłoń wchodzi tam do 14 mm w ubranie.
-- **Skok lewego nadgarstka jest większy niż na main**, o tyle, ile w tabeli. Na main lewa ręka się nie odsuwa: w spódnicy uda chorej nogi przechodzą przez dłoń (do 74 mm), a w spodniach ręka stoi dalej od ciała.
+- **Skok lewego nadgarstka jest większy niż na main** w 29 z 32 wierszy, najwięcej o 35 mm (Hana, 2,65 m/s). Na main lewa ręka się nie odsuwa: w spódnicy uda chorej nogi przechodzą przez dłoń (do 74 mm), a w spodniach ręka stoi dalej od ciała.
 - Hana ma ręce wyraźnie szerzej niż na main (68 do 84 mm wobec 9 do 61), bo na main dłoń jest do 74 mm w spódnicy. Jej długa spódnica wylatuje poza dłoń w jednej, dwóch klatkach.
 - Arkusz Seki przy 2,97 m/s, przód, bok i tył: main, przed poprawką i po (`ranna-bieg.png`).
 
@@ -145,7 +145,7 @@ Inne odstępstwa:
 - Ranny siada i wstaje: skok do 147 mm (main do 119), dłoń w ciele Hana 26 mm, reszta do 2 (main do 90), przedramię Hany 32 i Kurosawy 28 mm (main 68 i 55).
 - Ręce w zwykłym biegu zmieniły się (brief paczki zakładał trucht bez zmian, zakres rozszerzono 26.12). Chód 1,4 m/s, sprint 5,95 m/s, stanie, siad, torba, skrzynka, kucanie, krok w bok, papieros i telefon są takie same jak przed tą poprawką (8 postaci, ta sama sonda). Po G-2097 zmieniło się wstawanie i chwila, gdy ktoś zostaje ranny: dłoń Hany 0 zamiast 24 mm w ciele, przedramię Kurosawy 0 zamiast 23. Tułów w chodzie i biegu to osobny etap.
 - Hana staje z chodu ranna: prawa dłoń w spódnicy do 36 mm przez 1 do 3 klatek, zależnie od chwili (main do 80 mm przez 21 klatek).
-- Puszczenie sprintu (5,95 do 3,5 m/s): łokieć prostuje się na chwilę i zgina z powrotem przez ok. 7 klatek. Na main prostował się i tak zostawał.
+- Przejście ze sprintu w bieg: skok nadgarstka 461 mm u Seki i 524 u Tetsu (main 443 i 511). Stary błąd, do rejestru.
 - Siad Ume: jedna dłoń nad udem, druga niżej z boku, średnio 42 i 45 mm nad ubraniem.
 - Najdalsze miejsce kroku: cel 60 mm, Tetsu i Kaito mają 62 do 67, Kurosawa 68.
 - Ramię w staniu: cel ok. 10°. Lewe jest szersze (do 26° u Hany), bo odstawiona lewa noga klipu wypycha spódnicę albo bluzę.
@@ -175,11 +175,13 @@ Inne odstępstwa:
 `joint-pose.ts` przepisuje surowe wartości z `grab-pose.ts` i `knockout-pose.ts`.
 
 ## Testy
-Nowe: `arm-limp` (ranni przy 2,45 do 3,5 m/s: kąt ramienia w tył, zgięcie, odstęp i skok każdej ręki osobno u Seki, Hany, Kaito i Ume; 17 z 18 ówczesnych testów pada na kodzie sprzed poprawki z powodu kąta albo skoku), `arm-jog` (bieg 3,5 m/s, przejścia, broń i przeładowanie w biegu, chód i bieg rannych), `arm-close`, `arm-poses`, `arm-flung`, `arm-load`, `arm-body`, `arm-rest` (cały klip rannego dla trzech klipów, siad, wstawanie, szew palenia), `arm-signs` (znaki przy przeładowaniu, podparciu, ciosie i śmierci). Zgięte plecy Ume ze skrzynką mają własny test. Na kodzie sprzed tej rundy pada 32 z 75 ówczesnych testów `arm-rest` i `arm-poses`.
+Nowe: `arm-limp` (ranni przy 2,45 do 3,5 m/s: kąt ramienia w tył, zgięcie, odstęp i skok każdej ręki osobno u Seki, Hany, Kaito i Ume; na kodzie sprzed poprawki, a721d588d, pada 20 z 20), `arm-jog` (bieg 3,5 m/s, przejścia, broń i przeładowanie w biegu, chód i bieg rannych), `arm-close`, `arm-poses`, `arm-flung`, `arm-load`, `arm-body`, `arm-rest` (cały klip rannego dla trzech klipów, siad, wstawanie, szew palenia), `arm-signs` (znaki przy przeładowaniu, podparciu, ciosie i śmierci). Zgięte plecy Ume ze skrzynką mają własny test. Na kodzie sprzed tej rundy pada 32 z 75 ówczesnych testów `arm-rest` i `arm-poses`.
 
 Test wybicia w tej gałęzi zmieniony: wymagał otwarcia rąk w jednej klatce, a to był właśnie skok 21 do 35 cm. Teraz mierzy drogę przez cztery klatki, oba znaki i skok nadgarstka.
 
 Zmienione oczekiwania istniejących testów: `arm-lean` (prawa dłoń przy 7 m/s ponad 1° zamiast 2°, skutek G-2095), `activities` (dłuższe czekanie, bo ręce schodzą 1,6 s), `carry-activity` (torba w prawej pięści), `spring-bones-same` (mniej odczytów macierzy), `character-inspect` (siatka sprawdzana w skoku z tym samym progiem 0,98), `characters` (nazywał chodem 4,2 m/s i wymagał tam łokcia poniżej 0,7 rad; ten sam próg pilnuje teraz chodu 1,4 m/s, a przy 4,2 m/s łokieć ma być zgięty ponad 1,2 rad).
+
+Próg testu z tej gałęzi zmieniony w górę: w `arm-jog` średni odstęp rannej Hany w biegu z 70 na 93 mm. Bliżej jej długa spódnica co kilka kroków wchodzi w dłoń, do 21 mm przy 2,97 m/s. Tego testu nie ma na main.
 
 @@MUT@@
 
