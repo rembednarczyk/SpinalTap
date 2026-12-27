@@ -14,7 +14,9 @@ interface Inner {
   readonly skin: SheetSkin;
   readonly before: Float64Array;
   took: number;
+  soft: number;
   lie(much: number): void;
+  pullAcross(down: boolean): void;
   cling(other: SheetNet): void;
   layOver(low: SheetNet): void;
   liftOff(other: Float64Array, n: Float64Array, f: number, i: number, by: number, mine: boolean): void;
@@ -40,6 +42,8 @@ const FILM = 30;
 const MOODS: Readonly<Record<string, (f: CoatFigure) => void>> = {
   stand: (f) => f.run(1, undefined, FILM),
   run: (f) => f.run(1.3, (t) => running(f, t), FILM),
+  // The picture in which one pass out of the calf instead of three leaves the vent's hem 1.7 mm off.
+  "a runner's calf behind the flap": (f) => f.run(71 / 60, (t) => running(f, t)),
   "a quick turn": (f) => {
     f.run(1, undefined, FILM);
     f.run(0.4, (t) => f.turn(t * 2.5 * Math.PI), FILM);
@@ -61,6 +65,7 @@ const lies = (f: CoatFigure): number[] => ([0, 1] as const).flatMap((flap) => [0
 const PASSED: Readonly<Record<string, readonly number[]>> = {
   "stand": [-762, 10111, -1709, -866, 7474, -1686, -2233, 10163, 348, -2229, 7527, 374, 70, 10100, 1566, 6, 7469, 1632, 747, 10109, -1736, 856, 7471, -1733, 2159, 10151, 487, 2137, 7515, 546, -225, 10096, 1432, -449, 7474, 1459],
   "run": [-756, 10120, -1604, -888, 7509, -1239, -2247, 10255, 377, -2188, 7690, 839, -138, 10181, 1921, -1028, 8053, 3183, 914, 10132, -1782, 1955, 7733, -2112, 2181, 10187, 525, 1622, 7617, 533, -214, 10105, 1828, -99, 7674, 2791],
+  "a runner's calf behind the flap": [-816, 10119, -1635, -967, 7570, -965, -2258, 10291, 354, -2293, 7807, 1101, -104, 10106, 1685, -1654, 8785, 2909, 1178, 10278, -1935, 2286, 8010, -2576, 2216, 10220, 501, 1909, 7665, 48, -129, 10049, 1609, 461, 7676, 2296],
   "a quick turn": [-1149, 10298, -1447, -2358, 8222, -370, -2199, 10510, 547, -1526, 8367, 1434, -219, 10532, 2261, 980, 9018, 1366, 730, 10169, -1652, 194, 8264, -1751, 2333, 10431, 460, 2200, 8110, -681, 353, 10118, 1668, 1657, 7830, 1606],
   "after it": [-842, 10118, -1738, -1271, 7526, -1892, -2239, 10177, 374, -2150, 7547, 475, -6, 10107, 1732, -262, 7548, 2285, 775, 10114, -1725, 1657, 7663, -1655, 2160, 10175, 499, 2070, 7557, 808, -310, 10096, 1563, -400, 7525, 2099],
   "sitting down": [-1484, 6909, -1981, -2443, 4643, -2494, -2236, 6421, 325, -2198, 3933, -171, -30, 6256, 1661, 18, 5155, -76, 1484, 6894, -1975, 2463, 4618, -2490, 2150, 6379, 492, 2037, 3895, 17, -329, 6295, 1488, -424, 5159, -193],
@@ -273,6 +278,32 @@ describe("a coat's cloth", () => {
     expect(deep(0.74)).toBe(1.7);
     expect(deep(1.08)).toBeCloseTo(0.628, 3);
     expect(deep(1.09)).toBe(0.6);
+  });
+
+  it("is drawn with these folds: as deep as at rest when he stands, deeper and shallower in a turn", () => {
+    const f = coatFigure();
+    const depths = (): number[] => FLAPS.flatMap((s) => s.joints.flat()).map((n) => f.node(n).scaling.z / 2);
+    f.run(1);
+    f.run(0.4, (t) => f.turn(t * 2.5 * Math.PI));
+    expect(Math.max(...depths())).toBeGreaterThan(1.2);
+    expect(Math.min(...depths())).toBeLessThan(0.9);
+  });
+
+  it("folds twice as tight over the edge of a seat", () => {
+    /** The least share of its width between two chains to which cloth pushed together to a fifth is let go. */
+    const tight = (seated: number): number => {
+      const net = flapNet(0);
+      const all = inner(net);
+      for (let c = 0; c < CHAINS; c++) for (let r = HELD; r < ROWS; r++) for (const k of [0, 2]) net.points[(c * ROWS + r) * 3 + k]! *= 0.2;
+      all.legs.seated = seated;
+      all.soft = 0; // nothing but the tightest fold
+      for (let i = 0; i < 60; i++) all.pullAcross(i % 2 === 0);
+      const wide = (p: ArrayLike<number>, c: number): number => Vector3.Distance(vec(p, (c * ROWS + 4) * 3), vec(p, ((c + 1) * ROWS + 4) * 3));
+      const rest = FLAPS[0].rest.flat(2);
+      return Math.min(...[0, 1, 2, 3].map((c) => wide(net.points, c) / wide(rest, c)));
+    };
+    expect(tight(0)).toBeCloseTo(0.707, 2);
+    expect(tight(1)).toBeCloseTo(0.326, 2);
   });
 
   it("turns its light three fifths of the way back to where it looked on the hips", () => {

@@ -7,7 +7,7 @@ import { ToonMaterials } from "../src/npr/toon-material";
 import { ModelLibrary } from "../src/renderer/model-library";
 import { leanBones, leanLight } from "../src/renderer/sheet-crease";
 import { readSheets } from "../src/renderer/sheet-file";
-import { FLAPS } from "./coat-figure";
+import { FLAPS, coatFigure, crouch } from "./coat-figure";
 import { toonPixel } from "./toon-pixel";
 
 /** How the trial coat is drawn (ADR-0132 E3f): its light at the outline, its hull, the light in the crease at the belt, and what its file says of it. */
@@ -160,15 +160,18 @@ describe("the light in the crease at the belt", () => {
       bone.linkTransformNode(n);
       return bone;
     });
+    skeleton.needInitialSkinMatrix = true; // worked out for each mesh of a picture on its own
     const skinned = [0, 1].map(() => {
       const m = MeshBuilder.CreateBox("skinned", {}, scene);
       m.parent = root;
+      m.updatePoseMatrix(Matrix.Identity());
       m.skeleton = skeleton;
       return m;
     });
     leanBones(root, new Set([joint]));
     leanBones(root, new Set([joint])); // a coat's other flap asks for the same skeleton
     expect(skinned.length).toBe(2);
+    expect(skeleton.onBeforeComputeObservable.observers.length).toBe(1);
     leanLight(joint, 0, 1);
     leanLight(other, 0, 1);
     const seen = (i: number): number => {
@@ -180,5 +183,15 @@ describe("the light in the crease at the belt", () => {
       expect(seen(0)).toBeCloseTo(Math.tan(0.85), 5);
       expect(seen(1)).toBeCloseTo(0, 9);
     }
+  });
+
+  it("is that of the flap's own bones in a crouch", () => {
+    const f = coatFigure();
+    f.run(1, (t) => crouch(f, Math.min(1, t * 2)));
+    f.skeleton.prepare(true);
+    const m = f.skeleton.bones[0]!.getLocalMatrix().m;
+    const up = Math.hypot(m[4]!, m[5]!, m[6]!);
+    // The bone's way out of the cloth and its way down stood square before.
+    expect((m[4]! * m[8]! + m[5]! * m[9]! + m[6]! * m[10]!) / up).toBeLessThan(-0.5);
   });
 });

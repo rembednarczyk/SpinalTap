@@ -142,11 +142,11 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "SHOWN w górę",
+      "nazwa": "SHOWN w górę (dziewięć przejść daje ten sam obraz do 0,05 mm, tylko drożej)",
       "plik": "packages/engine/src/renderer/sheet-net.ts",
       "tekst": "const SHOWN = 3;",
       "zamiana": "const SHOWN = 9;",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "przechodzi"
     },
     {
       "nazwa": "DEEPEST w dół",

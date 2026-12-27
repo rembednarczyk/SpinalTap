@@ -1,5 +1,5 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
-import { Quaternion, Scene, TransformNode, Vector3 } from "../src/babylon";
+import { Bone, Matrix, MeshBuilder, Quaternion, Scene, Skeleton, TransformNode, Vector3 } from "../src/babylon";
 import { SheetChains } from "../src/renderer/sheet-chains";
 import type { SheetSpec } from "../src/renderer/sheet-file";
 import coat from "./coat-sheets.json";
@@ -26,6 +26,8 @@ export interface CoatFigure {
   /** Where joint `r` of chain `c` of the left (0) or the right flap (1) is drawn, in the figure's own frame: across to the left is -x, ahead is -z. */
   at(flap: 0 | 1, c: number, r: number): Vector3;
   node(name: string): TransformNode;
+  /** The joints' bones, in the order of the sheets, on which a mesh under the root hangs. */
+  readonly skeleton: Skeleton;
 }
 
 export const coatFigure = (flaps: readonly SheetSpec[] = FLAPS): CoatFigure => {
@@ -48,11 +50,17 @@ export const coatFigure = (flaps: readonly SheetSpec[] = FLAPS): CoatFigure => {
     for (const [name, bone] of s.copies) add(name, root, PLACES[bone]!);
     s.joints.forEach((chain, c) => chain.forEach((name, r) => add(name, root, s.rest[c]![r + 1]!)));
   }
+  const skeleton = new Skeleton("coat", "coat", scene);
+  for (const name of flaps.flatMap((s) => s.joints.flat())) new Bone(name, skeleton, null, Matrix.Identity()).linkTransformNode(made.get(name)!);
+  const cloth = MeshBuilder.CreateBox("cloth", {}, scene);
+  cloth.parent = root;
+  cloth.skeleton = skeleton;
   const sheets = SheetChains.allOf(root, flaps, "c-");
   const lift = (name: string, angle: number): void => void (made.get(name)!.rotationQuaternion = Quaternion.RotationAxis(Vector3.Right(), angle));
   return {
     root,
     sheets,
+    skeleton,
     turn,
     pose: (left, right, kneeL = 0, kneeR = 0, down = 0) => {
       lift("J_Bip_L_UpperLeg", left);
