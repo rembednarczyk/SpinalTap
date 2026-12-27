@@ -21,6 +21,15 @@ export const fetchFile = async (url: string): Promise<ArrayBuffer> => {
   throw comesBack(res.status) ? new Error(why) : new FileGone(why);
 };
 
+/** What `parse` makes of a file that came; a file it cannot read would come the same again (`FileGone`). */
+export const readable = <T>(parse: () => T): T => {
+  try {
+    return parse();
+  } catch (err: unknown) {
+    throw new FileGone(err instanceof Error ? err.message : String(err));
+  }
+};
+
 interface Failure {
   /** Seconds between the last failure and the next ask. */
   wait: number;
