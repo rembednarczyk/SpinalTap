@@ -38,10 +38,10 @@ const MANIFEST: CharacterModelManifest = {
 
 const tick = () => new Promise((ok) => setTimeout(ok, 0));
 
-/** Serves the file under any name; `fails` says how many more asks of a name fail, `hold` keeps answers back until `release`. */
+/** Serves the file under any name; `fails` says how many more asks of a name fail, `hold` keeps answers back until `release` or `cut`. */
 const serve = (fails: Record<string, number> = {}, hold: readonly string[] = []) => {
   const asked: string[] = [];
-  const held = new Map<string, () => void>();
+  const held = new Map<string, { ok: () => void; cut: () => void }>();
   const bytes = readModelFile("ganger.vrm");
   vi.stubGlobal("fetch", (url: string) => {
     asked.push(url);
@@ -51,9 +51,9 @@ const serve = (fails: Record<string, number> = {}, hold: readonly string[] = [])
       return Promise.reject(new Error(`${url}: offline`));
     }
     const answer = { ok: true, arrayBuffer: () => Promise.resolve(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)) };
-    return hold.includes(url) ? new Promise((ok) => held.set(url, () => ok(answer))) : Promise.resolve(answer);
+    return hold.includes(url) ? new Promise((ok, no) => held.set(url, { ok: () => ok(answer), cut: () => no(new Error(`${url}: cut off`)) })) : Promise.resolve(answer);
   });
-  return { fails, times: (url: string) => asked.filter((u) => u === url).length, release: (url: string) => held.get(url)?.() };
+  return { fails, times: (url: string) => asked.filter((u) => u === url).length, release: (url: string) => held.get(url)?.ok(), cut: (url: string) => held.get(url)?.cut() };
 };
 
 const stage = (manifest: CharacterModelManifest = MANIFEST) => {
@@ -208,5 +208,64 @@ describe("a character's model after a failed download (G-1940)", () => {
     await Promise.all(s.models.preload([TETSU]));
     await s.settled();
     expect(s.models.of(rig)).toBeDefined();
+  });
+});
+
+describe("a manifest that changes while the models load (G-576)", () => {
+  /** The same people, with one donor in place of the two: the last one's trousers are now `donor.vrm`'s. */
+  const { fixer: _fixer, ...NEXT } = MANIFEST;
+
+  it("a character on its way is dressed by the new manifest, in one model", async () => {
+    const net = serve({}, ["second.vrm"]);
+    const s = stage();
+    const rig = s.spawn(TETSU);
+    for (let i = 0; i < 20; i++) await tick();
+    expect(s.models.loadingCount).toBe(1);
+    s.models.setManifest(NEXT);
+    net.release("second.vrm");
+    await s.settled();
+    expect(await s.legsOf(rig)).toBe("donor.vrm");
+    expect([s.standing(), s.lost()]).toEqual([1, 0]);
+  });
+
+  it("a character the new manifest has no model for stays its rig and gives its look back", async () => {
+    const net = serve({}, ["own.vrm"]);
+    const s = stage();
+    s.spawn(PLAIN);
+    for (let i = 0; i < 20; i++) await tick();
+    s.models.setManifest({ civilian: { url: "donor.vrm" } });
+    net.release("own.vrm");
+    await s.settled();
+    expect([s.models.dressedCount, s.models.variantsOf("own.vrm"), s.lost()]).toEqual([0, 0, 0]);
+  });
+
+  it("a file of the old manifest that fails keeps nobody waiting", async () => {
+    const net = serve({}, ["own.vrm"]);
+    const s = stage();
+    const rig = s.spawn(PLAIN);
+    for (let i = 0; i < 20; i++) await tick();
+    s.models.setManifest({ ...MANIFEST, pools: { ganger: [{ url: "donor.vrm" }] } });
+    net.cut("own.vrm");
+    await s.settled();
+    expect(s.models.of(rig)?.url).toBe("donor.vrm");
+  });
+
+  it.each(["come", "fail"])("the old manifest's donors that %s late change nobody's trousers", async (how) => {
+    const net = serve({}, ["second.vrm"]);
+    const s = stage();
+    const gone = s.spawn(TETSU);
+    for (let i = 0; i < 20; i++) await tick();
+    s.leave(gone);
+    s.models.setManifest(NEXT);
+    const first = s.spawn(TETSU);
+    for (let i = 0; i < 400 && !s.models.of(first); i++) await tick();
+    expect(await s.legsOf(first)).toBe("donor.vrm");
+    if (how === "come") net.release("second.vrm");
+    else net.cut("second.vrm");
+    await s.settled();
+    s.leave(first);
+    // Dressed at once from the pool, with the donors kept from before.
+    const next = s.spawn(TETSU);
+    expect(await s.legsOf(next)).toBe("donor.vrm");
   });
 });

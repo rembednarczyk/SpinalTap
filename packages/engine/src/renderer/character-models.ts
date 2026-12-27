@@ -184,7 +184,8 @@ export class CharacterModels {
     const wearing = this.wearing(spec, choice, rig.aiming);
     const needs = wearing.look.topFrom !== null || wearing.look.bottomFrom !== null;
     const { library } = this.deps;
-    const lenders = needs ? lendersOf(this.manifest, spec).map((f) => f.url) : [];
+    const { manifest } = this;
+    const lenders = needs ? lendersOf(manifest, spec).map((f) => f.url) : [];
     const ready = needs ? this.donorsReady.get(spec.url) : NO_DONORS;
     // A donor that failed is asked for by its file's clock, not by every borrower that walks in (G-1940).
     if (!ready && lenders.some((url) => library.retries.waits(url))) {
@@ -207,9 +208,11 @@ export class CharacterModels {
       })
       .then(([model, donors]) => {
         this.loading.delete(rig);
-        if (rig.root.isDisposed()) {
+        // Gone, or a new manifest came meanwhile (G-576): the model is for the next one, a rig still here is dressed anew.
+        if (rig.root.isDisposed() || manifest !== this.manifest) {
           this.giveBack(wearing);
-          return this.pooled(model, poolKey);
+          this.pooled(model, poolKey);
+          return this.again(rig, choice, name, []);
         }
         this.attach(rig, model, { url: spec.url, poolKey, who, name, wearing, donors, stillBody });
       })
@@ -219,7 +222,7 @@ export class CharacterModels {
         const files = [spec.url, ...lenders];
         const failed = files.find((url) => library.retries.waits(url)) ?? spec.url;
         console.warn(`[models] ${failed} failed to load, asking again in ${library.retries.failed(failed)} s`, err);
-        this.again(rig, choice, name, files);
+        this.again(rig, choice, name, manifest === this.manifest ? files : []);
       });
   }
 
@@ -296,24 +299,25 @@ export class CharacterModels {
    * and a file that fails fails the whole set until it comes: a shorter one would be other cloth (G-1940).
    */
   private donorsOf(spec: CharacterModelSpec): Promise<Donors> {
-    let pending = this.donors.get(spec.url);
+    const pending = this.donors.get(spec.url);
     if (pending) return pending;
     const { library } = this.deps;
     const heroine = this.manifest.heroine?.url;
     const files = lendersOf(this.manifest, spec);
-    pending = Promise.all([library.clothOf(spec), ...files.map((f) => library.clothOf(f))]).then(([own, ...cloth]) => {
+    const asked: Promise<Donors> = Promise.all([library.clothOf(spec), ...files.map((f) => library.clothOf(f))]).then(([own, ...cloth]) => {
       const lenders = cloth.map((c, i) => ({ url: files[i]!.url, cloth: c }));
       const donors: Donors = {
         torso: lenders.flatMap((l) => (l.url !== heroine && l.cloth.torso && lends(l.cloth, own, "torso") ? [l.cloth.torso] : [])),
         legs: lenders.flatMap((l) => (l.cloth.legs && lends(l.cloth, own, "legs") ? [l.cloth.legs] : [])),
       };
-      this.donorsReady.set(spec.url, donors);
+      // A new manifest has its own donors: these came too late (G-576).
+      if (this.donors.get(spec.url) === asked) this.donorsReady.set(spec.url, donors);
       return donors;
     });
-    this.donors.set(spec.url, pending);
+    this.donors.set(spec.url, asked);
     // As the library forgets a file that failed: the next try asks again.
-    pending.catch(() => this.donors.delete(spec.url));
-    return pending;
+    asked.catch(() => this.donors.delete(spec.url));
+    return asked;
   }
 
   private attach(rig: CharacterRig, model: ModelInstance, at: Attach): void {
