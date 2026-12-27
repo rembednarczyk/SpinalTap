@@ -1,4 +1,4 @@
-import type { UpperFit } from "./upper-rig";
+import type { UpperRig } from "./upper-rig";
 import type { ActivityId, MeleeMove } from "@seki/core";
 import type { Mesh, Quaternion, TransformNode } from "../babylon";
 import type { ArmsOut } from "./arm-room";
@@ -6,7 +6,7 @@ import type { LadderRungs } from "./ladder-rungs";
 import type { ArmReach, TwoHandGrip } from "./two-hand-grip";
 
 /** A procedurally built character with a jointed skeleton for procedural animation. */
-export interface CharacterRig {
+export interface CharacterRig extends UpperRig {
   readonly root: TransformNode;
   /** Everything above the feet; bobs while walking and tips over on death. */
   readonly body: TransformNode;
@@ -28,10 +28,6 @@ export interface CharacterRig {
   grip: TwoHandGrip | null;
   /** The arms the hold is solved for while an imported model is dressed over the rig; null: the rig's own. */
   reach: ArmReach | null;
-  /** The chest against the body (the hips), where the dressed model's back bends (`spine-bend.ts`); the arms hang from it. Unset: one piece with the body. */
-  chest?: TransformNode;
-  /** Its torso and free arms go by the gait's own clips (`clips/upper-clips.ts`), held out as it needs (`upper-fit.ts`). */
-  upper?: UpperFit;
   /** The dressed model's hip joints over its feet (m), where they differ from the rig's own; unset: the rig's. */
   hips?: number;
   /** The dressed model's head bone over its feet (m), where it differs from the rig's own; unset: the rig's. */

@@ -1,14 +1,12 @@
-import type { BabylonRenderer } from "@seki/engine";
+import { type BabylonRenderer, setBodyTrial } from "@seki/engine";
 import { type BootParams, tryOuts } from "./boot-params";
 import { cityPropUrls } from "./city-prop-files";
 
 type RendererOptions = NonNullable<ConstructorParameters<typeof BabylonRenderer>[1]>;
 
-/**
- * The renderer's options in the game, for the page at `base` opened with `boot`: the city's files and textures, and
- * what the address tries out. For every page that shows the game's picture (ADR-0144).
- */
-export const gameRendererOptions = (boot: Pick<BootParams, "city" | "cover" | "look" | "crowdTrial">, base: string): RendererOptions => ({
+type OptionBoot = Pick<BootParams, "city" | "cover" | "look" | "crowdTrial">;
+
+const optionsOf = (boot: OptionBoot, base: string): RendererOptions => ({
   // Buildings and vehicles from the CC0 city kit (public/city/README.md, ADR-0022); ?city=off keeps
   // the plain blocks. The reference frame uses it too: the scene is ready only once it is in.
   cityKit: boot.city ? new URL("city/city-kit.glb", base).href : null,
@@ -23,3 +21,13 @@ export const gameRendererOptions = (boot: Pick<BootParams, "city" | "cover" | "l
   ...tryOuts(boot),
   ...(boot.crowdTrial?.people ? { crowdDistance: 0 } : {}),
 });
+
+/**
+ * The renderer's options in the game, for the page at `base` opened with `boot`: the city's files and textures, and
+ * what the address tries out. For every page that shows the game's picture (ADR-0144).
+ * The trial of the torso and arms (`?tulow=`, G-2110) is set here, since the shaders are compiled with it.
+ */
+export const gameRendererOptions = (boot: OptionBoot & Partial<Pick<BootParams, "body">>, base: string): RendererOptions => {
+  setBodyTrial(boot.body ?? null);
+  return optionsOf(boot, base);
+};

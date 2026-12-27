@@ -1,4 +1,4 @@
-import { BabylonRenderer, Stage, captureFrame, setBodyTrial } from "@seki/engine";
+import { BabylonRenderer, Stage, captureFrame } from "@seki/engine";
 import { SIM_DT, SeededRandom } from "@seki/sim";
 import { DEFAULT_SETTINGS } from "@seki/ui";
 import { loadCast } from "../boot-cast";
@@ -56,7 +56,6 @@ const canvas = document.getElementById("game-canvas") as HTMLCanvasElement;
 const stage = new Stage(canvas, { reference: false, quality });
 // Of the city's files only those of the car of `auto`: the rest would hold the start up, nothing else of the city stands here.
 const options = gameRendererOptions(boot, document.baseURI);
-setBodyTrial(boot.body);
 const renderer = new BabylonRenderer(stage, { ...options, cityProps: [options.cityProps ?? []].flat().filter((url) => /\/(vehicle-props|veh-koziol-hi)\.glb$/.test(url)) });
 // The grain is drawn afresh each frame; held, it adds no difference between two pictures of a moment.
 renderer.grading.pipeline.grain.animated = false;

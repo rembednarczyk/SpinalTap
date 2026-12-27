@@ -1,6 +1,6 @@
 import "./fonts";
 import { degToRad } from "@seki/core";
-import { BabylonRenderer, BrowserInput, PerfProbe, PreviewStage, Stage, SynthAudio, VehicleTelemetry, setBodyTrial, whenSceneReady } from "@seki/engine";
+import { BabylonRenderer, BrowserInput, PerfProbe, PreviewStage, Stage, SynthAudio, VehicleTelemetry, whenSceneReady } from "@seki/engine";
 import { audioSampleManifest } from "./audio-manifest";
 import { loadCast } from "./boot-cast";
 import { STORY_SOURCES } from "@seki/narrative";
@@ -81,7 +81,6 @@ const settings = settingsInForce(boot, saved);
 const quality = settings.quality;
 const renderQuality = quality;
 const stage = new Stage(canvas, { reference, quality: renderQuality });
-setBodyTrial(boot.body);
 const renderer = new BabylonRenderer(stage, gameRendererOptions(boot, document.baseURI));
 // The driven car's telemetry (ADR-0097 §3), a developer's mode: made only behind `?telemetry=1`.
 const telemetry = boot.telemetry ? new VehicleTelemetry(stage.scene) : null;

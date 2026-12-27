@@ -14,7 +14,7 @@ import { CharacterDeaths } from "./character-deaths";
 import { CharacterKit } from "./character-kit";
 import { withinDrawDistance } from "./character-lod";
 import { CharacterModels } from "./character-models";
-import { type CharacterRig, animateRig, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, hangBag } from "./characters";
+import { type CharacterRig, animateRig, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, hangBag, keepOffBody } from "./characters";
 import { markEnforcer } from "./enforcer-mark";
 import { easeLift, groundLift } from "./ground-lift";
 import { drawnMeshes } from "./hair-under";
@@ -37,7 +37,6 @@ import type { GunKind, WeaponManifest } from "./weapon-mount";
 import { takeMoves } from "./clips/move-clips";
 import { rollCrouch } from "./clips/roll-clips";
 import { stepCover } from "./clips/cover-clips";
-import { keepOffBody } from "./upper-fit";
 import { type CoverPreview, coverPreviewOf } from "./clips/cover-preview";
 
 export { isFallenWeapon };

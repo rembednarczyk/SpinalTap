@@ -1,5 +1,5 @@
 import { Matrix, Quaternion, TransformNode, Vector3 } from "../babylon";
-import type { CharacterRig } from "./characters";
+import type { CharacterRig } from "./character-rig";
 import { FingerCurl } from "./finger-curl";
 import { BENDS_OF_HAND } from "./clips/finger-table";
 import { FingersShown } from "./finger-pose";
