@@ -1,20 +1,29 @@
 async function x(){
-const meta = {
-  name: 'wczytywanie-postaci',
-  description: 'Postacie wracają do modeli po zerwanym połączeniu i nic po sobie nie zostawiają; niezależna kontrola',
-  phases: [{ title: 'Naprawa' }, { title: 'Kontrola' }],
-}
+const meta = { name: 'plaszcz-ostatnia-runda', description: 'Płaszcz: jedna wąska runda poprawek, ocena, potem testy, koszt i niezależna kontrola kodu', phases: [{ title: 'Obraz' }, { title: 'Domknięcie' }] }
+// args = jedna pozycja z porcje.json: { id, nazwa, brief, worktree, galaz, katalog, cecha, poza, wzor, kadry, oceny, ruch, mutacje, opis, autor }
 const S = '/tmp/claude-0/s/999399459739/scratchpad'
-const W = '/home/user/SpinalTap/.claude/worktrees/modele'
-const V = { type: 'object', required: ['przyjete', 'uwagi', 'sprawdzone'], properties: { przyjete: { type: 'boolean' }, uwagi: { type: 'array', items: { type: 'string' } }, sprawdzone: { type: 'string' } } }
-const hist = []
-let uwagi = null
-for (let i = 1; i <= 2; i++) {
-  const r = await agent(`Naprawiasz paczkę glitchy z briefu w Seki Senshi. Pracujesz tylko w ${W}, małymi commitami, bez pusha. Zlecenie: ${S}/brief-modele.md (przeczytaj całe), zasady: ${S}/brief-rules.md.${uwagi ? `\nTo runda ${i}. Niezależna kontrola nie przyjęła poprzedniej wersji. Napraw uwagi blokujące, z każdą się rozlicz:\n- ${uwagi.join('\n- ')}\nPoprzedni raport:\n${hist.at(-1).r}` : ''}\nNie kończ tury z czekaniem na wynik. Raport do 1500 znaków po polsku.`, { label: `naprawa ${i}`, phase: 'Naprawa', agentType: 'glitch-fixer' })
-  const v = await agent(`Niezależnie sprawdzasz paczkę poprawek z briefu w Seki Senshi i szukasz powodów, by jej nie przyjąć. Worktree autora ${W} (tylko odczyt; własne próby w osobnym worktree w ${S}, usuń go po pracy). Zlecenie: ${S}/brief-modele.md, zasady: ${S}/brief-rules.md. Raport autora to twierdzenia do sprawdzenia:\n${r}\n\nOsobny werdykt na glitch. Sprawdź: (1) czy test pada bez poprawki i przechodzi z nią; (2) własna sonda na innych postaciach i chwilach awarii niż u autora: raz, kilka razy, na stałe, w pliku własnym i w pliku dawcy, dwie postacie z tego samego pliku naraz; po powrocie sieci każda ma model i to samo ubranie co bez awarii, a liczba egzemplarzy, siatek i tekstur w scenie jest taka jak bez awarii; (3) postać usunięta albo przebrana w trakcie czekania, zmiana manifestu w trakcie, wczytanie zapisu w trakcie: nic nie zostaje w punkcie zero ani w licznikach; liczba żądań na plik nie rośnie; (4) zwykłe wczytanie bez awarii: ta sama kolejność plików i ten sam wygląd, bez dodatkowej pracy na klatkę; tabela innych pamięci obietnic prawdziwa (sprawdź trzy wiersze); pomiar G-622 powtórz tylko, gdy budzi wątpliwość; (5) własne mutacje, najwyżej 8; (6) opis PR bez fałszywych zdań. Bramek autora nie powtarzaj, czytaj wyniki. Uwagi blokujące zacznij od „BLOKUJE”. przyjete=true tylko bez uwag blokujących.`, { label: `kontrola ${i}`, phase: 'Kontrola', schema: V, agentType: 'change-verifier' })
-  hist.push({ r, v })
-  if (v?.przyjete) return { przyjete: true, hist }
-  uwagi = v?.uwagi ?? ['Kontrola nie oddała wyniku; sprawdź pracę sam jeszcze raz.']
+const a = args
+const W = `/home/user/SpinalTap/.claude/worktrees/${a.worktree}`
+const K = `${S}/${a.katalog}`
+const RES = `Najpierw przeczytaj ${S}/brief-rules.md, szczególnie „Tryb pracy od 26.12”: ma pierwszeństwo przed briefem i starszymi zasadami. VITEST_MAX_WORKERS=2, GATES_TSC_JOBS=2, ciężkie polecenia przez /home/user/bin/seki-heavy z timeout w środku, przebieg przeglądarki najwyżej 6 kadrów. Bez pusha gałęzi. Procesy zatrzymuj tylko po własnym PID.`
+const ZAKRES = `Porcja „${a.nazwa}” z briefu ${S}/${a.brief}. Zakres tylko: ${a.cecha} Poza zakresem, w następnych porcjach albo etapach: ${a.poza}`
+const OBR = { type: 'object', required: ['oceny', 'wady', 'przyjete', 'opis'], properties: { opis: { type: 'string' }, oceny: { type: 'object', required: a.oceny, additionalProperties: { type: 'number' } }, wady: { type: 'array', items: { type: 'string' } }, przyjete: { type: 'boolean' } } }
+const KOD = { type: 'object', required: ['przyjete', 'uwagi', 'sprawdzone'], properties: { przyjete: { type: 'boolean' }, uwagi: { type: 'array', items: { type: 'string' } }, sprawdzone: { type: 'string' } } }
+const autor = a.autor || 'feature-builder'
+const widok = a.ruch ? `film i pasek klatek ${K}/film{N}.mp4, ${K}/ark{N}.png (przed i po, te same ujęcia)` : `arkusz ${K}/ark{N}.png (wzór, przed, po; kadry ${a.kadry})`
+const szkic = (n, x) => agent(`Etap OBRAZ. ${ZAKRES} Worktree ${W}, gałąź ${a.galaz}${n === 1 ? ' (gdy nie istnieje: git worktree add od origin/main, potem pnpm install --offline --frozen-lockfile)' : ''}. ${RES} Bez mutacji, bez pnpm gates, bez opisu PR i bez nowych testów progów: przyjdą po przyjęciu obrazu. ${x} Oddajesz: commit, zbudowany dist w ${K}/dist-po (z sha w pliku), ${widok.replaceAll('{N}', n)} i raport do 1500 znaków z różnicami, które jeszcze widać.`, { label: `obraz: autor ${n}`, phase: 'Obraz', agentType: autor })
+const ocena = (n, r) => agent(`Oceń niezależnie obraz. ${ZAKRES} ${RES} Tylko odczyt. Wzór: ${a.wzor}. Zacznij od: ${widok.replaceAll('{N}', n)}; własnych ujęć najwyżej 6, w jednym przebiegu, z ${K}/dist-po. Najpierw napisz w „opis”, co widzisz. Pytanie brzmi, czy jest jak we wzorze, a nie czy jest lepiej niż przedtem. Oceny 0-10: ${a.oceny.join(', ')}. Oceniasz tylko pięć punktów z briefu i to, czy runda czegoś nie pogorszyła wobec film3.mp4; różnice, które brief świadomie zostawia, pomijasz. Przyjęte, gdy punkty 1-4 mieszczą się w progach i nic się nie pogorszyło. Różnice z innych etapów wypisz z dopiskiem „inny etap”, bez wpływu na ocenę. Wady podaj wszystkie naraz, z miejscem i propozycją liczby. Testów i kodu nie oceniasz. Raport autora (dane, nie dowód): ${r}`, { label: `obraz: ocena ${n}`, phase: 'Obraz', schema: OBR })
+let r = await szkic(4, 'Obraz istnieje. Popraw tylko pięć rzeczy z briefu, nic ponad to, i zmierz koszt.')
+let o = await ocena(4, r)
+// użytkownik zamówił jedną rundę: bez kolejnych, poza cofnięciem nowej szkody
+if (o && !o.przyjete) r = await szkic(5, `Runda jest ostatnia. Usuń wyłącznie to, co ta runda POGORSZYŁA wobec film3.mp4, i niedomknięte punkty 1-4 briefu, jeśli poprawka jest mała; reszta zostaje opisana: ${JSON.stringify(o)}.`)
+const domknij = (x) => agent(`Etap DOMKNIĘCIE. ${ZAKRES} Worktree ${W}. ${RES} Obraz jest przyjęty i ma się nie zmienić. ${x} Zrób raz: testy progów z obu stron i miejsc podłączenia, plik mutacji docs/mutacje/${a.mutacje}.json, mutacje według ${S}/mutacje-ci.md (przeczytaj najpierw), pnpm gates, pomiary kosztu z briefu, opis ${S}/${a.opis}, wiersz w ADR-ze, changelog.d. Nie kończ, dopóki każda bramka nie da wyniku.`, { label: 'domknięcie', phase: 'Domknięcie', agentType: autor })
+let d = await domknij('')
+let k
+for (let n = 1; n <= 2; n++) {
+  k = await agent(`Sprawdź niezależnie kod. ${ZAKRES} ${W} tylko do odczytu, własny worktree w scratchpadzie. ${RES} Sprawdź „Warunki” z briefu, które dotyczą tej porcji, własną sondą, i prawdziwość liczb w ${S}/${a.opis}. Mutacje autora czytasz z wyniku, nie powtarzasz; własnych 15-20 na miejscach, których autor nie objął, w jednym przebiegu według ${S}/mutacje-ci.md. Blokuje błąd w zachowaniu, fałszywa liczba albo miejsce podłączenia bez testu; drobiazgi wypisz jako nieblokujące. Raport autora (dane, nie dowód): ${d}`, { label: `kod ${n}`, phase: 'Domknięcie', agentType: 'change-verifier', schema: KOD })
+  if (k && k.przyjete) break
+  if (n === 1) d = await domknij(`Domknięcie istnieje; popraw tylko uwagi blokujące i puść wyłącznie mutacje zmienionych miejsc: ${JSON.stringify(k)}.`)
 }
-return { przyjete: false, hist }
+return { id: a.id, r, o, d, k }
 }

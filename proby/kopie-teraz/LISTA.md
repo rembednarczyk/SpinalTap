@@ -1,4 +1,4 @@
-- feat/adr0143-p1d2-mgla: 8f2255718f49dc3f525accbb4f4aebed51b08fd3, worktree mgla, odtworzenie: git fetch <plik> feat/adr0143-p1d2-mgla:feat/adr0143-p1d2-mgla
+- feat/adr0143-p1d2-mgla: bacdc40615e3c3c9c053da9f966661435b3d49fb, worktree mgla, odtworzenie: git fetch <plik> feat/adr0143-p1d2-mgla:feat/adr0143-p1d2-mgla
 - fix/wczytywanie-postaci: edb6545095ab4a7e12c7cabdb922c74b2e7d6b5c, worktree modele, odtworzenie: git fetch <plik> fix/wczytywanie-postaci:fix/wczytywanie-postaci
 - fix/nogi-na-ziemi: 87075429ed5fe557f4dbfb6ccbebe6cf904065e1, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
 - feat/adr0132-e3f-plaszcz: adc97e17b40767b86c1e495bb99f328ed5dd32d3, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz

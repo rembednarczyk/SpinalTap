@@ -1,0 +1,114 @@
+diff --git a/packages/engine/src/npr/dusk-look.ts b/packages/engine/src/npr/dusk-look.ts
+index a82b2417b..5e0940ba4 100644
+--- a/packages/engine/src/npr/dusk-look.ts
++++ b/packages/engine/src/npr/dusk-look.ts
+@@ -56,9 +56,9 @@ export const DUSK_LOOK = {
+   /**
+    * The sky at night over today's: the city's glow in a band behind the roofs, the dark overhead, and between which heights
+    * the one gives way to the other; under the horizon, where only an eye high up looks, no glow; the clouds; and the plum on them and
+-   * overhead, where the glow is gone, or the night is a black hole; so much more of it over the roofs, for an eye as high (m) as from and to.
++   * overhead, where the glow is gone, or the night is a black hole; so much more of it over the roofs, for an eye as high (m) as from and to, and among the neons (P1d-2) a `plum` of its own there.
+    */
+-  sky: { glow: 1.7, overhead: 0.35, from: 0.12, to: 0.45, under: 0.6, below: [-0.08, 0.02], cloud: 0.5, plum: [0.055, 0.03, 0.053], roofs: { high: [12, 24], plum: [0.1025, 0.072, 0.117] } },
++  sky: { glow: 1.7, overhead: 0.35, from: 0.12, to: 0.45, under: 0.6, below: [-0.08, 0.02], cloud: 0.5, plum: [0.055, 0.03, 0.053], roofs: { high: [12, 24], more: 1.5, plum: [0.1025, 0.072, 0.117] } },
+   /** How far a neon tube's colour goes over to its district's, and how much brighter the signs burn at night. */
+   neon: { share: 0.7, gain: 1.5 },
+ } as const;
+@@ -239,7 +239,11 @@ export const DUSK_MIST_GLSL = /* glsl */ `#ifdef DUSK
+ /** The sky's part before the clouds go over it: the glow lies behind the roofs, overhead it is near black, and the clouds are darker than it. */
+ export const DUSK_SKY_GLSL = /* glsl */ `  col *= mix(1.0, ${skyLight("h")}, duskNow);
+   vec3 clouds = cloudLit * mix(1.0, ${f(L.sky.cloud)}, duskNow);
++#ifdef NEON
+   vec3 plum = mix(${vec3(L.sky.plum)}, ${vec3(L.sky.roofs.plum)}, smoothstep(${L.sky.roofs.high.map(f).join(", ")}, vHigh)) * duskNow;
++#else
++  vec3 plum = ${vec3(L.sky.plum)} * duskNow * mix(1.0, ${f(L.sky.roofs.more)}, smoothstep(${L.sky.roofs.high.map(f).join(", ")}, vHigh));
++#endif
+   col += plum * smoothstep(${f(L.sky.from)}, ${f(L.sky.to)}, h);
+   clouds += plum;
+ `;
+diff --git a/packages/engine/src/renderer/atmosphere.ts b/packages/engine/src/renderer/atmosphere.ts
+index 2ce31ac77..909dc9c54 100644
+--- a/packages/engine/src/renderer/atmosphere.ts
++++ b/packages/engine/src/renderer/atmosphere.ts
+@@ -1,5 +1,6 @@
+ import { Color3, Color4, Constants, DynamicTexture, type Mesh, MeshBuilder, MeshClass, ParticleSystem, type Scene, ShaderMaterial, Vector3 } from "../babylon";
+ import { DUSK, DUSK_SKY_GLSL } from "../npr/dusk-look";
++import { NEON } from "../npr/neon-look";
+ import { type LightingRig, mixHex } from "../npr/lighting";
+ import { STREET_FIELD_GLSL, WATER_GLSL } from "../npr/water-mask";
+ 
+@@ -260,6 +261,8 @@ export class Atmosphere {
+     rig: LightingRig,
+     /** The dusk of the trial look (ADR-0143 P1b) is compiled into the sky. */
+     private readonly dusk = false,
++    /** The neons' light (P1d-2) is: it has a clearer plum over the roofs. */
++    private readonly neons = false,
+   ) {
+     this.buildSky(rig);
+   }
+@@ -399,7 +402,7 @@ export class Atmosphere {
+     const m = new ShaderMaterial("sky", this.scene, { vertexSource: SKY_VERTEX, fragmentSource: SKY_FRAGMENT }, {
+       attributes: ["position"],
+       uniforms: ["worldViewProjection", "zenith", "horizon", "cityGlow", "cloudLit", "flash", "coverLo", "coverHi", ...(this.dusk ? ["duskNow", "world"] : [])],
+-      ...(this.dusk ? { defines: [DUSK] } : {}),
++      ...(this.dusk ? { defines: [DUSK, ...(this.neons ? [NEON] : [])] } : {}),
+     });
+     if (this.dusk) m.setFloat("duskNow", 1);
+     m.setColor3("zenith", Color3.FromHexString(NIGHT_ZENITH));
+diff --git a/packages/engine/src/renderer/babylon-renderer.ts b/packages/engine/src/renderer/babylon-renderer.ts
+index b96262eb7..61540665c 100644
+--- a/packages/engine/src/renderer/babylon-renderer.ts
++++ b/packages/engine/src/renderer/babylon-renderer.ts
+@@ -256,7 +256,7 @@ export class BabylonRenderer implements RenderPort {
+     // Before the grading pipeline, so the ink gets graded too.
+     this.lineArt = buildScenePasses(scene, this.rig.camera, { materials: this.materials, quality: stage.options.quality, scan: () => this.fx.fx.uniforms.scan });
+     this.speedLines = new SpeedLines(scene, this.rig.camera);
+-    this.atmosphere = new Atmosphere(scene, NIGHT_RIG, this.materials.cityLook.dusk);
++    this.atmosphere = new Atmosphere(scene, NIGHT_RIG, this.materials.cityLook.dusk, this.materials.cityLook.neons);
+     const world = options.world ?? WORLD_CHUNKS;
+     this.farCity = new FarCity(scene, NIGHT_RIG, options.farCity === false ? [] : world);
+     if (options.farCity === false) for (const m of this.farCity.meshes) m.setEnabled(false);
+diff --git a/packages/engine/test/dusk-look.test.ts b/packages/engine/test/dusk-look.test.ts
+index dc661d644..3784e927a 100644
+--- a/packages/engine/test/dusk-look.test.ts
++++ b/packages/engine/test/dusk-look.test.ts
+@@ -1,6 +1,7 @@
+ import { describe, expect, it } from "vitest";
+ import { DOOR_MARK, DUSK, DUSK_GLSL, DUSK_LOOK, DUSK_NEON_GLSL, DUSK_WALL_GLSL, MONUMENT_MARK, duskLamp, duskRig } from "../src/npr/dusk-look";
+ import { DAY_RIG, NIGHT_RIG } from "../src/npr/lighting";
++import { NEON } from "../src/npr/neon-look";
+ import { FACADE_GLSL } from "../src/npr/toon-city";
+ import { TOON_FRAGMENT } from "../src/npr/toon-shader";
+ import { WET_REFLECTION_GLSL, wetReflection } from "../src/npr/wet-reflection";
+@@ -340,9 +341,9 @@ describe("the homes and the shop fronts", () => {
+ 
+ describe("the sky and the neon", () => {
+   /** The sky's light at a height; `cover` 0 a sky all cloud, 2 one without any. */
+-  const skyColour = (rise: number, dusk: number | null, cover = 2, high = 1.6): number[] => {
++  const skyColour = (rise: number, dusk: number | null, cover = 2, high = 1.6, more: readonly string[] = []): number[] => {
+     const d = Math.sqrt(1 - rise * rise);
+-    const out = glslProgram(SKY_FRAGMENT, dusk === null ? [] : [DUSK]).call("main", [], {
++    const out = glslProgram(SKY_FRAGMENT, dusk === null ? [] : [DUSK, ...more]).call("main", [], {
+       vDir: [d, rise, 0], zenith: [0.012, 0.024, 0.043], horizon: [0.1, 0.086, 0.153], cityGlow: [0.17, 0.16, 0.2], cloudLit: [0.23, 0.2, 0.26], flash: 0, coverLo: cover - 0.02, coverHi: cover, duskNow: dusk ?? 0, vHigh: high, gl_FragColor: [0, 0, 0, 0],
+     }).out["gl_FragColor"] as number[];
+     return out;
+@@ -350,14 +351,16 @@ describe("the sky and the neon", () => {
+   const sky = (rise: number, dusk: number | null, cover = 2) => luma(skyColour(rise, dusk, cover));
+   const over = (rise: number, cover?: number) => sky(rise, 1, cover) / sky(rise, null, cover);
+ 
+-  it("is a clearer plum over the roofs, for an eye from 12 to 24 m high", () => {
+-    const over = (high: number, i: number): number => skyColour(0.9, 1, 2, high)[i]! - skyColour(0.9, 1)[i]!;
++  it.each([["is plummer over the roofs by half", [], [0.5 * 0.055, 0.5 * 0.03, 0.5 * 0.053]], ["is a clearer plum over the roofs among the neons", [NEON], [0.1025 - 0.055, 0.072 - 0.03, 0.117 - 0.053]]] as const)("%s, for an eye from 12 to 24 m high", (_, more, plums) => {
++    const over = (high: number, i: number): number => skyColour(0.9, 1, 2, high, more)[i]! - skyColour(0.9, 1, 2, 1.6, more)[i]!;
+     // What the roofs' plum has over the street's, by its channels.
+-    [0.1025 - 0.055, 0.072 - 0.03, 0.117 - 0.053].forEach((plum, i) => {
++    plums.forEach((plum, i) => {
+       expect([1.6, 11.9, 18, 24.1, 60].map((high) => over(high, i) / plum)).toEqual([0, 0, 0.5, 1, 1].map((v) => expect.closeTo(v, 3) as number));
+       expect(over(14.5, i)).toBeGreaterThan(0.02 * plum);
+       expect(over(21.5, i)).toBeLessThan(0.96 * plum);
+     });
++    // At the street's level it is the dusk's own.
++    expect(skyColour(0.9, 1, 2, 1.6, more)).toEqual(skyColour(0.9, 1));
+     // The clouds have it at every height over the horizon, the glow in its band has none.
+     expect(skyColour(0.1, 1, 2, 60)).toEqual(skyColour(0.1, 1));
+     expect(skyColour(0.9, 1, 0, 60)[0]!).toBeGreaterThan(skyColour(0.9, 1, 0)[0]! + 0.02);
