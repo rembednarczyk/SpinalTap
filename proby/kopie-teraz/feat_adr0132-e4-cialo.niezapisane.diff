@@ -1,0 +1,13 @@
+diff --git a/tools/blender/garments/garments/buty.json b/tools/blender/garments/garments/buty.json
+index ae8e9f909..c8561f45e 100644
+--- a/tools/blender/garments/garments/buty.json
++++ b/tools/blender/garments/garments/buty.json
+@@ -84,7 +84,7 @@
+     }
+   ],
+   "kolory": {
+-    "skora_buta": "#50525a",
++    "skora_buta": "#484a52",
+     "guma_podeszwy": "#6e675f",
+     "gumka": "#3c3e46"
+   },

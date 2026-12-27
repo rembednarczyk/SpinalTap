@@ -1,0 +1,118 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "bb81b9cd1f2657e2fc82f12c753e354728a9f24c",
+ "baseline": {
+  "files": 5,
+  "tests": 91,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "pudelko bez macierzy swiata",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 84,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 37,
+   "tests": [
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/figure-room.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds.test.ts"
+   ],
+   "key": "3da421b70220e1b6"
+  },
+  {
+   "name": "tylko pierwszy szkielet",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 84,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-poses.test.ts > seki keeps within its meshes' boxes struck, thrown and lying, and back on its feet in the smaller ones again (G-2131): AssertionError: expected [ 'struck', +0 ] to deeply equal [ 'struck', 0.6 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/figure-room.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds.test.ts"
+   ],
+   "key": "84acb15bc4f17fcd"
+  },
+  {
+   "name": "geometria aut bez lakieru w kluczu",
+   "file": "packages/engine/src/renderer/vehicle-fleet-templates.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-templates.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-templates.test.ts > the street's cars when props files come after them (G-2139) a look's file that comes late changes the cars that wear it alone, the kit's cars go when any look comes, and all are as with the files from the start: AssertionError: expected 12 to be greater than 20"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/vehicle-fleet-templates.test.ts"
+   ],
+   "key": "558f42b18ffec631"
+  },
+  {
+   "name": "kucniecie dopiero od polowy",
+   "file": "packages/engine/src/renderer/figure-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 72,
+    "failedFiles": [
+     "packages/engine/test/figure-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-room.test.ts > crouching, a figure has the wide room at once: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/figure-room.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds.test.ts"
+   ],
+   "key": "f4bed166683aadaf"
+  }
+ ],
+ "stopped": null
+}
