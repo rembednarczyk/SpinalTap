@@ -34,13 +34,13 @@ W przeglądarce zysku czasu na starcie nie widać: w dwóch parach z trzech po z
 ## Czego nie ma
 - Podgląd postaci po poprawce G-2123 sprawdzony tylko testem, nie w przeglądarce. Telefon niezmierzony.
 - Zapas jest z pomiaru co 12. wierzchołka w wybranych klatkach, z dodatkiem od pół do kilku centymetrów. Ciała na ramieniu nie mierzono osobno: niesiony i niosący mają duży zapas.
-- `e2e/npr-perf.spec.ts` nie był puszczany po zmianie zapasu. Z większym, stałym zapasem przeszło 13 z 13 scen; teraz siatek jest tyle samo albo mniej. Sprawdzi to CI.
+- `e2e/npr-perf.spec.ts` nie był puszczany po zmianie zapasu. Ze stałym zapasem przeszło 13 z 13 scen, a teraz stojący i idący mają mniejszy. Sprawdzi to CI.
 - Każde przybycie i odjazd zaparkowanego auta nadal układa bufory całej floty od nowa (130–300 ms w Node). To osobna sprawa.
 
 ## Testy
-`model-bounds-poses` żądał dotąd tego samego zbioru siatek co z pudełek Babylona, czyli pilnował tego błędu. Teraz żąda, żeby żaden wierzchołek nie wyszedł poza pudełko: siedem plików postaci w staniu, chodzie, biegu i zajęciach z małym zapasem, w ciosach, upadkach i przy aucie z dużym, i znów z małym po powrocie. Sprawdza też, że ubrania nie mają nadmiaru. `figure-room` pilnuje, kiedy zapas się przełącza. `start-pace-wiring` żąda teraz, żeby auta stały, zanim zejdzie ekran ładowania. `vehicle-fleet-templates` i `model-textures` pilnują reszty.
+`model-bounds-poses` żądał dotąd tego samego zbioru siatek co z pudełek Babylona, czyli pilnował tego błędu. Teraz żąda, żeby żaden wierzchołek nie wyszedł poza pudełko: siedem plików postaci w staniu, chodzie, biegu i zajęciach z małym zapasem, w ciosach, upadkach i przy aucie z dużym, i znów z małym po powrocie. Sprawdza też, że kurtka, kamizelka, fartuch, kask i włosy pod nim nie mają nadmiaru. `figure-room` pilnuje, kiedy zapas się przełącza. `start-pace-wiring` żąda teraz, żeby auta stały, zanim zejdzie ekran ładowania. `vehicle-fleet-templates` i `model-textures` pilnują reszty.
 
-Mutacje `docs/mutacje/figury-i-auta.json`: 123 z 123 padają, razem ze stałymi z `--auto-progi`. @GATES@ Złote hashe, migawki, budżety i zapis bez zmian.
+Mutacje `docs/mutacje/figury-i-auta.json`: 123 z 123 padają, razem ze stałymi z `--auto-progi`. `pnpm gates` zielone. 720 testów z 83 plików o postaciach, ubraniach, autach i tłumie przechodzi. `e2e/models.spec.ts`: puszczona tylko scena budżetu, zielona, na commicie przed ostatnim (ostatni przenosi importy bez zmiany zachowania). Złote hashe, migawki, budżety i zapis bez zmian.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

@@ -1,0 +1,209 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "bb81b9cd1f2657e2fc82f12c753e354728a9f24c",
+ "baseline": {
+  "files": 2,
+  "tests": 50,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2131: zapas body wide x ×0.5",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes gives a mesh the room of what carries it, the wide one till its figure is known to stand or walk (G-2131): AssertionError: expected [ [ 0.225, 0.45, 1.15 ], …(4) ] to deeply equal [ [ 0.45, 0.45, 1.15 ], …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ],
+   "key": "5b15ec03b2f944ef"
+  },
+  {
+   "name": "G-2131: zapas head easy y ×0.5",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes gives a mesh the room of what carries it, the wide one till its figure is known to stand or walk (G-2131): AssertionError: expected [ [ 0.05, 0.1, 0.85 ], …(4) ] to deeply equal [ [ 0.05, 0.1, 0.85 ], …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ],
+   "key": "f2829eba41d9fb20"
+  },
+  {
+   "name": "G-2131: zapas head wide z ×0.5",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes gives a mesh the room of what carries it, the wide one till its figure is known to stand or walk (G-2131): AssertionError: expected [ [ 0.45, 0.45, 1.15 ], …(4) ] to deeply equal [ [ 0.45, 0.45, 1.15 ], …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ],
+   "key": "f376d9c99795a508"
+  },
+  {
+   "name": "G-2131: zapas hair wide x ×0.5",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes gives a mesh the room of what carries it, the wide one till its figure is known to stand or walk (G-2131): AssertionError: expected [ [ 0.45, 0.45, 1.15 ], …(4) ] to deeply equal [ [ 0.45, 0.45, 1.15 ], …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ],
+   "key": "a4d5a1c95bf3a1e6"
+  },
+  {
+   "name": "G-2131: zapas parts easy y ×0.5",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes gives the figure built of parts its own, and a garment put on meanwhile what the figure has: AssertionError: expected [ [ 1.15, 0.45, 1.35 ], …(1) ] to deeply equal [ [ 1.15, 0.9, 1.35 ], …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ],
+   "key": "34e0d579918abcdb"
+  },
+  {
+   "name": "G-2131: zapas parts wide z ×0.5",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes gives the figure built of parts its own, and a garment put on meanwhile what the figure has: AssertionError: expected [ 2.9, 1.8, 1.025 ] to deeply equal [ 2.9, 1.8, 2.05 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ],
+   "key": "c91b2217ed369596"
+  },
+  {
+   "name": "G-2131: zapas parts wide połowa, na pozach",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-poses.test.ts > seki built of parts, till the file is there, keeps within its boxes (G-2131): AssertionError: expected [ 'knocked down', …(1) ] to deeply equal [ 'knocked down', [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 40,
+   "tests": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "2ef9c29fa07778d2"
+  },
+  {
+   "name": "G-2131: grzywka jak głowa",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes gives a mesh the room of what carries it, the wide one till its figure is known to stand or walk (G-2131): AssertionError: expected [ [ 0.45, 0.45, 1.15 ], …(4) ] to deeply equal [ [ 0.45, 0.45, 1.15 ], …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ],
+   "key": "312ace5d0adcd28a"
+  }
+ ],
+ "stopped": null
+}

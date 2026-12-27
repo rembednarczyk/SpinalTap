@@ -33,3 +33,11 @@ Tylko dorosłe ciała; dzieci bez zmian. Zwykłe kryjące ubranie, zwykłe pozy 
 
 ## Kolizje
 Gałąź plaszcz (czeka na decyzję) zmienia `tools/blender/garments/{chains,garmentbuild,layers,tailor}.py`, `sheet-*.ts`, `poses.run.ts`, `film.ts` i `film-shots.ts`: tam zmieniaj jak najmniej i wymień te miejsca w raporcie. Próba tułowia (tulow) zmienia `character-models.ts`, `model-rig.ts`; nogi: `clips/*`; modele: `character-models.ts`. Tych plików nie ruszasz.
+
+## Dopisek 27.12 ok. 22:50 (ma pierwszeństwo przed starszym tekstem)
+- Worktree jest odświeżony do main 0b477c921. Płaszcz (E3f) jest już w main (#2130), więc zdanie o czekającej gałęzi plaszcz jest nieaktualne: `chains,garmentbuild,layers,tailor.py`, `sheet-*.ts`, `poses.run.ts`, `film.ts` wolno zmieniać, z zachowaniem testów płaszcza i fartucha. Nogi też są w main (#2136).
+- Gotowe pliki do porównań: S/kopia-wt/proby/gen22/mori/{mori-nowy,mori-glowa}.vrm (kopia, tylko do odczytu). Kolumnę „przed” buduje S/0132-e4/buduj-przed.sh (przeczytaj i sprawdź ścieżki przed użyciem).
+- Obrazy do oceny poziomu: S/pokaz-mod/mori/glowa.png (głowa w rendererze gry) i S/kopia-wt/proby/arkusze/mori-odtworzenie-ark-seki-mori.jpg. Część starszych arkuszy z S/gen22 przepadła; nie szukaj ich.
+- Trwa gałąź feat/tulow-z-klipow (tułów z klipów, ubranie ustępuje dłoni) w worktree tulow; niedługo wejdzie do main i zmienia ruch wszystkich postaci. Nie ruszaj `character-models.ts`, `model-rig.ts`, `clips/*`, `renderer/{cloth-room,cloth-under,skin-under,spine-bend,upper-fit,upper-rig,skirt-cloth,body-trial}.ts`, `npr/cloth-dent.ts`. Jeśli wejdzie w trakcie Twojej pracy, scal main między rundami i obejrzyj postać z nowym ruchem.
+- Implant ucha z przewodem do dwóch portów na szyi zostaje: szew szyi nie może ich przeciąć ani odsunąć od skóry.
+- Bez zmian w plikach gry na produkcji: packages/app/public/models/mori.vrm zostaje do E7.

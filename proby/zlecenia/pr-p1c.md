@@ -38,12 +38,12 @@ Nocą mokry bruk i kałuże odbijają witryny, okna, szyldy i lampiony, a na wie
 
 ## Zmienione wartości w istniejących testach
 - `boot-params`: `?look=full` ma teraz `wet: true`, a zwykła gra `wet: false`.
-- `city-look-wiring`, `paint-pass`: w spisie wszystkich części wyglądu doszło `wet: true`.
+- `city-look-wiring`: w spisie wszystkich części wyglądu doszło `wet: true`; `paint-pass`: `wet: false`, bo test sprawdza samą farbę.
 - `glsl-functions.ts` (narzędzie testów): mnożenie macierzy przez wektor, `mat3`, `distance`, `exp2`, `log2`.
 - Progi, złote hashe, migawki NPR i budżety bez zmian.
 
 ## Testy
-- **Odbicia** liczone z GLSL przebiegów na procesorze, w ulicy z pudełek. Sześć świateł (szyby, szyldy, lampiony po obu stronach), na kamieniu i w wodzie, do 5° od kierunku lustrzanego; po drugiej stronie ulicy ciemno. Do tego 54 piksele tej samej ulicy z pudełek, policzone przyjętym kodem na `high` i `medium`, z tolerancją 1%.
+- **Odbicia** liczone z GLSL przebiegów na procesorze, w ulicy z pudełek. Sześć świateł (szyby, szyldy, lampiony po obu stronach), na kamieniu i w wodzie, do 5° od kierunku lustrzanego w punktach testu; po drugiej stronie ulicy ciemno. Do tego 54 piksele tej samej ulicy z pudełek, policzone przyjętym kodem na `high` i `medium`, z tolerancją 1%.
 - **Bez `mokro`** nie ma żadnego define’a, przebiegu ani szyby, na trzech jakościach.
 - **Podłączenia:** każdy przebieg zna wszystkie nazwy ze swojego GLSL i dostaje do nich wartości, w tym głębię kreski i siatkę neonów. Osobne testy pilnują witryn przy elewacjach 2077, większego trawnika obok skrawka i szyb za plecami na telefonie.
 - **Mutacje** (`docs/mutacje/adr0143-p1c.json`): 494 z 494 pada, w tym każda liczba wyglądu w dół i w górę. Podłączenia obejmują 48 wcześniejszych mutacji i 40 nowych, dopisanych po tym, jak 12 podłączeń i treść pomniejszonego obrazu okazały się bez testu. W ostatnim przebiegu ruszyły 62 (nowe i te z plików, których dotyczyły uwagi); pozostałe mają wynik z wcześniejszych przebiegów.
@@ -54,6 +54,9 @@ Nocą mokry bruk i kałuże odbijają witryny, okna, szyldy i lampiony, a na wie
 - **Telefonu i prawdziwej karty graficznej nie mierzono.** Gdy telefon nie wyrobi, najpierw ujmuje się mgłę na `low`.
 - Dalej niż ok. 40 m od oka, na kamieniu i na wodzie, odbity promień trafia we własny bruk i odbicie słabnie.
 - **Ruch:** przy marszu i obrocie bruk zmienia się między sąsiednimi klatkami mocniej niż bez mokro (marsz ×1,2–1,5, obrót ×1,2–2,3), bo ma więcej kontrastu. Nagłych skoków nie ma: poza zakresem otoczenia o ponad 0,1 jest najwyżej 0,022% pikseli (bez mokro 0,035%).
+- Lampion nad ulicą odbija się mniej dokładnie niż witryna i szyld: w pomiarze kontroli do 8,3° wzdłuż ulicy (witryny, szyldy i okno do 2,9°).
+- Witryna ucięta górą kadru: przy ścianie ok. 3 m od oka i kamerze pochylonej o 0,5 rad pojedyncze próbki (7 z 1101) odbijają się w złym miejscu. Ta linia nie ma testu.
+- Przy pochyleniu kamery 14–22° odbicia kurtyn i lampionów gasną, a z lewej strony widać jasne strzępy. Wejście do NEON KOI nadal nie ma różu z szyldu, a Rynek ma mało odbić.
 - Piksel na krawędzi, w połowie kamień, a w połowie drzwi albo zabytek, może odczytać się jako woda. Na zrzutach tego nie widać.
 - G-2133 (teren wczytany po świetle) i G-2134 (światło na pomostach mostów) zostają otwarte. Ta porcja ich nie rusza.
 - Światło na postaciach zostaje w porcji c z P1d-2.
