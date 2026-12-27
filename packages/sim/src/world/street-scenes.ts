@@ -6,6 +6,9 @@ import type { Entity } from "./components";
 import type { SimContext } from "./context";
 import { adjustReputation, grantItems, raiseFlag } from "./domain-ops";
 import { openTalk } from "./focus";
+import { freeHands } from "./on-foot";
+import { playerEngaged } from "./street";
+import { incapacitated } from "./takedown";
 
 /**
  * Street encounters (ADR-0032, ADR-0034): a short ink scene starts when the player comes near
@@ -66,6 +69,14 @@ const stage = (ctx: SimContext, def: EncounterDef, player: Entity): void => {
   ctx.session.street2.npcs = { ...ctx.session.street2.npcs, [def.id]: passerBy(ctx, at, yaw, 60, undefined, def.npcKey).id };
 };
 
+/** May the scene start now: she out of a fight and on her feet, its character not lying there, killed in that fight. */
+const ready = (ctx: SimContext, def: EncounterDef, player: Entity): boolean => {
+  if (!freeHands(ctx, player) || playerEngaged(ctx, player)) return false;
+  const id = actorOf(ctx, def);
+  const actor = ctx.world.entities.find((e) => e.id === id);
+  return !actor || !incapacitated(ctx, actor);
+};
+
 /** Starts the scene: logged in the domain, the dialogue opens with its knot. */
 const begin = (ctx: SimContext, def: EncounterDef): void => {
   const domain = ctx.state.domain;
@@ -89,7 +100,10 @@ export const streetOpen = (ctx: SimContext): boolean => {
   return hasFlag(d.flags, STREET_OPEN_FLAG) && d.contracts.active === null && d.heat.level === 0;
 };
 
-/** One step of the street encounters of the player's district. */
+/**
+ * One step of the street encounters of the player's district. Logged as played at its start and over for good at the
+ * first shot (G-1979), a scene waits, its character in place, till it is `ready` (G-2127).
+ */
 export const runEncounters = (ctx: SimContext, player: Entity, district: string, defs: readonly EncounterDef[] = ENCOUNTERS): void => {
   // Nobody stops her for a chat with a body on her shoulder (ADR-0065).
   if (ctx.session.street2.encounter !== null || ctx.session.dialogueActive || ctx.session.carrying !== null || !streetOpen(ctx)) return;
@@ -97,7 +111,7 @@ export const runEncounters = (ctx: SimContext, player: Entity, district: string,
   for (const def of defs) {
     if (def.district !== district || !encounterAvailable(def, clock, encounters)) continue;
     stage(ctx, def, player);
-    if (flat(player.position, def.at) <= def.radius) {
+    if (flat(player.position, def.at) <= def.radius && ready(ctx, def, player)) {
       begin(ctx, def);
       return;
     }
