@@ -48,7 +48,6 @@ interface Move {
   readonly weapon?: Weapon;
   readonly begin?: (rig: CharacterRig) => void;
   readonly t?: Partial<Transform>;
-  readonly activity?: ActivityId;
 }
 
 const AT = { x: 0, y: 0, z: 0 };
@@ -72,15 +71,14 @@ const MOVES: Record<string, Move> = {
   "taking aim": { weapon: "pistol", begin: raiseWeapon },
   reloading: { weapon: "pistol", begin: (rig) => startReload(rig, 1) },
   "on guard": { weapon: "baton", t: { guard: 1 } },
-  sitting: { activity: "sit" },
 };
 
-it.each(Object.entries(MOVES))("%s, a figure has the wide room at once", (_, { weapon = null, begin, t, activity }) => {
+it.each(Object.entries(MOVES))("%s, a figure has the wide room at once", (_, { weapon = null, begin, t }) => {
   const him = ganger(weapon);
   him.go(2.5);
   expect(him.wide()).toBe(false);
   begin?.(him.rig);
-  him.frame(t, activity ?? null);
+  him.frame(t);
   expect(him.wide()).toBe(true);
 });
 
@@ -88,11 +86,11 @@ it.each([
   ["standing", null, {}],
   ["walking with a gun carried low", "pistol", { speed: 1.4 }],
   ["running with a baton", "baton", { speed: 6 }],
-] as const)("%s, it has the easy one", (_, weapon, t) => {
+] as const)("%s, and then sitting or smoking, it has the easy one", (_, weapon, t) => {
   const him = ganger(weapon);
   him.go(0.5, t);
   expect(him.wide()).toBe(false);
-  him.frame(t, "idle");
+  for (const at of ["sit", "smoke"] as const) him.frame({}, at);
   expect(him.wide()).toBe(false);
 });
 

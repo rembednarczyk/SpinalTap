@@ -39,6 +39,8 @@ const AFOOT: Record<string, Play> = {
   "walking aside": { doing: { speed: 1.4, way: [1, 0] }, at: [16, 24] },
   running: { doing: { speed: 7.5 }, at: [12, 15, 18, 21, 24, 27] },
   turning: { doing: { spin: 2.5 }, at: [10, 20, 30] },
+  sitting: { doing: { activity: "sit" as ActivityId }, at: [15] },
+  drinking: { doing: { activity: "drink" as ActivityId }, at: [15, 40, 70, 100] },
 };
 
 /** What carries a part the furthest off its place at rest, of all else the figures do (measured on every clip, 27.12). */
@@ -49,7 +51,6 @@ const PLAYS: Record<string, Play> = {
   lying: { doing: more({ unconscious: true }), at: [10, 20, 45] },
   "hurt, crouching": { doing: more({ hurt: 1, crouch: 1 }), at: [15] },
   "behind a low wall": { doing: more({ crouch: 1, cover: { amount: 1, lateral: 0, low: true } }), at: [10, 30] },
-  sitting: { doing: { activity: "sit" as ActivityId }, at: [15] },
   "on a ladder": { doing: more({ climb: 1 }), at: [10, 20] },
   "out of a car": { doing: (i) => more({ car: { act: "exit", t: i / 30, yaw: 0, seat: { x: 0.4, y: 0.33, z: 0 }, floor: 0 } }), at: [5, 12, 20, 28, 36] },
   "hit by a car": { doing: (i) => more(struckTransform(HIT!, i / 30)), at: [4, 10, 16, 22, 28, 40] },
@@ -121,7 +122,7 @@ const asTheyStand = (rig: CharacterRig, meshes: AbstractMesh[]): AbstractMesh[] 
   return meshes;
 };
 const drawnNow = (d: Dressed): AbstractMesh[] => asTheyStand(d.rig, scene.look(d).meshes.filter((m) => m.getTotalVertices() > 0));
-/** Tells how deep the figure's body's box is (m): 0.8 less in the easy room than in the wide one. */
+/** Tells how deep the figure's body's box is (m): 0.6 less in the easy room than in the wide one. */
 const depthOf = (d: Dressed): (() => number) => {
   const body = scene.look(d).meshes.find((m) => /-m-Body_primitive/.test(m.name))!;
   return () => body.getBoundingInfo().maximum.z - body.getBoundingInfo().minimum.z;
@@ -156,7 +157,7 @@ it("has a wearer for every file of the game", () => {
 const FALLS = ["struck", "knocked down", "lying", "hit by a car"];
 const ROUNDS = Object.values(WEARERS).flatMap((cast) => [
   { cast, round: "struck, thrown and lying", names: FALLS },
-  { cast, round: "kicking, crouching, sitting and climbing", names: Object.keys(PLAYS).filter((name) => !FALLS.includes(name)) },
+  { cast, round: "kicking, crouching and climbing", names: Object.keys(PLAYS).filter((name) => !FALLS.includes(name)) },
 ]);
 
 it.each(ROUNDS)("$cast keeps within its meshes' boxes $round, and back on its feet in the smaller ones again (G-2131)", async ({ cast, names }) => {
@@ -171,18 +172,18 @@ it.each(ROUNDS)("$cast keeps within its meshes' boxes $round, and back on its fe
   const easy = depth();
   for (const name of names) {
     play(d, PLAYS[name]!, () => keeps(name));
-    expect([name, Math.round((depth() - easy) * 1e4) / 1e4]).toEqual([name, 0.8]);
+    expect([name, Math.round((depth() - easy) * 1e4) / 1e4]).toEqual([name, 0.6]);
     // Only a fighter's blow runs out by itself.
     if (!d.rig.aiming) d.rig.swing = null;
     // To the first frame in the smaller ones, the move ended and eased out.
-    for (let i = 0; i < 240 && depth() > easy + 0.4; i++) scene.go(d, {}, 1);
+    for (let i = 0; i < 240 && depth() > easy + 0.3; i++) scene.go(d, {}, 1);
     expect([name, Math.round((depth() - easy) * 1e4) / 1e4]).toEqual([name, 0]);
     keeps(`${name}, and up again`);
   }
   scene.leave(d);
 });
 
-it.each(Object.values(WEARERS).concat("setsuko"))("%s stands, walks, runs and turns within the smaller boxes (G-2131)", async (cast) => {
+it.each(Object.values(WEARERS).concat("setsuko"))("%s stands, walks, runs, turns and goes about its day within the smaller boxes (G-2131)", async (cast) => {
   const d = await scene.dressed(cast);
   const depth = depthOf(d);
   scene.go(d, {}, 1);
@@ -196,7 +197,9 @@ it.each(Object.values(WEARERS).concat("setsuko"))("%s stands, walks, runs and tu
   scene.leave(d);
 });
 
-const BUILT = { seki: { kind: "heroine" }, "a civilian with an umbrella": { kind: "npc", preset: "civilian" }, "a ganger": { kind: "enemy" } };
+const BUILT = { seki: { kind: "heroine" }, "a civilian with an umbrella": { kind: "npc", preset: "civilian" }, "an elder": { kind: "npc", preset: "elder" }, "a ganger": { kind: "enemy" } };
+/** What swings a thing in the hand the furthest, of all that people do by day. */
+const BUSY = Object.fromEntries((["phone", "smoke", "carry_box"] as const).map((activity): [string, Play] => [activity, { doing: { activity }, at: [10, 40, 80, 120] }]));
 const car = (act: string): Play => ({ doing: (i) => more({ car: { act, t: i / 30, yaw: 0, seat: { x: 0.4, y: 0.33, z: 0 }, floor: 0 } }), at: [5, 12, 20, 28, 36, 48, 60] });
 
 it.each(Object.entries(BUILT))("%s built of parts, till the file is there, keeps within its boxes (G-2131)", (_, view) => {
@@ -205,7 +208,7 @@ it.each(Object.entries(BUILT))("%s built of parts, till the file is there, keeps
   stage.views.setCharacterModels({});
   stage.views.spawn(id, view as never, STAND);
   const d = { id, rig: stage.views.rigOf(id)! } as Dressed;
-  for (const [name, does] of Object.entries({ ...AFOOT, ...PLAYS, "into a car": car("enter"), "thrown out": car("thrown"), "up off the road": car("getup") })) {
+  for (const [name, does] of Object.entries({ ...AFOOT, ...BUSY, ...PLAYS, "into a car": car("enter"), "thrown out": car("thrown"), "up off the road": car("getup") })) {
     play(d, does, () => {
       const parts = asTheyStand(d.rig, d.rig.root.getChildMeshes(false).filter((m) => skinParts(m as Mesh).length > 0));
       expect(parts.length).toBeGreaterThan(0);

@@ -143,7 +143,7 @@ describe("boxSkinnedMeshes", () => {
     const meshes = [body, face, lock, collar, fringe];
     boxSkinnedMeshes(meshes);
     const wide = [[0.45, 0.45, 1.15], [0.25, 0.2, 0.35], [0.25, 0.2, 0.35], [0.45, 0.45, 1.15], [0.25, 0.2, 0.35]];
-    const easy = [[0.05, 0.1, 0.75], [0.05, 0.07, 0.15], [0.2, 0.1, 0.25], [0.05, 0.1, 0.75], [0.2, 0.1, 0.25]];
+    const easy = [[0.05, 0.1, 0.85], [0.05, 0.08, 0.165], [0.25, 0.2, 0.35], [0.05, 0.1, 0.85], [0.25, 0.2, 0.35]];
     expect(meshes.map(roomOf)).toEqual(wide);
     for (let i = 0; i < 3; i++) {
       setRoom(skeleton, true);
@@ -168,7 +168,7 @@ describe("boxSkinnedMeshes", () => {
     expect(roomOf(parts)).toEqual([2.9, 1.8, 2.05]);
     setRoom(skeleton, true);
     const vest = mesh();
-    expect([parts, vest].map(roomOf)).toEqual([[0.65, 0.85, 1], [0.05, 0.1, 0.75]]);
+    expect([parts, vest].map(roomOf)).toEqual([[1.15, 0.9, 1.35], [0.05, 0.1, 0.85]]);
     parts.dispose();
     const after = vi.spyOn(parts, "buildBoundingInfo");
     setRoom(skeleton, false);
@@ -184,7 +184,7 @@ describe("boxSkinnedMeshes", () => {
     const depth = (m: AbstractMesh): number => m.getBoundingInfo().maximum.z - m.getBoundingInfo().minimum.z;
     const was = a!.map(depth);
     for (const skeleton of new Set(a!.map((m) => m.skeleton!))) setRoom(skeleton, true);
-    const less = (m: AbstractMesh): number => (/Face/.test(m.name) ? 0.4 : /Hair/.test(m.name) ? 0.2 : 0.8);
+    const less = (m: AbstractMesh): number => (/Face/.test(m.name) ? 0.37 : /Hair/.test(m.name) ? 0 : 0.6);
     expect(a!.map((m, i) => [m.name, Math.round((was[i]! - depth(m)) * 1e4) / 1e4])).toEqual(a!.map((m) => [m.name, less(m)]));
     expect(b!.map(depth)).toEqual(was);
   });

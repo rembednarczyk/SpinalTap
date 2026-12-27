@@ -10,13 +10,13 @@ const EASE_BACK = 2;
 const FADED = 0.01;
 
 /**
- * Whether the figure does no more than stand, walk or run: a gun carried low is as good as empty hands. Knocked down by a
- * blow it staggers for as long, landing it has just been in the air, and one on a shoulder is knocked out.
+ * Whether the figure does no more than stand, walk or run: a gun carried low is as good as empty hands, and what people do
+ * all day, sitting and smoking too, keeps within the same room. Knocked down by a blow it staggers for as long, landing it
+ * has just been in the air, and one on a shoulder is knocked out.
  */
 const isEasy = (rig: CharacterRig, t: Transform): boolean =>
   !t.car && !t.struck && !t.grab && !t.moves?.dodge && !((t.crouch ?? 0) > 0) &&
   !rig.swing && rig.stagger <= 0 && !rig.handsBusy && rig.roll === null && rig.ladderOut === null && rig.cover === null &&
-  (rig.doing ?? []).every((a) => a === "idle") &&
   !(rig.aiming && (rig.aim > FADED || rig.reload > 0)) &&
   Math.max(rig.flinch, rig.guard, fightWeight(rig), rig.airBlend, rig.climbBlend, rig.knockout, rig.hurt ?? 0) < FADED;
 
