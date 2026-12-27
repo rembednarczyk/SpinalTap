@@ -1,17 +1,29 @@
 diff --git a/packages/sim/src/systems/police-stages.ts b/packages/sim/src/systems/police-stages.ts
-index 5d0e889f6..2b69b6bda 100644
+index 5d0e889f6..ef99a1eba 100644
 --- a/packages/sim/src/systems/police-stages.ts
 +++ b/packages/sim/src/systems/police-stages.ts
-@@ -1,7 +1,7 @@
+@@ -1,8 +1,9 @@
  import { type EntityId, PATROL_SIGHT, bodySpec } from "@seki/core";
  import type { Entity } from "../world/components";
  import type { SimContext } from "../world/context";
 -import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 +import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PASS_SPEED, PLACE_SHORT, STOP_GAP, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
  import { besideSpeed } from "../world/police-beside";
++import { oneWayBeside } from "../world/police-one-way";
  import { gapRound, goRound, mayRound } from "../world/police-round";
  import { oneCall, rowPlace } from "../world/police-row";
-@@ -138,9 +138,12 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
+ import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/police-crew";
+@@ -116,6 +117,9 @@ export const obstacles = (ctx: SimContext, self: EntityId): Obstacle[] => {
+   return out;
+ };
+ 
++/** It keeps to its line for what comes this far on along its way (m). */
++const KEEPS_ON = 20;
++
+ /** One step of driving its way: the driver at the stick of its car, or on along the way with no body. */
+ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: UnitCar | null, dt: number): boolean => {
+   // Its end: its way's, or its place in the line of cars parked by it. It brakes for its place behind one still driving
+@@ -138,9 +142,14 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
    // steers to close in on her car (G-1588); within it, and on a call, it keeps to them (the column of stage 6c; a call's
    // junctions it takes on the carriageway).
    const far = player !== null && flat(car.pos, player.position) > PATROL_SIGHT;
@@ -20,10 +32,12 @@ index 5d0e889f6..2b69b6bda 100644
 -  u.input = pursue(car, u.path, u.along, Math.min(most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, u.aside, chord);
 +  const hunt = tessenHunts(ctx.state.domain.heat);
 +  const chord = far && ctx.session.driving !== null && hunt ? CHASE_CHORD : undefined;
-+  // On a call and in its lane, not on its way round something, it keeps to its line (G-1803).
++  // On a call and in its lane, not on its way round something, it slows down for what stands beside (G-1803), and keeps to its line
++  // where they come the other way beside it (G-2137): on a one-way street it takes a corner wide, into the lane of its own way.
 +  const call = !hunt && u.aside === 0 && most > PASS_SPEED;
 +  const beside = call ? besideSpeed(car, u.path, u.along, u.aside, near) : Infinity;
-+  u.input = pursue(car, u.path, u.along, Math.min(most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, u.aside, chord, call);
++  const keeps = call && !oneWayBeside(u.path, u.along, u.along + KEEPS_ON);
++  u.input = pursue(car, u.path, u.along, Math.min(most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, u.aside, chord, keeps);
    if (place < u.path.length && place - u.along <= ARRIVED.gap && Math.abs(forwardSpeed(car)) < ARRIVED.speed) return true;
    const v = forwardSpeed(car);
    // Stuck: standing short of the end of its way (a thing on it it does not get by or round: a car across it, a body where there is no room).

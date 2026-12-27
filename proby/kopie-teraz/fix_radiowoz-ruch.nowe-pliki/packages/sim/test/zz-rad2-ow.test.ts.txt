@@ -1,0 +1,2 @@
+import { it } from "vitest"; import { TRAFFIC_ROUTES } from "../src/content/traffic"; import { lanePath } from "../src/world/police-lanes"; import { oneWayBeside } from "../src/world/police-one-way";
+it("o",()=>{ for (const i of [90,91,25,70,57,106]) { const R=TRAFFIC_ROUTES[i]!; const p=lanePath(R.points,R.points.map(()=>R.speed)); let o=""; for(let s=0;s<R.length;s+=5) o+=oneWayBeside(p,s,s+4)?"1":"."; console.log(i,R.street,o);} });
