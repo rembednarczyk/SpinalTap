@@ -8,7 +8,7 @@ import { NEON_FIELD } from "./neon-field";
  * linear light, the game the screen's values, so the light is added in linear light.
  */
 
-/** The define of the facades' program. */
+/** The define of the program of the facades and the ground. */
 export const NEON = "NEON";
 export const NEON_SAMPLER = "neonField";
 
@@ -95,6 +95,7 @@ vec4 neonAround(vec3 p) {
   return l * l * ${f(F.most)};
 }
 
+#ifdef FACADE
 /** The lighter stucco of a front at night: a trim, and a frame round every window that has none of its own. */
 float neonStucco(vec2 q, vec2 meta, vec3 n, float dist) {
   if (abs(n.y) > 0.5) return 0.0;
@@ -111,6 +112,8 @@ float neonStucco(vec2 q, vec2 meta, vec3 n, float dist) {
   return framed * (1.0 - facadeWindow(style, u, fy)) * (1.0 - smoothstep(50.0, 130.0, dist));
 }
 
+#endif
+
 /** One step of light with a soft edge. */
 float neonStep(float light, float from, float px) {
   #if defined(PAINTED)
@@ -125,7 +128,7 @@ float neonStep(float light, float from, float px) {
 vec3 neonWall(vec3 color, vec3 paint, vec4 l, float known) {
   float light = l.a * ${f(L.fall)};
   float px = min(${f(L.soft)} * fwidth(light), 0.5 * light);
-#if defined(PAINTED)
+#if defined(PAINTED) && defined(FACADE)
   light *= 1.0 + 0.8 * brushEdge;
 #endif
   float steps = ${L.steps.map(([from, more]) => `${f(more)} * neonStep(light, ${f(from)}, px)`).join(" + ")};
@@ -139,6 +142,7 @@ vec3 neonWall(vec3 color, vec3 paint, vec4 l, float known) {
   return pow(lit, vec3(${f(1 / FILM.gamma)}));
 }
 
+#ifdef FACADE
 /** A floodlit monument's wall: what the neons' light adds to its own colour, up to \`room\` more. */
 vec3 neonMonument(vec3 color, vec3 wall) {
   vec3 more = wall - color;
@@ -181,6 +185,7 @@ vec3 neonHouse(vec3 color, vec3 hue, vec4 l, float seed, float stucco, float kno
   seen *= 1.0 + stucco * mix(${f(L.trim[0] - 1)}, ${f(L.trim[1] - 1)}, smoothstep(${f(L.house.from)}, ${f(L.house.to)}, seen0));
   return mix(color, mix(color / max(seen0, 0.0001), house, share) * seen, night);
 }
+#endif
 #endif
 `;
 

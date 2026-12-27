@@ -357,6 +357,7 @@ export class MapCity {
   /** Night 0 .. day 1 (ADR-0017): lit windows and shop fronts follow, the neon dims. */
   setDaylight(daylight: number): void {
     this.look.setDaylight(daylight);
+    this.deps.materials.neon.night = 1 - Math.max(0, Math.min(1, daylight));
     this.furniture.setDaylight(daylight);
   }
 

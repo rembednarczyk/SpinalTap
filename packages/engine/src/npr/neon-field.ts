@@ -31,6 +31,8 @@ export const NEON_FIELD = {
   block: 16,
   /** Metres to a cell on a computer and on a phone: the vision has 1. */
   step: { full: 1, lite: 2 },
+  /** Metres to a cell of the mist's share: the mean of the grid's cells in it (`neon-air.ts`). */
+  mist: 4,
   /** How far under the street the window's foot lies, and in what steps it follows the street (m). */
   under: 8,
   rise: 8,
@@ -96,6 +98,8 @@ export class NeonField {
   readonly side: number;
   /** The grid, four bytes to a cell (the colour and the strength), x first, then y, then z. */
   readonly data: Uint8Array;
+  /** The mean of the grid over `mist` metres, kept as the grid is. */
+  readonly mist = new Uint8Array(4 * (F.size / F.mist) ** 2 * (F.tall / F.mist));
   /** The foot of the window (world y). */
   floor = -F.under;
   private readonly slots: Slot[] = Array.from({ length: BLOCKS * BLOCKS }, () => ({ bx: NaN, bz: NaN, floor: NaN, dirty: true }));
@@ -303,7 +307,35 @@ export class NeonField {
         for (let c = 0; c < 4; c++) data[(row + i) * 4 + c] = Math.round(255 * Math.sqrt(Math.min(1, sum[from + c]! / F.most)));
       }
     }
+    this.thin(job, cx, cz);
     Object.assign(job.slot, { bx: job.bx, bz: job.bz, floor: job.floor, dirty: false });
     this.written(cx, cz);
+  }
+
+  /** The block's mean over the mist's cells. */
+  private thin(job: Job, cx: number, cz: number): void {
+    const { side, high, sum, mist } = this;
+    const per = F.mist / this.step;
+    const [across, up] = [F.size / F.mist, F.tall / F.mist];
+    const foot = Math.round(job.floor / F.mist);
+    for (let k = 0; k < side / per; k++) for (let j = 0; j < up; j++) for (let i = 0; i < side / per; i++) {
+      const to = 4 * (((cz / per + k) * up + mod(foot + j, up)) * across + cx / per + i);
+      for (let c = 0; c < 4; c++) {
+        let mean = 0;
+        for (let q = 0; q < per ** 3; q++) mean += Math.min(F.most, sum[(((k * per + (q % per)) * side + i * per + (Math.floor(q / per) % per)) * high + j * per + Math.floor(q / per ** 2)) * 4 + c]!);
+        mist[to + c] = Math.round(255 * Math.sqrt(mean / per ** 3 / F.most));
+      }
+    }
+  }
+
+  /** The light in the mist at a place, linear, its colour and its strength; null where none is written. */
+  lightAt(x: number, y: number, z: number): readonly [number, number, number, number] | null {
+    const [bx, bz] = [Math.floor(x / F.block), Math.floor(z / F.block)];
+    const slot = this.slots[mod(bz, BLOCKS) * BLOCKS + mod(bx, BLOCKS)]!;
+    if (slot.bx !== bx || slot.bz !== bz || y < slot.floor || y >= slot.floor + F.tall) return null;
+    const [across, up] = [F.size / F.mist, F.tall / F.mist];
+    const o = 4 * ((mod(Math.floor(z / F.mist), across) * up + mod(Math.floor(y / F.mist), up)) * across + mod(Math.floor(x / F.mist), across));
+    const at = (c: number): number => (this.mist[o + c]! / 255) ** 2 * F.most;
+    return [at(0), at(1), at(2), at(3)];
   }
 }

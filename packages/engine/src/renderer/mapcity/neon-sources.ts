@@ -1,8 +1,9 @@
 import { DISTRICT_PALETTES } from "../../npr/district-palette";
 import { DUSK_LOOK } from "../../npr/dusk-look";
 import type { NeonSource } from "../../npr/neon-field";
+import { shopLight, shopWide } from "../../npr/shop-fronts";
 import type { MeshSink } from "../mesh-sink";
-import { type FacadeFrame, hiddenWall } from "./facade-frame";
+import { type FacadeFrame, hiddenWall, seedBin } from "./facade-frame";
 import { ROD_SEED } from "./neon-curtain";
 import { LAMP_SEED, LANTERN_SEED, MAP_SIGN_KIND, NEAR_ONLY } from "./sign-plan";
 
@@ -28,8 +29,8 @@ export const NEON_POWER = {
   /** A curtain's rod: the vision has every third at 0.55. */
   rod: { power: 0.183, reach: 6 },
   lantern: { power: 0.1, reach: 3.8 },
-  /** A shop front throws its light over the street: one every so many metres of it. */
-  shop: { every: 4, power: 0.25, reach: 8, out: 0.5, light: [0.84, 0.72, 0.5] },
+  /** A shop front throws its light over the street: one every so many metres of it, this strong for a whole one. */
+  shop: { every: 3, power: 0.9, reach: 8, out: 0.5 },
   /** A street lamp. */
   lamp: { power: 0.9, reach: 14 },
 } as const;
@@ -147,16 +148,23 @@ const ofHeap = ({ area, x, y, z, n, color, what }: Heap): NeonSource[] => {
   return what === "holo" ? [board] : [board, { ...board, power: power * P.close.gain, reach: P.close.reach }];
 };
 
-/** The light of the shop fronts over the street before them: the mean of their colours, which the shader alone draws (`SHOP_LIGHT`). */
+/** The light of the shop fronts over the street before them, each in the front's own colour; none from a shutter. */
 export const shopSources = (frames: readonly FacadeFrame[]): NeonSource[] => {
   const S = P.shop;
   return frames.flatMap((f) => (!f.style.shopfront || f.b.lifted ? [] : f.walls.flatMap((w) => {
     if (w.bay <= 0 || w.length < 3 || hiddenWall(f, w)) return [];
-    const count = Math.max(1, Math.round(w.length / S.every));
-    return Array.from({ length: count }, (_, i): NeonSource => {
-      const t = (i + 0.5) / count;
-      return { x: w.a.x + (w.b.x - w.a.x) * t + w.nx * S.out, y: f.b.base + f.ground * 0.5, z: w.a.z + (w.b.z - w.a.z) * t + w.nz * S.out, color: S.light, power: S.power, reach: S.reach, n: [w.nx, 0, w.nz] };
-    });
+    const seed = seedBin(f.style.seed);
+    const wide = w.bay * shopWide(seed);
+    return Array.from({ length: Math.ceil(w.length / wide - 0.01) }, (_, c): NeonSource[] => {
+      const light = shopLight(seed, c);
+      if (!light) return [];
+      const [from, to] = [c * wide, Math.min((c + 1) * wide, w.length)];
+      const count = Math.max(1, Math.round((to - from) / S.every));
+      return Array.from({ length: count }, (_, i) => {
+        const t = (from + ((to - from) * (i + 0.5)) / count) / w.length;
+        return { x: w.a.x + (w.b.x - w.a.x) * t + w.nx * S.out, y: f.b.base + f.ground * 0.5, z: w.a.z + (w.b.z - w.a.z) * t + w.nz * S.out, color: linear(light), power: (S.power * (to - from)) / count / S.every, reach: S.reach, n: [w.nx, 0, w.nz] as const };
+      });
+    }).flat();
   })));
 };
 
