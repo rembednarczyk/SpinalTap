@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { type AssetContainer, Bone, LoadAssetContainerAsync, Matrix, type Mesh, MeshClass, type Scene, Skeleton, VertexBuffer, VertexData, loadGltfPlugin } from "../src/babylon";
+import { type AbstractMesh, type AssetContainer, Bone, LoadAssetContainerAsync, Matrix, type Mesh, MeshClass, type Scene, Skeleton, VertexBuffer, VertexData, loadGltfPlugin } from "../src/babylon";
 import { MorphTarget } from "@babylonjs/core/Morph/morphTarget";
 import { MorphTargetManager } from "@babylonjs/core/Morph/morphTargetManager";
 import { boxSkinnedMeshes, cloneBoxed, loadUnboxed } from "../src/renderer/model-bounds";
-import { roomToMove } from "../src/renderer/pose-room";
+import { roomToMove, setRoom } from "../src/renderer/pose-room";
 import { disposeModelScenes, modelScene, readModelFile } from "./game-models";
 
 /** The measuring of a file's boxes by itself (G-622): which meshes share one, and what is left to Babylon. */
@@ -44,9 +44,9 @@ const over = (m: Mesh, kinds: readonly string[]): Mesh => {
   return other;
 };
 
-/** From where to where a mesh's box is up, without the room for its figure's poses (0.4 m on either side, G-2131) when it has bones. */
+/** From where to where a mesh's box is up, without the room for its figure's poses (0.45 m on either side, G-2131) when it has bones. */
 const heights = (m: Mesh): [number, number] => {
-  const room = m.skeleton ? 0.4 : 0;
+  const room = m.skeleton ? 0.45 : 0;
   const { minimum, maximum } = m.getBoundingInfo();
   return [Math.round((minimum.y + room) * 1e5) / 1e5, Math.round((maximum.y - room) * 1e5) / 1e5];
 };
@@ -120,26 +120,73 @@ describe("boxSkinnedMeshes", () => {
     expect(heights(smile)[1]).toBeCloseTo(3 + 4 * on, 5);
   });
 
-  it("gives a mesh the body's room, and the head's when the head alone carries it (G-2131)", () => {
-    const scene = modelScene();
+  /** A figure's skeleton with a head and a lock of hair on it, a mesh of each part, and one with a corner on the head. */
+  const figure = (scene: Scene) => {
     const skeleton = skeletonOf(scene);
-    const hair = new Bone("J_Bip_C_Head", skeleton, null, Matrix.Identity());
-    new Bone("J_Sec_Hair1", skeleton, hair, Matrix.Identity());
-    const body = triangle(scene, skeleton, 0);
-    const lock = triangle(scene, skeleton, 3);
-    // A collar: the head has one corner of it.
-    const collar = triangle(scene, skeleton, 2);
-    collar.setVerticesData(VertexBuffer.MatricesIndicesKind, [0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0]);
-    boxSkinnedMeshes([body, lock, collar]);
-    const box = (m: Mesh) => [m.getBoundingInfo().minimum, m.getBoundingInfo().maximum].map((v) => v.asArray().map((x) => Math.round(x * 100) / 100));
-    expect(box(body)).toEqual([[-0.45, -0.4, -1.15], [1.45, 1.4, 1.15]]);
-    expect(box(collar)).toEqual(box(body));
-    expect(box(lock)).toEqual([[-0.25, -0.2, -0.35], [1.25, 1.2, 0.35]]);
-    // The figure built of parts flies about within its box.
-    const parts = triangle(scene, skeleton, 0);
-    parts.refreshBoundingInfo();
-    roomToMove(parts, "parts");
-    expect(box(parts)).toEqual([[-1.75, -1.6, -1.85], [2.75, 2.6, 1.85]]);
+    const head = new Bone("J_Bip_C_Head", skeleton, null, Matrix.Identity());
+    new Bone("J_Sec_Hair1", skeleton, head, Matrix.Identity());
+    const parts = { body: triangle(scene, skeleton, 0), face: triangle(scene, skeleton, 2), lock: triangle(scene, skeleton, 3), collar: triangle(scene, skeleton, 2), fringe: triangle(scene, skeleton, 2) };
+    parts.collar.setVerticesData(VertexBuffer.MatricesIndicesKind, [0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0]);
+    parts.fringe.setVerticesData(VertexBuffer.MatricesIndicesKind, [3, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0]);
+    return { skeleton, ...parts };
+  };
+  /** How far a mesh's box is past the triangle on every side; the two sides are the same. */
+  const roomOf = (m: Mesh): number[] => {
+    const { minimum, maximum } = m.getBoundingInfo();
+    const [lo, hi] = [[-minimum.x, -minimum.y, -minimum.z], [maximum.x - 1, maximum.y - 1, maximum.z]].map((side) => side.map((x) => Math.round(x * 1e4) / 1e4));
+    expect(lo).toEqual(hi);
+    return lo!;
+  };
+
+  it("gives a mesh the room of what carries it, the wide one till its figure is known to stand or walk (G-2131)", () => {
+    const { skeleton, body, face, lock, collar, fringe } = figure(modelScene());
+    const meshes = [body, face, lock, collar, fringe];
+    boxSkinnedMeshes(meshes);
+    const wide = [[0.45, 0.45, 1.15], [0.25, 0.2, 0.35], [0.25, 0.2, 0.35], [0.45, 0.45, 1.15], [0.25, 0.2, 0.35]];
+    const easy = [[0.05, 0.1, 0.75], [0.05, 0.07, 0.15], [0.2, 0.1, 0.25], [0.05, 0.1, 0.75], [0.2, 0.1, 0.25]];
+    expect(meshes.map(roomOf)).toEqual(wide);
+    for (let i = 0; i < 3; i++) {
+      setRoom(skeleton, true);
+      setRoom(skeleton, true);
+      expect(meshes.map(roomOf)).toEqual(easy);
+      setRoom(skeleton, false);
+      setRoom(skeleton, false);
+      expect(meshes.map(roomOf)).toEqual(wide);
+    }
+  });
+
+  it("gives the figure built of parts its own, and a garment put on meanwhile what the figure has", () => {
+    const scene = modelScene();
+    const { skeleton } = figure(scene);
+    const mesh = (of?: "parts") => {
+      const m = triangle(scene, skeleton, 0);
+      m.refreshBoundingInfo();
+      roomToMove(m, of);
+      return m;
+    };
+    const parts = mesh("parts");
+    expect(roomOf(parts)).toEqual([2.9, 1.8, 2.05]);
+    setRoom(skeleton, true);
+    const vest = mesh();
+    expect([parts, vest].map(roomOf)).toEqual([[0.65, 0.85, 1], [0.05, 0.1, 0.75]]);
+    parts.dispose();
+    const after = vi.spyOn(parts, "buildBoundingInfo");
+    setRoom(skeleton, false);
+    expect(roomOf(vest)).toEqual([0.45, 0.45, 1.15]);
+    expect(after).not.toHaveBeenCalled();
+  });
+
+  it("gives meshes over the same vertices, and a figure's copies, the room of the one measured, each figure's by itself", async () => {
+    const scene = modelScene();
+    const file = await loadUnboxed(readModelFile("civilian.vrm"), scene, ".glb");
+    boxSkinnedMeshes(file.meshes);
+    const [a, b] = ["a", "b"].map((name) => cloneBoxed(file, (n) => `${name}-${n}`).rootNodes.flatMap((n) => n.getChildMeshes(false)).filter((m) => m.skeleton && m.getTotalVertices() > 0));
+    const depth = (m: AbstractMesh): number => m.getBoundingInfo().maximum.z - m.getBoundingInfo().minimum.z;
+    const was = a!.map(depth);
+    for (const skeleton of new Set(a!.map((m) => m.skeleton!))) setRoom(skeleton, true);
+    const less = (m: AbstractMesh): number => (/Face/.test(m.name) ? 0.4 : /Hair/.test(m.name) ? 0.2 : 0.8);
+    expect(a!.map((m, i) => [m.name, Math.round((was[i]! - depth(m)) * 1e4) / 1e4])).toEqual(a!.map((m) => [m.name, less(m)]));
+    expect(b!.map(depth)).toEqual(was);
   });
 
   it("leaves a mesh without bones as Babylon measured it", () => {

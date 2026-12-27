@@ -1,11 +1,13 @@
-import type { ActivityId } from "@seki/core";
+import type { ActivityId, EntityId } from "@seki/core";
 import { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";
 import { Frustum } from "@babylonjs/core/Maths/math.frustum";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import { type AbstractMesh, BoundingInfo, LoadAssetContainerAsync, type Mesh, Vector3, VertexBuffer, loadGltfPlugin } from "../src/babylon";
+import { type AbstractMesh, BoundingInfo, LoadAssetContainerAsync, type Mesh, type TransformNode, Vector3, VertexBuffer, loadGltfPlugin } from "../src/babylon";
+import type { CharacterRig } from "../src/renderer/character-rig";
 import { skinParts } from "../src/renderer/character-skin";
 import { startStagger, startSwing } from "../src/renderer/characters";
 import { type Doing, armScene } from "./arm-scene";
+import { GAME, STAND } from "./finger-measure";
 import { GAME_MODEL_FILES, disposeModelScenes, modelScene, readModelFile } from "./game-models";
 import { planThrow, struckTransform } from "./struck-plan";
 
@@ -26,12 +28,21 @@ interface Play {
   readonly at: readonly number[];
 }
 
-const HIT = planThrow({ speed: 16, spin: 3 });
+const [HIT, HARD] = [16, 30].map((speed) => planThrow({ speed, spin: 3 }));
 const more = (of: object): Doing => ({ with: of as Doing["with"] & object });
 
-/** What carries a part the furthest off its place at rest, of all the figures do (measured on every clip, 27.12). */
+/** What the easy room is for, faster than anyone of the game runs, and turning on the spot, which swings the hair. */
+const AFOOT: Record<string, Play> = {
+  standing: { doing: {}, at: [30, 60, 90] },
+  walking: { doing: { speed: 1.4 }, at: [12, 16, 20, 24, 28] },
+  "walking back": { doing: { speed: 1.4, way: [0, -1] }, at: [16, 24] },
+  "walking aside": { doing: { speed: 1.4, way: [1, 0] }, at: [16, 24] },
+  running: { doing: { speed: 7.5 }, at: [12, 15, 18, 21, 24, 27] },
+  turning: { doing: { spin: 2.5 }, at: [10, 20, 30] },
+};
+
+/** What carries a part the furthest off its place at rest, of all else the figures do (measured on every clip, 27.12). */
 const PLAYS: Record<string, Play> = {
-  sprinting: { doing: { speed: 6 }, at: [12, 15, 18, 21, 24] },
   kicking: { begin: (d) => startSwing(d.rig, 0, 0.35, 0.5, { move: "kick", own: true }), doing: more({ guard: 1 }), at: [6, 10, 12, 14] },
   struck: { begin: (d) => startStagger(d.rig, 0.7), doing: {}, at: [3, 8] },
   "knocked down": { begin: (d) => startStagger(d.rig, 5), doing: {}, at: [8, 14, 22, 40] },
@@ -41,7 +52,7 @@ const PLAYS: Record<string, Play> = {
   sitting: { doing: { activity: "sit" as ActivityId }, at: [15] },
   "on a ladder": { doing: more({ climb: 1 }), at: [10, 20] },
   "out of a car": { doing: (i) => more({ car: { act: "exit", t: i / 30, yaw: 0, seat: { x: 0.4, y: 0.33, z: 0 }, floor: 0 } }), at: [5, 12, 20, 28, 36] },
-  "hit by a car": { doing: (i) => more(struckTransform(HIT, i / 30)), at: [4, 10, 16, 22, 28, 40] },
+  "hit by a car": { doing: (i) => more(struckTransform(HIT!, i / 30)), at: [4, 10, 16, 22, 28, 40] },
 };
 
 let scene: ReturnType<typeof armScene>;
@@ -98,19 +109,23 @@ const posed = (m: AbstractMesh): Vector3[] => {
   });
 };
 
-/** The meshes as they stand now, all they hang on worked out. */
-const asTheyStand = (meshes: AbstractMesh[]): AbstractMesh[] => {
-  for (const skeleton of new Set(meshes.flatMap((m) => m.skeleton ?? []))) {
-    for (const b of skeleton.bones) b.getTransformNode()?.computeWorldMatrix(true);
-    skeleton.prepare(true);
-  }
-  for (const m of meshes) m.computeWorldMatrix(true);
+/** Works out where a node and all that hangs on it are now, from the top. */
+const settle = (n: TransformNode): void => {
+  n.computeWorldMatrix(true);
+  for (const child of n.getChildTransformNodes(true)) settle(child);
+};
+/** A figure's meshes as they stand now. */
+const asTheyStand = (rig: CharacterRig, meshes: AbstractMesh[]): AbstractMesh[] => {
+  settle(rig.root);
+  for (const skeleton of new Set(meshes.flatMap((m) => m.skeleton ?? []))) skeleton.prepare(true);
   return meshes;
 };
-const drawnNow = (d: Dressed): AbstractMesh[] => asTheyStand(scene.look(d).meshes.filter((m) => m.getTotalVertices() > 0));
-
-/** The figure built of parts, which the model stands for once it is there: it moves on underneath. */
-const partsNow = (d: Dressed): AbstractMesh[] => asTheyStand(d.rig.root.getChildMeshes(false).filter((m) => skinParts(m as Mesh).length > 0));
+const drawnNow = (d: Dressed): AbstractMesh[] => asTheyStand(d.rig, scene.look(d).meshes.filter((m) => m.getTotalVertices() > 0));
+/** Tells how deep the figure's body's box is (m): 0.8 less in the easy room than in the wide one. */
+const depthOf = (d: Dressed): (() => number) => {
+  const body = scene.look(d).meshes.find((m) => /-m-Body_primitive/.test(m.name))!;
+  return () => body.getBoundingInfo().maximum.z - body.getBoundingInfo().minimum.z;
+};
 
 /** How far (m, in the file's size) a mesh's vertices are past its box, by the mesh; nothing within a millimetre. */
 const past = (m: AbstractMesh, points: readonly Vector3[]): string[] => {
@@ -137,25 +152,69 @@ it("has a wearer for every file of the game", () => {
   expect(Object.keys(WEARERS).sort()).toEqual(GAME_MODEL_FILES);
 });
 
-/** In two halves: a figure's whole round of them takes some 4 s. */
+/** In parts: a figure's whole round of them takes some 5 s. */
 const FALLS = ["struck", "knocked down", "lying", "hit by a car"];
 const ROUNDS = Object.values(WEARERS).flatMap((cast) => [
   { cast, round: "struck, thrown and lying", names: FALLS },
-  { cast, round: "on its feet, sitting and climbing", names: Object.keys(PLAYS).filter((name) => !FALLS.includes(name)) },
+  { cast, round: "kicking, crouching, sitting and climbing", names: Object.keys(PLAYS).filter((name) => !FALLS.includes(name)) },
 ]);
 
-it.each(ROUNDS)("$cast keeps within its meshes' boxes $round (G-2131)", async ({ cast, names }) => {
+it.each(ROUNDS)("$cast keeps within its meshes' boxes $round, and back on its feet in the smaller ones again (G-2131)", async ({ cast, names }) => {
   const d = await scene.dressed(cast);
+  const keeps = (name: string): void => {
+    const meshes = drawnNow(d);
+    expect(meshes.length).toBeGreaterThan(8);
+    expect([name, meshes.flatMap((m) => past(m, posed(m)))]).toEqual([name, []]);
+  };
+  const depth = depthOf(d);
+  scene.go(d, {}, 1);
+  const easy = depth();
   for (const name of names) {
-    play(d, PLAYS[name]!, () => {
-      const meshes = drawnNow(d);
-      expect(meshes.length).toBeGreaterThan(8);
-      const parts = partsNow(d);
-      expect(parts.length).toBeGreaterThan(0);
-      expect([name, [...meshes, ...parts].flatMap((m) => past(m, posed(m)))]).toEqual([name, []]);
+    play(d, PLAYS[name]!, () => keeps(name));
+    expect([name, Math.round((depth() - easy) * 1e4) / 1e4]).toEqual([name, 0.8]);
+    // Only a fighter's blow runs out by itself.
+    if (!d.rig.aiming) d.rig.swing = null;
+    // To the first frame in the smaller ones, the move ended and eased out.
+    for (let i = 0; i < 240 && depth() > easy + 0.4; i++) scene.go(d, {}, 1);
+    expect([name, Math.round((depth() - easy) * 1e4) / 1e4]).toEqual([name, 0]);
+    keeps(`${name}, and up again`);
+  }
+  scene.leave(d);
+});
+
+it.each(Object.values(WEARERS).concat("setsuko"))("%s stands, walks, runs and turns within the smaller boxes (G-2131)", async (cast) => {
+  const d = await scene.dressed(cast);
+  const depth = depthOf(d);
+  scene.go(d, {}, 1);
+  const easy = depth();
+  for (const [name, does] of Object.entries(AFOOT)) {
+    play(d, does, () => {
+      expect(depth()).toBeCloseTo(easy, 5);
+      expect([name, drawnNow(d).flatMap((m) => past(m, posed(m)))]).toEqual([name, []]);
     });
   }
   scene.leave(d);
+});
+
+const BUILT = { seki: { kind: "heroine" }, "a civilian with an umbrella": { kind: "npc", preset: "civilian" }, "a ganger": { kind: "enemy" } };
+const car = (act: string): Play => ({ doing: (i) => more({ car: { act, t: i / 30, yaw: 0, seat: { x: 0.4, y: 0.33, z: 0 }, floor: 0 } }), at: [5, 12, 20, 28, 36, 48, 60] });
+
+it.each(Object.entries(BUILT))("%s built of parts, till the file is there, keeps within its boxes (G-2131)", (_, view) => {
+  const { stage } = scene;
+  const id = 1 as EntityId;
+  stage.views.setCharacterModels({});
+  stage.views.spawn(id, view as never, STAND);
+  const d = { id, rig: stage.views.rigOf(id)! } as Dressed;
+  for (const [name, does] of Object.entries({ ...AFOOT, ...PLAYS, "into a car": car("enter"), "thrown out": car("thrown"), "up off the road": car("getup") })) {
+    play(d, does, () => {
+      const parts = asTheyStand(d.rig, d.rig.root.getChildMeshes(false).filter((m) => skinParts(m as Mesh).length > 0));
+      expect(parts.length).toBeGreaterThan(0);
+      expect([name, parts.flatMap((m) => past(m, posed(m)))]).toEqual([name, []]);
+    });
+    scene.go(d, {}, 62);
+  }
+  scene.leave(d);
+  stage.views.setCharacterModels(GAME);
 });
 
 const piece = (id: string, point: string, mesh: string) => ({ id, tint: "jacket-hebi", attachments: [{ point, mesh }] });
@@ -174,8 +233,10 @@ it.each(CLOTHES)("$cast in $worn, from other files or cut to the figure, keeps w
   if (torso) scene.stage.views.setAppearance(d.id, { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: { torso, head: HELMET }, implants: [] } as never);
   const missing = () => made.filter((end) => !scene.look(d).meshes.some((m) => m.name.endsWith(`-${end}`)));
   await vi.waitFor(() => expect(missing()).toEqual([]), { interval: 5 });
-  for (const name of ["sprinting", "kicking", "knocked down", "lying", "on a ladder", "out of a car"]) {
-    play(d, PLAYS[name]!, () => expect([name, drawnNow(d).flatMap((m) => past(m, posed(m)))]).toEqual([name, []]));
+  const worn: Record<string, Play> = { running: AFOOT.running!, "hit hard by a car": { doing: (i) => more(struckTransform(HARD!, i / 30)), at: [10, 16, 22, 28] } };
+  for (const name of ["kicking", "knocked down", "out of a car"]) worn[name] = PLAYS[name]!;
+  for (const [name, does] of Object.entries(worn)) {
+    play(d, does, () => expect([name, drawnNow(d).flatMap((m) => past(m, posed(m)))]).toEqual([name, []]));
   }
   scene.leave(d);
 });
@@ -184,8 +245,8 @@ it.each(Object.entries(WEARERS))("%s: %s is drawn at the edges of the screen, ea
   const file = await LoadAssetContainerAsync(readModelFile(url), modelScene(), { pluginExtension: ".glb" });
   const babylons = new Map(file.meshes.filter((m) => m.skeleton).map((m) => [m.name, m.getBoundingInfo()]));
   const d = await scene.dressed(cast);
-  for (const name of ["kicking", "out of a car"]) {
-    play(d, { ...PLAYS[name]!, at: [12] }, () => {
+  for (const [name, does] of Object.entries({ running: AFOOT.running!, kicking: PLAYS.kicking! })) {
+    play(d, { ...does, at: [12] }, () => {
       const pairs = drawnNow(d).flatMap((m) => {
         const own = babylons.get(m.name.replace(/^e\d+-m-/, ""));
         return own ? [{ m, own: new BoundingInfo(own.minimum, own.maximum, m.getWorldMatrix()), points: outermost(posed(m).map((p) => Vector3.TransformCoordinates(p, m.getWorldMatrix()))) }] : [];

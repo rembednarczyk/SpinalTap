@@ -1,6 +1,5 @@
-import { type AbstractMesh, type AssetContainer, type BoundingInfo, LoadAssetContainerAsync, type Mesh, MeshClass, type Scene, VertexBuffer } from "../babylon";
-import { isHeadBone } from "./model-rig";
-import { roomToMove } from "./pose-room";
+import { type AbstractMesh, type AssetContainer, LoadAssetContainerAsync, type Mesh, MeshClass, type Scene, VertexBuffer } from "../babylon";
+import { roomAsOf, roomToMove } from "./pose-room";
 
 /**
  * The boxes round the meshes of a skinned file (G-622). Babylon measures one by skinning every vertex on the processor,
@@ -33,24 +32,13 @@ export const loadUnboxed = async (source: string | Uint8Array, scene: Scene, plu
   return container;
 };
 
-const BY_BONES = [
-  [VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind],
-  [VertexBuffer.MatricesIndicesExtraKind, VertexBuffer.MatricesWeightsExtraKind],
+const SKINNED_BY = [
+  VertexBuffer.PositionKind,
+  VertexBuffer.MatricesIndicesKind,
+  VertexBuffer.MatricesWeightsKind,
+  VertexBuffer.MatricesIndicesExtraKind,
+  VertexBuffer.MatricesWeightsExtraKind,
 ] as const;
-
-/** Whether the head or what hangs on it carries every vertex of the mesh. */
-const isOfHead = (mesh: AbstractMesh): boolean => {
-  const onHead = mesh.skeleton!.bones.map((b) => {
-    for (let at: typeof b | null = b; at; at = at.getParent()) if (isHeadBone(at.name)) return true;
-    return false;
-  });
-  return BY_BONES.every(([joints, weights]) => {
-    const of = mesh.getVerticesData(joints);
-    return mesh.getVerticesData(weights)?.every((w, i) => w === 0 || onHead[of?.[i] ?? -1] === true) ?? true;
-  });
-};
-
-const SKINNED_BY = [VertexBuffer.PositionKind, ...BY_BONES.flat()] as const;
 
 const isMorphed = (mesh: AbstractMesh): boolean => {
   const morphs = mesh.morphTargetManager;
@@ -61,18 +49,21 @@ const isMorphed = (mesh: AbstractMesh): boolean => {
 export const boxSkinnedMeshes = (meshes: readonly AbstractMesh[]): void => {
   const ids = new Map<unknown, number>();
   const idOf = (of: unknown): number => ids.get(of) ?? (ids.set(of, ids.size), ids.size - 1);
-  const boxes = new Map<string, BoundingInfo>();
+  const measured = new Map<string, AbstractMesh>();
   for (const mesh of meshes) {
     if (!mesh.skeleton || mesh.getTotalVertices() === 0) continue;
     // A mesh with a blend shape on stands by itself: the shapes are each mesh's own.
     const key = [mesh.skeleton, isMorphed(mesh) ? mesh : null, ...SKINNED_BY.map((kind) => (mesh as Mesh).getVertexBuffer(kind))].map(idOf).join();
-    const box = boxes.get(key);
-    if (box) mesh.buildBoundingInfo(box.minimum, box.maximum, mesh.worldMatrixFromCache);
-    else {
+    const same = measured.get(key);
+    if (same) {
+      const { minimum, maximum } = same.getBoundingInfo();
+      mesh.buildBoundingInfo(minimum, maximum, mesh.worldMatrixFromCache);
+      roomAsOf(mesh, same);
+    } else {
       // Without the vertices kept as vectors, which only picking reads.
       mesh.refreshBoundingInfo({ applySkeleton: true, applyMorph: true, updatePositionsArray: false });
-      roomToMove(mesh, isOfHead(mesh) ? "head" : "body");
-      boxes.set(key, mesh.getBoundingInfo());
+      roomToMove(mesh);
+      measured.set(key, mesh);
     }
   }
 };
@@ -91,7 +82,10 @@ export const cloneBoxed = (container: AssetContainer, nameOf: (name: string) => 
     return this;
   };
   try {
-    return container.instantiateModelsToScene(nameOf, false, { doNotInstantiate: true });
+    const figure = container.instantiateModelsToScene(nameOf, false, { doNotInstantiate: true });
+    // Its own skeletons are hung on the meshes only after they are cloned.
+    for (const mesh of figure.rootNodes.flatMap((n) => n.getChildMeshes(false)) as Mesh[]) if (mesh.skeleton && mesh.source) roomAsOf(mesh, mesh.source);
+    return figure;
   } finally {
     MeshClass.prototype.refreshBoundingInfo = refresh;
   }
