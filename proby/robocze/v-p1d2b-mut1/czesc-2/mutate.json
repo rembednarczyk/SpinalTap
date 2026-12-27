@@ -1,0 +1,178 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "4e60695862bf45b23f7cbf6e5499a9b4405c711e",
+ "baseline": {
+  "files": 10,
+  "tests": 215,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "bruk bez obcięcia",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 67,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the light on the street is as bright as all of them together, in that hue, 12 at the most: AssertionError: expected [ 10.278385236447521, +0, +0, …(1) ] to deeply equal [ 12, +0, +0, 12 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "84eef51e699ca850"
+  },
+  {
+   "name": "bruk: x i z zamienione w teksturze",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 51,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the light on the street is taken 42 cm over the street, wherever that is: AssertionError: expected 0.20096885813148796 to be close to 0.8629859309184988, received difference is 0.6620170727870109, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "d1f514203d192df1"
+  },
+  {
+   "name": "mgła: odczyt na końcu odcinka",
+   "file": "packages/engine/src/npr/neon-air.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 200,
+    "failedFiles": [
+     "packages/engine/test/neon-air.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-air.test.ts > the mist is read eight times on the way, or four on a phone, closer together by the eye, and no further than the light is known: AssertionError: expected [ 2.153671571816841, …(7) ] to deeply equal [ NumberCloseTo{…}, …(7) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "b9ae7612956994df"
+  },
+  {
+   "name": "mgła bez uniformu",
+   "file": "packages/engine/src/npr/toon-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 108,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the mist's uniform and the steam says how many readings, on a phone the half, and how much night there is: AssertionError: expected [ +0, +0 ] to deeply equal [ 8, 4 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "efb7907f0d09cb89"
+  },
+  {
+   "name": "witryna liczona od złego końca",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 215,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "7a7c14d8f63852dd"
+  }
+ ],
+ "stopped": null
+}

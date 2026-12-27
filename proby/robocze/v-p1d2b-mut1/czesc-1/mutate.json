@@ -1,0 +1,174 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "4e60695862bf45b23f7cbf6e5499a9b4405c711e",
+ "baseline": {
+  "files": 10,
+  "tests": 215,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "dirty cofa światło",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 215,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "6ed22038f7b582b6"
+  },
+  {
+   "name": "mgła nie zerowana",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 215,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "e67e0b8ca59b29a9"
+  },
+  {
+   "name": "bruk: odczyt bez kwadratu",
+   "file": "packages/engine/src/npr/neon-air.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 200,
+    "failedFiles": [
+     "packages/engine/test/neon-air.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-air.test.ts > the street in a light is read at its place, a metre to a cell of the window, the values the roots of their share of 12: AssertionError: expected [ 6, 3, 12, 1.2000000000000002 ] to deeply equal [ NumberCloseTo 3 (5 digits), …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "a0a456b1746a290a"
+  },
+  {
+   "name": "para: zieleń z czerwieni",
+   "file": "packages/engine/src/npr/toon-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 138,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the mist's uniform and the steam colours the steam by the light round it, over a violet of its own, by as much as it is night: AssertionError: expected [ 1, 1, 0.8281742402267638 ] to deeply equal [ NumberCloseTo 1 (5 digits), …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "7831a246bf5c9d35"
+  },
+  {
+   "name": "witryna bez binu ziarna",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 92,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the city's lights in the air are a cell's signs and tubes, the tubes in the dusk's colour of the district, and its shop fronts besides: AssertionError: expected [ …(16) ] to have a length of 12 but got 16"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "7b2454b7314cea16"
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,583 @@
+{
+ "spec": "docs/mutacje/v-p1d2b.json",
+ "ref": "HEAD",
+ "sha": "4e60695862bf45b23f7cbf6e5499a9b4405c711e",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "dirty cofa światło",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 215,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "6ed22038f7b582b6"
+  },
+  {
+   "name": "bruk bez obcięcia",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 67,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the light on the street is as bright as all of them together, in that hue, 12 at the most: AssertionError: expected [ 10.278385236447521, +0, +0, …(1) ] to deeply equal [ 12, +0, +0, 12 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "84eef51e699ca850"
+  },
+  {
+   "name": "mgła bez obcięcia",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 215,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "84143930847c009f"
+  },
+  {
+   "name": "bruk nie zerowany",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 67,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the light on the street is none behind a house and none past its reach, on a phone too: AssertionError: expected 0.05333333333333333 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "30bfa1b40623978a"
+  },
+  {
+   "name": "mgła nie zerowana",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 215,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "e67e0b8ca59b29a9"
+  },
+  {
+   "name": "bruk: x i z zamienione w teksturze",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 51,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the light on the street is taken 42 cm over the street, wherever that is: AssertionError: expected 0.20096885813148796 to be close to 0.8629859309184988, received difference is 0.6620170727870109, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "d1f514203d192df1"
+  },
+  {
+   "name": "wysokość: x i z zamienione",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 51,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the light on the street is taken 42 cm over the street, wherever that is: AssertionError: expected 0.21333333333333332 to be close to 0.8629859309184988, received difference is 0.6496525975851655, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "95238d7e1c20eb91"
+  },
+  {
+   "name": "dach w połowie drogi od złej strony",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 215,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "c6a2c2b7da3fc8a9"
+  },
+  {
+   "name": "bruk: odczyt bez kwadratu",
+   "file": "packages/engine/src/npr/neon-air.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 200,
+    "failedFiles": [
+     "packages/engine/test/neon-air.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-air.test.ts > the street in a light is read at its place, a metre to a cell of the window, the values the roots of their share of 12: AssertionError: expected [ 6, 3, 12, 1.2000000000000002 ] to deeply equal [ NumberCloseTo 3 (5 digits), …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "a0a456b1746a290a"
+  },
+  {
+   "name": "mgła: odczyt na końcu odcinka",
+   "file": "packages/engine/src/npr/neon-air.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 200,
+    "failedFiles": [
+     "packages/engine/test/neon-air.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-air.test.ts > the mist is read eight times on the way, or four on a phone, closer together by the eye, and no further than the light is known: AssertionError: expected [ 2.153671571816841, …(7) ] to deeply equal [ NumberCloseTo{…}, …(7) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "b9ae7612956994df"
+  },
+  {
+   "name": "bursztyn też na winnym domu",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 168,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > a wall by a sign goes three quarters less over to an amber light and a lamp's, but for a tan house: AssertionError: expected 0.16499967344523264 to be close to 0.66, received difference is 0.4950003265547674, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "de94f445d5c7bf01"
+  },
+  {
+   "name": "zasięg światła bez uniformu",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 168,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > where the light in the air is read is known to 96 m from the eye, gone at 112 and not there before it has come up: AssertionError: expected [ 1, 1 ] to deeply equal [ 1, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "6d3d18c209166712"
+  },
+  {
+   "name": "para: zieleń z czerwieni",
+   "file": "packages/engine/src/npr/toon-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 138,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the mist's uniform and the steam colours the steam by the light round it, over a violet of its own, by as much as it is night: AssertionError: expected [ 1, 1, 0.8281742402267638 ] to deeply equal [ NumberCloseTo 1 (5 digits), …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "7831a246bf5c9d35"
+  },
+  {
+   "name": "mgła bez uniformu",
+   "file": "packages/engine/src/npr/toon-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 108,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the mist's uniform and the steam says how many readings, on a phone the half, and how much night there is: AssertionError: expected [ +0, +0 ] to deeply equal [ 8, 4 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "efb7907f0d09cb89"
+  },
+  {
+   "name": "blok bruku ze złego miejsca",
+   "file": "packages/engine/src/npr/toon-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 160,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the street's and the mist's textures on the card get each block at its place, and the card's settings are left as they were: AssertionError: expected 64 to be -1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "2ed50dd18a879cd9"
+  },
+  {
+   "name": "odpięta zła tekstura",
+   "file": "packages/engine/src/npr/toon-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 130,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the street's and the mist's textures on the card get each block at its place, and the card's settings are left as they were: AssertionError: expected Set{ '1,mist', '1,', '8,street' } to deeply equal Set{ '1,mist', '1,', '8,street', '8,' }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "aa4a212a4270eda7"
+  },
+  {
+   "name": "witryna bez binu ziarna",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 92,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the city's lights in the air are a cell's signs and tubes, the tubes in the dusk's colour of the district, and its shop fronts besides: AssertionError: expected [ …(16) ] to have a length of 12 but got 16"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "7b2454b7314cea16"
+  },
+  {
+   "name": "witryna liczona od złego końca",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 215,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steam-vents.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "7a7c14d8f63852dd"
+  }
+ ],
+ "stopped": null
+}

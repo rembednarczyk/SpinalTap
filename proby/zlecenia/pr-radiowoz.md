@@ -27,20 +27,23 @@ Przy wraku Seki patrzy tak, żeby widzieć i wrak, i radiowóz: wrak, na który 
 
 Porzucony sedan w S 215 (4 przejazdy, tylko po zmianie): 4 razy czeka na swoim pasie. Kto nie dojechał, stał na swoim pasie; na lewym nie został nikt.
 
-Bez ruchu, wrak co 3 m od S 103 do 295: środek auta ani razu nie schodzi z jezdni. Narożnik zjeżdża za krawędź najwyżej 0,35 m (bez przeszkody 0,2 m).
+Bez ruchu, wrak i porzucony sedan co 3 m od S 103 do 295 (po 37 objazdów): środek auta ani razu nie schodzi z jezdni, zderzeń 0. Narożnik wystaje za krawędź najwyżej 0,35 m (bez przeszkody 0,25 m).
 
 ## Czego ta zmiana nie robi
 Na odcinku ok. 35 m przed ostrym zakrętem i na nim radiowóz nadal stoi za przeszkodą, dopóki Seki patrzy, jak na main. Objazd w tym miejscu kończył się na chodniku albo na lewym pasie obok korka przed rondem.
 
 ## G-1803 zostaje otwarty
-Zderzenia w S 290 zostają, bo powstają wcześniej, na zakręcie Grafa w rondo Cybulskiego: radiowóz ścina go i zahacza auto czekające na rondzie. Wcześniejsze hamowanie przed zakrętem wydłużyło dojazd o 9% (limit 3%) i zderzeń nie usunęło, więc jej tu nie ma. Zostaje też wzajemne czekanie z autem wyjeżdżającym z bocznej ulicy.
+Zderzenia w S 290 zostają, bo powstają wcześniej, na zakręcie Grafa w rondo Cybulskiego: radiowóz ścina go i zahacza auto czekające na rondzie. Wcześniejsze hamowanie przed zakrętem wydłużyło dojazd o 9% (limit 3%) i zderzeń nie usunęło, więc go tu nie ma. Zostaje też wzajemne czekanie z autem wyjeżdżającym z bocznej ulicy.
 
 ## Złote pliki
 `police-unit-golden`, dwa osobne commity z opisem. Etapy PIT i blokady drogi są w tych samych krokach, różnią się tylko pozycje. W „hunt on foot” (ziarno 1) dochodzi zderzenie patrolu ruchu z zaparkowanym radiowozem: radiowóz stoi tam gdzie przedtem, tylko teraz ma jeszcze ciało.
 
 ## Dowód
 - `pnpm dowod` na `police-gap`, `police-stop-short`, `police-round-wreck` i `police-round-parked`: padają bez zmiany, przechodzą z nią.
-@@DOWOD@@
+- Mutacje `docs/mutacje/radiowoz-przeszkody.json` z progami automatycznymi: 78/78, dwie z nich to gęstość szukania, której testy nie mają widzieć. `docs/mutacje/g1799.json`: 30/30 (jedna dopiero po dopisaniu testów wraku do jej listy).
+- Wszystkie testy `police-*`, `traffic-*` i `determinism`: 698/698. `determinism` i `traffic-golden` bez zmian.
+- `pnpm gates`: 7/7.
+- Nie sprawdzono: e2e, innych ulic niż Grafa.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
