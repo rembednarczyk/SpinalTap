@@ -1,6 +1,6 @@
 {
   "opis": "Start gry (G-2132): modele kafli prosto w buforach siatki, szczegół za ekranem ładowania po plikach rekwizytów i większymi kawałkami. Progi: 65535 wierzchołków na indeksy 16-bitowe i 100 ms klatki za ekranem, oba z obu stron.",
-  "testy": ["packages/engine/test/sliced-bake.test.ts", "packages/engine/test/detail-tiles.test.ts", "packages/engine/test/frame-slice.test.ts", "packages/engine/test/street-props.test.ts", "packages/engine/test/start-city.test.ts"],
+  "testy": ["packages/engine/test/sliced-bake.test.ts", "packages/engine/test/detail-tiles.test.ts", "packages/engine/test/frame-slice.test.ts", "packages/engine/test/street-props.test.ts", "packages/engine/test/start-city.test.ts", "packages/engine/test/start-pace-wiring.test.ts"],
   "mutacje": [
     { "nazwa": "próg 32 bitów w dół", "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts", "tekst": "vertices > 65535", "zamiana": "vertices > 65534" },
     { "nazwa": "próg 32 bitów w górę", "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts", "tekst": "vertices > 65535", "zamiana": "vertices > 65536" },
@@ -28,6 +28,12 @@
     { "nazwa": "czeka bez końca", "plik": "packages/engine/src/renderer/renderer-loading.ts", "tekst": "this.propsOut && this.prep.awaitsFiles", "zamiana": "this.propsOut" },
     { "nazwa": "czeka na wszystkie modele", "plik": "packages/engine/src/renderer/renderer-loading.ts", "tekst": "this.propsOut && this.prep.awaitsFiles", "zamiana": "this.prep.awaitsFiles" },
     { "nazwa": "tempo startu w grze", "plik": "packages/engine/src/renderer/renderer-loading.ts", "tekst": "    if (!this.prep.active) return \"play\";\n", "zamiana": "" },
-    { "nazwa": "etap miasta nadal czeka na pliki", "plik": "packages/engine/src/renderer/start-prep.ts", "tekst": "      this.filesOut = false;\n", "zamiana": "" }
+    { "nazwa": "etap miasta nadal czeka na pliki", "plik": "packages/engine/src/renderer/start-prep.ts", "tekst": "      this.filesOut = false;\n", "zamiana": "" },
+    { "nazwa": "dalekie drzewo bez pamięci", "plik": "packages/engine/src/renderer/mapcity/prop-models.ts", "tekst": "farTrees.set(species, (m = farTree(species)))", "zamiana": "(m = farTree(species))" },
+    { "nazwa": "rzadsze drzewo bez pamięci", "plik": "packages/engine/src/renderer/mapcity/detail-tiles.ts", "tekst": "mids.set(shape, (m = tree(shape, MID_LEAVES)))", "zamiana": "(m = tree(shape, MID_LEAVES))" },
+    { "nazwa": "łańcuch słupka bez własnego obrotu", "plik": "packages/engine/src/renderer/mapcity/detail-tiles.ts", "tekst": "at: { ...p, yaw: c.yaw }", "zamiana": "at: p" },
+    { "nazwa": "własne kawałki bloku poza zakresem", "plik": "packages/engine/src/renderer/mapcity/detail-tiles.ts", "tekst": "[[0, this.own], ...this.tiles.map", "zamiana": "[[0, 0], ...this.tiles.map" },
+    { "nazwa": "renderer nie podaje tempa miastu", "plik": "packages/engine/src/renderer/babylon-renderer.ts", "tekst": "    if (city) city.pace = this.loading.pace;\n", "zamiana": "" },
+    { "nazwa": "renderer nie podaje plików rekwizytów", "plik": "packages/engine/src/renderer/babylon-renderer.ts", "tekst": "props: () => this.cityKit.ready, ", "zamiana": "" }
   ]
 }
