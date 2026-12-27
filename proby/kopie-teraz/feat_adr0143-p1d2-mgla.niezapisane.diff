@@ -12,7 +12,7 @@ index ee153ca15..7bfcc8021 100644
    steam: { light: 0.62, held: 0.35, own: "#6a5c90", least: 0.22, over: 0.4 },
  } as const;
 diff --git a/packages/engine/src/npr/neon-field.ts b/packages/engine/src/npr/neon-field.ts
-index 9144c3986..8e89efd8e 100644
+index 9144c3986..174574f9a 100644
 --- a/packages/engine/src/npr/neon-field.ts
 +++ b/packages/engine/src/npr/neon-field.ts
 @@ -50,10 +50,10 @@ export const NEON_FIELD = {
@@ -20,7 +20,7 @@ index 9144c3986..8e89efd8e 100644
     * tell, as in the vision; `tell`: its colour counts for so much where several fall. On the street so much of an amber lamp's and front's light goes over to `white` (`pale`), and `amber` of it is left.
     */
 -  share: { neon: { street: 6, air: 1.8, tell: 3 }, own: { street: 1.4, air: 1.4, tell: 2.5 }, venue: { street: 1.4, air: 1.4, tell: 1 }, shop: { street: 0.25, air: 1, tell: 1 }, lamp: { street: 0.32, air: 0.6, tell: 1 } },
-+  share: { neon: { street: 5.2, air: 1.8, tell: 3 }, own: { street: 1.2, air: 1.4, tell: 3 }, venue: { street: 2, air: 1.4, tell: 1 }, shop: { street: 0.2, air: 1, tell: 1 }, lamp: { street: 0.27, air: 0.6, tell: 1 } },
++  share: { neon: { street: 5.2, air: 1.8, tell: 3 }, own: { street: 1.15, air: 1.4, tell: 9 }, venue: { street: 2, air: 1.4, tell: 1 }, shop: { street: 0.2, air: 1, tell: 1 }, lamp: { street: 0.24, air: 0.6, tell: 1 } },
    pale: 0.75,
    amber: 0.6,
 -  white: [0.62, 0.54, 0.86],
