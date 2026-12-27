@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "adbdb8b0b7be5fe39f2a736f58efbccdd016e6f3",
+ "baseline": {
+  "files": 1,
+  "tests": 5,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "rozmycie: pytanie nigdy nie kończy",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur reads no neighbour's depth where no sample has a share, and sees a share of one step under any of the sixteen: AssertionError: expected { Object (depthSampler, textureSampler) } to deeply equal { depthSampler: 1, textureSampler: 16 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "ee04b176d25afbae"
+  },
+  {
+   "name": "rozmycie: udziały zamienione osiami",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur gives each pixel what the whole blur gives and asks for its shares in the very same places, on even and odd pictures: AssertionError: 1, 0 of 24x14: expected 0.002219091748283757 to be 0.00186000979851664 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "e4d49b05f429f04d"
+  },
+  {
+   "name": "silnik bez wersji uchodzi za WebGL2",
+   "file": "packages/engine/src/npr/gbuffer-formats.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur takes its input unfiltered, one byte of it on WebGL2, and is handed all that its program asks for: AssertionError: expected { filter: 1, format: 6, size: 0.5 } to deeply equal { filter: 1, format: 5, size: 0.5 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "df0a45c723a3deb4"
+  },
+  {
+   "name": "stopień cienia: skrót pyta trzy rogi",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the hard step of the shade in the line art weighs the shares by the depths only where one of the four reaches the step, and comes out on it as without the short cut: AssertionError: 3 m, 0,0,0,0.151, 3,3,3,3: expected { textureSampler: 4 } to deeply equal { textureSampler: 4, depthSampler: 4 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "51654f435b2cc0cc"
+  },
+  {
+   "name": "stopień kreski węższy niż skrót",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the hard step of the shade in the line art weighs the shares by the depths only where one of the four reaches the step, and comes out on it as without the short cut: AssertionError: expected '\\nprecision highp float;\\nvarying vec…' to contain 'smoothstep(shadeParams.z - 0.03, shad…'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "7d986b2d70a0b857"
+  }
+ ],
+ "stopped": null
+}
