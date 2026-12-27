@@ -9,6 +9,7 @@ import { type Leggings, createToonMaterial } from "./toon-material-factory";
 import { ToonPointLights } from "./toon-point-lights";
 import { type ShadowBinding, ToonSceneUniforms } from "./toon-scene-uniforms";
 import { ToonDusk } from "./toon-dusk";
+import { ToonNeon } from "./toon-neon";
 import { ToonWetGround } from "./toon-wet-ground";
 import { PAINT_SAMPLER, paintTexture } from "./wall-paint";
 
@@ -62,6 +63,8 @@ export class ToonMaterials {
   readonly wet = new ToonWetGround(this.materials);
   /** The dusk of the trial look (ADR-0143 P1b). */
   readonly dusk: ToonDusk;
+  /** The light of the neons on the walls (ADR-0143 P1d-2). */
+  readonly neon: ToonNeon;
   /** The detail layers of the city's facades and ground (ADR-0092). */
   readonly detail: DetailTextures;
   private readonly detailed = new Set<ShaderMaterial>();
@@ -81,6 +84,8 @@ export class ToonMaterials {
     this.cityLook = shownLook(look, lineArt);
     this.look = new ToonSceneUniforms(rig);
     this.dusk = new ToonDusk(this.cityLook.dusk);
+    // A phone, which has no line art, has the coarser grid.
+    this.neon = new ToonNeon(scene, this.cityLook.neons, !lineArt);
     this.detail = new DetailTextures(scene);
     this.detail.setSwap((sampler, tex) => {
       for (const m of this.detailed) m.setTexture(sampler, tex);
@@ -100,6 +105,7 @@ export class ToonMaterials {
       const paint = this.cityLook.paint && city ? [[PAINT_SAMPLER, (this.patterns ??= paintTexture(this.scene))] as const] : [];
       const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? [...this.detail.binding, ...paint] : null, look: this.cityLook });
       if (city) this.detailed.add(m);
+      if (p.city === "facade") this.neon.apply(m);
       return m;
     });
   }

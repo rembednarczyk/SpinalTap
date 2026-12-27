@@ -53,6 +53,11 @@ export class RendererStats {
     return this.deps.characters.modelCounts.loading;
   }
 
+  /** Garments still loading for models that stand dressed already (ADR-0144: the arena's pictures wait for them). */
+  get garmentsLoading(): number {
+    return this.deps.characters.models.garmentsLoading;
+  }
+
   /** The imported model a character wears, for the character sheets (`character-inspect.ts`, ADR-0132); null without one. */
   wornBy(id: EntityId): Dressed | null {
     const rig = this.deps.characters.rigOf(id);
