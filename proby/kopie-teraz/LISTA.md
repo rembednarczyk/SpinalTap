@@ -1,8 +1,7 @@
-- fix/breach-pad-liczby: 2f962ffd1bb63f92273903077d8e692beca20ca7, worktree breach, odtworzenie: git fetch <plik> fix/breach-pad-liczby:fix/breach-pad-liczby
+- fix/breach-pad-liczby: 84b36d4045fa6f7401f7178c6c9e6b29b3c9d803, worktree breach, odtworzenie: git fetch <plik> fix/breach-pad-liczby:fix/breach-pad-liczby
 - feat/adr0143-p1d2-mgla: 8f2255718f49dc3f525accbb4f4aebed51b08fd3, worktree mgla, odtworzenie: git fetch <plik> feat/adr0143-p1d2-mgla:feat/adr0143-p1d2-mgla
 - feat/adr0132-e3f-plaszcz: adc97e17b40767b86c1e495bb99f328ed5dd32d3, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz
 - fix/radiowoz-przeszkody: 9f1718e3a8120e669f181c30576b9597cb488fe9, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-przeszkody:fix/radiowoz-przeszkody
 - fix/przerwana-scena: a489b9b036afb670f17877d072ed0f7cfe89eb1e, worktree scena, odtworzenie: git fetch <plik> fix/przerwana-scena:fix/przerwana-scena
-- feat/tulow-z-klipow: 314e2676c227e6651df2401a238e7bbc9b95889d, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow
+- feat/tulow-z-klipow: 17edf50ec81d4792ca4b62e95cf861a6c65fae81, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow
 - perf/tanszy-tusz: f548a200f6233914c0d5b6f1a274467d1d3c2e10, worktree tusz, odtworzenie: git fetch <plik> perf/tanszy-tusz:perf/tanszy-tusz
-- fix/auto-wsiadanie: f9a6c5b6f639de2d44443a914ab1ea9c7feaf83e, worktree wsiadanie, odtworzenie: git fetch <plik> fix/auto-wsiadanie:fix/auto-wsiadanie

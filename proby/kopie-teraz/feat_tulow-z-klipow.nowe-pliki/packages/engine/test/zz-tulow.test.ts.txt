@@ -18,7 +18,7 @@ const dentRest = (d: any): { need: number; rest: number; n: number } => {
     const L=sk.bones.find((b: any)=>b.name==="dent-left"), R=sk.bones.find((b: any)=>b.name==="dent-right"); if(!L) continue;
     const rows=[L.getLocalMatrix().m,R.getLocalMatrix().m]; const cx=rows[0][11], cz=rows[1][11];
     const pos=m.getVerticesData(VertexBuffer.PositionKind), wi=m.getVerticesData(VertexBuffer.MatricesIndicesKind), ww=m.getVerticesData(VertexBuffer.MatricesWeightsKind);
-    const inv=m.getWorldMatrix().clone().invert(); const mats=sk.bones.map((b: any)=>{const t=b.getTransformNode(); if(!t) return null; worldOf(t); return b.getAbsoluteInverseBindMatrix().multiply(t.getWorldMatrix()).multiply(inv);});
+    worldOf(m as any); const inv=m.getWorldMatrix().clone().invert(); const mats=sk.bones.map((b: any)=>{const t=b.getTransformNode(); if(!t) return null; worldOf(t); return b.getAbsoluteInverseBindMatrix().multiply(t.getWorldMatrix()).multiply(inv);});
     for (const v of new Set<number>(Array.from(m.getIndices() as number[]))) { const sum=ww[v*4]+ww[v*4+1]+ww[v*4+2]+ww[v*4+3]; if(sum<1.5) continue; const room=(sum-2)/10;
       const p0=new Vector3(pos[v*3],pos[v*3+1],pos[v*3+2]); const p=Vector3.Zero(); for(let k=0;k<4;k++) if(ww[v*4+k]>0&&mats[wi[v*4+k]]) p.addInPlace(Vector3.TransformCoordinates(p0,mats[wi[v*4+k]]).scale(ww[v*4+k]/sum));
       const inw=new Vector3(cx-p.x,0,cz-p.z).normalize(); let e=0;

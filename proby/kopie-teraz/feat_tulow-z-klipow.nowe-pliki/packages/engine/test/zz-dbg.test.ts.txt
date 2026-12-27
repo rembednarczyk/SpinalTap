@@ -1,0 +1,16 @@
+import { it } from "vitest";
+import { appendFileSync } from "node:fs";
+import { Vector3, VertexBuffer } from "../src/babylon";
+import { armScene, worldOf } from "./arm-scene";
+import { toonSourceOf } from "../src/renderer/model-library";
+import { setBodyTrial } from "../src/renderer/body-trial";
+const log=(...a: unknown[])=>appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/tulow/dbg.txt", a.join(" ")+"\n");
+it("p", async () => {
+  setBodyTrial("ugin"); const s = armScene(); const d = await s.dressed("hana"); s.go(d,{speed:1.4},60);
+  for (const m of d.meshes) { const part=toonSourceOf(m)?.source.part; if(part!=="torso"&&part!=="legs") continue; const sk=m.skeleton!;
+    const w=m.getVerticesData(VertexBuffer.MatricesWeightsKind)!; let n=0,big=0; for(const v of new Set(m.getIndices()!)){const q=w[v*4]!+w[v*4+1]!+w[v*4+2]!+w[v*4+3]!; if(q>1.5)n++; if(q>2.3)big++;}
+    log(m.name, "flagged", n, big, sk.bones.slice(-3).map(b=>b.name), sk.bones.length, new Set(sk.bones.map(b=>b.name.slice(0,14))).size);
+    for (const b of sk.bones.slice(-2)) log(b.name, Array.from(b.getLocalMatrix().m).map(v=>v.toFixed(3)).join(" "));
+    worldOf(m as any); const inv=m.getWorldMatrix().clone().invert(); for (const b of d.bones) log("wezly", [b.elbow,b.wrist,b.knuckle].map(n=>Vector3.TransformCoordinates(worldOf(n),inv).asArray().map(v=>v.toFixed(3)).join()).join(" | "));
+  }
+}, 100000);
