@@ -69,10 +69,10 @@ it.each((process.env.WHO ?? "seki,mei,hina,hana,ume,tetsu,kaito,kurosawa,sabu,se
     for (let i = 0; i < p.frames + back; i++) {
       scene.go(d, i >= p.frames ? {} : typeof p.doing === "function" ? p.doing(i) : p.doing, 1);
       if (i % 4) continue;
-      d.rig.root.computeWorldMatrix(true);
+      const deep = (n: any): void => { n.computeWorldMatrix(true); for (const c of n.getChildren(undefined, true)) deep(c); }; deep(d.rig.root);
       const own = d.rig.root.getChildMeshes(false).filter((m) => H.kinds.get(m) === "parts");
       const drawn = [...scene.look(d).meshes.filter((m) => m.skeleton && m.getTotalVertices() > 0), ...own];
-      for (const n of new Set(drawn.map((m) => m.skeleton!))) { for (const b of n.bones) b.getTransformNode()?.computeWorldMatrix(true); n.prepare(true); }
+      for (const n of new Set(drawn.map((m) => m.skeleton!))) n.prepare(true);
       for (const m of drawn) {
         const easy = H.easy.get(m.skeleton!) === true;
         if (easy && i < p.frames) free.add(name);

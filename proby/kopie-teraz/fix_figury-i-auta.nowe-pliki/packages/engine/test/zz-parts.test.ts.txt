@@ -1,0 +1,25 @@
+import { beforeAll, it } from "vitest";
+import { type Mesh, Vector3, VertexBuffer, loadGltfPlugin } from "../src/babylon";
+import { armScene } from "./arm-scene";
+let scene: ReturnType<typeof armScene>;
+beforeAll(async () => { await loadGltfPlugin(); scene = armScene(); await scene.warm(); }, 60000);
+it("x", async () => {
+  const d = await scene.dressed("kaito");
+  const deep = (n: any): void => { n.computeWorldMatrix(true); for (const c of n.getChildren(undefined, true)) deep(c); };
+  for (const speed of [0, 1.4, 7.5]) {
+    scene.go(d, { speed }, 45); deep(d.rig.root);
+    const out: string[] = [];
+    for (const m of d.rig.meshes as Mesh[]) {
+      if (!m.skeleton) { out.push(`${m.name} bez kości`); continue; }
+      m.skeleton.prepare(true);
+      const P = m.getVerticesData(VertexBuffer.PositionKind)!, J = m.getVerticesData(VertexBuffer.MatricesIndicesKind)!, W = m.getVerticesData(VertexBuffer.MatricesWeightsKind)!;
+      const M = m.skeleton.getTransformMatrices(m); const b = m.getBoundingInfo();
+      const by = new Map<string, [Vector3, Vector3]>();
+      for (let v = 0; v < P.length / 3; v++) { const o = J[v * 4]! * 16, [x, y, z] = [P[v * 3]!, P[v * 3 + 1]!, P[v * 3 + 2]!];
+        const p = new Vector3(M[o]! * x + M[o + 4]! * y + M[o + 8]! * z + M[o + 12]!, M[o + 1]! * x + M[o + 5]! * y + M[o + 9]! * z + M[o + 13]!, M[o + 2]! * x + M[o + 6]! * y + M[o + 10]! * z + M[o + 14]!);
+        const n = m.skeleton.bones[J[v * 4]!]!.name; const e = by.get(n) ?? [p.clone(), p.clone()]; by.set(n, e); e[0].minimizeInPlace(p); e[1].maximizeInPlace(p); }
+      out.push(`${m.name} w=${W[0]} box ${b.minimum} ${b.maximum}`, ...[...by].map(([n, e]) => `   ${n} ${e.map((q) => q.asArray().map((c) => c.toFixed(2)).join(",")).join(" .. ")}`));
+    }
+    process.stdout.write(`v ${speed} root ${d.rig.root.position} ${d.rig.root.parent?.name}\n${out.join("\n")}\n`);
+  }
+}, 60000);
