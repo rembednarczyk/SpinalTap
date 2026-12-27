@@ -1,0 +1,193 @@
+diff --git a/docs/mutacje/radiowoz-ruch.json b/docs/mutacje/radiowoz-ruch.json
+index e1d4043ab..bff43dd85 100644
+--- a/docs/mutacje/radiowoz-ruch.json
++++ b/docs/mutacje/radiowoz-ruch.json
+@@ -258,8 +258,8 @@
+     {
+       "nazwa": "comeOn bez hamowania",
+       "plik": "packages/sim/src/systems/police-unit-body.ts",
+-      "tekst": "const at = Math.min(speed, Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));",
+-      "zamiana": "const at = speed;",
++      "tekst": "bendSpeed(u.path, u.along, speed, BEND_STEP, true), Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));",
++      "zamiana": "bendSpeed(u.path, u.along, speed, BEND_STEP, true));",
+       "oczekiwanie": "pada"
+     },
+     {
+@@ -359,6 +359,139 @@
+       "tekst": "const call = !hunt && ",
+       "zamiana": "const call = ",
+       "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "comeOn bez granicy z zakrętu",
++      "plik": "packages/sim/src/systems/police-unit-body.ts",
++      "tekst": "Math.min(speed, bendSpeed(u.path, u.along, speed, BEND_STEP, true), ",
++      "zamiana": "Math.min(speed, ",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "comeOn granica z zakrętu ×0,5",
++      "plik": "packages/sim/src/systems/police-unit-body.ts",
++      "tekst": "Math.min(speed, bendSpeed(u.path, u.along, speed, BEND_STEP, true), ",
++      "zamiana": "Math.min(speed, 0.5 * bendSpeed(u.path, u.along, speed, BEND_STEP, true), ",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "comeOn granica z zakrętu ×3",
++      "plik": "packages/sim/src/systems/police-unit-body.ts",
++      "tekst": "Math.min(speed, bendSpeed(u.path, u.along, speed, BEND_STEP, true), ",
++      "zamiana": "Math.min(speed, 3 * bendSpeed(u.path, u.along, speed, BEND_STEP, true), ",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "comeOn zakręt jak w pościgu",
++      "plik": "packages/sim/src/systems/police-unit-body.ts",
++      "tekst": "bendSpeed(u.path, u.along, speed, BEND_STEP, true)",
++      "zamiana": "bendSpeed(u.path, u.along, speed, BEND_STEP, false)",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "comeOn też w pościgu",
++      "plik": "packages/sim/src/systems/police-unit-body.ts",
++      "tekst": "tessenHunts(ctx.state.domain.heat) ? speed : comesOnAt(ctx, u, speed)",
++      "zamiana": "comesOnAt(ctx, u, speed)",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "wejście prędkością zadaną",
++      "plik": "packages/sim/src/systems/police-unit-body.ts",
++      "tekst": "(d + at * t), z: here.z + here.tz * (d + at * t)",
++      "zamiana": "(d + speed * t), z: here.z + here.tz * (d + speed * t)",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "wezwanie z centrali embody",
++      "plik": "packages/sim/src/systems/police-dispatch.ts",
++      "tekst": "!watched(ctx, player, here)) comeOn(ctx, u, answer.due);",
++      "zamiana": "!watched(ctx, player, here)) embody(ctx, u, answer.due);",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "CREEP 0,2",
++      "plik": "packages/sim/src/world/police-driver.ts",
++      "tekst": "const CREEP = 1;",
++      "zamiana": "const CREEP = 0.2;",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "CREEP 0,5",
++      "plik": "packages/sim/src/world/police-driver.ts",
++      "tekst": "const CREEP = 1;",
++      "zamiana": "const CREEP = 0.5;",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "CREEP 3",
++      "plik": "packages/sim/src/world/police-driver.ts",
++      "tekst": "const CREEP = 1;",
++      "zamiana": "const CREEP = 3;",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "call bez aside",
++      "plik": "packages/sim/src/systems/police-stages.ts",
++      "tekst": "const call = !hunt && u.aside === 0;",
++      "zamiana": "const call = !hunt;",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "stojący także w pościgu",
++      "plik": "packages/sim/src/systems/traffic-siren.ts",
++      "tekst": "tessenHunts(ctx.state.domain.heat) ? cars : cars.filter(({ u }) => u.stuck <= STOOD)",
++      "zamiana": "cars.filter(({ u }) => u.stuck <= STOOD)",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "jeden stojący, nikt nie jedzie",
++      "plik": "packages/sim/src/systems/traffic-siren.ts",
++      "tekst": "cars.filter(({ u }) => u.stuck <= STOOD)",
++      "zamiana": "(cars.some(({ u }) => u.stuck > STOOD) ? [] : cars)",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "łuk bez rzutu na styczną",
++      "plik": "packages/sim/src/systems/traffic-player-cars.ts",
++      "tekst": "fwd: near * step + (x - p.x) * at.tx + (z - p.z) * at.tz, at",
++      "zamiana": "fwd: near * step, at",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "jadący na łuku jak stojący",
++      "plik": "packages/sim/src/systems/traffic-player-cars.ts",
++      "tekst": "Math.max(0, c.car.vel.x * at.tx + c.car.vel.z * at.tz)",
++      "zamiana": "0",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "margines boku ×3",
++      "plik": "packages/sim/src/systems/traffic-player-cars.ts",
++      "tekst": "(c.position.z - at.z) * at.tx) > half.w + side + margin",
++      "zamiana": "(c.position.z - at.z) * at.tx) > half.w + side + 3 * margin",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "auto obok kadłuba pominięte",
++      "plik": "packages/sim/src/world/police-beside.ts",
++      "tekst": "half.x + TOUCH)) gap = 0;",
++      "zamiana": "half.x + TOUCH)) gap = Infinity;",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "auto obok kadłuba, bez obrotu",
++      "plik": "packages/sim/src/world/police-beside.ts",
++      "tekst": "side + turned * d), 0",
++      "zamiana": "side), 0",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "auto obok kadłuba, od środka",
++      "plik": "packages/sim/src/world/police-beside.ts",
++      "tekst": "for (let d = -half.z; d < half.z",
++      "zamiana": "for (let d = 0; d < half.z",
++      "oczekiwanie": "pada"
+     }
+   ]
+ }
+diff --git a/packages/sim/src/world/police-beside.ts b/packages/sim/src/world/police-beside.ts
+index ee395c11a..84a2fff5d 100644
+--- a/packages/sim/src/world/police-beside.ts
++++ b/packages/sim/src/world/police-beside.ts
+@@ -29,7 +29,9 @@ export const besideSpeed = (car: CarState, path: LanePath, along: number, aside:
+   let gap = Infinity;
+   for (const o of obstacles) {
+     if (o.yaw === undefined || Math.abs(o.x - car.pos.x) > reach + o.l + 4 || Math.abs(o.z - car.pos.z) > reach + o.l + 4) continue;
+-    // From its nose on: one beside its body already it drives out from.
++    // Beside its body already it would touch it on its way back to its line: by it as slowly.
++    for (let d = -half.z; d < half.z; d += 0.5) if (meets(o, offWay(path, along + d, side + turned * d), 0, half.x + TOUCH)) gap = 0;
++    // From its nose on.
+     for (let d = half.z; d <= Math.min(reach, half.z + BACK_ON) && d - half.z < gap; d += 0.5) {
+       const p = offWay(path, along + d, aside + off * (1 - (d - half.z) / BACK_ON));
+       if (SOON.some((t) => meets(o, p, t, half.x + TOUCH))) gap = d - half.z;
+diff --git a/packages/sim/test/police-keep-line.test.ts b/packages/sim/test/police-keep-line.test.ts
+index 721258252..c5563f129 100644
+--- a/packages/sim/test/police-keep-line.test.ts
++++ b/packages/sim/test/police-keep-line.test.ts
+@@ -64,6 +64,18 @@ describe("what stands beside its way, its car off its line (G-1803)", () => {
+     expect(turned(0.1)).toBe(2);
+   });
+ 
++  it("one within 0.15 m beside its body, its nose past it, it drives by at 2 m/s too: at full throttle back to its line it scraped along it", () => {
++    // The other's tail 3 m behind the unit's middle, its nose 1.4 m on: short of the unit's own.
++    expect(most(0, beside(1.12 + 0.13, -3))).toBe(2);
++    expect(most(0, beside(1.12 + 0.17, -3))).toBe(Infinity);
++    // As far back as its tail, 2.3 m behind its middle.
++    expect(most(0, beside(1.2, -2.3 - 4.4 - 0.3))).toBe(2);
++    expect(most(0, beside(1.2, -2.3 - 4.4 - 0.6))).toBe(Infinity);
++    // Turned 0.1 rad to the right its tail is 0.2 m further left than its middle.
++    const turned = (yaw: number): number => besideSpeed(carOn(path, 10, 8, 0, yaw), path, 10, 0, [beside(1.12 + 0.1, -6)]);
++    expect([turned(0), turned(0.1)]).toEqual([2, Infinity]);
++  });
++
+   it("slows down to stop short of it, never under the 2 m/s it steers back onto its line at", () => {
+     const far = most(0.7, beside(1.2, 8.3));
+     expect(far).toBeGreaterThan(3);

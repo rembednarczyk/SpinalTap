@@ -1,0 +1,54 @@
+import { it } from "vitest";
+import { type AbstractMesh, Vector3, VertexBuffer } from "../src/babylon";
+import { buildCivilian } from "../src/renderer/characters";
+import { GAME, dressed } from "./boots-cast";
+import { weightsOf } from "./weights-of";
+
+const world = (mesh: AbstractMesh): Vector3[] => {
+  mesh.computeWorldMatrix(true);
+  const pos = mesh.getVerticesData(VertexBuffer.PositionKind)!;
+  const out: Vector3[] = [];
+  const sk = mesh.skeleton;
+  if (!sk) { for (let i = 0; i < pos.length; i += 3) out.push(Vector3.TransformCoordinates(new Vector3(pos[i]!, pos[i + 1]!, pos[i + 2]!), mesh.getWorldMatrix())); return out; }
+  const ix = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind)!; const ws = weightsOf(mesh)!;
+  const m = sk.bones.map((b) => { const n = b.getTransformNode(); return n ? b.getAbsoluteInverseBindMatrix().multiply(n.computeWorldMatrix(true)) : null; });
+  for (const v of new Set(mesh.getIndices()!)) {
+    const p = new Vector3(pos[v * 3]!, pos[v * 3 + 1]!, pos[v * 3 + 2]!); const q = Vector3.Zero();
+    for (let k = 0; k < 4; k++) if (ws[v * 4 + k]! > 0) q.addInPlace(Vector3.TransformCoordinates(p, m[ix[v * 4 + k]!]!).scale(ws[v * 4 + k]!));
+    out.push(q);
+  }
+  return out;
+};
+it("mierzy plecak", async () => {
+  const out: string[] = [];
+  for (const who of ["hina", "nao"] as const) {
+    const d = await dressed(GAME.cast![who]!, buildCivilian, 0, "nothing");
+    const scene = d.rig.root.getScene();
+    for (const speed of [0, 1.4, 3.4, 5.5]) {
+      for (let i = 0; i < 90; i++) d.frame(speed);
+      const rows: string[] = [];
+      for (let ph = 0; ph < 8; ph++) {
+        for (let i = 0; i < 4; i++) d.frame(speed);
+        scene.onBeforeRenderObservable.notifyObservers(scene);
+        for (const n of d.rig.root.getDescendants(false)) (n as any).computeWorldMatrix?.(true);
+        const all = scene.meshes.filter((m) => m.isDescendantOf(d.rig.root) && m.isEnabled() && m.getTotalVertices() > 0);
+        const bag = all.find((m) => /-pack-chest$/.test(m.name))!;
+        const b = world(bag).slice(0, 24);
+        const c = Vector3.Zero(); for (const p of b) c.addInPlace(p.scale(1 / 24));
+        // osie: pudło po kolei, z wierzchołków w siatce
+        const wm = bag.getWorldMatrix(); const up = Vector3.TransformNormal(Vector3.Up(), wm).normalize(); const ahead = Vector3.TransformNormal(Vector3.Forward(), wm).normalize(); const right = Vector3.TransformNormal(Vector3.Right(), wm).normalize();
+        const h = Math.max(...b.map((p) => Vector3.Dot(p.subtract(c), up))); const t = Math.max(...b.map((p) => Vector3.Dot(p.subtract(c), ahead))); const w = Math.max(...b.map((p) => Vector3.Dot(p.subtract(c), right)));
+        const gaps = [0.8, 0.4, 0, -0.4, -0.8].map(() => [Infinity, Infinity, Infinity]);
+        for (const m of all) { if (!m.skeleton || /Hair|Face|variant/i.test(m.name)) continue;
+          for (const p of world(m)) { const r = p.subtract(c); const [x, y, z] = [Vector3.Dot(r, right), Vector3.Dot(r, up), Vector3.Dot(r, ahead)];
+            if (Math.abs(x) > w || Math.abs(y) > h || z > 0.2 || z < -0.1) continue;
+            const row = Math.min(4, Math.floor(((h - y) / (2 * h)) * 5)); const col = Math.min(2, Math.floor(((x + w) / (2 * w)) * 3));
+            gaps[row]![col] = Math.min(gaps[row]![col]!, z - t); } }
+        const lean = (Math.asin(ahead.y * -1) * 180) / Math.PI; const yaw = (Math.atan2(ahead.x, ahead.z) * 180) / Math.PI;
+        rows.push(`${lean.toFixed(0)}/${yaw.toFixed(0)}: ${gaps.map((g) => g.map((v) => (v * 100).toFixed(1)).join(",")).join(" | ")}`);
+      }
+      out.push(`${who} ${speed}`, ...rows);
+    }
+  }
+  (await import("node:fs")).writeFileSync("/tmp/claude-0/s/999399459739/scratchpad/tulow2/r2-bag.txt", out.join("\n"));
+}, 120000);

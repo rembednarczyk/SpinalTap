@@ -1,0 +1,18 @@
+// @ts-nocheck
+import { appendFileSync, writeFileSync } from "node:fs";
+import { it, vi } from "vitest";
+const G = globalThis as any;
+vi.mock("../src/npr/wet-mirror", async (orig) => { const m: any = await orig(); return { ...m, wetTraceFragment: (q, g) => { const t = m.wetTraceFragment(q, g); const r = G.MUT; if (!r) return t; const u = t.replace(r[0], r[1]); if (u === t) throw new Error("brak " + r[0]); return u; } }; });
+import { STONE, WATER, seenAt, streetAt, traced } from "./wet-scene";
+const OUT = "/tmp/claude-0/s/999399459739/scratchpad/p1c-dom-szuk.txt";
+const P = [1, 0.1, 0.4];
+const mut = {
+  grainLow: [", 0.8);\n  float t", ", 0.4);\n  float t"], grainHigh: [", 0.8);\n  float t", ", 2.4);\n  float t"], thick: ["past < 1.1 +", "past < 0.55 +"], dal: [" + there * 0.01", ""], down: ["  r.y = max(r.y, 0.01);\n  r = normalize(r);\n  vec3 rv", "  r = normalize(r);\n  vec3 rv"], low: ["r.y = max(r.y, 0.01);", "r.y = max(r.y, 0.05);"], front: ["smoothstep(2.5, 3.3", "smoothstep(1.25, 3.3"], cut: ["if (on > 0.0 &&", "if (on > 1000.0 &&"],
+};
+const red = (s, u, v, m?) => { G.MUT = m; const r = traced(s, u, v); return r ? r[0] : 0; };
+it("szuka", () => {
+  writeFileSync(OUT, "");
+  const say = (n, list) => { list.sort((a, b) => Math.abs(b[1] - b[2]) - Math.abs(a[1] - a[2])); appendFileSync(OUT, n + "\n" + list.slice(0, 6).map((x) => "  " + JSON.stringify(x)).join("\n") + "\n"); };
+  const l = []; for (const e of [0.15, 0.3, 0.6]) for (const z of [15, 25, 35, 45]) for (let i = 0; i < 24; i++) for (const far of [z + 4, z + 15, z + 30]) for (const h of [0.2, 0.6, 3]) { const s = { eye: [0, e, 0], boxes: [{ lo: [-90, 0, far], hi: [90, h, far + 1], color: P }] }; const [u, v] = seenAt(s, [i * 0.41, 0, z]); l.push([[e, z, i * 0.41, far, h], red(s, u, v), red(s, u, v, mut.down)]); } say("down", l);
+  appendFileSync(OUT, String(l.filter((x) => Math.abs(x[1] - x[2]) > 0.1).length));
+});

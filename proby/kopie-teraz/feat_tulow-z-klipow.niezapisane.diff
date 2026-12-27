@@ -1,0 +1,111 @@
+diff --git a/packages/engine/src/npr/cloth-dent.ts b/packages/engine/src/npr/cloth-dent.ts
+index 1aa275328..c33da52a5 100644
+--- a/packages/engine/src/npr/cloth-dent.ts
++++ b/packages/engine/src/npr/cloth-dent.ts
+@@ -26,9 +26,11 @@ const HANGS = 0.5;
+ /** Off the arm by the second (m) it gives way no more than by the first: a skirt's hem goes in with the cloth over it, but less, or it stood out in a sharp corner. */
+ const HEM = [0.045, 0.075] as const;
+ /** Of the light on a cloth's edge a dent has so much less: pressed in, its sides turn to the eye with the normals of an edge. */
+-const EDGE_LESS = 0.7;
+-/** It goes as the arm comes this near (m) and is gone where it is so far in: within a frame it flashed. */
+-const EDGE = [-0.06, 0.01] as const;
++const EDGE_LESS = 0.9;
++/** It goes as the arm comes this near (m) and is gone where it touches: over some frames, within one it flashed. */
++const EDGE = [-0.12, 0] as const;
++/** ... whole beside the arm so far (m) and not at all from the second on: a skirt's hem, pressed in with the cloth over it, turned its whole side to the eye. */
++const EDGE_BESIDE = [0.12, 0.26] as const;
+ /**
+  * A chest turned by the gait's clip has its back or its side broad to the eye at a flat angle, and the light on edges lay
+  * on it in a patch 10 cm wide: there is so much less of it.
+@@ -70,8 +72,9 @@ vec2 dentUnder(vec3 p, vec3 inward, vec3 a, vec3 b, float r) {
+   float e = (l < r ? sqrt(r * r - l * l) : -off * ${f(SLOPE)}) - u;
+   float h = max(${f(SOFT)} - abs(e), 0.0) / ${f(SOFT)};
+   float most = mix(${f(MOST_ROOM)}, ${f(HEM[0])}, smoothstep(0.0, ${f(HEM[1])}, off));
+-  float here = (1.0 - smoothstep(0.0, ${f(BESIDE)}, off)) * smoothstep(-r - ${f(REACH[1])}, -r - ${f(REACH[0])}, u);
+-  return vec2(min(max(e, 0.0) + h * h * ${f(SOFT / 4)}, most), smoothstep(${f(EDGE[0])}, ${f(EDGE[1])}, e)) * here;
++  float here = 1.0 - smoothstep(0.0, ${f(BESIDE)}, off);
++  float dark = smoothstep(${f(EDGE[0])}, ${f(EDGE[1])}, e) * (1.0 - smoothstep(${f(EDGE_BESIDE[0])}, ${f(EDGE_BESIDE[1])}, off));
++  return vec2(min(max(e, 0.0) + h * h * ${f(SOFT / 4)}, most) * here, dark) * smoothstep(-r - ${f(REACH[1])}, -r - ${f(REACH[0])}, u);
+ }
+ vec3 dentOf(vec3 p, float room) {
+   mat4 l = dentRows(0);
+@@ -103,12 +106,15 @@ if (influence[3][3] > ${f(DENT_FLAG - 0.5)}) {
+ ${LAST}`;
+ 
+ const RIM = "* rimStrength *";
++const NIGHT_RIM = "duskRim(color, rimTint.rgb, dot(n, v), dist)";
+ /** The toon shader's fragment, a dent's edges and the broad sides of a turned chest with less of the light on edges. */
+ export const dentedFragment = (source: string): string => {
+-  if (!source.includes(RIM)) throw new Error("the toon shader's edge light is not the one the dent is written for");
++  if (!source.includes(RIM) || !source.includes(NIGHT_RIM)) throw new Error("the toon shader's edge light is not the one the dent is written for");
+   return source
+     .replace("precision highp float;", `precision highp float;${VARYING}`)
+     .replace(RIM, `* rimStrength * dentEdge() *`)
++    // The rim painted at night too, and none at all on what has none by day.
++    .replace(NIGHT_RIM, `mix(color, ${NIGHT_RIM}, dentEdge() * step(0.001, rimStrength))`)
+     .replace("void main(void) {", `float dentEdge() {\n#ifdef DENTED\n  return 1.0 - max(${f(EDGE_LESS)} * vDent.x, ${f(TURNED_LESS)} * vDent.y);\n#else\n  return 1.0;\n#endif\n}\nvoid main(void) {`);
+ };
+ 
+diff --git a/packages/engine/src/npr/presets.ts b/packages/engine/src/npr/presets.ts
+index fd38356a6..e8bdd7545 100644
+--- a/packages/engine/src/npr/presets.ts
++++ b/packages/engine/src/npr/presets.ts
+@@ -79,6 +79,8 @@ export const PRESETS = {
+   moriHair: { base: "#e8e6dc", ...CHAR },
+   // Merged procedural characters: colour per vertex, baked from the part presets above.
+   charVertexColor: { base: "#ffffff", ...CHAR },
++  // Hard things worn, with broad flat sides: no light on their edges.
++  charStiff: { base: "#ffffff", ...CHAR, rimStrength: 0 },
+   charVertexColorFlat: { base: "#ffffff", rimStrength: 0, outline: false, fill: 0.45 },
+   // The crowd of residents (ADR-0041): colour per vertex, the alpha flags self-lit trims as the dressing's.
+   crowd: { base: "#ffffff", ...CHAR, vertexFlags: true },
+diff --git a/packages/engine/src/renderer/model-dress.ts b/packages/engine/src/renderer/model-dress.ts
+index 58fd93e4a..afdbd229b 100644
+--- a/packages/engine/src/renderer/model-dress.ts
++++ b/packages/engine/src/renderer/model-dress.ts
+@@ -1,6 +1,7 @@
+ import { type AbstractMesh, Color3, Matrix, type Mesh, type Scene, type Texture, type TransformNode, Vector3 } from "../babylon";
+ import type { ToonMaterials } from "../npr/toon-material";
+ import type { ActivityId } from "@seki/core";
++import { restPack } from "./back-pack";
+ import type { CharacterRig } from "./character-rig";
+ import { buildAccessories, buildCane, buildSkirt, isHat, SCARF } from "./model-accessories";
+ import { HairUnderHats } from "./hair-under";
+@@ -140,9 +141,12 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
+   const hair = new HairUnderHats(ctx.scene);
+   let hat: VariantHat | null = null;
+   const hats = v.accessories.filter(isHat);
++  const packs = v.accessories.filter((a) => a.id === "bag");
++  let pack: Mesh | null = null;
+   for (const [bone, part, items] of [
+     ["head", name, v.accessories.filter((a) => !isHat(a))],
+-    ["chest", name, v.accessories],
++    ["chest", name, v.accessories.filter((a) => a.id !== "bag")],
++    ["chest", `${name}-pack`, packs],
+     ["head", `${name}-hat`, hats],
+   ] as const satisfies readonly (readonly [AnchorBone, string, readonly Worn[]])[]) {
+     const mesh = buildAccessories(ctx.scene, part, items, bone);
+@@ -156,8 +160,10 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
+     mesh.parent = anchor;
+     mesh.position.setAll(0);
+     mesh.scaling.setAll(fit);
+-    mesh.material = ctx.materials.get("charVertexColor");
++    // A pack's flat sides turn edge-on whole: with the characters' light on edges its back flashed white in a run (G-2110).
++    mesh.material = ctx.materials.get(items === packs ? "charStiff" : "charVertexColor");
+     worn.push(mesh);
++    if (items === packs) pack = mesh;
+     if (items === hats) {
+       const scarf = hats.some((a) => a.id === "headscarf") ? fitHat(anchor, SCARF, meshes, fit) : null;
+       if (scarf) mesh.scaling.setAll(scarf.size);
+@@ -196,9 +202,10 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
+     cane?.mesh.setEnabled(caneShows(rig));
+     if (cane?.mesh.isEnabled(false)) cane.place();
+     skirt?.setEnabled(skirtShows(rig));
++    if (pack) restPack(rig, pack, fit);
+   };
+   follow();
+-  const observer = cane || skirt ? ctx.scene.onBeforeRenderObservable.add(follow) : null;
++  const observer = cane || skirt || pack ? ctx.scene.onBeforeRenderObservable.add(follow) : null;
+   // The figure last: the accessories' anchors are sized by the model's scale before it widens.
+   // An armed character stays upright: its two-handed hold is solved from the shoulders and arm
+   // lengths the retarget measured at rest (G-282), which a bent back or a new width would move.

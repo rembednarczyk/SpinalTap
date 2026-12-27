@@ -1,0 +1,1 @@
+cd /home/user/SpinalTap/.claude/worktrees/tulow; export VITEST_MAX_WORKERS=2; /home/user/bin/seki-heavy timeout 300 pnpm exec vitest run packages/engine/test/zz-tulow-plecak.test.ts 2>&1 | grep -v "^$\|BJS\|stdout" | head -${1:-60}
