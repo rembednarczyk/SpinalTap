@@ -20,20 +20,3 @@ const SLICE_MAX_MS = 200;
  * piece a frame, so a slow one still gets on.
  */
 export const frameSlice = (frameMs: number): number => Math.min(SLICE_MAX_MS, Math.max(SLICE_MS, SLICE_SHARE * frameMs));
-
-/**
- * How the detail round the camera is built: "play" a slice of the frame; "start" behind the loading screen, where nothing
- * is drawn; "hold" there too, before the props files it is baked with have come: what is baked without them is thrown
- * away as they do (`StreetProps.setProps`), so nothing starts till then (G-2132).
- */
-export type DetailPace = "play" | "start" | "hold";
-
-/**
- * A frame's time for the detail the loading screen waits for (ms): most of the frame, as it draws nothing. `SLICE_MS` of a
- * 16 ms frame left the main thread idle for the other half. Short enough for the bar and for the files coming in between.
- */
-const START_SLICE_MS = 100;
-
-/** The slice of a frame `frameMs` long for baking detail, `needed` by the first picture of the game or ahead of the camera; 0: none. */
-export const bakeSlice = (pace: DetailPace, needed: boolean, frameMs: number): number =>
-  pace === "hold" ? 0 : pace === "start" && needed ? Math.max(START_SLICE_MS, frameSlice(frameMs)) : frameSlice(frameMs);

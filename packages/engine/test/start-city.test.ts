@@ -11,7 +11,6 @@ import { MapCity, type MapView } from "../src/renderer/mapcity/map-city";
 import { type P2, centroid, distanceToBox } from "../src/renderer/mapcity/polygon";
 import { RendererLoading, START_REACH, cityBuild } from "../src/renderer/renderer-loading";
 import type { Stage } from "../src/renderer/stage";
-import { MAX_FILE_FRAMES } from "../src/renderer/start-prep";
 
 /**
  * ADR-0115 B1: behind the loading screen the map city builds the cells round the player's place
@@ -46,7 +45,7 @@ const groundAndWater: Keep = (view, at) => {
   return d < 100 || Math.abs(d - START_REACH) < 150;
 };
 
-const world = (keep: Keep = buildings, props: Promise<unknown> = Promise.resolve()) => {
+const world = (keep: Keep = buildings) => {
   const scene = new Scene(new NullEngine());
   const materials = new ToonMaterials(scene);
   // Each look at the clock takes 10 ms: a slice of the frame (8 ms) builds one cell.
@@ -68,8 +67,7 @@ const world = (keep: Keep = buildings, props: Promise<unknown> = Promise.resolve
     materials,
     shadow: { update: () => null } as unknown as MoonShadow,
     characters: { modelLoading: { start: () => [], meshes: () => [], rest: () => {} } } as unknown as CharacterViews,
-    cityKit: () => props,
-    props: () => props,
+    cityKit: async () => {},
     cityWaiting: () => city.waitingInReach,
     gbuffer: null,
   });
@@ -81,7 +79,6 @@ const world = (keep: Keep = buildings, props: Promise<unknown> = Promise.resolve
     const build = loading.cityBuild(whole, place, 16);
     city.flush(build.slice, build.from, build.reach);
     const eye = { x: place.x, y: groundY(place.x, place.z) + 1.7, z: place.z };
-    loading.paces(city);
     city.update(1 / 60, eye, false, null, eye, eye);
     loading.tick();
   };
@@ -117,7 +114,7 @@ const world = (keep: Keep = buildings, props: Promise<unknown> = Promise.resolve
     };
     return new Map([...cells].filter(([, c]) => keep(c)).map(([k, c]) => [k, `${[...c.names].sort().join("|")} far ${sum(c.far)} signs ${sum(c.signs)} ground ${sum(c.ground)} water ${sum(c.water)}`]));
   };
-  return { scene, city, cells, due, frame, loading, prepare, inReach, sync, port, picture };
+  return { scene, city, cells, due, frame, prepare, inReach, sync, port, picture };
 };
 
 /**
@@ -150,57 +147,6 @@ describe("the start's city behind the loading screen (ADR-0115 B1)", () => {
     for (const c of afterPrep) expect(c.far).toBeNull();
     // Their frames change nothing: the wet probe is not drawn again for them (each of its renders is six faces).
     expect(w.city.flush(Infinity, START, START_REACH)).toBe(false);
-    w.scene.dispose();
-  });
-
-  it("builds no near detail before the props files it is built with come, then all of it before the city stage ends (G-2132)", async () => {
-    let come = () => {};
-    const w = world(buildings, new Promise<void>((r) => (come = r)));
-    const near = () => [...w.cells.values()].filter((c) => c.near !== null).length;
-    const stages: PrepareStage[] = [];
-    let atCityEnd: number | null = null;
-    w.sync.sync(START, []);
-    const over = w.loading.prepare({ x: START.x, y: 0, z: START.z }, (_, stage) => {
-      stages.push(stage);
-      if (stage === "shaders") atCityEnd ??= w.city.waitingInReach;
-    });
-    const frames = async (n: number) => {
-      for (let f = 0; f < n; f++) {
-        await new Promise((r) => setTimeout(r, 0));
-        w.frame(START);
-      }
-    };
-    await frames(5);
-    expect([w.city.pace, near(), stages.at(-1)]).toEqual(["hold", 0, "models"]);
-    // The far blocks stand meanwhile, and the start waits for the detail.
-    expect(w.city.waitingInReach).toBeGreaterThan(3);
-    expect(w.city.flush(Infinity, START, START_REACH)).toBe(false);
-    come();
-    await frames(1);
-    expect([w.city.pace, near()]).toEqual(["start", 2]);
-    await frames(40);
-    await over;
-    w.frame(START);
-    expect([w.city.pace, atCityEnd]).toEqual(["play", 0]);
-    expect(near()).toBeGreaterThan(4);
-    w.scene.dispose();
-  });
-
-  it("gives up on props files that never answer with the city kit's stage: the detail is built without them (G-2132)", async () => {
-    const w = world(() => false, new Promise(() => {}));
-    void w.loading.prepare({ x: START.x, y: 0, z: START.z }, () => {});
-    const paces: string[] = [];
-    for (let f = 0; f <= MAX_FILE_FRAMES; f++) {
-      if (f < 3 || f === MAX_FILE_FRAMES) await new Promise((r) => setTimeout(r, 0));
-      w.loading.paces(w.city);
-      if (paces.at(-1) !== w.city.pace) paces.push(w.city.pace);
-      w.loading.tick();
-    }
-    expect(paces).toEqual(["hold", "start"]);
-    // Back to the title: a game's pace again.
-    w.loading.cancel();
-    w.loading.paces(w.city);
-    expect(w.city.pace).toBe("play");
     w.scene.dispose();
   });
 

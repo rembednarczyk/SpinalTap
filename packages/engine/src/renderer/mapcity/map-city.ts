@@ -11,7 +11,6 @@ import { lightCity } from "./city-neon";
 import { SiteTexts, siteBoardSpots } from "./construction/site-signs";
 import { FaraHoloState, faraHoloSpot } from "./fara-holo-signs";
 import { type MapLod, forgetNear, streamCells } from "./cell-stream";
-import type { DetailPace } from "./frame-slice";
 import { landmarkAt } from "./landmarks";
 import { type CellLod, MapCells, cellMeshes } from "./map-cells";
 import { closeOff } from "./interior-mode";
@@ -91,9 +90,6 @@ export class MapCity {
    * SwiftShader (a frame some 2 s) waited 7-9 frames on them, two cells a frame (ADR-0134 stage 1's night shot).
    */
   stepped = false;
-
-  /** How the near cells' detail and the furniture's are built meanwhile (`RendererLoading.paces`). */
-  pace: DetailPace = "play";
   /** The building sites' board texts and the version of them the cells were built with. */
   private readonly siteTexts: SiteTexts;
   private textsSeen = 0;
@@ -124,7 +120,6 @@ export class MapCity {
     this.lod = MAP_LOD[deps.quality];
     this.queue = new CellQueue({ cells: this.cells, builder: this.builder, names: this.names, now: deps.now ?? (() => performance.now()) });
     deps.materials.neon.solids = (...box) => this.entries.solidsIn(...box);
-    deps.materials.neon.heightAt = (x, z) => this.entries.heightAt(x, z);
     const terrain = deps.materials.get("mapTerrain");
     // Terrain gives way in depth to the surfaces laid on it, at any distance.
     terrain.zOffset = 2;
@@ -319,8 +314,8 @@ export class MapCity {
       forgetNear(this.cells.values(), eye, this.lod);
       this.furniture.current?.forgetDetail(eye);
     }
-    this.waitingNear = streamCells(this.cells.values(), eye, this.lod, (cell) => this.builder.near(cell, this.furniture.facadeProps, (x, z, r) => this.furniture.current?.obstacles(x, z, r) ?? []), this.look.water.reach, this.stepped ? Infinity : this.pace === "hold" ? 0 : undefined);
-    this.furniture.current?.update(eye, this.stepped, this.pace);
+    this.waitingNear = streamCells(this.cells.values(), eye, this.lod, (cell) => this.builder.near(cell, this.furniture.facadeProps, (x, z, r) => this.furniture.current?.obstacles(x, z, r) ?? []), this.look.water.reach, this.stepped ? Infinity : undefined);
+    this.furniture.current?.update(eye, this.stepped);
     this.lamps.update(eye, keep === null, [focus.x, focus.z]);
     this.look.updateSkyline(dt, eye, frozen);
     // Not while cells its lights hang on are still to be built.
@@ -362,7 +357,6 @@ export class MapCity {
   /** Night 0 .. day 1 (ADR-0017): lit windows and shop fronts follow, the neon dims. */
   setDaylight(daylight: number): void {
     this.look.setDaylight(daylight);
-    this.deps.materials.neon.night = 1 - Math.max(0, Math.min(1, daylight));
     this.furniture.setDaylight(daylight);
   }
 

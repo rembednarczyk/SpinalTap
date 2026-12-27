@@ -56,7 +56,6 @@ const ignore = (): void => {};
 export class StartPrep {
   private generation = 0;
   private running = false;
-  private filesOut = false;
   /** The stage waiting on frames, if any: true once it is over. */
   private waiter: (() => boolean) | null = null;
 
@@ -67,18 +66,12 @@ export class StartPrep {
     return this.running;
   }
 
-  /** The run under way is at its stages that wait for files; false once they came, failed or were given up on (`MAX_FILE_FRAMES`). */
-  get awaitsFiles(): boolean {
-    return this.running && this.filesOut;
-  }
-
   async run(onProgress: (done: number, stage: PrepareStage) => void): Promise<void> {
     const generation = ++this.generation;
     const live = () => generation === this.generation;
     // An older run waiting on frames sees it is no longer live and ends.
     this.tick();
     this.running = true;
-    this.filesOut = true;
     let base = 0;
     let shown = 0;
     let current: PrepareStage = "models";
@@ -105,7 +98,6 @@ export class StartPrep {
       await this.files(live, () => this.deps.cityKit());
       next("cityKit");
       if (!live()) return;
-      this.filesOut = false;
       await this.cityStage(report, live);
       next("city");
       if (!live()) return;

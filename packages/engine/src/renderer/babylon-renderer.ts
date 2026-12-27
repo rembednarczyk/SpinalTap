@@ -256,7 +256,7 @@ export class BabylonRenderer implements RenderPort {
     // Before the grading pipeline, so the ink gets graded too.
     this.lineArt = buildScenePasses(scene, this.rig.camera, { materials: this.materials, quality: stage.options.quality, scan: () => this.fx.fx.uniforms.scan });
     this.speedLines = new SpeedLines(scene, this.rig.camera);
-    this.atmosphere = new Atmosphere(scene, NIGHT_RIG, this.materials.cityLook.dusk, this.materials.cityLook.neons);
+    this.atmosphere = new Atmosphere(scene, NIGHT_RIG, this.materials.cityLook.dusk);
     const world = options.world ?? WORLD_CHUNKS;
     this.farCity = new FarCity(scene, NIGHT_RIG, options.farCity === false ? [] : world);
     if (options.farCity === false) for (const m of this.farCity.meshes) m.setEnabled(false);
@@ -331,7 +331,7 @@ export class BabylonRenderer implements RenderPort {
     if (options.cityKit) this.cityKit.load(options.cityKit, options.cityProps ?? null);
     const { materials, shadow } = this;
     const gbuffer = this.lineArt?.geometryBuffer ?? null;
-    this.loading = new RendererLoading({ stage, materials, shadow, characters: this.characters, gbuffer, cityKit: () => Promise.all([this.cityKit.ready, this.materials.detail.ready]), props: () => this.cityKit.ready, cityWaiting: () => this.map.current?.waitingInReach ?? 0 });
+    this.loading = new RendererLoading({ stage, materials, shadow, characters: this.characters, gbuffer, cityKit: () => Promise.all([this.cityKit.ready, this.materials.detail.ready]), cityWaiting: () => this.map.current?.waitingInReach ?? 0 });
     const { characters, activities, props, crowd, vehicles, drones, cityKit, map, metro, fx, wet } = this;
     this.stats = new RendererStats({ characters, activities, props, crowd, vehicles, drones, cityKit, map, metro, fx, wet, shadow: this.shadow });
   }
@@ -519,7 +519,7 @@ export class BabylonRenderer implements RenderPort {
     // reference view): the shadow shrinks to what it shows, the slots go to the lights most important there.
     const { light: focus, place } = frameFocus(target, this.metro.view, this.rig.camera.position);
     if (!this.rig.reference) this.map.cameraFree();
-    if (city) this.loading.paces(city);
+    if (city) city.stepped = this.loading.stepped;
     city?.update(dt, this.rig.camera.position, this.stage.options.reference, this.w3.interior ? W3_KEEP : null, focus, place);
     if (city) this.props.updateGlow(this.rig.camera.position, this.map.sight);
     this.props.updateInteriors(this.rig.camera.position);

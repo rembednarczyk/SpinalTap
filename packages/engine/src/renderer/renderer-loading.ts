@@ -7,7 +7,7 @@ import { modelBytesOf } from "./model-bytes";
 import { type Ktx2Source, compressedModelBytes } from "./model-ktx2";
 import type { CharacterModelManifest } from "./model-library";
 import { prepareMapContent } from "./mapcity/content-prep";
-import { type DetailPace, frameSlice } from "./mapcity/frame-slice";
+import { frameSlice } from "./mapcity/frame-slice";
 import type { P2 } from "./mapcity/polygon";
 import { scenePassesReady } from "./pass-warmup";
 import { type StartPrep, sceneStartPrep } from "./start-prep";
@@ -21,8 +21,6 @@ export interface RendererLoadingDeps {
   readonly characters: CharacterViews;
   /** The city kit and the facade props have loaded or failed. */
   readonly cityKit: () => Promise<unknown>;
-  /** Of them, what the city's detail is baked with: the kit and the props files, without the textures. At once without it. */
-  readonly props?: () => Promise<unknown>;
   /** Near cells of the map city still waiting for their detailed buildings. */
   readonly cityWaiting: () => number;
   /** The line art's geometry buffer, if the quality draws it: its effects compile behind the loading screen too. */
@@ -77,8 +75,6 @@ export class RendererLoading {
   private runs = 0;
   /** Where the latest start puts the player: the city round it builds behind the loading screen. */
   private at: P2 = { x: 0, z: 0 };
-  /** The latest start's props have not come yet (nor failed). */
-  private propsOut = false;
 
   constructor(private readonly deps: RendererLoadingDeps) {
     const modelFiles = () => this.modelManifest.then(() => deps.characters.modelLoading.start());
@@ -92,10 +88,6 @@ export class RendererLoading {
     if (moved) this.deps.materials.setShadowMatrix(moved);
     this.at = { x: at.x, z: at.z };
     const run = ++this.runs;
-    const props = this.deps.props?.();
-    this.propsOut = props !== undefined;
-    const settled = () => run === this.runs && (this.propsOut = false);
-    void props?.then(settled, settled);
     return this.prep.run(onProgress).then(() => {
       // Once the game is on screen, the files the start left out (ADR-0076 stage 4a). A start that
       // a newer one or the title replaced fetches none, and its fetch under way stops before the
@@ -120,12 +112,6 @@ export class RendererLoading {
    */
   cityBuild(reference: boolean, place: P2, frameMs: number, backdrop: P2 | null = null, far = 0): CityBuild {
     return cityBuild(this.stepped || reference, this.prep.active ? this.at : null, place, frameMs, backdrop, far);
-  }
-
-  /** Hands the map city how it builds its detail in this frame (`DetailPace`), and whether the game is stepped by hand. */
-  paces(city: { stepped: boolean; pace: DetailPace }): void {
-    city.stepped = this.stepped;
-    city.pace = !this.prep.active ? "play" : this.propsOut && this.prep.awaitsFiles ? "hold" : "start";
   }
 
   /** The start under way leads nowhere any more (back to the title). */
