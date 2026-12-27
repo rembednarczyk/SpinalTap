@@ -28,7 +28,7 @@ import { enterKanal } from "./micro-scenes";
 type Four = Pick<SimContext["session"], "dialogueActive" | "focusId" | "focusPrompt" | "talkingTo">;
 const FOCUS = { focusId: -11 as EntityId, focusPrompt: "test.before" } as const;
 const NO_FOCUS = { focusId: null, focusPrompt: null } as const;
-/** Nobody is talking; a partner no play leaves behind: whether it is cleared shows. */
+/** Nobody is talking; the partner is what an interrupted talk leaves behind. */
 const QUIET: Four = { ...FOCUS, dialogueActive: false, talkingTo: -22 };
 /** A conversation under way, with a focus no play leaves in one: whether it is cleared shows. */
 const TALK: Four = { ...FOCUS, dialogueActive: true, talkingTo: -22 };
@@ -198,10 +198,10 @@ describe("focus and conversation after each event of the simulation (H9)", () =>
     expect(after(sim, TALK, () => endDialogue(ctxOf(sim)))).toEqual({ ...FOCUS, dialogueActive: false, talkingTo: null, heard: [] });
   });
 
-  it("violence ends the talk as its dialogue does: the partner forgotten (G-1980), the focus left alone", () => {
+  it("violence ends the talk but keeps both the partner and the focus", () => {
     const sim = streetSim({ seed: 5 });
     const cut = collect<unknown>(sim, "DialogueInterrupted");
-    expect(after(sim, TALK, () => threaten(ctxOf(sim), "gunfire", 7))).toEqual({ ...TALK, dialogueActive: false, talkingTo: null, heard: [] });
+    expect(after(sim, TALK, () => threaten(ctxOf(sim), "gunfire", 7))).toEqual({ ...TALK, dialogueActive: false, heard: [] });
     expect(cut).toEqual([{ reason: "gunfire", sourceId: 7 }]);
   });
 

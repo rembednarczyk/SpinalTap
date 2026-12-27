@@ -15,19 +15,19 @@ const cut = (reason: DialogueInterruptReason, { talking = true, gameOver = false
   const threat = sim.session.lastThreat;
   endTalk((sim as unknown as { context(i: InputFrame): SimContext }).context(EMPTY_INPUT), reason, 7);
   const { dialogueActive, talkingTo, focusPrompt, lastThreat } = sim.session;
-  expect({ focusPrompt, lastThreat }, "left alone").toEqual({ focusPrompt: "test.before", lastThreat: threat });
-  return { dialogueActive, talkingTo, told };
+  expect({ talkingTo, focusPrompt, lastThreat }, "left alone").toEqual({ talkingTo: PARTNER, focusPrompt: "test.before", lastThreat: threat });
+  return { dialogueActive, told };
 };
 
 describe("endTalk", () => {
-  it("ends the conversation, forgets the partner (G-1980) and tells the app why, once", () => {
+  it("ends the conversation and tells the app why, once", () => {
     for (const reason of ["damage", "gunfire", "struck"] as const) {
-      expect(cut(reason), reason).toEqual({ dialogueActive: false, talkingTo: null, told: [{ reason, sourceId: 7 }] });
+      expect(cut(reason), reason).toEqual({ dialogueActive: false, told: [{ reason, sourceId: 7 }] });
     }
   });
 
   it("says nothing with no conversation open, nor after the game is over", () => {
-    expect(cut("struck", { talking: false })).toEqual({ dialogueActive: false, talkingTo: PARTNER, told: [] });
-    expect(cut("struck", { gameOver: true })).toEqual({ dialogueActive: true, talkingTo: PARTNER, told: [] });
+    expect(cut("struck", { talking: false })).toEqual({ dialogueActive: false, told: [] });
+    expect(cut("struck", { gameOver: true })).toEqual({ dialogueActive: true, told: [] });
   });
 });

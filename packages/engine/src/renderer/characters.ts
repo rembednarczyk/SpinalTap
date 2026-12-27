@@ -3,6 +3,8 @@
  * in their own modules; this file keeps the public surface in one place.
  */
 export type { CharacterRig, Swing } from "./character-rig";
+export { clearArms } from "./arm-clear";
+export { hangBag } from "./carried-load";
 export { buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc } from "./character-builds";
 export {
   CROUCH_KNEE,
