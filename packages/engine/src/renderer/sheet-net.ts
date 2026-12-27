@@ -43,8 +43,8 @@ const CALMED = 0.7;
 /** How much tighter the cloth folds over the edge of a seat, a share. */
 const OVER_SEAT = 0.5;
 /** How far over the belt a flap lies on a raised thigh at most (m), and how much further its front edge, which lies before the hip, for each metre the thigh rises. */
-const LID = 0.007;
-const LID_RISES = 0.05;
+const LID = 0.005;
+const LID_RISES = 0.055;
 /** The last chains of a flap, which he sits on. */
 const TAIL = 2;
 

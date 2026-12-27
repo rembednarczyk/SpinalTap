@@ -11,7 +11,7 @@ from chains import HELD, rounded
 CHAINS, JOINTS = 5, 4  # chains round a flap, and joints down each
 PLACES = 0, .17, .42, .71, 1  # where the chains' points hang between the belt and the hem: the first one close under the belt, where the flap folds over a raised thigh
 OVER = .05  # metres over the belt at which he holds the chains' upper point
-ROOM = .022, .016  # metres from the trousers to the middle line of his left and right flap at least: the right one lies under the other at the vent
+ROOM = .018, .016  # metres from the trousers to the middle line of his left and right flap at least: the right one lies under the other at the vent
 AROUND = (50, 92), (92, 92)  # per cent of the trousers' points round a standing thigh and shin, at either end, that lie inside its cone: the hips' width is no thigh's
 BENT = (90, 85), (85, 85)  # as `chains.BENT`: a flap lies on the thigh's side too, where the hip is widest
 SHIN = .3  # of a shin's thickness once the knee is bent square: the calf of one who runs or kneels parts the flap at the vent, as Blender's cloth has it; whole, it threw the corner up and stood it off behind him
@@ -111,8 +111,8 @@ def axes(at):
     return np.stack([np.cross(down, out), down, out], -1)
 
 
-def hung(who, made, places, material):
-    """As `chains.hung`, for the coat `made` = {name: Element}: (the two sheets' entries, the new bones, the weights of the elements' points, how many joints)."""
+def hung(who, made, places, material, mesh):
+    """As `chains.hung`, for the coat `made` = {name: Element}, whose node in the file is `mesh`: (the two sheets' entries, the new bones, the weights of the elements' points, how many joints)."""
     from coat import still
     form, entries, nodes, copies, joints = next(iter(made.values())).form, [], [], [], []
     rows = np.array([-1, *PLACES])
@@ -131,7 +131,7 @@ def hung(who, made, places, material):
             return {'from': rounded(a - places[who.names.index(bone)]), 'to': rounded(b - places[who.names.index(bone)]), 'radius': rounded(r)}
         legs = [{'bone': bone, **cone(bone, *stands), 'over': over, 'bent': cone(bone, *bent)} for bone, over, stands, bent in legs_of(who, letter)]
         entries.append({'joints': joints[-1], 'rest': rounded(at), 'hold': hold, 'bulge': rounded(middle - (at[:-1] + at[1:]) / 2), 'legs': legs, 'copies': [c[:2] for c in copies[-1]],
-                        'room': rounded(ROOM[side > 0]), 'grip': rounded(material['tarcie'] * GRIP), 'fold': rounded(min(cloth.stiff, FOLDS)), 'loose': {**LOOSE, 'seat': rounded(seat_), **({'over': {'sheet': 0, 'by': LAP}} if side > 0 else {})}})
+                        'room': rounded(ROOM[side > 0]), 'grip': rounded(material['tarcie'] * GRIP), 'fold': rounded(min(cloth.stiff, FOLDS)), 'loose': {**LOOSE, 'seat': rounded(seat_), 'mesh': mesh, **({'over': {'sheet': 0, 'by': LAP}} if side > 0 else {})}})
         nodes.append([(n, q, m) for chain, x, turns in zip(joints[-1], at, axes(at)) for n, q, m in zip(chain, x[HELD - 1:], turns)])
     first = sum(map(len, copies))
     count, weights = CHAINS * JOINTS, {}

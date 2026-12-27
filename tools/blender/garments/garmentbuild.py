@@ -171,6 +171,11 @@ def softened(blob, body, who):
         basewear.put(blob, body.glb, body.at[name], own[here], rows)
 
 
+def layer_name(g):
+    """The node of a garment's own layer in the file."""
+    return f"Ubranie_{g['warstwa']}_{g['klucz']}"
+
+
 def added(blob, glb, elements, columns, loose=None, joints=12):
     """The attributes and the indices of the elements as one primitive, their arrays at the buffer's end; `loose`: {an element's id: (which of its points hang on
     the chains, their weights over the new bones)}."""
@@ -211,7 +216,7 @@ def dressed(card, garments, elements, materials, base=None, whole=False, one=Fal
         hangs, own = next((g, made) for g, made in sewn if g['klucz'] in ('fartuch', 'plaszcz'))
         places, material = [body.joints[n] for n in who.names], materials[hangs['tkanina']]
         if hangs['klucz'] == 'plaszcz':
-            entries, new, loose, joints = coatchains.hung(who, own, places, material)
+            entries, new, loose, joints = coatchains.hung(who, own, places, material, 'Ubranie' if one else layer_name(hangs))
         else:
             entry, new, loose = chains.hung(who, sewn, places, material)
             entries = [entry]
@@ -232,7 +237,7 @@ def dressed(card, garments, elements, materials, base=None, whole=False, one=Fal
     for name, number in materials.items():
         basewear.pictured(blob, glb, number, f'ubranie-{name}', png)
     of = {(g['klucz'], e['id']): e.get('material', elements[e['element']]['material']) for g, _ in sewn for e in g['elementy']}
-    groups = [('Ubranie', [(g, sewn_) for g, sewn_ in sewn])] if one else [(f"Ubranie_{g['warstwa']}_{g['klucz']}", [(g, made)]) for g, made in sewn]
+    groups = [('Ubranie', [(g, sewn_) for g, sewn_ in sewn])] if one else [(layer_name(g), [(g, made)]) for g, made in sewn]
     for name, inside in groups:
         prims = []
         for k, number in materials.items():
