@@ -13,10 +13,17 @@ index 2c45f0643..a75dfb1d0 100644
      );
    }
 diff --git a/packages/engine/src/renderer/sheet-crease.ts b/packages/engine/src/renderer/sheet-crease.ts
-index a1e93d2e7..4a98467a9 100644
+index a1e93d2e7..b323687b7 100644
 --- a/packages/engine/src/renderer/sheet-crease.ts
 +++ b/packages/engine/src/renderer/sheet-crease.ts
-@@ -11,10 +11,11 @@ const MOST = 1.25;
+@@ -6,17 +6,18 @@ import { type AbstractMesh, Matrix, type TransformNode } from "../babylon";
+  */
+ 
+ /** How much of the angle it is folded by the cloth at each joint of a chain gives back, a share, and the most of it (rad). */
+-const CREASE = [0.95, 0.9, 0.6];
+-const MOST = 1.25;
++const CREASE = [0.85, 0.8, 0.6];
++const MOST = 1.1;
  
  const LEAN = new Matrix();
  
@@ -27,18 +34,39 @@ index a1e93d2e7..4a98467a9 100644
    if (by === 0 && !node.isUsingPivotMatrix()) return;
 +  const { y, z } = node.scaling; // the lean comes before the size, and cloth gathered along the chain took half of it
    Matrix.IdentityToRef(LEAN);
-   LEAN.setRowFromFloats(2, 0, by, 1, 0);
+-  LEAN.setRowFromFloats(2, 0, by, 1, 0);
++  LEAN.setRowFromFloats(2, 0, y > 0 ? (by * z) / y : 0, 1, 0);
    node.setPreTransformMatrix(LEAN);
-diff --git a/packages/engine/src/renderer/sheet-legs.ts b/packages/engine/src/renderer/sheet-legs.ts
-index 4c9e5d4e4..768173b71 100644
---- a/packages/engine/src/renderer/sheet-legs.ts
-+++ b/packages/engine/src/renderer/sheet-legs.ts
-@@ -13,7 +13,7 @@ const SOAK = 0.5;
- const SITS = [0.45, 0.8] as const;
- const RISES = 0.25;
- /** The same of one thigh that is raised alone, when the flap begins to lie on it and when it lies: a runner's comes up to the first. */
--const RAISED = [0.7, 0.95] as const;
-+const RAISED = [0.7, 0.85] as const;
- /** The most the seat lifts a point in a pass (m), and how far ahead of the hips it leaves it. */
- const UP = 0.02;
- const UNDER_THIGH = 0;
+ };
+ 
+diff --git a/packages/engine/src/renderer/sheet-net.ts b/packages/engine/src/renderer/sheet-net.ts
+index 0c784e98b..349c479a7 100644
+--- a/packages/engine/src/renderer/sheet-net.ts
++++ b/packages/engine/src/renderer/sheet-net.ts
+@@ -45,6 +45,8 @@ const OVER_SEAT = 0.5;
+ /** How far over the belt a flap lies on a raised thigh at most (m), and its front edge, which lies before the hip: the first point under the belt, and those after it, which come out over the thigh. */
+ const LID = 0.005;
+ const LID_EDGE = [0.007, 0.028] as const;
++/** How far out before the belt their first points stand at least (m): at the belt's own distance the lining showed in the fold, a black slit, while he knelt down. */
++const CLEAR = 0.03;
+ /** The last chains of a flap, which he sits on. */
+ const TAIL = 2;
+ 
+@@ -230,7 +232,7 @@ export class SheetNet {
+ 
+   /**
+    * Lays what is shown of the flap on a thigh raised alone, as in a crouch, by the share `much`. The thigh takes the cloth out over its side, not up: it stood off it in a corner, and was gathered
+-   * under the belt into the body, which showed a black slit. So nothing hangs higher over the belt than `LID`, and the first points no nearer the hips' middle than the belt over them.
++   * under the belt into the body, which showed a black slit. So nothing hangs higher over the belt than `LID`, and the first points no nearer the hips' middle than the belt over them, `CLEAR` further from the front to the side.
+    */
+   private lie(much: number): void {
+     if (much <= 0) return;
+@@ -244,7 +246,7 @@ export class SheetNet {
+       for (let k = 0; k < 3; k++) high += (p[belt + k]! - bones[mid + k]!) * bones[up + k]!;
+       for (let k = 0; k < 3; k++) OUT[k] = p[belt + k]! - bones[mid + k]! - high * bones[up + k]!;
+       const long = length(OUT[0]!, OUT[1]!, OUT[2]!) || 1;
+-      let off = 0;
++      let off = c < this.chains - TAIL ? -CLEAR : 0;
+       for (let k = 0; k < 3; k++) off += ((p[belt + 3 + k]! - p[belt + k]!) * OUT[k]!) / long;
+       if (off < 0) for (let k = 0; k < 3; k++) p[belt + 3 + k]! -= (OUT[k]! / long) * off * much;
+       for (let r = HELD; r < rows; r++) {

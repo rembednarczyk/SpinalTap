@@ -35,7 +35,7 @@ const readyFor = (b: (typeof BLOWS)[keyof typeof BLOWS], idle: number, came: num
   return f;
 };
 if (on("blow")) it("blow at a stop", () => {
-  for (const [name, b] of Object.entries(BLOWS)) for (const came of [5, 3.4, 6.6]) {
+  for (const [name, b] of Object.entries(BLOWS)) for (const came of (process.env.VP_CAME ?? "5,3.4,6.6").split(",").map(Number)) {
     const t = meter();
     for (const idle of b[0] === "man" ? [0, 2, 4] : [0, 1]) for (let ph = 0; ph < 42; ph++) { const f = readyFor(b, idle, came, ph); begin(f, b); t.run(f, 40, () => f.frame(0), `i${idle} ph${ph}`); }
     report(`blow at stop ${name} from ${came}`, t.m);
