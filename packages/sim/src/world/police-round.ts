@@ -76,10 +76,13 @@ const passedBy = (car: CarState, path: LanePath, along: number, aside: number, o
 /** Is the car's left side on the carriageway from its tail to past `by` going round it `c` m to the right of the way. */
 const roundOnRoad = (car: CarState, path: LanePath, along: number, by: Passed, c: number): boolean => {
   const half = bodySpec(car.model).half;
-  const end = by.fwd + by.l + half.z;
-  const edge = c - half.x;
-  for (let f = -half.z; f <= end; f += ROUND_STEP) {
-    const p = offWay(path, along + f, edge);
+  return edgeOnRoad(path, along - half.z, by.fwd + by.l + 2 * half.z, () => c - half.x);
+};
+
+/** Is the line `edge(f)` m to the right of the way on the carriageway from `from` along it for `length` m (`f`: m from there)? */
+const edgeOnRoad = (path: LanePath, from: number, length: number, edge: (f: number) => number): boolean => {
+  for (let f = 0; f <= length; f += ROUND_STEP) {
+    const p = offWay(path, from + f, edge(f));
     if (!onRoad(p.x, p.z) || inBuilding(p.x, p.z)) return false;
   }
   return true;
@@ -90,14 +93,41 @@ const roundOnRoad = (car: CarState, path: LanePath, along: number, by: Passed, c
  * back at `BACK_RATE` as it drives off, half way back 30 m on. With less it stopped beside that one or behind it in the other lane.
  */
 const BACK_ROOM = 30;
+/** The way bends sharply where it turns by more than this over `BACK_ROOM` (rad): Grafa into the roundabout by 1.4, elsewhere under 0.3. */
+const SHARP = 0.8;
 
-/** Does `o` stand in its lane past `by`, nearer than `BACK_ROOM` (a queue at the lights, G-1802)? */
+/** Does the way bend sharply within `BACK_ROOM` from `from`? */
+const bends = (path: LanePath, from: number): boolean => {
+  const [a, b] = [poseOn(path, from), poseOn(path, from + BACK_ROOM)];
+  return a.tx * b.tx + a.tz * b.tz < Math.cos(SHARP);
+};
+
+/**
+ * May it come back into its lane past `by` from `c`, at `PASS_SPEED` at the slowest (G-1802): its left side on the carriageway, and
+ * no sharp bend there? Aside inside a bend, or turned out of it to come back, it ran wide onto the pavement across the road;
+ * and with a queue before the roundabout it stood in the other lane.
+ */
+const backInLane = (car: CarState, path: LanePath, along: number, by: Passed, c: number): boolean => {
+  const half = bodySpec(car.model).half;
+  const [end, perMetre] = [along + by.fwd + by.l + half.z, BACK_RATE / PASS_SPEED];
+  return !bends(path, end) && edgeOnRoad(path, end, -c / perMetre, (f) => c + f * perMetre - half.x);
+};
+
+/** May it drive off yet as it comes back into its lane from `aside`: no sharp bend ahead, its outer side on the carriageway for `BACK_ROOM`? */
+const clearToDriveOff = (car: CarState, path: LanePath, along: number, aside: number): boolean =>
+  !bends(path, along) && edgeOnRoad(path, along, BACK_ROOM, () => aside + Math.sign(aside) * bodySpec(car.model).half.x);
+
+/**
+ * Does `o` stand in its lane past `by`, nearer than `BACK_ROOM`, or would it, braking at `BRAKE` now (a queue at the lights,
+ * and one driving up to its end: it went round, the queue filled the room and it stood beside it, G-1802)?
+ */
 const onWayBack = (path: LanePath, along: number, by: Passed, halfW: number, o: Obstacle): boolean => {
   const fwd = progressOn(path, o.x, o.z, along, 0, by.fwd + by.l + BACK_ROOM + 2 * o.l) - along;
   if (fwd < by.fwd) return false;
   const p = poseOn(path, along + fwd);
   const { w, l } = extentOn(o, p.tx, p.tz);
-  return fwd - l < by.fwd + by.l + BACK_ROOM && Math.abs((o.x - p.x) * p.tz - (o.z - p.z) * p.tx) < halfW + w + SIDE_ROOM;
+  const v = Math.max(0, o.vx * p.tx + o.vz * p.tz);
+  return fwd - l + (v * v) / (2 * BRAKE) < by.fwd + by.l + BACK_ROOM && Math.abs((o.x - p.x) * p.tz - (o.z - p.z) * p.tx) < halfW + w + SIDE_ROOM;
 };
 
 /** Is `o` on the way round to `end` ahead, `c` to its right, now or within `seconds`; read from `at`, `from` m ahead on the way? */
@@ -133,14 +163,14 @@ const clearOf = (path: LanePath, along: number, by: Passed, left: number, half: 
  * room in its lane past it to come back (`onWayBack`).
  */
 const wayRoundFree = (car: CarState, path: LanePath, along: number, by: Passed, c: number, obstacles: readonly Obstacle[]): boolean => {
-  if (!roundOnRoad(car, path, along, by, c)) return false;
+  if (!roundOnRoad(car, path, along, by, c) || !backInLane(car, path, along, by, c)) return false;
   const half = bodySpec(car.model).half;
   const end = by.fwd + by.l + half.z;
   const here = poseOn(path, along);
   const seconds = (end + half.z) / PASS_SPEED;
   for (const o of obstacles) {
     if (o === by.o) continue;
-    if (standing(o) && !o.pass && onWayBack(path, along, by, half.x, o)) return false;
+    if (!o.pass && onWayBack(path, along, by, half.x, o)) return false;
     if (inWayRound(o, here, 0, half, c, end, seconds)) return false;
     // One coming round the bend, off the line straight ahead: read along the way too (G-1802).
     if (standing(o)) continue;
@@ -188,5 +218,5 @@ export const goRound = (st: GoingRound, car: CarState, path: LanePath, along: nu
   const rate = (target !== 0 ? ASIDE_RATE : BACK_RATE) * dt;
   // Short of a car it has yet to go round it is back in its lane: it goes round one only from there, held by it (G-1799).
   if (st.blocked > PASS_AFTER || by === null || by.o.yaw !== undefined) st.aside += Math.max(-rate, Math.min(rate, target - st.aside));
-  return passing ? PASS_SPEED : Infinity;
+  return passing || (st.aside !== 0 && !clearToDriveOff(car, path, along, st.aside)) ? PASS_SPEED : Infinity;
 };

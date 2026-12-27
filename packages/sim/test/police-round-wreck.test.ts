@@ -36,7 +36,7 @@ describe("a unit on a call goes round what stands on its way for good, in her si
       expect(run.stood).toBeLessThan(4);
       expect(run.aside).toBeLessThan(-2.5);
       expect(run.aside).toBeGreaterThanOrEqual(-ROUND_MAX);
-      expect(run.offRoad).toBe(false);
+      expect(run.off).toBe(0);
       expect(run.hits).toBe(0);
       expect(run.along).toBeGreaterThan(160);
     });
