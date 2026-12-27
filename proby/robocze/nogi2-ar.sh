@@ -1,0 +1,1 @@
+S=/tmp/claude-0/s/999399459739/scratchpad; for w in po przed; do d=/home/user/SpinalTap/.claude/worktrees/nogi; [ $w = przed ] && d=$S/nogi2-baza; mkdir -p $S/nogi2-ar-$w; cd $d; NOGI_OUT=$S/nogi2-ar-$w NOGI_SYT="$1" VITEST_MAX_WORKERS=2 timeout 280 pnpm exec vitest run packages/app/test/nogi2-pomiar.test.ts 2>&1 | grep -E "Tests|rror|×" | head -5; done

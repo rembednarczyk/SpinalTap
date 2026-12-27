@@ -40,3 +40,7 @@ Dopisek 26.12: przejście ze sprintu do biegu (łokieć 60→17→60 stopni, nad
 
 ## Dopisek 27.12 dla nogi-2 (z przyjętej 3. oceny nogi-1)
 Drobne, wejdą razem z nogi-2: śmierć w zachwianiu, prawa stopa sunie 55-60 cm po ziemi w 9 klatkach (unieść kostkę do 10-12 cm albo skrócić drogę do 25 cm) i biodra zwalniają do 2,4 cm na klatkę ok. klatki 97 (co najmniej 4,5); drugie trafienie za niską osłoną, głowa rusza w tył po 4 klatkach (najwyżej 2).
+
+## Dopisek 27.12, 12:55 (decyzje orkiestratora do nogi-1)
+- **Koszt:** +10,8 % w tłumie, w którym każdy zmienia ruch albo obrywa dwa razy na sekundę, jest dopuszczony, bo zwykłe pozowanie jest tańsze (-0,9 %). Wpisz do PR obie liczby oraz klęk z pałką (24,1 / 31,3 µs na postać). Nie optymalizuj dalej.
+- **Obraz zmieniony po przyjęciu:** f99d9cb43 (zatrzymanie w połowie zamachu), d16340bbd (słabsze trafienie w zachwianiu), 4fda9eadd (biodra przy zatrzymaniu) i wszystko, co zmienisz po kontroli kodu. Po ostatniej poprawce zrób krótki film przed i po tylko tych scen: S/pm/nogi1/film-po-kontroli.mp4 (4x wolniej, najwyżej 25 s, obie strony obok siebie) razem z wejściem rannego za niską osłonę i ciosem Seki zaczętym w klatce zatrzymania. PR czeka na jego ocenę.
