@@ -1,5 +1,5 @@
 import { EMPTY_INPUT, type InputFrame, pendingScene } from "@seki/core";
-import { type RenderSync, SIM_HZ, type Simulation, openTalk } from "@seki/sim";
+import { type RenderSync, SIM_HZ, type Simulation } from "@seki/sim";
 import { type UiStore, patchUi } from "@seki/ui";
 import type { Controllers } from "./controllers/compose";
 import { isCalm } from "./controllers/hud-sync";
@@ -113,9 +113,7 @@ export class SessionLoop {
     if (!this.deps.screen.inControl || simulation.session.gameOver) return;
     const scene = pendingScene(simulation.domain);
     if (!scene || !isCalm(simulation)) return;
-    // A talk with nobody: whoever is in focus does not play it, nor does their prompt come back after it (G-2128).
-    openTalk(simulation.session);
-    simulation.bus.emit("InteractionFocusChanged", { targetId: null, prompt: null });
+    simulation.session.dialogueActive = true;
     this.deps.controllers().dialogue.open(scene);
   }
 

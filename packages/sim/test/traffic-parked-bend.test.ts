@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { bodySpec } from "@seki/core";
+import { roomBeforePlayerCars } from "../src/systems/traffic-player-cars";
+import type { SimContext } from "../src/world/context";
+
+/*
+ * The street's traffic before one of Tessen's cars parked round a bend of its lane (G-2136): read along the lane, not straight ahead of the
+ * vehicle, where it was beside the way till a few metres short of it (Grafa's bend, a patrol into a parked unit: 10.5 kJ).
+ */
+
+const H = bodySpec("tessen-hover").half;
+const HALF = { l: 2.3, w: 0.9 };
+const STEP = 1;
+const POSE = { x: 0, z: 0, tx: 0, tz: 1 };
+
+/** The lane's points each metre round a bend of `r` m to the right, from the vehicle on. */
+const bend = (r: number, n = 40): { x: number; z: number }[] => Array.from({ length: n }, (_, k) => ({ x: r - r * Math.cos(k / r), z: r * Math.sin(k / r) }));
+/** A car standing on that lane `s` m on, `side` m to its right, lined up with it. */
+const parked = (r: number, s: number, side = 0, tessens = true): object => {
+  const a = s / r;
+  return { position: { x: r - r * Math.cos(a) + side * Math.cos(a), y: 0, z: r * Math.sin(a) - side * Math.sin(a) }, yaw: a, ...(tessens && { police: {} }), car: { model: "tessen-hover", vel: { x: 0, y: 0, z: 0 } } };
+};
+const room = (c: object, r: number, points = bend(r)): number =>
+  roomBeforePlayerCars({ world: { with: () => [c] } } as unknown as SimContext, 0, POSE, HALF, 40, 6, 2.2, 0.35, 1, { points: () => points, step: STEP });
+
+describe("the traffic before a unit parked round a bend of its lane (G-2136)", () => {
+  it("slows down for it as for one as far on along a straight lane", () => {
+    const straight = room(parked(1e6, 24), 1e6);
+    expect(straight).toBeLessThan(12);
+    expect(room(parked(40, 24), 40)).toBeCloseTo(straight, 1);
+    expect(room(parked(40, 24), 40)).toBeLessThan(Infinity);
+  });
+
+  it("stops 2.2 m short of it, bumper to bumper along the lane", () => {
+    const at = (gap: number): number => room(parked(40, HALF.l + H.z + gap), 40);
+    expect(at(2.1)).toBe(0);
+    expect(at(2.6)).toBeGreaterThan(0);
+  });
+
+  it("drives by one standing clear of the lane, and by one past the end of its way", () => {
+    expect(room(parked(40, 24, 2.6), 40)).toBe(Infinity);
+    expect(room(parked(40, 24, 2.2), 40)).toBeLessThan(Infinity);
+    expect(room(parked(40, 24), 40, bend(40, 20))).toBe(Infinity);
+  });
+
+  it("only one of Tessen's: hers is read straight ahead, as before", () => {
+    expect(room(parked(40, 24, 0, false), 40)).toBe(Infinity);
+  });
+
+  it("only where the lane leaves the straight line by a tenth of a metre", () => {
+    // Its side 0.03 m out of the straight reading's room, 0.03 m and more in the bend's: `s`² / 2r off the straight line.
+    const edge = HALF.w + H.x + 0.35 + 0.03;
+    const off = (d: number): number => room(parked(400 / (2 * d), 20, edge - d), 400 / (2 * d));
+    expect(off(0.07)).toBe(Infinity);
+    expect(off(0.13)).toBeLessThan(Infinity);
+  });
+});

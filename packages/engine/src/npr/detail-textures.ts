@@ -53,7 +53,7 @@ export class DetailTextures {
     this.loading = Promise.all(files);
   }
 
-  /** One try at a file; rejects when it fails (an image does not say why: a missing one is asked for as a lost one). No limit of time: Babylon hands out no image to abort (G-2138). */
+  /** One try at a file; rejects when it fails (an image does not say why: a missing one is asked for as a lost one). */
   private fetch(k: DetailTexture, url: string): Promise<void> {
     let failed: Texture | undefined;
     return new Promise<void>((done, fail) => {

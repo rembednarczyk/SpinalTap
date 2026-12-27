@@ -6,11 +6,9 @@ import type { CityKitLoader } from "../src/renderer/city-kit-loader";
 import type { Cell } from "../src/renderer/mapcity/map-cells";
 import type { MapCity } from "../src/renderer/mapcity/map-city";
 import type { RendererLoading } from "../src/renderer/renderer-loading";
-import type { VehicleViews } from "../src/renderer/vehicle-views";
 import { nullRenderer } from "./fixtures/null-renderer";
 
-const cityBytes = (name: string): Uint8Array<ArrayBuffer> => (readFileSync as (url: URL) => Uint8Array<ArrayBuffer>)(new URL(`../../app/public/city/${name}`, import.meta.url));
-const kitBytes = (): Uint8Array<ArrayBuffer> => cityBytes("city-kit.glb");
+const kitBytes = (): Uint8Array<ArrayBuffer> => (readFileSync as (url: URL) => Uint8Array<ArrayBuffer>)(new URL("../../app/public/city/city-kit.glb", import.meta.url));
 
 /** The player's place; the test's city is one building by it. */
 const START = { x: 20, z: 20 };
@@ -106,35 +104,5 @@ describe("the renderer's pace of the city's detail at a start (G-2132)", () => {
     expect(paces).toEqual(["hold", "start", "play"]);
     expect(near()).toBeGreaterThan(0);
     scene.dispose();
-  });
-
-  it("lays the cars out once, with their looks: not for the kit alone while its props files are on their way (G-2139)", async () => {
-    let answer = () => {};
-    const props = new Promise<Response>((r) => (answer = () => r(new Response(cityBytes("vehicle-props.glb")))));
-    vi.stubGlobal("fetch", (url: string) => (url.includes("props") ? props : Promise.resolve(new Response(kitBytes()))));
-    const renderer = nullRenderer({ cityKit: "city-kit.glb", cityProps: ["vehicle-props.glb"] }, { quality: "low" });
-    const { stage, loading, cityKit, vehicles } = renderer as unknown as { stage: { scene: { whenReadyAsync: () => Promise<void>; isReady: () => boolean; dispose: () => void } }; loading: RendererLoading; cityKit: CityKitLoader; vehicles: VehicleViews };
-    stage.scene.whenReadyAsync = async () => {};
-    stage.scene.isReady = () => true;
-    const looks: boolean[] = [];
-    const update = vehicles.update.bind(vehicles);
-    vi.spyOn(vehicles, "update").mockImplementation((...of) => (looks.push(cityKit.kit?.loadedProps != null), update(...of)));
-    renderer.spawn(900002 as EntityId, { kind: "vehicle", model: "taxi", tint: 1, parked: true }, { position: { x: START.x + 5, y: 0, z: START.z }, yaw: 0, pitch: 0, speed: 0 });
-    let over = false;
-    void renderer.prepare({ x: START.x, y: 0, z: START.z }, () => {}).then(() => (over = true));
-    const frames = async (n: number, done = () => false) => {
-      for (let f = 0; f < n && !done(); f++) {
-        await new Promise((r) => setTimeout(r, 0));
-        renderer.frame(1 / 60);
-      }
-    };
-    await frames(50, () => cityKit.kit !== null);
-    await frames(3);
-    expect([cityKit.kit !== null, loading.pace, looks]).toEqual([true, "hold", []]);
-    answer();
-    await frames(200, () => over);
-    expect([over, looks.includes(false), vehicles.stats.parked]).toEqual([true, false, 1]);
-    expect(looks.length).toBeGreaterThan(0);
-    stage.scene.dispose();
   });
 });

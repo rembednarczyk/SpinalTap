@@ -123,7 +123,7 @@ Baza god objectów jest pusta: każda klasa mieści się w limicie 20.
 | H6 | `babylon-renderer.ts`, 37 pól | lista `ScenePart`, `InteriorView` | M | H1 K4 i P2 | decyzja: po H1 |
 | H7 | `world-map.ts`, `content/index.ts`, `room-detail.ts` | scena opisuje się sama (`PlaceScene`) | M | zgoda na hash | bez decyzji |
 | H8 | `main.tsx` | pliki miasta, efekty, klawisze, parametry adresu | M | nic | zrobione #2005, #2011, #2014 |
-| H9 | wskazany cel i rozmowa | a: `world/focus.ts`; b: zapisy z aplikacji komendą; c: typowany cel zamiast porównania z `TAKE_CAR_PROMPT` | S każdy | nic | a zrobione #2012; b zrobione 27.12: `wake-controller` i `session-loop` otwierają rozmowę publicznym `openTalk`, strażnik `focus-writers` obejmuje aplikację; c zostało |
+| H9 | wskazany cel i rozmowa | a: `world/focus.ts`; b: zapisy z aplikacji komendą; c: typowany cel zamiast porównania z `TAKE_CAR_PROMPT` | S każdy | nic | a zrobione #2012; b i c zostały |
 | H10 | panele w 9 listach | `app/src/panels.ts` | S | nic | zrobione #2003 |
 | H11 | `CharacterRig`, 68 pól i 26 map `WeakMap` | `RigState`, lista etapów pozy | L | H6 | bez decyzji |
 | H12 | `screen-fx.ts`, 32 pola | `LookDirector`, `ActorCues`, `ScanView` | M | H1 P2 i P3 | bez decyzji |
@@ -131,7 +131,7 @@ Baza god objectów jest pusta: każda klasa mieści się w limicie 20.
 | H14 | `camera-rig.ts`, 40 pól | `ViewmodelRig` | M | H1 P2 | decyzja: po H1 |
 | H15 | `factory.ts`, `EntitySnapshot` | 1: `entity-snapshot.ts` obok fabryki; 2: kodek na komponent | S, potem M | krok 2: osobna zgoda na zapis | bez decyzji |
 
-Kolejność: H1, równolegle H9c i poprawki po H3, potem H5 i H4 po swoich gałęziach, dalej H6 i H14. Bez decyzji użytkownika czekają H2, H7, H11, H12, H13, H15.
+Kolejność: H1, równolegle H9b, H9c i poprawki po H3, potem H5 i H4 po swoich gałęziach, dalej H6 i H14. Bez decyzji użytkownika czekają H2, H7, H11, H12, H13, H15.
 
 **Plan H1**, każdy wiersz to jeden mały PR:
 

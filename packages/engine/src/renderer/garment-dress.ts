@@ -1,6 +1,6 @@
 import type { AppearanceDescriptor, GarmentMeshId, PaletteKey } from "@seki/core";
 import type { AbstractMesh, Mesh, Scene, TransformNode } from "../babylon";
-import { IMPORTED_OUTLINE_WIDTH, applyOutline } from "../npr/outline";
+import { applyOutline } from "../npr/outline";
 import type { ToonMaterials } from "../npr/toon-material";
 import { wearArmsOut } from "./arm-room";
 import type { CharacterRig } from "./characters";
@@ -9,6 +9,7 @@ import { type GarmentAssets, type SkinnedGarmentId, isSkinnedGarment } from "./g
 import { GarmentWear } from "./garment-wear";
 import { HairUnderHats } from "./hair-under";
 import { type Hat, drawInBack, fitHat } from "./hat-shell";
+import { IMPORTED_OUTLINE_WIDTH } from "./model-library";
 import type { VariantHat } from "./model-dress";
 import { type AnchorBone, armBoneOf, isHeadBone } from "./model-rig";
 

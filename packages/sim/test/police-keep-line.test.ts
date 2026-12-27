@@ -1,0 +1,99 @@
+import { describe, expect, it } from "vitest";
+import { besideSpeed, takenBeside } from "../src/world/police-beside";
+import { type Obstacle, lookAhead, lookOn, offWay, poseOn } from "../src/world/police-driver";
+import type { LanePath } from "../src/world/police-lanes";
+import { carOn, corner } from "./police-corner-scene";
+import { driveWay, vehicleOn } from "./police-way-scene";
+
+/*
+ * A unit on a call keeps to its line past what stands beside it (G-1803): its look-ahead does not cut the lane's corners into the
+ * queue in the lane beside, and off its line it slows down for a vehicle its way passes but its car would not.
+ */
+
+/** How far the way leaves the straight line from `s` to `look` on (m). */
+const cut = (path: LanePath, s: number, look: number): number => {
+  const [a, b] = [poseOn(path, s), poseOn(path, s + look)];
+  const len = Math.hypot(b.x - a.x, b.z - a.z);
+  return Math.max(...Array.from({ length: Math.floor(look * 10) }, (_, k) => poseOn(path, s + k / 10)).map((p) => Math.abs((p.x - a.x) * (b.z - a.z) - (p.z - a.z) * (b.x - a.x)) / len));
+};
+
+describe("the look-ahead of a unit on a call (G-1803)", () => {
+  const path = corner(5);
+
+  it("is the full one on the straight, and before a corner the longest in half metres that leaves the way by half a metre", () => {
+    expect(lookOn(carOn(path, 10, 10), path, 10)).toBe(lookAhead(10));
+    const look = lookOn(carOn(path, 34, 10), path, 34);
+    expect(look).toBeLessThan(lookAhead(10) - 0.9);
+    expect((lookAhead(10) - look) % 0.5).toBeCloseTo(0, 9);
+    expect(cut(path, 34, look)).toBeLessThan(0.55);
+    expect(cut(path, 34, look)).toBeGreaterThan(0.35);
+    expect(cut(path, 34, look + 0.5)).toBeGreaterThan(0.5);
+  });
+
+  it("is never nearer than 3 m at a walk, 0.6 m more for each m/s", () => {
+    const tight = corner(1.5);
+    expect(lookOn(carOn(tight, 39.5, 2), tight, 39.5)).toBeCloseTo(3, 9);
+    expect(lookOn(carOn(tight, 39.5, 3), tight, 39.5)).toBeCloseTo(3.6, 9);
+  });
+});
+
+describe("what stands beside its way, its car off its line (G-1803)", () => {
+  const path = corner(5);
+  /** A car lined up on the way's right, its side `edge` m from the line, its tail `from` m on ahead of the unit's middle at 10 m. */
+  const beside = (edge: number, from: number, over: Partial<Obstacle> = {}): Obstacle => ({ x: edge + 0.9, z: 10 + from + 2.2, vx: 0, vz: 0, w: 0.9, l: 2.2, yaw: 0, ...over });
+  const most = (side: number, o: Obstacle): number => besideSpeed(carOn(path, 10, 8, side), path, 10, 0, [o]);
+
+  it("nothing on its line; 0.7 m off it, it keeps 0.15 m from what its nose is at, on its way back to its line over 10 m", () => {
+    expect(most(0, beside(1.3, 2.5))).toBe(Infinity);
+    // Its body's half width 1.12 m, 0.15 m beside it, and what is left of the 0.7 m `d` m on from its middle.
+    const at = (d: number): number => 1.12 + 0.15 + 0.7 * (1 - (d - 2.3) / 10);
+    expect(most(0.7, beside(at(2.3) - 0.02, 2))).toBe(2);
+    expect(most(0.7, beside(at(2.3) + 0.02, 2))).toBe(Infinity);
+    expect(most(0.7, beside(at(7.3) - 0.02, 7.3))).toBeLessThan(6);
+    expect(most(0.7, beside(at(7.3) + 0.03, 7.3))).toBe(Infinity);
+  });
+
+  it("turned out of its line it reads its nose, further off it than its middle", () => {
+    const turned = (yaw: number): number => besideSpeed(carOn(path, 10, 8, 0.7, yaw), path, 10, 0, [beside(2.15, 2)]);
+    expect(turned(0)).toBe(Infinity);
+    expect(turned(0.1)).toBe(2);
+  });
+
+  it("slows down to stop short of it, never under the 2 m/s it steers back onto its line at", () => {
+    const far = most(0.7, beside(1.2, 8.3));
+    expect(far).toBeGreaterThan(3);
+    expect(far).toBeLessThan(6.5);
+    expect(most(0.7, beside(1.2, 3))).toBe(2);
+  });
+
+  it("is read the way it stops in and 6 m past its nose", () => {
+    const at = (from: number): number => besideSpeed(carOn(path, 10, 1, 0.7), path, 10, 0, [beside(1.2, from)]);
+    expect(at(9)).toBeLessThan(Infinity);
+    expect(at(9.6)).toBe(Infinity);
+  });
+
+  it("one driving is read a second on, not further; a body is not its matter", () => {
+    const crossing = (vx: number): Obstacle => beside(1.6 + 3, 4, { vx: -vx });
+    expect(most(0, crossing(3.6))).toBeLessThan(Infinity);
+    expect(most(0, crossing(3.1))).toBe(Infinity);
+    expect(most(0.7, { ...beside(1.2, 3), yaw: undefined })).toBe(Infinity);
+  });
+});
+
+describe("a corner with one waiting in the lane beside (G-1803)", () => {
+  it("one 1.5 to 5 m off its way there, as far on as it is asked for, takes the lane; a body does not", () => {
+    const path = corner(5);
+    const at = (off: number, on: number, yaw: number | undefined = 0): boolean => takenBeside(path, 10, 20, [{ x: off, z: 10 + on, vx: 0, vz: 0, w: 0.9, l: 2.2, yaw }]);
+    expect([1.4, 1.6, 4.9, 5.1].map((off) => at(off, 10))).toEqual([false, true, true, false]);
+    expect(at(-3, 10)).toBe(true);
+    expect([-1.5, -0.5, 20.5, 21.5].map((on) => at(3, on))).toEqual([false, true, true, false]);
+    expect(takenBeside(path, 10, 20, [{ x: 3, z: 20, vx: 0, vz: 0, w: 0.3, l: 0.3 }])).toBe(false);
+  });
+
+  // Before, it ran up to 4 m wide of Grafa's corner at S 232 into it.
+  it.each([[46, 3], [50, 3.6]] as const)("round Grafa's corner it keeps clear of a car %i m on, %d m right of its way", (at, lat) => {
+    const run = driveWay(190, (sim) => void vehicleOn(sim, 190, { at, lat }), 80, 14);
+    expect(run.hits).toBe(0);
+    expect(run.passed).toBeGreaterThan(0);
+  });
+});

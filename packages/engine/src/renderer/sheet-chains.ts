@@ -1,5 +1,4 @@
 import { Matrix, Quaternion, type TransformNode } from "../babylon";
-import { leanBones, leanLight } from "./sheet-crease";
 import { HELD, type SheetSpec } from "./sheet-file";
 import { SheetNet, Way } from "./sheet-net";
 import { FRAME } from "./sheet-skin";
@@ -136,7 +135,6 @@ export class SheetChains {
   /** 0 the still sheet, 1 the moving one. */
   private share = 0;
   private near = false;
-  private readonly lag: number;
 
   private constructor(
     private readonly root: TransformNode,
@@ -149,12 +147,7 @@ export class SheetChains {
     this.hold = spec.hold.flat().map((parts) => parts.map((p) => ({ bone: bone(p.bone), share: p.share, at: p.at })));
     const legs = spec.legs.map((l) => [bone(l.bone), bone(l.over)] as const);
     this.joints = spec.joints.map((chain) => chain.map((n) => named.get(n)!));
-    this.lag = spec.loose?.turn ?? TURN_LAG;
     this.net = new SheetNet(spec, legs, this.skeleton.size);
-    if (spec.loose) {
-      this.net.skin.hips = bone(spec.legs[0]!.over) * 12;
-      leanBones(root, new Set(this.joints.flat()));
-    }
     this.rest = Float64Array.from(spec.rest.flat(2));
     this.still = new Float64Array(this.rest.length);
     this.lastStill = new Float64Array(this.rest.length);
@@ -166,23 +159,6 @@ export class SheetChains {
     const named = new Map((root.getDescendants(false) as TransformNode[]).filter((n) => n.name.startsWith(prefix)).map((n) => [n.name.slice(prefix.length), n]));
     const asked = [...spec.joints.flat(), ...spec.copies.flat(), ...spec.hold.flat(2).map((h) => h.bone), ...spec.legs.flatMap((l) => [l.bone, l.over])];
     return asked.every((n) => named.has(n)) ? new SheetChains(root, spec, named) : null;
-  }
-
-  /** The sheets of a figure, each over the one it says it laps. */
-  static allOf(root: TransformNode, specs: readonly SheetSpec[], prefix = ""): SheetChains[] {
-    const made = specs.map((s) => SheetChains.create(root, s, prefix));
-    specs.forEach((s, n) => {
-      const low = s.loose?.over && s.loose.over.sheet < n ? made[s.loose.over.sheet] : null;
-      if (low) made[n]?.layOver(low);
-    });
-    return made.filter((s): s is SheetChains => s !== null);
-  }
-
-  /** Hangs this sheet's last chain over that of `low`, which is moved first. */
-  private layOver(low: SheetChains): void {
-    this.net.under = low.net;
-    this.net.beside = low.net;
-    low.net.beside = this.net;
   }
 
   /** How much of what is seen moves as cloth, 0..1. */
@@ -231,7 +207,7 @@ export class SheetChains {
   private goOn(dt: number): void {
     this.since.add(dt, this.scratch);
     this.net.back();
-    this.advance(this.since.seconds, this.lag);
+    this.advance(this.since.seconds, TURN_LAG);
     if (this.since.seconds < GATHER) return;
     this.net.stay();
     this.stay(this.since.seconds);
@@ -282,18 +258,14 @@ export class SheetChains {
     const smooth = this.share * this.share * (3 - 2 * this.share);
     const bones = this.skeleton.at;
     for (const { node, bone } of this.copies) this.put(node, bones, bone * 12, bones, bone * 12 + 9, 2 * (1 - smooth));
-    if (smooth > 0) this.net.show();
-    const { shown: points, rows, skin } = this.net;
+    const { points, rows, skin } = this.net;
     if (smooth > 0) skin.lay(points);
-    const folded = this.net.folded * smooth;
     this.joints.forEach((chain, c) =>
       chain.forEach((node, r) => {
         const i = c * rows + r + HELD - 1;
         const o = i * FRAME;
-        if (skin.hips < 0) this.put(node, skin.frames, o, points, i * 3, 2 * smooth);
-        else this.put(node, skin.faced(i, bones), 0, points, i * 3, 2 * smooth);
-        node.scaling.set(node.scaling.x * skin.frames[o + 9]!, node.scaling.y * skin.frames[o + 10]!, node.scaling.z * skin.frames[o + 11]!);
-        if (skin.hips >= 0) leanLight(node, r, folded > 0 ? skin.folded(i, bones) * folded : 0);
+        this.put(node, skin.frames, o, points, i * 3, 2 * smooth);
+        node.scaling.set(node.scaling.x * skin.frames[o + 9]!, node.scaling.y * skin.frames[o + 10]!, node.scaling.z);
       }),
     );
   }

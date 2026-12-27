@@ -2,7 +2,6 @@ import { Bone, Color3, Matrix, type Mesh, MeshClass, Quaternion, Skeleton, Trans
 import { applyOutline } from "../npr/outline";
 import { PRESETS, type PresetName } from "../npr/presets";
 import { presetHasOutline } from "../npr/toon-material";
-import { roomToMove } from "./pose-room";
 import type { RigBuilder } from "./rig-builder";
 
 const EMISSIVE: ReadonlySet<PresetName> = new Set<PresetName>(["heroineVisor", "gangerMask", "docGoggles", "corpoVisor"]);
@@ -112,7 +111,6 @@ const mergeGroups = (b: RigBuilder, root: TransformNode, skeleton: Skeleton, gro
     merged.isPickable = false;
     merged.material = b.materials.get(g.preset ?? (g.outline ? "charVertexColor" : "charVertexColorFlat"));
     if (g.outline) applyOutline(merged);
-    roomToMove(merged, "parts");
     out.push(merged);
   }
   return out;

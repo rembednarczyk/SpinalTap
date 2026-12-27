@@ -5116,12 +5116,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: sim
 
+### G-1802 Radiowóz na wezwaniu nie objeżdża wraku ruchu ani auta bez kierowcy na pasie
+- Ważność: S3 · Zasięg: radiowóz na wezwaniu, wrak albo porzucone auto na jego pasie
+- Opis: Znalezisko G-1799 (agent a55582c2): goRound w world/police-driver.ts objeżdża tylko przeszkody pass, a obstacles() w police-call-system.ts daje pass ciałom i (po G-1799) zaparkowanym jednostkom; wrak ruchu i sedan bez kierowcy dają postój 81,8 s na Grafa, potem przejazd duchem bez wzroku graczki. Objazd wraku jest tylko w traffic-wrecks.ts dla ruchu. Uwaga: test G-1164 z autem w poprzek pasa zakłada dziś, że radiowóz utknie. Raport $S/g1799-raport.md. Po scaleniu G-1799.
+- Status: potwierdzone (27.12), węższa próba po decyzji użytkownika; wcześniej: potwierdzone (27.12), czeka na decyzję o zakresie; wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: sim
+- 27.12: dwie rundy, dwa razy NIE PRZYJĘTE. Kod próby: gałąź proby/radiowoz-objazd (709609426). Na Grafa działa (wrak S 290 0/6 → 6/6), na ulicy dwukierunkowej radiowóz staje nos w nos z autem z przeciwka (Prusa, Biernackiego do 105,7 s), a wracając na pas, uderza w auto stojące na lewym pasie 14-30 m za wrakiem (4,5-8,4 kJ). Potrzebne: wolny lewy pas aż do powrotu na swój, liczony z czasem powrotu, testy na Prusa i Biernackiego.
+
 ### G-1803 Radiowóz na Grafa uderza w auta ruchu (ok. 2 zderzenia na przejazd, do 3,7 kJ)
 - Ważność: S3 · Zasięg: radiowóz na wezwaniu przez Grafa z ruchem ulicznym
 - Opis: Znalezisko G-1799: sonda bez zaparkowanego radiowozu, ziarno 4: 2 zderzenia radiowozu z autami ruchu na przejazd; ziarno 1 z B: 3,7 kJ przy aucie zjeżdżającym przed syreną. Do tego ziarno 4 z B: po objeździe radiowóz i auto wyjeżdżające z Turystycznej czekają na siebie 64 s (klasa G-1690). Raport $S/g1799-raport.md.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (20.12)
+- Status: zgłoszone (20.12)
 - Pakiet właściciela: sim
-- 27.12: kontrola G-1802 widziała na Grafa S 228-234 zderzenia radiowozu ze stojącymi autami ruchu przed przeszkodą, do 4,7 kJ na przejazd; tak samo na main.
 
 ### G-1804 Goła ziemia między trawnikami przy chodniku Pączka po przesunięciu jezdni (niecala-1-2, -25,75 760,25)
 - Ważność: S4 · Zasięg: jedno miejsce na Niecałej, zachodni chodnik ulicy Pączka
@@ -6164,13 +6170,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2127 Jednorazowa scena uliczna może otworzyć się pod ostrzałem i przepaść
 - Ważność: S4 · Zasięg: sim, sceny uliczne
 - Opis: Z kodu, przy kontroli #2119: runEncounters nie sprawdza trwającej walki ani jazdy autem, a scena jest zapisana jako obejrzana przy starcie. Otwarta w walce ginie po pierwszym strzale i nie wraca. Do sprawdzenia sondą: czy sceny startują w pościgu i alarmie.
-- Status: w PR; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Status: zgłoszone (27.12)
 - Pakiet właściciela: packages/sim
 
 ### G-2128 Wspomnienie ustawia rozmowę bez zdjęcia celu: postać obok może grać w nim rozmowę
 - Ważność: S4 · Zasięg: sim i app, wspomnienia
 - Opis: Z kodu, przy naprawie G-1980: session-loop.ts:116 ustawia dialogueActive bez czyszczenia focusId, a activity-system bierze za rozmówcę focusId, gdy talkingTo jest puste. Do potwierdzenia sondą. Łączy się z H9b.
-- Status: w PR; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Status: zgłoszone (27.12)
 - Pakiet właściciela: app
 
 ### G-2131 Pudełko siatek postaci nie obejmuje pozy, więc część ciała może zniknąć przy brzegu kadru
@@ -6198,17 +6204,29 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: engine
 
+### G-2135 Radiowóz objeżdżający zaparkowany radiowóz zakleszcza się z autem z przeciwka albo uderza w auto na lewym pasie
+- Ważność: S3 · Zasięg: radiowóz na wezwaniu omija zaparkowany radiowóz (G-1799)
+- Opis: Kontrola G-1802 na main: na ulicy dwukierunkowej nos w nos z ustępującym autem w 15 z 16 prób; przy aucie stojącym 14-30 m dalej na lewym pasie zderzenie 5,1-9,1 kJ na auto. Przed zakrętem Grafa w rondo (S 205-225) zjeżdża z jezdni na 1,2-2,2 s przy 13-15 m/s. Przyczyna: wayRoundFree liczy tylko minięcie, bez powrotu na pas. Naprawiać razem z G-1802.
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: sim
+
 ### G-2136 Patrol ruchu uderza na łuku w zaparkowany radiowóz
 - Ważność: S4 · Zasięg: łuk Grafa, radiowóz zaparkowany na wezwaniu
 - Opis: Zderzenie 10,5 kJ: roomBeforePlayerCars czyta pas po stycznej, więc na łuku ruch hamuje za późno. Znalezisko z G-1805.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Status: zgłoszone (27.12)
 - Pakiet właściciela: sim
 
 ### G-2137 Radiowóz bez przeszkody zahacza o mury na 3 Maja i zjeżdża z jezdni na końcu Prusa
 - Ważność: S3 · Zasięg: trasa 25 (S 130-250), trasa 106 (S 590)
 - Opis: Sonda kontroli G-1802: uderzenia do 77 kJ na 3 Maja i 2 s środkiem poza jezdnią na Prusa. Droga sondy szła po pasie ruchu co 2 m, więc najpierw potwierdzić na drogach wyznaczanych przez grę.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Status: zgłoszone (27.12)
 - Pakiet właściciela: sim
+
+### G-2138 Pobrania spisu modeli, dźwięków, zbliżeń aut i elementów miasta nie mają limitu czasu: gdy serwer nigdy nie odpowie, plik nie wraca
+- Ważność: S3 · Zasięg: start gry i dźwięk przy zawieszonym połączeniu
+- Opis: Znalezisko poprawki G-2129/G-2130. Samo fetch(url) bez przerwania w packages/engine/src/audio/samples.ts, renderer/{city-kit-loader,city-kit,vehicle-closeup-files}.ts i w odczycie spisu modeli; limit mają tylko modele (renderer/model-fetch.ts) i kafle mapy (app/src/map-tiles-fetch.ts). Ponawianie z G-2130 rusza dopiero po błędzie, więc zawieszona prośba nie wraca nigdy. Potwierdzone odczytem kodu, bez próby w przeglądarce.
+- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: packages/engine/src/renderer, packages/engine/src/audio
 
 ### G-2139 vehicle-fleet: rebuild buduje bufory aut drugi raz po wczytaniu plików rekwizytów (ok. 0,75 s przy starcie)
 - Ważność: S4 · Zasięg: start gry
@@ -6216,35 +6234,17 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: packages/engine/src/renderer
 
-### G-2142 Próbny płaszcz: kreska w kucaniu, koszt i wrażliwość pół na chwilę startu, do zamknięcia przed wejściem do gry
-- Ważność: S3 · Zasięg: postacie w płaszczu (Kurosawa, Ume, część mieszkańców), dopiero po ich wejściu do gry
-- Opis: Płaszcz (ADR-0132 E3f, PR #2130) zamknięty jako narzędzie na zlecenie użytkownika z 27.12. Zostaje: (1) czarna kreska przy pasie w kucaniu u kobiety, ponad 1 cm w 20 z 84 klatek, do 2,5 cm; (2) koszt 0,50-0,87 ms na płaszcz i 18-27 ms raz przy przyjściu postaci, cel 0,5 ms; (3) przesunięcie startu o jedną klatkę 1/60 s zmienia położenie pół do 561 mm w szybkim zwrocie; kroki spoza 1/30 s do 73 mm; (4) packages/engine/src/renderer/sheet-net.ts advance(): opór liczy się z nowego kroku zamiast poprzedniego (skutek ok. 0,1 mm); (5) sheet-chains.ts show(): zanik światła w zagięciu bez testu. Obraz i koszt pokazać użytkownikowi przed wejściem do gry.
-- Status: odłożone (27.12, do etapu E8b)
-- Pakiet właściciela: engine
-
-### G-2143 Radiowóz na wezwaniu stoi za przeszkodą na Grafa przy dużym ruchu, choć objazd wolno
-- Ważność: S4 · Zasięg: Grafa S 258-290, porzucone auto na pasie, duży ruch
-- Opis: Kontrola G-1802, ziarna 202-204: w 3 z 4 przejazdów radiowóz stał do końca pomiaru (S 258-278), na main tak samo; w prześledzonym obok stały na prawym pasie dwa auta ruchu, przyczyna nieustalona. U autora 5 z 6 długich postojów na Biernackiego jest 36-44 m za zaparkowanym radiowozem, też bez przyczyny. Dane: v3-rad-*.out w kopii roboczej (gałąź proby/generator-22-12).
+### G-2140 Podgląd w menu: gdy plik Seki padnie przy otwartym menu, Seki stoi jako figura zastępcza mimo powrotu sieci, aż do ponownego otwarcia
+- Ważność: S4 · Zasięg: menu postaci po zerwanym połączeniu
+- Opis: Znalezisko kontroli G-2129/G-2130 (sonda: 150 s po powrocie sieci bez nowej prośby; na main tak samo). packages/engine/src/renderer/preview-stage.ts pyta o plik Seki ponownie tylko w setViewport, czyli przy otwarciu menu, i nie patrzy na zegar FileRetries: 10 otwarć w 10 s to 10 próśb.
 - Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: sim
+- Pakiet właściciela: packages/engine/src/renderer
 
-### G-2144 Postać sceny ulicznej nie staje ponownie po odejściu Seki, a scena gra się bez niej
-- Ważność: S3 · Zasięg: sceny uliczne z postacią, powrót z ponad ok. 100 m
-- Opis: Sonda kontroli G-2127 (s7_pachinko): po ucieczce na 14-60 m postać stoi, po 120, 250 i 500 m jej nie ma, a scena rusza bez niej i przepada. street2.npcs trzyma id postaci usuniętej z kawałkiem mapy, więc stage() nie stawia nowej (street-scenes.ts actorOf). Na main tak samo.
-- Status: w naprawie (27.12)
-- Pakiet właściciela: packages/sim
-
-### G-2145 Scena uliczna z postacią zabitą w walce gra się bez nikogo albo z postacią żywą po wczytaniu
-- Ważność: S3 · Zasięg: sceny uliczne, postać zginęła przed sceną
-- Opis: Sonda kontroli G-2127: po odejściu na 60-100 m i powrocie scena nie rusza (dobrze), po 250 m gra się bez nikogo i zapisuje jako obejrzana, a po zapisie i wczytaniu na miejscu postać stoi żywa (60 HP) i gra scenę.
-- Status: w naprawie (27.12)
-- Pakiet właściciela: packages/sim
-
-### G-2146 Wspomnienie może otworzyć się, gdy Seki jedzie autem albo jest w locie
-- Ważność: S4 · Zasięg: session-loop.ts playPendingRecall
-- Opis: Z kodu, przy G-2128 (autor i kontrola, bez sondy): warunkiem jest tylko isCalm; sceny uliczne pytają też o freeHands.
-- Status: w naprawie (27.12)
-- Pakiet właściciela: app
+### G-2141 Kurtka ginie, gdy model postaci zmieni się w czasie jej pobierania
+- Ważność: S3 · Zasięg: postać, której model podmienia się podczas pobierania pliku kurtki; rzadkie, w grze niewidziane
+- Opis: Z kodu, bez testu, starsze niż G-2132: `GarmentWear.bring` (packages/engine/src/renderer/garment-wear.ts) po pobraniu zdejmuje kurtkę, bo `w.meshes` jest już inne, a `sync` przy zmianie modelu nie poprosił o nową, bo `coming` jeszcze ją miał. Postać zostaje bez kurtki do następnej zmiany stroju. Kierunek: po zdjęciu poprosić ponownie dla bieżących siatek.
+- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
