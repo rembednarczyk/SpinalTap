@@ -1,0 +1,201 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-wsiadanie-mut.json",
+ "ref": "HEAD",
+ "sha": "b17d9142e1d0d9532be9ad15aa1a1bdaf6b6e8b2",
+ "baseline": {
+  "files": 2,
+  "tests": 22,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "lot tylko w dol",
+   "file": "packages/sim/src/world/on-foot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/off-her-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/off-her-feet.test.ts > getting into a car in the air (G-1974) offers no parked car and no patrol car in the air either, both on the ground: AssertionError: expected 'prompt.car.break' to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/off-her-feet.test.ts"
+   ],
+   "key": "708dca895ca02dc8"
+  },
+  {
+   "name": "lot tylko w gore",
+   "file": "packages/sim/src/world/on-foot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/off-her-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/off-her-feet.test.ts > getting into a car in the air (G-1974) does not take the fall's damage off her: 12 m hurt the same with the key pressed all the way as without: AssertionError: from 12 m: expected [] to deeply equal [ 80 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/off-her-feet.test.ts"
+   ],
+   "key": "54a0fd500534df59"
+  },
+  {
+   "name": "zla po ladowaniu",
+   "file": "packages/sim/src/world/on-foot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/off-her-feet.test.ts"
+   ],
+   "key": "fac0b3699710dbbd"
+  },
+  {
+   "name": "radiowoz w locie",
+   "file": "packages/sim/src/systems/interaction-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/off-her-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/off-her-feet.test.ts > getting into a car in the air (G-1974) offers no parked car and no patrol car in the air either, both on the ground: AssertionError: expected 'prompt.car.takePolice' to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/off-her-feet.test.ts"
+   ],
+   "key": "cb3fc41d01142b99"
+  },
+  {
+   "name": "zaparkowane w locie",
+   "file": "packages/sim/src/systems/interaction-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/off-her-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/off-her-feet.test.ts > getting into a car in the air (G-1974) offers no parked car and no patrol car in the air either, both on the ground: AssertionError: expected 'prompt.car.break' to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/off-her-feet.test.ts"
+   ],
+   "key": "a0a3cafc9c460dbd"
+  },
+  {
+   "name": "useCar pilnuje tylko TAKE_CAR",
+   "file": "packages/sim/src/world/vehicle/car-boarding.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/off-her-feet.test.ts"
+   ],
+   "key": "f4bc7e5002393d5d"
+  },
+  {
+   "name": "lezak kasuje tylko mantle",
+   "file": "packages/sim/src/world/cinema-seat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/ck-cinema.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/ck-cinema.test.ts > the outdoor cinema's ticket and lounger (ADR-0111 stage 2b2) ends what she was doing on her feet: out of a pull-up she sits in her lounger and stays there (G-1976): AssertionError: expected [ undefined, …(2) ] to deeply equal [ undefined, undefined, undefined ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/ck-cinema.test.ts"
+   ],
+   "key": "798d7f04c186dbdf"
+  },
+  {
+   "name": "cios zablokowany dopiero po wsiadaniu",
+   "file": "packages/sim/src/systems/melee-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/off-her-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/off-her-feet.test.ts > a blow off her feet (G-1975) none with the attack held from the press of getting in till she lets go of it out of the car: baton: AssertionError: expected [ 17, 16 ] to deeply equal [ +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/off-her-feet.test.ts"
+   ],
+   "key": "23652c7c2f940e4a"
+  }
+ ],
+ "stopped": null
+}
