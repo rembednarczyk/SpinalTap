@@ -15,6 +15,7 @@ import { PANES } from "./toon-panes";
 import { ROOMS } from "./toon-rooms";
 import { TOON_FRAGMENT, TOON_VERTEX } from "./toon-shader";
 import { WET_MIRROR, WET_MIRROR_LITE } from "./wet-mirror";
+import { WET_PANE_UNIFORMS } from "./wet-panes";
 
 const UNIFORMS = [
   "world",
@@ -58,6 +59,7 @@ const UNIFORMS = [
   "duskNow",
   "neonAt",
   "neonAir",
+  ...WET_PANE_UNIFORMS,
 ];
 
 const SAMPLERS = ["shadowSampler", "shadowMovingSampler", "baseSampler"];
@@ -114,7 +116,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
     {
       attributes: texture ? ["position", "normal", "uv"] : p.city ? ["position", "normal", "uv", "uv2", ...(p.water ? ["uv3"] : [])] : ["position", "normal"],
       uniforms: [...UNIFORMS],
-      samplers: [...SAMPLERS, ...(env ? ["envSampler"] : []), ...(detail ? detail.map(([name]) => name) : []), ...(look.neons && p.city ? [p.city === "facade" ? NEON_SAMPLER : NEON_STREET_SAMPLER] : []), ...(lite ? [NEON_SAMPLER] : []), ...(misty(p, look) ? [NEON_AIR_SAMPLER] : [])],
+      samplers: [...SAMPLERS, ...(env ? ["envSampler"] : []), ...(detail ? detail.map(([name]) => name) : []), ...(look.neons && p.city ? [p.city === "facade" ? NEON_SAMPLER : NEON_STREET_SAMPLER] : []), ...(misty(p, look) ? [NEON_AIR_SAMPLER] : [])],
       defines: [
         ...(texture ? ["UV1", "TEXTURE", ...(alpha ? [alpha] : []), ...(tint ? ["TINT"] : []), ...(lining ? ["LINING"] : []), ...(leggings ? ["LEGGINGS"] : [])] : []),
         ...(p.surface === "concrete" ? ["CONCRETE_PANELS"] : p.surface === "metal" ? ["METAL_PANELS"] : []),

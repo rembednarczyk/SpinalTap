@@ -2,13 +2,14 @@ import { FILM } from "./film-curve";
 import { NEON_FIELD } from "./neon-field";
 import { NEON_SAMPLER } from "./neon-look";
 import { WATER_NEVER } from "./water-mask";
+import { WET_PANES_GLSL } from "./wet-panes";
 
 /**
  * The wet street mirrors what stands over it (ADR-0143 P1c, `?look=mokro`): the panes, the signs and the lanterns where they
  * are, drawn out along the street and cut across like a pull of a flat brush. After the vision's "zloz" (`docs/plany/karta-wizji.md`,
  * "Mokry bruk"): a march in the picture, on the depth the line art has (`wet-mirror-pass.ts`). Where the picture does not
- * hold what is mirrored, and on a phone, which has no such depth, the light comes off the grid of the neons (`neon-field.ts`),
- * marched along the same mirrored ray. How much water lies where stays ADR-0084's.
+ * hold what is mirrored, the light comes off the grid of the neons (`neon-field.ts`), marched along the same mirrored ray. On a
+ * phone, which has no such depth, the ground itself mirrors the lit panes near the eye (`wet-panes.ts`). How much water lies where stays ADR-0084's.
  */
 
 /** The define of the programs of the wet street; `LITE`: mirrored by the ground itself, without a pass. */
@@ -30,6 +31,8 @@ export const WET_MIRROR_LOOK = {
   halvings: 5,
   /** How deep behind what is seen a ray still meets it (m): the vision has 0.25, but no round crowns of trees, behind which every other ray went on and the leaves came out as specks. */
   thick: 1.1,
+  /** On a phone: a pane's light over the colour of its middle. */
+  lite: 1.15,
   /** How far apart neighbours start the march, or its steps would show as bands. */
   jitter: 0.1,
   /**
@@ -58,7 +61,7 @@ export const WET_MIRROR_LOOK = {
   /** Metres over the street the lanterns hang: a ray into the sky is looked up where it goes through that height. */
   lanterns: 6,
   /** The grid's light along the mirrored ray: where it is read (m), how strong, and the most of it. */
-  grid: { at: { full: [1.6, 3.4, 6, 9.5, 14, 20], lite: [2.2, 5, 9, 15] }, gain: 0.16, most: 0.9 },
+  grid: { at: [1.6, 3.4, 6, 9.5, 14, 20], gain: 0.16, most: 0.9 },
 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));
@@ -158,15 +161,15 @@ export const WET_STREAKS_GLSL = `#if defined(WATER_MASK) && (!defined(WET_MIRROR
 
 /** For the ground without a pass: before \`main\`. */
 export const WET_LITE_GLSL = /* glsl */ `#if defined(WET_MIRROR_LITE) && defined(WATER_MASK)
-${BANDS_GLSL}${FRESNEL_GLSL}${LIGHT_GLSL}${gridGlsl(L.grid.at.lite)}
+${BANDS_GLSL}${FRESNEL_GLSL}${LIGHT_GLSL}${WET_PANES_GLSL}
 vec3 wetStreet(vec3 color, vec3 p, vec3 v, float dist, float standing, float known) {
   float roll = wetBand(p.xz, dist, cameraPosition.y - p.y);
   standing = wetFilm(p.xz, standing);
-  vec2 lean = (vec2(roll, fract(roll * 7.3)) - 0.5) * mix(${f(2 * L.rough.stone)}, ${f(2 * L.rough.water)}, standing) / (1.0 + dist * 0.035);
+  vec2 lean = (vec2(roll, wetNoise(p.zx / 1.4)) - 0.5) * mix(${f(2 * L.rough.stone)}, ${f(2 * L.rough.water)}, standing) / (1.0 + dist * 0.035);
   vec3 r = reflect(-v, normalize(vec3(lean.x, 1.0, lean.y)));
   r.y = max(r.y, 0.01);
   float share = wetShare(standing, v.y) * wetness * known;
-  vec3 mirrored = wetGrid(p, normalize(r), roll) * (${f(L.bands.dark)} + ${f(L.bands.more)} * step(${f(L.bands.from)}, roll));
+  vec3 mirrored = wetPanes(p, normalize(r)) * ${f(L.lite)} * (${f(L.bands.dark)} + ${f(L.bands.more)} * smoothstep(${f(L.bands.from - 0.12)}, ${f(L.bands.from + 0.12)}, roll));
   return wetScreen(pow(max(color, 0.0), vec3(${G})) * (1.0 - ${f(L.under * 0.7)} * share) + mirrored * share * ${f(L.gain)});
 }
 #endif
@@ -222,7 +225,7 @@ uniform mat4 view;
 /** The sky's own light, and by night 1. */
 uniform vec4 sky;
 ${PLACE_GLSL}${BANDS_GLSL}${LIGHT_GLSL}${PACK_GLSL}
-${grid ? gridGlsl(L.grid.at.full) : ""}
+${grid ? gridGlsl(L.grid.at) : ""}
 vec2 texelOf(vec2 uv) { return (floor(uv * size) + 0.5) / size; }
 float depthAt(vec2 uv) { return texture2D(depthSampler, texelOf(uv)).r; }
 float far(vec2 uv) { float d = depthAt(uv); return d > 0.0 ? d : 100000.0; }

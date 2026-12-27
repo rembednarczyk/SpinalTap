@@ -21,7 +21,7 @@ import { planFestoons, planNeonEdges } from "./festoon-signs";
 import { planBeacons } from "./beacon-signs";
 import { planGround } from "./cell-ground";
 import { planFarSolids, planFrameSigns, planNearFrames } from "./cell-plan";
-import { facadeFrame } from "./facade-frame";
+import { type FacadeFrame, facadeFrame } from "./facade-frame";
 import { planFronts2077 } from "./facade2077/plan-near";
 import { overheadOf } from "./facade2077/taken";
 import { cullByBox } from "./frustum-box";
@@ -34,7 +34,8 @@ import type { Cell } from "./map-cells";
 import type { MapEntries, TerrainEntry } from "./map-entries";
 import type { MapSignMaterial } from "./map-signs";
 import type { MapWaterMaterial } from "./map-water";
-import { neonOf, shopSources, signSources } from "./neon-sources";
+import { designOf } from "./facade2077/assigned";
+import { neonOf, shopPanes, shopSources, signSources } from "./neon-sources";
 import { MAP_SIGN_KIND } from "./sign-plan";
 import { WaterField } from "./water-field";
 import { type Box2, boundsOf } from "./polygon";
@@ -167,15 +168,19 @@ export class CellBuilder {
   /** A cell that is gone lights nothing. */
   forgetNeon(key: string): void {
     this.deps.materials.neon.field?.give(key, []);
+    this.deps.materials.wet.givePanes(key, []);
   }
 
   /** The cell's lights to the light in the air (ADR-0143 P1d-2): its signs as they are drawn, and its shop fronts. */
   private giveNeon(cell: Cell, signs: MeshSink): void {
-    const { neon, dusk } = this.deps.materials;
+    const { neon, dusk, wet, cityLook } = this.deps.materials;
     if (!neon.field) return;
     const b = cell.bounds;
     const district = districtAt((b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2);
-    neon.field.give(cell.key, [...signSources(signs, dusk.on ? neonOf(district) : null), ...shopSources(cell.frames)]);
+    // The fronts of 2077 are counted on past a doorway (`planFarSolids`).
+    const countsOn = (f: FacadeFrame): boolean => cityLook.facades && designOf(f) !== null;
+    neon.field.give(cell.key, [...signSources(signs, dusk.on ? neonOf(district) : null), ...shopSources(cell.frames, countsOn)]);
+    if (cityLook.wet) wet.givePanes(cell.key, shopPanes(cell.frames, countsOn));
   }
 
   /**

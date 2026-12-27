@@ -69,7 +69,7 @@ export class ToonMaterials {
   readonly detail: DetailTextures;
   private readonly detailed = new Set<ShaderMaterial>();
   /** No pass can draw the wet street's reflections. */
-  private readonly mirrorsItself: boolean;
+  readonly mirrorsItself: boolean;
   /** The brush's patterns on the walls and the ground (ADR-0143 P1d-1), one texture for both. */
   private patterns: BaseTexture | null = null;
 

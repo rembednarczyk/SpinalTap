@@ -2,12 +2,13 @@ import { type AbstractMesh, type Color3, type Mesh, Vector3 } from "../babylon";
 import type { EntityId, Transform, ViewDescriptor } from "@seki/core";
 import { marksScene } from "../npr/city-look";
 import type { MoonShadow } from "../npr/moon-shadow";
+import type { PointLightDef } from "../npr/lighting";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { Atmosphere } from "./atmosphere";
 import type { BlockView, CityKitLoader } from "./city-kit-loader";
 import type { DressBlock } from "./dressing-plan";
 import type { WorldDressing } from "./dressing";
-import { propSources } from "./mapcity/neon-sources";
+import { propSources, signPane } from "./mapcity/neon-sources";
 import { type PropView, buildBlock, buildLamp, buildLootBag, buildNeon, buildWater } from "./props";
 import type { ScanVisitor } from "./screen-fx";
 import type { Stage } from "./stage";
@@ -188,7 +189,7 @@ export class PropViews {
     const decor = this.decorate(name, view, at, prop, buried ? null : (ground ?? 0));
     const lightKey = prop.light ? name : null;
     if (prop.light && lightKey) materials.addLight(lightKey, prop.light);
-    if (prop.light && !buried) materials.neon.field?.give(name, propSources(view, prop.light, at));
+    if (prop.light && !buried) this.giveLight(name, view, prop.light, at);
     this.props.set(id, { prop, lightKey, decor, at: glowCentre(prop, at), shown: true });
     this.w3.track(id, prop.root, at);
     this.underground.track(id, prop.root, at);
@@ -218,7 +219,7 @@ export class PropViews {
       for (const m of e.decor.meshes) atmosphere.removeDecoration(m);
       if (e.decor.flicker) atmosphere.removeFlicker(e.decor.flicker);
       e.decor = this.decorate(u.name, u.view, u.at, e.prop, buried ? null : ground);
-      if (buried) materials.neon.field?.give(u.name, []);
+      if (buried) this.forgetLight(u.name);
     }
   }
 
@@ -312,7 +313,7 @@ export class PropViews {
     this.ladders.delete(id);
     for (const m of e.prop.blockers) this.blockers.delete(m);
     if (e.lightKey) materials.removeLight(e.lightKey);
-    if (e.lightKey) materials.neon.field?.give(e.lightKey, []);
+    if (e.lightKey) this.forgetLight(e.lightKey);
     for (const m of e.decor.meshes) atmosphere.removeDecoration(m);
     if (e.decor.flicker) atmosphere.removeFlicker(e.decor.flicker);
     // Glowing parts (neon faces, lamp bulbs) own their material and texture; the rest share toon presets.
@@ -328,6 +329,19 @@ export class PropViews {
         this.w3Bake.release(id);
         return e.prop.root.getChildMeshes(false);
       });
+  }
+
+  /** A sign's or a lamp's light to the light in the air, and its board to the street that mirrors it (ADR-0143 P1d-2, P1c). */
+  private giveLight(name: string, view: PropDescriptor, light: PointLightDef, at: Vector3): void {
+    const { neon, wet, cityLook } = this.deps.materials;
+    neon.field?.give(name, propSources(view as Parameters<typeof propSources>[0], light, at));
+    const pane = cityLook.wet ? signPane(view as Parameters<typeof signPane>[0], light, at) : null;
+    if (pane) wet.givePanes(name, [pane]);
+  }
+
+  private forgetLight(name: string): void {
+    this.deps.materials.neon.field?.give(name, []);
+    this.deps.materials.wet.givePanes(name, []);
   }
 
   /** Light shafts, wet-street reflections and flicker for lamps and neon signs. */
