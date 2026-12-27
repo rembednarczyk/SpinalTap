@@ -1179,7 +1179,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import (korekty budynków)
 
 ### G-576 `donorsOf` po `setManifest` wpisuje dawców starego manifestu
-- Status: zgłoszone (8.11, weryfikator #407; istniało na main)
+- Status: w naprawie (27.12); wcześniej: zgłoszone (8.11, weryfikator #407; istniało na main)
 - Ważność: S4 · Zasięg: obietnica dla starego manifestu rozstrzyga się po `clear()` i wpisuje `donorsReady`; w grze manifest ustawia się raz, skutek teoretyczny
 - Pakiet właściciela: packages/engine (renderer: modele)
 
@@ -1194,7 +1194,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine (renderer: modele)
 
 ### G-591 `setManifest` z innym manifestem zostawia pliki starego w pamięci
-- Status: zgłoszone (8.11, weryfikator #410)
+- Status: w naprawie (27.12); wcześniej: zgłoszone (8.11, weryfikator #410)
 - Ważność: S4 · Zasięg: przegląd `ModelMemory` widzi tylko `manifestFiles` nowego manifestu; dziś manifest przychodzi raz na renderer, skutek teoretyczny
 - Pakiet właściciela: packages/engine (renderer: modele)
 
@@ -1207,6 +1207,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (11.11, naprawiacz G-620; do sprawdzenia w przeglądarce)
 - Ważność: S4 · Zasięg: `refreshBoundingInfo(true, true)` przy wczytywaniu VRM kosztuje 40–450 ms na plik w NullEngine; jeśli tak samo w przeglądarce, wydłuża wczytywanie postaci; inne testy modeli (`model-textures`, `model-cast-colours`, `model-donors`, `model-figure*`) też nie zwalniają silników
 - Pakiet właściciela: packages/engine (renderer: modele)
+- 27.12, pomiar w NullEngine: obrys skóry to ponad połowa czasu testu wczytującego obsadę (3,9 s do 1,7 s po pominięciu). W przeglądarce niezmierzone. Loader pomija liczenie, gdy geometria ma useBoundingInfoFromGeometry; klony liczą je osobno w Mesh._copySource. Przed zmianą w grze sprawdzić odrzucanie postaci poza kadrem.
 
 ### G-630 Budynki LoD1 dopasowane luźno (IoU 0,5–0,7) zostają przy starej wysokości
 - Status: zgłoszone (12.11, kurator przeglądu wysokości LoD1) ; osobny PR po heights
@@ -5344,12 +5345,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: app
 
-### G-1884 Portfel w HUD zawsze w formacie pl-PL, także w wersji angielskiej
-- Ważność: S4 · Zasięg: HUD, język en
-- Opis: hud.tsx:194 używa toLocaleString("pl-PL") zamiast formatNumber(locale). Źródło: audyt kodu 22.12 (D4, docs/plany/audyt-kodu-22-12.md).
-- Status: zgłoszone
-- Pakiet właściciela: ui
-
 ### G-1885 Przytrzymanie F5 lub F9 zapisuje albo wczytuje w kółko
 - Ważność: S4 · Zasięg: klawiatura
 - Opis: main.tsx:327 nie sprawdza e.repeat. Źródło: audyt kodu 22.12 (D5, docs/plany/audyt-kodu-22-12.md).
@@ -5564,7 +5559,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1940 Jedno nieudane pobranie modelu zostawia postacie tła z pożyczanym ubraniem bez modelu do końca sesji
 - Ważność: S3 · Zasięg: zerwane połączenie przy ładowaniu; przy ponowieniach zgubione modele gromadzą się w punkcie (0, 0, 0), 5 na 5 prób
 - Opis: character-models.ts:272 zapamiętuje odrzuconą obietnicę dawców. Podobne: G-576. Poprawka: usuwać wpis przy odmowie i zwalniać gotowy egzemplarz. Źródło: audyt kodu 22.12 (K2, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
-- Status: zgłoszone
+- Status: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1941 W pauzie obraz drży, a kroki dalej są odmierzane
@@ -5600,7 +5595,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1946 Broń po nieudanym pobraniu zostaje zastępczą bryłą albo niewidoczna do końca sesji
 - Ważność: S4 · Zasięg: zerwane połączenie; widok z oczu i broń w dłoni
 - Opis: ViewWeapon.load i weapon-dress.ts nie ponawiają pobrania. Źródło: audyt kodu 22.12 (K8, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
-- Status: zgłoszone
+- Status: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1947 Jedna odmowa blokady kursora wyłącza ją do przeładowania strony
@@ -5626,12 +5621,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: templates w widokach tłumu rosną z każdym nowym wyglądem, także po clear(). Źródło: audyt kodu 22.12 (K12, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
 - Status: zgłoszone
 - Pakiet właściciela: engine
-
-### G-1953 Breach Protocol nie reaguje na pada ani Escape
-- Ważność: S3 · Zasięg: gra na padzie, zlecenie hakerskie i sabotaż
-- Opis: Panel (packages/ui/src/breach/breach-panel.tsx:67) nie jest .screen, nie ma data-pad-nav ani klawisza wstecz; otwiera się, gdy alarm już trwa. Sonda: strzałki, Enter i Escape z pada bez skutku. Poprawka: data-pad-nav i useBackKey na rozłączeniu. Źródło: audyt kodu 22.12 (U3, docs/plany/audyt-kodu-22-12-app-ui.md).
-- Status: zgłoszone
-- Pakiet właściciela: ui
 
 ### G-1954 Mapa miasta: punkt GPS i śledzenie przestępstwa tylko myszą albo palcem
 - Ważność: S4 · Zasięg: gra na padzie albo klawiaturze
@@ -5669,12 +5658,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: app
 
-### G-1962 Liczby po polsku z kropką zamiast przecinka
-- Ważność: S4 · Zasięg: minimapa, unik, wszczep, Breach, ceny
-- Opis: toFixed bez języka w minimap.tsx:180, body-hud.tsx:48, ability-widget.tsx:24, breach-panel.tsx:74; ceny bez formatNumber w app/src/presenters/trade.ts:32 i loot-view.ts:32. Portfel to G-1884. Źródło: audyt kodu 22.12 (U12, docs/plany/audyt-kodu-22-12-app-ui.md).
-- Status: zgłoszone
-- Pakiet właściciela: ui
-
 ### G-1963 Kamera po wczytaniu trzyma przeładowanie, odrzut i drgania z poprzedniej gry
 - Ważność: S4 · Zasięg: wczytanie albo F9 w trakcie przeładowania, strzału lub wstrząsu
 - Opis: CameraRig nie jest zerowany przez clear() renderera: po wczytaniu ruch kamery przeładowania trwa jeszcze do 2,9 s, zostają też odrzut i drgania. Ta sama klasa co G-1875 i G-1898. Znalezione przy ich naprawie (sonda autora).
@@ -5692,43 +5675,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: packages/sim/test/fixtures/police-lanes-main.ts importuje denser z src, więc porównanie z wzorcem nie widzi zmiany WAY_PIECE (mutacja na 60 przechodzi; weryfikator G-1873, 22.12). Propozycja: wzorzec z własną kopią stałej. Test przyjęcia: mutacja WAY_PIECE pada.
 - Status: zgłoszone
 - Pakiet właściciela: sim
-
-### G-1973 Zryw za kierownicą daje chwilę nietykalności
-- Ważność: S3 · Zasięg: mały
-- Opis: Z kodu, bez sondy (autor G-1933, 22.12): canDash nie sprawdza jazdy, więc zryw w aucie włącza perks.iframes. Potwierdzić w weryfikacji G-1933. Test przyjęcia: komenda zrywu za kierownicą nic nie robi i nie zużywa zasobu.
-- Status: potwierdzone (22.12); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Weryfikator #2006 (22.12): potwierdzone, zryw za kierownicą daje 0,3 s nietykalności.
-
-### G-1974 Wsiadanie do auta w locie kasuje obrażenia od upadku
-- Ważność: S3 · Zasięg: mały
-- Opis: Weryfikator #2006 (22.12), na bazie tak samo: upadek z 12 m zabiera 80 punktów, a z klawiszem wsiadania 1,8 m nad ziemią 0 (placeSeat w vehicle-system.ts). Paczka z G-1973 i zamachem ostrzem w aucie. Test przyjęcia: w locie nie da się wsiąść albo obrażenia od upadku są takie same jak bez auta.
-- Status: potwierdzone
-- Pakiet właściciela: sim
-
-### G-1975 Seki z ostrzem zamachuje się w drodze do drzwi auta i za kierownicą
-- Ważność: S3 · Zasięg: mały
-- Opis: Weryfikator #2006 (22.12), na bazie tak samo: meleeSystem nie sprawdza jazdy ani wsiadania, 4 zamachy w 2 s. Paczka z G-1973. Test przyjęcia: od naciśnięcia wsiadania do wysiadki żaden cios nie wychodzi.
-- Status: potwierdzone
-- Pakiet właściciela: sim
-
-### G-1976 Siadanie na leżaku nie kończy podciągania
-- Ważność: S4 · Zasięg: mały
-- Opis: Weryfikator #2006 (22.12), z podstawionym stanem: sitDown (cinema-seat.ts) nie kasuje mantle i Seki siedzi 3,6 m od leżaka. Nie wiadomo, czy przy operatorze jest krawędź do podciągania. Test przyjęcia: siadanie woła wspólną funkcję z on-foot.ts.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-
-### G-1979 Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
-- Ważność: S3 · Zasięg: sim, sceny uliczne i drobne zdarzenia
-- Opis: threaten (combat-system.ts) zamyka rozmowę, ale nie kończy sceny ulicznej: street2.encounter zostaje (sonda: 10 s po przerwaniu). To blokuje następne sceny i drobne zdarzenia do najbliższego end-dialogue, którego aplikacja po przerwaniu nie wysyła. Znalezione przy podziale H9.
-- Status: w naprawie (27.12); wcześniej: potwierdzone
-- Pakiet właściciela: packages/sim
-
-### G-1980 Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
-- Ważność: S4 · Zasięg: sim, rozmowy i sceny uliczne
-- Opis: threaten nie czyści talkingTo, a scena uliczna i mail z terminala otwierają się bez wskazania rozmówcy. Zostaje więc poprzedni i to on gra animację rozmowy. Potwierdzone sondą na sim przy podziale H9.
-- Status: w naprawie (27.12); wcześniej: potwierdzone
-- Pakiet właściciela: packages/sim
 
 ### G-1981 traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runnerze CI bramka pada
 - Ważność: S3 · Zasięg: packages/sim/test/traffic-wreck.test.ts (ADR-0130 E4), CI „Unit test time”
@@ -6026,7 +5972,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2070 Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
 - Ważność: S3 · Zasięg: wszystkie postacie, które stają z biegu poza zaczepką osiłka
 - Opis: Kostka przesuwa się do 61 cm w jednej klatce przy zatrzymaniu z biegu. W zaczepce osiłka (ADR-0125 4b2b2) naprawia to easeFromHere, reszta gry bez zmian. Pomiar autora 4b2b2, 24.12. Miejsce: packages/engine/src/renderer/clips (przejście biegu w postój).
-- Status: potwierdzone
+- Status: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 - Ocena G-2011 (25.12): skacze też nadgarstek: 0,47-0,56 m w jednej klatce przy ruszeniu do sprintu i 0,38-0,44 m przy zatrzymaniu z biegu, tak samo na main.
 - Arena, sytuacja stop (26.12): 0,05 s po puszczeniu gałki Seki stoi już prosto, bez kroku hamującego. Trzecia kontrola paczki rąk: przy zwolnieniu ze sprintu do biegu nadgarstek przeskakuje o 461 mm u Seki i 524 u Tetsu w jednej klatce, na main 443 i 511.
@@ -6035,13 +5981,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2071 Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jednej klatce
 - Ważność: S4 · Zasięg: NPC walczący na pięści
 - Opis: Pomiar autora 4b2b2 na main, próg płynności w naszych testach to 15 cm na klatkę. Do sprawdzenia, czy to błąd przejścia, czy naturalna prędkość ciosu. Razem z tym: przy skanerze osiłek stoi w zaczepce 2,5 s, a gest trwa 1,5 s, bo obraz nie dostaje zwolnionego czasu.
-- Status: zgłoszone
+- Status: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: Rendering / NPR
 
 ### G-2072 Postać z pałką stoi z butem 3-9 cm nad ziemią
 - Ważność: S4 · Zasięg: wszyscy z pałką w ręku
 - Opis: Pomiar kontroli paczki G-2057 na wierzchołkach butów, 24.12, tak samo na main. Testy obsady nie obejmują pałki.
-- Status: potwierdzone
+- Status: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 - Kontrola 2 paczki G-2057 (24.12): krótkie wstanie z klęku z pałką wsuwa but do -4,3 cm (na main -8,4).
 
@@ -6054,13 +6000,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2074 Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
 - Ważność: S3 · Zasięg: strzelcy z pistoletem za niską osłoną
 - Opis: Pomiar kontroli paczki G-2057 na wierzchołkach butów, 24.12, tak samo na main. Drugie trafienie 0,7 s po ogłuszeniu.
-- Status: potwierdzone
+- Status: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 
 ### G-2075 Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
 - Ważność: S3 · Zasięg: ranni przy niskiej osłonie
 - Opis: Na main 42-48 cm, na gałęzi paczki G-2057 31-35 cm. Pomiar kontroli paczki, 24.12.
-- Status: potwierdzone
+- Status: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 
 ### G-2076 W chwycie i w scenie pobudki stopa trzyma skręt ze stania
@@ -6226,8 +6172,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2118 Cztery testy trwają w CI 9-11 s i na wolnej maszynie GitHuba przekraczają limit 20 s
 - Ważność: S4 · Zasięg: Unit tests (2): baked-terrain (2 testy), glitch-scan sign-in-cornice, model-background-load
 - Opis: PR #2108, 26.12: grupa trwała 1174 s zamiast 777-819, te cztery testy 21,7-25,4 s i zadanie przerwał limit 20 minut. Na zwykłej maszynie 9,0-10,9 s, czyli wokół 50% limitu. Kierunek: policzyć wspólną scenę albo tabelę raz w beforeAll z własnym limitem albo podzielić przez it.each; limitów nie podnosić.
-- Status: potwierdzone
+- Status: częściowo (27.12, #2119); wcześniej: potwierdzone
 - Pakiet właściciela: Infra / Build
+- 27.12: to samo spotkało model-donors w PR #2119 (20,4 s, w #2117 18,7 s). Naprawione w #2119 dla model-donors i model-background-load: skipSkinnedBounds pomija obrys skóry (G-622), 2-4 razy krócej. Zostają baked-terrain (2 testy) i glitch-scan sign-in-cornice.
 
 ### G-2121 Kucający za murkiem wystaje głową nad jego górę
 - Ważność: S4 · Zasięg: strzelcy Hebi i Tessen za niską osłoną 1,2 m; arena oslona 2,30 s, oslona-ranny 1,95 s
@@ -6247,17 +6194,23 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: tools, engine
 
-### G-2124 Z fotela auta da się chwycić strażnika i podnieść ciało
-- Ważność: S3 · Zasięg: strażnik albo ciało w zasięgu chwytu od auta Seki, za kierownicą
-- Opis: 27.12, paczka G-1973: klawisz wsiadania wysyła też takedown i carry-body, a takedownCandidate i freeHands nie pytały, czy Seki stoi na nogach. Sonda weryfikatora: strażnik 1,3 m obok auta staje się celem, a chwyt się zaczyna. Test przyjęcia: w fotelu brak celu i brak chwytu, na nogach są.
-- Status: w naprawie
-- Pakiet właściciela: sim
-
 ### G-2126 Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
 - Ważność: S3 · Zasięg: renderer, telefon po powrocie z tła
 - Opis: Zgłoszone przez kontrolę tańszej kreski (#2117): w grze po utracie i przywróceniu kontekstu zniknął gruby obrys Seki (OutlineRenderer), a cień kontaktowy i kreska wróciły. Niesprawdzone, czy na main było tak samo wcześniej; #2117 nie dotyka obrysu. Najpierw odtworzyć na main.
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: rendering
+
+### G-2127 Jednorazowa scena uliczna może otworzyć się pod ostrzałem i przepaść
+- Ważność: S4 · Zasięg: sim, sceny uliczne
+- Opis: Z kodu, przy kontroli #2119: runEncounters nie sprawdza trwającej walki ani jazdy autem, a scena jest zapisana jako obejrzana przy starcie. Otwarta w walce ginie po pierwszym strzale i nie wraca. Do sprawdzenia sondą: czy sceny startują w pościgu i alarmie.
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: packages/sim
+
+### G-2128 Wspomnienie ustawia rozmowę bez zdjęcia celu: postać obok może grać w nim rozmowę
+- Ważność: S4 · Zasięg: sim i app, wspomnienia
+- Opis: Z kodu, przy naprawie G-1980: session-loop.ts:116 ustawia dialogueActive bez czyszczenia focusId, a activity-system bierze za rozmówcę focusId, gdy talkingTo jest puste. Do potwierdzenia sondą. Łączy się z H9b.
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: app
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
