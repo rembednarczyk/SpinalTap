@@ -93,6 +93,16 @@ describe("what stands beside its way, its car off its line (G-1803)", () => {
     expect(at(9.6)).toBe(Infinity);
   });
 
+  it("at its driving speed that is its braking way too: 2.2 m at 4.2 m/s, more at 8", () => {
+    const at = (v: number, from: number): number => besideSpeed(carOn(path, 10, v, 0.7), path, 10, 0, [beside(1.2, from)]);
+    expect(at(4.2, 10.9)).toBeLessThan(Infinity);
+    expect(at(4.2, 11.3)).toBe(Infinity);
+    // 12 m on, a walking unit reads nothing there; at 8 m/s it is slowing down for it already.
+    expect(at(1, 12)).toBe(Infinity);
+    expect(at(8, 12)).toBeGreaterThan(6);
+    expect(at(8, 12)).toBeLessThan(8);
+  });
+
   it("one driving is read a second on, not further; a body is not its matter", () => {
     const crossing = (vx: number): Obstacle => beside(1.6 + 3, 4, { vx: -vx });
     expect(most(0, crossing(3.6))).toBeLessThan(Infinity);

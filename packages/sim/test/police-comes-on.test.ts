@@ -72,6 +72,13 @@ describe("a unit's car comes on the board clear of the traffic (G-1803)", () => 
     expect(behind(0.8, -20)).toBeNull();
   });
 
+  it("nor with one coming up from the side at its middle, clear of its tail, that would be within its room in a second", () => {
+    // Heading left across the way at 8 m/s, its nose `room` m short of the way's middle line a second on.
+    const side = (room: number): number | null => comesOn((sim) => driving(vehicleOn(sim, S0, { at: AT - 0.2, lat: SEDAN.l + room + 8, yaw: -Math.PI / 2 }), 8), 0);
+    expect(side(HALF_W + 0.3)).toBeNull();
+    expect(side(HALF_W + 0.5)).toBe(0);
+  });
+
   it("short of Grafa's corner no faster than it brakes down to what it takes it at; slower than that as it comes", () => {
     // The corner is some 39 m on, taken at under 2 m/s: at its siren's pace just short of it it ran 16 m wide of it.
     const at = (along: number, speed: number): number => comesOn(() => {}, speed, undefined, along)!;
