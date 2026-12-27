@@ -391,6 +391,76 @@
         "packages/app/test/arena-situations.test.ts"
       ],
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kamera celuje w koniec kroku, nie w obraz",
+      "plik": "packages/app/src/arena/arena-run.ts",
+      "tekst": "lerp(e.prevPosition, e.position, this.alpha)",
+      "zamiana": "e.position",
+      "testy": [
+        "packages/app/test/arena-situations.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kamera obraca się raz na krok",
+      "plik": "packages/app/src/arena/arena-run.ts",
+      "tekst": "lerpAngle(e.prevYaw, e.yaw, this.alpha)",
+      "zamiana": "e.yaw",
+      "testy": [
+        "packages/app/test/arena-situations.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kamera nie zna alfy obrazu",
+      "plik": "packages/app/src/arena/arena-run.ts",
+      "tekst": "    this.alpha = alpha;\n",
+      "zamiana": "",
+      "testy": [
+        "packages/app/test/arena-situations.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kamera auta idzie za nią i skacze przy drzwiach",
+      "plik": "packages/app/src/arena/arena-run.ts",
+      "tekst": "this.situation.car ? this.sim.world.with(\"car\").first : this.sim.player()",
+      "zamiana": "this.sim.player()",
+      "testy": [
+        "packages/app/test/arena-situations.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "auto bez świateł stop",
+      "plik": "packages/app/src/arena/arena-run.ts",
+      "tekst": "    feedOwnCarLamps(this.render.vehicles.own, this.sim, 0);\n",
+      "zamiana": "",
+      "testy": [
+        "packages/app/test/arena-situations.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ostatni obraz za końcem kroku",
+      "plik": "packages/app/src/arena/arena-play.ts",
+      "tekst": "    if (end) this.past = SIM_DT;\n",
+      "zamiana": "",
+      "testy": [
+        "packages/app/test/arena-play.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "otwarta w połowie kroku",
+      "plik": "packages/app/src/arena/arena-play.ts",
+      "tekst": "    const mine = ++this.opening;\n    this.past = SIM_DT;\n",
+      "zamiana": "    const mine = ++this.opening;\n",
+      "testy": [
+        "packages/app/test/arena-play.test.ts"
+      ],
+      "oczekiwanie": "pada"
     }
   ]
 }

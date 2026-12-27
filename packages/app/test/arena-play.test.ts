@@ -90,12 +90,23 @@ describe("a situation played by hand", () => {
   });
 
   it("played again at its end starts anew, at the same hour", async () => {
-    const { play, log, step } = await opened(1);
+    const { play, log, step, last } = await opened(1);
     await play.toggle();
     play.frame(0.05);
-    expect(play.state.playing).toBe(false);
+    // A slow device's frame longer than what is left: the picture stands at the end, not past it.
+    expect([play.state.playing, last().at]).toEqual([false, 1]);
     await play.toggle();
     expect([log, step(), play.state.playing]).toEqual([["stop 13", "stop 13"], 0, true]);
+  });
+
+  it("opened in the middle of a step stands at the start, not on the way to it", async () => {
+    const { play, last } = await opened(3);
+    play.setTempo(0.25);
+    await play.toggle();
+    play.frame(STEP);
+    expect(last().at).toBeCloseTo(0.25);
+    await play.open();
+    expect(last()).toEqual({ view: "bok", at: 0, seconds: 0, steps: 0 });
   });
 
   it("does nothing while its files load, and only the last situation asked for counts", async () => {

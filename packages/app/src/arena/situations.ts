@@ -165,8 +165,8 @@ const TABLE = {
       { name: "wysiada", seconds: 2.6, press: { interact: true } },
     ],
     frames: [0.15, 0.5, 0.9, 1.4, 1.9, 2.4, 3.1, 4, 4.8, 5.5, 6.2, 6.8, 7.4, 8, 8.6],
-    // From the left, the driver's side; the car's heading, for she turns about to get in.
-    camera: { bok: { distance: 6.2, ahead: 0, turn: -RIGHT, yaw: EAST }, przod: { distance: 6.4, ahead: 0.4, turn: -0.7, yaw: EAST }, aspect: 1.85 },
+    // From the left, the driver's side.
+    camera: { bok: { distance: 6.2, ahead: 0, turn: -RIGHT }, przod: { distance: 6.4, ahead: 0.4, turn: -0.7 }, aspect: 1.85 },
   },
 } as const satisfies Record<string, Situation>;
 

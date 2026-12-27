@@ -5,11 +5,11 @@ import { ARENA_FOV_DEG, ARENA_VIEWS, type ArenaView, arenaEye, arenaFov, situati
 import { ArenaRun, arenaSimulation } from "../src/arena/arena-run";
 import { CLIMB_Z, LANDING_Y, STEPS_FROM, arenaChunk, arenaFloor, arenaPoint } from "../src/arena/place";
 import { SITUATIONS, SITUATION_IDS, type Situation, type SituationId, framesOf, inputsOf, isSituation } from "../src/arena/situations";
-import { renderCalls } from "./fixtures/render-calls";
+import { arenaCalls } from "./fixtures/render-calls";
 
 /** The arena's situations (ADR-0144): the same each time, and showing what their names and captions say. */
 
-const run = (s: Situation, seed = s.seed) => new ArenaRun(renderCalls(), s, { hour: 13, seed });
+const run = (s: Situation, seed = s.seed) => new ArenaRun(arenaCalls(), s, { hour: 13, seed });
 /** Where everyone stands and how they are after each step. */
 const course = (s: Situation, seed?: number): string[] => {
   const r = run(s, seed);
@@ -245,7 +245,7 @@ describe("the arena's place", () => {
   });
 });
 
-/** How far a point of the world is off the middle of a view's picture: across and up, in halves of its height. */
+/** Where a point of the world is in a view's picture: across and up from its middle, in halves of its height. */
 const inPicture = ({ eye, target }: ReturnType<typeof arenaEye>, p: Vec3) => {
   const f = { x: target.x - eye.x, y: target.y - eye.y, z: target.z - eye.z };
   const level = Math.hypot(f.x, f.z);
@@ -253,7 +253,7 @@ const inPicture = ({ eye, target }: ReturnType<typeof arenaEye>, p: Vec3) => {
   const d = { x: p.x - eye.x, y: p.y - eye.y, z: p.z - eye.z };
   const deep = (d.x * f.x + d.y * f.y + d.z * f.z) / long;
   const half = deep * Math.tan(((ARENA_FOV_DEG / 2) * Math.PI) / 180);
-  return { across: Math.abs((d.x * f.z - d.z * f.x) / level) / half, up: Math.abs((d.y * level - (f.y * (d.x * f.x + d.z * f.z)) / level) / long) / half };
+  return { across: (d.x * f.z - d.z * f.x) / level / half, up: (d.y * level - (f.y * (d.x * f.x + d.z * f.z)) / level) / long / half };
 };
 
 describe("everyone a view is for stands in it whole at every picture", () => {
@@ -273,16 +273,56 @@ describe("everyone a view is for stands in it whole at every picture", () => {
     for (const { step } of framesOf(s)) {
       while (r.steps < step) r.step();
       for (const view of ARENA_VIEWS) {
-        const camera = situationEye(s.camera, view, r.sim.player()!, (x, z) => arenaFloor(r.sim.world, x, z));
+        const camera = r.camera(view);
         for (const [name, reach] of Object.entries(SHOWN[id][view])) {
           const { position: p } = who[name as keyof typeof who]!;
           const feet = name === "car" ? 0 : p.y;
           const seen = [0, 1.75].flatMap((y) => [-reach, 0, reach].map((d) => inPicture(camera, { x: p.x + d, y: feet + y, z: p.z })));
-          expect({ step, view, name, whole: Math.max(...seen.map((q) => q.across)) < s.camera.aspect && Math.max(...seen.map((q) => q.up)) < 1 }).toEqual({ step, view, name, whole: true });
+          expect({ step, view, name, whole: Math.max(...seen.map((q) => Math.abs(q.across))) < s.camera.aspect && Math.max(...seen.map((q) => Math.abs(q.up))) < 1 }).toEqual({ step, view, name, whole: true });
         }
       }
     }
   });
+});
+
+describe("at a tenth of the speed, between the steps too", () => {
+  /** Whom each view's camera goes with; one on a spot of the arena goes with nobody. */
+  const FOLLOWS = { stop: "her", chod: "her", cios: "her", auto: "car" } as const;
+  it.each(Object.entries(FOLLOWS).flatMap(([id, whom]) => ARENA_VIEWS.map((view) => [id as keyof typeof FOLLOWS, view, whom] as const)))("%s, %s: %s stands still in the picture, not shaken once a step", (id, view, whom) => {
+    const render = arenaCalls();
+    const r = new ArenaRun(render, SITUATIONS[id], { hour: 13 });
+    const who = (whom === "car" ? r.sim.world.with("car").first : r.sim.player())!.id;
+    const seen: { across: number; up: number }[] = [];
+    const way = new Set<number>();
+    while (r.steps < r.length) {
+      r.advance();
+      for (let tenth = 1; tenth <= 10; tenth++) {
+        r.draw(tenth / 10);
+        const { position: p, yaw } = render.drawn.get(who)!;
+        way.add(p.x);
+        // The right shoulder, so a turn counts as well as a step.
+        seen.push(inPicture(r.camera(view), { x: p.x + Math.cos(yaw) * 0.25, y: p.y + 1.4, z: p.z - Math.sin(yaw) * 0.25 }));
+      }
+    }
+    const most = (at: "across" | "up") => Math.max(...seen.slice(1).map((q, i) => Math.abs(q[at] - seen[i]![at])));
+    // Half a pixel of a phone's 360 rows. She did move, and was drawn on the way.
+    expect(way.size).toBeGreaterThan(50);
+    expect([most("across") < 0.5 / 180, most("up") < 0.5 / 180]).toEqual([true, true]);
+  });
+});
+
+it("auto: her car's stop lamps are told of each step, as the game's loop tells them: braking, then none on foot", () => {
+  const render = arenaCalls();
+  const r = new ArenaRun(render, SITUATIONS.auto, { hour: 13 });
+  const acts = SITUATIONS.auto.acts.flatMap((a) => Array.from({ length: Math.round(a.seconds * 60) }, () => a.name));
+  while (r.steps < r.length) r.step();
+  expect(render.lamps).toHaveLength(r.length);
+  const during = (act: string) => render.lamps.filter((_, i) => acts[i] === act).map(([car]) => car);
+  const { id } = r.sim.world.with("car").first!;
+  expect(during("stoi").every((c) => c === null)).toBe(true);
+  expect(during("rusza").at(-1)).toEqual({ id, braking: false, reversing: false });
+  expect(during("hamuje")[0]).toEqual({ id, braking: true, reversing: false });
+  expect(during("wysiada").at(-1)).toBeNull();
 });
 
 describe("a figure's size in the picture", () => {

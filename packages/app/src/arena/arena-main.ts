@@ -9,12 +9,11 @@ import { bindGameplayFx } from "../presenters/gameplay-fx";
 import { graphicsEffectsOfSettings } from "../presenters/graphics-effects";
 import { applyEffects, defaultRenderResolution } from "../settings";
 import { connectWorldRays } from "../world-rays";
-import { type ArenaView, arenaFov, situationEye } from "./arena-camera";
+import { type ArenaView, arenaFov } from "./arena-camera";
 import { arenaAddress, arenaSearch, situationNamed } from "./arena-address";
 import { arenaPanel } from "./arena-panel";
 import { ArenaPlay } from "./arena-play";
 import { type ArenaOptions, ArenaRun } from "./arena-run";
-import { arenaFloor } from "./place";
 import { countFetches, untilQuiet } from "./quiet";
 import { type ArenaFrame, SITUATIONS, type SituationId, framesOf } from "./situations";
 
@@ -70,9 +69,7 @@ connectWorldRays(renderer, () => run.sim);
 
 const look = (view: ArenaView): void => {
   renderer.rig.horizontalFov = arenaFov(canvas.clientWidth / canvas.clientHeight, SITUATIONS[open].camera.aspect);
-  const p = run.sim.player();
-  if (!p) return;
-  const { eye, target } = situationEye(SITUATIONS[open].camera, view, p, (x, z) => arenaFloor(run.sim.world, x, z));
+  const { eye, target } = run.camera(view);
   renderer.rig.setReferenceView(eye, target);
 };
 
