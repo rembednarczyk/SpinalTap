@@ -48,6 +48,9 @@ beforeEach(() => {
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
 });
 afterEach(() => {
+  // Babylon tells of new meshes from one queue for the whole worker, its timer started by the first in
+  // it: a fake timer thrown away here would keep the queue shut for the files that run after this one.
+  vi.runOnlyPendingTimers();
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
