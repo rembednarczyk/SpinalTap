@@ -5119,8 +5119,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1802 Radiowóz na wezwaniu nie objeżdża wraku ruchu ani auta bez kierowcy na pasie
 - Ważność: S3 · Zasięg: radiowóz na wezwaniu, wrak albo porzucone auto na jego pasie
 - Opis: Znalezisko G-1799 (agent a55582c2): goRound w world/police-driver.ts objeżdża tylko przeszkody pass, a obstacles() w police-call-system.ts daje pass ciałom i (po G-1799) zaparkowanym jednostkom; wrak ruchu i sedan bez kierowcy dają postój 81,8 s na Grafa, potem przejazd duchem bez wzroku graczki. Objazd wraku jest tylko w traffic-wrecks.ts dla ruchu. Uwaga: test G-1164 z autem w poprzek pasa zakłada dziś, że radiowóz utknie. Raport $S/g1799-raport.md. Po scaleniu G-1799.
-- Status: zgłoszone (20.12)
+- Status: potwierdzone (27.12), czeka na decyzję o zakresie; wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: sim
+- 27.12: dwie rundy, dwa razy NIE PRZYJĘTE. Kod próby: gałąź proby/radiowoz-objazd (709609426). Na Grafa działa (wrak S 290 0/6 → 6/6), na ulicy dwukierunkowej radiowóz staje nos w nos z autem z przeciwka (Prusa, Biernackiego do 105,7 s), a wracając na pas, uderza w auto stojące na lewym pasie 14-30 m za wrakiem (4,5-8,4 kJ). Potrzebne: wolny lewy pas aż do powrotu na swój, liczony z czasem powrotu, testy na Prusa i Biernackiego.
 
 ### G-1803 Radiowóz na Grafa uderza w auta ruchu (ok. 2 zderzenia na przejazd, do 3,7 kJ)
 - Ważność: S3 · Zasięg: radiowóz na wezwaniu przez Grafa z ruchem ulicznym
@@ -5137,7 +5138,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1805 gapAhead odejmuje szerokość auta zamiast długości: radiowóz staje przed autem do ok. 14,75 m
 - Ważność: S4 · Zasięg: radiowóz na wezwaniu za stojącym autem
 - Opis: Znalezisko poprawki G-1799 (g1799b-raport.md): gapAhead w packages/sim/src/world/police-driver.ts dla auta odejmuje o.w zamiast o.l, więc stojący radiowóz jest zatrzymany przez auto w odległości do ok. 14,75 m. Kod sprzed G-1799.
-- Status: zgłoszone (20.12)
+- Status: w naprawie (27.12), wydzielone z G-1802; wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: sim
 
 ### G-1806 Generator mapy na main daje 2 klucze fill-removed-on-green spoza bazy (niecala-0-2 -180,630 i -190,630)
@@ -6205,7 +6206,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2132 Start gry ma zadanie głównego wątku trwające ponad 2 s
 - Ważność: S3 · Zasięg: każde wejście do gry; na telefonie niezmierzone
 - Opis: Profil z G-622 (Chromium bez GPU, start 13,4 s): najdłuższe zadanie 2,1 s, w tym wypiek rekwizytów ulicy 0,76 s i programy karty ok. 0,5 s; dalej klik Start 1,2 s oraz grunt i bufory aut 0,8 s. Kierunek: podzielić wypiek rekwizytów na klatki albo wypiec go wcześniej.
-- Status: zgłoszone (27.12)
+- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: engine
 
 ### G-2133 Teren wczytany po świetle neonów zostawia bruk bez światła
@@ -6219,6 +6220,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: neon.heightAt czyta teren, a nie pomost mostu, więc światło na moście liczy się z niższego miejsca.
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: engine
+
+### G-2135 Radiowóz objeżdżający zaparkowany radiowóz zakleszcza się z autem z przeciwka albo uderza w auto na lewym pasie
+- Ważność: S3 · Zasięg: radiowóz na wezwaniu omija zaparkowany radiowóz (G-1799)
+- Opis: Kontrola G-1802 na main: na ulicy dwukierunkowej nos w nos z ustępującym autem w 15 z 16 prób; przy aucie stojącym 14-30 m dalej na lewym pasie zderzenie 5,1-9,1 kJ na auto. Przed zakrętem Grafa w rondo (S 205-225) zjeżdża z jezdni na 1,2-2,2 s przy 13-15 m/s. Przyczyna: wayRoundFree liczy tylko minięcie, bez powrotu na pas. Naprawiać razem z G-1802.
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: sim
+
+### G-2136 Patrol ruchu uderza na łuku w zaparkowany radiowóz
+- Ważność: S4 · Zasięg: łuk Grafa, radiowóz zaparkowany na wezwaniu
+- Opis: Zderzenie 10,5 kJ: roomBeforePlayerCars czyta pas po stycznej, więc na łuku ruch hamuje za późno. Znalezisko z G-1805.
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: sim
+
+### G-2137 Radiowóz bez przeszkody zahacza o mury na 3 Maja i zjeżdża z jezdni na końcu Prusa
+- Ważność: S3 · Zasięg: trasa 25 (S 130-250), trasa 106 (S 590)
+- Opis: Sonda kontroli G-1802: uderzenia do 77 kJ na 3 Maja i 2 s środkiem poza jezdnią na Prusa. Droga sondy szła po pasie ruchu co 2 m, więc najpierw potwierdzić na drogach wyznaczanych przez grę.
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
