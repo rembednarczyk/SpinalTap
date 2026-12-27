@@ -7,7 +7,8 @@
     "packages/engine/test/vehicle-closeup-retry.test.ts",
     "packages/engine/test/detail-textures-retry.test.ts",
     "packages/engine/test/city-kit-retry.test.ts",
-    "packages/engine/test/menu-and-garment-retry.test.ts"
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/late-manifest.test.ts"
   ],
   "mutacje": [
     {
@@ -258,8 +259,8 @@
     {
       "nazwa": "auto: zegar własny, nie silnika",
       "plik": "packages/engine/src/renderer/vehicle-views.ts",
-      "tekst": ", at.fetch, fileRetriesOf(deps.scene.getEngine()))",
-      "zamiana": ", at.fetch)",
+      "tekst": ", fetch, fileRetriesOf(engine))",
+      "zamiana": ", fetch)",
       "oczekiwanie": "pada"
     },
     {
@@ -407,6 +408,83 @@
       "plik": "packages/engine/src/renderer/preview-stage.ts",
       "tekst": "    fileRetriesOf(this.engine).update(dt);\n",
       "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kurtka: gra i menu pobierają osobno",
+      "plik": "packages/engine/src/renderer/garment-assets.ts",
+      "tekst": "(url) => modelBytesOf(scene.getEngine()).get(url, fetchModelBytes)",
+      "zamiana": "fetchModelBytes",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miasto pobiera osobno od aut",
+      "plik": "packages/engine/src/renderer/city-kit-loader.ts",
+      "tekst": "return modelBytesOf(this.deps.stage.scene.getEngine()).get(url, fetchFile);",
+      "zamiana": "return fetchFile(url);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "auta pobierają osobno od miasta",
+      "plik": "packages/engine/src/renderer/vehicle-views.ts",
+      "tekst": "modelBytesOf(engine).get(url, at?.fetch ?? fetchFile)",
+      "zamiana": "(at?.fetch ?? fetchFile)(url)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wspólne pobranie zawsze jak model",
+      "plik": "packages/engine/src/renderer/model-bytes.ts",
+      "tekst": "bytes: source(url)",
+      "zamiana": "bytes: this.source(url)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miasto: bloki sprzed awarii przepadają",
+      "plik": "packages/engine/src/renderer/city-kit-loader.ts",
+      "tekst": "if (err instanceof FileGone) this.pendingSkins.clear();\n        else {",
+      "zamiana": "this.pendingSkins.clear();\n        if (!(err instanceof FileGone)) {",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ubranie: zegar po udanym pobraniu biegnie dalej",
+      "plik": "packages/engine/src/renderer/garment-assets.ts",
+      "tekst": "        this.retries.loaded(url);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "auto: zegar po udanym pobraniu biegnie dalej",
+      "plik": "packages/engine/src/renderer/vehicle-closeup-files.ts",
+      "tekst": "        this.retries.loaded(url);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dźwięk: zegar po udanym pobraniu biegnie dalej",
+      "plik": "packages/engine/src/audio/samples.ts",
+      "tekst": "        this.retries.loaded(url);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ubranie w drodze zakładane drugi raz",
+      "plik": "packages/engine/src/renderer/garment-wear.ts",
+      "tekst": " || w.worn.has(id) || w.coming.has(id)) return;",
+      "zamiana": " || w.worn.has(id)) return;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "spóźniony spis bez reszty modeli",
+      "plik": "packages/engine/src/renderer/renderer-loading.ts",
+      "tekst": "    if (this.playing()) void this.deps.characters.modelLoading.rest(this.playing);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "reszta modeli także za ekranem ładowania i w tytule",
+      "plik": "packages/engine/src/renderer/renderer-loading.ts",
+      "tekst": "if (this.playing()) void",
+      "zamiana": "void",
       "oczekiwanie": "pada"
     }
   ]
