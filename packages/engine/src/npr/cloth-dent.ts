@@ -23,12 +23,17 @@ const BESIDE = 0.16;
 const SLOPE = 0.2;
 /** Under it cloth hangs: down from the arm it goes along so much further than round the body. */
 const HANGS = 0.5;
+/** ... and so far (m) under it round the body too, each metre counting so much: a hem goes in as one, or its corner stood out as a spike. */
+const LOW = 0.15;
+const ROUND = 0.35;
 /** Off the arm by the second (m) it gives way no more than by the first: a skirt's hem goes in with the cloth over it, but less, or it stood out in a sharp corner. */
-const HEM = [0.045, 0.075] as const;
+const HEM = [0.035, 0.075] as const;
 /** Of the light on a cloth's edge a dent has so much less: pressed in, its sides turn to the eye with the normals of an edge. */
-const EDGE_LESS = 0.7;
-/** It goes as the arm comes this near (m) and is gone where it is so far in: within a frame it flashed. */
-const EDGE = [-0.06, 0.01] as const;
+const EDGE_LESS = 0.9;
+/** It goes as the arm comes this near (m) and is gone where it touches: over some frames, within one it flashed. */
+const EDGE = [-0.12, 0] as const;
+/** ... whole beside the arm so far (m) and not at all from the second on: a skirt's hem, pressed in with the cloth over it, turned its whole side to the eye. */
+const EDGE_BESIDE = [0.12, 0.26] as const;
 /**
  * A chest turned by the gait's clip has its back or its side broad to the eye at a flat angle, and the light on edges lay
  * on it in a patch 10 cm wide: there is so much less of it.
@@ -66,12 +71,14 @@ vec2 dentUnder(vec3 p, vec3 inward, vec3 a, vec3 b, float r) {
   float u = dot(w, inward);
   vec3 aside = w - u * inward;
   float l = length(aside);
-  float off = max(length(aside * vec3(1.0, ${f(HANGS)}, 1.0)) - r, 0.0);
+  float round = mix(1.0, ${f(ROUND)}, smoothstep(0.0, ${f(LOW)}, -aside.y));
+  float off = max(length(aside * vec3(round, ${f(HANGS)}, round)) - r, 0.0);
   float e = (l < r ? sqrt(r * r - l * l) : -off * ${f(SLOPE)}) - u;
   float h = max(${f(SOFT)} - abs(e), 0.0) / ${f(SOFT)};
   float most = mix(${f(MOST_ROOM)}, ${f(HEM[0])}, smoothstep(0.0, ${f(HEM[1])}, off));
-  float here = (1.0 - smoothstep(0.0, ${f(BESIDE)}, off)) * smoothstep(-r - ${f(REACH[1])}, -r - ${f(REACH[0])}, u);
-  return vec2(min(max(e, 0.0) + h * h * ${f(SOFT / 4)}, most), smoothstep(${f(EDGE[0])}, ${f(EDGE[1])}, e)) * here;
+  float here = 1.0 - smoothstep(0.0, ${f(BESIDE)}, off);
+  float dark = smoothstep(${f(EDGE[0])}, ${f(EDGE[1])}, e) * (1.0 - smoothstep(${f(EDGE_BESIDE[0])}, ${f(EDGE_BESIDE[1])}, off));
+  return vec2(min(max(e, 0.0) + h * h * ${f(SOFT / 4)}, most) * here, dark) * smoothstep(-r - ${f(REACH[1])}, -r - ${f(REACH[0])}, u);
 }
 vec3 dentOf(vec3 p, float room) {
   mat4 l = dentRows(0);
@@ -103,12 +110,15 @@ if (influence[3][3] > ${f(DENT_FLAG - 0.5)}) {
 ${LAST}`;
 
 const RIM = "* rimStrength *";
+const NIGHT_RIM = "duskRim(color, rimTint.rgb, dot(n, v), dist)";
 /** The toon shader's fragment, a dent's edges and the broad sides of a turned chest with less of the light on edges. */
 export const dentedFragment = (source: string): string => {
-  if (!source.includes(RIM)) throw new Error("the toon shader's edge light is not the one the dent is written for");
+  if (!source.includes(RIM) || !source.includes(NIGHT_RIM)) throw new Error("the toon shader's edge light is not the one the dent is written for");
   return source
     .replace("precision highp float;", `precision highp float;${VARYING}`)
     .replace(RIM, `* rimStrength * dentEdge() *`)
+    // The rim painted at night too, and none at all on what has none by day.
+    .replace(NIGHT_RIM, `mix(color, ${NIGHT_RIM}, dentEdge() * step(0.001, rimStrength))`)
     .replace("void main(void) {", `float dentEdge() {\n#ifdef DENTED\n  return 1.0 - max(${f(EDGE_LESS)} * vDent.x, ${f(TURNED_LESS)} * vDent.y);\n#else\n  return 1.0;\n#endif\n}\nvoid main(void) {`);
 };
 
