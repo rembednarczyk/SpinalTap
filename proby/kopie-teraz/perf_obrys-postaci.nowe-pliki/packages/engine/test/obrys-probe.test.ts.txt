@@ -1,0 +1,45 @@
+// @ts-expect-error node
+import { appendFileSync } from "node:fs";
+import { it } from "vitest";
+import { type AbstractMesh, LoadAssetContainerAsync, loadGltfPlugin } from "../src/babylon";
+import { startStagger, startSwing } from "../src/renderer/characters";
+import { armScene, type Doing } from "./arm-scene";
+import { modelScene, readModelFile } from "./game-models";
+const say = (s: string) => appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/obrys/pozy.txt", s + "\n");
+const CAST = { seki: "seki.vrm", mei: "civilian.vrm", hana: "mori.vrm", ume: "base-female.vrm", tetsu: "ganger.vrm", kaito: "kaito.vrm", kurosawa: "kurosawa.vrm" };
+const POSES: Record<string, Doing & { n?: number; do?: "hit" | "blow" }> = {
+  stoi: {}, idzie: { speed: 1.4 }, biegnie: { speed: 6 }, kuca: { with: { crouch: 1 } }, siedzi: { activity: "sit" as never }, lezy: { with: { unconscious: true }, n: 60 }, trafiony: { do: "hit", n: 10 }, cios: { do: "blow", n: 8 },
+};
+it("pozy", async () => {
+  await loadGltfPlugin();
+  const s = armScene();
+  for (const [cast, url] of Object.entries(CAST)) {
+    const raw = await LoadAssetContainerAsync(readModelFile(url), modelScene(), { pluginExtension: ".glb" });
+    const today = new Map(raw.meshes.map((m) => [m.name, m.getBoundingInfo()] as const));
+    for (const [pose, p] of Object.entries(POSES)) {
+      const d = await s.dressed(cast);
+      s.watch(d, {}, 10);
+      if (p.do === "hit") startStagger(d.rig, 0.5);
+      if (p.do === "blow") startSwing(d.rig, 0, 0.2, 0.4);
+      s.watch(d, p, p.n ?? 25);
+      let worst = 0, where = "", diff = 0, n = 0, un: string[] = [];
+      for (const m of d.meshes as AbstractMesh[]) {
+        if (!m.skeleton || !m.getTotalVertices()) continue;
+        const t = today.get(m.name.replace(/^e\d+-m-/, ""));
+        if (!t) { un.push(m.name); continue; }
+        n++;
+        const b = m.getBoundingInfo();
+        diff = Math.max(diff, b.minimum.subtract(t.minimum).length(), b.maximum.subtract(t.maximum).length());
+        m.skeleton.prepare(true);
+        const v = m.getPositionData(true, false)!;
+        // drawn vertices only
+        const drawn = new Set(m.getIndices()!);
+        for (const i of drawn) for (let k = 0; k < 3; k++) {
+          const x = v[i * 3 + k]!, over = Math.max(x - t.maximum.asArray()[k]!, t.minimum.asArray()[k]! - x);
+          if (over > worst) [worst, where] = [over, `${m.name} oś ${"xyz"[k]}`];
+        }
+      }
+      say(`${cast} ${pose}: siatek ${n}, różnica z dziś ${diff}, poza dzisiejszym pudełkiem ${worst.toFixed(2)} m (${where}) bez pary: ${un.join()}`);
+    }
+  }
+}, 200000);
