@@ -79,6 +79,25 @@ const install = () => {
       const przed = () => { if (k === 'rozmycie') filter(gl.NEAREST); gl.useProgram(q); draw.apply(gl, a); if (k === 'rozmycie') filter(own); };
       przed(); const A = read(); przed(); const A2 = read(); po(); const B = read();
       if (k === 'cien') T.cien = B;
+      if (k === 'rozmycie') {
+        const du = gl.getUniform(p, gl.getUniformLocation(p, 'depthSampler')), info = {};
+        for (const [n, u] of [['share', unit], ['depth', du]]) { gl.activeTexture(gl.TEXTURE0 + u); const tx = gl.getParameter(gl.TEXTURE_BINDING_2D); info[n] = { u, min: gl.getTexParameter(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER), mag: gl.getTexParameter(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER), ws: gl.getTexParameter(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S), w: gl.getTexLevelParameter?.(gl.TEXTURE_2D, 0, 0x1000), smp: String(gl.getParameter(gl.SAMPLER_BINDING)) };
+          const fb = gl.getParameter(gl.FRAMEBUFFER_BINDING), f2 = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f2); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, 0);
+          if (n === 'depth') { T.depth = new Float32Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.FLOAT, T.depth); } else { T.share = new Uint8Array((w >> 1) * (h >> 1) * 4); gl.readPixels(0, 0, w >> 1, h >> 1, gl.RGBA, gl.UNSIGNED_BYTE, T.share); }
+          info[n].err = gl.getError(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.deleteFramebuffer(f2); }
+        info.texel = [...gl.getUniform(p, gl.getUniformLocation(p, 'texel'))]; info.texelQ = [...gl.getUniform(q, gl.getUniformLocation(q, 'texel'))]; info.scale = gl.getUniformLocation(p, 'scale') && [...gl.getUniform(p, gl.getUniformLocation(p, 'scale'))];
+        info.blend = gl.isEnabled(gl.BLEND); info.vp = [...vp];
+        let sameShare = 0; for (let i = 0; i < T.share.length; i += 4) if (T.share[i] !== T.cien[i]) sameShare++; info.sameShare = sameShare;
+        const hw = w >> 1, hh = h >> 1, D = (x, y) => T.depth[(Math.min(Math.max(y, 0), h - 1) * w + Math.min(Math.max(x, 0), w - 1)) * 4], S = (x, y) => T.share[(Math.min(Math.max(y, 0), hh - 1) * hw + Math.min(Math.max(x, 0), hw - 1)) * 4];
+        let ra = 0, rb = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = D(x, y); let s = 0, ws = 0; if (d > 0) for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const sd = D(x + 2 * i - 3, y + 2 * j - 3), W = Math.exp(-Math.abs(sd - d) / (0.03 * d + 1e-3)); s += S(Math.floor((x + 0.5) / 2 + i - 1.5), Math.floor((y + 0.5) / 2 + j - 1.5)) * W; ws += W; } const v = ws ? s / Math.max(ws, 1e-4) : 0, o = (y * w + x) * 4; if (Math.abs(A[o] - v) > 1.01) ra++; if (Math.abs(B[o] - v) > 1.01) rb++; }
+        const ideal = new Float32Array(w * h); { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = D(x, y); let s = 0, ws = 0; if (d > 0) for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const sd = D(x + 2 * i - 3, y + 2 * j - 3), W = Math.exp(-Math.abs(sd - d) / (0.03 * d + 1e-3)); s += S(Math.floor((x + 0.5) / 2 + i - 1.5), Math.floor((y + 0.5) / 2 + j - 1.5)) * W; ws += W; } ideal[y * w + x] = ws ? s / Math.max(ws, 1e-4) : 0; } }
+        info.proby = {};
+        const N = T.src.rozmycie, F = N.replace(/if \(!anyShare\(\)\)/, 'if (false)'), O = F.replace(/return texelFetch[^;]*;/, 'return texture(textureSampler, uv).r;');
+        for (const [n, text, f] of [['stary nearest', O, 9728], ['nowy linear', N, 9729], ['nowy bez pytania', F, 9729], ['nowy Lod0 wszedzie', N.replace(/texture\(/g, 'textureLod(').replace(/(textureLod\(\w+, (?:\w+|vec2\([^)]*\)))\)/g, '$1, 0.0)'), 9729], ['nowy Lod0 glebia', N.replace(/texture\(depthSampler, (\w+)\)/g, 'textureLod(depthSampler, $1, 0.0)'), 9729], ['nowy Lod0 pytanie', N.replace(/texture\(textureSampler, (\w+|vec2\([^)]*\))\)/g, 'textureLod(textureSampler, $1, 0.0)'), 9729]]) {
+          const z = twin(gl, p, text, n); gl.useProgram(z); copy(gl, p, z); gl.activeTexture(gl.TEXTURE0 + unit); for (const m of [10240, 10241]) gl.texParameteri(gl.TEXTURE_2D, m, f); draw.apply(gl, a); const Z = read(); for (const m of [10240, 10241]) gl.texParameteri(gl.TEXTURE_2D, m, own);
+          let r = 0; const ex = []; for (let i = 0; i < w * h; i++) { const x = i % w, y = Math.floor(i / w), want = D(x, y) <= 0 ? 0 : n === 'sama glebia' ? Math.min(255, D(x - 1, y - 1) * 2.55) : n === 'sam udzial' ? S(Math.floor((x + 0.5) / 2 - 0.5), Math.floor((y + 0.5) / 2 - 0.5)) : ideal[i]; if (Math.abs(Z[i * 4] - want) > 1.01) { r++; if (ex.length < 4) ex.push([x, y, Z[i * 4], +want.toFixed(1)]); } } info.proby[n] = [r, ex]; if (n === 'stary nearest') T.O = Z; else { let q2 = 0, m2 = 0; for (let i = 0; i < Z.length; i += 4) if (Z[i] !== T.O[i]) { q2++; m2 = Math.max(m2, Math.abs(Z[i] - T.O[i])); } info.proby[n].push(['od starego', q2, m2]); } }
+        info.zleA = ra; info.poz = info.proby['nowy linear'][1].map(([x, y]) => ({ x, y, d: [-3,-1,0,1,3].map((j) => [-3,-1,0,1,3].map((i) => +D(x + i, y + j).toFixed(2))), s: [0,1,2,3].map((j) => [0,1,2,3].map((i) => S(Math.floor((x + 0.5) / 2 + i - 1.5), Math.floor((y + 0.5) / 2 + j - 1.5)))) })); info.zleB = rb; T.info = info;
+      }
       const channels = k === 'kreska' ? 4 : 1;
       let rozne = 0, max = 0, szum = 0, zera = 0;
       for (let i = 0; i < A.length; i += 4) { let d = 0, s = 0; for (let c = 0; c < channels; c++) { d = Math.max(d, Math.abs(A[i + c] - B[i + c])); s = Math.max(s, Math.abs(A[i + c] - A2[i + c])); } if (d) { rozne++; if (k === 'rozmycie' && T.ex.length < 40 && rozne % 20 === 1) { const px = (i / 4) % w, py = Math.floor(i / 4 / w), hw = w >> 1, x0 = (px >> 1) - 3, y0 = (py >> 1) - 3, s = []; for (let y = 0; y < 7; y++) s.push(Array.from({ length: 7 }, (_, x) => T.cien[((y0 + y) * hw + x0 + x) * 4])); T.ex.push({ px, py, a: A[i], b: B[i], s, own, f: T.f }); } } if (s) szum++; if (d > max) max = d; if (!A[i]) zera++; }
@@ -128,7 +147,7 @@ const r = await g.page.evaluate(async () => {
   const T = window.__tusz, next = async (n) => { const s = window.__seki, f = s.frames(); while (s.frames() < f + n) await new Promise((r) => requestAnimationFrame(r)); };
   T.look = true; await next(2);
   const src = { ...T.src }; T.old = { ...src, rozmycie: src.rozmycie.replace('#ifdef WEBGL2', '#if 0') };
-  T.ex = []; T.out = []; T.on = true; await next(1); T.on = false; return { src: src.rozmycie, out: T.out, ex: T.ex };
+  T.ex = []; T.out = []; T.on = true; await next(1); T.on = false; return { src: src.rozmycie, out: T.out, ex: T.info };
 });
-console.log(r.src); console.log(JSON.stringify(r.out)); console.log(JSON.stringify(r.ex));
+console.log(JSON.stringify(r.out)); console.log(JSON.stringify(r.ex));
 await g.stop();

@@ -5,8 +5,9 @@ const g = await gra(D, par, { godzina: 22, w: 640, h: 360 });
 const zap = (n, png) => writeFileSync(`${O}/${n}.png`, Buffer.from(png.slice(png.indexOf(',') + 1), 'base64'));
 const R = { start: { v: 0, n: 360, foto: [1, 10, 30, 60, 120, 180, 240, 360] }, bieg: { v: 6, n: 400, foto: [0, 40, 80, 120, 160, 200, 240, 280, 320, 360, 400] }, skok: { v: 0, n: 360, foto: [1, 10, 20, 30, 45, 60, 120, 360] }, jazda: { v: 20, n: 390, foto: [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390] } }[co];
 try {
-  await g.page.evaluate(({ co }) => { const s = window.__seki; s.simClock(false); globalThis.__kadr = { fov: 55 * Math.PI / 180, przes: 0.1 }; s.setPaused(false); globalThis.__cam = (x) => s.view({ x, y: 1.7, z: -92 + (340 - x) * -0.03 }, { x: x + 80, y: 6, z: -94.5 }); if (co !== 'start') { s.teleport(co === 'skok' ? 240 : 300, -84, 1.57); globalThis.__cam(co === 'jazda' ? 300 : co === 'skok' ? 230 : 325); } else { s.teleport(326, -90, 1.57); globalThis.__cam(340); } }, { co });
+  await g.page.evaluate(({ co }) => { const s = window.__seki; globalThis.__kadr = { fov: 55 * Math.PI / 180, przes: 0.1 }; globalThis.__cam = (x) => s.view({ x, y: 1.7, z: -92 + (340 - x) * -0.03 }, { x: x + 80, y: 6, z: -94.5 }); if (co !== 'start') { s.teleport(co === 'skok' ? 240 : 300, -84, 1.57); s.step(1); globalThis.__cam(co === 'jazda' ? 300 : co === 'skok' ? 230 : 325); } else { s.teleport(326, -90, 1.57); globalThis.__cam(340); } }, { co });
   if (co !== 'start') await g.page.waitForFunction(() => window.__seki.citySettled() && window.__seki.modelsLoading() === 0, null, { timeout: 300000 });
+  await g.page.evaluate(async () => { const s = window.__seki; s.simClock(false); s.setPaused(false); const o = s.frames(); while (s.frames() < o + 3) await new Promise((r) => requestAnimationFrame(() => r())); });
   if (co === 'skok') await g.page.evaluate(() => { window.__seki.teleport(326, -90, 1.57); globalThis.__cam(340); });
   const x0 = co === 'jazda' ? 300 : co === 'bieg' ? 325 : 340, zegar = Date.now(); let i = 0; const log = [];
   for (const f of R.foto) {

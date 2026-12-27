@@ -1,5 +1,4 @@
-- perf/trzecia-klatka: 1ba716929be5d0f99681635492725cd7830d09ab, worktree klatki, odtworzenie: git fetch <plik> perf/trzecia-klatka:perf/trzecia-klatka
-- feat/adr0143-p1d2-mgla: ce75c04d702b62d9a41b637412199e252e9dbef5, worktree mgla, odtworzenie: git fetch <plik> feat/adr0143-p1d2-mgla:feat/adr0143-p1d2-mgla
+- feat/adr0143-p1d2-mgla: 46b38db8e2926bd4367d5286a9dbb21f396531e2, worktree mgla, odtworzenie: git fetch <plik> feat/adr0143-p1d2-mgla:feat/adr0143-p1d2-mgla
 - feat/adr0132-e3f-plaszcz: adc97e17b40767b86c1e495bb99f328ed5dd32d3, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz
 - fix/rece-w-ciele: 474bf05ab1c60b29c391d9058e7bb5cbbc416c77, worktree rece, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
 - perf/tanszy-tusz: 7409213d9a60b658f822ede6ee4b6bb6f7cd67d8, worktree tusz, odtworzenie: git fetch <plik> perf/tanszy-tusz:perf/tanszy-tusz
