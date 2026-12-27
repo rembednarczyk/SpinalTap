@@ -38,7 +38,7 @@ const restrained = (d: DomainState, faction: FactionId): boolean => {
 export const sparesUnarmed = (d: DomainState, g: Entity, hunted: boolean): boolean => {
   const faction = g.faction ?? "hebi";
   if (hunted || !restrained(d, faction) || factionStance(d.reputation, faction) === "hostile") return false;
-  if (!g.ai || g.ai.territory || g.ai.crime || g.ai.victim) return false;
+  if (!g.ai || g.ai.territory || g.ai.crime || g.ai.turf || g.ai.victim) return false;
   return !carriesGun(d);
 };
 

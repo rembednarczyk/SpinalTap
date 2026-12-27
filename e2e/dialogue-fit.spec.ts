@@ -117,7 +117,7 @@ const overlaps = (page: Page) =>
       for (let e: Element | null = el; e; e = e.parentElement) alpha *= Number(getComputedStyle(e).opacity);
       return alpha > 0.01;
     };
-    const pieces = [...document.querySelectorAll(".hud > :not(.gear), .hud .gear > *, .wheel__opt")];
+    const pieces = [...document.querySelectorAll(".hud > :not(.gear), .hud .gear > *, .toasts, .wheel__opt")];
     return pieces
       .filter((el) => {
         const o = el.getBoundingClientRect();

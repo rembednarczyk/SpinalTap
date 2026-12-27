@@ -1,9 +1,9 @@
-import { type EntityId, type Transform, VEHICLE_SIZE, vehicleSpec } from "@seki/core";
+import { type EntityId, type Transform, VEHICLE_SIZE, type ViewDescriptor, vehicleSpec } from "@seki/core";
 import { type GlowLayer, type Mesh, MeshClass, type Plane, type Scene, type ShaderMaterial, Vector3, VertexBuffer } from "../babylon";
 import type { RenderQuality } from "../npr/quality";
 import type { CityKit } from "./city-kit";
-import type { VehicleTemplates } from "./vehicle-models";
-import { FleetTemplates, type Pair, type VehicleDescriptor } from "./vehicle-fleet-templates";
+import { type VehicleTemplates, paintOf, vehicleTemplates } from "./vehicle-models";
+import { pickVariant } from "./vehicle-variants";
 import { hoverFx } from "./vehicle-hover-fx";
 import type { CarAt } from "./alchemia/parking-traffic";
 import { keepHurt } from "./car-smoke";
@@ -17,7 +17,7 @@ import { DRIVING_TINT } from "./vehicle-glass";
 import { VertexRanges } from "./vertex-ranges";
 import { ShownTriangles } from "./shown-triangles";
 
-export type { VehicleDescriptor };
+export type VehicleDescriptor = Extract<ViewDescriptor, { kind: "vehicle" }>;
 
 /** Vehicles driving and parked, those drawn last frame near (close-ups among them) and far, and the meshes drawn (debug, tests). */
 export interface FleetStats {
@@ -45,6 +45,12 @@ export const VEHICLE_LOD: Readonly<Record<RenderQuality, { readonly near: number
   medium: { near: 70, draw: 180, high: 8, driving: 1, highReach: 35 },
   low: { near: 45, draw: 120, high: 0, driving: 0, highReach: 0 },
 };
+
+/** A vehicle's geometry and its look: the variant's key (its close-up's pool) and its paint. */
+interface Pair extends VehicleTemplates {
+  readonly look: string;
+  readonly paint: number;
+}
 
 type Shown = "high" | "near" | "far" | "none";
 
@@ -78,8 +84,6 @@ export interface FleetDeps {
   readonly chase?: () => { readonly x: number; readonly z: number } | null;
   /** The scene's glass of the close-ups' panes (`vehicle-glass.ts`, ADR-0131 stage 3b); without it they are the body's. */
   readonly glass?: ShaderMaterial | null;
-  /** The vehicles' geometry, one for the street's fleets; its own without. */
-  readonly templates?: FleetTemplates;
 }
 
 /** How near the chased point a car's centre must be to be the chased car (m): well under a car's width. */
@@ -139,7 +143,7 @@ export class Fleet {
   private readonly members = new Map<EntityId, Member>();
   /** The damaged ones' transforms (their smoke, ADR-0130 stage 7), kept as they come, move and go. */
   private readonly hurt = new Map<EntityId, Transform>();
-  private readonly templates: FleetTemplates;
+  private readonly templates = new Map<string, Pair | null>();
   /** The looks' close-ups out of their own files, and those files (4.12). */
   private readonly looks: FleetLooks;
   private mesh: Mesh | null = null;
@@ -176,7 +180,6 @@ export class Fleet {
     this.closeUps.places = VEHICLE_LOD[deps.quality][pool];
     this.moving = pool === "driving";
     this.looks = new FleetLooks(deps.closeUps, this);
-    this.templates = deps.templates ?? new FleetTemplates(deps.quality === "low");
   }
 
   has(id: EntityId): boolean {
@@ -266,14 +269,12 @@ export class Fleet {
     this.rear = rear;
     // The vehicles' looks come with the props files (ADR-0058 stage 4), after the kit.
     if (kit !== this.kitSeen || kit.loadedProps !== this.propsSeen) {
-      const same = kit === this.kitSeen && this.looksSame(kit);
       this.kitSeen = kit;
       this.propsSeen = kit.loadedProps;
-      if (!same) {
-        this.closeUps.clear();
-        this.looks.clear();
-        this.dirty = true;
-      }
+      this.templates.clear();
+      this.closeUps.clear();
+      this.looks.clear();
+      this.dirty = true;
     }
     if (this.dirty) this.rebuild(kit);
     this.clock += dt;
@@ -282,10 +283,17 @@ export class Fleet {
     this.looks.tick(dt, this.closeUps.looks);
   }
 
-  /** Whether every vehicle laid out is what it was before the props came: a file of other props (G-2139) leaves the buffers be. */
-  private looksSame(kit: CityKit): boolean {
-    for (const m of this.members.values()) if (this.templates.of(kit, m.view) !== m.pair) return false;
-    return true;
+  private pairOf(kit: CityKit, view: VehicleDescriptor): Pair | null {
+    const props = kit.loadedProps;
+    const variant = pickVariant(view.model, view.tint, (k) => kit.data.models.has(k) || (props?.data.models.has(k) ?? false));
+    const paint = variant?.paint ?? paintOf(view.model, view.tint);
+    const look = variant?.key ?? "";
+    const key = `${view.model}:${look}:${paint}`;
+    if (!this.templates.has(key)) {
+      const t = vehicleTemplates(kit.data, view.model, paint, { props, variant, lite: this.deps.quality === "low" });
+      this.templates.set(key, t ? { ...t, look, paint } : null);
+    }
+    return this.templates.get(key) ?? null;
   }
 
   private draw(kit: CityKit, eye: { x: number; z: number }): void {
@@ -436,7 +444,7 @@ export class Fleet {
     this.closeUps.releaseAll();
     let total = 0;
     for (const m of this.members.values()) {
-      m.pair = this.templates.of(kit, m.view);
+      m.pair = this.pairOf(kit, m.view);
       m.offset = total;
       m.shown = "none";
       m.tail = 1;

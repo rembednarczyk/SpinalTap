@@ -12,6 +12,11 @@ import type { WorldStreamer } from "./streaming";
 export interface SessionState {
   dialogueActive: boolean;
   gameOver: boolean;
+  /**
+   * The game has a panel up that takes the controls (the phone, a breach): the world goes on, but no street scene
+   * starts over it (G-2018). The game says so before each step. Transient, not saved.
+   */
+  panelUp?: boolean;
   focusId: EntityId | null;
   /** Prompt shown for the focused entity; it can change while focus stays (a stall closing). */
   focusPrompt: string | null;
