@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STOP_GAP, poseOn, speedTo } from "../src/world/police-driver";
+import { poseOn, speedTo } from "../src/world/police-driver";
 import { rowPlace } from "../src/world/police-row";
 import { HALF_L, SEDAN, type Way, driveWay, vehicleOn, way } from "./police-way-scene";
 
@@ -20,17 +20,17 @@ describe("a unit comes to rest short of a car standing on its way (G-1805)", () 
       const run = driveWay(S0, (sim) => vehicleOn(sim, S0, { at: 80, yaw }), 80, 18);
       const gap = gapOf(run, yaw);
       expect(run.stop, `${yaw} rad`).toBeGreaterThan(0);
-      expect(Math.abs(gap - STOP_GAP), `${yaw} rad: ${gap} m`).toBeLessThan(0.4);
+      expect(Math.abs(gap - 2.5), `${yaw} rad: ${gap} m`).toBeLessThan(0.4);
       expect(run.stop, `${yaw} rad`).toBeLessThan(11);
       expect(run.hits).toBe(0);
     }
   });
 
-  it("behind one parked at its call it parks at its place, a metre and a half short of it at most, not past it", () => {
+  it("behind one parked at its call it parks a metre short of its place: half a metre it aims short of it, the rest its brakes come on early", () => {
     const place = rowPlace(way(S0), 0, [poseOn(way(S0), 160)], []);
     const run = driveWay(S0, () => {}, 160, 30, 160);
-    expect(run.along).toBeLessThanOrEqual(place);
-    expect(run.along).toBeGreaterThan(place - 1.5);
+    expect(place - run.along).toBeGreaterThan(0.8);
+    expect(place - run.along).toBeLessThan(1.2);
   });
 
   it("it brakes by 0.35 per m/s over the speed it aims at: `BRAKE_LAG` reckons with that", () => {

@@ -1,0 +1,255 @@
+{
+  "opis": "Ponowienia po nieudanym pobraniu modelu i broni oraz zmiana manifestu (G-1940, G-576, G-591, G-1946).",
+  "testy": [
+    "packages/engine/test/model-retries.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/weapon-retry.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "pierwsza przerwa ×0,5",
+      "plik": "packages/engine/src/renderer/model-retry.ts",
+      "tekst": "MODEL_RETRY_S = 5;",
+      "zamiana": "MODEL_RETRY_S = 2.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pierwsza przerwa ×3",
+      "plik": "packages/engine/src/renderer/model-retry.ts",
+      "tekst": "MODEL_RETRY_S = 5;",
+      "zamiana": "MODEL_RETRY_S = 15;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "najdłuższa przerwa ×0,5",
+      "plik": "packages/engine/src/renderer/model-retry.ts",
+      "tekst": "MODEL_RETRY_MAX_S = 60;",
+      "zamiana": "MODEL_RETRY_MAX_S = 30;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "najdłuższa przerwa ×3",
+      "plik": "packages/engine/src/renderer/model-retry.ts",
+      "tekst": "MODEL_RETRY_MAX_S = 60;",
+      "zamiana": "MODEL_RETRY_MAX_S = 180;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przerwa nie rośnie",
+      "plik": "packages/engine/src/renderer/model-retry.ts",
+      "tekst": "last.wait * 2",
+      "zamiana": "last.wait * 1",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "awaria w trakcie przerwy ją wydłuża",
+      "plik": "packages/engine/src/renderer/model-retry.ts",
+      "tekst": "    if (last && last.left > 0) return last.wait;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zapomnienie awarii po 30 s ciszy",
+      "plik": "packages/engine/src/renderer/model-retry.ts",
+      "tekst": "f.left <= -MODEL_RETRY_MAX_S",
+      "zamiana": "f.left <= -MODEL_RETRY_MAX_S / 2",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "awaria nigdy nie jest zapominana",
+      "plik": "packages/engine/src/renderer/model-retry.ts",
+      "tekst": "      if (f.left <= -MODEL_RETRY_MAX_S) this.failures.delete(url);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przyjście pliku nie budzi czekających",
+      "plik": "packages/engine/src/renderer/model-retry.ts",
+      "tekst": "    for (const go of last?.waiting ?? []) go();\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przyjście pliku nie zeruje przerwy",
+      "plik": "packages/engine/src/renderer/model-retry.ts",
+      "tekst": "    this.failures.delete(url);\n    for",
+      "zamiana": "    for",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "czeka tylko na pierwszy plik",
+      "plik": "packages/engine/src/renderer/model-retry.ts",
+      "tekst": "      await new Promise<void>((go) => failure.waiting.push(go));\n",
+      "zamiana": "      return new Promise<void>((go) => failure.waiting.push(go));\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "biblioteka nie notuje awarii",
+      "plik": "packages/engine/src/renderer/model-library.ts",
+      "tekst": "        this.retries.failed(spec.url);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "biblioteka nie notuje przyjścia pliku",
+      "plik": "packages/engine/src/renderer/model-library.ts",
+      "tekst": "        this.retries.loaded(spec.url);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "odrzucona obietnica dawców zostaje",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "    asked.catch(() => this.donors.delete(spec.url));\n",
+      "zamiana": "    asked.catch(() => undefined);\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "brak dawcy skraca listę",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "...files.map((f) => library.clothOf(f))]",
+      "zamiana": "...files.map((f) => library.clothOf(f).catch(() => ({ family: null, torso: null, legs: null, cuts: { torso: null, legs: null } })))]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "egzemplarz z nieudanej próby przepada",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "        await own.then((model) => this.pooled(model, poolKey), () => undefined);\n",
+      "zamiana": "        await own.catch(() => undefined);\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ponowienie nie czeka na własny plik w drodze",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "        await own.then((model)",
+      "zamiana": "        void own.then((model)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przerwa dawcy liczona od przyjścia własnego pliku",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "        report(err);\n        // A donor failed",
+      "zamiana": "        await own.catch(() => undefined);\n        report(err);\n        // A donor failed",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "postać ubrana w trakcie przerwy dostaje drugi model",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "if (!rig.root.isDisposed() && !this.dressed.has(rig)) this.dress(",
+      "zamiana": "if (!rig.root.isDisposed()) this.dress(",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "gotowi dawcy starego manifestu zostają",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "    this.donorsReady.clear();\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "każda nowa postać pyta o brakującego dawcę",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "if (!ready && lenders.some((url) => library.retries.waits(url))) {",
+      "zamiana": "if (!ready && lenders.length < 0) {",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "czekająca postać trzyma budżet wyglądów",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "      this.giveBack(wearing);\n      return this.again(rig, choice, name, [spec.url, ...lenders]);",
+      "zamiana": "      return this.again(rig, choice, name, [spec.url, ...lenders]);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "nieudana próba trzyma budżet wyglądów",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "      this.giveBack(wearing);\n      this.again(",
+      "zamiana": "      this.again(",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "postać, która zniknęła, dalej pyta",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "if (!rig.root.isDisposed() && !this.dressed.has(rig)) this.dress(",
+      "zamiana": "if (!this.dressed.has(rig)) this.dress(",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez ponowienia",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "      this.again(rig, choice, name, manifest === this.manifest ? files : []);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zegar stoi",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "    this.deps.library.retries.update(dt);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "model starego manifestu wchodzi",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "if (rig.root.isDisposed() || manifest !== this.manifest) {",
+      "zamiana": "if (rig.root.isDisposed()) {",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "model starego manifestu trzyma budżet",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "          this.giveBack(wearing);\n          this.pooled(model, poolKey);",
+      "zamiana": "          this.pooled(model, poolKey);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "awaria starego pliku trzyma postać",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "manifest === this.manifest ? files : []",
+      "zamiana": "files",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "spóźnieni dawcy wchodzą do nowego manifestu",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "if (this.donors.get(spec.url) === asked) this.donorsReady",
+      "zamiana": "this.donorsReady",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pliki starego manifestu zostają",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "    this.manifest = manifest;\n    for",
+      "zamiana": "    this.manifest = manifest;\n    this.named.clear();\n    for",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dawca noszonych spodni schodzi z pamięci",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "[d.url, ...d.lenders]",
+      "zamiana": "[d.url]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "broń bez ponowienia",
+      "plik": "packages/engine/src/renderer/weapon-mount.ts",
+      "tekst": "        await retries.due([url]);\n",
+      "zamiana": "        if (url) return null;\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "broń pyta dla uchwytu, którego nie ma",
+      "plik": "packages/engine/src/renderer/weapon-mount.ts",
+      "tekst": "if (parent.isDisposed() || this.manifest[kind] !== url) return null;",
+      "zamiana": "if (this.manifest[kind] !== url) return null;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "broń pyta o plik spoza manifestu",
+      "plik": "packages/engine/src/renderer/weapon-mount.ts",
+      "tekst": "if (parent.isDisposed() || this.manifest[kind] !== url) return null;",
+      "zamiana": "if (parent.isDisposed()) return null;",
+      "oczekiwanie": "pada"
+    }
+  ]
+}
