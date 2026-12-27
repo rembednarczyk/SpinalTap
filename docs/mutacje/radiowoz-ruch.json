@@ -492,6 +492,27 @@
       "tekst": "for (let d = -half.z; d < half.z",
       "zamiana": "for (let d = 0; d < half.z",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "łuk także w pościgu",
+      "plik": "packages/sim/src/systems/traffic-player-cars.ts",
+      "tekst": "!c.police || tessenHunts(ctx.state.domain.heat) || ",
+      "zamiana": "!c.police || ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "beside bez drogi hamowania w zasięgu",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "const reach = half.z + LOOK_ON + (v * v) / (2 * BRAKE);",
+      "zamiana": "const reach = half.z + LOOK_ON;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wejście: tylko tył auta",
+      "plik": "packages/sim/src/systems/police-unit-body.ts",
+      "tekst": "d <= 0; d += 0.5",
+      "zamiana": "d <= -half.z; d += 0.5",
+      "oczekiwanie": "pada"
     }
   ]
 }

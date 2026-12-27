@@ -1,5 +1,6 @@
 import { bodySpec } from "@seki/core";
 import type { SimContext } from "../world/context";
+import { tessenHunts } from "../world/police-chase";
 import { CIVIL_REACTION, safeSpeed, stopWay } from "./traffic-headway";
 
 type Pose = { readonly x: number; readonly z: number; readonly tx: number; readonly tz: number };
@@ -41,8 +42,8 @@ const onBend = (x: number, z: number, pose: Pose, way: readonly { readonly x: nu
  * traffic at `pose`, `half` its half length and width, may drive to stop `gap0` short of the nearest
  * of them in its way, within `reach` (m/s; Infinity with none). As the vehicle ahead going its way
  * (the safe speed of the car-following model, Gipps 1981: its reaction's way and both braking ways), with the car's
- * footprint turned to the lane. One of Tessen's is read along the lane's bend too (`way`, G-2136): straight ahead of a
- * vehicle in Grafa's bend one parked round it was beside the way till 6 m short of it.
+ * footprint turned to the lane. One of Tessen's on a call is read along the lane's bend too (`way`, G-2136): straight ahead
+ * of a vehicle in Grafa's bend one parked round it was beside the way till 6 m short of it. On Tessen's hunt straight ahead, as ever.
  */
 export const roomBeforePlayerCars = (ctx: SimContext, y: number, pose: Pose, half: Half, reach: number, brake: number, gap0: number, margin: number, reaction = CIVIL_REACTION, way: { readonly points: () => readonly { readonly x: number; readonly z: number }[]; readonly step: number } | null = null): number => {
   let allowed = Infinity;
@@ -58,7 +59,7 @@ export const roomBeforePlayerCars = (ctx: SimContext, y: number, pose: Pose, hal
     };
     const [dx, dz] = [c.position.x - pose.x, c.position.z - pose.z];
     hold({ fwd: dx * pose.tx + dz * pose.tz, at: pose });
-    if (!way || !c.police || Math.hypot(dx, dz) > reach + 6) continue;
+    if (!way || !c.police || tessenHunts(ctx.state.domain.heat) || Math.hypot(dx, dz) > reach + 6) continue;
     const bend = onBend(c.position.x, c.position.z, pose, way.points(), way.step);
     if (bend) hold(bend);
   }

@@ -20,8 +20,11 @@ const parked = (r: number, s: number, side = 0, tessens = true, v = 0): object =
   const a = s / r;
   return { position: { x: r - r * Math.cos(a) + side * Math.cos(a), y: 0, z: r * Math.sin(a) - side * Math.sin(a) }, yaw: a, ...(tessens && { police: {} }), car: { model: "tessen-hover", vel: { x: Math.sin(a) * v, y: 0, z: Math.cos(a) * v } } };
 };
-const room = (c: object, r: number, points = bend(r), step = STEP): number =>
-  roomBeforePlayerCars({ world: { with: () => [c] } } as unknown as SimContext, 0, POSE, HALF, 40, 6, 2.2, 0.35, 1, { points: () => points, step });
+/** Nobody after her, or Tessen where it last saw her. */
+const CALM = { level: 0, faction: null, lastKnown: null };
+const HUNT = { level: 1, faction: "tessen", lastKnown: { x: 0, y: 0, z: 0 } };
+const room = (c: object, r: number, points = bend(r), step = STEP, heat: object = CALM): number =>
+  roomBeforePlayerCars({ world: { with: () => [c] }, state: { domain: { heat } } } as unknown as SimContext, 0, POSE, HALF, 40, 6, 2.2, 0.35, 1, { points: () => points, step });
 
 describe("the traffic before a unit parked round a bend of its lane (G-2136)", () => {
   it("slows down for it as for one as far on along a straight lane", () => {
@@ -58,6 +61,13 @@ describe("the traffic before a unit parked round a bend of its lane (G-2136)", (
 
   it("only one of Tessen's: hers is read straight ahead, as before", () => {
     expect(room(parked(40, 24, 0, false), 40)).toBe(Infinity);
+  });
+
+  it("not on Tessen's hunt: there it is read straight ahead, as before; on another's hunt round the bend as on a call", () => {
+    const on = (r: number, heat: object): number => room(parked(r, 24), r, bend(r), STEP, heat);
+    expect(on(40, HUNT)).toBe(Infinity);
+    expect(on(1e6, HUNT)).toBeLessThan(12);
+    expect(on(40, { ...HUNT, faction: "hebi" })).toBeCloseTo(on(40, CALM), 9);
   });
 
   it("only where the lane leaves the straight line by a tenth of a metre", () => {
