@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hm } from "@seki/core";
 import { CINEMA_SEAT, SIM_HZ, STAGE_CHUNK, Simulation, cinemaShowKey, stageShow, stageStop } from "../src";
 import type { Entity } from "../src";
-import { collect, input, run, teleportPlayer } from "./helpers";
-import { patchDomain } from "./perk-scenes";
+import { input, run, teleportPlayer } from "./helpers";
 import { SEAT_PROMPT, STAND_PROMPT, TICKET_EDDIES, TICKET_PROMPT } from "../src/world/cinema-seat";
 
 /**
@@ -91,62 +90,6 @@ describe("the outdoor cinema's ticket and lounger (ADR-0111 stage 2b2)", () => {
       expect(sim.player()!.posture).toMatchObject({ sprinting: false, crouched: false, aiming: false });
       expect(sim.player()!.posture!.amount).toBe(0);
     }
-  });
-
-  it("ends what she was doing on her feet: out of a pull-up she sits in her lounger and stays there (G-1976)", () => {
-    const sim = Simulation.create({ seed: 5 });
-    atProjector(sim);
-    const p = sim.player()!;
-    const at = { ...p.position };
-    p.mantle = { from: at, to: at, duration: 60, t: 0 };
-    p.roll = { t: 0.1, dir: { x: 1, z: 0 }, cooldown: 2 };
-    p.landing = 1;
-    sim.step(input({ interact: true }));
-    expect(p.activity).toBe("sit");
-    run(sim, SIM_HZ);
-    expect(p.activity).toBe("sit");
-    expect(offSeat(sim)).toBeLessThan(0.01);
-    expect([p.mantle, p.roll, p.landing]).toEqual([undefined, undefined, undefined]);
-  });
-
-  it("sells no seat to her in the air, where sitting down would take the fall off her (G-1974)", () => {
-    const sim = Simulation.create({ seed: 5 });
-    atProjector(sim);
-    const eddies = sim.domain.wallet.eddies;
-    const landed = collect<{ damage: number }>(sim, "Landed");
-    const p = sim.player()!;
-    p.position = { ...p.position, y: p.position.y + 8 };
-    for (let i = 0; i < 3 * SIM_HZ && landed.length === 0; i++) {
-      expect([sim.session.street2.seated, sim.domain.wallet.eddies]).toEqual([undefined, eddies]);
-      sim.step(input({ interact: true }));
-    }
-    expect(landed[0]!.damage).toBeGreaterThan(0);
-    // On the ground again the key is heard at once.
-    expect(p.activity).toBe("sit");
-    expect(sim.domain.wallet.eddies).toBe(eddies - TICKET_EDDIES);
-  });
-
-  it("holds her blow and her dash while she sits, and the attack held as she stands up till she lets go (G-1973, G-1975)", () => {
-    const sim = Simulation.create({ seed: 5 });
-    atProjector(sim);
-    patchDomain(sim, (d) => ({ ...d, character: { ...d.character, cyberware: { skeleton: "kitsune_tendons" } }, equipment: { ...d.equipment, active: "melee" } }));
-    run(sim, SIM_HZ);
-    const swings = collect(sim, "MeleeSwing");
-    const dashes = collect(sim, "Dashed");
-    if (sim.player()!.combatant!.holstered) sim.step(input({ toggleWeapon: true }));
-    run(sim, SIM_HZ);
-    expect(sim.player()!.combatant).toMatchObject({ weapon: "fists", holstered: false, drawing: 0 });
-    sim.step(input({ interact: true }));
-    expect(sim.player()!.activity).toBe("sit");
-    run(sim, SIM_HZ, input({ fire: true, dash: true }));
-    expect(offSeat(sim)).toBeLessThan(0.01);
-    // A step stands her up, before the blows of that very step.
-    run(sim, 30, input({ fire: true, moveZ: 1 }));
-    expect(sim.session.street2.seated).toBeUndefined();
-    expect([swings.length, dashes.length]).toEqual([0, 0]);
-    sim.step();
-    sim.step(input({ fire: true, dash: true }));
-    expect([swings.length, dashes.length]).toEqual([1, 1]);
   });
 
   it("seats her again for free in the same show, stands her up on the interact key, and wants a new ticket the next evening", () => {

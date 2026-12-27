@@ -6,7 +6,6 @@ import { type CarState, forwardSpeed } from "./state";
 import { type CarActState, seatInWorld, startAct, stepAct } from "./car-act";
 import { exitSpot } from "./door-approach";
 import { floorOf, roomAt, wayOut } from "./beside-car";
-import { lockAttack } from "../takedown";
 import { PITCH_LIMIT } from "../../systems/player-control-system";
 import { leftCar, satDown } from "./break-in";
 
@@ -51,8 +50,6 @@ const stepOut = (ctx: SimContext, player: Entity, car: Car, at: V3): void => {
   ctx.session.carAct = null;
   delete player.seated;
   delete player.carPose;
-  // The button held in the car is no blow and no shot on her feet (G-1975).
-  lockAttack(ctx);
   footCamera(ctx, player);
   // A car she broke into: where she left it (ADR-0116 stage 8d2).
   leftCar(ctx, car);
