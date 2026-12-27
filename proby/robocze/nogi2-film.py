@@ -2,7 +2,9 @@
 import json,subprocess,os
 S='/tmp/claude-0/s/999399459739/scratchpad/'; WT='/home/user/SpinalTap/.claude/worktrees/nogi'
 r=lambda a,b:list(range(a,b+1)); os.makedirs(S+'nogi2-plany',exist_ok=True)
-J=[(w,s,fr) for s,fr in (('n2-zamach',r(92,109)),('n2-cios-stop',r(88,105)),('n2-ranny',r(158,175)),('n2-slabsze',r(119,136)),('stop',r(83,94))) for w in ('przed','po')]
+J=[(w,s,fr) for s,fr in (('n2-zamach',r(92,103)),('n2-cios-stop',r(89,100)),('n2-ranny',r(158,169)),('n2-slabsze',r(122,133)),('stop',r(83,94))) for w in ('przed','po')]
+import time
+while os.path.exists('/proc/16654'): time.sleep(2)
 log=open(S+'nogi2-film.log','a')
 for w,s,fr in J:
     fr=[k for k in fr if not os.path.exists(f'{S}nogi2-kl-{w}/{s}-bok-{k:04d}.png')]

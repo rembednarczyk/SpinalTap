@@ -1,66 +1,83 @@
 Naprawia: G-2070, G-2071, G-2072, G-2074, G-2075
 
-Postać zatrzymana z biegu dochodzi do stania krokami, a sprint, trafienie za osłoną, pałka i cios nie przeskakują stopą ani głową.
+Postać zatrzymana z biegu dochodzi do stania krokami, a sprint, trafienie za osłoną, wejście rannego za osłonę, pałka i cios nie przeskakują stopą ani głową. Wyjątek to cios zaczęty w klatce zatrzymania z biegu (kostka do 15-24 cm, wiersze niżej).
 
 ## Co było i co jest
 
-Najdłuższa droga stawu w jednej klatce przy 60 kl./s, mężczyzna w pięciu pozach stania i Seki w dwóch, pięć faz kroku.
+Najdłuższa droga stawu w jednej klatce przy 60 kl./s, cały krok (42 fazy), najgorszy przypadek. Pomiar na silniku bez obrazu, main 055dcf8e6 i ta gałąź.
 
 | Glitch | Przyczyna | Przed | Po |
 | --- | --- | --- | --- |
 | G-2070 zatrzymanie z biegu | symulacja zatrzymuje w jednym kroku, poza szła za nią w jednej klatce | kostka 74,5 cm | 14,0 cm |
-| G-2070 zatrzymanie ze sprintu | jak wyżej, do tego pochylenie sprintu znikało od razu | kostka 70,8, głowa 39,5 cm | 14,0 i 4,0 cm |
-| G-2070 bieg do sprintu i z powrotem | pochylenie zależało tylko od prędkości | głowa 40,0 cm, kostka 31,2 cm | 3,2 i 11,5 cm |
-| G-2071 cios po zatrzymaniu | klip ciosu od razu z pełną wagą | kostka 76,4 cm (pałka), 76,7 cm (pięść) | 16,6 i 29,8 cm |
+| G-2070 zatrzymanie ze sprintu | jak wyżej, do tego pochylenie sprintu znikało od razu | kostka 70,9, głowa 40,0 cm | 14,0 i 4,2 cm |
+| G-2070 bieg do sprintu | pochylenie zależało tylko od prędkości | głowa 40,2, kostka 32,3 cm | 3,4 i 12,2 cm |
+| G-2070 sprint do biegu | jak wyżej | głowa 40,2, kostka 30,0 cm | 2,3 i 9,9 cm |
+| G-2071 cios Seki w klatce zatrzymania | klip ciosu od razu z pełną wagą | kostka 67-68 cm, głowa do 22,8 cm | bronią 14,8-17,9 cm, prosty 24,0 cm; głowa do 14,8 cm, ostrze 2: 15,9 cm |
+| G-2071 cios przeciwnika w klatce zatrzymania | jak wyżej | kostka 76,3, głowa 17,6 cm (pałka) | kostka: pałka 18,4, pięść 19,1, strzelec 18,8 cm; głowa do 14,8 cm |
+| G-2071 zatrzymanie w połowie zamachu bronią | jak wyżej | kostka 69-79, głowa 10-24 cm | 14,0 i najwyżej 14,0 cm |
 | G-2072 stanie z pałką | niższa stopa nie stała na ziemi | but 4,7 cm nad ziemią | 0,0 cm |
-| G-2074, G-2075 drugie trafienie za niską osłoną | nowe zachwianie zaczynało się od wyprostu | głowa 77,1, stopa 29,5 cm | 14,0 i 7,1 cm |
+| G-2074, G-2075 drugie trafienie za niską osłoną | nowe zachwianie zaczynało się od wyprostu | głowa 77,4, kostka 29,1 cm | 14,0 i 8,8 cm |
+| G-2075 ciężko ranny wchodzi za niską osłonę ze stania | przysiad i poza rannego zmieniały się w jednej klatce | kostka 28,4 cm | 14,3 cm |
+| G-2075 to samo z chodu i z biegu | jak wyżej | kostka 47,9 i 60,0 cm | 14,3 i 14,5 cm |
 
-Ręka z bronią w samym ciosie idzie z jego prędkością (nadgarstek 36 cm na klatkę, tyle co przedtem): granica dotyczy wejścia w cios i powrotu.
+### Nadgarstki
 
-Wolna ręka, bez osobnej poprawki (decyzja z 27.12), najwięcej na klatkę:
+Granica dotyczy nóg i głowy oraz wejścia ręki w cios i jej powrotu. W samym ciosie ręka idzie z jego prędkością, więc najdłuższa droga na klatkę zostaje duża i miejscami urosła:
 
-| | łokieć przed / po | nadgarstek przed / po |
-| --- | --- | --- |
-| zatrzymanie z biegu | 13,6 / 4,2 cm | 21,0 / 4,1 cm |
-| zatrzymanie ze sprintu | 56,5 / 6,1 cm | 88,0 / 9,4 cm |
-| bieg do sprintu | 46,1 / 7,9 cm | 58,5 / 13,3 cm |
-| sprint do biegu | 46,5 / 6,9 cm | 65,8 / 10,2 cm |
+| Cios Seki | w klatce zatrzymania, lewa / prawa, main | teraz | prawa, zatrzymanie w połowie zamachu, main | teraz |
+| --- | --- | --- | --- | --- |
+| pałka 1 | 32,5 / 34,7 | 30,6 / 34,5 | 35,0 | **48,8** |
+| pałka 2 | 51,6 / 42,6 | **58,4** / 42,9 | 43,9 | **55,2** |
+| pałka 3 | 19,8 / 36,9 | 20,4 / 34,3 | 36,2 | 38,0 |
+| ostrze 1 | 20,0 / 56,7 | 20,2 / 57,1 | 60,0 | **65,7** |
+| ostrze 2 | 31,4 / 63,4 | 22,9 / 47,6 | 63,0 | 46,7 |
+| ostrze 3 | 11,5 / 23,0 | 10,8 / 22,8 | 31,9 | **37,5** |
+
+Bez ciosu nadgarstek skacze mniej: zatrzymanie z biegu 21,2 / 4,1 cm, ze sprintu 88,5 / 10,9, bieg do sprintu 59,8 / 13,5, sprint do biegu 68,0 / 10,2 (main / teraz).
 
 ## Jak
 
-- `clips/cut-blow.ts`: jedno przejście z ostatnio pokazanej pozy, staw najwyżej 14 cm na klatkę.
+- `clips/cut-blow.ts`: jedno przejście z ostatnio pokazanej pozy, staw najwyżej 14 cm na klatkę. Cios Seki zaczęty nad lotem biegu opuszcza ją najwyżej 6 m/s, przeciwnik staje na ziemi od razu. Za osłoną przejście zaczynają tylko nogi i głowa, więc broń strzelca unosi się tak szybko jak dotąd.
 - `clips/stop-steps.ts`: stopa w powietrzu ląduje pierwsza, druga stoi do tego czasu na ziemi.
 - `clips/shown-pose.ts`: poza i stawy jako same liczby, bez macierzy silnika.
-- Śmierć zaczyna się od pozy, w której postać była. Symulacja, zapis, zasięgi i złoty hash bez zmian.
+- Śmierć zaczyna się od pozy, w której postać była. Symulacja, zapis, zasięgi i złoty hash bez zmian. Opis w ADR-0125, punkt 8.
 
 ## Zmiany po przyjęciu obrazu, do obejrzenia
 
-1. **Zatrzymanie w połowie zamachu bronią** (f99d9cb43): noga do 84 cm na klatkę na main, teraz do 17 cm, a ręka kończy cios na czas.
-2. **Słabsze trafienie w trakcie zachwiania** (d16340bbd): głowa do 71 cm na klatkę na main, teraz do 16 cm.
-3. **Biodra przy zatrzymaniu** (4fda9eadd): przy długim kroku cała postać przysiadała w jednej klatce, głowa do 14,4 cm w dół w 1/30 s (Kurosawa), teraz do 5,8 cm. Wykrył to istniejący test `arm-jog` (nadgarstek Kaito 8,4 cm przy granicy 8), próg bez zmian. Różni się najwyżej 9 z 256 klatek zatrzymań na postać.
+@@FILM@@
 
-Przepisanie przejść na liczby zmienia 42 z 5400 porównanych klatek o 0,1 do 3,7 mm, resztę o mniej.
+1. **Zatrzymanie w połowie zamachu bronią** (f99d9cb43): nogi dochodzą krokami, ręka kończy cios na czas.
+2. **Słabsze trafienie w trakcie zachwiania** (d16340bbd): głowa bez skoku.
+3. **Biodra przy zatrzymaniu** (4fda9eadd): przy długim kroku cała postać przysiadała w jednej klatce, głowa do 14,4 cm w dół w 1/30 s (Kurosawa), teraz do 5,8 cm.
+4. **Cios Seki w klatce zatrzymania** (0eda54747, eb004f7ac): opada do ciosu, głowa z 17,8-19,1 cm (poprzednia wersja tej gałęzi) do najwyżej 15,9 cm.
+5. **Ciężko ranny wchodzi za niską osłonę** (ab3843d67): stopa bez skoku.
 
 ## Koszt
 
-12 par na przemian, 24 postaci, Node, mediana:
+12 par na przemian, 24 postaci, Node, mediana, maszyna współdzielona:
 
-- zwykłe pozowanie: -0,9% (warunek zlecenia +2% spełniony),
-- tłum, w którym każda postać zmienia ruch, obrywa albo bije dwa razy na sekundę: **+10,8%, ponad warunek**. To koszt samego przejścia; przed optymalizacją było +55%.
+- zwykłe pozowanie: -0,9%, po ostatnich poprawkach -0,3% (warunek zlecenia +2% spełniony),
+- tłum, w którym każda postać zmienia ruch, obrywa albo bije dwa razy na sekundę: **+10,8%, po ostatnich poprawkach +13,4%**, ponad warunek. Orkiestrator dopuścił +10,8%; wyższej liczby jeszcze nie widział,
+- za osłoną: -10,2%,
+- klęk z pałką: 24,1 µs na postać na main, **31,3 µs** teraz (ok. +30%), zmierzone przed ostatnimi poprawkami.
 
 ## Testy
 
-- Nowe: `gait-changes`, `blow-changes`, `stop-steps`, `stagger-again`, `death-from-here`, `weapon-stance`, `stop-cast` (osiem postaci obsady, 30 kl./s).
-- Mutacje `docs/mutacje/nogi-bez-przeskokow.json`: 138 z 138 zgodnych z oczekiwaniem. Cztery mają oczekiwanie „przechodzi”: `HEAD` w obie strony, `WAITS ×0,5` i zapas tablicy stawów (powody w polu `opis`). `WAITS` nie ma więc testu od dołu.
-- `pnpm dowod`: testy padają na plikach z main i przechodzą ze zmianą.
+- Nowe: `gait-changes`, `blow-changes` (cały krok, 42 fazy), `stop-steps`, `stagger-again`, `cover-wounded`, `death-from-here`, `weapon-stance`, `stop-cast`. Najdłuższy trwa 4,1 s przy limicie 20 s.
+- Mutacje `docs/mutacje/nogi-bez-przeskokow.json` z `--auto-progi`: 155 z 155 zgodnych z oczekiwaniem (153 z pliku, 2 dołożone przez narzędzie; 108 wyników przeniesionych z poprzedniego przebiegu, bo ich pliki się nie zmieniły). Cztery mają oczekiwanie „przechodzi”: `HEAD` w obie strony, `WAITS ×0,5` i zapas tablicy stawów `JOINTS ×3`. `WAITS` nie ma więc testu od dołu.
+- `pnpm dowod` dla `blow-changes`, `stagger-again` i `cover-wounded`: na plikach z main pada 46 z 78 testów, ze zmianą przechodzą wszystkie.
+- `pnpm gates`: zielone, 740 testów powiązanych. Pełne testy pakietów i e2e puszcza CI.
 
 ## Znane i poza zakresem
 
-- Cios pięścią po zatrzymaniu z biegu: kostka nadal do 29,8 cm na klatkę, bo zamach trwa 0,12 s.
-- Mocny cios i kopnięcie Seki zaczęte przy zatrzymaniu z biegu wbijają but do 9,4 i 4,5 cm w ziemię, tak samo na main.
+- Prosty zaczęty w klatce zatrzymania: kostka do 24,0 cm na klatkę, bo zamach trwa 0,12 s. Próg testu dla nóg jest tam luźniejszy (24,5 cm; pałka 2 18,2, przeciwnicy 19,3).
+- Mocny cios Seki rzucony w biegu wbija but 19 cm w ziemię (main 19), zatrzymany w połowie zamachu 20 cm (main 25), zaczęty przy zatrzymaniu 9,4 cm, a kopnięcie 4,5 cm (tak samo na main).
+- Ręka zatrzymana w połowie cięcia ostrzem schodzi z toru ciosu (main / teraz): ostrze 1 po 3 klatkach 9 / 25 cm, po 5 klatkach 11 / 30-36; ostrze 3 po 8 klatkach 3 / 20, zatrzymane po 12 klatkach, dwie klatki po trafieniu 6 / 34-36. Test pilnuje tylko zasięgu do przodu.
 - Prosty zatrzymany w pół zamachu trafia ręką 14-17 cm dalej od swojego miejsca niż na main.
 - Trzeci cios ostrzem ze stania sam obraca głowę o 16,5 cm na klatkę.
 - Start do biegu w trakcie ciosu: noga do 21-25 cm na klatkę, jak na main.
+- Gołe pięści przy drugim trafieniu w trakcie wchodzenia za niską osłonę: ręka do 15,5 cm.
+- Zwalnianie ze sprintu o 0,9 m/s na klatkę w jednej fazie nadal przesuwa staw o 47 cm; czy symulacja tak zwalnia, nie sprawdzono.
 - `clips/*` i `character-animation.ts` zmienia też próba tułowia (`tulow`). Pliki `arm-clear`, `arm-room`, `body-now`, `body-room` bez zmian.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

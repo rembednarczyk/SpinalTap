@@ -1,0 +1,14 @@
+{
+ "opis": "kontrola rundy 3 G-2132",
+ "testy": ["packages/engine/test/start-clothes.test.ts","packages/engine/test/start-prep.test.ts","packages/engine/test/start-pace-wiring.test.ts","packages/engine/test/file-retry.test.ts","packages/engine/test/start-city.test.ts"],
+ "mutacje": [
+  {"nazwa":"some->every w clothes","plik":"packages/engine/src/renderer/character-views.ts","tekst":"return () => rigs.some((rig)","zamiana":"return () => rigs.every((rig)"},
+  {"nazwa":"lost->waits w kurtce","plik":"packages/engine/src/renderer/garment-assets.ts","tekst":"return this.retries.lost(GARMENT_ASSETS[id].url);","zamiana":"return this.retries.waits(GARMENT_ASSETS[id].url);"},
+  {"nazwa":"firstComing: kurtka kogokolwiek","plik":"packages/engine/src/renderer/garment-wear.ts","tekst":"    return w !== undefined && [...w.coming].some(","zamiana":"    return w !== undefined && [...this.wearers.values()].flatMap((x) => [...x.coming]).some("},
+  {"nazwa":"czekanie po kompilacji sceny","plik":"packages/engine/src/renderer/start-prep.ts","tekst":"      if (live() && clothesComing?.()) await this.frames(live, () => !clothesComing(), MAX_FILE_FRAMES);\n      next(\"city\");\n      if (!live()) return;\n      // Capped by frames too: a material that never compiles must not hold the start.\n      await Promise.race([this.deps.sceneReady().catch(ignore), this.frames(live, () => false)]);\n","zamiana":"      next(\"city\");\n      if (!live()) return;\n      // Capped by frames too: a material that never compiles must not hold the start.\n      await Promise.race([this.deps.sceneReady().catch(ignore), this.frames(live, () => false)]);\n      if (live() && clothesComing?.()) await this.frames(live, () => !clothesComing(), MAX_FILE_FRAMES);\n"},
+  {"nazwa":"lost po dostarczeniu pliku","plik":"packages/engine/src/file-retry.ts","tekst":"    this.failures.delete(url);\n    for (const go","zamiana":"    for (const go"},
+  {"nazwa":"enter bez wkładania spóźnionych","plik":"packages/engine/src/renderer/city-kit-loader.ts","tekst":"this.settled = this.settled.then(() => this.putIn());","zamiana":""},
+  {"nazwa":"hold bez warunku awaitsFiles","plik":"packages/engine/src/renderer/renderer-loading.ts","tekst":"this.propsOut && this.prep.awaitsFiles","zamiana":"this.propsOut"},
+  {"nazwa":"ubrania pytane po starcie plików","plik":"packages/engine/src/renderer/renderer-loading.ts","tekst":"        this.clothes = modelLoading.clothes();\n        return modelLoading.start();","zamiana":"        const files = modelLoading.start();\n        this.clothes = modelLoading.clothes();\n        return files;","oczekiwanie":"przechodzi"}
+ ]
+}

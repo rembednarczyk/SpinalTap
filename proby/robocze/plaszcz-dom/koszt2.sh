@@ -1,0 +1,3 @@
+O=/tmp/claude-0/s/999399459739/scratchpad/plaszcz-dom; cd /home/user/SpinalTap/.claude/worktrees/plaszcz; P=tools/character-preview/src/poses/plachta.run.ts
+r() { echo "$1 load $(cut -d' ' -f1 /proc/loadavg) $(SEKI_PLACHTA=$O/$2.vrm timeout 100 pnpm exec vitest run --config tools/character-preview/src/poses/vitest.config.ts --disable-console-intercept --testNamePattern "measures a sheet" 2>&1 | grep -E "^1 postaci")"; }
+for i in 1 2 3; do r para kuro; cp $P $O/plachta.kopia; sed -i 's/const sheets = SheetChains.allOf(model.root, model.sheets, model.prefix);/const sheets = model.sheets.map((s) => SheetChains.create(model.root, s, model.prefix)!);/' $P; r osobno kuro; cp $O/plachta.kopia $P; r fartuch b/mori-po; done; echo KONIEC

@@ -1,0 +1,78 @@
+diff --git a/.claude/skills/generator-postaci/SKILL.md b/.claude/skills/generator-postaci/SKILL.md
+index ee8dc7414..5252f4b4a 100644
+--- a/.claude/skills/generator-postaci/SKILL.md
++++ b/.claude/skills/generator-postaci/SKILL.md
+@@ -57,6 +57,8 @@ Grubość, ciężar, zgięcie, tarcie, luz i brzegi tkaniny stoją tylko w `tool
+ 
+ Biblioteka i budowa: `tools/blender/garments/README.md`. Kolejność: karta elementu albo ubrania, `gcard.py`, `garmentbuild.py` (z `--bez-wyciec` do porównania), `garmentcheck.py` w pozach silnika, `garmentsheet.py` i obejrzenie arkusza na wszystkich ciałach. Miary nie widzą rozerwanej tkaniny, więc każde ciało obejrzyj. Fartuch oglądaj w klęku (`kucanie`) i w biegu w klatkach 6 i 14: tam uniesione udo najłatwiej przebija płachtę. Zapas wycięcia większy niż trzeba (np. `CUFF` 0,20 zamiast 0,14) wypuszcza skórę ramienia przez rękaw w kucaniu, więc po jego zmianie obejrzyj też siad i kucanie w rendererze gry.
+ 
++Płaszcz (`--ubrania koszula,spodnie,plaszcz`) jest próbny i zamknięty decyzją użytkownika z 27.12: nie wkładaj go do manifestu ani obsady przed gotową postacią (E8b). Oglądaj go na filmie (`tools/character-preview/src/film.ts`), także od tyłu i ze skosa, bo tam wychodzą rozcięcie i światło brzegowe. Co zostaje świadomie, wylicza ADR-0132, „Płaszcz próbny”.
++
+ ## Podgląd w stylu gry i raport liczbowy (E2b)
+ 1. `pnpm podglad:postac <plik.vrm|klucz obsady> --out <scratchpad>/<zadanie>-podglad` (ok. 10–20 s): sześć ujęć w prawdziwym rendererze gry i `raport.json`. Pozostałe arkusze: `--arkusze obrot,pozy,miny,rozmowa,odleglosci,szereg`, dziś i nowy obok siebie `--dzis mori`, do ośmiu ciał w jednej skali `--ciala a.vrm,b.vrm`. Opis: `tools/character-preview/README.md`.
+ 2. Raport: wzrost i obwody w cm (z ubraniem i sama skóra), przenikanie części w pozach, normalne, stopy. Pliki z gry mają dziś wady (dłoń w udzie w chodzie, rękaw w pasze), więc nowy plik porównuj z dzisiejszym (`--dzis`), a nie z zerem.
+diff --git a/docs/adr/0132-generator-postaci-z-szesciu-widokow.md b/docs/adr/0132-generator-postaci-z-szesciu-widokow.md
+index 8452e07ca..3545dc78d 100644
+--- a/docs/adr/0132-generator-postaci-z-szesciu-widokow.md
++++ b/docs/adr/0132-generator-postaci-z-szesciu-widokow.md
+@@ -177,6 +177,18 @@ Szarpnięcie to zmiana drogi punktu z klatki na klatkę przy 30 klatkach na seku
+ - **Zasięg:** ruch tkaniny do 12 m od kamery (`QualityTier.sheetReach`), dalej i na `low` płachta nieruchoma, z przejściem bez skoku; przy oddalaniu się dopiero od 13,8 m.
+ - **Zamiast `spring-bones.ts`:** tam uda mają po jednej kuli o promieniu 7,5 cm, a goleń żadnej, i łańcuszki nie trzymają się sąsiadów. Płachta ma więc własny mały solver: Verlet z więzami długości i kapsułami nóg.
+ 
++### Płaszcz próbny (E3f; decyzja użytkownika 27.12)
++**Od użytkownika (27.12):** „Tak, zrób tę jedną wąską rundę płaszcza i zamknij”. Płaszcz zostaje narzędziem generatora (`--ubrania koszula,spodnie,plaszcz`, karta `garments/plaszcz.json`); do gry wejdzie dopiero z gotowymi postaciami (E8b). Manifest i obsada są bez zmian, więc żadna postać w grze go nie nosi.
++- **Budowa:** wełna do kolan, rozpięta, z rozcięciem z tyłu. Każda poła wisi na pięciu łańcuszkach po cztery stawy (`coatchains.py`), od przedniego brzegu do rozcięcia. Silnik jest ten sam co u fartucha; to, czego fartuch nie ma, stoi w pliku w polu `loose` (`SheetLoose` w `sheet-file.ts`), a bez tego pola płachta liczy się jak dotąd.
++- **Czego poły pilnują:** w siadzie tył płaszcza kładzie się na siedzisku i idzie pod uda; na jednym uniesionym udzie (kucanie) poła leży najwyżej 0,5 cm nad paskiem, a jej przedni róg 0,7 cm; przy rozcięciu lewa poła leży centymetr na prawej, a po zwrocie schodzą się z powrotem. Łydka jest dla obrazu tak gruba, jak jest, a dla tkaniny cieńsza, bo cała podrzucała róg poły.
++- **Szara plama:** światło brzegowe postaci (0,55, niebieskie) zalewało poły ustawione bokiem do oka. Tylko siatka wskazana w pliku polem `loose.mesh` bierze `importedCoat`: 0,08, brązowe, i obrys bryłą 3 mm. Fartuch tego pola nie ma.
++- **Pomiar na kadrach przyjętego filmu** (oba płaszcze, co dziesiąta klatka chodu, biegu, zwrotu i kucania): jasna szarość najwyżej 0,1 cm² (próg 40), najjaśniejszy ton 2,51 razy jaśniejszy od podstawowego w jednym ujęciu, w pozostałych do 2,48 (próg 2,5), najdłuższa przerwa obrysu rękawa 0,35 cm (próg 0,5). Szew z tyłu i rozcięcie schodzą się w pliku do 1 cm (`test_coat.py`).
++- **Kreska przy pasie w kucaniu:** próg 1 cm trzyma mężczyzna. U kobiety z boku 20 z 84 klatek ma kreskę ponad 1 cm, najdłuższą 2,5 cm: na przednim brzegu, gdzie płaszcz styka się ze spodniami, a obok zostaje mała ciemna plamka w zagięciu. Obraz został z tym przyjęty.
++- **30 a 60 klatek:** przy 60 klatkach lewa poła szła za prawą z obrazu pośredniego i w biegu ze zwrotem leżała do 13 mm inaczej niż przy 30. Teraz obie wracają do tej samej chwili. Film był nagrany przy 30 klatkach i tam poły leżą co do 0,1 mm jak przedtem.
++- **Koszt procesora:** @@KOSZT@@
++- **Trójkąty:** limit karty płaszcza to 6600 (był 5300): sam płaszcz ma 5843 i 6467, bo poły mają podszewkę, zagięte brzegi i kolumny na fałdy. Cała postać ma 17,6 i 19,0 tys. przy limicie 20 tys.
++- **Zostaje świadomie:** poły sztywniejsze od wzoru w szybkim zwrocie, równe fałdy, linia rąbka w siadzie, rulonik w biegu.
++
+ ## Stroje, ubrania z ekwipunku i modyfikacje
+ **Od użytkownika (22.12):** „Wydaje mi się, że generator też powinien tworzyć stroje do gry oraz assety ubraniowe, prawda? Oraz różnego rodzaju modyfikacje. Skoro będzie już miał wymiary wszystkiego?”. Podział i kolejność niżej to propozycja orkiestratora, bez pomiaru.
+ - **Ubranie z elementów, od użytkownika (23.12):** „podzielić ubrania na części garderoby/ciała, tak, abyś tworzył pojedyncze elementy ubioru do późniejszego scalenia dla wybranej części ciała, co zapewni więcej detalu. Dodatkowo, na postaci każdy element finalnego ubioru będzie oddzielną częścią przykład Seki: buty, spodnie, ochraniacze, kurtka, bluzka itd.”, „każde ubranie to zbiór elementów połączonych w ubranie”. Propozycja orkiestratora, bez pomiaru:
+@@ -232,7 +244,7 @@ E1, E2 i E2b działają (podgląd `pnpm podglad:postac`, raport liczbowy i `pnpm
+ | E3 | karta Moriego z cytatami i modyfikacją, `views.svg`, preset `cyberpunk` w nowym kierunku, dziennik | M | nic | `chars/mori/`, `styles/cyberpunk.json` |
+ | E3b | głowa Moriego drogą B z uchem i portami na dzisiejszym ciele `ganger.vrm`; włosy z własnych pasm (użytkownik, 22.12), dwa lub trzy warianty na arkuszu; zrzuty z kliniki | M | E2b, E3, pytanie 5 (wszczep Moriego) | `tools/blender/characters/{head,paint,mech}.py`, plik poza manifestem |
+ | E3c | parametry ciała: pole odkształceń na siatce szablonu CC0, karta liczb z zakresami, arkusz ośmiu dorosłych ciał z jednego kodu, blokada dla dzieci | M | E2b | `tools/blender/characters/{karta,bodybuild,bodywarp,bodymeasure,basewear,clothcheck,bodysheet}.py`, `chars/*/karta.json` |
+-| E3f (karty i wzór scalone 25.12; łańcuszki fartucha 26.12, „Fartuch na łańcuszkach”; został próbny płaszcz) | **materiały i luźne części (użytkownik, 24.12), przed E3d:** karty materiałów (grubość, ciężar, sztywność na zgięciu, tarcie), symulacja tkaniny w Blenderze jako wzór fałd i miara, łańcuszki kości w luźnych brzegach odpychane przez uda; próba na fartuchu Moriego; po niej osobny PR z próbnym płaszczem do kolan, na który Mori nie czeka | M | E3e | `tools/blender/garments/`, `materials/<klucz>.json`, `spring-bones.ts`, test w `packages/engine/test` |
++| E3f (karty i wzór scalone 25.12; łańcuszki fartucha 26.12, „Fartuch na łańcuszkach”; próbny płaszcz zamknięty 27.12 jako narzędzie, „Płaszcz próbny”) | **materiały i luźne części (użytkownik, 24.12), przed E3d:** karty materiałów (grubość, ciężar, sztywność na zgięciu, tarcie), symulacja tkaniny w Blenderze jako wzór fałd i miara, łańcuszki kości w luźnych brzegach odpychane przez uda; próba na fartuchu Moriego; po niej osobny PR z próbnym płaszczem do kolan, na który Mori nie czeka | M | E3e | `tools/blender/garments/`, `materials/<klucz>.json`, `spring-bones.ts`, test w `packages/engine/test` |
+ | E3d | ruch tkanek miękkich dorosłych ciał z E3c: kości, sprężyny z objętości, tłumienie przez ubranie, pomiar przenikania w ruchu | M | E3c, E3f | `tools/blender/characters/karta.py`, `spring-bones.ts`, test w `packages/engine/test` |
+ | E3e (scalone 25.12, #2077) | moduł ubrań: element, połączenie, warstwa; biblioteka elementów i próba na jednym ubraniu z dwiema warstwami (koszula i fartuch Moriego) | M | E3c | nowe `tools/blender/garments/`, `garments/<klucz>.json` |
+ | E4 | ciało z siatki szablonu CC0 (skóra i ubranie podstawowe) z szyją dociętą do nowej głowy, dłonie z szablonu z wagami, koszula, spodnie, fartuch, buty, szkielet, eksport | L | E3b przyjęte przez użytkownika, E3e | `{template,build,body,dress}.py`, test w `packages/engine/test` |
+diff --git a/tools/blender/garments/README.md b/tools/blender/garments/README.md
+index 8e33547fa..071fc3a6a 100644
+--- a/tools/blender/garments/README.md
++++ b/tools/blender/garments/README.md
+@@ -5,13 +5,14 @@ Ubranie składa się z elementów krawieckich, a postać z warstw ubrań. Pliki
+ ```
+ python3 -I tools/blender/garments/gcard.py                      # karty biblioteki, zwykły Python, także w CI
+ python3 -I tools/blender/garments/garmentbuild.py --card tools/blender/characters/chars/<id>/karta.json \
+-    --ubrania koszula,spodnie[,fartuch] --out postac.vrm [--baza glowa.vrm] [--polaczone] [--bez-wyciec] [--plachta lancuszki-rzad|stala]
++    --ubrania koszula,spodnie[,fartuch|,plaszcz] --out postac.vrm [--baza glowa.vrm] [--polaczone] [--bez-wyciec] [--plachta lancuszki-rzad|stala]
+ python3 -I tools/blender/garments/garmentcheck.py --pozy pozy.json postac.vrm …
+ python3 -I tools/blender/garments/garmentsheet.py --out katalog --card … --ubrania … [--pozy pozy.json] postac.vrm …
+ python3 -I tools/blender/garments/test/test_garments.py [Corner|Sewn|Poses]   # numpy, scipy, Pillow, Node; 10–25 min
+ python3 -I tools/blender/garments/wzor.py --card … --baza glowa.vrm --out wzor.npz [--kroki 0,9,12]   # Blender 4.0, ok. 1 min na krok
+ python3 -I tools/blender/garments/test/test_wzor.py [Settings|Measures|Cloth|Hanging|Stride|Kneel]   # dwie pierwsze klasy bez Blendera; Hanging, Stride i Kneel ok. minuty na krok
+ python3 -I tools/blender/garments/test/test_chains.py [Numbers|Files]   # pierwsza klasa w sekundę, druga buduje trzy pliki, ok. minuty
++python3 -I tools/blender/garments/test/test_coat.py [--zapisz]   # próbny płaszcz na dwóch ciałach, pół minuty; --zapisz odnawia dane pół dla testów silnika
+ python3 -I tools/blender/garments/ruch.py wzor|miara …   # łańcuszki w ruchu gry wobec tkaniny z Blendera, niżej
+ ```
+ 
+@@ -76,3 +77,12 @@ Dół fartucha wisi na trzech łańcuszkach po cztery stawy, od paska do rąbka,
+ Ruch liczy `packages/engine/src/renderer/sheet-net.ts`: opadanie, nitki wzdłuż, w poprzek i na skos, odpychanie od ud, goleni i pachwiny (stożki o grubości nogi w spodniach; `spring-bones.ts` ma jedną kulę o promieniu 7,5 cm w połowie uda i nic na goleni, a jego łańcuszki nie trzymają się sąsiadów) i tarcie o nogę. O drogę nóg pyta w miejscach tkaniny także między łańcuszkami, bo ramka stawu (`sheet-skin.ts`) obraca się i w dół łańcuszka, i w poprzek do sąsiadów. Tkanina, do której noga dopiero się zbliża, ustępuje przed nią stopniowo (9 cm powietrza, `AIR` i `CUSHION` w `sheet-legs.ts`), a pchnięcie nogi nie daje jej pędu na zewnątrz, więc udo w biegu jej nie podrzuca. Naprzód idzie na stałe co 1/30 s, a klatka pośrednia pokazuje drogę od ostatniego takiego momentu (`GATHER` w `sheet-chains.ts`), więc przy 30, 60 i 120 klatkach na sekundę płachta leży tak samo.
+ 
+ `ruch.py wzor` wiesza tkaninę w Blenderze na tych samych nogach klatka po klatce (1–2 min na klip), a `ruch.py miara` porównuje z nią gotowe pliki (`--co-ile 1`: spodnie przed płachtą w każdej klatce, ok. 2 s na klatkę). Pozy daje `tools/character-preview/src/poses` z `SEKI_POZY_PLACHTA=1`. Wyniki na Morim są w ADR-0132, „Fartuch na łańcuszkach”.
++
++## Próbny płaszcz (`coat.py`, `coatchains.py`)
++
++Wełniany płaszcz do kolan, rozpięty, z rozcięciem z tyłu, na karcie `garments/plaszcz.json`. Użytkownik zamknął próbę 27.12: zostaje w generatorze, a do gry wejdzie z gotowymi postaciami (ADR-0132, „Płaszcz próbny”).
++
++- **Krój** (`coat.py`): góra leży nad koszulą, od paska w dół wiszą dwie poły z fałdami, podszewką i zagiętym brzegiem. Szew na plecach i brzeg lewej poły to jedna linia; prawa wchodzi pod lewą o `zaklad_rozciecia_mm`.
++- **Łańcuszki** (`coatchains.py`): pięć na połę, po cztery stawy, ułożone wzdłuż tkaniny. Wpis w `extras.sheets` ma dodatkowo `loose`: opóźnienie za zwrotem, opór, sztywność, wysokość siedziska, grubość łydki dla obrazu, siatkę ze słabszym światłem brzegowym (`mesh`) i połę, na której leży ta druga (`over`). Znaczenie pól: `SheetLoose` w `packages/engine/src/renderer/sheet-file.ts`.
++- **Wzór z Blendera** (`coatsim.py`): te same nogi klatka po klatce, z prawdziwymi pozami filmu (`SEKI_POZY_FILM=1`). Służy tylko do porównania.
++- Testy silnika (`packages/engine/test/coat-*.test.ts`) stoją na danych z pliku Kurosawy (`coat-sheets.json`). Po zmianie kroju albo stałych `test_coat.py` powie, że się rozeszły; `--zapisz` je odnawia, a położenia pół w `coat-flaps.test.ts` trzeba wtedy obejrzeć na filmie i wpisać od nowa.
