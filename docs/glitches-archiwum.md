@@ -2,6 +2,35 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-622 Loader glTF liczy pozycje skóry na CPU dla każdego prymitywu
+- Status: naprawione (27.12, 2123 scalony); wcześniej: w PR #2123; wcześniej: w naprawie (27.12); wcześniej: potwierdzone (27.12); wcześniej: zgłoszone (11.11, naprawiacz G-620; do sprawdzenia w przeglądarce)
+- Ważność: S4 · Zasięg: `refreshBoundingInfo(true, true)` przy wczytywaniu VRM kosztuje 40–450 ms na plik w NullEngine; jeśli tak samo w przeglądarce, wydłuża wczytywanie postaci; inne testy modeli (`model-textures`, `model-cast-colours`, `model-donors`, `model-figure*`) też nie zwalniają silników
+- Pakiet właściciela: packages/engine (renderer: modele)
+- 27.12, pomiar w NullEngine: obrys skóry to ponad połowa czasu testu wczytującego obsadę (3,9 s do 1,7 s po pominięciu). W przeglądarce niezmierzone. Loader pomija liczenie, gdy geometria ma useBoundingInfoFromGeometry; klony liczą je osobno w Mesh._copySource. Przed zmianą w grze sprawdzić odrzucanie postaci poza kadrem.
+- 27.12, pomiar w Chromium bez GPU na maszynie roboczej (build f2a2439): przy starcie w Neon Koi 2,37 s obrysu skóry (1,94 s przy plikach, 0,43 s przy klonach), nowa postać 24-58 ms, najdłuższe zadanie głównego wątku z obrysem 914 ms. Na telefonie niezmierzone. Kandydat na następną lekką pracę; kto czyta obrys: raport w PR paczki G-1940.
+
+### G-1946 Broń po nieudanym pobraniu zostaje zastępczą bryłą albo niewidoczna do końca sesji
+- Ważność: S4 · Zasięg: zerwane połączenie; widok z oczu i broń w dłoni
+- Opis: ViewWeapon.load i weapon-dress.ts nie ponawiają pobrania. Źródło: audyt kodu 22.12 (K8, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: naprawione (27.12, 2122 scalony); wcześniej: w PR #2122; wcześniej: w naprawie (27.12); wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
+### G-591 `setManifest` z innym manifestem zostawia pliki starego w pamięci
+- Status: naprawione (27.12, 2122 scalony); wcześniej: w PR #2122; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (8.11, weryfikator #410)
+- Ważność: S4 · Zasięg: przegląd `ModelMemory` widzi tylko `manifestFiles` nowego manifestu; dziś manifest przychodzi raz na renderer, skutek teoretyczny
+- Pakiet właściciela: packages/engine (renderer: modele)
+
+### G-576 `donorsOf` po `setManifest` wpisuje dawców starego manifestu
+- Status: naprawione (27.12, 2122 scalony); wcześniej: w PR #2122; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (8.11, weryfikator #407; istniało na main)
+- Ważność: S4 · Zasięg: obietnica dla starego manifestu rozstrzyga się po `clear()` i wpisuje `donorsReady`; w grze manifest ustawia się raz, skutek teoretyczny
+- Pakiet właściciela: packages/engine (renderer: modele)
+
+### G-1940 Jedno nieudane pobranie modelu zostawia postacie tła z pożyczanym ubraniem bez modelu do końca sesji
+- Ważność: S3 · Zasięg: zerwane połączenie przy ładowaniu; przy ponowieniach zgubione modele gromadzą się w punkcie (0, 0, 0), 5 na 5 prób
+- Opis: character-models.ts:272 zapamiętuje odrzuconą obietnicę dawców. Podobne: G-576. Poprawka: usuwać wpis przy odmowie i zwalniać gotowy egzemplarz. Źródło: audyt kodu 22.12 (K2, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: naprawione (27.12, 2122 scalony); wcześniej: w PR #2122; wcześniej: w naprawie (27.12); wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
 ### G-1884 Portfel w HUD zawsze w formacie pl-PL, także w wersji angielskiej
 - Ważność: S4 · Zasięg: HUD, język en
 - Opis: hud.tsx:194 używa toLocaleString("pl-PL") zamiast formatNumber(locale). Źródło: audyt kodu 22.12 (D4, docs/plany/audyt-kodu-22-12.md).

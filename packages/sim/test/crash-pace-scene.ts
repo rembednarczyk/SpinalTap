@@ -18,6 +18,9 @@ export type Car = Entity & { car: CarState };
 type Vehicle = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
 export type Hit = DomainEvents["VehicleHit"];
 
+/** Every hit of `sim`'s cars from now on. */
+export const hitsOf = (sim: Simulation): Hit[] => collect<Hit>(sim, "VehicleHit");
+
 /** Where she hits it: its tail, its nose or its left side (it heads east then). */
 export type Where = "tail" | "nose" | "side";
 export const WHERE: readonly Where[] = ["tail", "nose", "side"];
@@ -72,7 +75,7 @@ export const carCrash = ({ slow, where = "tail", her, theirs = 0, gap = -0.02, o
   const half = bodySpec(model).half;
   const other = physical(sim, model, LANE_X, ahead(where, { l: half.z, w: half.x }, gap), YAW[where], theirs / PACE[slow]);
   other.car.pos = { ...other.car.pos };
-  const hits = collect<Hit>(sim, "VehicleHit");
+  const hits = hitsOf(sim);
   return { sim, hers, other, hits, step: (over: Partial<InputFrame> = {}) => sim.step(frame(slow, over)) };
 };
 
@@ -86,7 +89,7 @@ export const trafficCrash = ({ slow, where = "tail", her, theirs = 0, gap = -0.0
   const v = theirs / PACE[slow];
   const vehicle = { route: 0, index: 0, guest: false, half, s: 0, v, aside: 0, blocked: 0, horn: 0, panic: null, damage: 0, ...(patrol ? { patrol: seen } : {}) };
   const other = sim.world.add({ id: 9_990_300, ...placed(LANE_X, z, yaw), view: { kind: "vehicle", model, tint: 0 }, vehicle } as Entity) as Vehicle;
-  const hits = collect<Hit>(sim, "VehicleHit");
+  const hits = hitsOf(sim);
   const step = (over: Partial<InputFrame> = {}): void => {
     const way = other.vehicle.v * SIM_DT * worldTimeScale(ctxOf(sim, frame(slow)));
     other.position = { ...other.position, x: other.position.x + Math.sin(yaw) * way, z: other.position.z + Math.cos(yaw) * way };
