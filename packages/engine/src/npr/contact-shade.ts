@@ -131,9 +131,9 @@ void main(void) {
  * resolution into the line art's input. It keeps to one surface (weights fall with the relative depth difference), so the
  * shade's edge comes out smooth for the hard step without bleeding across a silhouette.
  *
- * Most of the picture has no shade under any of the sixteen samples, and their mean is 0 then whatever the depths say: on
- * WebGL2 four reads between the texels, whose filter takes in all sixteen, tell that ahead (ADR-0079). The target is
- * filtered for them (`shareTarget`), so the samples themselves fetch their texel as the unfiltered target gave it.
+ * Most of the picture has no shade under any of the sixteen samples, and their mean is 0 then whatever the depths say, so the
+ * shares come first and the depths only where one of them is there (ADR-0079). The shares stay plain reads of an unfiltered
+ * target: on odd sizes the samples lie on the edge of two texels, and picking the texel in the shader picks another one.
  */
 export const CONTACT_BLUR_FRAGMENT = /* glsl */ `
 precision highp float;
@@ -142,38 +142,23 @@ uniform sampler2D textureSampler;
 uniform sampler2D depthSampler;
 uniform vec2 texel;
 ${DEPTH_TEXEL_GLSL}
-#ifdef WEBGL2
-float shareAt(vec2 uv) {
-  ivec2 size = textureSize(textureSampler, 0);
-  return texelFetch(textureSampler, clamp(ivec2(floor(uv * vec2(size))), ivec2(0), size - 1), 0).r;
-}
-
-/** Whether any of the 4x4 texels under the samples holds a share: each read lies at the corner of four of them. */
-bool anyShare() {
-  vec2 size = vec2(textureSize(textureSampler, 0));
-  vec2 first = floor((vUV - 1.5 * texel) * size);
-  vec2 a = (first + 1.0) / size;
-  vec2 b = (first + 3.0) / size;
-  return textureLod(textureSampler, a, 0.0).r + textureLod(textureSampler, vec2(b.x, a.y), 0.0).r + textureLod(textureSampler, vec2(a.x, b.y), 0.0).r + textureLod(textureSampler, b, 0.0).r > 0.0;
-}
-#else
-float shareAt(vec2 uv) { return texture2D(textureSampler, uv).r; }
-bool anyShare() { return true; }
-#endif
+vec2 sampleAt(float x, float y) { return vUV + (vec2(x, y) - 1.5) * texel; }
+float shareAt(float x, float y) { return texture2D(textureSampler, sampleAt(x, y)).r; }
+vec4 shareRow(float y) { return vec4(shareAt(0.0, y), shareAt(1.0, y), shareAt(2.0, y), shareAt(3.0, y)); }
 
 void main(void) {
   float d = depthTexel(vUV);
   if (d <= 0.0) { gl_FragColor = vec4(0.0); return; }
-  if (!anyShare()) { gl_FragColor = vec4(0.0); return; }
+  mat4 shares = mat4(shareRow(0.0), shareRow(1.0), shareRow(2.0), shareRow(3.0));
+  if (dot(shares[0] + shares[1] + shares[2] + shares[3], vec4(1.0)) <= 0.0) { gl_FragColor = vec4(0.0); return; }
   float sum = 0.0;
   float wsum = 0.0;
   for (int y = 0; y < 4; y++) {
     for (int x = 0; x < 4; x++) {
-      vec2 uv = vUV + (vec2(float(x), float(y)) - 1.5) * texel;
-      float sd = depthTexel(uv);
+      float sd = depthTexel(sampleAt(float(x), float(y)));
       // Equal weights over the period, times staying on the same surface (relative depth difference).
       float w = exp(-abs(sd - d) / (0.03 * d + 1e-3));
-      sum += shareAt(uv) * w;
+      sum += shares[y][x] * w;
       wsum += w;
     }
   }
@@ -181,6 +166,5 @@ void main(void) {
 }
 `;
 
-/** The occlusion pass's target: one filtered byte on WebGL2, Babylon's default (RGBA, unfiltered) before it. */
-export const shareTarget = (webGLVersion: number): { readonly samplingMode: number; readonly textureFormat: number } =>
-  webGLVersion >= 2 ? { samplingMode: 2, textureFormat: GB_FORMAT.r } : { samplingMode: 1, textureFormat: GB_FORMAT.rgba };
+/** The format of the occlusion pass's target: the share is one byte on WebGL2, Babylon's default (RGBA) before it. */
+export const shareFormat = (webGLVersion: number): number => (webGLVersion >= 2 ? GB_FORMAT.r : GB_FORMAT.rgba);

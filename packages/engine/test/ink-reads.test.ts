@@ -1,7 +1,7 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
 import { FreeCamera, type GeometryBufferRenderer, Scene, Vector3 } from "../src/babylon";
-import { CONTACT_BLUR_FRAGMENT, CONTACT_SHADE, SHADE_STEP, shareTarget } from "../src/npr/contact-shade";
+import { CONTACT_BLUR_FRAGMENT, CONTACT_SHADE, SHADE_STEP, shareFormat } from "../src/npr/contact-shade";
 import { LINE_ART_FRAGMENT, LineArt } from "../src/npr/line-art";
 import { type Value, functionText, glslProgram, preprocess } from "./glsl-functions";
 
@@ -33,6 +33,8 @@ const sample = (t: Picture, [u, v]: readonly number[]): number[] => {
 
 let pictures: Record<string, Picture> = {};
 let reads: Record<string, number> = {};
+/** Where the shares were asked for, in order: the card picks the texel, so the same picture takes the same places (ADR-0079). */
+let places: string[] = [];
 /** Depths read without the level given: behind a branch their neighbours are undefined on the card, which this CPU does not show. */
 let plain = 0;
 const read = (name: Value): Picture => {
@@ -42,44 +44,59 @@ const read = (name: Value): Picture => {
 const EXTERN = {
   texture2D: (name: Value, uv: Value) => {
     if ((name as unknown as string) === "depthSampler") plain++;
+    else places.push((uv as number[]).join());
     return sample(read(name), uv as number[]);
   },
   textureLod: (name: Value, uv: Value, level: Value) => (level === 0 ? sample(read(name), uv as number[]) : []),
-  texelFetch: (name: Value, at: Value) => {
-    const [x, y] = at as [number, number];
-    const t = read(name);
-    if (x < 0 || y < 0 || x >= t.w || y >= t.h) throw new Error("a fetch outside of the texture");
-    return [...t.at(x, y)];
-  },
-  textureSize: (name: Value) => [pictures[name as unknown as string]!.w, pictures[name as unknown as string]!.h],
+  mat4: (...columns: Value[]) => columns as unknown as Value,
 };
 const SAMPLERS = Object.fromEntries(["textureSampler", "depthSampler"].map((n) => [n, n as unknown as Value]));
 const program = (glsl: string, defines: readonly string[] = []) => {
   const compiled = glslProgram(glsl, defines, EXTERN);
   return (globals: Record<string, Value>): { color: number[]; reads: Record<string, number> } => {
     reads = {};
+    places = [];
     const color = compiled.call("main", [], { ...SAMPLERS, gl_FragColor: [0, 0, 0, 0], gl_FragCoord: [0.5, 0.5, 0, 1], ...globals }).out["gl_FragColor"] as number[];
     return { color, reads };
   };
 };
 
+/** The blur as it was before the short cut: what each pixel has to come out as, and where on the shares it has to ask. */
+const WHOLE_BLUR = /* glsl */ `
+void main(void) {
+  float d = textureLod(depthSampler, vUV, 0.0).r;
+  if (d <= 0.0) { gl_FragColor = vec4(0.0); return; }
+  float sum = 0.0;
+  float wsum = 0.0;
+  for (int y = 0; y < 4; y++) {
+    for (int x = 0; x < 4; x++) {
+      vec2 uv = vUV + (vec2(float(x), float(y)) - 1.5) * texel;
+      float w = exp(-abs(textureLod(depthSampler, uv, 0.0).r - d) / (0.03 * d + 1e-3));
+      sum += texture2D(textureSampler, uv).r * w;
+      wsum += w;
+    }
+  }
+  gl_FragColor = vec4(sum / max(wsum, 1e-4), 0.0, 0.0, 1.0);
+}
+`;
+
 describe("the contact shade's blur", () => {
   const short = program(CONTACT_BLUR_FRAGMENT, ["WEBGL2"]);
-  const whole = program(CONTACT_BLUR_FRAGMENT);
+  const whole = program(WHOLE_BLUR);
   /** One pixel of a w x h picture, the share's texture half as large, by the program with the short cut and by the one without. */
   const both = (w: number, h: number, share: (x: number, y: number) => number, depth: (x: number, y: number) => number, x: number, y: number) => {
-    const half: Picture = { w: Math.floor(w / 2), h: Math.floor(h / 2), at: (i, j) => [share(i, j), 0, 0, 1], linear: false };
-    const depths: Picture = { w, h, at: (i, j) => [depth(i, j)], linear: true };
+    pictures = {
+      textureSampler: { w: Math.floor(w / 2), h: Math.floor(h / 2), at: (i, j) => [share(i, j), 0, 0, 1], linear: false },
+      depthSampler: { w, h, at: (i, j) => [depth(i, j)], linear: true },
+    };
     const globals = { vUV: [(x + 0.5) / w, (y + 0.5) / h], texel: [2 / w, 2 / h] };
-    pictures = { textureSampler: { ...half, linear: true }, depthSampler: depths };
     plain = 0;
-    const a = short(globals);
+    const a = { ...short(globals), places };
     if (plain > 0) throw new Error("a depth behind the branch without its level");
-    pictures = { textureSampler: half, depthSampler: depths };
-    return { a, b: whole(globals) };
+    return { a, b: { ...whole(globals), places } };
   };
 
-  it("gives each pixel what the whole blur gives, on even and odd pictures and at their edges", () => {
+  it("gives each pixel what the whole blur gives and asks for its shares in the very same places, on even and odd pictures", () => {
     // Specks of shade, down to one step of the byte, and a post before the ground.
     const speck = (x: number, y: number) => ((x * 7 + y * 13) % 11 === 0 ? 1 / 255 : (x * 5 + y * 3) % 17 === 0 ? 0.6 : 0);
     const post = (x: number, y: number) => (x > 5 && x < 9 ? 3 : y > 11 ? 0 : 10 + y * 0.2);
@@ -87,13 +104,15 @@ describe("the contact shade's blur", () => {
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const { a, b } = both(w, h, share, post, x, y);
         expect(a.color[0], `${x}, ${y} of ${w}x${h}`).toBe(b.color[0]);
+        // On an odd picture a sample lies on the edge of two texels and the card picks one: only the same plain read gets the same.
+        expect(a.places).toEqual(b.places);
       }
   });
 
-  it("reads four times where no sample has a share, and sees a share of one step under any of the sixteen", () => {
+  it("reads no neighbour's depth where no sample has a share, and sees a share of one step under any of the sixteen", () => {
     const clean = both(24, 14, () => 0, () => 10, 12, 6);
     expect(clean.a.color[0]).toBe(0);
-    expect(clean.a.reads).toEqual({ depthSampler: 1, textureSampler: 4 });
+    expect(clean.a.reads).toEqual({ depthSampler: 1, textureSampler: 16 });
     expect(clean.b.reads).toEqual({ depthSampler: 17, textureSampler: 16 });
     // The pixels 12 and 13 lie in texel 6: the first one's samples in 4..7, the other's in 5..8.
     for (const [px, from] of [[12, 4], [13, 5]] as const) for (let i = -1; i <= 4; i++) for (let j = -1; j <= 4; j++) {
@@ -101,25 +120,25 @@ describe("the contact shade's blur", () => {
       const { a, b } = both(24, 14, (x, y) => (x === from + i && y === 1 + j ? 1 / 255 : 0), () => 10, px, 6);
       expect(a.color[0], `texel ${i}, ${j}`).toBe(b.color[0]);
       expect(b.color[0]! > 0).toBe(under);
-      expect(a.reads["depthSampler"]).toBe(under ? 17 : 1);
+      expect(a.reads).toEqual({ depthSampler: under ? 17 : 1, textureSampler: 16 });
     }
     // The sky has always been one read.
     expect(both(24, 14, () => 1, () => 0, 12, 6).a.reads).toEqual({ depthSampler: 1 });
   });
 
-  it("takes its input as one filtered byte on WebGL2, as Babylon makes it before", () => {
-    expect(shareTarget(2)).toEqual({ samplingMode: 2, textureFormat: 6 });
-    expect(shareTarget(1)).toEqual({ samplingMode: 1, textureFormat: 5 });
-    for (const version of [1, 2]) {
+  it("takes its input unfiltered, one byte of it on WebGL2, and is handed all that its program asks for", () => {
+    expect([shareFormat(2), shareFormat(1)]).toEqual([6, 5]);
+    // `undefined`: an engine that does not say, as WebGPU's.
+    for (const version of [1, 2, undefined]) {
       const engine = new NullEngine();
       Object.defineProperty(engine, "webGLVersion", { value: version });
       const scene = new Scene(engine);
       scene.enableGeometryBufferRenderer = () => ({ getGBuffer: () => ({ textures: [] }), getTextureIndex: () => 0 }) as unknown as GeometryBufferRenderer;
       const camera = new FreeCamera("eye", Vector3.Zero(), scene);
       new LineArt(scene, camera, { contactShade: CONTACT_SHADE });
-      const blur = camera._postProcesses.find((p) => p?.name === "contact-blur") as unknown as { renderTargetSamplingMode: number; _textureFormat: number; _options: number };
-      expect({ samplingMode: blur.renderTargetSamplingMode, textureFormat: blur._textureFormat }).toEqual(shareTarget(version));
-      expect(blur._options).toBe(0.5);
+      const blur = camera._postProcesses.find((p) => p?.name === "contact-blur") as unknown as { renderTargetSamplingMode: number; _textureFormat: number; _options: number; _parameters: string[]; _samplers: string[] };
+      expect({ filter: blur.renderTargetSamplingMode, format: blur._textureFormat, size: blur._options }).toEqual({ filter: 1, format: shareFormat(version ?? 1), size: 0.5 });
+      for (const [, type, name] of CONTACT_BLUR_FRAGMENT.matchAll(/^uniform (\w+) (\w+);/gm)) expect(type === "sampler2D" ? blur._samplers : blur._parameters).toContain(name);
       engine.dispose();
     }
   });
