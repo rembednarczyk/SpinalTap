@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1805 gapAhead odejmuje szerokość auta zamiast długości: radiowóz staje przed autem do ok. 14,75 m
+- Ważność: S4 · Zasięg: radiowóz na wezwaniu za stojącym autem
+- Opis: Znalezisko poprawki G-1799 (g1799b-raport.md): gapAhead w packages/sim/src/world/police-driver.ts dla auta odejmuje o.w zamiast o.l, więc stojący radiowóz jest zatrzymany przez auto w odległości do ok. 14,75 m. Kod sprzed G-1799.
+- Status: naprawione (27.12, 2125 scalony); wcześniej: w PR #2125; wcześniej: w naprawie (27.12), wydzielone z G-1802; wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: sim
+
 ### G-622 Loader glTF liczy pozycje skóry na CPU dla każdego prymitywu
 - Status: naprawione (27.12, 2123 scalony); wcześniej: w PR #2123; wcześniej: w naprawie (27.12); wcześniej: potwierdzone (27.12); wcześniej: zgłoszone (11.11, naprawiacz G-620; do sprawdzenia w przeglądarce)
 - Ważność: S4 · Zasięg: `refreshBoundingInfo(true, true)` przy wczytywaniu VRM kosztuje 40–450 ms na plik w NullEngine; jeśli tak samo w przeglądarce, wydłuża wczytywanie postaci; inne testy modeli (`model-textures`, `model-cast-colours`, `model-donors`, `model-figure*`) też nie zwalniają silników

@@ -5135,12 +5135,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: osm-import
 
-### G-1805 gapAhead odejmuje szerokość auta zamiast długości: radiowóz staje przed autem do ok. 14,75 m
-- Ważność: S4 · Zasięg: radiowóz na wezwaniu za stojącym autem
-- Opis: Znalezisko poprawki G-1799 (g1799b-raport.md): gapAhead w packages/sim/src/world/police-driver.ts dla auta odejmuje o.w zamiast o.l, więc stojący radiowóz jest zatrzymany przez auto w odległości do ok. 14,75 m. Kod sprzed G-1799.
-- Status: w PR #2125; wcześniej: w naprawie (27.12), wydzielone z G-1802; wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: sim
-
 ### G-1806 Generator mapy na main daje 2 klucze fill-removed-on-green spoza bazy (niecala-0-2 -180,630 i -190,630)
 - Ważność: S3 · Zasięg: mapa Niecałej, zgodność tablic z generatorem
 - Opis: Znalezisko G-1798: przeliczenie generatorem z origin/main daje 2 klucze fill-removed-on-green (niecala-0-2 -180,630 i -190,630), których nie ma w zatwierdzonej bazie: tablice mapy i generator się rozjechały. Sprawdzić map:przelicz na czystym main i która zmiana (G-1743, #1929?) to wprowadziła.
