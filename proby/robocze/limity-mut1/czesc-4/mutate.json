@@ -1,0 +1,129 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "92dc6b01b51b88ea60566b9eba23079284caea79",
+ "baseline": {
+  "files": 5,
+  "tests": 66,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "IDLE ×3",
+   "file": "packages/engine/src/renderer/model-fetch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 55,
+    "failedFiles": [
+     "packages/engine/test/model-loader.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-loader.test.ts > fetchModelBytes with an idle limit (G-637) does not count the wait for the headers (the browser's queue) as a stalled download (G-809): AssertionError: expected 'queued.vrm did not download: no answe…' to be 3 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "76a6edfe327747cf"
+  },
+  {
+   "name": "strona błędu nie zwolniona",
+   "file": "packages/engine/src/renderer/model-fetch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 41,
+    "failedFiles": [
+     "packages/engine/test/model-loader.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-loader.test.ts > fetchModelBytes with an idle limit (G-637) cancels the body of an error response without reading it: AssertionError: expected \"vi.fn()\" to be called 1 times, but got 0 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "7cfe3538cd47d0eb"
+  },
+  {
+   "name": "menu nie patrzy na zegar",
+   "file": "packages/engine/src/renderer/preview-stage.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 55,
+    "failedFiles": [
+     "packages/engine/test/preview-warm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-warm.test.ts > the character menu's preview dresses Seki in the menu left open, once the connection is back, on high quality (G-2140): AssertionError: expected \"vi.fn()\" to be called 1 times, but got 3 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "5e9eafe6b36af50a"
+  },
+  {
+   "name": "kurtka przepada po zmianie modelu",
+   "file": "packages/engine/src/renderer/garment-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "failedFiles": [
+     "packages/engine/test/menu-and-garment-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/menu-and-garment-retry.test.ts > the skinned garment (G-2130) its character changing models meanwhile, twice or there and back, wears it on the last one, for one ask (G-2141): AssertionError: expected [] to have a length of 1 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "ad0865d70675e421"
+  }
+ ],
+ "stopped": null
+}

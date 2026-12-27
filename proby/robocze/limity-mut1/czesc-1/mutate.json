@@ -1,0 +1,159 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "92dc6b01b51b88ea60566b9eba23079284caea79",
+ "baseline": {
+  "files": 5,
+  "tests": 66,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "START ×0,5",
+   "file": "packages/engine/src/renderer/model-fetch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 41,
+    "failedFiles": [
+     "packages/app/test/model-manifest-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/model-manifest-retry.test.ts > the models' manifest after a lost connection (G-2129) never answered, is given up on after 180 s: the start gets no manifest, and both scenes the cast once it comes (G-2138): AssertionError: expected {} to be undefined"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "b23e6681cfa1ffea"
+  },
+  {
+   "name": "TIMEOUT ×3",
+   "file": "packages/engine/src/renderer/model-fetch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "failedFiles": [
+     "packages/engine/test/file-limit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/file-limit.test.ts > a file's download that hangs (G-2138) an unreadable body that never ends: given up on after 120000 ms, not a millisecond sooner, its connection let go, to be asked for again: TypeError: .toMatch() expects to receive a string, but got undefined"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "dc5f967aa42642e3"
+  },
+  {
+   "name": "plik gry bez limitu",
+   "file": "packages/engine/src/file-retry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/file-limit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/file-limit.test.ts > a file's download that hangs (G-2138) no answer: given up on after 180000 ms, not a millisecond sooner, its connection let go, to be asked for again: TypeError: Cannot read properties of undefined (reading 'signal')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "547f516027cb8d77"
+  },
+  {
+   "name": "zamknięta scena pyta",
+   "file": "packages/engine/src/renderer/preview-stage.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "failedFiles": [
+     "packages/engine/test/menu-and-garment-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/menu-and-garment-retry.test.ts > the skinned garment (G-2130) the look set in the very frame its clock lets go puts it on once: AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "d35364bbfd353a06"
+  },
+  {
+   "name": "kurtka w drodze nie schodzi z listy",
+   "file": "packages/engine/src/renderer/garment-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "failedFiles": [
+     "packages/engine/test/menu-and-garment-retry.test.ts"
+    ],
+    "note": "",
+    "result": "limit",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/menu-and-garment-retry.test.ts > the skinned garment (G-2130) lost twice: two characters stand in their own cloth, then both wear it, one ask for both: Error: Test timed out in 20000ms.",
+     "packages/engine/test/menu-and-garment-retry.test.ts > the skinned garment (G-2130) comes to nobody who took it off or left, and is asked for no more: Error: Test timed out in 20000ms.",
+     "packages/engine/test/menu-and-garment-retry.test.ts > the skinned garment (G-2130) is asked for once a minute at most while it never comes: Error: Test timed out in 20000ms."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 215,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "cd2f31d6b360d4db"
+  }
+ ],
+ "stopped": null
+}

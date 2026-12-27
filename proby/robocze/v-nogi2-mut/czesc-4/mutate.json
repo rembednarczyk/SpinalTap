@@ -1,0 +1,206 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8a5525abe68a4655ebca8636c1ab51b4551eaa1e",
+ "baseline": {
+  "files": 18,
+  "tests": 345,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "do ciosu opada także w biegu",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 345,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 39,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/cover-wounded.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/character-deaths.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/melee-clips.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/struck-again.test.ts"
+   ],
+   "key": "257a038a013d9703"
+  },
+  {
+   "name": "koniec ciosu bronią prowadzi całą postać",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 345,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 39,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/cover-wounded.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/character-deaths.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/melee-clips.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/struck-again.test.ts"
+   ],
+   "key": "ad03f09906b72ee0"
+  },
+  {
+   "name": "bieg do biegu bez własnych nóg przy zatrzymaniu",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 345,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 39,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/cover-wounded.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/character-deaths.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/melee-clips.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/struck-again.test.ts"
+   ],
+   "key": "cc3a1edd80855251"
+  },
+  {
+   "name": "koniec śmierci nie czeka na pozę",
+   "file": "packages/engine/src/renderer/clips/death-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 345,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 40,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/cover-wounded.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/character-deaths.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/melee-clips.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/struck-again.test.ts"
+   ],
+   "key": "cbfe68de6cf22b1a"
+  },
+  {
+   "name": "pochylenie sprintu wraca po postoju",
+   "file": "packages/engine/src/renderer/character-animation.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 119,
+    "failedFiles": [
+     "packages/engine/test/gait-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gait-changes.test.ts > stopped from any gait (G-2070) 30 frames a second: no joint goes further in as long: AssertionError: expected 0.0271605136778307 to be less than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/cover-wounded.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/character-deaths.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/melee-clips.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/struck-again.test.ts"
+   ],
+   "key": "4a717b09284815b9"
+  }
+ ],
+ "stopped": null
+}

@@ -6,7 +6,7 @@ feat(tools,engine): próbny płaszcz z połami na łańcuszkach, narzędzie gene
 
 **Koszt jest wysoki:** jeden płaszcz 0,50 do 0,71 ms procesora na klatkę przy 60 klatkach i 0,62 do 0,80 przy 30; fartuch w tych samych seriach 0,09 do 0,11 i 0,12 do 0,16. W 0,5 ms nie mieści się pewnie ani jeden. Przyjście postaci kosztuje raz 18 do 26 ms (fartuch 4). Maszyna była dzielona (obciążenie 2,6 do 3,9); górnych wartości nie ma w zapisanym logu, a niezależna kontrola zmierzyła 0,60 do 0,68 i 0,75 do 0,87. Od 12 m od kamery wchodzi wersja nieruchoma (0,02 ms), przy oddalaniu się od 13,8 m, a na `low` zawsze. Przed wejściem do gry trzeba to obniżyć.
 
-**Czekają na decyzję użytkownika dwa niespełnione progi obrazu i koszt:** czarna kreska przy pasie w kucaniu u kobiety (do 2,5 cm przy progu 1) i najjaśniejszy ton w jednym ujęciu (2,51 przy progu 2,5). Ostatniego filmu (film5) użytkownik jeszcze nie ocenił.
+**Czekają na decyzję użytkownika dwa niespełnione progi obrazu i koszt:** czarna kreska przy pasie w kucaniu u kobiety (do 2,5 cm przy progu 1) i najjaśniejszy ton w jednym ujęciu (2,51 przy progu 2,5). W `docs/decyzje.md` nie ma oceny ostatniego filmu (film5).
 
 ## Co jest
 - Karta i krój płaszcza (`coat.py`), dwie poły po pięć łańcuszków (`coatchains.py`), porównanie z tkaniną z Blendera (`coatsim.py`), karta ciała Kurosawy.
