@@ -14,7 +14,7 @@ import { CharacterDeaths } from "./character-deaths";
 import { CharacterKit } from "./character-kit";
 import { withinDrawDistance } from "./character-lod";
 import { CharacterModels } from "./character-models";
-import { type CharacterRig, animateRig, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc } from "./characters";
+import { type CharacterRig, animateRig, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, hangBag } from "./characters";
 import { markEnforcer } from "./enforcer-mark";
 import { easeLift, groundLift } from "./ground-lift";
 import { drawnMeshes } from "./hair-under";
@@ -408,6 +408,8 @@ export class CharacterViews implements FxActors {
       // Her feet coming down in the picture: the footsteps' sound goes with them (user notes of 18.11).
       if (id === followed) this.deps.footfalls?.add(footfallsOf(v.rig, t.speed));
       this.deps.pose?.(id, v.rig, t.speed, dt, this.models.of(v.rig)?.retarget ?? null, clock);
+      clearArms(v.rig, t.speed, dt);
+      hangBag(v.rig);
       animateKnockout(v.rig, dt, !!t.unconscious, shoulder);
       animateGrab(v.rig, dt, t, id === followed ? "holder" : "held");
       // Knocked down by a blow (ADR-0125 etap 3b): the fall and the getting up over all of it.

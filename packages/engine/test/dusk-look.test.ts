@@ -340,31 +340,16 @@ describe("the homes and the shop fronts", () => {
 
 describe("the sky and the neon", () => {
   /** The sky's light at a height; `cover` 0 a sky all cloud, 2 one without any. */
-  const skyColour = (rise: number, dusk: number | null, cover = 2, high = 1.6): number[] => {
+  const sky = (rise: number, dusk: number | null, cover = 2) => {
     const d = Math.sqrt(1 - rise * rise);
     const out = glslProgram(SKY_FRAGMENT, dusk === null ? [] : [DUSK]).call("main", [], {
-      vDir: [d, rise, 0], zenith: [0.012, 0.024, 0.043], horizon: [0.1, 0.086, 0.153], cityGlow: [0.17, 0.16, 0.2], cloudLit: [0.23, 0.2, 0.26], flash: 0, coverLo: cover - 0.02, coverHi: cover, duskNow: dusk ?? 0, vHigh: high, gl_FragColor: [0, 0, 0, 0],
+      vDir: [d, rise, 0], zenith: [0.012, 0.024, 0.043], horizon: [0.1, 0.086, 0.153], cityGlow: [0.17, 0.16, 0.2], cloudLit: [0.23, 0.2, 0.26], flash: 0, coverLo: cover - 0.02, coverHi: cover, duskNow: dusk ?? 0, gl_FragColor: [0, 0, 0, 0],
     }).out["gl_FragColor"] as number[];
-    return out;
+    return luma(out);
   };
-  const sky = (rise: number, dusk: number | null, cover = 2) => luma(skyColour(rise, dusk, cover));
   const over = (rise: number, cover?: number) => sky(rise, 1, cover) / sky(rise, null, cover);
 
-  it("is plummer over the roofs by half, for an eye from 12 to 24 m high", () => {
-    const over = (high: number, i: number): number => skyColour(0.9, 1, 2, high)[i]! - skyColour(0.9, 1)[i]!;
-    // What the plum adds to the sky overhead at the street's level, by its channels.
-    [0.055, 0.03, 0.053].forEach((plum, i) => {
-      expect([1.6, 11.9, 18, 24.1, 60].map((high) => over(high, i) / plum)).toEqual([0, 0, 0.25, 0.5, 0.5].map((v) => expect.closeTo(v, 3) as number));
-      expect(over(14.5, i)).toBeGreaterThan(0.02 * plum);
-      expect(over(21.5, i)).toBeLessThan(0.48 * plum);
-    });
-    // The clouds have it at every height over the horizon, the glow in its band has none.
-    expect(skyColour(0.1, 1, 2, 60)).toEqual(skyColour(0.1, 1));
-    expect(skyColour(0.9, 1, 0, 60)[0]!).toBeGreaterThan(skyColour(0.9, 1, 0)[0]! + 0.02);
-    expect(skyColour(0.9, 0, 2, 60)).toEqual(skyColour(0.9, null));
-  });
-
-  it("glows some 1.7 times as bright in a band behind the roofs and falls to a dark plum overhead", () => {
+  it("glows some 1.7 times as bright in a band behind the roofs and falls to near black overhead", () => {
     // From the pavement the roofs along a street end up to 7 degrees over the horizon; at 27 degrees the glow is gone.
     for (const rise of [0.03, 0.08, 0.12]) {
       expect(over(rise)).toBeGreaterThan(1.5);
@@ -372,16 +357,11 @@ describe("the sky and the neon", () => {
     }
     expect(over(0.2)).toBeLessThan(1.6);
     expect(over(0.285)).toBeGreaterThan(0.85);
-    expect(over(0.285)).toBeLessThan(1.35);
+    expect(over(0.285)).toBeLessThan(1.2);
+    expect(over(0.4)).toBeGreaterThan(over(0.46) + 0.03);
     for (const rise of [0.46, 0.7, 0.95]) {
-      // Plum and not black (ADR-0143 P1d-2: the second look at the picture asked for (16, 11, 17) over the promenade), and far darker than the glow.
-      const [r, g, b] = skyColour(rise, 1) as [number, number, number];
-      expect(255 * r).toBeGreaterThan(13);
-      expect(255 * r).toBeLessThan(19);
-      expect(sky(rise, 1)).toBeLessThan(sky(0.08, 1) / 5);
-      expect(r / g).toBeGreaterThan(1.25);
-      expect(r / g).toBeLessThan(1.6);
-      expect(b).toBeGreaterThan(r);
+      expect(over(rise)).toBeGreaterThan(0.2);
+      expect(over(rise)).toBeLessThan(0.4);
     }
     for (const rise of [-0.05, 0.05, 0.3, 0.9]) for (const cover of [0, 2]) expect(sky(rise, 0, cover)).toBe(sky(rise, null, cover));
   });
@@ -397,7 +377,7 @@ describe("the sky and the neon", () => {
   it("has darker clouds than the sky without the dusk, at every height", () => {
     for (const rise of [0.25, 0.4, 0.6, 0.95]) {
       expect(over(rise, 0)).toBeGreaterThan(0.35);
-      expect(over(rise, 0)).toBeLessThan(0.75);
+      expect(over(rise, 0)).toBeLessThan(0.66);
     }
     expect(over(0.95, 0)).toBeCloseTo(over(0.6, 0), 1);
   });

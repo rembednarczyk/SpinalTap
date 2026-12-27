@@ -1,1 +1,0 @@
-Z parametrem ?look=full (albo ?look=neony) szyldy, witryny, latarnie i neony świecą nocą na ściany: każdy dom ma własny ciemny kolor, przy szyldzie jaśnieje w jego barwie, światło słabnie ku górze, a opaski okien i gzymsy są jaśniejsze; oświetlone zabytki zachowują własną barwę; niebo jest śliwkowe zamiast czarnego (ADR-0143 P1d-2).
