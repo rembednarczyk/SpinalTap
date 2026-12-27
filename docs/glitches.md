@@ -3619,17 +3619,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: AI / NPC (sim/src/systems)
 - Test przyjęcia: pomiar medianą ziaren: czasy ucieczki na poziomach 1–2 w celach §5
 
-### G-1399 Rekwizyt noszenia (skrzynia, torba) liczony z nadgarstków rigu, możliwa szczelina przy modelach VRM
-- Ważność: S4 · Zasięg: NPC z czynnością carry_*
-- Opis: ADR-0128 e1 rozpina bryłę rekwizytu między nadgarstkami; nie sprawdzone na modelach VRM. Klip box idle trzyma skrzynię krzywo (nadgarstki 1,1 m i 0,87 m), holding idle ma dłonie 0,5 m od siebie (torba jak szeroki worek). Autor e1, 17.12.
-- Status: w naprawie, gałąź fix/rece-w-ciele; wcześniej: zgłoszone
-- Pakiet właściciela: Rendering / NPR (engine)
-- Test przyjęcia: zrzut nosiciela z SHOT_MODELS=on: dłonie na rekwizycie, skrzynia poziomo
-- ADR-0128 e2 (17.12): na migawce market-shopper-bag torba (blok z e1) wygląda jak pudło; kandydat na asset ex-bag-a (extra-props.glb).
-- Weryfikator G-2017 (23.12): na modelach VRM dłonie wchodzą w torbę (cywilka 44 mm, Seki 88 mm) i skrzynię (67–96 mm); z palcami z klipów torba 76 i 100 mm. Płaskie dłonie wyglądały na wyprostowane i zostały cofnięte, poprawić trzeba położenie ładunku (holdLoad). Naprawiać razem z G-2032.
-- Ponowna weryfikacja G-2017 (23.12): przy skrzynce lewa dłoń jest otwarta obok niej, prawa zagięta pod spodem; przyczyną jest ułożenie rąk i bryły, nie palce.
-- Ocena G-2011 (25.12): torba z 3 m przechodzi przez sukienkę i nogi, u Kaito i Kurosawy wisi pod dłońmi zamiast w nich; dłoń Hany 29-49 mm w spódnicy, Mei 13. Tak samo na main. Rozważyć ważność wyższą niż S4: widać to z 3 m.
-
 ### G-1402 test:related po zmianie w core nie wybiera testów iterujących po ACTIVITY_IDS
 - Ważność: S4 · Zasięg: bramki, test:related
 - Opis: Zmiana ActivityId w core nie wciągnęła engine/test/activities, model-figure-ume ani sim/test/routines (iterują po ACTIVITY_IDS). Weryfikator ADR-0128 e1 puścił je ręcznie, 17.12.
@@ -5732,13 +5721,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1979 Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
 - Ważność: S3 · Zasięg: sim, sceny uliczne i drobne zdarzenia
 - Opis: threaten (combat-system.ts) zamyka rozmowę, ale nie kończy sceny ulicznej: street2.encounter zostaje (sonda: 10 s po przerwaniu). To blokuje następne sceny i drobne zdarzenia do najbliższego end-dialogue, którego aplikacja po przerwaniu nie wysyła. Znalezione przy podziale H9.
-- Status: potwierdzone
+- Status: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
 
 ### G-1980 Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
 - Ważność: S4 · Zasięg: sim, rozmowy i sceny uliczne
 - Opis: threaten nie czyści talkingTo, a scena uliczna i mail z terminala otwierają się bez wskazania rozmówcy. Zostaje więc poprzedni i to on gra animację rozmowy. Potwierdzone sondą na sim przy podziale H9.
-- Status: potwierdzone
+- Status: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
 
 ### G-1981 traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runnerze CI bramka pada
@@ -6135,55 +6124,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Rendering / NPR
 
-### G-2092 Ręce w ogłuszeniu po ciosie wchodzą w tułów zamiast odlatywać
-- Ważność: S3 · Zasięg: wszystkie postacie po ciosie pięścią albo kopnięciem
-- Opis: applyStagger w character-poses.ts ma odwrócony znak: armL.z += 0,5 i armR.z -= 0,5 kierują ręce do ciała, choć komentarz mówi, że odlatują. Dłonie i przedramiona 45-73 mm w tułowiu u 8 postaci, na main tak samo lub głębiej. Weryfikator G-2011, 25.12.
-- Status: w naprawie, gałąź fix/rece-w-ciele; wcześniej: potwierdzone
-- Pakiet właściciela: Rendering / NPR
-- Test przyjęcia: pomiar ArmClearance (packages/engine/test/arm-clearance.ts) w całym ogłuszeniu: dłoń 0 mm
-
-### G-2093 W skoku ręce idą do środka zamiast na boki
-- Ważność: S4 · Zasięg: wszystkie postacie w skoku z pustą ręką
-- Opis: applyAirPose w character-animation.ts: armL.z += 0,35 i armR.z -= 0,35 mają odwrócony znak wobec komentarza (ręce na boki dla równowagi). Przenikania nie zmierzono. Weryfikator G-2011, 25.12.
-- Status: w naprawie, gałąź fix/rece-w-ciele; wcześniej: zgłoszone
-- Pakiet właściciela: Rendering / NPR
-- Test przyjęcia: dłonie w skoku dalej od osi niż barki, przenikanie 0 mm
-
-### G-2094 W dalekim tłumie telefon, picie i zamiatanie prowadzą rękę w ciało
-- Ważność: S4 · Zasięg: daleki tłum, czynności phone, drink i sweep
-- Opis: Dodatnie armLZ i ujemne armRZ w tabeli activity-poses.ts: ręka do 228, 176 i 84 mm w pudle ciała (pudło zawyża przy stożkowej spódnicy). Bez zmian wobec main. Weryfikator G-2011, 25.12.
-- Status: w naprawie, gałąź fix/rece-w-ciele; wcześniej: potwierdzone
-- Pakiet właściciela: Rendering / NPR
-- Test przyjęcia: crowd.test.ts: odstęp dłoni od pudła ciała w tych czynnościach
-
-### G-2095 W sprincie z przodu ręka idąca do przodu odchyla się na zewnątrz
-- Ważność: S4 · Zasięg: bieg powyżej 5 m/s oglądany z przodu, w grze tylko gracz
-- Opis: Od G-2011 poseArms w character-animation.ts daje pełny kąt armLean przez cały zamach; dłoń Seki 31 cm od osi, 4-5 cm dalej niż łokieć. Propozycja: mniejsze odchylenie, gdy ręka idzie do przodu, jak leanLacking w czynnościach. Ocena obrazu, 25.12.
-- Status: w naprawie, gałąź fix/rece-w-ciele; wcześniej: zgłoszone
-- Pakiet właściciela: Rendering / NPR
-- Test przyjęcia: arm-room.test.ts bez zmian, a dłoń w przednim końcu zamachu nie dalej od osi niż łokieć
-
-### G-2096 Przejście telefon-chód: skok prawej dłoni do 25 cm w klatce, przedramię w tułowiu
-- Ważność: S4 · Zasięg: przechodnie kończący rozmowę przez telefon w ruchu
-- Opis: Skok prawej dłoni w jednej klatce 25,3 cm u Kurosawy (na main 21,5) i 19,5 u Mei (16,2); przez 4-6 klatek przedramię 4-31 mm w tułowiu (na main 38-80). Weryfikator i ocena obrazu G-2011, 25.12.
-- Status: w naprawie, gałąź fix/rece-w-ciele; wcześniej: potwierdzone
-- Pakiet właściciela: Rendering / NPR
-- Test przyjęcia: skok nadgarstka na klatkę najwyżej jak w chodzie
-
-### G-2097 Ręka w ciele w ranach, kucaniu, kroku w bok, siadzie i paleniu
-- Ważność: S4 · Zasięg: postacie ranne, w kucki, w kroku w bok, siedzące i palące
-- Opis: Zostało po G-2011 (pomiar na siatkach, 25.12): ranny dłoń do 70 mm w staniu i 72 w chodzie, prawa dłoń w staniu głębiej niż przed G-2011 (Seki 22 do 48, Tetsu 13 do 51 mm); chód w kucki 34 mm (Tetsu), krok w bok 38 (Kaito), obrót w miejscu 22 (Tetsu), siad przedramię do 50 (Kurosawa, Hana), palenie 51 (Kurosawa), tablet 44, skrzynka 43 (Hana), picie 21 (Hana).
-- Status: w naprawie, gałąź fix/rece-w-ciele; wcześniej: potwierdzone
-- Pakiet właściciela: Rendering / NPR
-- Test przyjęcia: arm-room.test.ts rozszerzony o te pozy: dłoń 0 mm
-
-### G-2098 Kąt rąk nie liczy się od ubrań założonych przez gracza
-- Ważność: S4 · Zasięg: Seki w szerszej kurtce, w przyszłości ubrania z generatora
-- Opis: arm-room.ts liczy odchylenie raz z pliku postaci. W kurtce Hebi dłoń wchodzi do 28 mm, przedramię 21 (przed G-2011 174 mm). Przy ubraniach z ADR-0132 kąt trzeba przeliczyć po przebraniu.
-- Status: w naprawie, gałąź fix/rece-w-ciele; wcześniej: potwierdzone
-- Pakiet właściciela: Rendering / NPR
-- Test przyjęcia: dłoń 0 mm w chodzie i biegu w każdej kurtce ze sklepu
-
 ### G-2099 Blokada policji liczy w zwolnieniu dojazd bez skali czasu
 - Ważność: S4 · Zasięg: pościg 3+ gwiazdek przy skanerze i przyspieszeniu
 - Opis: police-block.ts, beforeHer porównuje czas dojazdu radiowozu z jej czasem bez worldTimeScale, więc blokada może zostać wybrana, choć jednostka nie zdąży. Kontrola ADR-0136 4a, z kodu, 25.12. Naprawa razem z tempem pościgu (ADR-0116 6i).
@@ -6219,13 +6159,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 26.12 (#2109, B1): zaparkowane i jadące auta wysyłają na kartę tylko to, co widać: Krakowskie 11,41 do 6,29 mln trójkątów na klatkę, dach 11,13 do 6,02, Rynek bez zmian. Czeka na pomiar użytkownika na telefonie: ?quality=high&crowd=off&koszt=karta i &koszt=karta,ulica.
 - Piąty pomiar (26.12, Rynek): klatka 29,0 ms, p95 50-54; kosztują przebiegi kreski i cienia kontaktowego, a drugie rysowanie miasta mieści się w szumie; równe 30 kl./s bez zgubionej klatki; meble spoza kadru 1,1 ms. Tabela w ADR-0079.
 - Szósty pomiar (26.12, Krakowskie, ciepły telefon): klatka 37,5 ms, p95 56-63; trzyma ją GpuPacer, 3 klatki w locie dają 30,8 ms i p95 49; równe 30 kl./s nie trzyma się (50% klatek na 3 odświeżenia). Naprawa C1 w docs/plany/odchudzanie-miasta.md: trzecia klatka w locie i puste odświeżenia bez przygotowania klatki.
-
-### G-2104 Ręce wiszą za daleko od ciała w staniu i chodzie
-- Ważność: S2 · Zasięg: wszystkie postacie, najbardziej w spódnicach (Seki, Mei, Hana, Ume)
-- Opis: Uwaga użytkownika 25.12 z gry. Skutek G-2011 (#2080): jeden kąt na cały krok, liczony z najgorszego miejsca zamachu plus 5 cm zapasu; 17-21° w chodzie i staniu, 22° w biegu, spodnie 9,5° i 15°. Próg testu 7,5 cm (stanie 9, bluza 11) przepuszczał pozę zapaśnika. Kierunek: kąt zależny od miejsca w kroku i przedramię wracające do ciała.
-- Status: potwierdzone
-- Pakiet właściciela: Rendering / NPR
-- Test przyjęcia: arm-room.test.ts: dłoń 0 mm w ubraniu i średnio najwyżej 3 cm od niego w staniu i chodzie, osobno każda ręka; arkusz obejrzany przez użytkownika
+- C1 w grze (27.12, #2113): trzecia klatka w locie po 60 klatkach w czasie. Czeka na pomiar użytkownika na telefonie w obu miejscach i na ocenę, czy sterowanie nie reaguje wolniej.
 
 ### G-2108 Pręty kurtyn neonów wiszą w bryle budynku
 - Ważność: S4 · Zasięg: 27 kurtyn, 378 z 8878 prętów w mapie; z ?look=elewacje, tak samo przed P3b-2
@@ -6295,17 +6229,35 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: Infra / Build
 
-### G-2119 Przy wsiadaniu do auta przez jedną klatkę Seki stoi pół metra dalej
-- Ważność: S4 · Zasięg: arena auto 0,60 s, tempo ×0,5; ten sam zapis pozycji idzie do renderera gry
-- Opis: 26.12, arena krok 3 i kontrola: symulacja przestawia ją w jednym kroku od drzwi na środek auta (1,7 m, ok. 1,7 rad), a obraz między krokami dostaje punkt i zwrot w połowie drogi. Kierunek: przeskok pozycji bez interpolacji (jak przy teleporcie). Widać też sięganie ręką do ziemi obok progu. Obrazu w pełnej grze nie oglądano.
-- Status: potwierdzone
-- Pakiet właściciela: sim
-
-### G-2120 Hebi strzela przez murek, gdy na obrazie jeszcze kuca
-- Ważność: S3 · Zasięg: arena oslona 2,98 s (trafia Seki) i oslona-ranny 2,65 s; murek 1,2 m
-- Opis: 26.12, arena krok 3: przy strzale symulacja ma go prawie prosto (crouch < 0,3), a obraz pokazuje go w kucki, bo poza wstaje wolniej niż symulacja. Kucający Hebi wystaje też czubkiem głowy nad murek 1,2 m, a Seki po rozkazie schowania się w 0,5 s jest dopiero w połowie drogi. Kierunek: wspólny czas wstawania w symulacji i w pozie, dowód paskiem z areny.
+### G-2121 Kucający za murkiem wystaje głową nad jego górę
+- Ważność: S4 · Zasięg: strzelcy Hebi i Tessen za niską osłoną 1,2 m; arena oslona 2,30 s, oslona-ranny 1,95 s
+- Opis: 27.12, paczka G-2120: staw głowy kucającego jest na 1,20 m, a skulone ciało w symulacji ma 1,26 m, więc czubek głowy widać nad murkiem i da się go trafić. Kierunek: niższy kuc za osłoną w pozie i w ciele symulacji razem; zmienia trudność, więc z pomiarem trafień przed i po.
 - Status: potwierdzone
 - Pakiet właściciela: engine, sim
+
+### G-2122 Seki kuca w symulacji cztery razy szybciej niż na obrazie
+- Ważność: S4 · Zasięg: chowanie się Seki za niską osłoną; arena oslona
+- Opis: 27.12, paczka G-2120: w symulacji jest na dole po 0,22 s, na obrazie po ok. 0,9 s, bo klęknięcie gra własnym tempem (ADR-0090 pkt 15). Przez ok. 0,7 s widać ją nad murkiem, choć już jest osłonięta. Kierunek: szybszy klip, gdy chowa się pod ostrzałem.
+- Status: potwierdzone
+- Pakiet właściciela: engine
+
+### G-2123 Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
+- Ważność: S4 · Zasięg: tools/character-preview, gdy po Seki wczyta się Hana; w grze nie sprawdzane
+- Opis: 27.12, kontrola G-2104: Kaito i Tetsu w koszulce z X i ze skórą na nogawkach, Mei i Hina z cudzymi rękami. Tak samo przed poprawką rąk. Arkusz jednej postaci jest dobry. Najpierw sprawdzić, czy to samo zdarza się w grze przy wymianie obsady w tłumie.
+- Status: potwierdzone
+- Pakiet właściciela: tools, engine
+
+### G-2124 Z fotela auta da się chwycić strażnika i podnieść ciało
+- Ważność: S3 · Zasięg: strażnik albo ciało w zasięgu chwytu od auta Seki, za kierownicą
+- Opis: 27.12, paczka G-1973: klawisz wsiadania wysyła też takedown i carry-body, a takedownCandidate i freeHands nie pytały, czy Seki stoi na nogach. Sonda weryfikatora: strażnik 1,3 m obok auta staje się celem, a chwyt się zaczyna. Test przyjęcia: w fotelu brak celu i brak chwytu, na nogach są.
+- Status: w naprawie
+- Pakiet właściciela: sim
+
+### G-2126 Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
+- Ważność: S3 · Zasięg: renderer, telefon po powrocie z tła
+- Opis: Zgłoszone przez kontrolę tańszej kreski (#2117): w grze po utracie i przywróceniu kontekstu zniknął gruby obrys Seki (OutlineRenderer), a cień kontaktowy i kreska wróciły. Niesprawdzone, czy na main było tak samo wcześniej; #2117 nie dotyka obrysu. Najpierw odtworzyć na main.
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: rendering
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

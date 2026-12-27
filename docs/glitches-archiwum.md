@@ -2,6 +2,91 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2125 Test nocnych reflektorów losowo nie znajduje auta („no car 7 of Aleja Tysiąclecia”)
+- Ważność: S3 · Zasięg: e2e/npr-perf.spec.ts, CI
+- Opis: 27.12, padł w #2114 (raz) i #2115 (oba podejścia). Przed zamrożeniem gra robi tyle kroków, ile zdąży maszyna, a gracz stał na alei, zanim zegar skoczył na 22:00; auto blisko gracza nie pojawia się na jego oczach, więc bywało, że go brak (w symulacji 4 z 10 liczb kroków). Poprawka: gracz trafia na aleję razem ze skokiem na 22:00, wtedy wszystkie auta są z rozkładu (21 z 21 prób tak samo co do centymetra).
+- Status: naprawione (27.12, 2114 scalony); wcześniej: w naprawie (#2115)
+- Pakiet właściciela: qa
+
+### G-2098 Kąt rąk nie liczy się od ubrań założonych przez gracza
+- Ważność: S4 · Zasięg: Seki w szerszej kurtce, w przyszłości ubrania z generatora
+- Opis: arm-room.ts liczy odchylenie raz z pliku postaci. W kurtce Hebi dłoń wchodzi do 28 mm, przedramię 21 (przed G-2011 174 mm). Przy ubraniach z ADR-0132 kąt trzeba przeliczyć po przebraniu.
+- Status: naprawione (27.12, 2114 scalony); wcześniej: w naprawie, gałąź fix/rece-w-ciele; wcześniej: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+- Test przyjęcia: dłoń 0 mm w chodzie i biegu w każdej kurtce ze sklepu
+
+### G-2097 Ręka w ciele w ranach, kucaniu, kroku w bok, siadzie i paleniu
+- Ważność: S4 · Zasięg: postacie ranne, w kucki, w kroku w bok, siedzące i palące
+- Opis: Zostało po G-2011 (pomiar na siatkach, 25.12): ranny dłoń do 70 mm w staniu i 72 w chodzie, prawa dłoń w staniu głębiej niż przed G-2011 (Seki 22 do 48, Tetsu 13 do 51 mm); chód w kucki 34 mm (Tetsu), krok w bok 38 (Kaito), obrót w miejscu 22 (Tetsu), siad przedramię do 50 (Kurosawa, Hana), palenie 51 (Kurosawa), tablet 44, skrzynka 43 (Hana), picie 21 (Hana).
+- Status: naprawione (27.12, 2114 scalony); wcześniej: w naprawie, gałąź fix/rece-w-ciele; wcześniej: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+- Test przyjęcia: arm-room.test.ts rozszerzony o te pozy: dłoń 0 mm
+
+### G-2096 Przejście telefon-chód: skok prawej dłoni do 25 cm w klatce, przedramię w tułowiu
+- Ważność: S4 · Zasięg: przechodnie kończący rozmowę przez telefon w ruchu
+- Opis: Skok prawej dłoni w jednej klatce 25,3 cm u Kurosawy (na main 21,5) i 19,5 u Mei (16,2); przez 4-6 klatek przedramię 4-31 mm w tułowiu (na main 38-80). Weryfikator i ocena obrazu G-2011, 25.12.
+- Status: naprawione (27.12, 2114 scalony); wcześniej: w naprawie, gałąź fix/rece-w-ciele; wcześniej: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+- Test przyjęcia: skok nadgarstka na klatkę najwyżej jak w chodzie
+
+### G-2095 W sprincie z przodu ręka idąca do przodu odchyla się na zewnątrz
+- Ważność: S4 · Zasięg: bieg powyżej 5 m/s oglądany z przodu, w grze tylko gracz
+- Opis: Od G-2011 poseArms w character-animation.ts daje pełny kąt armLean przez cały zamach; dłoń Seki 31 cm od osi, 4-5 cm dalej niż łokieć. Propozycja: mniejsze odchylenie, gdy ręka idzie do przodu, jak leanLacking w czynnościach. Ocena obrazu, 25.12.
+- Status: naprawione (27.12, 2114 scalony); wcześniej: w naprawie, gałąź fix/rece-w-ciele; wcześniej: zgłoszone
+- Pakiet właściciela: Rendering / NPR
+- Test przyjęcia: arm-room.test.ts bez zmian, a dłoń w przednim końcu zamachu nie dalej od osi niż łokieć
+
+### G-2094 W dalekim tłumie telefon, picie i zamiatanie prowadzą rękę w ciało
+- Ważność: S4 · Zasięg: daleki tłum, czynności phone, drink i sweep
+- Opis: Dodatnie armLZ i ujemne armRZ w tabeli activity-poses.ts: ręka do 228, 176 i 84 mm w pudle ciała (pudło zawyża przy stożkowej spódnicy). Bez zmian wobec main. Weryfikator G-2011, 25.12.
+- Status: naprawione (27.12, 2114 scalony); wcześniej: w naprawie, gałąź fix/rece-w-ciele; wcześniej: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+- Test przyjęcia: crowd.test.ts: odstęp dłoni od pudła ciała w tych czynnościach
+
+### G-2093 W skoku ręce idą do środka zamiast na boki
+- Ważność: S4 · Zasięg: wszystkie postacie w skoku z pustą ręką
+- Opis: applyAirPose w character-animation.ts: armL.z += 0,35 i armR.z -= 0,35 mają odwrócony znak wobec komentarza (ręce na boki dla równowagi). Przenikania nie zmierzono. Weryfikator G-2011, 25.12.
+- Status: naprawione (27.12, 2114 scalony); wcześniej: w naprawie, gałąź fix/rece-w-ciele; wcześniej: zgłoszone
+- Pakiet właściciela: Rendering / NPR
+- Test przyjęcia: dłonie w skoku dalej od osi niż barki, przenikanie 0 mm
+
+### G-2092 Ręce w ogłuszeniu po ciosie wchodzą w tułów zamiast odlatywać
+- Ważność: S3 · Zasięg: wszystkie postacie po ciosie pięścią albo kopnięciem
+- Opis: applyStagger w character-poses.ts ma odwrócony znak: armL.z += 0,5 i armR.z -= 0,5 kierują ręce do ciała, choć komentarz mówi, że odlatują. Dłonie i przedramiona 45-73 mm w tułowiu u 8 postaci, na main tak samo lub głębiej. Weryfikator G-2011, 25.12.
+- Status: naprawione (27.12, 2114 scalony); wcześniej: w naprawie, gałąź fix/rece-w-ciele; wcześniej: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+- Test przyjęcia: pomiar ArmClearance (packages/engine/test/arm-clearance.ts) w całym ogłuszeniu: dłoń 0 mm
+
+### G-1399 Rekwizyt noszenia (skrzynia, torba) liczony z nadgarstków rigu, możliwa szczelina przy modelach VRM
+- Ważność: S4 · Zasięg: NPC z czynnością carry_*
+- Opis: ADR-0128 e1 rozpina bryłę rekwizytu między nadgarstkami; nie sprawdzone na modelach VRM. Klip box idle trzyma skrzynię krzywo (nadgarstki 1,1 m i 0,87 m), holding idle ma dłonie 0,5 m od siebie (torba jak szeroki worek). Autor e1, 17.12.
+- Status: naprawione (27.12, 2114 scalony); wcześniej: w naprawie, gałąź fix/rece-w-ciele; wcześniej: zgłoszone
+- Pakiet właściciela: Rendering / NPR (engine)
+- Test przyjęcia: zrzut nosiciela z SHOT_MODELS=on: dłonie na rekwizycie, skrzynia poziomo
+- ADR-0128 e2 (17.12): na migawce market-shopper-bag torba (blok z e1) wygląda jak pudło; kandydat na asset ex-bag-a (extra-props.glb).
+- Weryfikator G-2017 (23.12): na modelach VRM dłonie wchodzą w torbę (cywilka 44 mm, Seki 88 mm) i skrzynię (67–96 mm); z palcami z klipów torba 76 i 100 mm. Płaskie dłonie wyglądały na wyprostowane i zostały cofnięte, poprawić trzeba położenie ładunku (holdLoad). Naprawiać razem z G-2032.
+- Ponowna weryfikacja G-2017 (23.12): przy skrzynce lewa dłoń jest otwarta obok niej, prawa zagięta pod spodem; przyczyną jest ułożenie rąk i bryły, nie palce.
+- Ocena G-2011 (25.12): torba z 3 m przechodzi przez sukienkę i nogi, u Kaito i Kurosawy wisi pod dłońmi zamiast w nich; dłoń Hany 29-49 mm w spódnicy, Mei 13. Tak samo na main. Rozważyć ważność wyższą niż S4: widać to z 3 m.
+
+### G-2104 Ręce wiszą za daleko od ciała w staniu i chodzie
+- Ważność: S2 · Zasięg: wszystkie postacie, najbardziej w spódnicach (Seki, Mei, Hana, Ume)
+- Opis: Uwaga użytkownika 25.12 z gry. Skutek G-2011 (#2080): jeden kąt na cały krok, liczony z najgorszego miejsca zamachu plus 5 cm zapasu; 17-21° w chodzie i staniu, 22° w biegu, spodnie 9,5° i 15°. Próg testu 7,5 cm (stanie 9, bluza 11) przepuszczał pozę zapaśnika. Kierunek: kąt zależny od miejsca w kroku i przedramię wracające do ciała.
+- Status: naprawione (27.12, 2114 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+- Test przyjęcia: arm-room.test.ts: dłoń 0 mm w ubraniu i średnio najwyżej 3 cm od niego w staniu i chodzie, osobno każda ręka; arkusz obejrzany przez użytkownika
+
+### G-2119 Przy wsiadaniu do auta przez jedną klatkę Seki stoi pół metra dalej
+- Ważność: S4 · Zasięg: arena auto 0,60 s, tempo ×0,5; ten sam zapis pozycji idzie do renderera gry
+- Opis: 26.12, arena krok 3 i kontrola: symulacja przestawia ją w jednym kroku od drzwi na środek auta (1,7 m, ok. 1,7 rad), a obraz między krokami dostaje punkt i zwrot w połowie drogi. Kierunek: przeskok pozycji bez interpolacji (jak przy teleporcie). Widać też sięganie ręką do ziemi obok progu. Obrazu w pełnej grze nie oglądano.
+- Status: naprawione (27.12, 2116 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: sim
+
+### G-2120 Hebi strzela przez murek, gdy na obrazie jeszcze kuca
+- Ważność: S3 · Zasięg: arena oslona 2,98 s (trafia Seki) i oslona-ranny 2,65 s; murek 1,2 m
+- Opis: 26.12, arena krok 3: przy strzale symulacja ma go prawie prosto (crouch < 0,3), a obraz pokazuje go w kucki, bo poza wstaje wolniej niż symulacja. Kucający Hebi wystaje też czubkiem głowy nad murek 1,2 m, a Seki po rozkazie schowania się w 0,5 s jest dopiero w połowie drogi. Kierunek: wspólny czas wstawania w symulacji i w pozie, dowód paskiem z areny.
+- Status: naprawione (27.12, 2116 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: engine, sim
+
 ### G-2107 W zwrocie w miejscu spod fartucha na łańcuszkach wystaje skrawek spodni
 - Ważność: S4 · Zasięg: fartuch Moriego z generatora, wersja z rzędem punktów (ADR-0132 E3f); jeszcze nie w grze
 - Opis: Druga postać próbna pokazuje do 0,27 cm² spodni w dwóch klatkach z 60, trzecia 0,09 cm² w jednej; stała płachta ma tam 0. Tkanina odsuwa się w bok i odsłania brzeg uda. Warunek ADR-0132 (nie gorsze od stałej w żadnej klatce) zostaje i ma być spełniony przed wejściem Moriego do gry. Jedna paczka z G-2105 i G-2106.
