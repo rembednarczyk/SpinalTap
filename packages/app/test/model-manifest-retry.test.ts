@@ -21,9 +21,9 @@ const start = (...answers: Answer[]) => {
     const a = answers.length > 1 ? answers.shift()! : answers[0]!;
     if (a === "lost") return Promise.reject(new TypeError("Failed to fetch"));
     if (a === "held") return new Promise(() => undefined);
-    if (a === "cut") return Promise.resolve({ ok: true, status: 200, json: () => Promise.reject(new TypeError("network error")) });
+    if (a === "cut") return Promise.resolve({ ok: true, status: 200, arrayBuffer: () => Promise.reject(new TypeError("network error")) });
     if (typeof a === "number") return Promise.resolve({ ok: false, status: a });
-    return Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(a) as unknown });
+    return Promise.resolve({ ok: true, status: 200, arrayBuffer: async () => new TextEncoder().encode(a).buffer });
   });
   vi.stubGlobal("fetch", asked);
   const retries = new FileRetries();
@@ -50,6 +50,7 @@ beforeEach(() => {
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -97,6 +98,24 @@ describe("the models' manifest after a lost connection (G-2129)", () => {
     await s.seconds(200);
     expect(s.asked).toHaveBeenCalledTimes(1);
     expect(s.late()).toEqual([]);
+  });
+
+  it("never answered, is given up on after 180 s: the start gets no manifest, and both scenes the cast once it comes (G-2138)", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const s = start("held", OK);
+    let first: unknown;
+    void s.first().then((m) => (first = m));
+    await vi.advanceTimersByTimeAsync(179_999);
+    await s.seconds(100);
+    expect(first).toBeUndefined();
+    expect(s.asked).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(first).toEqual({});
+    await s.seconds(4);
+    expect(s.asked).toHaveBeenCalledTimes(1);
+    await s.seconds(1);
+    expect(s.asked).toHaveBeenCalledTimes(2);
+    expect(s.late()).toEqual([["game", CAST], ["menu", CAST]]);
   });
 
   it("stops asking once the server says there is none", async () => {
