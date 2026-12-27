@@ -137,8 +137,8 @@
     {
       "nazwa": "kurtka przepada po zmianie modelu",
       "plik": "packages/engine/src/renderer/garment-wear.ts",
-      "tekst": "  private bring(who: object, w: Wearer, id: SkinnedGarmentId, name: string): void {\n    w.coming.add(id);\n    void this.assets\n      .template(id)\n      .then((template) => {\n        w.coming.delete(id);\n        if (",
-      "zamiana": "  private bring(who: object, w: Wearer, id: SkinnedGarmentId, name: string): void {\n    w.coming.add(id);\n    const asked = w.meshes;\n    void this.assets\n      .template(id)\n      .then((template) => {\n        w.coming.delete(id);\n        if (w.meshes !== asked || ",
+      "tekst": "  private bring(who: object, w: Wearer, id: SkinnedGarmentId, name: string): void {\n    w.coming.add(id);\n    void this.assets\n      .template(id)\n      .then((template) => {\n        w.coming.delete(id);\n        // A character gone wants nothing (`drop`).\n        if (",
+      "zamiana": "  private bring(who: object, w: Wearer, id: SkinnedGarmentId, name: string): void {\n    w.coming.add(id);\n    const asked = w.meshes;\n    void this.assets\n      .template(id)\n      .then((template) => {\n        w.coming.delete(id);\n        // A character gone wants nothing (`drop`).\n        if (w.meshes !== asked || ",
       "oczekiwanie": "pada"
     },
     {
