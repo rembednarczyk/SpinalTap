@@ -1,19 +1,20 @@
 {
   "opis": "G-1799: radiowóz na wezwaniu omija zaparkowany radiowóz w zasięgu ciała, zatrzymany przez niego, i wraca na pas; progi objazdu z obu stron",
   "testy": [
-    "packages/sim/test/police-round-parked.test.ts", "packages/sim/test/police-round-wreck.test.ts"
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
   ],
   "mutacje": [
     {
       "nazwa": "ROUND_MAX x0.5",
-      "plik": "packages/sim/src/world/police-round.ts",
+      "plik": "packages/sim/src/world/police-one-way.ts",
       "tekst": "export const ROUND_MAX = 3.5;",
       "zamiana": "export const ROUND_MAX = 1.75;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "ROUND_MAX x3",
-      "plik": "packages/sim/src/world/police-round.ts",
+      "plik": "packages/sim/src/world/police-one-way.ts",
       "tekst": "export const ROUND_MAX = 3.5;",
       "zamiana": "export const ROUND_MAX = 10.5;",
       "oczekiwanie": "pada"
@@ -49,15 +50,15 @@
     {
       "nazwa": "seconds PASS_SPEED x0.5",
       "plik": "packages/sim/src/world/police-round.ts",
-      "tekst": "const seconds = (end + half.z) / PASS_SPEED;",
-      "zamiana": "const seconds = (end + half.z) / (PASS_SPEED * 0.5);",
+      "tekst": "((end + half.z) / PASS_SPEED);",
+      "zamiana": "((end + half.z) / (PASS_SPEED * 0.5));",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "seconds PASS_SPEED x3",
       "plik": "packages/sim/src/world/police-round.ts",
-      "tekst": "const seconds = (end + half.z) / PASS_SPEED;",
-      "zamiana": "const seconds = (end + half.z) / (PASS_SPEED * 3);",
+      "tekst": "((end + half.z) / PASS_SPEED);",
+      "zamiana": "((end + half.z) / (PASS_SPEED * 3));",
       "oczekiwanie": "pada"
     },
     {

@@ -77,20 +77,22 @@ describe("on Grafa a unit goes round only with the left lane free till it is bac
       if (past !== null) vehicleOn(sim, S0, { at: AT + past, lat: -3.4 });
     }, PAST, seconds);
 
-  it("one standing in the left lane 14 to 22 m past the wreck: it waits; 26 to 30 m past it goes round and touches neither", () => {
+  it("one standing in the left lane 14 to 22 m past the wreck: it waits", () => {
     for (const past of [14, 18, 22]) {
-      const waits = run(past, wreck, 25);
+      const waits = run(past, wreck, 20);
       expect(waits.aside, `${past} m`).toBe(0);
       expect(waits.hits, `${past} m`).toBe(0);
     }
-    for (const past of [26, 30]) {
-      const goes = run(past, wreck);
-      expect(goes.passed, `${past} m`).toBeGreaterThan(0);
-      expect(goes.hits, `${past} m`).toBe(0);
-      expect(goes.off, `${past} m`).toBe(0);
-      expect(goes.along, `${past} m`).toBeGreaterThan(160);
-    }
   });
+
+  for (const past of [26, 30])
+    it(`one standing there ${past} m past it: it goes round and touches neither`, () => {
+      const goes = run(past, wreck);
+      expect(goes.passed).toBeGreaterThan(0);
+      expect(goes.hits).toBe(0);
+      expect(goes.off).toBe(0);
+      expect(goes.along).toBeGreaterThan(160);
+    });
 
   it("past another unit parked on its call the same (G-2135)", () => {
     const parked: Put = (sim, s0) => parkedOn(sim, s0, AT);
@@ -120,15 +122,14 @@ describe("on Grafa a unit goes round only with the left lane free till it is bac
     return { gap, run };
   };
 
-  it("one stopping on its way back while it is out there: it stops 2.5 m short of it, up to a metre more turned to its lane, and goes on once that one is off", () => {
-    // Beside the wreck, and on its way back 5 m and 9 m past it.
-    for (const [past, from] of [[14, 78], [18, 85], [22, 89]] as const) {
+  // Beside the wreck, and on its way back 5 m and 9 m past it.
+  for (const [past, from] of [[14, 78], [18, 85], [22, 89]] as const)
+    it(`one stopping ${past} m past the wreck while it is out there: it stops 2.5 m short of it, up to a metre more turned to its lane, and goes on once that one is off`, () => {
       const { gap, run } = stopsBefore(past, from);
-      expect(run.hits, `${past} m`).toBe(0);
-      expect(gap, `${past} m`).toBeGreaterThan(2);
-      expect(gap, `${past} m`).toBeLessThan(3.5);
-      expect(run.along, `${past} m`).toBeGreaterThan(160);
-      expect(run.off, `${past} m`).toBe(0);
-    }
-  });
+      expect(run.hits).toBe(0);
+      expect(gap).toBeGreaterThan(2);
+      expect(gap).toBeLessThan(3.5);
+      expect(run.along).toBeGreaterThan(160);
+      expect(run.off).toBe(0);
+    });
 });

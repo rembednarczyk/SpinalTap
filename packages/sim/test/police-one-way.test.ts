@@ -131,6 +131,18 @@ describe("what a unit reads of a car standing on its way (G-1802, G-2135)", () =
     expect(beside(-0.65)).toBe(false);
   });
 
+  it("one farther on than it reads its way, and so the streets there, as it is", () => {
+    const far = (ahead: number): Obstacle => standsAt(prusa, 122 + ahead);
+    for (const [ahead, as] of [[55, false], [95, true]] as const) expect(mayRound(prusa, 122, HOVER, [far(ahead)])[0]!.pass, `${ahead} m`).toBe(as);
+  });
+
+  it("where there is no street by the lane, not one way", () => {
+    // Grafa's lane moved 60 m to its right, off the streets.
+    const aside = lanePath(Array.from({ length: 20 }, (_, k) => offWay(grafa, 380 + k, 60)).map((p) => [p.x, p.z] as const), Array.from({ length: 20 }, () => 9));
+    expect(oneWayBeside(grafa, 380, 400)).toBe(true);
+    expect(oneWayBeside(aside, 0, 10)).toBe(false);
+  });
+
   it("a body, and one not standing there for good, it reads as they are", () => {
     const body: Obstacle = { ...standsAt(prusa, 122), yaw: undefined };
     const waiting = standsAt(grafa, 290, { pass: false });

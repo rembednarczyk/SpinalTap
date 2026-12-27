@@ -91,8 +91,8 @@ const edgeOnRoad = (path: LanePath, from: number, length: number, edge: (f: numb
 };
 
 /**
- * Past the car it goes round it needs this much of its lane to come back into, up to the next one waiting in it (m): it comes
- * back at `BACK_RATE` as it drives off, half way back 30 m on. With less it stopped beside that one or behind it in the other lane.
+ * Past the car it goes round it needs this much of its lane to come back into, up to the next one waiting in it (m): it is
+ * back in it half way there. With less it stopped beside that one or behind it in the other lane.
  */
 const BACK_ROOM = 30;
 /** How far it drives till it is back in its lane from `c` (m): its way at `BACK_RATE` driving at `PASS_SPEED`, its car `PASS_LOOK` behind it. */
@@ -110,9 +110,6 @@ const bends = (path: LanePath, from: number, room: number): boolean => {
   return false;
 };
 
-/** Farther off its way than this a car does not stand on it (m): it may be read as one to go round, nothing comes of it. */
-const OFF_WAY = 6;
-
 /**
  * The obstacles as a unit on `path` reads them: a car standing for good on it one to go round only where nobody drives the
  * other way beside its lane by the map (`oneWayBeside`), from where its tail stands behind it to `BACK_ROOM` past it, back in its
@@ -122,9 +119,10 @@ const OFF_WAY = 6;
 export const mayRound = (path: LanePath, along: number, half: { x: number; z: number }, obstacles: readonly Obstacle[]): Obstacle[] =>
   obstacles.map((o) => {
     if (!o.pass || o.yaw === undefined) return o;
-    const s = progressOn(path, o.x, o.z, along, BACK_ROOM, path.length);
+    // Not on the way so near, it is not read by it now, nor are the streets there.
+    const s = progressOn(path, o.x, o.z, along, BACK_ROOM, 2 * BACK_ROOM);
     const at = poseOn(path, s);
-    if (Math.hypot(o.x - at.x, o.z - at.z) > OFF_WAY) return o;
+    if (Math.hypot(o.x - at.x, o.z - at.z) > BACK_ROOM) return o;
     const room = Math.max(o.room ?? 0, BODY_ROOM);
     const { w, l } = extentOn(o, at.tx, at.tz);
     const aside = half.x + w + PASS_ROOM - ((o.x - at.x) * at.tz - (o.z - at.z) * at.tx);

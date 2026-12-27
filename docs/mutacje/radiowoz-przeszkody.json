@@ -1,54 +1,12 @@
 {
-  "opis": "G-1805 i G-1802: radiowóz na wezwaniu staje 2,5 m przed stojącym autem i objeżdża wrak ruchu oraz auto bez kierowcy; progi z obu stron i strażnicy",
+  "opis": "G-1802 i G-2135: radiowóz na wezwaniu objeżdża wrak ruchu, auto bez kierowcy i zaparkowany radiowóz tylko tam, gdzie nikt nie jeździ z przeciwka, z lewym pasem wolnym aż do powrotu na swój; progi z obu stron i strażnicy (odstęp G-1805: g1805.json)",
   "testy": [
-    "packages/sim/test/police-gap.test.ts",
-    "packages/sim/test/police-stop-short.test.ts",
+    "packages/sim/test/police-one-way.test.ts",
+    "packages/sim/test/police-round-lane.test.ts",
     "packages/sim/test/police-round-parked.test.ts",
     "packages/sim/test/police-round-wreck.test.ts"
   ],
   "mutacje": [
-    {
-      "nazwa": "BRAKE_LAG 0.2",
-      "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "const BRAKE_LAG = 0.4;",
-      "zamiana": "const BRAKE_LAG = 0.2;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "BRAKE_LAG 1.2",
-      "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "const BRAKE_LAG = 0.4;",
-      "zamiana": "const BRAKE_LAG = 1.2;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "PLACE_SHORT 0.25",
-      "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "const PLACE_SHORT = 0.5;",
-      "zamiana": "const PLACE_SHORT = 0.25;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "PLACE_SHORT 1.5",
-      "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "const PLACE_SHORT = 0.5;",
-      "zamiana": "const PLACE_SHORT = 1.5;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "MOVING 0.5",
-      "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "const MOVING = 1;",
-      "zamiana": "const MOVING = 0.5;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "MOVING 3",
-      "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "const MOVING = 1;",
-      "zamiana": "const MOVING = 3;",
-      "oczekiwanie": "pada"
-    },
     {
       "nazwa": "LOOK_ON 3",
       "plik": "packages/sim/src/world/police-driver.ts",
@@ -61,20 +19,6 @@
       "plik": "packages/sim/src/world/police-driver.ts",
       "tekst": "const LOOK_ON = 6;",
       "zamiana": "const LOOK_ON = 18;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "STOP_GAP 1.25",
-      "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "const STOP_GAP = 2.5;",
-      "zamiana": "const STOP_GAP = 1.25;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "STOP_GAP 7.5",
-      "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "const STOP_GAP = 2.5;",
-      "zamiana": "const STOP_GAP = 7.5;",
       "oczekiwanie": "pada"
     },
     {
@@ -92,50 +36,15 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "SIDE_ROOM 0.2",
-      "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "const SIDE_ROOM = 0.4;",
-      "zamiana": "const SIDE_ROOM = 0.2;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "SIDE_ROOM 1.2",
-      "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "const SIDE_ROOM = 0.4;",
-      "zamiana": "const SIDE_ROOM = 1.2;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "odstęp jak dawniej, od pasa auta",
-      "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "  if (!standing(o)) return -o.w;",
-      "zamiana": "  return -o.w;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "odstęp z połową długości zamiast rozciągłości",
-      "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "extentOn(o, p.tx, p.tz).l);\n};",
-      "zamiana": "o.l);\n};",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "koniec obok drogi cofa",
-      "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "  return Math.max(0, (o.x + o.vx * t",
-      "zamiana": "  return Math.max(-99, (o.x + o.vx * t",
-      "oczekiwanie": "pada"
-    },
-    {
       "nazwa": "ROUND_MAX 1.75",
-      "plik": "packages/sim/src/world/police-round.ts",
+      "plik": "packages/sim/src/world/police-one-way.ts",
       "tekst": "const ROUND_MAX = 3.5;",
       "zamiana": "const ROUND_MAX = 1.75;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "ROUND_MAX 10.5",
-      "plik": "packages/sim/src/world/police-round.ts",
+      "plik": "packages/sim/src/world/police-one-way.ts",
       "tekst": "const ROUND_MAX = 3.5;",
       "zamiana": "const ROUND_MAX = 10.5;",
       "oczekiwanie": "pada"
@@ -283,7 +192,7 @@
     {
       "nazwa": "nadjeżdżający czytany tylko na wprost",
       "plik": "packages/sim/src/world/police-round.ts",
-      "tekst": "    if (s > along && s < path.length && inWayRound(",
+      "tekst": "    if (s > 0 && s < path.length && inWayRound(",
       "zamiana": "    if (s < 0 && inWayRound(",
       "oczekiwanie": "pada"
     },
@@ -416,8 +325,8 @@
     {
       "nazwa": "powrót zawsze z pełną prędkością",
       "plik": "packages/sim/src/world/police-round.ts",
-      "tekst": "return passing || slow ? PASS_SPEED : Infinity;",
-      "zamiana": "return passing ? PASS_SPEED : Infinity;",
+      "tekst": "return passing || tight || past ? PASS_SPEED : Infinity;",
+      "zamiana": "return passing || past ? PASS_SPEED : Infinity;",
       "oczekiwanie": "pada"
     },
     {
@@ -449,13 +358,6 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "zapas hamulca także dla aut w ruchu",
-      "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "(standing(o) ? lag * v : 0)",
-      "zamiana": "lag * v",
-      "oczekiwanie": "pada"
-    },
-    {
       "nazwa": "droga hamowania przed zakrętem x0,5",
       "plik": "packages/sim/src/world/police-round.ts",
       "tekst": "(v * v) / (2 * BRAKE);\n  return !bends",
@@ -467,6 +369,223 @@
       "plik": "packages/sim/src/world/police-round.ts",
       "tekst": "(v * v) / (2 * BRAKE);\n  return !bends",
       "zamiana": "(3 * v * v) / (2 * BRAKE);\n  return !bends",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ALONG 0.35",
+      "plik": "packages/sim/src/world/police-one-way.ts",
+      "tekst": "const ALONG = 0.7;",
+      "zamiana": "const ALONG = 0.35;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ALONG 0.9",
+      "plik": "packages/sim/src/world/police-one-way.ts",
+      "tekst": "const ALONG = 0.7;",
+      "zamiana": "const ALONG = 0.9;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ALONG 2.1",
+      "plik": "packages/sim/src/world/police-one-way.ts",
+      "tekst": "const ALONG = 0.7;",
+      "zamiana": "const ALONG = 2.1;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BESIDE 3.5",
+      "plik": "packages/sim/src/world/police-one-way.ts",
+      "tekst": "const BESIDE = 7;",
+      "zamiana": "const BESIDE = 3.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BESIDE 5",
+      "plik": "packages/sim/src/world/police-one-way.ts",
+      "tekst": "const BESIDE = 7;",
+      "zamiana": "const BESIDE = 5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BESIDE 10",
+      "plik": "packages/sim/src/world/police-one-way.ts",
+      "tekst": "const BESIDE = 7;",
+      "zamiana": "const BESIDE = 10;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BESIDE 21",
+      "plik": "packages/sim/src/world/police-one-way.ts",
+      "tekst": "const BESIDE = 7;",
+      "zamiana": "const BESIDE = 21;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ulica dwukierunkowa jak jednokierunkowa",
+      "plik": "packages/sim/src/world/police-one-way.ts",
+      "tekst": "!street.oneway || along < 0",
+      "zamiana": "along < 0",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "jezdnia w przeciwną stronę się nie liczy",
+      "plik": "packages/sim/src/world/police-one-way.ts",
+      "tekst": "!street.oneway || along < 0",
+      "zamiana": "!street.oneway",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez ulicy obok też wolno",
+      "plik": "packages/sim/src/world/police-one-way.ts",
+      "tekst": "  return some;",
+      "zamiana": "  return true;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "objazd wszędzie, nie z mapy",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "aside <= ROUND_MAX && oneWayBeside(",
+      "zamiana": "aside <= ROUND_MAX || oneWayBeside(",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "z mapy tylko do minięcia, bez powrotu",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "s + l + half.z + BACK_ROOM)",
+      "zamiana": "s + l + half.z)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "z mapy tylko od przeszkody, bez wyjazdu",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "oneWayBeside(path, s - l - room - STOP_GAP - 2 * half.z,",
+      "zamiana": "oneWayBeside(path, s,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dalej w bok niż ROUND_MAX też do objechania",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "aside <= ROUND_MAX && oneWayBeside(",
+      "zamiana": "oneWayBeside(",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez miejsca na skręt przed przeszkodą",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "? { ...o, room } :",
+      "zamiana": "? o :",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "za przeszkodą nie do objechania też z miejscem na skręt",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": ": { ...o, pass: false };",
+      "zamiana": ": { ...o, room, pass: false };",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "lewy pas wolny tylko do minięcia",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "const back = end + wayBack(c) + half.z + STOP_GAP;",
+      "zamiana": "const back = end;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "powrót na pas liczony x0,5",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "const back = end + wayBack(c)",
+      "zamiana": "const back = end + 0.5 * wayBack(c)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "powrót na pas liczony x3",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "const back = end + wayBack(c)",
+      "zamiana": "const back = end + 3 * wayBack(c)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "stojący na lewym pasie za przeszkodą się nie liczy",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "if (standing(o) && s - along <= end) continue;",
+      "zamiana": "if (standing(o)) continue;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wraca na pas, choć stoi",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "(past && Math.abs(forwardSpeed(car)) < STANDS ? 0 : 1)",
+      "zamiana": "1",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "STANDS x0,5",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "const STANDS = 0.5;",
+      "zamiana": "const STANDS = 0.25;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "STANDS x3",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "const STANDS = 0.5;",
+      "zamiana": "const STANDS = 1.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "odstęp tylko od swojej drogi, nie od auta",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "  if (!backFromCar(st, car, path, along, obstacles)) return gap;\n",
+      "zamiana": "  if (st) return gap;\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "po minięciu od razu rusza",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "return passing || tight || past ? PASS_SPEED",
+      "zamiana": "return passing || tight ? PASS_SPEED",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "STRAIGHT x0,5",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "const STRAIGHT = 0.1;",
+      "zamiana": "const STRAIGHT = 0.05;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "STRAIGHT x3",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "const STRAIGHT = 0.1;",
+      "zamiana": "const STRAIGHT = 0.3;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wolno aż 30 m za przeszkodą",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": ": wayBack(ROUND_MAX) + LOOK_ON;",
+      "zamiana": ": BACK_ROOM;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "prostuje się tylko do powrotu drogi",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "if (st.aside >= 0 && side >= 0 && turned <= STRAIGHT) return false;",
+      "zamiana": "if (st.aside >= 0) return false;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PASS_LOOK x0,5",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const PASS_LOOK = 3;",
+      "zamiana": "const PASS_LOOK = 1.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PASS_LOOK x3",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const PASS_LOOK = 3;",
+      "zamiana": "const PASS_LOOK = 9;",
       "oczekiwanie": "pada"
     }
   ]
