@@ -11,8 +11,9 @@ W pomiarach użytkownika (26.12, `?koszt=karta`, to samo ustawienie włączone t
 Tej wersji na telefonie jeszcze nie zmierzono.
 
 ## Co się zmienia
-- **`GpuPacer`:** trzy klatki w locie, gdy ostatnia gotowa klatka skończyła się najwyżej 300 ms po narysowaniu. Dwie w pozostałych przypadkach: zanim pierwsza jest gotowa, na wolnej karcie, po utracie kontekstu i po powrocie z tła.
+- **`GpuPacer`:** trzy klatki w locie, gdy 60 ostatnich klatek było gotowych najwyżej 300 ms po narysowaniu (1-2 s gry). Dwie w pozostałych przypadkach: na starcie, na wolnej karcie, po utracie kontekstu i po powrocie z tła.
   - Mierzony czas zamiast nazwy karty, bo obejmuje też słaby telefon, a wolna karta nie wyjdzie na szybką: sygnał gotowej klatki może się tylko spóźnić.
+  - Dlaczego 60 klatek: pierwsza wersja dawała trzecie miejsce po jednej szybkiej klatce i ekran tytułowy na SwiftShader startował 59-73 s zamiast 57 (lekkie klatki sprzed wczytania miasta).
 - **Ekran ładowania:** klatki rozgrzewki dalej najwyżej dwie naprzód, na każdej karcie (`canWarmUp`).
 - **`?koszt=karta`:** okno „2 klatki w locie” w miejscu „3 klatki w locie”, liczba okien i czas biegu bez zmian. „Równe 30 kl./s” idzie teraz z trzema klatkami.
   - Żadne okno nie luzuje już ogranicznika, więc wynik nie twierdzi, że ogranicznik nie blokuje klatki, gdy ten wstrzymywał rysunek. Mówi wtedy, że pomiar tego nie sprawdza.
@@ -20,22 +21,22 @@ Tej wersji na telefonie jeszcze nie zmierzono.
 - **Nagłówek wyniku** podaje przeglądarkę, np. `Chrome 143` albo `Chrome 143 WebView`. Bez modelu telefonu, systemu i pełnej wersji. Nic nie jest wysyłane.
 
 ## Czego nie wprowadzono: pytanie karty na początku odświeżenia
-Oszczędza procesor w pustych odświeżeniach, ale nie skraca klatki. Pytanie pada przed przygotowaniem klatki, więc sygnał, który przyszedłby w jego trakcie, czeka do następnego odświeżenia. Na atrapie ulicy z trzema klatkami: 31,8 ms wobec 31,7. Puste odświeżenia i tak prawie znikają (3,1 → 0,1 ms procesora na klatkę).
+Oszczędza procesor w pustych odświeżeniach, ale nie skraca klatki. Pytanie pada przed przygotowaniem klatki, więc sygnał, który przyszedłby w jego trakcie, czeka do następnego odświeżenia. Na atrapie ulicy z trzema klatkami: 31,7 ms wobec 31,7, na atrapie Rynku 25,0 wobec 24,7. Puste odświeżenia i tak prawie znikają (3,0 → 0,1 ms procesora na klatkę).
 
 ## Dowód
 Atrapa telefonu dobrana do pomiarów z 26.12 (średnia z sześciu ziaren):
 
 | | Klatka, 2 → 3 | p95 | Od ruchu gałki do obrazu |
 |---|---|---|---|
-| ulica | 37,3 → 31,7 ms | 51,7 → 39,6 | 69,8 → 66,7 ms |
-| Rynek | 29,1 → 24,6 ms | 38,5 → 35,4 | 55,4 → 54,4 ms |
-| karta 45 ms, sama trzyma klatkę | 44,9 → 45,0 ms | 50,7 → 50,8 | 121 → 166 ms |
+| ulica | 37,2 → 31,7 ms | 51,6 → 39,5 | 69,6 → 66,7 ms |
+| Rynek | 29,0 → 24,7 ms | 38,3 → 35,3 | 55,4 → 54,2 ms |
+| karta 45 ms, sama trzyma klatkę | 45,1 → 45,2 ms | 50,8 → 51,2 | 122 → 167 ms |
 
 - **Koszt:** gdy klatkę trzyma sama karta, trzecia klatka nic nie skraca, a obraz spóźnia się o jeszcze jedną klatkę karty.
 - **Kolejka:** karta 45 i 90 ms najwyżej trzy klatki, 500 ms najwyżej dwie (`frames-in-flight.test.ts`).
 - **Symulacja:** ok. 60 kroków na sekundę przy dwóch i trzech klatkach.
 - **Czyszczenie kolejki:** testy utraty kontekstu, długiej przerwy bez odświeżeń (tło, wczytanie zapisu) i rozgrzewki (`gpu-pacer.test.ts`).
-- **Mutacje:** `docs/mutacje/adr0079-c1.json`, 12 z 12 zgodnie z oczekiwaniem, próg 300 ms i obie liczby klatek z obu stron.
+- **Mutacje:** `docs/mutacje/adr0079-c1.json`, 12 z 12 zgodnie z oczekiwaniem, progi 300 ms i 60 klatek z obu stron.
 @E2E@
 
 ## Czego nie sprawdzono

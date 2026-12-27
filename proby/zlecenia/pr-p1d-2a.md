@@ -69,4 +69,6 @@ Pary z maszyn GitHuba, 640 × 360, bez karty graficznej, `?look=full` przed (mai
 - **Zabytki:** test piksela ze znakiem zabytku, mrokiem i neonami; kadry Bramy Krakowskiej z trzech stron, także z farbą.
 - **Po domknięciu** obraz `?look=full` jest ten sam co przyjęty: sześć kadrów, różnice powyżej 8 z 255 tylko na rzeczach w ruchu; po poprawce zabytków powtórzone na trzech (klinika, deptak, dachy). Zmieniają się tylko mury zabytków.
 
+Pierwszy bieg CI padł na skanie glitchy: `neon-look.ts` wciągał przez `film-curve.ts` Babylona do skanu, który działa w zwykłym Node. `film-curve.ts` liczy teraz kolory sam (20 000 losowych par daje te same wartości), a `tools/code-health/test/scan-loads.test.ts` ładuje moduły skanu w każdej bramce.
+
 Przy testach znalazł się jeden błąd, poprawiony tutaj: szyld albo lampa pod ulicą świeciły na ściany nad nią, gdy teren doczytał się po nich. Żaden z 30 szyldów i lamp gry na mapie Lublina nie leży dziś pod ulicą, więc obrazu to nie zmienia. Podziemi (W-3, Trasa Podziemna) nie sprawdzałem.
