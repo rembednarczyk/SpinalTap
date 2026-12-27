@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { giveWayToSirens } from "../src/systems/traffic-siren";
 import type { SimContext } from "../src/world/context";
 import { lanePath } from "../src/world/police-lanes";
