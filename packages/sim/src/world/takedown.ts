@@ -10,7 +10,7 @@ export const incapacitated = (ctx: SimContext, e: Entity): boolean =>
   !!e.unconscious || !!e.struck || e.rising !== undefined || ctx.session.takedown?.target === e.id;
 
 /** The player does not act for herself: a conversation or the shop, death, or a takedown under way. */
-export const playerHeld = (ctx: SimContext): boolean => ctx.session.dialogueActive || ctx.session.gameOver || ctx.session.takedown !== null;
+export const playerHeld = (ctx: Pick<SimContext, "session">): boolean => ctx.session.dialogueActive || ctx.session.gameOver || ctx.session.takedown !== null;
 
 /**
  * The step's input with the attack button eaten while it is still held from a takedown's end
