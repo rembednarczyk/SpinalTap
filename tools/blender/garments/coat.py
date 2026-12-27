@@ -22,9 +22,9 @@ PIPED = .0035  # metres the inner side of the edge stands out before the outer o
 CREASES = (.17, .12, .10), (.34, .04, .16), (.60, -.03, .22), (.79, -.08, .34)  # a flap's folds: the place of each at the hem, how far its upper end leans to the hip, and where below the belt it begins
 FOLD = .019, .10, .011  # metres the cloth stands out between two creases at the hem (none goes into the trousers), the share of the flap over which it does so beside its two edges, and metres from a crease to the columns beside it
 DEEP = .8  # how dark a crease is at its bottom: the toon light has two tones, and a fold 2 cm deep turned from neither
-FAN = (0, .12, .2, .3, .39, .42, .55, .68, .8, 1), (23, 27, 48, 65, 72, 108, 130, 150, 155, 155), .9  # places round a flap from its front edge, the degrees by which the cloth looks away from the front there, and the share
+FAN = (0, .12, .2, .29, .37, .40, .53, .68, .8, 1), (23, 27, 48, 65, 71, 110, 128, 140, 143, 145), .9  # places round a flap from its front edge, the degrees by which the cloth looks away from the front there, and the share
 # of that turn in its normals: on the flat side of a coat they all came to look past the eye at once, and the rim of light, two fingers wide on a leg, filled it from the hip to the hem
-INNER = (0, .2, .35, .5, 1), (150, 120, 70, 55, 25)  # the same of the lining, away from the front to the other side: one sees it through the open front or on a flap that is thrown up
+INNER = (0, .1, .25, .5, 1), (130, 105, 65, 45, 25)  # the same of the lining, away from the front to the other side: one sees it through the open front or on a flap that is thrown up
 CUFF = {'szerokosc_mm': 28, 'grubosc_mm': 2, 'podwiniecie_mm': 25}, 14, (.10, .02)  # the sleeve's band, its sides, and metres from its end over which the sleeve grows round
 IN = .22, .6  # how fast the back comes in to the waist, metres a metre, and how much less it spans the hollow there than the front does
 LINED = .003, .10, .30  # metres the lining lies under the wool, how far it reaches from the front edges over the belt, and how much darker it is

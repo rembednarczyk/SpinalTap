@@ -16,6 +16,9 @@ const DEEPER = [0.6, 1.7] as const;
 /** The middle chain's own share of the cloth it hangs, and that of each beside it (`rounded_over` in `chains.py`). */
 const MIDDLE = 0.75;
 
+/** How far a picture's joint turns back round its chain to the way it looked on the hips, a share of the sine between the two (rad). */
+const FACES = 0.6;
+
 /** A place of the sheet: the shares of the points that carry it. */
 export interface Spot {
   /** Numbers of the points' first coordinates, those that hang, and their shares. */
@@ -152,6 +155,24 @@ export class SheetSkin {
     return axes[n * 9]! * x + axes[n * 9 + 1]! * y + axes[n * 9 + 2]! * z;
   }
 
+  /**
+   * The frame of joint `n` as the picture has it: turned back round its chain some of the way to where its cloth looked on the hips, whose turn is at `o` in `bones`. The chains share the cloth
+   * between them evenly, so it stays where it lay and only its light turns: of a flap down the side of a seated man's thigh the light at the outline filled all one sees of it from the front.
+   */
+  faced(n: number, bones: ArrayLike<number>, o: number): Float64Array {
+    const { axes, frames: f } = this;
+    const i = n * FRAME;
+    let sine = 0;
+    for (let k = 0; k < 3; k++) sine += (bones[o + k]! * axes[n * 9 + 6]! + bones[o + 3 + k]! * axes[n * 9 + 7]! + bones[o + 6 + k]! * axes[n * 9 + 8]!) * f[i + k]!;
+    const [cos, sin] = [Math.cos(FACES * sine), Math.sin(FACES * sine)];
+    for (let k = 0; k < 3; k++) {
+      FACED[k] = f[i + k]! * cos - f[i + 6 + k]! * sin;
+      FACED[3 + k] = f[i + 3 + k]!;
+      FACED[6 + k] = f[i + 6 + k]! * cos + f[i + k]! * sin;
+    }
+    return FACED;
+  }
+
   /** Lays the frames and the spots as the chains' `points` lie. */
   lay(points: Float64Array): void {
     this.eachJoint((c, r) => this.frameAt(points, c, r));
@@ -236,6 +257,7 @@ export class SheetSkin {
 export const length = (x: number, y: number, z: number): number => Math.sqrt(x * x + y * y + z * z);
 
 const WAYS = new Float64Array(9);
+const FACED = new Float64Array(9);
 const TURN = new Float64Array(9);
 const X = new Float64Array(3);
 const Y = new Float64Array(3);

@@ -118,6 +118,8 @@ export class SheetChains {
   private readonly skeleton: Skeleton;
   private readonly net: SheetNet;
   private readonly joints: readonly (readonly TransformNode[])[];
+  /** Where the turn of a loose sheet's hips is among the numbers of the bones; -1 when it holds itself. */
+  private readonly hips: number;
   private readonly copies: readonly { readonly node: TransformNode; readonly bone: number }[];
   /** The still sheet's place of every point of the chains. */
   private readonly hold: readonly (readonly Part[])[];
@@ -144,6 +146,7 @@ export class SheetChains {
   ) {
     this.skeleton = new Skeleton(root);
     const bone = (name: string): number => this.skeleton.add(named.get(name)!);
+    this.hips = spec.loose ? bone(spec.legs[0]!.over) * 12 : -1;
     this.copies = spec.copies.map(([node, of]) => ({ node: named.get(node)!, bone: bone(of) }));
     this.hold = spec.hold.flat().map((parts) => parts.map((p) => ({ bone: bone(p.bone), share: p.share, at: p.at })));
     const legs = spec.legs.map((l) => [bone(l.bone), bone(l.over)] as const);
@@ -284,7 +287,8 @@ export class SheetChains {
       chain.forEach((node, r) => {
         const i = c * rows + r + HELD - 1;
         const o = i * FRAME;
-        this.put(node, skin.frames, o, points, i * 3, 2 * smooth);
+        if (this.hips < 0) this.put(node, skin.frames, o, points, i * 3, 2 * smooth);
+        else this.put(node, skin.faced(i, bones, this.hips), 0, points, i * 3, 2 * smooth);
         node.scaling.set(node.scaling.x * skin.frames[o + 9]!, node.scaling.y * skin.frames[o + 10]!, node.scaling.z * skin.frames[o + 11]!);
       }),
     );
