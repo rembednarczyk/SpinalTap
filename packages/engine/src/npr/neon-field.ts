@@ -50,7 +50,7 @@ export const NEON_FIELD = {
    * How much of what it gives the walls a neon, a sign of the game's own (it is five times as strong), a venue's cyan front, any other front and a street lamp give the street and the mist: there the signs
    * tell, as in the vision. On the street so much of an amber lamp's and front's light goes over to `white` (`pale`), and `amber` of it is left.
    */
-  share: { neon: { street: 4.5, air: 1.8 }, own: { street: 1.9, air: 1.4 }, venue: { street: 1.3, air: 1.4 }, shop: { street: 0.45, air: 1 }, lamp: { street: 0.7, air: 0.6 } },
+  share: { neon: { street: 3.5, air: 1.8 }, own: { street: 1.3, air: 1.4 }, venue: { street: 1.3, air: 1.4 }, shop: { street: 0.35, air: 1 }, lamp: { street: 0.55, air: 0.6 } },
   pale: 0.75,
   amber: 0.6,
   white: [0.62, 0.54, 0.86],
@@ -372,7 +372,8 @@ export class NeonField {
     const f = this.through(s, dx, s.y - job.street[o]!, dz, flat, this.way) * F.share[s.by ?? "neon"].street * (amber ? F.amber : 1);
     if (f <= 0) return;
     const pale = amber ? F.pale : 0;
-    for (const c of [0, 1, 2] as const) this.sumStreet[4 * o + c]! += (s.color[c] + (F.white[c] - s.color[c]) * pale) * f;
+    // By the square of its strength: the strongest light there gives the hue, or three signs side by side would be one grey.
+    for (const c of [0, 1, 2] as const) this.sumStreet[4 * o + c]! += (s.color[c] + (F.white[c] - s.color[c]) * pale) * f * f;
     this.sumStreet[4 * o + 3]! += f;
   }
 
@@ -388,7 +389,12 @@ export class NeonField {
         for (let c = 0; c < 4; c++) data[(row + i) * 4 + c] = Math.round(255 * Math.sqrt(Math.min(1, sum[from + c]! / F.most)));
       }
     }
-    for (let k = 0; k < side; k++) for (let i = 0; i < 4 * side; i++) this.street[4 * ((cz + k) * cells + cx) + i] = Math.round(255 * Math.sqrt(Math.min(1, this.sumStreet[4 * k * side + i]! / F.most)));
+    const lit = this.sumStreet;
+    for (let k = 0; k < side; k++) for (let i = 0; i < side; i++) {
+      const [from, to] = [4 * (k * side + i), 4 * ((cz + k) * cells + cx + i)];
+      const most = lit[from + 3]! / Math.max(lit[from]!, lit[from + 1]!, lit[from + 2]!, 1e-9);
+      for (let c = 0; c < 4; c++) this.street[to + c] = Math.round(255 * Math.sqrt(Math.min(1, (lit[from + c]! * (c < 3 ? most : 1)) / F.most)));
+    }
     this.thin(job, cx, cz);
     Object.assign(job.slot, { bx: job.bx, bz: job.bz, floor: job.floor, dirty: false });
     this.put(cx, cz);
