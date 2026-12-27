@@ -235,6 +235,21 @@ describe("the one who plays a street scene is there when she comes back (G-2144)
   });
 });
 
+describe("two scenes side by side (G-2144)", () => {
+  it("each has its own one there, one and no more, as she stays between them", () => {
+    const [debt, idol] = ["targ_debt", "targ_idol"].map((id) => ENCOUNTERS.find((e) => e.id === id)!) as [EncounterDef, EncounterDef];
+    const sim = street(19);
+    for (const g of [...sim.world.with("ai")]) sim.world.remove(g);
+    const started = collect(sim, "EncounterStarted");
+    teleportPlayer(sim, ground((debt.at.x + idol.at.x) / 2, (debt.at.z + idol.at.z) / 2));
+    for (let i = 0; i < 3; i++) {
+      run(sim, 2);
+      expect([debt, idol].map((def) => atPoint(sim, def).length)).toEqual([1, 1]);
+    }
+    expect(started).toEqual([]);
+  });
+});
+
 describe("one killed before the scene stays dead (G-2145)", () => {
   const reload = (sim: Simulation): Simulation => {
     sim.calmForSave();

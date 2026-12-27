@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { ACT_THREE_ENDING_FLAG, ACT_THREE_EPILOGUE, ACT_THREE_OPENING, ACT_TWO_OPENING, type DomainEvents, type DomainState, EMPTY_INPUT, QUEST_MIRROR, QUEST_SOURCE, pendingScene, recallDialogueId, seenFlag } from "@seki/core";
 import { METRO_STATIONS, SIM_HZ } from "@seki/sim";
+import { gangerAt } from "../../sim/test/corpse-scenes";
 import { carAt, streetSim } from "../../sim/test/helpers";
 import { RECALL_CALM_TICKS } from "../src/game-session";
 import { CITY_BUILD_MS, buildCity, finishDialogue, frame, setup, steps, teleport } from "./story-helpers";
@@ -145,6 +146,25 @@ describe.each(ALONE)("%s waits for her to stand on her feet, as a street scene d
     }
     expect(inAir).toBeGreaterThan(5);
     steps(session, 1);
+    expect(open()).toBe(true);
+  });
+
+  it("nor with a body on her shoulder: it plays as she puts it down", () => {
+    const { session, at, open } = inStreet();
+    const { sim } = session;
+    const body = gangerAt(sim, 990_002, { x: at.x + 0.8, y: at.y, z: at.z }, 0);
+    steps(session, 2);
+    sim.enqueue({ type: "carry-body" });
+    steps(session, 2);
+    expect(sim.session.carrying).toBe(body.id);
+    due(session);
+    for (let i = 0; i < 30; i++) {
+      session.step(EMPTY_INPUT);
+      expect(open()).toBe(false);
+    }
+    sim.enqueue({ type: "drop-body" });
+    steps(session, 2);
+    expect(sim.session.carrying).toBeNull();
     expect(open()).toBe(true);
   });
 
