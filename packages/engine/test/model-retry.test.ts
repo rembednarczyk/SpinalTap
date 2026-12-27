@@ -1,0 +1,212 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Scene } from "../src/babylon";
+import { ToonMaterials } from "../src/npr/toon-material";
+import { CharacterModels } from "../src/renderer/character-models";
+import { type CharacterRig, buildGanger } from "../src/renderer/characters";
+import { Loadouts } from "../src/renderer/loadout";
+import type { ModelChoice } from "../src/renderer/model-cast";
+import { type CharacterModelManifest, ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
+import { backgroundVariantOf, variantOf } from "../src/renderer/model-variant";
+import { WeaponMounts } from "../src/renderer/weapon-mount";
+import { disposeModelScenes, modelScene, readModelFile, skipSkinnedBounds } from "./game-models";
+
+/**
+ * A model file that failed to download (G-1940): it is asked for again until it comes, a character
+ * that borrows cloth never wears another file's for want of its donor, and nothing a failed or late
+ * try has made is left standing in the scene. The lightest file goes under every name, so each load
+ * is short and every file lends to every other.
+ */
+
+/** A look of the background that takes another file's trousers, and one that wears its own file's alone. */
+const lookThat = (borrows: boolean): number => {
+  for (let look = 0; ; look++) {
+    const v = variantOf(backgroundVariantOf(look), undefined, false);
+    if (borrows ? v.bottomFrom !== null : v.topFrom === null && v.bottomFrom === null) return look;
+  }
+};
+const BORROWER: ModelChoice = { fallback: "ganger", pool: "ganger", look: lookThat(true) };
+const PLAIN: ModelChoice = { fallback: "ganger", pool: "ganger", look: lookThat(false) };
+/** Always the last donor's trousers (`second.vrm`, by name): with it missing, the first one's would do for a shorter list. */
+const TETSU: ModelChoice = { fallback: "ganger", cast: "tetsu" };
+
+const MANIFEST: CharacterModelManifest = {
+  civilian: { url: "donor.vrm" },
+  fixer: { url: "second.vrm" },
+  cast: { tetsu: { url: "own.vrm", variant: 150, dress: { topFrom: null, bottomFrom: 0.99 } } },
+  pools: { ganger: [{ url: "own.vrm" }] },
+};
+
+const tick = () => new Promise((ok) => setTimeout(ok, 0));
+
+/** Serves the file under any name; `fails` says how many more asks of a name fail, `hold` keeps answers back until `release`. */
+const serve = (fails: Record<string, number> = {}, hold: readonly string[] = []) => {
+  const asked: string[] = [];
+  const held = new Map<string, () => void>();
+  const bytes = readModelFile("ganger.vrm");
+  vi.stubGlobal("fetch", (url: string) => {
+    asked.push(url);
+    const left = fails[url] ?? 0;
+    if (left > 0) {
+      fails[url] = left - 1;
+      return Promise.reject(new Error(`${url}: offline`));
+    }
+    const answer = { ok: true, arrayBuffer: () => Promise.resolve(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)) };
+    return hold.includes(url) ? new Promise((ok) => held.set(url, () => ok(answer))) : Promise.resolve(answer);
+  });
+  return { fails, times: (url: string) => asked.filter((u) => u === url).length, release: (url: string) => held.get(url)?.() };
+};
+
+const stage = (manifest: CharacterModelManifest = MANIFEST) => {
+  const scene: Scene = modelScene();
+  const materials = new ToonMaterials(scene);
+  const library = new ModelLibrary(scene, materials);
+  const loadouts = new Loadouts(scene, materials, new WeaponMounts(library), () => undefined);
+  const models = new CharacterModels({ library, loadouts, addCaster: () => undefined, scene, materials });
+  models.setManifest(manifest);
+  let made = 0;
+  const spawn = (choice: ModelChoice): CharacterRig => {
+    const name = `c${made++}`;
+    const rig = buildGanger(scene, materials, name);
+    models.dress(rig, choice, name);
+    return rig;
+  };
+  const leave = (rig: CharacterRig) => {
+    models.release(rig);
+    rig.root.dispose(false, false);
+  };
+  const settled = async () => {
+    for (let i = 0; i < 4; i++) await tick();
+    for (let i = 0; i < 4000 && models.loadingCount > 0; i++) await tick();
+    expect(models.loadingCount).toBe(0);
+  };
+  /** Seconds of frames, everything that can come in a second come. */
+  const seconds = async (n: number) => {
+    for (let s = 0; s < n; s++) {
+      models.update(1, s);
+      await settled();
+    }
+  };
+  /** Models drawn on nobody, at the scene's origin. */
+  const lost = () => scene.rootNodes.filter((n) => /-m-/.test(n.name) && n.isEnabled(false)).length;
+  /** Every model made, worn, pooled or lost. */
+  const standing = () => scene.meshes.filter((m) => /-m-__root__$/.test(m.name)).length;
+  /** The file a dressed character's trousers come from. */
+  const legsOf = async (rig: CharacterRig): Promise<string | undefined> => {
+    const mesh = models.of(rig)!.model.meshes.find((m) => m.getTotalVertices() > 0 && toonSourceOf(m)?.source.part === "legs")!;
+    const drawn = (mesh.material as unknown as { getActiveTextures(): unknown[] }).getActiveTextures();
+    for (const url of library.loadedFiles()) if ((await library.texturesOf({ url })).some((t) => drawn.includes(t))) return url;
+    return undefined;
+  };
+  return { scene, library, models, spawn, leave, settled, seconds, lost, standing, legsOf };
+};
+
+beforeEach(() => {
+  skipSkinnedBounds();
+  vi.spyOn(console, "warn").mockImplementation(() => undefined);
+});
+
+afterEach(() => {
+  disposeModelScenes();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe("a character's model after a failed download (G-1940)", () => {
+  it.each([
+    ["own.vrm", 1],
+    ["own.vrm", 3],
+    ["second.vrm", 1],
+    ["second.vrm", 3],
+  ])("%s failed %i times: the borrower stands as its rig, then wears the same trousers as ever, and leaves nothing behind", async (url, times) => {
+    const net = serve({ [url]: times });
+    const s = stage();
+    const rig = s.spawn(TETSU);
+    await s.settled();
+    // Not a shorter list of donors: another's trousers now would be another look (ADR-0076 §3, G-560).
+    expect(s.models.dressedCount).toBe(0);
+    expect(rig.meshes.some((m) => m.isEnabled(false))).toBe(true);
+    // 5, 10 and 20 s apart.
+    await s.seconds(times === 1 ? 5 : 35);
+    expect(s.models.dressedCount).toBe(1);
+    expect(await s.legsOf(rig)).toBe("second.vrm");
+    expect(net.times(url)).toBe(times + 1);
+    for (const other of ["own.vrm", "donor.vrm", "second.vrm"]) if (other !== url) expect(net.times(other), other).toBe(1);
+    expect(s.lost()).toBe(0);
+    // One model made, the one it wears.
+    expect(s.standing()).toBe(1);
+  });
+
+  it("a donor that never comes: borrowers stay rigs, the others are dressed, and neither models nor requests pile up", async () => {
+    const net = serve({ "second.vrm": Number.POSITIVE_INFINITY });
+    const s = stage();
+    const rigs = [s.spawn(BORROWER)];
+    const plain = s.spawn(PLAIN);
+    await s.settled();
+    expect(s.models.of(plain)).toBeDefined();
+    // More borrowers walk in while the donor is missing, each at its own moment.
+    for (let i = 0; i < 3; i++) {
+      await s.seconds(3);
+      rigs.push(s.spawn(BORROWER));
+      await s.settled();
+    }
+    await s.seconds(66);
+    const [before, models] = [net.times("second.vrm"), s.standing()];
+    // Asked at 0, 5, 15, 35 and 75 s, whoever waits for it: no more often than one character's own file.
+    expect(before).toBe(5);
+    await s.seconds(120);
+    expect(net.times("second.vrm")).toBe(before + 2);
+    expect(s.standing()).toBe(models);
+    expect(s.lost()).toBe(0);
+    for (const rig of rigs) expect(s.models.of(rig)).toBeUndefined();
+    // Only the one that is dressed counts in the file's budget of looks.
+    expect(s.models.variantsOf("own.vrm")).toBe(1);
+    // The network is back: the next ask dresses them all.
+    net.fails["second.vrm"] = 0;
+    await s.seconds(60);
+    expect(rigs.every((rig) => s.models.of(rig))).toBe(true);
+    expect(s.lost()).toBe(0);
+  });
+
+  it("a character gone while it waits gets no model, asks for nothing more and gives its look back", async () => {
+    const net = serve({ "second.vrm": 1 });
+    const s = stage();
+    const rig = s.spawn(BORROWER);
+    await s.settled();
+    s.leave(rig);
+    expect(s.models.variantsOf("own.vrm")).toBe(0);
+    const asked = net.times("second.vrm");
+    await s.seconds(30);
+    expect(net.times("second.vrm")).toBe(asked);
+    expect([s.models.dressedCount, s.models.loadingCount, s.lost()]).toEqual([0, 0, 0]);
+    // What its try has made serves the next one with the file.
+    const next = s.spawn(BORROWER);
+    await s.settled();
+    expect(s.models.of(next)).toBeDefined();
+    expect(s.standing()).toBe(1);
+  });
+
+  it("its own file coming after a donor failed is not left standing in the scene", async () => {
+    const net = serve({ "second.vrm": 1 }, ["own.vrm"]);
+    const s = stage();
+    const rig = s.spawn(TETSU);
+    await s.settled();
+    net.release("own.vrm");
+    for (let i = 0; i < 400 && !s.library.isLoaded("own.vrm"); i++) await tick();
+    await s.settled();
+    expect(s.lost()).toBe(0);
+    await s.seconds(5);
+    expect(s.models.of(rig)).toBeDefined();
+    expect(s.standing()).toBe(1);
+  });
+
+  it("a file come for someone else ends the wait at once", async () => {
+    serve({ "own.vrm": 1 });
+    const s = stage();
+    const rig = s.spawn(TETSU);
+    await s.settled();
+    // The loading screen of a new start asks for its files whatever has failed before.
+    await Promise.all(s.models.preload([TETSU]));
+    await s.settled();
+    expect(s.models.of(rig)).toBeDefined();
+  });
+});
