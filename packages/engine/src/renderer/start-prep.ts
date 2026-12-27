@@ -21,7 +21,7 @@ export interface StartPrepDeps {
    * ones and the model files' own too (`scenePassesReady`); asked once a warm-up frame. True without it.
    */
   readonly passesReady?: () => boolean;
-  /** The GPU has caught up enough for another frame (`GpuPacer.canDraw`, G-029). */
+  /** The GPU has caught up enough for another frame (`GpuPacer.canWarmUp`, G-029). */
   readonly canDraw: () => boolean;
   /** Draws one frame under the loading screen and marks it for the pacer. */
   readonly draw: () => void;
@@ -194,7 +194,7 @@ export const sceneStartPrep = ({ stage, modelFiles, cityKit, cityWaiting, passes
     ...(content ? { content } : {}),
     sceneReady: () => scene.whenReadyAsync(true),
     isReady: () => scene.isReady(true),
-    canDraw: () => pacer.canDraw,
+    canDraw: () => pacer.canWarmUp,
     draw: () => {
       scene.render();
       pacer.drawn();

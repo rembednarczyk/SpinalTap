@@ -105,6 +105,7 @@ export class ToonMaterials {
       const paint = this.cityLook.paint && city ? [[PAINT_SAMPLER, (this.patterns ??= paintTexture(this.scene))] as const] : [];
       const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? [...this.detail.binding, ...paint] : null, look: this.cityLook });
       if (city) this.detailed.add(m);
+      if (p.city === "facade") this.neon.apply(m);
       return m;
     });
   }
