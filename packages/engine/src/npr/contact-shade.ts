@@ -163,7 +163,8 @@ bool anyShare() { return true; }
 
 void main(void) {
   float d = texture2D(depthSampler, vUV).r;
-  if (d <= 0.0 || !anyShare()) { gl_FragColor = vec4(0.0); return; }
+  if (d <= 0.0) { gl_FragColor = vec4(0.0); return; }
+  if (!anyShare()) { gl_FragColor = vec4(0.0); return; }
   float sum = 0.0;
   float wsum = 0.0;
   for (int y = 0; y < 4; y++) {
