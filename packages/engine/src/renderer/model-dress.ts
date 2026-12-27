@@ -1,6 +1,7 @@
 import { type AbstractMesh, Color3, Matrix, type Mesh, type Scene, type Texture, type TransformNode, Vector3 } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { ActivityId } from "@seki/core";
+import { restPack } from "./back-pack";
 import type { CharacterRig } from "./character-rig";
 import { buildAccessories, buildCane, buildSkirt, isHat, SCARF } from "./model-accessories";
 import { HairUnderHats } from "./hair-under";
@@ -140,9 +141,12 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
   const hair = new HairUnderHats(ctx.scene);
   let hat: VariantHat | null = null;
   const hats = v.accessories.filter(isHat);
+  const packs = v.accessories.filter((a) => a.id === "bag");
+  let pack: Mesh | null = null;
   for (const [bone, part, items] of [
     ["head", name, v.accessories.filter((a) => !isHat(a))],
-    ["chest", name, v.accessories],
+    ["chest", name, v.accessories.filter((a) => a.id !== "bag")],
+    ["chest", `${name}-pack`, packs],
     ["head", `${name}-hat`, hats],
   ] as const satisfies readonly (readonly [AnchorBone, string, readonly Worn[]])[]) {
     const mesh = buildAccessories(ctx.scene, part, items, bone);
@@ -156,8 +160,10 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
     mesh.parent = anchor;
     mesh.position.setAll(0);
     mesh.scaling.setAll(fit);
-    mesh.material = ctx.materials.get("charVertexColor");
+    // A pack's flat sides turn edge-on whole: with the characters' light on edges its back flashed white in a run (G-2110).
+    mesh.material = ctx.materials.get(items === packs ? "charStiff" : "charVertexColor");
     worn.push(mesh);
+    if (items === packs) pack = mesh;
     if (items === hats) {
       const scarf = hats.some((a) => a.id === "headscarf") ? fitHat(anchor, SCARF, meshes, fit) : null;
       if (scarf) mesh.scaling.setAll(scarf.size);
@@ -196,9 +202,10 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
     cane?.mesh.setEnabled(caneShows(rig));
     if (cane?.mesh.isEnabled(false)) cane.place();
     skirt?.setEnabled(skirtShows(rig));
+    if (pack) restPack(rig, pack, fit);
   };
   follow();
-  const observer = cane || skirt ? ctx.scene.onBeforeRenderObservable.add(follow) : null;
+  const observer = cane || skirt || pack ? ctx.scene.onBeforeRenderObservable.add(follow) : null;
   // The figure last: the accessories' anchors are sized by the model's scale before it widens.
   // An armed character stays upright: its two-handed hold is solved from the shoulders and arm
   // lengths the retarget measured at rest (G-282), which a bent back or a new width would move.
