@@ -6171,13 +6171,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2127 Jednorazowa scena uliczna może otworzyć się pod ostrzałem i przepaść
 - Ważność: S4 · Zasięg: sim, sceny uliczne
 - Opis: Z kodu, przy kontroli #2119: runEncounters nie sprawdza trwającej walki ani jazdy autem, a scena jest zapisana jako obejrzana przy starcie. Otwarta w walce ginie po pierwszym strzale i nie wraca. Do sprawdzenia sondą: czy sceny startują w pościgu i alarmie.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Status: w PR; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: packages/sim
 
 ### G-2128 Wspomnienie ustawia rozmowę bez zdjęcia celu: postać obok może grać w nim rozmowę
 - Ważność: S4 · Zasięg: sim i app, wspomnienia
 - Opis: Z kodu, przy naprawie G-1980: session-loop.ts:116 ustawia dialogueActive bez czyszczenia focusId, a activity-system bierze za rozmówcę focusId, gdy talkingTo jest puste. Do potwierdzenia sondą. Łączy się z H9b.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Status: w PR; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: app
 
 ### G-2131 Pudełko siatek postaci nie obejmuje pozy, więc część ciała może zniknąć przy brzegu kadru
@@ -6240,6 +6240,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola G-1802, ziarna 202-204: w 3 z 4 przejazdów radiowóz stał do końca pomiaru (S 258-278), na main tak samo; w prześledzonym obok stały na prawym pasie dwa auta ruchu, przyczyna nieustalona. U autora 5 z 6 długich postojów na Biernackiego jest 36-44 m za zaparkowanym radiowozem, też bez przyczyny. Dane: v3-rad-*.out w kopii roboczej (gałąź proby/generator-22-12).
 - Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: sim
+
+### G-2144 Postać sceny ulicznej nie staje ponownie po odejściu Seki, a scena gra się bez niej
+- Ważność: S3 · Zasięg: sceny uliczne z postacią, powrót z ponad ok. 100 m
+- Opis: Sonda kontroli G-2127 (s7_pachinko): po ucieczce na 14-60 m postać stoi, po 120, 250 i 500 m jej nie ma, a scena rusza bez niej i przepada. street2.npcs trzyma id postaci usuniętej z kawałkiem mapy, więc stage() nie stawia nowej (street-scenes.ts actorOf). Na main tak samo.
+- Status: w naprawie (27.12)
+- Pakiet właściciela: packages/sim
+
+### G-2145 Scena uliczna z postacią zabitą w walce gra się bez nikogo albo z postacią żywą po wczytaniu
+- Ważność: S3 · Zasięg: sceny uliczne, postać zginęła przed sceną
+- Opis: Sonda kontroli G-2127: po odejściu na 60-100 m i powrocie scena nie rusza (dobrze), po 250 m gra się bez nikogo i zapisuje jako obejrzana, a po zapisie i wczytaniu na miejscu postać stoi żywa (60 HP) i gra scenę.
+- Status: w naprawie (27.12)
+- Pakiet właściciela: packages/sim
+
+### G-2146 Wspomnienie może otworzyć się, gdy Seki jedzie autem albo jest w locie
+- Ważność: S4 · Zasięg: session-loop.ts playPendingRecall
+- Opis: Z kodu, przy G-2128 (autor i kontrola, bez sondy): warunkiem jest tylko isCalm; sceny uliczne pytają też o freeHands.
+- Status: w naprawie (27.12)
+- Pakiet właściciela: app
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
