@@ -3,7 +3,7 @@ import { EMPTY_INPUT, type EncounterDef, type InputFrame, type VehicleModel } fr
 import { type Entity, type SimContext, Simulation, ground } from "../src";
 import { ENCOUNTERS } from "../src/content/encounters";
 import { threaten } from "../src/systems/combat-system";
-import { runEncounters } from "../src/world/street-scenes";
+import { passerBy, runEncounters } from "../src/world/street-scenes";
 import { PLAYER_CAR_ID_BASE } from "../src/world/vehicle/saved-cars";
 import { corpse, gangerAt } from "./corpse-scenes";
 import { carAt, collect, run, teleportPlayer } from "./helpers";
@@ -285,6 +285,10 @@ describe("one killed before the scene stays dead (G-2145)", () => {
 
   it("only that one's death is kept, under the key of its scene", () => {
     const { sim, poet } = shotByPoet();
+    // Another unkeyed one dies first: nobody's scene is lost by it.
+    passerBy(ctxOf(sim), by(8), 0, 0);
+    run(sim, 1);
+    expect(sim.domain.flags.filter((f) => f.startsWith("dead:"))).toEqual([]);
     poet.health = { ...poet.health!, current: 0 };
     run(sim, 1);
     expect(sim.domain.flags.filter((f) => f.startsWith("dead:"))).toEqual(["dead:enc-shiro"]);
