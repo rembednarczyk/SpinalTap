@@ -82,7 +82,7 @@ index 2807ae615..8b0a33d01 100644
    return { aside: 0, cap: gap <= STOP_GAP ? 0 : Math.sqrt(2 * BRAKE * (gap - STOP_GAP)) };
  };
 diff --git a/packages/sim/src/world/police-driver.ts b/packages/sim/src/world/police-driver.ts
-index 5058caedc..987632b7a 100644
+index 5058caedc..f6d3f0919 100644
 --- a/packages/sim/src/world/police-driver.ts
 +++ b/packages/sim/src/world/police-driver.ts
 @@ -31,7 +31,7 @@ export const PLACE_SHORT = 0.5;
@@ -103,3 +103,10 @@ index 5058caedc..987632b7a 100644
    let most = Math.sqrt(2 * BRAKE * Math.max(0, path.length - along - PLACE_SHORT));
    const reach = Math.min(path.length - along, 10 + (v * v) / (2 * BRAKE));
    for (let d = BEND_STEP; d <= reach; d += BEND_STEP) {
+@@ -350,5 +350,6 @@ export const pursue = (car: CarState, path: LanePath, along: number, cruise: num
+     const curve = Math.max(2 * Math.abs(Math.sin(alpha)), turnedOff(car, to)) / Math.max(1, Math.hypot(to.x - car.pos.x, to.z - car.pos.z));
+     goal = Math.min(goal, Math.sqrt(LATERAL / Math.max(1e-9, curve)), turnSpeed(curve));
+   }
++  if (Math.abs(v) < 0.3) { const N = ((globalThis as any).N = ((globalThis as any).N ?? 0) + 1); if (N % 200 === 1) process.stderr.write(["DBG", call, along.toFixed(1), "v", v.toFixed(2), "goal", goal.toFixed(2), "cruise", cruise.toFixed(2), "gap", gap.toFixed(1), "bend", bendSpeed(path, along, speed, chord, call).toFixed(2), "nocall", bendSpeed(path, along, speed, chord, false).toFixed(2), "alpha", alpha.toFixed(2), "look", look].join(" ")+"\n"); }
+   return speedTo(v, goal, steer);
+ };

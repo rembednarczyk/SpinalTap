@@ -22,3 +22,9 @@ Sceny uliczne (worktree sceny: `street-scenes.ts`, `focus.ts`) i nogi (`clips/*`
 
 ## Dopisane 27.12 15:50
 CI #2132 padło na czasie: jeden test z czterema przejazdami trwał 21,7 s na wolnej maszynie. Dlatego: jeden przejazd radiowozu na przypadek testu (`it.each`), lokalnie najwyżej 3 s na przypadek. Gałąź #2132 ma teraz e32efa993: podział testów w `police-round-{wreck,lane}.test.ts` i scalony main, kod gry bez zmian. Jeśli dotykasz tych testów, najpierw `git fetch origin && git merge origin/fix/radiowoz-przeszkody`.
+
+## Dopisek 27.12, 20:12
+- Scalenie main: konflikt po #2132 wynika tylko ze scalenia jednym commitem. Dla każdego pliku sprawdź `git diff 50db27cc8 origin/main -- <plik>`; gdy pusty, weź swoją wersję (`git checkout --ours`), gdy nie (testy `police-round-lane`, `police-round-wreck`: rozbite na `it.each` przez limit czasu), zachowaj rozbicie z main i dołóż swoje.
+- Pościg ma zostać bez zmian: `comeOn`, `STOOD` i czytanie łuku ogranicz do wezwań, chyba że przez to wraca zgłoszona wada; wtedy napisz to wprost w opisie PR z liczbami.
+- Uderzenie 10,9 kJ na Grafie: prędkość wejścia ograniczona zakrętem przed autem, test z obu stron.
+- To druga i ostatnia runda poprawek. Czego nie domkniesz, zostaw jako „Część G-…” z liczbami; nie dokładaj nowych reguł jazdy.
