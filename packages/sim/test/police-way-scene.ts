@@ -3,7 +3,7 @@ import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { onRoad } from "../src/content/lublin/roads";
 import type { PoliceCall, PoliceStage, PoliceUnit } from "../src/world/components/police";
-import { poseOn } from "../src/world/police-driver";
+import { poseOn, progressOn } from "../src/world/police-driver";
 import { type LanePath, lanePath } from "../src/world/police-lanes";
 import { patrolBeats, patrolId } from "../src/world/police-patrol";
 import { PARKED_INPUT } from "../src/world/police-unit";
@@ -25,9 +25,9 @@ export const [HALF_W, HALF_L] = [1.12, 2.3];
 /** The half sizes of the sedan a scene puts there (m). */
 export const SEDAN = { w: 0.9, l: 2.2 };
 
-/** Grafa's lane from `s0` m along it, 170 m: 8.5 m of carriageway from 190 m on, 6.9 m at 146–166 m. */
+/** Grafa's lane from `s0` m along it, 170 m, a point each 2 m as the lanes have them in a bend: 8.5 m of carriageway from 190 m on, 6.9 m at 146–166 m. */
 export const way = (s0: number): LanePath => {
-  const points = Array.from({ length: 18 }, (_, k) => lanePose(GRAFA, s0 + 10 * k)).map((p) => [p.x, p.z] as const);
+  const points = Array.from({ length: 86 }, (_, k) => lanePose(GRAFA, s0 + 2 * k)).map((p) => [p.x, p.z] as const);
   return lanePath(points, points.map(() => GRAFA.speed));
 };
 
@@ -124,6 +124,9 @@ export const driveWay = (s0: number, put: (sim: Simulation) => void, past: numbe
     if (out.passed < 0 && a.along > past + HALF_L) out.passed = i / 60;
     out.t = (i + 1) / 60;
   }
-  out.along = a.along;
+  // Arrived it rolls to a stop yet.
+  for (let i = 0; i < 60 && a.stage !== "respond"; i++) sim.step();
+  const c = sim.world.with("car").entities.find((e) => e.id === a.id);
+  out.along = c ? progressOn(path, c.position.x, c.position.z, a.along) : a.along;
   return out;
 };

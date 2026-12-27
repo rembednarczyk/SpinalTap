@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { type Simulation, type Entity } from "../src";
 import { obstacles } from "../src/systems/police-stages";
 import type { SimContext } from "../src/world/context";
-import { type Obstacle, ROUND_MAX } from "../src/world/police-driver";
+import type { Obstacle } from "../src/world/police-driver";
+import { ROUND_MAX } from "../src/world/police-round";
 import { hunted } from "./police-crew-scene";
 import { HALF_L, SEDAN, type Spot, driveWay, morningOnGrafa, sedanOn, vehicleOn } from "./police-way-scene";
 
@@ -77,6 +78,30 @@ describe("where a unit on a call waits behind it instead (G-1802)", () => {
     expect(run.hits).toBe(0);
     // Behind it then, back over more than half of the way across.
     expect(run.lat).toBeGreaterThan(-1.6);
+  });
+});
+
+describe("a wreck in a bend (G-1802)", () => {
+  // Grafa turns there by a third of a circle within a few metres (S 232), then back.
+  const at = (s: number) => ({ s0: s - AT, put: (sim: Simulation) => void vehicleOn(sim, s - AT, { at: AT }, 1) });
+
+  it("just past it, it goes round it, farther aside than on the straight, without touching it", () => {
+    const { s0, put } = at(245);
+    const run = driveWay(s0, put, PAST);
+    expect(run.passed).toBeGreaterThan(0);
+    expect(run.aside).toBeLessThan(-3);
+    expect(run.aside).toBeGreaterThanOrEqual(-ROUND_MAX);
+    expect(run.hits).toBe(0);
+  });
+
+  it("where the lane beside does not clear it, it waits in its own lane: it does not stand beside it in the other", () => {
+    for (const s of [226, 228]) {
+      const { s0, put } = at(s);
+      const run = driveWay(s0, put, PAST, 25);
+      expect(run.passed, `${s} m`).toBe(-1);
+      expect(run.aside, `${s} m`).toBe(0);
+      expect(Math.abs(run.lat), `${s} m`).toBeLessThan(0.3);
+    }
   });
 });
 

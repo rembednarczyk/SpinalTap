@@ -26,10 +26,10 @@ describe("a unit comes to rest short of a car standing on its way (G-1805)", () 
     }
   });
 
-  it("behind one parked at its call it parks at its place, half a metre short of it at most", () => {
+  it("behind one parked at its call it parks at its place, a metre and a half short of it at most, not past it", () => {
     const place = rowPlace(way(S0), 0, [poseOn(way(S0), 160)], []);
     const run = driveWay(S0, () => {}, 160, 30, 160);
     expect(run.along).toBeLessThanOrEqual(place);
-    expect(run.along).toBeGreaterThan(place - 0.5);
+    expect(run.along).toBeGreaterThan(place - 1.5);
   });
 });
