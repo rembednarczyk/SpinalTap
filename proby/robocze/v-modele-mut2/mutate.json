@@ -1,0 +1,65 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-modele-mut2.json",
+ "ref": "HEAD",
+ "sha": "305aee44d95f63c8ea46ec20e4af4bff83b4c9d6",
+ "baseline": {
+  "files": 3,
+  "tests": 21,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "dawcy bez stałej kolejności",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/model-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-retry.test.ts > a character's model after a failed download (G-1940) own.vrm failed 1 times: the borrower stands as its rig, then wears the same trousers as ever, and leaves nothing behind: AssertionError: expected 'donor.vrm' to be 'second.vrm' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/model-donors.test.ts",
+    "packages/engine/test/weapon-retry.test.ts"
+   ],
+   "key": "5b232190e7fe4b4a"
+  },
+  {
+   "name": "zmiana manifestu nie czyści gotowych dawców",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 21,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/model-donors.test.ts",
+    "packages/engine/test/weapon-retry.test.ts"
+   ],
+   "key": "8daca13c2c8eed03"
+  }
+ ],
+ "stopped": null
+}

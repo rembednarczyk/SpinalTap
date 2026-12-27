@@ -71,6 +71,9 @@ const run = (seed: number, kind: string, at: number, watch: boolean, both: boole
     stand = d && Math.hypot(d.car.vel.x, d.car.vel.z) < 0.5 ? stand + 1 / 60 : 0;
     if (d) { const on = poseOn(path, a.along); const lat = (d.position.x - on.x) * on.tz - (d.position.z - on.z) * on.tx; leftV = lat;
       if (stand > 0 && lat < -1.5) left += 1 / 60; if (!onRoad(d.position.x, d.position.z)) mid += 1 / 60; }
+    if (d && env.TR && t >= Number(env.TR.split(",")[0]) && t <= Number(env.TR.split(",")[1]) && i % 12 === 0) { const on = poseOn(path, a.along); const f = Math.sin(d.yaw), g = Math.cos(d.yaw);
+      const near = [...sim.world.with("vehicle")].map((e: any) => { const dx = e.position.x - d.position.x, dz = e.position.z - d.position.z; return { r: Math.hypot(dx, dz), s: `${TRAFFIC_ROUTES[e.vehicle.route]!.street}/${e.vehicle.s.toFixed(0)} fwd ${(dx * f + dz * g).toFixed(1)} right ${(dx * g - dz * f).toFixed(1)} yaw ${(e.yaw - d.yaw).toFixed(2)} v ${e.vehicle.v.toFixed(1)}` }; }).sort((x, y) => x.r - y.r).slice(0, 3).filter((x) => x.r < 14).map((x) => x.s);
+      (globalThis as any).process.stderr.write(`T ${t.toFixed(1)} S${(S0 + a.along).toFixed(0)} as ${a.aside.toFixed(2)} lat ${((d.position.x - on.x) * on.tz - (d.position.z - on.z) * on.tx).toFixed(2)} v ${Math.hypot(d.car.vel.x, d.car.vel.z).toFixed(1)} yaw ${(d.yaw - Math.atan2(on.tx, on.tz)).toFixed(2)} | ${near.join(" ; ")}` + "\n"); }
     if (stand > longest) [longest, where] = [stand, a.along];
     if (Math.abs(a.aside) > Math.abs(aside)) aside = a.aside;
     if (wreckId >= 0 && wreckGone < 0 && ![...sim.world].some((x) => x.id === wreckId)) wreckGone = t;

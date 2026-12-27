@@ -8,7 +8,9 @@ import { armBoneOf } from "./model-rig";
  */
 
 /** So far from the shoulder's joint the covered skin is left out (m). */
-const ROUND = 0.13;
+const ROUND = 0.2;
+/** ... and so far from the mouth of a sleeve or the collar it is drawn (m): one looks in there. */
+const MOUTH = 0.05;
 /** Cloth anywhere over the skin along its normal covers it, a wide sleeve or a flap under the arm too, and cloth so far under it (m): in places the two are drawn through each other. */
 const UNDER = 0.012;
 
@@ -41,14 +43,13 @@ const done = new WeakSet<object>();
 export const hideSkinUnder = (meshes: readonly AbstractMesh[]): void => {
   const partOf = (m: AbstractMesh) => toonSourceOf(m)?.source.part;
   const shoulders = meshes.flatMap((m) => (partOf(m) === "torso" && m.skeleton ? shouldersOf(m.skeleton) : [])).slice(0, 2);
-  const near = (point: Vector3, within: number): boolean => shoulders.some((s) => Vector3.DistanceSquared(s, point) < within * within);
   const cloth: Triangle[] = [];
   for (const m of meshes) {
     const [pos, ix] = partOf(m) === "torso" ? [m.getVerticesData(VertexBuffer.PositionKind), m.getIndices()] : [];
     if (!pos || !ix) continue;
     for (let i = 0; i < ix.length; i += 3) {
       const [a, b, c] = [at(pos, ix[i]!), at(pos, ix[i + 1]!), at(pos, ix[i + 2]!)];
-      if (near(a, CLOTH)) cloth.push([a, b.subtractInPlace(a), c.subtractInPlace(a)]);
+      if (shoulders.some((s) => Vector3.DistanceSquared(s, a) < CLOTH * CLOTH)) cloth.push([a, b.subtractInPlace(a), c.subtractInPlace(a)]);
     }
   }
   for (const m of meshes) {
@@ -63,7 +64,9 @@ export const hideSkinUnder = (meshes: readonly AbstractMesh[]): void => {
       if (is === undefined) {
         const from = at(pos, v);
         const way = at(out, v);
-        known.set(v, (is = near(from, ROUND) && cloth.some((t) => covers(t, from, way))));
+        const joint = shoulders.find((s) => Vector3.DistanceSquared(s, from) < ROUND * ROUND);
+        const on = joint && from.add(from.subtract(joint).normalize().scaleInPlace(MOUTH));
+        known.set(v, (is = !!on && [from, on].every((o) => cloth.some((t) => covers(t, o, way)))));
       }
       return is;
     };

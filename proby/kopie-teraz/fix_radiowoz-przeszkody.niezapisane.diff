@@ -1,3 +1,45 @@
+diff --git a/packages/sim/src/world/police-round.ts b/packages/sim/src/world/police-round.ts
+index 1d40795a3..ce6633234 100644
+--- a/packages/sim/src/world/police-round.ts
++++ b/packages/sim/src/world/police-round.ts
+@@ -79,6 +79,7 @@ const roundOnRoad = (car: CarState, path: LanePath, along: number, by: Passed, c
+   return edgeOnRoad(path, along - half.z, by.fwd + by.l + 2 * half.z, () => c - half.x);
+ };
+ 
++const STRAIGHTEN = Number((globalThis as any).process.env.TAP ?? 1);
+ /** Is the line `edge(f)` m to the right of the way on the carriageway from `from` along it for `length` m (`f`: m from there)? */
+ const edgeOnRoad = (path: LanePath, from: number, length: number, edge: (f: number) => number): boolean => {
+   for (let f = 0; f <= length; f += ROUND_STEP) {
+@@ -215,8 +216,10 @@ export const goRound = (st: GoingRound, car: CarState, path: LanePath, along: nu
+     if (by.o.yaw !== undefined) target = roundCar(car, path, along, st.aside, by, clear, obstacles);
+     else target = Math.max(-MAX_ASIDE, Math.min(MAX_ASIDE, by.lat - st.aside >= 0 ? by.lat - clear : by.lat + clear));
+   }
+-  const rate = (target !== 0 ? ASIDE_RATE : BACK_RATE) * dt;
++  const slow = !passing && st.aside !== 0 && !clearToDriveOff(car, path, along, st.aside);
++  // Coming back slowly it straightens out by the end of it: turned to its lane yet, it ran past it to the right as it drove off, into one waiting beside it (G-1802).
++  const rate = (target !== 0 ? ASIDE_RATE : slow ? BACK_RATE * Math.min(1, Math.abs(st.aside) / STRAIGHTEN + 0.1) : BACK_RATE) * dt;
+   // Short of a car it has yet to go round it is back in its lane: it goes round one only from there, held by it (G-1799).
+   if (st.blocked > PASS_AFTER || by === null || by.o.yaw !== undefined) st.aside += Math.max(-rate, Math.min(rate, target - st.aside));
+-  return passing || (st.aside !== 0 && !clearToDriveOff(car, path, along, st.aside)) ? PASS_SPEED : Infinity;
++  return passing || slow ? PASS_SPEED : Infinity;
+ };
+diff --git a/packages/sim/test/police-gap.test.ts b/packages/sim/test/police-gap.test.ts
+index 162dc9823..16cccf96e 100644
+--- a/packages/sim/test/police-gap.test.ts
++++ b/packages/sim/test/police-gap.test.ts
+@@ -91,4 +91,12 @@ describe("the gap to a car standing on the way (G-1805)", () => {
+     expect(standing(sedan(z, 0, 0, 0.95))).toBeCloseTo(6, 6);
+     expect(standing(sedan(z, 0, 0, 1.05))).toBeLessThan(6 - SEDAN.x);
+   });
++
++  it("`lag` s of its own drive less to one standing, for what its brakes take to bite; to one on the move as it is", () => {
++    const car = newCar("tessen-hover", 0, 0, 0, 0);
++    car.vel = v3(0, 0, 5);
++    const less = (v: number): number => gapAhead(car, WAY, 0, [sedan(10, 0, 0, v)]) - gapAhead(car, WAY, 0, [sedan(10, 0, 0, v)], 0, 0.4);
++    expect(less(0)).toBeCloseTo(2, 6);
++    expect(less(3)).toBe(0);
++  });
+ });
 diff --git a/packages/sim/test/police-round-parked.test.ts b/packages/sim/test/police-round-parked.test.ts
 index cb12b37c3..07895fa32 100644
 --- a/packages/sim/test/police-round-parked.test.ts

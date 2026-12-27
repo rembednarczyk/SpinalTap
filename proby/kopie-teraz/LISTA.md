@@ -1,6 +1,6 @@
 - feat/adr0143-p1d2-mgla: 8f2255718f49dc3f525accbb4f4aebed51b08fd3, worktree mgla, odtworzenie: git fetch <plik> feat/adr0143-p1d2-mgla:feat/adr0143-p1d2-mgla
 - fix/wczytywanie-postaci: 305aee44d95f63c8ea46ec20e4af4bff83b4c9d6, worktree modele, odtworzenie: git fetch <plik> fix/wczytywanie-postaci:fix/wczytywanie-postaci
-- fix/nogi-na-ziemi: dbc9e57f3a1ec5d50cd28943cd99a131c472055a, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
+- fix/nogi-na-ziemi: 87075429ed5fe557f4dbfb6ccbebe6cf904065e1, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
 - feat/adr0132-e3f-plaszcz: adc97e17b40767b86c1e495bb99f328ed5dd32d3, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz
 - fix/radiowoz-przeszkody: fe14e6b2117b77b032957d51945df269ae08fd94, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-przeszkody:fix/radiowoz-przeszkody
 - feat/tulow-z-klipow: 6c51e982e90351810206849dad011cab93be6703, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow

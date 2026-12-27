@@ -1,15 +1,15 @@
 diff --git a/packages/engine/src/npr/cloth-dent.ts b/packages/engine/src/npr/cloth-dent.ts
-index 9f27cfe10..10d41ec2d 100644
+index 9f27cfe10..f00b1f430 100644
 --- a/packages/engine/src/npr/cloth-dent.ts
 +++ b/packages/engine/src/npr/cloth-dent.ts
 @@ -15,6 +15,14 @@ export const DENT_FLAG = 2;
  export const DENT_SCALE = 10;
  /** The cloth beside the arm goes along over so much (m). */
  const SOFT = 0.04;
-+/** ... and so far ahead of it and behind (m): a hand on its way there has some frames to press it in. */
-+const BESIDE = 0.12;
-+/** How steeply a dent runs out beside the arm: 1 is 45 degrees. */
-+const SLOPE = 0.35;
++/** ... and beside a dent over so much, up and down (m). */
++const BESIDE = 0.055;
++/** Along the arm's swing the dent is so much longer (1 / `SWING`): a hand on its way there has some frames to press it in. */
++const SWING = 0.5;
 +/** Of the light on a cloth's edge a dent has so much less: pressed in, its sides turn to the eye with the normals of an edge. */
 +const EDGE_LESS = 0.7;
 +/** The dent (m) that has it all. */
@@ -36,12 +36,13 @@ index 9f27cfe10..10d41ec2d 100644
  mat4 dentRows(int i) {
  #ifdef BONETEXTURE
    return readMatrixFromRawSampler(boneSampler, boneTextureInfo.x * 0.25 - 3.0 + float(i));
-@@ -38,9 +54,9 @@ float dentUnder(vec3 p, vec3 inward, vec3 a, vec3 b, float r) {
+@@ -37,10 +53,10 @@ float dentUnder(vec3 p, vec3 inward, vec3 a, vec3 b, float r) {
+   vec3 ab = b - a;
    vec3 w = p - a - ab * clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
    float u = dot(w, inward);
-   float l = length(w - u * inward);
--  float e = (l < r ? sqrt(r * r - l * l) : r - l) - u;
-+  float e = (l < r ? sqrt(r * r - l * l) : (r - l) * ${f(SLOPE)}) - u;
+-  float l = length(w - u * inward);
++  float l = length((w - u * inward) * vec3(${f(SWING)}, 1.0, ${f(SWING)}));
+   float e = (l < r ? sqrt(r * r - l * l) : r - l) - u;
    float h = max(${f(SOFT)} - abs(e), 0.0) / ${f(SOFT)};
 -  return (max(e, 0.0) + h * h * ${f(SOFT / 4)}) * (1.0 - smoothstep(0.0, ${f(SOFT)}, l - r)) * step(-r - ${f(REACH)}, u);
 +  return (max(e, 0.0) + h * h * ${f(SOFT / 4)}) * (1.0 - smoothstep(0.0, ${f(BESIDE)}, l - r)) * step(-r - ${f(REACH)}, u);

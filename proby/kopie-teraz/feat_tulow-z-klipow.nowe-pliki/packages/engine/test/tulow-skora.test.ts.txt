@@ -8,7 +8,7 @@ const scene = armScene(); const OUT = "/tmp/claude-0/s/999399459739/scratchpad/t
 beforeAll(async () => { setBodyTrial("klip"); await scene.warm(); }, 60_000);
 afterAll(() => scene.stage.scene.getEngine().dispose());
 it("skora", async () => {
-  for (const cast of ["kurosawa"]) {
+  for (const cast of ["kurosawa", "seki", "hana"]) {
     const d = await scene.dressed(cast); if (cast === "seki") (await import("../src/renderer/characters")).setWeaponDrawn(d.rig, false, true);
     const part = (m: any) => toonSourceOf(m)?.source.part;
     const posed = (m: any): Vector3[] => {
@@ -18,21 +18,19 @@ it("skora", async () => {
     };
     const skins = d.meshes.filter((m) => part(m) === "skin" && m.skeleton && m.getTotalVertices() > 3000), tops = d.meshes.filter((m) => part(m) === "torso" && m.skeleton);
     appendFileSync(OUT, `== ${cast} skora trojkatow ${skins.map((m) => m.getIndices()!.length / 3)} gora ${tops.map((m) => m.getIndices()!.length / 3)}\n`);
-    const bad = new Map<string, number>();
-    let way = 0; { scene.go(d, { speed: 1.4 }, 30); const m = skins[0]!, p = posed(m), ix = m.getIndices()!, nn = m.getVerticesData("normal")!, rest = m.getVerticesData("position")!; const v = (a: ArrayLike<number>, i: number) => new Vector3(a[i * 3]!, a[i * 3 + 1]!, a[i * 3 + 2]!); void p; let q = 0; for (let t = 0; t < 900; t += 3) q += Vector3.Dot(Vector3.Cross(v(rest, ix[t + 1]!).subtract(v(rest, ix[t]!)), v(rest, ix[t + 2]!).subtract(v(rest, ix[t]!))), v(nn, ix[t]!)); way = Math.sign(q); const b = m.skeleton!.bones[3]!; const mm = b.getAbsoluteInverseBindMatrix().multiply(b.getTransformNode()!.getWorldMatrix()); way *= Math.sign(mm.determinant()); }
-    for (const speed of [1.4, 3.5, 5.5]) { scene.go(d, { speed }, 40);
-      for (let i = 0; i < 24; i++) { scene.go(d, { speed }, 1); 
+    const bad = new Map<string, number>(); let frames = 0, dirty = 0;
+    for (const speed of [3.5, 5.5]) { scene.go(d, { speed }, 40);
+      for (let i = 0; i < 24; i += 2) { scene.go(d, { speed }, 2); frames++; let here = 0;
         const joints = d.bones.map((b) => worldOf(b.shoulder));
-        const cloth: Vector3[][] = []; for (const m of tops) { const p = posed(m), ix = m.getIndices()!; for (let t = 0; t < ix.length; t += 3) { const a = p[ix[t]!]!; if (joints.some((j) => Vector3.Distance(j, a) < 0.25)) cloth.push([a, p[ix[t + 1]!]!.subtract(a), p[ix[t + 2]!]!.subtract(a)]); } }
-        for (const m of skins) { const p = posed(m), ix = m.getIndices()!, rest = m.getVerticesData("position")!; const sign = Math.sign(1);
-          for (let t = 0; t < ix.length; t += 3) { const [a, b, c] = [p[ix[t]!]!, p[ix[t + 1]!]!, p[ix[t + 2]!]!]; const mid = a.add(b).add(c).scale(1 / 3); const side = joints.findIndex((j) => Vector3.Distance(j, mid) < 0.14); if (side < 0) continue;
-            const r = [0, 1, 2].map((k) => (rest[ix[t]! * 3 + k]! + rest[ix[t + 1]! * 3 + k]! + rest[ix[t + 2]! * 3 + k]!) / 3);
-            const n = Vector3.Cross(b.subtract(a), c.subtract(a)).normalize();
-            let hits = 0; // both ways: out = whichever has the longer way through
-            const hit = (w: Vector3) => { let best = 9; for (const [o, e, f] of cloth) { const pv = Vector3.Cross(w, f!); const det = Vector3.Dot(e!, pv); if (Math.abs(det) < 1e-12) continue; const to = mid.subtract(o!); const u = Vector3.Dot(to, pv) / det; if (u < 0 || u > 1) continue; const q = Vector3.Cross(to, e!); const v = Vector3.Dot(w, q) / det; if (v < 0 || u + v > 1) continue; const s = Vector3.Dot(f!, q) / det; if (s > 0) best = Math.min(best, s); } return best; };
-            void hits; void sign; const x = hit(n.scale(way));
-            if (x > 0.17) { const key = `${side} ${r.map((v) => v!.toFixed(3)).join(",")}`; bad.set(key, (bad.get(key) ?? 0) + 1); }
-          } } } }
+        const tri: { a: Vector3; e: Vector3; f: Vector3; skin: string | null; lo: Vector3; }[] = [];
+        for (const m of d.meshes) { const pt = part(m); if (!m.skeleton || (pt !== "skin" && pt !== "torso")) continue; const p = posed(m), ix = m.getIndices()!, rest = m.getVerticesData("position")!;
+          for (let t = 0; t < ix.length; t += 3) { const [a, b, c] = [p[ix[t]!]!, p[ix[t + 1]!]!, p[ix[t + 2]!]!]; if (!joints.some((q) => Vector3.Distance(q, a) < 0.7)) continue; tri.push({ a, e: b.subtract(a), f: c.subtract(a), lo: a, skin: pt === "skin" ? [0, 1, 2].map((k) => ((rest[ix[t]! * 3 + k]! + rest[ix[t + 1]! * 3 + k]! + rest[ix[t + 2]! * 3 + k]!) / 3).toFixed(3)).join(",") : null }); } }
+        for (const deg of [90, 135, 225, 270]) { const back = new Vector3(Math.sin(deg * Math.PI / 180), 0, Math.cos(deg * Math.PI / 180)); const side = Vector3.Cross(Vector3.Up(), back); const w = back.scale(-1);
+          joints.forEach((q, js) => { for (let u = -0.1; u <= 0.1; u += 0.008) for (let v = -0.13; v <= 0.04; v += 0.008) { const from = q.add(back.scale(1)).add(side.scale(u)).add(new Vector3(0, v, 0)); let best = 1.35; let what: string | null = null;
+            for (const { a, e, f: g, skin } of tri) { const pv = Vector3.Cross(w, g); const det = Vector3.Dot(e, pv); if (Math.abs(det) < 1e-12) continue; const to = from.subtract(a); const uu = Vector3.Dot(to, pv) / det; if (uu < 0 || uu > 1) continue; const qv = Vector3.Cross(to, e); const vv = Vector3.Dot(w, qv) / det; if (vv < 0 || uu + vv > 1) continue; const s = Vector3.Dot(g, qv) / det; if (s > 0 && s < best) { best = s; what = skin; } }
+            if (what) { here++; const key = `${js}@v${speed}/${deg} ${what}`; bad.set(key, (bad.get(key) ?? 0) + 1); } } }); }
+        if (here) dirty++; } }
+    appendFileSync(OUT, `klatek ze skora ${dirty}/${frames}\n`);
     const joint = skins[0]!.skeleton!.bones.filter((b) => /_UpperArm$/.test(b.name)).map((b) => b.getAbsoluteInverseBindMatrix().clone().invert().getTranslation());
     for (const [k, n] of [...bad].sort((a, b) => b[1] - a[1]).slice(0, 25)) { const r = k.split(" ")[1]!.split(",").map(Number); appendFileSync(OUT, `${k} x${n} od stawu ${Math.min(...joint.map((j) => Math.hypot(j.x - r[0]!, j.y - r[1]!, j.z - r[2]!))).toFixed(3)}\n`); }
     scene.leave(d);
