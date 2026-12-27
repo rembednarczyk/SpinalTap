@@ -74,8 +74,8 @@ Zmiany wynikają z przyjętej wersji obrazu za `neony`. Jeden próg jest niższy
 | `neon-look`: błękit domu przy cyjanowym i żółtym szyldzie | cyjan do żółtego >1,2 | żółty do różu >1 (jest 1,018) | **inne porównanie**: bursztyn barwi zimny dom ćwierć tego co inne światła, więc dom zachowuje błękit i stary stosunek wynosi ok. 1,00 |
 | `neon-look`: pastelowa ściana, trzy kanały | 0,2319; 0,2243; 0,3379 | 0,2087; 0,2002; 0,2996 | wartości z przyjętej wersji |
 | `neon-look`: rozpoznanie neonu po czystości barwy | mierzone przy świetle 0,179 | przy 0,119 | jasność ściany zmienia się teraz od 0,12, a nie od 0,18; progi 70% i 95% bez zmian |
-| `neon-look`: światło przed wzejściem | 0,3 siły w całym oknie | pełne do 0,3 zasięgu, dalej nic | światło wschodzi od gracza na zewnątrz |
-| `neon-look`: światło witryny na ścianie | mierzone na wysokości 1,5 m | barwa i siła z `shopLight` | światło ma barwę swojej witryny |
+| `neon-look`: światło przed wzejściem | 0,3 siły w całym oknie | przy 0,3 pełne do 17,6 m, gaśnie do 33,6 m | światło wschodzi od gracza na zewnątrz |
+| `neon-look`: światło witryny na ścianie | mierzone 2 m nad chodnikiem, 1,5 m wzdłuż ściany, wobec ściany przy samym `mrok` | 3 m wzdłuż ściany, wobec `spill.gain` razy `shopLight` | światło ma barwę swojej witryny |
 | `neon-sources`: witryny | co 4 m, 0,5 m od ściany, siła 0,25, jedna barwa | co 3 m, 1,3 m od ściany, siła 2,2, barwa witryny, bez rolet | mają świecić na bruk, nie tylko na własną ścianę |
 | `neon-wiring`: wschodzenie światła | po policzeniu całego okna, 3 ms na klatkę | od oka na zewnątrz, 7,5 ms do skutku, potem 3 ms | ciemna ulica przez kilka sekund po skoku |
 | `neon-wiring`: liczba świateł witryn domu 20 × 12 m | 16 | 12 | co 3 m zamiast co 4 m, a rolety nie świecą |
@@ -86,11 +86,11 @@ Zmiany wynikają z przyjętej wersji obrazu za `neony`. Jeden próg jest niższy
 ## Testy
 - **Bez `neony`:** tekst shadera ścian, ziemi i nieba jest ten sam co na main, sprawdzone jednorazowo na 2048 zestawach opcji. Na stałe pilnuje tego `neon-scene.test.ts`: w żadnym zestawie bez neonów nie ma ich kodu, tekstury ani siatki. Cztery kadry na main i na gałęzi (dwa bez parametru, dwa z `mrok`) mają tę samą medianę jasności, a różnice leżą na ruchomych szyldach, kurtynie neonów, kablach i smugach na mokrym bruku.
 - **Obraz `?look=full`** przed domknięciem i po nim: trzy kadry (deptak, klinika, telefon na `low`), ta sama mediana jasności, 0,6–1,9% pikseli różnych o więcej niż 8 z 255, wszystkie na rzeczach w ruchu.
-- **Mutacje** (`docs/mutacje/adr0143-p1d2b.json`): 350 z 350 pada. Autor znalazł w pierwszym przebiegu 6 bez testu, sprawdzający 5 kolejnych (położenie witryny wzdłuż ściany, zerowanie i obcięcie mgły, dach na drodze światła, blok do odświeżenia); wszystkie mają testy. W ostatnim przebiegu ruszyło 181 dotkniętych zmianą testów, reszta ma wynik z poprzednich.
+- **Mutacje** (`docs/mutacje/adr0143-p1d2b.json`): 353 z 353 pada. Autor znalazł w pierwszym przebiegu 6 bez testu, sprawdzający 5 kolejnych (położenie witryny wzdłuż ściany, zerowanie i obcięcie mgły, dach na drodze światła, blok do odświeżenia); a ostatnia kontrola jeszcze 3 (mgła przed zapaloną szybą, jasność bruku w barwnym świetle, odstęp światła od ścian bocznych); wszystkie mają testy, trzy ostatnie sprawdzone lokalnie. W ostatnim przebiegu ruszyło 181 dotkniętych zmianą testów, reszta ma wynik z poprzednich.
 - **Położenie witryn:** test porównuje każde światło z narysowaną siatką ściany bez drzwi, dla 7 wyglądów domu. Domu z drzwiami nie obejmuje (brak 11).
 - **`pnpm dowod`:** `dusk-look` i `steam-vents` padają z plikami z main, przechodzą ze zmianą. Testy nowych plików nie ładują się bez nich, więc tam czerwień pokazują mutacje.
 - **`pnpm gates`:** 0 z 7 padło. Hash symulacji, budżety, schemat zapisu i migawki NPR bez zmian.
-- **Nie sprawdzono:** telefonu, prawdziwej karty graficznej, kosztu na `medium`, kolejności wczytywania kafli po teleporcie w grze. W sondzie teren sąsiedniego kafla, który przyszedł po świetle, zostawił bruk bez światła (0,000 zamiast 0,357), dopóki nic innego nie odświeżyło bloku; w zwykłym marszu nie powinno to wystąpić, bo kafle przychodzą od 172 m, a światło sięga 112 m.
+- **Nie sprawdzono:** telefonu, prawdziwej karty graficznej, kosztu na `medium`, kolejności wczytywania kafli po teleporcie w grze. W sondzie teren sąsiedniego kafla, który przyszedł po świetle, zostawił bruk bez światła (0,000 zamiast 0,357), dopóki nic innego nie odświeżyło bloku; w grze to nie wystąpiło, bo teren wczytuje się od 1500 m, a światło sięga 112 m: marsz 460 m, dwie jazdy autem i dwa skoki z ponad 2,5 km w sondzie kontroli nie dały ani jednej złej komórki bruku.
 - **Samo `?look=neony`:** dwa kadry (klinika, deptak) bez błędów shadera i strony, bruk i mgła działają.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
