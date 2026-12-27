@@ -1,0 +1,216 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "04fc5c62cf2f6fc6cd9a36fd57ca03b00347b1c4",
+ "baseline": {
+  "files": 18,
+  "tests": 348,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "palce stopy nie idą z przejściem",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 111,
+    "failedFiles": [
+     "packages/engine/test/stance-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/stance-changes.test.ts > down on the knee and up nothing, hurt 1: the feet stay on the ground (G-2057): AssertionError: the foot, man 3 at 0.15 s: expected -0.010343444799329748 to be greater than -0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/character-deaths.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/melee-clips.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/struck-again.test.ts"
+   ],
+   "key": "ac07a7bdb5b048fc"
+  },
+  {
+   "name": "trwająca zmiana zaczyna przejście co klatkę",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 111,
+    "failedFiles": [
+     "packages/engine/test/blow-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/blow-changes.test.ts > stopped or off in the middle of a weapon's swing (G-2071) baton 1: no leg and no head jumps, whenever she stops: AssertionError: the head, 5 to 0 m/s after 10 frames, phase 0, frame 3: expected 0.20400768962823707 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/character-deaths.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/melee-clips.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/struck-again.test.ts"
+   ],
+   "key": "77812a83f057da06"
+  },
+  {
+   "name": "prędkość bez kostek",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 111,
+    "failedFiles": [
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/stance-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/blow-changes.test.ts > stopped or off in the middle of a weapon's swing (G-2071) baton 1: no leg and no head jumps, whenever she stops: AssertionError: a leg, 5 to 0 m/s after 20 frames, phase 0, frame 1: expected 0.15531886144212137 to be less than 0.15",
+     "packages/engine/test/stance-changes.test.ts > down on the knee and up nothing, hurt 1: hit and staggered on the way (G-2058): AssertionError: a joint, man 3 at 0.15 s: expected 0.15333733679511957 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/character-deaths.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/melee-clips.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/struck-again.test.ts"
+   ],
+   "key": "119a28919591c0d7"
+  },
+  {
+   "name": "przy zatrzymaniu od razu tylko postój, bez garda",
+   "file": "packages/engine/src/renderer/clips/body-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 348,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/character-deaths.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/melee-clips.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/struck-again.test.ts"
+   ],
+   "key": "9a20767b233bf4d6"
+  },
+  {
+   "name": "krok przez cios schodzi biodrami powoli",
+   "file": "packages/engine/src/renderer/clips/stop-steps.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 348,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/character-deaths.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/melee-clips.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/struck-again.test.ts"
+   ],
+   "key": "ca167fac650e26cf"
+  }
+ ],
+ "stopped": null
+}
