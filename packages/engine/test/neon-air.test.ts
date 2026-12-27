@@ -123,6 +123,9 @@ describe("the mist", () => {
     }
     haze({ dist: 20, steps: 8, far: 60 });
     expect(Math.max(...read.map(([x]) => x! * 256))).toBeLessThan(20);
+    // The loop itself ends at the computer's eight.
+    haze({ dist: 100, steps: 99, far: 60 });
+    expect(read).toHaveLength(8);
     haze({ dist: 8, high: 10 });
     expect(read[0]).toEqual([near(4 / 256), near(10 / 40), 0]);
   });
@@ -274,6 +277,15 @@ describe("a pixel of the street", () => {
     const pool = (f: (w?: Record<string, unknown>) => number[]): number => seenOf(f(lamp)) / seenOf(f());
     expect(pool(without)).toBeGreaterThan(1.5);
     expect(pool((w) => pixel({ with: w ?? {} }))).toBeLessThan(1 + 0.35 * (pool(without) - 1));
+    // Before the street's own colour holds it back: 15% of the pool is left, and of the glint of a lamp behind it on a wet stone.
+    const dark = { baseColor: grey(0.02), gloss: 0.85 };
+    const own = (v: number): number => v / (5.8 - 50 * v);
+    for (const [of, x] of [["pool", [32, 3, -64, 12]], ["glint", [32, 1.7, -68, 12]]] as const) {
+      const seen = (known: number, pointCount: number): number => seenOf(pixel({ with: { ...dark, ...(of === "pool" ? { gloss: 0 } : {}), ...lamp, pointPos: [[...x]], pointCount, neonAt: [32, 12, -60, known] } }));
+      const left = (own(seen(1, 1)) - own(seen(1, 0))) / (seen(0, 1) - seen(0, 0));
+      expect(left, of).toBeGreaterThan(0.1);
+      expect(left, of).toBeLessThan(0.17);
+    }
   });
 });
 
@@ -308,6 +320,9 @@ describe("the mist before a pixel", () => {
     // A dark one has a twentieth of it, a lit one what lies before a wall.
     expect(Math.min(...panes.map(seenOf))).toBeLessThan(0.0017);
     expect(Math.min(...panes.map(seenOf))).toBeGreaterThan(0.0002);
+    // This house is a blue one: so is the mist on its panes, though its light is pink.
+    const dark = panes.reduce((a, b) => (seenOf(a) < seenOf(b) ? a : b));
+    expect(dark[2]! / dark[0]!).toBeGreaterThan(1.4);
   });
 
   it("is under the brush's and the ink's marks alone in the program", () => {

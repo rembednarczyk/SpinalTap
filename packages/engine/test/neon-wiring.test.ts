@@ -117,7 +117,7 @@ describe("the neons in the city's programs", () => {
       expect(m.get("facade").options.defines, quality).toContain(NEON);
       expect(m.get("facade").options.samplers).toContain(NEON_SAMPLER);
       expect(m.get("facade").options.uniforms).toContain("neonAt");
-      for (const [preset, light, mist] of [["mapGround", true, true], ["mapTerrain", true, true], ["dressing", false, true], ["cyberDark", false, false], ["importedProp", false, false]] as const) {
+      for (const [preset, light, mist] of [["mapGround", true, true], ["mapTerrain", true, true], ["dressing", false, true], ["cyberDark", false, false], ["vendingGlow", false, false], ["importedProp", false, false]] as const) {
         const { defines, samplers } = m.get(preset).options;
         expect([defines.includes(NEON), samplers.includes(NEON_STREET_SAMPLER)], preset).toEqual([light, light]);
         expect([defines.includes(NEON_AIR), samplers.includes(NEON_AIR_SAMPLER)], preset).toEqual([mist, mist]);
