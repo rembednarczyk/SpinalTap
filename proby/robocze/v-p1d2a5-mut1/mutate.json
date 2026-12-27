@@ -1,0 +1,430 @@
+{
+ "spec": "docs/mutacje/v-p1d2a5.json",
+ "ref": "HEAD",
+ "sha": "53872921eb9a3fa7b94fdf71dbaf17fb5dfcc443",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "v5: kolejność światła i cienia pędzla",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 226,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/dusk-look.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/wall-marks.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "5aa17dbc78733ddc"
+  },
+  {
+   "name": "v5: jasność tynku po farbie ściany",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 226,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/dusk-look.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/wall-marks.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "773cf61d30eca873"
+  },
+  {
+   "name": "v5: zabytek bez warunku DUSK",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 226,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/dusk-look.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/wall-marks.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "c08476a91b4413a5"
+  },
+  {
+   "name": "v5: dzielnica komórki zawsze domyślna",
+   "file": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 92,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "cfa617be966353a6"
+  },
+  {
+   "name": "v5: dzielnica z rogu z zamiast x",
+   "file": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 92,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "8523b4b50efbd99f"
+  },
+  {
+   "name": "v5: komórka oddaje światła przed ostatnimi szyldami",
+   "file": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 92,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "e5d936142f286a6d"
+  },
+  {
+   "name": "v5: opaska w pikselu bez odległości",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 92,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "b1df62328c1d74c8"
+  },
+  {
+   "name": "v5: zabytek z koloru domu",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 80,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > a floodlit monument among the neons keeps the brightness and the colour the dusk leaves it where no sign is by, of plaster: AssertionError: expected -2.300972655576554 to be greater than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "41069c9aa693dc21"
+  },
+  {
+   "name": "v5: zabytek dopiero ze światłem siatki",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 92,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "e52a1de7740ee2dd"
+  },
+  {
+   "name": "v5: kolor domu dopiero ze światłem siatki",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 92,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "2b3d4c997a1ce987"
+  },
+  {
+   "name": "v5: szyld gry bez swojego miejsca",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 92,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the light of the game's own signs comes and goes with the sign: AssertionError: expected 0.21333333333333332 to be greater than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "e9aa63b7a8d4cada"
+  },
+  {
+   "name": "v5: dom odświeża tylko swój róg",
+   "file": "packages/engine/src/npr/toon-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 92,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "ba640f5ca4335440"
+  },
+  {
+   "name": "v5: jeden dawca w bloku",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 92,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the city's lights in the air wait for the cells they hang on: AssertionError: expected 0.05333333333333333 to be greater than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "b477108eeded6e62"
+  },
+  {
+   "name": "v5: ściana w szarym świetle",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 92,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "b174b0d6cd5662b1"
+  },
+  {
+   "name": "v5: dom przy szyldzie w szarym świetle",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 92,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "b193d3edcd38fcd7"
+  },
+  {
+   "name": "v5: pręt na kawałki co metr",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 92,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "91b474f4c83f5289"
+  },
+  {
+   "name": "v5: lampiony zlane w jeden",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 92,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "6fd585f0b55161b3"
+  }
+ ],
+ "stopped": null
+}

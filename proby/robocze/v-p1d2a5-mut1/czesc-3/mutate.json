@@ -1,0 +1,119 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "53872921eb9a3fa7b94fdf71dbaf17fb5dfcc443",
+ "baseline": {
+  "files": 10,
+  "tests": 226,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "v5: zabytek bez warunku DUSK",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 226,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/dusk-look.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/wall-marks.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "c08476a91b4413a5"
+  },
+  {
+   "name": "v5: opaska w pikselu bez odległości",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 92,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "b1df62328c1d74c8"
+  },
+  {
+   "name": "v5: szyld gry bez swojego miejsca",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 92,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the light of the game's own signs comes and goes with the sign: AssertionError: expected 0.21333333333333332 to be greater than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "e9aa63b7a8d4cada"
+  },
+  {
+   "name": "v5: dom przy szyldzie w szarym świetle",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 92,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "b193d3edcd38fcd7"
+  }
+ ],
+ "stopped": null
+}

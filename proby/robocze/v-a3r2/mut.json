@@ -1,0 +1,132 @@
+{
+ "opis": "v-a3r2",
+ "testy": [
+  "packages/app/test/arena-calls-session.test.ts",
+  "packages/app/test/arena-situations.test.ts",
+  "packages/app/test/arena-play.test.ts",
+  "packages/sim/test/own-world-cover.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "calls: światło przed pogodą",
+   "plik": "packages/app/src/arena/arena-run.ts",
+   "tekst": "    this.weather.frame();\n    this.light.frame(this.sim.clock);",
+   "zamiana": "    this.light.frame(this.sim.clock);\n    this.weather.frame();",
+   "testy": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "calls: bez pierwszego obrazu",
+   "plik": "packages/app/src/arena/arena-run.ts",
+   "tekst": "    render.setCameraMode(this.sim.domain.preferences.cameraMode);\n    this.draw();",
+   "zamiana": "    render.setCameraMode(this.sim.domain.preferences.cameraMode);",
+   "testy": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "calls: obraz rysowany dwa razy",
+   "plik": "packages/app/src/arena/arena-run.ts",
+   "tekst": "    drawWorld(this.view, this.sim, alpha);",
+   "zamiana": "    drawWorld(this.view, this.sim, alpha);\n    drawWorld(this.view, this.sim, alpha);",
+   "testy": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "calls: id Seki w prezenterach",
+   "plik": "packages/app/src/arena/arena-run.ts",
+   "tekst": "playerId: () => null",
+   "zamiana": "playerId: () => 1 as never",
+   "testy": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światła stop przed krokiem",
+   "plik": "packages/app/src/arena/arena-run.ts",
+   "tekst": "    this.sim.step(input);\n",
+   "zamiana": "    feedOwnCarLamps(this.render.vehicles.own, this.sim, 0);\n    this.sim.step(input);\n    if (this.steps < 0)\n",
+   "testy": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światła z kierunkowskazem",
+   "plik": "packages/app/src/arena/arena-run.ts",
+   "tekst": "this.render.vehicles.own, this.sim, 0)",
+   "zamiana": "this.render.vehicles.own, this.sim, 1)",
+   "testy": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kamera auta bez zwrotu",
+   "plik": "packages/app/src/arena/arena-camera.ts",
+   "tekst": "her.position, her.yaw, floorAt",
+   "zamiana": "her.position, 0, floorAt",
+   "testy": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "punkt osłony patrzy w tył",
+   "plik": "packages/app/src/arena/place.ts",
+   "tekst": "facing: yaw, low",
+   "zamiana": "facing: yaw + Math.PI, low",
+   "testy": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "liczba kroków do rysowania zawsze 1",
+   "plik": "packages/app/src/arena/arena-play.ts",
+   "tekst": "passed, step - from)",
+   "zamiana": "passed, 1)",
+   "testy": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "licznik kroków stoi w czasie gry",
+   "plik": "packages/app/src/arena/arena-play.ts",
+   "tekst": "if (end || step !== from)",
+   "zamiana": "if (end)",
+   "testy": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "stand bez skutku",
+   "plik": "packages/app/src/arena/arena-play.ts",
+   "tekst": "    this.set({ step });\n  }\n\n  /** One step on",
+   "zamiana": "  }\n\n  /** One step on",
+   "testy": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "cover-system nie zna osłon areny",
+   "plik": "packages/sim/src/systems/cover-system.ts",
+   "tekst": "&& c.point ? ctx.streamer.cover.of(c.point)",
+   "zamiana": "&& c.point ? undefined",
+   "testy": [
+    "packages/app/test/arena-situations.test.ts",
+    "packages/sim/test/own-world-cover.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  }
+ ]
+}

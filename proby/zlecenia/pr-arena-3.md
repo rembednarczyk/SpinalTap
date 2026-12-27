@@ -23,16 +23,18 @@ Panel: sytuacja, godzina, dwie kamery, start i pauza, klatka po klatce, od pocz�
 | kod, który pobiera gra | 7 040 983 B (gzip 2 115 573) | 7 041 632 B (gzip 2 115 974) |
 | paczka areny, tylko pod `?arena` | 6,6 kB | 15,4 kB |
 
+Liczby gry są sprzed scalenia main. Światła stop auta i kamera dokładają do nich ok. 50 B (kod wspólny z areną przeszedł do osobnego pliku).
+
 ## Dowód
 - **Te same wywołania `RenderPort` co z sesji gry:** test zgodności przechodzi dla wszystkich sześciu sytuacji, także z obrazem między krokami. Lista wyjątków bez zmian. Test nie obejmuje tego, co pętla gry woła na rendererze poza portem: światła stop mają własny test, a czego arena nie woła, wymienia ADR-0144.
 - **Zwolnione tempo bez szarpania:** test liczy położenie na obrazie w dziesięciu miejscach każdego kroku, w obu kamerach czterech sytuacji, w których kamera się rusza, i pada na poprzedniej wersji. Pomiar na stronie przy ×0,1 w oknie 640×360, wahanie w ciągu 23 klatek: `chod` 7,5 → 0,3 px, `auto` 12,6 → 0,0 px.
 - **Przebieg sytuacji:** trafienia wypadają w klatkach paska, a test sprawdza, kto był wychylony, a kto schowany. W `auto` sprawdza kolejność: na piechotę, wsiada, jedzie, stoi, wysiada.
 - **Kadr:** test liczy dla każdej klatki i obu kamer, czy Seki, Hebi i auto mieszczą się w obrazie.
-- **Paski:** `auto`, `oslona`, `oslona-ranny` i `cios` obejrzane.
+- **Paski:** `auto`, `oslona`, `oslona-ranny` i `cios` obejrzane.  Pasek `auto` zrobiony od nowa po zmianie kamery.
 - **Telefon:** `e2e/arena.spec.ts` w oknie 800×360 i 360×800 z dotykiem: każde pole na ekranie i co najmniej 44 px, wybór sytuacji, trzy klatki, start. To emulacja, nie telefon.
 - **Gra nie ładuje areny:** `boot.test.ts`, jak w kroku 2.
 - **Mutacje:** `docs/mutacje/adr0144-arena-3.json` z progami automatycznymi, 61 z 61 zgodnie z oczekiwaniem (na maszynach GitHuba). Jedna ma przechodzić, z powodem w pliku.
-- **Bramki lokalnie:** @@GATES@@
+- **Bramki lokalnie:** 7 z 7 zielone na commicie z kodem, po nim zmieniła się tylko jedna liczba w ADR-ze. Hashe bez zmian. Spec przeglądarki (`e2e/arena.spec.ts`): 2 z 2, także po poprawce kamery.
 
 ## Co widać na paskach (do paczki ruchu, tu bez poprawek)
 - **Hebi strzela przez murek.** W `oslona` w 2,98 s i w `oslona-ranny` w 2,65 s jeszcze kuca, a smuga wychodzi z lufy za murkiem i przechodzi przez niego. W `oslona` ten strzał trafia Seki. W symulacji Hebi jest wtedy prawie wyprostowany (`crouch` poniżej 0,3, pilnuje tego test), więc spóźniona jest poza na obrazie, a nie strzał.

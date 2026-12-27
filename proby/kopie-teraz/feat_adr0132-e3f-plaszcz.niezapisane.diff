@@ -1,0 +1,253 @@
+diff --git a/tools/blender/garments/coat.py b/tools/blender/garments/coat.py
+index 674ea5f64..916349f7a 100644
+--- a/tools/blender/garments/coat.py
++++ b/tools/blender/garments/coat.py
+@@ -19,10 +19,15 @@ OFF = .005  # the least metres between the coat and what is worn under it
+ PAD = .008  # metres the shoulder is squared by
+ WIDEST = .034  # metres between two points of the seam at the belt at most: the flap's columns start there
+ PIPED = .0035  # metres the inner side of the edge stands out before the outer one: with the drawn line it is as wide as a pixel from three metres
+-EDGE, TURNED = .016, .7  # metres the turned-in edge reaches inside, and its share of the edge's thickness there
+-WAVE = .009, 3, .4  # metres in and out, and how many times round a flap, its cloth falls in folds at the hem, and the share by which it stands off for them: none goes into the trousers
+-DEEP = .75  # how dark a fold is at its bottom: the toon light has two tones, and a fold 2 cm deep turned from neither
++CREASES = (.17, .12, .10), (.34, .04, .16), (.60, -.03, .22), (.79, -.08, .34)  # a flap's folds: the place of each at the hem, how far its upper end leans to the hip, and where below the belt it begins
++FOLD = .019, .10, .011  # metres the cloth stands out between two creases at the hem (none goes into the trousers), the share of the flap over which it does so beside its two edges, and metres from a crease to the columns beside it
++DEEP = .8  # how dark a crease is at its bottom: the toon light has two tones, and a fold 2 cm deep turned from neither
++FAN = (0, .12, .2, .3, .39, .42, .55, .68, 1), (16, 25, 48, 65, 72, 108, 130, 154, 178), .9  # places round a flap from its front edge, the degrees by which the cloth looks away from the front there, and the share
++# of that turn in its normals: on the flat side of a coat they all came to look past the eye at once, and the rim of light, two fingers wide on a leg, filled it from the hip to the hem
++INNER = (0, .2, .35, .5, 1), (150, 120, 70, 55, 25)  # the same of the lining, away from the front to the other side: one sees it through the open front or on a flap that is thrown up
+ CUFF = {'szerokosc_mm': 28, 'grubosc_mm': 2, 'podwiniecie_mm': 25}, 14, (.10, .02)  # the sleeve's band, its sides, and metres from its end over which the sleeve grows round
++IN = .22, .6  # how fast the back comes in to the waist, metres a metre, and how much less it spans the hollow there than the front does
++LINED = .003, .10, .30  # metres the lining lies under the wool, how far it reaches from the front edges over the belt, and how much darker it is
+ LAPS_FROM = .10  # metres under the belt from which on the two flaps lap whole
+ UNDER = .014  # metres his left flap runs before the right one where they lap
+ STILL = (.92, .62, .45), (.0, .55, 1)  # a thigh's share in the still flap: at the front edge, the side and the vent; how it grows below the belt
+@@ -32,13 +37,12 @@ def coat(who, card, build, worn):
+     """The coat's elements over the garments `worn` = [Element]; the weights of the flaps' points carry `FLAP` columns more."""
+     k = card
+     entry = {e['id']: (e, own) for e, own in build}
+-    thick = entry['przod_L'][1]['grubosc_mm'] / 1000
+     k = {**k, 'luz_mm': entry['przod_L'][1]['luz_mm']}
+     form = Form(who, k, worn)
+     out, t, w, arm = top(who, k, worn, form)
+     round_ends(who, out, arm, t)
+     p, t, w = with_flaps(who, form, out, t, w)
+-    n = placed(p, t)
++    n = fanned(form, p, placed(p, t), w)
+     made, cuffs, mid = {}, {}, p[t].mean(1)
+     flap = w[t][:, :, -1].all(1) & (mid[:, 1] < form.belt)
+     side = np.where(np.where(flap, w[t][:, :, -1].sum(1), mid[:, 0]) < 0, 'L', 'R')  # where the flaps lap each runs past the middle
+@@ -51,11 +55,12 @@ def coat(who, card, build, worn):
+         mask = (side == s) & (sleeve if kind == 'rekaw' else ~sleeve & (front if kind == 'przod' else ~front))
+         e = made[name] = cut_out(name, own['rola'], p, n, w, t, mask)
+         on = e.w[:, -1] != 0
+-        e.shade[on] = DEEP * np.clip(-folds(e.w[on, -FLAP], e.w[on, 1 - FLAP]) / WAVE[0], 0, 1) ** 1.5
++        e.shade[on] = DEEP * dark(e.w[on, -FLAP], e.w[on, 1 - FLAP])
+         if kind == 'rekaw':
+             e = made[name] = pieces.rounded(e, CUFF[1])
+             cuffs['mankiet_' + s] = pieces.cuff('mankiet_' + s, own['rola'], e, sleeve_way(who, -1 if s == 'L' else 1), CUFF[0])
+-    made['brzeg'] = turned_in(who, 'brzeg', entry['przod_L'][1]['rola'], p, t, n, w, thick)
++    made['podszewka'] = lining(who, form, 'podszewka', entry['przod_L'][1]['rola'], p, t, w, sleeve)
++    made['brzeg'] = turned_in(who, 'brzeg', entry['przod_L'][1]['rola'], p, t, n, w)
+     if 'kolnierz' in entry:
+         own = entry['kolnierz'][1]
+         made['kolnierz'] = collar(who, form, 'kolnierz', own, [made[x] for x in made if x.startswith(('przod', 'plecy', 'rekaw'))])
+@@ -91,9 +96,61 @@ def round_ends(who, p, arm, t):
+         p[own] = np.where((k > 0)[:, None], core + far[:, None] * way + out * (near / np.maximum(wide, 1e-9))[:, None], p[own])
+ 
+ 
++def creases(r):
++    """(the places of the creases, how far each has opened) at the share `r` below the belt."""
++    at, lean, first = np.array(CREASES).T
++    return at + lean * (1 - r), ss(first, first + .5, r)
++
++
+ def folds(s, r):
+-    """How far out of its even round a flap falls at the shares `s` from its front edge and `r` below the belt, in metres."""
+-    return WAVE[0] * np.sin(2 * np.pi * (WAVE[1] * s + .08 * np.sin(2 * np.pi * s))) * ss(.06, .75, r)
++    """How far out of its even round a flap falls at the shares `s` from its front edge, `r` below the belt, in metres."""
++    at, much = creases(r)
++    at, much = np.concatenate([[0], at, [1]]), np.concatenate([[0], much, [0]])
++    k = np.clip(np.searchsorted(at, s, side='right') - 1, 0, len(at) - 2)
++    u = np.clip((s - at[k]) / (at[k + 1] - at[k]), 0, 1)
++    wide = np.minimum(1, ss(0, FOLD[1], s) * ss(1, 1 - FOLD[1], s) + .15)
++    return FOLD[0] * np.sin(np.pi * u) ** .8 * (much[k] + (much[k + 1] - much[k]) * u) * wide
++
++
++def gathered(s, r, long, seam):
++    """The places `s` of a flap's columns moved so that each crease has one of its own and one close by on either side, for `r` below the belt; `long`: metres round the flap;
++    the column `seam`, of the side seam, stays."""
++    marks, last = {0: 0, seam: s[seam], len(s) - 1: 1}, -1
++    for hem, c in zip(creases(1)[0], creases(r)[0]):
++        j = max(int(np.argmin(np.abs(s - hem))), last + 3)
++        if abs(j - seam) < 2:
++            j = seam + 2 if s[seam] <= hem else seam - 2
++        marks.update({j - 1: c - FOLD[2] / long, j: c, j + 1: c + FOLD[2] / long})
++        last = j
++    at = np.array(sorted(marks))
++    out = s + ss(.03, .3, r) * (np.interp(np.arange(len(s)), at, [marks[j] for j in at]) - s)
++    assert (np.diff(out) > 0).all(), f'kolumny poły mijają się przy fałdzie: szew {s[seam]:.2f}, {len(s)} kolumn, {sorted(marks.items())}'
++    return out
++
++
++def dark(s, r):
++    """How dark the points at the places (s, r) lie in the creases."""
++    out = np.zeros(len(s))
++    for level in np.unique(r):
++        here = r == level
++        for c, much in zip(*creases(level)):
++            out[here] = np.maximum(out[here], much * np.clip(1 - np.abs(s[here] - c) / .012, 0, 1))
++    return out
++
++
++def fanned(form, p, n, w):
++    """The normals `n` turned towards an even fan round the coat, whole from the belt down and less up to the armpits."""
++    out = n.copy()
++    for side in (-1, 1):
++        ring = form.nets[side][1][0]
++        way = side * form.cloth.way(ring)
++        own = np.where(w[:, -1] == 0, np.sign(p[:, 0]) == side, w[:, -1] == side) & (p[:, 1] < form.pit)
++        turn = side * form.cloth.way(np.column_stack([p[own, 0], np.maximum(p[own, 1], form.hem), p[own, 2]]))
++        s = np.where(w[own, -1] == 0, np.interp(-turn, -way, form.nets[side][0][0]), w[own, -FLAP])
++        a = np.radians(np.interp(s, *FAN[:2]))
++        k = (FAN[2] * ss(form.pit, form.belt + .02, p[own, 1]))[:, None]
++        out[own] = pieces.unit(n[own] * (1 - k) + np.column_stack([side * np.sin(a), 0 * a, -np.cos(a)]) * k)
++    return out
+ 
+ 
+ class Form:
+@@ -108,10 +165,11 @@ class Form:
+         self.laps = k['zaklad_rozciecia_mm'] / 1000
+         self.open = np.array(k['rozpiecie_mm']) / 1000
+         self.side = {}  # {side: the place of the side seam in its flap}
+-        self.flaps = {}  # {side: (the columns' places from the front edge to the vent, points [row, column])}
++        self.flaps = {}  # {side: (the columns' places from the front edge to the vent, points [row, column])}, without its folds
++        self.nets = {}  # {side: (the places [row, column], points [row, column])} as it is sewn
+         pod = pieces.Pod([e for e in worn if not e.name.startswith(('rekaw', 'mankiet', 'kolnierz', 'karczek', 'klamra', 'guziki', 'listwa', 'kieszen'))])
+         chest, room = k['luz_klatka_mm'] / 1000, k['luz_mm'] / 1000
+-        self.cloth = Obrys(pod.p, pod.t, self.hem - .02, self.arm, None, lambda y, _: float(np.interp(y, [self.belt, self.pit], [room, chest])), lambda way: .02 + 0 * way, lambda way: .8 + 0 * way)
++        self.cloth = Obrys(pod.p, pod.t, self.hem - .02, self.arm, None, lambda y, _: float(np.interp(y, [self.belt, self.pit], [room, chest])), lambda way: .02 + IN[0] * np.maximum(np.cos(way), 0), lambda way: .8 - IN[1] * np.maximum(np.cos(way), 0))
+ 
+     def on(self, way, y):
+         """The coat's place at the turn `way` and the height `y`."""
+@@ -227,25 +285,27 @@ def with_flaps(who, form, p, t, w):
+         ring, cols = p[walk], len(walk)
+         s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(ring, axis=0), axis=1))])
+         s /= s[-1]
+-        first, rows = len(p), []
++        seam = int(np.argmin(np.abs(form.seam(ring))))
++        first, rows, plain, place = len(p), [], [ring], [s]
+         for r in ROWS[1:]:
+             y = form.belt + (form.hem - form.belt) * r
+             a, b = form.front_way(y, side), form.back_way(y, side)
+             fine = np.linspace(a, b, 120)  # even along the cloth, not round the axis
+             q = form.on(fine, np.full(120, y))
+             long = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
+-            q = form.on(np.interp(s * long[-1], long, fine), np.full(cols, y))
+-            wave = folds(s, r) + WAVE[2] * WAVE[0] * ss(.06, .75, r) * ss(0, .1, s) * ss(1, .9, s)
+-            q[:, [0, 2]] *= (1 + wave / np.linalg.norm(q[:, [0, 2]], axis=1))[:, None]
+-            k = ss(.12, 0, r)
+-            if side < 0:
+-                q[:, 2] -= UNDER * ss(form.laps + .05, form.laps * .5, np.abs(q[:, 0])) * (q[:, 2] > 0) * ss(0, .02, form.belt - y)
+-            q[:, [0, 2]] += k * (ring - form.on(form.cloth.way(ring), ring[:, 1]))[:, [0, 2]]
+-            rows.append(q)
+-        form.side[side] = s[np.argmin(np.abs(form.seam(ring)))]
+-        form.flaps[side] = s, np.array([ring, *rows])
++            place.append(gathered(s, r, long[-1], seam))
++            for own, wave in ((s, 0 * s), (place[-1], folds(place[-1], r))):
++                q = form.on(np.interp(own * long[-1], long, fine), np.full(cols, y))
++                q[:, [0, 2]] *= (1 + wave / np.linalg.norm(q[:, [0, 2]], axis=1))[:, None]
++                if side < 0:
++                    q[:, 2] -= UNDER * ss(form.laps + .05, form.laps * .5, np.abs(q[:, 0])) * (q[:, 2] > 0) * ss(0, .02, form.belt - y)
++                q[:, [0, 2]] += ss(.12, 0, r) * (ring - form.on(form.cloth.way(ring), ring[:, 1]))[:, [0, 2]]
++                (plain if own is s else rows).append(q)
++        form.side[side] = s[seam]
++        form.flaps[side] = s, np.array(plain)
++        form.nets[side] = np.array(place), np.array([ring, *rows])
+         q = np.concatenate(rows)
+-        place = np.column_stack([np.tile(s, len(rows)), np.repeat(ROWS[1:], cols), np.full(len(q), side)])
++        place = np.column_stack([np.concatenate(place[1:]), np.repeat(ROWS[1:], cols), np.full(len(q), side)])
+         w[walk, -FLAP:] = np.column_stack([s, 0 * s, 0 * s + side])
+         grid = np.concatenate([[walk], first + np.arange(len(q)).reshape(-1, cols)])
+         a, b, c, d = (x.ravel() for x in (grid[:-1, :-1], grid[:-1, 1:], grid[1:, 1:], grid[1:, :-1]))
+@@ -265,8 +325,21 @@ def still(who, place):
+     return who.bone('J_Bip_C_Hips') * (1 - share)[:, None] + thigh * share[:, None]
+ 
+ 
+-def turned_in(who, name, role, p, t, n, w, thick):
+-    """The coat's edges turned in: a strip as thick as the edge all along them, and one that runs back under the cloth."""
++def lining(who, form, name, role, p, t, w, sleeve):
++    """The inner side of the flaps and of the fronts over them. Its normals look where it is seen from: a rim of light on the whole of it made it another cloth."""
++    n = placed(p, t)
++    front = (np.abs(p[:, 0]) < form.half(form.belt) + LINED[1]) & (p[:, 2] < form.at['UpperArm'][2]) & (p[:, 1] < form.pit)
++    own = ((w[:, -1] != 0) | front)[t].all(1) & ~sleeve
++    used, tri = np.unique(t[own], return_inverse=True)
++    a, side = np.radians(np.interp(np.where(w[used, -1] != 0, w[used, -FLAP], .1), *INNER)), np.sign(p[used, 0])
++    way = np.column_stack([-side * np.sin(a), 0 * a, -np.cos(a)])
++    e = Element(name, role, p[used] - n[used] * LINED[0], way, w[used], tri.reshape(-1, 3)[:, ::-1])
++    e.shade += LINED[2]
++    return e
++
++
++def turned_in(who, name, role, p, t, n, w):
++    """The coat's edges: a dark strip all along them, from the wool down to the lining."""
+     parts = []
+     for walk in loops(t):
+         if np.abs(p[walk, 0]).min() > abs(who.s.at['LowerArm'][0]):  # a sleeve has its band
+@@ -276,13 +349,11 @@ def turned_in(who, name, role, p, t, n, w, thick):
+         inside = pieces.unit(np.cross(up, along))
+         for _ in range(2):
+             inside = pieces.unit(np.roll(inside, 1, 0) + 2 * inside + np.roll(inside, -1, 0))
+-        low, back = q - up * thick - inside * PIPED, q + inside * EDGE - up * thick * TURNED
+-        m = len(walk)
+-        rows, lean = np.concatenate([q, low, back]), np.concatenate([pieces.unit(-inside + .2 * up), pieces.unit(-inside - .3 * up), -up])
+-        tri = pieces.outward(rows, pieces.net(3, m, True), np.where((np.arange(3 * m) < 2 * m)[:, None], lean, 0))
+-        parts.append(Element(name, role, rows, lean, np.tile(w[walk], (3, 1)), tri, np.repeat([.0, .0, .02], m)))
++        rows, m = np.concatenate([q, q - up * LINED[0] - inside * PIPED]), len(walk)
++        tri = pieces.outward(rows, pieces.net(2, m, True), np.tile(pieces.unit(-inside + .2 * up), (2, 1)))
++        parts.append(Element(name, role, rows, np.tile(up, (2, 1)), np.tile(w[walk], (2, 1)), tri, np.zeros(2 * m)))
+     e = pieces.joined(name, parts)
+-    e.shade = (e.edge < .01).astype(float)  # as dark as the drawn line, which light beside it broke into dashes
++    e.shade += 1  # as dark as the drawn line, which light beside it broke into dashes; it looks where the wool does, or it had a rim of light of its own
+     return e
+ 
+ 
+diff --git a/tools/blender/garments/coatsim.py b/tools/blender/garments/coatsim.py
+index af2be7bf6..85b13f1bf 100644
+--- a/tools/blender/garments/coatsim.py
++++ b/tools/blender/garments/coatsim.py
+@@ -41,14 +41,14 @@ def worn(path):
+ def flaps(who, form):
+     """(points, triangles, weights, how free, their places) of both flaps' nets, as they are cut."""
+     p, t, place = [], [], []
+-    for side, (s, grid) in form.flaps.items():
++    for side, (s, grid) in form.nets.items():
+         rows, cols = grid.shape[:2]
+         k = np.arange(rows * cols).reshape(rows, cols) + sum(map(len, p))
+         a, b, c, d = (x.ravel() for x in (k[:-1, :-1], k[:-1, 1:], k[1:, 1:], k[1:, :-1]))
+         tri = np.concatenate([np.column_stack([a, b, c]), np.column_stack([a, c, d])])
+         t.append(tri if side > 0 else tri[:, ::-1])
+         p.append(grid.reshape(-1, 3))
+-        place.append(np.column_stack([np.tile(s, rows), np.repeat(coat.ROWS, cols), np.full(rows * cols, side)]))
++        place.append(np.column_stack([s.ravel(), np.repeat(coat.ROWS, cols), np.full(rows * cols, side)]))
+     place = np.concatenate(place)
+     return np.concatenate(p), np.concatenate(t), coat.still(who, place), np.clip(place[:, 1] / FREE, 0, 1), place
+ 
+diff --git a/tools/blender/garments/layers.py b/tools/blender/garments/layers.py
+index 9ddfd568c..08522a20d 100644
+--- a/tools/blender/garments/layers.py
++++ b/tools/blender/garments/layers.py
+@@ -54,12 +54,13 @@ def shaded(sewn):
+     for rank, n, e in all_:
+         for high, name, lid in all_:
+             if high > rank and name not in NO_SHADOW and not (name == 'przod' and UPON.get(n, 0) < 0):  # a strap runs under the apron's sheet, but its stitched end lies on it
+-                e.shade = np.maximum(e.shade, FLAT.get(name, 1) * ss(FAR, NEAR, np.linalg.norm(lent(e.p, lid.p, lid.t, lid.w)[0] - e.p, axis=1)))
++                e.shade = np.maximum(e.shade, (COAT_CUFF if rank >= 400 and name.startswith('mankiet') else FLAT.get(name, 1)) * ss(FAR, NEAR, np.linalg.norm(lent(e.p, lid.p, lid.t, lid.w)[0] - e.p, axis=1)))
+ 
+ 
+ UPON = {'karczek': 1, 'mankiet_L': 1, 'mankiet_R': 1, 'kolnierz': 2, 'listwa': 2, 'kieszen': 2, 'pasek': 2, 'troczek': -1, 'szelka_L': -1, 'szelka_R': -1, 'guziki': 3, 'klamra': 3}
+ # the elements that lie on others of their own garment, and how high; an apron's straps under its sheet
+ FLAT = {'kieszen': .45}  # a pocket stands too little off its cloth for a whole shadow
++COAT_CUFF = .45  # on a coat's dark wool the whole shadow of the turned-up cuff lay as soot
+ NO_SHADOW = 'karczek', 'guziki', 'klamra'  # the yoke goes on as the shirt, the others are smaller than the cloth's net
+ 
+ 
