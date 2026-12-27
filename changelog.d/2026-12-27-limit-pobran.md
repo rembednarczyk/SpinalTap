@@ -1,1 +1,0 @@
-Plik gry, na który serwer nigdy nie odpowiada (postacie, dźwięki, auta z bliska, miasto), jest po limicie czasu pobierany od nowa, a Seki wraca w otwartym menu postaci sama, gdy wróci sieć (G-2138, G-2140).

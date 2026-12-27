@@ -227,57 +227,6 @@ describe("StartPrep", () => {
     expect(seen.at(-1)!.done).toBeCloseTo(1, 9);
   });
 
-  it("waits for the garments on their way once the city stands, and warms up with them on (G-2132)", async () => {
-    let coming = true;
-    const { deps, log } = fakeDeps({ clothesComing: () => coming });
-    const prep = new StartPrep(deps);
-    let over = false;
-    void prep.run(() => {}).then(() => (over = true));
-    await drive(prep, () => over, 50);
-    expect([over, log.drawn]).toEqual([false, 0]);
-    coming = false;
-    expect(await drive(prep, () => over, 50)).toBeLessThan(6);
-    expect([over, log.drawn]).toEqual([true, 3]);
-  });
-
-  it("the materials are asked for once the garments are on, so theirs are among them (G-2132)", async () => {
-    let coming = true;
-    const askedWhileComing: boolean[] = [];
-    const { deps } = fakeDeps({ clothesComing: () => coming, sceneReady: async () => void askedWhileComing.push(coming) });
-    const prep = new StartPrep(deps);
-    let over = false;
-    void prep.run(() => {}).then(() => (over = true));
-    await drive(prep, () => over, 50);
-    coming = false;
-    await drive(prep, () => over, 50);
-    expect([over, askedWhileComing]).toEqual([true, [false]]);
-  });
-
-  it("a garment that never comes holds the start for its frames alone, as a file does (G-2132)", async () => {
-    // Without a garment on its way the wait takes no frame: what the two starts differ by is the wait.
-    const framesOf = async (coming: boolean) => {
-      const prep = new StartPrep(fakeDeps({ clothesComing: () => coming }).deps);
-      let over = false;
-      void prep.run(() => {}).then(() => (over = true));
-      const frames = await drive(prep, () => over, 2 * MAX_FILE_FRAMES + 100);
-      expect(over).toBe(true);
-      return frames;
-    };
-    expect((await framesOf(true)) - (await framesOf(false))).toBe(MAX_FILE_FRAMES);
-    expect(MAX_FILE_FRAMES).toBe(1800);
-  });
-
-  it("a start left while a garment is on its way draws nothing more (G-2132)", async () => {
-    const { deps, log } = fakeDeps({ clothesComing: () => true });
-    const prep = new StartPrep(deps);
-    let over = false;
-    void prep.run(() => {}).then(() => (over = true));
-    await drive(prep, () => over, 20);
-    prep.cancel();
-    await drive(prep, () => over, 20);
-    expect([over, log.drawn]).toEqual([true, 0]);
-  });
-
   it("cancel ends the run under way: no warm-up frame is drawn after it", async () => {
     const { deps, log } = fakeDeps();
     log.ready = false;

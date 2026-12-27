@@ -95,8 +95,8 @@ export class CharacterModels {
   private readonly builtMasculine = new WeakMap<CharacterRig, boolean | undefined>();
   /** The procedural build's held left arm (Ume's umbrella) of each dressed rig, given back with the model. */
   private readonly builtLeftHold = new WeakMap<CharacterRig, CharacterRig["leftHold"]>();
-  /** Rigs whose model is still loading, with its file and its donors', so a manifest arriving meanwhile does not dress them twice. */
-  private readonly loading = new Map<CharacterRig, Pick<Dressed, "url" | "lenders">>();
+  /** Rigs whose model is still loading, with its file, so a manifest arriving meanwhile does not dress them twice. */
+  private readonly loading = new Map<CharacterRig, string>();
   /** Rigs whose hands were out of sight last frame (`handsInSight`). */
   private readonly handsHidden = new WeakSet<CharacterRig>();
   private readonly pool = new Map<string, ModelInstance[]>();
@@ -127,18 +127,6 @@ export class CharacterModels {
   /** Garments on their way to the dressed models. */
   get garmentsLoading(): number {
     return this.deps.loadouts.dress.loading;
-  }
-
-  /**
-   * A skinned garment of this character is on its way: its file, or before it the model it goes on,
-   * dressed once its own file and the donors' are in. Not once one of them was lost: the loading
-   * screen, which asks, waits for the first try alone (G-2132).
-   */
-  garmentComing(rig: CharacterRig): boolean {
-    const { library, loadouts } = this.deps;
-    const model = this.loading.get(rig);
-    if (!model) return loadouts.dress.firstComing(rig);
-    return loadouts.wantsSkinned(rig) && ![model.url, ...model.lenders].some((url) => library.retries.lost(url));
   }
 
   /** Model files in memory now, weapons' too (ADR-0076 stage 4b). */
@@ -216,7 +204,7 @@ export class CharacterModels {
       this.attach(rig, pooled, { url: spec.url, lenders, poolKey, who, name, wearing, donors: ready, stillBody });
       return;
     }
-    this.loading.set(rig, { url: spec.url, lenders });
+    this.loading.set(rig, spec.url);
     const own = pooled ? Promise.resolve(pooled) : library.instantiate(spec, `${name}-m`);
     const files = [spec.url, ...lenders];
     const report = (err: unknown): void => {
@@ -362,7 +350,7 @@ export class CharacterModels {
     for (const m of drawnMeshes(model.meshes)) if (m.getTotalVertices() > 0) this.deps.addCaster(m);
     const springs = SpringBones.create(model.root, { vrm: model.springs, prefix: model.prefix, stillBody: at.stillBody, colliders: humanoidColliders(model.root, model.prefix) });
     const skirt = SkirtSides.create(rig, model.root, model.prefix);
-    const sheets = model.sheets.flatMap((s) => SheetChains.create(model.root, s, model.prefix) ?? []);
+    const sheets = SheetChains.allOf(model.root, model.sheets, model.prefix);
     this.dressed.set(rig, { model, url: at.url, lenders: at.lenders, retarget, springs, skirt, sheets, poolKey: at.poolKey, worn, variant: at.wearing.id, budget: at.wearing.budget });
     // The rig solves a two-handed hold for the model's arms, which it no longer shows itself.
     rig.reach = retarget.reach;
@@ -402,7 +390,7 @@ export class CharacterModels {
   private sweep(dt: number, wanted?: readonly string[]): void {
     const { library } = this.deps;
     this.unswept = 0;
-    const used = new Set<string>([...[...this.loading.values()].map((l) => l.url), ...[...this.dressed.values()].flatMap((d) => [d.url, ...d.lenders]), ...(wanted ?? [])]);
+    const used = new Set<string>([...this.loading.values(), ...[...this.dressed.values()].flatMap((d) => [d.url, ...d.lenders]), ...(wanted ?? [])]);
     const kept = new Set(donorFiles(this.manifest).map((f) => f.url));
     const loaded = [...this.named].filter((url) => library.isLoaded(url));
     const files: ModelFilesNow = { loaded, used, kept };

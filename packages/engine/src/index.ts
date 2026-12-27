@@ -5,4 +5,4 @@ export * from "./effects";
 export * from "./input";
 export * from "./audio";
 export * from "./perf";
-export { FileGone, FileRetries, fetchFile } from "./file-retry";
+export { FileGone, FileRetries, comesBack } from "./file-retry";

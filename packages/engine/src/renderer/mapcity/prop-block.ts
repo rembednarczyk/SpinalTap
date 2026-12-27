@@ -25,7 +25,7 @@ import type { PropPoles } from "./prop-poles";
 import { type BlockBand, PROP_BLOCK } from "./prop-shapes";
 import type { Box2 } from "./polygon";
 import { bakeDogs, clearOf, gateDogsIn, stallDog } from "./robodogs";
-import { type BakePart, SlicedBake, packedToMesh } from "./sliced-bake";
+import { type BakePart, type PackedMesh, SlicedBake, packedToMesh } from "./sliced-bake";
 import { bakeRack, bakeStreetModel } from "./street-models";
 import { bakePoles } from "./utility-poles";
 import { TileLayout, TileLod, inDetailTile } from "./detail-tiles";
@@ -198,27 +198,28 @@ export const continueNear = (deps: PropBakeDeps, block: PropBlock, stop: () => b
     job.run(stop);
     if (!job.ready || stop()) return false;
   }
-  nearMesh(deps, block, job);
+  nearMesh(deps, block, job.packed!);
   return true;
 };
 
 /** A block's bake: its own pieces, then its trees and bollards in full and coarse per tile (`detail-tiles.ts`). */
 const newJob = (deps: PropBakeDeps, block: PropBlock): SlicedBake => {
-  const layout = (block.layout = new TileLayout(sortedPieces(block), deps.quality));
-  return new SlicedBake([...nearSteps(deps, block, true), ...layout.parts], layout.placements);
+  let job: SlicedBake | null = null;
+  const layout = new TileLayout(sortedPieces(block), deps.quality, () => job!);
+  job = new SlicedBake([...nearSteps(deps, block, true), ...layout.parts]);
+  block.layout = layout;
+  return job;
 };
 
-/** The mesh of a block's bake that is `ready`. */
-const nearMesh = (deps: PropBakeDeps, block: PropBlock, job: SlicedBake): void => {
-  const packed = job.packed!;
+const nearMesh = (deps: PropBakeDeps, block: PropBlock, packed: PackedMesh): void => {
   const m = packedToMesh(deps.scene, `props-${block.key}`, packed);
   const layout = block.layout;
   block.lod = null;
   if (m) {
     m.material = deps.materials.get("streetProp");
     m.setEnabled(false);
-    if (layout && layout.placements.length > 0) {
-      block.lod = new TileLod(m, packed.indices, job.ownIndices, layout.tiles(job.ownIndices));
+    if (layout && layout.tiles.length > 0) {
+      block.lod = new TileLod(m, packed.indices, layout);
       // Coarse until the next update reads the camera.
       block.lod.show({ x: Infinity, z: Infinity });
     }
@@ -231,7 +232,5 @@ const nearMesh = (deps: PropBakeDeps, block: PropBlock, job: SlicedBake): void =
 
 /** Bakes a block's detailed pieces into one mesh on the street props' material (ADR-0050), all at once. */
 export const bakeNear = (deps: PropBakeDeps, block: PropBlock): void => {
-  const job = block.job ?? newJob(deps, block);
-  job.finish();
-  nearMesh(deps, block, job);
+  nearMesh(deps, block, (block.job ?? newJob(deps, block)).finish());
 };

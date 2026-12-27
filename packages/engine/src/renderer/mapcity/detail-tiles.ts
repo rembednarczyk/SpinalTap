@@ -1,10 +1,10 @@
 import type { Mesh } from "../../babylon";
 import type { RenderQuality } from "../../npr/quality";
 import type { MeshSink } from "../mesh-sink";
-import type { WorldProp } from "./prop-batch";
+import { type WorldProp, bake } from "./prop-batch";
 import { tree } from "./prop-green";
 import { chainModel, farModel, nearModel } from "./prop-models";
-import type { BakePart, Placement } from "./sliced-bake";
+import type { BakePart, SlicedBake } from "./sliced-bake";
 import { FULL_LEAVES, type LeafDensity } from "./tree-plan";
 
 /**
@@ -45,11 +45,12 @@ export const midTree = (shape: number): MeshSink => {
   return m;
 };
 
-/** A piece's models in full (`coarse` false) or at the tiles' coarser detail. */
-const tilePiece = (p: WorldProp, quality: RenderQuality, coarse: boolean): Placement[] => {
-  if (p.prop === "tree") return [{ model: () => (coarse ? (quality === "low" ? farModel("tree", p.shape)! : midTree(p.shape)) : nearModel(p.prop, p.shape, quality)), at: p }];
+/** A piece into `sink` in full (`coarse` false) or at the tiles' coarser detail. */
+const bakeTilePiece = (sink: MeshSink, p: WorldProp, quality: RenderQuality, coarse: boolean): void => {
+  if (p.prop === "tree") return bake(sink, coarse ? (quality === "low" ? farModel("tree", p.shape)! : midTree(p.shape)) : nearModel(p.prop, p.shape, quality), p);
   const q = coarse ? "low" : quality;
-  return [{ model: () => nearModel(p.prop, p.shape, q), at: p }, ...(p.chains ?? []).map((c) => ({ model: () => chainModel(c.end, q), at: { ...p, yaw: c.yaw } }))];
+  bake(sink, nearModel(p.prop, p.shape, q), p);
+  for (const c of p.chains ?? []) bake(sink, chainModel(c.end, q), { ...p, yaw: c.yaw });
 };
 
 /** A tile of a block's mesh: its centre and its full and coarse ranges of the baked indices. */
@@ -61,37 +62,37 @@ export interface DetailTile {
 }
 
 /**
- * What the tiles add after the block's own parts: per tile its pieces' models in full, then coarse
- * (`placements`). `parts` build those models, one a part, so a frame does not build them all.
+ * The tiles' parts, to bake after the block's own: per tile its pieces in full, then coarse, the
+ * ranges read off `job` as they are baked. `tiles` holds them once the bake has run them; `own`
+ * is where the block's own pieces end.
  */
 export class TileLayout {
-  readonly placements: Placement[] = [];
+  readonly tiles: DetailTile[] = [];
+  own = 0;
   readonly parts: BakePart[] = [];
-  private readonly groups: { readonly x: number; readonly z: number; readonly full: readonly Placement[]; readonly coarse: readonly Placement[] }[] = [];
 
-  constructor(pieces: readonly WorldProp[], quality: RenderQuality) {
+  constructor(pieces: readonly WorldProp[], quality: RenderQuality, job: () => SlicedBake) {
     const groups = new Map<string, WorldProp[]>();
     for (const p of pieces) {
       if (!inDetailTile(p, quality)) continue;
       const key = `${Math.floor(p.x / DETAIL_TILE)}_${Math.floor(p.z / DETAIL_TILE)}`;
       groups.set(key, [...(groups.get(key) ?? []), p]);
     }
+    const at = () => job().indexCount;
+    this.parts.push(() => (this.own = at()));
     for (const key of [...groups.keys()].sort()) {
       const list = groups.get(key)!;
       const [tx, tz] = key.split("_").map(Number) as [number, number];
-      const at = (coarse: boolean) => list.flatMap((p) => tilePiece(p, quality, coarse));
-      const group = { x: (tx + 0.5) * DETAIL_TILE, z: (tz + 0.5) * DETAIL_TILE, full: at(false), coarse: at(true) };
-      this.groups.push(group);
-      this.placements.push(...group.full, ...group.coarse);
+      let start = 0;
+      let mid = 0;
+      this.parts.push(() => (start = at()));
+      for (const p of list) this.parts.push((sink) => bakeTilePiece(sink, p, quality, false));
+      this.parts.push(() => (mid = at()));
+      for (const p of list) this.parts.push((sink) => bakeTilePiece(sink, p, quality, true));
+      this.parts.push(() => {
+        this.tiles.push({ x: (tx + 0.5) * DETAIL_TILE, z: (tz + 0.5) * DETAIL_TILE, full: [start, mid], coarse: [mid, at()] });
+      });
     }
-    this.parts = this.placements.map(({ model }) => () => void model());
-  }
-
-  /** The tiles' ranges of the baked indices, the block's own pieces' being the first `own`. */
-  tiles(own: number): DetailTile[] {
-    let end = own;
-    const range = (list: readonly Placement[]): [number, number] => [end, (end = list.reduce((n, { model }) => n + model().indices.length, end))];
-    return this.groups.map(({ x, z, full, coarse }) => ({ x, z, full: range(full), coarse: range(coarse) }));
   }
 }
 
@@ -106,17 +107,15 @@ export class TileLod {
   constructor(
     private readonly mesh: Mesh,
     private readonly indices: Uint16Array | Uint32Array,
-    /** Where the block's own pieces' indices end. */
-    private readonly own: number,
-    private readonly tiles: readonly DetailTile[],
+    private readonly layout: Pick<TileLayout, "tiles" | "own">,
   ) {
-    this.full = tiles.map(() => false);
+    this.full = layout.tiles.map(() => false);
   }
 
   /** The levels for the camera at `eye`; true when the index buffer changed. */
   show(eye: { readonly x: number; readonly z: number }): boolean {
     let changed = !this.set;
-    this.tiles.forEach((t, i) => {
+    this.layout.tiles.forEach((t, i) => {
       const d = Math.hypot(t.x - eye.x, t.z - eye.z);
       const full = d < DETAIL_REACH + (this.full[i] ? HYSTERESIS : 0);
       if (full !== this.full[i]) changed = true;
@@ -124,7 +123,7 @@ export class TileLod {
     });
     if (!changed) return false;
     this.set = true;
-    const ranges: (readonly [number, number])[] = [[0, this.own], ...this.tiles.map((t, i) => (this.full[i] ? t.full : t.coarse))];
+    const ranges: (readonly [number, number])[] = [[0, this.layout.own], ...this.layout.tiles.map((t, i) => (this.full[i] ? t.full : t.coarse))];
     const count = ranges.reduce((n, [a, b]) => n + b - a, 0);
     const out = this.indices instanceof Uint16Array ? new Uint16Array(count) : new Uint32Array(count);
     let at = 0;

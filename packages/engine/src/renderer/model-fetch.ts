@@ -22,11 +22,10 @@ export const MODEL_FETCH_TIMEOUT_MS = 120_000;
 
 /**
  * The file's bytes, or a rejection (with the fetch aborted) once `MODEL_FETCH_START_MS` passes without
- * an answer or `MODEL_FETCH_IDLE_MS` without a chunk after it, or with what `refused` makes of an
- * answer with an error status: the error page is not the file (G-634). One for every file of the
- * game (G-2138): the models here, the rest by `fetchFile`.
+ * an answer or `MODEL_FETCH_IDLE_MS` without a chunk after it, or when the server answers with an error
+ * status: the error page is not a model (G-634).
  */
-export const fetchBytes = async (url: string, refused: (r: Response) => Error): Promise<ArrayBuffer> => {
+export const fetchModelBytes = async (url: string): Promise<ArrayBuffer> => {
   const abort = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   let giveUp: (err: Error) => void = () => undefined;
@@ -41,7 +40,7 @@ export const fetchBytes = async (url: string, refused: (r: Response) => Error): 
     if (finished) return;
     clearTimeout(timer);
     timer = setTimeout(() => {
-      const err = new Error(`${url} did not download: ${why} ${ms / 1000} s`);
+      const err = new Error(`Model ${url} did not download: ${why} ${ms / 1000} s`);
       abort.abort(err);
       giveUp(err);
     }, ms);
@@ -51,7 +50,7 @@ export const fetchBytes = async (url: string, refused: (r: Response) => Error): 
     const r = await fetch(url, { signal: abort.signal });
     if (!r.ok) {
       r.body?.cancel().catch(() => undefined);
-      throw refused(r);
+      throw new Error(`Model ${url} could not be downloaded: HTTP ${r.status}${r.statusText ? ` ${r.statusText}` : ""}`);
     }
     if (!r.body) {
       arm(MODEL_FETCH_TIMEOUT_MS, "not finished within");
@@ -86,7 +85,3 @@ export const fetchBytes = async (url: string, refused: (r: Response) => Error): 
     reader?.cancel().catch(() => undefined);
   }
 };
-
-/** A model's bytes (`fetchBytes`); every failure is the same to the models, a 404 too. */
-export const fetchModelBytes = (url: string): Promise<ArrayBuffer> =>
-  fetchBytes(url, (r) => new Error(`Model ${url} could not be downloaded: HTTP ${r.status}${r.statusText ? ` ${r.statusText}` : ""}`));

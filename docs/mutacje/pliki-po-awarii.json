@@ -57,15 +57,15 @@
     {
       "nazwa": "awaria serwera to brak pliku",
       "plik": "packages/engine/src/file-retry.ts",
-      "tekst": "return comesBack(status) ? new Error(why) : new FileGone(why);",
-      "zamiana": "return new FileGone(why);",
+      "tekst": "throw comesBack(res.status) ? new Error(why) : new FileGone(why);",
+      "zamiana": "throw new FileGone(why);",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "brak pliku to awaria",
       "plik": "packages/engine/src/file-retry.ts",
-      "tekst": "return comesBack(status) ? new Error(why) : new FileGone(why);",
-      "zamiana": "return new Error(why);",
+      "tekst": "throw comesBack(res.status) ? new Error(why) : new FileGone(why);",
+      "zamiana": "throw new Error(why);",
       "oczekiwanie": "pada"
     },
     {
@@ -106,22 +106,22 @@
     {
       "nazwa": "spis: błąd serwera to brak spisu",
       "plik": "packages/app/src/model-manifest.ts",
-      "tekst": "    if (err instanceof FileGone) return {};\n    throw err;\n",
-      "zamiana": "    if (err instanceof FileGone || /: \\d+$/.test(String(err))) return {};\n    throw err;\n",
+      "tekst": "    if (comesBack(res.status)) throw new Error(`${url}: ${res.status}`);\n",
+      "zamiana": "",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "spis: ucięta odpowiedź to brak spisu",
       "plik": "packages/app/src/model-manifest.ts",
-      "tekst": "    if (err instanceof FileGone) return {};\n    throw err;\n",
-      "zamiana": "    return {};\n",
+      "tekst": "    if (err instanceof SyntaxError) return {};\n    throw err;",
+      "zamiana": "    return {};",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "spis: zepsuty JSON to awaria",
       "plik": "packages/app/src/model-manifest.ts",
-      "tekst": "  } catch {\n    return {};\n  }\n",
-      "zamiana": "  } catch (err: unknown) {\n    throw err;\n  }\n",
+      "tekst": "    if (err instanceof SyntaxError) return {};\n",
+      "zamiana": "",
       "oczekiwanie": "pada"
     },
     {
@@ -379,8 +379,8 @@
     {
       "nazwa": "ubranie bez ponowienia",
       "plik": "packages/engine/src/renderer/garment-wear.ts",
-      "tekst": "        if (!template) return void this.wait(who, w, id, name);\n",
-      "zamiana": "        if (!template) return;\n",
+      "tekst": "        if (!worn) return void this.wait(who, w, id, name);\n",
+      "zamiana": "        if (!worn) return;\n",
       "oczekiwanie": "pada"
     },
     {
