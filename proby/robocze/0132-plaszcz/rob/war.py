@@ -6,6 +6,9 @@ for s in g['extras']['sheets']:
     for kv in sys.argv[3:]:
         k,v=kv.split('=',1); v=json.loads(v)
         if k=='noleg': s['legs']=[l for l in s['legs'] if v not in l['bone']]
+        elif k=='siedz':
+            for l in s['legs'][-1:]:
+                for c in (l,l['bent']): c['radius']=[r-v for r in c['radius']]
         elif k=='ud.wyzej':
             for l in s['legs']:
                 if 'UpperLeg' in l['bone']:

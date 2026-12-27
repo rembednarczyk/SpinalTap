@@ -1,0 +1,159 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/oc-rece5/mut.json",
+ "ref": "HEAD",
+ "sha": "474bf05ab1c60b29c391d9058e7bb5cbbc416c77",
+ "baseline": {
+  "files": 2,
+  "tests": 51,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "lekko ranny (0,3): ramie bieglego do pelnego utykania",
+   "file": "packages/engine/src/renderer/character-animation.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 51,
+    "failedFiles": [
+     "packages/engine/test/arm-limp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-limp.test.ts > limping at a jog seki, hurt and healed in the middle of it: the arms go over smoothly: AssertionError: expected 0.10053876546158175 to be less than 0.052"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 67,
+   "tests": [
+    "packages/engine/test/arm-limp.test.ts",
+    "packages/engine/test/arm-jog.test.ts"
+   ],
+   "key": "1a7dd66d905a6cad"
+  },
+  {
+   "name": "lekko ranny: od razu pelne ramie rannego",
+   "file": "packages/engine/src/renderer/character-animation.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 51,
+    "failedFiles": [
+     "packages/engine/test/arm-limp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-limp.test.ts > limping at a jog seki, hurt and healed in the middle of it: the arms go over smoothly: AssertionError: expected 0.13710847404419432 to be less than 0.052"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 62,
+   "tests": [
+    "packages/engine/test/arm-limp.test.ts",
+    "packages/engine/test/arm-jog.test.ts"
+   ],
+   "key": "3b22fc970af53be8"
+  },
+  {
+   "name": "zapas lekko rannego: jak pelny",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 51,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 80,
+   "tests": [
+    "packages/engine/test/arm-limp.test.ts",
+    "packages/engine/test/arm-jog.test.ts"
+   ],
+   "key": "65db425226ff16df"
+  },
+  {
+   "name": "zapas lekko rannego: zaden",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 51,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 92,
+   "tests": [
+    "packages/engine/test/arm-limp.test.ts",
+    "packages/engine/test/arm-jog.test.ts"
+   ],
+   "key": "203170f3370ea40e"
+  },
+  {
+   "name": "lokiec rannego 0,35",
+   "file": "packages/engine/src/renderer/arm-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 51,
+    "failedFiles": [
+     "packages/engine/test/arm-limp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-limp.test.ts > limping at a jog seki, pace 0, 2.45 m/s, hurt 1: both arms hang and swing, neither further back than unhurt: AssertionError: expected 24.214988520368284 to be greater than 27"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/arm-limp.test.ts",
+    "packages/engine/test/arm-jog.test.ts"
+   ],
+   "key": "028002f2dcab1b8e"
+  },
+  {
+   "name": "lokiec rannego 0,6",
+   "file": "packages/engine/src/renderer/arm-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 51,
+    "failedFiles": [
+     "packages/engine/test/arm-limp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-limp.test.ts > limping at a jog seki, pace 0, 2.45 m/s, hurt 1: both arms hang and swing, neither further back than unhurt: AssertionError: expected 38.634678117722444 to be less than 33"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/arm-limp.test.ts",
+    "packages/engine/test/arm-jog.test.ts"
+   ],
+   "key": "4eae574fbd6e34f3"
+  }
+ ],
+ "stopped": null
+}
