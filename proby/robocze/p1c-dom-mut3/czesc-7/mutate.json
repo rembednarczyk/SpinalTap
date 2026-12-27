@@ -1,0 +1,185 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "cf258eac7a36be6654ebb72de7bfbd983cc07fcc",
+ "baseline": {
+  "files": 2,
+  "tests": 39,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "podłączenie: szyby bez mokro",
+   "file": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-wiring.test.ts > the city under the wet look lights the street before a house with a doorway by the fronts as they are drawn, and without the look as ever: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "2b85768622e14f69"
+  },
+  {
+   "name": "podłączenie: przebieg: światło nieba ×0.5",
+   "file": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-wiring.test.ts > the passes of the wet street are told the lens, the camera, how wet and hazy it is, the sky, the lamps, and each picture they read: AssertionError: expected [ 0.014332726066851192, …(3) ] to deeply equal [ NumberCloseTo{…}, …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "e713fe97d08e8b79"
+  },
+  {
+   "name": "łącze: przebiegi bez głębi",
+   "file": "packages/engine/src/npr/scene-passes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-wiring.test.ts > the passes of the wet street read the depth the ink has, and the march the grid of the neons: without them nothing is mirrored: AssertionError: high wet-trace: expected [ null ] to deeply equal [ 'depth' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "cec05a8ab05f9a83"
+  },
+  {
+   "name": "łącze: marsz nie zna głębi",
+   "file": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-wiring.test.ts > the passes of the wet street draw each its own program, and know every name it has: all but the picture a pass is laid on are told: AssertionError: wet-trace: expected [ 'lens', 'neonField', …(7) ] to deeply equal [ 'depthSampler', 'lens', …(8) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "f72196a8849f18e3"
+  },
+  {
+   "name": "łącze: marsz nie zna nieba",
+   "file": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-wiring.test.ts > the passes of the wet street draw each its own program, and know every name it has: all but the picture a pass is laid on are told: AssertionError: wet-trace: expected [ 'depthSampler', 'lens', …(7) ] to deeply equal [ 'depthSampler', 'lens', …(8) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "6700a47142876921"
+  },
+  {
+   "name": "łącze: miniatura światło ×0.5",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wet-mirror.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-mirror.test.ts > the small picture the march reads is as bright as the picture itself: AssertionError: expected [ 0.1282345548287164, …(3) ] to deeply equal [ NumberCloseTo{…}, …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ],
+   "key": "bcec1278b7d2f873"
+  },
+  {
+   "name": "łącze: elewacje 2077 także bez nich",
+   "file": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-wiring.test.ts > the city under the wet look counts the fronts on past a doorway in the houses of 2077 alone, and there only where their fronts are drawn: AssertionError: 3862174978 false: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "49116c8986f8b5b0"
+  }
+ ],
+ "stopped": null
+}

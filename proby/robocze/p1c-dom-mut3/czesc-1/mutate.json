@@ -1,0 +1,209 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "cf258eac7a36be6654ebb72de7bfbd983cc07fcc",
+ "baseline": {
+  "files": 2,
+  "tests": 39,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "podłączenie: przebiegi także na telefonie",
+   "file": "packages/engine/src/npr/scene-passes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-wiring.test.ts > the passes of the wet street are the first three, before the paint and the ink; a phone has none: AssertionError: expected [ 'wet-small', 'wet-trace', …(3) ] to deeply equal [ 'speed-lines', 'Grain', 'fxaa' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "15845c98d205f1c7"
+  },
+  {
+   "name": "podłączenie: drzwi po nowemu bez mokro",
+   "file": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-wiring.test.ts > the city under the wet look lights the street before a house with a doorway by the fronts as they are drawn, and without the look as ever: AssertionError: expected [ 21.444444444444443, …(9) ] to not deeply equal [ 21.444444444444443, …(9) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "b81b72309fe7ad61"
+  },
+  {
+   "name": "podłączenie: przebieg: noc zawsze",
+   "file": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-wiring.test.ts > the passes of the wet street are told the lens, the camera, how wet and hazy it is, the sky, the lamps, and each picture they read: AssertionError: expected [ 0.028665452133702383, …(3) ] to deeply equal [ NumberCloseTo{…}, …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "262a10de36db6d3e"
+  },
+  {
+   "name": "łącze: głębia zawsze pusta",
+   "file": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-wiring.test.ts > the passes of the wet street read the depth the ink has, and the march the grid of the neons: without them nothing is mirrored: AssertionError: high wet-trace: expected [ null ] to deeply equal [ 'depth' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "fa68e1179d731ee9"
+  },
+  {
+   "name": "łącze: marsz nie zna siatki",
+   "file": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-wiring.test.ts > the passes of the wet street draw each its own program, and know every name it has: all but the picture a pass is laid on are told: AssertionError: wet-trace: expected [ 'depthSampler', 'lens', …(7) ] to deeply equal [ 'depthSampler', 'lens', …(8) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "0d2b8a6e7a349e61"
+  },
+  {
+   "name": "łącze: nałożenie nie zna latarń",
+   "file": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-wiring.test.ts > the passes of the wet street draw each its own program, and know every name it has: all but the picture a pass is laid on are told: AssertionError: wet-mix: expected [ 'depthSampler', 'lens', …(6) ] to deeply equal [ 'depthSampler', 'lamps', …(7) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "7e1a6e0fcac98b4a"
+  },
+  {
+   "name": "łącze: miniatura światło ×3",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wet-mirror.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-mirror.test.ts > the small picture the march reads is as bright as the picture itself: AssertionError: expected [ 0.23301765029192265, …(3) ] to deeply equal [ NumberCloseTo{…}, …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ],
+   "key": "fbddf4ac8bade36a"
+  },
+  {
+   "name": "łącze: szyby przez otwór drzwi",
+   "file": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-wiring.test.ts > the city under the wet look gives the street the panes of its shop fronts, and takes them back with the house: AssertionError: expected 1.6666666666666643 to be greater than 3.399999"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "4e15751871b5e237"
+  }
+ ],
+ "stopped": null
+}

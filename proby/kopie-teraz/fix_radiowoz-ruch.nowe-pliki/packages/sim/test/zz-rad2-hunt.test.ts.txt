@@ -1,0 +1,30 @@
+import { appendFileSync } from "node:fs";
+import { it } from "vitest";
+import { Simulation, ground } from "../src";
+import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { lanePose } from "../src/world/traffic";
+import { hunted, tenOClock } from "./police-crew-scene";
+import { teleportPlayer } from "./helpers";
+const env = (globalThis as any).process.env;
+it("hunt", () => {
+  for (const [route, s] of [[90, 300], [57, 600], [70, 500], [13, 500]] as const) for (const seed of [501, 502, 503]) {
+    const R = TRAFFIC_ROUTES[route]!;
+    const sim = Simulation.fromSnapshot({ ...tenOClock(), seed } as any, undefined, "off", "high");
+    const p = lanePose(R, s, 8); const spot = ground(p.x, p.z, 0.05);
+    teleportPlayer(sim, spot, 0); for (let i = 0; i < 300; i++) sim.step();
+    const recs = new Map<number, any>(); const hits: number[] = []; let t = 0; let h = 0;
+    sim.bus.on("VehicleHit", (e: any) => { const u = sim.session.police.units.find((x) => x.id === e.vehicleId || x.id === e.other); if (u) hits.push(+(e.energy / 1000).toFixed(1)); });
+    for (let i = 0; i < 80 * 60; i++) {
+      hunted(sim, spot, 2); teleportPlayer(sim, spot, (i / 600) % 6.28); sim.step(); t = i / 60;
+      const cars = sim.world.with("car").entities as any[];
+      for (const u of sim.session.police.units) {
+        let r = recs.get(u.id); if (!r) recs.set(u.id, (r = { from: +t.toFixed(1), len: Math.round(u.path.length), body: 0, firstBody: -1, arr: -1, bodyAtArr: null, crew: 0 }));
+        const c = cars.find((x) => x.id === u.id);
+        if (c) { if (r.firstBody < 0) r.firstBody = +t.toFixed(1); r.body += 1 / 60; h = (Math.imul(h, 31) + Math.round(c.position.x * 1e4)) | 0; }
+        if (r.arr < 0 && u.stage !== "respond") { r.arr = +t.toFixed(1); r.bodyAtArr = !!c; }
+        r.crew = Math.max(r.crew, u.crew.length);
+      }
+    }
+    appendFileSync(env.OUT, JSON.stringify({ route, s, seed, h, hits: hits.length, mx: Math.max(0, ...hits), u: [...recs.values()].map((r) => ({ ...r, body: +r.body.toFixed(1) })) }) + "\n");
+  }
+}, 3_000_000);
