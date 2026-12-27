@@ -136,8 +136,9 @@ describe("the garments of a start's characters (G-2132)", () => {
     s.dispose();
   });
 
-  it("a character who comes after the start began is not waited for", async () => {
+  it.each(["an empty scene", "a scene with someone else in it"])("a character who comes after the start began is not waited for: %s", async (which) => {
     const s = start("jacket-techwear");
+    if (which !== "an empty scene") s.spawn(2, TETSU, { ...JACKET, garments: {} });
     s.prepare();
     await s.frames(1);
     s.spawn(1);

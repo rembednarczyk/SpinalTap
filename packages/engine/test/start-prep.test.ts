@@ -240,6 +240,19 @@ describe("StartPrep", () => {
     expect([over, log.drawn]).toEqual([true, 3]);
   });
 
+  it("the materials are asked for once the garments are on, so theirs are among them (G-2132)", async () => {
+    let coming = true;
+    const askedWhileComing: boolean[] = [];
+    const { deps } = fakeDeps({ clothesComing: () => coming, sceneReady: async () => void askedWhileComing.push(coming) });
+    const prep = new StartPrep(deps);
+    let over = false;
+    void prep.run(() => {}).then(() => (over = true));
+    await drive(prep, () => over, 50);
+    coming = false;
+    await drive(prep, () => over, 50);
+    expect([over, askedWhileComing]).toEqual([true, [false]]);
+  });
+
   it("a garment that never comes holds the start for its frames alone, as a file does (G-2132)", async () => {
     // Without a garment on its way the wait takes no frame: what the two starts differ by is the wait.
     const framesOf = async (coming: boolean) => {
