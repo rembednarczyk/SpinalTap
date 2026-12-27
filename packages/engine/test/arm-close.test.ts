@@ -76,6 +76,15 @@ describe("a free arm hangs by the body (G-2104)", () => {
     scene.leave(d);
   });
 
+  // The sleeve's room goes with the speed: gone later, only at a sprint, the forearms were 2 and 4 mm in his clothes.
+  it("tetsu breaking into a run, 2.5 m/s: the forearms stay on his clothes", async () => {
+    const d = await figure("tetsu");
+    scene.go(d, { speed: 2.5 }, 60);
+    const seen = scene.watch(d, { speed: 2.5 }, 48, 1);
+    for (const side of [0, 1] as const) expect(seen.fore[side], seen.into[side]).toBeLessThan(0.0015);
+    scene.leave(d);
+  });
+
   // Her speed goes from nothing to a walk within a frame; the hand before the hip went back 7 to 8 cm with it.
   it.each(["seki", "hana"])("%s setting off: no hand jumps back from before the hip, and it is there again when she stands", async (cast) => {
     const d = await figure(cast);
