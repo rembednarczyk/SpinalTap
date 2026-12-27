@@ -1,0 +1,46 @@
+import { it } from "vitest";
+import { writeFileSync } from "node:fs";
+import { startStagger, startSwing } from "../src/renderer/characters";
+import { stepCover } from "../src/renderer/clips/cover-clips";
+import { DT, type Held, figure, jointsAtHome, went } from "./stance-rig";
+it("dump", () => {
+  const out: string[] = [];
+  for (let n = 0; n < 900; n++) {
+    let x = (n * 2654435761 + 12345) >>> 0;
+    const r = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
+    for (let i = 0; i < 5; i++) r();
+    const pick = <T,>(a: readonly T[]): T => a[Math.floor(r() * a.length)]!;
+    const held = pick<Held>(["nothing", "pistol", "rifle", "fists", "fists", "baton", "baton"]);
+    const who = held === "fists" || held === "baton" ? pick(["man", "seki"] as const) : "man";
+    const f = figure(who, who === "man" ? Math.floor(r() * 5) : Math.floor(r() * 2), held, 0.2);
+    f.rig.blade = held === "baton" && r() < 0.5;
+    f.rig.hurt = pick([0, 0, 1]);
+    let v = pick([0, 1.6, 3.4, 5, 6.6]), low = v === 0 ? pick([0, 1]) : 0, c = low;
+    let cover: { low: boolean } | null = v === 0 && r() < 0.5 ? { low: r() < 0.5 } : null, amount = cover ? 1 : 0;
+    const log: string[] = [`${held}-${who}-${v}-${low}-${cover ? (cover.low ? "low" : "high") : "open"}-hurt${f.rig.hurt}`];
+    const frame = () => {
+      amount = Math.max(0, Math.min(1, amount + (cover ? DT : -DT) / 0.4));
+      c += Math.max(-DT / 0.22, Math.min(DT / 0.22, low - c));
+      f.rig.cover = amount > 0 ? { amount, lateral: 0, low: cover?.low ?? true } : null;
+      f.frame(v, amount > 0 ? stepCover(f.rig, c, DT) : c);
+    };
+    const pre = 45 + Math.floor(r() * 30);
+    for (let k = 0; k < pre; k++) frame();
+    let next = 0;
+    const act = (k: number) => {
+      if (k < next) return;
+      next = k + 1 + Math.floor(r() * 14);
+      const what = pick(["speed", "speed", "hit", "blow", "blow", "crouch", "cover"]);
+      if (what === "speed") { v = pick([0, 0, 1.6, 3.4, 5, 6.6]); if (v > 0) { low = 0; cover = null; } }
+      if (what === "hit") { startStagger(f.rig, pick([0.2, 0.3, 0.45, 0.8])); f.rig.flinch = 1; f.rig.swing = null; }
+      if (what === "blow" && !f.rig.swing && f.rig.stagger <= 0) { const w = pick([0.12, 0.16, 0.24, 0.26, 0.28, 0.3, 0.45]); const s = Math.floor(r() * 3); const own = who === "seki"; startSwing(f.rig, s, w, pick([0.22, 0.3, 0.5]), { own }); log.push(`${k}:blow${s}/${w}`); return; }
+      if (what === "crouch" && v === 0) low = 1 - low;
+      if (what === "cover") { if (cover) cover = null; else if (v === 0) cover = { low: r() < 0.5 }; }
+      log.push(`${k}:${what}${what === "speed" ? v : what === "crouch" ? low : ""}`);
+    };
+    const rows: string[] = [];
+    const s = went(f, 60, (k) => { act(k); frame(); }, () => rows.push(jointsAtHome(f.rig).map((p) => [p.x, p.y, p.z].map((v) => (v * 1000).toFixed(0)).join(",")).join(";")));
+    out.push([log.join("_"), Math.max(...s.map((w) => w.head)).toFixed(3), s.map((w) => (w.head * 1000).toFixed(0)).join(","), s.map((w) => (w.legs * 1000).toFixed(0)).join(","), s.map((w) => (w.arms * 1000).toFixed(0)).join(","), rows.join("|")].join(" "));
+  }
+  writeFileSync(process.env.NOGI_OUT!, out.join("\n"));
+}, 200000);

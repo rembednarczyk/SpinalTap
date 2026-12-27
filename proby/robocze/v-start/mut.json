@@ -1,0 +1,12 @@
+{ "opis": "weryfikator G-2132",
+ "testy": ["packages/engine/test/sliced-bake.test.ts","packages/engine/test/detail-tiles.test.ts","packages/engine/test/frame-slice.test.ts","packages/engine/test/street-props.test.ts","packages/engine/test/start-city.test.ts","packages/engine/test/neon-wiring.test.ts"],
+ "mutacje": [
+ {"nazwa":"stary start gasi czekanie nowego","plik":"packages/engine/src/renderer/renderer-loading.ts","tekst":"run === this.runs && (this.propsOut = false)","zamiana":"(this.propsOut = false)"},
+ {"nazwa":"nieudane rekwizyty nie zwalniają","plik":"packages/engine/src/renderer/renderer-loading.ts","tekst":"props?.then(settled, settled)","zamiana":"props?.then(settled, () => {})"},
+ {"nazwa":"renderer bez props","plik":"packages/engine/src/renderer/babylon-renderer.ts","tekst":"props: () => this.cityKit.ready, ","zamiana":""},
+ {"nazwa":"renderer nie podaje tempa","plik":"packages/engine/src/renderer/babylon-renderer.ts","tekst":"if (city) city.pace = this.loading.pace;","zamiana":""},
+ {"nazwa":"model bez pamięci (midTree)","plik":"packages/engine/src/renderer/mapcity/detail-tiles.ts","tekst":"mids.set(shape, (m = tree(shape, MID_LEAVES)))","zamiana":"(m = tree(shape, MID_LEAVES))"},
+ {"nazwa":"normalne bez długości","plik":"packages/engine/src/renderer/mapcity/prop-batch.ts","tekst":"    normals[o + 1] = ny * r;","zamiana":"    normals[o + 1] = ny;"},
+ {"nazwa":"łańcuch bez obrotu","plik":"packages/engine/src/renderer/mapcity/detail-tiles.ts","tekst":"at: { ...p, yaw: c.yaw }","zamiana":"at: p"},
+ {"nazwa":"własne kawałki poza zakresem LOD","plik":"packages/engine/src/renderer/mapcity/detail-tiles.ts","tekst":"[[0, this.own], ...this.tiles.map","zamiana":"[[0, 0], ...this.tiles.map"}
+ ]}

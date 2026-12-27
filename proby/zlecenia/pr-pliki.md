@@ -3,14 +3,14 @@ Naprawia: G-2129, G-2130
 Jedno zerwane pobranie nie zostawia już na całą sesję figur zastępczych zamiast obsady, syntezy zamiast nagrań, aut bez zbliżeń, szarych tekstur detalu ani miasta bez aut. Plik, którego nie dowiozło połączenie, jest pobierany ponownie.
 
 ## Wspólna zasada
-Jeden zegar ponowień dla wszystkich plików: `FileRetries` (`engine/src/file-retry.ts`, dawne `ModelRetries`), 5, 10, 20, 40, potem co 60 s, na czasie klatek; dźwięk ma własny egzemplarz na czasie swojego kontekstu. Gra i podgląd w menu mają wspólny zegar silnika.
+Jeden zegar ponowień dla wszystkich plików: `FileRetries` (`engine/src/file-retry.ts`, dawne `ModelRetries`), 5, 10, 20, 40, potem co 60 s, na czasie klatek; dźwięk ma własny egzemplarz na czasie swojego kontekstu. Gra i podgląd w menu mają wspólny zegar silnika. Plik, na który czeka kilku czytelników, idzie jednym pobraniem dla wszystkich (`ModelBytes`): kurtka w grze i w podglądzie menu, zbliżenie Kozioła jako rekwizyt miasta i jako zbliżenie auta.
 
 - **Pytane ponownie:** zerwane połączenie, ucięta odpowiedź, błąd serwera (5xx, 408, 429).
 - **Pytane raz:** brak pliku (404) i plik nie do odczytania (zepsuty JSON, nieznany kodek).
-- **Wyjątek:** modele, ubrania i tekstury detalu nie rozróżniają powodu, więc brakujący plik jest pytany najwyżej raz na minutę.
+- **Wyjątek:** modele, ubrania i tekstury detalu nie rozróżniają powodu, więc brakujący plik jest pytany dalej, po kolejnych przerwach najwyżej raz na minutę.
 
 ## G-2129: spis modeli
-Gra startuje od razu bez spisu, jak dotąd. Gdy spis przyjdzie, Seki, postacie w kadrze, nowe postacie i podgląd w menu ubierają się tą samą drogą co przy spisie na czas.
+Gra startuje od razu bez spisu, jak dotąd. Gdy spis przyjdzie, Seki, postacie w kadrze, nowe postacie i podgląd w menu ubierają się tą samą drogą co przy spisie na czas. Reszta modeli zaczyna się wtedy od razu wczytywać w tle, a nie dopiero po następnym ekranie ładowania.
 
 ## G-2130: pozostałe pliki
 | plik | po awarii | wraca |

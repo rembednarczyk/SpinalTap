@@ -24,3 +24,6 @@ Nogi i tułów nie dotykają policji. Rejestru nie edytujesz; znaleziska poboczn
 
 ## Dopisek 27.12, 10:20
 Zderzenia w scenach licz przez `hitsOf(sim)` z `crash-pace-scene.ts` (dodane w PR #2125). Nie dopisuj kolejnego pliku z napisem "VehicleHit": powyżej 20 plików `tools/test-related/test/select.test.ts` pada w CI. Puść ten test przed oddaniem, bramki go nie obejmują.
+
+## Dopisek 27.12, 10:45
+PR #2125 (G-1805) jest scalony: main 055dcf8e6. Zacznij od scalenia tego main do gałęzi. W częściach dotyczących G-1805 (odstęp, `gapAhead`, `police-stop-short.test.ts`, `docs/mutacje/g1805.json`, changelog odstępu) zostaje wersja z main.
