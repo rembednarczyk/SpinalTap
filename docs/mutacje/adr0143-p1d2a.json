@@ -1,0 +1,3536 @@
+{
+ "opis": "ADR-0143 P1d-2, porcja a: światło neonów na ścianach (liczby z obu stron, siatka, źródła, podłączenie)",
+ "testy": [
+  "packages/engine/test/neon-look.test.ts",
+  "packages/engine/test/neon-field.test.ts",
+  "packages/engine/test/neon-sources.test.ts",
+  "packages/engine/test/neon-wiring.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "odczyt przed ścianą w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "off: 0.42,",
+   "zamiana": "off: 0.21,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odczyt przed ścianą w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "off: 0.42,",
+   "zamiana": "off: 1.26,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "padanie światła w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "fall: 0.75,",
+   "zamiana": "fall: 0.375,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "padanie światła w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "fall: 0.75,",
+   "zamiana": "fall: 2.25,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stopień 1 próg w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "steps: [[0.18, 0.06]",
+   "zamiana": "steps: [[0.09, 0.06]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stopień 1 próg w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "steps: [[0.18, 0.06]",
+   "zamiana": "steps: [[0.54, 0.06]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stopień 1 siła w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "[[0.18, 0.06]",
+   "zamiana": "[[0.18, 0.03]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stopień 1 siła w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "[[0.18, 0.06]",
+   "zamiana": "[[0.18, 0.18]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stopień 2 próg w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "[0.46, 0.24]",
+   "zamiana": "[0.23, 0.24]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stopień 2 próg w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "[0.46, 0.24]",
+   "zamiana": "[1.38, 0.24]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stopień 2 siła w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "[0.46, 0.24]",
+   "zamiana": "[0.46, 0.12]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stopień 2 siła w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "[0.46, 0.24]",
+   "zamiana": "[0.46, 0.72]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stopień 3 próg w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "[1.18, 0.46]",
+   "zamiana": "[0.59, 0.46]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stopień 3 próg w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "[1.18, 0.46]",
+   "zamiana": "[3.54, 0.46]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stopień 3 siła w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "[1.18, 0.46]",
+   "zamiana": "[1.18, 0.23]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stopień 3 siła w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "[1.18, 0.46]",
+   "zamiana": "[1.18, 1.38]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stopień 4 próg w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "[3.4, 0.8]",
+   "zamiana": "[1.7, 0.8]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stopień 4 próg w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "[3.4, 0.8]",
+   "zamiana": "[10.2, 0.8]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stopień 4 siła w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "[3.4, 0.8]]",
+   "zamiana": "[3.4, 0.4]]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stopień 4 siła w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "[3.4, 0.8]]",
+   "zamiana": "[3.4, 2.4]]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "brzeg bez farby w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "bare: 0.22,",
+   "zamiana": "bare: 0.11,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "brzeg bez farby w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "bare: 0.22,",
+   "zamiana": "bare: 0.66,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "brzeg z farbą w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "painted: 0.08 }",
+   "zamiana": "painted: 0.04 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "brzeg z farbą w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "painted: 0.08 }",
+   "zamiana": "painted: 0.24 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "brzeg w pikselach w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "soft: 2.5,",
+   "zamiana": "soft: 1.25,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "brzeg w pikselach w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "soft: 2.5,",
+   "zamiana": "soft: 7.5,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "udział stopni w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "stepped: 0.84,",
+   "zamiana": "stepped: 0.42,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "udział stopni w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "stepped: 0.84,",
+   "zamiana": "stepped: 0.9996,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "równa część w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "even: 0.55,",
+   "zamiana": "even: 0.275,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "równa część w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "even: 0.55,",
+   "zamiana": "even: 1.65,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "całe światło w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "  gain: 1.15,",
+   "zamiana": "  gain: 0.575,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "całe światło w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "  gain: 1.15,",
+   "zamiana": "  gain: 3.45,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "blada barwa w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "pale: 0.1,",
+   "zamiana": "pale: 0.05,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "blada barwa w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "pale: 0.1,",
+   "zamiana": "pale: 0.3,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "własny kolor ściany w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "  own: 0.45,",
+   "zamiana": "  own: 0.225,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "własny kolor ściany w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "  own: 0.45,",
+   "zamiana": "  own: 1.35,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "blada barwa inna",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "white: [0.8, 0.74, 0.78]",
+   "zamiana": "white: [0.74, 0.74, 0.78]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zimna szarość w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "  cold: 0.25,",
+   "zamiana": "  cold: 0.125,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zimna szarość w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "  cold: 0.25,",
+   "zamiana": "  cold: 0.75,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kolor domu slate",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "slate: \"#2f2e52\"",
+   "zamiana": "slate: \"#404040\"",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kolor domu violet",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "violet: \"#2c2559\"",
+   "zamiana": "violet: \"#404040\"",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kolor domu wine",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "wine: \"#502033\"",
+   "zamiana": "wine: \"#404040\"",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kolor domu berry",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "berry: \"#501f40\"",
+   "zamiana": "berry: \"#404040\"",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kolor domu plum",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "plum: \"#582f3e\"",
+   "zamiana": "plum: \"#404040\"",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kolor domu brushed",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "brushed: \"#0d3a4e\"",
+   "zamiana": "brushed: \"#404040\"",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień pod pędzlem od w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "shade: [0.14,",
+   "zamiana": "shade: [0.07,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień pod pędzlem od w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "shade: [0.14,",
+   "zamiana": "shade: [0.28,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień pod pędzlem do w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "shade: [0.14, 0.36]",
+   "zamiana": "shade: [0.14, 0.18]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień pod pędzlem do w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "shade: [0.14, 0.36]",
+   "zamiana": "shade: [0.14, 1.08]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "co drugi zimny dom w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "seed: 0.5, red",
+   "zamiana": "seed: 0.25, red",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "co drugi zimny dom w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "seed: 0.5, red",
+   "zamiana": "seed: 1.5, red",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "czerwień od w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "red: [1.085,",
+   "zamiana": "red: [1.03075,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "czerwień od w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "red: [1.085,",
+   "zamiana": "red: [1.1067,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "czerwień do w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "red: [1.085, 1.13]",
+   "zamiana": "red: [1.085, 1.1074]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "czerwień do w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "red: [1.085, 1.13]",
+   "zamiana": "red: [1.085, 3.39]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "błękit od w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "blue: [0.8,",
+   "zamiana": "blue: [0.4,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "błękit od w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "blue: [0.8,",
+   "zamiana": "blue: [0.864,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "błękit do w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "blue: [0.8, 0.88]",
+   "zamiana": "blue: [0.8, 0.836]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "błękit do w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "blue: [0.8, 0.88]",
+   "zamiana": "blue: [0.8, 2.64]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "czysta farba od w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "clear: [0.35, 0.5], dark",
+   "zamiana": "clear: [0.175, 0.5], dark",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "czysta farba od w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "clear: [0.35, 0.5], dark",
+   "zamiana": "clear: [0.455, 0.5], dark",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "czysta farba do w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "clear: [0.35, 0.5], dark",
+   "zamiana": "clear: [0.35, 0.4], dark",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "czysta farba do w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "clear: [0.35, 0.5], dark",
+   "zamiana": "clear: [0.35, 1.5], dark",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "udział koloru w cieniu w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "dark: 0.88,",
+   "zamiana": "dark: 0.44,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "udział koloru w cieniu w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "dark: 0.88,",
+   "zamiana": "dark: 0.9944,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "udział koloru w świetle w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "lit: 0.5, lamped",
+   "zamiana": "lit: 0.25, lamped",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "udział koloru w świetle w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "lit: 0.5, lamped",
+   "zamiana": "lit: 1.5, lamped",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "udział koloru bordo w świetle w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "lamped: 0.72,",
+   "zamiana": "lamped: 0.36,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "udział koloru bordo w świetle w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "lamped: 0.72,",
+   "zamiana": "lamped: 2.16,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień domu od w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": ", from: 0.1, to: 0.34",
+   "zamiana": ", from: 0.05, to: 0.34",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień domu od w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": ", from: 0.1, to: 0.34",
+   "zamiana": ", from: 0.3, to: 0.34",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień domu do w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "from: 0.1, to: 0.34 }",
+   "zamiana": "from: 0.1, to: 0.17 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień domu do w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "from: 0.1, to: 0.34 }",
+   "zamiana": "from: 0.1, to: 1.02 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przy szyldzie od w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "glow: { from: 0.18,",
+   "zamiana": "glow: { from: 0.09,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przy szyldzie od w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "glow: { from: 0.18,",
+   "zamiana": "glow: { from: 0.54,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przy szyldzie do w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "from: 0.18, to: 0.95,",
+   "zamiana": "from: 0.18, to: 0.475,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przy szyldzie do w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "from: 0.18, to: 0.95,",
+   "zamiana": "from: 0.18, to: 2.85,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przy szyldzie jaśniej w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "gain: [0.5, 0.4]",
+   "zamiana": "gain: [0.25, 0.4]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przy szyldzie jaśniej w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "gain: [0.5, 0.4]",
+   "zamiana": "gain: [1.5, 0.4]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przy szyldzie bordo jaśniej w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "gain: [0.5, 0.4]",
+   "zamiana": "gain: [0.5, 0.2]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przy szyldzie bordo jaśniej w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "gain: [0.5, 0.4]",
+   "zamiana": "gain: [0.5, 1.2]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa szyldu w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "hue: [0.42,",
+   "zamiana": "hue: [0.21,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa szyldu w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "hue: [0.42,",
+   "zamiana": "hue: [1.26,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa szyldu na bordo w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "hue: [0.42, 0.66]",
+   "zamiana": "hue: [0.42, 0.33]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa szyldu na bordo w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "hue: [0.42, 0.66]",
+   "zamiana": "hue: [0.42, 1.98]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa neonu szeroko w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "wide: [0.08,",
+   "zamiana": "wide: [0.04,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa neonu szeroko w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "wide: [0.08,",
+   "zamiana": "wide: [0.24,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa neonu szeroko na bordo w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "wide: [0.08, 0.22]",
+   "zamiana": "wide: [0.08, 0.11]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa neonu szeroko na bordo w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "wide: [0.08, 0.22]",
+   "zamiana": "wide: [0.08, 0.66]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neon od czystości w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "clear: [0.7, 0.95]",
+   "zamiana": "clear: [0.35, 0.95]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neon od czystości w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "clear: [0.7, 0.95]",
+   "zamiana": "clear: [0.84, 0.95]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neon do czystości w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "clear: [0.7, 0.95]",
+   "zamiana": "clear: [0.7, 0.76]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neon do czystości w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "clear: [0.7, 0.95]",
+   "zamiana": "clear: [0.7, 2.85]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "liliowe tablice",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "lilac: \"#e29cff\"",
+   "zamiana": "lilac: \"#ffffff\"",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kolano w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "knee: { from: 0.13,",
+   "zamiana": "knee: { from: 0.065,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kolano w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "knee: { from: 0.13,",
+   "zamiana": "knee: { from: 0.39,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "miejsce nad kolanem w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "room: 0.25,",
+   "zamiana": "room: 0.125,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "miejsce nad kolanem w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "room: 0.25,",
+   "zamiana": "room: 0.75,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kolano bordo w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "wine: 0.55, bright",
+   "zamiana": "wine: 0.275, bright",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kolano bordo w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "wine: 0.55, bright",
+   "zamiana": "wine: 1.65, bright",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "jasność fioletu w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "violet: 1.18,",
+   "zamiana": "violet: 0.59,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "jasność fioletu w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "violet: 1.18,",
+   "zamiana": "violet: 3.54,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "jasność bordo w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "wine: 0.88, ochre",
+   "zamiana": "wine: 0.44, ochre",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "jasność bordo w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "wine: 0.88, ochre",
+   "zamiana": "wine: 2.64, ochre",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "jasność ochry w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "ochre: 1.15,",
+   "zamiana": "ochre: 0.575,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "jasność ochry w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "ochre: 1.15,",
+   "zamiana": "ochre: 3.45,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ochra od w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "clear: [0.44,",
+   "zamiana": "clear: [0.22,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ochra od w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "clear: [0.44,",
+   "zamiana": "clear: [0.484,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ochra do w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "clear: [0.44, 0.5]",
+   "zamiana": "clear: [0.44, 0.45]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ochra do w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "clear: [0.44, 0.5]",
+   "zamiana": "clear: [0.44, 1.5]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dachówka od w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "tiles: [1.4,",
+   "zamiana": "tiles: [0.7,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dachówka od w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "tiles: [1.4,",
+   "zamiana": "tiles: [1.54,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dachówka do w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "tiles: [1.4, 1.6]",
+   "zamiana": "tiles: [1.4, 1.44]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dachówka do w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "tiles: [1.4, 1.6]",
+   "zamiana": "tiles: [1.4, 4.8]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "niebo na ścianie w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "light: 0.3,",
+   "zamiana": "light: 0.15,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "niebo na ścianie w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "light: 0.3,",
+   "zamiana": "light: 0.9,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa nieba na ścianie",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "tint: \"#443c66\"",
+   "zamiana": "tint: \"#666666\"",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zimna farba od w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "cold: [1, 1.08]",
+   "zamiana": "cold: [0.5, 1.08]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zimna farba od w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "cold: [1, 1.08]",
+   "zamiana": "cold: [1.05, 1.08]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zimna farba do w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "cold: [1, 1.08]",
+   "zamiana": "cold: [1, 1.026]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zimna farba do w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "cold: [1, 1.08]",
+   "zamiana": "cold: [1, 3.24]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "więcej nieba na zimnej w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "more: 4 }",
+   "zamiana": "more: 2 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "więcej nieba na zimnej w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "more: 4 }",
+   "zamiana": "more: 12 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pastel w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "pastel: 0.7,",
+   "zamiana": "pastel: 0.35,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pastel w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "pastel: 0.7,",
+   "zamiana": "pastel: 2.1,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stiuk w cieniu w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "trim: [1.45,",
+   "zamiana": "trim: [0.725,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stiuk w cieniu w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "trim: [1.45,",
+   "zamiana": "trim: [4.35,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stiuk w świetle w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "trim: [1.45, 1.4]",
+   "zamiana": "trim: [1.45, 0.7]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stiuk w świetle w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "trim: [1.45, 1.4]",
+   "zamiana": "trim: [1.45, 4.2]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "opaska okna w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "frame: 0.13,",
+   "zamiana": "frame: 0.065,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "opaska okna w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "frame: 0.13,",
+   "zamiana": "frame: 0.39,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło witryny w górę w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "reach: 9, gain",
+   "zamiana": "reach: 4.5, gain",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło witryny w górę w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "reach: 9, gain",
+   "zamiana": "reach: 27, gain",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "siła światła witryny w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "gain: 1.8 }",
+   "zamiana": "gain: 0.9 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "siła światła witryny w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "gain: 1.8 }",
+   "zamiana": "gain: 5.4 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "spadek światła witryny w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": ", 0.0, 1.0), 2.0)`;",
+   "zamiana": ", 0.0, 1.0), 1.0)`;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "spadek światła witryny w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": ", 0.0, 1.0), 2.0)`;",
+   "zamiana": ", 0.0, 1.0), 6.0)`;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło witryny od",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "ground + 0.6)",
+   "zamiana": "ground + 1.8)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło witryny od, niżej",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "ground + 0.6)",
+   "zamiana": "ground + 0.0)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "siatka od środka w pionie, niżej",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "F.tall / 2 - 5",
+   "zamiana": "F.tall / 2 - 10",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "siatka od środka w pionie, wyżej",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "F.tall / 2 - 5",
+   "zamiana": "F.tall / 2 - 2",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "siatka do brzegu w pionie, niżej",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "F.tall / 2 - 1)",
+   "zamiana": "F.tall / 2 - 3)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "siatka do brzegu w pionie, wyżej",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "F.tall / 2 - 1)",
+   "zamiana": "F.tall / 2 + 9)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwa a ściana bez okien, niżej",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "* 256.0) < 0.65",
+   "zamiana": "* 256.0) < 0.33",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwa a ściana bez okien, wyżej",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "* 256.0) < 0.65",
+   "zamiana": "* 256.0) < 1.95",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "opaska z daleka od, bliżej",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "smoothstep(50.0, 130.0, dist)",
+   "zamiana": "smoothstep(25.0, 130.0, dist)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "opaska z daleka od, dalej",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "smoothstep(50.0, 130.0, dist)",
+   "zamiana": "smoothstep(110.0, 130.0, dist)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "opaska z daleka do, bliżej",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "smoothstep(50.0, 130.0, dist)",
+   "zamiana": "smoothstep(50.0, 65.0, dist)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "opaska z daleka do, dalej",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "smoothstep(50.0, 130.0, dist)",
+   "zamiana": "smoothstep(50.0, 390.0, dist)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "opaska na kościele",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "style > 3.5 || ",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "opaska na parterze",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "q.y < storey * 1.25 || ",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stiuk na dachu",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "if (abs(n.y) > 0.5) return 0.0;",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "brzeg do połowy światła",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "0.5 * light);",
+   "zamiana": "5.0 * light);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pędzel na świetle w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "light *= 1.0 + 0.8 * brushEdge",
+   "zamiana": "light *= 1.0 + 0.4 * brushEdge",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pędzel na świetle w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "light *= 1.0 + 0.8 * brushEdge",
+   "zamiana": "light *= 1.0 + 2.4 * brushEdge",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "jasność z szyldem dalej w kolorze domu",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "share = mix(share, ",
+   "zamiana": "share = mix(share, 0.0 * ",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neon od słabego światła, próg dolny w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "* smoothstep(0.02, 0.2, near)",
+   "zamiana": "* smoothstep(-0.06, 0.2, near)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neon od słabego światła, próg dolny w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "* smoothstep(0.02, 0.2, near)",
+   "zamiana": "* smoothstep(0.1, 0.2, near)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neon od słabego światła, próg górny w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "smoothstep(0.02, 0.2, near)",
+   "zamiana": "smoothstep(0.02, 0.1, near)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neon od słabego światła, próg górny w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "smoothstep(0.02, 0.2, near)",
+   "zamiana": "smoothstep(0.02, 0.6, near)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "noc a dzień",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "* seen, night);",
+   "zamiana": "* seen, 1.0);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło w dzień",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "neonKnown(vWorldPos) * neonNight",
+   "zamiana": "neonKnown(vWorldPos)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bok siatki w dół",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "size: 256,",
+   "zamiana": "size: 128,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bok siatki w górę",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "size: 256,",
+   "zamiana": "size: 768,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wysokość siatki w dół",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "tall: 40,",
+   "zamiana": "tall: 20,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wysokość siatki w górę",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "tall: 40,",
+   "zamiana": "tall: 120,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "blok siatki w dół",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "block: 16,",
+   "zamiana": "block: 8,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "blok siatki w górę",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "block: 16,",
+   "zamiana": "block: 32,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krok na komputerze w dół",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "full: 1,",
+   "zamiana": "full: 2,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krok na komputerze w górę",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "full: 1,",
+   "zamiana": "full: 4,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krok na telefonie w dół",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "lite: 2 }",
+   "zamiana": "lite: 1 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krok na telefonie w górę",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "lite: 2 }",
+   "zamiana": "lite: 4 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "spód pod ulicą w dół",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "under: 8,",
+   "zamiana": "under: 4,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "spód pod ulicą w górę",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "under: 8,",
+   "zamiana": "under: 24,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stopnie spodu w dół",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "rise: 8,",
+   "zamiana": "rise: 4,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stopnie spodu w górę",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "rise: 8,",
+   "zamiana": "rise: 24,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "najwięcej światła w dół",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "most: 12,",
+   "zamiana": "most: 6,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "najwięcej światła w górę",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "most: 12,",
+   "zamiana": "most: 36,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "najdalszy zasięg w dół",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "reach: 14,",
+   "zamiana": "reach: 7,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "najdalszy zasięg w górę",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "reach: 14,",
+   "zamiana": "reach: 42,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "gaśnięcie od w dół",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "fade: [96,",
+   "zamiana": "fade: [48,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "gaśnięcie od w górę",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "fade: [96,",
+   "zamiana": "fade: [110.4,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "gaśnięcie do w dół",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "fade: [96, 112]",
+   "zamiana": "fade: [96, 100.8]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "gaśnięcie do w górę",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "fade: [96, 112]",
+   "zamiana": "fade: [96, 336]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "skok oka w dół",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "jump: 48,",
+   "zamiana": "jump: 24,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "skok oka w górę",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "jump: 48,",
+   "zamiana": "jump: 144,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "spadek światła, potęga w dół",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "/ reach) ** 3;",
+   "zamiana": "/ reach) ** 1.5;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "spadek światła, potęga w górę",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "/ reach) ** 3;",
+   "zamiana": "/ reach) ** 9;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "spadek światła, kwadrat w dół",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "d * d * 0.55 +",
+   "zamiana": "d * d * 0.275 +",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "spadek światła, kwadrat w górę",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "d * d * 0.55 +",
+   "zamiana": "d * d * 1.65 +",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "spadek światła, środek w dół",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "0.55 + 0.6)",
+   "zamiana": "0.55 + 0.3)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "spadek światła, środek w górę",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "0.55 + 0.6)",
+   "zamiana": "0.55 + 1.8)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "metr przy ścianie",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "const CORNERS = [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]]",
+   "zamiana": "const CORNERS = [[-0.225, -0.225], [0.225, -0.225], [-0.225, 0.225], [0.225, 0.225]]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "metr przy ścianie, za szeroki",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "const CORNERS = [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]]",
+   "zamiana": "const CORNERS = [[-1.35, -1.35], [1.35, -1.35], [-1.35, 1.35], [1.35, 1.35]]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zapas pół stopnia, mniej",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "1.5 * F.rise",
+   "zamiana": "1.0 * F.rise",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zapas pół stopnia, więcej",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "1.5 * F.rise",
+   "zamiana": "3 * F.rise",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "za tablicą w dół",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "Math.max(0.12,",
+   "zamiana": "Math.max(0.06,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "za tablicą w górę",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "Math.max(0.12,",
+   "zamiana": "Math.max(0.36,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przed tablicą, połowa",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "0.5 - (0.5 *",
+   "zamiana": "0.5 - (0.0 *",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przed tablicą, w tył",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "0.5 - (0.5 *",
+   "zamiana": "0.5 + (0.5 *",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dom na drodze światła",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "if (shut) continue;",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dach niżej niż droga",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "shut = y + dy * way[q]! < way[q + 1]!",
+   "zamiana": "shut = true",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kolejność bloków",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "(a, b) => a.d - b.d",
+   "zamiana": "(a, b) => b.d - a.d",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "blok od nowa po zmianie",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "if (this.job?.slot === s) this.job = null;",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zapamiętane dachy",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "      this.solidTops.delete(blockKey(bx, bz));\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "sąsiednie bloki",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "Math.abs(s.bx - bx) > 1",
+   "zamiana": "Math.abs(s.bx - bx) > 0",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "znak źródła bez siły",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "${s.power.toFixed(3)}",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "znak źródła bez wysokości",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "${s.y.toFixed(2)}",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "znak źródła bez barwy",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "${s.color.map((c) => c.toFixed(3)).join()}",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "źródło gaśnie",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "      by.delete(owner);\n      this.touchBlock(key);",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rozmiar tablicy w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "size: 1.7,",
+   "zamiana": "size: 0.85,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rozmiar tablicy w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "size: 1.7,",
+   "zamiana": "size: 5.1,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "siła tablicy w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "gain: 0.42,",
+   "zamiana": "gain: 0.21,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "siła tablicy w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "gain: 0.42,",
+   "zamiana": "gain: 1.26,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "najmniej tablicy w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "least: 0.5,",
+   "zamiana": "least: 0.25,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "najmniej tablicy w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "least: 0.5,",
+   "zamiana": "least: 1.5,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "na metr tablicy w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "more: 0.35,",
+   "zamiana": "more: 0.175,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "na metr tablicy w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "more: 0.35,",
+   "zamiana": "more: 1.05,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "najwięcej tablicy w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "most: 1.5,",
+   "zamiana": "most: 0.75,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "najwięcej tablicy w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "most: 1.5,",
+   "zamiana": "most: 4.5,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zasięg tablicy w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "reach: 7, out",
+   "zamiana": "reach: 3.5, out",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zasięg tablicy w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "reach: 7, out",
+   "zamiana": "reach: 21, out",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przed ścianą tablica w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "reach: 7, out: 0.75 }",
+   "zamiana": "reach: 7, out: 0.375 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przed ścianą tablica w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "reach: 7, out: 0.75 }",
+   "zamiana": "reach: 7, out: 2.25 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "siła szyldu gry w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "own: { gain: 5.4,",
+   "zamiana": "own: { gain: 2.7,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "siła szyldu gry w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "own: { gain: 5.4,",
+   "zamiana": "own: { gain: 16.2,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zasięg szyldu gry w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "gain: 5.4, reach: 11 }",
+   "zamiana": "gain: 5.4, reach: 5.5 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zasięg szyldu gry w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "gain: 5.4, reach: 11 }",
+   "zamiana": "gain: 5.4, reach: 33 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przy tablicy siła w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "close: { gain: 3.3,",
+   "zamiana": "close: { gain: 1.65,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przy tablicy siła w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "close: { gain: 3.3,",
+   "zamiana": "close: { gain: 9.9,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przy szyldzie gry siła w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "own: 1.8,",
+   "zamiana": "own: 0.9,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przy szyldzie gry siła w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "own: 1.8,",
+   "zamiana": "own: 5.4,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przy tablicy zasięg w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "own: 1.8, reach: 3.2 }",
+   "zamiana": "own: 1.8, reach: 1.6 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przy tablicy zasięg w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "own: 1.8, reach: 3.2 }",
+   "zamiana": "own: 1.8, reach: 9.6 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "hologram w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "holo: 0.45,",
+   "zamiana": "holo: 0.225,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "hologram w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "holo: 0.45,",
+   "zamiana": "holo: 1.35,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rurka co ile w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "tube: { every: 2,",
+   "zamiana": "tube: { every: 1,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rurka co ile w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "tube: { every: 2,",
+   "zamiana": "tube: { every: 6,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rurka siła w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "power: 0.26,",
+   "zamiana": "power: 0.13,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rurka siła w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "power: 0.26,",
+   "zamiana": "power: 0.78,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rurka zasięg w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "reach: 4.4,",
+   "zamiana": "reach: 2.2,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rurka zasięg w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "reach: 4.4,",
+   "zamiana": "reach: 13.2,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rurka przed ścianą w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "reach: 4.4, out: 0.7 }",
+   "zamiana": "reach: 4.4, out: 0.35 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rurka przed ścianą w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "reach: 4.4, out: 0.7 }",
+   "zamiana": "reach: 4.4, out: 2.1 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rurka niżej, bliżej",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "at(1) - 0.3",
+   "zamiana": "at(1) - 0.15",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rurka niżej, dalej",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "at(1) - 0.3",
+   "zamiana": "at(1) - 0.9",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pręt siła w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "rod: { power: 0.183,",
+   "zamiana": "rod: { power: 0.0915,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pręt siła w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "rod: { power: 0.183,",
+   "zamiana": "rod: { power: 0.549,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pręt zasięg w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "0.183, reach: 6 }",
+   "zamiana": "0.183, reach: 3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pręt zasięg w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "0.183, reach: 6 }",
+   "zamiana": "0.183, reach: 18 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lampion siła w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "lantern: { power: 0.1,",
+   "zamiana": "lantern: { power: 0.05,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lampion siła w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "lantern: { power: 0.1,",
+   "zamiana": "lantern: { power: 0.3,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lampion zasięg w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "0.1, reach: 3.8 }",
+   "zamiana": "0.1, reach: 1.9 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lampion zasięg w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "0.1, reach: 3.8 }",
+   "zamiana": "0.1, reach: 11.4 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "witryna co ile w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "shop: { every: 4,",
+   "zamiana": "shop: { every: 2,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "witryna co ile w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "shop: { every: 4,",
+   "zamiana": "shop: { every: 12,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "witryna siła w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "power: 0.25,",
+   "zamiana": "power: 0.125,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "witryna siła w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "power: 0.25,",
+   "zamiana": "power: 0.75,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "witryna zasięg w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "0.25, reach: 8,",
+   "zamiana": "0.25, reach: 4,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "witryna zasięg w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "0.25, reach: 8,",
+   "zamiana": "0.25, reach: 24,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "witryna przed ścianą w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "reach: 8, out: 0.5,",
+   "zamiana": "reach: 8, out: 0.25,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "witryna przed ścianą w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "reach: 8, out: 0.5,",
+   "zamiana": "reach: 8, out: 1.5,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "witryna barwa",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "light: [0.84, 0.72, 0.5]",
+   "zamiana": "light: [0.5, 0.72, 0.84]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "latarnia siła w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "lamp: { power: 0.9,",
+   "zamiana": "lamp: { power: 0.45,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "latarnia siła w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "lamp: { power: 0.9,",
+   "zamiana": "lamp: { power: 2.7,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "latarnia zasięg w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "0.9, reach: 14 }",
+   "zamiana": "0.9, reach: 7 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "latarnia zasięg w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "0.9, reach: 14 }",
+   "zamiana": "0.9, reach: 42 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "najkrótsza ściana witryny w dół",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "w.length < 3 ||",
+   "zamiana": "w.length < 1.5 ||",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "najkrótsza ściana witryny w górę",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "w.length < 3 ||",
+   "zamiana": "w.length < 9 ||",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło od smug i szkła",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "if (DARK_KINDS.has(kind)) continue;",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło od poświaty lampy",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "if (is(LAMP_SEED)) continue;",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tylko z bliska",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "near >= NEAR_ONLY.kind ? near - NEAR_ONLY.kind : near",
+   "zamiana": "near",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "witryna podniesionego domu",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": " || f.b.lifted",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "witryna zasłoniętej ściany",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": " || hiddenWall(f, w)",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wejście światła w dół",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "const RISE = 0.4;",
+   "zamiana": "const RISE = 0.2;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wejście światła w górę",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "const RISE = 0.4;",
+   "zamiana": "const RISE = 1.2;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "od nowa po skoku",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "at.w = 0;",
+   "zamiana": ";",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wiersz tekstury",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "gl.pixelStorei(gl.UNPACK_ROW_LENGTH, field.cells);",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "warstwa tekstury",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "gl.pixelStorei(gl.UNPACK_IMAGE_HEIGHT, field.high);",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "miejsce bloku w tekstach",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "4 * (cz * high * cells + cx)",
+   "zamiana": "4 * (cz * high * cells)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ustawienia karty po bloku",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0);",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ms na klatkę w dół",
+   "plik": "packages/engine/src/renderer/mapcity/city-neon.ts",
+   "tekst": "const NEON_SLICE = 3;",
+   "zamiana": "const NEON_SLICE = 1.5;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ms na klatkę w górę",
+   "plik": "packages/engine/src/renderer/mapcity/city-neon.ts",
+   "tekst": "const NEON_SLICE = 3;",
+   "zamiana": "const NEON_SLICE = 9;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "domy nie zasłaniają",
+   "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "tekst": "deps.materials.neon.solids = (...box) => this.entries.solidsIn(...box);",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "nowy dom bez odświeżenia",
+   "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "tekst": "if (view.kind === \"building\") this.deps.materials.neon.touch(bounds);",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dom znika bez odświeżenia",
+   "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "tekst": "if (b) this.deps.materials.neon.touch(b.bounds);",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło przed komórkami",
+   "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "tekst": "if (this.queue.pending <= this.queue.later) lightCity",
+   "zamiana": "lightCity",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "gracz czeka na światło",
+   "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "tekst": "this.queue.later - this.deps.materials.neon.waiting;",
+   "zamiana": "this.queue.later;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "miasto gotowe bez światła",
+   "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "tekst": " + this.deps.materials.neon.waiting;",
+   "zamiana": ";",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "siatka bez wysokości ulicy",
+   "plik": "packages/engine/src/renderer/mapcity/city-neon.ts",
+   "tekst": "entries.heightAt(eye.x, eye.z) ?? 0, whole",
+   "zamiana": "0, whole",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "całość przy krokach",
+   "plik": "packages/engine/src/renderer/mapcity/city-neon.ts",
+   "tekst": "whole ? Infinity : NEON_SLICE",
+   "zamiana": "NEON_SLICE",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "komórka bez świateł",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "    this.giveNeon(cell, signs);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "daleka bryła bez okien nad wejściem",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "cell.frames, facades, neons);",
+   "zamiana": "cell.frames, facades);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bliska bryła bez okien nad wejściem",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "cell.fronts?.built, neons);",
+   "zamiana": "cell.fronts?.built);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pusta komórka świeci dalej",
+   "plik": "packages/engine/src/renderer/mapcity/cell-queue.ts",
+   "tekst": "    this.deps.builder.forgetNeon(key);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dom o ile wyżej w dół",
+   "plik": "packages/engine/src/renderer/mapcity/map-entries.ts",
+   "tekst": "b.view.height + 0.6 }",
+   "zamiana": "b.view.height + 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dom o ile wyżej w górę",
+   "plik": "packages/engine/src/renderer/mapcity/map-entries.ts",
+   "tekst": "b.view.height + 0.6 }",
+   "zamiana": "b.view.height + 1.8 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dom na słupach zasłania",
+   "plik": "packages/engine/src/renderer/mapcity/map-entries.ts",
+   "tekst": "b && b.view.soffit === undefined ?",
+   "zamiana": "b ?",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szyld gry nie świeci",
+   "plik": "packages/engine/src/renderer/prop-views.ts",
+   "tekst": "if (prop.light && !buried) materials.neon.field?.give(name, propSources(view, prop.light, at));",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szyld pod ulicą świeci",
+   "plik": "packages/engine/src/renderer/prop-views.ts",
+   "tekst": "if (prop.light && !buried)",
+   "zamiana": "if (prop.light)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szyld pod ulicą świeci po terenie",
+   "plik": "packages/engine/src/renderer/prop-views.ts",
+   "tekst": "      if (buried) materials.neon.field?.give(u.name, []);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szyld gaśnie po terenie",
+   "plik": "packages/engine/src/renderer/prop-views.ts",
+   "tekst": "if (buried) materials.neon.field?.give(u.name, []);",
+   "zamiana": "materials.neon.field?.give(u.name, []);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zabrany szyld świeci",
+   "plik": "packages/engine/src/renderer/prop-views.ts",
+   "tekst": "    if (e.lightKey) materials.neon.field?.give(e.lightKey, []);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "latarnie nie świecą",
+   "plik": "packages/engine/src/renderer/mapcity/lamp-halos.ts",
+   "tekst": "    this.materials.neon.field?.give(\"lamps\", lampSources(lamps));\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "poświata latarni po staremu",
+   "plik": "packages/engine/src/renderer/mapcity/lamp-halos.ts",
+   "tekst": "materials.cityLook.neons)",
+   "zamiana": "false)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "poświata latarni w dół",
+   "plik": "packages/engine/src/renderer/mapcity/prop-halo.ts",
+   "tekst": "soft: 0.53,",
+   "zamiana": "soft: 0.265,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "poświata latarni w górę",
+   "plik": "packages/engine/src/renderer/mapcity/prop-halo.ts",
+   "tekst": "soft: 0.53,",
+   "zamiana": "soft: 1.59,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rdzeń latarni w dół",
+   "plik": "packages/engine/src/renderer/mapcity/prop-halo.ts",
+   "tekst": "core: 0.7 }",
+   "zamiana": "core: 0.35 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rdzeń latarni w górę",
+   "plik": "packages/engine/src/renderer/mapcity/prop-halo.ts",
+   "tekst": "core: 0.7 }",
+   "zamiana": "core: 2.1 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "okna nad wejściem od nowa",
+   "plik": "packages/engine/src/renderer/mapcity/facade-plan.ts",
+   "tekst": "(runOn === \"upper\" && y0 >= split) ? u0 : 0",
+   "zamiana": "false ? u0 : 0",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "okna parteru dalej za wejściem",
+   "plik": "packages/engine/src/renderer/mapcity/facade-plan.ts",
+   "tekst": "(runOn === \"upper\" && y0 >= split)",
+   "zamiana": "runOn === \"upper\"",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ściana niedzielona nad parterem",
+   "plik": "packages/engine/src/renderer/mapcity/facade-plan.ts",
+   "tekst": "if (runOn === \"upper\" && u0 > 0 && y0 < split && y1 > split) {",
+   "zamiana": "if (false) {",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neony na bruku",
+   "plik": "packages/engine/src/npr/toon-material-factory.ts",
+   "tekst": "...(look.neons && p.city === \"facade\" ? [NEON] : [])",
+   "zamiana": "...(look.neons ? [NEON] : [])",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neony bez parametru",
+   "plik": "packages/engine/src/npr/toon-material-factory.ts",
+   "tekst": "...(look.neons && p.city === \"facade\" ? [NEON] : [])",
+   "zamiana": "...(p.city === \"facade\" ? [NEON] : [])",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez próbnika",
+   "plik": "packages/engine/src/npr/toon-material-factory.ts",
+   "tekst": "...(look.neons && p.city === \"facade\" ? [NEON_SAMPLER] : [])",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "gęsta siatka na telefonie",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "this.cityLook.neons, !lineArt)",
+   "zamiana": "this.cityLook.neons, false)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "śliwka czerwień w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "plum: [0.055,",
+   "zamiana": "plum: [0.0275,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "śliwka czerwień w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "plum: [0.055,",
+   "zamiana": "plum: [0.165,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "śliwka zieleń w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "plum: [0.055, 0.03,",
+   "zamiana": "plum: [0.055, 0.015,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "śliwka zieleń w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "plum: [0.055, 0.03,",
+   "zamiana": "plum: [0.055, 0.09,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "śliwka błękit w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "0.03, 0.053]",
+   "zamiana": "0.03, 0.0265]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "śliwka błękit w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "0.03, 0.053]",
+   "zamiana": "0.03, 0.159]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dachy od w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "high: [12,",
+   "zamiana": "high: [6,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dachy od w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "high: [12,",
+   "zamiana": "high: [21.6,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dachy do w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "high: [12, 24]",
+   "zamiana": "high: [12, 14.4]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dachy do w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "high: [12, 24]",
+   "zamiana": "high: [12, 72]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dachy ile w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "more: 1.5 }",
+   "zamiana": "more: 0.75 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dachy ile w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "more: 1.5 }",
+   "zamiana": "more: 4.5 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "śliwka w dzień",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "* duskNow * mix(1.0, ",
+   "zamiana": "* mix(1.0, ",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lampion z daleka w dół",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "even: 0.92,",
+   "zamiana": "even: 0.46,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lampion z daleka w górę",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "even: 0.92,",
+   "zamiana": "even: 2.76,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neony poza full",
+   "plik": "packages/app/src/boot-params.ts",
+   "tekst": "neons: on(\"neony\")",
+   "zamiana": "neons: parts.includes(\"neony\")",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/app/test/boot-params.test.ts"
+   ]
+  },
+  {
+   "nazwa": "sam parametr neony",
+   "plik": "packages/app/src/boot-params.ts",
+   "tekst": "|| look.neons ? look",
+   "zamiana": "? look",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/app/test/boot-params.test.ts"
+   ]
+  },
+  {
+   "nazwa": "znak braku dachu -50, bez różnicy",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "const NO_SOLID = -99;",
+   "zamiana": "const NO_SOLID = -50;",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "znak braku dachu -297, bez różnicy",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "const NO_SOLID = -99;",
+   "zamiana": "const NO_SOLID = -297;",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "materiał ścian bez siatki",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "      if (p.city === \"facade\") this.neon.apply(m);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "materiał ścian bez tekstury",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "    if (this.gl) m.setTexture(NEON_SAMPLER, (this.texture ??= this.made(this.field)));\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tekstura bez zawijania",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "TEXTURE_WRAP_ADDRESSMODE",
+   "zamiana": "TEXTURE_CLAMP_ADDRESSMODE",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tekstura bez wygładzania",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "TEXTURE_BILINEAR_SAMPLINGMODE",
+   "zamiana": "TEXTURE_NEAREST_SAMPLINGMODE",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rurki komórki bez barwy dzielnicy",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "dusk.on ? neonOf(district) : null",
+   "zamiana": "null",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "komórka bez witryn",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": ", ...shopSources(cell.frames)]",
+   "zamiana": "]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "komórka bez szyldów",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "[...signSources(signs, dusk.on ? neonOf(district) : null), ...shopSources",
+   "zamiana": "[...shopSources",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło na szybie",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "color = mix(house, color, glass.a);",
+   "zamiana": "color = house;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stałe ziarno domu w pikselu",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "floor(fract(vUV2.y) * 256.0) / 256.0",
+   "zamiana": "0.9",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "piksel bez opasek",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "neonStucco(vUV, vUV2, n, dist), known",
+   "zamiana": "0.0, known",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zabytek jak zwykły dom",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "neonMonument(color, wall), kept)",
+   "zamiana": "neonMonument(color, wall), 0.0)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "każdy dom jak zabytek",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "neonMonument(color, wall), kept)",
+   "zamiana": "neonMonument(color, wall), 1.0)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zabytek bez światła szyldu",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "neonMonument(color, wall), kept)",
+   "zamiana": "color, kept)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zabytek w czystym świetle szyldu",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "neonMonument(color, wall), kept)",
+   "zamiana": "wall, kept)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "granica światła na zabytku w dół",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "dot(more, ${EYE}) / ${f(L.knee.room)}",
+   "zamiana": "dot(more, ${EYE}) / ${f(L.knee.room * 0.5)}",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "granica światła na zabytku w górę",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "dot(more, ${EYE}) / ${f(L.knee.room)}",
+   "zamiana": "dot(more, ${EYE}) / ${f(L.knee.room * 3)}",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  }
+ ]
+}
