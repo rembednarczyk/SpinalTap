@@ -247,6 +247,33 @@ export const gapAhead = (car: CarState, path: LanePath, along: number, obstacles
 /** The look-ahead of the pursuit at `speed` (m/s). */
 export const lookAhead = (speed: number): number => Math.min(LOOK.most, LOOK.least + LOOK.per * speed);
 
+/** On a call its look-ahead takes it off its way by this much at most (m): a unit is 1.12 m wide to each side, the lane beside may run 2.6 m off (G-1803). */
+const CUT = 0.5;
+/** The look-ahead is shortened to that in steps of this much (m). */
+const LOOK_BACK = 0.5;
+/**
+ * The look-ahead on its way whose straight line leaves the way by `CUT` at most (G-1803), at the least `PASS_LOOK` and what it
+ * grows with the speed by past `PASS_SPEED`: the full one round a corner drew it into the queue standing in the lane beside, and
+ * into the wall inside the corner.
+ */
+export const lookOn = (car: CarState, path: LanePath, along: number): number => {
+  const speed = Math.abs(forwardSpeed(car));
+  const least = PASS_LOOK + LOOK.per * Math.max(0, speed - PASS_SPEED);
+  const from = poseOn(path, along);
+  for (let look = lookAhead(speed); look > least; look -= LOOK_BACK) {
+    const to = poseOn(path, along + look);
+    const [dx, dz] = [to.x - from.x, to.z - from.z];
+    const len = Math.max(1e-9, Math.hypot(dx, dz));
+    let off = 0;
+    for (let d = 1; d < look && off <= CUT; d++) {
+      const p = poseOn(path, along + d);
+      off = Math.abs((p.x - from.x) * dz - (p.z - from.z) * dx) / len;
+    }
+    if (off <= CUT) return look;
+  }
+  return least;
+};
+
 /** The wheel to `target` (pure pursuit, Coulter), within the turn the car has at its speed; also its angle off it (rad). */
 export const steerAt = (car: CarState, target: { readonly x: number; readonly z: number }): { steer: number; alpha: number } => {
   const speed = Math.abs(forwardSpeed(car));
@@ -283,9 +310,12 @@ export const speedTo = (v: number, goal: number, steer: number): DriveInput => {
 export const pursue = (car: CarState, path: LanePath, along: number, cruise: number, gap: number, aside = 0, chord = BEND_STEP): DriveInput => {
   const v = forwardSpeed(car);
   const speed = Math.abs(v);
+  // On a call, not going round anything: on Tessen's hunt after her car it cuts the corners (`CHASE_CHORD`).
+  const call = chord === BEND_STEP && cruise > PASS_SPEED;
   // Going round a body it looks nearer, to be off its way within the room it stopped short of it.
-  const look = cruise <= PASS_SPEED ? PASS_LOOK : lookAhead(speed);
-  const { steer, alpha } = steerAt(car, offWay(path, along + look, aside));
+  const look = cruise <= PASS_SPEED ? PASS_LOOK : call ? lookOn(car, path, along) : lookAhead(speed);
+  const to = offWay(path, along + look, aside);
+  const { steer, alpha } = steerAt(car, to);
   let goal = Math.min(cruise, bendSpeed(path, along, speed, chord), Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
   // Facing away from its way (a sharp turn from a standstill): round slowly.
   if (Math.abs(alpha) > 1.2) goal = Math.min(goal, 3);
