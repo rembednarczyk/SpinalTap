@@ -11,7 +11,7 @@ import { WEAPON_MODEL, type WeaponKind, type WeaponMounts, isMeleeKind } from ".
  * under the camera's melee holder, which swings and guards, in place of its stand-in shape.
  */
 export class ViewWeapon {
-  /** Mounted models by file; null while loading, a failed file's next asks included (G-1946). */
+  /** Mounted models by file; null while loading or after a failed load. */
   private readonly pivots = new Map<WeaponKind, TransformNode | null>();
   private look: WeaponLook | null = null;
   /** Bumped with each new manifest, so a mount of the old one is dropped when it resolves. */
