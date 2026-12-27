@@ -36,6 +36,44 @@ describe("hit again in a stagger (G-2074, G-2075)", () => {
             expect(Math.max(w.head, w.arms, w.legs), `crouch ${crouch}, cover ${cover}, again after ${again}, idle ${idle}, frame ${k}`).toBeLessThan(JUMP);
   });
 
+  it.each(["nothing", "pistol", "baton"] as const)("%s: nor does a hit weaker than the first, that ends sooner than it would have", (held) => {
+    for (const [crouch, cover] of [[1, "low"], [1, null], [0, null], [0, "high"]] as const)
+      for (const [first, second] of [[0.8, 0.3], [0.6, 0.45], [0.45, 0.2]] as const)
+        for (const again of [8, 14]) {
+          const f = figure("man", 0, held, 0.5, crouch);
+          f.rig.cover = cover ? { amount: 1, lateral: 0, low: cover === "low" } : null;
+          const seen = went(f, 45, (k) => {
+            if (k === 0 || k === again) hit(f, k === 0 ? first : second);
+            f.frame(0, stepCover(f.rig, crouch, DT), {});
+          });
+          for (const [k, w] of seen.entries()) expect(Math.max(w.head, w.arms, w.legs), `${first} s, ${second} s after ${again}, crouch ${crouch}, cover ${cover}, frame ${k}`).toBeLessThan(JUMP);
+        }
+  });
+
+  it.each(["nothing", "baton"] as const)("%s: hit on the way down behind a low cover no joint jumps", (held) => {
+    for (const when of [5, 7, 9]) {
+      const f = figure("man", 0, held, 0.8);
+      let down = 0;
+      const seen = went(f, 40, (k) => {
+        f.rig.cover = { amount: Math.min(1, (k * DT) / 0.4), lateral: 0, low: true };
+        down = Math.min(1, down + DT / 0.22);
+        if (k === when) hit(f, 0.3);
+        f.frame(0, stepCover(f.rig, down, DT));
+      });
+      for (const [k, w] of seen.entries()) expect(Math.max(w.head, w.arms, w.legs), `hit after ${when}, frame ${k}`).toBeLessThan(JUMP);
+    }
+  });
+
+  it("a gunner on his knee is thrown out of it from where he is: hardly at all in the first frame", () => {
+    for (const idle of [0, 2]) {
+      const f = figure("man", idle, "pistol", 1.4, 1);
+      hit(f, 0.3);
+      const seen = went(f, 6, () => f.frame(0, 1));
+      expect(seen[0]!.head, `idle ${idle}`).toBeLessThan(0.02);
+      expect(Math.max(...seen.map((w) => w.head)), `idle ${idle}`).toBeGreaterThan(0.1);
+    }
+  });
+
   it("each hit is still seen: the head goes back at once, at least 5 cm in a frame within a tenth of a second", () => {
     for (const [crouch, cover] of [[1, "low"], [0, null]] as const) {
       const { seen } = twice("pistol", 0, crouch, cover, 20, 0, 0.45);

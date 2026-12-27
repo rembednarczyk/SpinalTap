@@ -138,9 +138,10 @@ interface CutState {
   readonly now: Shown;
   readonly at: readonly [Float64Array, Float64Array];
   seen: boolean;
-  /** The swing it was in then, the seconds of stagger it had left and its speed (m/s). */
+  /** The swing it was in then, the seconds of stagger it had left, how long that was in all, and its speed (m/s). */
   swing: Swing | null;
   stagger: number;
+  total: number;
   speed: number;
   /** Seconds a new pose asked to come in over (`easeOver`), from the next frame posed; null for none. */
   asked: number | null;
@@ -151,7 +152,7 @@ const states = new WeakMap<CharacterRig, CutState>();
 const stateOf = (rig: CharacterRig): CutState => {
   let s = states.get(rig);
   if (!s) {
-    s = { nodes: skeletonOf(nodesOf(rig)), last: blankShown(JOINTS), own: blankShown(JOINTS), now: blankShown(JOINTS), at: [blankJoints(JOINTS), blankJoints(JOINTS)], seen: false, swing: null, stagger: 0, speed: 0, asked: null, cut: null };
+    s = { nodes: skeletonOf(nodesOf(rig)), last: blankShown(JOINTS), own: blankShown(JOINTS), now: blankShown(JOINTS), at: [blankJoints(JOINTS), blankJoints(JOINTS)], seen: false, swing: null, stagger: 0, total: 0, speed: 0, asked: null, cut: null };
     states.set(rig, s);
   }
   return s;
@@ -250,8 +251,8 @@ export const stopsNow = (rig: CharacterRig, speed: number, feet: number, low: bo
 const GAIT = 1;
 /** What the simulation switched since the last frame that the pose may have to go over for: at once, or a little every frame (one cut goes on through that). */
 const switched = (rig: CharacterRig, s: CutState, speed: number, low: boolean): "now" | "on" | null => {
-  // A stagger takes free arms out of the idle's or the kneel's at once too, and at its end gives them back (G-2058); a new one starts from upright (G-2074).
-  if (rig.stagger > 0 !== s.stagger > 0 || rig.stagger > s.stagger || Math.abs(speed - s.speed) > GAIT) return "now";
+  // A stagger takes free arms out of the idle's or the kneel's at once too, and at its end gives them back (G-2058); a new one, a shorter one too, starts from upright (G-2074).
+  if (rig.stagger > 0 !== s.stagger > 0 || rig.stagger > s.stagger || (rig.stagger > 0 && rig.staggerTotal !== s.total) || Math.abs(speed - s.speed) > GAIT) return "now";
   const sw = rig.swing;
   // One on the way up from behind a cover adds to it, and out of a blow the figure comes back no faster than out of anything else (G-2071).
   const goes = Math.abs(speed - s.speed) > 1e-3 || (rig.stagger > 0 && (low || !!rig.cover)) || (sw !== null && sw.elapsed > sw.windup + FOLLOW);
@@ -333,6 +334,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
   s.seen = rig.dying === null;
   s.swing = sw;
   s.stagger = rig.stagger;
+  s.total = rig.staggerTotal;
   s.speed = speed;
   return rig.body.position.x - x;
 };
