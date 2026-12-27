@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { type FenceGl, GpuPacer } from "../src/renderer/gpu-pacer";
+import { type FenceGl, GpuPacer, KEEPS_UP_MS } from "../src/renderer/gpu-pacer";
+import type { Stage } from "../src/renderer/stage";
+import { sceneStartPrep } from "../src/renderer/start-prep";
 
 /** Fences the test finishes by hand, as the GPU would. */
 const fakeGl = () => {
@@ -23,6 +25,32 @@ const fakeGl = () => {
   };
   return { gl, fences, context };
 };
+
+describe("the warm-up under the loading screen", () => {
+  it("draws no more than two frames ahead of the GPU, however fast its last ones were", async () => {
+    const { gl, fences } = fakeGl();
+    const pacer = new GpuPacer(gl, undefined, () => 0);
+    pacer.drawn();
+    fences[0]!.done = true;
+    expect(pacer.canDraw).toBe(true);
+    let drawn = 0;
+    const scene = { render: () => drawn++, whenReadyAsync: async () => {}, isReady: () => false };
+    const prep = sceneStartPrep({ stage: { scene, pacer } as unknown as Stage, modelFiles: async () => [], cityKit: async () => {}, cityWaiting: () => 0 });
+    void prep.run(() => {});
+    const turns = async (count: number) => {
+      for (let i = 0; i < count; i++) {
+        prep.tick();
+        for (let k = 0; k < 10; k++) await Promise.resolve();
+      }
+    };
+    await turns(20);
+    expect(drawn).toBe(2);
+    fences[1]!.done = true;
+    await turns(5);
+    expect(drawn).toBe(3);
+    prep.cancel();
+  });
+});
 
 describe("GPU pacer (G-029)", () => {
   it("draws on while the GPU keeps up", () => {
@@ -48,6 +76,77 @@ describe("GPU pacer (G-029)", () => {
     expect(pacer.canDraw).toBe(true);
     expect(fences[0]!.deleted).toBe(true);
     expect(fences[1]!.deleted).toBe(false);
+  });
+
+  /** A pacer whose first frame the card finished `ms` after its drawing, and the frames it then lets through at once. */
+  const after = (ms: number) => {
+    const { gl, fences, context } = fakeGl();
+    let now = 1000;
+    const pacer = new GpuPacer(gl, undefined, () => now);
+    const fill = () => {
+      let count = 0;
+      for (; pacer.canDraw && count < 10; count++) pacer.drawn();
+      return count;
+    };
+    const first = fill();
+    now += ms;
+    fences.forEach((f) => (f.done = true));
+    return { gl, fences, context, pacer, first, fill, wait: (more: number) => void (now += more) };
+  };
+
+  it("lets two frames in flight before the first is done, three once the card keeps up, two while it does not (ADR-0079 C1)", () => {
+    expect(KEEPS_UP_MS).toBe(300);
+    expect([0, 100, 299, 300, 301, 1000].map((ms) => {
+      const { first, fill } = after(ms);
+      return [first, fill()];
+    })).toEqual([[2, 3], [2, 3], [2, 3], [2, 3], [2, 2], [2, 2]]);
+  });
+
+  it("goes by the last finished frame: a card that slows down is back at two, and at three when it is over", () => {
+    const { fences, fill, wait } = after(50);
+    fill();
+    const finish = () => fences.forEach((f) => (f.done = true));
+    wait(900);
+    finish();
+    expect(fill()).toBe(2);
+    wait(50);
+    finish();
+    expect(fill()).toBe(3);
+  });
+
+  it("empties the queue of a page back from the background or from loading a save, and begins again with two", () => {
+    const { pacer, fences, fill, wait } = after(50);
+    fill();
+    // No turn of the page for a minute; the card finished everything meanwhile.
+    wait(60_000);
+    fences.forEach((f) => (f.done = true));
+    expect(pacer.canDraw).toBe(true);
+    expect(fences.every((f) => f.deleted)).toBe(true);
+    expect(fill()).toBe(2);
+  });
+
+  it("begins with two again after a context loss and after a reset", () => {
+    const lost = after(50);
+    expect(lost.pacer.canDraw).toBe(true);
+    lost.context.lost = true;
+    expect(lost.pacer.canDraw).toBe(true);
+    lost.context.lost = false;
+    expect(lost.fill()).toBe(2);
+    const restored = after(50);
+    restored.fill();
+    restored.pacer.reset();
+    expect(restored.fill()).toBe(2);
+  });
+
+  it("lets the loading screen's frames run no more than two ahead on any card", () => {
+    const { pacer } = after(0);
+    expect(pacer.canDraw).toBe(true);
+    const seen = [1, 2].map(() => {
+      const may = pacer.canWarmUp;
+      pacer.drawn();
+      return may;
+    });
+    expect([...seen, pacer.canWarmUp, pacer.canDraw]).toEqual([true, true, false, true]);
   });
 
   it("draws again after a context loss: old fences never signal (G-029)", () => {
