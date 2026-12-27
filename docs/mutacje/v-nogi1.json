@@ -1,0 +1,145 @@
+{
+ "opis": "Weryfikacja nogi-1: miejsca, których autor nie objął",
+ "testy": [
+  "packages/engine/test/gait-changes.test.ts",
+  "packages/engine/test/blow-changes.test.ts",
+  "packages/engine/test/stagger-again.test.ts",
+  "packages/engine/test/stop-cast.test.ts",
+  "packages/engine/test/stop-steps.test.ts",
+  "packages/engine/test/blow-cut.test.ts",
+  "packages/engine/test/npc-blows.test.ts",
+  "packages/engine/test/stance-changes.test.ts",
+  "packages/engine/test/weapon-stance.test.ts",
+  "packages/engine/test/death-from-here.test.ts",
+  "packages/engine/test/death-clips.test.ts",
+  "packages/engine/test/knockdown.test.ts",
+  "packages/engine/test/character-deaths.test.ts",
+  "packages/engine/test/corpse-hold.test.ts",
+  "packages/engine/test/melee-clips.test.ts",
+  "packages/engine/test/arm-jog.test.ts",
+  "packages/engine/test/feet-ground.test.ts",
+  "packages/engine/test/struck-again.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "chwyt broni długiej nie idzie z przejściem",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "  rig.gunHold.position.addInPlace(pose.gun.subtract(rig.gunHold.position).scale(arms));\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "palce stopy nie idą z przejściem",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "  putOnToes(rig, onToes(rig) + (pose.toes - onToes(rig)) * w);\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "dłonie nie idą z przejściem",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "    rig.hands.fist[side] += (pose.fist[side]! - rig.hands.fist[side]) * arms;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "po przejściu stopa nie staje na palcach",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "  standOnToes(rig);\n};",
+   "zamiana": "};"
+  },
+  {
+   "nazwa": "wolna zmiana prędkości nie liczy się",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "const goes = Math.abs(speed - s.speed) > 1e-3 || ",
+   "zamiana": "const goes = "
+  },
+  {
+   "nazwa": "trwająca zmiana zaczyna przejście co klatkę",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "(turn !== \"on\" || !s.cut)",
+   "zamiana": "true"
+  },
+  {
+   "nazwa": "śmierć zostawia stare przejście",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "  if (rig.dying !== null) {\n    s.seen = false;\n    s.cut = null;\n  }\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "głowa w biegu do ciosu nie liczy się",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "begun && speed >= STANDS && i > HEAD",
+   "zamiana": "begun && speed >= STANDS"
+  },
+  {
+   "nazwa": "śmierć zwalnia na początku i na końcu",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "cut.struck !== null ? (1 - gone) ** 2 : 1 - smooth(gone)",
+   "zamiana": "1 - smooth(gone)"
+  },
+  {
+   "nazwa": "prędkość bez kostek",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "    for (let i = 0; i < JOINTS + 2; i++) if (!(cut.quick && isArm(i))",
+   "zamiana": "    for (let i = 0; i < JOINTS; i++) if (!(cut.quick && isArm(i))"
+  },
+  {
+   "nazwa": "pięści ze stania jak broń",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "!(rig.fists && speed < STANDS)",
+   "zamiana": "true"
+  },
+  {
+   "nazwa": "zatrzymanie w kucki krokami",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "s.speed > speed && feet > 0.99 && !low && (!sw || strikes)",
+   "zamiana": "s.speed > speed && feet > 0.99 && (!sw || strikes)"
+  },
+  {
+   "nazwa": "zatrzymanie w powietrzu krokami",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "s.speed > speed && feet > 0.99 && !low && (!sw || strikes)",
+   "zamiana": "s.speed > speed && !low && (!sw || strikes)"
+  },
+  {
+   "nazwa": "przy zatrzymaniu od razu tylko postój, bez garda",
+   "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+   "tekst": "[s.idle, s.fightStill] = [target, still];",
+   "zamiana": "s.idle = target;"
+  },
+  {
+   "nazwa": "postawa z bronią w chodzie też ściąga na ziemię",
+   "plik": "packages/engine/src/renderer/clips/melee-clips.ts",
+   "tekst": "  standOn(rig, under, w * still);\n",
+   "zamiana": "  standOn(rig, under, w);\n"
+  },
+  {
+   "nazwa": "zabity znokautowany liczy pozę od nowa",
+   "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+   "tekst": "  if (rig.dying !== null || rig.knockout > 0 || rig.carried > 0) return;\n",
+   "zamiana": "  if (rig.dying !== null) return;\n"
+  },
+  {
+   "nazwa": "śmierć w powaleniu pomija klip",
+   "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+   "tekst": "diedDown(rig) ? undefined : from.get(rig)",
+   "zamiana": "from.get(rig)"
+  },
+  {
+   "nazwa": "krok przez cios schodzi biodrami powoli",
+   "plik": "packages/engine/src/renderer/clips/stop-steps.ts",
+   "tekst": "hips.now = pace ? wish : Math.min(",
+   "zamiana": "hips.now = Math.min("
+  },
+  {
+   "nazwa": "stopa idzie w górę z postacią",
+   "plik": "packages/engine/src/renderer/clips/stop-steps.ts",
+   "tekst": "    gone.y = 0;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "kucnięty biegnie z pochyleniem sprintu",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "const run = smooth(easeSprint(rig, speed, dt)) * (1 - c);",
+   "zamiana": "const run = smooth(easeSprint(rig, speed, dt));"
+  }
+ ]
+}
