@@ -6,7 +6,8 @@
     "packages/app/test/hotkeys.test.ts",
     "packages/ui/test/number-locale.test.tsx",
     "tools/i18n-scan/test/numbers.test.ts",
-    "packages/app/test/money-toasts-locale.test.ts"
+    "packages/app/test/money-toasts-locale.test.ts",
+    "packages/ui/test/shop-trade.test.tsx"
   ],
   "mutacje": [
     {
@@ -429,6 +430,20 @@
       "testy": [
         "tools/i18n-scan/test/numbers.test.ts"
       ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1962: stan odzieży na sprzedaż z ułamkiem",
+      "plik": "packages/ui/src/shop/trade-tabs.tsx",
+      "tekst": "Math.round(item.condition) })",
+      "zamiana": "item.condition })",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1962: stan odzieży do naprawy z ułamkiem",
+      "plik": "packages/ui/src/shop/trade-tabs.tsx",
+      "tekst": "Math.round(item.condition ?? 100) })",
+      "zamiana": "item.condition ?? 100 })",
       "oczekiwanie": "pada"
     }
   ]

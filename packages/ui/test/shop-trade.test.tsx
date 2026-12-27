@@ -169,6 +169,16 @@ describe("Oyaji's stall", () => {
     expect(i.repairItem).toHaveBeenLastCalledWith("i2", 0);
   });
 
+  it("gives a worn garment's condition in whole per cent, as the inventory does (G-1962)", () => {
+    // Durable and sewn up, it loses half a point a hit.
+    const items = [piece("i2", "seki_jacket", "Kurtka Seki", { category: "garment", condition: 62.5 })];
+    mount({ shopId: "oyaji", trade: { ...BAG, items }, settings: { ...createUiStore().getState().settings, locale: "pl" } });
+    fireEvent.click(screen.getByTestId("shop-tab-sell"));
+    expect(screen.getByTestId("shop-sell-line").textContent).toContain("stan 63%");
+    fireEvent.click(screen.getByTestId("shop-tab-repair"));
+    expect(screen.getByTestId("shop-repair-line").textContent).toContain("stan 63%");
+  });
+
   it("says so when there is nothing to sell or mend, and when the bag is as big as it gets", () => {
     mount({ shopId: "oyaji", trade: { items: [], capacity: 36, freeCells: 36, weaponParts: 0 } });
     expect(within(screen.getByTestId("shop-backpack")).getByRole("button", { name: "Biggest backpack" }).hasAttribute("disabled")).toBe(true);
