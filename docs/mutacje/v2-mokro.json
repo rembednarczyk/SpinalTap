@@ -1,0 +1,381 @@
+{
+ "opis": "v2-mokro: mutacje weryfikatora P1c",
+ "testy": [
+  "packages/engine/test/city-cost.test.ts",
+  "packages/engine/test/lamp-streaks.test.ts",
+  "packages/engine/test/neon-field.test.ts",
+  "packages/engine/test/neon-scene.test.ts",
+  "packages/engine/test/neon-sources.test.ts",
+  "packages/engine/test/neon-street.test.ts",
+  "packages/engine/test/neon-wiring.test.ts",
+  "packages/engine/test/wet-ground.test.ts",
+  "packages/engine/test/wet-light.test.ts",
+  "packages/engine/test/wet-mirror.test.ts",
+  "packages/engine/test/wet-mix.test.ts",
+  "packages/engine/test/wet-sources.test.ts",
+  "packages/engine/test/wet-trace.test.ts",
+  "packages/engine/test/wet-wiring.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "znak wody przed znakiem farby",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "${PAINT_MARKS_GLSL}${WET_MARK_GLSL}}",
+   "zamiana": "${WET_MARK_GLSL}${PAINT_MARKS_GLSL}}",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szyld pod ulicą oddaje światło",
+   "plik": "packages/engine/src/renderer/prop-views.ts",
+   "tekst": "if (prop.light && !buried) this.giveLight(name, view, prop.light, at);",
+   "zamiana": "if (prop.light) this.giveLight(name, view, prop.light, at);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szyld zakopany po terenie: deska zostaje",
+   "plik": "packages/engine/src/renderer/prop-views.ts",
+   "tekst": "if (buried) this.forgetLight(u.name);",
+   "zamiana": "if (buried) this.deps.materials.neon.field?.give(u.name, []);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szyld zakopany po terenie: światło zostaje",
+   "plik": "packages/engine/src/renderer/prop-views.ts",
+   "tekst": "if (buried) this.forgetLight(u.name);",
+   "zamiana": "if (buried) this.deps.materials.wet.givePanes(u.name, []);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szyba telefonu: barwa nieliniowa",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "nx: w.nx, nz: w.nz, color: linear(light), seed: i % 97 }",
+   "zamiana": "nx: w.nx, nz: w.nz, color: light, seed: i % 97 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dwa otwory drzwi na siebie",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "u = Math.max(u, o.u1);",
+   "zamiana": "u = o.u1;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "telefon: błona wody zgubiona",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "  standing = wetFilm(p.xz, standing);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "telefon: nierówność w dali x3",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "standing) / (1.0 + dist * 0.035);",
+   "zamiana": "standing) / (1.0 + dist * 0.105);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "telefon: nierówność w dali x0,5",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "standing) / (1.0 + dist * 0.035);",
+   "zamiana": "standing) / (1.0 + dist * 0.0175);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "telefon: kamień pod odbiciem bez ściemnienia",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "(1.0 - ${f(L.under * 0.7)} * share) + mirrored",
+   "zamiana": "(1.0 - 0.0 * share) + mirrored",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "telefon: latarnia: szerokość w dali x3",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "0.12 + 0.02 * dist + 0.1 * roll",
+   "zamiana": "0.12 + 0.06 * dist + 0.1 * roll",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "telefon: promień w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "vec3 r = reflect(-v, normalize(vec3(lean.x, 1.0, lean.y)));\n  r.y = max(r.y, 0.01);",
+   "zamiana": "vec3 r = reflect(-v, normalize(vec3(lean.x, 1.0, lean.y)));",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "front ucięty: miejsce bez drugiego przybliżenia",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "    leaves.x = onPicture(at + rv * on).x;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "marsz: kadr z boku urwany o 10%",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "u.x < -0.02 || u.x > 1.02",
+   "zamiana": "u.x < 0.1 || u.x > 0.9",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "marsz: dół kadru jak środek",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "vec2(min(uv.x, 1.0 - uv.x), uv.y));",
+   "zamiana": "vec2(min(uv.x, 1.0 - uv.x), 1.0));",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "siatka: czytana bez kwadratu",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "l *= l * ${f(F.most)}; sum += l.rgb",
+   "zamiana": "l *= ${f(F.most)}; sum += l.rgb",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "fuga liczona z pełnego obrazu",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "dot(wetUnpack(texture2D(smallSampler, vUV).rgb), vec3(1.0))",
+   "zamiana": "dot(stone, vec3(1.0))",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "nowy materiał gruntu bez smug latarń",
+   "plik": "packages/engine/src/npr/toon-wet-ground.ts",
+   "tekst": "    this.applyStreaks(m);\n    if (m.options",
+   "zamiana": "    if (m.options",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "siatka przebiegu: mgła zamiast ścian",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "return field && this.gl ? (this.texture ??= this.made(\"neon-field\", field.data, field.cells, field.high)) : null;",
+   "zamiana": "return field && this.gl ? (this.texture ??= this.made(\"neon-field\", field.mist, field.cells, field.high)) : null;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ]
+  }
+ ]
+}
