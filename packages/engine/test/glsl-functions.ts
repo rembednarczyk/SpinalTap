@@ -1,7 +1,7 @@
 /**
  * Runs the functions of a GLSL text on the CPU, for the tests of what a shader paints: enough of the language for our
  * own fragment parts (floats, vectors, swizzles, `if`, `for`, `break`, `continue`, `return`, `out` and `inout`), doubles in
- * place of the GPU's floats, no textures and no derivatives (`fwidth` is 0) unless the caller passes them in as `extern`.
+ * place of the GPU's floats, a matrix (a list of its columns) times a vector, no textures and no derivatives (`fwidth` is 0) unless the caller passes them in as `extern`.
  */
 
 export type Value = number | boolean | number[];
@@ -66,6 +66,9 @@ const each = (f: (...x: number[]) => number) => (...args: Value[]): Value => {
 const clamp = (x: number, lo: number, hi: number): number => Math.min(Math.max(x, lo), hi);
 const dot = (a: Value, b: Value): number => vec(a).reduce((s, x, i) => s + x * (vec(b)[i] as number), 0);
 const length = (a: Value): number => Math.sqrt(dot(a, a));
+/** Of a matrix, a list of its columns, times a vector of as many numbers. */
+const turned = (m: readonly number[][], v: Value): number[] => (m[0] as number[]).map((_, row) => vec(v).reduce((s, x, col) => s + x * ((m[col] as number[])[row] as number), 0));
+const isMatrix = (a: Value): boolean => Array.isArray(a) && Array.isArray(a[0]);
 const make = (n: number) => (...args: Value[]): Value => {
   const all = args.flatMap(vec);
   return all.length === 1 ? Array.from({ length: n }, () => all[0] as number) : all.slice(0, n);
@@ -79,7 +82,8 @@ const BUILT_IN: Record<string, (...args: Value[]) => Value> = {
     const t = clamp((x - lo) / (hi - lo), 0, 1);
     return t * t * (3 - 2 * t);
   }),
-  dot, length,
+  dot, length, distance: (a, b) => Math.hypot(...vec(a as Value).map((x, i) => x - (vec(b as Value)[i] as number))),
+  exp2: each((x) => 2 ** x), log2: each(Math.log2), mat3: (m) => (m as unknown as number[][]).slice(0, 3).map((column) => column.slice(0, 3)) as unknown as number[],
   normalize: (a) => vec(a as Value).map((x) => x / length(a as Value)),
   cross: (a, b) => {
     const [x, y, z] = vec(a as Value) as [number, number, number];
@@ -93,7 +97,7 @@ const BUILT_IN: Record<string, (...args: Value[]) => Value> = {
 const BINARY: Record<string, readonly [number, (a: Value, b: Value) => Value]> = {
   "||": [1, (a, b) => Boolean(a) || Boolean(b)], "&&": [2, (a, b) => Boolean(a) && Boolean(b)], "==": [3, (a, b) => num(a) === num(b)], "!=": [3, (a, b) => num(a) !== num(b)],
   "<": [4, (a, b) => num(a) < num(b)], ">": [4, (a, b) => num(a) > num(b)], "<=": [4, (a, b) => num(a) <= num(b)], ">=": [4, (a, b) => num(a) >= num(b)],
-  "+": [5, each((a, b) => a + b)], "-": [5, each((a, b) => a - b)], "*": [6, each((a, b) => a * b)], "/": [6, each((a, b) => a / b)],
+  "+": [5, each((a, b) => a + b)], "-": [5, each((a, b) => a - b)], "*": [6, (a, b) => (isMatrix(a) ? turned(a as unknown as number[][], b) : each((x, y) => x * y)(a, b))], "/": [6, each((a, b) => a / b)],
 };
 const TYPES = /^(void|float|int|bool|vec[234]|mat[34]|sampler2D|samplerCube)$/;
 const swizzle = (letters: string): number[] => [...letters].map((c) => ("xyzw".includes(c) ? "xyzw" : "rgba").indexOf(c));
