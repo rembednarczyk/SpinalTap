@@ -2,7 +2,8 @@ import { type EntityId, bodySpec } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext } from "../world/context";
 import { driveHeightAt } from "../world/drive-surface";
-import { BRAKE, type Obstacle, SIDE_ROOM, STOP_GAP, gapAhead, meets, poseOn } from "../world/police-driver";
+import { BEND_STEP, BRAKE, type Obstacle, SIDE_ROOM, STOP_GAP, bendSpeed, gapAhead, meets, poseOn } from "../world/police-driver";
+import { tessenHunts } from "../world/police-chase";
 import { PATROL_RADIUS } from "../world/police-patrol";
 import { deserted } from "../world/police-seats";
 import type { PoliceStage, PoliceUnit } from "../world/police-unit";
@@ -54,7 +55,8 @@ const carOn = (ctx: SimContext, u: PoliceUnit, speed: number): CarState => {
 const COMING_UP = [0, 0.5, 1] as const;
 
 /**
- * The speed it comes on the board at (m/s), `speed` at most: what it can stop from behind the traffic on its way. Null
+ * The speed it comes on the board at (m/s), `speed` at most: what it can stop from behind the traffic on its way, and
+ * take the bends ahead at: at its siren's pace just short of Grafa's corner it ran 16 m wide of it, into those waiting there (11 kJ). Null
  * where one of the traffic's stands in its place or is about to drive into it (G-1803): it came on in one, up to 42 kJ.
  */
 const comesOnAt = (ctx: SimContext, u: PoliceUnit, speed: number): number | null => {
@@ -65,7 +67,7 @@ const comesOnAt = (ctx: SimContext, u: PoliceUnit, speed: number): number | null
   });
   const gap = gapAhead(car, u.path, u.along, traffic);
   if (gap <= 0) return null;
-  const at = Math.min(speed, Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
+  const at = Math.min(speed, bendSpeed(u.path, u.along, speed, BEND_STEP, true), Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
   const half = bodySpec(car.model).half;
   const here = poseOn(u.path, u.along);
   for (const t of COMING_UP)
@@ -76,9 +78,9 @@ const comesOnAt = (ctx: SimContext, u: PoliceUnit, speed: number): number | null
   return at;
 };
 
-/** Its body on the board at `speed` at most, where the traffic leaves it room (`comesOnAt`); else none yet, and it is on along its way without. */
+/** Its body on the board at `speed` at most, where the traffic leaves it room (`comesOnAt`); else none yet, and it is on along its way without. On Tessen's hunt at `speed`, as ever. */
 export const comeOn = (ctx: SimContext, u: PoliceUnit, speed: number): void => {
-  const at = comesOnAt(ctx, u, speed);
+  const at = tessenHunts(ctx.state.domain.heat) ? speed : comesOnAt(ctx, u, speed);
   if (at !== null) embody(ctx, u, at);
 };
 

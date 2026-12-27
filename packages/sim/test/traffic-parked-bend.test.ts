@@ -16,12 +16,12 @@ const POSE = { x: 0, z: 0, tx: 0, tz: 1 };
 /** The lane's points each metre round a bend of `r` m to the right, from the vehicle on. */
 const bend = (r: number, n = 40): { x: number; z: number }[] => Array.from({ length: n }, (_, k) => ({ x: r - r * Math.cos(k / r), z: r * Math.sin(k / r) }));
 /** A car standing on that lane `s` m on, `side` m to its right, lined up with it. */
-const parked = (r: number, s: number, side = 0, tessens = true): object => {
+const parked = (r: number, s: number, side = 0, tessens = true, v = 0): object => {
   const a = s / r;
-  return { position: { x: r - r * Math.cos(a) + side * Math.cos(a), y: 0, z: r * Math.sin(a) - side * Math.sin(a) }, yaw: a, ...(tessens && { police: {} }), car: { model: "tessen-hover", vel: { x: 0, y: 0, z: 0 } } };
+  return { position: { x: r - r * Math.cos(a) + side * Math.cos(a), y: 0, z: r * Math.sin(a) - side * Math.sin(a) }, yaw: a, ...(tessens && { police: {} }), car: { model: "tessen-hover", vel: { x: Math.sin(a) * v, y: 0, z: Math.cos(a) * v } } };
 };
-const room = (c: object, r: number, points = bend(r)): number =>
-  roomBeforePlayerCars({ world: { with: () => [c] } } as unknown as SimContext, 0, POSE, HALF, 40, 6, 2.2, 0.35, 1, { points: () => points, step: STEP });
+const room = (c: object, r: number, points = bend(r), step = STEP): number =>
+  roomBeforePlayerCars({ world: { with: () => [c] } } as unknown as SimContext, 0, POSE, HALF, 40, 6, 2.2, 0.35, 1, { points: () => points, step });
 
 describe("the traffic before a unit parked round a bend of its lane (G-2136)", () => {
   it("slows down for it as for one as far on along a straight lane", () => {
@@ -29,6 +29,19 @@ describe("the traffic before a unit parked round a bend of its lane (G-2136)", (
     expect(straight).toBeLessThan(12);
     expect(room(parked(40, 24), 40)).toBeCloseTo(straight, 1);
     expect(room(parked(40, 24), 40)).toBeLessThan(Infinity);
+  });
+
+  it("follows one driving on round the bend at the speed it would on a straight lane, faster than up to one standing", () => {
+    const straight = room(parked(1e6, 24, 0, true, 8), 1e6);
+    expect(straight).toBeGreaterThan(room(parked(1e6, 24), 1e6) + 1.5);
+    expect(room(parked(40, 24, 0, true, 8), 40)).toBeCloseTo(straight, 1);
+  });
+
+  it("reads how far on it is between the lane's points too, not at the nearest", () => {
+    // A point each 4 m: 21.8 and 22.2 m on lie nearest the ones at 20 and 24 m.
+    const every4 = (r: number): { x: number; z: number }[] => bend(r).filter((_, k) => k % 4 === 0);
+    const at = (s: number, r: number): number => room(parked(r, s), r, every4(r), 4);
+    for (const s of [21.8, 22.2]) expect(Math.abs(at(s, 40) - at(s, 1e6))).toBeLessThan(0.15);
   });
 
   it("stops 2.2 m short of it, bumper to bumper along the lane", () => {

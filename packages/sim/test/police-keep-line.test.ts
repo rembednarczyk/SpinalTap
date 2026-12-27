@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { besideSpeed, takenBeside } from "../src/world/police-beside";
-import { type Obstacle, lookAhead, lookOn, poseOn } from "../src/world/police-driver";
+import { type Obstacle, lookAhead, lookOn, poseOn, pursue } from "../src/world/police-driver";
+import { stepStage } from "../src/systems/police-stages";
+import { embody } from "../src/systems/police-unit-body";
+import { crewSeats } from "../src/world/police-seats";
+import { PARKED_INPUT, type PoliceUnit } from "../src/world/police-unit";
 import type { LanePath } from "../src/world/police-lanes";
 import { carOn, corner } from "./police-corner-scene";
-import { driveWay, vehicleOn } from "./police-way-scene";
+import { ctxOf } from "./police-crew-scene";
+import { driveWay, morningOnGrafa, vehicleOn, way } from "./police-way-scene";
 
 /*
  * A unit on a call keeps to its line past what stands beside it (G-1803): its look-ahead does not cut the lane's corners into the
@@ -89,6 +94,29 @@ describe("a corner with one waiting in the lane beside (G-1803)", () => {
     expect(at(-3, 10)).toBe(true);
     expect([-1.5, -0.5, 20.5, 21.5].map((on) => at(3, on))).toEqual([false, true, true, false]);
     expect(takenBeside(path, 10, 20, [{ x: 3, z: 20, vx: 0, vz: 0, w: 0.3, l: 0.3 }])).toBe(false);
+  });
+
+  it("it keeps to its line there in its lane; `aside` of it, on its way back from round something, it steers as ever (G-1802)", () => {
+    const steers = (at: number, aside: number): { got: number; line: number; ever: number } => {
+      const sim = morningOnGrafa();
+      const path = way(190);
+      vehicleOn(sim, 190, { at: at + 12, lat: 3.4 });
+      const u: PoliceUnit = { unit: 0, id: 3978000, call: { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, stage: "respond", path, along: at, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [] };
+      const ctx = ctxOf(sim);
+      const body = embody(ctx, u, 0);
+      const { pos, q, vel } = carOn(path, at, 5, aside);
+      Object.assign(body.car, { pos: { ...pos, y: body.car.pos.y }, q, vel });
+      u.aside = aside;
+      stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
+      const as = (call: boolean): number => pursue(body.car, path, u.along, 14, Infinity, u.aside, undefined, call).steer;
+      return { got: u.input.steer, line: as(true), ever: as(false) };
+    };
+    const lane = steers(34, 0);
+    expect(Math.abs(lane.line - lane.ever)).toBeGreaterThan(0.03);
+    expect(lane.got).toBeCloseTo(lane.line, 9);
+    const back = steers(100, -1.5);
+    expect(Math.abs(back.line - back.ever)).toBeGreaterThan(0.03);
+    expect(back.got).toBeCloseTo(back.ever, 9);
   });
 
   // Before, it ran up to 4 m wide of Grafa's corner at S 232 into it.

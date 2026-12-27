@@ -4,6 +4,7 @@ import { inBuilding } from "../content/lublin/places";
 import type { TrafficRoute } from "../content/traffic";
 import type { SimContext } from "../world/context";
 import type { Entity } from "../world/components";
+import { tessenHunts } from "../world/police-chase";
 import { poseOn } from "../world/police-driver";
 import { sirenOn } from "../world/police-siren";
 import type { PoliceUnit } from "../world/police-unit";
@@ -49,6 +50,7 @@ const CROSS_NEAR = 70;
 /**
  * A car on a call that has stood on its way this long (s) crosses nobody's way: the traffic goes on over the crossing (G-2143).
  * Else one that stopped for it with its nose on the car's way, or held those the car waits behind, stood with it for good.
+ * On Tessen's hunt it waits on as ever.
  */
 const STOOD = 3;
 /** Margin a vehicle stopping for the car keeps beside its body (m), the gap it stops short with, and its braking (m/s²): the traffic's (rules of the game, `traffic-yield.ts`). */
@@ -123,7 +125,6 @@ const sirenWay = (u: PoliceUnit, back: number): Way => {
 const crossingAhead = (cars: readonly SirenCar[], lane: TrafficRoute, s: number, at: Pose, half: Half): number => {
   let most = Infinity;
   for (const { u, car, half: own } of cars) {
-    if (u.stuck > STOOD) continue;
     if (Math.abs(car.position.x - at.x) > CROSS_NEAR || Math.abs(car.position.z - at.z) > CROSS_NEAR) continue;
     const reach = own.x + half.w + CROSS_MARGIN;
     const { way, box } = sirenWay(u, own.z);
@@ -156,7 +157,8 @@ export const giveWayToSirens = (ctx: SimContext, lane: TrafficRoute, s: number, 
     const aside = roomRight(lane, s, half, most);
     return { aside, cap: aside >= wide + half.w + ROOM ? CRAWL : Infinity };
   }
-  const gap = crossingAhead(cars, lane, s, pose, half);
+  const crossing = tessenHunts(ctx.state.domain.heat) ? cars : cars.filter(({ u }) => u.stuck <= STOOD);
+  const gap = crossingAhead(crossing, lane, s, pose, half);
   if (gap === Infinity) return null;
   return { aside: 0, cap: gap <= STOP_GAP ? 0 : Math.sqrt(2 * BRAKE * (gap - STOP_GAP)) };
 };

@@ -23,6 +23,13 @@ describe("a unit on a call in a sharp corner (G-2137)", () => {
     expect(goalAt(41, 1)).toBeLessThan(2.3);
   });
 
+  it("goes on at a crawl round one it hardly turns in: under 0.3 m/s it would stand there for good", () => {
+    // Back the way it came within 1 m: a standing car's turn rate takes that at 0.4 m/s and less.
+    const back = lanePath([...Array.from({ length: 21 }, (_, k): [number, number] => [0, k]), [0.5, 20.5], ...Array.from({ length: 21 }, (_, k): [number, number] => [1, 20 - k])], Array(43).fill(12));
+    expect(goalAt(19, 0.2, 0, back)).toBeGreaterThan(0.8);
+    expect(goalAt(19, 0.2, 0, back)).toBeLessThan(1.3);
+  });
+
   it("brakes for it sooner by the way its brakes come on late: 0.4 s of its drive", () => {
     const brakes = (s: number): boolean => pursue(carOn(PATH, s, 9), PATH, s, 9, Infinity, 0, undefined, true).brake > 0;
     const from = Array.from({ length: 80 }, (_, k) => 20 + k / 4).find(brakes)!;

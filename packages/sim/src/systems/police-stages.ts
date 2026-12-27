@@ -1,7 +1,7 @@
 import { type EntityId, PATROL_SIGHT, bodySpec } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext } from "../world/context";
-import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PASS_SPEED, PLACE_SHORT, STOP_GAP, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
+import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { besideSpeed, takenBeside } from "../world/police-beside";
 import { KEEPS_ON, keepsLine } from "../world/police-one-way";
 import { gapRound, goRound, mayRound } from "../world/police-round";
@@ -143,7 +143,7 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
   const chord = far && ctx.session.driving !== null && hunt ? CHASE_CHORD : undefined;
   // On a call and in its lane, not on its way round something, it slows down for what stands beside it (G-1803) and keeps to
   // its line where they come the other way there (G-2137) or one is there.
-  const call = !hunt && u.aside === 0 && most > PASS_SPEED;
+  const call = !hunt && u.aside === 0;
   const beside = call ? besideSpeed(car, u.path, u.along, u.aside, near) : Infinity;
   u.input = pursue(car, u.path, u.along, Math.min(most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, u.aside, chord, call && (keepsLine(u.path, u.along) || takenBeside(u.path, u.along, KEEPS_ON, near)));
   if (place < u.path.length && place - u.along <= ARRIVED.gap && Math.abs(forwardSpeed(car)) < ARRIVED.speed) return true;

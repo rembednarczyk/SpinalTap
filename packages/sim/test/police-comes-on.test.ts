@@ -5,7 +5,7 @@ import type { SimContext } from "../src/world/context";
 import { PARKED_INPUT, type PoliceUnit } from "../src/world/police-unit";
 import { crewSeats } from "../src/world/police-seats";
 import { poseOn } from "../src/world/police-driver";
-import { ctxOf } from "./police-crew-scene";
+import { called, carOf, ctxOf, hunted, unitOf } from "./police-crew-scene";
 import { HALF_L, HALF_W, SEDAN, morningOnGrafa, vehicleOn, way } from "./police-way-scene";
 
 /*
@@ -19,22 +19,22 @@ const PATH = way(S0);
 /** Bumper to bumper `gap` m from its place to the sedan's middle: ahead of it, or behind with `behind`. */
 const ahead = (gap: number): number => AT + HALF_L + SEDAN.l + gap;
 
-const comesOn = (put: (sim: Simulation) => void, speed: number, on = (ctx: SimContext, u: PoliceUnit): void => comeOn(ctx, u, speed)): number | null => {
+const comesOn = (put: (sim: Simulation) => void, speed: number, on = (ctx: SimContext, u: PoliceUnit): void => comeOn(ctx, u, speed), along = AT): number | null => {
   const sim = morningOnGrafa();
   sim.step();
   put(sim);
-  const u: PoliceUnit = { unit: 0, id: 3978000, call: { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, stage: "respond", path: PATH, along: AT, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [] };
+  const u: PoliceUnit = { unit: 0, id: 3978000, call: { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, stage: "respond", path: PATH, along, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [] };
   on(ctxOf(sim), u);
   const e = sim.world.with("car").entities.find((c) => c.id === u.id);
   if (!e) return null;
-  const p = poseOn(PATH, AT);
+  const p = poseOn(PATH, along);
   return e.car.vel.x * p.tx + e.car.vel.z * p.tz;
 };
 const driving = (e: Entity, v: number): void => void (e.vehicle!.v = v);
 
 describe("a unit's car comes on the board clear of the traffic (G-1803)", () => {
   it("at its speed with nothing near, not in one standing there", () => {
-    expect(comesOn(() => {}, 14)).toBeCloseTo(14, 6);
+    expect(comesOn(() => {}, 10)).toBeCloseTo(10, 6);
     expect(comesOn((sim) => void vehicleOn(sim, S0, { at: AT + 2 }), 14)).toBeNull();
     expect(comesOn((sim) => void vehicleOn(sim, S0, { at: ahead(-0.2) }), 14)).toBeNull();
   });
@@ -70,5 +70,38 @@ describe("a unit's car comes on the board clear of the traffic (G-1803)", () => 
     expect(behind(13, 10)).toBe(0);
     // Off within half a second, but by it now.
     expect(behind(0.8, -20)).toBeNull();
+  });
+
+  it("short of Grafa's corner no faster than it brakes down to what it takes it at; slower than that as it comes", () => {
+    // The corner is some 39 m on, taken at under 2 m/s: at its siren's pace just short of it it ran 16 m wide of it.
+    const at = (along: number, speed: number): number => comesOn(() => {}, speed, undefined, along)!;
+    expect(at(30, 16.6)).toBeGreaterThan(4);
+    expect(at(30, 16.6)).toBeLessThan(5);
+    expect(at(30, 4)).toBeCloseTo(4, 6);
+    expect(at(10, 16.6)).toBeGreaterThan(13);
+    expect(at(10, 16.6)).toBeLessThan(14.5);
+  });
+
+  it("on Tessen's hunt it comes on as ever: at its pace, whatever stands there", () => {
+    const hunts = (sim: Simulation): void => {
+      hunted(sim, { x: 0, y: 0, z: 0 });
+      vehicleOn(sim, S0, { at: AT + 2 });
+    };
+    expect(comesOn(hunts, 14)).toBeCloseTo(14, 6);
+  });
+
+  it("a patrol not on the street yet when it is called comes on so from the call on", () => {
+    const first = (standing?: Entity): Entity | undefined => {
+      const sim = called(3);
+      // As in a loaded game: the patrol's place is its timetable's, its car not on the street.
+      for (const e of [...sim.world.with("vehicle")]) sim.world.remove(e);
+      if (standing) Object.assign(vehicleOn(sim, S0, { at: AT }), { position: { ...standing.position }, prevPosition: { ...standing.position }, yaw: standing.yaw });
+      sim.step();
+      expect(unitOf(sim)?.stage).toBe("respond");
+      return carOf(sim);
+    };
+    const car = first()!;
+    expect(car).toBeDefined();
+    expect(first(car)).toBeUndefined();
   });
 });

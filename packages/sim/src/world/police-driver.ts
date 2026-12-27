@@ -31,7 +31,7 @@ export const PLACE_SHORT = 0.5;
 /** The look-ahead of the pursuit: its least, its growth with the speed (s) and its most (m). */
 const LOOK = { least: 6, per: 0.6, most: 16 } as const;
 /** The bends ahead are read every this many metres. */
-const BEND_STEP = 3;
+export const BEND_STEP = 3;
 /**
  * On Tessen's hunt after her car, farther from her than its crew sees (stage 6c), a bend's turn is read over this chord
  * (m), the look-ahead its pursuit steers by at about 10 m/s (`LOOK`): the arc it drives through a corner of the lane's
@@ -196,14 +196,19 @@ export const progressOn = (path: LanePath, x: number, z: number, from: number, b
 
 /** On a call it takes a turn at this share of the turn rate its stick has (`TURN`): the rest straightens it out of the turn. */
 const TURN_SHARE = 0.7;
-/** The fastest it turns along an arc of `curve` (1/m) at `TURN_SHARE` of its turn rate, which grows with its speed; Infinity on one wide enough. */
+/** The slowest it takes a turn (m/s), however sharp. */
+const CREEP = 1;
+/**
+ * The fastest it turns along an arc of `curve` (1/m) at `TURN_SHARE` of its turn rate, which grows with its speed; Infinity on one wide enough.
+ * Never under `CREEP`: aiming at a speed `speedTo` stands at, it stood for good at a turn back within 3 m (Lubartowska, S 621).
+ */
 const turnSpeed = (curve: number): number => {
   const [still, grows] = [TURN_SHARE * TURN.rate * TURN.still, (TURN_SHARE * TURN.rate * (1 - TURN.still)) / TURN.fullAt];
-  return curve > grows ? still / (curve - grows) : Infinity;
+  return curve > grows ? Math.max(CREEP, still / (curve - grows)) : Infinity;
 };
 
 /** The fastest it may drive now and still take the bends ahead, each read over `chord`, at `LATERAL` and stop at the way's end. */
-const bendSpeed = (path: LanePath, along: number, v: number, chord: number, call: boolean): number => {
+export const bendSpeed = (path: LanePath, along: number, v: number, chord: number, call: boolean): number => {
   let most = Math.sqrt(2 * BRAKE * Math.max(0, path.length - along - PLACE_SHORT));
   const reach = Math.min(path.length - along, 10 + (v * v) / (2 * BRAKE));
   for (let d = BEND_STEP; d <= reach; d += BEND_STEP) {
