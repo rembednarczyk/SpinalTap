@@ -1,0 +1,361 @@
+{
+ "opis": "G-2104, ranny w truchcie: ramię, zapas do ubrania i powrót ręki w obie strony; mutacje truchtu, których tekst się zmienił",
+ "testy": [
+  "packages/engine/test/arm-limp.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "ranny biegnie: ręce chodzą jak w chodzie",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "drags * (1 - jog);",
+   "zamiana": "drags;",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ROOM.jog 0",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "jog: -0.005, rush",
+   "zamiana": "jog: 0, rush",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ROOM.jog -0,03",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "jog: -0.005, rush",
+   "zamiana": "jog: -0.03, rush",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "trucht tylko lewą",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "jogIn(rig, 1, -swing, gait, right);",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "trucht tylko prawą",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "jogIn(rig, 0, swing, gait, left * (1 - reloadDown(rig)));",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przeładowanie w truchcie: dłoń zostaje w truchcie",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "left * (1 - reloadDown(rig))",
+   "zamiana": "left",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "trucht: ręka z pistoletem biegnie jak wolna",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "jogIn(rig, 1, -swing, gait, right);",
+   "zamiana": "jogIn(rig, 1, -swing, gait, 1);",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "trucht: ręka pod pistoletem przy celowaniu biegnie",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "jogIn(rig, 0, swing, gait, left * (1",
+   "zamiana": "jogIn(rig, 0, swing, gait, (1",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lewa dłoń 3 cm dalej",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "off: off + rush * (side === 0 ? room.long : 1),",
+   "zamiana": "off: off + (side === 0 ? 0.03 : 0) + rush * (side === 0 ? room.long : 1),",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "prawa dłoń 3 cm dalej",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "off: off + rush * (side === 0 ? room.long : 1),",
+   "zamiana": "off: off + (side === 1 ? 0.03 : 0) + rush * (side === 0 ? room.long : 1),",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ranny w truchcie: ramię biegnącego",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "a + (b - a) * limp",
+   "zamiana": "a",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "limpArm: w tył z tempem 0,14",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "(jog - 0.5) * 0.28",
+   "zamiana": "(jog - 0.5) * 0.14",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "limpArm: w tył z tempem 0,84",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "(jog - 0.5) * 0.28",
+   "zamiana": "(jog - 0.5) * 0.84",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "limpArm: od 0,25",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "(jog - 0.5) * 0.28",
+   "zamiana": "(jog - 0.25) * 0.28",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "limpArm: od 0,9",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "(jog - 0.5) * 0.28",
+   "zamiana": "(jog - 0.9) * 0.28",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "limpArm: wymach 0,07",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "- swing * 0.15, turn: 0",
+   "zamiana": "- swing * 0.07, turn: 0",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "limpArm: wymach 0,45",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "- swing * 0.15, turn: 0",
+   "zamiana": "- swing * 0.45, turn: 0",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "limpArm: skręt jak u biegnącego",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "- swing * 0.15, turn: 0",
+   "zamiana": "- swing * 0.15, turn: 0.35",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "limpArm: łokieć 0,22",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "elbowX: -0.45",
+   "zamiana": "elbowX: -0.22",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "limpArm: łokieć 1,35",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "elbowX: -0.45",
+   "zamiana": "elbowX: -1.35",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LIMPS_SOONER 1,2",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "LIMPS_SOONER = 2.4",
+   "zamiana": "LIMPS_SOONER = 1.2",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LIMPS_SOONER 7,2",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "LIMPS_SOONER = 2.4",
+   "zamiana": "LIMPS_SOONER = 7.2",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ranny w truchcie: ile ramienia widać, jak u biegnącego",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "share: mix(jog, limpPace(jog))",
+   "zamiana": "share: jog",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ROOM.rush 0,0075",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "rush: 0.015",
+   "zamiana": "rush: 0.0075",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ROOM.rush 0,045",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "rush: 0.015",
+   "zamiana": "rush: 0.045",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ranny w truchcie: poza nie widzi rany",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "limpOf(rig.hurt ?? 0)",
+   "zamiana": "0",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ranny w truchcie: poza tylko w miarę rany, nie utykania",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "limpOf(rig.hurt ?? 0)",
+   "zamiana": "(rig.hurt ?? 0)",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zapas rannego także w chodzie",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "ROOM.rush * drags * limpPace(jog);",
+   "zamiana": "ROOM.rush * drags;",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zapas rannego także u lewej przy krótkiej spódnicy",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "(side === 0 ? room.long : 1)",
+   "zamiana": "1",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zapas rannego u lewej nigdy",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "(side === 0 ? room.long : 1)",
+   "zamiana": "side",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "prawa wraca wolno także przy krótkiej spódnicy",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "opens: limp, closes: less }",
+   "zamiana": "opens: limp, closes: limp }",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "prawa wraca szybko także przy długiej",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "opens: limp, closes: less }",
+   "zamiana": "opens: limp, closes: drags }",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "prawa odchodzi dalej tylko w chodzie",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "{ out: drags, opens: limp",
+   "zamiana": "{ out: limp, opens: limp",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "prawa odchodzi szybko w truchcie",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "{ out: drags, opens: limp",
+   "zamiana": "{ out: drags, opens: drags",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lewa ustępuje długiej spódnicy powoli",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "{ out: more, opens: more, closes: limp }",
+   "zamiana": "{ out: limp, opens: limp, closes: limp }",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lewa ustępuje każdej spódnicy szybko",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "{ out: more, opens: more, closes: limp }",
+   "zamiana": "{ out: drags, opens: drags, closes: limp }",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lewa wraca szybko",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "{ out: more, opens: more, closes: limp }",
+   "zamiana": "{ out: more, opens: more, closes: drags }",
+   "testy": [
+    "packages/engine/test/arm-limp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "długa spódnica od 9 cm",
+   "plik": "packages/engine/src/renderer/body-room.ts",
+   "tekst": "longer / 0.03",
+   "zamiana": "longer / 0.09",
+   "testy": [
+    "packages/engine/test/arm-body.test.ts"
+   ]
+  },
+  {
+   "nazwa": "długa spódnica od 1 cm",
+   "plik": "packages/engine/src/renderer/body-room.ts",
+   "tekst": "longer / 0.03",
+   "zamiana": "longer / 0.01",
+   "testy": [
+    "packages/engine/test/arm-body.test.ts"
+   ]
+  }
+ ]
+}

@@ -1,6 +1,5 @@
 import { ALCHEMIA_CUTS, METRO_CUTS, W3_CUTS, lazy } from "@seki/sim";
 import type { Mesh, Scene } from "../../babylon";
-import { districtAt } from "../../npr/district-palette";
 import type { MoonShadow } from "../../npr/moon-shadow";
 import type { ToonMaterials } from "../../npr/toon-material";
 import type { CityProps } from "../city-props";
@@ -34,7 +33,6 @@ import type { Cell } from "./map-cells";
 import type { MapEntries, TerrainEntry } from "./map-entries";
 import type { MapSignMaterial } from "./map-signs";
 import type { MapWaterMaterial } from "./map-water";
-import { neonOf, shopSources, signSources } from "./neon-sources";
 import { MAP_SIGN_KIND } from "./sign-plan";
 import { WaterField } from "./water-field";
 import { type Box2, boundsOf } from "./polygon";
@@ -88,7 +86,7 @@ export class CellBuilder {
   /** The facade frames and spans of a cell, its far and sign meshes, then its ground and water. */
   cell(cell: Cell): void {
     const { entries } = this.deps;
-    const { facades, dusk, neons } = this.deps.materials.cityLook;
+    const { facades, dusk } = this.deps.materials.cityLook;
     const ids = [...cell.buildings].sort((a, b) => a - b);
     cell.frames = ids.flatMap((id) => {
       const e = entries.buildings.get(id);
@@ -99,7 +97,7 @@ export class CellBuilder {
     cell.curtains = facades ? cell.frames.flatMap((f) => curtainSpans(f, findSpans(f, entries.acrossAt, entries.drawnGround), entries.acrossAt, entries.drawnGround)) : [];
     cell.fronts = facades ? planFronts2077(cell.frames, this.deps.lite, overheadOf(cell.spans, entries.drawnGround)) : null;
     const far = new MeshSink();
-    planFarSolids(far, cell.frames, facades, neons);
+    planFarSolids(far, cell.frames, facades);
     planFarCanyon(far, cell.spans);
     const field = new WaterField(entries, cell.bounds);
     cell.far = far.empty ? null : this.mesh(`map-far-${cell.key}`, far, "facade");
@@ -155,27 +153,12 @@ export class CellBuilder {
     planNeonEdges(signs, cell.bounds);
     // And the masts' obstruction lights (Plac Katedralny's tower, 24.11).
     planBeacons(signs, cell.bounds);
-    this.giveNeon(cell, signs);
     if (signs.empty) return null;
     // The neon's streaks shine in the puddles of the ground under them (ADR-0084).
     field.bakeOver(signs, (v) => Math.round(signs.uvs2[v * 2 + 1] ?? 0) === MAP_SIGN_KIND.reflection);
     const m = sinkToMesh(this.deps.scene, `map-signs-${cell.key}`, signs, true);
     m.material = this.deps.signs.material;
     return m;
-  }
-
-  /** A cell that is gone lights nothing. */
-  forgetNeon(key: string): void {
-    this.deps.materials.neon.field?.give(key, []);
-  }
-
-  /** The cell's lights to the light in the air (ADR-0143 P1d-2): its signs as they are drawn, and its shop fronts. */
-  private giveNeon(cell: Cell, signs: MeshSink): void {
-    const { neon, dusk } = this.deps.materials;
-    if (!neon.field) return;
-    const b = cell.bounds;
-    const district = districtAt((b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2);
-    neon.field.give(cell.key, [...signSources(signs, dusk.on ? neonOf(district) : null), ...shopSources(cell.frames)]);
   }
 
   /**
@@ -218,9 +201,9 @@ export class CellBuilder {
     const lite = this.deps.lite;
     const slots: PropSlot[] = [];
     const place = facadeProps ? (s: PropSlot) => slots.push(s) > 0 : undefined;
-    const { facades, neons } = this.deps.materials.cityLook;
-    planNearFrames(sink, cell.frames, lite, place, obstacles, cell.fronts?.built, neons);
+    planNearFrames(sink, cell.frames, lite, place, obstacles, cell.fronts?.built);
     if (facadeProps) bakeSlots(sink, facadeProps, slots, lite);
+    const { facades } = this.deps.materials.cityLook;
     planNearCanyon(sink, cell.spans, lite, this.deps.entries.drawnGround, facades);
     if (facades) planLanternBodies(sink, cell.spans, cell.bounds, lite, this.deps.entries.drawnGround);
     planNeonLines(sink, cell.curtains, lite);

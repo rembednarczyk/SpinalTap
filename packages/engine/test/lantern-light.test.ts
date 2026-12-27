@@ -33,7 +33,7 @@ describe("a lantern's glass by the distance (ADR-0143 P3b-3)", () => {
     expect(at(0.09, 5)).toBeLessThan(at(0.107, 5) - 0.02);
   });
 
-  it("goes over from its frame to 92% of its light between 8 and 17 m", () => {
+  it("goes over from its frame to three quarters of its light between 8 and 17 m", () => {
     const edge = (dist: number) => pane(HUE, [0.001, 0.5], dist)[1]!;
     // To 8 m the frame's own light; from there more and more, and from 17 m as light by the edge as anywhere.
     expect(pane(HUE, [0.001, 0.5], 4)[1]).toBeCloseTo(0.072, 6);
@@ -41,8 +41,8 @@ describe("a lantern's glass by the distance (ADR-0143 P3b-3)", () => {
     expect(flat(16)).toBeGreaterThan(0.005);
     expect(flat(17.1)).toBeLessThan(0.004);
     expect(edge(12)).toBeGreaterThan(edge(7.9) * 1.5);
-    // 92%: by day, at 40 m, of half the colour with 15% by half its heart.
-    expect(pane(HUE, MID, 40, 1, 0)).toEqual([0.0989, 0.2967, 0.4945, 0.52].map((v) => expect.closeTo(v, 4)));
+    // Three quarters: by day, at 40 m, of half the colour with 15% by half its heart.
+    expect(pane(HUE, MID, 40, 1, 0)).toEqual([0.0806, 0.2419, 0.4031, 0.52].map((v) => expect.closeTo(v, 4)));
   });
 
   it("is dimmer on the panes seen aslant, from 72% at a fifth to whole at nine tenths, only where it has no frame", () => {
@@ -57,7 +57,7 @@ describe("a lantern's glass by the distance (ADR-0143 P3b-3)", () => {
 
   it("has a heart a little under the middle close by, paler from 18 m and one light from 35", () => {
     /** The heart's share, told by day by the 15% it is brighter by. */
-    const heart = (uv: readonly number[], dist: number) => (pane([1, 1, 1], uv, dist, 1, 0)[0]! / (dist > 17 ? 0.46 : 0.5) - 1) / 0.15;
+    const heart = (uv: readonly number[], dist: number) => (pane([1, 1, 1], uv, dist, 1, 0)[0]! / (dist > 17 ? 0.375 : 0.5) - 1) / 0.15;
     const [near, high, low, aside] = [[0.5, 0.47], [0.5, 0.88], [0.5, 0.12], [0.85, 0.47]];
     expect([near, high, low, aside].map((uv) => heart(uv!, NIGH))).toEqual([1, 0.2111, 0.2763, 0.7216].map((v) => expect.closeTo(v, 3)));
     for (const uv of [near!, high!]) {
