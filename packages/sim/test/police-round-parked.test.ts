@@ -328,12 +328,18 @@ describe("when it goes round a parked car, and back to its lane after (G-1799)",
     // driving at 2 m/s, its car 3 m behind its way, its nose and the 2.5 m it stops short: 34.9 m, and 18.6 s of them; one
     // 2.3 m long, at 1 m/s, 18.6 m on in that time.
     const tail = -2 * HALF_L;
-    const by = (fwd: number, v: number) => sideOf(WIDE, AT, [b(12), other(WIDE, AT, fwd, -3.5, v)]);
+    // It drives along the lane beside (`parked`'s place on it), 32 m on from where the others stand: past the bend.
+    const on = AT + 32;
+    const by = (fwd: number, v: number) => {
+      const p = poseOn(WIDE, on + fwd);
+      return sideOf(WIDE, on, [parked(WIDE, on, 12, 0), { ...parked(WIDE, on, fwd, -3.5), vx: p.tx * v, vz: p.tz * v, pass: false, room: 0 }]);
+    };
     const seconds = (12 + 2 * HALF_L + (3.14 * PASS_SPEED) / 0.6 + 3 + HALF_L + 2.5 + HALF_L) / PASS_SPEED;
     expect(by(tail - seconds + 0.5, 1)).toBe(0);
     expect(by(tail - seconds - 0.5, 1)).toBe(-1);
     // One standing there: beside A's tail it waits, just behind it it goes.
-    expect(by(tail + 0.5, 0)).toBe(0);
-    expect(by(tail - 0.5, 0)).toBe(-1);
+    const stood = (fwd: number) => sideOf(WIDE, AT, [b(12), other(WIDE, AT, fwd, -3.5)]);
+    expect(stood(tail + 0.5)).toBe(0);
+    expect(stood(tail - 0.5)).toBe(-1);
   });
 });

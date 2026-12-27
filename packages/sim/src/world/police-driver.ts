@@ -284,7 +284,7 @@ export const pursue = (car: CarState, path: LanePath, along: number, cruise: num
   const v = forwardSpeed(car);
   const speed = Math.abs(v);
   // Going round a body it looks nearer, to be off its way within the room it stopped short of it.
-  const look = aside !== 0 && cruise <= PASS_SPEED ? PASS_LOOK : lookAhead(speed);
+  const look = cruise <= PASS_SPEED ? PASS_LOOK : lookAhead(speed);
   const { steer, alpha } = steerAt(car, offWay(path, along + look, aside));
   let goal = Math.min(cruise, bendSpeed(path, along, speed, chord), Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
   // Facing away from its way (a sharp turn from a standstill): round slowly.

@@ -4,6 +4,7 @@ import { inBuilding } from "../content/lublin/places";
 import { BODY_ROOM, BRAKE, LOOK_ON, type Obstacle, PASS_LOOK, PASS_SPEED, SIDE_ROOM, STOP_GAP, extentOn, gapAhead, meets, offWay, poseOn, progressOn, standing } from "./police-driver";
 import type { LanePath } from "./police-lanes";
 import { ROUND_MAX, oneWayBeside } from "./police-one-way";
+import { attitude } from "./vehicle/frame";
 import { type CarState, forwardSpeed } from "./vehicle/state";
 
 /*
@@ -94,6 +95,8 @@ const edgeOnRoad = (path: LanePath, from: number, length: number, edge: (f: numb
  * back at `BACK_RATE` as it drives off, half way back 30 m on. With less it stopped beside that one or behind it in the other lane.
  */
 const BACK_ROOM = 30;
+/** How far it drives till it is back in its lane from `c` (m): its way at `BACK_RATE` driving at `PASS_SPEED`, its car `PASS_LOOK` behind it. */
+const wayBack = (c: number): number => (Math.abs(c) * PASS_SPEED) / BACK_RATE + PASS_LOOK;
 /** The way bends sharply where it turns by more than this within `BACK_ROOM` (rad): Grafa into the roundabout by 1.4, elsewhere under 0.3. */
 const SHARP = 0.8;
 
@@ -200,15 +203,15 @@ const clearOf = (path: LanePath, along: number, by: Passed, left: number, half: 
  * Is the way round `by` on its left, `c` m to the right of the way (c < 0), free (G-1799, as the traffic's round a wreck):
  * the car's left side on the carriageway from its tail to past `by`, and no other obstacle beside that way (`SIDE_ROOM`)
  * on it now or in the time it takes to go by at `PASS_SPEED` (one coming the other way, or one coming up behind it), and
- * its lane past it to come back into (`backInLane`, `onWayBack`). Free on past `by` till it is back in its lane: from `c` at
- * `BACK_RATE` driving at `PASS_SPEED`, its car `PASS_LOOK` behind its way, its nose and the gap it stops at beyond; one standing in the lane beside there, or
+ * its lane past it to come back into (`backInLane`, `onWayBack`). Free on past `by` till it is back in its lane (`wayBack`), its
+ * nose and the gap it stops at beyond; one standing in the lane beside there, or
  * coming up behind in it, it met on its way back (G-1802, Grafa: 4.5-8.4 kJ).
  */
 const wayRoundFree = (car: CarState, path: LanePath, along: number, by: Passed, c: number, obstacles: readonly Obstacle[]): boolean => {
   if (!roundOnRoad(car, path, along, by, c) || !backInLane(car, path, along, by, c)) return false;
   const half = bodySpec(car.model).half;
   const end = by.fwd + by.l + half.z;
-  const back = end - (c * PASS_SPEED) / BACK_RATE + PASS_LOOK + half.z + STOP_GAP;
+  const back = end + wayBack(c) + half.z + STOP_GAP;
   const here = poseOn(path, along);
   for (const o of obstacles) {
     if (o === by.o) continue;
@@ -235,25 +238,32 @@ const roundCar = (car: CarState, path: LanePath, along: number, aside: number, b
   return Math.abs(left) <= ROUND_MAX && wayRoundFree(car, path, along, by, left, obstacles) ? left : 0;
 };
 
-/** How far right of its way its car is (m). */
-const besideWay = (car: CarState, path: LanePath, along: number): number => {
+/** How far right of its way its car is (m), and how far right of it it is turned (its sine). */
+const offIts = (car: CarState, path: LanePath, along: number): { side: number; turned: number } => {
   const p = poseOn(path, along);
-  return (car.pos.x - p.x) * p.tz - (car.pos.z - p.z) * p.tx;
+  const yaw = attitude(car.q).yaw;
+  return { side: (car.pos.x - p.x) * p.tz - (car.pos.z - p.z) * p.tx, turned: Math.sin(yaw) * p.tz - Math.cos(yaw) * p.tx };
 };
 
+/** Turned no further to its lane than this (sine) it is straight in it: driving off sooner it ran up to 1.8 m past it to its right. */
+const STRAIGHT = 0.1;
+
 /**
- * Is it on its way back from the lane on its left, past a car it went round there: its way or its car, which follows it, out
- * there yet and that one behind its tail on the way?
+ * Is it on its way back from the lane on its left, past a car it went round there, that one behind its tail on the way: its
+ * way out there yet, or, no further on than it takes (`wayBack`, and `LOOK_ON` to straighten out), its car, which follows it?
  */
 const backFromCar = (st: GoingRound, car: CarState, path: LanePath, along: number, obstacles: readonly Obstacle[]): boolean => {
-  if (st.aside >= 0 && besideWay(car, path, along) >= 0) return false;
+  const { side, turned } = offIts(car, path, along);
+  if (st.aside >= 0 && side >= 0 && turned <= STRAIGHT) return false;
   const half = bodySpec(car.model).half;
+  const most = st.aside < 0 ? BACK_ROOM : wayBack(ROUND_MAX) + LOOK_ON;
   return obstacles.some((o) => {
     if (!o.pass || o.yaw === undefined) return false;
-    const s = progressOn(path, o.x, o.z, along, BACK_ROOM, 0);
+    const s = progressOn(path, o.x, o.z, along, 2 * BACK_ROOM, 0);
     const p = poseOn(path, s);
     const { w, l } = extentOn(o, p.tx, p.tz);
-    return along - s > half.z + l && Math.abs((o.x - p.x) * p.tz - (o.z - p.z) * p.tx) - w < half.x + SIDE_ROOM;
+    const past = along - s - half.z - l;
+    return past > 0 && past < most && Math.abs((o.x - p.x) * p.tz - (o.z - p.z) * p.tx) - w < half.x + SIDE_ROOM;
   });
 };
 
@@ -264,7 +274,7 @@ const backFromCar = (st: GoingRound, car: CarState, path: LanePath, along: numbe
 export const gapRound = (st: GoingRound, car: CarState, path: LanePath, along: number, obstacles: readonly Obstacle[], lag = 0): number => {
   const gap = gapAhead(car, path, along, obstacles, st.aside, lag);
   if (!backFromCar(st, car, path, along, obstacles)) return gap;
-  return Math.min(gap, gapAhead(car, path, along, obstacles, Math.min(st.aside, besideWay(car, path, along)), lag));
+  return Math.min(gap, gapAhead(car, path, along, obstacles, Math.min(st.aside, offIts(car, path, along).side), lag));
 };
 
 /**
