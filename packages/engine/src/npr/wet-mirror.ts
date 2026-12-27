@@ -61,7 +61,7 @@ export const WET_MIRROR_LOOK = {
    */
   glow: [0.14, 0.5],
   dim: 0.08,
-  grey: 2.4,
+  grey: 3.2,
   night: "#523a6a",
   clear: 1.45,
   pale: { much: 0.32, from: 0.12, to: 0.42 },
@@ -83,7 +83,7 @@ export const WET_MIRROR_LOOK = {
   /** Metres over the street the lanterns hang: a ray into the sky is looked up where it goes through that height. */
   lanterns: 6,
   /** The grid's light along the mirrored ray: where it is read (m), how strong, and the most of it. */
-  grid: { at: [1.6, 3.4, 6, 9.5, 14, 20], gain: 0.13, most: 0.5, clear: 0.6 },
+  grid: { at: [1.6, 3.4, 6, 9.5, 14, 20], gain: 0.05, most: 0.3, clear: 0.9 },
 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));
