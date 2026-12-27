@@ -149,6 +149,13 @@
    "plik": "packages/engine/src/renderer/garment-assets.ts",
    "tekst": "await loadUnboxed(new Uint8Array(bytes), this.scene, \".glb\")",
    "zamiana": "await (await import(\"../babylon\")).LoadAssetContainerAsync(new Uint8Array(bytes), this.scene, { pluginExtension: \".glb\" })"
+  },
+  {
+   "nazwa": "słabo włączony kształt twarzy nie daje siatce własnego pudełka",
+   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "tekst": ".some((v) => v !== 0)",
+   "zamiana": ".some((v) => v > 0.5)",
+   "oczekiwanie": "pada"
   }
  ]
 }

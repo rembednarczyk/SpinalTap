@@ -101,16 +101,17 @@ describe("boxSkinnedMeshes", () => {
     expect([first, otherBone, otherWeight].map(heights)).toEqual([[2, 3], [0, 1], [0, 1]]);
   });
 
-  it("measures by itself a mesh with a blend shape on", () => {
+  it.each([1, 0.3])("measures by itself a mesh with a blend shape on at %f", (on) => {
     const scene = modelScene();
     const first = triangle(scene, skeletonOf(scene), 1);
     const smile = over(first, ALL);
     smile.morphTargetManager = new MorphTargetManager(scene);
-    const shape = new MorphTarget("up", 1, scene);
+    const shape = new MorphTarget("up", on, scene);
     shape.setPositions(new Float32Array([0, 0, 0, 1, 0, 0, 0, 5, 0]));
     smile.morphTargetManager.addTarget(shape);
     boxSkinnedMeshes([first, smile]);
-    expect([heights(first), heights(smile)]).toEqual([[2, 3], [2, 7]]);
+    expect(heights(first)).toEqual([2, 3]);
+    expect(heights(smile)[1]).toBeCloseTo(3 + 4 * on, 5);
   });
 
   it("leaves a mesh without bones as Babylon measured it", () => {
