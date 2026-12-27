@@ -69,6 +69,11 @@ export class FileRetries {
     return (this.failures.get(url)?.left ?? 0) > 0;
   }
 
+  /** The file failed and has not come since: an ask for it now is another try. */
+  lost(url: string): boolean {
+    return this.failures.has(url);
+  }
+
   /** Resolves once none of the files waits; at once when none does. */
   async due(urls: readonly string[]): Promise<void> {
     for (;;) {

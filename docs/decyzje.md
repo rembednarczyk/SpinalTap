@@ -798,4 +798,6 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 
 **Światło neonów na bruku i w mgle (użytkownik, 27.12):** „domknąć światło na bruku w obecnej wersji i scalić je za ?look=full, a braki poprawić razem z mokrą ulicą”, po trzech ocenach obrazu (ostatnia: bruk 6, zgodność z wizją 6, pozostałe 7–9). Etap P1d-2b wchodzi po testach i niezależnej kontroli kodu, bez kolejnej rundy obrazu. Etap P1c (mokra ulica) przejmuje braki: róż witryn OBRĄCZKI na bruku, szare plamy, najsłabszy róż przy drzwiach KOI, oliwkowy ton przed RAMEN, za jasny dół kadru kliniki, piaskowa mgła na telefonie.
 
+**Kolejność ciężkich prac (użytkownik, 27.12):** „Tak, przesuń mokrą ulicę przed ciało Moriego”. Kolejka ciężkich miejsc: tułów z ustępującym ubraniem dla całej obsady, mokra ulica (ADR-0143 P1c, z brakami światła z P1d-2b), potem ciało Moriego (ADR-0132 E4). Powód: mokra ulica daje miastu więcej z wizji niż etap generatora, a Mori wchodzi do gry i tak dopiero w E7.
+
 **Płaszcz próbny, zamknięcie (użytkownik, 27.12):** „Tak, zrób tę jedną wąską rundę płaszcza i zamknij”. Runda obejmuje szarą plamę na połach, obrys rękawów, szew z tyłu przy pasie i róg materiału w kucaniu; poły sztywniejsze od wzoru w szybkim zwrocie i równe fałdy zostają. Płaszcz zostaje w generatorze jako narzędzie i wejdzie do gry dopiero z gotowymi postaciami.
