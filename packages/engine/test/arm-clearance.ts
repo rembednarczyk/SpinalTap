@@ -1,6 +1,7 @@
 import { Surface } from "../../../tools/character-preview/src/measure/surface";
 import { type AbstractMesh, type Matrix, type TransformNode, Vector3, VertexBuffer } from "../src/babylon";
 import { normaliseBoneName } from "../src/renderer/model-rig";
+import { weightsOf } from "./weights-of";
 
 /*
  * Where a dressed figure's hands and forearms are against its body and clothes (G-2011), measured on the meshes
@@ -52,7 +53,7 @@ const turnOf = (mesh: AbstractMesh): number => {
 const cornersOf = (mesh: AbstractMesh, used: readonly number[]): Corner[] => {
   const pos = mesh.getVerticesData(VertexBuffer.PositionKind)!;
   const ix = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind);
-  const ws = mesh.getVerticesData(VertexBuffer.MatricesWeightsKind);
+  const ws = weightsOf(mesh);
   const own = mesh.skeleton?.bones;
   return used.map((v) => {
     const at = new Vector3(pos[v * 3]!, pos[v * 3 + 1]!, pos[v * 3 + 2]!);

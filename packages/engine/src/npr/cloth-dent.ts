@@ -19,8 +19,10 @@ const SOFT = 0.04;
  * ... and beside a dent over so much (m), each metre off it so much less deep: down to the hem of a skirt the cloth hangs
  * from where the hand has it, and a hand on its way there has some frames to press it in.
  */
-const BESIDE = 0.3;
-const SLOPE = 0.1;
+const BESIDE = 0.16;
+const SLOPE = 0.2;
+/** Under it cloth hangs: down from the arm it goes along so much further than round the body. */
+const HANGS = 0.5;
 /** Off the arm by the second (m) it gives way no more than by the first: a skirt's hem goes in with the cloth over it, but less, or it stood out in a sharp corner. */
 const HEM = [0.045, 0.075] as const;
 /** Of the light on a cloth's edge a dent has so much less: pressed in, its sides turn to the eye with the normals of an edge. */
@@ -62,11 +64,13 @@ vec2 dentUnder(vec3 p, vec3 inward, vec3 a, vec3 b, float r) {
   vec3 ab = b - a;
   vec3 w = p - a - ab * clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
   float u = dot(w, inward);
-  float l = length(w - u * inward);
-  float e = (l < r ? sqrt(r * r - l * l) : (r - l) * ${f(SLOPE)}) - u;
+  vec3 aside = w - u * inward;
+  float l = length(aside);
+  float off = max(length(aside * vec3(1.0, ${f(HANGS)}, 1.0)) - r, 0.0);
+  float e = (l < r ? sqrt(r * r - l * l) : -off * ${f(SLOPE)}) - u;
   float h = max(${f(SOFT)} - abs(e), 0.0) / ${f(SOFT)};
-  float most = mix(${f(MOST_ROOM)}, ${f(HEM[0])}, smoothstep(0.0, ${f(HEM[1])}, l - r));
-  float here = (1.0 - smoothstep(0.0, ${f(BESIDE)}, l - r)) * smoothstep(-r - ${f(REACH[1])}, -r - ${f(REACH[0])}, u);
+  float most = mix(${f(MOST_ROOM)}, ${f(HEM[0])}, smoothstep(0.0, ${f(HEM[1])}, off));
+  float here = (1.0 - smoothstep(0.0, ${f(BESIDE)}, off)) * smoothstep(-r - ${f(REACH[1])}, -r - ${f(REACH[0])}, u);
   return vec2(min(max(e, 0.0) + h * h * ${f(SOFT / 4)}, most), smoothstep(${f(EDGE[0])}, ${f(EDGE[1])}, e)) * here;
 }
 vec3 dentOf(vec3 p, float room) {

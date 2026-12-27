@@ -27,7 +27,8 @@ export class SkirtCloth implements GivingCloth {
 
   constructor(scene: Scene, skirt: Mesh, over: SkirtOver) {
     this.skeleton = new Skeleton(`${skirt.name}-bones`, skirt.name, scene);
-    new Bone("skirt", this.skeleton, null, Matrix.Identity());
+    // Its bone is where the skirt is.
+    new Bone("skirt", this.skeleton, null, Matrix.Identity()).linkTransformNode(skirt);
     this.rows = new DentRows([this.skeleton], [0, 0]);
     const at = skirt.getVerticesData(VertexBuffer.PositionKind)!;
     const n = at.length / 3;
@@ -37,7 +38,7 @@ export class SkirtCloth implements GivingCloth {
       over.toModel(p.set(at[i * 3]!, at[i * 3 + 1]!, at[i * 3 + 2]!).scaleInPlace(over.size), p);
       const under = Math.max(0, over.hips - p.y);
       // Pressed in to the legs at rest, it let the one that steps through.
-      const room = Math.min(...STRIDE.map((s) => over.skin.roomAt(p.x, p.y, p.z + s * under, over.middle)));
+      const room = Math.min(...STRIDE.map((s) => over.skin.roomAt(p.x, p.y, p.z + s * under, over.middle, true)));
       weights[i * 4] = DENT_FLAG + (DENT_SCALE * room) / over.size;
     }
     skirt.setVerticesData(VertexBuffer.MatricesIndicesKind, new Float32Array(n * 4), false, 4);

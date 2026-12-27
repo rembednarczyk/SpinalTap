@@ -46,8 +46,8 @@ export class Skin {
     }
   }
 
-  /** How far the skin is from (x, y, z) level towards (dx, dz); nothing within `most`: `most`. */
-  from(x: number, y: number, z: number, dx: number, dz: number, most: number): number {
+  /** How far the skin is from (x, y, z) level towards (dx, dz); nothing within `most`: `most`. `over`: skin on the other side of the point too is in the way. */
+  from(x: number, y: number, z: number, dx: number, dz: number, most: number, over = false): number {
     let near = most;
     for (const t of this.slices.get(Math.floor(y / SLICE)) ?? []) {
       const cut: number[] = [];
@@ -65,15 +65,15 @@ export class Skin {
       if (ca < 0 === cb < 0) continue;
       const s = ca / (ca - cb);
       const along = (ax + (bx - ax) * s) * dx + (az + (bz - az) * s) * dz;
-      if (along > -OFF_SKIN) near = Math.min(near, along);
+      if (over || along > -OFF_SKIN) near = Math.min(near, along);
     }
     return near;
   }
 
-  /** How far the cloth at (x, y, z) may give way level in to the middle of the body (m). */
-  roomAt(x: number, y: number, z: number, [mx, mz]: readonly [number, number]): number {
+  /** How far the cloth at (x, y, z) may give way level in to the middle of the body (m); `over`: none where the skin is out through it. */
+  roomAt(x: number, y: number, z: number, [mx, mz]: readonly [number, number], over = false): number {
     const long = Math.hypot(mx - x, mz - z) || 1;
-    const room = this.from(x, y, z, (mx - x) / long, (mz - z) / long, Math.min(long, MOST_ROOM + OFF_SKIN)) - OFF_SKIN;
+    const room = this.from(x, y, z, (mx - x) / long, (mz - z) / long, Math.min(long, MOST_ROOM + OFF_SKIN), over) - OFF_SKIN;
     return Math.max(0, Math.min(MOST_ROOM, room));
   }
 }
