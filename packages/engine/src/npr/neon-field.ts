@@ -16,6 +16,8 @@ export interface NeonSource {
   readonly power: number;
   readonly reach: number;
   readonly n?: readonly [number, number, number];
+  /** A shop front, a cyan one of a venue, a street lamp or a sign of the game's own; every other is a neon of the map (`NEON_FIELD.share`). */
+  readonly by?: "shop" | "lamp" | "own" | "venue";
 }
 
 /** A building in the light's way: where its outline is and how high it stands (world y). */
@@ -44,6 +46,16 @@ export const NEON_FIELD = {
   fade: [96, 112],
   /** The eye going further than this at once has the light come up again (m). */
   jump: 48,
+  /**
+   * How much of what it gives the walls a neon, a sign of the game's own (it is five times as strong), a venue's cyan front, any other front and a street lamp give the street and the mist: there the signs
+   * tell, as in the vision. On the street so much of an amber lamp's and front's light goes over to `white` (`pale`), and `amber` of it is left.
+   */
+  share: { neon: { street: 4.5, air: 1.8 }, own: { street: 1.9, air: 1.4 }, venue: { street: 1.3, air: 1.4 }, shop: { street: 0.45, air: 1 }, lamp: { street: 0.7, air: 0.6 } },
+  pale: 0.75,
+  amber: 0.6,
+  white: [0.62, 0.54, 0.86],
+  /** Over the street the light on it is taken (m). */
+  over: 0.42,
 } as const;
 
 const F = NEON_FIELD;
@@ -104,6 +116,8 @@ interface Job {
   readonly bz: number;
   readonly floor: number;
   readonly sources: readonly NeonSource[];
+  /** The street's height, cell by cell. */
+  readonly street: Float32Array;
   next: number;
 }
 
@@ -117,6 +131,8 @@ export class NeonField {
   readonly data: Uint8Array;
   /** The mean of the grid over `mist` metres times the mist's density there, kept as the grid is. */
   readonly mist = new Uint8Array(4 * (F.size / F.mist) ** 2 * (F.tall / F.mist));
+  /** The light on the street under the window, four bytes to a cell, x first, then z: one reading of it is all a pixel of the street takes. */
+  readonly street: Uint8Array;
   /** The foot of the window (world y). */
   floor = -F.under;
   private readonly slots: Slot[] = Array.from({ length: BLOCKS * BLOCKS }, () => ({ bx: NaN, bz: NaN, floor: NaN, dirty: true }));
@@ -124,6 +140,8 @@ export class NeonField {
   private readonly given = new Map<string, Map<string, { readonly list: readonly NeonSource[]; readonly sign: string }>>();
   private readonly solidTops = new Map<string, Float32Array>();
   private readonly sum: Float32Array;
+  private readonly sumStreet: Float32Array;
+  private readonly sumAir: Float32Array;
   private job: Job | null = null;
   private eye: { readonly x: number; readonly z: number } | null = null;
   /** Blocks of the window still to be written. */
@@ -135,13 +153,18 @@ export class NeonField {
     private readonly solids: (minX: number, minZ: number, maxX: number, maxZ: number) => readonly NeonSolid[],
     /** A block was written, its first cells in the grid (x, z): the texture takes it. */
     private readonly put: (cx: number, cz: number) => void = () => undefined,
+    /** The street's height at a place; null where none is known. */
+    private readonly heightAt: (x: number, z: number) => number | null = () => null,
   ) {
     this.step = lite ? F.step.lite : F.step.full;
     this.cells = F.size / this.step;
     this.high = F.tall / this.step;
     this.side = F.block / this.step;
     this.data = new Uint8Array(4 * this.cells * this.high * this.cells);
+    this.street = new Uint8Array(4 * this.cells * this.cells);
     this.sum = new Float32Array(4 * this.side * this.high * this.side);
+    this.sumStreet = new Float32Array(4 * this.side * this.side);
+    this.sumAir = new Float32Array(4 * (F.block / F.mist) ** 2 * (F.tall / F.mist));
   }
 
   /** The sources somebody (`owner`: a cell of the city, the lamps) gives now, in place of those it gave before; only the blocks they change are written again. */
@@ -251,8 +274,10 @@ export class NeonField {
         for (const s of list) if (s.y + s.reach > this.floor && s.y - s.reach < this.floor + F.tall) sources.push(s);
       }
     }
-    this.sum.fill(0);
-    return { slot: this.slots[at]!, at, bx, bz, floor: this.floor, sources, next: 0 };
+    for (const s of [this.sum, this.sumStreet, this.sumAir]) s.fill(0);
+    const { side, step } = this;
+    const street = Float32Array.from({ length: side * side }, (_, o) => (this.heightAt(bx * F.block + ((o % side) + 0.5) * step, bz * F.block + (Math.floor(o / side) + 0.5) * step) ?? this.floor + F.under) + F.over);
+    return { slot: this.slots[at]!, at, bx, bz, floor: this.floor, sources, street, next: 0 };
   }
 
   /** The tops of the buildings over a block, metre by metre; `NO_SOLID` over the street and in a metre a wall runs through, or a wall would stand in the way of the light along it. */
@@ -294,36 +319,61 @@ export class NeonField {
 
   /** Adds a source's light to the block's cells. */
   private splat(job: Job, s: NeonSource): void {
-    const { step, side, high, sum, way } = this;
+    const { step, side, high, sum, sumAir, way } = this;
     const [x0, z0] = [job.bx * F.block, job.bz * F.block];
     const range = (from: number, at: number, count: number): [number, number] => [Math.max(0, Math.ceil((at - s.reach - from) / step - 0.5)), Math.min(count - 1, Math.floor((at + s.reach - from) / step - 0.5))];
     const [i0, i1] = range(x0, s.x, side);
     const [k0, k1] = range(z0, s.z, side);
     const [j0, j1] = range(job.floor, s.y, high);
     const [r, g, b] = s.color;
+    const air = F.share[s.by ?? "neon"].air;
+    const per = F.mist / step;
+    const [across, up] = [side / per, high / per];
     for (let k = k0; k <= k1; k++) for (let i = i0; i <= i1; i++) {
       const [x, z] = [x0 + (i + 0.5) * step, z0 + (k + 0.5) * step];
       const [dx, dz] = [s.x - x, s.z - z];
       const flat = Math.hypot(dx, dz);
       if (flat >= s.reach) continue;
       this.wayFrom(x, z, s, flat);
+      this.onStreet(job, s, k * side + i, dx, dz, flat);
+      const column = (Math.floor(k / per) * across + Math.floor(i / per)) * up;
       for (let j = j0; j <= j1; j++) {
-        const y = job.floor + (j + 0.5) * step;
-        const dy = s.y - y;
-        const d = Math.hypot(flat, dy);
-        let f = neonFalloff(d, s.reach) * s.power;
+        const f = this.through(s, dx, s.y - job.floor - (j + 0.5) * step, dz, flat, way);
         if (f <= 0) continue;
-        if (s.n) f *= Math.max(0.12, 0.5 - (0.5 * (s.n[0] * dx + s.n[1] * dy + s.n[2] * dz)) / (d + 0.3));
-        let shut = false;
-        for (let q = 0; q < way.length && !shut; q += 2) shut = y + dy * way[q]! < way[q + 1]!;
-        if (shut) continue;
         const o = ((k * side + i) * high + j) * 4;
         sum[o]! += r * f;
         sum[o + 1]! += g * f;
         sum[o + 2]! += b * f;
         sum[o + 3]! += f;
+        const a = (column + Math.floor(j / per)) * 4;
+        const w = Math.min(F.most, f * air);
+        sumAir[a]! += r * w;
+        sumAir[a + 1]! += g * w;
+        sumAir[a + 2]! += b * w;
+        sumAir[a + 3]! += w;
       }
     }
+  }
+
+  /** What of a source comes to a place: (dx, dy, dz) the way to it, `flat` its length over the ground, `way` the roofs over it; 0 behind them. */
+  private through(s: NeonSource, dx: number, dy: number, dz: number, flat: number, way: readonly number[]): number {
+    const d = Math.hypot(flat, dy);
+    let f = neonFalloff(d, s.reach) * s.power;
+    if (f <= 0) return 0;
+    if (s.n) f *= Math.max(0.12, 0.5 - (0.5 * (s.n[0] * dx + s.n[1] * dy + s.n[2] * dz)) / (d + 0.3));
+    for (let q = 0; q < way.length; q += 2) if (s.y - dy * (1 - way[q]!) < way[q + 1]!) return 0;
+    return f;
+  }
+
+  /** A source's light on the street under a column of cells. */
+  private onStreet(job: Job, s: NeonSource, o: number, dx: number, dz: number, flat: number): void {
+    const [r, g, b] = s.color;
+    const amber = (s.by === "shop" || s.by === "lamp") && r >= g && g >= b;
+    const f = this.through(s, dx, s.y - job.street[o]!, dz, flat, this.way) * F.share[s.by ?? "neon"].street * (amber ? F.amber : 1);
+    if (f <= 0) return;
+    const pale = amber ? F.pale : 0;
+    for (const c of [0, 1, 2] as const) this.sumStreet[4 * o + c]! += (s.color[c] + (F.white[c] - s.color[c]) * pale) * f;
+    this.sumStreet[4 * o + 3]! += f;
   }
 
   /** The block's light goes into the grid whole, so a pixel never sees half of it. */
@@ -338,6 +388,7 @@ export class NeonField {
         for (let c = 0; c < 4; c++) data[(row + i) * 4 + c] = Math.round(255 * Math.sqrt(Math.min(1, sum[from + c]! / F.most)));
       }
     }
+    for (let k = 0; k < side; k++) for (let i = 0; i < 4 * side; i++) this.street[4 * ((cz + k) * cells + cx) + i] = Math.round(255 * Math.sqrt(Math.min(1, this.sumStreet[4 * k * side + i]! / F.most)));
     this.thin(job, cx, cz);
     Object.assign(job.slot, { bx: job.bx, bz: job.bz, floor: job.floor, dirty: false });
     this.put(cx, cz);
@@ -345,18 +396,15 @@ export class NeonField {
 
   /** The block's mean over the mist's cells, in the mist there. */
   private thin(job: Job, cx: number, cz: number): void {
-    const { side, high, sum, mist } = this;
+    const { side, sumAir, mist } = this;
     const per = F.mist / this.step;
     const [across, up] = [F.size / F.mist, F.tall / F.mist];
     const foot = Math.round(job.floor / F.mist);
     for (let k = 0; k < side / per; k++) for (let j = 0; j < up; j++) for (let i = 0; i < side / per; i++) {
       const thick = mistDensity(job.bx * F.block + (i + 0.5) * F.mist, job.bz * F.block + (k + 0.5) * F.mist);
       const to = 4 * (((cz / per + k) * up + mod(foot + j, up)) * across + cx / per + i);
-      for (let c = 0; c < 4; c++) {
-        let mean = 0;
-        for (let q = 0; q < per ** 3; q++) mean += Math.min(F.most, sum[(((k * per + (q % per)) * side + i * per + (Math.floor(q / per) % per)) * high + j * per + Math.floor(q / per ** 2)) * 4 + c]!);
-        mist[to + c] = Math.round(255 * Math.sqrt(Math.min(1, (thick * mean) / per ** 3 / F.most)));
-      }
+      const from = 4 * ((k * (side / per) + i) * up + j);
+      for (let c = 0; c < 4; c++) mist[to + c] = Math.round(255 * Math.sqrt(Math.min(1, (thick * sumAir[from + c]!) / per ** 3 / F.most)));
     }
   }
 

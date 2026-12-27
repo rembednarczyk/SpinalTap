@@ -120,6 +120,7 @@ export class MapCity {
     this.lod = MAP_LOD[deps.quality];
     this.queue = new CellQueue({ cells: this.cells, builder: this.builder, names: this.names, now: deps.now ?? (() => performance.now()) });
     deps.materials.neon.solids = (...box) => this.entries.solidsIn(...box);
+    deps.materials.neon.heightAt = (x, z) => this.entries.heightAt(x, z);
     const terrain = deps.materials.get("mapTerrain");
     // Terrain gives way in depth to the surfaces laid on it, at any distance.
     terrain.zOffset = 2;

@@ -1,11 +1,12 @@
-import { Constants, RawTexture3D, type Scene, type ShaderMaterial } from "../babylon";
+import { Constants, RawTexture, RawTexture3D, type Scene, type ShaderMaterial } from "../babylon";
 import { FILM } from "./film-curve";
 import { NEON_FIELD, NeonField, type NeonSolid } from "./neon-field";
-import { NEON_AIR, NEON_AIR_LOOK, NEON_AIR_SAMPLER } from "./neon-air";
+import { NEON_AIR, NEON_AIR_LOOK, NEON_AIR_SAMPLER, NEON_STREET_SAMPLER } from "./neon-air";
 import { NEON, NEON_SAMPLER } from "./neon-look";
 
-/** What of the graphics card writes a block of a 3D texture, which Babylon only takes whole (the tools' types know no WebGL). */
+/** What of the graphics card writes a block of a texture, which Babylon only takes whole (the tools' types know no WebGL). */
 interface Card {
+  readonly TEXTURE_2D: number;
   readonly TEXTURE_3D: number;
   readonly RGBA: number;
   readonly UNSIGNED_BYTE: number;
@@ -13,6 +14,7 @@ interface Card {
   readonly UNPACK_ROW_LENGTH: number;
   readonly UNPACK_IMAGE_HEIGHT: number;
   pixelStorei(name: number, value: number): void;
+  texSubImage2D(target: number, level: number, x: number, y: number, width: number, height: number, format: number, type: number, data: Uint8Array, offset: number): void;
   texSubImage3D(target: number, level: number, x: number, y: number, z: number, width: number, height: number, depth: number, format: number, type: number, data: Uint8Array, offset: number): void;
 }
 
@@ -28,6 +30,9 @@ const SETTLE = 1.5;
 /** Seconds the light takes to go out to its end where the eye has jumped to. */
 const RISE = 0.4;
 
+/** How much more of a frame the light has until it is up: after a jump the street would stay grey for two seconds. */
+const HURRY = 2.5;
+
 /**
  * The light of the neons for the facades (ADR-0143 P1d-2, `neon-look.ts`): the grid of light in the air as a texture on the
  * graphics card, written block by block, and the uniform that says where it lies. Kept apart from `ToonMaterials`
@@ -39,10 +44,13 @@ export class ToonNeon {
   private readonly air: { x: number; y: number; z: number; w: number };
   private texture: RawTexture3D | null = null;
   private mist: RawTexture3D | null = null;
+  private street: RawTexture | null = null;
   /** Day 0 .. night 1. */
   night = 1;
   /** The buildings of the map city, once there is one. */
   solids: (minX: number, minZ: number, maxX: number, maxZ: number) => readonly NeonSolid[] = () => [];
+  /** The street's height at a place of it, null where none is known. */
+  heightAt: (x: number, z: number) => number | null = () => null;
 
   constructor(
     private readonly scene: Scene,
@@ -50,7 +58,7 @@ export class ToonNeon {
     lite: boolean,
   ) {
     this.air = { x: 0, y: lite ? NEON_AIR_LOOK.steps.lite : NEON_AIR_LOOK.steps.full, z: 0, w: 0 };
-    this.field = on ? new NeonField(lite, (...box) => this.solids(...box), (x, z) => this.upload(x, z)) : null;
+    this.field = on ? new NeonField(lite, (...box) => this.solids(...box), (x, z) => this.upload(x, z), (x, z) => this.heightAt(x, z)) : null;
   }
 
   apply(m: ShaderMaterial): void {
@@ -59,7 +67,8 @@ export class ToonNeon {
     const { field, gl } = this;
     const { defines } = m.options;
     if (defines.includes(NEON)) {
-      if (gl) m.setTexture(NEON_SAMPLER, (this.texture ??= this.made("neon-field", field.data, field.cells, field.high)));
+      if (gl && m.options.samplers.includes(NEON_SAMPLER)) m.setTexture(NEON_SAMPLER, (this.texture ??= this.made("neon-field", field.data, field.cells, field.high)));
+      if (gl && m.options.samplers.includes(NEON_STREET_SAMPLER)) m.setTexture(NEON_STREET_SAMPLER, (this.street ??= this.flat("neon-street", field.street, field.cells)));
       m.setVector4("neonAt", this.at);
     }
     if (!defines.includes(NEON_AIR)) return;
@@ -97,7 +106,7 @@ export class ToonNeon {
     if (!field) return;
     const jumped = field.aim(eye.x, eye.z, street);
     if (jumped) at.w = 0;
-    const end = now() + slice;
+    const end = now() + slice * (at.w < 1 ? HURRY : 1);
     field.write(Number.isFinite(slice) ? () => now() >= end : () => false);
     Object.assign(at, { x: eye.x, y: field.floor + NEON_FIELD.tall / 2, z: eye.z });
     // From the eye outwards as the blocks are written, the nearest first: nobody waits for the whole window.
@@ -119,28 +128,44 @@ export class ToonNeon {
     return t;
   }
 
-  /** One block of the grid and of its mean to the card: the whole texture again would be 10 MB for each. */
+  private flat(name: string, data: Uint8Array, cells: number): RawTexture {
+    const t = new RawTexture(data, cells, cells, Constants.TEXTUREFORMAT_RGBA, this.scene, false, false, Constants.TEXTURE_BILINEAR_SAMPLINGMODE);
+    t.name = name;
+    t.wrapU = t.wrapV = Constants.TEXTURE_WRAP_ADDRESSMODE;
+    return t;
+  }
+
+  /** One block of the grid, of its mean and of the street under it to the card: the whole texture again would be 10 MB for each. */
   private upload(cx: number, cz: number): void {
     const { field } = this;
     if (!field) return;
     this.send(this.texture, field.data, field.cells, field.high, field.side, cx, cz);
     const per = NEON_FIELD.mist / field.step;
     this.send(this.mist, field.mist, field.cells / per, field.high / per, field.side / per, cx / per, cz / per);
+    this.sendFlat(this.street, field.street, field.cells, field.side, cx, cz);
+  }
+
+  private sendFlat(texture: RawTexture | null, data: Uint8Array, cells: number, side: number, cx: number, cz: number): void {
+    this.bound(texture?.getInternalTexture(), (gl) => gl.TEXTURE_2D, cells, 0, (gl) => gl.texSubImage2D(gl.TEXTURE_2D, 0, cx, cz, side, side, gl.RGBA, gl.UNSIGNED_BYTE, data, 4 * (cz * cells + cx)));
   }
 
   private send(texture: RawTexture3D | null, data: Uint8Array, cells: number, high: number, side: number, cx: number, cz: number): void {
-    const held = texture?.getInternalTexture();
+    this.bound(texture?.getInternalTexture(), (gl) => gl.TEXTURE_3D, cells, high, (gl) => gl.texSubImage3D(gl.TEXTURE_3D, 0, cx, 0, cz, side, high, side, gl.RGBA, gl.UNSIGNED_BYTE, data, 4 * (cz * high * cells + cx)));
+  }
+
+  /** Writes to a texture on the card out of an array so many cells wide and high, and leaves the card's settings as they were. */
+  private bound(held: unknown, target: (gl: Card) => number, cells: number, high: number, write: (gl: Card) => void): void {
     const engine = this.scene.getEngine() as unknown as { _bindTextureDirectly(target: number, t: unknown, update?: boolean, force?: boolean): boolean; _unpackFlipY(flip: boolean): void };
     const { gl } = this;
     if (!held || !gl) return;
-    engine._bindTextureDirectly(gl.TEXTURE_3D, held, true);
+    engine._bindTextureDirectly(target(gl), held, true);
     engine._unpackFlipY(false);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
     gl.pixelStorei(gl.UNPACK_ROW_LENGTH, cells);
     gl.pixelStorei(gl.UNPACK_IMAGE_HEIGHT, high);
-    gl.texSubImage3D(gl.TEXTURE_3D, 0, cx, 0, cz, side, high, side, gl.RGBA, gl.UNSIGNED_BYTE, data, 4 * (cz * high * cells + cx));
+    write(gl);
     gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0);
     gl.pixelStorei(gl.UNPACK_IMAGE_HEIGHT, 0);
-    engine._bindTextureDirectly(gl.TEXTURE_3D, null);
+    engine._bindTextureDirectly(target(gl), null);
   }
 }

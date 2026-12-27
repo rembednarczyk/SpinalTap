@@ -135,9 +135,9 @@ vec4 facadeGlass(vec2 q, vec2 meta, vec3 n, vec3 v, float dist, float night, out
     float u = fract(q.x / sb);
     float top = ground - 0.85;
     float vit = step(0.05, u) * step(u, 0.95) * step(0.45, q.y) * step(q.y, top);
-${shopLine("    float h = hash(vec2(c, seed * 53.0));")}
+${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night")}
     vec3 shopCol = ${SHOP_LIGHT};
-${shopLine("    float shutter = step(0.8, hash(vec2(c, seed * 7.0))) * night;")}
+${shopLine("    float shutter = step(0.8, hash(vec2(c, seed * 7.0))) * night;", "night")}
     float lit = (1.0 - shutter) * (0.5 + 0.5 * night);
     float fall = clamp((q.y - 0.45) / max(top - 0.45, 0.5), 0.0, 1.0);
     vec3 col = mix(dark, shopCol * mix(1.2, 0.7, fall), lit);

@@ -44,12 +44,12 @@ export const NEON_LOOK = {
   /**
    * By a sign: light of these strengths and up is a neon's close by. There the wall is up to `gain` brighter over all of the
    * above (a wine house by the second), and its house's colour goes over to the light's by `hue` (so too); `wide` is how much
-   * it does so in any light of a neon, told by how clear its colour is (`clear`: a street lamp's is pale). The light of a pale
+   * it does so in any light of a neon, told by how clear its colour is (`clear`: a street lamp's is pale), and on a house that is neither violet nor wine by `cold`: a front's pink light goes into the sign's over it. The light of a pale
    * cold sign is `lilac`, as the vision's white boards are; an amber one and a street lamp turn a cold or a violet house by `warm` less.
    */
-  glow: { from: 0.12, to: 0.95, gain: [-0.15, 0.7], hue: [0.42, 0.66], warm: 0.75, wide: [0.08, 0.22], clear: [0.7, 0.95], lilac: "#e29cff" },
+  glow: { from: 0.12, to: 0.8, gain: [0, 0.7], hue: [0.66, 0.66], warm: 0.75, wide: [0.08, 0.22], clear: [0.7, 0.95], lilac: "#e29cff", cold: [0.35, 0.7] },
   /** A wall is no lamp: over this brightness it goes on up to `room` more at the most; a wine one has this much of both, and a house of each colour is so bright all over (`plum`: any cold one of that colour, `ochre`: a wine one of as clear a plaster, no roof of `tiles`, whose red over green is of these), the last two but for the light by a sign. */
-  knee: { from: 0.13, room: 0.25, wine: 0.55, bright: { violet: 1.18, plum: 1.4, wine: 0.88, ochre: 1.15, clear: [0.44, 0.5], tiles: [1.4, 1.6] } },
+  knee: { from: 0.13, room: 0.25, wine: 0.55, bright: { violet: 1.28, plum: 1.4, wine: 0.88, ochre: 1.15, clear: [0.44, 0.5], tiles: [1.4, 1.6] } },
   /** The light of the lit sky in the shade, over a wall's own paint, in linear light: the vision has 0.25 of it; a cold paint (green over red, from and from which on wholly) has more. */
   sky: { light: 0.25, tint: "#443c66", cold: [1, 1.08], more: 4 },
   /** The dusk brings a pastel wall down to a mid tone; the neons light it as much brighter than that as this power of it, or a pale front would blaze. */
@@ -71,7 +71,7 @@ const screen = (hex: string): string => vec3([1, 3, 5].map((i) => parseInt(hex.s
 /** A colour as linear light. */
 const linear = (hex: string): string => vec3([1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** FILM.gamma));
 /** A colour as the screen has it, at the brightness 1. */
-const hueOf = (hex: string): string => {
+export const hueOf = (hex: string): string => {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   const l = c.reduce((sum, x, i) => sum + x * SEEN[i]!, 0);
   return vec3(c.map((x) => x / l));
@@ -177,7 +177,7 @@ vec3 neonHouse(vec3 color, vec3 hue, vec4 l, float seed, float stucco, float kno
   vec3 house = mix(mix(grey, ${hueOf(L.house.plum)}, plum), mix(mix(${hueOf(L.house.wine)}, ${hueOf(L.house.berry)}, ochre), ${hueOf(L.house.violet)}, blue), red);
   float share = mix(${f(L.house.dark)}, mix(${f(L.house.lit)}, ${f(L.house.lamped)}, wine), smoothstep(${f(L.house.from)}, ${f(L.house.to)}, seen0)) * plaster;
   float bright = max(l.r, max(l.g, l.b));
-  float neon = smoothstep(${L.glow.clear.map(f).join(", ")}, 1.0 - min(l.r, min(l.g, l.b)) / max(bright, 0.0001)) * smoothstep(0.02, 0.2, near) * known;
+  float neon = smoothstep(mix(${f(L.glow.cold[0])}, ${f(L.glow.clear[0])}, red), mix(${f(L.glow.cold[1])}, ${f(L.glow.clear[1])}, red), 1.0 - min(l.r, min(l.g, l.b)) / max(bright, 0.0001)) * smoothstep(0.02, 0.2, near) * known;
   vec3 light = pow(l.rgb / max(bright, 0.0001), vec3(${f(1 / FILM.gamma)}));
   light = mix(${screen(L.glow.lilac)}, light, max(neon, smoothstep(0.9, 1.1, l.r / max(l.b, 0.0001))));
   light /= max(dot(light, ${EYE}), 0.05);
