@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { besideSpeed, takenBeside } from "../src/world/police-beside";
-import { type Obstacle, lookAhead, lookOn, offWay, poseOn } from "../src/world/police-driver";
+import { type Obstacle, lookAhead, lookOn, poseOn } from "../src/world/police-driver";
 import type { LanePath } from "../src/world/police-lanes";
 import { carOn, corner } from "./police-corner-scene";
 import { driveWay, vehicleOn } from "./police-way-scene";

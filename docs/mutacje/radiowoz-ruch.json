@@ -277,13 +277,6 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "dispatch embody",
-      "plik": "packages/sim/src/systems/police-dispatch.ts",
-      "tekst": "comeOn(ctx, u, answer.due);",
-      "zamiana": "embody(ctx, u, answer.due);",
-      "oczekiwanie": "pada"
-    },
-    {
       "nazwa": "łuk także dla aut Seki",
       "plik": "packages/sim/src/systems/traffic-player-cars.ts",
       "tekst": "if (!way || !c.police || ",
