@@ -86,6 +86,24 @@ describe("stopped from any gait (G-2070)", () => {
   });
 });
 
+describe("another gait while the last change is still going on (G-2070)", () => {
+  it("off again four frames after a stop, the head goes on from where it is", () => {
+    for (const phase of [0, 6, 12, 18, 24, 30]) {
+      const f = moving(WHO[0], "nothing", 5, phase);
+      for (let k = 0; k < 4; k++) f.go(0);
+      for (const [k, w] of went(f, 5, () => f.go(5)).entries()) expect(w.head, `phase ${phase}, frame ${k}`).toBeLessThan(0.03);
+    }
+  });
+
+  it("from a walk into a run by the second frame the legs run, not held in the walk's pose", () => {
+    for (const phase of [0, 6, 12, 18, 24, 30]) {
+      const f = moving(WHO[0], "nothing", 1.6, phase);
+      const second = went(f, 2, () => f.go(5))[1]!;
+      expect(second.ankles[0] + second.ankles[1], `phase ${phase}`).toBeGreaterThan(0.105);
+    }
+  });
+});
+
 describe("what a stop is (G-2070)", () => {
   /** Whether a man on the way at `was` m/s is stopped, now at `now`. */
   const stops = (was: number, now: number, feet = 1, low = false, act: (f: Figure) => void = () => {}): boolean => {

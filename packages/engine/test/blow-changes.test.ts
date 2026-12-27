@@ -97,6 +97,15 @@ describe("a blow begins and ends (G-2071)", () => {
     expect(at(0.16, true)).toBeCloseTo(0.152, 6);
   });
 
+  it.each(["a brawler's baton", "a brawler's fist", "a gunner's fist"] as const)("%s: a windup longer than a quarter of a second leaves the arms time: no faster than 15 cm a frame into it", (name) => {
+    for (const came of [0, 5])
+      for (const phase of [0, 14]) {
+        const f = ready(name, came, phase);
+        begin(f.rig, BLOWS[name]);
+        for (const [k, w] of went(f, 8, () => f.frame(came)).entries()) expect(w.arms, `${came} m/s, phase ${phase}, frame ${k}`).toBeLessThan(0.155);
+      }
+  });
+
   it("the arms go at the blow's own speed till 0.06 s after it lands, and come back no faster than 15 cm a frame", () => {
     for (const name of WEAPONS) {
       const f = ready(name, 0);
@@ -127,6 +136,18 @@ describe("a short blow that lands on the other foot ahead (G-2071)", () => {
     expect((start[0]! - start[1]!) * (end[0]! - end[1]!)).toBeLessThan(0);
     for (const side of [0, 1] as const) expect(high[side], `foot ${side}`).toBeGreaterThan(0.02);
     expect(back).toBeGreaterThan(0.25);
+  });
+});
+
+describe("the arms of a blow stepped into (G-2071)", () => {
+  it.each([["baton 2", 0.2, 0.28], ["blade 2", 0.4, 0.48]] as const)("%s: they wind up ahead of the legs, but not in a frame", (name, least, most) => {
+    for (const more of [0, 20]) {
+      const f = ready(name, 0, more);
+      begin(f.rig, BLOWS[name]);
+      const third = went(f, 3, () => f.frame())[2]!.arms;
+      expect(third, `phase ${more}`).toBeGreaterThan(least);
+      expect(third, `phase ${more}`).toBeLessThan(most);
+    }
   });
 });
 

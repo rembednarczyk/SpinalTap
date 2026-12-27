@@ -1,5 +1,5 @@
 {
- "opis": "Nogi bez przeskoków (G-2070, G-2071, G-2072, G-2074, G-2075): progi z obu stron i miejsca podłączenia",
+ "opis": "Nogi bez przeskoków (G-2070, G-2071, G-2072, G-2074, G-2075): progi z obu stron i miejsca podłączenia. Bez oczekiwanego upadku: HEAD to numer stawu, nie próg (biodra 2 i 3 idą z tułowiem, a HEAD ×0 zmienia jedną z 900 losowych scen); WAITS ×0,5 przesuwa jedną klatkę kroku o najwyżej 42 mm w 25 z 900 losowych scen, zawsze pod granicą 15 cm",
  "testy": [
   "packages/engine/test/gait-changes.test.ts",
   "packages/engine/test/blow-changes.test.ts",
@@ -526,7 +526,8 @@
     "packages/engine/test/npc-blows.test.ts",
     "packages/engine/test/stance-changes.test.ts",
     "packages/engine/test/weapon-stance.test.ts"
-   ]
+   ],
+   "oczekiwanie": "przechodzi"
   },
   {
    "nazwa": "WAITS ×3 (cut)",
@@ -580,6 +581,40 @@
    ]
   },
   {
+   "nazwa": "JOINTS ×0,5 (cut)",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "const JOINTS = 13;",
+   "zamiana": "const JOINTS = 12;",
+   "testy": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts"
+   ]
+  },
+  {
+   "nazwa": "JOINTS ×3 (cut)",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "const JOINTS = 13;",
+   "zamiana": "const JOINTS = 14;",
+   "testy": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts"
+   ]
+  },
+  {
    "nazwa": "HEAD ×0,5 (cut)",
    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
    "tekst": "const HEAD = 1;",
@@ -594,7 +629,8 @@
     "packages/engine/test/npc-blows.test.ts",
     "packages/engine/test/stance-changes.test.ts",
     "packages/engine/test/weapon-stance.test.ts"
-   ]
+   ],
+   "oczekiwanie": "przechodzi"
   },
   {
    "nazwa": "HEAD ×3 (cut)",
@@ -611,7 +647,8 @@
     "packages/engine/test/npc-blows.test.ts",
     "packages/engine/test/stance-changes.test.ts",
     "packages/engine/test/weapon-stance.test.ts"
-   ]
+   ],
+   "oczekiwanie": "przechodzi"
   },
   {
    "nazwa": "GAIT ×0,5 (cut)",
@@ -1375,7 +1412,7 @@
   {
    "nazwa": "szeroki krok nie obniża bioder",
    "plik": "packages/engine/src/renderer/clips/stop-steps.ts",
-   "tekst": "  for (let i = 0; i < 3; i++) rig.body.position.y -= Math.max(0, tooHigh(rig, 0, at[0], long), tooHigh(rig, 1, at[1], long));\n",
+   "tekst": "    rig.body.position.y -= down;\n",
    "zamiana": "",
    "testy": [
     "packages/engine/test/stop-steps.test.ts"
@@ -1393,11 +1430,105 @@
   {
    "nazwa": "kolano nie idzie z nogą",
    "plik": "packages/engine/src/renderer/clips/ground.ts",
-   "tekst": "const knee0 = stride > 0 ? ",
-   "zamiana": "const knee0 = stride > 9 ? ",
+   "tekst": "const from = stride > 0 ? ",
+   "zamiana": "const from = stride > 9 ? ",
    "testy": [
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/gait-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "SHIN ×0,5 (shown)",
+   "plik": "packages/engine/src/renderer/clips/shown-pose.ts",
+   "tekst": "const SHIN = 0.42;",
+   "zamiana": "const SHIN = 0.21;",
+   "testy": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts"
+   ]
+  },
+  {
+   "nazwa": "SHIN ×3 (shown)",
+   "plik": "packages/engine/src/renderer/clips/shown-pose.ts",
+   "tekst": "const SHIN = 0.42;",
+   "zamiana": "const SHIN = 1.26;",
+   "testy": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts"
+   ]
+  },
+  {
+   "nazwa": "słabsze trafienie w zachwianiu nie liczy się",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": " || (rig.stagger > 0 && rig.staggerTotal !== s.total)",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/struck-again.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kostki mierzone od złego stawu",
+   "plik": "packages/engine/src/renderer/clips/shown-pose.ts",
+   "tekst": "[0, 12, [4, 5]]",
+   "zamiana": "[0, 12, [2, 3]]",
+   "testy": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts"
+   ]
+  },
+  {
+   "nazwa": "biodra nie wracają z własną pozą",
+   "plik": "packages/engine/src/renderer/clips/shown-pose.ts",
+   "tekst": "  rig.body.position.set(rest[0]!, rest[1]!, rest[2]!);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przejście nie wraca do własnej pozy",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "      layShown(rig, s.nodes, s.own);\n    }\n",
+   "zamiana": "    }\n",
+   "testy": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/weapon-stance.test.ts"
    ]
   }
  ]
