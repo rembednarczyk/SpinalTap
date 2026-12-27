@@ -47,15 +47,17 @@ Bez ciosu nadgarstek skacze mniej: zatrzymanie z biegu 21,2 / 4,1 cm, ze sprintu
 - `clips/shown-pose.ts`: poza i stawy jako same liczby, bez macierzy silnika.
 - Śmierć zaczyna się od pozy, w której postać była. Symulacja, zapis, zasięgi i złoty hash bez zmian. Opis w ADR-0125, punkt 8.
 
-## Zmiany po przyjęciu obrazu, do obejrzenia
+## Zmiany po pierwszej ocenie obrazu
 
-Film przed i po, obok siebie, 4x wolniej, 19 s: `pm/nogi1/film-po-kontroli.mp4` w scratchpadzie sesji. Pięć scen, każda trzy razy: zatrzymanie w pół zamachu pałką, cios w klatce zatrzymania, ranny za niską osłonę, słabsze trafienie w zachwianiu, zatrzymanie z biegu (Seki; najgorszy przypadek bioder miał Kurosawa).
+Film przed i po (przyjęty przez orkiestratora 27.12), obok siebie, 4x wolniej, 19 s: `pm/nogi1/film-po-kontroli.mp4` w scratchpadzie sesji. Pięć scen, każda trzy razy: zatrzymanie w pół zamachu pałką, cios w klatce zatrzymania, ranny za niską osłonę, słabsze trafienie w zachwianiu, zatrzymanie z biegu (Seki; najgorszy przypadek bioder miał Kurosawa).
 
 1. **Zatrzymanie w połowie zamachu bronią** (f99d9cb43): nogi dochodzą krokami, ręka kończy cios na czas.
 2. **Słabsze trafienie w trakcie zachwiania** (d16340bbd): głowa bez skoku.
 3. **Biodra przy zatrzymaniu** (4fda9eadd): przy długim kroku cała postać przysiadała w jednej klatce, głowa do 14,4 cm w dół w 1/30 s (Kurosawa), teraz do 5,8 cm.
-4. **Cios Seki w klatce zatrzymania** (0eda54747, eb004f7ac): opada do ciosu, głowa z 17,8-19,1 cm (poprzednia wersja tej gałęzi) do najwyżej 15,9 cm.
+4. **Cios Seki w klatce zatrzymania** (0eda54747, eb004f7ac): opada do ciosu, głowa z 17,8-19,1 cm (poprzednia wersja tej gałęzi) do najwyżej 16,2 cm.
 5. **Ciężko ranny wchodzi za niską osłonę** (ab3843d67): stopa bez skoku.
+
+Puszczona gałka (77ff8c679) i cios Seki z chodu w kucki (b880604f5) doszły po filmie i nie były oglądane. Nagłe zatrzymanie, bieg, sprint, ciosy, trafienia i śmierć porównane klatka po klatce z wersją z filmu (5 rodzajów trzymania, 3 postacie, jedna faza kroku): różnica 0,0 mm.
 
 ## Koszt
 
@@ -72,7 +74,9 @@ Poprzedni pomiar tłumu: +13,4% (mediana par), +17,3% (iloraz median), rozrzut -
 ## Testy
 
 - Nowe: `gait-changes` (też puszczona gałka, 42 fazy), `blow-changes` (cały krok, 42 fazy), `stick-let-go-session` (puszczona gałka i prosty z chodu w kucki całą drogą gry), `stop-steps`, `stagger-again`, `cover-wounded`, `death-from-here`, `weapon-stance`, `stop-cast`. Najdłuższy trwa 4,1 s przy limicie 20 s.
-@@TESTY@@
+- Mutacje `docs/mutacje/nogi-bez-przeskokow.json` z `--auto-progi`: 167 z 167 zgodnych z oczekiwaniem (65 wyników przeniesionych z poprzedniego przebiegu, bo ich pliki się nie zmieniły), w tym 12 nowych: puszczona gałka, cios w kucki i cztery warunki, które wcześniej nie miały testu. Cztery mają oczekiwanie „przechodzi”: `HEAD` w obie strony, `WAITS ×0,5` i zapas tablicy stawów `JOINTS ×3`. `WAITS` nie ma więc testu od dołu.
+- `pnpm dowod` dla `stick-let-go-session`, `gait-changes` i `blow-changes`: z `cut-blow.ts` sprzed ostatniej rundy (8a5525abe) pada 22 z 130 testów, ze zmianą przechodzą wszystkie. Wcześniejszy dowód wobec main: `blow-changes`, `stagger-again` i `cover-wounded`, 46 z 78.
+- `pnpm gates`: zielone, 774 testy powiązane, złote hashe bez zmian. Pełne testy pakietów i e2e puszcza CI.
 
 ## Znane i poza zakresem
 

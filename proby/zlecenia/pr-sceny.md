@@ -17,7 +17,7 @@ Na Placu Litewskim, ze strzelcem 6 m od Seki, scena poety przed zmianą zaczyna�
 
 `interrupted-scene` czeka teraz 4 s po strzale, zanim oczekuje następnej sceny, bo zaraz po strzale żadna już nie rusza. Oczekiwane wyniki są te same.
 
-@@WYNIKI@@
+Mutacje `docs/mutacje/sceny-uliczne.json`: 20 z 20, w tym próg 3 s i 30 m w obie strony. `pnpm gates` zielone. 47 plików testów wybranych po nazwach (sceny, rozmowy, wspomnienia, determinizm): 272 testy zielone. Złote hashe, zapis i budżety bez zmian.
 
 ## Czego nie ma
 - Postać sceny, która zniknęła razem z kawałkiem mapy (Seki odeszła daleko i wróciła), nie staje z powrotem i scena gra się bez niej. Tak było i przed zmianą; do osobnego wpisu.
