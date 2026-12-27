@@ -5,7 +5,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (11):
+Glitche w naprawie i w PR (12):
 - G-1399 · S4 · w naprawie · Rendering / NPR (engine) · Rekwizyt noszenia (skrzynia, torba) liczony z nadgarstków rigu, możliwa szczeli…
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
@@ -17,6 +17,7 @@ Glitche w naprawie i w PR (11):
 - G-2097 · S4 · w naprawie · Rendering / NPR · Ręka w ciele w ranach, kucaniu, kroku w bok, siadzie i paleniu
 - G-2098 · S4 · w naprawie · Rendering / NPR · Kąt rąk nie liczy się od ubrań założonych przez gracza
 - G-2124 · S3 · w naprawie · sim · Z fotela auta da się chwycić strażnika i podnieść ciało
+- G-2125 · S3 · w naprawie · qa · Test nocnych reflektorów losowo nie znajduje auta („no car 7 of Aleja Tysiąclec…
 
 Glitche S1–S2 zgłoszone i potwierdzone (3):
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
@@ -110,7 +111,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (959: ID · ważność · status · pakiet · tytuł)
+## Glitche (960: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1070,6 +1071,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2122 · S4 · potwierdzone · engine · Seki kuca w symulacji cztery razy szybciej niż na obrazie
 - G-2123 · S4 · potwierdzone · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - G-2124 · S3 · w naprawie · sim · Z fotela auta da się chwycić strażnika i podnieść ciało
+- G-2125 · S3 · w naprawie · qa · Test nocnych reflektorów losowo nie znajduje auta („no car 7 of Aleja Tysiąclec…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
