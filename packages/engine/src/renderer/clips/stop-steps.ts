@@ -13,6 +13,9 @@ import { rotationOf } from "./pose-lay";
 /** How fast a foot goes to where it stands, on average (m/s), and the least it takes (s). */
 const STEP_SPEED = 2.6;
 const STEP_LEAST = 0.1;
+/** The foot in the air is on its way down already: it goes on as fast as it was and is down within some 4 frames, or the figure hung in its stride. */
+const LAND_SPEED = 6;
+const LAND_LEAST = 0.066;
 /** How high a foot is lifted over a step, of its length, and at most (m). */
 const LIFT = 0.25;
 const LIFT_MOST = 0.08;
@@ -28,6 +31,8 @@ const smooth = (k: number): number => {
   return t * t * (3 - 2 * t);
 };
 
+const landing = (k: number): number => 1 - (1 - Math.min(1, Math.max(0, k))) ** 2;
+
 export interface Steps {
   /** Reads where the feet of the pose laid stand (the figure's own): the steps go there. */
   readonly stand: (rig: CharacterRig) => void;
@@ -37,6 +42,8 @@ export interface Steps {
   readonly shown: (rig: CharacterRig) => void;
   /** How much of the way there is left, 1..0. */
   readonly left: (t: number) => number;
+  /** Both feet stand where the figure's own do. */
+  readonly there: (t: number) => boolean;
 }
 
 /** The steps from the pose the figure has now. */
@@ -48,15 +55,18 @@ export const stepsFrom = (rig: CharacterRig): Steps => {
   // The higher foot is the one in the air.
   const first = from[0].y > from[1].y ? 0 : 1;
   let took: readonly [number, number] | null = null;
-  const seconds = (side: 0 | 1): number => Math.max(STEP_LEAST, Math.hypot(to[side].x - from[side].x, to[side].z - from[side].z) / STEP_SPEED);
-  const times = (): readonly [number, number] => (took ??= [seconds(first), seconds(first === 0 ? 1 : 0)]);
+  const seconds = (side: 0 | 1, least: number, fast: number): number => Math.max(least, Math.hypot(to[side].x - from[side].x, to[side].z - from[side].z) / fast);
+  const times = (): readonly [number, number] => (took ??= [seconds(first, LAND_LEAST, LAND_SPEED), seconds(first === 0 ? 1 : 0, STEP_LEAST, STEP_SPEED)]);
   /** The root goes on a little under a foot that stays: where it was, in the root's frame now. */
   const stays = (r: CharacterRig, side: 0 | 1): Vector3 => {
     const gone = r.root.position.subtract(root);
     gone.y = 0;
     return from[side].subtract(gone.applyRotationQuaternion(Quaternion.Inverse(rotationOf(r.root))).scale(1 / (Math.abs(r.root.scaling.y) || 1)));
   };
+  const left = (t: number): number => 1 - smooth(t / (times()[0] + times()[1]));
   return {
+    left,
+    there: (t) => left(t) <= 0 && Vector3.Distance(last[0], to[0]) + Vector3.Distance(last[1], to[1]) < 1e-3,
     stand: (r) => {
       to[0].copyFrom(ankleOf(r, 0));
       to[1].copyFrom(ankleOf(r, 1));
@@ -64,7 +74,7 @@ export const stepsFrom = (rig: CharacterRig): Steps => {
     at: (r, t, most) => {
       const [one, two] = times();
       return ([0, 1] as const).map((side) => {
-        const k = side === first ? smooth(t / one) : smooth((t - one) / two);
+        const k = side === first ? landing(t / one) : smooth((t - one) / two);
         const was = stays(r, side);
         const long = Math.hypot(to[side].x - was.x, to[side].z - was.z);
         const p = Vector3.Lerp(was, to[side], k);
@@ -80,7 +90,6 @@ export const stepsFrom = (rig: CharacterRig): Steps => {
       last[0].copyFrom(ankleOf(r, 0));
       last[1].copyFrom(ankleOf(r, 1));
     },
-    left: (t) => 1 - smooth(t / (times()[0] + times()[1])),
   };
 };
 

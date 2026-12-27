@@ -20,6 +20,9 @@ const FADE = 0.1;
 /** The fastest it carries a joint (m/s), some 14 cm a frame: a kicking foot, 1.3 m from where it stands staggered, takes longer. */
 const FASTEST = 8.4;
 
+/** Into a blow, that little faster: it is all the blow's by the time it can be read. */
+const INTO = 8.9;
+
 /** Below this speed (m/s) the figure stands: the legs are not all the walk's any more (`leg-pose.ts`). */
 const STANDS = 0.9;
 /** A stop's torso goes over as long as its feet take (s). */
@@ -27,8 +30,15 @@ const STOP_FADE = 0.3;
 /** When a blow's pose has all of the figure at the latest (`readyIn`): seconds before it lands, and the share of a short windup. */
 const BLOW = 0.2;
 const READY = 0.75;
+/** The player's windups, up to this long (s), are over before that: hers thrown on the run took the head 23 cm aside in a frame. They go over as long as the windup but its last, slower at first. */
+const SHORT = 0.25;
+const SHORT_READY = 0.95;
+const LATE = 1.25;
 /** The blow itself goes at its own speed this long after it lands (s). */
 const FOLLOW = 0.06;
+
+/** The least of its way a foot goes on by in a frame while its knee holds it back. */
+const WAITS = 0.2;
 
 const smooth = (t: number): number => t * t * (3 - 2 * t);
 
@@ -98,12 +108,15 @@ const poseFrom = ({ turns, rest }: Shown): Pose => ({
   under: 0,
 });
 
-/** Lays `pose` over the figure's own, `w` of the way. */
-const layOver = (rig: CharacterRig, pose: Pose, w: number): void => {
-  nodesOf(rig).forEach((n, i) => turnTowards(n, pose.turns[i]!, w));
-  rig.body.position.addInPlace(pose.body.subtract(rig.body.position).scale(w));
+/** The first of `nodesOf` that is an arm's: all after it are, and what they hold. */
+const ARMS_FROM = 6;
+
+/** Lays `pose` over the figure's own, `w` of the way; `arms`: of the arms alone. */
+const layOver = (rig: CharacterRig, pose: Pose, w: number, arms = false): void => {
+  nodesOf(rig).forEach((n, i) => !(arms && i < ARMS_FROM) && turnTowards(n, pose.turns[i]!, w));
+  if (!arms) rig.body.position.addInPlace(pose.body.subtract(rig.body.position).scale(w));
   rig.gunHold.position.addInPlace(pose.gun.subtract(rig.gunHold.position).scale(w));
-  putOnToes(rig, onToes(rig) + (pose.toes - onToes(rig)) * w);
+  if (!arms) putOnToes(rig, onToes(rig) + (pose.toes - onToes(rig)) * w);
   for (const side of [0, 1] as const) {
     rig.hands.fist[side] += (pose.fist[side]! - rig.hands.fist[side]) * w;
     rig.hands.hold[side] += (pose.hold[side]! - rig.hands.hold[side]) * w;
@@ -121,11 +134,24 @@ const jointsOf = (rig: CharacterRig): Vector3[] => {
   return [...at.map((m) => m.getTranslation()), ...ankles].map((p) => Vector3.TransformCoordinates(p, home));
 };
 
+/** The last of the torso's and the head's, which come first. */
+const HEAD = 1;
+
+/** Which of them are the arms' and what they hold; the ankles come last. */
+const isArm = (i: number): boolean => i >= ARMS_FROM && i <= ARMS_FROM + 6;
+
 interface Cut {
   readonly pose: Pose;
   readonly fade: number;
   /** Seconds after which none of it is left, however fast the joints go: a blow lands in its own pose. */
   readonly until: number;
+  /** A blow took over; `down`, from one standing still: he stands on the ground at once, whatever stride he was stopped in. */
+  readonly blow: boolean;
+  readonly down: boolean;
+  /** A blow with a short windup: its arms go at their own speed, the head and the legs no faster than out of anything else. */
+  readonly quick: boolean;
+  /** The end of a baton's or a blade's swing: its arms alone, the torso comes back slower (`weaponEaseOut`). */
+  readonly arms: boolean;
   /** How the pose was off the figure's own as it was cut: one that runs on is laid over with that, its legs not held still. */
   readonly off: Pose | null;
   /** The steps to a stand; null for none. */
@@ -167,12 +193,13 @@ export const easeOver = (rig: CharacterRig, seconds: number): void => {
 };
 
 /** Lays `w` of the cut's pose over the figure's own (`own`), stands it as far off the ground as the two are and has it step. */
-const layCut = (rig: CharacterRig, own: Pose, pose: Pose, w: number, cut: Cut, dt: number): void => {
+const layCut = (rig: CharacterRig, own: Pose, pose: Pose, w: number, cut: Cut, stride: number): void => {
   layOver(rig, own, 1);
+  if (cut.arms) return layOver(rig, pose, w, true);
   if (cut.steps) cut.steps.stand(rig);
   layOver(rig, pose, w);
-  rig.body.position.y += footUnder(rig) - own.under * (1 - w) - pose.under * w;
-  if (cut.steps) layStep(rig, cut.steps, cut.t, FASTEST * dt);
+  rig.body.position.y += footUnder(rig) - own.under * (1 - w) - (cut.down ? own.under : pose.under) * w;
+  if (cut.steps) layStep(rig, cut.steps, cut.t, stride);
   standOnToes(rig);
 };
 
@@ -186,21 +213,35 @@ const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
   const pose = cut.off ? putOn(own, cut.off) : cut.pose;
   cut.t += dt;
   const gone = Math.min(1, cut.t / cut.fade);
-  const most = Math.max(0, 1 - cut.t / cut.until);
+  const most = Math.max(0, 1 - (cut.t / cut.until) ** (cut.quick ? LATE : 1));
   const wish = Math.min(cut.w, 1 - smooth(gone), most);
-  const tooFar = (w: number): boolean => {
-    layCut(rig, own, pose, w, cut, dt);
-    return jointsOf(rig).some((p, i) => Vector3.Distance(p, cut.shown[i]!) > FASTEST * dt);
+  const far = (cut.blow ? INTO : FASTEST) * dt;
+  const tooFar = (w: number, stride = far): boolean => {
+    layCut(rig, own, pose, w, cut, stride);
+    return jointsOf(rig).some((p, i) => !(cut.quick && isArm(i)) && Vector3.Distance(p, cut.shown[i]!) > far);
+  };
+  /** The largest of what goes between `from` and `to` that is not too far, `from` at the least; `to` is. */
+  const upTo = (from: number, to: number, isFar: (at: number) => boolean): number => {
+    let [near, off] = [from, to];
+    for (let i = 0; i < 6; i++) {
+      const at = (near + off) / 2;
+      if (isFar(at)) off = at;
+      else near = at;
+    }
+    return near;
   };
   if (tooFar(wish)) {
-    let [fast, slow] = [wish, Math.min(cut.w, most)];
-    for (let i = 0; i < 6; i++) {
-      const w = (fast + slow) / 2;
-      if (tooFar(w)) fast = w;
-      else slow = w;
+    // A knee goes further than its foot where the leg is nearly straight: the foot is what waits for it, a little.
+    if (cut.steps) {
+      const stride = upTo(far * WAITS, far, (at) => tooFar(wish, at));
+      const was = cut.w;
+      cut.w = wish;
+      if (tooFar(wish, stride)) cut.w = upTo(Math.min(was, most), wish, (w) => tooFar(w, stride));
+      layCut(rig, own, pose, cut.w, cut, stride);
+    } else {
+      cut.w = upTo(Math.min(cut.w, most), wish, tooFar);
+      layCut(rig, own, pose, cut.w, cut, far);
     }
-    cut.w = slow;
-    layCut(rig, own, pose, slow, cut, dt);
   } else cut.w = wish;
   cut.shown = jointsOf(rig);
   cut.steps?.shown(rig);
@@ -208,6 +249,12 @@ const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
 
 /** The figure goes over from the pose it was last shown in to what it does next, as from a cut blow: a man stopped dead from a run. */
 export const easeFromHere = (rig: CharacterRig): void => easeOver(rig, FADE);
+
+/** The simulation has just stopped the figure on its feet: it comes to its stand in steps, from the pose it was last shown in. Ask before `easeCuts`. */
+export const stopsNow = (rig: CharacterRig, speed: number, feet: number, low: boolean): boolean => {
+  const s = stateOf(rig);
+  return s.seen && speed < STANDS && s.speed - speed > GAIT && feet > 0.99 && !low && !rig.swing && rig.stagger <= 0;
+};
 
 /** A change of speed (m/s) in a frame that is a stop, a start or another gait, not a slide coming to its end. */
 const GAIT = 1;
@@ -221,7 +268,7 @@ const switched = (rig: CharacterRig, s: CutState, speed: number, low: boolean): 
   return goes ? "on" : null;
 };
 /** Seconds until a blow's pose has all of the figure at the latest, however fast it goes: the last `BLOW` of the windup, or of a short one the last quarter, are the blow's own. */
-const readyIn = ({ windup }: Swing): number => Math.min(READY * windup, Math.max(FADE, windup - BLOW));
+const readyIn = ({ windup }: Swing, quick: boolean): number => (quick ? SHORT_READY * windup : Math.min(READY * windup, Math.max(FADE, windup - BLOW)));
 
 /**
  * After all of the frame's poses: keeps the figure's pose as shown, and once a stagger cut a swing, the
@@ -243,24 +290,32 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
   const edge = turn !== null;
   const fade = swung || begun || edge ? FADE : s.asked;
   s.asked = null;
-  if (s.seen && fade !== null && (turn !== "on" || !s.cut)) {
-    // A short windup leaves no time to go over in: it does only from a jump, as of a figure whose guard comes up with the blow.
-    const only = edge || (begun && sw.windup <= BLOW + FADE + 1e-6);
+  const stopped = stopsNow(rig, speed, feet, low);
+  // Crouched and stopped for the blow he is down on his feet at once: half way out of the walk they stood off the ground.
+  const squat = begun && low && speed < STANDS && s.speed >= STANDS;
+  if (s.seen && fade !== null && !squat && (turn !== "on" || !s.cut)) {
+    // Standing, her fists' windup is all the blow's; a longer one leaves no time to go over in either: it does only from a jump, as of a figure whose guard comes up with the blow.
+    const quick = begun && sw.windup <= SHORT + 1e-6 && !(rig.fists && speed < STANDS);
+    const longer = begun && !quick && sw.windup <= BLOW + FADE + 1e-6;
+    const only = (edge && !stopped) || longer;
     const [own, now] = [poseOf(rig), only ? jointsOf(rig) : []];
     layOver(rig, poseFrom(s.last), 1);
     const shown = jointsOf(rig);
     const hit = low && rig.stagger > 0 !== s.stagger > 0;
-    if (!only || hit || now.some((p, i) => Vector3.Distance(p, shown[i]!) > FASTEST * dt)) {
+    const arms = edge && sw !== null && !!rig.melee && !rig.fists && !sw.move;
+    /** A run's legs go as far in a frame by themselves, and as a blow begins so do its arms. */
+    const strides = (i: number): boolean => (arms ? !isArm(i) : begun && speed >= STANDS && i > HEAD);
+    if (!only || hit || (!(longer && !rig.fists) && now.some((p, i) => !strides(i) && Vector3.Distance(p, shown[i]!) > FASTEST * dt))) {
       const pose = poseOf(rig);
       const stops = edge && speed < STANDS && s.speed > speed && feet > 0.99 && !low && !sw;
       const runs = edge && speed >= STANDS && s.speed >= STANDS && !sw;
-      s.cut = { pose, fade: stops ? STOP_FADE : fade, until: begun ? Math.max(readyIn(sw), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : null, t: 0, w: 1, shown };
+      s.cut = { pose, fade: stops ? STOP_FADE : fade, blow: begun, down: begun && speed < STANDS && feet > 0.99, quick, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : null, t: 0, w: 1, shown };
     }
     layOver(rig, own, 1);
   }
   if (s.cut) {
     stepCut(rig, s.cut, dt);
-    if (s.cut.w <= 0 && (s.cut.steps?.left(s.cut.t) ?? 0) <= 0) s.cut = null;
+    if (s.cut.w <= 0 && (s.cut.steps?.there(s.cut.t) ?? true)) s.cut = null;
   }
   keep(rig, s.nodes, s.last);
   s.seen = rig.dying === null;
