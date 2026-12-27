@@ -5,7 +5,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (11):
+Glitche w naprawie i w PR (9):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2070 · S3 · w naprawie · Rendering / NPR · Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
@@ -14,8 +14,6 @@ Glitche w naprawie i w PR (11):
 - G-2074 · S3 · w naprawie · Rendering / NPR · Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
 - G-2075 · S3 · w naprawie · Rendering / NPR · Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
 - G-2110 · S3 · w naprawie · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
-- G-2129 · S3 · w PR #2127 · app · Nieudane pobranie spisu modeli zostawia całą obsadę jako figury zastępcze do ko…
-- G-2130 · S4 · w PR #2127 · engine · Dźwięki, elementy miasta, zbliżenia aut i tekstury detalu nie wracają po nieuda…
 - G-2132 · S3 · w naprawie · engine · Start gry ma zadanie głównego wątku trwające ponad 2 s
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
@@ -109,7 +107,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (947: ID · ważność · status · pakiet · tytuł)
+## Glitche (945: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1045,8 +1043,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2126 · S3 · zgłoszone · rendering · Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
 - G-2127 · S4 · zgłoszone · packages/sim · Jednorazowa scena uliczna może otworzyć się pod ostrzałem i przepaść
 - G-2128 · S4 · zgłoszone · app · Wspomnienie ustawia rozmowę bez zdjęcia celu: postać obok może grać w nim rozmo…
-- G-2129 · S3 · w PR #2127 · app · Nieudane pobranie spisu modeli zostawia całą obsadę jako figury zastępcze do ko…
-- G-2130 · S4 · w PR #2127 · engine · Dźwięki, elementy miasta, zbliżenia aut i tekstury detalu nie wracają po nieuda…
 - G-2131 · S4 · zgłoszone · engine · Pudełko siatek postaci nie obejmuje pozy, więc część ciała może zniknąć przy br…
 - G-2132 · S3 · w naprawie · engine · Start gry ma zadanie głównego wątku trwające ponad 2 s
 - G-2133 · S4 · zgłoszone · engine · Teren wczytany po świetle neonów zostawia bruk bez światła
