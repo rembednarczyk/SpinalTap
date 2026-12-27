@@ -42,11 +42,11 @@ export const NEON_AIR_LOOK = {
    */
   street: { night: "#523a6a", dark: 5.8, knee: 50, full: 0.36, clear: 0.46, strong: 0.055, cold: 0.7, edge: 0.75, stepped: 0.55, drawn: 1.6, joint: 0.1, pools: 0.85, glints: 0.85 },
   /** The same under the wet look (ADR-0143 P1c): darker between the lights, and none of the point lights' pools and glints, for it mirrors the lamps themselves. */
-  wet: { dark: 3.4, full: 0.3, clear: 0.6, strong: 0.045, pools: 1, glints: 1 },
+  wet: { night: "#48286e", dark: 2.9, full: 0.3, clear: 0.6, strong: 0.045, pools: 1, glints: 1 },
   /** The mist under the wet look: thicker where there is much light in it and thinner between, so a lamp and a curtain stand in puffs; the middle stays. */
   puffs: { least: 0.76, more: 3.4, most: 0.26 },
   /** On a phone, whose four readings meet more of the lamps than of the signs: so much of it, and its colour over that. */
-  phone: { much: 0.55, tint: [1, 0.84, 1.2] },
+  phone: { much: 0.36, tint: [1, 0.84, 1.2] },
   /** A dark pane lets the mist before it through: `share` of it, `most` of its light at the most (linear), in the wall's own hue so clear; its bars, darker than these, stay drawn. */
   pane: { share: 0.3, most: 0.0016, clear: 0.55, bars: [0.008, 0.03] },
   /** The vents' steam: the vision's share of the light round it, what holds it back, its own violet, and how much of what is behind it a puff hides. */
@@ -59,7 +59,7 @@ const A = NEON_AIR_LOOK;
 const F = NEON_FIELD;
 
 /** The numbers of the street's light a look changes, by name. */
-const streetNumbers = (by: Readonly<Record<"dark" | "full" | "clear" | "strong", number>>): string => (["dark", "full", "clear", "strong"] as const).map((k) => `#define STREET_${k.toUpperCase()} ${f(by[k])}\n`).join("");
+const streetNumbers = (by: Readonly<Record<"dark" | "full" | "clear" | "strong", number>> & { readonly night: string }): string => `#define STREET_NIGHT ${hueOf(by.night)}\n` + (["dark", "full", "clear", "strong"] as const).map((k) => `#define STREET_${k.toUpperCase()} ${f(by[k])}\n`).join("");
 
 export const NEON_AIR_GLSL = /* glsl */ `
 #ifdef WET_MIRROR
@@ -89,7 +89,7 @@ vec3 neonStreet(vec3 color, vec4 l, float known) {
   seen /= 1.0 + ${f(A.street.knee)} / STREET_DARK * seen;
   float its = dot(hue, ${vec3s(SEEN)});
   seen = pow(pow(seen, ${f(FILM.gamma)}) + more * pow(its, ${f(FILM.gamma)}), ${f(1 / FILM.gamma)});
-  vec3 to = mix(${hueOf(A.street.night)}, hue / its, smoothstep(0.0, STREET_FULL, light));
+  vec3 to = mix(STREET_NIGHT, hue / its, smoothstep(0.0, STREET_FULL, light));
   return mix(color, to * seen * streetDrawn, known);
 }
 #endif

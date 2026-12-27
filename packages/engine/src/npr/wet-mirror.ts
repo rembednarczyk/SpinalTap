@@ -35,8 +35,8 @@ export const WET_MIRROR_LOOK = {
   halvings: 5,
   /** How deep behind what is seen a ray still meets it (m): the vision has 0.25, but no round crowns of trees, behind which every other ray went on and the leaves came out as specks. */
   thick: 1.1,
-  /** On a phone: a pane's light over the colour of its middle, and the thin streaks of the lights over the street between the walls: how many to a radian, from which roll on, how strong. */
-  lite: { pane: 0.62, streaks: { many: 55, from: [0.52, 0.8], strong: 1.1, up: 5 }, lamp: 0.5 },
+  /** On a phone: a pane's light over the colour of its middle, and the thin streaks of the lights over the street between the walls: how many to a radian, from which roll on, how strong, read so far along the ray (m), how clear, and from and to where they go out. */
+  lite: { pane: 0.8, streaks: { many: 37, from: [0.5, 0.95], strong: 0.55, up: 5, clear: 1.7, far: [10, 26] }, lamp: 0.6 },
   /** How far apart neighbours start the march, or its steps would show as bands. */
   jitter: 0.04,
   /**
@@ -60,21 +60,21 @@ export const WET_MIRROR_LOOK = {
    * A grey one must be brighter by `grey` to count for a light. A white thing (a door's frame) gives \`white\` of itself, or it would outshine the signs.
    */
   glow: [0.14, 0.5],
-  dim: 0.16,
+  dim: 0.08,
   grey: 2.4,
   night: "#523a6a",
-  clear: 1.3,
-  pale: { much: 0.5, from: 0.12, to: 0.42 },
+  clear: 1.45,
+  pale: { much: 0.32, from: 0.12, to: 0.42 },
   /**
    * Towards the edge of the picture what it holds gives way to the grid's light, over so much of its width and its height. A front whose top the picture cuts off goes on as it is at the edge up to
    * `front` metres over the street, or its panes would leave the street as the eye looks down.
    */
   edge: [0.08, 0.24],
-  front: [2.8, 3.8],
+  front: [2.5, 3.3],
   /** The hard circle of a street lamp's light, over what is mirrored: its radius (m), how much brighter than the stone beside it, its colour and how much of the stone's own goes over to it. */
   circle: { radius: 2.25, under: [3, 3.4], more: 0.075, inner: 0.7, color: "#ffbe72", own: 0.8 },
   /** All of it over what is there, and how much darker the stone under it gets. */
-  gain: 1.15,
+  gain: 1,
   under: 0.45,
   /** The game's picture is the screen's: a light at white was so many times brighter before the film. */
   white: 0.62,
@@ -219,12 +219,15 @@ export const WET_STREAKS_GLSL = `#if defined(WATER_MASK) && (!defined(WET_MIRROR
 export const WET_LITE_GLSL = /* glsl */ `#if defined(WET_MIRROR_LITE) && defined(WATER_MASK)
 ${BANDS_GLSL}${FRESNEL_GLSL}${LIGHT_GLSL}${CIRCLE_GLSL}${WET_PANES_GLSL}
 /** The lights over the street, as thin streaks towards the eye: the lamps where they are, the rest in the colour of the air there. */
-vec3 wetStreaks(vec3 p, vec3 r, float dist, float roll) {
+vec3 wetGleams(vec3 p, vec3 r, float dist, float roll) {
   vec2 to = p.xz - cameraPosition.xz;
-  float thin = wetNoise(vec2(atan(to.y, to.x) * ${f(L.lite.streaks.many)}, dist * 0.22));
+  float turn = atan(to.y, to.x) * ${f(L.lite.streaks.many)};
+  // Two sizes of them, in groups: one size alone stood on the street like a fence.
+  float thin = (0.6 * wetNoise(vec2(turn * 3.1, dist * 0.35)) + 0.55 * wetNoise(vec2(turn, dist * 0.16 + 7.0))) * (0.55 + 0.75 * wetNoise(p.xz / 5.0 + 3.0));
   vec4 l = texture(${NEON_AIR_SAMPLER}, (p + r * ${f(L.lite.streaks.up)}) * vec3(${f(1 / F.size)}, ${f(1 / F.tall)}, ${f(1 / F.size)}));
   l *= l * ${f(F.most)};
-  vec3 sum = l.rgb / (0.6 + l.a) * smoothstep(${L.lite.streaks.from.map(f).join(", ")}, thin) * ${f(L.lite.streaks.strong)};
+  l.rgb = max(mix(vec3(dot(l.rgb, ${EYE})), l.rgb, ${f(L.lite.streaks.clear)}), 0.0);
+  vec3 sum = l.rgb / (0.6 + l.a) * smoothstep(${L.lite.streaks.from.map(f).join(", ")}, thin) * ${f(L.lite.streaks.strong)} * (1.0 - smoothstep(${L.lite.streaks.far.map(f).join(", ")}, dist));
   for (int i = 0; i < ${MAX_LAMP_STREAKS}; i++) {
     if (float(i) >= streakCount) break;
     vec3 a = streakLamp[i].xyz - p;
@@ -243,7 +246,7 @@ vec3 wetStreet(vec3 color, vec3 p, vec3 v, float dist, float standing, float kno
   r.y = max(r.y, 0.01);
   r = normalize(r);
   float share = wetShare(standing, v.y) * wetness * known;
-  vec3 mirrored = (wetPanes(p, r) * ${f(L.lite.pane)} + wetStreaks(p, r, dist, roll)) * (${f(L.bands.dark)} + ${f(L.bands.more)} * smoothstep(${f(L.bands.from - 0.12)}, ${f(L.bands.from + 0.12)}, roll));
+  vec3 mirrored = (wetPanes(p, r) * ${f(L.lite.pane)} + wetGleams(p, r, dist, roll)) * (${f(L.bands.dark)} + ${f(L.bands.more)} * smoothstep(${f(L.bands.from - 0.12)}, ${f(L.bands.from + 0.12)}, roll));
   color = wetScreen(pow(max(color, 0.0), vec3(${G})) * (1.0 - ${f(L.under * 0.7)} * share) + mirrored * share * ${f(L.gain)});
   float on = 0.0;
   for (int i = 0; i < ${MAX_LAMP_STREAKS}; i++) {
