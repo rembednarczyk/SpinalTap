@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_INPUT, type InputFrame, type VehicleModel } from "@seki/core";
+import { EMPTY_INPUT, type EncounterDef, type InputFrame, type VehicleModel } from "@seki/core";
 import { type Entity, type SimContext, type Simulation, ground } from "../src";
 import { ENCOUNTERS } from "../src/content/encounters";
 import { threaten } from "../src/systems/combat-system";
@@ -188,5 +188,49 @@ describe("a street scene waits for her to stand on her feet (G-2127)", () => {
     expect(poet).toBeDefined();
     run(sim, 4 * HZ);
     expect(started.map((e) => e.npcId)).toEqual([poet!.id]);
+  });
+});
+
+/** Whoever stands or lies within a metre of a scene's point, the crowd aside. */
+const atPoint = (sim: Simulation, def: EncounterDef): Entity[] =>
+  [...sim.world].filter((e) => !e.player && !e.passerby && e.view?.kind === "npc" && Math.hypot(e.position.x - def.at.x, e.position.z - def.at.z) < 1);
+
+/** The poet in his place, she by him and no scene yet: a shot has just been fired. */
+const shotByPoet = () => {
+  const t = evening();
+  teleportPlayer(t.sim, by(3));
+  threaten(ctxOf(t.sim), "gunfire", 7);
+  run(t.sim, 2);
+  const [poet] = atPoint(t.sim, POET);
+  expect(poet?.view).toMatchObject({ cast: "shiro" });
+  return { ...t, poet: poet! };
+};
+
+describe("the one who plays a street scene is there when she comes back (G-2144)", () => {
+  // North of him his piece of the map falls asleep before 60 m, and he goes with it.
+  it.each([
+    [40, true],
+    [120, false],
+    [250, false],
+    [500, false],
+  ])("from %i m: once in his place, and the scene plays with him", (d, stays) => {
+    const { sim, started, poet } = shotByPoet();
+    teleportPlayer(sim, by(d));
+    run(sim, 3 * HZ + 5);
+    expect([...sim.world].some((e) => e.id === poet.id), "he is still in the world").toBe(stays);
+    // Seen from outside the scene's radius, and still one after another round.
+    for (const out of [by(d), by(40)]) {
+      teleportPlayer(sim, by(14));
+      run(sim, 2);
+      expect(atPoint(sim, POET)).toHaveLength(1);
+      teleportPlayer(sim, out);
+      run(sim, 2);
+    }
+    expect(started).toEqual([]);
+    teleportPlayer(sim, by(3));
+    run(sim, 1);
+    const there = atPoint(sim, POET);
+    expect(there).toHaveLength(1);
+    expect(started).toMatchObject([{ encounterId: "s7_poet", npcId: there[0]!.id }]);
   });
 });
