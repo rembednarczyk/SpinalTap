@@ -44,7 +44,7 @@ export const NEON_AIR_LOOK = {
   /** The same under the wet look (ADR-0143 P1c): darker between the lights, and none of the point lights' pools and glints, for it mirrors the lamps themselves. */
   wet: { dark: 3.9, full: 0.3, clear: 0.52, strong: 0.045, pools: 1, glints: 1 },
   /** The mist under the wet look: thicker where there is much light in it and thinner between, so a lamp and a curtain stand in puffs; the middle stays. */
-  puffs: { least: 0.78, more: 3.4, most: 0.23 },
+  puffs: { least: 0.8, more: 2.6, most: 0.2 },
   /** A dark pane lets the mist before it through: `share` of it, `most` of its light at the most (linear), in the wall's own hue so clear; its bars, darker than these, stay drawn. */
   pane: { share: 0.3, most: 0.0016, clear: 0.55, bars: [0.008, 0.03] },
   /** The vents' steam: the vision's share of the light round it, what holds it back, its own violet, and how much of what is behind it a puff hides. */
@@ -57,7 +57,7 @@ const A = NEON_AIR_LOOK;
 const F = NEON_FIELD;
 
 /** The numbers of the street's light a look changes, by name. */
-const streetNumbers = (by: Readonly<Record<keyof typeof NEON_AIR_LOOK.wet, number>>): string => (["dark", "full", "clear", "strong", "pools", "glints"] as const).map((k) => `#define STREET_${k.toUpperCase()} ${f(by[k])}\n`).join("");
+const streetNumbers = (by: Readonly<Record<"dark" | "full" | "clear" | "strong", number>>): string => (["dark", "full", "clear", "strong"] as const).map((k) => `#define STREET_${k.toUpperCase()} ${f(by[k])}\n`).join("");
 
 export const NEON_AIR_GLSL = /* glsl */ `
 #ifdef WET_MIRROR
@@ -142,12 +142,20 @@ vec3 neonPane(vec3 haze, float own) {
 /** Before the point lights: the street has their light from the grid. */
 export const NEON_STREET_LAMP_GLSL = `
 #if defined(NEON) && defined(MAP_GROUND)
-    lamp *= 1.0 - STREET_POOLS * neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
+#ifdef WET_MIRROR
+    lamp *= 1.0 - ${f(A.wet.pools)} * neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
+#else
+    lamp *= 1.0 - ${f(A.street.pools)} * neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
+#endif
 #endif`;
 
 /** After the point lights: their glints on the street are the grid's as well. */
 export const NEON_GLINT_GLSL = /* glsl */ `#if defined(NEON) && defined(MAP_GROUND)
-  spec *= 1.0 - STREET_GLINTS * neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
+#ifdef WET_MIRROR
+  spec *= 1.0 - ${f(A.wet.glints)} * neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
+#else
+  spec *= 1.0 - ${f(A.street.glints)} * neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
+#endif
 #endif
 `;
 
