@@ -61,8 +61,8 @@ const MOODS: Readonly<Record<string, (f: CoatFigure) => void>> = {
 /** Tenths of a millimetre of the second and the last joint of the front, the side and the vent of either flap. */
 const lies = (f: CoatFigure): number[] => ([0, 1] as const).flatMap((flap) => [0, 2, 4].flatMap((c) => [1, 3].flatMap((r) => f.at(flap, c, r).asArray().map((v) => Math.round(v * 1e4)))));
 
-/** As the film the user passed had it (27.12). */
-const PASSED: Readonly<Record<string, readonly number[]>> = {
+/** As the last film of the trial had it (27.12), whose picture still awaits the user's word. */
+const FILMED: Readonly<Record<string, readonly number[]>> = {
   "stand": [-762, 10111, -1709, -866, 7474, -1686, -2233, 10163, 348, -2229, 7527, 374, 70, 10100, 1566, 6, 7469, 1632, 747, 10109, -1736, 856, 7471, -1733, 2159, 10151, 487, 2137, 7515, 546, -225, 10096, 1432, -449, 7474, 1459],
   "run": [-756, 10120, -1604, -888, 7509, -1239, -2247, 10255, 377, -2188, 7690, 839, -138, 10181, 1921, -1028, 8053, 3183, 914, 10132, -1782, 1955, 7733, -2112, 2181, 10187, 525, 1622, 7617, 533, -214, 10105, 1828, -99, 7674, 2791],
   "a runner's calf behind the flap": [-816, 10119, -1635, -967, 7570, -965, -2258, 10291, 354, -2293, 7807, 1101, -104, 10106, 1685, -1654, 8785, 2909, 1178, 10278, -1935, 2286, 8010, -2576, 2216, 10220, 501, 1909, 7665, 48, -129, 10049, 1609, 461, 7676, 2296],
@@ -75,12 +75,12 @@ const PASSED: Readonly<Record<string, readonly number[]>> = {
 };
 
 describe("the coat's flaps", () => {
-  it.each(Object.keys(MOODS))("lie where the passed film had them: %s", (mood) => {
+  it.each(Object.keys(MOODS))("lie where the last film had them: %s", (mood) => {
     const f = coatFigure();
     MOODS[mood]!(f);
     const now = lies(f);
     // A tenth of a millimetre is what rounding leaves.
-    expect(Math.max(...now.map((v, i) => Math.abs(v - PASSED[mood]![i]!)))).toBeLessThanOrEqual(1);
+    expect(Math.max(...now.map((v, i) => Math.abs(v - FILMED[mood]![i]!)))).toBeLessThanOrEqual(1);
   });
 
   it("move the same at 30 pictures a second as at 60", () => {
@@ -166,10 +166,10 @@ describe("a flap on a thigh raised alone", () => {
 });
 
 describe("the two flaps at the vent", () => {
-  const SIXTIETH = 1 / 60;
-  /** Millimetres by which a pass draws the left flap's edge back when it is `gap` metres from its place beside the other's and slips off at `slips` m/s; then how much of it becomes speed. */
-  const drawn = (gap: number, slips = 0): [number, number] => {
+  /** Millimetres by which a pass draws the left flap's edge back when it is `gap` metres from its place beside the other's and slips off at `slips` m/s, in a step of `step` seconds; then how much of it becomes speed. */
+  const drawn = (gap: number, slips = 0, step = 1 / 60): [number, number] => {
     const [low, high] = [flapNet(0), flapNet(1)];
+    inner(low).took = step;
     const across = new Vector3();
     const i = (LAST + HELD + 1) * 3;
     const o = [0, 0, 0];
@@ -180,7 +180,7 @@ describe("the two flaps at the vent", () => {
     put(before, i, vec(low.points, i));
     // The other's edge goes along the cloth, down.
     const down = vec(low.skin.frames, (LAST + HELD + 1) * 12 + 3);
-    put(inner(high).before, i, vec(high.points, i).add(down.scale(slips * SIXTIETH)));
+    put(inner(high).before, i, vec(high.points, i).add(down.scale(slips * step)));
     const [was, late] = [vec(low.points, i), vec(before, i)];
     inner(low).cling(high);
     const by = Vector3.Dot(was.subtract(vec(low.points, i)), across) * 1000;
@@ -200,11 +200,12 @@ describe("the two flaps at the vent", () => {
     expect(drawn(0.51)[0]).toBe(0);
   });
 
-  it("let go of each other when one slips off at more than 1.2 m/s", () => {
-    const whole = drawn(0.1)[0];
-    expect(drawn(0.1, 0.6)[0] / whole).toBeCloseTo(0.5, 6);
-    expect(drawn(0.1, 1.19)[0]).toBeGreaterThan(0);
-    expect(drawn(0.1, 1.21)[0]).toBe(0);
+  // 145 pictures a second take one step each, 45 two of a ninetieth: a way of the same length is another speed there.
+  it.each([60, 90, 145])("let go of each other when one slips off at more than 1.2 m/s, in steps of 1/%i s", (steps) => {
+    const whole = drawn(0.1, 0, 1 / steps)[0];
+    expect(drawn(0.1, 0.6, 1 / steps)[0] / whole).toBeCloseTo(0.5, 6);
+    expect(drawn(0.1, 1.19, 1 / steps)[0]).toBeGreaterThan(0);
+    expect(drawn(0.1, 1.21, 1 / steps)[0]).toBe(0);
   });
 
   /** Millimetres the right flap's edge stands off the left one's after it was put `off` metres off it, `beside` metres past it down the cloth and `along` it by a share of the way to the next chain. */
@@ -321,18 +322,19 @@ describe("a coat's cloth", () => {
     void points;
   });
 
-  it("loses speed to still air the faster it goes, a coat 3 a second and 4 more for each m/s", () => {
-    /** The share of its speed that is left to a point after a sixtieth of a second, thrown sideways at `speed`. */
+  it.each([60, 90, 145])("loses speed to still air the faster it goes, a coat 4 a second for each m/s, in steps of 1/%i s", (steps) => {
+    /** The share of its speed that is left to a point after a step, thrown sideways at `speed`. */
     const left = (speed: number): number => {
       const spec = FLAPS[0];
       const far = { ...spec, legs: spec.legs.map((l) => ({ ...l, from: [9, 0, 0] as const, to: [9, 1, 0] as const, bent: { ...l.bent, from: [9, 0, 0] as const, to: [9, 1, 0] as const } })) };
       const net = new SheetNet(far, far.legs.map(() => [0, 0] as const), 1);
-      const all = inner(net) as unknown as { slowed(h: number): void; before: Float64Array };
-      for (let i = 0; i < net.points.length; i += 3) all.before[i] = net.points[i]! - speed / 60;
-      all.slowed(1 / 60);
-      return ((net.points[30]! - all.before[30]!) * 60) / speed;
+      const all = inner(net) as Inner & { slowed(h: number): void };
+      all.took = 1 / steps;
+      for (let i = 0; i < net.points.length; i += 3) all.before[i] = net.points[i]! - speed / steps;
+      all.slowed(1 / steps);
+      return ((net.points[30]! - all.before[30]!) * steps) / speed;
     };
-    expect(left(1)).toBeCloseTo(Math.exp(-4 / 60), 6);
-    expect(left(3)).toBeCloseTo(Math.exp(-12 / 60), 6);
+    expect(left(1)).toBeCloseTo(Math.exp(-4 / steps), 6);
+    expect(left(3)).toBeCloseTo(Math.exp(-12 / steps), 6);
   });
 });
