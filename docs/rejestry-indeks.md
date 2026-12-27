@@ -5,10 +5,12 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (12):
+Glitche w naprawie i w PR (14):
 - G-1399 · S4 · w naprawie · Rendering / NPR (engine) · Rekwizyt noszenia (skrzynia, torba) liczony z nadgarstków rigu, możliwa szczeli…
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
+- G-1979 · S3 · w naprawie · packages/sim · Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
+- G-1980 · S4 · w naprawie · packages/sim · Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
 - G-2092 · S3 · w naprawie · Rendering / NPR · Ręce w ogłuszeniu po ciosie wchodzą w tułów zamiast odlatywać
 - G-2093 · S4 · w naprawie · Rendering / NPR · W skoku ręce idą do środka zamiast na boki
 - G-2094 · S4 · w naprawie · Rendering / NPR · W dalekim tłumie telefon, picie i zamiatanie prowadzą rękę w ciało
@@ -975,8 +977,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1974 · S3 · potwierdzone · sim · Wsiadanie do auta w locie kasuje obrażenia od upadku
 - G-1975 · S3 · potwierdzone · sim · Seki z ostrzem zamachuje się w drodze do drzwi auta i za kierownicą
 - G-1976 · S4 · zgłoszone · sim · Siadanie na leżaku nie kończy podciągania
-- G-1979 · S3 · potwierdzone · packages/sim · Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
-- G-1980 · S4 · potwierdzone · packages/sim · Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
+- G-1979 · S3 · w naprawie · packages/sim · Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
+- G-1980 · S4 · w naprawie · packages/sim · Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
 - G-1981 · S3 · potwierdzone · testy · traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runne…
 - G-1986 · S3 · potwierdzone · tools, .github · Odświeżenie mapy kończy się na zielono, choć żadne źródło nie dało świeżych dan…
 - G-1989 · S3 · zgłoszone · ui, app · Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
