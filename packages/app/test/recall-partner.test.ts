@@ -1,7 +1,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { ACT_THREE_ENDING_FLAG, ACT_THREE_EPILOGUE, type DomainEvents, seenFlag } from "@seki/core";
+import { ACT_THREE_ENDING_FLAG, ACT_THREE_EPILOGUE, ACT_THREE_OPENING, ACT_TWO_OPENING, type DomainEvents, type DomainState, EMPTY_INPUT, QUEST_MIRROR, QUEST_SOURCE, pendingScene, recallDialogueId, seenFlag } from "@seki/core";
+import { METRO_STATIONS, SIM_HZ } from "@seki/sim";
+import { carAt, streetSim } from "../../sim/test/helpers";
 import { RECALL_CALM_TICKS } from "../src/game-session";
-import { CITY_BUILD_MS, buildCity, finishDialogue, setup, steps, teleport } from "./story-helpers";
+import { CITY_BUILD_MS, buildCity, finishDialogue, frame, setup, steps, teleport } from "./story-helpers";
 
 /*
  * G-2128: a scene that plays on its own (a flashback, an act's opening, the epilogue) is a talk with nobody. It opened
@@ -80,5 +82,92 @@ describe("after such a scene (G-2128)", () => {
     session.intents.closeEndScreen();
     steps(session, 1);
     expect(ui.getState().prompt).toBe(before);
+  });
+});
+
+/** The act of `quest` has begun, its opening not played yet. */
+const actBegun = (quest: string) => (s: Session): void => {
+  const { holder } = s.sim as unknown as { holder: { domain: DomainState } };
+  holder.domain = { ...holder.domain, quests: { ...holder.domain.quests, [quest]: { status: "active", stepIndex: 0 } } };
+};
+
+/** What plays on its own, and the knot it opens. */
+const ALONE: readonly [string, (s: Session) => void, string][] = [
+  ["a flashback", SCENES[0]![1], recallDialogueId("courier_case")],
+  ["act II's opening", actBegun(QUEST_MIRROR.id), ACT_TWO_OPENING],
+  ["act III's opening", actBegun(QUEST_SOURCE.id), ACT_THREE_OPENING],
+  ["the epilogue", SCENES[1]![1], ACT_THREE_EPILOGUE],
+];
+
+/** A new game with her in the street, and whether a talk is up. */
+const inStreet = () => {
+  const { session, ui } = setup();
+  session.newGame();
+  steps(session, 1);
+  const { x, y, z } = streetSim({ seed: 1 }).player()!.position;
+  teleport(session, x, z, 0, 0, y);
+  steps(session, 1);
+  return { session, at: { x, y, z }, open: () => ui.getState().dialogue !== null };
+};
+
+describe.each(ALONE)("%s waits for her to stand on her feet, as a street scene does (G-2146)", (_, due, knot) => {
+  it("neither at the wheel nor getting out: it plays as soon as she is out", () => {
+    const { session, at, open } = inStreet();
+    const { sim } = session;
+    const zero = { x: 0, y: 0, z: 0 };
+    const car = sim.world.add({ id: 990_001, position: { ...at }, prevPosition: { ...at }, yaw: 0, prevYaw: 0, pitch: 0, velocity: zero, view: { kind: "vehicle", model: "sedan", tint: 0 }, car: carAt(sim, "sedan", at.x, at.z, 0, at.y) });
+    sim.session.driving = car.id;
+    due(session);
+    steps(session, 30);
+    expect(sim.session.driving).toBe(car.id);
+    expect(pendingScene(sim.domain)).toBe(knot);
+    expect(open()).toBe(false);
+    session.step(frame({ interact: true }));
+    for (let i = 0; i < 5 * SIM_HZ && sim.session.driving !== null; i++) {
+      expect(open()).toBe(false);
+      session.step(EMPTY_INPUT);
+    }
+    expect(sim.session.driving).toBeNull();
+    steps(session, 2);
+    expect(open()).toBe(true);
+  });
+
+  it("nor in the air: it plays as she lands", () => {
+    const { session, at, open } = inStreet();
+    teleport(session, at.x, at.z, 0, 0, at.y + 2);
+    steps(session, 3);
+    due(session);
+    let inAir = 0;
+    for (; inAir < 2 * SIM_HZ; inAir++) {
+      session.step(EMPTY_INPUT);
+      if (session.sim.player()!.fall === undefined) break;
+      expect(open()).toBe(false);
+    }
+    expect(inAir).toBeGreaterThan(5);
+    steps(session, 1);
+    expect(open()).toBe(true);
+  });
+
+  it("due on a metro ride, it plays on the platform she comes out on, in a game loaded in the car", () => {
+    const { session } = inStreet();
+    const kiosk = METRO_STATIONS.find((s) => s.id === "shinsekai")!.entrances[0]!;
+    teleport(session, kiosk.ticket.x, kiosk.ticket.z, kiosk.ticketYaw, 0, kiosk.ticket.y);
+    session.debug.openMetro("shinsekai");
+    session.intents.selectMetroStop("kanal");
+    session.intents.buyMetroTicket();
+    session.step(EMPTY_INPUT);
+    expect(session.sim.domain.metro.ride).not.toBeNull();
+    due(session);
+    session.sim.applyPendingCommands();
+    const next = setup();
+    next.session.restore(session.saves.snapshot(), false);
+    const { sim } = next.session;
+    for (let i = 0; i < 30 * SIM_HZ && sim.domain.metro.ride; i++) {
+      expect(next.ui.getState().dialogue).toBeNull();
+      next.session.step(EMPTY_INPUT);
+    }
+    expect(sim.domain.metro.ride).toBeNull();
+    steps(next.session, 1);
+    expect(next.ui.getState().dialogue).not.toBeNull();
   });
 });
