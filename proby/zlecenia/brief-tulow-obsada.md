@@ -1,0 +1,28 @@
+# Tułów i ręce z klipu, ubranie ustępuje pod ręką: cała obsada (G-2110)
+Zasady: S/brief-rules.md („Tryb pracy od 26.12” ma pierwszeństwo). S=/tmp/claude-0/s/999399459739/scratchpad. Podstawa i liczby klipów: S/brief-tulow.md. Worktree /home/user/SpinalTap/.claude/worktrees/tulow, gałąź feat/tulow-z-klipow, stan 72759ea98 (próba na Seki, Hanie i Kurosawie za `?tulow=klip|ugin`). Narzędzia próby: S/tulow/{film.ts,shots.ts,film2.sh,film-u.sh}, klatki „dziś” w S/tulow/klatki/dzis.
+
+## Decyzja użytkownika (27.12)
+„Tak, wprowadź tułów z ustępującym ubraniem dla całej obsady”, po obejrzeniu filmu z trzema kolumnami. Wzorem jest prawa kolumna tego filmu (S/tulow/film-dla-uzytkownika.mp4). Scalenie po obejrzeniu w grze, testach i niezależnej kontroli, bez kolejnego pytania.
+
+## Zakres
+1. **Cała obsada:** każdy plik z manifestu i pule przechodniów, bez parametru w adresie. Jedna stała poprawka na model z szerokości ciała bez ubrania, liczona przy wczytaniu tak jak w próbie. Bez ręcznych poprawek kątów na postać: jeśli model ich wymaga, napisz który i dlaczego. Dzieci: ten sam klip i ta sama zasada w ich skali, bez żadnych nowych kości.
+2. **Dwie wady, które obiecaliśmy poprawić:** jasnoniebieska plama światła brzegowego na dalszym barku Kurosawy w biegu i sprincie (osłabić o 40-50 % albo zwęzić do 2-3 cm); ostry róg rąbka i jaśniejszy pasek na spódnicy Hany w chodzie (cofnięcie rąbka do 2-3 cm, przejście 7-8 cm, wygaszanie światła przez co najmniej 3 klatki). Jeśli to tanie, także: palce Seki za plisą (1 cm zapasu), chód mężczyzn cofnięty o ok. 3 stopnie według klipu.
+3. **Ukryta skóra barku** sprawdzona w innych pozach: celowanie, kucanie, osłona, cios, trafienie, upadek, siad, niesienie; bez dziur przy szyi i rękawie.
+4. **Zostaje po staremu:** celowanie, broń w dłoni, niesienie, osłona, ranni, kucanie, siad, chód tyłem (brak klipu). Przejścia między nimi a chodem i biegiem bez skoku: nadgarstek najwyżej 150 mm na klatkę 1/60 s.
+5. **Usunięcie starego kodu:** gdy cała obsada chodzi i biega z klipu, usuń gałęzie `arm-*.ts`, `body-*.ts` i testy, które służyły tylko wolnym rękom w chodzie i biegu. Podaj, ile linii odeszło, a ile zostało i dla czego.
+6. **Telefon i `low`:** uginanie wyłączone na `low` i dalej niż odległość, z której przestaje być widoczne (zmierz ją). Na krótki czas przełącznik samego uginania w adresie, żeby użytkownik mógł zmierzyć koszt na telefonie (`?koszt=karta`).
+
+## Co oddajesz w etapie OBRAZ
+Film K/film{N}.mp4 do 60 s i arkusz K/ark{N}.png (K to katalog z zadania): „dziś” i „po” na postaciach, których nie było w próbie, dobranych do ubrań: długa spódnica (Ume), szeroka kurtka, garnitur lub kamizelka, luźna bluza, barman, strażnik lub bandyta, przechodnie z pul, dziecko; chód, bieg, ruszanie i zatrzymanie, z przodu, z boku i z tyłu. Do tego gra, a nie podgląd: ulica z tłumem nocą i w dzień oraz arena (`pnpm podglad --arena chod stop`). Tabela na model: najmniejszy odstęp dłoni od ciała, największe wejście w ubranie po ugięciu, największy skok nadgarstka.
+
+## Warunki kodu (DOMKNIĘCIE)
+- Najpierw scal origin/main: weszły ponowienia modeli (`character-models.ts`, #2122), a mogą wejść nogi (`clips/*`, `body-pose.ts`), światło na bruku i płaszcz (`toon-material-factory.ts`). Obraz po scaleniu bez zmian poza nimi.
+- Testy na całej obsadzie z `scene.warm` i `skipSkinnedBounds` tam, gdzie wolno; nowy test najwyżej 50 % limitu 20 s w CI. Pozy zmieniają migawki `rynek-*` (`e2e/models.spec.ts`) i `market-shopper-bag` (`e2e/npr-perf.spec.ts`): obejrzyj przed zatwierdzeniem.
+- Gates biorą tylko 40 najbliższych testów, więc osobno puść wszystkie `packages/engine/test/{arm,body,character,model,clip,pose}-*`.
+- Koszt: procesor na postać dziś i po, przy 46 postaciach blisko; karta z uginaniem i bez; wczytanie jednej postaci (ukrywanie skóry); pamięć. Obietnica zysku tylko z pomiaru.
+- Mutacje docs/mutacje/tulow-z-klipow.json (`--ci`, S/mutacje-ci.md), `pnpm gates` raz.
+- ADR-0090 pkt 4 zmieniony (górna część ciała z klipu w chodzie i biegu) z decyzją użytkownika; changelog.d; opis S/pr-tulow.md z pierwszym wierszem „Naprawia: G-2110” i znanymi brakami; stopka jak w S/pr-modele.md. Napisz, czy G-2117 znika, bo ręce nie są już odsuwane od ubrania.
+- Pliki Mixamo nie wchodzą do repo; dane klipów tylko przez `tools/animations`.
+
+## Kolizje
+Nogi (worktree nogi, G-2070 i dalsze) zmieniają `clips/*` i `body-pose.ts`; obrys (worktree obrys, G-622) `model-library.ts`; płaszcz `sheet-*.ts` i światło brzegowe luźnej tkaniny; ciało Moriego nie wchodzi do gry. Rejestru nie edytujesz.
