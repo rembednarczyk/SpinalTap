@@ -60,13 +60,6 @@ export const legalCells = (puzzle: Pick<BreachPuzzle, "size" | "bufferSize">, pi
 export const isLegal = (puzzle: Pick<BreachPuzzle, "size" | "bufferSize">, picks: readonly BreachCell[], cell: BreachCell): boolean =>
   legalCells(puzzle, picks).some((c) => sameCell(c, cell));
 
-/** The allowed cell nearest to the last pick (the first of the top row before any), where the pad's focus goes next. */
-export const nextCell = (puzzle: Pick<BreachPuzzle, "size" | "bufferSize">, picks: readonly BreachCell[]): BreachCell | undefined => {
-  const last = picks[picks.length - 1] ?? { row: 0, col: 0 };
-  const distance = (c: BreachCell) => Math.abs(c.row - last.row) + Math.abs(c.col - last.col);
-  return legalCells(puzzle, picks).sort((a, b) => distance(a) - distance(b))[0];
-};
-
 export const bufferOf = (puzzle: Pick<BreachPuzzle, "matrix">, picks: readonly BreachCell[]): BreachCode[] =>
   picks.map((p) => puzzle.matrix[p.row]?.[p.col] as BreachCode);
 

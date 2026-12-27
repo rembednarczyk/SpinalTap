@@ -39,9 +39,6 @@ export const bindHotkeys = (on: HotkeyTargets, session: HotkeySession, input: Ho
       e.preventDefault();
       void session.saves.loadAsync("quick");
     } else if (e.code === "Escape") {
-      // A panel that closed on this press took it (`useBackKey`), and the controls are hers again already:
-      // neither that press nor the key still held after it is one for the pause (G-1953).
-      if (e.defaultPrevented || e.repeat) return;
       // With pointer lock the browser consumes Esc and pointerlockchange pauses instead.
       if (session.screen === "paused") session.resume();
       else if (!input.locked) session.pause();

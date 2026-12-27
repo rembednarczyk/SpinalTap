@@ -20,6 +20,8 @@ export interface Dressed {
   readonly model: ModelInstance;
   /** Its file (ADR-0076 stage 4b: a file nobody wears may be let go of). */
   readonly url: string;
+  /** The files its variant may borrow from, in memory as long as it wears them (G-591). */
+  readonly lenders: readonly string[];
   readonly retarget: HumanoidRetarget;
   /** Hair and cloth secondary motion, if the model has such bones. */
   readonly springs: SpringBones | null;
@@ -44,6 +46,7 @@ interface Wearing {
 
 interface Attach {
   readonly url: string;
+  readonly lenders: readonly string[];
   readonly poolKey: string;
   readonly who: string;
   readonly name: string;
@@ -55,22 +58,11 @@ interface Attach {
 
 const NO_DONORS: Donors = { torso: [], legs: [] };
 
-/**
- * Seconds of frames before a rig whose model failed to load asks again, doubled after each
- * failure up to the longest wait (G-807): a download cut off once must not leave Seki, who is
- * never spawned again, a procedural rig for the rest of the game, nor a missing file be asked
- * for every frame.
- */
-export const MODEL_RETRY_S = 5;
-export const MODEL_RETRY_MAX_S = 60;
-
-/** A rig to dress again after its model failed: what it wears, the current wait and the seconds left of it. */
-interface Retry {
-  readonly choice: ModelChoice;
-  readonly name: string;
-  readonly wait: number;
-  left: number;
-}
+/** The files that may lend `spec`'s variants cloth: the donors but itself, by name. */
+const lendersOf = (manifest: CharacterModelManifest, spec: CharacterModelSpec): CharacterModelSpec[] =>
+  donorFiles(manifest)
+    .filter((f) => f.url !== spec.url)
+    .sort((a, b) => (a.url < b.url ? -1 : a.url > b.url ? 1 : 0));
 
 export interface CharacterModelsDeps {
   readonly library: ModelLibrary;
@@ -94,6 +86,8 @@ export interface CharacterModelsDeps {
  */
 export class CharacterModels {
   private manifest: CharacterModelManifest = {};
+  /** Every file a manifest has named: one replaced leaves its files to be let go of (G-591). */
+  private readonly named = new Set<string>();
   private readonly dressed = new Map<CharacterRig, Dressed>();
   /** How far the procedural build's arms lean out, of each dressed rig, given back with the model. */
   private readonly builtArms = new WeakMap<CharacterRig, CharacterRig["armsOut"]>();
@@ -103,8 +97,6 @@ export class CharacterModels {
   private readonly builtLeftHold = new WeakMap<CharacterRig, CharacterRig["leftHold"]>();
   /** Rigs whose model is still loading, with its file, so a manifest arriving meanwhile does not dress them twice. */
   private readonly loading = new Map<CharacterRig, string>();
-  /** Rigs whose model failed to load, until they are dressed or gone (G-807). */
-  private readonly retries = new Map<CharacterRig, Retry>();
   /** Rigs whose hands were out of sight last frame (`handsInSight`). */
   private readonly handsHidden = new WeakSet<CharacterRig>();
   private readonly pool = new Map<string, ModelInstance[]>();
@@ -155,6 +147,7 @@ export class CharacterModels {
   /** Takes a new manifest; the caller dresses the characters already on screen. */
   setManifest(manifest: CharacterModelManifest): void {
     this.manifest = manifest;
+    for (const f of manifestFiles(manifest)) this.named.add(f.url);
     this.donors.clear();
     this.donorsReady.clear();
   }
@@ -196,30 +189,46 @@ export class CharacterModels {
     const stillBody = hasStillBody(spec, choice);
     const wearing = this.wearing(spec, choice, rig.aiming);
     const needs = wearing.look.topFrom !== null || wearing.look.bottomFrom !== null;
+    const { library } = this.deps;
+    const { manifest } = this;
+    const lenders = needs ? lendersOf(manifest, spec).map((f) => f.url) : [];
+    const ready = needs ? this.donorsReady.get(spec.url) : NO_DONORS;
+    // A donor that failed is asked for by its file's clock, not by every borrower that walks in (G-1940).
+    if (!ready && lenders.some((url) => library.retries.waits(url))) {
+      this.giveBack(wearing);
+      return this.again(rig, choice, name, [spec.url, ...lenders]);
+    }
     // A model released by a cleared scene (new game, load, streaming) is reused at once.
     const pooled = this.pool.get(poolKey)?.pop();
-    const ready = needs ? this.donorsReady.get(spec.url) : NO_DONORS;
     if (pooled && ready) {
-      this.attach(rig, pooled, { url: spec.url, poolKey, who, name, wearing, donors: ready, stillBody });
+      this.attach(rig, pooled, { url: spec.url, lenders, poolKey, who, name, wearing, donors: ready, stillBody });
       return;
     }
     this.loading.set(rig, spec.url);
-    Promise.all([pooled ?? this.deps.library.instantiate(spec, `${name}-m`), needs ? this.donorsOf(spec) : NO_DONORS])
+    const own = pooled ? Promise.resolve(pooled) : library.instantiate(spec, `${name}-m`);
+    Promise.all([own, needs ? this.donorsOf(spec) : NO_DONORS])
+      .catch((err: unknown) => {
+        // A donor failed, not the model: that waits in the pool for the next try, also when it is still on its way.
+        own.then((model) => this.pooled(model, poolKey), () => undefined);
+        throw err;
+      })
       .then(([model, donors]) => {
         this.loading.delete(rig);
-        if (rig.root.isDisposed()) {
+        // Gone, or a new manifest came meanwhile (G-576): the model is for the next one, a rig still here is dressed anew.
+        if (rig.root.isDisposed() || manifest !== this.manifest) {
           this.giveBack(wearing);
-          return this.pooled(model, poolKey);
+          this.pooled(model, poolKey);
+          return this.again(rig, choice, name, []);
         }
-        this.attach(rig, model, { url: spec.url, poolKey, who, name, wearing, donors, stillBody });
+        this.attach(rig, model, { url: spec.url, lenders, poolKey, who, name, wearing, donors, stillBody });
       })
       .catch((err: unknown) => {
         this.loading.delete(rig);
         this.giveBack(wearing);
-        const last = this.retries.get(rig)?.wait;
-        const wait = last === undefined ? MODEL_RETRY_S : Math.min(MODEL_RETRY_MAX_S, last * 2);
-        if (!rig.root.isDisposed()) this.retries.set(rig, { choice, name, wait, left: wait });
-        console.warn(`[models] ${spec.url} failed to load, asking again in ${wait} s`, err);
+        const files = [spec.url, ...lenders];
+        const failed = files.find((url) => library.retries.waits(url)) ?? spec.url;
+        console.warn(`[models] ${failed} failed to load, asking again in ${library.retries.failed(failed)} s`, err);
+        this.again(rig, choice, name, manifest === this.manifest ? files : []);
       });
   }
 
@@ -232,7 +241,6 @@ export class CharacterModels {
       this.pooled(d.model, d.poolKey);
     }
     this.dressed.delete(rig);
-    this.retries.delete(rig);
     rig.reach = null;
     delete rig.hips;
     delete rig.headY;
@@ -246,7 +254,7 @@ export class CharacterModels {
   update(dt: number, clock: number): void {
     this.unswept += dt;
     if (this.unswept >= 1) this.sweep(this.unswept);
-    this.retry(dt);
+    this.deps.library.retries.update(dt);
     const { scene } = this.deps;
     const camera = scene.activeCamera;
     const sight = handsViewOf(camera, camera ? scene.getEngine().getAspectRatio(camera) : 1);
@@ -264,19 +272,11 @@ export class CharacterModels {
     }
   }
 
-  /** Dresses again the rigs whose model failed, once their wait is over; forgets the rigs gone. */
-  private retry(dt: number): void {
-    for (const [rig, r] of this.retries) {
-      if (rig.root.isDisposed() || this.dressed.has(rig)) {
-        this.retries.delete(rig);
-        continue;
-      }
-      r.left -= dt;
-      if (r.left > 0 || this.loading.has(rig)) continue;
-      // Until this try ends: a failure sets the next wait, a success drops the entry.
-      r.left = Number.POSITIVE_INFINITY;
-      this.dress(rig, r.choice, r.name);
-    }
+  /** Dresses the rig once none of the `files` waits after a failure (G-807), unless it is gone or dressed by then. */
+  private again(rig: CharacterRig, choice: ModelChoice, name: string, files: readonly string[]): void {
+    void this.deps.library.retries.due(files).then(() => {
+      if (!rig.root.isDisposed() && !this.dressed.has(rig)) this.dress(rig, choice, name);
+    });
   }
 
   /**
@@ -301,30 +301,29 @@ export class CharacterModels {
    * The tops and trousers the donor files (`donorFiles`: the heroine's and the background roles')
    * of `spec`'s VRoid base lend it; Seki's jacket is hers alone. The set is fixed by the manifest,
    * not by what has loaded, so a look wears the same cloth in every scene (ADR-0076 §3, G-560): the
-   * dressing waits for those files, which the start loads when its scene borrows (`startFiles`).
+   * dressing waits for those files, which the start loads when its scene borrows (`startFiles`),
+   * and a file that fails fails the whole set until it comes: a shorter one would be other cloth (G-1940).
    */
   private donorsOf(spec: CharacterModelSpec): Promise<Donors> {
-    let pending = this.donors.get(spec.url);
+    const pending = this.donors.get(spec.url);
     if (pending) return pending;
     const { library } = this.deps;
     const heroine = this.manifest.heroine?.url;
-    const files = donorFiles(this.manifest)
-      .filter((f) => f.url !== spec.url)
-      .sort((a, b) => (a.url < b.url ? -1 : a.url > b.url ? 1 : 0));
-    pending = Promise.all([library.clothOf(spec), ...files.map((f) => library.clothOf(f).catch(() => null))]).then(([own, ...cloth]) => {
-      const lenders = files.flatMap((f, i) => {
-        const c = cloth[i];
-        return c ? [{ url: f.url, cloth: c }] : [];
-      });
+    const files = lendersOf(this.manifest, spec);
+    const asked: Promise<Donors> = Promise.all([library.clothOf(spec), ...files.map((f) => library.clothOf(f))]).then(([own, ...cloth]) => {
+      const lenders = cloth.map((c, i) => ({ url: files[i]!.url, cloth: c }));
       const donors: Donors = {
         torso: lenders.flatMap((l) => (l.url !== heroine && l.cloth.torso && lends(l.cloth, own, "torso") ? [l.cloth.torso] : [])),
         legs: lenders.flatMap((l) => (l.cloth.legs && lends(l.cloth, own, "legs") ? [l.cloth.legs] : [])),
       };
-      this.donorsReady.set(spec.url, donors);
+      // A new manifest has its own donors: these came too late (G-576).
+      if (this.donors.get(spec.url) === asked) this.donorsReady.set(spec.url, donors);
       return donors;
     });
-    this.donors.set(spec.url, pending);
-    return pending;
+    this.donors.set(spec.url, asked);
+    // As the library forgets a file that failed: the next try asks again.
+    asked.catch(() => this.donors.delete(spec.url));
+    return asked;
   }
 
   private attach(rig: CharacterRig, model: ModelInstance, at: Attach): void {
@@ -345,7 +344,7 @@ export class CharacterModels {
     const springs = SpringBones.create(model.root, { vrm: model.springs, prefix: model.prefix, stillBody: at.stillBody, colliders: humanoidColliders(model.root, model.prefix) });
     const skirt = SkirtSides.create(rig, model.root, model.prefix);
     const sheets = model.sheets.flatMap((s) => SheetChains.create(model.root, s, model.prefix) ?? []);
-    this.dressed.set(rig, { model, url: at.url, retarget, springs, skirt, sheets, poolKey: at.poolKey, worn, variant: at.wearing.id, budget: at.wearing.budget });
+    this.dressed.set(rig, { model, url: at.url, lenders: at.lenders, retarget, springs, skirt, sheets, poolKey: at.poolKey, worn, variant: at.wearing.id, budget: at.wearing.budget });
     // The rig solves a two-handed hold for the model's arms, which it no longer shows itself.
     rig.reach = retarget.reach;
     // Its hips sit where its own legs put them (seated at a car's wheel, `poseAtCar`).
@@ -384,11 +383,9 @@ export class CharacterModels {
   private sweep(dt: number, wanted?: readonly string[]): void {
     const { library } = this.deps;
     this.unswept = 0;
-    const used = new Set<string>([...this.loading.values(), ...[...this.dressed.values()].map((d) => d.url), ...(wanted ?? [])]);
+    const used = new Set<string>([...this.loading.values(), ...[...this.dressed.values()].flatMap((d) => [d.url, ...d.lenders]), ...(wanted ?? [])]);
     const kept = new Set(donorFiles(this.manifest).map((f) => f.url));
-    const loaded = manifestFiles(this.manifest)
-      .map((f) => f.url)
-      .filter((url) => library.isLoaded(url));
+    const loaded = [...this.named].filter((url) => library.isLoaded(url));
     const files: ModelFilesNow = { loaded, used, kept };
     for (const url of this.memory.sweep(dt, files, wanted !== undefined)) {
       for (const [key, models] of this.pool) {

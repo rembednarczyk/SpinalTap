@@ -1,11 +1,8 @@
-import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { BreachDaemonId } from "@seki/core";
 import { useHackIntents, useUi } from "../use-ui";
-import { ONE_DECIMAL, formatNumber, useLocale } from "../i18n/number";
 import { useT } from "../i18n/use-t";
-import { useBackKey } from "../menus/use-back-key";
-import { moveFocus } from "../menus/use-screen-nav";
-import { BREACH_SECONDS, type BreachCell, DAEMON_INFO, autoSolve, bufferOf, generateBreach, isFinished, isLegal, nextCell, solvedDaemons } from "./breach-logic";
+import { BREACH_SECONDS, type BreachCell, DAEMON_INFO, autoSolve, bufferOf, generateBreach, isFinished, isLegal, solvedDaemons } from "./breach-logic";
 
 /** Random source of the layout; tests pass their own. */
 export type BreachRng = () => number;
@@ -35,8 +32,6 @@ const Sequence = ({ codes, won, daemon }: { codes: readonly string[]; won: boole
  * The terminal minigame (Breach Protocol): a code matrix, the buffer and 1-3 daemon sequences.
  * Picks alternate between a row and a column; the active line is outlined and striped, not
  * only coloured. The timer starts with the first pick and can be turned off in the settings.
- * The arrows and the pad walk the allowed cells and the buttons (`data-pad-nav`, ADR-0107 stage
- * E4d), A picks, B and Escape do what Disconnect does, or Finish once the run is over.
  */
 export const BreachPanel = ({ rng = Math.random }: { rng?: BreachRng }) => {
   const breach = useUi((s) => s.breach);
@@ -44,30 +39,9 @@ export const BreachPanel = ({ rng = Math.random }: { rng?: BreachRng }) => {
   return <BreachGame key={breach.terminalKey} daemons={breach.daemons} rng={rng} />;
 };
 
-/** A key held down presses nothing: one Enter would run through the picks to the end, each cell handing the focus on. */
-const ignoreHeldPress = (e: KeyboardEvent): void => {
-  if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault();
-};
-
-/**
- * Keeps the focus on something that can be pressed: a cell picked goes disabled and the buttons
- * change at the end, so a focus lost that way moves to `data-pad-first`, else to the first button.
- */
-const useKeptFocus = (free: boolean, picks: number, done: boolean) => {
-  const panel = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!free || !panel.current) return;
-    const at = document.activeElement;
-    if (at && panel.current.contains(at) && !at.matches(":disabled")) return;
-    moveFocus(panel.current, null, "down");
-  }, [free, picks, done]);
-  return panel;
-};
-
 const BreachGame = ({ daemons, rng }: { daemons: readonly BreachDaemonId[]; rng: BreachRng }) => {
   const intents = useHackIntents();
   const t = useT();
-  const locale = useLocale();
   const untimed = useUi((s) => s.settings.untimedBreach);
   const puzzle = useMemo(() => generateBreach(rng, daemons), [rng, daemons]);
   const [picks, setPicks] = useState<readonly BreachCell[]>([]);
@@ -77,11 +51,6 @@ const BreachGame = ({ daemons, rng }: { daemons: readonly BreachDaemonId[]; rng:
   const done = timedOut || isFinished(puzzle, picks);
   const won = solvedDaemons(puzzle, picks);
   const buffer = bufferOf(puzzle, picks);
-  // A scene of the street may start a talk over the panel: the keys are the talk's until it ends.
-  const free = useUi((s) => s.dialogue === null);
-  const panel = useKeptFocus(free, picks.length, done);
-  const leave = () => intents.submitBreach(won);
-  useBackKey(leave, free);
 
   useEffect(() => {
     if (untimed || !started || done) return;
@@ -93,17 +62,16 @@ const BreachGame = ({ daemons, rng }: { daemons: readonly BreachDaemonId[]; rng:
   // The line the next pick is in: the top row first, then the previous pick's column or row.
   const activeRow = !last ? 0 : picks.length % 2 === 0 ? last.row : null;
   const activeCol = last && picks.length % 2 === 1 ? last.col : null;
-  const next = nextCell(puzzle, picks);
 
   return (
-    <div ref={panel} className="breach" role="dialog" aria-label={t("breach.label")} data-testid="breach" data-pad-nav={free ? "" : undefined} onKeyDown={ignoreHeldPress}>
+    <div className="breach" role="dialog" aria-label={t("breach.label")} data-testid="breach">
       <div className="breach__head">
         <span className="breach__eyebrow">Breach Protocol</span>
         {untimed ? (
           <span className="breach__timer breach__timer--off">{t("breach.untimed")}</span>
         ) : (
           <span className={`breach__timer${left < 8 ? " breach__timer--low" : ""}`} data-testid="breach-timer">
-            {started ? `${formatNumber(locale, left, ONE_DECIMAL)} s` : t("breach.waiting", { seconds: BREACH_SECONDS })}
+            {started ? `${left.toFixed(1)} s` : t("breach.waiting", { seconds: BREACH_SECONDS })}
           </span>
         )}
       </div>
@@ -129,7 +97,6 @@ const BreachGame = ({ daemons, rng }: { daemons: readonly BreachDaemonId[]; rng:
                   disabled={!legal}
                   aria-label={t(used ? "breach.cellUsed" : "breach.cell", { code, row: r + 1, col: c + 1 })}
                   data-testid={`breach-cell-${r}-${c}`}
-                  data-pad-first={legal && next?.row === r && next.col === c ? "" : undefined}
                   onClick={() => setPicks([...picks, cell])}
                 >
                   {used ? "[ ]" : code}
@@ -162,7 +129,7 @@ const BreachGame = ({ daemons, rng }: { daemons: readonly BreachDaemonId[]; rng:
               {timedOut ? `${t("breach.timeUp")} ` : ""}
               {won.length > 0 ? t("breach.uploaded", { daemons: won.map((d) => t(DAEMON_INFO[d].name)).join(", ") }) : t("breach.nothing")}
             </span>
-            <button type="button" className="breach__btn breach__btn--go" onClick={leave}>
+            <button type="button" className="breach__btn breach__btn--go" onClick={() => intents.submitBreach(won)}>
               {t("breach.finish")}
             </button>
           </>
@@ -171,7 +138,7 @@ const BreachGame = ({ daemons, rng }: { daemons: readonly BreachDaemonId[]; rng:
             <button type="button" className="breach__btn" onClick={() => intents.submitBreach(autoSolve(puzzle))} title={t("breach.autoHint")}>
               {t("breach.auto")}
             </button>
-            <button type="button" className="breach__btn breach__btn--ghost" onClick={leave}>
+            <button type="button" className="breach__btn breach__btn--ghost" onClick={() => intents.submitBreach(won)}>
               {t("breach.disconnect")}
             </button>
           </>

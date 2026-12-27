@@ -1,13 +1,12 @@
-import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import type { CastKey, EntityId } from "@seki/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type AbstractMesh, Scene, Vector3 } from "../src/babylon";
+import { type AbstractMesh, type Scene, Vector3 } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CharacterViews } from "../src/renderer/character-views";
 import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
-import { readModelFile, serveModels } from "./game-models";
+import { disposeModelScenes, modelScene, readModelFile, serveModels, skipSkinnedBounds } from "./game-models";
 
 /**
  * The files the named characters' tops and trousers come from (ADR-0076 stage 4a, G-575): a dress
@@ -58,7 +57,8 @@ const idOf = (t: unknown): number => (t as { uniqueId: number }).uniqueId;
 /** The named characters `cast` in a scene with every file's owner: the file each one's top and trousers come from. */
 const donorsOfCast = async (cast: readonly CastKey[]): Promise<Record<string, { top: string; legs: string }>> => {
   serveModels();
-  const views = viewsOn(new Scene(new NullEngine()));
+  skipSkinnedBounds();
+  const views = viewsOn(modelScene());
   views.setCharacterModels(GAME);
   // Named ones first: the owners' files load after, so a donor set counted from what has loaded would miss them.
   cast.forEach((key, i) => views.spawn(100 + i, { kind: "npc", preset: "civilian", umbrella: false, cast: key }, STAND));
@@ -81,6 +81,8 @@ const donorsOfCast = async (cast: readonly CastKey[]): Promise<Record<string, { 
 };
 
 afterEach(() => {
+  disposeModelScenes();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 

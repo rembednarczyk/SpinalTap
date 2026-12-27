@@ -1,6 +1,5 @@
 import { type BuffId, CYBERWARE_CATALOG } from "@seki/core";
 import { keyLabel } from "../menus/key-label";
-import { ONE_DECIMAL, formatNumber, useLocale } from "../i18n/number";
 import { useT, useText } from "../i18n/use-t";
 import { useUi } from "../use-ui";
 
@@ -40,21 +39,19 @@ export const BuffIcons = () => {
 /** The dash (legs cyberware): ready, or the cooldown running out as a ring. */
 export const DashIcon = () => {
   const t = useT();
-  const locale = useLocale();
   const dash = useUi((s) => s.dash);
   const code = useUi((s) => s.controls.find((c) => c.action === "dash")?.codes[0]);
   if (!dash) return null;
   const ready = dash.cooldown <= 0;
-  const seconds = formatNumber(locale, dash.cooldown, ONE_DECIMAL);
   const share = dash.total > 0 ? 1 - Math.min(1, dash.cooldown / dash.total) : 1;
   return (
-    <div className={`dash${ready ? " dash--ready" : ""}`} data-testid="dash" aria-label={ready ? t("dash.ready") : t("dash.cooldown", { seconds })}>
+    <div className={`dash${ready ? " dash--ready" : ""}`} data-testid="dash" aria-label={ready ? t("dash.ready") : t("dash.cooldown", { seconds: dash.cooldown.toFixed(1) })}>
       <svg viewBox="0 0 36 36" aria-hidden="true">
         <circle className="dash__track" cx="18" cy="18" r="15" />
         <circle className="dash__ring" cx="18" cy="18" r="15" pathLength={100} strokeDasharray={`${Math.round(share * 100)} 100`} />
         <path className="dash__glyph" d="M9 18 H21 M17 13 L22 18 L17 23 M12 13 L17 18 L12 23" />
       </svg>
-      <span className="dash__state">{ready ? keyLabel(code ?? "AltLeft", t) : `${seconds} s`}</span>
+      <span className="dash__state">{ready ? keyLabel(code ?? "AltLeft", t) : `${dash.cooldown.toFixed(1)} s`}</span>
     </div>
   );
 };

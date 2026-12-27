@@ -4,6 +4,7 @@ import type { SimContext, System, TakedownRun } from "../world/context";
 import { chestOf, clearShot, eyeOf } from "../world/hitscan";
 import { inCreationOrder } from "../world/ordering";
 import { isEngaged, noteViolence } from "../world/street";
+import { offHerFeet } from "../world/on-foot";
 import { playerHeld } from "../world/takedown";
 import { bagPastBody, freshDowned } from "../world/bodies";
 import { dealDamage } from "../world/deal-damage";
@@ -74,7 +75,7 @@ const reachOf = (ctx: SimContext, player: Entity, e: Target, perks: PerkRanks): 
  */
 export const takedownCandidate = (ctx: SimContext, player: Entity): { target: Target; distance: number } | null => {
   // Not with a body on her shoulder either: both hands are full (stage 3).
-  if (playerHeld(ctx) || ctx.session.carrying !== null || player.climb || player.mantle || player.fall !== undefined) return null;
+  if (playerHeld(ctx) || offHerFeet(ctx) || ctx.session.carrying !== null || player.climb || player.mantle || player.fall !== undefined) return null;
   let best: { target: Target; distance: number } | null = null;
   const perks = ctx.state.domain.progression.perks;
   for (const e of inCreationOrder(ctx.world.with("health"))) {

@@ -2,11 +2,10 @@ import { memo, useMemo } from "react";
 import "../citymap/citymap.css";
 import type { MapBox, MapFloorVm, MapLabelKind, MapLinkKind, MapLinkVm, CrimeMarkerVm, MapMarkerKind, MapMarkerVm, MapRectVm, MapRouteMetroVm, MapVm, SearchAreaVm } from "../store/ui-store";
 import { useUi } from "../use-ui";
-import { useLocale } from "../i18n/number";
 import { useT } from "../i18n/use-t";
 import { isMessageKey } from "../i18n/t";
 import { CityLabels, type CityIndex, CityShapes, indexCity, windowAround } from "./city-layer";
-import { MetroEntranceIcons, kmOf } from "../metro/metro-layer";
+import { MetroEntranceIcons } from "../metro/metro-layer";
 import { CrimeIcon } from "../citymap/crime-layer";
 import { RouteLine, RouteMetro, WaypointPin } from "./gps-layer";
 
@@ -176,10 +175,9 @@ const Waypoint = ({ at, view }: { at: { x: number; z: number }; view: MapView })
 /** Metres left on the GPS route, under the minimap (ADR-0106), and the station to ride to (stage 2). */
 const RouteLength = ({ metres, metro }: { metres: number; metro: MapRouteMetroVm | undefined }) => {
   const t = useT();
-  const locale = useLocale();
   return (
     <div className="minimap__route-length" data-testid="minimap-route-length" title={t("map.route")}>
-      {metres >= 1000 ? t("map.route.km", { n: kmOf(locale, metres) }) : t("map.route.m", { n: metres })}
+      {metres >= 1000 ? t("map.route.km", { n: (metres / 1000).toFixed(1) }) : t("map.route.m", { n: metres })}
       {metro && (
         <span className="minimap__route-metro" data-testid="minimap-route-metro-to" title={t("map.route.metro", { from: metro.from, to: metro.to })}>
           {t("map.route.metro.short", { to: metro.to })}

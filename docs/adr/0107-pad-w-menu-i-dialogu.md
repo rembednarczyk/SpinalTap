@@ -27,7 +27,7 @@ Różnica wobec wzorców: zamiast natywnej nawigacji kierunkowej przeglądarki (
 - Etapy 1 (#1100), 2 (#1102) i 3 (#1955) zrobione. Zostały znaki przycisków pada na ekranie.
 - Klawisze rysuje 18 linii `<kbd` w 14 plikach `packages/ui/src`. Podpowiedzi samouczka składa `app/src/controllers/hint-sync.ts` z klawiszy albo ze słów dla dotyku.
 - Pada czyta `engine/src/input/browser-input.ts`, przyciski gry są w `keymap.ts` (`padButtons`, `padDrive`). UI nie wie, którego urządzenia gracz używa.
-- Luki w sterowaniu: G-1954 (S4, mapa miasta), wybór quickhacka padem (`quickhack: 0` w `keymap.ts`), kierunkowskazy (reszta ADR-0134).
+- Luki w sterowaniu: G-1953 (S3, Breach bez pada i bez Escape), G-1954 (S4, mapa miasta), wybór quickhacka padem (`quickhack: 0` w `keymap.ts`), kierunkowskazy (reszta ADR-0134).
 
 ### 2. Etapy, które zostały
 
@@ -36,7 +36,7 @@ Różnica wobec wzorców: zamiast natywnej nawigacji kierunkowej przeglądarki (
 | E4a | Wykrycie urządzenia: `inputDevice` (`keyboard`, `pad`, `touch`) w stanie UI | S | nic | `browser-input.ts`, `app/src/pad-menu-feed.ts`, `ui-vm.ts` |
 | E4b | Komponent znaku przycisku i tabela „akcja → znak”, podmiana w HUD i podpowiedziach | M | E4a, zmiana klawiszy G-1982 (radio N, klakson B) | nowy `ui/src/hud/key-cap.tsx`, 14 plików z `<kbd`, `hint-sync.ts`, `i18n/{en,pl}` |
 | E4c | Ekran sterowania z kolumną pada, znaki PlayStation | S | E4b | `controls-help.tsx`, `settings-panel.tsx` |
-| E4d | Zrobione 27.12: Breach z krzyżaka, B zamyka (G-1953) | S | nic (E4a okazał się niepotrzebny) | `ui/src/breach`, `use-screen-nav.ts` |
+| E4d | Breach z krzyżaka, B zamyka (G-1953) | S | E4a | `ui/src/breach`, `use-screen-nav.ts` |
 | E4e | Mapa miasta z gałki: kursor, znacznik na A (G-1954) | S | E4a | `ui/src/citymap/city-map-panel.tsx`, `use-screen-nav.ts` |
 | E4f | Quickhacki i kierunkowskazy z pada | M | E4b, wybór przycisków przez użytkownika | `keymap.ts`, `keymap.test.ts`, tabela znaków |
 
@@ -65,8 +65,7 @@ Znaki domyślne to Xbox. `gamepad.id` z `054c` (Sony) daje znaki PlayStation. Ry
 - **E4a:** test na atrapie pada: naciśnięcie A daje `pad`, klawisz W daje `keyboard`, wychylenie 0,2 nic nie zmienia.
 - **E4b:** tabela typu `satisfies Record<akcja, znak>`, więc brak wpisu nie przechodzi typecheck. Test przechodzi po każdej podpowiedzi samouczka i każdym `<kbd` HUD-u: przy `pad` żaden nie pokazuje klawisza. Dziś pada w 18 miejscach.
 - **E4c:** każda akcja z ekranu sterowania ma znak w obu kolumnach, a pad Sony pokazuje krzyżyk zamiast A.
-- **E4d:** Breach od początku do końca samymi zdarzeniami pada: `packages/ui/test/pad-breach.test.tsx`, w sesji `packages/app/test/breach-keys-session.test.tsx`.
-- **E4e:** znacznik na mapie od początku do końca samymi zdarzeniami pada (test komponentu). Dziś się nie da.
+- **E4d, E4e:** Breach i znacznik na mapie od początku do końca samymi zdarzeniami pada (testy komponentów). Dziś się nie da.
 - **E4f:** wybór drugiego quickhacka i kierunkowskaz w lewo samym padem; `keymap.test.ts` pilnuje, że żaden przycisk nie ma dwóch akcji w tym samym trybie.
 - Bez ziaren: symulacja nie bierze udziału, poza E4f, gdzie wystarcza jedno.
 
@@ -89,8 +88,6 @@ Bez zmian w całym etapie. `inputDevice` żyje w sesji.
 - **Panele (20.12).** `useScreenNav` obejmuje panele `data-pad-nav`; pierwsza strzałka idzie na `data-pad-first`, a element `data-own-keys` zachowuje własne klawisze. Siatka ekwipunku oddaje ruch panelowi na krawędzi (`gridStep`, 6 kolumn), fokus na komórce ją wybiera, B zamyka arkusz przed ekranem (`useBackKey`).
 - **Ilość w sklepie.** `shop/quantity.tsx`: pole tylko, gdy mogą pójść co najmniej 2 sztuki. Kupno n sztuk to n komend `buy-item`, każdą sprawdza symulacja.
 - **Kiosk metra.** Pierwsze A przenosi fokus na bilet, drugie kupuje; jedno naciśnięcie nie kupuje biletu (ADR-0071).
-- **Breach Protocol (27.12, E4d, G-1953).** Panel ma `data-pad-nav`, a `data-pad-first` niesie dozwolona komórka najbliższa ostatniemu wyborowi: tam fokus staje po otwarciu i po każdym wyborze, a po końcu gry na „Zakończ”. B i Escape robią to samo co „Odłącz”, po końcu to samo co „Zakończ”. Rozmowa, która zacznie się nad panelem, dostaje klawisze do swojego końca.
-- **Jedno naciśnięcie działa raz (27.12).** Pauza (`app/src/hotkeys.ts`) pomija Escape, który zabrał panel (`defaultPrevented`), i Escape przytrzymany; `useBackKey` nie zamyka panelu klawiszem trzymanym od wcześniej, a Breach nie wybiera komórek przytrzymanym Enterem ani spacją.
 - **Testy:** `packages/ui/test/pad-panels.test.tsx`, `shop-quantity.test.ts`, mutacje `docs/mutacje/adr0107-e3.json` (16 z 16 pada).
 
 ## Skutki
