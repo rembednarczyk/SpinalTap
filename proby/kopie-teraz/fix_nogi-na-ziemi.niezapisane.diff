@@ -1,0 +1,255 @@
+diff --git a/packages/engine/src/renderer/character-animation.ts b/packages/engine/src/renderer/character-animation.ts
+index f5217d9e8..42a6b3db6 100644
+--- a/packages/engine/src/renderer/character-animation.ts
++++ b/packages/engine/src/renderer/character-animation.ts
+@@ -202,11 +202,25 @@ interface Gait {
+ /** How fast the arms go over into a jog's and out of them (per second): the speed is there within a frame. */
+ const JOG_EASE = 3;
+ 
++/** How fast the body leans into a sprint and out of it (of `RUN_FULL - RUN_FROM` per second): it takes the hips 14 cm and the head 24 cm ahead. Upright within 0.1 s, she went on at half a run's speed and her hair flew over her face (G-2070). */
++const SPRINT_IN = 2.4;
++const SPRINT_OUT = 1.3;
++/** Below this speed (m/s) it is a stand, which the figure comes to in steps (`clips/cut-blow.ts`). */
++const STANDS = 0.9;
++const sprints = new WeakMap<CharacterRig, number>();
++const easeSprint = (rig: CharacterRig, speed: number, dt: number): number => {
++  const to = Math.min(1, Math.max(0, (speed - RUN_FROM) / (RUN_FULL - RUN_FROM)));
++  const from = speed < STANDS ? to : (sprints.get(rig) ?? to);
++  const shown = Math.max(from - SPRINT_OUT * dt, Math.min(from + SPRINT_IN * dt, to));
++  sprints.set(rig, shown);
++  return shown;
++};
++
+ /** Advances the stride phase and works out the gait at `speed`. */
+ const gaitOf = (rig: CharacterRig, speed: number, dt: number, crouch: number): Gait => {
+   const c = smooth(Math.min(1, Math.max(0, Math.max(crouch, rig.landing * LANDING_DIP))));
+   // 0 walking .. 1 sprinting: longer stride, forward lean, pumping arms, a flight phase.
+-  const run = smooth(Math.min(1, Math.max(0, (speed - RUN_FROM) / (RUN_FULL - RUN_FROM)))) * (1 - c);
++  const run = smooth(easeSprint(rig, speed, dt)) * (1 - c);
+   const jog = smooth(easeJog(rig, jogOf(speed) * (1 - c), dt * JOG_EASE));
+   const lean = CROUCH_LEAN * c + RUN_LEAN * run;
+   const thigh = CROUCH_THIGH * c;
+diff --git a/packages/engine/src/renderer/clips/body-pose.ts b/packages/engine/src/renderer/clips/body-pose.ts
+index a1dbacc1c..5adb734a5 100644
+--- a/packages/engine/src/renderer/clips/body-pose.ts
++++ b/packages/engine/src/renderer/clips/body-pose.ts
+@@ -20,7 +20,7 @@ import { turnFrame } from "./turn-clips";
+ import { BODY_CLIPS } from "./body-clips.generated";
+ import { type BodyFrame, sampleBody } from "./body-sample";
+ import { RIG_LEG, poseLeg, turnTowards } from "./leg-pose";
+-import { easeCuts } from "./cut-blow";
++import { easeCuts, stopsNow } from "./cut-blow";
+ import { HURT_MOVE_LEAN, bendOf, easeStraighten, layHurtMove, straightOf } from "./hurt-move";
+ import { figureSeed, keepLegs, layPose, rotationOf, turnAboutHips } from "./pose-lay";
+ import { stepRecoil } from "./recoil";
+@@ -371,6 +371,8 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number,
+   easeStraighten(rig, dt);
+   const feet = upright(rig, whole);
+   Vector3.UpReadOnly.rotateByQuaternionToRef(rotationOf(rig.body), stood);
++  // Coming to a stand in steps, the feet go to where they stay: with the stance still easing in, they slid on 5 to 10 cm (G-2070).
++  if (alive && stopsNow(rig, speed, feet, crouchShown(rig) > 0)) [s.idle, s.fightStill] = [target, still];
+   const shift = alive
+     ? poseIdle(rig, s, target, dt, leftBy(whole)) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch, leftBy(whole)) + poseFists(rig, s.fightStill, crouchShown(rig), dt) + poseTaunt(rig, s.fightStill, crouchShown(rig), dt) + poseMelee(rig, s.fightStill, crouchShown(rig)) + poseAir(rig, whole.air) + poseRoll(rig, whole.roll) + poseCover(rig, whole.cover) + poseLadderOut(rig, whole.out) + poseDodge(rig) + poseMove(rig, s.fightStill, crouchShown(rig)) + poseNpcBlow(rig, s.fightStill, crouchShown(rig)) + poseHit(rig, s, dt, feet) + poseReload(rig, dt, feet) + poseRecoil(rig, dt, feet)
+     : 0;
+diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
+index 21d3bf929..9ca894199 100644
+--- a/packages/engine/src/renderer/clips/cut-blow.ts
++++ b/packages/engine/src/renderer/clips/cut-blow.ts
+@@ -24,12 +24,18 @@ const FASTEST = 8.4;
+ const STANDS = 0.9;
+ /** A stop's torso goes over as long as its feet take (s). */
+ const STOP_FADE = 0.3;
+-/** When a blow's pose has all of the figure at the latest (`readyIn`): seconds before it lands, and the share of a short windup. */
++/** When a blow's pose has all of the figure at the latest (`readyIn`): seconds before it lands, and the share of a short windup (s). */
+ const BLOW = 0.2;
+-const READY = 0.75;
++const SHORT = 0.15;
++const READY = 0.95;
++/** It comes in slower at first: her baton thrown on the run took the head 23 cm aside in a frame. */
++const LATE = 1.25;
+ /** The blow itself goes at its own speed this long after it lands (s). */
+ const FOLLOW = 0.06;
+ 
++/** The least of its way a foot goes on by in a frame while its knee holds it back. */
++const WAITS = 0.2;
++
+ const smooth = (t: number): number => t * t * (3 - 2 * t);
+ 
+ const nodesOf = (rig: CharacterRig): CharacterRig["body"][] => [rig.body, rig.head, rig.legL, rig.legR, rig.kneeL, rig.kneeR, rig.armL, rig.armR, rig.elbowL, rig.elbowR, rig.wristL, rig.wristR, rig.gunHold];
+@@ -167,12 +173,12 @@ export const easeOver = (rig: CharacterRig, seconds: number): void => {
+ };
+ 
+ /** Lays `w` of the cut's pose over the figure's own (`own`), stands it as far off the ground as the two are and has it step. */
+-const layCut = (rig: CharacterRig, own: Pose, pose: Pose, w: number, cut: Cut, dt: number): void => {
++const layCut = (rig: CharacterRig, own: Pose, pose: Pose, w: number, cut: Cut, stride: number): void => {
+   layOver(rig, own, 1);
+   if (cut.steps) cut.steps.stand(rig);
+   layOver(rig, pose, w);
+   rig.body.position.y += footUnder(rig) - own.under * (1 - w) - pose.under * w;
+-  if (cut.steps) layStep(rig, cut.steps, cut.t, FASTEST * dt);
++  if (cut.steps) layStep(rig, cut.steps, cut.t, stride);
+   standOnToes(rig);
+ };
+ 
+@@ -186,21 +192,35 @@ const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
+   const pose = cut.off ? putOn(own, cut.off) : cut.pose;
+   cut.t += dt;
+   const gone = Math.min(1, cut.t / cut.fade);
+-  const most = Math.max(0, 1 - cut.t / cut.until);
++  const most = Math.max(0, 1 - (cut.t / cut.until) ** LATE);
+   const wish = Math.min(cut.w, 1 - smooth(gone), most);
+-  const tooFar = (w: number): boolean => {
+-    layCut(rig, own, pose, w, cut, dt);
+-    return jointsOf(rig).some((p, i) => Vector3.Distance(p, cut.shown[i]!) > FASTEST * dt);
++  const far = FASTEST * dt;
++  const tooFar = (w: number, stride = far): boolean => {
++    layCut(rig, own, pose, w, cut, stride);
++    return jointsOf(rig).some((p, i) => Vector3.Distance(p, cut.shown[i]!) > far);
+   };
+-  if (tooFar(wish)) {
+-    let [fast, slow] = [wish, Math.min(cut.w, most)];
++  /** The largest of what goes between `from` and `to` that is not too far, `from` at the least; `to` is. */
++  const upTo = (from: number, to: number, isFar: (at: number) => boolean): number => {
++    let [near, off] = [from, to];
+     for (let i = 0; i < 6; i++) {
+-      const w = (fast + slow) / 2;
+-      if (tooFar(w)) fast = w;
+-      else slow = w;
++      const at = (near + off) / 2;
++      if (isFar(at)) off = at;
++      else near = at;
++    }
++    return near;
++  };
++  if (tooFar(wish)) {
++    // A knee goes further than its foot where the leg is nearly straight: the foot is what waits for it, a little.
++    if (cut.steps) {
++      const stride = upTo(far * WAITS, far, (at) => tooFar(wish, at));
++      const was = cut.w;
++      cut.w = wish;
++      if (tooFar(wish, stride)) cut.w = upTo(Math.min(was, most), wish, (w) => tooFar(w, stride));
++      layCut(rig, own, pose, cut.w, cut, stride);
++    } else {
++      cut.w = upTo(Math.min(cut.w, most), wish, tooFar);
++      layCut(rig, own, pose, cut.w, cut, far);
+     }
+-    cut.w = slow;
+-    layCut(rig, own, pose, slow, cut, dt);
+   } else cut.w = wish;
+   cut.shown = jointsOf(rig);
+   cut.steps?.shown(rig);
+@@ -209,6 +229,12 @@ const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
+ /** The figure goes over from the pose it was last shown in to what it does next, as from a cut blow: a man stopped dead from a run. */
+ export const easeFromHere = (rig: CharacterRig): void => easeOver(rig, FADE);
+ 
++/** The simulation has just stopped the figure on its feet: it comes to its stand in steps, from the pose it was last shown in. Ask before `easeCuts`. */
++export const stopsNow = (rig: CharacterRig, speed: number, feet: number, low: boolean): boolean => {
++  const s = stateOf(rig);
++  return s.seen && speed < STANDS && s.speed - speed > GAIT && feet > 0.99 && !low && !rig.swing && rig.stagger <= 0;
++};
++
+ /** A change of speed (m/s) in a frame that is a stop, a start or another gait, not a slide coming to its end. */
+ const GAIT = 1;
+ /** What the simulation switched since the last frame that the pose may have to go over for: at once, or a little every frame (one cut goes on through that). */
+@@ -220,8 +246,8 @@ const switched = (rig: CharacterRig, s: CutState, speed: number, low: boolean):
+   const goes = Math.abs(speed - s.speed) > 1e-3 || (rig.stagger > 0 && (low || !!rig.cover)) || (sw !== null && sw.elapsed > sw.windup + FOLLOW);
+   return goes ? "on" : null;
+ };
+-/** Seconds until a blow's pose has all of the figure at the latest, however fast it goes: the last `BLOW` of the windup, or of a short one the last quarter, are the blow's own. */
+-const readyIn = ({ windup }: Swing): number => Math.min(READY * windup, Math.max(FADE, windup - BLOW));
++/** Seconds until a blow's pose has all of the figure at the latest, however fast it goes: the last `BLOW` of the windup, or of a short one the last twentieth, are the blow's own. */
++const readyIn = ({ windup }: Swing): number => Math.max(windup - BLOW, READY * Math.min(windup, SHORT));
+ 
+ /**
+  * After all of the frame's poses: keeps the figure's pose as shown, and once a stagger cut a swing, the
+@@ -243,9 +269,10 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
+   const edge = turn !== null;
+   const fade = swung || begun || edge ? FADE : s.asked;
+   s.asked = null;
++  const stopped = stopsNow(rig, speed, feet, low);
+   if (s.seen && fade !== null && (turn !== "on" || !s.cut)) {
+     // A short windup leaves no time to go over in: it does only from a jump, as of a figure whose guard comes up with the blow.
+-    const only = edge || (begun && sw.windup <= BLOW + FADE + 1e-6);
++    const only = (edge && !stopped) || (begun && sw.windup <= BLOW + FADE + 1e-6);
+     const [own, now] = [poseOf(rig), only ? jointsOf(rig) : []];
+     layOver(rig, poseFrom(s.last), 1);
+     const shown = jointsOf(rig);
+@@ -260,7 +287,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
+   }
+   if (s.cut) {
+     stepCut(rig, s.cut, dt);
+-    if (s.cut.w <= 0 && (s.cut.steps?.left(s.cut.t) ?? 0) <= 0) s.cut = null;
++    if (s.cut.w <= 0 && (s.cut.steps?.there(s.cut.t) ?? true)) s.cut = null;
+   }
+   keep(rig, s.nodes, s.last);
+   s.seen = rig.dying === null;
+diff --git a/packages/engine/src/renderer/clips/stop-steps.ts b/packages/engine/src/renderer/clips/stop-steps.ts
+index eddf808b3..5ada2ee7d 100644
+--- a/packages/engine/src/renderer/clips/stop-steps.ts
++++ b/packages/engine/src/renderer/clips/stop-steps.ts
+@@ -13,6 +13,9 @@ import { rotationOf } from "./pose-lay";
+ /** How fast a foot goes to where it stands, on average (m/s), and the least it takes (s). */
+ const STEP_SPEED = 2.6;
+ const STEP_LEAST = 0.1;
++/** The foot in the air is on its way down already: it goes on as fast as it was and is down within some 4 frames, or the figure hung in its stride. */
++const LAND_SPEED = 6;
++const LAND_LEAST = 0.066;
+ /** How high a foot is lifted over a step, of its length, and at most (m). */
+ const LIFT = 0.25;
+ const LIFT_MOST = 0.08;
+@@ -28,6 +31,8 @@ const smooth = (k: number): number => {
+   return t * t * (3 - 2 * t);
+ };
+ 
++const landing = (k: number): number => 1 - (1 - Math.min(1, Math.max(0, k))) ** 2;
++
+ export interface Steps {
+   /** Reads where the feet of the pose laid stand (the figure's own): the steps go there. */
+   readonly stand: (rig: CharacterRig) => void;
+@@ -37,6 +42,8 @@ export interface Steps {
+   readonly shown: (rig: CharacterRig) => void;
+   /** How much of the way there is left, 1..0. */
+   readonly left: (t: number) => number;
++  /** Both feet stand where the figure's own do. */
++  readonly there: (t: number) => boolean;
+ }
+ 
+ /** The steps from the pose the figure has now. */
+@@ -48,15 +55,18 @@ export const stepsFrom = (rig: CharacterRig): Steps => {
+   // The higher foot is the one in the air.
+   const first = from[0].y > from[1].y ? 0 : 1;
+   let took: readonly [number, number] | null = null;
+-  const seconds = (side: 0 | 1): number => Math.max(STEP_LEAST, Math.hypot(to[side].x - from[side].x, to[side].z - from[side].z) / STEP_SPEED);
+-  const times = (): readonly [number, number] => (took ??= [seconds(first), seconds(first === 0 ? 1 : 0)]);
++  const seconds = (side: 0 | 1, least: number, fast: number): number => Math.max(least, Math.hypot(to[side].x - from[side].x, to[side].z - from[side].z) / fast);
++  const times = (): readonly [number, number] => (took ??= [seconds(first, LAND_LEAST, LAND_SPEED), seconds(first === 0 ? 1 : 0, STEP_LEAST, STEP_SPEED)]);
+   /** The root goes on a little under a foot that stays: where it was, in the root's frame now. */
+   const stays = (r: CharacterRig, side: 0 | 1): Vector3 => {
+     const gone = r.root.position.subtract(root);
+     gone.y = 0;
+     return from[side].subtract(gone.applyRotationQuaternion(Quaternion.Inverse(rotationOf(r.root))).scale(1 / (Math.abs(r.root.scaling.y) || 1)));
+   };
++  const left = (t: number): number => 1 - smooth(t / (times()[0] + times()[1]));
+   return {
++    left,
++    there: (t) => left(t) <= 0 && Vector3.Distance(last[0], to[0]) + Vector3.Distance(last[1], to[1]) < 1e-3,
+     stand: (r) => {
+       to[0].copyFrom(ankleOf(r, 0));
+       to[1].copyFrom(ankleOf(r, 1));
+@@ -64,7 +74,7 @@ export const stepsFrom = (rig: CharacterRig): Steps => {
+     at: (r, t, most) => {
+       const [one, two] = times();
+       return ([0, 1] as const).map((side) => {
+-        const k = side === first ? smooth(t / one) : smooth((t - one) / two);
++        const k = side === first ? landing(t / one) : smooth((t - one) / two);
+         const was = stays(r, side);
+         const long = Math.hypot(to[side].x - was.x, to[side].z - was.z);
+         const p = Vector3.Lerp(was, to[side], k);
+@@ -80,7 +90,6 @@ export const stepsFrom = (rig: CharacterRig): Steps => {
+       last[0].copyFrom(ankleOf(r, 0));
+       last[1].copyFrom(ankleOf(r, 1));
+     },
+-    left: (t) => 1 - smooth(t / (times()[0] + times()[1])),
+   };
+ };
+ 

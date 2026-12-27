@@ -6,7 +6,7 @@ Jedno zerwane pobranie nie zostawia już postaci tła ani broni bez modelu do ko
 Każdy plik modelu ma jeden zegar ponowień (`model-retry.ts`, `ModelRetries` w `ModelLibrary`): 5, 10, 20, 40, potem co 60 s. Korzystają z niego postacie, dawcy ubrań i broń. Gdy plik przyjdzie z innego powodu (ekran ładowania), czekający ruszają od razu.
 
 ## G-1940: postacie tła
-- `donorsOf` zapamiętywało odrzuconą obietnicę. Teraz ją zapomina, a gotowy egzemplarz z nieudanej próby wraca do puli i służy następnej.
+- `donorsOf` zapamiętywało odrzuconą obietnicę. Teraz ją zapomina, a gotowy egzemplarz z nieudanej próby wraca do puli i służy następnej. Gdy własny plik postaci jest jeszcze w drodze, ponowienie czeka, aż przyjdzie albo padnie, więc nie powstaje drugi egzemplarz.
 - **Ten sam wygląd, to samo ubranie (G-560).** Gdy brakuje choć jednego dawcy, postać z pożyczanym ubraniem stoi jako figura zastępcza do ponowienia; dotąd ubierała się po cichu z krótszej listy, czyli inaczej.
 - **Skutek, gdy dawca nie wróci nigdy:** postacie z pożyczką zostają figurami do końca sesji. Postacie bez pożyczki ubierają się normalnie.
 
@@ -25,9 +25,10 @@ Każdy plik modelu ma jeden zegar ponowień (`model-retry.ts`, `ModelRetries` w 
 
 ## Dowód
 - `pnpm dowod`: `model-retry.test.ts` i `weapon-retry.test.ts` padają bez zmiany, przechodzą z nią (awaria raz, trzy razy i na stałe, plik własny i dawcy, zniknięcie postaci i zmiana manifestu w trakcie, liczba egzemplarzy w scenie i żądań).
-- Mutacje na GitHubie: 31 z 31 padają (`docs/mutacje/wczytywanie-postaci.json`), oba progi zegara w dół i w górę.
+- Mutacje na GitHubie: 35 z 35 padają (`docs/mutacje/wczytywanie-postaci.json`), oba progi zegara w dół i w górę.
+- Prawdziwe pliki (sonda w NullEngine, 5 postaci nazwanych z `ganger.vrm`, `mori.vrm` pada raz albo dwa razy, `ganger.vrm` idzie 3, 8 albo 20 s): zawsze 5 egzemplarzy i 70 siatek z geometrią, tyle co bez awarii.
 - Bez awarii: istniejące testy wczytywania (kolejność i liczba pobrań, wygląd) przechodzą bez zmian.
-- `pnpm gates`: 0 z 7 padło. Wszystkie `model-*` i `character-*` w `packages/engine` razem z testem broni: 220 z 220.
+- `pnpm gates`: 0 z 7 padło. Wszystkie `model-*` i `character-*` w `packages/engine` razem z testem broni: 227 z 227.
 - Niesprawdzone: prawdziwe zerwanie sieci w przeglądarce, podgląd postaci w menu.
 
 ## Inne pamięci pobrań (przegląd kodu, bez zmian w tym PR)
