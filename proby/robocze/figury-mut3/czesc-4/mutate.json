@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8187946e425cb7aaf1218753e88d139288a23ae6",
+ "baseline": {
+  "files": 2,
+  "tests": 36,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2131: zapas body y ×0.5",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes measures a mesh as its bones carry it, once for all that share its vertices: AssertionError: expected [ [ 2.2, 2.8 ], [ 2.2, 2.8 ] ] to deeply equal [ [ 2, 3 ], [ 2, 3 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ],
+   "key": "017f0a16a8339c52"
+  },
+  {
+   "name": "G-2131: zapas head y ×3",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes gives a mesh the body's room, and the head's when the head alone carries it (G-2131): AssertionError: expected [ [ -0.25, -0.6, -0.35 ], …(1) ] to deeply equal [ [ -0.25, -0.2, -0.35 ], …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ],
+   "key": "fd736f4aa25f3dab"
+  },
+  {
+   "name": "G-2131: zapas parts z ×0.5",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes gives a mesh the body's room, and the head's when the head alone carries it (G-2131): AssertionError: expected [ [ -1.75, -1.6, -0.92 ], …(1) ] to deeply equal [ [ -1.75, -1.6, -1.85 ], …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ],
+   "key": "df00069743c3b110"
+  },
+  {
+   "name": "G-2131: wszystko jak na głowie",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-poses.test.ts > seki keeps within its meshes' boxes struck, thrown and lying (G-2131): AssertionError: expected [ 'knocked down', [ …(2) ] ] to deeply equal [ 'knocked down', [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "40512f1b551be0e9"
+  },
+  {
+   "name": "G-2131: model-apron.ts bez zapasu",
+   "file": "packages/engine/src/renderer/model-apron.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-poses.test.ts > fumiko in an apron, from other files or cut to the figure, keeps within the boxes (G-2131): AssertionError: expected [ 'sprinting', [ 'e1-v-apron 0.03' ] ] to deeply equal [ 'sprinting', [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "4803c08a4de889b6"
+  }
+ ],
+ "stopped": null
+}

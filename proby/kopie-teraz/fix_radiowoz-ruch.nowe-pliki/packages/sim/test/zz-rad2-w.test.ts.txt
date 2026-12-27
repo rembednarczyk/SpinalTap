@@ -1,0 +1,2 @@
+import { it } from "vitest"; import { driveWay, vehicleOn } from "./police-way-scene";
+it("w",()=>{ for (const at of [46,50,54,60]) for (const lat of [2.4,3,3.6]) { const r=driveWay(190,(s)=>void vehicleOn(s,190,{at,lat,yaw:0}),80,20); console.log("W",at,lat,r.hits,r.passed.toFixed(1),r.stop.toFixed(1)); } },200000);
