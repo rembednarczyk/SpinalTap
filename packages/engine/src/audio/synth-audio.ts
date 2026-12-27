@@ -1,4 +1,5 @@
 import { type AudioBus, type AudioCue, type AudioListenerPose, type AudioPort, type AudioScenePort, type LightningStrike, type MusicMood, type Weather, mulberry32, rainShare } from "@seki/core";
+import { FileRetries } from "../file-retry";
 import { AmbientScape } from "./ambience";
 import { type AudioProbe, audioProbe } from "./audio-probe";
 import { applyBus } from "./audio-graph";
@@ -95,7 +96,9 @@ export class SynthAudio implements AudioPort, AudioScenePort {
     this.host = new AudioContextHost(opts.createContext);
     this.timer = new TickTimer(opts.setInterval, opts.clearInterval);
     this.samples = opts.samples ?? {};
-    this.sampleBank = new SampleBank(opts.fetchBytes);
+    // One set of clocks for the recordings and the voices, moved by the soundscape's (G-2130).
+    const files = new FileRetries();
+    this.sampleBank = new SampleBank(opts.fetchBytes, files);
     this.voices = new SynthVoices(opts.maxVoices ?? 40, this.sampleBank, this.samples, this.rnd);
     this.ambient = new AmbientScape(this.voices, this.sampleBank, this.samples, this.rnd);
     this.music = new LayeredMusic(this.voices, this.mix);
@@ -104,9 +107,9 @@ export class SynthAudio implements AudioPort, AudioScenePort {
     this.w3 = new W3Scape(this.voices, mulberry32(0x0003_7e55));
     // The rooms' things (§17) their own stream too: a leak's drops do not shift the street's.
     this.rooms = new RoomScape(this.voices, mulberry32(0x0005_0d00));
-    this.clock = new SoundscapeClock({ voices: this.voices, ambient: this.ambient, music: this.music, radio: this.radio, w3: this.w3, rooms: this.rooms });
+    this.clock = new SoundscapeClock({ voices: this.voices, ambient: this.ambient, music: this.music, radio: this.radio, w3: this.w3, rooms: this.rooms, files });
     // Voice files are many and large: their own bank, filled line by line, not with the samples.
-    this.lines = new DialogueLines(new SampleBank(opts.fetchBytes), opts.voiceUrl, this.mix);
+    this.lines = new DialogueLines(new SampleBank(opts.fetchBytes, files), opts.voiceUrl, this.mix);
     this.speech = this.lines;
     this.engine = new EngineLoop(this.sampleBank, this.samples.engine, () => this.host.graph, this.samples.carLoops);
     this.hover = new HoverHum(this.sampleBank, this.samples.hoverHum, () => this.host.graph);

@@ -1,0 +1,506 @@
+{
+  "opis": "Ponowienia spisu modeli, dźwięków, zbliżeń aut, plików miasta, tekstur detalu, ubrań i broni w menu po zerwanym połączeniu (G-2129, G-2130).",
+  "testy": [
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/audio-retry.test.ts",
+    "packages/engine/test/vehicle-closeup-retry.test.ts",
+    "packages/engine/test/detail-textures-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/late-manifest.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "błąd serwera od 500 w dół",
+      "plik": "packages/engine/src/file-retry.ts",
+      "tekst": "status >= 500",
+      "zamiana": "status >= 250",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "błąd serwera od 500 w górę",
+      "plik": "packages/engine/src/file-retry.ts",
+      "tekst": "status >= 500",
+      "zamiana": "status >= 1500",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "błąd serwera od 499",
+      "plik": "packages/engine/src/file-retry.ts",
+      "tekst": "status >= 500",
+      "zamiana": "status >= 499",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "błąd serwera od 501",
+      "plik": "packages/engine/src/file-retry.ts",
+      "tekst": "status >= 500",
+      "zamiana": "status > 500",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "408 to brak pliku",
+      "plik": "packages/engine/src/file-retry.ts",
+      "tekst": " || status === 408",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "429 to brak pliku",
+      "plik": "packages/engine/src/file-retry.ts",
+      "tekst": " || status === 429",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "awaria serwera to brak pliku",
+      "plik": "packages/engine/src/file-retry.ts",
+      "tekst": "throw comesBack(res.status) ? new Error(why) : new FileGone(why);",
+      "zamiana": "throw new FileGone(why);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "brak pliku to awaria",
+      "plik": "packages/engine/src/file-retry.ts",
+      "tekst": "throw comesBack(res.status) ? new Error(why) : new FileGone(why);",
+      "zamiana": "throw new Error(why);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "plik nie do odczytania to awaria",
+      "plik": "packages/engine/src/file-retry.ts",
+      "tekst": "throw new FileGone(err instanceof Error ? err.message : String(err));",
+      "zamiana": "throw err;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ponowienie po zamknięciu sceny",
+      "plik": "packages/engine/src/file-retry.ts",
+      "tekst": "      if (!live()) return null;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ponowienie po braku pliku",
+      "plik": "packages/engine/src/file-retry.ts",
+      "tekst": "        if (err instanceof FileGone) return null;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "jedno ponowienie i koniec",
+      "plik": "packages/engine/src/file-retry.ts",
+      "tekst": "        this.failed(url);\n      }",
+      "zamiana": "        return null;\n      }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dwa zegary na silnik",
+      "plik": "packages/engine/src/file-retry.ts",
+      "tekst": "if (!retries) perEngine.set(engine, (retries = new FileRetries()));",
+      "zamiana": "retries = new FileRetries();",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "spis: błąd serwera to brak spisu",
+      "plik": "packages/app/src/model-manifest.ts",
+      "tekst": "    if (comesBack(res.status)) throw new Error(`${url}: ${res.status}`);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "spis: ucięta odpowiedź to brak spisu",
+      "plik": "packages/app/src/model-manifest.ts",
+      "tekst": "    if (err instanceof SyntaxError) return {};\n    throw err;",
+      "zamiana": "    return {};",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "spis: zepsuty JSON to awaria",
+      "plik": "packages/app/src/model-manifest.ts",
+      "tekst": "    if (err instanceof SyntaxError) return {};\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "spis bez ponowienia",
+      "plik": "packages/app/src/boot-cast.ts",
+      "tekst": "    void again();\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "spis: pytanie od razu po awarii",
+      "plik": "packages/app/src/boot-cast.ts",
+      "tekst": "    retries.failed(models);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "spis nie trafia do gry",
+      "plik": "packages/app/src/boot-cast.ts",
+      "tekst": "    renderer.loading.setCharacterModels(late);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "spis nie trafia do menu",
+      "plik": "packages/app/src/boot-cast.ts",
+      "tekst": "    preview.setModels(late, weaponModels);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pusty spóźniony spis przebiera scenę",
+      "plik": "packages/app/src/boot-cast.ts",
+      "tekst": "if (!late || Object.keys(late).length === 0) return;",
+      "zamiana": "if (!late) return;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dźwięk: awaria na stałe",
+      "plik": "packages/engine/src/audio/samples.ts",
+      "tekst": "lost: gone ? null : ctx",
+      "zamiana": "lost: null",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dźwięk: brak pliku pytany znowu",
+      "plik": "packages/engine/src/audio/samples.ts",
+      "tekst": "lost: gone ? null : ctx",
+      "zamiana": "lost: ctx",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dźwięk: zły kodek pytany znowu",
+      "plik": "packages/engine/src/audio/samples.ts",
+      "tekst": "this.entries.set(url, { state: \"failed\", lost: null });",
+      "zamiana": "this.entries.set(url, { state: \"failed\", lost: ctx });",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dźwięk: pytanie bez zegara",
+      "plik": "packages/engine/src/audio/samples.ts",
+      "tekst": " || this.retries.waits(url))) continue;",
+      "zamiana": ")) continue;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dźwięk: bez prośby nie wraca",
+      "plik": "packages/engine/src/audio/samples.ts",
+      "tekst": "    if (e?.state === \"failed\" && e.lost) this.load(e.lost, [url]);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dźwięk: zegar stoi",
+      "plik": "packages/engine/src/audio/soundscape-clock.ts",
+      "tekst": "    this.parts.files.update(Math.max(0, now - this.lastTick));\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dźwięk: zegar liczy od zera",
+      "plik": "packages/engine/src/audio/soundscape-clock.ts",
+      "tekst": "files.update(Math.max(0, now - this.lastTick))",
+      "zamiana": "files.update(now)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kwestie na zegarze, który stoi",
+      "plik": "packages/engine/src/audio/synth-audio.ts",
+      "tekst": "new DialogueLines(new SampleBank(opts.fetchBytes, files)",
+      "zamiana": "new DialogueLines(new SampleBank(opts.fetchBytes)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "auto: awaria na stałe",
+      "plik": "packages/engine/src/renderer/vehicle-closeup-files.ts",
+      "tekst": "        if (lost) this.files.delete(name);\n        else ",
+      "zamiana": "        ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "auto: brak pliku pytany znowu",
+      "plik": "packages/engine/src/renderer/vehicle-closeup-files.ts",
+      "tekst": "const lost = !came && !(err instanceof FileGone);",
+      "zamiana": "const lost = !came;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "auto: zepsuty plik pytany znowu",
+      "plik": "packages/engine/src/renderer/vehicle-closeup-files.ts",
+      "tekst": "const lost = !came && !(err instanceof FileGone);",
+      "zamiana": "const lost = !(err instanceof FileGone);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "auto: pytanie bez zegara",
+      "plik": "packages/engine/src/renderer/vehicle-closeup-files.ts",
+      "tekst": "    if (this.retries.waits(url)) return null;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "auto: porzucone wczytanie wstrzymuje nowsze",
+      "plik": "packages/engine/src/renderer/vehicle-closeup-files.ts",
+      "tekst": "if (lost && (now === loading || now === undefined))",
+      "zamiana": "if (lost)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "auto: porzucona awaria bez zegara",
+      "plik": "packages/engine/src/renderer/vehicle-closeup-files.ts",
+      "tekst": "if (lost && (now === loading || now === undefined))",
+      "zamiana": "if (lost && now === loading)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "auto: zegar własny, nie silnika",
+      "plik": "packages/engine/src/renderer/vehicle-views.ts",
+      "tekst": ", fetch, fileRetriesOf(engine))",
+      "zamiana": ", fetch)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tekstura bez ponowienia",
+      "plik": "packages/engine/src/npr/detail-textures.ts",
+      "tekst": "        void retries.again(url, () => this.fetch(k, url), () => !this.scene.isDisposed);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tekstura: nieudana zostaje",
+      "plik": "packages/engine/src/npr/detail-textures.ts",
+      "tekst": "      failed?.dispose();\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tekstura po zamknięciu sceny",
+      "plik": "packages/engine/src/npr/detail-textures.ts",
+      "tekst": "() => !this.scene.isDisposed",
+      "zamiana": "() => true",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miasto: rekwizyty bez ponowienia",
+      "plik": "packages/engine/src/renderer/city-kit-loader.ts",
+      "tekst": "          this.retries.failed(url);\n          void this.again(url);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miasto: rekwizyty pytane od razu",
+      "plik": "packages/engine/src/renderer/city-kit-loader.ts",
+      "tekst": "          this.retries.failed(url);\n          void this.again(url);\n",
+      "zamiana": "          void this.again(url);\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miasto: zestaw bez ponowienia",
+      "plik": "packages/engine/src/renderer/city-kit-loader.ts",
+      "tekst": "          void this.again(url).then((came) => came && this.propsUrls.forEach((u) => void this.again(u)));\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miasto: spóźniony zestaw bez rekwizytów",
+      "plik": "packages/engine/src/renderer/city-kit-loader.ts",
+      "tekst": ".then((came) => came && this.propsUrls.forEach((u) => void this.again(u)))",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miasto: przebudowa na ulicy",
+      "plik": "packages/engine/src/renderer/city-kit-loader.ts",
+      "tekst": "    this.late.set(url, bytes);\n",
+      "zamiana": "    this.late.set(url, bytes);\n    await this.putIn();\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miasto: ekran ładowania nie wkłada",
+      "plik": "packages/engine/src/renderer/city-kit-loader.ts",
+      "tekst": "this.settled = this.settled.then(() => this.putIn());",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miasto: ekran ładowania pyta o samo ready",
+      "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+      "tekst": "this.cityKit.enter()",
+      "zamiana": "this.cityKit.ready",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miasto: spóźnione włożone dwa razy",
+      "plik": "packages/engine/src/renderer/city-kit-loader.ts",
+      "tekst": "    this.late.clear();\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miasto: kolejność przyjścia",
+      "plik": "packages/engine/src/renderer/city-kit-loader.ts",
+      "tekst": "this.propsUrls.flatMap((url) => this.files.get(url) ?? [])",
+      "zamiana": "[...this.files.values()]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miasto: brak zestawu pytany znowu",
+      "plik": "packages/engine/src/renderer/city-kit-loader.ts",
+      "tekst": "if (err instanceof FileGone) this.pendingSkins.clear();",
+      "zamiana": "if (!err) this.pendingSkins.clear();",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miasto: brak rekwizytów pytany znowu",
+      "plik": "packages/engine/src/renderer/city-kit-loader.ts",
+      "tekst": "if (!(err instanceof FileGone)) {",
+      "zamiana": "if (err) {",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miasto: zestaw w zamkniętej scenie",
+      "plik": "packages/engine/src/renderer/city-kit-loader.ts",
+      "tekst": "          if (this.deps.stage.scene.isDisposed) return;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miasto: rekwizyty w zamkniętej scenie",
+      "plik": "packages/engine/src/renderer/city-kit-loader.ts",
+      "tekst": "if (props && !this.deps.stage.scene.isDisposed)",
+      "zamiana": "if (props)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ubranie bez ponowienia",
+      "plik": "packages/engine/src/renderer/garment-wear.ts",
+      "tekst": "        if (!worn) return void this.wait(who, w, id, name);\n",
+      "zamiana": "        if (!worn) return;\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ubranie: prośba w trakcie przerwy",
+      "plik": "packages/engine/src/renderer/garment-wear.ts",
+      "tekst": " && !this.wait(who, w, id, name)) this.bring",
+      "zamiana": ") this.bring",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ubranie dla kogoś, kto je zdjął",
+      "plik": "packages/engine/src/renderer/garment-wear.ts",
+      "tekst": " || !w.wanted.has(id) || w.worn.has(id) || w.coming.has(id)) return;\n      this.bring",
+      "zamiana": " || w.worn.has(id) || w.coming.has(id)) return;\n      this.bring",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ubranie: awaria bez zegara",
+      "plik": "packages/engine/src/renderer/garment-assets.ts",
+      "tekst": "        this.retries.failed(url);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "menu: zegar stoi pod menu",
+      "plik": "packages/engine/src/renderer/preview-stage.ts",
+      "tekst": "    fileRetriesOf(this.engine).update(dt);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kurtka: gra i menu pobierają osobno",
+      "plik": "packages/engine/src/renderer/garment-assets.ts",
+      "tekst": "(url) => modelBytesOf(scene.getEngine()).get(url, fetchModelBytes)",
+      "zamiana": "fetchModelBytes",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miasto pobiera osobno od aut",
+      "plik": "packages/engine/src/renderer/city-kit-loader.ts",
+      "tekst": "return modelBytesOf(this.deps.stage.scene.getEngine()).get(url, fetchFile);",
+      "zamiana": "return fetchFile(url);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "auta pobierają osobno od miasta",
+      "plik": "packages/engine/src/renderer/vehicle-views.ts",
+      "tekst": "modelBytesOf(engine).get(url, at?.fetch ?? fetchFile)",
+      "zamiana": "(at?.fetch ?? fetchFile)(url)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wspólne pobranie zawsze jak model",
+      "plik": "packages/engine/src/renderer/model-bytes.ts",
+      "tekst": "bytes: source(url)",
+      "zamiana": "bytes: this.source(url)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miasto: bloki sprzed awarii przepadają",
+      "plik": "packages/engine/src/renderer/city-kit-loader.ts",
+      "tekst": "if (err instanceof FileGone) this.pendingSkins.clear();\n        else {",
+      "zamiana": "this.pendingSkins.clear();\n        if (!(err instanceof FileGone)) {",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ubranie: zegar po udanym pobraniu biegnie dalej",
+      "plik": "packages/engine/src/renderer/garment-assets.ts",
+      "tekst": "        this.retries.loaded(url);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "auto: zegar po udanym pobraniu biegnie dalej",
+      "plik": "packages/engine/src/renderer/vehicle-closeup-files.ts",
+      "tekst": "        this.retries.loaded(url);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dźwięk: zegar po udanym pobraniu biegnie dalej",
+      "plik": "packages/engine/src/audio/samples.ts",
+      "tekst": "        this.retries.loaded(url);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ubranie w drodze zakładane drugi raz",
+      "plik": "packages/engine/src/renderer/garment-wear.ts",
+      "tekst": " || w.worn.has(id) || w.coming.has(id)) return;",
+      "zamiana": " || w.worn.has(id)) return;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "spóźniony spis bez reszty modeli",
+      "plik": "packages/engine/src/renderer/renderer-loading.ts",
+      "tekst": "    if (this.playing()) void this.deps.characters.modelLoading.rest(this.playing);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "reszta modeli także za ekranem ładowania i w tytule",
+      "plik": "packages/engine/src/renderer/renderer-loading.ts",
+      "tekst": "if (this.playing()) void",
+      "zamiana": "void",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "rekwizyty miasta pytane mimo braku zestawu",
+      "plik": "packages/engine/src/renderer/city-kit-loader.ts",
+      "tekst": "came && this.propsUrls.forEach(",
+      "zamiana": "(came || true) && this.propsUrls.forEach(",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "drugi czytelnik bez własnej kopii bajtów",
+      "plik": "packages/engine/src/renderer/model-bytes.ts",
+      "tekst": "known.bytes.then((b) => b.slice(0))",
+      "zamiana": "known.bytes",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

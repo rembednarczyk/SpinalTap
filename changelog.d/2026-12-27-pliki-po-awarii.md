@@ -1,0 +1,1 @@
+Po zerwanym połączeniu wracają same, gdy sieć wróci: wygląd Seki i całej obsady, nagrane dźwięki, zbliżenia aut, faktury ścian, kurtki i broń w menu; brakujące auta i elementy miasta wracają na następnym ekranie ładowania (G-2129, G-2130).
