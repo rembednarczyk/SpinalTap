@@ -214,6 +214,11 @@ export class GarmentAssets {
     return this.retries.waits(url) ? this.retries.due([url]) : null;
   }
 
+  /** The garment's file failed and has not come since. */
+  lost(id: SkinnedGarmentId): boolean {
+    return this.retries.lost(GARMENT_ASSETS[id].url);
+  }
+
   /**
    * Puts the garment on a dressed model's skeleton (that of its body) and draws only the uncovered
    * triangles of the cloth under it.

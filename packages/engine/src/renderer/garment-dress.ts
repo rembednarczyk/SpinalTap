@@ -110,6 +110,11 @@ export class GarmentDresser {
     return this.wear.loading;
   }
 
+  /** A skinned garment is on its first way to the character's model (`GarmentWear.firstComing`). */
+  firstComing(rig: CharacterRig): boolean {
+    return this.wear.firstComing(rig);
+  }
+
   /** Resolves once the skinned garments on their way have arrived (tests). */
   settled(): Promise<void> {
     return this.wear.settled();
