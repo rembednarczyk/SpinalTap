@@ -108,7 +108,7 @@ describe("GPU pacer (G-029)", () => {
     expect([0, 100, 299, 300, 301, 1000].map((ms) => after(ms).fill())).toEqual([3, 3, 3, 3, 2, 2]);
   });
 
-  it("lets two until the card has kept up for 60 frames: the title's first ones are quick anywhere", () => {
+  it("lets two until the card has kept up for 60 frames", () => {
     expect(KEPT_UP_FRAMES).toBe(60);
     expect([0, 1, 59, 60, 61].map((frames) => after(50, frames).fill())).toEqual([2, 2, 2, 3, 3]);
   });
