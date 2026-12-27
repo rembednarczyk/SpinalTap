@@ -56,6 +56,8 @@ describe("boxSkinnedMeshes", () => {
     expect(spy).toHaveBeenCalledTimes(1);
     expect([heights(first), heights(other)]).toEqual([[2, 3], [2, 3]]);
     expect(other.getBoundingInfo()).not.toBe(first.getBoundingInfo());
+    // Nor does it leave a vector for every vertex behind.
+    expect([first._positions, other._positions]).toEqual([null, null]);
     vi.restoreAllMocks();
   });
 
@@ -69,8 +71,34 @@ describe("boxSkinnedMeshes", () => {
     new Bone("still2", still.skeleton, null, Matrix.Identity());
     const light = over(first, [VertexBuffer.PositionKind, VertexBuffer.MatricesIndicesKind]);
     light.setVerticesData(VertexBuffer.MatricesWeightsKind, [0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0]);
-    boxSkinnedMeshes([first, otherBones, still, light]);
-    expect([first, otherBones, still, light].map(heights)).toEqual([[2, 3], [0, 1], [0, 1], [0, 1]]);
+    const tall = over(first, [VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind]);
+    tall.setVerticesData(VertexBuffer.PositionKind, [0, 0, 0, 1, 0, 0, 0, 4, 0]);
+    boxSkinnedMeshes([first, otherBones, still, light, tall]);
+    expect([first, otherBones, still, light, tall].map(heights)).toEqual([[2, 3], [0, 1], [0, 1], [0, 1], [2, 6]]);
+  });
+
+  it("measures by itself a mesh whose fifth bone on is another, or weighs otherwise", () => {
+    const scene = modelScene();
+    const EXTRA = [VertexBuffer.MatricesIndicesExtraKind, VertexBuffer.MatricesWeightsExtraKind] as const;
+    const [up, still] = [1, 0].map((bone) => [bone, 0, 0, 0, bone, 0, 0, 0, bone, 0, 0, 0]);
+    const all = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
+    const first = triangle(scene, skeletonOf(scene), 1);
+    // The fifth bone carries it all.
+    first.setVerticesData(VertexBuffer.MatricesWeightsKind, all.map(() => 0));
+    const eight = (kinds: readonly string[], bones: number[], weights: number[]): Mesh => {
+      const m = over(first, [...ALL, ...kinds]);
+      if (!kinds.includes(EXTRA[0])) m.setVerticesData(EXTRA[0], bones);
+      if (!kinds.includes(EXTRA[1])) m.setVerticesData(EXTRA[1], weights);
+      m.numBoneInfluencers = 8;
+      return m;
+    };
+    first.setVerticesData(EXTRA[0], up!);
+    first.setVerticesData(EXTRA[1], all);
+    first.numBoneInfluencers = 8;
+    const otherBone = eight([EXTRA[1]], still!, all);
+    const otherWeight = eight([EXTRA[0]], up!, all.map((_, i) => (i % 4 === 1 ? 1 : 0)));
+    boxSkinnedMeshes([first, otherBone, otherWeight]);
+    expect([first, otherBone, otherWeight].map(heights)).toEqual([[2, 3], [0, 1], [0, 1]]);
   });
 
   it("measures by itself a mesh with a blend shape on", () => {

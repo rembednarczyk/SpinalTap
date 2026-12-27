@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { vi } from "vitest";
-import { MeshClass, Scene } from "../src/babylon";
+import { Scene } from "../src/babylon";
 
 const read = readFileSync as (u: URL) => Uint8Array;
 
@@ -35,18 +35,6 @@ export const modelScene = (): Scene => {
 
 export const disposeModelScenes = (): void => {
   for (const engine of engines.splice(0)) engine.dispose();
-};
-
-/**
- * Leaves out the box round a skinned mesh until the caller's `vi.restoreAllMocks()`: Babylon's loader and each clone skin
- * every vertex on the processor for it (G-622), over half the time of a test that loads the cast (G-2118). Only for a
- * test that asks nothing of a figure's size: bounds, culling, picking.
- */
-export const skipSkinnedBounds = (): void => {
-  const real = MeshClass.prototype.refreshBoundingInfo;
-  vi.spyOn(MeshClass.prototype, "refreshBoundingInfo").mockImplementation(function (this: MeshClass, ...of: Parameters<typeof real>) {
-    return this.skeleton ? this : real.apply(this, of);
-  });
 };
 
 /** The game's own model files, and the garments' beside them (ADR-0086), served from disk to `fetch`. */
