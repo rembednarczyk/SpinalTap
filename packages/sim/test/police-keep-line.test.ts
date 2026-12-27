@@ -76,6 +76,7 @@ describe("what stands beside its way, its car off its line (G-1803)", () => {
     const crossing = (vx: number): Obstacle => beside(1.6 + 3, 4, { vx: -vx });
     expect(most(0, crossing(3.6))).toBeLessThan(Infinity);
     expect(most(0, crossing(3.1))).toBe(Infinity);
+    expect(most(0.7, beside(1.2, 3, { vx: 40 }))).toBe(2);
     expect(most(0.7, { ...beside(1.2, 3), yaw: undefined })).toBe(Infinity);
   });
 });

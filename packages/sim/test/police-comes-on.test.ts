@@ -14,7 +14,7 @@ import { HALF_L, HALF_W, SEDAN, morningOnGrafa, vehicleOn, way } from "./police-
  */
 
 const S0 = 190;
-const AT = 40;
+const AT = 20;
 const PATH = way(S0);
 /** Bumper to bumper `gap` m from its place to the sedan's middle: ahead of it, or behind with `behind`. */
 const ahead = (gap: number): number => AT + HALF_L + SEDAN.l + gap;
@@ -68,5 +68,7 @@ describe("a unit's car comes on the board clear of the traffic (G-1803)", () => 
     expect(behind(1.9, 0)).toBe(0);
     expect(behind(10, 10)).toBeNull();
     expect(behind(13, 10)).toBe(0);
+    // Off within half a second, but by it now.
+    expect(behind(0.8, -20)).toBeNull();
   });
 });
