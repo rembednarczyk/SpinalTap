@@ -49,7 +49,7 @@
    "nazwa": "v5: zabytek bez warunku DUSK",
    "plik": "packages/engine/src/npr/neon-look.ts",
    "tekst": "#ifdef DUSK\n    // A monument stands",
-   "zamiana": "#ifndef DUSKX\n    // A monument stands",
+   "zamiana": "#ifdef NEON\n    // A monument stands",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/neon-field.test.ts",
@@ -93,8 +93,8 @@
   {
    "nazwa": "v5: komórka oddaje światła przed ostatnimi szyldami",
    "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
-   "tekst": "    planNeonEdges(signs, cell.bounds);",
-   "zamiana": "    this.giveNeon(cell, signs);\n    const giveNeon = () => undefined;\n    giveNeon();\n    planNeonEdges(signs, cell.bounds);",
+   "tekst": "    planNeonEdges(signs, cell.bounds);\n    // And the masts' obstruction lights (Plac Katedralny's tower, 24.11).\n    planBeacons(signs, cell.bounds);\n    this.giveNeon(cell, signs);",
+   "zamiana": "    this.giveNeon(cell, signs);\n    planNeonEdges(signs, cell.bounds);\n    planBeacons(signs, cell.bounds);",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/neon-field.test.ts",
