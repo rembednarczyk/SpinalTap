@@ -287,9 +287,8 @@ describe("straightening out as it comes back slowly (G-1802)", () => {
   it("it drives off along its lane before the bend, not across it to the right", () => {
     const path = way(196 - AT);
     let right = 0;
-    driveWay(196 - AT, (sim) => {
+    const run = driveWay(196 - AT, (sim) => {
       vehicleOn(sim, 196 - AT, { at: AT }, 1);
-      sim.bus.on("VehicleHit", () => void (right = Infinity));
       const step = sim.step.bind(sim);
       sim.step = () => {
         step();
@@ -302,6 +301,7 @@ describe("straightening out as it comes back slowly (G-1802)", () => {
     }, PAST);
     // Turned to it yet it went 1.2 m past it, into one waiting there; with nothing on its way it is 0.1 m to its right there.
     expect(right).toBeLessThan(0.6);
+    expect(run.hits).toBe(0);
   });
 });
 
