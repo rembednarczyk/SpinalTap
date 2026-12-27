@@ -113,6 +113,13 @@ const backInLane = (car: CarState, path: LanePath, along: number, by: Passed, c:
   return !bends(path, end) && edgeOnRoad(path, end, -c / perMetre, (f) => c + f * perMetre - half.x);
 };
 
+/**
+ * Coming back slowly it straightens out over the last of it (m), down to this share of `BACK_RATE`: turned to its lane yet, it
+ * ran a metre past it as it drove off, into one waiting beside it before the roundabout (G-1802).
+ */
+const STRAIGHTEN = 0.5;
+const LAST_RATE = 0.1;
+
 /** May it drive off yet as it comes back into its lane from `aside`: no sharp bend ahead, its outer side on the carriageway for `BACK_ROOM`? */
 const clearToDriveOff = (car: CarState, path: LanePath, along: number, aside: number): boolean =>
   !bends(path, along) && edgeOnRoad(path, along, BACK_ROOM, () => aside + Math.sign(aside) * bodySpec(car.model).half.x);
@@ -160,7 +167,7 @@ const clearOf = (path: LanePath, along: number, by: Passed, left: number, half: 
  * Is the way round `by` on its left, `c` m to the right of the way (c < 0), free (G-1799, as the traffic's round a wreck):
  * the car's left side on the carriageway from its tail to past `by`, and no other obstacle beside that way (`SIDE_ROOM`)
  * on it now or in the time it takes to go by at `PASS_SPEED` (one coming the other way, or one coming up behind it), and
- * room in its lane past it to come back (`onWayBack`).
+ * its lane past it to come back into (`backInLane`, `onWayBack`).
  */
 const wayRoundFree = (car: CarState, path: LanePath, along: number, by: Passed, c: number, obstacles: readonly Obstacle[]): boolean => {
   if (!roundOnRoad(car, path, along, by, c) || !backInLane(car, path, along, by, c)) return false;
@@ -197,7 +204,7 @@ const roundCar = (car: CarState, path: LanePath, along: number, aside: number, b
  * One step of going round a body or a car parked on its way (the traffic's `PASS_AFTER`): held up by one `PASS_AFTER` s
  * (standing short of it, with nothing else nearer on its way), its way steps aside as far as it takes to leave
  * `PASS_ROOM`, away from a body, round a car as `roundCar` says, and stays there till past it; then back onto the way.
- * The most it may drive meanwhile (m/s): `PASS_SPEED` going by, else Infinity.
+ * The most it may drive meanwhile (m/s): `PASS_SPEED` going by, and coming back where it may not drive off yet; else Infinity.
  */
 export const goRound = (st: GoingRound, car: CarState, path: LanePath, along: number, obstacles: readonly Obstacle[], dt: number): number => {
   const gap = gapAhead(car, path, along, obstacles, st.aside);
@@ -215,8 +222,10 @@ export const goRound = (st: GoingRound, car: CarState, path: LanePath, along: nu
     if (by.o.yaw !== undefined) target = roundCar(car, path, along, st.aside, by, clear, obstacles);
     else target = Math.max(-MAX_ASIDE, Math.min(MAX_ASIDE, by.lat - st.aside >= 0 ? by.lat - clear : by.lat + clear));
   }
-  const rate = (target !== 0 ? ASIDE_RATE : BACK_RATE) * dt;
+  const slow = !passing && st.aside !== 0 && !clearToDriveOff(car, path, along, st.aside);
+  const back = slow ? BACK_RATE * Math.min(1, LAST_RATE + Math.abs(st.aside) / STRAIGHTEN) : BACK_RATE;
+  const rate = (target !== 0 ? ASIDE_RATE : back) * dt;
   // Short of a car it has yet to go round it is back in its lane: it goes round one only from there, held by it (G-1799).
   if (st.blocked > PASS_AFTER || by === null || by.o.yaw !== undefined) st.aside += Math.max(-rate, Math.min(rate, target - st.aside));
-  return passing || (st.aside !== 0 && !clearToDriveOff(car, path, along, st.aside)) ? PASS_SPEED : Infinity;
+  return passing || slow ? PASS_SPEED : Infinity;
 };

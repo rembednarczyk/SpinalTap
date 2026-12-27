@@ -70,10 +70,12 @@ export const sedanOn = (sim: Simulation, s0: number, spot: Spot): Entity => {
   return sim.world.add({ ...e, car: carAt(sim, "sedan", e.position.x, e.position.z, e.yaw, e.position.y) } as Entity);
 };
 
+/** A corner of its car this far over the edge is still on the carriageway (m): with nothing on its way it cuts Grafa's edge by less. */
+const KERB = 0.3;
 /** Does a unit's car, its middle at `p` heading `yaw`, stand on the carriageway with all four corners? */
-const onCarriageway = (p: { x: number; z: number }, yaw: number, tol = 0): boolean => {
+const onCarriageway = (p: { x: number; z: number }, yaw: number): boolean => {
   const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
-  return [-HALF_W + tol, HALF_W - tol].every((w) => [-HALF_L, HALF_L].every((l) => onRoad(p.x + c * w + s * l, p.z - s * w + c * l)));
+  return [KERB - HALF_W, HALF_W - KERB].every((w) => [-HALF_L, HALF_L].every((l) => onRoad(p.x + c * w + s * l, p.z - s * w + c * l)));
 };
 
 export interface Way {
@@ -86,10 +88,9 @@ export interface Way {
   along: number;
   /** Its middle right of the way at the end (m). */
   lat: number;
-  /** Its furthest aside (m, negative to its left), how long a corner of it and its middle were off the carriageway (s), the hits it took part in. */
+  /** Its furthest aside (m, negative to its left), how long it was off the carriageway (s, `KERB`), the hits it took part in. */
   aside: number;
   off: number;
-  mid: number;
   hits: number;
   /** When it stopped driving there, or the drive's length (s). */
   t: number;
@@ -111,7 +112,7 @@ export const driveWay = (s0: number, put: (sim: Simulation) => void, past: numbe
   put(sim);
   sim.step();
   let facing = pose.yaw + Math.PI;
-  const out: Way = { passed: -1, stop: -1, stood: 0, stopAt: 0, along: 0, lat: 0, aside: 0, off: 0, mid: 0, hits: 0, t: 0 };
+  const out: Way = { passed: -1, stop: -1, stood: 0, stopAt: 0, along: 0, lat: 0, aside: 0, off: 0, hits: 0, t: 0 };
   sim.bus.on("VehicleHit", (h) => void (out.hits += h.vehicleId === a.id || h.other === a.id ? 1 : 0));
   let stand = 0;
   for (let i = 0; i < seconds * 60 && a.stage === "respond"; i++) {
@@ -125,8 +126,6 @@ export const driveWay = (s0: number, put: (sim: Simulation) => void, past: numbe
     out.stood = Math.max(out.stood, stand);
     if (Math.abs(a.aside) > Math.abs(out.aside)) out.aside = a.aside;
     if (!onCarriageway(c.position, c.yaw)) out.off += 1 / 60;
-    if (!onCarriageway(c.position, c.yaw, 0.3)) (out as any).off3 = ((out as any).off3 ?? 0) + 1 / 60;
-    if (!onRoad(c.position.x, c.position.z)) out.mid += 1 / 60;
     const on = poseOn(path, a.along);
     out.lat = (c.position.x - on.x) * on.tz - (c.position.z - on.z) * on.tx;
     if (out.passed < 0 && a.along > past + HALF_L) out.passed = i / 60;

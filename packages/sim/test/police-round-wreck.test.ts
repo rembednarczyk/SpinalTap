@@ -5,7 +5,8 @@ import { obstacles } from "../src/systems/police-stages";
 import type { SimContext } from "../src/world/context";
 import { BODY_ROOM, type Obstacle, STOP_GAP, poseOn } from "../src/world/police-driver";
 import { type GoingRound, ROUND_MAX, goRound } from "../src/world/police-round";
-import { newCar } from "../src/world/vehicle/state";
+import { type LanePath, lanePath } from "../src/world/police-lanes";
+import { type CarState, newCar } from "../src/world/vehicle/state";
 import { hunted } from "./police-crew-scene";
 import { HALF_L, SEDAN, type Spot, driveWay, morningOnGrafa, sedanOn, vehicleOn, way } from "./police-way-scene";
 
@@ -52,6 +53,9 @@ describe("where a unit on a call waits behind it instead (G-1802)", () => {
     const run = driveWay(s0, put, past, 25);
     expect(run.passed).toBe(-1);
     expect(run.aside).toBe(0);
+    // Out of the bend it stands up to 1.5 m to its right yet, not to its left.
+    expect(run.lat).toBeGreaterThan(-0.3);
+    expect(run.off).toBe(0);
     expect(run.stood).toBeGreaterThan(10);
     expect(run.hits).toBe(0);
   };
@@ -86,27 +90,41 @@ describe("where a unit on a call waits behind it instead (G-1802)", () => {
   });
 });
 
-describe("a wreck in a bend (G-1802)", () => {
-  // Grafa turns there by a third of a circle within a few metres (S 232), then back.
-  const at = (s: number) => ({ s0: s - AT, put: (sim: Simulation) => void vehicleOn(sim, s - AT, { at: AT }, 1) });
+describe("a wreck by a bend (G-1802)", () => {
+  // Grafa turns by 1.4 rad within a few metres at 232 m, into the roundabout.
+  const at = (s: number, put = vehicleOn) => driveWay(s - AT, (sim) => void put(sim, s - AT, { at: AT }, 1), PAST, 35);
 
-  it("just past it, it goes round it, farther aside than on the straight, without touching it", () => {
-    const { s0, put } = at(245);
-    const run = driveWay(s0, put, PAST);
-    expect(run.passed).toBeGreaterThan(0);
-    expect(run.aside).toBeLessThan(-3);
-    expect(run.aside).toBeGreaterThanOrEqual(-ROUND_MAX);
-    expect(run.hits).toBe(0);
+  it("short of it by more than 30 m past the wreck, it goes round it and comes back slowly, on the carriageway round the bend", () => {
+    for (const s of [190, 196]) {
+      const run = at(s);
+      expect(run.passed, `${s} m`).toBeGreaterThan(0);
+      expect(run.off, `${s} m`).toBe(0);
+      expect(run.hits, `${s} m`).toBe(0);
+    }
   });
 
-  it("where the lane beside does not clear it, it waits in its own lane: it does not stand beside it in the other", () => {
-    for (const s of [227, 229]) {
-      const { s0, put } = at(s);
-      const run = driveWay(s0, put, PAST, 25);
+  it("nearer to it, or in it, it waits in its own lane: it does not stand beside it in the other, nor run wide onto the pavement", () => {
+    for (const [s, put] of [[202, vehicleOn], [215, sedanOn], [221, vehicleOn], [229, vehicleOn]] as const) {
+      const run = at(s, put);
       expect(run.passed, `${s} m`).toBe(-1);
       expect(run.aside, `${s} m`).toBe(0);
       expect(Math.abs(run.lat), `${s} m`).toBeLessThan(0.3);
+      expect(run.off, `${s} m`).toBe(0);
     }
+  });
+
+  it("just past it, it goes round it, farther aside than on the straight, without touching it", () => {
+    const run = at(245);
+    expect(run.passed).toBeGreaterThan(0);
+    expect(run.aside).toBeLessThan(-3);
+    expect(run.aside).toBeGreaterThanOrEqual(-ROUND_MAX);
+    expect(run.off).toBe(0);
+    expect(run.hits).toBe(0);
+  });
+
+  it("where the carriageway narrows before it is back in its lane (Grafa from 138 m), it waits", () => {
+    expect(at(130).passed).toBeGreaterThan(0);
+    expect(at(136).passed).toBe(-1);
   });
 });
 
@@ -135,25 +153,125 @@ describe("what holds it and how far aside a body puts it (G-1164, G-1802)", () =
   });
 });
 
-describe("one coming the other way round a bend (G-1802)", () => {
-  /** How far aside A standing 70 m up Grafa from 165 m goes 3 s after a wreck 10 m ahead held it, one `ahead` m on in the lane beside coming at 10 m/s. */
-  const asideWith = (ahead: number | null): number => {
-    const path = way(165);
-    const box = (s: number, lat: number, v: number): Obstacle => {
-      const p = poseOn(path, s);
-      return { x: p.x + p.tz * lat, z: p.z - p.tx * lat, vx: -p.tx * v, vz: -p.tz * v, ...SEDAN, yaw: Math.atan2(p.tx, p.tz) };
+/** A car's box `s` m along `path`, `lat` m right of it, driving along it at `v` m/s. */
+const boxOn = (path: LanePath, s: number, v = 0, lat = 0): Obstacle => {
+  const p = poseOn(path, s);
+  return { x: p.x + p.tz * lat, z: p.z - p.tx * lat, vx: p.tx * v, vz: p.tz * v, ...SEDAN, yaw: Math.atan2(p.tx, p.tz) };
+};
+const stoodOn = (path: LanePath, s: number): Obstacle => ({ ...boxOn(path, s), pass: true, room: BODY_ROOM });
+const carOn = (path: LanePath, s: number): CarState => {
+  const p = poseOn(path, s);
+  return newCar("tessen-hover", p.x, 0, p.z, Math.atan2(p.tx, p.tz));
+};
+/** Does A standing `s` m along `path` step out to its left within 3 s, `near` standing or driving there? */
+const goes = (path: LanePath, s: number, near: readonly Obstacle[]): boolean => {
+  const car = carOn(path, s);
+  const st: GoingRound = { aside: 0, blocked: 0 };
+  for (let i = 0; i < 180; i++) goRound(st, car, path, s, near, 1 / 60);
+  return st.aside < 0;
+};
+
+describe("its lane past the wreck, to come back into (G-1802)", () => {
+  /** A 10 m short of a wreck 80 m up Grafa from 190 m, and one `gap` m past the wreck, bumper to bumper, driving on at `v` m/s. */
+  const free = (gap: number, v: number): boolean => {
+    const path = way(S0);
+    return goes(path, 70, [stoodOn(path, AT), boxOn(path, AT + 2 * SEDAN.l + gap, v)]);
+  };
+
+  it("one driving up to a queue counts where it would stop, braking at 4 m/s²: nearer than 30 m past the wreck, it waits", () => {
+    // From 8 m/s it stops 8 m on.
+    expect(free(21, 8)).toBe(false);
+    expect(free(23, 8)).toBe(true);
+    expect(free(23, 0)).toBe(false);
+  });
+
+  it("a wreck round the bend: that room is read along the way from it, not straight ahead", () => {
+    const path = way(200);
+    // A stands at 230.5 m, the bend at 232 m, the wreck at 241 m.
+    const past = (gap: number): Obstacle => boxOn(path, 41 + 2 * SEDAN.l + gap);
+    expect(goes(path, 30.5, [stoodOn(path, 41)])).toBe(true);
+    expect(goes(path, 30.5, [stoodOn(path, 41), past(28)])).toBe(false);
+    expect(goes(path, 30.5, [stoodOn(path, 41), past(32)])).toBe(true);
+  });
+
+  it("a way turning by 0.7 rad there does not hold it, by 0.9 rad it does", () => {
+    const turning = (turn: number): LanePath => {
+      const [a, b] = [poseOn(way(S0), 0), poseOn(way(S0), 35)];
+      const h = Math.atan2(b.tx, b.tz) - turn;
+      const points = [[a.x, a.z], [b.x, b.z], [b.x + 40 * Math.sin(h), b.z + 40 * Math.cos(h)]] as const;
+      return lanePath(points, points.map(() => 13));
     };
-    const obstacles = [{ ...box(80, 0, 0), pass: true, room: 2.5 }, ...(ahead === null ? [] : [box(70 + ahead, -3.5, 10)])];
-    const at = poseOn(path, 70);
-    const car = newCar("tessen-hover", at.x, 0, at.z, Math.atan2(at.tx, at.tz));
-    const st: GoingRound = { aside: 0, blocked: 0 };
-    for (let i = 0; i < 180; i++) goRound(st, car, path, 70, obstacles, 1 / 60);
-    return st.aside;
+    for (const [turn, free] of [[0.7, true], [0.9, false]] as const) {
+      const path = turning(turn);
+      expect(goes(path, 5, [stoodOn(path, 15)]), `${turn} rad`).toBe(free);
+    }
+  });
+});
+
+describe("coming back into its lane (G-1802)", () => {
+  /** The most A may drive at `s` m of Grafa, `aside` m off its lane with nothing on it. */
+  const most = (s: number, aside: number): number => {
+    const path = way(190 > s ? 100 : 190);
+    const along = s - (190 > s ? 100 : 190);
+    return goRound({ aside, blocked: 0 }, carOn(path, along), path, along, [], 1 / 60);
+  };
+
+  it("it drives off at once where the way is straight and its side on the carriageway for 30 m, else it comes back at 2 m/s first", () => {
+    expect(most(195, -2.9)).toBe(Infinity);
+    // The bend at 232 m, 27 m on; in its lane again it drives as ever.
+    expect(most(205, -2.9)).toBe(2);
+    expect(most(205, 0)).toBe(Infinity);
+    // Grafa's 3.5 m left of the lane from 146 m on.
+    expect(most(140, -2.9)).toBe(2);
+    expect(most(140, -1)).toBe(Infinity);
+    expect(most(105, -2.9)).toBe(Infinity);
+    // The other way, round a body: 3.6 m right of it.
+    expect(most(140, 2.9)).toBe(2);
+    expect(most(140, 1)).toBe(Infinity);
+  });
+});
+
+describe("straightening out as it comes back slowly (G-1802)", () => {
+  it("back from 2.9 m aside in 5.9 s: at 0.6 m/s, over the last half metre down to a tenth of it", () => {
+    const path = way(S0);
+    const st: GoingRound = { aside: -2.9, blocked: 0 };
+    let t = 0;
+    for (; st.aside !== 0 && t < 20; t += 1 / 60) goRound(st, carOn(path, 15), path, 15, [], 1 / 60);
+    expect(t).toBeGreaterThan(5.7);
+    expect(t).toBeLessThan(6.2);
+  });
+
+  it("it drives off along its lane before the bend, not across it to the right", () => {
+    const path = way(196 - AT);
+    let right = 0;
+    driveWay(196 - AT, (sim) => {
+      vehicleOn(sim, 196 - AT, { at: AT }, 1);
+      sim.bus.on("VehicleHit", () => void (right = Infinity));
+      const step = sim.step.bind(sim);
+      sim.step = () => {
+        step();
+        const a = sim.session.police.units[0]!;
+        const c = sim.world.with("car").entities.find((e) => e.id === a.id);
+        if (!c || a.along < PAST || a.along > 228 - 196 + AT) return;
+        const on = poseOn(path, a.along);
+        right = Math.max(right, (c.position.x - on.x) * on.tz - (c.position.z - on.z) * on.tx);
+      };
+    }, PAST);
+    // Turned to it yet it went 1.2 m past it; with nothing on its way it is 0.1 m to its right there.
+    expect(right).toBeLessThan(0.9);
+  });
+});
+
+describe("one coming the other way round a bend (G-1802)", () => {
+  /** Does A standing 70 m up Grafa from 165 m go round a wreck 10 m ahead, one `ahead` m on in the lane beside coming at 10 m/s? */
+  const goesWith = (ahead: number | null): boolean => {
+    const path = way(165);
+    return goes(path, 70, [stoodOn(path, 80), ...(ahead === null ? [] : [boxOn(path, 70 + ahead, -10, -3.5)])]);
   };
 
   it("off the line straight ahead of it, but on its way round: it waits", () => {
-    expect(asideWith(null)).toBeLessThan(0);
-    for (const ahead of [30, 45, 60, 75]) expect(asideWith(ahead), `${ahead} m`).toBe(0);
+    expect(goesWith(null)).toBe(true);
+    for (const ahead of [30, 45, 60, 75]) expect(goesWith(ahead), `${ahead} m`).toBe(false);
   });
 });
 

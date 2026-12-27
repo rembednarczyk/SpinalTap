@@ -160,6 +160,13 @@ describe("a unit on a call goes round another parked on its way, in her sight (G
     expect(held.last).toBe(0);
   });
 
+  it("shortly before the sharp bend into the roundabout (B at 215 m) it waits behind it, in its lane: going round it ran wide onto the pavement (G-1802)", () => {
+    const run = drive(135, 80);
+    expect(run.passed).toBe(-1);
+    expect(run.aside).toBe(0);
+    expect(run.stood).toBeGreaterThan(10);
+  });
+
   it("on Grafa's 6.9 m at 146–166 m neither side has room: it waits behind it, in its lane", () => {
     const held = drive(100, 56);
     expect(held.passed).toBe(-1);

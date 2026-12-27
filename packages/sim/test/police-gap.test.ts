@@ -91,4 +91,12 @@ describe("the gap to a car standing on the way (G-1805)", () => {
     expect(standing(sedan(z, 0, 0, 0.95))).toBeCloseTo(6, 6);
     expect(standing(sedan(z, 0, 0, 1.05))).toBeLessThan(6 - SEDAN.x);
   });
+
+  it("`lag` s of its own drive less to one standing, for what its brakes take to bite; to one on the move as it is", () => {
+    const car = newCar("tessen-hover", 0, 0, 0, 0);
+    car.vel = v3(0, 0, 5);
+    const less = (v: number): number => gapAhead(car, WAY, 0, [sedan(10, 0, 0, v)]) - gapAhead(car, WAY, 0, [sedan(10, 0, 0, v)], 0, 0.4);
+    expect(less(0)).toBeCloseTo(2, 6);
+    expect(less(3)).toBe(0);
+  });
 });
