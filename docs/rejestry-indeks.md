@@ -5,7 +5,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (7):
+Glitche w naprawie i w PR (12):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-1884 · S4 · w naprawie · ui · Portfel w HUD zawsze w formacie pl-PL, także w wersji angielskiej
@@ -13,6 +13,11 @@ Glitche w naprawie i w PR (7):
 - G-1962 · S4 · w naprawie · ui · Liczby po polsku z kropką zamiast przecinka
 - G-1979 · S3 · w PR #2119 · packages/sim · Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
 - G-1980 · S4 · w PR #2119 · packages/sim · Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
+- G-2070 · S3 · w naprawie · Rendering / NPR · Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
+- G-2071 · S4 · w naprawie · Rendering / NPR · Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jedn…
+- G-2072 · S4 · w naprawie · Rendering / NPR · Postać z pałką stoi z butem 3-9 cm nad ziemią
+- G-2074 · S3 · w naprawie · Rendering / NPR · Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
+- G-2075 · S3 · w naprawie · Rendering / NPR · Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
@@ -1014,12 +1019,12 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2056 · S3 · zgłoszone · packages/engine/src/renderer/clips · Postawa z pałką i ostrzem wisi 12-14 cm nad ziemią
 - G-2064 · S4 · zgłoszone · ui · Klawisz Tab wychodzi z okna czekania na elementy HUD pod spodem
 - G-2067 · S4 · zgłoszone · Infra / Build · Strażnik lżejszych tekstur nie widzi zmiany opcji kodowania
-- G-2070 · S3 · potwierdzone · Rendering / NPR · Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
-- G-2071 · S4 · zgłoszone · Rendering / NPR · Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jedn…
-- G-2072 · S4 · potwierdzone · Rendering / NPR · Postać z pałką stoi z butem 3-9 cm nad ziemią
+- G-2070 · S3 · w naprawie · Rendering / NPR · Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
+- G-2071 · S4 · w naprawie · Rendering / NPR · Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jedn…
+- G-2072 · S4 · w naprawie · Rendering / NPR · Postać z pałką stoi z butem 3-9 cm nad ziemią
 - G-2073 · S3 · potwierdzone · Rendering / NPR · Przechodnie w czynnościach mają buty 2-6 cm w podłodze
-- G-2074 · S3 · potwierdzone · Rendering / NPR · Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
-- G-2075 · S3 · potwierdzone · Rendering / NPR · Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
+- G-2074 · S3 · w naprawie · Rendering / NPR · Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
+- G-2075 · S3 · w naprawie · Rendering / NPR · Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
 - G-2076 · S4 · potwierdzone · Rendering / NPR · W chwycie i w scenie pobudki stopa trzyma skręt ze stania
 - G-2077 · S3 · potwierdzone · Rendering / NPR · But wisi 5-9 cm nad ziemią, gdy w chodzie obie stopy powinny stać
 - G-2080 · S4 · potwierdzone · Rendering / NPR · W chodzie w kucki kostka zgina się do 61 stopni
