@@ -3,6 +3,7 @@ import { DUSK, DUSK_GLSL, DUSK_WALL_GLSL, MONUMENT_MARK } from "../src/npr/dusk-
 import { NEON } from "../src/npr/neon-look";
 import { FACADE_GLSL } from "../src/npr/toon-city";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
+import { PAINTED } from "../src/npr/wall-paint";
 import { plainMeta, trimMeta, wallMeta } from "../src/renderer/mapcity/facade-frame";
 import { functionText, glslProgram } from "./glsl-functions";
 import { type Rgb, around, hexOf, house, known, lit, monument, seenOf, shareOf, stucco } from "./neon-wall";
@@ -356,6 +357,63 @@ describe("the light in a pixel of a wall", () => {
     expect(seen(trimMeta(0.41)) / seen(plainMeta(0.41))).toBeCloseTo(1.45, 1);
   });
 
+  /** The light in the air by a sign of a colour, as the grid holds it. */
+  const by = (hue: Rgb, strength: number): number[] => [...hue, 1].map((c) => Math.sqrt((c * strength) / 12));
+  const [PINK, CYAN, YELLOW] = [[1, 0.05, 0.25], [0.05, 0.8, 1], [1, 0.7, 0.05]] as [Rgb, Rgb, Rgb];
+  /** A colour's channels over its brightness. */
+  const hueOf = (c: readonly number[]): number[] => c.slice(0, 3).map((x) => x / seenOf(c.slice(0, 3)));
+
+  it.each([["with the dusk", ["FACADE", DUSK, NEON]], ["without it", ["FACADE", NEON]]] as const)("is of the colour of the sign that lights it, %s", (_, defines) => {
+    const [house, awning] = [[0.5, 0.48, 0.46], [0.2, 0.5, 0.2]].map((baseColor) => [PINK, CYAN, YELLOW].map((hue) => hueOf(pixel({ baseColor }, by(hue, 1.4), defines)))) as [number[][], number[][]];
+    // A house by the sign goes over to its colour.
+    const [pink, cyan, yellow] = house as [number[], number[], number[]];
+    expect(pink[0]! / cyan[0]!).toBeGreaterThan(1.5);
+    expect(cyan[1]! / pink[1]!).toBeGreaterThan(1.15);
+    expect(yellow[1]! / pink[1]!).toBeGreaterThan(1.1);
+    expect(cyan[2]! / yellow[2]!).toBeGreaterThan(1.2);
+    // An awning keeps its own paint, with the colour of the light on that.
+    expect(awning[0]![0]! / awning[1]![0]!).toBeGreaterThan(1.15);
+    expect(awning[1]![2]! / awning[2]![2]!).toBeGreaterThan(1.05);
+  });
+
+  it("goes without the dusk too: `?look=neony` alone lights a wall and gives it its house's colour", () => {
+    // In the shade, where 88% of a house is in its one colour.
+    const shade = { sunDir: [0, 0, -1], baseColor: [0.46, 0.5, 0.5], vUV2: [...plainMeta(0.2)] };
+    const [on, off, before] = [pixel(shade, by(PINK, 1.4), ["FACADE", NEON]), pixel(shade, undefined, ["FACADE", NEON]), pixel(shade, undefined, ["FACADE"])].map((c) => c.slice(0, 3)) as [number[], number[], number[]];
+    expect(seenOf(on)).toBeGreaterThan(1.3 * seenOf(off));
+    expect(shareOf(off, hexOf(HOUSES.plum))).toBeGreaterThan(0.8);
+    expect(shareOf(before, hexOf(HOUSES.plum))).toBeLessThan(0.2);
+  });
+
+  it("leaves a house its colour and its stucco where none of the light is known, far off and before it has come up", () => {
+    const WHERE = [[200, 12, 0, 1], [0, 12, 0, 0]];
+    for (const neonAt of WHERE) {
+      expect(pixel({ neonAt }, by(PINK, 1.4))).toEqual(pixel({ neonAt }));
+      const [plain, trim] = [plainMeta(0.41), trimMeta(0.41)].map((meta) => pixel({ neonAt, vUV2: [...meta] }).slice(0, 3)) as [number[], number[]];
+      // 88% of the wall is in the slate, as where the light is known.
+      expect(shareOf(plain, hexOf(HOUSES.slate))).toBeGreaterThan(0.85);
+      expect(seenOf(trim) / seenOf(plain)).toBeCloseTo(1.45, 1);
+    }
+  });
+
+  it("has the frame round a window from near by, and none 130 m off", () => {
+    const frame = [3 * (0.3 - 0.5 * (0.13 / 3)), 4 + 3.2 * 0.5];
+    const over = (z: number) => {
+      const seen = (vUV: number[]) => seenOf(pixel({ vUV, cameraPosition: [0, 1, z] }).slice(0, 3));
+      return seen(frame) / seen([0.6, frame[1]!]);
+    };
+    expect(over(5)).toBeGreaterThan(1.3);
+    expect(over(131)).toBeCloseTo(1, 1);
+  });
+
+  it("goes under the brush: a dark streak and a dark stroke on a pastel wall stay dark in it", () => {
+    const seen = (noise: number, stroke: number) => seenOf(toonPixel({ defines: ["FACADE", DUSK, NEON, PAINTED], with: { ...WALL, baseColor: [0.9, 0.88, 0.86] } as never, air: () => by(PINK, 0.3), pattern: () => [noise, stroke] }).slice(0, 3));
+    // How much the dusk took the wall down is told before the coat: after it, the light would give a streak its brightness back.
+    expect(seen(0.9, 0.5) / seen(0.5, 0.5)).toBeLessThan(0.94);
+    // And the brush's shade lies over the light: under it, the light would wash the strokes out.
+    expect(seen(0.5, 0.2) / seen(0.5, 0.8)).toBeLessThan(0.83);
+  });
+
   it("goes by the seed of the house: of two cold ones the one is plum, the other slate", () => {
     const [plum, slate] = [0.2, 0.8].map((seed) => pixel({ baseColor: [0.46, 0.5, 0.5], vUV2: [...plainMeta(seed)] })) as [number[], number[]];
     expect(plum[0]! / plum[2]!).toBeGreaterThan(1);
@@ -365,13 +423,13 @@ describe("the light in a pixel of a wall", () => {
 
 describe("a floodlit monument among the neons", () => {
   /** A wall in the moonlight or, turned from the moon, in the shade; a monument's has the dusk's mark. */
-  const wall = (o: { paint: Rgb; monument?: boolean; shade?: boolean; light?: number; defines?: readonly string[] }): number[] => {
+  const wall = (o: { paint: Rgb; monument?: boolean; shade?: boolean; light?: number; hue?: Rgb; neonAt?: readonly number[]; defines?: readonly string[] }): number[] => {
     const [u, v] = plainMeta(0.41);
     const root = Math.sqrt((o.light ?? 0) / 12);
     return toonPixel({
       defines: ["FACADE", DUSK, ...(o.defines ?? [NEON])],
-      with: { vUV: [0.4, 9], vUV2: [u, v + (o.monument === false ? 0 : MONUMENT_MARK)], neonAt: [0, 12, 0, 1], neonField: 9, duskNow: [1, 0, 0, 0], baseColor: o.paint, sunDir: [0, 0, o.shade ? -1 : 1] },
-      air: () => [1, 0.3, 0.6, 1].map((c) => Math.sqrt(c) * root),
+      with: { vUV: [0.4, 9], vUV2: [u, v + (o.monument === false ? 0 : MONUMENT_MARK)], neonAt: o.neonAt ?? [0, 12, 0, 1], neonField: 9, duskNow: [1, 0, 0, 0], baseColor: o.paint, sunDir: [0, 0, o.shade ? -1 : 1] },
+      air: () => [...(o.hue ?? [1, 0.3, 0.6]), 1].map((c) => Math.sqrt(c) * root),
     }).slice(0, 3);
   };
   const PLASTER: Rgb = [0.85, 0.8, 0.7];
@@ -386,6 +444,21 @@ describe("a floodlit monument among the neons", () => {
     now.forEach((c, i) => expect(Math.abs(c - before[i]!)).toBeLessThan(0.03));
     // Out of the light the sky's own light is over it, as over every wall: it is not darker there either.
     expect(seenOf(wall({ paint, shade: true }))).toBeGreaterThan(seenOf(dusk(paint, true)));
+  });
+
+  it.each([["plaster", PLASTER], ["brick", BRICK]] as const)("is as bright where no light of the neons is known, far off and before it has come up, of %s", (_, paint) => {
+    for (const neonAt of [[200, 12, 0, 1], [0, 12, 0, 0]]) for (const light of [0, 4]) {
+      const [now, before] = [wall({ paint, neonAt, light }), dusk(paint)];
+      now.forEach((c, i) => expect(Math.abs(c - before[i]!)).toBeLessThan(0.03));
+      expect(seenOf(now) / seenOf(wall({ paint, monument: false, neonAt, light }))).toBeGreaterThan(3);
+    }
+  });
+
+  it("has the light of the sign by it in that one's colour", () => {
+    const [pink, cyan] = [[1, 0.05, 0.25], [0.05, 0.8, 1]].map((hue) => wall({ paint: PLASTER, light: 2, shade: true, hue: hue as unknown as Rgb })) as [number[], number[]];
+    expect(pink[0]).toBeGreaterThan(cyan[0]! + 0.02);
+    expect(cyan[1]).toBeGreaterThan(pink[1]! + 0.02);
+    expect(cyan[2]).toBeGreaterThan(pink[2]! + 0.02);
   });
 
   it.each([["plaster", PLASTER], ["brick", BRICK]] as const)("stands out from a house of the same %s beside it", (_, paint) => {

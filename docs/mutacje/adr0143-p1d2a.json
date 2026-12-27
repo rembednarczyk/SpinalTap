@@ -3531,6 +3531,206 @@
    "testy": [
     "packages/engine/test/neon-look.test.ts"
    ]
+  },
+  {
+   "nazwa": "ściana w szarym świetle",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "vec3(1.0)), l, known);",
+   "zamiana": "vec3(1.0)), vec4(l.a), known);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dom przy szyldzie w szarym świetle",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "neonHouse(wall, neonHue, l,",
+   "zamiana": "neonHouse(wall, neonHue, vec4(l.a),",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zabytek bez warunku DUSK",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "#ifdef DUSK\n    // A monument stands",
+   "zamiana": "#ifdef NEON\n    // A monument stands",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neony tylko z mrokiem",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "GLSL = /* glsl */ `#ifdef NEON\n  if (abs(n.y) < 0.5) {",
+   "zamiana": "GLSL = /* glsl */ `#if defined(NEON) && defined(DUSK)\n  if (abs(n.y) < 0.5) {",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rurki w barwie dzielnicy domyślnej",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "neonOf(district)",
+   "zamiana": "neonOf(null)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dzielnica komórki z zamienionych x i z",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "districtAt((b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2)",
+   "zamiana": "districtAt((b.minZ + b.maxZ) / 2, (b.minX + b.maxX) / 2)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dzielnica z rogu komórki",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "districtAt((b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2)",
+   "zamiana": "districtAt(b.minX, b.minZ)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "komórka oddaje światła przed paskami straganów",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "    planNeonEdges(signs, cell.bounds);\n    // And the masts' obstruction lights (Plac Katedralny's tower, 24.11).\n    planBeacons(signs, cell.bounds);\n    this.giveNeon(cell, signs);",
+   "zamiana": "    this.giveNeon(cell, signs);\n    planNeonEdges(signs, cell.bounds);\n    // And the masts' obstruction lights (Plac Katedralny's tower, 24.11).\n    planBeacons(signs, cell.bounds);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dom odświeża tylko swój róg",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "touch(b.minX, b.minZ, b.maxX, b.maxZ)",
+   "zamiana": "touch(b.minX, b.minZ, b.minX, b.minZ)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dom odświeża tylko swój bok x",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "touch(b.minX, b.minZ, b.maxX, b.maxZ)",
+   "zamiana": "touch(b.minX, b.minZ, b.maxX, b.minZ)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dom odświeża tylko swój bok z",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "touch(b.minX, b.minZ, b.maxX, b.maxZ)",
+   "zamiana": "touch(b.minX, b.minZ, b.minX, b.maxZ)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kolor domu dopiero ze światłem siatki",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "dist), known, neonNight);",
+   "zamiana": "dist), known, known);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zabytek dopiero ze światłem siatki",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "neonMonument(color, wall), kept)",
+   "zamiana": "neonMonument(color, wall), kept * known)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "opaska w pikselu bez odległości",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "neonStucco(vUV, vUV2, n, dist), known",
+   "zamiana": "neonStucco(vUV, vUV2, n, 0.0), known",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło po cieniu pędzla",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "${NEON_MAIN_GLSL}${WALL_SHADE_GLSL}",
+   "zamiana": "${WALL_SHADE_GLSL}${NEON_MAIN_GLSL}",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "jasność tynku po farbie ściany",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "${NEON_PAINT_GLSL.after}${WALL_COAT_GLSL}",
+   "zamiana": "${WALL_COAT_GLSL}${NEON_PAINT_GLSL.after}",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lampion w kawałkach",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "const size = round ? 0.4 : P.sign.size;",
+   "zamiana": "const size = round ? 0.2 : P.sign.size;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lampiony zlane w jeden",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "const size = round ? 0.4 : P.sign.size;",
+   "zamiana": "const size = round ? 1.2 : P.sign.size;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pręt na krótsze kawałki",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "round ? y / 4 : y",
+   "zamiana": "round ? y / 2 : y",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pręt na dłuższe kawałki",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "round ? y / 4 : y",
+   "zamiana": "round ? y / 12 : y",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
   }
  ]
 }

@@ -117,6 +117,23 @@ describe("the light of a rod and a lantern", () => {
   });
 });
 
+describe("what of the rods and the lanterns is one", () => {
+  const piece = (seed: number, x: number, y: number): Board => ({ x: x - 0.05, y, z: 1.1, w: 0.1, h: 0.5, kind: K.tube, seed });
+  const lights = (seed: number, ...at: readonly (readonly [number, number])[]) => of(...at.map(([x, y]) => piece(seed, x, y))).length;
+
+  it("is what stands in the same 40 cm: the panes of a lantern, and not the lantern beside it", () => {
+    for (const seed of [LANTERN_SEED.pane, LANTERN_SEED.flat]) {
+      expect(lights(seed, [1.25, 0], [1.55, 0])).toBe(1);
+      expect(lights(seed, [1.25, 0], [1.65, 0])).toBe(2);
+    }
+  });
+
+  it("is a rod's pieces to 1.6 m up it", () => {
+    expect(lights(ROD_SEED, [1.25, 0], [1.25, 1])).toBe(1);
+    expect(lights(ROD_SEED, [1.25, 0], [1.25, 1.5])).toBe(2);
+  });
+});
+
 describe("the light of the shop fronts", () => {
   const rect = (x0: number, z0: number, x1: number, z1: number) => cleanRing([{ x: x0, z: z0 }, { x: x1, z: z0 }, { x: x1, z: z1 }, { x: x0, z: z1 }]);
   const frame = (extra: Partial<MapBuilding> = {}) => facadeFrame({ id: 1, ring: rect(0, 0, 18, 12), base: 2, foot: 2, height: 16, levels: 4, use: "residential", look: 1235, roof: 4, shopfront: true, ...extra }, () => null);

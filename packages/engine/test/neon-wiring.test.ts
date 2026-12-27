@@ -5,7 +5,7 @@ import type { EntityId, ViewDescriptor } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { type BaseTexture, Constants, RawTexture, Scene } from "../src/babylon";
 import { type CityLook, TODAY_LOOK } from "../src/npr/city-look";
-import { DISTRICT_PALETTES } from "../src/npr/district-palette";
+import { DISTRICT_PALETTES, districtAt } from "../src/npr/district-palette";
 import { NIGHT_RIG } from "../src/npr/lighting";
 import { NEON_FIELD, type NeonField, type NeonSource } from "../src/npr/neon-field";
 import { NEON, NEON_SAMPLER } from "../src/npr/neon-look";
@@ -18,7 +18,9 @@ import { planFarBuilding, planNearBuilding } from "../src/renderer/mapcity/facad
 import { planFarSolids, planNearFrames } from "../src/renderer/mapcity/cell-plan";
 import { MapCity, type MapView } from "../src/renderer/mapcity/map-city";
 import { MapEntries } from "../src/renderer/mapcity/map-entries";
-import { NEON_POWER, tubeColour } from "../src/renderer/mapcity/neon-sources";
+import { planNeonEdges } from "../src/renderer/mapcity/festoon-signs";
+import { cellBounds } from "../src/renderer/mapcity/map-index";
+import { NEON_POWER, signSources, tubeColour } from "../src/renderer/mapcity/neon-sources";
 import { boundsOf, cleanRing } from "../src/renderer/mapcity/polygon";
 import { PropHaloMaterial } from "../src/renderer/mapcity/prop-halo";
 import { StreetProps } from "../src/renderer/mapcity/street-props";
@@ -203,6 +205,20 @@ describe("the city's lights in the air", () => {
     expect(beyond()).toBe(open);
   });
 
+  it.each([["along x", box(-60, 8, 30, 11), [10, 4, 13]], ["along z", box(12, -60, 15, 12), [16, 4, 6]]] as const)("stop at a house over many blocks, %s, wherever its corner is", (_, outline, [x, y, z]) => {
+    const { city, field } = cityOf();
+    city.stepped = true;
+    city.update(0.016, EYE, false);
+    field.give("sign", [{ ...lamp(10.5, 6.5), power: 4 }]);
+    const beyond = () => (city.flush(), city.update(0.016, EYE, false), at(field, x, y, z));
+    const open = beyond();
+    expect(open).toBeGreaterThan(0);
+    city.spawn(1, { ...house(0, 1), outline } as MapView, { x: 0, y: 0, z: 0 });
+    expect(beyond()).toBe(0);
+    city.despawn(1);
+    expect(beyond()).toBe(open);
+  });
+
   it("are written for 3 ms a frame, and the player waits for none of it", () => {
     let ms = 0;
     const { city, field } = cityOf(NEONS, () => ms++);
@@ -239,18 +255,19 @@ describe("the city's lights in the air", () => {
     expect(field.floor).toBe(16);
   });
 
+  /** What a cell with one house gives. */
+  const givenBy = (look: CityLook, view: MapView, at = { x: 0, y: 0, z: 0 }): readonly NeonSource[] => {
+    const { city, field } = cityOf(look);
+    const given = new Map<string, readonly NeonSource[]>();
+    field.give = (owner, sources) => void given.set(owner, sources);
+    city.spawn(1, view, at);
+    city.flush();
+    return [...given.values()].flat();
+  };
+  const shops = (all: readonly NeonSource[]) => all.filter((s) => s.reach === NEON_POWER.shop.reach);
+  const tubes = (all: readonly NeonSource[]) => all.filter((s) => s.reach === NEON_POWER.tube.reach);
+
   it("are a cell's signs and tubes, the tubes in the dusk's colour of the district, and its shop fronts besides", () => {
-    /** What a cell with one house gives. */
-    const givenBy = (look: CityLook, view: MapView): readonly NeonSource[] => {
-      const { city, field } = cityOf(look);
-      const given = new Map<string, readonly NeonSource[]>();
-      field.give = (owner, sources) => void given.set(owner, sources);
-      city.spawn(1, view, { x: 0, y: 0, z: 0 });
-      city.flush();
-      return [...given.values()].flat();
-    };
-    const shops = (all: readonly NeonSource[]) => all.filter((s) => s.reach === NEON_POWER.shop.reach);
-    const tubes = (all: readonly NeonSource[]) => all.filter((s) => s.reach === NEON_POWER.tube.reach);
     const view = house(20, 40, { shopfront: true, look: 1 });
     const today = givenBy(NEONS, view);
     // One house of 20 by 12 m: a light every 4 m of its shop fronts on all four sides, and its boards and the tube under its eaves.
@@ -263,6 +280,27 @@ describe("the city's lights in the air", () => {
     const drawn = tubes(today)[0]!.color.map((x) => x ** (1 / 2.2)) as [number, number, number];
     expect(tubes(dusk)[0]!.color).toEqual(linear(tubeColour(drawn, DISTRICT_PALETTES["shinsekai-7"].neon)));
     expect(tubes(dusk)[0]!.color).not.toEqual(tubes(today)[0]!.color.map((x) => near(x, 2)));
+  });
+
+  it("have the tubes in the neon of the district the cell's middle lies in", () => {
+    // The middle of the cell is the canal's, its corner is of none, and with x and z changed over it is of another one.
+    const { minX, minZ, maxX, maxZ } = cellBounds("4:-2");
+    const [x, z] = [(minX + maxX) / 2, (minZ + maxZ) / 2];
+    expect([districtAt(x, z), districtAt(minX, minZ), districtAt(z, x)]).toEqual(["kanal", null, "niecala"]);
+    const [today, dusk] = [NEONS, { ...NEONS, dusk: true }].map((look) => tubes(givenBy(look, house(20, 40, { shopfront: true, look: 1 }), { x: minX, y: 0, z: minZ + 20 }))) as [NeonSource[], NeonSource[]];
+    expect(today.length).toBeGreaterThan(5);
+    const own = today.map((s) => s.color.map((c) => c ** (1 / 2.2)) as [number, number, number]);
+    expect(dusk.map((s) => s.color)).toEqual(own.map((c) => tubeColour(c, DISTRICT_PALETTES.kanal.neon).map((v) => near(v ** 2.2))));
+  });
+
+  it("are the strips along the canopies of a market too, which are drawn after all else", () => {
+    // The stalls of Plac Zamkowy.
+    const bounds = cellBounds("5:1");
+    const strips = new MeshSink();
+    expect(planNeonEdges(strips, bounds)).toBeGreaterThan(0);
+    const key = (s: NeonSource) => [s.x, s.y, s.z, ...s.color, s.power].map((v) => v.toFixed(3)).join();
+    const given = new Set(givenBy(NEONS, house(20, 40), { x: bounds.minX, y: 0, z: bounds.minZ + 20 }).map(key));
+    expect(signSources(strips, null).map(key).filter((k) => !given.has(k))).toEqual([]);
   });
 
   it("come from the street lamps", () => {
