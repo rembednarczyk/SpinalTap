@@ -56,10 +56,9 @@ export class ToonNeon {
     private readonly scene: Scene,
     on: boolean,
     lite: boolean,
-    wet = false,
   ) {
     this.air = { x: 0, y: lite ? NEON_AIR_LOOK.steps.lite : NEON_AIR_LOOK.steps.full, z: 0, w: 0 };
-    this.field = on ? new NeonField(lite, (...box) => this.solids(...box), (x, z) => this.upload(x, z), (x, z) => this.heightAt(x, z), wet) : null;
+    this.field = on ? new NeonField(lite, (...box) => this.solids(...box), (x, z) => this.upload(x, z), (x, z) => this.heightAt(x, z)) : null;
   }
 
   apply(m: ShaderMaterial): void {
@@ -68,7 +67,7 @@ export class ToonNeon {
     const { field, gl } = this;
     const { defines } = m.options;
     if (defines.includes(NEON)) {
-      if (gl && m.options.samplers.includes(NEON_SAMPLER)) m.setTexture(NEON_SAMPLER, this.grid!);
+      if (gl && m.options.samplers.includes(NEON_SAMPLER)) m.setTexture(NEON_SAMPLER, (this.texture ??= this.made("neon-field", field.data, field.cells, field.high)));
       if (gl && m.options.samplers.includes(NEON_STREET_SAMPLER)) m.setTexture(NEON_STREET_SAMPLER, (this.street ??= this.flat("neon-street", field.street, field.cells)));
       m.setVector4("neonAt", this.at);
     }
@@ -76,12 +75,6 @@ export class ToonNeon {
     const per = NEON_FIELD.mist;
     if (gl) m.setTexture(NEON_AIR_SAMPLER, (this.mist ??= this.made("neon-mist", field.mist, NEON_FIELD.size / per, NEON_FIELD.tall / per)));
     m.setVector4("neonAir", this.air);
-  }
-
-  /** The grid as a texture, for a pass of its own; null without a graphics card. */
-  get grid(): RawTexture3D | null {
-    const { field } = this;
-    return field && this.gl ? (this.texture ??= this.made("neon-field", field.data, field.cells, field.high)) : null;
   }
 
   /** A building came or went over a box. */
