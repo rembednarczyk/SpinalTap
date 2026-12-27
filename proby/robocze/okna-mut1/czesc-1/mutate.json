@@ -1,0 +1,138 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "9714b2dff082a92a19e35c485bb7d58bd0fcace9",
+ "baseline": {
+  "files": 6,
+  "tests": 55,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-1989: komunikaty tylko z HUD-em",
+   "file": "packages/ui/src/game-ui.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 9,
+    "failedFiles": [
+     "packages/ui/test/title-messages.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/title-messages.test.tsx > messages on the title and the loading screen (G-1989) title: in a region a screen reader follows, there before the message, over the screen: TypeError: Cannot read properties of null (reading 'getAttribute')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/ui/test/title-messages.test.tsx",
+    "packages/app/test/title-messages-ui.test.tsx"
+   ],
+   "key": "b9f7c8da10dcac9c"
+  },
+  {
+   "name": "G-2003: limit x3",
+   "file": "packages/persistence/src/indexed-db-store.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/persistence/test/indexed-db-recovery.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/persistence/test/indexed-db-recovery.test.ts > IndexedDbSaveStore when the database does not answer (G-2003) the limit is ten seconds: AssertionError: expected 30000 to be 10000 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/persistence/test/indexed-db-recovery.test.ts"
+   ],
+   "key": "e69a67c21269b697"
+  },
+  {
+   "name": "G-2018: okno zostaje na zawsze",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/encounter-panel-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/encounter-panel-session.test.ts > a street scene and an open panel (G-2018) phone: it waits under it and starts once it is gone: AssertionError: expected [] to deeply equal [ 'kanal_vending' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/encounter-panel-session.test.ts"
+   ],
+   "key": "a528af07b0cd0d06"
+  },
+  {
+   "name": "G-2019: nowa karta z resztą czasu starej",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/ui/test/debrief-time.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/debrief-time.test.tsx > the time of the job's card (G-2019) another job's card has its own 15 s: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "b632db5b38ea3d9b"
+  },
+  {
+   "name": "G-1891: tylko failed",
+   "file": "packages/sim/src/world/micro-events.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/street-crime-assist.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-crime-assist.test.ts > a gang's crime that is over, its people still about (G-1891) assisted: no job is offered, the lead may be taken down and a blow to any of them is an assault: AssertionError: expected [ [], [], [] ] to deeply equal [ [ 'assault' ], [ 'assault' ], …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/street-crime-assist.test.ts"
+   ],
+   "key": "bcdae419adb47052"
+  }
+ ],
+ "stopped": null
+}

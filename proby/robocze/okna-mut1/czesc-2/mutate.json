@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "9714b2dff082a92a19e35c485bb7d58bd0fcace9",
+ "baseline": {
+  "files": 4,
+  "tests": 45,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-1989: na ładowaniu pod ekranem",
+   "file": "packages/ui/src/hud/toasts.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/ui/test/title-messages.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/title-messages.test.tsx > messages on the title and the loading screen (G-1989) loading: in a region a screen reader follows, there before the message, over the screen: AssertionError: expected null not to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/title-messages.test.tsx"
+   ],
+   "key": "5251d6ca414152bf"
+  },
+  {
+   "name": "G-2003: druga próba po limicie",
+   "file": "packages/persistence/src/indexed-db-store.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/persistence/test/indexed-db-recovery.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/persistence/test/indexed-db-recovery.test.ts > IndexedDbSaveStore when the database does not answer (G-2003) a save fails at the limit, not before, and does not wait a second time: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/persistence/test/indexed-db-recovery.test.ts"
+   ],
+   "key": "a7d5f47caecbb713"
+  },
+  {
+   "name": "G-2019: czas x0,5",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/ui/test/debrief-time.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/debrief-time.test.tsx > the time of the job's card (G-2019) in sight all along it closes after 15 s, not before: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "90ffb8cc19604c79"
+  },
+  {
+   "name": "G-2019: metro zatrzymuje czas",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/ui/test/debrief-time.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/debrief-time.test.tsx > the time of the job's card (G-2019) the metro ride leaves the card in sight, and its time runs: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "330cf69467771472"
+  },
+  {
+   "name": "G-1891: tylko assisted",
+   "file": "packages/sim/src/world/micro-events.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/street-crime-assist.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-crime-assist.test.ts > a gang's crime that is over, its people still about (G-1891) failed: no job is offered, the lead may be taken down and a blow to any of them is an assault: AssertionError: expected { kind: 'dialogue', …(3) } to be undefined"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/street-crime-assist.test.ts"
+   ],
+   "key": "fd731a2dbf8dda89"
+  }
+ ],
+ "stopped": null
+}

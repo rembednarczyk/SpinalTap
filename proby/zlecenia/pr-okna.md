@@ -1,0 +1,27 @@
+Naprawia: G-1989, G-2003, G-2018, G-2019, G-2047, G-1891
+
+Sześć usterek okien, komunikatów i zapisu. Każda najpierw odtworzona testem, każda ma osobny commit.
+
+## Zmiana
+- **Komunikaty o zapisie na tytule i w czasie ładowania (G-1989).** Rysował je tylko HUD, którego tam nie ma. Kolumna komunikatów ma teraz własną warstwę, jedną dla wszystkich ekranów, więc komunikat przy zmianie ekranu zostaje tym samym elementem. Wyjście do tytułu zabiera komunikaty gry.
+- **Baza, która nie odpowiada (G-2003).** Otwarcie bazy zapisów ma limit 10 s. Po nim zapis ręczny, szybki, autozapis, wczytanie i lista kończą się zwykłym błędem, a następna próba otwiera bazę od nowa. Spóźnione otwarcie jest zamykane i niczego nie pisze.
+- **Spotkanie uliczne pod telefonem (G-2018).** Scena czeka, aż zamkną się telefon i inne okna, tą samą drogą co na koniec walki. Nie jest wtedy zapisana jako rozegrana, więc zapis i wczytanie jej nie gubią.
+- **15 s karty rozliczenia (G-2019).** Czas stoi pod oknem, w rozmowie, w pauzie i w menu postaci, i biegnie dalej od tego samego miejsca. Długość bez zmian.
+- **Komunikat o przeładowaniu (G-2047).** Stoi pod jakością grafiki i teksturami postaci, a zmiana przy krawędzi ekranu przewija listę tylko o tyle, ile trzeba. W innych kartach zostaje na dole.
+- **Gang po skończonym przestępstwie (G-1891).** Po wyniku `failed` i `assisted` znika propozycja i znacznik przestępstwa w toku: lidera można obezwładnić, a zranienie jest napaścią.
+
+## Do wiadomości
+- „Wczytano grę” pojawia się teraz, gdy gra jest już na ekranie, a nie na początku ładowania: za ekranem ładowania start może się jeszcze nie udać. Po dłuższym wczytaniu gracz zobaczy ten komunikat w grze, a wcześniej zwykle zdążył zniknąć.
+- G-1891: po samym zdjęciu znacznika ekipa zaczynała strzelać do graczki ok. 2 s po tym, jak stała jej na czatach (cztery próby na cztery, handel i wymuszenie). Dlatego jej ludzie dalej ją tolerują, tak jak gang na swoim terenie (nowe pole `ai.turf`, nie zapisywane).
+- G-2019: wpis mówi o ofercie kontraktu, a 15 s ma karta rozliczenia po kontrakcie. Innej karty z takim licznikiem nie ma.
+
+## Testy
+`pnpm dowod` dla każdego wpisu: pada bez zmiany, przechodzi z nią. Mutacje `docs/mutacje/okna-i-zapis.json`: @MUT@. `pnpm gates`: @GATES@. Zrzuty 667 × 375 i 1280 × 720 tytułu, ładowania i ustawień obejrzane. Złote hashe i schemat zapisu bez zmian.
+
+Test warstw HUD-u (`ui-scale-layers`) sprawdza teraz, że komunikat leży na skalowanej warstwie, a nie że leży w samym HUD-zie. `e2e/dialogue-fit` dostał kolumnę komunikatów w liście mierzonych części.
+
+Nie sprawdzono: prawdziwego telefonu, czytnika ekranu i prawdziwej przeglądarki z zablokowaną bazą (test używa `fake-indexeddb`).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01McRze6DNdAXwfbhXHmUAQM

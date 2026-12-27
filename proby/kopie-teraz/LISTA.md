@@ -1,6 +1,5 @@
-- fix/figury-i-auta: bb81b9cd1f2657e2fc82f12c753e354728a9f24c, worktree figury, odtworzenie: git fetch <plik> fix/figury-i-auta:fix/figury-i-auta
 - feat/adr0132-e4-cialo: 956c207d247eafd5f4129f102c6dfccb55102dbe, worktree mori-cialo, odtworzenie: git fetch <plik> feat/adr0132-e4-cialo:feat/adr0132-e4-cialo
-- fix/okna-i-zapis: 9714b2dff082a92a19e35c485bb7d58bd0fcace9, worktree okna, odtworzenie: git fetch <plik> fix/okna-i-zapis:fix/okna-i-zapis
-- fix/radiowoz-ruch: de5c24ea2eb1dff9f2cae7e0cb5dfb42c66c53c1, worktree radiowoz2, odtworzenie: git fetch <plik> fix/radiowoz-ruch:fix/radiowoz-ruch
+- fix/okna-i-zapis: 2ded6626e35d217a2b7c0040341a28f5c58c23c9, worktree okna, odtworzenie: git fetch <plik> fix/okna-i-zapis:fix/okna-i-zapis
+- fix/radiowoz-ruch: 70a0e92c58cb2bb98314cb2dfc90c94e7a895f2e, worktree radiowoz2, odtworzenie: git fetch <plik> fix/radiowoz-ruch:fix/radiowoz-ruch
 - fix/szybsze-testy: 7223c320a37e7becb69dab86306faf8d68c20429, worktree testy, odtworzenie: git fetch <plik> fix/szybsze-testy:fix/szybsze-testy
-- feat/tulow-z-klipow: a445828eaa1b02914288618a0d0505393e1ae2e4, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow
+- feat/tulow-z-klipow: 889d316ae168cd0283942e403ab9609a486edac4, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow

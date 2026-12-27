@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "9714b2dff082a92a19e35c485bb7d58bd0fcace9",
+ "baseline": {
+  "files": 4,
+  "tests": 40,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2003: limit x0,5",
+   "file": "packages/persistence/src/indexed-db-store.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/persistence/test/indexed-db-recovery.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/persistence/test/indexed-db-recovery.test.ts > IndexedDbSaveStore when the database does not answer (G-2003) the limit is ten seconds: AssertionError: expected 5000 to be 10000 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/persistence/test/indexed-db-recovery.test.ts"
+   ],
+   "key": "1026ae79dd992ed5"
+  },
+  {
+   "name": "G-2018: gra nie mówi o oknie",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/encounter-panel-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/encounter-panel-session.test.ts > a street scene and an open panel (G-2018) phone: it waits under it and starts once it is gone: AssertionError: expected [ 'kanal_vending' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/encounter-panel-session.test.ts"
+   ],
+   "key": "a765c53b66b846aa"
+  },
+  {
+   "name": "G-2019: po oknie od nowa",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/ui/test/debrief-time.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/debrief-time.test.tsx > the time of the job's card (G-2019) a window (the wait, the phone, a shop) stops it, and it goes on from there: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "63a41e8b17331a02"
+  },
+  {
+   "name": "G-2047: brak w innych kartach",
+   "file": "packages/ui/src/menus/settings-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/reload-note.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/reload-note.test.tsx > the note of a setting that waits for a reload (G-2047) opened with a change still waiting, the list starts at its top; the other tabs have the note too, once: TestingLibraryElementError: Unable to find an element by: [data-testid=\"settings-reload\"]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/reload-note.test.tsx"
+   ],
+   "key": "6c2f726132c1e6ed"
+  }
+ ],
+ "stopped": null
+}

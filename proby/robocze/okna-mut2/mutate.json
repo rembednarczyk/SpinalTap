@@ -1,0 +1,756 @@
+{
+ "spec": "docs/mutacje/okna-i-zapis.json",
+ "ref": "HEAD",
+ "sha": "2ded6626e35d217a2b7c0040341a28f5c58c23c9",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "G-1989: komunikaty tylko z HUD-em",
+   "file": "packages/ui/src/game-ui.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 10,
+    "failedFiles": [
+     "packages/ui/test/title-messages.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/title-messages.test.tsx > messages on the title and the loading screen (G-1989) title: in a region a screen reader follows, there before the message, over the screen: TypeError: Cannot read properties of null (reading 'getAttribute')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/ui/test/title-messages.test.tsx",
+    "packages/app/test/title-messages-ui.test.tsx"
+   ],
+   "key": "b9f7c8da10dcac9c"
+  },
+  {
+   "name": "G-1989: na ładowaniu pod ekranem",
+   "file": "packages/ui/src/hud/toasts.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/ui/test/title-messages.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/title-messages.test.tsx > messages on the title and the loading screen (G-1989) loading: in a region a screen reader follows, there before the message, over the screen: AssertionError: expected null not to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/title-messages.test.tsx"
+   ],
+   "key": "5251d6ca414152bf"
+  },
+  {
+   "name": "G-1989: karta z gry skraca komunikat na tytule",
+   "file": "packages/ui/src/hud/toasts.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/ui/test/title-messages.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/title-messages.test.tsx > messages on the title and the loading screen (G-1989) a job's card left up in the game gone to the title does not cut the message there to its newest line: AssertionError: expected \"toasts toasts--brief toasts--bare\" not to contain \"toasts--brief\""
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/title-messages.test.tsx"
+   ],
+   "key": "9b885649052d49a4"
+  },
+  {
+   "name": "G-1989: wyjście do tytułu zostawia komunikaty gry",
+   "file": "packages/app/src/session-flow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/title-messages-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/title-messages-ui.test.tsx > messages of a save on the title (G-1989) the way to the title leaves the game's messages behind: AssertionError: expected [ 'Krakowskie Przedmieście' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/title-messages-ui.test.tsx"
+   ],
+   "key": "c8d7460fa8352058",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  },
+  {
+   "name": "G-1989: „Wczytano” przed końcem ładowania",
+   "file": "packages/app/src/controllers/save-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/title-messages-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/title-messages-ui.test.tsx > messages of a save on the title (G-1989) a game loaded is told when it is on, not behind the loading screen: AssertionError: expected [ 'Game loaded' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/title-messages-ui.test.tsx"
+   ],
+   "key": "208729dfff0a8d6f",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  },
+  {
+   "name": "G-1989: wczytanie gubi kartę startu",
+   "file": "packages/app/src/controllers/save-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/app/test/late-load-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/late-load-session.test.ts > a start save written late (G-1990) in time it starts, with its card: AssertionError: expected [ 'Game loaded' ] to include 'newGame.w3Place'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/late-load-session.test.ts"
+   ],
+   "key": "3435b69f842df250",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  },
+  {
+   "name": "G-2003: limit x0,5",
+   "file": "packages/persistence/src/indexed-db-store.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/persistence/test/indexed-db-recovery.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/persistence/test/indexed-db-recovery.test.ts > IndexedDbSaveStore when the database does not answer (G-2003) the limit is ten seconds: AssertionError: expected 5000 to be 10000 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/persistence/test/indexed-db-recovery.test.ts"
+   ],
+   "key": "1026ae79dd992ed5"
+  },
+  {
+   "name": "G-2003: limit x3",
+   "file": "packages/persistence/src/indexed-db-store.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/persistence/test/indexed-db-recovery.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/persistence/test/indexed-db-recovery.test.ts > IndexedDbSaveStore when the database does not answer (G-2003) the limit is ten seconds: AssertionError: expected 30000 to be 10000 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/persistence/test/indexed-db-recovery.test.ts"
+   ],
+   "key": "e69a67c21269b697"
+  },
+  {
+   "name": "G-2003: druga próba po limicie",
+   "file": "packages/persistence/src/indexed-db-store.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/persistence/test/indexed-db-recovery.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/persistence/test/indexed-db-recovery.test.ts > IndexedDbSaveStore when the database does not answer (G-2003) a save fails at the limit, not before, and does not wait a second time: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/persistence/test/indexed-db-recovery.test.ts"
+   ],
+   "key": "a7d5f47caecbb713"
+  },
+  {
+   "name": "G-2003: spóźnione otwarcie zostaje",
+   "file": "packages/persistence/src/indexed-db-store.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/persistence/test/indexed-db-recovery.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/persistence/test/indexed-db-recovery.test.ts > IndexedDbSaveStore when the database does not answer (G-2003) the open that comes late writes nothing over the newer save, and is closed: AssertionError: expected \"close\" to be called 1 times, but got 0 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/persistence/test/indexed-db-recovery.test.ts"
+   ],
+   "key": "bedd224ea5b5a972"
+  },
+  {
+   "name": "G-2003: słowa przeglądarki w komunikacie",
+   "file": "packages/app/src/presenters/save-error.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/save-refused-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/save-refused-session.test.ts > a database that does not answer (G-2003) a save by hand: the plain message, the browser's words only in the console, the menu free again: AssertionError: expected [ Array(1) ] to deeply equal [ '' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/save-refused-session.test.ts"
+   ],
+   "key": "475be1f073b861db",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  },
+  {
+   "name": "G-2018: scena nie pyta o okno",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 25,
+    "failedFiles": [
+     "packages/app/test/encounter-panel-session.test.ts",
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/encounter-panel-session.test.ts > a street scene and an open panel (G-2018) phone: it waits under it and starts once it is gone: AssertionError: expected [ 'kanal_vending' ] to deeply equal []",
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for the game's panels (G-2018) does not start with one up; it starts on the first step without: AssertionError: expected [ 's7_poet' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/encounter-panel-session.test.ts"
+   ],
+   "key": "32b3ac43625c9f99",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  },
+  {
+   "name": "G-2018: gra nie mówi o oknie",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/encounter-panel-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/encounter-panel-session.test.ts > a street scene and an open panel (G-2018) phone: it waits under it and starts once it is gone: AssertionError: expected [ 'kanal_vending' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/encounter-panel-session.test.ts"
+   ],
+   "key": "a765c53b66b846aa",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  },
+  {
+   "name": "G-2018: okno zostaje na zawsze",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/encounter-panel-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/encounter-panel-session.test.ts > a street scene and an open panel (G-2018) phone: it waits under it and starts once it is gone: AssertionError: expected [] to deeply equal [ 'kanal_vending' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/encounter-panel-session.test.ts"
+   ],
+   "key": "a528af07b0cd0d06",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  },
+  {
+   "name": "G-2019: czas x0,5",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/ui/test/debrief-time.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/debrief-time.test.tsx > the time of the job's card (G-2019) in sight all along it closes after 15 s, not before: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "90ffb8cc19604c79",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  },
+  {
+   "name": "G-2019: czas x3",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/ui/test/debrief-time.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/debrief-time.test.tsx > the time of the job's card (G-2019) in sight all along it closes after 15 s, not before: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "81b34f6b90745cd2",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  },
+  {
+   "name": "G-2019: biegnie pod oknem",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/ui/test/debrief-time.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/debrief-time.test.tsx > the time of the job's card (G-2019) a window (the wait, the phone, a shop) stops it, and it goes on from there: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "9c6a3a7ad57f39dc",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  },
+  {
+   "name": "G-2019: biegnie w pauzie",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/ui/test/debrief-time.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/debrief-time.test.tsx > the time of the job's card (G-2019) the pause stops it, and it goes on from there: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "a320c1a275598d3b",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  },
+  {
+   "name": "G-2019: po oknie od nowa",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/ui/test/debrief-time.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/debrief-time.test.tsx > the time of the job's card (G-2019) a window (the wait, the phone, a shop) stops it, and it goes on from there: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "63a41e8b17331a02",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  },
+  {
+   "name": "G-2019: nowa karta z resztą czasu starej",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/ui/test/debrief-time.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/debrief-time.test.tsx > the time of the job's card (G-2019) another job's card has its own 15 s: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "b632db5b38ea3d9b",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  },
+  {
+   "name": "G-2019: metro zatrzymuje czas",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/ui/test/debrief-time.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/debrief-time.test.tsx > the time of the job's card (G-2019) the metro ride leaves the card in sight, and its time runs: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "330cf69467771472",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  },
+  {
+   "name": "G-2047: komunikat bez przewinięcia",
+   "file": "packages/ui/src/menus/settings-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/reload-note.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/reload-note.test.tsx > the note of a setting that waits for a reload (G-2047) the graphics quality: right under both rows, scrolled in at the change: AssertionError: expected [] to deeply equal [ [ 'settings-reload', …(1) ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/reload-note.test.tsx"
+   ],
+   "key": "b7db85b781504973",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  },
+  {
+   "name": "G-2047: przewija przy otwarciu",
+   "file": "packages/ui/src/menus/settings-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/reload-note.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/reload-note.test.tsx > the note of a setting that waits for a reload (G-2047) opened with a change still waiting, the list starts at its top; the other tabs have the note too, once: AssertionError: expected \"vi.fn()\" to not be called at all, but actually been called 1 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/reload-note.test.tsx"
+   ],
+   "key": "db5a336ac1b67683",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  },
+  {
+   "name": "G-2047: brak pod wierszami",
+   "file": "packages/ui/src/menus/settings-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/reload-note.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/reload-note.test.tsx > the note of a setting that waits for a reload (G-2047) the graphics quality: right under both rows, scrolled in at the change: TypeError: Cannot read properties of null (reading 'previousElementSibling')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/reload-note.test.tsx"
+   ],
+   "key": "5ed38f36c5b6f2a0",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  },
+  {
+   "name": "G-2047: brak w innych kartach",
+   "file": "packages/ui/src/menus/settings-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/reload-note.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/reload-note.test.tsx > the note of a setting that waits for a reload (G-2047) opened with a change still waiting, the list starts at its top; the other tabs have the note too, once: TestingLibraryElementError: Unable to find an element by: [data-testid=\"settings-reload\"]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/reload-note.test.tsx"
+   ],
+   "key": "6c2f726132c1e6ed",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  },
+  {
+   "name": "G-1891: tylko failed",
+   "file": "packages/sim/src/world/micro-events.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/street-crime-assist.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-crime-assist.test.ts > a gang's crime that is over, its people still about (G-1891) assisted: no job is offered, the lead may be taken down and a blow to any of them is an assault: AssertionError: expected [ [], [], [] ] to deeply equal [ [ 'assault' ], [ 'assault' ], …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/street-crime-assist.test.ts"
+   ],
+   "key": "bcdae419adb47052",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  },
+  {
+   "name": "G-1891: tylko assisted",
+   "file": "packages/sim/src/world/micro-events.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/street-crime-assist.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-crime-assist.test.ts > a gang's crime that is over, its people still about (G-1891) failed: no job is offered, the lead may be taken down and a blow to any of them is an assault: AssertionError: expected { kind: 'dialogue', …(3) } to be undefined"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/street-crime-assist.test.ts"
+   ],
+   "key": "fd731a2dbf8dda89",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  },
+  {
+   "name": "G-1891: propozycja zostaje",
+   "file": "packages/sim/src/world/micro-events.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/street-crime-assist.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-crime-assist.test.ts > a gang's crime that is over, its people still about (G-1891) failed: no job is offered, the lead may be taken down and a blow to any of them is an assault: AssertionError: expected { kind: 'dialogue', …(3) } to be undefined"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/street-crime-assist.test.ts"
+   ],
+   "key": "ec272ffa49915b8b",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  },
+  {
+   "name": "G-1891: znacznik zostaje",
+   "file": "packages/sim/src/world/micro-events.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/street-crime-assist.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-crime-assist.test.ts > a gang's crime that is over, its people still about (G-1891) failed: no job is offered, the lead may be taken down and a blow to any of them is an assault: AssertionError: expected [ [], [], [] ] to deeply equal [ [ 'assault' ], [ 'assault' ], …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/street-crime-assist.test.ts"
+   ],
+   "key": "cb5817faa7188439",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  },
+  {
+   "name": "G-1891: bez tolerancji po końcu",
+   "file": "packages/sim/src/world/micro-events.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/street-crime-assist.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-crime-assist.test.ts > the gang's side of the street's crimes (ADR-0091 stage 5c) lets her walk up to a gang's crime: its people tolerate her and the first offers the job: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/street-crime-assist.test.ts"
+   ],
+   "key": "b345c63896ee6311",
+   "from": "9714b2dff082a92a19e35c485bb7d58bd0fcace9"
+  }
+ ],
+ "stopped": null
+}

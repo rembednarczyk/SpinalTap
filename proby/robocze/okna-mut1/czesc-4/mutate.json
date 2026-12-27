@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "9714b2dff082a92a19e35c485bb7d58bd0fcace9",
+ "baseline": {
+  "files": 5,
+  "tests": 39,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-1989: „Wczytano” przed końcem ładowania",
+   "file": "packages/app/src/controllers/save-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/title-messages-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/title-messages-ui.test.tsx > messages of a save on the title (G-1989) a game loaded is told when it is on, not behind the loading screen: AssertionError: expected [ 'Game loaded' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/title-messages-ui.test.tsx"
+   ],
+   "key": "208729dfff0a8d6f"
+  },
+  {
+   "name": "G-2003: słowa przeglądarki w komunikacie",
+   "file": "packages/app/src/presenters/save-error.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/save-refused-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/save-refused-session.test.ts > a database that does not answer (G-2003) a save by hand: the plain message, the browser's words only in the console, the menu free again: AssertionError: expected [ Array(1) ] to deeply equal [ '' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/save-refused-session.test.ts"
+   ],
+   "key": "475be1f073b861db"
+  },
+  {
+   "name": "G-2019: biegnie pod oknem",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/ui/test/debrief-time.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/debrief-time.test.tsx > the time of the job's card (G-2019) a window (the wait, the phone, a shop) stops it, and it goes on from there: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "9c6a3a7ad57f39dc"
+  },
+  {
+   "name": "G-2047: przewija przy otwarciu",
+   "file": "packages/ui/src/menus/settings-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/reload-note.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/reload-note.test.tsx > the note of a setting that waits for a reload (G-2047) opened with a change still waiting, the list starts at its top; the other tabs have the note too, once: AssertionError: expected \"vi.fn()\" to not be called at all, but actually been called 1 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/reload-note.test.tsx"
+   ],
+   "key": "db5a336ac1b67683"
+  },
+  {
+   "name": "G-1891: znacznik zostaje",
+   "file": "packages/sim/src/world/micro-events.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/street-crime-assist.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-crime-assist.test.ts > a gang's crime that is over, its people still about (G-1891) failed: no job is offered, the lead may be taken down and a blow to any of them is an assault: AssertionError: expected [ [], [], [] ] to deeply equal [ [ 'assault' ], [ 'assault' ], …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/street-crime-assist.test.ts"
+   ],
+   "key": "cb5817faa7188439"
+  }
+ ],
+ "stopped": null
+}

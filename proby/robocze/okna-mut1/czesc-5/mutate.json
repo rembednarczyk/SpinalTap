@@ -1,0 +1,140 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "9714b2dff082a92a19e35c485bb7d58bd0fcace9",
+ "baseline": {
+  "files": 6,
+  "tests": 64,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-1989: wczytanie gubi kartę startu",
+   "file": "packages/app/src/controllers/save-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/app/test/late-load-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/late-load-session.test.ts > a start save written late (G-1990) in time it starts, with its card: AssertionError: expected [ 'Game loaded' ] to include 'newGame.w3Place'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/late-load-session.test.ts"
+   ],
+   "key": "3435b69f842df250"
+  },
+  {
+   "name": "G-2018: scena nie pyta o okno",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 25,
+    "failedFiles": [
+     "packages/app/test/encounter-panel-session.test.ts",
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/encounter-panel-session.test.ts > a street scene and an open panel (G-2018) phone: it waits under it and starts once it is gone: AssertionError: expected [ 'kanal_vending' ] to deeply equal []",
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for the game's panels (G-2018) does not start with one up; it starts on the first step without: AssertionError: expected [ 's7_poet' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/app/test/encounter-panel-session.test.ts"
+   ],
+   "key": "32b3ac43625c9f99"
+  },
+  {
+   "name": "G-2019: biegnie w pauzie",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/ui/test/debrief-time.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/debrief-time.test.tsx > the time of the job's card (G-2019) the pause stops it, and it goes on from there: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "a320c1a275598d3b"
+  },
+  {
+   "name": "G-2047: brak pod wierszami",
+   "file": "packages/ui/src/menus/settings-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/reload-note.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/reload-note.test.tsx > the note of a setting that waits for a reload (G-2047) the graphics quality: right under both rows, scrolled in at the change: TypeError: Cannot read properties of null (reading 'previousElementSibling')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/reload-note.test.tsx"
+   ],
+   "key": "5ed38f36c5b6f2a0"
+  },
+  {
+   "name": "G-1891: bez tolerancji po końcu",
+   "file": "packages/sim/src/world/micro-events.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/street-crime-assist.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-crime-assist.test.ts > the gang's side of the street's crimes (ADR-0091 stage 5c) lets her walk up to a gang's crime: its people tolerate her and the first offers the job: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/street-crime-assist.test.ts"
+   ],
+   "key": "b345c63896ee6311"
+  }
+ ],
+ "stopped": null
+}

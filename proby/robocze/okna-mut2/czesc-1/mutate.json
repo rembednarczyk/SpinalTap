@@ -1,0 +1,114 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "2ded6626e35d217a2b7c0040341a28f5c58c23c9",
+ "baseline": {
+  "files": 3,
+  "tests": 33,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-1989: komunikaty tylko z HUD-em",
+   "file": "packages/ui/src/game-ui.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 10,
+    "failedFiles": [
+     "packages/ui/test/title-messages.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/title-messages.test.tsx > messages on the title and the loading screen (G-1989) title: in a region a screen reader follows, there before the message, over the screen: TypeError: Cannot read properties of null (reading 'getAttribute')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/ui/test/title-messages.test.tsx",
+    "packages/app/test/title-messages-ui.test.tsx"
+   ],
+   "key": "b9f7c8da10dcac9c"
+  },
+  {
+   "name": "G-1989: karta z gry skraca komunikat na tytule",
+   "file": "packages/ui/src/hud/toasts.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/ui/test/title-messages.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/title-messages.test.tsx > messages on the title and the loading screen (G-1989) a job's card left up in the game gone to the title does not cut the message there to its newest line: AssertionError: expected \"toasts toasts--brief toasts--bare\" not to contain \"toasts--brief\""
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/title-messages.test.tsx"
+   ],
+   "key": "9b885649052d49a4"
+  },
+  {
+   "name": "G-2003: limit x3",
+   "file": "packages/persistence/src/indexed-db-store.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/persistence/test/indexed-db-recovery.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/persistence/test/indexed-db-recovery.test.ts > IndexedDbSaveStore when the database does not answer (G-2003) the limit is ten seconds: AssertionError: expected 30000 to be 10000 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/persistence/test/indexed-db-recovery.test.ts"
+   ],
+   "key": "e69a67c21269b697"
+  },
+  {
+   "name": "G-2003: spóźnione otwarcie zostaje",
+   "file": "packages/persistence/src/indexed-db-store.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/persistence/test/indexed-db-recovery.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/persistence/test/indexed-db-recovery.test.ts > IndexedDbSaveStore when the database does not answer (G-2003) the open that comes late writes nothing over the newer save, and is closed: AssertionError: expected \"close\" to be called 1 times, but got 0 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/persistence/test/indexed-db-recovery.test.ts"
+   ],
+   "key": "bedd224ea5b5a972"
+  }
+ ],
+ "stopped": null
+}
