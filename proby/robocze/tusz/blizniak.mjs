@@ -3,7 +3,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 const { openGame, shoot, setHour, cameraNamed } = await import(process.env.ZDJECIA_LIB);
-const [params, size] = process.argv.slice(2);
+const [params, size, hours = '13,22', only = ''] = process.argv.slice(2);
 const wh = size.split('x').map(Number);
 const v = (x, y, z) => ({ x, y, z });
 const cam = (eye, at, seki, fov = null) => ({ eye, at, fov, shift: 0, seki });
@@ -81,6 +81,11 @@ const install = () => {
       const channels = k === 'kreska' ? 4 : 1;
       let rozne = 0, max = 0, szum = 0, zera = 0;
       for (let i = 0; i < A.length; i += 4) { let d = 0, s = 0; for (let c = 0; c < channels; c++) { d = Math.max(d, Math.abs(A[i + c] - B[i + c])); s = Math.max(s, Math.abs(A[i + c] - A2[i + c])); } if (d) rozne++; if (s) szum++; if (d > max) max = d; if (!A[i]) zera++; }
+      // Ten sam program „przed”, tylko z poziomem tekstury podanym wprost: to, co znaczy bez wartości nieokreślonej.
+      const lod = twin(gl, p, T.old[k].replace(/texture\((\w+), ?([^;]*?)\)(\.r\b|\.rgb\b|\.a\b|\)|;)/g, 'textureLod($1, $2, 0.0)$3'), 'lod');
+      gl.useProgram(lod); copy(gl, p, lod); if (k === 'rozmycie') filter(gl.NEAREST); draw.apply(gl, a); if (k === 'rozmycie') filter(own);
+      const L = read(); let odLod = 0, przedOdLod = 0, maxLod = 0, dalej = 0;
+      for (let i = 0; i < A.length; i += 4) { let d = 0, s = 0; for (let c = 0; c < channels; c++) { d = Math.max(d, Math.abs(L[i + c] - B[i + c])); s = Math.max(s, Math.abs(L[i + c] - A[i + c])); } if (d) odLod++; if (s) przedOdLod++; if (d > maxLod) maxLod = d; if (d > 20) dalej++; }
       const time = (f) => { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one); const t = performance.now(); f(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one); return performance.now() - t; };
       const t = { przed: [], po: [] };
       for (let i = 0; i < T.rounds; i++) for (const [n, f] of i % 2 ? [['po', po], ['przed', przed]] : [['przed', przed], ['po', po]]) t[n].push(time(f));
@@ -108,7 +113,7 @@ const install = () => {
       }
       gl.useProgram(p); draw.apply(gl, a); gl.activeTexture(active);
       const med = (l) => +[...l].sort((x, y) => x - y)[l.length >> 1].toFixed(2);
-      T.out.push({ k, w, h, rozne, max, szum, zera, udzial, pol, przed: med(t.przed), po: med(t.po), gl: gl.getError() });
+      T.out.push({ k, w, h, rozne, max, szum, odLod, maxLod, dalej, przedOdLod, udzial, pol, przed: med(t.przed), po: med(t.po), gl: gl.getError() });
     } catch (e) { T.out.push({ k, blad: String(e) }); draw.apply(gl, a); }
     T.busy = false;
   };
@@ -129,15 +134,17 @@ await g0.stop();
 result.programy = Object.fromEntries(Object.entries(old).map(([k, t]) => [k, t.length]));
 save();
 
-const g = await openGame(process.env.DIST_PO, params, 13, wh);
+const g = await openGame(process.env.DIST_PO, params, Number(hours.split(',')[0]), wh);
 await g.page.evaluate(install);
 await g.page.evaluate((old) => { window.__tusz.old = old; }, old);
 const p = await g.page.evaluate(() => window.__seki.state().player);
 SPOTS.klinika = cam(v(p.x + 1.1, p.y + 1.6, p.z + 0.5), v(p.x, p.y + 1.35, p.z), { x: p.x, z: p.z, yaw: 1 }, 55);
 SPOTS.klinika2 = cam(v(p.x - 0.8, p.y + 1.6, p.z - 1.1), v(p.x, p.y + 1.35, p.z), { x: p.x, z: p.z, yaw: 3.5 }, 55);
-for (const hour of [13, 22]) {
-  if (hour !== 13) await setHour(g.page, hour);
+const list = hours.split(',').map(Number);
+for (const hour of list) {
+  if (hour !== list[0]) await setHour(g.page, hour);
   for (const [name, c] of Object.entries(SPOTS)) {
+    if (only && !only.split(',').includes(name)) continue;
     const png = await shoot(g.page, c);
     writeFileSync(join(process.env.OUT, `${name}-${hour}.png`), png);
     const out = await g.page.evaluate(async () => {
