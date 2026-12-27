@@ -107,7 +107,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (945: ID · ważność · status · pakiet · tytuł)
+## Glitche (946: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1053,6 +1053,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2138 · S3 · zgłoszone · packages/engine/src/renderer, packages/… · Pobrania spisu modeli, dźwięków, zbliżeń aut i elementów miasta nie mają limitu…
 - G-2139 · S4 · zgłoszone · packages/engine/src/renderer · vehicle-fleet: rebuild buduje bufory aut drugi raz po wczytaniu plików rekwizyt…
 - G-2140 · S4 · zgłoszone · packages/engine/src/renderer · Podgląd w menu: gdy plik Seki padnie przy otwartym menu, Seki stoi jako figura…
+- G-2141 · S3 · zgłoszone · engine · Kurtka ginie, gdy model postaci zmieni się w czasie jej pobierania
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

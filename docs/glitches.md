@@ -6240,6 +6240,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: packages/engine/src/renderer
 
+### G-2141 Kurtka ginie, gdy model postaci zmieni się w czasie jej pobierania
+- Ważność: S3 · Zasięg: postać, której model podmienia się podczas pobierania pliku kurtki; rzadkie, w grze niewidziane
+- Opis: Z kodu, bez testu, starsze niż G-2132: `GarmentWear.bring` (packages/engine/src/renderer/garment-wear.ts) po pobraniu zdejmuje kurtkę, bo `w.meshes` jest już inne, a `sync` przy zmianie modelu nie poprosił o nową, bo `coming` jeszcze ją miał. Postać zostaje bez kurtki do następnej zmiany stroju. Kierunek: po zdjęciu poprosić ponownie dla bieżących siatek.
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
