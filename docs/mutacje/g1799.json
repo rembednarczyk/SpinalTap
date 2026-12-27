@@ -1,7 +1,7 @@
 {
   "opis": "G-1799: radiowóz na wezwaniu omija zaparkowany radiowóz w zasięgu ciała, zatrzymany przez niego, i wraca na pas; progi objazdu z obu stron",
   "testy": [
-    "packages/sim/test/police-round-parked.test.ts"
+    "packages/sim/test/police-round-parked.test.ts", "packages/sim/test/police-round-wreck.test.ts"
   ],
   "mutacje": [
     {
