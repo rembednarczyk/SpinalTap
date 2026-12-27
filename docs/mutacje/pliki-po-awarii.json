@@ -194,22 +194,22 @@
     },
     {
       "nazwa": "dźwięk: zegar stoi",
-      "plik": "packages/engine/src/audio/synth-audio.ts",
-      "tekst": "    this.retries.update(g.ctx.currentTime - this.ticked);\n",
+      "plik": "packages/engine/src/audio/soundscape-clock.ts",
+      "tekst": "    this.parts.files.update(Math.max(0, now - this.lastTick));\n",
       "zamiana": "",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "dźwięk: zegar liczy od zera",
-      "plik": "packages/engine/src/audio/synth-audio.ts",
-      "tekst": "    this.ticked = g.ctx.currentTime;\n",
-      "zamiana": "",
+      "plik": "packages/engine/src/audio/soundscape-clock.ts",
+      "tekst": "files.update(Math.max(0, now - this.lastTick))",
+      "zamiana": "files.update(now)",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "kwestie na zegarze, który stoi",
       "plik": "packages/engine/src/audio/synth-audio.ts",
-      "tekst": "new DialogueLines(new SampleBank(opts.fetchBytes, this.retries)",
+      "tekst": "new DialogueLines(new SampleBank(opts.fetchBytes, files)",
       "zamiana": "new DialogueLines(new SampleBank(opts.fetchBytes)",
       "oczekiwanie": "pada"
     },
