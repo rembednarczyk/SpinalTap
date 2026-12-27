@@ -99,7 +99,7 @@ export const standOn = (rig: CharacterRig, before: number, w: number): void => {
 };
 
 /** Where the hips' middle is over the ground. */
-const hipsAt = (rig: CharacterRig): number => rig.body.position.y + new Vector3(0, rig.legL.position.y, 0).applyRotationQuaternion(rotationOf(rig.body)).y;
+export const hipsAt = (rig: CharacterRig): number => rig.body.position.y + new Vector3(0, rig.legL.position.y, 0).applyRotationQuaternion(rotationOf(rig.body)).y;
 /** How far under where they are standing the hips are (m). */
 const hipDrop = (rig: CharacterRig): number => rig.legL.position.y - hipsAt(rig);
 /** The same at the full crouch, whose lean takes them a little lower than its drop. */

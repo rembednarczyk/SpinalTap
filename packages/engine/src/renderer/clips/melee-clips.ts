@@ -6,7 +6,7 @@ import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { fightFrame, fightWeight, layFight, mostAt, strikeTime } from "./fist-clips";
 import { crouchStance, crouchUnder, footUnder, standOn } from "./ground";
-import { swing } from "./leg-pose";
+import { RIG_LEG, swing } from "./leg-pose";
 import { rotationOf } from "./pose-lay";
 
 /*
@@ -77,6 +77,14 @@ export const weaponTailOf = (clip: BodyClip, hit: number): number => {
   return t;
 };
 const TAILS = new Map<BodyClip, number>([...IMPACT].map(([c, hit]) => [c, weaponTailOf(c, hit)]));
+/** Where the ankles stand as strike `strike` of a weapon's combo lands, in the figure's frame (m; left, right), on legs `hip` out from the middle and as long as `thigh` and `shin`. */
+export const weaponFeetAt = (blade: boolean, strike: number, hip: number, thigh: number, shin: number): readonly [Vector3, Vector3] => {
+  const clip = weaponStrikeOf(blade, strike);
+  const { legs, hips, chest } = fightFrame(clip, IMPACT.get(clip) ?? weaponImpactOf(clip), false, 0);
+  const bone = (at: number, long: number): Vector3 => dir(legs, at + 3).subtractInPlace(dir(legs, at)).normalize().scaleInPlace(long);
+  const foot = (at: number, out: number): Vector3 => bone(at, thigh).addInPlace(bone(at + 3, shin)).addInPlace(hips.scale(RIG_LEG)).addInPlace(new Vector3(out, 0, 0).applyRotationQuaternion(chest));
+  return [foot(0, -hip), foot(12, hip)];
+};
 /** Seconds the swing eases in over the stance, and out at its end (the clips follow through far round). */
 const EASE_IN = 0.08;
 const EASE_OUT = 0.2;
