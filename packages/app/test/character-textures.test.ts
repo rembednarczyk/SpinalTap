@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { DEFAULT_SETTINGS, type SettingsVm } from "@seki/ui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type * as FileRetry from "../../engine/src/file-retry";
 import { loadCast } from "../src/boot-cast";
 import { SETTINGS_KEY, SETTINGS_REV, loadSettings, needsReload, sanitizeSettings, saveSettings, settingsInForce, settingsToSave } from "../src/settings";
 
@@ -10,7 +11,7 @@ import { SETTINGS_KEY, SETTINGS_REV, loadSettings, needsReload, sanitizeSettings
 const page = vi.hoisted(() => ({ calls: [] as [string, ...unknown[]][], session: null as unknown }));
 
 vi.mock("@seki/engine", async () => {
-  const { FileGone, fetchFile } = await vi.importActual<typeof import("../../engine/src/file-retry")>("../../engine/src/file-retry");
+  const { FileGone, fetchFile } = await vi.importActual<typeof FileRetry>("../../engine/src/file-retry");
   const listens = (name: string) => (...args: unknown[]) => void page.calls.push([name, ...args]);
   class Stage {
     engine = {};
