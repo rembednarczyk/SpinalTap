@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DOOR_MARK, DUSK, DUSK_GLSL, DUSK_LOOK, DUSK_NEON_GLSL, DUSK_WALL_GLSL, MONUMENT_MARK, duskLamp, duskRig } from "../src/npr/dusk-look";
 import { DAY_RIG, NIGHT_RIG } from "../src/npr/lighting";
-import { SHOP_ROLL_GLSL } from "../src/npr/shop-fronts";
 import { FACADE_GLSL } from "../src/npr/toon-city";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 import { WET_REFLECTION_GLSL, wetReflection } from "../src/npr/wet-reflection";
@@ -14,7 +13,7 @@ const AIR = { violet: [0.1, 0.086, 0.153], brown: [0.145, 0.09, 0.06] };
 /** The dusk of the trial look (ADR-0143 P1b, `?look=mrok`): its GLSL run on the CPU, night `[1, 0, …]`, day `[0, 1, …]`, a room `[0, 0, …]`. */
 
 const helpers = ["float hash(", "float vnoise(", "float gridLine("].map((s) => functionText(TOON_FRAGMENT, s)).join("\n");
-const FACADE_PARTS = SHOP_ROLL_GLSL + ["float facadeMaterial(", "void facadeDecode(", "float facadeWindow(", "vec4 facadeGlass("].map((s) => functionText(FACADE_GLSL, s)).join("\n");
+const FACADE_PARTS = ["float facadeMaterial(", "void facadeDecode(", "float facadeWindow(", "vec4 facadeGlass("].map((s) => functionText(FACADE_GLSL, s)).join("\n");
 const glsl = glslProgram(helpers + DUSK_GLSL + FACADE_PARTS + DUSK_WALL_GLSL, [DUSK, "FACADE"]);
 const today = glslProgram(helpers + FACADE_PARTS, ["FACADE"]);
 type Dusk = readonly [number, number, number, number];

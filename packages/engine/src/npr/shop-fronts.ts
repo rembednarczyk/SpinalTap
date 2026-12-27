@@ -27,23 +27,12 @@ export const SHOP_LIGHT = LIGHTS.map(([from, c]) => (from > 0 ? `h > ${f(from)} 
 
 const rolled = ([a, b, k, parts]: readonly [number, number, number, number]): string => `mod(floor(seed * 256.0) * ${f(a)} + c * ${f(b)} + ${f(k)}, ${f(parts)}) / ${f(parts)}`;
 
-export const SHOP_ROLL_GLSL = /* glsl */ `
-/** The roll for the light of the front c of a wall, and the one for its shutter. */
-float shopLit(float c, float seed) {
-#ifdef NEON
-  return ${rolled(SHOP_ROLL.light)};
+/** A line of GLSL that rolls a front's light or its shutter with the shader's `hash` (c = the front along the wall), and by `SHOP_ROLL` among the neons. */
+export const shopLine = (line: string): string => `#ifdef NEON
+${line.replace("hash(vec2(c, seed * 53.0))", rolled(SHOP_ROLL.light)).replace("hash(vec2(c, seed * 7.0))", `(${rolled(SHOP_ROLL.shutter)})`)}
 #else
-  return hash(vec2(c, seed * 53.0));
-#endif
-}
-float shopShut(float c, float seed) {
-#ifdef NEON
-  return ${rolled(SHOP_ROLL.shutter)};
-#else
-  return hash(vec2(c, seed * 7.0));
-#endif
-}
-`;
+${line}
+#endif`;
 
 const roll = (seed: number, c: number, [a, b, k, parts]: readonly [number, number, number, number]): number => ((Math.floor(seed * 256) * a + c * b + k) % parts) / parts;
 

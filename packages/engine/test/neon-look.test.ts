@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DUSK_LOOK, DUSK, DUSK_GLSL, DUSK_WALL_GLSL, MONUMENT_MARK } from "../src/npr/dusk-look";
 import { NEON } from "../src/npr/neon-look";
-import { SHOP_ROLL_GLSL, shopLight } from "../src/npr/shop-fronts";
+import { shopLight } from "../src/npr/shop-fronts";
 import { FACADE_GLSL } from "../src/npr/toon-city";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 import { PAINTED } from "../src/npr/wall-paint";
@@ -482,7 +482,7 @@ describe("a floodlit monument among the neons", () => {
 
 describe("what the neons take off the dusk", () => {
   const helpers = ["float hash(", "float vnoise(", "float gridLine("].map((s) => functionText(TOON_FRAGMENT, s)).join("\n");
-  const parts = SHOP_ROLL_GLSL + ["float facadeMaterial(", "void facadeDecode(", "float facadeWindow(", "vec4 facadeGlass("].map((s) => functionText(FACADE_GLSL, s)).join("\n");
+  const parts = ["float facadeMaterial(", "void facadeDecode(", "float facadeWindow(", "vec4 facadeGlass("].map((s) => functionText(FACADE_GLSL, s)).join("\n");
   const [neons, dusk] = [[DUSK, "FACADE", NEON], [DUSK, "FACADE"]].map((d) => glslProgram(helpers + DUSK_GLSL + parts + DUSK_WALL_GLSL, d)) as [ReturnType<typeof glslProgram>, ReturnType<typeof glslProgram>];
 
   it("is three quarters of its cold grey", () => {

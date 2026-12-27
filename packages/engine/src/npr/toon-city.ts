@@ -1,7 +1,7 @@
 import { STEP_NORM, normTread } from "@seki/core";
 import { DUSK_HOMES, MONUMENT_MARK } from "./dusk-look";
 import { layerGlsl } from "./detail-layers";
-import { SHOP_LIGHT, SHOP_ROLL_GLSL } from "./shop-fronts";
+import { SHOP_LIGHT, shopLine } from "./shop-fronts";
 import { HOME_LIGHT } from "./toon-rooms";
 import { WALL_PAINT } from "./wall-paint";
 
@@ -19,7 +19,7 @@ import { WALL_PAINT } from "./wall-paint";
  */
 export const FACADE_GLSL = /* glsl */ `
 #ifdef FACADE
-${SHOP_ROLL_GLSL}/** The wall's or roof's surface (ADR-0092): uv2.x / 128, as WALL_DETAIL and ROOF_DETAIL number them. */
+/** The wall's or roof's surface (ADR-0092): uv2.x / 128, as WALL_DETAIL and ROOF_DETAIL number them. */
 float facadeMaterial(vec2 meta) {
   return floor((meta.x + 0.0005) / 128.0);
 }
@@ -135,9 +135,9 @@ vec4 facadeGlass(vec2 q, vec2 meta, vec3 n, vec3 v, float dist, float night, out
     float u = fract(q.x / sb);
     float top = ground - 0.85;
     float vit = step(0.05, u) * step(u, 0.95) * step(0.45, q.y) * step(q.y, top);
-    float h = shopLit(c, seed);
+${shopLine("    float h = hash(vec2(c, seed * 53.0));")}
     vec3 shopCol = ${SHOP_LIGHT};
-    float shutter = step(0.8, shopShut(c, seed)) * night;
+${shopLine("    float shutter = step(0.8, hash(vec2(c, seed * 7.0))) * night;")}
     float lit = (1.0 - shutter) * (0.5 + 0.5 * night);
     float fall = clamp((q.y - 0.45) / max(top - 0.45, 0.5), 0.0, 1.0);
     vec3 col = mix(dark, shopCol * mix(1.2, 0.7, fall), lit);

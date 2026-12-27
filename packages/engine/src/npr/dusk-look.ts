@@ -1,6 +1,6 @@
 import { type LightingRig, mixHex } from "./lighting";
 import { NEON_COLD, NEON_SPILL } from "./neon-look";
-import { SHOP_LIGHT } from "./shop-fronts";
+import { SHOP_LIGHT, shopLine } from "./shop-fronts";
 
 /**
  * The dusk of the "full power" look (ADR-0143 P1b, `?look=mrok`), compiled in with DUSK: the light makes islands. By the
@@ -215,9 +215,9 @@ vec3 shopSpill(vec2 q, vec2 meta) {
   vec3 sum = vec3(0.0);
   for (int i = 0; i < 2; i++) {
     float c = floor(x) + float(i);
-    float h = shopLit(c, seed);
+${shopLine("    float h = hash(vec2(c, seed * 53.0));")}
     vec3 front = ${SHOP_LIGHT};
-    float open = 1.0 - step(0.8, shopShut(c, seed));
+${shopLine("    float open = 1.0 - step(0.8, hash(vec2(c, seed * 7.0)));")}
     float share = smoothstep(0.0, 1.0, 1.0 - abs(x - c));
     sum += front * open * share;
   }
