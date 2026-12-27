@@ -2,6 +2,37 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2124 Z fotela auta da się chwycić strażnika i podnieść ciało
+- Ważność: S3 · Zasięg: strażnik albo ciało w zasięgu chwytu od auta Seki, za kierownicą
+- Opis: 27.12, paczka G-1973: klawisz wsiadania wysyła też takedown i carry-body, a takedownCandidate i freeHands nie pytały, czy Seki stoi na nogach. Sonda weryfikatora: strażnik 1,3 m obok auta staje się celem, a chwyt się zaczyna. Test przyjęcia: w fotelu brak celu i brak chwytu, na nogach są.
+- Status: naprawione (27.12, 2115 scalony); wcześniej: w naprawie
+- Pakiet właściciela: sim
+
+### G-1976 Siadanie na leżaku nie kończy podciągania
+- Ważność: S4 · Zasięg: mały
+- Opis: Weryfikator #2006 (22.12), z podstawionym stanem: sitDown (cinema-seat.ts) nie kasuje mantle i Seki siedzi 3,6 m od leżaka. Nie wiadomo, czy przy operatorze jest krawędź do podciągania. Test przyjęcia: siadanie woła wspólną funkcję z on-foot.ts.
+- Status: naprawione (27.12, 2115 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1975 Seki z ostrzem zamachuje się w drodze do drzwi auta i za kierownicą
+- Ważność: S3 · Zasięg: mały
+- Opis: Weryfikator #2006 (22.12), na bazie tak samo: meleeSystem nie sprawdza jazdy ani wsiadania, 4 zamachy w 2 s. Paczka z G-1973. Test przyjęcia: od naciśnięcia wsiadania do wysiadki żaden cios nie wychodzi.
+- Status: naprawione (27.12, 2115 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: sim
+
+### G-1974 Wsiadanie do auta w locie kasuje obrażenia od upadku
+- Ważność: S3 · Zasięg: mały
+- Opis: Weryfikator #2006 (22.12), na bazie tak samo: upadek z 12 m zabiera 80 punktów, a z klawiszem wsiadania 1,8 m nad ziemią 0 (placeSeat w vehicle-system.ts). Paczka z G-1973 i zamachem ostrzem w aucie. Test przyjęcia: w locie nie da się wsiąść albo obrażenia od upadku są takie same jak bez auta.
+- Status: naprawione (27.12, 2115 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: sim
+
+### G-1973 Zryw za kierownicą daje chwilę nietykalności
+- Ważność: S3 · Zasięg: mały
+- Opis: Z kodu, bez sondy (autor G-1933, 22.12): canDash nie sprawdza jazdy, więc zryw w aucie włącza perks.iframes. Potwierdzić w weryfikacji G-1933. Test przyjęcia: komenda zrywu za kierownicą nic nie robi i nie zużywa zasobu.
+- Status: naprawione (27.12, 2115 scalony); wcześniej: potwierdzone (22.12); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Weryfikator #2006 (22.12): potwierdzone, zryw za kierownicą daje 0,3 s nietykalności.
+
 ### G-2125 Test nocnych reflektorów losowo nie znajduje auta („no car 7 of Aleja Tysiąclecia”)
 - Ważność: S3 · Zasięg: e2e/npr-perf.spec.ts, CI
 - Opis: 27.12, padł w #2114 (raz) i #2115 (oba podejścia). Przed zamrożeniem gra robi tyle kroków, ile zdąży maszyna, a gracz stał na alei, zanim zegar skoczył na 22:00; auto blisko gracza nie pojawia się na jego oczach, więc bywało, że go brak (w symulacji 4 z 10 liczb kroków). Poprawka: gracz trafia na aleję razem ze skokiem na 22:00, wtedy wszystkie auta są z rozkładu (21 z 21 prób tak samo co do centymetra).

@@ -5693,31 +5693,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1973 Zryw za kierownicą daje chwilę nietykalności
-- Ważność: S3 · Zasięg: mały
-- Opis: Z kodu, bez sondy (autor G-1933, 22.12): canDash nie sprawdza jazdy, więc zryw w aucie włącza perks.iframes. Potwierdzić w weryfikacji G-1933. Test przyjęcia: komenda zrywu za kierownicą nic nie robi i nie zużywa zasobu.
-- Status: potwierdzone (22.12); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Weryfikator #2006 (22.12): potwierdzone, zryw za kierownicą daje 0,3 s nietykalności.
-
-### G-1974 Wsiadanie do auta w locie kasuje obrażenia od upadku
-- Ważność: S3 · Zasięg: mały
-- Opis: Weryfikator #2006 (22.12), na bazie tak samo: upadek z 12 m zabiera 80 punktów, a z klawiszem wsiadania 1,8 m nad ziemią 0 (placeSeat w vehicle-system.ts). Paczka z G-1973 i zamachem ostrzem w aucie. Test przyjęcia: w locie nie da się wsiąść albo obrażenia od upadku są takie same jak bez auta.
-- Status: potwierdzone
-- Pakiet właściciela: sim
-
-### G-1975 Seki z ostrzem zamachuje się w drodze do drzwi auta i za kierownicą
-- Ważność: S3 · Zasięg: mały
-- Opis: Weryfikator #2006 (22.12), na bazie tak samo: meleeSystem nie sprawdza jazdy ani wsiadania, 4 zamachy w 2 s. Paczka z G-1973. Test przyjęcia: od naciśnięcia wsiadania do wysiadki żaden cios nie wychodzi.
-- Status: potwierdzone
-- Pakiet właściciela: sim
-
-### G-1976 Siadanie na leżaku nie kończy podciągania
-- Ważność: S4 · Zasięg: mały
-- Opis: Weryfikator #2006 (22.12), z podstawionym stanem: sitDown (cinema-seat.ts) nie kasuje mantle i Seki siedzi 3,6 m od leżaka. Nie wiadomo, czy przy operatorze jest krawędź do podciągania. Test przyjęcia: siadanie woła wspólną funkcję z on-foot.ts.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-
 ### G-1979 Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
 - Ważność: S3 · Zasięg: sim, sceny uliczne i drobne zdarzenia
 - Opis: threaten (combat-system.ts) zamyka rozmowę, ale nie kończy sceny ulicznej: street2.encounter zostaje (sonda: 10 s po przerwaniu). To blokuje następne sceny i drobne zdarzenia do najbliższego end-dialogue, którego aplikacja po przerwaniu nie wysyła. Znalezione przy podziale H9.
@@ -6246,12 +6221,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: 27.12, kontrola G-2104: Kaito i Tetsu w koszulce z X i ze skórą na nogawkach, Mei i Hina z cudzymi rękami. Tak samo przed poprawką rąk. Arkusz jednej postaci jest dobry. Najpierw sprawdzić, czy to samo zdarza się w grze przy wymianie obsady w tłumie.
 - Status: potwierdzone
 - Pakiet właściciela: tools, engine
-
-### G-2124 Z fotela auta da się chwycić strażnika i podnieść ciało
-- Ważność: S3 · Zasięg: strażnik albo ciało w zasięgu chwytu od auta Seki, za kierownicą
-- Opis: 27.12, paczka G-1973: klawisz wsiadania wysyła też takedown i carry-body, a takedownCandidate i freeHands nie pytały, czy Seki stoi na nogach. Sonda weryfikatora: strażnik 1,3 m obok auta staje się celem, a chwyt się zaczyna. Test przyjęcia: w fotelu brak celu i brak chwytu, na nogach są.
-- Status: w naprawie
-- Pakiet właściciela: sim
 
 ### G-2126 Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
 - Ważność: S3 · Zasięg: renderer, telefon po powrocie z tła
