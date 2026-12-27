@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "b17d9142e1d0d9532be9ad15aa1a1bdaf6b6e8b2",
+ "baseline": {
+  "files": 1,
+  "tests": 13,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "zryw bez pytania o nogi",
+   "file": "packages/sim/src/systems/perk-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/off-her-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/off-her-feet.test.ts > the dash off her feet (G-1973) does nothing and costs nothing from the press of getting in to the end of getting out: AssertionError: expected { dash: 0.08000000000000002, …(7) } to match object { dash: +0, dashCooldown: +0, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/off-her-feet.test.ts"
+   ],
+   "key": "6da06b08c392a282"
+  },
+  {
+   "name": "nietykalność zrywu jedzie do auta",
+   "file": "packages/sim/src/world/on-foot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/off-her-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/off-her-feet.test.ts > the dash off her feet (G-1973) begun before the press ends with it, its moment of bullets passing by too; its wait runs on: AssertionError: expected { dash: +0, …(7) } to match object { dash: +0, iframes: +0 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/off-her-feet.test.ts"
+   ],
+   "key": "5d42033361e05bab"
+  },
+  {
+   "name": "podpowiedź auta w locie",
+   "file": "packages/sim/src/systems/interaction-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/off-her-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/off-her-feet.test.ts > getting into a car in the air (G-1974) does not take the fall's damage off her: 12 m hurt the same with the key pressed all the way as without: AssertionError: from 12 m: expected [ 'prompt.car.take', …(5) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/off-her-feet.test.ts"
+   ],
+   "key": "5c503eb91f6ab97a"
+  },
+  {
+   "name": "zamek ataku dopiero od następnego kroku",
+   "file": "packages/sim/src/world/takedown.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/off-her-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/off-her-feet.test.ts > a blow off her feet (G-1975) none with the attack held from the press of getting in till she lets go of it out of the car: baton: AssertionError: expected [ 1, 1 ] to deeply equal [ +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/off-her-feet.test.ts"
+   ],
+   "key": "a842af7d0fab7c9f"
+  }
+ ],
+ "stopped": null
+}

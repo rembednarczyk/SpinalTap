@@ -196,6 +196,7 @@ Czego nie pokazują testy lokalne: pierwszy test `e2e/models.spec.ts` („placeh
 - `hurt-gait` (G-1594) znalazł błąd tej gałęzi: ranny, który kogoś trzyma, dostawał ręce utykającego. Ręce zajęte (`handsBusy`) biorą teraz ramię zdrowego, jak na main.
 - `idle-hands-model`: dłoń po telefonie schodzi z ucha w ok. 0,9 s (G-2096), a test sprawdzał ją po 0,5 s. W tym jednym odcinku sprawdza po 1 s; warunki „pod barkiem” i „nie przy twarzy” bez zmian.
 - Migawka `market-shopper-bag` odświeżona z obrazu CI: torba wisi z dłoni obok nogi (G-1399). Mocniejszy przechył parasola nie pochodzi z tej zmiany: pozę ręki i tułowia ma identyczną z main, a zmienił ją #2080; mieścił się w tolerancji migawki.
+- Drugi przebieg: wszystkie testy zielone, czerwony tylko czas dwóch nowych testów (54% i 64% limitu, próg 50%). Próba Hany podzielona na połówki tych samych klatek z tymi samymi limitami, pierwszy model w `arm-poses` wczytywany w `beforeAll`.
 
 ## Znaleziska poboczne, nienaprawiane
 - Podgląd postaci w menu (`preview-stage.ts`) nie woła `clearArms`.

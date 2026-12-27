@@ -30,10 +30,11 @@ Każdy przebieg narysowany na tych samych wejściach programem z main i programe
 |---|---|---|---|
 | dziś, `high` (16 klatek) | 0 | 0-8 z 1,45 mln, najwyżej o 5/255 | **0** |
 | `medium` (16 klatek) | 0 | 0 | **0** |
-| `?look=full` i `full,farba` | @@FULL@@ |
+| `?look=full` i `full,farba`, 1833 × 789 (16 klatek po 6 par) | 0-7, tyle samo co program z main dwa razy (0-7, do 3/255) | nie mierzone po ostatniej poprawce | **0** (kreska) |
 | `low` | przebiegów nie ma | | |
 
 - **Skąd te kilka pikseli dziś:** na nieparzystej szerokości próbka rozmycia trafia dokładnie w granicę tekseli i dwa sposoby odczytu zaokrąglają inaczej (590-2133 piksele rozmycia, do 27/255, prawie wszystkie pod twardym stopniem). Do tego cień kontaktowy z main sam daje między dwoma rysunkami tej samej klatki do 12 innych pikseli.
+- W `full` program kreski jest ten sam co na main. Na wejściu zmienia się tylko rozmycie, tym samym programem co w dzisiejszym wyglądzie i z tym samym twardym stopniem za sobą. W 1280 × 720 klatki `full` porównano przed ostatnią poprawką (jeszcze ze skrótem w kresce próbnej).
 - Karta, która filtruje z małą dokładnością, mogłaby zgubić udział cienia rzędu 1/255. Stopień zaczyna się od 0,15, więc na obrazie tego nie widać.
 
 ## Czas na maszynie bez karty
@@ -71,9 +72,13 @@ W `?look=full` kreska próbna kosztuje w SwiftShader ok. 10 razy tyle co dzisiej
 
 ## Testy
 - `ink-reads.test.ts`: oba programy na procesorze, z policzonymi odczytami. Rozmycie z pytaniem i bez niego piksel w piksel, na parzystych i nieparzystych rozmiarach i przy brzegach; udział 1/255 pod każdą z szesnastu próbek i tuż obok; stopień po obu stronach progu; kreska próbna z kompletem odczytów.
-- Mutacje: @@MUT@@
-- Bramki: @@GATES@@
+- Mutacje: 27 z 27 pada (`docs/mutacje/adr0079-tusz.json`, https://github.com/rembednarczyk/SpinalTap/actions/runs/52050631616).
+- Bramki: `pnpm gates` zielone na `3aa2a5183` (pełne testy pakietów w CI).
 
 ## Czego nie sprawdzono
 - Telefonu ani żadnej prawdziwej karty: `?koszt=karta` na Rynku i `?koszt=karta,ulica` na Krakowskim, przed i po.
 - Ruchu kamery jako serii klatek (porównane są pojedyncze klatki, każda na tych samych wejściach).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01McRze6DNdAXwfbhXHmUAQM
