@@ -5,7 +5,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (12):
+Glitche w naprawie i w PR (11):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2070 · S3 · w naprawie · Rendering / NPR · Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
@@ -14,7 +14,6 @@ Glitche w naprawie i w PR (12):
 - G-2074 · S3 · w naprawie · Rendering / NPR · Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
 - G-2075 · S3 · w naprawie · Rendering / NPR · Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
 - G-2110 · S3 · w naprawie · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
-- G-2132 · S3 · w naprawie · engine · Start gry ma zadanie głównego wątku trwające ponad 2 s
 - G-2138 · S3 · w naprawie · packages/engine/src/renderer, packages/… · Pobrania spisu modeli, dźwięków, zbliżeń aut i elementów miasta nie mają limitu…
 - G-2140 · S4 · w naprawie · packages/engine/src/renderer · Podgląd w menu: gdy plik Seki padnie przy otwartym menu, Seki stoi jako figura…
 - G-2141 · S3 · w naprawie · engine · Kurtka ginie, gdy model postaci zmieni się w czasie jej pobierania
@@ -1047,7 +1046,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2127 · S4 · zgłoszone · packages/sim · Jednorazowa scena uliczna może otworzyć się pod ostrzałem i przepaść
 - G-2128 · S4 · zgłoszone · app · Wspomnienie ustawia rozmowę bez zdjęcia celu: postać obok może grać w nim rozmo…
 - G-2131 · S4 · zgłoszone · engine · Pudełko siatek postaci nie obejmuje pozy, więc część ciała może zniknąć przy br…
-- G-2132 · S3 · w naprawie · engine · Start gry ma zadanie głównego wątku trwające ponad 2 s
+- G-2132 · S3 · częściowo · engine · Start gry ma zadanie głównego wątku trwające ponad 2 s
 - G-2133 · S4 · zgłoszone · engine · Teren wczytany po świetle neonów zostawia bruk bez światła
 - G-2134 · S4 · zgłoszone · engine · Światło neonów na pomostach mostów bierze wysokość terenu
 - G-2135 · S3 · zgłoszone · sim · Radiowóz objeżdżający zaparkowany radiowóz zakleszcza się z autem z przeciwka a…
