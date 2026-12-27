@@ -17,7 +17,7 @@ import { type CarState, forwardSpeed } from "./vehicle/state";
  * `traffic-yield.ts`): its way `aside` metres to the side away from it, until past it, then back.
  * Differences: any body, not hers only (a crew sees what lies on the road), and its car keeps to the
  * way off to the side by its controls, so it leaves a wider room (`PASS_ROOM`) and goes by slowly.
- * Held up by a car parked on its way (another unit on its call, G-1799), it goes round it as the traffic goes round
+ * Held up by a car standing on its way for good (another unit on its call, G-1799; a wreck, a car nobody drives, G-1802), it goes round it as the traffic goes round
  * a wreck (`traffic-wrecks.ts`), on its left only, where the way round is free; else it waits behind it.
  */
 
@@ -63,12 +63,12 @@ const PASS_SPEED = 2;
 const PASS_LOOK = 3;
 /** Held up: standing still within this much of the gap it stops short of (m). */
 const HELD_SLACK = 2;
-/** More room it stops short of a body than of a car (m): enough to turn round it from a standstill. */
-const BODY_ROOM = 2.5;
+/** More room it stops short of a body, or of a car it goes round, than of a car (m): enough to turn round it from a standstill. */
+export const BODY_ROOM = 2.5;
 
 /**
  * Something standing or driving on the way: where, its velocity (m/s), its half width and half length (m); `pass`: one it
- * may go round, a body, or a car with a heading parked for good (`roundCar`).
+ * may go round, a body, or a car with a heading standing there for good (`roundCar`).
  */
 export interface Obstacle {
   readonly x: number;
@@ -360,9 +360,26 @@ const roundOnRoad = (car: CarState, path: LanePath, along: number, by: Passed, c
 };
 
 /**
+ * Past the car it goes round it needs this much of its lane to come back into, up to the next one waiting in it (m): it comes
+ * back at `BACK_RATE` as it drives off, half way back 30 m on. With less it stopped beside that one or behind it in the other lane.
+ */
+const BACK_ROOM = 30;
+
+/** Does `o` stand in its lane past `by`, nearer than `BACK_ROOM` (a queue at the lights, G-1802)? */
+const onWayBack = (path: LanePath, along: number, by: Passed, halfW: number, o: Obstacle): boolean => {
+  const at = poseOn(path, along);
+  const fwd = (o.x - at.x) * at.tx + (o.z - at.z) * at.tz;
+  if (fwd < by.fwd) return false;
+  const p = poseOn(path, along + fwd);
+  const { w, l } = extentOn(o, p.tx, p.tz);
+  return fwd - l < by.fwd + by.l + BACK_ROOM && Math.abs((o.x - p.x) * p.tz - (o.z - p.z) * p.tx) < halfW + w + SIDE_ROOM;
+};
+
+/**
  * Is the way round `by` on its left, `c` m to the right of the way (c < 0), free (G-1799, as the traffic's round a wreck):
  * the car's left side on the carriageway from its tail to past `by`, and no other obstacle beside that way (`SIDE_ROOM`)
- * on it now or in the time it takes to go by at `PASS_SPEED` (one coming the other way, or one coming up behind it).
+ * on it now or in the time it takes to go by at `PASS_SPEED` (one coming the other way, or one coming up behind it), and
+ * room in its lane past it to come back (`onWayBack`).
  */
 const wayRoundFree = (car: CarState, path: LanePath, along: number, by: Passed, c: number, obstacles: readonly Obstacle[]): boolean => {
   if (!roundOnRoad(car, path, along, by, c)) return false;
@@ -372,6 +389,7 @@ const wayRoundFree = (car: CarState, path: LanePath, along: number, by: Passed, 
   const seconds = (end + half.z) / PASS_SPEED;
   for (const o of obstacles) {
     if (o === by.o) continue;
+    if (standing(o) && !o.pass && onWayBack(path, along, by, half.x, o)) return false;
     const { w, l } = extentOn(o, here.tx, here.tz);
     const [dx, dz] = [o.x - here.x, o.z - here.z];
     if (Math.abs(dx * here.tz - dz * here.tx - c) >= half.x + w + SIDE_ROOM) continue;

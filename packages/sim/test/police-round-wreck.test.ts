@@ -1,0 +1,120 @@
+import { EMPTY_INPUT } from "@seki/core";
+import { describe, expect, it } from "vitest";
+import { type Simulation, type Entity } from "../src";
+import { obstacles } from "../src/systems/police-stages";
+import type { SimContext } from "../src/world/context";
+import { type Obstacle, ROUND_MAX } from "../src/world/police-driver";
+import { hunted } from "./police-crew-scene";
+import { HALF_L, SEDAN, type Spot, driveWay, morningOnGrafa, sedanOn, vehicleOn } from "./police-way-scene";
+
+/*
+ * A unit on its way to a call held up by what stands on its way for good, a wreck of the traffic or a car nobody drives, goes
+ * round it as it goes round another unit parked there (G-1799), on its left where that is free (G-1802). Before, it stood
+ * behind it as long as she looked (all of a 150 s drive on Grafa) and drove on with no body once she looked away. One of the traffic's
+ * that only waits it waits behind.
+ */
+
+const S0 = 190;
+const AT = 80;
+/** Past what stands at `AT`: its nose there. */
+const PAST = AT + SEDAN.l;
+const wreck = (spot: Partial<Spot> = {}) => (sim: Simulation): void => void vehicleOn(sim, S0, { at: AT, ...spot }, 1);
+
+describe("a unit on a call goes round what stands on its way for good, in her sight (G-1802)", () => {
+  for (const [name, put] of [
+    ["a wreck of the traffic", wreck()],
+    ["a car nobody drives", (sim: Simulation) => void sedanOn(sim, S0, { at: AT })],
+    ["a wreck at a slant (0.2 rad)", wreck({ yaw: 0.2 })],
+  ] as const)
+    it(`${name}: on its left, on the carriageway, without touching it`, () => {
+      const run = driveWay(S0, put, PAST);
+      expect(run.passed).toBeGreaterThan(0);
+      expect(run.passed).toBeLessThan(23);
+      expect(run.stood).toBeGreaterThan(2);
+      expect(run.stood).toBeLessThan(4);
+      expect(run.aside).toBeLessThan(-2.5);
+      expect(run.aside).toBeGreaterThanOrEqual(-ROUND_MAX);
+      expect(run.offRoad).toBe(false);
+      expect(run.hits).toBe(0);
+      expect(run.along).toBeGreaterThan(160);
+    });
+
+  it("it stops 5 m short of it, room to turn out: `STOP_GAP` and as much again as for a body", () => {
+    const run = driveWay(S0, wreck(), PAST, 13);
+    expect(Math.abs(AT - SEDAN.l - HALF_L - run.stopAt - 5)).toBeLessThan(0.4);
+  });
+});
+
+describe("where a unit on a call waits behind it instead (G-1802)", () => {
+  const waits = (put: (sim: Simulation) => void, s0 = S0, past = PAST): void => {
+    const run = driveWay(s0, put, past, 25);
+    expect(run.passed).toBe(-1);
+    expect(run.aside).toBe(0);
+    expect(run.stood).toBeGreaterThan(10);
+    expect(run.hits).toBe(0);
+  };
+
+  it("one of the traffic's that only waits in its lane, damaged short of a wreck", () => {
+    waits((sim) => void vehicleOn(sim, S0, { at: AT }, 0.99));
+  });
+
+  it("a wreck across the lane: the way round it is further aside than `ROUND_MAX`", () => waits(wreck({ yaw: Math.PI / 2 })));
+
+  it("a wreck where the carriageway has no room on its left (Grafa's 6.9 m at 146–166 m)", () => {
+    waits((sim) => void vehicleOn(sim, 100, { at: 56 }, 1), 100, 56 + SEDAN.l);
+  });
+
+  it("a wreck in a queue: with one waiting less than 30 m past it, it has no room to come back to its lane; with more it goes round", () => {
+    // Between the wreck's nose and the tail of the one waiting past it.
+    const queue = (gap: number) => (sim: Simulation): void => {
+      wreck()(sim);
+      vehicleOn(sim, S0, { at: PAST + gap + SEDAN.l });
+    };
+    waits(queue(8));
+    waits(queue(29));
+    const run = driveWay(S0, queue(31), PAST, 40);
+    expect(run.passed).toBeGreaterThan(0);
+    expect(run.hits).toBe(0);
+    // Behind it then, back over more than half of the way across.
+    expect(run.lat).toBeGreaterThan(-1.6);
+  });
+});
+
+/** What a unit reads of `e`, put on Grafa. */
+const read = (put: (sim: Simulation) => Entity): Obstacle => {
+  const sim = morningOnGrafa();
+  const e = put(sim);
+  return obstacles(sim["context"](EMPTY_INPUT) as SimContext, 0).find((o) => Math.hypot(o.x - e.position.x, o.z - e.position.z) < 0.1)!;
+};
+
+describe("what a unit reads as standing on its way for good (G-1802)", () => {
+  const rolling = (v: number) => (sim: Simulation): Entity => {
+    const e = sedanOn(sim, S0, { at: AT });
+    e.car!.vel = { x: v, y: 0, z: 0 };
+    return e;
+  };
+
+  it("a car nobody drives while it stands (under 0.5 m/s), not one rolling on", () => {
+    expect(read(rolling(0.45)).pass).toBe(true);
+    expect(read(rolling(0.55)).pass).toBeFalsy();
+  });
+
+  it("not one with her at its wheel", () => {
+    const hers = read((sim) => {
+      const e = sedanOn(sim, S0, { at: AT });
+      sim.session.driving = e.id;
+      return e;
+    });
+    expect(hers.pass).toBeFalsy();
+    expect(hers.room ?? 0).toBe(0);
+  });
+
+  it("hunting her, not the car she left: they stop before it as they did", () => {
+    const left = read((sim) => {
+      hunted(sim, sim.player()!.position, 3);
+      return sedanOn(sim, S0, { at: AT });
+    });
+    expect(left.pass).toBeFalsy();
+    expect(left.room ?? 0).toBe(0);
+  });
+});

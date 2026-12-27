@@ -78,6 +78,8 @@ export interface Way {
   /** Its middle along the way where it first stood, and at the end (m). */
   stopAt: number;
   along: number;
+  /** Its middle right of the way at the end (m). */
+  lat: number;
   /** Its furthest aside (m, negative to its left), whether its outer side ever left the carriageway, the hits it took part in. */
   aside: number;
   offRoad: boolean;
@@ -88,7 +90,7 @@ export interface Way {
 
 /**
  * A on its way along Grafa from `s0` to a call 20 m past its end, `put` on it what `put` puts there, `seconds` at most; she
- * stands 110 m on and 7 m right of the lane and watches. `row`: B of its own call parked that far along it (m).
+ * stands 110 m on and 7 m right of the lane and watches it. `row`: B of its own call parked that far along it (m).
  */
 export const driveWay = (s0: number, put: (sim: Simulation) => void, past: number, seconds = 30, row?: number): Way => {
   const sim = morningOnGrafa();
@@ -101,20 +103,24 @@ export const driveWay = (s0: number, put: (sim: Simulation) => void, past: numbe
   if (row !== undefined) sim.session.police.units.push(unitOf(B!, a.call, "engage", row, path));
   put(sim);
   sim.step();
-  teleportPlayer(sim, spot, pose.yaw + Math.PI);
-  const out: Way = { passed: -1, stop: -1, stood: 0, stopAt: 0, along: 0, aside: 0, offRoad: false, hits: 0, t: 0 };
+  let facing = pose.yaw + Math.PI;
+  const out: Way = { passed: -1, stop: -1, stood: 0, stopAt: 0, along: 0, lat: 0, aside: 0, offRoad: false, hits: 0, t: 0 };
   sim.bus.on("VehicleHit", (h) => void (out.hits += h.vehicleId === a.id || h.other === a.id ? 1 : 0));
   let stand = 0;
   for (let i = 0; i < seconds * 60 && a.stage === "respond"; i++) {
+    teleportPlayer(sim, spot, facing);
     sim.step();
     const c = sim.world.with("car").entities.find((e) => e.id === a.id);
     if (!c) throw new Error("A keeps its body in her sight");
+    facing = Math.atan2(c.position.x - spot.x, c.position.z - spot.z);
     stand = Math.hypot(c.car.vel.x, c.car.vel.z) < 0.05 ? stand + 1 / 60 : 0;
     if (stand > 0.5 && out.stop < 0) [out.stop, out.stopAt] = [i / 60 - 0.5, a.along];
     out.stood = Math.max(out.stood, stand);
     if (Math.abs(a.aside) > Math.abs(out.aside)) out.aside = a.aside;
     const side = Math.sign(a.aside) * HALF_W;
     if (a.aside !== 0 && !onRoad(c.position.x + Math.cos(c.yaw) * side, c.position.z - Math.sin(c.yaw) * side)) out.offRoad = true;
+    const on = poseOn(path, a.along);
+    out.lat = (c.position.x - on.x) * on.tz - (c.position.z - on.z) * on.tx;
     if (out.passed < 0 && a.along > past + HALF_L) out.passed = i / 60;
     out.t = (i + 1) / 60;
   }

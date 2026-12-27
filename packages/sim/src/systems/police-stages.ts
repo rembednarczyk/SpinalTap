@@ -1,7 +1,7 @@
 import { type EntityId, PATROL_SIGHT, bodySpec } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext } from "../world/context";
-import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, gapAhead, goRound, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
+import { BODY_ROOM, BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, gapAhead, goRound, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { oneCall, rowPlace } from "../world/police-row";
 import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/police-crew";
 import { deserted } from "../world/police-seats";
@@ -12,6 +12,7 @@ import { inWorldTime, realVelocity } from "../world/vehicle/car-pace";
 import { forwardSpeed } from "../world/vehicle/state";
 import { type UnitCar, carOf, giveUpBody, parkedOf, spotOf, standsParked } from "./police-unit-body";
 import { type Flat, flat, watched } from "./police-answer";
+import { isWreck } from "./traffic-wrecks";
 import { beatOn, recall, release, wayBack } from "./police-dispatch";
 import { TRACK_GRACE } from "./ai/ganger-perception";
 import { securityKey } from "../world/reinforcements";
@@ -74,18 +75,26 @@ const crewOnTrail = (ctx: SimContext, u: PoliceUnit): boolean =>
   tessenHuntCars(ctx.state.domain.flags).includes(u.id) &&
   ctx.world.with("security").entities.some((g) => !!g.ai?.alerted && !g.downed && u.crew.includes(securityKey(g.security)));
 
+/** What stands on its way for good: it goes round it, stopping short of it with room to turn out, as of a body (`BODY_ROOM`). */
+const STOOD = { pass: true, room: BODY_ROOM } as const;
+/** A car nobody drives stands under this (m/s): pushed or rolling on, it does not. */
+const LEFT_STANDING = 0.5;
+
 /**
  * What stands or drives on a unit's way: the traffic's vehicles, the cars with physics, the bodies on their feet. Each at its
  * velocity in the world's time, the unit's own (`inWorldTime`): the traffic's and the walkers' as they are, hers the faster
- * the slower the world.
+ * the slower the world. What stands there for good it goes round (`goRound`): a unit parked on its call, a wreck of the
+ * traffic, a car nobody drives (G-1802); one of the traffic's that only waits, in a queue or at the lights, it waits behind.
  */
-const obstacles = (ctx: SimContext, self: EntityId): Obstacle[] => {
+export const obstacles = (ctx: SimContext, self: EntityId): Obstacle[] => {
   const out: Obstacle[] = [];
+  // Hunted she leaves her car across their way: they stop before it, as before (ADR-0116 stage 6).
+  const hunt = tessenHunts(ctx.state.domain.heat);
   for (const v of ctx.world.with("vehicle")) {
     const [tx, tz] = [Math.sin(v.yaw), Math.cos(v.yaw)];
     // A box by its heading too (G-1614): a trolleybus pulled over at a slant reached 6 m behind its middle, past the disc
     // of its half width, and the car pulling in to the kerb behind it drove into its back.
-    out.push({ x: v.position.x, z: v.position.z, vx: tx * v.vehicle.v, vz: tz * v.vehicle.v, w: v.vehicle.half.w, l: v.vehicle.half.l, yaw: v.yaw });
+    out.push({ x: v.position.x, z: v.position.z, vx: tx * v.vehicle.v, vz: tz * v.vehicle.v, w: v.vehicle.half.w, l: v.vehicle.half.l, yaw: v.yaw, ...(isWreck(v.vehicle) && STOOD) });
   }
   for (const c of ctx.world.with("car")) {
     if (c.id === self) continue;
@@ -93,8 +102,9 @@ const obstacles = (ctx: SimContext, self: EntityId): Obstacle[] => {
     // A box by its heading: across the way at a merge its corner reaches past the disc (v1742).
     // Another of Tessen's it stops `SEPARATION` behind (stage 6c), any other `STOP_GAP`.
     // Another unit parked on its call it goes round, as the traffic goes round a wreck (G-1799): it stands there for its call's while.
-    const pass = c.police !== undefined && standsParked(c.police);
-    out.push({ x: c.car.pos.x, z: c.car.pos.z, ...inWorldTime(ctx, realVelocity(ctx, c as UnitCar)), w: half.x, l: half.z, yaw: c.yaw, room: c.police ? SEPARATION - STOP_GAP : 0, side: c.police ? SIDE_SEPARATION : undefined, pass });
+    const seen = { x: c.car.pos.x, z: c.car.pos.z, ...inWorldTime(ctx, realVelocity(ctx, c as UnitCar)), w: half.x, l: half.z, yaw: c.yaw };
+    if (c.police) out.push({ ...seen, room: SEPARATION - STOP_GAP, side: SIDE_SEPARATION, pass: standsParked(c.police) });
+    else out.push({ ...seen, ...(!hunt && c.id !== ctx.session.driving && Math.hypot(seen.vx, seen.vz) < LEFT_STANDING && STOOD) });
   }
   for (const b of ctx.world.with("body")) {
     if (b.seated !== undefined) continue;
