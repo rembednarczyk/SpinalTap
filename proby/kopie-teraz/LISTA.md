@@ -1,5 +1,7 @@
 - fix/limit-pobran: be5c26891b65c91ec48d7420d0d38f15282c2b45, worktree limity, odtworzenie: git fetch <plik> fix/limit-pobran:fix/limit-pobran
-- fix/nogi-na-ziemi: 77ff8c679a669391610fd509775406a355a225d9, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
+- feat/adr0143-p1c-mokro: 88bd6f4a1c8c261cc94a279f34e0c85d6d6ee214, worktree mokro, odtworzenie: git fetch <plik> feat/adr0143-p1c-mokro:feat/adr0143-p1c-mokro
+- fix/nogi-na-ziemi: bc46963f4fc2a6aaa163ae035543fcd610844db5, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
 - feat/adr0132-e3f-plaszcz: 71dcd55ca7a877623f76bd7684f2a4662d1c4bac, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz
-- fix/radiowoz-przeszkody: 159980256846357646f1ae2491620b0687d0f675, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-przeszkody:fix/radiowoz-przeszkody
+- fix/radiowoz-przeszkody: 50db27cc8dc4a802791e00c4132a6f1aff98fdfc, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-przeszkody:fix/radiowoz-przeszkody
+- fix/sceny-uliczne: 609ff588e1883e766ad01578d72ce01434ea3f6a, worktree sceny, odtworzenie: git fetch <plik> fix/sceny-uliczne:fix/sceny-uliczne
 - feat/tulow-z-klipow: 72759ea98d6b9817911adc753bac2454fe374ea4, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow

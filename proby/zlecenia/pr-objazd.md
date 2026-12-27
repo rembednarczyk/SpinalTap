@@ -11,9 +11,9 @@ Naprawia: G-1802, G-2135. G-1803 zostaje otwarty.
 - Omijanie jest przeniesione z `police-driver.ts` do `police-round.ts`.
 
 ## Gdzie wolno
-Źródłem jest kierunek ulic z mapy, sprawdzony na wszystkich 129 trasach ruchu. W miejscach, gdzie mapa pozwala, żadna trasa z przeciwka nie leży na drodze objazdu. Szerokość jezdni kierowca sprawdza osobno.
+Źródłem jest kierunek ulic z mapy, sprawdzony na wszystkich 129 trasach ruchu. W miejscach, gdzie mapa pozwala, żadna trasa z przeciwka nie leży na drodze objazdu, poza skrętami na dwóch skrzyżowaniach: trasa 95 (Turystyczna) skręca tam przez miejsce objazdu na 1-3 m (trasa 94 S 333-334, trasa 100 S 289-291). Test czyta co 2 m i tego nie widzi; w 20 przejazdach kontroli z ruchem w tych miejscach radiowóz ani razu nie wyjechał na lewy pas. Szerokość jezdni kierowca sprawdza osobno.
 - **Nigdy:** Prusa, Chmielna, 3 Maja, Biernackiego i pozostałe ulice dwukierunkowe, m.in. Krakowskie Przedmieście, Narutowicza, Lubartowska (trasa 12), Królewska, Zesłańców Sybiru.
-- **Wolno, w całości albo na odcinku:** Grafa, al. Tysiąclecia, al. Solidarności, al. Unii Lubelskiej, al. Andersa, Mełgiewska, Turystyczna, Lubartowska (trasy 13, 34–36, 47), Ruska, Lwowska, Podzamcze, Wodopojna, ronda Mohyły i Cybulskiego, Świętoduska, Bajkowskiego, Nadstawna, Furmańska, Kowalska, Hipoteczna, Sądowa, Jasna, Karskiego, Ogrodowa, Peowiaków, Probostwo (trasa 109), Czwartek, Nowy Plac Targowy, Sieroca, Podwale (trasy 44 i 63), Zielona, Jezuicka, Olejna, Archidiakońska, Rybna.
+- **Wolno, w całości albo na odcinku:** Grafa, al. Tysiąclecia, al. Solidarności, al. Unii Lubelskiej, al. Andersa, Mełgiewska, Turystyczna, Lubartowska (trasy 13, 34–36, 47), Ruska, Lwowska, Podzamcze, Wodopojna, ronda Mohyły i Cybulskiego, Świętoduska, Bajkowskiego, Nadstawna, Furmańska, Kowalska, Hipoteczna, Sądowa, Jasna, Karskiego, Ogrodowa, Peowiaków, Probostwo (trasa 109), Czwartek, Nowy Plac Targowy, Sieroca, Podwale (trasy 44 i 63), Zielona, Jezuicka, Olejna, Archidiakońska, Rybna, Cyrulicza (trasa 56), Targowa (71), Kalinowszczyzna (97), rondo Dmowskiego (58, 59, 66, 70, 78).
 - Trasa 70 zaczyna się na Biernackiego; wolno na niej dopiero od 813 m, już na Ruskiej, Lwowskiej i dalej.
 
 ## Pomiar z ruchem (do 150 s, main → po, ziarna od 101)
@@ -45,6 +45,8 @@ Radiowóz jedzie za zaparkowanym, który po minucie wezwania znika z drogi. 8 zi
 
 Reguła zostaje: kosztuje 2 dojazdy na 32, a znika 11 przejazdów ze zderzeniem i 10 postojów nos w nos na lewym pasie (28–128 s). Z 6 długich postojów po zmianie 5 jest 36–44 m za miejscem zaparkowanego radiowozu; ich przyczyny nie sprawdziłem.
 
+Niezależna kontrola powtórzyła 32 wezwania na innych ziarnach: dojazdy 24 → 24, postoje ponad 60 s 8 → 8, przejazdy ze zderzeniem 7 → 0 (81 → 0 kJ), długie postoje na lewym pasie 6 → 0, średni dojazd na Prusa przy małym ruchu 62,9 → 78,5 s. Sprawdziła też 216 scen z autem na lewym pasie na Grafa, Lubartowskiej i al. Tysiąclecia: zderzeń 0, najmniejszy odstęp 1,1 m.
+
 Znikanie zaparkowanego radiowozu to uproszczenie sondy. Z tego miejsca nie ma on drogi do swojego rejonu, więc w grze stałby, dopóki Seki patrzy, a radiowóz za nim czekałby razem z nim. W takiej wersji pomiaru na Prusa i Biernackiego dojeżdża 5 z 32 na main i 0 z 32 po zmianie.
 
 ## Dowód
@@ -52,9 +54,11 @@ Znikanie zaparkowanego radiowozu to uproszczenie sondy. Z tego miejsca nie ma on
 - Mutacje z progami automatycznymi (`--ci`): `docs/mutacje/radiowoz-przeszkody.json` 98/98 zgodnie z oczekiwaniem, w tym dwie dotyczą gęstości szukania i mają przechodzić; `docs/mutacje/g1799.json` 30/30. Wpisy powtórzone w `g1805.json` są usunięte.
 - Wszystkie testy `police*`, `traffic*` i `determinism*`: 762/762. Złote hashe i migawki bez zmian względem main.
 - `pnpm gates`: 7/7. `tools/test-related/test/select.test.ts` przechodzi.
-- Nie sprawdzono: e2e, przejazdów z ruchem na ulicach innych niż Grafa, Prusa i Biernackiego.
+- Chmielna (trasa 114), 8 przejazdów z ruchem: main i po tak samo, 8 dojazdów, 5 przejazdów ze zderzeniem, 113,5 kJ.
+- Nie sprawdzono: e2e.
 
 ## Znane ograniczenia
+- Grafa S 290, porzucony sedan przy dużym ruchu: na ziarnach kontroli radiowóz dojechał 1 raz na 4 (main 0 na 4), w pozostałych stał do końca pomiaru; przyczyna nieustalona.
 - Przy ciele leżącym tuż przed zakrętem Grafa (S 215) radiowóz schodzi z jezdni na ok. 1 s. To omijanie ciał, którego ta zmiana nie obejmuje; nie porównałem go z main.
 - Auto, które w ogóle nie hamuje, nadal może uderzyć w radiowóz na lewym pasie (scena wymuszona na jednokierunkowej Grafa).
 
