@@ -135,3 +135,6 @@ Do partii dochodzi czwarta, zwykła rzecz bez poziomów: `plecak-szkolny`, zamia
 - Dopasowanie do ciała dziecka (Hina, Nao) i dorosłego z puli. Dziecko dostaje zwykły noszony przedmiot, żadnych wszczepów ani zmian ciała.
 - Film: Hina i dorosły przechodzień, chód, bieg, stop, z boku i z tyłu, dziś obok nowego.
 - Wejście do gry osobnym PR-em: zamiana dodatku w dzisiejszej obsadzie nie musi czekać na nowe postacie.
+
+## Dopisek 27.12: brakujące wejście
+`K/katalog.json` nie wrócił po wymianie kontenera (jest `katalog.md` i dane w `K/scalenie/`). Zacznij od odtworzenia go przez `K/scalenie/buduj.py` i porównaj z `katalog.md`. Skrypty prób działają: odtworzone 27.12 arkusze ręki, głowy i kręgosłupa leżą w S/pokaz-mod/.
