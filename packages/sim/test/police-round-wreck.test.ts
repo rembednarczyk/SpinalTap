@@ -232,13 +232,13 @@ describe("coming back into its lane (G-1802)", () => {
 });
 
 describe("straightening out as it comes back slowly (G-1802)", () => {
-  it("back from 2.9 m aside in 5.9 s: at 0.6 m/s, over the last half metre down to a tenth of it", () => {
+  it("back from 2.9 m aside in 6.5 s: at 0.6 m/s, over the last 0.7 m down to a tenth of it", () => {
     const path = way(S0);
     const st: GoingRound = { aside: -2.9, blocked: 0 };
     let t = 0;
     for (; st.aside !== 0 && t < 20; t += 1 / 60) goRound(st, carOn(path, 15), path, 15, [], 1 / 60);
-    expect(t).toBeGreaterThan(5.7);
-    expect(t).toBeLessThan(6.2);
+    expect(t).toBeGreaterThan(6.1);
+    expect(t).toBeLessThan(6.8);
   });
 
   it("it drives off along its lane before the bend, not across it to the right", () => {
@@ -257,8 +257,8 @@ describe("straightening out as it comes back slowly (G-1802)", () => {
         right = Math.max(right, (c.position.x - on.x) * on.tz - (c.position.z - on.z) * on.tx);
       };
     }, PAST);
-    // Turned to it yet it went 1.2 m past it; with nothing on its way it is 0.1 m to its right there.
-    expect(right).toBeLessThan(0.9);
+    // Turned to it yet it went 1.2 m past it, into one waiting there; with nothing on its way it is 0.1 m to its right there.
+    expect(right).toBeLessThan(0.6);
   });
 });
 

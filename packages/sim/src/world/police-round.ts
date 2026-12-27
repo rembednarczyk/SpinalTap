@@ -115,9 +115,9 @@ const backInLane = (car: CarState, path: LanePath, along: number, by: Passed, c:
 
 /**
  * Coming back slowly it straightens out over the last of it (m), down to this share of `BACK_RATE`: turned to its lane yet, it
- * ran a metre past it as it drove off, into one waiting beside it before the roundabout (G-1802).
+ * ran a metre to its right as it drove off, into one waiting beside it before the roundabout (G-1802).
  */
-const STRAIGHTEN = 0.5;
+const STRAIGHTEN = 0.7;
 const LAST_RATE = 0.1;
 
 /** May it drive off yet as it comes back into its lane from `aside`: no sharp bend ahead, its outer side on the carriageway for `BACK_ROOM`? */
