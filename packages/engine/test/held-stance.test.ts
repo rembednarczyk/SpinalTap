@@ -99,35 +99,34 @@ describe("hiding behind a low cover (ADR-0129, G-2035)", () => {
     hide(f, 1.5);
     const low = hips(f);
     const hold = gun === "rifle" ? 11.5 : 0;
-    const chest: number[] = [];
-    const up: number[] = [];
+    // The same figure had it never hidden: its idle looks round and sways as it stands.
+    const free = held(who, i, gun);
+    for (let t = DT; t < 1.5; t += DT) free.frame(0, 0, {}, 0);
+    const stands = hips(free) - low;
     let was = joints(f.rig);
-    // To where the clip eases off into standing.
-    for (let t = DT; t < 0.9; t += DT) {
-      step(f, t < EXIT ? 1 - t / EXIT : null, Math.max(0, 1 - t / CROUCH));
-      chest.push(facing(f.rig, f.rig.body) - hold);
-      up.push(hips(f) - low);
-      expect(Math.abs(facing(f.rig, f.rig.head))).toBeLessThan(4);
+    // Up with the simulation's crouch (G-2120): its own 1.2 s had the figure on its haunches while it fired over the cover.
+    for (let t = DT; t < CROUCH; t += DT) {
+      const crouch = 1 - t / CROUCH;
+      step(f, 1 - t / EXIT, crouch);
+      free.frame(0, 0, {}, 0);
+      expect(Math.abs(facing(f.rig, f.rig.body) - hold)).toBeLessThan(CHEST);
+      expect(Math.abs(facing(f.rig, f.rig.head))).toBeLessThan(4 + Math.abs(facing(free.rig, free.rig.head)));
       // A foot off the ground hangs its toes down to it, not through it.
       toes(f.rig).forEach((tip, k) => {
         if (toesUp(f.rig)[k]! > -0.01) return;
         expect(tip.y).toBeGreaterThan(-0.01);
         expect(tip.y).toBeLessThan(0.05);
       });
-      // The way in's last frame gives way to the way out's with no jump.
+      // As far up as the crouch is, give or take a tenth of the way and the idle's sway.
+      expect(Math.abs((hips(f) - low) / stands - (1 - crouch)), `at crouch ${crouch.toFixed(2)}`).toBeLessThan(0.15);
+      // The way in's last frame gives way to standing with no jump.
       const now = joints(f.rig);
       expect(furthest(now, was)).toBeLessThan(0.08);
       was = now;
     }
-    // Half way up the clip turns the chest 19° of its own, over the hold's.
-    expect(Math.min(...chest)).toBeGreaterThan(-3);
-    expect(Math.max(...chest)).toBeGreaterThan(15);
-    expect(Math.max(...chest)).toBeLessThan(22);
-    // The hips start where they hid, are 15 cm higher half a second in and all but up at the end.
-    const rose = (seconds: number): number => up[Math.round(seconds / DT) - 1]!;
-    expect(Math.abs(rose(0.2))).toBeLessThan(0.015);
-    expect(Math.abs(rose(0.5) - 0.147)).toBeLessThan(0.015);
-    expect(Math.abs(rose(0.85) - 0.31)).toBeLessThan(0.02);
+    step(f, 0.2, 0);
+    free.frame(0, 0, {}, 0);
+    expect(Math.abs(hips(f) - hips(free))).toBeLessThan(0.02);
   });
 
   it.each(FIGURES)("%s in idle %s: on the way in and out a foot stays on the ground and no joint jumps", (who, i) => {

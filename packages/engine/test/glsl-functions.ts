@@ -71,7 +71,7 @@ const make = (n: number) => (...args: Value[]): Value => {
   return all.length === 1 ? Array.from({ length: n }, () => all[0] as number) : all.slice(0, n);
 };
 const BUILT_IN: Record<string, (...args: Value[]) => Value> = {
-  float: (v) => num(v as Value), int: (v) => Math.trunc(num(v as Value)), ivec2: (...args) => vec(make(2)(...args)).map(Math.trunc), vec2: make(2), vec3: make(3), vec4: make(4),
+  float: (v) => num(v as Value), int: (v) => Math.trunc(num(v as Value)), vec2: make(2), vec3: make(3), vec4: make(4),
   abs: each(Math.abs), sign: each(Math.sign), floor: each(Math.floor), fract: each((x) => x - Math.floor(x)), sqrt: each(Math.sqrt), exp: each(Math.exp),
   sin: each(Math.sin), cos: each(Math.cos), pow: each(Math.pow), min: each(Math.min), max: each(Math.max), clamp: each(clamp),
   mod: each((x, y) => x - y * Math.floor(x / y)), mix: each((a, b, t) => a + (b - a) * t), step: each((e, x) => (x < e ? 0 : 1)),
@@ -95,7 +95,7 @@ const BINARY: Record<string, readonly [number, (a: Value, b: Value) => Value]> =
   "<": [4, (a, b) => num(a) < num(b)], ">": [4, (a, b) => num(a) > num(b)], "<=": [4, (a, b) => num(a) <= num(b)], ">=": [4, (a, b) => num(a) >= num(b)],
   "+": [5, each((a, b) => a + b)], "-": [5, each((a, b) => a - b)], "*": [6, each((a, b) => a * b)], "/": [6, each((a, b) => a / b)],
 };
-const TYPES = /^(void|float|int|bool|i?vec[234]|mat[34]|sampler2D|samplerCube)$/;
+const TYPES = /^(void|float|int|bool|vec[234]|mat[34]|sampler2D|samplerCube)$/;
 const swizzle = (letters: string): number[] => [...letters].map((c) => ("xyzw".includes(c) ? "xyzw" : "rgba").indexOf(c));
 
 /** One text's parser: a cursor over its tokens, functions read as closures over an environment. */
@@ -219,7 +219,7 @@ class Reader {
   private simple(): Stmt {
     this.has("const");
     if (TYPES.test(this.peek()) && /^\w+$/.test(this.peek(1)) && this.peek(1) !== "") {
-      const size = Number(/^i?vec(\d)$/.exec(this.take())?.[1] ?? 0);
+      const size = Number(/^vec(\d)$/.exec(this.take())?.[1] ?? 0);
       const list: [string, Expr][] = [];
       do {
         const name = this.take();
