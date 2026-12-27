@@ -135,6 +135,13 @@ describe("getting into a car in the air (G-1974)", () => {
     }
   });
 
+  it("does not take her in the very step she jumps, the prompt of the step before still up", () => {
+    const sim = byOwnCar();
+    sim.step(press({ jump: true, interact: true }));
+    expect(sim.player()!.fall).toBeGreaterThan(0);
+    expect(sim.session.driving).toBeNull();
+  });
+
   it("waits for the ground after a jump, and takes the press on the step after she lands", () => {
     const sim = byOwnCar();
     sim.step(press({ jump: true }));
