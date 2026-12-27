@@ -65,8 +65,9 @@ export const hideSkinUnder = (meshes: readonly AbstractMesh[]): void => {
         const from = at(pos, v);
         const way = at(out, v);
         const joint = shoulders.find((s) => Vector3.DistanceSquared(s, from) < ROUND * ROUND);
-        const on = joint && from.add(from.subtract(joint).normalize().scaleInPlace(MOUTH));
-        known.set(v, (is = !!on && [from, on].every((o) => cloth.some((t) => covers(t, o, way)))));
+        const off = joint && from.subtract(joint);
+        const looked = !off ? [] : off.length() < ROUND / 2 ? [from] : [from, from.add(off.normalize().scaleInPlace(MOUTH))];
+        known.set(v, (is = looked.length > 0 && looked.every((o) => cloth.some((t) => covers(t, o, way)))));
       }
       return is;
     };

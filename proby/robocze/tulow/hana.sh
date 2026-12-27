@@ -1,0 +1,1 @@
+S=/tmp/claude-0/s/999399459739/scratchpad/tulow; r=(); for d in "$@"; do convert $d/00{06,07,08,09,28,29}.jpg -crop 420x260+0+260 +repage -resize 80% +append /dev/shm/tulow-h${#r[@]}.png; r+=(/dev/shm/tulow-h${#r[@]}.png); done; convert "${r[@]}" -append $S/klop6.png

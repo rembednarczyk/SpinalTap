@@ -1,23 +1,47 @@
 diff --git a/packages/sim/src/world/police-round.ts b/packages/sim/src/world/police-round.ts
-index 1d40795a3..ce6633234 100644
+index 1d40795a3..215ac3f94 100644
 --- a/packages/sim/src/world/police-round.ts
 +++ b/packages/sim/src/world/police-round.ts
-@@ -79,6 +79,7 @@ const roundOnRoad = (car: CarState, path: LanePath, along: number, by: Passed, c
-   return edgeOnRoad(path, along - half.z, by.fwd + by.l + 2 * half.z, () => c - half.x);
+@@ -113,6 +113,13 @@ const backInLane = (car: CarState, path: LanePath, along: number, by: Passed, c:
+   return !bends(path, end) && edgeOnRoad(path, end, -c / perMetre, (f) => c + f * perMetre - half.x);
  };
  
-+const STRAIGHTEN = Number((globalThis as any).process.env.TAP ?? 1);
- /** Is the line `edge(f)` m to the right of the way on the carriageway from `from` along it for `length` m (`f`: m from there)? */
- const edgeOnRoad = (path: LanePath, from: number, length: number, edge: (f: number) => number): boolean => {
-   for (let f = 0; f <= length; f += ROUND_STEP) {
-@@ -215,8 +216,10 @@ export const goRound = (st: GoingRound, car: CarState, path: LanePath, along: nu
++/**
++ * Coming back slowly it straightens out over the last of it (m), down to this share of `BACK_RATE`: turned to its lane yet, it
++ * ran a metre past it as it drove off, into one waiting beside it before the roundabout (G-1802).
++ */
++const STRAIGHTEN = 0.5;
++const LAST_RATE = 0.1;
++
+ /** May it drive off yet as it comes back into its lane from `aside`: no sharp bend ahead, its outer side on the carriageway for `BACK_ROOM`? */
+ const clearToDriveOff = (car: CarState, path: LanePath, along: number, aside: number): boolean =>
+   !bends(path, along) && edgeOnRoad(path, along, BACK_ROOM, () => aside + Math.sign(aside) * bodySpec(car.model).half.x);
+@@ -160,7 +167,7 @@ const clearOf = (path: LanePath, along: number, by: Passed, left: number, half:
+  * Is the way round `by` on its left, `c` m to the right of the way (c < 0), free (G-1799, as the traffic's round a wreck):
+  * the car's left side on the carriageway from its tail to past `by`, and no other obstacle beside that way (`SIDE_ROOM`)
+  * on it now or in the time it takes to go by at `PASS_SPEED` (one coming the other way, or one coming up behind it), and
+- * room in its lane past it to come back (`onWayBack`).
++ * its lane past it to come back into (`backInLane`, `onWayBack`).
+  */
+ const wayRoundFree = (car: CarState, path: LanePath, along: number, by: Passed, c: number, obstacles: readonly Obstacle[]): boolean => {
+   if (!roundOnRoad(car, path, along, by, c) || !backInLane(car, path, along, by, c)) return false;
+@@ -197,7 +204,7 @@ const roundCar = (car: CarState, path: LanePath, along: number, aside: number, b
+  * One step of going round a body or a car parked on its way (the traffic's `PASS_AFTER`): held up by one `PASS_AFTER` s
+  * (standing short of it, with nothing else nearer on its way), its way steps aside as far as it takes to leave
+  * `PASS_ROOM`, away from a body, round a car as `roundCar` says, and stays there till past it; then back onto the way.
+- * The most it may drive meanwhile (m/s): `PASS_SPEED` going by, else Infinity.
++ * The most it may drive meanwhile (m/s): `PASS_SPEED` going by, and coming back where it may not drive off yet; else Infinity.
+  */
+ export const goRound = (st: GoingRound, car: CarState, path: LanePath, along: number, obstacles: readonly Obstacle[], dt: number): number => {
+   const gap = gapAhead(car, path, along, obstacles, st.aside);
+@@ -215,8 +222,10 @@ export const goRound = (st: GoingRound, car: CarState, path: LanePath, along: nu
      if (by.o.yaw !== undefined) target = roundCar(car, path, along, st.aside, by, clear, obstacles);
      else target = Math.max(-MAX_ASIDE, Math.min(MAX_ASIDE, by.lat - st.aside >= 0 ? by.lat - clear : by.lat + clear));
    }
 -  const rate = (target !== 0 ? ASIDE_RATE : BACK_RATE) * dt;
 +  const slow = !passing && st.aside !== 0 && !clearToDriveOff(car, path, along, st.aside);
-+  // Coming back slowly it straightens out by the end of it: turned to its lane yet, it ran past it to the right as it drove off, into one waiting beside it (G-1802).
-+  const rate = (target !== 0 ? ASIDE_RATE : slow ? BACK_RATE * Math.min(1, Math.abs(st.aside) / STRAIGHTEN + 0.1) : BACK_RATE) * dt;
++  const back = slow ? BACK_RATE * Math.min(1, LAST_RATE + Math.abs(st.aside) / STRAIGHTEN) : BACK_RATE;
++  const rate = (target !== 0 ? ASIDE_RATE : back) * dt;
    // Short of a car it has yet to go round it is back in its lane: it goes round one only from there, held by it (G-1799).
    if (st.blocked > PASS_AFTER || by === null || by.o.yaw !== undefined) st.aside += Math.max(-rate, Math.min(rate, target - st.aside));
 -  return passing || (st.aside !== 0 && !clearToDriveOff(car, path, along, st.aside)) ? PASS_SPEED : Infinity;
@@ -59,7 +83,7 @@ index cb12b37c3..07895fa32 100644
      const held = drive(100, 56);
      expect(held.passed).toBe(-1);
 diff --git a/packages/sim/test/police-round-wreck.test.ts b/packages/sim/test/police-round-wreck.test.ts
-index 3e9ada555..87cc23af8 100644
+index 3e9ada555..3a50b85a7 100644
 --- a/packages/sim/test/police-round-wreck.test.ts
 +++ b/packages/sim/test/police-round-wreck.test.ts
 @@ -5,7 +5,8 @@ import { obstacles } from "../src/systems/police-stages";
@@ -137,7 +161,7 @@ index 3e9ada555..87cc23af8 100644
    });
  });
  
-@@ -135,25 +153,94 @@ describe("what holds it and how far aside a body puts it (G-1164, G-1802)", () =
+@@ -135,25 +153,125 @@ describe("what holds it and how far aside a body puts it (G-1164, G-1802)", () =
    });
  });
  
@@ -216,6 +240,37 @@ index 3e9ada555..87cc23af8 100644
 +    // The other way, round a body: 3.6 m right of it.
 +    expect(most(140, 2.9)).toBe(2);
 +    expect(most(140, 1)).toBe(Infinity);
++  });
++});
++
++describe("straightening out as it comes back slowly (G-1802)", () => {
++  it("back from 2.9 m aside in 5.9 s: at 0.6 m/s, over the last half metre down to a tenth of it", () => {
++    const path = way(S0);
++    const st: GoingRound = { aside: -2.9, blocked: 0 };
++    let t = 0;
++    for (; st.aside !== 0 && t < 20; t += 1 / 60) goRound(st, carOn(path, 15), path, 15, [], 1 / 60);
++    expect(t).toBeGreaterThan(5.7);
++    expect(t).toBeLessThan(6.2);
++  });
++
++  it("it drives off along its lane before the bend, not across it to the right", () => {
++    const path = way(196 - AT);
++    let right = 0;
++    driveWay(196 - AT, (sim) => {
++      vehicleOn(sim, 196 - AT, { at: AT }, 1);
++      sim.bus.on("VehicleHit", () => void (right = Infinity));
++      const step = sim.step.bind(sim);
++      sim.step = () => {
++        step();
++        const a = sim.session.police.units[0]!;
++        const c = sim.world.with("car").entities.find((e) => e.id === a.id);
++        if (!c || a.along < PAST || a.along > 228 - 196 + AT) return;
++        const on = poseOn(path, a.along);
++        right = Math.max(right, (c.position.x - on.x) * on.tz - (c.position.z - on.z) * on.tx);
++      };
++    }, PAST);
++    // Turned to it yet it went 1.2 m past it; with nothing on its way it is 0.1 m to its right there.
++    expect(right).toBeLessThan(0.9);
 +  });
 +});
 +
