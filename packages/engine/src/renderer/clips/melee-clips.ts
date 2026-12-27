@@ -147,7 +147,7 @@ const layMelee = (rig: CharacterRig, mix: GripMix, clip: BodyClip, t: number, w:
     mix.turn = mix.turn ? Quaternion.Slerp(mix.turn, turn, w * w) : turn;
     mix.weight = Math.max(mix.weight, w * w);
   }
-  const x = layFight(rig, clip, t, w, still, 1, loop, left, 0, { over: mix.over, blow: blow ? mix.stance.clone() : undefined });
+  const x = layFight(rig, clip, t, w, still, 1, loop, left, 0, { frame: f, over: mix.over, blow: blow ? mix.stance.clone() : undefined });
   mix.stance = Quaternion.Slerp(mix.stance, f.chest, w);
   return x;
 };

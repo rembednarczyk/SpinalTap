@@ -6,6 +6,7 @@ import { ankleOf, footUnder, hipsAt, moveAnkle, standOnToes } from "./ground";
 import { turnTowards } from "./leg-pose";
 import { rotationOf } from "./pose-lay";
 import { weaponFeetAt } from "./melee-clips";
+import { type Shown, type Skeleton, apart, blankJoints, blankShown, jointsIn, keep, layShown, skeletonOf } from "./shown-pose";
 import { type Steps, layStep, stepsFrom, stepsThroughFrom } from "./stop-steps";
 
 /*
@@ -70,54 +71,12 @@ const poseOf = (rig: CharacterRig): Pose => ({
   under: footUnder(rig),
 });
 
-/** The pose a figure was last shown in, as its nodes have it: written over every frame, so with no turns worked out. */
-interface Shown {
-  /** Per node of `nodesOf` its turn: three angles or a quaternion. */
-  readonly turns: Float64Array;
-  /** Where the body and the long gun's hold are, then what the hands do and how far the boot behind stands on its toes. */
-  readonly rest: Float64Array;
-}
-const keep = (rig: CharacterRig, nodes: readonly CharacterRig["body"][], { turns, rest }: Shown): void => {
-  for (let i = 0, at = 0; i < nodes.length; i++, at += 4) {
-    const n = nodes[i]!;
-    const q = n.rotationQuaternion;
-    turns[at] = q ? q.x : n.rotation.x;
-    turns[at + 1] = q ? q.y : n.rotation.y;
-    turns[at + 2] = q ? q.z : n.rotation.z;
-    turns[at + 3] = q ? q.w : NaN;
-  }
-  const [b, g] = [rig.body.position, rig.gunHold.position];
-  rest[0] = b.x;
-  rest[1] = b.y;
-  rest[2] = b.z;
-  rest[3] = g.x;
-  rest[4] = g.y;
-  rest[5] = g.z;
-  for (let side = 0; side < 2; side++) {
-    rest[6 + side] = rig.hands.fist[side]!;
-    rest[8 + side] = rig.hands.hold[side]!;
-  }
-  rest[10] = onToes(rig);
-};
-const poseFrom = ({ turns, rest }: Shown): Pose => ({
-  turns: Array.from({ length: turns.length / 4 }, (_, i) => {
-    const [x, y, z, w] = turns.subarray(i * 4, i * 4 + 4) as unknown as [number, number, number, number];
-    return Number.isNaN(w) ? Quaternion.FromEulerAngles(x, y, z) : new Quaternion(x, y, z, w);
-  }),
-  body: new Vector3(rest[0], rest[1], rest[2]),
-  gun: new Vector3(rest[3], rest[4], rest[5]),
-  fist: [rest[6]!, rest[7]!],
-  hold: [rest[8]!, rest[9]!],
-  toes: rest[10]!,
-  under: 0,
-});
-
 /** The first of `nodesOf` that is an arm's: all after it are, and what they hold. */
 const ARMS_FROM = 6;
 
 /** Lays `pose` over the figure's own, `w` of the way, the arms and what they hold `arms` of it. */
 const layOver = (rig: CharacterRig, pose: Pose, w: number, arms = w): void => {
-  nodesOf(rig).forEach((n, i) => (i >= ARMS_FROM || w > 0) && turnTowards(n, pose.turns[i]!, i < ARMS_FROM ? w : arms));
+  stateOf(rig).nodes.nodes.forEach((n, i) => (i < ARMS_FROM ? w : arms) > 0 && turnTowards(n, pose.turns[i]!, i < ARMS_FROM ? w : arms));
   rig.body.position.addInPlace(pose.body.subtract(rig.body.position).scale(w));
   rig.gunHold.position.addInPlace(pose.gun.subtract(rig.gunHold.position).scale(arms));
   putOnToes(rig, onToes(rig) + (pose.toes - onToes(rig)) * w);
@@ -127,16 +86,14 @@ const layOver = (rig: CharacterRig, pose: Pose, w: number, arms = w): void => {
   }
 };
 
-/** The rig's shin (m, `humanoid.ts`): the ankle hangs that far under the knee. */
-const ANKLE = new Vector3(0, -0.42, 0);
-/** Where the joints and the ankles are in the figure's frame. */
-const jointsOf = (rig: CharacterRig): Vector3[] => {
-  const home = rig.root.computeWorldMatrix(true).clone().invert();
-  rig.body.computeWorldMatrix(true);
-  const at = nodesOf(rig).map((n) => n.computeWorldMatrix(true));
-  const ankles = [at[4]!, at[5]!].map((m) => Vector3.TransformCoordinates(ANKLE, m));
-  return [...at.map((m) => m.getTranslation()), ...ankles].map((p) => Vector3.TransformCoordinates(p, home));
+/** Where the joints and the ankles are in the figure's frame, into `into`. */
+const jointsOf = (rig: CharacterRig, into = blankJoints(JOINTS)): Float64Array => {
+  const { nodes, now } = stateOf(rig);
+  keep(rig, nodes, now);
+  return jointsIn(nodes, now, into);
 };
+/** How many nodes `nodesOf` has. */
+const JOINTS = 13;
 
 /** The last of the torso's and the head's, which come first. */
 const HEAD = 1;
@@ -169,13 +126,17 @@ export interface Cut {
   t: number;
   w: number;
   /** Where the joints were last shown. */
-  shown: Vector3[];
+  readonly shown: Float64Array;
 }
 
 interface CutState {
-  readonly nodes: readonly CharacterRig["body"][];
+  readonly nodes: Skeleton;
   /** The figure as last shown, and whether it was yet. */
   readonly last: Shown;
+  /** Its own pose this frame, and whatever is being measured. */
+  readonly own: Shown;
+  readonly now: Shown;
+  readonly at: readonly [Float64Array, Float64Array];
   seen: boolean;
   /** The swing it was in then, the seconds of stagger it had left and its speed (m/s). */
   swing: Swing | null;
@@ -190,8 +151,7 @@ const states = new WeakMap<CharacterRig, CutState>();
 const stateOf = (rig: CharacterRig): CutState => {
   let s = states.get(rig);
   if (!s) {
-    const nodes = nodesOf(rig);
-    s = { nodes, last: { turns: new Float64Array(nodes.length * 4), rest: new Float64Array(11) }, seen: false, swing: null, stagger: 0, speed: 0, asked: null, cut: null };
+    s = { nodes: skeletonOf(nodesOf(rig)), last: blankShown(JOINTS), own: blankShown(JOINTS), now: blankShown(JOINTS), at: [blankJoints(JOINTS), blankJoints(JOINTS)], seen: false, swing: null, stagger: 0, speed: 0, asked: null, cut: null };
     states.set(rig, s);
   }
   return s;
@@ -202,13 +162,14 @@ export const easeOver = (rig: CharacterRig, seconds: number): void => {
   stateOf(rig).asked = seconds;
 };
 
-/** Lays `w` of the cut's pose over the figure's own (`own`), stands it as far off the ground as the two are and has it step. */
-const layCut = (rig: CharacterRig, own: Pose, pose: Pose, w: number, cut: Cut, stride: number): void => {
-  layOver(rig, own, 1);
+/** Lays `w` of the cut's pose over the figure's own (kept in its state, its lower foot `under` the ground), stands it as far off the ground as the two are and has it step. */
+const layCut = (rig: CharacterRig, under: number, pose: Pose, w: number, cut: Cut, stride: number): void => {
+  const { nodes, own } = stateOf(rig);
+  layShown(rig, nodes, own);
   if (cut.arms) return layOver(rig, pose, 0, w);
   if (cut.steps) cut.steps.stand(rig, cut.t);
   layOver(rig, pose, w, cut.through ? w * WOUND : Math.min(w, Math.max(0, 1 - cut.t / cut.armsBy)));
-  rig.body.position.y += footUnder(rig) - own.under * (1 - w) - (cut.down ? own.under : pose.under) * w;
+  rig.body.position.y += footUnder(rig) - under * (1 - w) - (cut.down ? under : pose.under) * w;
   if (cut.steps) layStep(rig, cut.steps, cut.t, stride);
   const up = cut.struck === null ? 0 : hipsAt(rig) - cut.struck;
   if (up > 0) {
@@ -225,16 +186,26 @@ const putOn = (b: Pose, off: Pose): Pose => ({ ...off, turns: b.turns.map((q, i)
 
 /** Lays the next frame of the cut: as much of the pose gone as its fade wants, but no joint faster than `FASTEST`. */
 export const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
-  const own = poseOf(rig);
-  const pose = cut.off ? putOn(own, cut.off) : cut.pose;
+  const s = stateOf(rig);
+  keep(rig, s.nodes, s.own);
+  const under = footUnder(rig);
+  const pose = cut.off ? putOn(poseOf(rig), cut.off) : cut.pose;
   cut.t += dt;
   const gone = Math.min(1, cut.t / cut.fade);
   const most = Math.max(0, 1 - (cut.t / cut.until) ** (cut.quick ? LATE : 1));
   const wish = Math.min(cut.w, cut.struck !== null ? (1 - gone) ** 2 : 1 - smooth(gone), most);
   const far = (cut.blow ? INTO : FASTEST) * dt;
+  /** What is laid now. */
+  let [laid, strode] = [NaN, NaN];
+  const lay = (w: number, stride: number): void => {
+    if (w !== laid || stride !== strode) layCut(rig, under, pose, w, cut, stride);
+    [laid, strode] = [w, stride];
+  };
   const tooFar = (w: number, stride = far): boolean => {
-    layCut(rig, own, pose, w, cut, stride);
-    return jointsOf(rig).some((p, i) => !(cut.quick && isArm(i)) && Vector3.Distance(p, cut.shown[i]!) > far);
+    lay(w, stride);
+    const now = jointsOf(rig, s.at[0]);
+    for (let i = 0; i < JOINTS + 2; i++) if (!(cut.quick && isArm(i)) && apart(now, cut.shown, i) > far) return true;
+    return false;
   };
   /** The largest of what goes between `from` and `to` that is not too far, `from` at the least; `to` is. */
   const upTo = (from: number, to: number, isFar: (at: number) => boolean): number => {
@@ -253,13 +224,13 @@ export const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
       const was = cut.w;
       cut.w = wish;
       if (tooFar(wish, stride)) cut.w = upTo(Math.min(was, most), wish, (w) => tooFar(w, stride));
-      layCut(rig, own, pose, cut.w, cut, stride);
+      lay(cut.w, stride);
     } else {
       cut.w = upTo(Math.min(cut.w, most), wish, tooFar);
-      layCut(rig, own, pose, cut.w, cut, far);
+      lay(cut.w, far);
     }
   } else cut.w = wish;
-  cut.shown = jointsOf(rig);
+  jointsOf(rig, cut.shown);
   cut.steps?.shown(rig);
 };
 
@@ -332,21 +303,27 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
     const running = longer && !rig.fists && (gait || !!s.cut?.steps);
     const quick = short || running;
     const only = (edge && !stopped) || (longer && !running);
-    const [own, now] = [poseOf(rig), only ? jointsOf(rig) : []];
-    layOver(rig, poseFrom(s.last), 1);
-    const shown = jointsOf(rig);
+    const now = only ? jointsOf(rig, s.at[0]) : null;
+    const shown = jointsIn(s.nodes, s.last, s.at[1]);
     const hit = low && rig.stagger > 0 !== s.stagger > 0;
     const arms = swings && !gait;
     /** A run's legs go as far in a frame by themselves, and as a blow begins so do its arms. */
     const strides = (i: number): boolean => (arms ? !isArm(i) : begun && speed >= STANDS && i > HEAD);
-    if (!only || hit || (!(longer && !rig.fists) && now.some((p, i) => !strides(i) && Vector3.Distance(p, shown[i]!) > FASTEST * dt))) {
+    const jumps = (): boolean => {
+      for (let i = 0; i < JOINTS + 2; i++) if (!strides(i) && apart(now!, shown, i) > FASTEST * dt) return true;
+      return false;
+    };
+    if (!only || hit || (!(longer && !rig.fists) && jumps())) {
+      const own = poseOf(rig);
+      keep(rig, s.nodes, s.own);
+      layShown(rig, s.nodes, s.last);
       const pose = poseOf(rig);
       const stops = edge && speed < STANDS && s.speed > speed && feet > 0.99 && !low && (!sw || strikes);
       const runs = edge && speed >= STANDS && s.speed >= STANDS && !sw;
       const through = quick && !rig.fists && speed < STANDS && feet > 0.99 && !low ? throughTo(rig, sw) : null;
-      s.cut = { pose, fade: stops && !sw ? STOP_FADE : fade, blow: begun, through: through !== null, struck: null, down: begun && speed < STANDS && feet > 0.99, quick: quick || strikes, armsBy: strikes ? Math.max(dt, SHORT_READY * (sw.windup - sw.elapsed)) : Infinity, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, t: 0, w: 1, shown };
+      s.cut = { pose, fade: stops && !sw ? STOP_FADE : fade, blow: begun, through: through !== null, struck: null, down: begun && speed < STANDS && feet > 0.99, quick: quick || strikes, armsBy: strikes ? Math.max(dt, SHORT_READY * (sw.windup - sw.elapsed)) : Infinity, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, t: 0, w: 1, shown: shown.slice() };
+      layShown(rig, s.nodes, s.own);
     }
-    layOver(rig, own, 1);
   }
   if (s.cut) {
     stepCut(rig, s.cut, dt);

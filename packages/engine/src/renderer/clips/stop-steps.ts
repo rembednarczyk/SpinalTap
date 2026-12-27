@@ -149,7 +149,11 @@ export const layStep = (rig: CharacterRig, steps: Steps, t: number, most: number
   const at = steps.at(rig, t, most);
   const left = steps.left(t);
   const long = 1 - SPARE * left;
-  for (let i = 0; i < 3; i++) rig.body.position.y -= Math.max(0, tooHigh(rig, 0, at[0], long), tooHigh(rig, 1, at[1], long));
+  for (let i = 0; i < 3; i++) {
+    const down = Math.max(tooHigh(rig, 0, at[0], long), tooHigh(rig, 1, at[1], long));
+    if (down <= 0) break;
+    rig.body.position.y -= down;
+  }
   for (const side of [0, 1] as const) moveAnkle(rig, side, at[side].subtract(ankleOf(rig, side)), left);
   // Never into the ground.
   rig.body.position.y += Math.max(0, footUnder(rig));
