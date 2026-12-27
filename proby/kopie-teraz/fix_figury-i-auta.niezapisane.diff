@@ -87,7 +87,7 @@ index 3b1ed2e94..2b59cf79b 100644
    return apron;
  };
 diff --git a/packages/engine/src/renderer/model-bounds.ts b/packages/engine/src/renderer/model-bounds.ts
-index bc1b8ad96..bfac47435 100644
+index bc1b8ad96..5cd9e6c60 100644
 --- a/packages/engine/src/renderer/model-bounds.ts
 +++ b/packages/engine/src/renderer/model-bounds.ts
 @@ -1,4 +1,5 @@
@@ -97,17 +97,23 @@ index bc1b8ad96..bfac47435 100644
  
  /**
   * The boxes round the meshes of a skinned file (G-622). Babylon measures one by skinning every vertex on the processor,
-@@ -31,6 +32,31 @@ export const loadUnboxed = async (source: string | Uint8Array, scene: Scene, plu
+@@ -31,20 +32,45 @@ export const loadUnboxed = async (source: string | Uint8Array, scene: Scene, plu
    return container;
  };
  
+-const SKINNED_BY = [
+-  VertexBuffer.PositionKind,
+-  VertexBuffer.MatricesIndicesKind,
+-  VertexBuffer.MatricesWeightsKind,
+-  VertexBuffer.MatricesIndicesExtraKind,
+-  VertexBuffer.MatricesWeightsExtraKind,
 +/**
 + * How far past its box at rest a mesh gets in anything a figure does, across, up and ahead or behind (m in the file's own
-+ * size, G-2131): of the body, whose legs a sprint, a kick and the way out of a car swing 0.9 m off its trunk and whose
-+ * jacket a ladder lifts by 0.23 m, and of what hangs on the head alone, the hair on its springs most of all. The same on
-+ * either side, so the see-through ones are sorted as they were.
++ * size, G-2131): of the body, whose legs a sprint, a kick and the way out of a car swing 0.9 m off its trunk and whom a
++ * car throws about its hips (0.40, 0.32 and 1.04 m), and of what hangs on the head alone, the hair on its springs most of
++ * all (0.21, 0.13 and 0.30 m). The same on either side, so the see-through ones are sorted as they were.
 + */
-+const ROOM = { body: new Vector3(0.1, 0.3, 1), head: new Vector3(0.25, 0.2, 0.35) } as const;
++const ROOM = { body: new Vector3(0.45, 0.4, 1.15), head: new Vector3(0.25, 0.2, 0.35) } as const;
 +
 +/** Widens the box of a skinned mesh, as it is at rest, by what its figure's poses take. Once, as it is made: nothing measures it again. */
 +export const roomToMove = (mesh: AbstractMesh, of: keyof typeof ROOM = "body"): void => {
@@ -115,21 +121,27 @@ index bc1b8ad96..bfac47435 100644
 +  mesh.buildBoundingInfo(minimum.subtract(ROOM[of]), maximum.add(ROOM[of]), mesh.worldMatrixFromCache);
 +};
 +
++const BY_BONES = [
++  [VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind],
++  [VertexBuffer.MatricesIndicesExtraKind, VertexBuffer.MatricesWeightsExtraKind],
+ ] as const;
+ 
 +/** Whether the head or what hangs on it carries every vertex of the mesh. */
 +const isOfHead = (mesh: AbstractMesh): boolean => {
 +  const onHead = mesh.skeleton!.bones.map((b) => {
 +    for (let at: typeof b | null = b; at; at = at.getParent()) if (isHeadBone(at.name)) return true;
 +    return false;
 +  });
-+  const joints = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind);
-+  const weights = mesh.getVerticesData(VertexBuffer.MatricesWeightsKind);
-+  return !!joints && !!weights && weights.every((w, i) => w === 0 || onHead[joints[i]!] === true);
++  return BY_BONES.every(([joints, weights]) => {
++    const of = mesh.getVerticesData(joints);
++    return mesh.getVerticesData(weights)?.every((w, i) => w === 0 || onHead[of?.[i] ?? -1] === true) ?? true;
++  });
 +};
 +
- const SKINNED_BY = [
-   VertexBuffer.PositionKind,
-   VertexBuffer.MatricesIndicesKind,
-@@ -44,7 +70,7 @@ const isMorphed = (mesh: AbstractMesh): boolean => {
++const SKINNED_BY = [VertexBuffer.PositionKind, ...BY_BONES.flat()] as const;
++
+ const isMorphed = (mesh: AbstractMesh): boolean => {
+   const morphs = mesh.morphTargetManager;
    return !!morphs && Array.from({ length: morphs.numTargets }, (_, i) => morphs.getTarget(i).influence).some((v) => v !== 0);
  };
  
@@ -301,8 +313,50 @@ index 9be2582b8..20d686261 100644
      this.driving = new Fleet(fleet, "vehicles", "driving");
      this.parked = new Fleet(fleet, "parked", "high");
      this.smoke = new CarSmoke(deps.scene);
+diff --git a/packages/engine/test/model-bounds-parts.test.ts b/packages/engine/test/model-bounds-parts.test.ts
+index 02f6dbb86..55437e5f5 100644
+--- a/packages/engine/test/model-bounds-parts.test.ts
++++ b/packages/engine/test/model-bounds-parts.test.ts
+@@ -43,7 +43,12 @@ const over = (m: Mesh, kinds: readonly string[]): Mesh => {
+   return other;
+ };
+ 
+-const heights = (m: Mesh): [number, number] => [m.getBoundingInfo().minimum.y, m.getBoundingInfo().maximum.y];
++/** From where to where a mesh's box is up, without the room for its figure's poses (0.4 m on either side, G-2131) when it has bones. */
++const heights = (m: Mesh): [number, number] => {
++  const room = m.skeleton ? 0.4 : 0;
++  const { minimum, maximum } = m.getBoundingInfo();
++  return [Math.round((minimum.y + room) * 1e5) / 1e5, Math.round((maximum.y - room) * 1e5) / 1e5];
++};
+ const ALL = [VertexBuffer.PositionKind, VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind];
+ 
+ describe("boxSkinnedMeshes", () => {
+@@ -114,6 +119,23 @@ describe("boxSkinnedMeshes", () => {
+     expect(heights(smile)[1]).toBeCloseTo(3 + 4 * on, 5);
+   });
+ 
++  it("gives a mesh the body's room, and the head's when the head alone carries it (G-2131)", () => {
++    const scene = modelScene();
++    const skeleton = skeletonOf(scene);
++    const hair = new Bone("J_Bip_C_Head", skeleton, null, Matrix.Identity());
++    new Bone("J_Sec_Hair1", skeleton, hair, Matrix.Identity());
++    const body = triangle(scene, skeleton, 0);
++    const lock = triangle(scene, skeleton, 3);
++    // A collar: the head has one corner of it.
++    const collar = triangle(scene, skeleton, 2);
++    collar.setVerticesData(VertexBuffer.MatricesIndicesKind, [0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0]);
++    boxSkinnedMeshes([body, lock, collar]);
++    const box = (m: Mesh) => [m.getBoundingInfo().minimum, m.getBoundingInfo().maximum].map((v) => v.asArray().map((x) => Math.round(x * 100) / 100));
++    expect(box(body)).toEqual([[-0.45, -0.4, -1.15], [1.45, 1.4, 1.15]]);
++    expect(box(collar)).toEqual(box(body));
++    expect(box(lock)).toEqual([[-0.25, -0.2, -0.35], [1.25, 1.2, 0.35]]);
++  });
++
+   it("leaves a mesh without bones as Babylon measured it", () => {
+     const scene = modelScene();
+     const plain = triangle(scene, null, 1);
 diff --git a/packages/engine/test/model-bounds-poses.test.ts b/packages/engine/test/model-bounds-poses.test.ts
-index eb8ad15d1..78ffcdc83 100644
+index eb8ad15d1..f564c1a65 100644
 --- a/packages/engine/test/model-bounds-poses.test.ts
 +++ b/packages/engine/test/model-bounds-poses.test.ts
 @@ -2,28 +2,45 @@ import type { ActivityId } from "@seki/core";
@@ -344,7 +398,7 @@ index eb8ad15d1..78ffcdc83 100644
 +  readonly at: readonly number[];
 +}
 +
-+const HIT = planThrow({ speed: 12 });
++const HIT = planThrow({ speed: 16, spin: 3 });
 +const more = (of: object): Doing => ({ with: of as Doing["with"] & object });
 +
 +/** What carries a part the furthest off its place at rest, of all the figures do (measured on every clip, 27.12). */
@@ -359,7 +413,7 @@ index eb8ad15d1..78ffcdc83 100644
 +  sitting: { doing: { activity: "sit" as ActivityId }, at: [15] },
 +  "on a ladder": { doing: more({ climb: 1 }), at: [10, 20] },
 +  "out of a car": { doing: (i) => more({ car: { act: "exit", t: i / 30, yaw: 0, seat: { x: 0.4, y: 0.33, z: 0 }, floor: 0 } }), at: [5, 12, 20, 28, 36] },
-+  "hit by a car": { doing: (i) => more(struckTransform(HIT, i / 30)), at: [4, 12, 24, 40] },
++  "hit by a car": { doing: (i) => more(struckTransform(HIT, i / 30)), at: [4, 10, 16, 22, 28, 40] },
  };
  
  let scene: ReturnType<typeof armScene>;
@@ -376,7 +430,7 @@ index eb8ad15d1..78ffcdc83 100644
  });
  
 +/** Every so many of the vertices a mesh draws. */
-+const STEP = 9;
++const STEP = 12;
 +const drawnOf = new WeakMap<AbstractMesh, number[]>();
 +
 +/** The vertices of a mesh as its bones carry them, in its box's own frame: skinned here, as the card does it. */
@@ -534,6 +588,36 @@ index eb8ad15d1..78ffcdc83 100644
    }
    scene.leave(d);
  });
+diff --git a/packages/engine/test/model-bounds.test.ts b/packages/engine/test/model-bounds.test.ts
+index a74681a3b..0b6fac75e 100644
+--- a/packages/engine/test/model-bounds.test.ts
++++ b/packages/engine/test/model-bounds.test.ts
+@@ -35,9 +35,15 @@ const measures = (): (() => number) => {
+ 
+ const isSkinned = (m: AbstractMesh): boolean => m.skeleton !== null && m.getTotalVertices() > 0;
+ const boxOf = (m: AbstractMesh): number[] => [m.getBoundingInfo().minimum, m.getBoundingInfo().maximum].flatMap((v) => v.asArray());
++/** A box with the room for the figure's poses on either side (G-2131), of the body or of what hangs on its head. */
++const roomy = (box: readonly number[], name: string): number[] => {
++  const room = /Face|Hair/.test(name) ? [0.25, 0.2, 0.35] : [0.45, 0.4, 1.15];
++  return box.map((v, i) => v + (i < 3 ? -1 : 1) * room[i % 3]!);
++};
++const rounded = (box: readonly number[]): number[] => box.map((v) => Math.round(v * 1e4) / 1e4);
+ 
+ describe("the boxes of a character's meshes (G-622)", () => {
+-  it.each(GAME_MODEL_FILES)("%s: measured once for the vertices its meshes share, not again for a figure, and as Babylon measures them", async (url) => {
++  it.each(GAME_MODEL_FILES)("%s: measured once for the vertices its meshes share, not again for a figure, and as Babylon measures them, with room for its poses", async (url) => {
+     const babylons = (await LoadAssetContainerAsync(readModelFile(url), modelScene(), { pluginExtension: ".glb" })).meshes.filter(isSkinned);
+     const shared = new Set(babylons.map((m) => (m as Mesh).getVertexBuffer(VertexBuffer.PositionKind))).size;
+     const today = new Map(babylons.map((m) => [m.name, boxOf(m)]));
+@@ -53,7 +59,7 @@ describe("the boxes of a character's meshes (G-622)", () => {
+     for (const { meshes, prefix } of [{ meshes: library.templateMeshes(), prefix: "" }, ...figures]) {
+       const skinned = meshes.filter(isSkinned);
+       expect(skinned.length).toBeGreaterThan(10);
+-      for (const m of skinned) expect([m.name, boxOf(m)]).toEqual([m.name, today.get(m.name.slice(prefix.length))]);
++      for (const m of skinned) expect([m.name, rounded(boxOf(m))]).toEqual([m.name, rounded(roomy(today.get(m.name.slice(prefix.length))!, m.name))]);
+     }
+     // Each figure's are its own: they follow it, not the other.
+     const [a, b] = figures.map((f) => f.meshes.find(isSkinned)!);
 diff --git a/packages/engine/test/start-pace-wiring.test.ts b/packages/engine/test/start-pace-wiring.test.ts
 index 798655075..648cb9ef3 100644
 --- a/packages/engine/test/start-pace-wiring.test.ts
