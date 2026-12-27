@@ -52,20 +52,26 @@ index a1dbacc1c..5adb734a5 100644
      ? poseIdle(rig, s, target, dt, leftBy(whole)) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch, leftBy(whole)) + poseFists(rig, s.fightStill, crouchShown(rig), dt) + poseTaunt(rig, s.fightStill, crouchShown(rig), dt) + poseMelee(rig, s.fightStill, crouchShown(rig)) + poseAir(rig, whole.air) + poseRoll(rig, whole.roll) + poseCover(rig, whole.cover) + poseLadderOut(rig, whole.out) + poseDodge(rig) + poseMove(rig, s.fightStill, crouchShown(rig)) + poseNpcBlow(rig, s.fightStill, crouchShown(rig)) + poseHit(rig, s, dt, feet) + poseReload(rig, dt, feet) + poseRecoil(rig, dt, feet)
      : 0;
 diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
-index 21d3bf929..9ca894199 100644
+index 21d3bf929..cdb243dd9 100644
 --- a/packages/engine/src/renderer/clips/cut-blow.ts
 +++ b/packages/engine/src/renderer/clips/cut-blow.ts
-@@ -24,12 +24,18 @@ const FASTEST = 8.4;
+@@ -20,6 +20,9 @@ const FADE = 0.1;
+ /** The fastest it carries a joint (m/s), some 14 cm a frame: a kicking foot, 1.3 m from where it stands staggered, takes longer. */
+ const FASTEST = 8.4;
+ 
++/** A blow with a short windup is fast itself: its head and feet have that little more. */
++const QUICK = 8.9;
++
+ /** Below this speed (m/s) the figure stands: the legs are not all the walk's any more (`leg-pose.ts`). */
  const STANDS = 0.9;
  /** A stop's torso goes over as long as its feet take (s). */
- const STOP_FADE = 0.3;
--/** When a blow's pose has all of the figure at the latest (`readyIn`): seconds before it lands, and the share of a short windup. */
-+/** When a blow's pose has all of the figure at the latest (`readyIn`): seconds before it lands, and the share of a short windup (s). */
+@@ -27,9 +30,16 @@ const STOP_FADE = 0.3;
+ /** When a blow's pose has all of the figure at the latest (`readyIn`): seconds before it lands, and the share of a short windup. */
  const BLOW = 0.2;
--const READY = 0.75;
+ const READY = 0.75;
++/** The player's windups, up to this long (s), are over before that: hers thrown on the run took the head 23 cm aside in a frame. They go over as long as the windup but its last, slower at first. */
 +const SHORT = 0.15;
-+const READY = 0.95;
-+/** It comes in slower at first: her baton thrown on the run took the head 23 cm aside in a frame. */
++const SHORT_READY = 0.95;
 +const LATE = 1.25;
  /** The blow itself goes at its own speed this long after it lands (s). */
  const FOLLOW = 0.06;
@@ -76,7 +82,24 @@ index 21d3bf929..9ca894199 100644
  const smooth = (t: number): number => t * t * (3 - 2 * t);
  
  const nodesOf = (rig: CharacterRig): CharacterRig["body"][] => [rig.body, rig.head, rig.legL, rig.legR, rig.kneeL, rig.kneeR, rig.armL, rig.armR, rig.elbowL, rig.elbowR, rig.wristL, rig.wristR, rig.gunHold];
-@@ -167,12 +173,12 @@ export const easeOver = (rig: CharacterRig, seconds: number): void => {
+@@ -121,11 +131,16 @@ const jointsOf = (rig: CharacterRig): Vector3[] => {
+   return [...at.map((m) => m.getTranslation()), ...ankles].map((p) => Vector3.TransformCoordinates(p, home));
+ };
+ 
++/** Which of them are the arms' and what they hold. */
++const ARMS: ReadonlySet<number> = new Set([6, 7, 8, 9, 10, 11, 12]);
++
+ interface Cut {
+   readonly pose: Pose;
+   readonly fade: number;
+   /** Seconds after which none of it is left, however fast the joints go: a blow lands in its own pose. */
+   readonly until: number;
++  /** A blow with a short windup: its arms go at their own speed, the head and the legs no faster than out of anything else. */
++  readonly quick: boolean;
+   /** How the pose was off the figure's own as it was cut: one that runs on is laid over with that, its legs not held still. */
+   readonly off: Pose | null;
+   /** The steps to a stand; null for none. */
+@@ -167,12 +182,12 @@ export const easeOver = (rig: CharacterRig, seconds: number): void => {
  };
  
  /** Lays `w` of the cut's pose over the figure's own (`own`), stands it as far off the ground as the two are and has it step. */
@@ -91,20 +114,20 @@ index 21d3bf929..9ca894199 100644
    standOnToes(rig);
  };
  
-@@ -186,21 +192,35 @@ const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
+@@ -186,21 +201,35 @@ const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
    const pose = cut.off ? putOn(own, cut.off) : cut.pose;
    cut.t += dt;
    const gone = Math.min(1, cut.t / cut.fade);
 -  const most = Math.max(0, 1 - cut.t / cut.until);
-+  const most = Math.max(0, 1 - (cut.t / cut.until) ** LATE);
++  const most = Math.max(0, 1 - (cut.t / cut.until) ** (cut.quick ? LATE : 1));
    const wish = Math.min(cut.w, 1 - smooth(gone), most);
 -  const tooFar = (w: number): boolean => {
 -    layCut(rig, own, pose, w, cut, dt);
 -    return jointsOf(rig).some((p, i) => Vector3.Distance(p, cut.shown[i]!) > FASTEST * dt);
-+  const far = FASTEST * dt;
++  const far = (cut.quick ? QUICK : FASTEST) * dt;
 +  const tooFar = (w: number, stride = far): boolean => {
 +    layCut(rig, own, pose, w, cut, stride);
-+    return jointsOf(rig).some((p, i) => Vector3.Distance(p, cut.shown[i]!) > far);
++    return jointsOf(rig).some((p, i) => !(cut.quick && ARMS.has(i)) && Vector3.Distance(p, cut.shown[i]!) > far);
    };
 -  if (tooFar(wish)) {
 -    let [fast, slow] = [wish, Math.min(cut.w, most)];
@@ -138,7 +161,7 @@ index 21d3bf929..9ca894199 100644
    } else cut.w = wish;
    cut.shown = jointsOf(rig);
    cut.steps?.shown(rig);
-@@ -209,6 +229,12 @@ const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
+@@ -209,6 +238,12 @@ const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
  /** The figure goes over from the pose it was last shown in to what it does next, as from a cut blow: a man stopped dead from a run. */
  export const easeFromHere = (rig: CharacterRig): void => easeOver(rig, FADE);
  
@@ -151,30 +174,37 @@ index 21d3bf929..9ca894199 100644
  /** A change of speed (m/s) in a frame that is a stop, a start or another gait, not a slide coming to its end. */
  const GAIT = 1;
  /** What the simulation switched since the last frame that the pose may have to go over for: at once, or a little every frame (one cut goes on through that). */
-@@ -220,8 +246,8 @@ const switched = (rig: CharacterRig, s: CutState, speed: number, low: boolean):
-   const goes = Math.abs(speed - s.speed) > 1e-3 || (rig.stagger > 0 && (low || !!rig.cover)) || (sw !== null && sw.elapsed > sw.windup + FOLLOW);
+@@ -221,7 +256,7 @@ const switched = (rig: CharacterRig, s: CutState, speed: number, low: boolean):
    return goes ? "on" : null;
  };
--/** Seconds until a blow's pose has all of the figure at the latest, however fast it goes: the last `BLOW` of the windup, or of a short one the last quarter, are the blow's own. */
+ /** Seconds until a blow's pose has all of the figure at the latest, however fast it goes: the last `BLOW` of the windup, or of a short one the last quarter, are the blow's own. */
 -const readyIn = ({ windup }: Swing): number => Math.min(READY * windup, Math.max(FADE, windup - BLOW));
-+/** Seconds until a blow's pose has all of the figure at the latest, however fast it goes: the last `BLOW` of the windup, or of a short one the last twentieth, are the blow's own. */
-+const readyIn = ({ windup }: Swing): number => Math.max(windup - BLOW, READY * Math.min(windup, SHORT));
++const readyIn = ({ windup }: Swing, quick: boolean): number => (quick ? SHORT_READY * windup : Math.min(READY * windup, Math.max(FADE, windup - BLOW)));
  
  /**
   * After all of the frame's poses: keeps the figure's pose as shown, and once a stagger cut a swing, the
-@@ -243,9 +269,10 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
+@@ -243,9 +278,11 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
    const edge = turn !== null;
    const fade = swung || begun || edge ? FADE : s.asked;
    s.asked = null;
 +  const stopped = stopsNow(rig, speed, feet, low);
    if (s.seen && fade !== null && (turn !== "on" || !s.cut)) {
-     // A short windup leaves no time to go over in: it does only from a jump, as of a figure whose guard comes up with the blow.
+-    // A short windup leaves no time to go over in: it does only from a jump, as of a figure whose guard comes up with the blow.
 -    const only = edge || (begun && sw.windup <= BLOW + FADE + 1e-6);
-+    const only = (edge && !stopped) || (begun && sw.windup <= BLOW + FADE + 1e-6);
++    // Standing, her fists' windup is all the blow's; a longer one leaves no time to go over in either: it does only from a jump, as of a figure whose guard comes up with the blow.
++    const quick = begun && sw.windup <= SHORT + 1e-6 && !(rig.fists && speed < STANDS);
++    const only = (edge && !stopped) || (begun && !quick && sw.windup <= BLOW + FADE + 1e-6);
      const [own, now] = [poseOf(rig), only ? jointsOf(rig) : []];
      layOver(rig, poseFrom(s.last), 1);
      const shown = jointsOf(rig);
-@@ -260,7 +287,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
+@@ -254,13 +291,13 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
+       const pose = poseOf(rig);
+       const stops = edge && speed < STANDS && s.speed > speed && feet > 0.99 && !low && !sw;
+       const runs = edge && speed >= STANDS && s.speed >= STANDS && !sw;
+-      s.cut = { pose, fade: stops ? STOP_FADE : fade, until: begun ? Math.max(readyIn(sw), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : null, t: 0, w: 1, shown };
++      s.cut = { pose, fade: stops ? STOP_FADE : fade, quick, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : null, t: 0, w: 1, shown };
+     }
+     layOver(rig, own, 1);
    }
    if (s.cut) {
      stepCut(rig, s.cut, dt);

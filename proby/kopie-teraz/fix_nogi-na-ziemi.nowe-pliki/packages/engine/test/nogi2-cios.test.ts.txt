@@ -47,3 +47,17 @@ it("wejście", () => {
   }
   writeFileSync(process.env.SONDA_OUT, L.join("\n"));
 }, 600000);
+
+it("losowe kolano", () => {
+  const L = [];
+  for (const held of ["fists", "baton", "nothing"] as const) for (const who of ["man", "seki"] as const) {
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let run = 0; run < 12; run++) {
+      const plan = []; let left = 0, v = 0, hit = false;
+      for (let k = 0; k < 300; k++) { hit = false; if (left-- <= 0) { v = [0, 0, 1.4, 3.5, 5.95][Math.floor(rnd() * 5)]; left = 2 + Math.floor(rnd() * 25); hit = rnd() < 0.2; } plan.push([v, hit]); }
+      const b = play(who, 0, held, (k, r) => { if (k >= 300) return null; const [v, hit] = plan[k]; if (hit) { startStagger(r, 0.45); r.flinch = 1; } return { v }; }, 5);
+      for (const [k, ...d] of b.path) if (Math.max(d[0], d[3], d[4], d[11], d[12]) > 14.8) L.push(`${who} ${held} run ${run} k ${k} head ${d[0].toFixed(1)} kn ${d[3].toFixed(1)} ${d[4].toFixed(1)} ank ${d[11].toFixed(1)} ${d[12].toFixed(1)} plan ${plan.slice(Math.max(0, k - 12), k + 2).map(([v, h]) => v + (h ? "!" : "")).join(" ")}`);
+    }
+  }
+  writeFileSync(process.env.SONDA_OUT + ".los", L.join("\n"));
+}, 600000);

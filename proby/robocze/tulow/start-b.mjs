@@ -1,0 +1,11 @@
+import http from "node:http"; import { readFile } from "node:fs/promises"; import { join, extname } from "node:path"; import { createRequire } from "node:module";
+const { chromium } = createRequire("/home/user/SpinalTap/.claude/worktrees/tulow/package.json")("@playwright/test");
+const D=import.meta.dirname+"/dist-po"; const T={".html":"text/html",".js":"text/javascript",".css":"text/css",".json":"application/json",".wasm":"application/wasm",".svg":"image/svg+xml",".png":"image/png",".webmanifest":"application/json"};
+const srv=http.createServer(async(q,r)=>{try{let p=decodeURIComponent(new URL(q.url,"http://x").pathname); if(p==="/")p="/index.html"; const b=await readFile(join(D,p)); r.writeHead(200,{"content-type":T[extname(p)]??"application/octet-stream"}); r.end(b);}catch{r.writeHead(404);r.end();}}).listen(0,"127.0.0.1");
+await new Promise(k=>srv.once("listening",k));
+const b=await chromium.launch({args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]}); const p=await b.newPage({viewport:{width:960,height:540}}); const err=[];
+p.on("console",m=>{if(m.type()==="error"||/shader|compile/i.test(m.text()))err.push(m.text().slice(0,400))}); p.on("pageerror",e=>err.push("PAGE "+e.message));
+await p.goto(`http://127.0.0.1:${srv.address().port}/?tulow=ugin&quality=low&crowd=low&traffic=low&audio=off&city=off&seed=7`);
+await p.waitForTimeout(120000); await p.screenshot({path:import.meta.dirname+"/start2-1.png",timeout:90000}).catch(e=>err.push("shot "+e.message.slice(0,100)));
+await p.keyboard.press("Enter").catch(()=>{}); await p.waitForTimeout(60000); await p.screenshot({path:import.meta.dirname+"/start2-2.png",timeout:90000}).catch(e=>err.push("shot "+e.message.slice(0,100)));
+console.log(JSON.stringify([...new Set(err)].slice(0,10),null,1)); await b.close(); srv.close();

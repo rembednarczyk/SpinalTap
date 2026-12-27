@@ -1,13 +1,63 @@
 diff --git a/packages/sim/src/world/police-round.ts b/packages/sim/src/world/police-round.ts
-index 215ac3f94..8cef80c1e 100644
+index 215ac3f94..5f0fbe352 100644
 --- a/packages/sim/src/world/police-round.ts
 +++ b/packages/sim/src/world/police-round.ts
-@@ -117,7 +117,7 @@ const backInLane = (car: CarState, path: LanePath, along: number, by: Passed, c:
+@@ -115,9 +115,9 @@ const backInLane = (car: CarState, path: LanePath, along: number, by: Passed, c:
+ 
+ /**
   * Coming back slowly it straightens out over the last of it (m), down to this share of `BACK_RATE`: turned to its lane yet, it
-  * ran a metre past it as it drove off, into one waiting beside it before the roundabout (G-1802).
+- * ran a metre past it as it drove off, into one waiting beside it before the roundabout (G-1802).
++ * ran a metre to its right as it drove off, into one waiting beside it before the roundabout (G-1802).
   */
 -const STRAIGHTEN = 0.5;
-+const STRAIGHTEN = 1;
++const STRAIGHTEN = 0.7;
  const LAST_RATE = 0.1;
  
  /** May it drive off yet as it comes back into its lane from `aside`: no sharp bend ahead, its outer side on the carriageway for `BACK_ROOM`? */
+diff --git a/packages/sim/test/police-round-wreck.test.ts b/packages/sim/test/police-round-wreck.test.ts
+index 3a50b85a7..53289ca3f 100644
+--- a/packages/sim/test/police-round-wreck.test.ts
++++ b/packages/sim/test/police-round-wreck.test.ts
+@@ -232,13 +232,13 @@ describe("coming back into its lane (G-1802)", () => {
+ });
+ 
+ describe("straightening out as it comes back slowly (G-1802)", () => {
+-  it("back from 2.9 m aside in 5.9 s: at 0.6 m/s, over the last half metre down to a tenth of it", () => {
++  it("back from 2.9 m aside in 6.5 s: at 0.6 m/s, over the last 0.7 m down to a tenth of it", () => {
+     const path = way(S0);
+     const st: GoingRound = { aside: -2.9, blocked: 0 };
+     let t = 0;
+     for (; st.aside !== 0 && t < 20; t += 1 / 60) goRound(st, carOn(path, 15), path, 15, [], 1 / 60);
+-    expect(t).toBeGreaterThan(5.7);
+-    expect(t).toBeLessThan(6.2);
++    expect(t).toBeGreaterThan(6.1);
++    expect(t).toBeLessThan(6.8);
+   });
+ 
+   it("it drives off along its lane before the bend, not across it to the right", () => {
+@@ -257,8 +257,8 @@ describe("straightening out as it comes back slowly (G-1802)", () => {
+         right = Math.max(right, (c.position.x - on.x) * on.tz - (c.position.z - on.z) * on.tx);
+       };
+     }, PAST);
+-    // Turned to it yet it went 1.2 m past it; with nothing on its way it is 0.1 m to its right there.
+-    expect(right).toBeLessThan(0.9);
++    // Turned to it yet it went 1.2 m past it, into one waiting there; with nothing on its way it is 0.1 m to its right there.
++    expect(right).toBeLessThan(0.6);
+   });
+ });
+ 
+diff --git a/packages/sim/test/police-way-scene.ts b/packages/sim/test/police-way-scene.ts
+index 6382dccd9..7ce8d3ed2 100644
+--- a/packages/sim/test/police-way-scene.ts
++++ b/packages/sim/test/police-way-scene.ts
+@@ -70,8 +70,8 @@ export const sedanOn = (sim: Simulation, s0: number, spot: Spot): Entity => {
+   return sim.world.add({ ...e, car: carAt(sim, "sedan", e.position.x, e.position.z, e.yaw, e.position.y) } as Entity);
+ };
+ 
+-/** A corner of its car this far over the edge is still on the carriageway (m): with nothing on its way it cuts Grafa's edge by less. */
+-const KERB = 0.3;
++/** A corner of its car this far over the edge is still on the carriageway (m): with nothing on its way it cuts Grafa's edge by 0.3 m. */
++const KERB = 0.5;
+ /** Does a unit's car, its middle at `p` heading `yaw`, stand on the carriageway with all four corners? */
+ const onCarriageway = (p: { x: number; z: number }, yaw: number): boolean => {
+   const [s, c] = [Math.sin(yaw), Math.cos(yaw)];

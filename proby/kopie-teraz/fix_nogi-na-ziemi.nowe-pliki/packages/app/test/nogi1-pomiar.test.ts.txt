@@ -18,6 +18,14 @@ const own: Record<string, any> = {
   "sprint": { ...SITUATIONS.stop, acts: [{ name: "bieg", seconds: 0.9, hold: { moveZ: 1 } }, { name: "sprint", seconds: 1, hold: { moveZ: 1, sprint: true } }, { name: "bieg2", seconds: 0.7, hold: { moveZ: 1 } }] , frames: [1] },
   "sprint-stop": { ...SITUATIONS.stop, start: { x: -9, z: 0, yaw: Math.PI / 2 }, acts: [{ name: "sprint", seconds: 1.5, hold: { moveZ: 1, sprint: true } }, { name: "stop", seconds: 1 }], frames: [1] },
 };
+const F = { fire: true };
+Object.assign(own, {
+  "palka-seki": { ...SITUATIONS.cios, story: { flags: [], level: 1, weapon: "baton" }, acts: [{ name: "stoi", seconds: 0.8 }, { name: "cios 1", seconds: 0.1, hold: F }, { name: "cios 1", seconds: 0.35 }, { name: "cios 2", seconds: 0.1, hold: F }, { name: "cios 2", seconds: 0.35 }, { name: "cios 3", seconds: 0.1, hold: F }, { name: "cios 3", seconds: 0.8 }], frames: [1] },
+  "cios-bieg": { ...SITUATIONS.cios, start: { x: -4, z: SITUATIONS.cios.start.z, yaw: Math.PI / 2 }, acts: [{ name: "garda", seconds: 0.6, press: { weaponSlot: 3 } }, { name: "bieg", seconds: 0.6, hold: { moveZ: 1 } }, { name: "cios 1", seconds: 0.1, hold: { moveZ: 1, fire: true } }, { name: "cios 1", seconds: 0.3, hold: { moveZ: 1 } }, { name: "cios 2", seconds: 0.1, hold: { moveZ: 1, fire: true } }, { name: "cios 2", seconds: 0.5, hold: { moveZ: 1 } }], frames: [1] },
+  "palka-bieg": { ...SITUATIONS.cios, story: { flags: [], level: 1, weapon: "baton" }, start: { x: -4, z: SITUATIONS.cios.start.z, yaw: Math.PI / 2 }, acts: [{ name: "garda", seconds: 0.6 }, { name: "bieg", seconds: 0.6, hold: { moveZ: 1 } }, { name: "cios 1", seconds: 0.1, hold: { moveZ: 1, fire: true } }, { name: "cios 1", seconds: 0.3, hold: { moveZ: 1 } }, { name: "cios 2", seconds: 0.1, hold: { moveZ: 1, fire: true } }, { name: "cios 2", seconds: 0.5, hold: { moveZ: 1 } }], frames: [1] },
+  ...Object.fromEntries([0.3, 0.45, 0.6].map((gap) => [`oslona-2x${gap * 100}`, { ...SITUATIONS.oslona, acts: [...SITUATIONS.oslona.acts.slice(0, 3), { name: "ogien Seki", seconds: gap, hold: { aim: true } }, { name: "ogien Seki 2", seconds: 0.1, hold: { aim: true, fire: true } }, { name: "ukrycie", seconds: 1.2, hold: { aim: true } }], frames: [1] }])),
+  ...Object.fromEntries([0.9, 1.1, 1.3, 1.5].map((at) => [`ranny-bieg${at * 10}`, { ...SITUATIONS["oslona-ranny"], acts: [{ name: "cel", seconds: at - 0.3, hold: { aim: true }, tilt: 0.02 }, { name: "trafienie", seconds: 0.1, hold: { aim: true, fire: true } }, { name: "wchodzi ranny", seconds: 1.6, hold: { aim: true } }], frames: [1] }])),
+});
 const all = { ...SITUATIONS, ...own };
 for (const id of (process.env.NOGI_SYT ?? "stop,cios,oslona,oslona-ranny,sprint,sprint-stop").split(","))
   it(id, async () => {
