@@ -1,0 +1,100 @@
+import { Quaternion, Vector3 } from "../../babylon";
+import type { CharacterRig } from "../character-rig";
+import { armsFree } from "./arms-free";
+import type { BodyClip } from "./body-clip";
+import { BODY_CLIPS } from "./body-clips.generated";
+import { sampleBody } from "./body-sample";
+import type { LegClip } from "./leg-clip";
+import { LEG_CLIPS } from "./leg-clips.generated";
+import { clipShare, gaitOf, legWeights, limpOf, runOf, turnTowards } from "./leg-pose";
+import { armTurns } from "./pose-lay";
+import { smooth } from "../character-poses";
+import { outBy } from "../arm-out";
+
+/*
+ * The torso and the free arms of a walk and a run from the very clips the legs step by (G-2110, a trial): the clip has
+ * the arms and the torso fitted to each other, so they are taken together and as they are. The chest leans and turns
+ * over the hips (`rig.chest`, `spine-bend.ts`), the arms swing in its frame, held out by the figure's own one turn for
+ * the walk and one for the run (`upper-fit.ts`). The legs, a gun or a load in the hands, a limp and a crouch are as ever.
+ */
+
+/** The torso over each gait's legs. Backwards there is none: the body goes as before. */
+const UPPERS = new Map<LegClip, BodyClip>([
+  [LEG_CLIPS.walk, BODY_CLIPS.walkUpper],
+  [LEG_CLIPS.walkLeft, BODY_CLIPS.walkLeftUpper],
+  [LEG_CLIPS.walkRight, BODY_CLIPS.walkRightUpper],
+  [LEG_CLIPS.run, BODY_CLIPS.runUpper],
+  [LEG_CLIPS.runLeft, BODY_CLIPS.runLeftUpper],
+  [LEG_CLIPS.runRight, BODY_CLIPS.runRightUpper],
+  [LEG_CLIPS.walkM, BODY_CLIPS.walkMUpper],
+  [LEG_CLIPS.runM, BODY_CLIPS.runMUpper],
+]);
+
+/** How fast the torso and the arms go over into the clips, out of them and from the walk to the run (per second): the speed is there within a frame. */
+const EASE = 4;
+/** Past the run clip's pace the procedural body leans on into the sprint; so much of its lean the clip's own takes back. */
+const SPRINT_LEAN = 0.5;
+
+/** The chest in the body's frame and the arms' directions in the chest's, as `BodyClip.arms`. */
+export interface Upper {
+  readonly chest: Quaternion;
+  readonly arms: number[];
+}
+
+/** The clips' torso and arms at `phase` (0..1), mixed by the legs' weights; `share`: how much of the mix has a torso. */
+export const sampleUpper = (mix: readonly (readonly [LegClip, number])[], phase: number): Upper & { readonly share: number } => {
+  const chest = new Quaternion(0, 0, 0, 0);
+  const arms = new Array<number>(18).fill(0);
+  let share = 0;
+  for (const [legs, w] of mix) {
+    const clip = UPPERS.get(legs);
+    if (!clip) continue;
+    const f = sampleBody(clip, phase * clip.cycle, true);
+    const k = f.chest.w < 0 ? -w : w;
+    chest.set(chest.x + f.chest.x * k, chest.y + f.chest.y * k, chest.z + f.chest.z * k, chest.w + f.chest.w * k);
+    for (let i = 0; i < 18; i++) arms[i]! += f.arms[i]! * w;
+    share += w;
+  }
+  if (share > 0) chest.normalize();
+  else chest.set(0, 0, 0, 1);
+  return { chest, arms, share };
+};
+
+interface State {
+  w: number;
+  run: number;
+}
+const states = new WeakMap<CharacterRig, State>();
+/** How far the figure's torso and free arms are the gait's clip's, 0..1. */
+export const upperShown = (rig: CharacterRig): number => (rig.upper ? smooth(states.get(rig)?.w ?? 0) : 0);
+
+const follow = (from: number, to: number, by: number): number => Math.max(from - by, Math.min(from + by, to));
+
+/** Turns an arm along the clip's, held `out` further from the body, `w` of the way. */
+const layArm = (rig: CharacterRig, side: 0 | 1, arms: readonly number[], out: number, w: number): void => {
+  const [arm, elbow, wrist] = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
+  const t = armTurns(arms, side * 9);
+  turnTowards(arm, Quaternion.RotationAxis(Vector3.Forward(), outBy(side, out)).multiply(t.upper), w);
+  turnTowards(elbow, t.lower, w);
+  turnTowards(wrist, t.hand, w);
+};
+
+/** Lays them over a figure under way and free (`moving`, `clips/body-pose.ts`), after its legs, its idle and its limp. */
+export const poseUpper = (rig: CharacterRig, speed: number, moving: number, dt: number): void => {
+  const { upper, chest } = rig;
+  if (!upper || !chest) return;
+  let s = states.get(rig);
+  if (!s) states.set(rig, (s = { w: 0, run: 0 }));
+  const gait = gaitOf(rig);
+  s.run = follow(s.run, Math.max(0, Math.min(1, runOf(speed))), dt * EASE);
+  const mix = legWeights(gait?.heading ?? 0, s.run, 0, rig.masculine ?? false);
+  const f = sampleUpper(mix, gait?.phase ?? 0);
+  const to = clipShare(rig, speed) * Math.min(1, moving) * armsFree(rig) * (1 - limpOf(rig.hurt ?? 0)) * f.share;
+  s.w = follow(s.w, to, dt * EASE);
+  const w = smooth(s.w);
+  const lean = Quaternion.RotationAxis(Vector3.Right(), -SPRINT_LEAN * Math.max(0, rig.body.rotation.x - rig.stoop));
+  Quaternion.SlerpToRef(Quaternion.Identity(), lean.multiply(f.chest), w, chest.rotationQuaternion!);
+  if (w <= 0 || f.share <= 0 || rig.dying !== null) return;
+  const out = upper.out.walk + (upper.out.run - upper.out.walk) * s.run;
+  for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, w);
+};

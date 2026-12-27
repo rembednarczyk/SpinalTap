@@ -134,11 +134,11 @@ export const eased = (t: number): number => {
   return c * c * (3 - 2 * c);
 };
 
-/** Reads how a figure stands: ask `distanceNow` after it. `size`: the file's metres in one of the rig's; `down`: its hips under its shoulders in the file's. */
-export const readBody = (rig: CharacterRig, of: BodyRoom, size: number, down: number): void => {
+/** Reads how a figure stands: ask `distanceNow` after it. `size`: the file's metres in one of the rig's; `down`: its hips under its shoulders in the file's; `bare`: the body alone, no skirt. */
+export const readBody = (rig: CharacterRig, of: BodyRoom, size: number, down: number, bare = false): void => {
   room = of;
   hipY = down;
-  const { skirt } = rig.armsOut;
+  const skirt = bare ? undefined : rig.armsOut.skirt;
   skirted = skirt !== undefined;
   const long = (rig.hips ?? rig.legL.position.y) * size * KNEE;
   readLeg(legs[0], rig.legL, skirt?.[0], long, size);

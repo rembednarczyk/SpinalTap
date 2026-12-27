@@ -1,3 +1,4 @@
+import type { UpperFit } from "./upper-fit";
 import type { ActivityId, MeleeMove } from "@seki/core";
 import type { Mesh, Quaternion, TransformNode } from "../babylon";
 import type { ArmsOut } from "./arm-room";
@@ -27,6 +28,10 @@ export interface CharacterRig {
   grip: TwoHandGrip | null;
   /** The arms the hold is solved for while an imported model is dressed over the rig; null: the rig's own. */
   reach: ArmReach | null;
+  /** The chest against the body (the hips), where the dressed model's back bends (`spine-bend.ts`); the arms hang from it. Unset: one piece with the body. */
+  chest?: TransformNode;
+  /** Its torso and free arms go by the gait's own clips (`clips/upper-clips.ts`), held out as it needs (`upper-fit.ts`). */
+  upper?: UpperFit;
   /** The dressed model's hip joints over its feet (m), where they differ from the rig's own; unset: the rig's. */
   hips?: number;
   /** The dressed model's head bone over its feet (m), where it differs from the rig's own; unset: the rig's. */

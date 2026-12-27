@@ -38,6 +38,8 @@ export interface BootParams {
   readonly city: boolean;
   /** `?cover=low|high`: the cover preview (ADR-0129 stage 1), the heroine goes in and out of cover on a loop. */
   readonly cover: "low" | "high" | null;
+  /** `?tulow=klip|ugin`: a trial (G-2110), Seki, Hana and Kurosawa walk and run with the torso and the arms of the gait's clips; `ugin`: and the clothes give way under the arm. */
+  readonly body: "klip" | "ugin" | null;
   /** `?telemetry=1`: the driven car's telemetry (ADR-0097 §3). */
   readonly telemetry: boolean;
   /**
@@ -162,6 +164,7 @@ export const bootParams = (search: string): BootParams => {
     weather: weatherIdOf(params.get("weather")) ?? (reference || cost ? "rain" : null),
     city: params.get("city") !== "off",
     cover: oneOf(["low", "high"], params.get("cover")),
+    body: oneOf(["klip", "ugin"], params.get("tulow")),
     telemetry: params.get("telemetry") === "1",
     models: models !== "off" && (models || !reference) ? (models ?? MODELS_MANIFEST) : null,
     look: lookOf(params.get("look")),

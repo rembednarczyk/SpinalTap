@@ -1,5 +1,6 @@
 import { type AbstractMesh, type Scene, Vector3 } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
+import { bodyTrialOf } from "./body-trial";
 import { handsInSight, handsViewOf } from "./character-lod";
 import type { CharacterRig } from "./characters";
 import { drawnMeshes } from "./hair-under";
@@ -13,6 +14,7 @@ import { type ModelVariant, VariantBudget, backgroundLookOf, backgroundVariantOf
 import { wearSoles } from "./soles";
 import { SheetChains } from "./sheet-chains";
 import { SkirtSides } from "./skirt-sides";
+import { fitUpper, giveChest, pressCloth } from "./upper-fit";
 import { SpringBones, humanoidColliders } from "./spring-bones";
 
 /** An imported model dressed over a procedural rig, which keeps animating invisibly. */
@@ -235,6 +237,9 @@ export class CharacterModels {
     this.retries.delete(rig);
     rig.reach = null;
     delete rig.hips;
+    delete rig.upper;
+    rig.chest?.dispose();
+    delete rig.chest;
     delete rig.headY;
     wearSoles(rig, null);
     rig.armsOut = this.builtArms.get(rig) ?? rig.armsOut;
@@ -255,6 +260,7 @@ export class CharacterModels {
       // Fingers move only where they are seen; come into sight, they are at once where they should be.
       const seen = handsInSight(rig.root.position, sight);
       d.retarget.update(!seen ? 0 : this.handsHidden.has(rig) ? Infinity : dt);
+      pressCloth(rig, d.retarget);
       if (seen) this.handsHidden.delete(rig);
       else this.handsHidden.add(rig);
       d.springs?.update(dt);
@@ -329,6 +335,8 @@ export class CharacterModels {
 
   private attach(rig: CharacterRig, model: ModelInstance, at: Attach): void {
     model.root.setEnabled(true);
+    const trial = bodyTrialOf(at.url);
+    if (trial) giveChest(rig);
     const retarget = HumanoidRetarget.create(rig, model.root, model.prefix);
     if (!retarget) {
       console.warn(`[models] ${at.poolKey}: ${skeletonProblem(model.root, model.prefix)}; keeping the procedural ${at.who}`);
@@ -351,6 +359,7 @@ export class CharacterModels {
     // Its hips sit where its own legs put them (seated at a car's wheel, `poseAtCar`).
     rig.hips = retarget.hipHeight;
     rig.headY = retarget.headHeight;
+    if (trial) fitUpper(rig, model.meshes, retarget, trial === "ugin");
     // It stands on the model's boots (G-2061), at the size and the build the look gave it.
     wearSoles(rig, retarget.soles(model.soles));
     this.builtArms.set(rig, rig.armsOut);

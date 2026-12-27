@@ -2,7 +2,7 @@
  * The character preview's page (ADR-0132 E2b): the game's own renderer (toon, line art, grading, shadows,
  * retarget, clips) with one floor, no simulation and no city. The tool drives it through `window.preview`.
  */
-import { BabylonRenderer, type CharacterModelManifest, type CharacterModelSpec, Stage, figureFacts, figureShape, headAt } from "@seki/engine";
+import { BabylonRenderer, type CharacterModelManifest, type CharacterModelSpec, Stage, setBodyTrial, figureFacts, figureShape, headAt } from "@seki/engine";
 import { CALM, type FilmShot, SEAT, doingAt, seatAt } from "../film-shots.ts";
 import { type FigureReport, figureReport } from "../measure/report.ts";
 import { type Actor, type Cell, REPORT_POSES, type Sheet, type Stance } from "../sheets.ts";
@@ -43,6 +43,8 @@ const PATIENCE = 3000;
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById("game-canvas") as HTMLCanvasElement;
 const stage = new Stage(canvas, { reference: false, quality: (params.get("quality") ?? "high") as "high" | "medium" | "low" });
+const trial = params.get("tulow");
+setBodyTrial(trial === "klip" || trial === "ugin" ? trial : null);
 const renderer = new BabylonRenderer(stage, { world: [], farCity: false, fogScale: 0.35, cityKit: null, cityProps: null, detailTextures: null });
 for (const m of renderer.farCity.meshes) m.setEnabled(false);
 renderer.setWeather({ id: "clear", rain: 0, wetness: 0, cloud: 0.4, fog: 0, smog: 0 });

@@ -37,6 +37,7 @@ import type { GunKind, WeaponManifest } from "./weapon-mount";
 import { takeMoves } from "./clips/move-clips";
 import { rollCrouch } from "./clips/roll-clips";
 import { stepCover } from "./clips/cover-clips";
+import { keepOffBody } from "./upper-fit";
 import { type CoverPreview, coverPreviewOf } from "./clips/cover-preview";
 
 export { isFallenWeapon };
@@ -409,6 +410,7 @@ export class CharacterViews implements FxActors {
       if (id === followed) this.deps.footfalls?.add(footfallsOf(v.rig, t.speed));
       this.deps.pose?.(id, v.rig, t.speed, dt, this.models.of(v.rig)?.retarget ?? null, clock);
       clearArms(v.rig, t.speed, dt);
+      keepOffBody(v.rig, dt);
       hangBag(v.rig);
       animateKnockout(v.rig, dt, !!t.unconscious, shoulder);
       animateGrab(v.rig, dt, t, id === followed ? "holder" : "held");

@@ -27,6 +27,8 @@ export interface Job {
   readonly quality: string;
   readonly captions: boolean;
   readonly ktx2: Ktx2Format | null;
+  /** The trial of the torso and the arms from the gait's clips (`?tulow=`, G-2110). */
+  readonly bodyTrial?: "klip" | "ugin";
   /** Shots of a film of one figure: every picture goes to `frame` as it comes, a JPEG. */
   readonly film?: { readonly who: Actor; readonly shots: readonly FilmShot[]; readonly frame: (shot: number, picture: number, jpeg: Uint8Array) => void };
 }
@@ -76,7 +78,7 @@ export const runPreview = async (job: Job): Promise<Outcome> => {
       });
     }
     await timed("strona", async () => {
-      await page.goto(`${server.url}/?quality=${job.quality}&shading=${job.shading}${job.ktx2 ? "&tekstury=ktx2" : ""}`);
+      await page.goto(`${server.url}/?quality=${job.quality}&shading=${job.shading}${job.ktx2 ? "&tekstury=ktx2" : ""}${job.bodyTrial ? `&tulow=${job.bodyTrial}` : ""}`);
       await page.waitForFunction(() => window.preview !== undefined, null, { timeout: 60_000 });
     });
     const files = Object.fromEntries(actors.map((a, i) => [a, { ...job.figures[a]!.spec, url: `${server.url}/plik/${i}/${basename(job.figures[a]!.path)}` }]));
