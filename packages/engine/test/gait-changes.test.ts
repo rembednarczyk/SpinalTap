@@ -45,6 +45,40 @@ describe("stopped from any gait (G-2070)", () => {
         }
   });
 
+  it("slowed down a little every frame, no joint jumps either", () => {
+    for (const speed of [3.4, 5, 6.6])
+      for (const phase of PHASES)
+        for (const by of [0.3, 0.5]) {
+          const f = moving(WHO[0], "nothing", speed, phase);
+          let v = speed;
+          for (const [k, w] of went(f, 40, () => f.go((v = Math.max(0, v - by)))).entries()) expect(Math.max(w.head, w.arms, w.legs), `from ${speed} m/s, ${by} less every frame, phase ${phase}, frame ${k}`).toBeLessThan(FASTEST * DT);
+        }
+  });
+
+  it("stopped as he walks crouched he goes down on his knee at once: in steps his hips came up 10 cm and a foot hung over the ground", () => {
+    for (const held of ["nothing", "fists", "pistol"] as const) {
+      const f = figure("man", 0, held, 0.3, 1);
+      for (let k = 0; k < 60; k++) f.frame(1.6);
+      for (let k = 0; k < 11; k++) f.frame(0);
+      expect(Math.max(...shoes(f.rig)), held).toBeLessThan(0.02);
+    }
+  });
+
+  it.each(["fists", "baton"] as const)("%s: a foot that is down stays where it is: the fight stance is there at once, not eased in under it", (held) => {
+    for (const who of [WHO[0], WHO[5]])
+      for (const phase of [20, 30]) {
+        const f = moving(who, held, 5, phase);
+        const slid = [0, 0];
+        let was = shoes(f.rig);
+        went(f, 14, () => f.frame(0), (_, w) => {
+          const now = shoes(f.rig);
+          for (const side of [0, 1] as const) if (Math.max(was[side], now[side]) < 0.003) slid[side]! += w.ankles[side];
+          was = now;
+        });
+        expect(Math.max(...slid), `${who.join(" ")}, phase ${phase}`).toBeLessThan(0.06);
+      }
+  });
+
   it("30 frames a second: no joint goes further in as long", () => {
     for (const who of [WHO[0], WHO[5]])
       for (const speed of [3.4, 5, 6.6])
@@ -155,6 +189,15 @@ describe("into a sprint and out of it (G-2070)", () => {
     expect(share(5.8)).toBeCloseTo(0.5, 1);
     expect(share(6.3)).toBeLessThan(0.97);
     expect(Math.abs(share(7.5) - 1)).toBeLessThan(0.1);
+  });
+
+  it("crouched there is none of it, however fast he goes", () => {
+    const lean = (speed: number): number => {
+      const f = figure("man", 0, "nothing", 0.3, 1);
+      for (let k = 0; k < 60; k++) f.frame(speed);
+      return tilt(f.rig);
+    };
+    expect(Math.abs(lean(6.6) - lean(5))).toBeLessThan(4);
   });
 
   /** How much of the sprint's lean there is, frame by frame after it goes from `from` to `to` m/s. */

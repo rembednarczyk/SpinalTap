@@ -32,6 +32,22 @@ describe("the stance with a weapon (G-2072)", () => {
       }
   });
 
+  it("on the way, not standing, the boots leave the ground as they do with nothing in the hand", () => {
+    for (const [who, speed] of [["man", 1.6], ["man", 5], ["seki", 5]] as const) {
+      const up = (held: "baton" | "nothing"): number[] => {
+        const f = figure(who, 0, held, 0.3);
+        for (let k = 0; k < 60; k++) f.frame(speed);
+        return Array.from({ length: 42 }, () => {
+          f.frame(speed);
+          return Math.min(...shoes(f.rig));
+        });
+      };
+      const [baton, nothing] = [up("baton"), up("nothing")];
+      expect(Math.max(...nothing), who).toBeGreaterThan(0.05);
+      baton.forEach((v, k) => expect(Math.abs(v - nothing[k]!), `${who} at ${speed} m/s, frame ${k}`).toBeLessThan(0.01));
+    }
+  });
+
   it("a crouch takes the hips down as far as with fists", () => {
     const hips = (held: "baton" | "fists", crouch: number): number => {
       const f = figure("man", 0, held, 1.5, crouch);

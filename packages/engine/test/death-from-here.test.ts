@@ -112,6 +112,16 @@ describe("killed, he falls from the pose he was in (G-2071)", () => {
     expect(end("runs")).toBe(whole);
   });
 
+  it.each(["knockout", "carried"] as const)("%s, he has no pose to fall from: the whole clip is played", (down) => {
+    const f = about("crouched", "front");
+    f.rig[down] = 1;
+    dieFromHere(f.rig);
+    startDeath(f.rig);
+    const whole = about("runs", "front");
+    startDeath(whole.rig);
+    expect(deathClipEnd(f.rig)).toBe(deathClipEnd(whole.rig));
+  });
+
   it("a kept one lies still once the rest of the clip is over, no sooner", () => {
     const f = about("crouched", "front");
     const deaths = new CharacterDeaths(() => undefined);

@@ -103,6 +103,8 @@ describe.each(SIDES)("the steps to a stand, foot %s in the air (G-2070)", (up) =
       f.rig.root.position.addInPlaceFromFloats(0.03, 0.02, 0.07);
       const after = world(steps.at(f.rig, 0.05, ANY)[down]);
       expect(Math.hypot(after.x - before.x, after.z - before.z), `turned ${turn}, ${size} times the size`).toBeLessThan(1e-3);
+      // The ground it is on goes up with the root on a stair: it does not sink into it.
+      expect(after.y - before.y, `up a stair, turned ${turn}`).toBeCloseTo(0.02, 4);
     }
   });
 

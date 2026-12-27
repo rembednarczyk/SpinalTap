@@ -106,6 +106,12 @@ describe("a blow begins and ends (G-2071)", () => {
     }
   });
 
+  it("her jab from a stand has no time to go over in: she steps into it in its first frame", () => {
+    const f = ready("her jab", 0);
+    begin(f.rig, BLOWS["her jab"]);
+    expect(went(f, 1, () => f.frame())[0]!.legs).toBeGreaterThan(0.04);
+  });
+
   it("all of it is the blow's by the last fifth of a second of a long windup, by 95% of a short one", () => {
     const at = (windup: number, quick: boolean): number => readyIn({ strike: 0, windup, recovery: 0.3, elapsed: 0 }, quick);
     expect(at(0.5, false)).toBeCloseTo(0.3, 6);
