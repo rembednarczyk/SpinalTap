@@ -1,11 +1,11 @@
-# Paczka glitchy: model postaci po nieudanym pobraniu (G-1940, G-576, G-591; dopisany G-1946, jeśli tak nazywa się wpis o broni w FPP z audytu K8, sprawdź w rejestrze)
+# Paczka glitchy: model postaci po nieudanym pobraniu (G-1940, G-576, G-591, G-1946)
 Zasady: S/brief-rules.md, umiejętność glitch-triage. S=/tmp/claude-0/s/999399459739/scratchpad. Worktree /home/user/SpinalTap/.claude/worktrees/modele, gałąź fix/wczytywanie-postaci z origin/main ca94e2a44. Wpisy: `python3 -I tools/rejestry/rej.py show G-NNNN` w /home/user/SpinalTap/.claude/worktrees/rejestr-1374 (tylko odczyt). Praca LEKKA: NullEngine, bez przeglądarki (z jednym wyjątkiem niżej), jeden proces vitest naraz.
 Opis przyczyny i sonda: docs/plany/audyt-kodu-22-12-postacie-kamera.md, K2 i K8.
 
 - **G-1940 (S3):** `donorsOf` w `packages/engine/src/renderer/character-models.ts` zapamiętuje odrzuconą obietnicę dawców ubrań. Jedna zgubiona odpowiedź serwera zostawia postacie tła bez modelu do końca sesji, a każde ponowienie zostawia w punkcie (0, 0, 0) włączony egzemplarz modelu. Awaria samego pliku dawcy daje po cichu trwale krótszą listę dawców.
 - **G-576 (S4):** `donorsOf` po `setManifest` wpisuje dawców starego manifestu.
 - **G-591 (S4):** `setManifest` z innym manifestem zostawia pliki starego w pamięci.
-- **Broń w FPP (audyt K8, `view-weapon.ts:54-63`):** po nieudanym pobraniu brak ponowienia. Napraw, jeśli da się użyć tej samej zasady ponowień co w `ModelLibrary` i `retry`; gdy wymaga to większej przebudowy, opisz i zostaw.
+- **G-1946 (S4):** `ViewWeapon.load` (`view-weapon.ts`) i `weapon-dress.ts` nie ponawiają pobrania broni w FPP i w dłoni. Napraw, jeśli da się użyć tej samej zasady ponowień co w `ModelLibrary` i `retry`; gdy wymaga to większej przebudowy, opisz i zostaw.
 
 Szukaj wspólnej zasady: nieudane pobranie nie zostaje w pamięci na stałe, ponowienie idzie jedną drogą i w jednym rytmie, a każdy gotowy egzemplarz ma właściciela, który go zwalnia. Przejrzyj inne pamięci obietnic w `packages/engine/src/renderer` i `src/audio` (mapy i pola trzymające Promise) i zrób tabelę: plik, co się dzieje po awarii, czy wraca. Napraw tylko te z tej paczki, resztę zgłoś.
 
