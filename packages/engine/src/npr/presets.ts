@@ -91,7 +91,7 @@ export const PRESETS = {
   // Imported glTF characters: colour comes from the model.
   importedCharacter: { base: "#ffffff", ...CHAR },
   // A coat with loose flaps (`SheetLoose.mesh`): whole flaps turn edge-on to the eye, and the characters' light at the outline filled them with grey.
-  importedCoat: { base: "#ffffff", ...CHAR, rim: "#a58a74", rimStrength: 0.12 },
+  importedCoat: { base: "#ffffff", ...CHAR, rim: "#a58a74", rimStrength: 0.08 },
   // The weapons' models (`weapon-mount.ts`).
   importedProp: { base: "#ffffff", rimStrength: 0.12, rim: "#8fb3c9", held: true },
   // City kit buildings and vehicles (ADR-0022): colour from the swatch palette.

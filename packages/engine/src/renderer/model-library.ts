@@ -14,7 +14,7 @@ import {
 } from "../babylon";
 import type { CastKey } from "@seki/core";
 import { markSolid } from "../npr/cut-outs";
-import { applyOutline } from "../npr/outline";
+import { outlineModelMeshes } from "../npr/outline";
 import type { Leggings } from "../npr/toon-material-factory";
 import { leggingsOn } from "./model-coverings";
 import type { PresetName } from "../npr/presets";
@@ -318,21 +318,6 @@ const releaseUnreadTextures = (container: AssetContainer, read: ReadonlySet<Base
   for (const t of container.textures) if (!read.has(t)) t.dispose();
   container.textures.length = 0;
   container.textures.push(...kept);
-};
-
-/** Thin enough to stay under most clothing layers when a model opts into the hull. */
-export const IMPORTED_OUTLINE_WIDTH = 0.006;
-
-/** The same on a coat with loose flaps, which has it always: the drawn line of its long dark sleeves, a pixel wide, went out in dashes before a light sky. */
-const COAT_OUTLINE_WIDTH = 0.003;
-
-export const outlineModelMeshes = (meshes: readonly AbstractMesh[], enabled: boolean): void => {
-  for (const m of meshes) {
-    const data = m.metadata as { toonOutline?: boolean; toonSource?: ToonSource } | null;
-    if (m.getTotalVertices() === 0) continue;
-    if (data?.toonSource?.preset === "importedCoat") applyOutline(m, COAT_OUTLINE_WIDTH);
-    else if (enabled && data?.toonOutline !== false) applyOutline(m, IMPORTED_OUTLINE_WIDTH);
-  }
 };
 
 /**
