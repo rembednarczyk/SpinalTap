@@ -1,0 +1,250 @@
+{
+ "opis": "weryfikacja ADR-0143 P1d-2a, domknięcie",
+ "testy": [
+  "packages/engine/test/neon-field.test.ts",
+  "packages/engine/test/neon-look.test.ts",
+  "packages/engine/test/neon-wiring.test.ts",
+  "packages/engine/test/neon-sources.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "v5: kolejność światła i cienia pędzla",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "${NEON_MAIN_GLSL}${WALL_SHADE_GLSL}",
+   "zamiana": "${WALL_SHADE_GLSL}${NEON_MAIN_GLSL}",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/dusk-look.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/wall-marks.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v5: jasność tynku po farbie ściany",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "${NEON_PAINT_GLSL.after}${WALL_COAT_GLSL}",
+   "zamiana": "${WALL_COAT_GLSL}${NEON_PAINT_GLSL.after}",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/dusk-look.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/wall-marks.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v5: zabytek bez warunku DUSK",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "#ifdef DUSK\n    // A monument stands",
+   "zamiana": "#ifdef NEON\n    // A monument stands",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/dusk-look.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/wall-marks.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v5: dzielnica komórki zawsze domyślna",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "neonOf(district)",
+   "zamiana": "neonOf(null)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v5: dzielnica z rogu z zamiast x",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "districtAt((b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2)",
+   "zamiana": "districtAt((b.minZ + b.maxZ) / 2, (b.minX + b.maxX) / 2)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v5: komórka oddaje światła przed ostatnimi szyldami",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "    planNeonEdges(signs, cell.bounds);\n    // And the masts' obstruction lights (Plac Katedralny's tower, 24.11).\n    planBeacons(signs, cell.bounds);\n    this.giveNeon(cell, signs);",
+   "zamiana": "    this.giveNeon(cell, signs);\n    planNeonEdges(signs, cell.bounds);\n    planBeacons(signs, cell.bounds);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v5: opaska w pikselu bez odległości",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "neonStucco(vUV, vUV2, n, dist), known",
+   "zamiana": "neonStucco(vUV, vUV2, n, 0.0), known",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v5: zabytek z koloru domu",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "neonMonument(color, wall), kept",
+   "zamiana": "neonMonument(color, house), kept",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v5: zabytek dopiero ze światłem siatki",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "neonMonument(color, wall), kept)",
+   "zamiana": "neonMonument(color, wall), kept * known)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v5: kolor domu dopiero ze światłem siatki",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "dist), known, neonNight);",
+   "zamiana": "dist), known, known);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v5: szyld gry bez swojego miejsca",
+   "plik": "packages/engine/src/renderer/prop-views.ts",
+   "tekst": "propSources(view, prop.light, at)",
+   "zamiana": "propSources(view, prop.light, { x: at.x - 5, z: at.z })",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v5: dom odświeża tylko swój róg",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "this.field?.touch(b.minX, b.minZ, b.maxX, b.maxZ)",
+   "zamiana": "this.field?.touch(b.minX, b.minZ, b.minX, b.minZ)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v5: jeden dawca w bloku",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "for (const { list } of this.given.get(blockKey(i, k))?.values() ?? [])",
+   "zamiana": "for (const { list } of [...(this.given.get(blockKey(i, k))?.values() ?? [])].slice(0, 1))",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v5: ściana w szarym świetle",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "vec3(1.0)), l, known);",
+   "zamiana": "vec3(1.0)), vec4(l.a), known);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v5: dom przy szyldzie w szarym świetle",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "neonHouse(wall, neonHue, l,",
+   "zamiana": "neonHouse(wall, neonHue, vec4(l.a),",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v5: pręt na kawałki co metr",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "round ? y / 4 : y",
+   "zamiana": "round ? y * 4 : y",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v5: lampiony zlane w jeden",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "const size = round ? 0.4 : P.sign.size;",
+   "zamiana": "const size = round ? 4 : P.sign.size;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts"
+   ]
+  }
+ ]
+}
