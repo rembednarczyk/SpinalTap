@@ -12,6 +12,8 @@ const SOAK = 0.5;
 /** How square both thighs stand to the hips when he begins to sit and when he sits, and how far under its place the seat is at first (m). */
 const SITS = [0.45, 0.8] as const;
 const RISES = 0.25;
+/** The same of one thigh that is raised alone, when the flap begins to lie on it and when it lies: a runner's comes up to the first. */
+const RAISED = [0.7, 0.95] as const;
 /** The most the seat lifts a point in a pass (m), and how far ahead of the hips it leaves it. */
 const UP = 0.02;
 const UNDER_THIGH = 0;
@@ -90,6 +92,22 @@ export class SheetLegs {
       long += seat[6 + k]! * seat[6 + k]!;
     }
     for (let k = 0; k < 3; k++) seat[6 + k]! /= Math.sqrt(long) || 1;
+  }
+
+  /** How much the thigh on the sheet's own side is raised without the other one, 0..1: a crouch, not a stride nor a seat. */
+  alone(): number {
+    const [own, other] = this.thighs;
+    if (own === undefined || other === undefined) return 0;
+    const share = Math.min(1, Math.max(0, (this.bend[own]! - RAISED[0]) / (RAISED[1] - RAISED[0])));
+    return share * share * (3 - 2 * share) * (1 - this.seated);
+  }
+
+  /** How far the thigh on the sheet's own side goes up for each metre of it; `up`: the number of the way up in `bones`. */
+  rise(up: number): number {
+    const { ends, bones } = this;
+    const e = (this.thighs[0] ?? 0) * 6;
+    const way = [ends[e + 3]! - ends[e]!, ends[e + 4]! - ends[e + 1]!, ends[e + 5]! - ends[e + 2]!];
+    return Math.max(0, (way[0]! * bones[up]! + way[1]! * bones[up + 1]! + way[2]! * bones[up + 2]!) / (length(way[0]!, way[1]!, way[2]!) || 1));
   }
 
   /** How much a thigh's cone holds a place of the tail out, 0..1: near the seat his weight, not the thigh's round, says how the cloth lies. */

@@ -11,7 +11,7 @@ from chains import HELD, rounded
 CHAINS, JOINTS = 5, 4  # chains round a flap, and joints down each
 PLACES = 0, .17, .42, .71, 1  # where the chains' points hang between the belt and the hem: the first one close under the belt, where the flap folds over a raised thigh
 OVER = .05  # metres over the belt at which he holds the chains' upper point
-ROOM = .013, .020  # metres from the trousers to the middle line of his left and right flap at least: the left one lies under the other at the vent
+ROOM = .022, .016  # metres from the trousers to the middle line of his left and right flap at least: the right one lies under the other at the vent
 AROUND = (50, 92), (92, 92)  # per cent of the trousers' points round a standing thigh and shin, at either end, that lie inside its cone: the hips' width is no thigh's
 BENT = (90, 85), (85, 85)  # as `chains.BENT`: a flap lies on the thigh's side too, where the hip is widest
 SHIN = .3  # of a shin's thickness once the knee is bent square: the calf of one who runs or kneels parts the flap at the vent, as Blender's cloth has it; whole, it threw the corner up and stood it off behind him

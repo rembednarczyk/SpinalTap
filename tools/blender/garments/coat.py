@@ -29,7 +29,8 @@ CUFF = {'szerokosc_mm': 28, 'grubosc_mm': 2, 'podwiniecie_mm': 25}, 14, (.10, .0
 IN = .22, .6  # how fast the back comes in to the waist, metres a metre, and how much less it spans the hollow there than the front does
 LINED = .003, .10, .30  # metres the lining lies under the wool, how far it reaches from the front edges over the belt, and how much darker it is
 LAPS_FROM = .10  # metres under the belt from which on the two flaps lap whole
-UNDER = .014  # metres his left flap runs before the right one where they lap
+UNDER = .008  # metres his right flap runs before the left one where they lap
+SEEN = .004  # metres the left one's edge runs past the middle
 STILL = (.92, .62, .45), (.0, .55, 1)  # a thigh's share in the still flap: at the front edge, the side and the vent; how it grows below the belt
 
 
@@ -190,8 +191,8 @@ class Form:
         return side * (np.pi - np.interp(self.half(y), q[:, 0], fine))
 
     def back_way(self, y, side):
-        """The turn at which the edge of the vent lies: a little past the middle, and that of his left flap further, under the right one."""
-        past = self.laps * ss(self.belt - LAPS_FROM * .2, self.belt - LAPS_FROM, y) if side < 0 else .008 * ss(self.belt, self.belt - .02, y)
+        """The turn at which the edge of the vent lies: that of his left flap, which one sees, close to the middle all the way as the seam over it, and that of the right one further past it, under the left."""
+        past = self.laps * ss(self.belt - LAPS_FROM * .2, self.belt - LAPS_FROM, y) if side > 0 else SEEN * ss(self.belt, self.belt - LAPS_FROM, y)
         fine = np.linspace(-.6, .6, 41)
         return side * np.interp(-past, self.on(fine, np.full(41, y))[:, 0], fine)
 
@@ -297,7 +298,7 @@ def with_flaps(who, form, p, t, w):
             for own, wave in ((s, 0 * s), (place[-1], folds(place[-1], r))):
                 q = form.on(np.interp(own * long[-1], long, fine), np.full(cols, y))
                 q[:, [0, 2]] *= (1 + wave / np.linalg.norm(q[:, [0, 2]], axis=1))[:, None]
-                if side < 0:
+                if side > 0:
                     q[:, 2] -= UNDER * ss(form.laps + .05, form.laps * .5, np.abs(q[:, 0])) * (q[:, 2] > 0) * ss(0, .02, form.belt - y)
                 q[:, [0, 2]] += ss(.12, 0, r) * (ring - form.on(form.cloth.way(ring), ring[:, 1]))[:, [0, 2]]
                 (plain if own is s else rows).append(q)

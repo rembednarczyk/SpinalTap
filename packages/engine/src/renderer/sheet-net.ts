@@ -42,6 +42,9 @@ const SLIPS = 1.2;
 const CALMED = 0.7;
 /** How much tighter the cloth folds over the edge of a seat, a share. */
 const OVER_SEAT = 0.5;
+/** How far over the belt a flap lies on a raised thigh at most (m), and how much further its front edge, which lies before the hip, for each metre the thigh rises. */
+const LID = 0.007;
+const LID_RISES = 0.05;
 /** The last chains of a flap, which he sits on. */
 const TAIL = 2;
 
@@ -218,6 +221,36 @@ export class SheetNet {
         }
       }
       this.keepLength(shown);
+    }
+    this.lie(legs.alone());
+  }
+
+  /**
+   * Lays what is shown of the flap on a thigh raised alone, as in a crouch, by the share `much`. The thigh takes the cloth out over its side, not up: it stood off it in a corner, and was gathered
+   * under the belt into the body, which showed a black slit. So nothing hangs higher over the belt than `LID`, and the first points no nearer the hips' middle than the belt over them.
+   */
+  private lie(much: number): void {
+    if (much <= 0) return;
+    const { shown: p, rows } = this;
+    const { bones } = this.legs;
+    const up = this.skin.hips + 3;
+    const mid = up + 6;
+    for (let c = 0; c < this.chains; c++) {
+      const belt = (c * rows + HELD - 1) * 3;
+      let high = 0;
+      for (let k = 0; k < 3; k++) high += (p[belt + k]! - bones[mid + k]!) * bones[up + k]!;
+      for (let k = 0; k < 3; k++) OUT[k] = p[belt + k]! - bones[mid + k]! - high * bones[up + k]!;
+      const long = length(OUT[0]!, OUT[1]!, OUT[2]!) || 1;
+      const most = c === 0 ? LID + LID_RISES * this.legs.rise(up) : LID;
+      let off = 0;
+      for (let k = 0; k < 3; k++) off += ((p[belt + 3 + k]! - p[belt + k]!) * OUT[k]!) / long;
+      if (off < 0) for (let k = 0; k < 3; k++) p[belt + 3 + k]! -= (OUT[k]! / long) * off * much;
+      for (let r = HELD; r < rows; r++) {
+        const i = (c * rows + r) * 3;
+        let over = -most;
+        for (let k = 0; k < 3; k++) over += (p[i + k]! - p[belt + k]!) * bones[up + k]!;
+        if (over > 0) for (let k = 0; k < 3; k++) p[i + k]! -= bones[up + k]! * over * much;
+      }
     }
   }
 
