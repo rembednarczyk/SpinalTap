@@ -45,6 +45,8 @@ const OVER_SEAT = 0.5;
 /** How far over the belt a flap lies on a raised thigh at most (m), and its front edge, which lies before the hip: the first point under the belt, and those after it, which come out over the thigh. */
 const LID = 0.005;
 const LID_EDGE = [0.007, 0.028] as const;
+/** How far out before the belt their first points stand at least (m): at the belt's own distance the lining showed in the fold, a black slit, while he knelt down. */
+const CLEAR = 0.03;
 /** The last chains of a flap, which he sits on. */
 const TAIL = 2;
 
@@ -230,7 +232,7 @@ export class SheetNet {
 
   /**
    * Lays what is shown of the flap on a thigh raised alone, as in a crouch, by the share `much`. The thigh takes the cloth out over its side, not up: it stood off it in a corner, and was gathered
-   * under the belt into the body, which showed a black slit. So nothing hangs higher over the belt than `LID`, and the first points no nearer the hips' middle than the belt over them.
+   * under the belt into the body, which showed a black slit. So nothing hangs higher over the belt than `LID`, and the first points no nearer the hips' middle than the belt over them, `CLEAR` further from the front to the side.
    */
   private lie(much: number): void {
     if (much <= 0) return;
@@ -244,7 +246,7 @@ export class SheetNet {
       for (let k = 0; k < 3; k++) high += (p[belt + k]! - bones[mid + k]!) * bones[up + k]!;
       for (let k = 0; k < 3; k++) OUT[k] = p[belt + k]! - bones[mid + k]! - high * bones[up + k]!;
       const long = length(OUT[0]!, OUT[1]!, OUT[2]!) || 1;
-      let off = 0;
+      let off = c < this.chains - TAIL ? -CLEAR : 0;
       for (let k = 0; k < 3; k++) off += ((p[belt + 3 + k]! - p[belt + k]!) * OUT[k]!) / long;
       if (off < 0) for (let k = 0; k < 3; k++) p[belt + 3 + k]! -= (OUT[k]! / long) * off * much;
       for (let r = HELD; r < rows; r++) {

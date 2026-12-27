@@ -292,8 +292,8 @@ export class SheetChains {
         const o = i * FRAME;
         if (skin.hips < 0) this.put(node, skin.frames, o, points, i * 3, 2 * smooth);
         else this.put(node, skin.faced(i, bones), 0, points, i * 3, 2 * smooth);
-        if (skin.hips >= 0) leanLight(node, r, folded > 0 ? skin.folded(i, bones) * folded : 0);
         node.scaling.set(node.scaling.x * skin.frames[o + 9]!, node.scaling.y * skin.frames[o + 10]!, node.scaling.z * skin.frames[o + 11]!);
+        if (skin.hips >= 0) leanLight(node, r, folded > 0 ? skin.folded(i, bones) * folded : 0);
       }),
     );
   }

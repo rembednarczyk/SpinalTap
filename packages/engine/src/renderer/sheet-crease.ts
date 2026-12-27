@@ -6,17 +6,18 @@ import { type AbstractMesh, Matrix, type TransformNode } from "../babylon";
  */
 
 /** How much of the angle it is folded by the cloth at each joint of a chain gives back, a share, and the most of it (rad). */
-const CREASE = [0.95, 0.9, 0.6];
-const MOST = 1.25;
+const CREASE = [0.85, 0.8, 0.6];
+const MOST = 1.1;
 
 const LEAN = new Matrix();
 
-/** Leans the light at joint `r` of a chain, which is folded by `angle` (rad); its place, turn and size are as they were. */
+/** Leans the light at joint `r` of a chain, which is folded by `angle` (rad); its place, turn and size, which this node has already, stay. */
 export const leanLight = (node: TransformNode, r: number, angle: number): void => {
   const by = Math.tan(Math.max(-MOST, Math.min(MOST, (CREASE[r] ?? 0) * angle)));
   if (by === 0 && !node.isUsingPivotMatrix()) return;
+  const { y, z } = node.scaling; // the lean comes before the size, and cloth gathered along the chain took half of it
   Matrix.IdentityToRef(LEAN);
-  LEAN.setRowFromFloats(2, 0, by, 1, 0);
+  LEAN.setRowFromFloats(2, 0, y > 0 ? (by * z) / y : 0, 1, 0);
   node.setPreTransformMatrix(LEAN);
 };
 
