@@ -2,7 +2,7 @@ import { Bone, Color3, Matrix, type Mesh, MeshClass, Quaternion, Skeleton, Trans
 import { applyOutline } from "../npr/outline";
 import { PRESETS, type PresetName } from "../npr/presets";
 import { presetHasOutline } from "../npr/toon-material";
-import { roomToMove } from "./model-bounds";
+import { roomToMove } from "./pose-room";
 import type { RigBuilder } from "./rig-builder";
 
 const EMISSIVE: ReadonlySet<PresetName> = new Set<PresetName>(["heroineVisor", "gangerMask", "docGoggles", "corpoVisor"]);

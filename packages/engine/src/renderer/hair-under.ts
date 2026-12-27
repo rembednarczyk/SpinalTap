@@ -1,6 +1,6 @@
 import { type AbstractMesh, Matrix, type Mesh, MeshClass, type Scene, Vector3, VertexBuffer } from "../babylon";
 import { type Hat, overRim, toHead } from "./hat-shell";
-import { roomToMove } from "./model-bounds";
+import { roomToMove } from "./pose-room";
 import { toonSourceOf } from "./model-library";
 import { blendSkin } from "./model-shell-clip";
 

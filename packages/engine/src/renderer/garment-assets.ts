@@ -3,7 +3,8 @@ import { type AbstractMesh, Matrix, type Mesh, MeshClass, type Scene, type Skele
 import type { ToonMaterials } from "../npr/toon-material";
 import { clothRemainder, uncoveredTriangles } from "./garment-cover";
 import { type BodySurface, type FittedGarment, type GarmentGeometry, type TargetSkeleton, fitGarment } from "./garment-fit";
-import { loadUnboxed, roomToMove } from "./model-bounds";
+import { loadUnboxed } from "./model-bounds";
+import { roomToMove } from "./pose-room";
 import { type SourceMaterial, readSourceMaterial, toonSourceOf } from "./model-library";
 import { type FileRetries, fileRetriesOf } from "../file-retry";
 import { modelBytesOf } from "./model-bytes";
