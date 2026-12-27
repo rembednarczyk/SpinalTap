@@ -183,7 +183,7 @@ export const puppetDims = (height: number, width: number): PuppetDims => {
 };
 
 /** The hand of the arm holding an umbrella (puppet's left), in the torso's frame, at its fixed pose. */
-export const UMBRELLA_ARM = { armX: -0.55, armZ: -0.1, elbow: -1.45 } as const;
+export const UMBRELLA_ARM = { armX: -0.55, out: 0.1, elbow: -1.45 } as const;
 
 const handOf = (d: PuppetDims): V3 => {
   // Upper arm turned by armX (negative: forward), the forearm folded up by the elbow.
