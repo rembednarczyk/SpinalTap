@@ -96,6 +96,17 @@ describe("a street scene waits for the end of a fight (G-2127)", () => {
     expect(sim.domain.encounters.used).toEqual([]);
   });
 
+  it("one with no character of its own needs nobody there", () => {
+    const vending = ENCOUNTERS.find((e) => e.id === "kanal_vending")!;
+    expect(vending.npcKey).toBeUndefined();
+    const sim = street(12);
+    for (const g of [...sim.world.with("ai")]) sim.world.remove(g);
+    const started = collect<{ encounterId: string; npcId: number | null }>(sim, "EncounterStarted");
+    teleportPlayer(sim, ground(vending.at.x, vending.at.z + 1));
+    runEncounters(ctxOf(sim), sim.player()!, vending.district);
+    expect(started).toMatchObject([{ encounterId: "kanal_vending", npcId: null }]);
+  });
+
   it("one started and then cut short by a shot is over for good, as before (G-1979)", () => {
     const { sim, ended, ids } = evening();
     teleportPlayer(sim, by(3));
