@@ -5,8 +5,9 @@ const env = (globalThis as any).process.env;
 it("sweep", () => {
   const [lo, hi, step] = env.SW.split(",").map(Number);
   for (const kind of (env.KINDS ?? "wreck").split(",")) for (let s = lo; s <= hi; s += step) {
-    const at = kind === "none" ? 80 : 80;
+    const at = 80; try {
     const r = driveWay(s - at, (sim) => void (kind === "wreck" ? vehicleOn(sim, s - at, { at }, 1) : kind === "sedan" ? sedanOn(sim, s - at, { at }) : 0), at + SEDAN.l, 35);
-    appendFileSync(env.OUT, `${kind} S${s} passed ${r.passed.toFixed(1)} t ${r.t.toFixed(1)} aside ${r.aside.toFixed(2)} off ${r.off.toFixed(2)} hits ${r.hits} lat ${r.lat.toFixed(2)} stood ${r.stood.toFixed(1)}\n`);
+    appendFileSync(env.OUT, `${kind} S${s} passed ${r.passed.toFixed(1)} t ${r.t.toFixed(1)} aside ${r.aside.toFixed(2)} off ${r.off.toFixed(2)} off3 ${((r as any).off3 ?? 0).toFixed(2)} mid ${r.mid.toFixed(2)} hits ${r.hits} lat ${r.lat.toFixed(2)} stood ${r.stood.toFixed(1)}\n`);
+  } catch (e) { appendFileSync(env.OUT, `${kind} S${s} ERR ${(e as Error).message}\n`); }
   }
 }, 3_000_000);

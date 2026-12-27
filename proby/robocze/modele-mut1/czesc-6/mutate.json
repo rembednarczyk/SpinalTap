@@ -1,0 +1,121 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "1628e0b4af196963d47609405e40a010863118e3",
+ "baseline": {
+  "files": 3,
+  "tests": 25,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "awaria w trakcie przerwy ją wydłuża",
+   "file": "packages/engine/src/renderer/model-retry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/model-retries.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-retries.test.ts > the clock of the files that failed (G-1940) does not lengthen a wait under way: a loading screen's ask that fails meanwhile: AssertionError: expected 10 to be 5 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/model-retries.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/weapon-retry.test.ts"
+   ],
+   "key": "3349230df3aca4e4"
+  },
+  {
+   "name": "biblioteka nie notuje przyjścia pliku",
+   "file": "packages/engine/src/renderer/model-library.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/model-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-retry.test.ts > a character's model after a failed download (G-1940) a file come for someone else ends the wait at once: AssertionError: expected undefined to be defined"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/model-retries.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/weapon-retry.test.ts"
+   ],
+   "key": "cd046cb59fa6a7a0"
+  },
+  {
+   "name": "postać, która zniknęła, dalej pyta",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/model-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-retry.test.ts > a character's model after a failed download (G-1940) a character gone while it waits gets no model, asks for nothing more and gives its look back: AssertionError: expected 2 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/model-retries.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/weapon-retry.test.ts"
+   ],
+   "key": "d83f74e19b8cad9d"
+  },
+  {
+   "name": "pliki starego manifestu zostają",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/model-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-retry.test.ts > the files of a manifest replaced (G-591) go like any file nobody wears, with their pooled models, the ones that came late too: AssertionError: expected [ Array(3) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/model-retries.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/weapon-retry.test.ts"
+   ],
+   "key": "8095e11e06287d5c"
+  }
+ ],
+ "stopped": null
+}

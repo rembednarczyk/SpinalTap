@@ -5,7 +5,7 @@ const [wt, dist, out, planFile] = process.argv.slice(2);
 const { openArena } = await import(`${wt}/tools/zdjecia/src/pasek.ts`);
 const plan = JSON.parse(readFileSync(planFile, "utf8"));
 mkdirSync(out, { recursive: true });
-const H = 480;
+const H = 640;
 const t0 = Date.now();
 const { page, stop } = await openArena(dist, "quality=high", plan[0].syt, [1056, H]);
 try {

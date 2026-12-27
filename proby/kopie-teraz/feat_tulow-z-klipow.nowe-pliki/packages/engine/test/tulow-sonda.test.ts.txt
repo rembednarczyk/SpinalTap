@@ -1,0 +1,32 @@
+import { afterAll, beforeAll, expect, it } from "vitest";
+import { appendFileSync } from "node:fs";
+import { setBodyTrial } from "../src/renderer/body-trial";
+import { keptOff } from "../src/renderer/upper-fit";
+import { armScene, worldOf } from "./arm-scene";
+const scene = armScene();
+beforeAll(async () => { setBodyTrial("klip"); await scene.warm(); }, 60_000);
+afterAll(() => scene.stage.scene.getEngine().dispose());
+it("pochylenie", async () => {
+  for (const cast of ["seki", "hana", "kurosawa"]) {
+    const d = await scene.dressed(cast);
+    const under = (n: any): boolean => n === d.rig.root || (!!n?.parent && under(n.parent));
+    const bone = (s: string) => scene.stage.scene.transformNodes.find((n) => under(n) && n.name.endsWith(s))!;
+    const [hips, neck, head] = [bone("J_Bip_C_Hips"), bone("J_Bip_C_Neck"), bone("J_Bip_C_Head")];
+    for (const speed of [1.4, 3.5, 5.5, 6.6]) {
+      scene.go(d, { speed }, 60);
+      const lean: number[] = [], face: number[] = []; let jump = 0, inside = 0, gap = 9; let was: any = null;
+      for (let i = 0; i < 60; i++) {
+        scene.go(d, { speed }, 1);
+        const [h, n] = [worldOf(hips), worldOf(neck)];
+        lean.push(Math.atan2(n.z - h.z, n.y - h.y) * 180 / Math.PI);
+        const f = head.getWorldMatrix().getRotationMatrix().m; face.push(Math.asin(Math.abs(f[9]!) > 1 ? 1 : f[9]!) * 180 / Math.PI);
+        const w = d.bones.map((b) => worldOf(b.wrist).subtract(d.rig.root.position)); if (was) w.forEach((p, k) => jump = Math.max(jump, p.subtract(was[k]).length())); was = w;
+        const k = keptOff(d.rig); if (k) { if (k.turn[0] > 1e-3 || k.turn[1] > 1e-3) inside++; gap = Math.min(gap, ...k.gap); }
+      }
+      const r = (a: number[]) => `${Math.min(...a).toFixed(1)}..${Math.max(...a).toFixed(1)} sr ${(a.reduce((x, y) => x + y) / a.length).toFixed(1)}`;
+      appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/tulow/sonda.txt", `${cast} v${speed} szyja/biodra ${r(lean)} | glowa ${r(face)} | nadg ${(jump * 1000).toFixed(0)} | straz ${(inside / 0.6).toFixed(0)}% min ${(gap * 1000).toFixed(0)} | out ${d.rig.upper?.out.walk.toFixed(2)} ${d.rig.upper?.out.run.toFixed(2)}\n`);
+    }
+    scene.leave(d);
+  }
+  expect(1).toBe(1);
+}, 120_000);
