@@ -207,10 +207,10 @@ export class StreetProps {
   }
 
   /**
-   * Bands of the blocks from the camera, the detailed meshes they need, the halos' look. `whole` (a game stepped by hand):
-   * every block due bakes in this frame, not in the frame's slice. `pace`: the slice, the loading screen's or the game's.
+   * Bands of the blocks from the camera, the detailed meshes they need, the halos' look. `pace`: what a frame bakes of the
+   * blocks due, every one in a game stepped by hand, else the game's slice or the loading screen's.
    */
-  update(eye: Vec3, whole = false, pace: DetailPace = "play"): void {
+  update(eye: Vec3, pace: DetailPace = "play"): void {
     const now = this.now();
     const frame = this.lastUpdate === null ? 0 : now - this.lastUpdate;
     this.lastUpdate = now;
@@ -221,7 +221,7 @@ export class StreetProps {
       block.band = blockBand(d, this.lod, block.band);
       if (!block.baked && (block.band === "near" || d < this.lod.medium + PREFETCH)) due.push({ block, d, near: block.band === "near" });
     }
-    this.bakeDue(due, (near) => (whole ? Infinity : bakeSlice(pace, near, frame)));
+    this.bakeDue(due, (near) => bakeSlice(pace, near, frame));
     let waiting = 0;
     for (const block of this.blocks.values()) {
       if (block.band === "near" && !block.baked) waiting += 1;

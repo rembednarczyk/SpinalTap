@@ -122,10 +122,11 @@ export class RendererLoading {
     return cityBuild(this.stepped || reference, this.prep.active ? this.at : null, place, frameMs, backdrop, far);
   }
 
-  /** Hands the map city how it builds its detail in this frame (`DetailPace`), and whether the game is stepped by hand. */
-  paces(city: { stepped: boolean; pace: DetailPace }): void {
-    city.stepped = this.stepped;
-    city.pace = !this.prep.active ? "play" : this.propsOut && this.prep.awaitsFiles ? "hold" : "start";
+  /** How the map city builds its detail in this frame (`MapCity.pace`). */
+  get pace(): DetailPace {
+    if (this.stepped) return "whole";
+    if (!this.prep.active) return "play";
+    return this.propsOut && this.prep.awaitsFiles ? "hold" : "start";
   }
 
   /** The start under way leads nowhere any more (back to the title). */

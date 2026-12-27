@@ -2,7 +2,7 @@
   "opis": "Start gry (G-2132): modele kafli prosto w buforach siatki, szczegół za ekranem ładowania po plikach rekwizytów i większymi kawałkami. Progi: 65535 wierzchołków na indeksy 16-bitowe i 100 ms klatki za ekranem, oba z obu stron.",
   "testy": ["packages/engine/test/sliced-bake.test.ts", "packages/engine/test/detail-tiles.test.ts", "packages/engine/test/frame-slice.test.ts", "packages/engine/test/street-props.test.ts", "packages/engine/test/start-city.test.ts"],
   "mutacje": [
-    { "nazwa": "limit części bez zmian, próg 32 bitów w dół", "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts", "tekst": "vertices > 65535", "zamiana": "vertices > 65534" },
+    { "nazwa": "próg 32 bitów w dół", "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts", "tekst": "vertices > 65535", "zamiana": "vertices > 65534" },
     { "nazwa": "próg 32 bitów w górę", "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts", "tekst": "vertices > 65535", "zamiana": "vertices > 65536" },
     { "nazwa": "próg 32 bitów ×0,5", "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts", "tekst": "vertices > 65535", "zamiana": "vertices > 32767" },
     { "nazwa": "próg 32 bitów ×3", "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts", "tekst": "vertices > 65535", "zamiana": "vertices > 196605" },
@@ -22,12 +22,12 @@
     { "nazwa": "bloki na zapas z przydziałem startu", "plik": "packages/engine/src/renderer/mapcity/frame-slice.ts", "tekst": "pace === \"start\" && needed", "zamiana": "pace === \"start\"" },
     { "nazwa": "bez czekania na pliki", "plik": "packages/engine/src/renderer/mapcity/frame-slice.ts", "tekst": "pace === \"hold\" ? 0 : ", "zamiana": "" },
     { "nazwa": "zerowy przydział piecze jedną część", "plik": "packages/engine/src/renderer/mapcity/street-props.ts", "tekst": "ms === 0 || ", "zamiana": "" },
-    { "nazwa": "krok ręczny czeka na pliki", "plik": "packages/engine/src/renderer/mapcity/street-props.ts", "tekst": "whole ? Infinity : bakeSlice(pace, near, frame)", "zamiana": "bakeSlice(pace, near, frame)" },
+    { "nazwa": "krok ręczny bez całości", "plik": "packages/engine/src/renderer/mapcity/frame-slice.ts", "tekst": "pace === \"whole\" ? Infinity : ", "zamiana": "" },
     { "nazwa": "bliskie komórki bez czekania", "plik": "packages/engine/src/renderer/mapcity/map-city.ts", "tekst": "this.pace === \"hold\" ? 0 : undefined", "zamiana": "undefined" },
-    { "nazwa": "miasto nie zna tempa", "plik": "packages/engine/src/renderer/mapcity/map-city.ts", "tekst": "this.stepped, this.pace)", "zamiana": "this.stepped)" },
+    { "nazwa": "miasto nie zna tempa", "plik": "packages/engine/src/renderer/mapcity/map-city.ts", "tekst": "update(eye, this.pace)", "zamiana": "update(eye)" },
     { "nazwa": "czeka bez końca", "plik": "packages/engine/src/renderer/renderer-loading.ts", "tekst": "this.propsOut && this.prep.awaitsFiles", "zamiana": "this.propsOut" },
     { "nazwa": "czeka na wszystkie modele", "plik": "packages/engine/src/renderer/renderer-loading.ts", "tekst": "this.propsOut && this.prep.awaitsFiles", "zamiana": "this.prep.awaitsFiles" },
-    { "nazwa": "tempo startu w grze", "plik": "packages/engine/src/renderer/renderer-loading.ts", "tekst": "!this.prep.active ? \"play\" : ", "zamiana": "" },
+    { "nazwa": "tempo startu w grze", "plik": "packages/engine/src/renderer/renderer-loading.ts", "tekst": "    if (!this.prep.active) return \"play\";\n", "zamiana": "" },
     { "nazwa": "etap miasta nadal czeka na pliki", "plik": "packages/engine/src/renderer/start-prep.ts", "tekst": "      this.filesOut = false;\n", "zamiana": "" }
   ]
 }

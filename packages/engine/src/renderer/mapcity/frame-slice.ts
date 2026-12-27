@@ -22,11 +22,12 @@ const SLICE_MAX_MS = 200;
 export const frameSlice = (frameMs: number): number => Math.min(SLICE_MAX_MS, Math.max(SLICE_MS, SLICE_SHARE * frameMs));
 
 /**
- * How the detail round the camera is built: "play" a slice of the frame; "start" behind the loading screen, where nothing
- * is drawn; "hold" there too, before the props files it is baked with have come: what is baked without them is thrown
- * away as they do (`StreetProps.setProps`), so nothing starts till then (G-2132).
+ * How the detail round the camera is built: "whole" all that is due in one frame (a game stepped by hand); "play" a slice
+ * of the frame; "start" behind the loading screen, where nothing is drawn; "hold" there too, before the props files it is
+ * baked with have come: what is baked without them is thrown away as they do (`StreetProps.setProps`), so nothing starts
+ * till then (G-2132).
  */
-export type DetailPace = "play" | "start" | "hold";
+export type DetailPace = "whole" | "play" | "start" | "hold";
 
 /**
  * A frame's time for the detail the loading screen waits for (ms): most of the frame, as it draws nothing. `SLICE_MS` of a
@@ -36,4 +37,4 @@ const START_SLICE_MS = 100;
 
 /** The slice of a frame `frameMs` long for baking detail, `needed` by the first picture of the game or ahead of the camera; 0: none. */
 export const bakeSlice = (pace: DetailPace, needed: boolean, frameMs: number): number =>
-  pace === "hold" ? 0 : pace === "start" && needed ? Math.max(START_SLICE_MS, frameSlice(frameMs)) : frameSlice(frameMs);
+  pace === "whole" ? Infinity : pace === "hold" ? 0 : pace === "start" && needed ? Math.max(START_SLICE_MS, frameSlice(frameMs)) : frameSlice(frameMs);

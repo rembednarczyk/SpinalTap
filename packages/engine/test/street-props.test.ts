@@ -241,27 +241,24 @@ describe("street props in the scene (ADR-0047)", () => {
     const props = make("high");
     benches(props);
     const eye = { x: 60, y: 2, z: 60 };
-    for (let i = 0; i < 3; i++) props.update(eye, false, "hold");
+    // More frames than the block has parts: not one of them baked.
+    for (let i = 0; i < 500; i++) props.update(eye, "hold");
     // The start still waits for the block, its far mesh drawn meanwhile.
     expect([nearMesh(props) === undefined, props.waiting, props.stats.far]).toEqual([true, 1, 1]);
     props.setProps(NO_PROPS);
-    props.update(eye, false, "start");
+    props.update(eye, "start");
     expect([nearMesh(props) === undefined, props.waiting, props.stats.far]).toEqual([false, 0, 0]);
-    // A game stepped by hand bakes whole whatever the loading does.
-    props.forgetNear();
-    props.update(eye, true, "hold");
-    expect(props.waiting).toBe(0);
   });
 
   it("gives the detail the start waits for most of a frame, that ahead of the camera the frame's slice (G-2132)", () => {
     // A millisecond a reading: a part a millisecond.
-    const frames = (pace: "play" | "start", x: number) => {
+    const frames = (pace: "whole" | "play" | "start", x: number) => {
       let t = 0;
       const props = make("high", () => t++);
       benches(props);
       let n = 0;
       while (!nearMesh(props) && n < 200) {
-        props.update({ x, y: 2, z: 60 }, false, pace);
+        props.update({ x, y: 2, z: 60 }, pace);
         n++;
       }
       return n;
@@ -273,6 +270,7 @@ describe("street props in the scene (ADR-0047)", () => {
     // The block 190 m ahead only comes near later: the same slice in both.
     expect(frames("start", -190)).toBe(frames("play", -190));
     expect(frames("start", -190)).toBeGreaterThan(40);
+    expect(frames("whole", 60)).toBe(1);
   });
 
   it("bakes a near cell's pieces into one mesh, far cells into one, and forgets despawned pieces", () => {

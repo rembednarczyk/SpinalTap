@@ -99,6 +99,18 @@ describe("a mesh baked over frames (ADR-0050)", () => {
     }
   });
 
+  it("converts the parts some eight thousand vertices at a time", () => {
+    const small = model(100);
+    const from = vi.spyOn(Float32Array, "from");
+    try {
+      new SlicedBake(Array.from({ length: 170 }, () => (sink: MeshSink) => sink.append(small))).finish();
+      // Four arrays a chunk, the positions first: closed at 8192, the rest at the end.
+      expect(from.mock.results.filter((_, i) => i % 4 === 0).map((r) => (r.value as Float32Array).length / 3)).toEqual([8200, 8200, 600]);
+    } finally {
+      from.mockRestore();
+    }
+  });
+
   it("takes 32-bit indices from 65536 vertices on, the models' counted", () => {
     const [part, m] = [model(535), model(1000)];
     const of = (extra: number) => {

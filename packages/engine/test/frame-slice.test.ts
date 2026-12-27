@@ -15,4 +15,8 @@ describe("the slice of a frame for baking detail (G-2132)", () => {
   it("is none while the props files are on their way", () => {
     for (const needed of [true, false]) expect(bakeSlice("hold", needed, 5000)).toBe(0);
   });
+
+  it("has no end in a game stepped by hand", () => {
+    for (const needed of [true, false]) expect(bakeSlice("whole", needed, 16)).toBe(Infinity);
+  });
 });
