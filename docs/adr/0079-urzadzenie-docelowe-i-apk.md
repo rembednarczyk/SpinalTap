@@ -219,6 +219,16 @@ Procesor w ms: krok symulacji 2,3; rysowanie 13,5 (cień 3,18, bufor 1,61, obraz
 - **Drugie rysowanie miasta kosztuje tu ok. 3,4 ms** (209 wywołań), tuż nad szumem; na Rynku nic. K1 zostaje w planie dla ulic.
 - **Meble spoza kadru:** zero. Kafle 64 m (B2) odpadają ostatecznie.
 
+**C1, trzecia klatka w locie (#2113, 27.12).** Trzy klatki, gdy 60 ostatnich było gotowych do 300 ms od narysowania, inaczej dwie; ekran ładowania najwyżej dwie. Liczy się czas, a nie nazwa karty, więc reguła obejmuje też słaby telefon. Obraz i symulacja bez zmian.
+- **Zysk z pomiaru użytkownika:** Krakowskie 8,0 ms względem sąsiednich okien, Rynek ok. 2 ms, blisko szumu (1,7 ms).
+- **Gdy klatkę trzyma sama karta**, trzecia klatka jej nie skraca, a obraz opóźnia o czas klatki karty.
+- **Opóźnienie sterowania na telefonie nierozstrzygnięte:** ustawienia atrapy pasujące do pomiaru dają od 4,5 ms mniej do 14 ms więcej. Rozstrzyga użytkownik na telefonie; gdy czuć, reguła wraca do dwóch.
+- **Karta 95–145 ms na klatkę** przełącza się w kółko (trzecia w 6–11% klatek, obraz średnio 4–15 ms później). Dotyczy 7–10 kl./s.
+- **Pytanie karty na początku odświeżenia nie weszło:** nie skraca klatki, a puste odświeżenia i tak prawie znikają (3,0 → 0,1 ms procesora na klatkę w atrapie).
+- `?koszt=karta` mierzy teraz odwrotnie („2 klatki w locie”) i podaje przeglądarkę. Następny pomiar: oba miejsca w Chrome, z przerwą na ostygnięcie telefonu.
+
+**Tańsza kreska (#2117, 27.12).** Rozmycie cienia kontaktowego czyta głębokości tylko tam, gdzie jest cień; odczyty kreski z cieniem na `high` spadają o 28–34%, obraz bez zmian (0 innych pikseli w 61 klatkach autora i 19 kontroli). Telefon do zmierzenia. Odrzucone, bo zmieniały obraz przy nieparzystym rozmiarze telefonu: pytanie o cień z filtrem (o połowę mniej odczytów) i rozmycie w połowie rozdzielczości.
+
 - **E3a:** test sesji na atrapie zegara: scenariusz przechodzi 5 scen w podanej kolejności, a raport ma dla każdej medianę, p95, wywołania i trójkąty, do tego model urządzenia i wersję gry. Dwa przebiegi z ziarnem 42 dają te same pozycje kamery. Bez `?bench` gra się nie zmienia.
 - **E3b:** raport z telefonu użytkownika wklejony do tego ADR-u; progi: tabela wyżej.
   Co ile kosztuje na telefonie, mierzą adresy deweloperskie `?koszt=miasto` (sześć części, każda między dwiema bazami, 13 okien, 5 min 51 s; czas procesora rozbity na części i tempo telefonu przed każdym oknem), `?koszt=karta` (co trzyma klatkę: ekran, karta, oboje czy `GpuPacer`, ile kosztuje bufor geometrii, a ile przebiegi kreski, i ile meble spoza kadru; 17 okien, 4 min 41 s, odpowiedzi na górze ekranu; `,ulica` stoi na Krakowskim zamiast na Rynku), `?koszt=wyglad` (wyglądy ADR-0143) i `?koszt=panel[,bez-cienia,…]` (ręcznie, z listą klatek ponad 100 ms): `packages/app/src/city-cost*.ts` (reguła odpowiedzi: `city-cost-verdict.ts`), `packages/app/src/frame-gate.ts`, `packages/engine/src/renderer/trial/city-cost.ts`, `packages/engine/src/perf/{frame-cost,frame-work}.ts`. Zwykła gra nie ma żadnego z tych liczników.

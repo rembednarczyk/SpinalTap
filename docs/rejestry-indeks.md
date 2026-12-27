@@ -5,22 +5,16 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (10):
-- G-1399 · S4 · w naprawie · Rendering / NPR (engine) · Rekwizyt noszenia (skrzynia, torba) liczony z nadgarstków rigu, możliwa szczeli…
+Glitche w naprawie i w PR (5):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
-- G-2092 · S3 · w naprawie · Rendering / NPR · Ręce w ogłuszeniu po ciosie wchodzą w tułów zamiast odlatywać
-- G-2093 · S4 · w naprawie · Rendering / NPR · W skoku ręce idą do środka zamiast na boki
-- G-2094 · S4 · w naprawie · Rendering / NPR · W dalekim tłumie telefon, picie i zamiatanie prowadzą rękę w ciało
-- G-2095 · S4 · w naprawie · Rendering / NPR · W sprincie z przodu ręka idąca do przodu odchyla się na zewnątrz
-- G-2096 · S4 · w naprawie · Rendering / NPR · Przejście telefon-chód: skok prawej dłoni do 25 cm w klatce, przedramię w tułow…
-- G-2097 · S4 · w naprawie · Rendering / NPR · Ręka w ciele w ranach, kucaniu, kroku w bok, siadzie i paleniu
-- G-2098 · S4 · w naprawie · Rendering / NPR · Kąt rąk nie liczy się od ubrań założonych przez gracza
+- G-1979 · S3 · w naprawie · packages/sim · Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
+- G-1980 · S4 · w naprawie · packages/sim · Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
+- G-2124 · S3 · w naprawie · sim · Z fotela auta da się chwycić strażnika i podnieść ciało
 
-Glitche S1–S2 zgłoszone i potwierdzone (3):
+Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
-- G-2104 · S2 · potwierdzone · Rendering / NPR · Ręce wiszą za daleko od ciała w staniu i chodzie
 
 Backlog „Następne”:
 - 1. [1.12] Trasa „pierwsze 2 godziny gry”.
@@ -109,7 +103,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (955: ID · ważność · status · pakiet · tytuł)
+## Glitche (949: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -647,7 +641,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1393 · S4 · zgłoszone · Core Domain (core) · Nieaktualny komentarz przy POLICE_CREW_HEAT
 - G-1394 · S4 · zgłoszone · AI / NPC (sim/src/systems) · Patrol widzi graczkę, ale bez drogi po grafie pasów nie dołącza do pościgu
 - G-1395 · S4 · zgłoszone · AI / NPC (sim/src/systems) · Balans ucieczki na poziomach 1–2 z dołączającymi radiowozami niezmierzony
-- G-1399 · S4 · w naprawie · Rendering / NPR (engine) · Rekwizyt noszenia (skrzynia, torba) liczony z nadgarstków rigu, możliwa szczeli…
 - G-1402 · S4 · zgłoszone · Infra / Build (tools) · test:related po zmianie w core nie wybiera testów iterujących po ACTIVITY_IDS
 - G-1403 · S4 · zgłoszone · Infra / Build (tools, generator mapy) · Podział budynku na szwie: building:part dostaje to samo id w obu kawałkach
 - G-1404 · S4 · zgłoszone · Infra / Build (tools, generator mapy) · Podział budynku na szwie: passages nie trafiają do kawałka <id>/<k>
@@ -973,8 +966,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1974 · S3 · potwierdzone · sim · Wsiadanie do auta w locie kasuje obrażenia od upadku
 - G-1975 · S3 · potwierdzone · sim · Seki z ostrzem zamachuje się w drodze do drzwi auta i za kierownicą
 - G-1976 · S4 · zgłoszone · sim · Siadanie na leżaku nie kończy podciągania
-- G-1979 · S3 · potwierdzone · packages/sim · Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
-- G-1980 · S4 · potwierdzone · packages/sim · Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
+- G-1979 · S3 · w naprawie · packages/sim · Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
+- G-1980 · S4 · w naprawie · packages/sim · Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
 - G-1981 · S3 · potwierdzone · testy · traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runne…
 - G-1986 · S3 · potwierdzone · tools, .github · Odświeżenie mapy kończy się na zielono, choć żadne źródło nie dało świeżych dan…
 - G-1989 · S3 · zgłoszone · ui, app · Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
@@ -1039,19 +1032,11 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2085 · S4 · potwierdzone · AI / NPC · Wróg bez warty zostaje obrócony tam, gdzie ostatnio patrzył, po tropie dalej od…
 - G-2087 · S4 · częściowo · Rendering / NPR · Drobne wady nadbudów 2077 przy klinice po drugiej ocenie
 - G-2091 · S4 · zgłoszone · Rendering / NPR · Światło reflektora drona zostaje w scenie po ukryciu dronów
-- G-2092 · S3 · w naprawie · Rendering / NPR · Ręce w ogłuszeniu po ciosie wchodzą w tułów zamiast odlatywać
-- G-2093 · S4 · w naprawie · Rendering / NPR · W skoku ręce idą do środka zamiast na boki
-- G-2094 · S4 · w naprawie · Rendering / NPR · W dalekim tłumie telefon, picie i zamiatanie prowadzą rękę w ciało
-- G-2095 · S4 · w naprawie · Rendering / NPR · W sprincie z przodu ręka idąca do przodu odchyla się na zewnątrz
-- G-2096 · S4 · w naprawie · Rendering / NPR · Przejście telefon-chód: skok prawej dłoni do 25 cm w klatce, przedramię w tułow…
-- G-2097 · S4 · w naprawie · Rendering / NPR · Ręka w ciele w ranach, kucaniu, kroku w bok, siadzie i paleniu
-- G-2098 · S4 · w naprawie · Rendering / NPR · Kąt rąk nie liczy się od ubrań założonych przez gracza
 - G-2099 · S4 · później · packages/sim · Blokada policji liczy w zwolnieniu dojazd bez skali czasu
 - G-2100 · S4 · zgłoszone · tools/blender/garments · Opadanie płachty (cel nauki fartucha) wchodzi w spodnie pod paskiem
 - G-2101 · S3 · zgłoszone · engine · Plama lampy na jezdni Wodopojnej ma prostą, ostrą krawędź przez całą szerokość…
 - G-2102 · S4 · później · sim · Auto rzucone zderzeniem w zwolnieniu jedzie dalej i mocniej rani leżącego niż b…
 - G-2103 · S3 · potwierdzone · engine · Na telefonie co najmniej co dwudziesta klatka trwa trzy odświeżenia (p95 52 ms)…
-- G-2104 · S2 · potwierdzone · Rendering / NPR · Ręce wiszą za daleko od ciała w staniu i chodzie
 - G-2108 · S4 · potwierdzone · engine · Pręty kurtyn neonów wiszą w bryle budynku
 - G-2109 · S4 · zgłoszone · Rendering / NPR · Oranżeria i opaski nadbudów: drobiazgi po przyjęciu P3b-2
 - G-2110 · S3 · zgłoszone · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
@@ -1063,8 +1048,11 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2116 · S3 · potwierdzone · Rendering / NPR · Ciosy wręcz trafiają, choć pięść albo pałka zatrzymuje się w powietrzu przed ce…
 - G-2117 · S4 · potwierdzone · Rendering / NPR · Przedramię Hiny i Nao w biegu oraz ręce rannej Hany idącej bokiem wchodzą w ubr…
 - G-2118 · S4 · potwierdzone · Infra / Build · Cztery testy trwają w CI 9-11 s i na wolnej maszynie GitHuba przekraczają limit…
-- G-2119 · S4 · potwierdzone · sim · Przy wsiadaniu do auta przez jedną klatkę Seki stoi pół metra dalej
-- G-2120 · S3 · potwierdzone · engine, sim · Hebi strzela przez murek, gdy na obrazie jeszcze kuca
+- G-2121 · S4 · potwierdzone · engine, sim · Kucający za murkiem wystaje głową nad jego górę
+- G-2122 · S4 · potwierdzone · engine · Seki kuca w symulacji cztery razy szybciej niż na obrazie
+- G-2123 · S4 · potwierdzone · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
+- G-2124 · S3 · w naprawie · sim · Z fotela auta da się chwycić strażnika i podnieść ciało
+- G-2126 · S3 · zgłoszone · rendering · Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
