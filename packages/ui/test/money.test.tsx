@@ -36,7 +36,7 @@ describe("money (G-2023)", () => {
     expect(moneyDelta("en", -1500)).toBe("−1,500\u00a0zł");
   });
 
-  it("shows the wallet on the HUD in the language of the settings, the sign apart in its colour", () => {
+  it("shows the wallet on the HUD in the language of the settings, not always the Polish one (G-1884), the sign apart in its colour", () => {
     const store = mount(<Hud />, { eddies: 1240 });
     expect(screen.getByTestId("eddies").textContent).toBe("1,240\u00a0zł");
     expect(screen.getByTestId("eddies").querySelector(".hud__currency")?.textContent).toBe("zł");
