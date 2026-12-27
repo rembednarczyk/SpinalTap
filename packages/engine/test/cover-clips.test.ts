@@ -185,6 +185,24 @@ describe("cover from the clips (ADR-0129)", () => {
     expect(risen(5 / 18).muzzle).toBeGreaterThan(WALL + 0.02);
   });
 
+  it("the way in comes in over 0.12 s, and the way out no crouch leads eases off over its last 0.3 s", () => {
+    const views = viewsOf();
+    /** How much of the figure the clips have after `n` frames more of `at`. */
+    const weight = (n: number, at: (i: number) => Transform): number => {
+      for (let i = 1; i <= n; i++) frame(views, at(i));
+      return coverFrames(views.rigOf(1)!).reduce((sum, f) => sum + f.w, 0);
+    };
+    const goesIn = (i: number): Transform => ({ ...STAND, cover: { amount: Math.min(1, (i * DT) / ENTER), lateral: 0, low: true } });
+    // 0.067 s in, past half of the way; 0.133 s in, all of it.
+    expect(weight(2, goesIn)).toBeCloseTo(0.583, 2);
+    expect(weight(2, (i) => goesIn(i + 2))).toBeCloseTo(1, 3);
+    weight(30, (i) => goesIn(i + 4));
+    const goesOut = (i: number): Transform => (i * DT < EXIT ? { ...STAND, cover: { amount: 1 - (i * DT) / EXIT, lateral: 0, low: true } } : STAND);
+    // The clip's 1.2 s: all of it to 0.9 s, past half still at 1.033 s.
+    expect(weight(27, goesOut)).toBeCloseTo(1, 3);
+    expect(weight(4, () => STAND)).toBeCloseTo(0.583, 2);
+  });
+
   it("with no crouch told the way out plays at its clip's own pace, with one to where the crouch is (G-2120)", () => {
     const after = (crouch?: (t: number) => number): number => {
       const views = viewsOf();
