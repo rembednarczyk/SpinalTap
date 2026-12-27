@@ -42,9 +42,11 @@ export const NEON_AIR_LOOK = {
    */
   street: { night: "#523a6a", dark: 5.8, knee: 50, full: 0.36, clear: 0.46, strong: 0.055, cold: 0.7, edge: 0.75, stepped: 0.55, drawn: 1.6, joint: 0.1, pools: 0.85, glints: 0.85 },
   /** The same under the wet look (ADR-0143 P1c): darker between the lights, and none of the point lights' pools and glints, for it mirrors the lamps themselves. */
-  wet: { dark: 3.9, full: 0.3, clear: 0.52, strong: 0.045, pools: 1, glints: 1 },
+  wet: { dark: 3.4, full: 0.3, clear: 0.6, strong: 0.045, pools: 1, glints: 1 },
   /** The mist under the wet look: thicker where there is much light in it and thinner between, so a lamp and a curtain stand in puffs; the middle stays. */
-  puffs: { least: 0.8, more: 2.6, most: 0.2 },
+  puffs: { least: 0.76, more: 3.4, most: 0.26 },
+  /** On a phone, whose four readings meet more of the lamps than of the signs: so much of it, and its colour over that. */
+  phone: { much: 0.55, tint: [1, 0.84, 1.2] },
   /** A dark pane lets the mist before it through: `share` of it, `most` of its light at the most (linear), in the wall's own hue so clear; its bars, darker than these, stay drawn. */
   pane: { share: 0.3, most: 0.0016, clear: 0.55, bars: [0.008, 0.03] },
   /** The vents' steam: the vision's share of the light round it, what holds it back, its own violet, and how much of what is behind it a puff hides. */
@@ -116,6 +118,10 @@ vec3 neonHaze(vec3 p, float dist) {
   float top = max(max(sum.r, max(sum.g, sum.b)), 0.0001);
   float light = top * ${f(A.light)};
 #ifdef WET_MIRROR
+  if (neonAir.y < ${f(A.steps.full - 0.5)}) {
+    sum *= ${vec3s(A.phone.tint)};
+    light *= ${f(A.phone.much)};
+  }
   light *= ${f(A.puffs.least)} + ${f(A.puffs.more)} * light;
   light /= 1.0 + light / ${f(A.puffs.most)};
 #else

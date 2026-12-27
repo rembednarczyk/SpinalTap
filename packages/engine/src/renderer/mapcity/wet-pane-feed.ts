@@ -8,7 +8,7 @@ const REPICK = { far: 0.1, turn: 0.9995 } as const;
 const REACH = 45;
 const FADE = 5;
 /** A pane is looked at when it lies within this cosine of the way the eye looks, more by its own width: what it is mirrored in lies before it. */
-const SEEN = 0.35;
+const SEEN = 0.5;
 
 /** The panes the street before the eye mirrors: the nearest of those it looks at, each weighed down to nothing where the choice ends. */
 export const pickPanes = (panes: readonly WetPane[], eye: { readonly x: number; readonly z: number }, way: { readonly x: number; readonly z: number } | null, slots: number): { readonly pane: WetPane; readonly weight: number }[] => {

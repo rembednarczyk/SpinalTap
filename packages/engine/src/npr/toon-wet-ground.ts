@@ -61,6 +61,12 @@ export class ToonWetGround {
     for (const [key, m] of this.materials) if (mirrorsLamps(key)) this.applyStreaks(m);
   }
 
+  /** The lamps near the eye for the circles of their light: where each hangs, and how much of its circle shows (none by day). */
+  lampCircles(): number[] {
+    const { pos, col } = this.streaks;
+    return Array.from({ length: MAX_LAMP_STREAKS * 4 }, (_, i) => (i % 4 < 3 ? (pos[i] ?? 0) : Math.min(1, 4 * (col[i - 3] ?? 0))));
+  }
+
   /** The lit panes somebody (`owner`: a cell of the city, a sign) has now, in place of those it had; none: it is gone. */
   givePanes(owner: string, panes: readonly WetPane[]): void {
     if (panes.length > 0) this.given.set(owner, panes);

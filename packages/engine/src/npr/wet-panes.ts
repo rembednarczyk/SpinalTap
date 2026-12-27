@@ -20,11 +20,14 @@ export interface WetPane {
 }
 
 /** Panes a ground pixel mirrors at most. */
-export const MAX_WET_PANES = 14;
+export const MAX_WET_PANES = 20;
 export const WET_PANE_UNIFORMS = ["paneAt", "paneUp", "paneColor", "paneCount"];
 
 /** How soft a pane's edge is, across and up (m), and by how much more for a metre of the ray's way. */
-const SOFT = { across: [0.05, 0.02], up: [0.2, 0.09] } as const;
+const SOFT = { across: [0.3, 0.035], up: [0.45, 0.09] } as const;
+
+/** A pane's light goes out over so many metres of the street off its wall. */
+const OFF = 5;
 
 /** Needs `paneCount` over 0; `wetPanes(p, r)`: the light of the panes along the mirrored ray, linear. */
 export const WET_PANES_GLSL = /* glsl */ `
@@ -48,7 +51,7 @@ vec3 wetPanes(vec3 p, vec3 r) {
     float sx = ${SOFT.across[0]} + ${SOFT.across[1]} * t;
     float sy = ${SOFT.up[0]} + ${SOFT.up[1]} * t;
     float on = (1.0 - smoothstep(up.z - sx, up.z + sx, across)) * smoothstep(up.x - sy, up.x + sy, y) * (1.0 - smoothstep(up.y - sy, up.y + sy, y));
-    sum += paneColor[i].rgb * on * (1.0 - 0.6 * (1.0 - smoothstep(0.02, 0.05 + sx, across)));
+    sum += paneColor[i].rgb * on * exp(-off * off / ${(OFF * OFF).toFixed(1)}) * (1.0 - 0.6 * (1.0 - smoothstep(0.02, 0.1 + 0.02 * t, across)));
   }
   return sum;
 }

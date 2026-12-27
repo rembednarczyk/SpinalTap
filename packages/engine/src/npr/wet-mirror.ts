@@ -1,5 +1,7 @@
-import { FILM } from "./film-curve";
+import { FILM, SEEN } from "./film-curve";
+import { MAX_LAMP_STREAKS } from "./lamp-streaks";
 import { NEON_FIELD } from "./neon-field";
+import { NEON_AIR_SAMPLER } from "./neon-air";
 import { NEON_SAMPLER } from "./neon-look";
 import { WATER_NEVER } from "./water-mask";
 import { WET_PANES_GLSL } from "./wet-panes";
@@ -33,26 +35,44 @@ export const WET_MIRROR_LOOK = {
   halvings: 5,
   /** How deep behind what is seen a ray still meets it (m): the vision has 0.25, but no round crowns of trees, behind which every other ray went on and the leaves came out as specks. */
   thick: 1.1,
-  /** On a phone: a pane's light over the colour of its middle. */
-  lite: 1.15,
+  /** On a phone: a pane's light over the colour of its middle, and the thin streaks of the lights over the street between the walls: how many to a radian, from which roll on, how strong. */
+  lite: { pane: 0.62, streaks: { many: 55, from: [0.52, 0.8], strong: 1.1, up: 5 }, lamp: 0.5 },
   /** How far apart neighbours start the march, or its steps would show as bands. */
-  jitter: 0.1,
+  jitter: 0.04,
   /**
    * The vision's pools are wide and shallow: a film of water on the stone, which it mirrors through as standing water does, by so much. The ground is painted as before,
    * and what stands in the puddles stays ADR-0084's: `broad` and `fine` metres to a grain and their weights, from and to where the film is.
    */
-  film: { broad: [23, 0.72], fine: [5.3, 0.3], from: 0.47, to: 0.6, much: 0.85 },
+  film: { broad: [23, 0.72], fine: [5.3, 0.3], from: 0.49, to: 0.56, much: 1 },
   /** How much is mirrored looking straight down, and how much more at a grazing look: wet stone and standing water. */
   stone: [0.05, 0.62],
   water: [0.12, 0.85],
   /** What a merely wet stone mirrors of it. */
-  held: 0.55,
-  /** How uneven the surface is (the normal's lean). */
-  rough: { stone: 0.04, water: 0.004 },
+  held: 0.36,
+  /** How uneven the surface is (the normal's lean), and how much of it leans across the look: windows side by side stay apart. */
+  rough: { stone: 0.04, water: 0.004, across: 0.4 },
   /** How far up and down a reflection is drawn out, in heights of the picture: on stone from, and more by 30 m; in water. */
   drawn: { stone: 0.02, more: 0.07, water: 0.004 },
   /** The brush's bands across: from which roll on a band is bright, how bright a dark one is, and how much more a bright one. */
   bands: { from: 0.42, dark: 0.74, more: 0.52 },
+  /**
+   * By night only what glows is mirrored in its own light: under the first of \`glow\` (linear) a thing gives its brightness by \`dim\` in the night's violet, over the second all of itself, \`clear\` times as clear.
+   * A grey one must be brighter by `grey` to count for a light. A white thing (a door's frame) gives \`white\` of itself, or it would outshine the signs.
+   */
+  glow: [0.14, 0.5],
+  dim: 0.16,
+  grey: 2.4,
+  night: "#523a6a",
+  clear: 1.3,
+  pale: { much: 0.5, from: 0.12, to: 0.42 },
+  /**
+   * Towards the edge of the picture what it holds gives way to the grid's light, over so much of its width and its height. A front whose top the picture cuts off goes on as it is at the edge up to
+   * `front` metres over the street, or its panes would leave the street as the eye looks down.
+   */
+  edge: [0.08, 0.24],
+  front: [2.8, 3.8],
+  /** The hard circle of a street lamp's light, over what is mirrored: its radius (m), how much brighter than the stone beside it, its colour and how much of the stone's own goes over to it. */
+  circle: { radius: 2.25, under: [3, 3.4], more: 0.075, inner: 0.7, color: "#ffbe72", own: 0.8 },
   /** All of it over what is there, and how much darker the stone under it gets. */
   gain: 1.15,
   under: 0.45,
@@ -63,13 +83,21 @@ export const WET_MIRROR_LOOK = {
   /** Metres over the street the lanterns hang: a ray into the sky is looked up where it goes through that height. */
   lanterns: 6,
   /** The grid's light along the mirrored ray: where it is read (m), how strong, and the most of it. */
-  grid: { at: [1.6, 3.4, 6, 9.5, 14, 20], gain: 0.16, most: 0.9 },
+  grid: { at: [1.6, 3.4, 6, 9.5, 14, 20], gain: 0.13, most: 0.5, clear: 0.6 },
 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));
 const L = WET_MIRROR_LOOK;
 const F = NEON_FIELD;
 const G = f(FILM.gamma);
+const vec3s = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
+const EYE = vec3s(SEEN);
+/** A colour's hue as a light (`power` 1: as the screen has it) of the brightness 1. */
+const hueOf = (hex: string, power: number = FILM.gamma): string => {
+  const c = [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** power);
+  const its = c.reduce((sum, x, i) => sum + x * SEEN[i]!, 0);
+  return vec3s(c.map((x) => x / its));
+};
 
 /** The brush's bands: rolls lying on the street, so they do not crawl as the eye turns, as large as they look one size from everywhere. */
 const BANDS_GLSL = /* glsl */ `
@@ -109,15 +137,15 @@ float wetShare(float water, float down) {
 
 /** The grid's light along a mirrored ray, linear; needs the sampler of the neons. */
 const gridGlsl = (at: readonly number[]): string => /* glsl */ `
-vec3 wetGrid(vec3 p, vec3 r, float roll) {
+vec3 wetGrid(vec3 p, vec3 r) {
   vec3 sum = vec3(0.0);
 ${at
   .map((t, i) => {
     const wide = ((at[i + 1] ?? t * 1.4) - (at[i - 1] ?? 0)) / 2;
-    return `  { vec4 l = texture(${NEON_SAMPLER}, (p + r * (${f(t)} * (0.8 + 0.4 * roll))) * vec3(${f(1 / F.size)}, ${f(1 / F.tall)}, ${f(1 / F.size)})); l *= l * ${f(F.most)}; sum += l.rgb * ${f(wide)} * l.a / (0.4 + l.a); }`;
+    return `  { vec4 l = texture(${NEON_SAMPLER}, (p + r * ${f(t)}) * vec3(${f(1 / F.size)}, ${f(1 / F.tall)}, ${f(1 / F.size)})); l *= l * ${f(F.most)}; sum += l.rgb * ${f(wide)} * l.a / (0.4 + l.a); }`;
   })
   .join("\n")}
-  sum *= ${f(L.grid.gain)};
+  sum = mix(dot(sum, ${EYE}) * ${hueOf(L.night)}, sum, ${f(L.grid.clear)}) * ${f(L.grid.gain)};
   return sum / (1.0 + max(sum.r, max(sum.g, sum.b)) / ${f(L.grid.most)});
 }
 `;
@@ -134,15 +162,41 @@ vec3 wetScreen(vec3 c) {
   return pow(max(c, 0.0), vec3(1.0 / ${G}));
 }
 `;
+/** What by night the street takes of a thing it mirrors. */
+const GLOW_GLSL = /* glsl */ `
+vec3 wetGlow(vec3 c) {
+  float top = max(c.r, max(c.g, c.b));
+  float its = dot(c, ${EYE});
+  float hued = 1.0 - min(c.r, min(c.g, c.b)) / max(top, 0.0001);
+  vec3 clear = max(mix(vec3(its), c, ${f(L.clear)}), 0.0) * mix(${f(L.pale.much)}, 1.0, smoothstep(${f(L.pale.from)}, ${f(L.pale.to)}, hued));
+  return mix(${hueOf(L.night)} * its * ${f(L.dim)}, clear, smoothstep(${f(L.glow[0])}, ${f(L.glow[1])}, top / mix(${f(L.grey)}, 1.0, smoothstep(${f(L.pale.from)}, ${f(L.pale.to)}, hued))));
+}
+`;
+/** The hard circles of the street lamps, on the screen's colour. */
+const CIRCLE_GLSL = /* glsl */ `
+/** How much of a circle's light a place \`d\` metres off the lamp and \`under\` metres under it has; a lantern by a door hangs lower than a street lamp and leaves the stone to the signs. */
+float wetCircle(float d, float under, float soft) {
+  float e = 0.03 + min(soft, 0.3);
+  return smoothstep(${f(L.circle.under[0])}, ${f(L.circle.under[1])}, under) * (1.0 - smoothstep(${f(L.circle.radius)} - e, ${f(L.circle.radius)} + e, d)) * (${f(L.circle.inner)} + ${f(1 - L.circle.inner)} * (1.0 - smoothstep(${f(L.circle.radius * 0.55)} - e, ${f(L.circle.radius * 0.55)} + e, d)));
+}
+vec3 wetLit(vec3 c, float on) {
+  float its = dot(c, ${EYE});
+  vec3 lamp = ${hueOf(L.circle.color, 1)};
+  return mix(c + lamp * ${f(L.circle.more)} * on, lamp * (its + ${f(L.circle.more)} * on), min(on * 1.3, 1.0) * ${f(L.circle.own)} * (1.0 - smoothstep(0.2, 0.5, its)));
+}
+`;
 /** A light in eight bits, up to seven times white. */
 const PACK_GLSL = /* glsl */ `
 vec3 wetPack(vec3 c) { return pow(c / 7.0, vec3(1.0 / 3.0)); }
 vec3 wetUnpack(vec3 c) { return c * c * c * 7.0; }
 `;
 
-/** What the wet ground writes last: how wet it is, for the pass. Where no water ever lies the mark is left alone. */
+/** Where the ground is wet stone: all but lawns, rails, kerbs and flights. The bare earth by a wall, a zebra and a deck hold no puddle but are as wet, or they lay in the street like a mat. */
+const WET_GROUND = `(vWater.y > ${f(WATER_NEVER / 2)} || code < 5.5) && n.y > 0.6 && wetness > 0.02`;
+
+/** What the wet ground writes last: how wet it is, for the pass. */
 export const WET_MARK_GLSL = /* glsl */ `#if defined(WET_MIRROR) && defined(WATER_MASK) && !defined(WET_MIRROR_LITE)
-  if (vWater.y > ${f(WATER_NEVER / 2)} && n.y > 0.6 && wetness > 0.02) gl_FragColor.a = standing > 0.75 ? ${WET_MARK.water.toFixed(5)} : standing > 0.25 ? ${WET_MARK.rim.toFixed(5)} : ${WET_MARK.stone.toFixed(5)};
+  if (${WET_GROUND}) gl_FragColor.a = standing > 0.75 ? ${WET_MARK.water.toFixed(5)} : standing > 0.25 ? ${WET_MARK.rim.toFixed(5)} : ${WET_MARK.stone.toFixed(5)};
 #endif
 `;
 
@@ -163,22 +217,47 @@ export const WET_STREAKS_GLSL = `#if defined(WATER_MASK) && (!defined(WET_MIRROR
 
 /** For the ground without a pass: before \`main\`. */
 export const WET_LITE_GLSL = /* glsl */ `#if defined(WET_MIRROR_LITE) && defined(WATER_MASK)
-${BANDS_GLSL}${FRESNEL_GLSL}${LIGHT_GLSL}${WET_PANES_GLSL}
+${BANDS_GLSL}${FRESNEL_GLSL}${LIGHT_GLSL}${CIRCLE_GLSL}${WET_PANES_GLSL}
+/** The lights over the street, as thin streaks towards the eye: the lamps where they are, the rest in the colour of the air there. */
+vec3 wetStreaks(vec3 p, vec3 r, float dist, float roll) {
+  vec2 to = p.xz - cameraPosition.xz;
+  float thin = wetNoise(vec2(atan(to.y, to.x) * ${f(L.lite.streaks.many)}, dist * 0.22));
+  vec4 l = texture(${NEON_AIR_SAMPLER}, (p + r * ${f(L.lite.streaks.up)}) * vec3(${f(1 / F.size)}, ${f(1 / F.tall)}, ${f(1 / F.size)}));
+  l *= l * ${f(F.most)};
+  vec3 sum = l.rgb / (0.6 + l.a) * smoothstep(${L.lite.streaks.from.map(f).join(", ")}, thin) * ${f(L.lite.streaks.strong)};
+  for (int i = 0; i < ${MAX_LAMP_STREAKS}; i++) {
+    if (float(i) >= streakCount) break;
+    vec3 a = streakLamp[i].xyz - p;
+    float far = max(length(a.xz), 0.1);
+    float across = (a.x * r.z - a.z * r.x) / max(length(r.xz), 0.01) / (0.12 + 0.02 * dist + 0.1 * roll);
+    float up = (r.y / max(length(r.xz), 0.01) - a.y / far) / 0.22;
+    sum += streakColor[i].rgb * exp(-across * across - up * up) * step(0.0, dot(a.xz, r.xz)) * ${f(L.lite.lamp)};
+  }
+  return sum;
+}
 vec3 wetStreet(vec3 color, vec3 p, vec3 v, float dist, float standing, float known) {
   float roll = wetBand(p.xz, dist, cameraPosition.y - p.y);
   standing = wetFilm(p.xz, standing);
   vec2 lean = (vec2(roll, wetNoise(p.zx / 1.4)) - 0.5) * mix(${f(2 * L.rough.stone)}, ${f(2 * L.rough.water)}, standing) / (1.0 + dist * 0.035);
   vec3 r = reflect(-v, normalize(vec3(lean.x, 1.0, lean.y)));
   r.y = max(r.y, 0.01);
+  r = normalize(r);
   float share = wetShare(standing, v.y) * wetness * known;
-  vec3 mirrored = wetPanes(p, normalize(r)) * ${f(L.lite)} * (${f(L.bands.dark)} + ${f(L.bands.more)} * smoothstep(${f(L.bands.from - 0.12)}, ${f(L.bands.from + 0.12)}, roll));
-  return wetScreen(pow(max(color, 0.0), vec3(${G})) * (1.0 - ${f(L.under * 0.7)} * share) + mirrored * share * ${f(L.gain)});
+  vec3 mirrored = (wetPanes(p, r) * ${f(L.lite.pane)} + wetStreaks(p, r, dist, roll)) * (${f(L.bands.dark)} + ${f(L.bands.more)} * smoothstep(${f(L.bands.from - 0.12)}, ${f(L.bands.from + 0.12)}, roll));
+  color = wetScreen(pow(max(color, 0.0), vec3(${G})) * (1.0 - ${f(L.under * 0.7)} * share) + mirrored * share * ${f(L.gain)});
+  float on = 0.0;
+  for (int i = 0; i < ${MAX_LAMP_STREAKS}; i++) {
+    if (float(i) >= streakCount) break;
+    float d = length(p.xz - streakLamp[i].xz);
+    on = max(on, wetCircle(d, streakLamp[i].y - p.y, dist * dist * 0.0006) * min(streakColor[i].r * 4.0, 1.0));
+  }
+  return wetLit(color, on * known * min(wetness * 1.5, 1.0));
 }
 #endif
 `;
 /** The street without a pass, after the neons' light on it and before the haze. */
 export const WET_LITE_MAIN_GLSL = /* glsl */ `#if defined(WET_MIRROR_LITE) && defined(WATER_MASK)
-  if (vWater.y > ${f(WATER_NEVER / 2)} && n.y > 0.6 && wetness > 0.02) color = wetStreet(color, vWorldPos, v, dist, standing, neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0));
+  if (${WET_GROUND}) color = wetStreet(color, vWorldPos, v, dist, standing, neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0));
 #endif
 `;
 
@@ -226,7 +305,7 @@ uniform vec2 size;
 uniform mat4 view;
 /** The sky's own light, and by night 1. */
 uniform vec4 sky;
-${PLACE_GLSL}${BANDS_GLSL}${LIGHT_GLSL}${PACK_GLSL}
+${PLACE_GLSL}${BANDS_GLSL}${LIGHT_GLSL}${GLOW_GLSL}${PACK_GLSL}
 ${grid ? gridGlsl(L.grid.at) : ""}
 vec2 texelOf(vec2 uv) { return (floor(uv * size) + 0.5) / size; }
 float depthAt(vec2 uv) { return texture2D(depthSampler, texelOf(uv)).r; }
@@ -244,7 +323,10 @@ void main(void) {
   float fine = wetNoise(p.xz / 0.37);
   float broad = wetNoise(p.xz / 1.4 + 9.0);
   float lean = mix(${f(L.rough.stone)}, ${f(L.rough.water)}, water) / (1.0 + away * 0.035);
-  vec3 r = reflect((p - eye) / away, normalize(vec3(((broad - 0.5) * 2.0 + fine - 0.5) * lean, 1.0, ((wetNoise(p.zx / 1.4) - 0.5) * 2.0 + fine - 0.5) * lean)));
+  vec2 leans = (vec2(broad, wetNoise(p.zx / 1.4)) * 2.0 + fine - 1.5) * lean;
+  vec2 look = normalize(p.xz - eye.xz);
+  leans = mix(look * dot(leans, look), leans, ${f(L.rough.across)});
+  vec3 r = reflect((p - eye) / away, normalize(vec3(leans.x, 1.0, leans.y)));
   r.y = max(r.y, 0.01);
   r = normalize(r);
   vec3 rv = mat3(view) * r;
@@ -255,11 +337,15 @@ void main(void) {
   float before = 0.0;
   float hit = -1.0;
   vec2 uv = vec2(0.0);
+  vec2 was = vUV;
+  vec2 leaves = vec2(-1.0);
   for (int i = 0; i < ${steps}; i++) {
     vec3 a = at + rv * t;
     if (a.z < 0.05) break;
     vec2 u = onPicture(a);
+    if (u.y > 1.0) leaves = mix(was, u, (1.0 - was.y) / max(u.y - was.y, 0.0001));
     if (u.x < -0.02 || u.x > 1.02 || u.y < 0.0 || u.y > 1.0) break;
+    was = u;
     float there = far(u);
     float past = a.z - there;
     if (past > grain && past < ${f(L.thick)} + grain + (t - before) * 1.6 + there * 0.01) {
@@ -278,8 +364,18 @@ void main(void) {
     before = t;
     t *= ${f(grow)};
   }
-  vec3 none = sky.rgb${grid ? ` + wetGrid(p, r, roll) * sky.a` : ""};
+  vec3 none = mix(sky.rgb, wetGlow(sky.rgb), sky.a)${grid ? ` + wetGrid(p, r) * sky.a` : ""};
   float held = 1.0;
+  // What stands where the ray goes out over the top of the picture, met past it.
+  if (hit < 0.0 && leaves.x > 0.0 && leaves.x < 1.0 && rv.z > 0.01) {
+    float on = (far(vec2(leaves.x, 0.995)) - at.z) / rv.z;
+    leaves.x = onPicture(at + rv * on).x;
+    on = (far(vec2(clamp(leaves.x, 0.0, 1.0), 0.995)) - at.z) / rv.z;
+    if (on > 0.0 && on * r.y < ${f(L.front[1])}) {
+      hit = on;
+      uv = vec2(leaves.x, 0.995);
+    }
+  }
   if (hit < 0.0) {
     // Into the sky, or out of the picture: the lanterns over the street are there, or the sky is.
     vec3 up = at + rv * min(${f(L.lanterns)} / r.y, 120.0);
@@ -287,8 +383,8 @@ void main(void) {
     held = depthAt(uv) > 0.0 ? 0.0 : 1.0;
     hit = 12.0;
   }
-  vec2 edge = smoothstep(vec2(0.0), vec2(0.06), uv) * smoothstep(vec2(0.0), vec2(0.06), 1.0 - uv);
-  held *= edge.x * edge.y;
+  vec2 edge = smoothstep(vec2(0.0), vec2(${f(L.edge[0])}), vec2(min(uv.x, 1.0 - uv.x), uv.y));
+  held *= edge.x * edge.y * max(smoothstep(0.0, ${f(L.edge[1])}, 1.0 - uv.y), 1.0 - smoothstep(${f(L.front[0])}, ${f(L.front[1])}, hit * r.y));
   vec3 light = none;
   if (held > 0.0) {
     float drawn = mix(${f(L.drawn.stone)} + ${f(L.drawn.more)} * clamp(hit / 30.0, 0.0, 1.0), ${f(L.drawn.water)}, water);
@@ -296,14 +392,15 @@ void main(void) {
     float all = 0.0;
     for (int i = -6; i <= 6; i++) {
       float g = exp(-float(i * i) * 0.045);
-      vec2 o = clamp(uv + vec2((roll - 0.5) * drawn * 0.15 + (jitter - 0.5) * drawn * 0.05, (float(i) + jitter - 0.5) * 0.28 * drawn), 0.001, 0.999);
+      vec2 o = clamp(uv + vec2((roll - 0.5) * drawn * 0.07, (float(i) + jitter - 0.5) * 0.28 * drawn), 0.001, 0.999);
       vec3 soft = wetUnpack(texture2D(textureSampler, o).rgb);
-      sum += (water > 0.25 ? mix(soft, wetLight(texture2D(sceneSampler, o).rgb), water) : soft) * g;
+      vec3 its = water > 0.25 ? mix(soft, wetLight(texture2D(sceneSampler, o).rgb), 0.7 * water) : soft;
+      sum += mix(its, wetGlow(its), sky.a) * g;
       all += g;
     }
-    light = mix(none, sum / all, held);
+    // The brush's bands lie on what is seen; on the grid's soft light they would be blots with a rim.
+    light = mix(none, sum / all * (${f(L.bands.dark)} + ${f(L.bands.more)} * step(${f(L.bands.from)}, roll)), held);
   }
-  light *= ${f(L.bands.dark)} + ${f(L.bands.more)} * step(${f(L.bands.from)}, roll);
   gl_FragColor = vec4(wetPack(min(light, vec3(7.0))), 1.0);
 }
 `;
@@ -317,7 +414,9 @@ varying vec2 vUV;
 uniform sampler2D textureSampler;
 uniform sampler2D sceneSampler;
 uniform sampler2D depthSampler;
-${PLACE_GLSL}${BANDS_GLSL}${FRESNEL_GLSL}${LIGHT_GLSL}${PACK_GLSL}
+${PLACE_GLSL}${BANDS_GLSL}${FRESNEL_GLSL}${LIGHT_GLSL}${CIRCLE_GLSL}${PACK_GLSL}
+/** The street lamps near the eye, and how much of its circle each shows. */
+uniform vec4 lamps[${MAX_LAMP_STREAKS}];
 /** The picture's light at a quarter of its size. */
 uniform sampler2D smallSampler;
 uniform vec2 texel;
@@ -326,17 +425,27 @@ void main(void) {
   float water = wetMark(base.a);
   if (water < 0.0) { gl_FragColor = base; return; }
   float d = texture2D(depthSampler, vUV).r;
-  // Four of the half picture's own mixes: a pixel's step in it does not show.
-  vec4 m = 0.25 * (texture2D(textureSampler, vUV + 1.5 * texel) + texture2D(textureSampler, vUV - 1.5 * texel) + texture2D(textureSampler, vUV + vec2(1.5, -1.5) * texel) + texture2D(textureSampler, vUV - vec2(1.5, -1.5) * texel));
-  if (d <= 0.0 || m.a <= 0.01 || wet.x <= 0.02) { gl_FragColor = vec4(base.rgb, 1.0); return; }
+  if (d <= 0.0 || wet.x <= 0.02) { gl_FragColor = vec4(base.rgb, 1.0); return; }
   vec3 ray = mat3(toWorld) * seenAt(vUV, d);
   float away = length(ray);
   water = wetFilm(toWorld[3].xz + ray.xz, water);
-  float share = wetShare(water, -ray.y / away) * wet.x * exp(-pow(away * wet.y, 2.0));
+  // Eight of the half picture's own mixes, closer together in water: the pattern its pixels start by does not show.
+  vec2 o = texel * mix(1.7, 1.0, water);
+  vec4 m = vec4(0.0);
+  for (int i = 0; i < 4; i++) {
+    vec2 way = vec2(i == 0 || i == 3 ? 1.0 : -1.0, i < 2 ? 1.0 : -1.0);
+    m += 0.15 * texture2D(textureSampler, vUV + way * o) + 0.1 * texture2D(textureSampler, vUV + vec2(way.x + way.y, way.y - way.x) * 1.4 * o);
+  }
+  if (m.a <= 0.01) { gl_FragColor = vec4(base.rgb, 1.0); return; }
+  float clear = exp(-pow(away * wet.y, 2.0));
+  float share = wetShare(water, -ray.y / away) * wet.x * clear;
   // The joints of the paving, darker than what is round them, stay drawn in the reflection.
   vec3 stone = pow(max(base.rgb, 0.0), vec3(${G}));
   float drawn = clamp((dot(stone, vec3(1.0)) + 0.002) / (dot(wetUnpack(texture2D(smallSampler, vUV).rgb), vec3(1.0)) + 0.002), ${f(L.joint)}, 1.0);
   vec3 light = stone * (1.0 - ${f(L.under * 0.7)} * share) + wetUnpack(m.rgb / m.a) * share * drawn * ${f(L.gain)};
-  gl_FragColor = vec4(wetScreen(light), 1.0);
+  vec3 p = toWorld[3].xyz + ray;
+  float on = 0.0;
+  for (int i = 0; i < ${MAX_LAMP_STREAKS}; i++) if (lamps[i].w > 0.0) on = max(on, lamps[i].w * wetCircle(distance(p.xz, lamps[i].xz), lamps[i].y - p.y, away * texel.y / max(-ray.y / away, 0.05)));
+  gl_FragColor = vec4(wetLit(wetScreen(light), on * clear * min(1.5 * wet.x, 1.0)), 1.0);
 }
 `;

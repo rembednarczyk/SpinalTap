@@ -38,6 +38,7 @@ import { designOf } from "./facade2077/assigned";
 import { neonOf, shopPanes, shopSources, signSources } from "./neon-sources";
 import { MAP_SIGN_KIND } from "./sign-plan";
 import { WaterField } from "./water-field";
+import { paveScrap } from "./wet-scraps";
 import { type Box2, boundsOf } from "./polygon";
 
 /** Where a cell's water lies, x and z (`Cell.waterBox`); null without water. */
@@ -201,7 +202,9 @@ export class CellBuilder {
     const ground = new MeshSink();
     const water = new MeshSink();
     for (const id of [...cell.grounds].sort((a, b) => a - b)) {
+      const from = ground.vertexCount;
       planGround(ground, water, entries, id);
+      if (this.deps.materials.cityLook.wet) paveScrap(ground, from, entries.grounds.get(id));
       field.bake(ground, entries.grounds.get(id));
     }
     cutGround(ground, shafts());

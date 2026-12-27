@@ -59,10 +59,12 @@ export const NEON_FIELD = {
    * the amber of the lamps and the fronts goes by `rose` over to `blush`: together they made it sand.
    */
   wet: {
-    street: { neon: 2.2, own: 1.02, venue: 2.4, shop: 2.4, lamp: 0.2, rod: 2 },
+    street: { neon: 2.2, own: 1.02, venue: 2.4, shop: 2.4, lamp: 0.2, rod: 1.2 },
     tell: { neon: 3, own: 100, venue: 1, shop: 3, lamp: 1, rod: 3 },
     warm: { street: 0.9, tell: 0.3 },
     near: [2.2, 4.4],
+    /** The same of a sign: a board of the map and one of the game's own. */
+    board: [1.4, 3.2],
     rose: 0.85,
     blush: [0.95, 0.4, 0.44],
   },
@@ -406,7 +408,9 @@ export class NeonField {
     let f = this.through(s, dx, s.y - job.street[o]!, dz, flat, this.way) * (warm ? W.warm.street : W.street[by]);
     if (f <= 0) return;
     if (by === "neon" || by === "rod") f **= F.low;
-    else if (by !== "lamp") f *= Math.min(1, Math.max(0, (W.near[1] - flat) / (W.near[1] - W.near[0]))) ** 2;
+    // The lanterns, the rods and the lamps hang over the street; what is on a wall lights the foot of it.
+    const near = by === "own" || (by === "neon" && s.n) ? W.board : by === "shop" || by === "venue" ? W.near : null;
+    if (near) f *= Math.min(1, Math.max(0, (near[1] - flat) / (near[1] - near[0]))) ** 2;
     const pale = by === "lamp" ? F.pale : 0;
     const tell = f ** 3 * (warm ? W.warm.tell : W.tell[by]);
     for (const c of [0, 1, 2] as const) this.sums.street[4 * o + c]! += (s.color[c] + (F.white[c] - s.color[c]) * pale) * tell;
