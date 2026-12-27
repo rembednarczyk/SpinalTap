@@ -5,9 +5,12 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (5):
+Glitche w naprawie i w PR (8):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
+- G-1884 · S4 · w naprawie · ui · Portfel w HUD zawsze w formacie pl-PL, także w wersji angielskiej
+- G-1953 · S3 · w naprawie · ui · Breach Protocol nie reaguje na pada ani Escape
+- G-1962 · S4 · w naprawie · ui · Liczby po polsku z kropką zamiast przecinka
 - G-1979 · S3 · w PR #2119 · packages/sim · Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
 - G-1980 · S4 · w PR #2119 · packages/sim · Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
 - G-2124 · S3 · w naprawie · sim · Z fotela auta da się chwycić strażnika i podnieść ciało
@@ -904,7 +907,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1879 · S3 · zgłoszone · engine (audio) · iOS: po rozmowie lub Siri gra zostaje bez dźwięku (AudioContext „interrupted”)
 - G-1880 · S4 · zgłoszone · sim · Wyciek nasłuchu Disturbance systemu ruchu przy każdym wczytaniu
 - G-1882 · S4 · zgłoszone · app · Komunikat „wczytano” ginie, gdy kafle mapy dochodzą asynchronicznie
-- G-1884 · S4 · zgłoszone · ui · Portfel w HUD zawsze w formacie pl-PL, także w wersji angielskiej
+- G-1884 · S4 · w naprawie · ui · Portfel w HUD zawsze w formacie pl-PL, także w wersji angielskiej
 - G-1885 · S4 · zgłoszone · app · Przytrzymanie F5 lub F9 zapisuje albo wczytuje w kółko
 - G-1886 · S4 · zgłoszone · app · Eksport zapisu może się urwać w Safari (revokeObjectURL po 0 ms)
 - G-1887 · S4 · zgłoszone · sim · Wczytanie w aucie zmienia obrót gracza, a w trakcie wsiadania pozycję o 1–3 m
@@ -951,14 +954,14 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1948 · S4 · zgłoszone · engine (camera) · Kąt widzenia skacze na ok. 1 s po wczytaniu w aucie
 - G-1949 · S4 · zgłoszone · engine (camera) · Za kierownicą kamera liczy te same promienie dwa razy
 - G-1950 · S4 · zgłoszone · engine · Szablony wyglądu tłumu nigdy nie są zwalniane
-- G-1953 · S3 · zgłoszone · ui · Breach Protocol nie reaguje na pada ani Escape
+- G-1953 · S3 · w naprawie · ui · Breach Protocol nie reaguje na pada ani Escape
 - G-1954 · S4 · zgłoszone · ui · Mapa miasta: punkt GPS i śledzenie przestępstwa tylko myszą albo palcem
 - G-1957 · S4 · zgłoszone · ui · Ekwipunek: klawisze działają na siatkę pod arkuszem wyrzucenia rzadkiego przedm…
 - G-1958 · S4 · zgłoszone · ui · Podgląd leczenia pomija perk Polowy medyk
 - G-1959 · S4 · zgłoszone · ui · Przytrzymane E zamyka świeży sklep i kiosk albo bierze cały łup
 - G-1960 · S4 · zgłoszone · ui · Ponowny import tego samego pliku zapisu nic nie robi
 - G-1961 · S4 · zgłoszone · app · Pusta strona, gdy nie dojdzie główny moduł gry
-- G-1962 · S4 · zgłoszone · ui · Liczby po polsku z kropką zamiast przecinka
+- G-1962 · S4 · w naprawie · ui · Liczby po polsku z kropką zamiast przecinka
 - G-1963 · S4 · zgłoszone · engine · Kamera po wczytaniu trzyma przeładowanie, odrzut i drgania z poprzedniej gry
 - G-1970 · S3 · zgłoszone · sim · Radiowóz na końcu trasy patrolu obraca się w miejscu, gdy Seki patrzy
 - G-1971 · S4 · zgłoszone · sim · Wzorzec police-lanes-main bierze denser z kodu, który sprawdza
