@@ -6170,13 +6170,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2127 Jednorazowa scena uliczna może otworzyć się pod ostrzałem i przepaść
 - Ważność: S4 · Zasięg: sim, sceny uliczne
 - Opis: Z kodu, przy kontroli #2119: runEncounters nie sprawdza trwającej walki ani jazdy autem, a scena jest zapisana jako obejrzana przy starcie. Otwarta w walce ginie po pierwszym strzale i nie wraca. Do sprawdzenia sondą: czy sceny startują w pościgu i alarmie.
-- Status: zgłoszone (27.12)
+- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: packages/sim
 
 ### G-2128 Wspomnienie ustawia rozmowę bez zdjęcia celu: postać obok może grać w nim rozmowę
 - Ważność: S4 · Zasięg: sim i app, wspomnienia
 - Opis: Z kodu, przy naprawie G-1980: session-loop.ts:116 ustawia dialogueActive bez czyszczenia focusId, a activity-system bierze za rozmówcę focusId, gdy talkingTo jest puste. Do potwierdzenia sondą. Łączy się z H9b.
-- Status: zgłoszone (27.12)
+- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: app
 
 ### G-2131 Pudełko siatek postaci nie obejmuje pozy, więc część ciała może zniknąć przy brzegu kadru
@@ -6225,7 +6225,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2138 Pobrania spisu modeli, dźwięków, zbliżeń aut i elementów miasta nie mają limitu czasu: gdy serwer nigdy nie odpowie, plik nie wraca
 - Ważność: S3 · Zasięg: start gry i dźwięk przy zawieszonym połączeniu
 - Opis: Znalezisko poprawki G-2129/G-2130. Samo fetch(url) bez przerwania w packages/engine/src/audio/samples.ts, renderer/{city-kit-loader,city-kit,vehicle-closeup-files}.ts i w odczycie spisu modeli; limit mają tylko modele (renderer/model-fetch.ts) i kafle mapy (app/src/map-tiles-fetch.ts). Ponawianie z G-2130 rusza dopiero po błędzie, więc zawieszona prośba nie wraca nigdy. Potwierdzone odczytem kodu, bez próby w przeglądarce.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Status: w PR #2131; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: packages/engine/src/renderer, packages/engine/src/audio
 
 ### G-2139 vehicle-fleet: rebuild buduje bufory aut drugi raz po wczytaniu plików rekwizytów (ok. 0,75 s przy starcie)
@@ -6237,13 +6237,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2140 Podgląd w menu: gdy plik Seki padnie przy otwartym menu, Seki stoi jako figura zastępcza mimo powrotu sieci, aż do ponownego otwarcia
 - Ważność: S4 · Zasięg: menu postaci po zerwanym połączeniu
 - Opis: Znalezisko kontroli G-2129/G-2130 (sonda: 150 s po powrocie sieci bez nowej prośby; na main tak samo). packages/engine/src/renderer/preview-stage.ts pyta o plik Seki ponownie tylko w setViewport, czyli przy otwarciu menu, i nie patrzy na zegar FileRetries: 10 otwarć w 10 s to 10 próśb.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Status: w PR #2131; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: packages/engine/src/renderer
 
 ### G-2141 Kurtka ginie, gdy model postaci zmieni się w czasie jej pobierania
 - Ważność: S3 · Zasięg: postać, której model podmienia się podczas pobierania pliku kurtki; rzadkie, w grze niewidziane
 - Opis: Z kodu, bez testu, starsze niż G-2132: `GarmentWear.bring` (packages/engine/src/renderer/garment-wear.ts) po pobraniu zdejmuje kurtkę, bo `w.meshes` jest już inne, a `sync` przy zmianie modelu nie poprosił o nową, bo `coming` jeszcze ją miał. Postać zostaje bez kurtki do następnej zmiany stroju. Kierunek: po zdjęciu poprosić ponownie dla bieżących siatek.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Status: w PR #2131; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: engine
 
 ### G-2142 Próbny płaszcz: kreska w kucaniu, koszt i wrażliwość pół na chwilę startu, do zamknięcia przed wejściem do gry
