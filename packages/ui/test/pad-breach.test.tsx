@@ -214,8 +214,8 @@ describe("B and Escape in Breach Protocol (G-1953)", () => {
     vi.mocked(Math.random).mockRestore();
     const byButton = playHalf(seed);
     fireEvent.click(button("Disconnect"));
-    expect(byKey.sent(i)).toEqual([[byKey.won]]);
-    expect(byButton.sent(i)).toEqual(byKey.sent(i));
+    expect(sent(byKey.i)).toEqual([[byKey.won]]);
+    expect(sent(byButton.i)).toEqual(sent(byKey.i));
   });
 
   it("after the run does what Finish does", () => {
