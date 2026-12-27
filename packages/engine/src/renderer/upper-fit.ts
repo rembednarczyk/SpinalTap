@@ -13,7 +13,7 @@ import { toonSourceOf } from "./model-library";
 import type { ModelVariant } from "./model-variant";
 import { hideSkinUnder } from "./skin-under";
 import { SkirtCloth } from "./skirt-cloth";
-import { tuckUnderTop } from "./cloth-under";
+import { hideSkinUnderTucked, tuckUnderTop } from "./cloth-under";
 import { DentRows, type Skin, clothSkeletons, foreThick, middleOf, readClothRoom, skinOf } from "./cloth-room";
 import type { DentArm, UpperFit } from "./upper-rig";
 
@@ -160,7 +160,8 @@ export const readFigure = (meshes: readonly AbstractMesh[]): BareFigure | null =
   const read: BareFigure = { room, skin: skinOf(meshes), fore: foreThick(meshes) };
   bodies.set(file, read);
   readClothRoom(meshes, read.skin, tuckUnderTop(meshes));
-  // Last: what is under a sleeve is not drawn, but it is there.
+  // Last: what is under a sleeve or a belt is not drawn, but it is there.
+  hideSkinUnderTucked(meshes);
   hideSkinUnder(meshes);
   return read;
 };
