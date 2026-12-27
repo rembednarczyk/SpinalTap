@@ -8,6 +8,15 @@ import { type AbstractMesh, type AssetContainer, type BoundingInfo, LoadAssetCon
 
 const refreshOf = (): Mesh["refreshBoundingInfo"] => MeshClass.prototype.refreshBoundingInfo;
 
+let filesOfBytes = 0;
+
+/**
+ * Where a file's textures are kept in Babylon's cache, which a file given as bytes has no address for. Babylon makes one up
+ * by `Math.random`, and a page that starts its chance over (the character preview, the arena) got the last file's textures
+ * for the next one's (G-2123); so the files are counted.
+ */
+const addressOf = (source: string | Uint8Array): { rootUrl?: string } => (typeof source === "string" ? {} : { rootUrl: `bytes-${++filesOfBytes}/` });
+
 /** Loads a glTF file without the boxes of its skinned meshes: `boxSkinnedMeshes` measures them when they are wanted. */
 export const loadUnboxed = async (source: string | Uint8Array, scene: Scene, pluginExtension: string | undefined): Promise<AssetContainer> => {
   const held: AbstractMesh[] = [];
@@ -17,7 +26,7 @@ export const loadUnboxed = async (source: string | Uint8Array, scene: Scene, plu
       return this.skeleton ? this : refreshOf().apply(this, of);
     };
   };
-  const container = await LoadAssetContainerAsync(source, scene, { pluginExtension, pluginOptions: { gltf: { onMeshLoaded: hold } } });
+  const container = await LoadAssetContainerAsync(source, scene, { ...addressOf(source), pluginExtension, pluginOptions: { gltf: { onMeshLoaded: hold } } });
   for (const mesh of held) Reflect.deleteProperty(mesh, "refreshBoundingInfo");
   return container;
 };
