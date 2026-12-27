@@ -3,8 +3,7 @@ import { freeze, step, newGame, waitForGame, waitForPlay } from "./helpers";
 
 /**
  * Frames the game may draw while the GPU works off what it was handed before (G-029): the two
- * frames the pacer lets ahead of a card this slow (`SLOW_IN_FLIGHT`; it lets a third in only after
- * 60 quick ones), and one more it may draw in the animation frame the wait ends in.
+ * frames the pacer lets ahead, and one more it may draw in the animation frame the wait ends in.
  */
 const MOST_AHEAD = 3;
 /** Waits measured: each one is the GPU working off the whole queue in front of a fence. */

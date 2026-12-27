@@ -1,1 +1,0 @@
-Na telefonie, którego karta graficzna nadąża, gra przygotowuje trzecią klatkę, zanim karta skończy poprzednie dwie: w pomiarze na telefonie takie ustawienie skróciło klatkę z ok. 38 do 31 ms na Krakowskim Przedmieściu i z 29 do 26 ms na Rynku. Na wolnej karcie i na ekranie ładowania bez zmian (G-2103).
