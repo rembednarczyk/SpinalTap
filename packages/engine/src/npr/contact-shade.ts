@@ -1,4 +1,4 @@
-import { GB_FORMAT, NORMAL_DECODE_GLSL } from "./gbuffer-formats";
+import { DEPTH_TEXEL_GLSL, GB_FORMAT, NORMAL_DECODE_GLSL } from "./gbuffer-formats";
 
 /**
  * Contact shade in the cel style (graphics backlog 13.11, step 2): corners, the feet of walls,
@@ -120,8 +120,7 @@ ${NORMAL_DECODE_GLSL}
 ${CONTACT_SHADE_GLSL}
 void main(void) {
   float d = depthAt(vUV);
-  // The sky, and from the fade-out distance on, where the share is 0 whatever the samples say.
-  if (d <= 0.0 || d >= shadeParams.w) { gl_FragColor = vec4(0.0); return; }
+  if (d <= 0.0) { gl_FragColor = vec4(0.0); return; }
   vec3 n = decodeNormal(texture2D(normalSampler, vUV));
   gl_FragColor = vec4(contactOcclusion(vUV, d, n), 0.0, 0.0, 1.0);
 }
@@ -142,6 +141,7 @@ varying vec2 vUV;
 uniform sampler2D textureSampler;
 uniform sampler2D depthSampler;
 uniform vec2 texel;
+${DEPTH_TEXEL_GLSL}
 #ifdef WEBGL2
 float shareAt(vec2 uv) {
   ivec2 size = textureSize(textureSampler, 0);
@@ -154,7 +154,7 @@ bool anyShare() {
   vec2 first = floor((vUV - 1.5 * texel) * size);
   vec2 a = (first + 1.0) / size;
   vec2 b = (first + 3.0) / size;
-  return texture2D(textureSampler, a).r + texture2D(textureSampler, vec2(b.x, a.y)).r + texture2D(textureSampler, vec2(a.x, b.y)).r + texture2D(textureSampler, b).r > 0.0;
+  return textureLod(textureSampler, a, 0.0).r + textureLod(textureSampler, vec2(b.x, a.y), 0.0).r + textureLod(textureSampler, vec2(a.x, b.y), 0.0).r + textureLod(textureSampler, b, 0.0).r > 0.0;
 }
 #else
 float shareAt(vec2 uv) { return texture2D(textureSampler, uv).r; }
@@ -162,7 +162,7 @@ bool anyShare() { return true; }
 #endif
 
 void main(void) {
-  float d = texture2D(depthSampler, vUV).r;
+  float d = depthTexel(vUV);
   if (d <= 0.0) { gl_FragColor = vec4(0.0); return; }
   if (!anyShare()) { gl_FragColor = vec4(0.0); return; }
   float sum = 0.0;
@@ -170,7 +170,7 @@ void main(void) {
   for (int y = 0; y < 4; y++) {
     for (int x = 0; x < 4; x++) {
       vec2 uv = vUV + (vec2(float(x), float(y)) - 1.5) * texel;
-      float sd = texture2D(depthSampler, uv).r;
+      float sd = depthTexel(uv);
       // Equal weights over the period, times staying on the same surface (relative depth difference).
       float w = exp(-abs(sd - d) / (0.03 * d + 1e-3));
       sum += shareAt(uv) * w;

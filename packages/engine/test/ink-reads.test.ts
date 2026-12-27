@@ -1,14 +1,14 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
 import { FreeCamera, type GeometryBufferRenderer, Scene, Vector3 } from "../src/babylon";
-import { CONTACT_BLUR_FRAGMENT, CONTACT_OCCLUSION_FRAGMENT, CONTACT_SAMPLES, CONTACT_SHADE, CONTACT_SHADE_TINT, SHADE_STEP, shareTarget } from "../src/npr/contact-shade";
+import { CONTACT_BLUR_FRAGMENT, CONTACT_SHADE, SHADE_STEP, shareTarget } from "../src/npr/contact-shade";
 import { LINE_ART_FRAGMENT, LineArt } from "../src/npr/line-art";
-import { type Value, glslProgram } from "./glsl-functions";
+import { type Value, functionText, glslProgram, preprocess } from "./glsl-functions";
 
 /**
- * What the contact shade's and the line art's passes may leave unread (ADR-0079): only what cannot change the pixel. The
- * passes run on the CPU (`glsl-functions.ts`) over textures drawn up here, every read is counted, and the picture has to come
- * out as from the program without the short cut.
+ * What the contact shade's blur and the line art's step of the shade may leave unread (ADR-0079): only what cannot change the
+ * pixel. The programs run on the CPU (`glsl-functions.ts`) over textures drawn up here, every read is counted, and the result
+ * has to be the one without the short cut.
  */
 
 type Texel = readonly number[];
@@ -38,8 +38,8 @@ const read = (name: Value): Picture => {
   return pictures[name as unknown as string]!;
 };
 const EXTERN = {
-  inversesqrt: (x: Value) => 1 / Math.sqrt(x as number),
   texture2D: (name: Value, uv: Value) => sample(read(name), uv as number[]),
+  textureLod: (name: Value, uv: Value, level: Value) => (level === 0 ? sample(read(name), uv as number[]) : []),
   texelFetch: (name: Value, at: Value) => {
     const [x, y] = at as [number, number];
     const t = read(name);
@@ -48,7 +48,7 @@ const EXTERN = {
   },
   textureSize: (name: Value) => [pictures[name as unknown as string]!.w, pictures[name as unknown as string]!.h],
 };
-const SAMPLERS = Object.fromEntries(["textureSampler", "depthSampler", "normalSampler", "colorSampler"].map((n) => [n, n as unknown as Value]));
+const SAMPLERS = Object.fromEntries(["textureSampler", "depthSampler"].map((n) => [n, n as unknown as Value]));
 const program = (glsl: string, defines: readonly string[] = []) => {
   const compiled = glslProgram(glsl, defines, EXTERN);
   return (globals: Record<string, Value>): { color: number[]; reads: Record<string, number> } => {
@@ -118,90 +118,42 @@ describe("the contact shade's blur", () => {
   });
 });
 
-const FADE = 70;
-const flat = (d: number, n: Texel = [0, 0, -1]): Record<string, Picture> => ({
-  depthSampler: { w: 64, h: 64, at: () => [d], linear: true },
-  normalSampler: { w: 64, h: 64, at: () => n, linear: true },
-});
-
-describe("the contact shade's occlusion", () => {
-  const pass = program(CONTACT_OCCLUSION_FRAGMENT);
-  /** The floor d metres away with a wall's foot over the pixel. */
-  const corner = (d: number) => {
-    pictures = { ...flat(d, [0, 1, 0]), depthSampler: { w: 64, h: 64, at: (_, y) => [y > 32 ? d - 0.02 : d], linear: true } };
-    const t = 6 / d;
-    return pass({ vUV: [32.5 / 64, 32.5 / 64], tanHalf: [t, t], upView: [0, 1, 0], shadeParams: [CONTACT_SHADE.radius, CONTACT_SHADE.strength, CONTACT_SHADE.threshold, FADE] });
+describe("the hard step of the shade in the line art", () => {
+  const SHADED = preprocess(LINE_ART_FRAGMENT, ["WEBGL2", "SHADED"]);
+  const upsampled = glslProgram(["float depthTexel(", "float shareAt(", "float upsampledShade("].map((f) => functionText(SHADED, f)).join("\n"), [], EXTERN);
+  /** The share the step gets at a pixel d metres away, from its four corners' shares and depths. */
+  const at = (d: number, shares: readonly number[], depths: readonly number[]) => {
+    const corner = (x: number, y: number) => (x > 32 ? 1 : 0) + (y > 32 ? 2 : 0);
+    pictures = {
+      textureSampler: { w: 64, h: 64, at: (x, y) => [shares[corner(x, y)]!], linear: false },
+      depthSampler: { w: 64, h: 64, at: (x, y) => [depths[corner(x, y)]!], linear: true },
+    };
+    reads = {};
+    const share = upsampled.call("upsampledShade", [d], { ...SAMPLERS, vUV: [32.5 / 64, 32.5 / 64], texel: [1 / 64, 1 / 64], shadeParams: [0, CONTACT_SHADE.strength, CONTACT_SHADE.threshold, 0] }).value as number;
+    return { share, reads };
+  };
+  const clamped = (v: number) => Math.min(Math.max(v, 0), 1);
+  /** How far up the hard step a share is, 0..1. */
+  const step = (share: number) => ((t) => t * t * (3 - 2 * t))(clamped((share - CONTACT_SHADE.threshold + 0.03) / 0.06));
+  /** The mean weighed by the depths, with no short cut. */
+  const mean = (d: number, shares: readonly number[], depths: readonly number[]) => {
+    const w = depths.map((z) => Math.exp(-Math.abs(z - d) / (0.02 * d + 1e-3)));
+    return shares.reduce((sum, v, i) => sum + v * w[i]!, 0) / (1e-4 + w.reduce((sum, v) => sum + v, 0));
   };
 
-  it("samples up to the fade-out distance and not from it on, where the share is 0 anyway", () => {
-    for (const d of [5, 36, 60, 69.9]) {
-      const { color, reads: of } = corner(d);
-      expect(color[0], `${d} m`).toBeGreaterThan(0);
-      expect(of).toEqual({ depthSampler: 1 + CONTACT_SAMPLES, normalSampler: 1 });
-    }
-    // Just before it hardly a step of the target's byte is left of a full share.
-    expect(corner(69.9).color[0]).toBeLessThan(0.5 / 255);
-    for (const d of [70, 70.1, 200]) expect(corner(d), `${d} m`).toMatchObject({ reads: { depthSampler: 1 } });
-    for (const d of [70, 70.1, 200]) expect(corner(d).color[0]).toBe(0);
-  });
-});
-
-describe("today's line", () => {
-  const SCENE = [0.8, 0.7, 0.6, 1];
-  const INK = [0.04, 0.06, 0.09];
-  const LINE = [1, 0.035, 0.35, FADE];
-  /** A pixel d metres away, on the left edge of the sky or not, with these shares at its four corners. */
-  const pixel = (d: number, edge: boolean, shares?: readonly number[]) => {
-    const scene: Picture = { w: 64, h: 64, at: () => SCENE, linear: false };
-    pictures = { ...flat(d), depthSampler: { w: 64, h: 64, at: (x) => [edge && x > 32 ? 0 : d], linear: true }, ...(shares ? { colorSampler: scene, textureSampler: { ...scene, at: (x, y) => [shares[(x > 32 ? 1 : 0) + (y > 32 ? 2 : 0)]!] } } : { textureSampler: scene }) };
-    return (shares ? SHADED : PLAIN)({
-      vUV: [32.5 / 64, 32.5 / 64], texel: [1 / 64, 1 / 64], lineParams: LINE, inkColor: INK, inkStrength: 0.92, shadeTint: [...CONTACT_SHADE_TINT],
-      shadeParams: [0, shares ? CONTACT_SHADE.strength : 0, CONTACT_SHADE.threshold, 0],
-    });
-  };
-  const PLAIN = program(LINE_ART_FRAGMENT);
-  const SHADED = program(LINE_ART_FRAGMENT, ["SHADED"]);
-  const smooth = (lo: number, hi: number, v: number) => ((t) => t * t * (3 - 2 * t))(Math.min(Math.max((v - lo) / (hi - lo), 0), 1));
-  /** The picture without a short cut: the share weighed over the four corners, all of them on the pixel's own surface. */
-  const wanted = (d: number, edge: boolean, shares: readonly number[] = [0, 0, 0, 0]) => {
-    const w = shares.map((_, i) => (edge && i % 2 ? Math.exp(-d / (0.02 * d + 1e-3)) : 1));
-    const occ = shares.reduce((s, v, i) => s + v * w[i]!, 0) / (1e-4 + w.reduce((s, v) => s + v, 0));
-    const shade = CONTACT_SHADE.strength * smooth(CONTACT_SHADE.threshold - 0.03, CONTACT_SHADE.threshold + 0.03, occ);
-    const line = (edge ? 1 : 0) * (1 - smooth(FADE * 0.55, FADE, d)) * 0.92;
-    return [0, 1, 2].map((c) => ((shaded) => shaded + (INK[c]! * shaded + INK[c]! * 0.15 - shaded) * line)(SCENE[c]! * (1 + (CONTACT_SHADE_TINT[c]! - 1) * shade)));
-  };
-  const same = (d: number, edge: boolean, shares?: readonly number[]) => {
-    const got = pixel(d, edge, shares);
-    wanted(d, edge, shares).forEach((v, c) => expect(got.color[c], `${d} m, ${edge ? "edge" : "flat"}, ${shares?.join()}`).toBeCloseTo(v, 9));
-    return got.reads;
-  };
-
-  it("looks round the pixel up to the fade-out distance and not from it on, and paints the same", () => {
-    const near = { textureSampler: 1, depthSampler: 5, normalSampler: 5 };
-    for (const edge of [true, false]) {
-      for (const d of [2, 30, 36, 60, 69.9]) expect(same(d, edge), `${d} m`).toEqual(near);
-      for (const d of [70, 70.1, 200]) expect(same(d, edge), `${d} m`).toEqual({ textureSampler: 1, depthSampler: 1 });
-    }
-    // Beside the sky a pixel of a wall is inked, and the sky's own stays bare.
-    expect(pixel(30, true).color[0]).toBeLessThan(0.2);
-    expect(pixel(0, false)).toEqual({ color: SCENE, reads: { textureSampler: 1, depthSampler: 1 } });
-  });
-
-  it("weighs the shade by the depths only where one of the four corners reaches the hard step", () => {
+  it("weighs the shares by the depths only where one of the four reaches the step, and comes out on it as without the short cut", () => {
     expect(SHADE_STEP).toBe(0.03);
-    const from = CONTACT_SHADE.threshold - SHADE_STEP;
-    for (const d of [5, 80]) {
-      const own = d < FADE ? 5 : 1;
-      for (const at of [0, 1, 2, 3]) {
-        const corner = (v: number, rest: number) => [0, 1, 2, 3].map((i) => (i === at ? v : rest));
-        expect(same(d, false, corner(from - 0.001, 0))["depthSampler"], `corner ${at}`).toBe(own);
-        expect(same(d, false, corner(from + 0.001, 0))["depthSampler"], `corner ${at}`).toBe(own + 4);
-        // Over the step by one corner alone, and with all of them.
-        same(d, false, corner(1, 0));
-        same(d, false, corner(0.24, from));
-        same(d, true, corner(0.3, 0.1));
+    // The pass has the step's two ends from the same number.
+    expect(SHADED).toContain("smoothstep(shadeParams.z - 0.03, shadeParams.z + 0.03, occ)");
+    const foot = CONTACT_SHADE.threshold - SHADE_STEP;
+    for (const d of [3, 20, 90]) for (const depths of [[d, d, d, d], [d, d * 1.02, d, 0], [d * 0.5, d, d * 1.01, d * 3]]) {
+      for (const one of [0, 1, 2, 3]) for (const [v, rest] of [[foot - 0.001, 0], [foot - 0.001, foot - 0.001], [foot + 0.001, 0], [foot + 0.001, foot + 0.001], [0.2, 0.17], [0.6, 0.1], [1, 1]] as const) {
+        const shares = [0, 1, 2, 3].map((i) => (i === one ? v : rest));
+        const got = at(d, shares, depths);
+        const name = `${d} m, ${shares.join()}, ${depths.join()}`;
+        expect(step(got.share), name).toBeCloseTo(step(mean(d, shares, depths)), 9);
+        expect(got.reads, name).toEqual(v > foot ? { textureSampler: 4, depthSampler: 4 } : { textureSampler: 4 });
       }
-      expect(pixel(d, false, [1, 1, 1, 1]).color[0]).toBeLessThan(SCENE[0]! * 0.7);
     }
   });
 });

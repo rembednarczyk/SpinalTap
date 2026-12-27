@@ -3,7 +3,7 @@ import { CONTACT_SHADE_TINT, type ContactShade, SHADE_STEP } from "./contact-sha
 import { ContactShadePass } from "./contact-shade-pass";
 import { filmedHex } from "./film-curve";
 import { keepCutOutDepth } from "./gbuffer-cut-outs";
-import { type GBufferCaps, NORMAL_DECODE_GLSL, gbufferBytes, gbufferFormats, normalDefines, webGLVersionOf } from "./gbuffer-formats";
+import { DEPTH_TEXEL_GLSL, type GBufferCaps, NORMAL_DECODE_GLSL, gbufferBytes, gbufferFormats, normalDefines, webGLVersionOf } from "./gbuffer-formats";
 import { type InkLight, PAINTED_INK, PAINTED_INK_GLSL, PAINTED_INK_UNIFORMS, PAINTED_LINE_GLSL, PaintedInk } from "./painted-ink";
 import type { LightingRig } from "./lighting";
 import type { ToonMaterials } from "./toon-material";
@@ -14,6 +14,7 @@ import type { ToonMaterials } from "./toon-material";
  */
 const UPSAMPLE_GLSL = /* glsl */ `
 uniform sampler2D colorSampler;
+${DEPTH_TEXEL_GLSL}
 float shareAt(vec2 to) { return texture2D(textureSampler, vUV + to * texel).r; }
 float upsampledShade(float d) {
   vec4 shares = vec4(shareAt(vec2(-1.0, -1.0)), shareAt(vec2(1.0, -1.0)), shareAt(vec2(-1.0, 1.0)), shareAt(vec2(1.0, 1.0)));
@@ -23,7 +24,7 @@ float upsampledShade(float d) {
   float wsum = 1e-4;
   for (int i = 0; i < 4; i++) {
     vec2 o = vec2(i == 0 || i == 2 ? -1.0 : 1.0, i < 2 ? -1.0 : 1.0) * texel;
-    float w = exp(-abs(depthAt(vUV + o) - d) / (0.02 * d + 1e-3));
+    float w = exp(-abs(depthTexel(vUV + o) - d) / (0.02 * d + 1e-3));
     sum += shares[i] * w;
     wsum += w;
   }
@@ -69,25 +70,6 @@ vec3 sceneAt(vec2 uv) { return texture2D(textureSampler, uv).rgb; }
 #endif
 ${PAINTED_INK_GLSL}${PAINTED_LINE_GLSL}
 #endif
-#ifndef PAINTED_INK
-/** Today's line on a pixel d metres away. */
-float todaysLine(float d) {
-  vec2 o = texel * lineParams.x;
-  vec3 n = normalAt(vUV);
-  float dEdge = 0.0;
-  float nEdge = 0.0;
-  for (int i = 0; i < 4; i++) {
-    vec2 at = vUV + (i == 0 ? vec2(o.x, 0.0) : i == 1 ? vec2(-o.x, 0.0) : i == 2 ? vec2(0.0, o.y) : vec2(0.0, -o.y));
-    float dn = depthAt(at);
-    // Only the nearer side draws the line, so silhouettes stay one pixel wide.
-    float gap = dn <= 0.0 ? 1.0 : max(0.0, dn - d) / d;
-    dEdge = max(dEdge, gap);
-    nEdge = max(nEdge, 1.0 - dot(n, normalAt(at)));
-  }
-  float line = max(smoothstep(lineParams.y, lineParams.y * 2.0, dEdge), smoothstep(lineParams.z, lineParams.z * 1.6, nEdge));
-  return line * (1.0 - smoothstep(lineParams.w * 0.55, lineParams.w, d));
-}
-#endif
 
 void main(void) {
 #ifdef SHADED
@@ -102,15 +84,32 @@ void main(void) {
 #endif
   if (d <= 0.0) { gl_FragColor = base; return; }
 #ifndef PAINTED_INK
-  // From the fade-out distance on there is no line, whatever the neighbours say (ADR-0079).
-  float line = d < lineParams.w ? todaysLine(d) : 0.0;
+  vec2 o = texel * lineParams.x;
+  vec2 offs[4];
+  offs[0] = vec2(o.x, 0.0);
+  offs[1] = vec2(-o.x, 0.0);
+  offs[2] = vec2(0.0, o.y);
+  offs[3] = vec2(0.0, -o.y);
+  vec3 n = normalAt(vUV);
+  float dEdge = 0.0;
+  float nEdge = 0.0;
+  for (int i = 0; i < 4; i++) {
+    float dn = depthAt(vUV + offs[i]);
+    // Only the nearer side draws the line, so silhouettes stay one pixel wide.
+    float gap = dn <= 0.0 ? 1.0 : max(0.0, dn - d) / d;
+    dEdge = max(dEdge, gap);
+    nEdge = max(nEdge, 1.0 - dot(n, normalAt(vUV + offs[i])));
+  }
+  float line = max(smoothstep(lineParams.y, lineParams.y * 2.0, dEdge), smoothstep(lineParams.z, lineParams.z * 1.6, nEdge));
+  line *= 1.0 - smoothstep(lineParams.w * 0.55, lineParams.w, d);
 #endif
 #ifdef SHADED
-  // One hard step, as a painted shadow shape; the blur before this keeps its edge clean.
-  float shade = shadeParams.y * smoothstep(shadeParams.z - ${SHADE_STEP}, shadeParams.z + ${SHADE_STEP}, upsampledShade(d));
+  float occ = upsampledShade(d);
 #else
-  float shade = 0.0;
+  float occ = 0.0;
 #endif
+  // One hard step, as a painted shadow shape; the blur before this keeps its edge clean.
+  float shade = shadeParams.y * smoothstep(shadeParams.z - ${SHADE_STEP}, shadeParams.z + ${SHADE_STEP}, occ);
   vec3 shaded = mix(base.rgb, base.rgb * shadeTint, shade);
 #ifdef PAINTED_INK
   gl_FragColor = vec4(paintedInk(shaded, base.a, normalAt(vUV), d), 1.0);
