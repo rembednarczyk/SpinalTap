@@ -60,17 +60,6 @@ describe("the character menu's preview", () => {
     preview.dispose();
   });
 
-  it("dresses Seki once the manifest comes, late, after the start went on without it (G-2129)", async () => {
-    serveModels();
-    const preview = new PreviewStage(new NullEngine(), canvas);
-    preview.setModels({});
-    preview.warm();
-    expect(preview.state.waiting).toBe(false);
-    preview.setModels({ heroine: { url: "seki.vrm" } });
-    await vi.waitFor(() => expect(preview.state.dressed).toBe(true), { timeout: 20_000 });
-    preview.dispose();
-  });
-
   it("has nothing to wait for without a model manifest", () => {
     const preview = new PreviewStage(new NullEngine(), canvas);
     preview.setModels({});

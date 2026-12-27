@@ -1,6 +1,5 @@
 import { type PrepareStage, SCENERY_NEAR_RADIUS, type Vec3 } from "@seki/core";
 import type { BaseTexture, GeometryBufferRenderer } from "../babylon";
-import { type FileRetries, fileRetriesOf } from "../file-retry";
 import type { MoonShadow } from "../npr/moon-shadow";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { CharacterViews } from "./character-views";
@@ -74,8 +73,6 @@ export class RendererLoading {
   private modelManifest: Promise<unknown> = Promise.resolve();
   /** Starts so far: only the latest one, not cancelled, fetches the rest in the background. */
   private runs = 0;
-  /** The game the latest start led to, once it is on screen: whether it still is. */
-  private playing: () => boolean = () => false;
   /** Where the latest start puts the player: the city round it builds behind the loading screen. */
   private at: P2 = { x: 0, z: 0 };
 
@@ -96,9 +93,7 @@ export class RendererLoading {
       // a newer one or the title replaced fetches none, and its fetch under way stops before the
       // next file (the one on its way finishes: the library keeps it for whoever asks next).
       const live = () => run === this.runs;
-      if (!live()) return;
-      this.playing = live;
-      void this.deps.characters.modelLoading.rest(live);
+      if (live()) void this.deps.characters.modelLoading.rest(live);
     });
   }
 
@@ -149,15 +144,9 @@ export class RendererLoading {
     modelBytesOf(engine).source = compressedModelBytes(engine, source);
   }
 
-  /** When to ask again for the files that failed, on the frames' time. */
-  get retries(): FileRetries {
-    return fileRetriesOf(this.deps.stage.engine);
-  }
-
-  /** Imported character models (models/manifest.json); characters on screen are dressed too. In play (a manifest that came late, G-2129) the files the start left out follow. */
+  /** Imported character models (models/manifest.json); characters on screen are dressed too. */
   setCharacterModels(manifest: CharacterModelManifest): void {
     this.deps.characters.setCharacterModels(manifest);
-    if (this.playing()) void this.deps.characters.modelLoading.rest(this.playing);
   }
 
   /** The manifest once it arrives (ADR-0057): the loading screen waits for it, then for its files (`ktx2`: with compressed textures). */

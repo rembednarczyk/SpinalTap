@@ -20,6 +20,17 @@ import { hitsOf } from "./crash-pace-scene";
  */
 
 export const GRAFA = TRAFFIC_ROUTES[patrolBeats().find((b) => TRAFFIC_ROUTES[b.route]!.street === "Emanuela Grafa")!.route]!;
+/** The lane the scenes drive: Grafa's, another street's within `onStreet`. */
+let lane = GRAFA;
+/** `scene` on the lane of the traffic's first route along `street`. */
+export const onStreet = <T>(street: string, scene: () => T): T => {
+  lane = TRAFFIC_ROUTES.find((r) => r.street === street)!;
+  try {
+    return scene();
+  } finally {
+    lane = GRAFA;
+  }
+};
 const [A, B] = patrolBeats().map((b) => b.unit);
 /** `tessen-hover`'s half width and half length (m). */
 export const [HALF_W, HALF_L] = [1.12, 2.3];
@@ -28,8 +39,8 @@ export const SEDAN = { w: 0.9, l: 2.2 };
 
 /** Grafa's lane from `s0` m along it, 170 m, a point each 2 m as the lanes have them in a bend: 8.5 m of carriageway from 190 m on, 6.9 m at 146–166 m. */
 export const way = (s0: number): LanePath => {
-  const points = Array.from({ length: 86 }, (_, k) => lanePose(GRAFA, s0 + 2 * k)).map((p) => [p.x, p.z] as const);
-  return lanePath(points, points.map(() => GRAFA.speed));
+  const points = Array.from({ length: 86 }, (_, k) => lanePose(lane, s0 + 2 * k)).map((p) => [p.x, p.z] as const);
+  return lanePath(points, points.map(() => lane.speed));
 };
 
 let morning: SaveSnapshot | null = null;
@@ -43,7 +54,7 @@ const tenOClock = (): SaveSnapshot => {
 export const morningOnGrafa = (): Simulation => Simulation.fromSnapshot(tenOClock(), undefined, "off", "off");
 
 const callAt = (s: number): PoliceCall => {
-  const p = lanePose(GRAFA, s, 7.4);
+  const p = lanePose(lane, s, 7.4);
   return { at: { x: p.x, y: 0, z: p.z }, kind: "secure", seconds: 60 };
 };
 const unitOf = (unit: number, call: PoliceCall, stage: PoliceStage, along: number, path: LanePath): PoliceUnit => ({
@@ -70,6 +81,8 @@ export const sedanOn = (sim: Simulation, s0: number, spot: Spot): Entity => {
   const e = common(sim, s0, spot);
   return sim.world.add({ ...e, car: carAt(sim, "sedan", e.position.x, e.position.z, e.yaw, e.position.y) } as Entity);
 };
+/** Another unit on another call parked there. */
+export const parkedOn = (sim: Simulation, s0: number, at: number): void => void sim.session.police.units.push(unitOf(B!, callAt(s0 + at + 10), "engage", at, way(s0)));
 
 /** A corner of its car this far over the edge is still on the carriageway (m): with nothing on its way it cuts Grafa's edge by 0.2 m. */
 const KERB = 0.3;
@@ -104,7 +117,7 @@ export interface Way {
 export const driveWay = (s0: number, put: (sim: Simulation) => void, past: number, seconds = 30, row?: number): Way => {
   const sim = morningOnGrafa();
   const path = way(s0);
-  const pose = lanePose(GRAFA, s0 + 110, 7);
+  const pose = lanePose(lane, s0 + 110, 7);
   const spot = ground(pose.x, pose.z, 0.05);
   teleportPlayer(sim, spot, pose.yaw);
   const a = unitOf(A!, callAt(s0 + path.length + 20), "respond", 0, path);
