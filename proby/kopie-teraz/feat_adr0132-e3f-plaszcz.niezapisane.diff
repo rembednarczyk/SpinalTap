@@ -1,5 +1,379 @@
+diff --git a/packages/engine/src/renderer/sheet-chains.ts b/packages/engine/src/renderer/sheet-chains.ts
+index 51bdbb84e..0b20e23e6 100644
+--- a/packages/engine/src/renderer/sheet-chains.ts
++++ b/packages/engine/src/renderer/sheet-chains.ts
+@@ -176,6 +176,8 @@ export class SheetChains {
+   /** Hangs this sheet's last chain over that of `low`, which is moved first. */
+   private layOver(low: SheetChains): void {
+     this.net.under = low.net;
++    this.net.beside = low.net;
++    low.net.beside = this.net;
+   }
+ 
+   /** How much of what is seen moves as cloth, 0..1. */
+@@ -275,14 +277,15 @@ export class SheetChains {
+     const smooth = this.share * this.share * (3 - 2 * this.share);
+     const bones = this.skeleton.at;
+     for (const { node, bone } of this.copies) this.put(node, bones, bone * 12, bones, bone * 12 + 9, 2 * (1 - smooth));
+-    const { points, rows, skin } = this.net;
++    if (smooth > 0) this.net.show();
++    const { shown: points, rows, skin } = this.net;
+     if (smooth > 0) skin.lay(points);
+     this.joints.forEach((chain, c) =>
+       chain.forEach((node, r) => {
+         const i = c * rows + r + HELD - 1;
+         const o = i * FRAME;
+         this.put(node, skin.frames, o, points, i * 3, 2 * smooth);
+-        node.scaling.set(node.scaling.x * skin.frames[o + 9]!, node.scaling.y * skin.frames[o + 10]!, node.scaling.z);
++        node.scaling.set(node.scaling.x * skin.frames[o + 9]!, node.scaling.y * skin.frames[o + 10]!, node.scaling.z * skin.frames[o + 11]!);
+       }),
+     );
+   }
+diff --git a/packages/engine/src/renderer/sheet-file.ts b/packages/engine/src/renderer/sheet-file.ts
+index 43b07fa6f..c66a49503 100644
+--- a/packages/engine/src/renderer/sheet-file.ts
++++ b/packages/engine/src/renderer/sheet-file.ts
+@@ -39,6 +39,8 @@ export interface SheetLoose {
+   readonly soft: number;
+   /** How far under the thighs' joints lies what he sits on (m). */
+   readonly seat: number;
++  /** How many times thicker than its cone a shin bent square is for what is shown. */
++  readonly calf?: number;
+   /** The number of an earlier sheet of the file whose last chain hangs under this one's last, and how far off it stays (m). */
+   readonly over?: { readonly sheet: number; readonly by: number };
+ }
+@@ -91,7 +93,7 @@ export const HELD = 2;
+ 
+ const isLoose = (v: unknown): v is SheetLoose => {
+   const l = v as SheetLoose;
+-  return !!l && [l.turn, l.drag, l.air, l.across, l.soft, l.seat].every(Number.isFinite) && listOf(l.down, (x): x is number => Number.isFinite(x)) && (l.over === undefined || (Number.isInteger(l.over.sheet) && Number.isFinite(l.over.by)));
++  return !!l && [l.turn, l.drag, l.air, l.across, l.soft, l.seat].every(Number.isFinite) && listOf(l.down, (x): x is number => Number.isFinite(x)) && (l.calf === undefined || Number.isFinite(l.calf)) && (l.over === undefined || (Number.isInteger(l.over.sheet) && Number.isFinite(l.over.by)));
+ };
+ 
+ const isSheet = (v: unknown): v is SheetSpec => {
+diff --git a/packages/engine/src/renderer/sheet-legs.ts b/packages/engine/src/renderer/sheet-legs.ts
+index 85fbb77a6..df27e9714 100644
+--- a/packages/engine/src/renderer/sheet-legs.ts
++++ b/packages/engine/src/renderer/sheet-legs.ts
+@@ -14,7 +14,9 @@ const SITS = [0.45, 0.8] as const;
+ const RISES = 0.25;
+ /** The most the seat lifts a point in a pass (m), and how far ahead of the hips it leaves it. */
+ const UP = 0.02;
+-const UNDER_THIGH = 0.05;
++const UNDER_THIGH = 0.16;
++/** How much faster than up his weight draws the tail forward: slack, it stood off behind him in a bag. */
++const DRAWN = 4;
+ /** How far over the seat (m) the thighs' cones let the cloth be. */
+ const PRESSED = 0.04;
+ 
+@@ -34,6 +36,7 @@ export class SheetLegs {
+   private readonly bend: Float64Array;
+   /** Which of the legs are the thighs; what is under them (`sit`): the middle of the hips, the ways down and ahead, the level; how much he sits, 0..1. */
+   private readonly thighs: readonly number[];
++  readonly shins: readonly number[];
+   private readonly seat = new Float64Array(10);
+   seated = 0;
+   /** How hard the legs hold what is pressed on them, a share of the press. */
+@@ -54,6 +57,7 @@ export class SheetLegs {
+     this.ends = new Float64Array(this.count * 6);
+     this.thick = new Float64Array(this.count * 2);
+     this.bend = new Float64Array(this.count);
++    this.shins = spec.legs.flatMap((l, n) => (l.bone.endsWith("LowerLeg") ? [n] : []));
+     this.thighs = spec.legs.flatMap((l, n) => (l.bone.endsWith("UpperLeg") ? [n] : []));
+   }
+ 
+@@ -111,7 +115,7 @@ export class SheetLegs {
+       }
+       if (deep <= 0) continue;
+       const on = Math.min(deep, UP) * this.seated;
+-      const forth = Math.min(on, Math.max(0, UNDER_THIGH - ahead));
++      const forth = Math.min(on * DRAWN, Math.max(0, UNDER_THIGH - ahead));
+       for (let k = 0; k < 3; k++) {
+         const by = seat[6 + k]! * forth - seat[3 + k]! * on;
+         points[i + k]! += by;
+@@ -142,8 +146,8 @@ export class SheetLegs {
+   }
+ 
+   /** Writes to `off` the way from leg `l` to a place, square to its bone, and gives how thick the leg is there. */
+-  private measure(l: number, x: number, y: number, z: number): number {
+-    const { ends, thick, off } = this;
++  private measure(l: number, x: number, y: number, z: number, whole = 1): number {
++    const { ends, thick, off, bend } = this;
+     const e = l * 6;
+     const ax = ends[e]!;
+     const ay = ends[e + 1]!;
+@@ -155,12 +159,12 @@ export class SheetLegs {
+     off[0] = x - ax - dx * t;
+     off[1] = y - ay - dy * t;
+     off[2] = z - az - dz * t;
+-    return thick[l * 2]! + (thick[l * 2 + 1]! - thick[l * 2]!) * t + this.spec.room;
++    return (thick[l * 2]! + (thick[l * 2 + 1]! - thick[l * 2]!) * t) * (1 + (whole - 1) * bend[l]!) + this.spec.room;
+   }
+ 
+-  /** Writes to `out` the way out of a leg for a place, and says whether it was inside. */
+-  pushOut(l: number, x: number, y: number, z: number, out: Float64Array): boolean {
+-    const reach = this.measure(l, x, y, z);
++  /** Writes to `out` the way out of a leg for a place, and says whether it was inside; `whole`: how many times thicker the leg is when it is bent square. */
++  pushOut(l: number, x: number, y: number, z: number, out: Float64Array, whole = 1): boolean {
++    const reach = this.measure(l, x, y, z, whole);
+     const ox = this.off[0]!;
+     const oy = this.off[1]!;
+     const oz = this.off[2]!;
+diff --git a/packages/engine/src/renderer/sheet-net.ts b/packages/engine/src/renderer/sheet-net.ts
+index 34365fdf3..9b053761c 100644
+--- a/packages/engine/src/renderer/sheet-net.ts
++++ b/packages/engine/src/renderer/sheet-net.ts
+@@ -10,6 +10,8 @@ import { FRAME, SheetSkin, length } from "./sheet-skin";
+ 
+ /** The longest step (s): a longer way takes several. */
+ const STEP = 1 / 60;
++/** Passes that put what is shown out of the shins. */
++const SHOWN = 3;
+ /** Steps a picture at most: after a longer stop the sheet goes on from there. */
+ const STEPS = 6;
+ /** Passes over the threads and the legs in a step. */
+@@ -31,6 +33,11 @@ const GRAVITY = 9.81;
+ /** How far one flap's edge is through the other's at most to be brought back, and how far beside it (m): past it they hang apart. */
+ const DEEPEST = 0.07;
+ const BESIDE = 0.06;
++/** How the two flaps of a coat keep together at the vent: the share of the gap between them that a pass takes up at most, and the gap at which they let go of each other (m). */
++const CLING = 0.12;
++const APART = 0.22;
++/** How much of what brings them together is not their own speed after it. */
++const CALMED = 0.7;
+ /** How much tighter the cloth folds over the edge of a seat, a share. */
+ const OVER_SEAT = 0.5;
+ /** The last chains of a flap, which he sits on. */
+@@ -123,6 +130,10 @@ export class SheetNet {
+   /** `SOFT` for the step that runs. */
+   private soft = SOFT;
+ 
++  /** The points as they are shown: out of the whole shins too. */
++  readonly shown: Float64Array;
++  /** The other flap of a coat. */
++  beside: SheetNet | null = null;
+   /** The sheet whose last chain hangs under this one's. */
+   under: SheetNet | null = null;
+ 
+@@ -137,6 +148,7 @@ export class SheetNet {
+     this.rest = Float64Array.from(spec.rest.flat(2));
+     this.points = Float64Array.from(this.rest);
+     this.before = Float64Array.from(this.rest);
++    this.shown = spec.loose?.calf ? Float64Array.from(this.rest) : this.points;
+     this.stayed = new Float64Array(this.rest.length * 2 + 1);
+     this.legs = new SheetLegs(spec, legBones, bones);
+     this.skin = new SheetSkin(spec);
+@@ -183,6 +195,30 @@ export class SheetNet {
+     stayed[points.length * 2] = this.took;
+   }
+ 
++  /**
++   * Puts what is shown out of the shins as thick as they are, which the points know thinner: the calf of a runner threw the corner of a flap up when they met it whole.
++   * It is lifted by the calf for as long as that is there, and gets no speed of it.
++   */
++  show(): void {
++    const { shown, points, legs, spec } = this;
++    if (shown === points) return;
++    shown.set(points);
++    this.skin.lay(points);
++    for (let pass = 0; pass < SHOWN; pass++) {
++      for (const l of legs.shins) {
++        const { spots, off } = this.skin;
++        for (let i = 0; i < spots.length; i++) {
++          const { points: own, shares, pull } = spots[i]!;
++          CAME.set([off[i * 3]!, off[i * 3 + 1]!, off[i * 3 + 2]!]);
++          for (let k = 0; k < own.length; k++) for (let n = 0; n < 3; n++) CAME[n]! += shown[own[k]! + n]! * shares[k]!;
++          if (!legs.pushOut(l, CAME[0]!, CAME[1]!, CAME[2]!, OUT, spec.loose!.calf)) continue;
++          for (let k = 0; k < own.length; k++) for (let n = 0; n < 3; n++) shown[own[k]! + n]! += OUT[n]! * shares[k]! * pull;
++        }
++      }
++      this.keepLength(shown);
++    }
++  }
++
+   back(): void {
+     const { points, before, stayed } = this;
+     for (let i = 0; i < points.length; i++) [points[i], before[i]] = [stayed[i]!, stayed[points.length + i]!];
+@@ -234,6 +270,7 @@ export class SheetNet {
+         this.pullAlong();
+         for (let l = 0; l < legs.count; l++) this.clear(l);
+         legs.carry(points, before, side, this.tail);
++        if (this.beside) this.cling(this.beside);
+         if (this.under) this.layOver(this.under);
+       }
+       this.keepLength();
+@@ -289,6 +326,23 @@ export class SheetNet {
+       }
+   }
+ 
++  /** The wool of the two flaps holds together where they lap at the vent, each on the place it has beside the other at rest, the less the further they are apart. */
++  private cling(other: SheetNet): void {
++    const { points, before, rest, skin } = this;
++    const last = (this.chains - 1) * this.rows;
++    for (let r = HELD; r < this.rows; r++) {
++      const i = (last + r) * 3;
++      const f = last + Math.min(r, this.rows - 2);
++      skin.carried(f, rest[i]! - other.rest[i]!, rest[i + 1]! - other.rest[i + 1]!, rest[i + 2]! - other.rest[i + 2]!, OUT);
++      for (let k = 0; k < 3; k++) OUT[k]! += other.points[i + k]! - points[i + k]!;
++      const by = CLING * Math.max(0, 1 - length(OUT[0]!, OUT[1]!, OUT[2]!) / APART) ** 2;
++      for (let k = 0; k < 3; k++) {
++        points[i + k]! += OUT[k]! * by;
++        before[i + k]! += OUT[k]! * by * CALMED;
++      }
++    }
++  }
++
+   /** Keeps the edge of this sheet over that of `low`, which it laps behind: its last two chains go off the other's as far as they must. */
+   private layOver(low: SheetNet): void {
+     const by = this.spec.loose!.over!.by;
+@@ -335,8 +389,8 @@ export class SheetNet {
+   }
+ 
+   /** From the belt down no thread longer than at rest, to the bit. */
+-  private keepLength(): void {
+-    const { points, along, rows } = this;
++  private keepLength(points = this.points): void {
++    const { along, rows } = this;
+     for (let c = 0; c < this.chains; c++)
+       for (let r = HELD; r < rows; r++) {
+         const b = (c * rows + r) * 3;
+diff --git a/packages/engine/src/renderer/sheet-skin.ts b/packages/engine/src/renderer/sheet-skin.ts
+index f9cc99b4d..0ff3fb977 100644
+--- a/packages/engine/src/renderer/sheet-skin.ts
++++ b/packages/engine/src/renderer/sheet-skin.ts
+@@ -10,6 +10,9 @@ import { HELD, type SheetSpec } from "./sheet-file";
+ const SURE = 0.1;
+ /** Numbers of a frame: three columns of the turn, then how much of its size at rest is left along each. */
+ export const FRAME = 12;
++/** How much longer than the cloth between its folds a coat's flap is at rest, a share: from it, by how much deeper they get where it is drawn together, and shallower where it is taut. */
++const FULL = 0.12;
++const DEEPER = [0.6, 1.7] as const;
+ /** The middle chain's own share of the cloth it hangs, and that of each beside it (`rounded_over` in `chains.py`). */
+ const MIDDLE = 0.75;
+ 
+@@ -51,23 +54,30 @@ export class SheetSkin {
+   private readonly parts: readonly Part[];
+   /** The two ways of each joint's piece at rest, turned about: nine numbers for each point. */
+   private readonly inverse: Float64Array;
++  /** The axes of each joint's piece at rest, column by column: nine numbers for each point. */
++  private readonly axes: Float64Array;
+   /** The two ways themselves: six numbers for each point. */
+   private readonly lain: Float64Array;
+   private readonly rest: Float64Array;
+   private readonly chains: number;
+   private readonly rows: number;
++  /** Whether the joints lie along the cloth, across, down and square to it, as a coat's round the hips do, not along the file's axes: then its folds go deeper and shallower. */
++  private readonly along: boolean;
+ 
+-  constructor(spec: Pick<SheetSpec, "rest" | "bulge">) {
++  constructor(spec: Pick<SheetSpec, "rest" | "bulge" | "loose">) {
++    this.along = spec.loose !== undefined;
+     this.chains = spec.rest.length;
+     this.rows = spec.rest[0]!.length;
+     this.rest = Float64Array.from(spec.rest.flat(2));
+     this.frames = new Float64Array((this.rest.length / 3) * FRAME);
+     this.inverse = new Float64Array(this.rest.length * 3);
++    this.axes = new Float64Array(this.rest.length * 3);
+     this.lain = new Float64Array(this.rest.length * 2);
+     this.eachJoint((c, r) => {
+       this.ways(this.rest, c, r);
+       this.lain.set(WAYS.subarray(0, 6), (c * this.rows + r) * 6);
+       invert(WAYS, this.inverse, (c * this.rows + r) * 9);
++      if (this.along) this.lean((c * this.rows + r) * 9);
+     });
+     const made = this.columns(spec).flatMap(({ shares, at }) => {
+       const out: ReturnType<SheetSkin["spot"]>[] = [];
+@@ -113,17 +123,38 @@ export class SheetSkin {
+       }
+       for (const j of joints) {
+         const point = (c * rows + j) * 3;
+-        const [x, y, z] = [place[0]! - rest[point]!, place[1]! - rest[point + 1]!, place[2]! - rest[point + 2]!];
++        const off = [place[0]! - rest[point]!, place[1]! - rest[point + 1]!, place[2]! - rest[point + 2]!];
++        const [x, y, z] = this.along ? [0, 3, 6].map((k) => off.reduce((sum, v, j) => sum + v * this.axes[point * 3 + k + j]!, 0)) as [number, number, number] : (off as [number, number, number]);
+         parts.push({ share: joints.length === 1 ? share : share / 2, frame: (c * rows + j) * FRAME, point, x, y, z });
+       }
+     });
+     return { spot: { points, shares: carried, pull: 1 / carried.reduce((sum, s) => sum + s * s, 0) }, parts };
+   }
+ 
++  /** Turns the numbers of `inverse` from `o` on to the joint's own axes (`coatchains.axes`), and keeps these. */
++  private lean(o: number): void {
++    const own = this.inverse.slice(o, o + 9);
++    const down = length(WAYS[3]!, WAYS[4]!, WAYS[5]!) || 1;
++    const [x, y, z] = [WAYS[3]! / down, WAYS[4]! / down, WAYS[5]! / down];
++    const [u, v, w] = [WAYS[6]!, WAYS[7]!, WAYS[8]!];
++    this.axes.set([y * w - z * v, z * u - x * w, x * v - y * u, x, y, z, u, v, w], o);
++    for (let q = 0; q < 9; q++) this.inverse[o + q] = [0, 1, 2].reduce((sum, j) => sum + this.axes[o + Math.floor(q / 3) * 3 + j]! * own[j * 3 + (q % 3)]!, 0);
++  }
++
+   private eachJoint(each: (c: number, r: number) => void): void {
+     for (let c = 0; c < this.chains; c++) for (let r = HELD - 1; r + 1 < this.rows; r++) each(c, r);
+   }
+ 
++  /** Writes to `out` where joint `n` turned a way (x, y, z) of the cloth at rest. */
++  carried(n: number, x: number, y: number, z: number, out: Float64Array): void {
++    const { axes, frames: f } = this;
++    const [a, o] = [n * 9, n * FRAME];
++    const u = axes[a]! * x + axes[a + 1]! * y + axes[a + 2]! * z;
++    const v = axes[a + 3]! * x + axes[a + 4]! * y + axes[a + 5]! * z;
++    const w = axes[a + 6]! * x + axes[a + 7]! * y + axes[a + 8]! * z;
++    for (let k = 0; k < 3; k++) out[k] = f[o + k]! * u + f[o + 3 + k]! * v + f[o + 6 + k]! * w;
++  }
++
+   /** Lays the frames and the spots as the chains' `points` lie. */
+   lay(points: Float64Array): void {
+     this.eachJoint((c, r) => this.frameAt(points, c, r));
+@@ -164,7 +195,7 @@ export class SheetSkin {
+   }
+ 
+   /**
+-   * The cloth's own x and y go where the two ways took them. Where it is drawn aslant the two are no longer square, and a frame is: each gives way by half,
++   * The cloth's own x and y (of a coat its ways across and down) go where the two ways took them. Where it is drawn aslant the two are no longer square, and a frame is: each gives way by half,
+    * so neither the edge of the cloth nor its folds stand off.
+    */
+   private frameAt(points: Float64Array, c: number, r: number): void {
+@@ -200,7 +231,7 @@ export class SheetSkin {
+     f[o + 8] = f[o]! * f[o + 4]! - f[o + 1]! * f[o + 3]!;
+     f[o + 9] = wide;
+     f[o + 10] = long;
+-    f[o + 11] = 1;
++    f[o + 11] = this.along ? Math.min(DEEPER[1], Math.max(DEEPER[0], Math.sqrt(Math.max(0, 1 + (1 - wide) / FULL)))) : 1;
+   }
+ }
+ 
+diff --git a/tools/blender/garments/chains.py b/tools/blender/garments/chains.py
+index ccdaa9792..0b45047ee 100644
+--- a/tools/blender/garments/chains.py
++++ b/tools/blender/garments/chains.py
+@@ -6,6 +6,7 @@ between (`SheetChains`). The file says in `extras.sheets` what the engine needs:
+ """
+ import numpy as np
+ from scipy.spatial import cKDTree
++from scipy.spatial.transform import Rotation
+ 
+ import apron
+ import drape
+@@ -209,13 +210,15 @@ def eight(elements, loose, bones, weights, joints=12):
+ 
+ 
+ def boned(blob, glb, skin, new, accessor):
+-    """The new bones = [(name, place)] as nodes beside the figure's skeleton and as joints of the `skin`, which all stand unturned in the file's own pose."""
++    """The new bones = [(name, place)], or [(name, place, axes)] for those that lie along the cloth, as nodes beside the figure's skeleton and as joints of the `skin`, which all stand so in the file's own pose."""
+     tree, own = glb.json, glb.json['skins'][skin]
+     first, binds = len(tree['nodes']), glb.array(own['inverseBindMatrices']).reshape(-1, 16)
+-    tree['nodes'] += [{'name': name, 'translation': rounded(q)} for name, q in new]
++    tree['nodes'] += [{'name': b[0], 'translation': rounded(b[1]), **({'rotation': rounded(Rotation.from_matrix(b[2]).as_quat())} if len(b) > 2 else {})} for b in new]
+     tree['scenes'][tree.get('scene', 0)]['nodes'] += range(first, first + len(new))
+     turned = np.tile(np.eye(4), (len(new), 1, 1))
+-    turned[:, 3, :3] = [-np.round(q, 6) for _, q in new]
++    for m, b in zip(turned, new):
++        m[:3, :3] = b[2] if len(b) > 2 else m[:3, :3]
++        m[3, :3] = -np.round(b[1], 6) @ m[:3, :3]
+     own['joints'] = [*own['joints'], *range(first, first + len(new))]
+     own['inverseBindMatrices'] = accessor(blob, glb, np.concatenate([binds, turned.reshape(-1, 16)]).astype('<f4'), 'MAT4')
+ 
 diff --git a/tools/blender/garments/coat.py b/tools/blender/garments/coat.py
-index 674ea5f64..916349f7a 100644
+index 674ea5f64..3c33e7847 100644
 --- a/tools/blender/garments/coat.py
 +++ b/tools/blender/garments/coat.py
 @@ -19,10 +19,15 @@ OFF = .005  # the least metres between the coat and what is worn under it
@@ -12,7 +386,7 @@ index 674ea5f64..916349f7a 100644
 +CREASES = (.17, .12, .10), (.34, .04, .16), (.60, -.03, .22), (.79, -.08, .34)  # a flap's folds: the place of each at the hem, how far its upper end leans to the hip, and where below the belt it begins
 +FOLD = .019, .10, .011  # metres the cloth stands out between two creases at the hem (none goes into the trousers), the share of the flap over which it does so beside its two edges, and metres from a crease to the columns beside it
 +DEEP = .8  # how dark a crease is at its bottom: the toon light has two tones, and a fold 2 cm deep turned from neither
-+FAN = (0, .12, .2, .3, .39, .42, .55, .68, 1), (16, 25, 48, 65, 72, 108, 130, 154, 178), .9  # places round a flap from its front edge, the degrees by which the cloth looks away from the front there, and the share
++FAN = (0, .12, .2, .3, .39, .42, .55, .68, 1), (21, 27, 48, 65, 72, 108, 130, 152, 159), .9  # places round a flap from its front edge, the degrees by which the cloth looks away from the front there, and the share
 +# of that turn in its normals: on the flat side of a coat they all came to look past the eye at once, and the rim of light, two fingers wide on a leg, filled it from the hip to the hem
 +INNER = (0, .2, .35, .5, 1), (150, 120, 70, 55, 25)  # the same of the lining, away from the front to the other side: one sees it through the open front or on a flap that is thrown up
  CUFF = {'szerokosc_mm': 28, 'grubosc_mm': 2, 'podwiniecie_mm': 25}, 14, (.10, .02)  # the sleeve's band, its sides, and metres from its end over which the sleeve grows round
@@ -109,7 +483,7 @@ index 674ea5f64..916349f7a 100644
 +        turn = side * form.cloth.way(np.column_stack([p[own, 0], np.maximum(p[own, 1], form.hem), p[own, 2]]))
 +        s = np.where(w[own, -1] == 0, np.interp(-turn, -way, form.nets[side][0][0]), w[own, -FLAP])
 +        a = np.radians(np.interp(s, *FAN[:2]))
-+        k = (FAN[2] * ss(form.pit, form.belt + .02, p[own, 1]))[:, None]
++        k = (FAN[2] * ss(form.pit, form.pit - .10, p[own, 1]))[:, None]
 +        out[own] = pieces.unit(n[own] * (1 - k) + np.column_stack([side * np.sin(a), 0 * a, -np.cos(a)]) * k)
 +    return out
  
@@ -211,11 +585,70 @@ index 674ea5f64..916349f7a 100644
      return e
  
  
+diff --git a/tools/blender/garments/coatchains.py b/tools/blender/garments/coatchains.py
+index 247fa74c1..d7c235c04 100644
+--- a/tools/blender/garments/coatchains.py
++++ b/tools/blender/garments/coatchains.py
+@@ -16,7 +16,7 @@ AROUND = (50, 92), (92, 92)  # per cent of the trousers' points round a standing
+ BENT = (90, 85), (85, 85)  # as `chains.BENT`: a flap lies on the thigh's side too, where the hip is widest
+ SHIN = .3  # of a shin's thickness once the knee is bent square: the calf of one who runs or kneels parts the flap at the vent, as Blender's cloth has it; whole, it threw the corner up and stood it off behind him
+ BEHIND = .10  # metres: how round the seat is
+-LOOSE = {'turn': 1, 'drag': 3, 'air': 2, 'down': [.6, .6, .75, .75], 'across': .8, 'soft': .02}  # `sheet-file.ts`: how the flaps stay behind a turn and how stiff they are
++LOOSE = {'turn': 1, 'drag': 3, 'air': 2, 'down': [.6, .6, .75, .75], 'across': .8, 'soft': .02, 'calf': 1 / SHIN}  # `sheet-file.ts`: how the flaps stay behind a turn and how stiff they are
+ THIN = (.008, -.010), (0, -.010)  # metres a thigh's cone is thinner than its cloth at either end, standing and raised: whole, it stood the flap off the hip in a step under the belt
+ SUNK = .012  # metres the seat presses into one who sits
+ LAP = .010  # metres between the two flaps where they lap at the vent
+@@ -98,6 +98,16 @@ def legs_of(who, side):
+     return out + chains.belly(who) + seat(who)
+ 
+ 
++def axes(at):
++    """[chain, joint, 3 x 3] the axes of the joints of the chains `at`, in columns: across the cloth, down it and square to it (`SheetSkin.lean`)."""
++    at = np.round(at[:, HELD - 1:], 6)
++    left, right = np.maximum(np.arange(CHAINS) - 1, 0), np.minimum(np.arange(CHAINS) + 1, CHAINS - 1)
++    wide = at[right] - at[left]
++    unit = lambda v: v / np.linalg.norm(v, axis=-1, keepdims=True)
++    down, out = unit(at[:, 1:] - at[:, :-1]), unit(np.cross((wide[:, 1:] + wide[:, :-1]) / 2, at[:, 1:] - at[:, :-1]))
++    return np.stack([np.cross(down, out), down, out], -1)
++
++
+ def hung(who, made, places, material):
+     """As `chains.hung`, for the coat `made` = {name: Element}: (the two sheets' entries, the new bones, the weights of the elements' points, how many joints)."""
+     from coat import still
+@@ -119,7 +129,7 @@ def hung(who, made, places, material):
+         legs = [{'bone': bone, **cone(bone, *stands), 'over': over, 'bent': cone(bone, *bent)} for bone, over, stands, bent in legs_of(who, letter)]
+         entries.append({'joints': joints[-1], 'rest': rounded(at), 'hold': hold, 'bulge': rounded(middle - (at[:-1] + at[1:]) / 2), 'legs': legs, 'copies': [c[:2] for c in copies[-1]],
+                         'room': rounded(ROOM[side > 0]), 'grip': rounded(material['tarcie'] * GRIP), 'fold': rounded(min(cloth.stiff, FOLDS)), 'loose': {**LOOSE, 'seat': rounded(seat_), **({'over': {'sheet': 0, 'by': LAP}} if side > 0 else {})}})
+-        nodes.append([(n, q) for chain, x in zip(joints[-1], at) for n, q in zip(chain, x[HELD - 1:])])
++        nodes.append([(n, q, m) for chain, x, turns in zip(joints[-1], at, axes(at)) for n, q, m in zip(chain, x[HELD - 1:], turns)])
+     first = sum(map(len, copies))
+     count, weights = CHAINS * JOINTS, {}
+     for e in made.values():
 diff --git a/tools/blender/garments/coatsim.py b/tools/blender/garments/coatsim.py
-index af2be7bf6..85b13f1bf 100644
+index af2be7bf6..b66f6f2dc 100644
 --- a/tools/blender/garments/coatsim.py
 +++ b/tools/blender/garments/coatsim.py
-@@ -41,14 +41,14 @@ def worn(path):
+@@ -1,9 +1,9 @@
+ """The coat's flaps as cloth: Blender's simulation on the trousers of the film's own poses, the measure of `coatchains.py` (ADR-0132 E3f).
+ 
+-    python3 -I tools/blender/garments/coatsim.py --card chars/<id>/karta.json --pozy POSES.json [--klip bieg,...] --out DIR
++    python3 -I tools/blender/garments/coatsim.py --card chars/<id>/karta.json --pozy POSES.json [--klip bieg,...] [--siedzisko 0.547] --out DIR
+ 
+ `POSES.json`: `tools/character-preview/src/poses` with SEKI_POZY_FILM=1. Writes `<clip>.npz`: `p` the flaps' points at every picture, `t` their triangles, `flap` each
+-point's place (`coat.FLAP`). The coat is held at the belt; nothing of this goes into a figure's file.
++point's place (`coat.FLAP`). `--siedzisko`: how high the film's box is he sits on (m). The coat is held at the belt; nothing of this goes into a figure's file.
+ """
+ import argparse
+ import json
+@@ -23,6 +23,7 @@ import tailor  # noqa: E402
+ import wzor  # noqa: E402
+ 
+ ROOM = .010  # metres Blender keeps the cloth off the trousers: with the card's room in movement (32 mm) it stands off the hips further than the coat is cut
++BOX = .42, .30, .40  # metres across, behind the figure's place and from front to back of the box he sits on (`film-shots.ts`)
+ FREE = .06  # share of the flap under the belt over which the hold ends
+ 
+ 
+@@ -41,23 +42,31 @@ def worn(path):
  def flaps(who, form):
      """(points, triangles, weights, how free, their places) of both flaps' nets, as they are cut."""
      p, t, place = [], [], []
@@ -231,6 +664,37 @@ index af2be7bf6..85b13f1bf 100644
 +        place.append(np.column_stack([s.ravel(), np.repeat(coat.ROWS, cols), np.full(rows * cols, side)]))
      place = np.concatenate(place)
      return np.concatenate(p), np.concatenate(t), coat.still(who, place), np.clip(place[:, 1] / FREE, 0, 1), place
+ 
+ 
++def boxed(high):
++    """The film's box under one who sits (`SEAT` in `film-shots.ts`): (points, triangles), in the figure's own axes."""
++    p = np.array([[x, y, BOX[1] + z] for x in (-BOX[0] / 2, BOX[0] / 2) for y in (0, high) for z in (-BOX[2] / 2, BOX[2] / 2)])
++    t = np.array([[0, 1, 3], [0, 3, 2], [4, 6, 7], [4, 7, 5], [0, 4, 5], [0, 5, 1], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]])
++    return p, t
++
++
+ def main():
+     args = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+     for name in ('--card', '--pozy', '--out'):
+         args.add_argument(name, required=True)
+     args.add_argument('--klip')
++    args.add_argument('--siedzisko', type=float)
+     a = args.parse_args()
+     who, form, material = worn(a.card)
+     p, t, w, free, place = flaps(who, form)
+@@ -68,8 +77,12 @@ def main():
+     for clip in a.klip.split(',') if a.klip else poses:
+         frames = poses[clip]
+         keys = lambda q, v: [q + (ruch.laid(q, v, who, frames[0]) - q) * min(1, k / ruch.INTO * 2) for k in range(ruch.INTO)] + [ruch.laid(q, v, who, f) for f in frames]
++        body, body_t = keys(who.legs, who.cut.trousers_w), who.legs_t
++        if a.siedzisko and clip == 'siad':
++            box, box_t = boxed(a.siedzisko)
++            body, body_t = [np.concatenate([q, box]) for q in body], np.concatenate([body_t, box_t + len(who.legs)])
+         out = wzor.blender({'sheet': keys(p, w), 'sheet_t': t, 'held': 1 - free, 'gap': ruch.GAP, 'still': 2, 'fps': ruch.FPS, 'keep': len(frames),
+-                            'body': keys(who.legs, who.cut.trousers_w), 'body_t': who.legs_t, **wzor.settings(material), 'room': ROOM})[2]
++                            'body': body, 'body_t': body_t, **wzor.settings(material), 'room': ROOM})[2]
+         np.savez(os.path.join(a.out, f'{clip}.npz'), p=out.astype(np.float32), t=t, flap=place)
+         print(f'{clip}: {len(out)} klatek', flush=True)
  
 diff --git a/tools/blender/garments/layers.py b/tools/blender/garments/layers.py
 index 9ddfd568c..08522a20d 100644

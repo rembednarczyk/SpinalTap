@@ -1,0 +1,139 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "474bf05ab1c60b29c391d9058e7bb5cbbc416c77",
+ "baseline": {
+  "files": 3,
+  "tests": 118,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "FOLDS.by 0,072",
+   "file": "packages/engine/src/renderer/body-now.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 30,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) kurosawa standing: both hands by the clothes, the upper arms down: AssertionError: expected 0.04107406815676595 to be less than 0.033"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts"
+   ],
+   "key": "927cba51522d4391"
+  },
+  {
+   "name": "OVER_JOINT 9 (różnica do 7 mm nad stawem)",
+   "file": "packages/engine/src/renderer/body-now.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 55,
+   "tests": [
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-close.test.ts"
+   ],
+   "key": "1a70f27c9de08d0e"
+  },
+  {
+   "name": "TOUCH.hand 0,05",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) seki walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.05347561004026204 to be less than 0.031"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts"
+   ],
+   "key": "ad1cb6768ad369c6"
+  },
+  {
+   "name": "LIFTED 0,9",
+   "file": "packages/engine/src/renderer/body-now.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [
+     "packages/engine/test/arm-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-poses.test.ts > crouched, walking (G-2097) ume: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive0, frame 15: expected 0.00701467052729437 to be less than 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts"
+   ],
+   "key": "69142b743b6e409e"
+  },
+  {
+   "name": "MOST_TURN 1,5",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 71,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts",
+     "packages/engine/test/arm-rest.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) hana at 1.4 m/s, hurt 1: no wrist goes over 0.06 m in a frame: AssertionError: expected 0.06409790355832869 to be less than 0.06",
+     "packages/engine/test/arm-rest.test.ts > hurt, standing, the whole of its clip ume, id 1: no hand in the body, no wrist jumps: AssertionError: expected 0.07129917562083961 to be less than 0.06"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 47,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-rest.test.ts"
+   ],
+   "key": "d35d690e9d87cab3"
+  }
+ ],
+ "stopped": null
+}
