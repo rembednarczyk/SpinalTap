@@ -63,7 +63,8 @@ describe("the boxes of a character's meshes (G-622)", () => {
       (m.parent as AbstractMesh | null)?.computeWorldMatrix(true);
       m.computeWorldMatrix(true);
     }
-    expect(b!.getBoundingInfo().boundingBox.centerWorld.x - a!.getBoundingInfo().boundingBox.centerWorld.x).toBeCloseTo(50, 3);
+    const [boxA, boxB] = [a!.getBoundingInfo().boundingBox, b!.getBoundingInfo().boundingBox];
+    expect(boxB.centerWorld.x - boxA.centerWorld.x).toBeCloseTo(50, 3);
   });
 
   it("does not measure a garment's file, of which only the cloth is read", async () => {

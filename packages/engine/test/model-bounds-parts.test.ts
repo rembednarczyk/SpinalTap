@@ -64,7 +64,7 @@ describe("boxSkinnedMeshes", () => {
   it("measures by itself a mesh of the same positions hung on other bones, or on another skeleton", () => {
     const scene = modelScene();
     const first = triangle(scene, skeletonOf(scene), 1);
-    const otherBones = over(first, [VertexBuffer.PositionKind]);
+    const otherBones = over(first, [VertexBuffer.PositionKind, VertexBuffer.MatricesWeightsKind]);
     const still = over(first, ALL);
     still.skeleton = new Skeleton("n", "n", scene);
     new Bone("still", still.skeleton, null, Matrix.Identity());
@@ -130,7 +130,7 @@ describe("cloneBoxed and loadUnboxed", () => {
     const spy = vi.spyOn(MeshClass.prototype, "refreshBoundingInfo");
     const figure = cloneBoxed(prop, (n) => `a-${n}`).rootNodes[0]!.getChildMeshes(false).find((m) => m.getTotalVertices() > 0) as Mesh;
     expect(spy).toHaveBeenCalled();
-    expect(heights(figure)).toEqual([0, 1]);
+    expect(heights(figure)).toEqual([0, 3]);
     vi.restoreAllMocks();
     const broken = { instantiateModelsToScene: () => { throw new Error("no"); } } as unknown as AssetContainer;
     expect(() => cloneBoxed(broken, (n) => n)).toThrow("no");
@@ -151,19 +151,22 @@ describe("cloneBoxed and loadUnboxed", () => {
 
   it("measures a mesh without bones as it loads", async () => {
     const [ours, babylons] = [await loadUnboxed(PROP, modelScene(), ".gltf"), await LoadAssetContainerAsync(PROP, modelScene(), { pluginExtension: ".gltf" })].map((c) => c.meshes.find((m) => m.getTotalVertices() > 0) as Mesh);
-    expect(heights(ours!)).toEqual([0, 1]);
-    expect(heights(babylons!)).toEqual([0, 1]);
+    // Its blend shape stands on in the file, which the geometry alone does not tell.
+    expect(heights(babylons!)).toEqual([0, 3]);
+    expect(heights(ours!)).toEqual([0, 3]);
   });
 });
 
-/** A triangle without bones whose file does not say how big it is, so that Babylon measures it. */
+const floats = (...of: number[]): string => String.fromCharCode(...new Uint8Array(new Float32Array(of).buffer));
+
+/** A triangle without bones whose blend shape, on in the file, lifts its top by 2 m; the file does not say how big it is, so Babylon measures it. */
 const PROP = `data:${JSON.stringify({
   asset: { version: "2.0" },
   scene: 0,
   scenes: [{ nodes: [0] }],
   nodes: [{ mesh: 0 }],
-  meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }],
-  accessors: [{ bufferView: 0, componentType: 5126, count: 3, type: "VEC3" }],
-  bufferViews: [{ buffer: 0, byteLength: 36 }],
-  buffers: [{ byteLength: 36, uri: `data:application/octet-stream;base64,${btoa(String.fromCharCode(...new Uint8Array(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]).buffer)))}` }],
+  meshes: [{ primitives: [{ attributes: { POSITION: 0 }, targets: [{ POSITION: 1 }] }], weights: [1] }],
+  accessors: [0, 1].map((bufferView) => ({ bufferView, componentType: 5126, count: 3, type: "VEC3" })),
+  bufferViews: [0, 36].map((byteOffset) => ({ buffer: 0, byteOffset, byteLength: 36 })),
+  buffers: [{ byteLength: 72, uri: `data:application/octet-stream;base64,${btoa(floats(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0))}` }],
 })}`;
