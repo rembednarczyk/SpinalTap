@@ -6326,6 +6326,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: tools, engine
 
+### G-2124 Z fotela auta da się chwycić strażnika i podnieść ciało
+- Ważność: S3 · Zasięg: strażnik albo ciało w zasięgu chwytu od auta Seki, za kierownicą
+- Opis: 27.12, paczka G-1973: klawisz wsiadania wysyła też takedown i carry-body, a takedownCandidate i freeHands nie pytały, czy Seki stoi na nogach. Sonda weryfikatora: strażnik 1,3 m obok auta staje się celem, a chwyt się zaczyna. Test przyjęcia: w fotelu brak celu i brak chwytu, na nogach są.
+- Status: w naprawie
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
