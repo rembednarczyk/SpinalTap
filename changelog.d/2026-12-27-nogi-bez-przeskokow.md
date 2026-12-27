@@ -1,1 +1,0 @@
-Zatrzymana z biegu postać dochodzi do stania krokami, także po puszczeniu gałki pada, a przejście w sprint, trafienie za osłoną, wejście rannego za osłonę oraz cios pałką i pięścią nie przeskakują nogami ani głową. Z pałką w ręku stoi się na ziemi, a nie kilka centymetrów nad nią (G-2070, G-2071, G-2072, G-2074, G-2075).

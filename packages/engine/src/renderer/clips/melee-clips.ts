@@ -5,8 +5,7 @@ import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { fightFrame, fightWeight, layFight, mostAt, strikeTime } from "./fist-clips";
-import { crouchStance, crouchUnder, footUnder, standOn } from "./ground";
-import { RIG_LEG, swing } from "./leg-pose";
+import { swing } from "./leg-pose";
 import { rotationOf } from "./pose-lay";
 
 /*
@@ -77,22 +76,9 @@ export const weaponTailOf = (clip: BodyClip, hit: number): number => {
   return t;
 };
 const TAILS = new Map<BodyClip, number>([...IMPACT].map(([c, hit]) => [c, weaponTailOf(c, hit)]));
-/** Where the ankles stand as strike `strike` of a weapon's combo lands, in the figure's frame (m; left, right), on legs `hip` out from the middle and as long as `thigh` and `shin`. */
-export const weaponFeetAt = (blade: boolean, strike: number, hip: number, thigh: number, shin: number): readonly [Vector3, Vector3] => {
-  const clip = weaponStrikeOf(blade, strike);
-  const { legs, hips, chest } = fightFrame(clip, IMPACT.get(clip) ?? weaponImpactOf(clip), false, 0);
-  const bone = (at: number, long: number): Vector3 => dir(legs, at + 3).subtractInPlace(dir(legs, at)).normalize().scaleInPlace(long);
-  const foot = (at: number, out: number): Vector3 => bone(at, thigh).addInPlace(bone(at + 3, shin)).addInPlace(hips.scale(RIG_LEG)).addInPlace(new Vector3(out, 0, 0).applyRotationQuaternion(chest));
-  return [foot(0, -hip), foot(12, hip)];
-};
 /** Seconds the swing eases in over the stance, and out at its end (the clips follow through far round). */
 const EASE_IN = 0.08;
 const EASE_OUT = 0.2;
-/** A longer recovery's gives way slower, from this long after the blow, over at most this (s): over 0.2 s a baton's took the wrists back 20 to 26 cm in a frame (G-2071). */
-const FOLLOW = 0.06;
-const EASE_OUT_MOST = 0.3;
-/** Seconds a swing of `recovery` gives way to the stance over. */
-export const weaponEaseOut = (recovery: number): number => Math.max(EASE_OUT, Math.min(EASE_OUT_MOST, recovery - FOLLOW));
 
 /**
  * Where in its clip a weapon's swing is `elapsed` seconds in: the windup as the fists'
@@ -138,7 +124,7 @@ interface GripMix {
   stance: Quaternion;
 }
 
-const layMelee = (rig: CharacterRig, mix: GripMix, clip: BodyClip, t: number, w: number, still: number, loop: boolean, left = 1, blow = false): number => {
+const layMelee = (rig: CharacterRig, mix: GripMix, clip: BodyClip, t: number, w: number, still: number, upright: number, loop: boolean, left = 1, blow = false): number => {
   if (w < 1e-3) return 0;
   const f = sampleBody(clip, t, loop);
   const turn = gripTurn(f);
@@ -147,7 +133,7 @@ const layMelee = (rig: CharacterRig, mix: GripMix, clip: BodyClip, t: number, w:
     mix.turn = mix.turn ? Quaternion.Slerp(mix.turn, turn, w * w) : turn;
     mix.weight = Math.max(mix.weight, w * w);
   }
-  const x = layFight(rig, clip, t, w, still, 1, loop, left, 0, { frame: f, over: mix.over, blow: blow ? mix.stance.clone() : undefined });
+  const x = layFight(rig, clip, t, w, still, upright, loop, left, 0, { over: mix.over, blow: blow ? mix.stance.clone() : undefined });
   mix.stance = Quaternion.Slerp(mix.stance, f.chest, w);
   return x;
 };
@@ -161,23 +147,19 @@ export const poseMelee = (rig: CharacterRig, still: number, down: number): numbe
   const w = fightWeight(rig, false);
   rig.meleeGrip = null;
   if (w < 1e-3) return 0;
-  const under = footUnder(rig);
-  const crouch = crouchUnder(rig, down);
+  const upright = 1 - Math.min(1, Math.max(0, down));
   const mix: GripMix = { turn: null, weight: 0, over: { body: rotationOf(rig.body).clone(), head: rotationOf(rig.head).clone() }, stance: Quaternion.Identity() };
-  let x = layMelee(rig, mix, BODY_CLIPS.meleeIdle, rig.time, w, still, true);
-  x += layMelee(rig, mix, BODY_CLIPS.meleeGuard, rig.time, w * smooth(Math.min(1, Math.max(0, rig.guard))), still, true);
+  let x = layMelee(rig, mix, BODY_CLIPS.meleeIdle, rig.time, w, still, upright, true);
+  x += layMelee(rig, mix, BODY_CLIPS.meleeGuard, rig.time, w * smooth(Math.min(1, Math.max(0, rig.guard))), still, upright, true);
   const sw = rig.swing;
   if (sw) {
     const end = swingEnd(sw.windup, sw.recovery);
-    const ease = Math.min(1, sw.elapsed / EASE_IN, (end - sw.elapsed) / weaponEaseOut(sw.recovery));
+    const ease = Math.min(1, sw.elapsed / EASE_IN, (end - sw.elapsed) / EASE_OUT);
     const clip = weaponStrikeOf(rig.blade, sw.strike);
     const t = weaponStrikeTime(clip, sw.elapsed, sw.windup, sw.recovery);
     // The sword pack's left arm holds a shield: the blade's cuts leave it to the stance.
-    x += layMelee(rig, mix, clip, t, w * smooth(Math.max(0, ease)), still, false, rig.blade ? 0 : 1, true);
+    x += layMelee(rig, mix, clip, t, w * smooth(Math.max(0, ease)), still, upright, false, rig.blade ? 0 : 1, true);
   }
-  // The clips' hips are told from their mean: standing, the boots hung 3 to 9 cm over the ground (G-2072); down into a crouch as the fists.
-  standOn(rig, under, w * still);
-  crouchStance(rig, crouch, w * still);
   if (mix.turn) rig.meleeGrip = { turn: mix.turn, weight: mix.weight };
   return x;
 };
