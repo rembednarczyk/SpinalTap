@@ -34,8 +34,8 @@ const UPPERS = new Map<LegClip, BodyClip>([
 const LEANT = 0.4;
 /** How fast the torso and the arms go over into the clips, out of them and from the walk to the run (per second): the speed is there within a frame. */
 const EASE = 4;
-/** ... and the chest leans from the walk into the run so fast: with the sprint's lean of the body on top, the head went on by 5 cm in a frame. */
-const LEANS = 2;
+/** ... and the chest, slower: with the lean of the body itself and a stand's on top, the head went on by 1 cm more in a frame. */
+const LEANS = 1.5;
 /** Past the run clip's pace the procedural body leans on into the sprint; so much of its lean the clip's own takes back. */
 const SPRINT_LEAN = 0.5;
 /**
@@ -76,7 +76,8 @@ export const sampleUpper = (mix: readonly (readonly [LegClip, number])[], phase:
 interface State {
   w: number;
   run: number;
-  /** How far the chest is the run's. */
+  /** How far the chest is the clip's, and how far the run's. */
+  chest: number;
   lean: number;
 }
 const states = new WeakMap<CharacterRig, State>();
@@ -99,18 +100,22 @@ export const poseUpper = (rig: CharacterRig, speed: number, moving: number, dt: 
   const { upper, chest } = rig;
   if (!upper || !chest) return;
   let s = states.get(rig);
-  if (!s) states.set(rig, (s = { w: 0, run: 0, lean: 0 }));
+  if (!s) states.set(rig, (s = { w: 0, run: 0, chest: 0, lean: 0 }));
   const gait = gaitOf(rig);
   s.run = follow(s.run, Math.max(0, Math.min(1, runOf(speed))), dt * EASE);
   s.lean = follow(s.lean, s.run, dt * LEANS);
   const upperAt = (run: number): ReturnType<typeof sampleUpper> => sampleUpper(legWeights(gait?.heading ?? 0, run, 0, rig.masculine ?? false), gait?.phase ?? 0);
   const f = upperAt(s.run);
-  const torso = s.lean === s.run ? f : upperAt(s.lean);
-  const to = clipShare(rig, speed) * Math.min(1, moving) * armsFree(rig) * (1 - limpOf(rig.hurt ?? 0)) * f.share;
+  const leant = smooth(s.lean);
+  const torso = leant === s.run ? f : upperAt(leant);
+  const free = armsFree(rig);
+  const to = clipShare(rig, speed) * Math.min(1, moving) * free * (1 - limpOf(rig.hurt ?? 0)) * f.share;
   s.w = follow(s.w, to, dt * EASE);
+  // Arms that are taken, by a gun or a blow, take the chest with them.
+  s.chest = follow(s.chest, to, dt * (free > 0 ? LEANS : EASE));
   const w = smooth(s.w);
-  const lean = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, upper.look.stoop, s.lean) - SPRINT_LEAN * Math.max(0, rig.body.rotation.x - rig.stoop));
-  Quaternion.SlerpToRef(Quaternion.Identity(), lean.multiply(torso.chest), w, chest.rotationQuaternion!);
+  const lean = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, upper.look.stoop, leant) - SPRINT_LEAN * Math.max(0, rig.body.rotation.x - rig.stoop));
+  Quaternion.SlerpToRef(Quaternion.Identity(), lean.multiply(torso.chest), smooth(s.chest), chest.rotationQuaternion!);
   if (w <= 0 || f.share <= 0 || rig.dying !== null) return;
   const out = upper.out.walk + (upper.out.run - upper.out.walk) * s.run;
   for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, side === 1 && upper.cane ? w * LEANT : w);
