@@ -30,6 +30,8 @@ const BLOWS = {
   "blade 3": { who: "seki", held: "baton", blade: true, strike: 2, windup: 0.26, recovery: 0.55 },
   "a brawler's baton": { who: "man", held: "baton", strike: 0, windup: 0.5, recovery: 0.3 },
   "her jab": { who: "seki", held: "fists", strike: 0, windup: 0.12, recovery: 0.22 },
+  "her hook": { who: "seki", held: "fists", strike: 2, windup: 0.3, recovery: 0.45 },
+  "her kick": { who: "seki", held: "fists", strike: 0, windup: 0.3, recovery: 0.65, move: "kick" },
   "her heavy blow": { who: "seki", held: "fists", strike: 2, windup: 0.45, recovery: 0.7, move: "heavy" },
   "a brawler's fist": { who: "man", held: "fists", strike: 0, windup: 0.45, recovery: 0.22 },
   "a gunner's fist": { who: "man", held: "pistol", strike: 0, windup: 0.45, recovery: 0.22 },
@@ -37,11 +39,13 @@ const BLOWS = {
 type Name = keyof typeof BLOWS;
 const NAMES = Object.keys(BLOWS) as Name[];
 const WEAPONS = NAMES.filter((n) => BLOWS[n].held === "baton");
+const UNARMED = NAMES.filter((n) => BLOWS[n].held !== "baton");
+const HERS = NAMES.filter((n) => BLOWS[n].who === "seki");
 const PHASES = [0, 10, 20, 30];
 /** A run's stride, both feet and both times it flies, frame by frame. */
 const STRIDE = 42;
 /** The furthest a leg goes in a frame of a blow begun at a stop (m), where it is not `JUMP`: her jab is thrown in 0.12 s, the second of a baton's blows steps into it, and a brawler has a foot on the ground at once (`npc-blows.test.ts`). */
-const LEGS: Partial<Record<Name, number>> = { "her jab": 0.245, "baton 2": 0.182, "a brawler's baton": 0.193, "a brawler's fist": 0.193, "a gunner's fist": 0.193 };
+const LEGS: Partial<Record<Name, number>> = { "her jab": 0.245, "her hook": 0.23, "her kick": 0.23, "baton 2": 0.182, "a brawler's baton": 0.193, "a brawler's fist": 0.193, "a gunner's fist": 0.193 };
 /** The second cut's own turn of the head (m a frame). */
 const HEADS: Partial<Record<Name, number>> = { "blade 2": 0.162 };
 
@@ -165,6 +169,46 @@ describe("a short blow that lands on the other foot ahead (G-2071)", () => {
   });
 });
 
+describe("a blow that lands on the foot that is ahead already (G-2071)", () => {
+  it.each(["baton 1", "blade 1"] as const)("%s: no step through: the foot behind goes with the blow from the start", (name) => {
+    const f = ready(name, 0);
+    begin(f.rig, BLOWS[name]);
+    const behind = went(f, 5, () => f.frame()).reduce((sum, w) => sum + w.ankles[1], 0);
+    expect(behind).toBeGreaterThan(0.1);
+  });
+});
+
+describe("a blow thrown crouched (G-2071)", () => {
+  /** The figure crouched, on its way at `came` m/s for some 50 frames; `blow` begun. */
+  const crouched = (name: Name, came: number, more: number): Figure => {
+    const f = figure(BLOWS[name].who, 0, BLOWS[name].held, 0.3, 1);
+    f.rig.blade = "blade" in BLOWS[name];
+    for (let k = 0; k < 48 + more; k++) f.frame(came);
+    begin(f.rig, BLOWS[name]);
+    return f;
+  };
+
+  it.each(["baton 2", "blade 2"] as const)("%s: down on the knee there is no step through to the other foot", (name) => {
+    for (const more of [0, 20]) {
+      const f = crouched(name, 0, more);
+      for (const [k, w] of went(f, 14, () => f.frame()).entries()) expect(w.legs, `phase ${more}, frame ${k}`).toBeLessThan(0.135);
+    }
+  });
+
+  /** Where it is not 15.5 cm a frame: a short windup has 60 cm to go from the walk to the knee, and the kick's foot comes up from there. */
+  const LOW: Partial<Record<Name, number>> = { "baton 2": 0.26, "her jab": 0.235, "her hook": 0.245, "her kick": 0.48 };
+  it.each(HERS)("%s: stopped for it out of a crouched walk her legs and her head go over, on the ground all along", (name) => {
+    for (let phase = 0; phase < STRIDE; phase += 3) {
+      const f = crouched(name, 1.75, phase);
+      went(f, landing(name) + 6, () => f.frame(0), (k, w) => {
+        smoothly(f, `crouched, phase ${phase}`, LOW[name] ?? 0.155, name === "blade 1" ? 0.18 : JUMP)(k, w);
+        expect(Math.min(...shoes(f.rig)), `the foot, phase ${phase}, frame ${k}`).toBeLessThan(0.012);
+      });
+      f.rig.root.dispose();
+    }
+  });
+});
+
 describe("the arms of a blow stepped into (G-2071)", () => {
   it.each([["baton 2", 0.2, 0.28], ["blade 2", 0.4, 0.48]] as const)("%s: they wind up ahead of the legs, but not in a frame", (name, least, most) => {
     for (const more of [0, 20]) {
@@ -187,6 +231,28 @@ describe("stopped or off in the middle of a weapon's swing (G-2071)", () => {
           for (let k = 0; k < at; k++) f.frame(came);
           went(f, 25, () => f.frame(goes), smoothly(f, `${came} to ${goes} m/s after ${at} frames, phase ${phase}`, came > 0 ? JUMP : 0.215));
         }
+  });
+
+  it.each(UNARMED)("%s: bare hands have no weapon to swing on: no arm jumps either", (name) => {
+    for (const at of [2, 5, 9, 14, 22])
+      for (const phase of PHASES) {
+        const f = ready(name, 5, phase);
+        begin(f.rig, BLOWS[name]);
+        for (let k = 0; k < at; k++) f.frame(5);
+        went(f, 25, () => f.frame(0), (k, w) => {
+          smoothly(f, `stopped after ${at} frames, phase ${phase}`)(k, w);
+          expect(w.arms, `an arm, stopped after ${at} frames, phase ${phase}, frame ${k}`).toBeLessThan(0.165);
+        });
+      }
+  });
+
+  it.each(["baton 1", "blade 1"] as const)("%s: at its end on the run only the arms come back slower: the legs run on", (name) => {
+    for (const phase of [0, 15]) {
+      const f = ready(name, 5, phase);
+      begin(f.rig, BLOWS[name]);
+      for (let k = 0; k * DT < BLOWS[name].windup + 0.06; k++) f.frame(5);
+      for (const [k, w] of went(f, 12, () => f.frame(5)).entries()) expect(w.ankles[0] + w.ankles[1], `phase ${phase}, frame ${k}`).toBeGreaterThan(0.05);
+    }
   });
 
   it.each(WEAPONS)("%s: it lands with the weapon as far round as thrown standing or on the run", (name) => {

@@ -27,3 +27,17 @@ it.each([["sprint", true, 4], ["sprint", true, 8], ["run", false, 3], ["run", fa
     g.end();
   }
 });
+
+it("a jab thrown as her crouched walk stops goes over from the walk (G-2071): her ankle jumped half a metre in its first frame", () => {
+  for (const more of [0, 9, 18, 27]) {
+    const g = game();
+    g.step(70 + more, { moveZ: 1, crouch: true });
+    expect(Math.hypot(g.p.velocity!.x, g.p.velocity!.z)).toBeGreaterThan(1.5);
+    went({ rig: g.rig(), frame: () => undefined, foot: () => 0 }, 24, (k) => g.step(1, { crouch: true, fire: k === 0 }), (k, w) => {
+      if (k === 0) expect(g.rig().swing).not.toBeNull();
+      expect(w.legs, `after ${70 + more} frames, frame ${k}`).toBeLessThan(0.235);
+      expect(w.head, `after ${70 + more} frames, frame ${k}`).toBeLessThan(JUMP);
+    });
+    g.end();
+  }
+});

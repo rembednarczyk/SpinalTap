@@ -278,7 +278,6 @@ export const readyIn = ({ windup }: Swing, quick: boolean): number => (quick ? S
 
 /** Where the weapon's blow has the feet, if it lands on the other one ahead than the figure has there now; else null. */
 const throughTo = (rig: CharacterRig, sw: Swing): readonly [Vector3, Vector3] | null => {
-  if (sw.move) return null;
   const { thigh, shin } = legLengths(rig);
   const to = weaponFeetAt(rig.blade, sw.strike, Math.abs(rig.legL.position.x), thigh, shin);
   return (ankleOf(rig, 0).z - ankleOf(rig, 1).z) * (to[0].z - to[1].z) < 0 ? to : null;
@@ -307,10 +306,10 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
   const stopped = stopsNow(rig, speed, feet, low);
   const gait = Math.abs(speed - s.speed) > GAIT;
   // Stopped or off in the middle of a weapon's swing the legs go over, and till it has landed its arms strike on (G-2071).
-  const swings = edge && sw !== null && !!rig.melee && !rig.fists && !sw.move;
+  const swings = edge && sw !== null && !!rig.melee && !rig.fists;
   const strikes = swings && gait && sw.elapsed < sw.windup + FOLLOW;
-  // Crouched and stopped for the blow he is down on his feet at once: half way out of the walk they stood off the ground.
-  const squat = begun && low && speed < STANDS && s.speed >= STANDS;
+  // A crouched opponent stopped for the blow is down on his feet at once: half way out of the walk his ankles stood 2 to 4 cm too high.
+  const squat = begun && low && !sw.own && speed < STANDS && s.speed >= STANDS;
   if (s.seen && fade !== null && !squat && (turn === null || turn === "now" || !s.cut || halts(s, speed))) {
     // Standing, her fists' windup is all the blow's; a longer one leaves no time to go over in either: it does only from a jump, as of a figure whose guard comes up with the blow.
     const short = begun && sw.windup <= SHORT + 1e-6 && !(rig.fists && speed < STANDS);
