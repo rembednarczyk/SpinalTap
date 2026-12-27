@@ -173,6 +173,26 @@
     "packages/sim/test/jumps-between-steps.test.ts"
    ],
    "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "powrót za osłonę dalej za kucem",
+   "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "tekst": "out && s.low && crouch > 0]",
+   "zamiana": "s.led || (out && s.low && crouch > 0)]",
+   "testy": [
+    "packages/engine/test/cover-clips.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "leżak w kinie: zwrot sprzed siadania zostaje",
+   "plik": "packages/sim/src/world/cinema-seat.ts",
+   "tekst": "player.yaw = player.prevYaw = CINEMA_SEAT.yaw;",
+   "zamiana": "player.yaw = CINEMA_SEAT.yaw;",
+   "testy": [
+    "packages/sim/test/ck-cinema.test.ts"
+   ],
+   "oczekiwanie": "pada"
   }
  ]
 }

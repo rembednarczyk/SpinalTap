@@ -220,4 +220,17 @@ describe("cover from the clips (ADR-0129)", () => {
     expect(held - down).toBeLessThan(0.03);
     expect(up - down).toBeGreaterThan(0.3);
   });
+
+  it("back down before he is up, the clip of the way in takes him in 0.12 s, not his crouch's 0.3 (G-2120)", () => {
+    const views = viewsOf();
+    const hides = (amount: number, crouch: number): Transform => ({ ...STAND, crouch, cover: { amount, lateral: 0, low: true } });
+    for (const a of ramp(ENTER)) frame(views, hides(a, 1));
+    for (let i = 0; i < 20; i++) frame(views, hides(1, 1));
+    // Half way up, then down again: 0.13 s on the crouch is not at three quarters yet.
+    for (let i = 1; i <= 5; i++) frame(views, hides(1 - i / 12, 1 - i / 10));
+    const weight = (): number => coverFrames(views.rigOf(1)!).reduce((sum, f) => sum + f.w, 0);
+    expect(weight()).toBeCloseTo(0.5, 2);
+    for (let i = 1; i <= 4; i++) frame(views, hides(7 / 12 + i / 12, 0.5 + i / 18));
+    expect(weight()).toBeCloseTo(1, 3);
+  });
 });
