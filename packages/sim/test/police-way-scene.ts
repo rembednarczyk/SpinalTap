@@ -3,7 +3,7 @@ import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { onRoad } from "../src/content/lublin/roads";
 import type { PoliceCall, PoliceStage, PoliceUnit } from "../src/world/components/police";
-import { poseOn } from "../src/world/police-driver";
+import { poseOn, progressOn } from "../src/world/police-driver";
 import { type LanePath, lanePath } from "../src/world/police-lanes";
 import { patrolBeats, patrolId } from "../src/world/police-patrol";
 import { PARKED_INPUT } from "../src/world/police-unit";
@@ -25,9 +25,9 @@ export const [HALF_W, HALF_L] = [1.12, 2.3];
 /** The half sizes of the sedan a scene puts there (m). */
 export const SEDAN = { w: 0.9, l: 2.2 };
 
-/** Grafa's lane from `s0` m along it, 170 m: 8.5 m of carriageway from 190 m on, 6.9 m at 146–166 m. */
+/** Grafa's lane from `s0` m along it, 170 m, a point each 2 m as the lanes have them in a bend: 8.5 m of carriageway from 190 m on, 6.9 m at 146–166 m. */
 export const way = (s0: number): LanePath => {
-  const points = Array.from({ length: 18 }, (_, k) => lanePose(GRAFA, s0 + 10 * k)).map((p) => [p.x, p.z] as const);
+  const points = Array.from({ length: 86 }, (_, k) => lanePose(GRAFA, s0 + 2 * k)).map((p) => [p.x, p.z] as const);
   return lanePath(points, points.map(() => GRAFA.speed));
 };
 
@@ -70,6 +70,14 @@ export const sedanOn = (sim: Simulation, s0: number, spot: Spot): Entity => {
   return sim.world.add({ ...e, car: carAt(sim, "sedan", e.position.x, e.position.z, e.yaw, e.position.y) } as Entity);
 };
 
+/** A corner of its car this far over the edge is still on the carriageway (m): with nothing on its way it cuts Grafa's edge by 0.2 m. */
+const KERB = 0.3;
+/** Does a unit's car, its middle at `p` heading `yaw`, stand on the carriageway with all four corners? */
+const onCarriageway = (p: { x: number; z: number }, yaw: number): boolean => {
+  const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
+  return [KERB - HALF_W, HALF_W - KERB].every((w) => [-HALF_L, HALF_L].every((l) => onRoad(p.x + c * w + s * l, p.z - s * w + c * l)));
+};
+
 export interface Way {
   /** When its tail is past `past` m along the way (s, -1 never), when it first stood (s, -1 never) and the longest it stood (s). */
   passed: number;
@@ -78,9 +86,11 @@ export interface Way {
   /** Its middle along the way where it first stood, and at the end (m). */
   stopAt: number;
   along: number;
-  /** Its furthest aside (m, negative to its left), whether its outer side ever left the carriageway, the hits it took part in. */
+  /** Its middle right of the way at the end (m). */
+  lat: number;
+  /** Its furthest aside (m, negative to its left), how long it was off the carriageway (s, `KERB`), the hits it took part in. */
   aside: number;
-  offRoad: boolean;
+  off: number;
   hits: number;
   /** When it stopped driving there, or the drive's length (s). */
   t: number;
@@ -88,7 +98,7 @@ export interface Way {
 
 /**
  * A on its way along Grafa from `s0` to a call 20 m past its end, `put` on it what `put` puts there, `seconds` at most; she
- * stands 110 m on and 7 m right of the lane and watches. `row`: B of its own call parked that far along it (m).
+ * stands 110 m on and 7 m right of the lane and watches it. `row`: B of its own call parked that far along it (m).
  */
 export const driveWay = (s0: number, put: (sim: Simulation) => void, past: number, seconds = 30, row?: number): Way => {
   const sim = morningOnGrafa();
@@ -101,23 +111,29 @@ export const driveWay = (s0: number, put: (sim: Simulation) => void, past: numbe
   if (row !== undefined) sim.session.police.units.push(unitOf(B!, a.call, "engage", row, path));
   put(sim);
   sim.step();
-  teleportPlayer(sim, spot, pose.yaw + Math.PI);
-  const out: Way = { passed: -1, stop: -1, stood: 0, stopAt: 0, along: 0, aside: 0, offRoad: false, hits: 0, t: 0 };
+  let facing = pose.yaw + Math.PI;
+  const out: Way = { passed: -1, stop: -1, stood: 0, stopAt: 0, along: 0, lat: 0, aside: 0, off: 0, hits: 0, t: 0 };
   sim.bus.on("VehicleHit", (h) => void (out.hits += h.vehicleId === a.id || h.other === a.id ? 1 : 0));
   let stand = 0;
   for (let i = 0; i < seconds * 60 && a.stage === "respond"; i++) {
+    teleportPlayer(sim, spot, facing);
     sim.step();
     const c = sim.world.with("car").entities.find((e) => e.id === a.id);
     if (!c) throw new Error("A keeps its body in her sight");
+    facing = Math.atan2(c.position.x - spot.x, c.position.z - spot.z);
     stand = Math.hypot(c.car.vel.x, c.car.vel.z) < 0.05 ? stand + 1 / 60 : 0;
     if (stand > 0.5 && out.stop < 0) [out.stop, out.stopAt] = [i / 60 - 0.5, a.along];
     out.stood = Math.max(out.stood, stand);
     if (Math.abs(a.aside) > Math.abs(out.aside)) out.aside = a.aside;
-    const side = Math.sign(a.aside) * HALF_W;
-    if (a.aside !== 0 && !onRoad(c.position.x + Math.cos(c.yaw) * side, c.position.z - Math.sin(c.yaw) * side)) out.offRoad = true;
+    if (!onCarriageway(c.position, c.yaw)) out.off += 1 / 60;
+    const on = poseOn(path, a.along);
+    out.lat = (c.position.x - on.x) * on.tz - (c.position.z - on.z) * on.tx;
     if (out.passed < 0 && a.along > past + HALF_L) out.passed = i / 60;
     out.t = (i + 1) / 60;
   }
-  out.along = a.along;
+  // Arrived it rolls to a stop yet.
+  for (let i = 0; i < 60 && a.stage !== "respond"; i++) sim.step();
+  const c = sim.world.with("car").entities.find((e) => e.id === a.id);
+  out.along = c ? progressOn(path, c.position.x, c.position.z, a.along) : a.along;
   return out;
 };
