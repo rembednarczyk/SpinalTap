@@ -2,6 +2,7 @@ import { type AbstractMesh, Bone, Matrix, type Mesh, type Skeleton, Vector3, Ver
 import { DENT_FLAG, DENT_SCALE, MOST_ROOM } from "../npr/cloth-dent";
 import { toonSourceOf } from "./model-library";
 import { armBoneOf, isHeadBone } from "./model-rig";
+import type { DentArm } from "./upper-rig";
 
 /*
  * Where a file's clothes may give way under an arm (`npr/cloth-dent.ts`), read once from its own body under them: how far
@@ -148,13 +149,6 @@ export const foreThick = (meshes: readonly AbstractMesh[]): number => {
   off.sort((a, b) => a - b);
   return Math.max(0.03, Math.min(MOST_THICK, off[Math.floor(off.length * 0.8)] ?? 0));
 };
-
-/** An arm as the cloth meets it, in the skeleton's space: from the elbow to the wrist and on to the knuckles, so thick (m). */
-export interface DentArm {
-  readonly points: Float32Array;
-  readonly fore: number;
-  readonly hand: number;
-}
 
 const row = new Matrix();
 const wornPart = (mesh: AbstractMesh): boolean => ["torso", "legs"].includes(toonSourceOf(mesh)?.source.part ?? "");

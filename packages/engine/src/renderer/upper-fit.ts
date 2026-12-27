@@ -11,8 +11,8 @@ import { sampleUpper, upperShown } from "./clips/upper-clips";
 import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
 import { type HumanoidRetarget, armBoneOf, isHeadBone } from "./model-rig";
 import { toonSourceOf } from "./model-library";
-import type { SpineBend } from "./spine-bend";
-import { type DentArm, DentRows, foreThick, readClothRoom } from "./cloth-room";
+import { DentRows, foreThick, readClothRoom } from "./cloth-room";
+import type { DentArm, UpperFit } from "./upper-rig";
 
 /*
  * What a figure's body asks of the arms of a gait's clip (G-2110, a trial). The clip has them fitted to its own
@@ -20,15 +20,6 @@ import { type DentArm, DentRows, foreThick, readClothRoom } from "./cloth-room";
  * for the run, worked out once when the model is put on, from its body without the clothes. Each frame a hand is only
  * kept from going into the body, which that one turn should leave next to nothing of; the clothes give way to it.
  */
-
-export interface UpperFit {
-  /** How much further out from the body than in the clip the arms are held (radians). */
-  readonly out: { readonly walk: number; readonly run: number };
-  readonly bare: BodyRoom;
-  readonly spine: SpineBend;
-  /** The clothes that give way to the arms; absent: they do not. */
-  readonly cloth?: { readonly rows: DentRows; readonly fore: number };
-}
 
 /** The hand's least room to the body itself over the whole gait (m): bare thighs are not brushed. */
 const GAP = 0.008;
@@ -48,12 +39,12 @@ const IDENTITY = Quaternion.Identity();
 interface Now {
   readonly rig: CharacterRig;
   readonly room: BodyRoom;
-  readonly spine: SpineBend;
+  readonly spine: UpperFit["spine"];
   /** The file's metres in one of the rig's, and the hips under the shoulders in the file's. */
   readonly size: number;
   readonly hipY: number;
 }
-const nowOf = (rig: CharacterRig, room: BodyRoom, spine: SpineBend): Now => {
+const nowOf = (rig: CharacterRig, room: BodyRoom, spine: UpperFit["spine"]): Now => {
   const size = room.arm.upper / rig.reach!.upper;
   const hipY = (rig.reach!.shoulderL.y - (rig.hips ?? rig.legL.position.y)) * size;
   readBody(rig, room, size, hipY, true);
@@ -108,7 +99,7 @@ const lackOf = (now: Now, side: 0 | 1, chest: Quaternion, own: Quaternion, bent:
 };
 
 /** The one turn out for a gait: the least that keeps both arms off the body at every phase of it. */
-const fitOf = (rig: CharacterRig, room: BodyRoom, spine: SpineBend, gait: "walk" | "run"): number => {
+const fitOf = (rig: CharacterRig, room: BodyRoom, spine: UpperFit["spine"], gait: "walk" | "run"): number => {
   const legs = rig.masculine ? (gait === "walk" ? LEG_CLIPS.walkM : LEG_CLIPS.runM) : LEG_CLIPS[gait];
   const joints = [rig.legL, rig.kneeL, rig.legR, rig.kneeR];
   const was = joints.map((n) => rotationOf(n).clone());

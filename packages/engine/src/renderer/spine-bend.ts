@@ -1,4 +1,4 @@
-import { Matrix, Quaternion, type TransformNode, Vector3 } from "../babylon";
+import { Matrix, Quaternion, type TransformNode, type Vector3 } from "../babylon";
 
 /*
  * The torso of a dressed model bent over its hips (G-2110): the rig's body is one piece with the hips, so a gait's

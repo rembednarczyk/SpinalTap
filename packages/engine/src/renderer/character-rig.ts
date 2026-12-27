@@ -1,4 +1,4 @@
-import type { UpperFit } from "./upper-fit";
+import type { UpperFit } from "./upper-rig";
 import type { ActivityId, MeleeMove } from "@seki/core";
 import type { Mesh, Quaternion, TransformNode } from "../babylon";
 import type { ArmsOut } from "./arm-room";
