@@ -6326,6 +6326,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie (#2115)
 - Pakiet właściciela: qa
 
+### G-2126 Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
+- Ważność: S3 · Zasięg: renderer, telefon po powrocie z tła
+- Opis: Zgłoszone przez kontrolę tańszej kreski (#2117): w grze po utracie i przywróceniu kontekstu zniknął gruby obrys Seki (OutlineRenderer), a cień kontaktowy i kreska wróciły. Niesprawdzone, czy na main było tak samo wcześniej; #2117 nie dotyka obrysu. Najpierw odtworzyć na main.
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: rendering
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

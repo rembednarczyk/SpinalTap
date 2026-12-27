@@ -70,7 +70,7 @@ Kafle 32 m: 541, 726 i 335 wywołań, a tylko 0,2–0,5 mln trójkątów mniej n
 **Po piątym i szóstym pomiarze (26.12, Rynek i Krakowskie, ADR-0079), kolejność:**
 1. **C1. Trzecia klatka w locie** na prawdziwej karcie (-8,0 ms na Krakowskim, -2,0 na Rynku), a odświeżenia bez rysunku robią tylko kroki symulacji (dziś 5,2 ms procesora na klatkę). Obraz bez zmian. **Zrobione (27.12, #2113)**, czeka na pomiar telefonu.
 2. Pomiar: równe 30 kl./s razem z C1. Gdy trzyma się w obu miejscach, wchodzi E3d.
-3. K1 dla ulic (drugie rysowanie miasta ok. 3,4 ms na Krakowskim) i tańsze przebiegi kreski (Rynek), z tym samym obrazem. Kreska w toku od 27.12.
+3. K1 dla ulic (drugie rysowanie miasta ok. 3,4 ms na Krakowskim) i tańsze przebiegi kreski (Rynek), z tym samym obrazem. Kreska: rozmycie zrobione (#2117). W `?look=full` kreska próbna kosztuje w SwiftShader ok. 9 razy tyle co dzisiejsza, tam szukać dalej. K1: najpierw rozdzielić procesor i kartę w oknie `still`; dwie drogi z tym samym obrazem (osobny strumień wierzchołków albo mniej wywołań w buforze) opisuje #2117.
 4. Kafle mebli (B2) odpadają: -1,1 ms na Rynku, zero na Krakowskim.
 
 ## Etap 0. Pomiar (trzy PR)
