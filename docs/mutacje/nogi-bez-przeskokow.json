@@ -1838,6 +1838,33 @@
    "testy": [
     "packages/engine/test/blow-changes.test.ts"
    ]
+  },
+  {
+   "nazwa": "ruszenie zaraz po puszczeniu gałki stawia postawę od razu",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": " && speed <= s.speed + 1e-3 &&",
+   "zamiana": " &&",
+   "testy": [
+    "packages/engine/test/gait-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wzrost prędkości, który kończy zatrzymanie, ×0,5",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": " && speed <= s.speed + 1e-3 &&",
+   "zamiana": " && speed <= s.speed + 0.5e-3 &&",
+   "testy": [
+    "packages/engine/test/gait-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wzrost prędkości, który kończy zatrzymanie, ×3",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": " && speed <= s.speed + 1e-3 &&",
+   "zamiana": " && speed <= s.speed + 3e-3 &&",
+   "testy": [
+    "packages/engine/test/gait-changes.test.ts"
+   ]
   }
  ]
 }
