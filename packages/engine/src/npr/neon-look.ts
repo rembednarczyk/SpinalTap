@@ -47,7 +47,7 @@ export const NEON_LOOK = {
    * it does so in any light of a neon, told by how clear its colour is (`clear`: a street lamp's is pale), and on a house that is neither violet nor wine by `cold`: a front's pink light goes into the sign's over it. The light of a pale
    * cold sign is `lilac`, as the vision's white boards are; an amber one and a street lamp turn a cold or a violet house by `warm` less.
    */
-  glow: { from: 0.12, to: 0.8, gain: [-0.1, 0.7], hue: [0.55, 0.66], warm: 0.75, wide: [0.08, 0.22], clear: [0.7, 0.95], lilac: "#e29cff", cold: [0.35, 0.7] },
+  glow: { from: 0.12, to: 0.8, gain: [-0.14, 0.7], hue: [0.55, 0.66], warm: 0.75, wide: [0.08, 0.22], clear: [0.7, 0.95], lilac: "#e29cff", cold: [0.35, 0.7] },
   /** A wall is no lamp: over this brightness it goes on up to `room` more at the most; a wine one has this much of both, and a house of each colour is so bright all over (`plum`: any cold one of that colour, `ochre`: a wine one of as clear a plaster, no roof of `tiles`, whose red over green is of these), the last two but for the light by a sign. */
   knee: { from: 0.13, room: 0.25, wine: 0.55, bright: { violet: 1.28, plum: 1.4, wine: 0.88, ochre: 1.15, clear: [0.44, 0.5], tiles: [1.4, 1.6] } },
   /** The light of the lit sky in the shade, over a wall's own paint, in linear light: the vision has 0.25 of it; a cold paint (green over red, from and from which on wholly) has more. */

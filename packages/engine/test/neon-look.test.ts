@@ -228,14 +228,14 @@ describe("a wall by a sign", () => {
   const at = (l: number): number => l / 0.75;
   const gain = (plaster: Rgb, l: number, o: Parameters<typeof house>[2] = {}): number => seenOf(house(plaster, 0.05, { neon: PINK, strength: at(l), ...o })) / seenOf(house(plaster, 0.05));
 
-  it("is up to 70% brighter if tan and 10% darker if not, from a light of 0.12 to one of 0.8", () => {
-    expect([0.119, 0.46, 0.801, 3].map((l) => gain(WARM, l))).toEqual([1, 0.95, 0.9, 0.9].map((v) => near(v)));
+  it("is up to 70% brighter if tan and 14% darker if not, from a light of 0.12 to one of 0.8", () => {
+    expect([0.119, 0.46, 0.801, 3].map((l) => gain(WARM, l))).toEqual([1, 0.93, 0.86, 0.86].map((v) => near(v)));
     expect(gain(WARM, 0.25)).toBeLessThan(0.995);
-    expect(gain(WARM, 0.72)).toBeGreaterThan(0.9005);
+    expect(gain(WARM, 0.72)).toBeGreaterThan(0.8605);
     expect(gain(WINE, 1)).toBeCloseTo(1.7, 4);
-    expect(gain(WARM, 3, { known: 0.5 })).toBeCloseTo(0.95, 4);
+    expect(gain(WARM, 3, { known: 0.5 })).toBeCloseTo(0.93, 4);
     // There its colour's own brightness is no more: the light's own is.
-    expect(gain(MAUVE, 1)).toBeCloseTo(0.9 / 1.28, 3);
+    expect(gain(MAUVE, 1)).toBeCloseTo(0.86 / 1.28, 3);
     expect(gain(OCHRE, 1)).toBeCloseTo((1.7 * 0.88) / 1.15, 3);
   });
 
@@ -341,7 +341,7 @@ describe("the light in a pixel of a wall", () => {
     // The accepted picture's: all of the way back would blaze, none of it leaves the front dead.
     const lamp = [0.2, 0.2, 0.2, 0.2];
     const v = pixel({ baseColor: [0.9, 0.88, 0.86] }, lamp).slice(0, 3);
-    expect(v).toEqual([0.2112, 0.2026, 0.3032].map((c) => near(c)));
+    expect(v).toEqual([0.2087, 0.2002, 0.2996].map((c) => near(c)));
   });
 
   it("is under the panes: a window with a lamp on or off is as it is without the neons", () => {

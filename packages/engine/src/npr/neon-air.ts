@@ -32,10 +32,10 @@ export const NEON_AIR_LOOK = {
   high: 13,
   even: 0.25,
   /**
-   * The street: its light over the walls' before the steps and after them, how much clearer its hues are than the mix, how light it lies between the lights (its brightness times `dark`, less and less of it by `knee`: the point lights' pools go flat; `under` of it goes in full light, whose colour the wet stone shows) and how much of that goes over to the night's `violet`, how much of the point lights' pools and of their glints it takes the place of, and
+   * The street: its light over the walls' before the steps and after them, how much clearer its hues are than the mix and how much of them is plain white, how light it lies between the lights (its brightness times `dark`, less and less of it by `knee`: the point lights' pools go flat; `under` of it goes in full light, whose colour the wet stone shows) and how much of that goes over to the night's `violet`, how much of the point lights' pools and of their glints it takes the place of, and
    * the vision's granite, whose colour the wet street throws `film` of the light back in, by how light the paint there is of the mean.
    */
-  street: { gain: 1, strong: 0.48, clear: 1.15, dark: 2.1, knee: 10.5, under: 0.42, violet: "#2b1f58", night: 1, pools: 0.85, glints: 0.85, stone: "#6c6a72", film: 0.75, mean: 0.12, vary: [0.5, 1.5] },
+  street: { gain: 1, strong: 0.48, clear: 0.95, pale: 0.04, dark: 1.8, knee: 11, under: 0.6, violet: "#2b1f58", night: 1, pools: 0.85, glints: 0.85, stone: "#6c6a72", film: 0.75, mean: 0.12, vary: [0.5, 1.5] },
   /** The vents' steam: the vision's share of the light round it, what holds it back, its own violet, and how much of what is behind it a puff hides. */
   steam: { light: 0.62, held: 0.35, own: "#6a5c90", least: 0.22, over: 0.4 },
 } as const;
@@ -61,6 +61,7 @@ vec3 neonStreet(vec3 color, vec3 paint, vec4 l, float known) {
   float px = min(${f(NEON_LOOK.soft)} * fwidth(light), 0.5 * light);
   float steps = ${NEON_LOOK.steps.map(([from, more]) => `${f(more)} * neonStep(light, ${f(from)}, px)`).join(" + ")};
   vec3 hue = pow(l.rgb / max(max(l.r, max(l.g, l.b)), 0.0001), vec3(${f(A.street.clear)}));
+  hue = mix(hue, vec3(0.8), ${f(A.street.pale)});
   vec3 own = pow(paint, vec3(${f(FILM.gamma)})) * hue;
   float seen = dot(color, ${vec3s(SEEN)}) * ${f(A.street.dark)};
   vec3 dark = mix(color, mix(color * ${f(A.street.dark)}, ${hueOf(A.street.violet)} * seen, ${f(A.street.night)}) / (1.0 + ${f(A.street.knee)} * seen), known);
