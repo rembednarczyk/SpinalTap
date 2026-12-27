@@ -1,0 +1,13 @@
+diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
+index 30abfe23c..5a19d34e9 100644
+--- a/packages/engine/src/renderer/clips/cut-blow.ts
++++ b/packages/engine/src/renderer/clips/cut-blow.ts
+@@ -258,7 +258,7 @@ const switched = (rig: CharacterRig, s: CutState, speed: number, low: boolean):
+   if (rig.stagger > 0 !== s.stagger > 0 || rig.stagger > s.stagger || (rig.stagger > 0 && rig.staggerTotal !== s.total) || Math.abs(speed - s.speed) > GAIT) return "now";
+   const sw = rig.swing;
+   // One on the way up from behind a cover adds to it, and out of a blow the figure comes back no faster than out of anything else (G-2071).
+-  const goes = Math.abs(speed - s.speed) > 1e-3 || (rig.stagger > 0 && (low || !!rig.cover)) || (sw !== null && sw.elapsed > sw.windup + FOLLOW);
++  const goes = Math.abs(speed - s.speed) > 1e-3 || (sw !== null && sw.elapsed > sw.windup + FOLLOW);
+   // The way in's clip takes a badly wounded man's legs out of his stoop at once (G-2075).
+   return goes ? "on" : rig.cover ? "legs" : null;
+ };

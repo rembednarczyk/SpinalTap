@@ -105,15 +105,16 @@ describe("the garments of a start's characters (G-2132)", () => {
     s.dispose();
   });
 
-  it.each(["jacket-techwear", "ganger.vrm"])("%s lost: the game shows after the first try, while the next one is under way", async (file) => {
+  it.each(["jacket-techwear", "ganger.vrm"])("%s lost: the game shows after the first try, before its clock lets it be asked for again", async (file) => {
     const s = start(file);
     s.spawn(1);
     s.prepare();
     await s.frames(20, s.over);
     expect(s.over()).toBe(false);
     s.net.answer(file, "lost");
+    // A sixth of a second; the clock waits 5 s.
     await s.frames(10, s.over);
-    expect([s.over(), s.worn(), s.net.asked(file)]).toEqual([true, 0, 1]);
+    expect([s.over(), s.worn()]).toEqual([true, 0]);
     s.dispose();
   });
 

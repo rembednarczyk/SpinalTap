@@ -1,3 +1,41 @@
+diff --git a/docs/mutacje/start-gry.json b/docs/mutacje/start-gry.json
+index e37a87b14..1a69ac7e1 100644
+--- a/docs/mutacje/start-gry.json
++++ b/docs/mutacje/start-gry.json
+@@ -1,6 +1,6 @@
+ {
+   "opis": "Start gry (G-2132): modele kafli prosto w buforach siatki, szczegół za ekranem ładowania po plikach rekwizytów i większymi kawałkami. Progi: 65535 wierzchołków na indeksy 16-bitowe i 100 ms klatki za ekranem, oba z obu stron.",
+-  "testy": ["packages/engine/test/sliced-bake.test.ts", "packages/engine/test/detail-tiles.test.ts", "packages/engine/test/frame-slice.test.ts", "packages/engine/test/street-props.test.ts", "packages/engine/test/start-city.test.ts", "packages/engine/test/start-pace-wiring.test.ts"],
++  "testy": ["packages/engine/test/sliced-bake.test.ts", "packages/engine/test/detail-tiles.test.ts", "packages/engine/test/frame-slice.test.ts", "packages/engine/test/street-props.test.ts", "packages/engine/test/start-city.test.ts", "packages/engine/test/start-pace-wiring.test.ts", "packages/engine/test/start-prep.test.ts", "packages/engine/test/start-clothes.test.ts", "packages/engine/test/file-retry.test.ts", "packages/engine/test/city-kit-retry.test.ts"],
+   "mutacje": [
+     { "nazwa": "próg 32 bitów w dół", "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts", "tekst": "vertices > 65535", "zamiana": "vertices > 65534" },
+     { "nazwa": "próg 32 bitów w górę", "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts", "tekst": "vertices > 65535", "zamiana": "vertices > 65536" },
+@@ -34,6 +34,24 @@
+     { "nazwa": "łańcuch słupka bez własnego obrotu", "plik": "packages/engine/src/renderer/mapcity/detail-tiles.ts", "tekst": "at: { ...p, yaw: c.yaw }", "zamiana": "at: p" },
+     { "nazwa": "własne kawałki bloku poza zakresem", "plik": "packages/engine/src/renderer/mapcity/detail-tiles.ts", "tekst": "[[0, this.own], ...this.tiles.map", "zamiana": "[[0, 0], ...this.tiles.map" },
+     { "nazwa": "renderer nie podaje tempa miastu", "plik": "packages/engine/src/renderer/babylon-renderer.ts", "tekst": "    if (city) city.pace = this.loading.pace;\n", "zamiana": "" },
+-    { "nazwa": "renderer nie podaje plików rekwizytów", "plik": "packages/engine/src/renderer/babylon-renderer.ts", "tekst": "props: () => this.cityKit.enter(), ", "zamiana": "" }
++    { "nazwa": "renderer nie podaje plików rekwizytów", "plik": "packages/engine/src/renderer/babylon-renderer.ts", "tekst": "props: () => this.cityKit.enter(), ", "zamiana": "" },
++    { "nazwa": "ubrania bez czekania", "plik": "packages/engine/src/renderer/start-prep.ts", "tekst": "if (live() && clothesComing?.()) await", "zamiana": "if (false) await" },
++    { "nazwa": "ubrania bez końca czekania", "plik": "packages/engine/src/renderer/start-prep.ts", "tekst": "() => !clothesComing(), MAX_FILE_FRAMES", "zamiana": "() => !clothesComing(), Infinity" },
++    { "nazwa": "ubrania z limitem etapu", "plik": "packages/engine/src/renderer/start-prep.ts", "tekst": "() => !clothesComing(), MAX_FILE_FRAMES", "zamiana": "() => !clothesComing()" },
++    { "nazwa": "limit klatek plików ×0,5", "plik": "packages/engine/src/renderer/start-prep.ts", "tekst": "MAX_FILE_FRAMES = 1800", "zamiana": "MAX_FILE_FRAMES = 900" },
++    { "nazwa": "limit klatek plików ×3", "plik": "packages/engine/src/renderer/start-prep.ts", "tekst": "MAX_FILE_FRAMES = 1800", "zamiana": "MAX_FILE_FRAMES = 5400" },
++    { "nazwa": "start nie zna ubrań", "plik": "packages/engine/src/renderer/renderer-loading.ts", "tekst": "        this.clothes = modelLoading.clothes();\n", "zamiana": "" },
++    { "nazwa": "przygotowanie nie pyta o ubrania", "plik": "packages/engine/src/renderer/renderer-loading.ts", "tekst": "clothesComing: () => this.clothes(), ", "zamiana": "" },
++    { "nazwa": "ubrania tych, którzy przyszli później", "plik": "packages/engine/src/renderer/character-views.ts", "tekst": "        const rigs = [...this.views.values()].map((v) => v.rig);\n        return () => rigs.some(", "zamiana": "        return () => [...this.views.values()].map((v) => v.rig).some(" },
++    { "nazwa": "kurtka zgubiona, start czeka na ponowienie", "plik": "packages/engine/src/renderer/garment-wear.ts", "tekst": "some((id) => !this.assets.lost(id))", "zamiana": "some(() => true)" },
++    { "nazwa": "kurtka w drodze bez czekania", "plik": "packages/engine/src/renderer/garment-wear.ts", "tekst": "return w !== undefined && [...w.coming]", "zamiana": "return w === undefined && [...new Set<SkinnedGarmentId>()]" },
++    { "nazwa": "model zgubiony, start czeka na ponowienie", "plik": "packages/engine/src/renderer/character-models.ts", "tekst": " && ![model.url, ...model.lenders].some((url) => library.retries.lost(url))", "zamiana": "" },
++    { "nazwa": "model pod kurtkę bez czekania", "plik": "packages/engine/src/renderer/character-models.ts", "tekst": "    if (!model) return loadouts.dress.firstComing(rig);\n", "zamiana": "    if (model) return false;\n    if (!model) return loadouts.dress.firstComing(rig);\n" },
++    { "nazwa": "czeka na modele bez ubrań", "plik": "packages/engine/src/renderer/character-models.ts", "tekst": "return loadouts.wantsSkinned(rig) && !", "zamiana": "return !" },
++    { "nazwa": "plik zgubiony tylko do zegara", "plik": "packages/engine/src/file-retry.ts", "tekst": "return this.failures.has(url);", "zamiana": "return this.waits(url);" },
++    { "nazwa": "miasto czeka na ponowienie pliku", "plik": "packages/engine/src/renderer/city-kit-loader.ts", "tekst": "          void this.again(url).then((came) => came && this.propsUrls.forEach((u) => void this.again(u)));\n", "zamiana": "          return this.again(url).then(() => false);\n" },
++    { "nazwa": "szczegół nie czeka na spóźniony plik", "plik": "packages/engine/src/renderer/babylon-renderer.ts", "tekst": "props: () => this.cityKit.enter(), ", "zamiana": "props: () => this.cityKit.ready, " },
++    { "nazwa": "kafel zgrubnie przed pełnym", "plik": "packages/engine/src/renderer/mapcity/detail-tiles.ts", "tekst": "push(...group.full, ...group.coarse)", "zamiana": "push(...group.coarse, ...group.full)" },
++    { "nazwa": "jedno dalekie drzewo dla wszystkich gatunków", "plik": "packages/engine/src/renderer/mapcity/prop-models.ts", "tekst": "  let m = farTrees.get(species);\n  if (!m) farTrees.set(species, (m = farTree(species)));", "zamiana": "  let m = farTrees.get(0);\n  if (!m) farTrees.set(0, (m = farTree(species)));" }
+   ]
+ }
 diff --git a/packages/engine/src/file-retry.ts b/packages/engine/src/file-retry.ts
 index 21e6ab990..8726280af 100644
 --- a/packages/engine/src/file-retry.ts
@@ -313,6 +351,28 @@ index eac9ec985..9307d8b73 100644
    it("turns each chain of a bollard its own way, the post's place kept (G-2132)", () => {
      const post = { ...item("bollard", 30, 20, chainVariant(2, 1.5, 0.5)), yaw: 0.3 };
      const [at] = toWorld([post], { x: 0, y: 0, z: 0 });
+diff --git a/packages/engine/test/file-retry.test.ts b/packages/engine/test/file-retry.test.ts
+index 4da873505..6a27780de 100644
+--- a/packages/engine/test/file-retry.test.ts
++++ b/packages/engine/test/file-retry.test.ts
+@@ -43,6 +43,17 @@ describe("the clock of the files that failed (G-1940)", () => {
+     expect(retries.failed(A)).toBe(FILE_RETRY_S);
+   });
+ 
++  it("a file is lost from its failure till it comes, its next try under way too (G-2132)", () => {
++    const retries = new FileRetries();
++    expect(retries.lost(A)).toBe(false);
++    retries.failed(A);
++    expect([retries.lost(A), retries.lost(B)]).toEqual([true, false]);
++    retries.update(FILE_RETRY_S);
++    expect([retries.waits(A), retries.lost(A)]).toEqual([false, true]);
++    retries.loaded(A);
++    expect(retries.lost(A)).toBe(false);
++  });
++
+   it("forgets a failure nobody asked about for a minute after its wait, not sooner", () => {
+     for (const [quiet, wait] of [[FILE_RETRY_MAX_S - 1, 2 * FILE_RETRY_S], [FILE_RETRY_MAX_S, FILE_RETRY_S]] as const) {
+       const retries = new FileRetries();
 diff --git a/packages/engine/test/late-manifest.test.ts b/packages/engine/test/late-manifest.test.ts
 index 605a27794..0dea64f0e 100644
 --- a/packages/engine/test/late-manifest.test.ts
@@ -339,6 +399,75 @@ index d918f4ab7..c110b607c 100644
      cityKit: () => props,
      props: () => props,
      cityWaiting: () => city.waitingInReach,
+diff --git a/packages/engine/test/start-pace-wiring.test.ts b/packages/engine/test/start-pace-wiring.test.ts
+index 1dd2a0985..798655075 100644
+--- a/packages/engine/test/start-pace-wiring.test.ts
++++ b/packages/engine/test/start-pace-wiring.test.ts
+@@ -1,9 +1,15 @@
++// @ts-expect-error The engine is typed for the browser; the test reads the file off disk.
++import { readFileSync } from "node:fs";
+ import type { EntityId } from "@seki/core";
+ import { afterEach, describe, expect, it, vi } from "vitest";
++import type { CityKitLoader } from "../src/renderer/city-kit-loader";
+ import type { Cell } from "../src/renderer/mapcity/map-cells";
+ import type { MapCity } from "../src/renderer/mapcity/map-city";
++import type { RendererLoading } from "../src/renderer/renderer-loading";
+ import { nullRenderer } from "./fixtures/null-renderer";
+ 
++const kitBytes = (): Uint8Array<ArrayBuffer> => (readFileSync as (url: URL) => Uint8Array<ArrayBuffer>)(new URL("../../app/public/city/city-kit.glb", import.meta.url));
++
+ /** The player's place; the test's city is one building by it. */
+ const START = { x: 20, z: 20 };
+ 
+@@ -17,6 +23,48 @@ describe("the renderer's pace of the city's detail at a start (G-2132)", () => {
+     vi.restoreAllMocks();
+   });
+ 
++  it("holds the detail for the first try of a lost kit alone, and at the next start for the kit that came late to go in (G-2130)", async () => {
++    const asks: ((r: Response | Error) => void)[] = [];
++    vi.stubGlobal("fetch", () => new Promise<Response>((ok, no) => asks.push((r) => (r instanceof Error ? no(r) : ok(r)))));
++    vi.spyOn(console, "warn").mockImplementation(() => {});
++    const renderer = nullRenderer({ cityKit: "city-kit.glb" }, { quality: "low" });
++    const { stage, loading, cityKit } = renderer as unknown as { stage: { scene: { whenReadyAsync: () => Promise<void>; isReady: () => boolean; dispose: () => void } }; loading: RendererLoading; cityKit: CityKitLoader };
++    stage.scene.whenReadyAsync = async () => {};
++    stage.scene.isReady = () => true;
++    const start = () => {
++      const run = { over: false };
++      void renderer.prepare({ x: START.x, y: 0, z: START.z }, () => {}).then(() => (run.over = true));
++      return run;
++    };
++    const frame = async (dt = 1 / 60) => {
++      for (let i = 0; i < 3; i++) await new Promise((r) => setTimeout(r, 0));
++      renderer.frame(dt);
++    };
++    const first = start();
++    for (let i = 0; i < 5; i++) await frame();
++    expect(loading.pace).toBe("hold");
++    asks.shift()!(new TypeError("Failed to fetch"));
++    // The next frame, not the five seconds of the file's clock.
++    await frame();
++    expect([loading.pace, asks.length]).toEqual(["start", 0]);
++    for (let i = 0; i < 20 && !first.over; i++) await frame();
++    expect(first.over).toBe(true);
++    // The second ask, in play, comes: the kit goes in behind the next loading screen, before the detail is built.
++    await frame(5);
++    await frame();
++    expect(asks).toHaveLength(1);
++    asks.shift()!(new Response(kitBytes()));
++    await frame();
++    expect(cityKit.kit).toBeNull();
++    const wentIn: string[] = [];
++    vi.spyOn(cityKit as unknown as { takeKit: () => void }, "takeKit").mockImplementation(() => void wentIn.push(loading.pace));
++    const second = start();
++    expect(loading.pace).toBe("hold");
++    for (let i = 0; i < 20 && !second.over; i++) await frame();
++    expect([second.over, wentIn]).toEqual([true, ["hold"]]);
++    stage.scene.dispose();
++  });
++
+   it("holds the detail till the city kit's files answer, then builds it at the start's pace, and at the game's once it is over", async () => {
+     // The kit's file: under way till `answer`, then missing (the loader keeps the plain blocks and settles).
+     let answer = () => {};
 diff --git a/packages/engine/test/start-prep.test.ts b/packages/engine/test/start-prep.test.ts
 index 9a13d5145..eaa421502 100644
 --- a/packages/engine/test/start-prep.test.ts

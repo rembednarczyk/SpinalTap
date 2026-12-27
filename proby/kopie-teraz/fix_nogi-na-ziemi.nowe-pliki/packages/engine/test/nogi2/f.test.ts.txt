@@ -1,34 +1,23 @@
 import { it } from "vitest"; import { appendFileSync } from "node:fs"; const log = (...a: unknown[]) => appendFileSync(process.env.VP_OUT!, a.join(" ") + "\n");
-import { startSwing } from "../../src/renderer/characters";
-import { type Held, figure, jointsAtHome, shoes, went } from "../stance-rig";
-const W = process.env.VP_W!;
-const c1 = (v: number) => (v * 100).toFixed(1);
+import { startStagger } from "../../src/renderer/characters";
+import { stepCover } from "../../src/renderer/clips/cover-clips";
+import { figure, went, type Held } from "../stance-rig";
 it("x", () => {
-  if (W === "a") for (const held of ["nothing", "fists", "pistol"] as const) for (const more of [0, 10, 20]) {
-    const f = figure("man", 0, held, 0.3, 1);
-    for (let k = 0; k < 60 + more; k++) f.frame(1.6, 1);
-    const s: string[] = [], hi: string[] = [];
-    const w = went(f, 24, () => { f.frame(0, 1); s.push(shoes(f.rig).map(c1).join("/")); hi.push(c1(jointsAtHome(f.rig)[1]!.y)); });
-    log("#a", held, more, w.map((x) => x.ankles.map(c1).join("/")).join(" "), "| up", s.join(" "), "| hip", hi.join(" "));
-  }
-  if (W === "b") for (const from of [3.4, 5, 6.6]) for (const more of [0, 10, 20, 30]) for (const by of [0.3, 0.5, 0.9]) {
-    const f = figure("man", 0, "nothing", 0.3, 0); for (let k = 0; k < 60 + more; k++) f.frame(from);
-    let v = from; const w = went(f, 40, () => { v = Math.max(0, v - by); f.frame(v); });
-    log("#b", from, more, by, c1(Math.max(...w.map((x) => Math.max(x.legs, x.head)))));
-  }
-  if (W === "c") for (const held of ["fists", "baton"] as const) for (const who of ["man", "seki"] as const) for (const more of [0, 10, 20, 30]) {
-    const f = figure(who, 0, held, 0.3, 0); for (let k = 0; k < 60 + more; k++) f.frame(5);
-    const s: string[] = [];
-    const w = went(f, 30, () => { f.frame(0); s.push(shoes(f.rig).map(c1).join("/")); });
-    log("#c", held, who, more, w.map((x) => x.ankles.map(c1).join("/")).join(" "), "| up", s.slice(0, 20).join(" "));
-  }
-  if (W === "d") for (const who of ["man", "seki"] as const) for (const v of [1.6, 5]) {
-    const o = (held: Held) => { const f = figure(who, 0, held, 0.3, 0); for (let k = 0; k < 60; k++) f.frame(v); const u: number[] = []; for (let k = 0; k < 42; k++) { f.frame(v); u.push(Math.min(...shoes(f.rig))); } return u; };
-    const [n, b, x] = [o("nothing"), o("baton"), o("fists")];
-    log("#d", who, v, "nothing", n.filter((_, i) => i % 3 === 0).map(c1).join(" "), "| baton", b.filter((_, i) => i % 3 === 0).map(c1).join(" "), "| fists", x.filter((_, i) => i % 3 === 0).map(c1).join(" "));
-  }
-  if (W === "g") for (const who of ["man", "seki"] as const) for (const strike of [0, 1]) for (const guard of [0, 1]) for (const wait of [0, 20]) {
-    const run = (cut: boolean) => { const f = figure(who, 0, "fists", 0.5 + wait / 60, 0); f.rig.guard = guard; void cut; for (let k = 0; k < 20; k++) { f.rig.guard = guard; f.frame(); } f.rig.guard = 0; startSwing(f.rig, strike, 0.12, 0.22, { own: true }); const p: string[] = []; const from = jointsAtHome(f.rig); const w = went(f, 12, () => { f.frame(); const j = jointsAtHome(f.rig); p.push(c1(j[9]!.z) + "," + c1(j[10]!.z)); }); void from; return [p.join(" "), w.map((x) => c1(x.head) + "/" + c1(x.legs) + "/" + c1(x.arms)).join(" ")]; };
-    log("#g", who, strike, guard, wait, run(true).join(" | "));
+  for (const [crouch, cover] of [[1, "low"], [1, null], [0, "high"], [2, "low"], [2, "high"], [3, "low"], [3, null]] as const) for (const held of ["nothing", "pistol", "rifle", "fists", "baton"] as Held[]) {
+    let m = 0, at = "", n = 0;
+    for (const idle of [0, 2, 3]) for (const [first, second] of [[0.8, 0.3], [0.6, 0.45], [0.45, 0.2], [0.45, 0.45]]) for (const again of [4, 8, 14, 20, 26, 99]) {
+      const f = figure("man", idle, held, 0.4, crouch === 1 ? 1 : 0);
+      if (crouch === 1 || cover === "high") { f.rig.cover = cover ? { amount: 1, lateral: 0, low: cover === "low" } : null; for (let k = 0; k < 40; k++) f.frame(0, stepCover(f.rig, crouch === 1 ? 1 : 0, 1 / 60), {}); }
+      let c = crouch === 3 ? 1 : 0, am = crouch === 3 ? 1 : 0;
+      if (crouch === 3) { f.rig.cover = cover ? { amount: 1, lateral: 0, low: true } : null; for (let k = 0; k < 60; k++) f.frame(0, stepCover(f.rig, 1, 1 / 60), {}); }
+      went(f, 60, (k) => {
+        if (k === 4 || k === 4 + again) { startStagger(f.rig, k === 4 ? first! : second!); f.rig.flinch = 1; }
+        const d = crouch === 2 ? 1 : crouch === 3 ? -1 : 0;
+        if (d) { am = Math.min(1, Math.max(0, am + d / 30)); c = Math.min(1, Math.max(0, c + (cover === "high" ? 0 : d / 18))); f.rig.cover = cover && am > 0 ? { amount: am, lateral: 0, low: cover === "low" } : null; }
+        f.frame(0, stepCover(f.rig, d ? c : crouch, 1 / 60), {});
+      }, (k, w) => { const v = Math.max(w.head, w.arms, w.legs); if (v > 0.143) n++; if (v > m) [m, at] = [v, `i${idle} ${first}/${second} again${again} f${k} ${v === w.head ? "head" : v === w.arms ? "arms" : "legs"}`]; });
+      f.rig.root.dispose();
+    }
+    log("#", crouch, cover, held, (m * 100).toFixed(1), at, n);
   }
 });
