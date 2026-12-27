@@ -1,0 +1,157 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "e16f4d762b3a608cc63489b96ac7a972d824d7b8",
+ "baseline": {
+  "files": 5,
+  "tests": 66,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "cofnięcie drugiej poły także z górnej",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 50,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the last film had them: stand: RangeError: Maximum call stack size exceeded"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "f65a0354ba8c8fe7"
+  },
+  {
+   "name": "poślizg z własnej prędkości, bez drugiej",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 50,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the last film had them: stand: AssertionError: expected 3 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "261c0f81d050cb7b"
+  },
+  {
+   "name": "miękkość nici nie zależy od kroku",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 50,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > SheetChains moves a sheet the same at 30, 60 and 120 pictures a second, also of a figure that turns, and near it at others: AssertionError: expected 0.01704848214189777 to be less than 0.015"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "2924b5eef9d57c4a"
+  },
+  {
+   "name": "siedzisko nadaje prędkość",
+   "file": "packages/engine/src/renderer/sheet-legs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 50,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the last film had them: sitting down: AssertionError: expected 199 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "f7f2fe1fbf72b2f0"
+  },
+  {
+   "name": "pochylenie światła zostaje po wstaniu",
+   "file": "packages/engine/src/renderer/sheet-crease.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "failedFiles": [
+     "packages/engine/test/coat-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-look.test.ts > the light in the crease at the belt stays where the cloth is, however it is gathered, and goes when the fold does: AssertionError: expected 1.3659992218017578 to be close to +0, received difference is 1.3659992218017578, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "1149701e03d40659"
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,537 @@
+{
+ "spec": "docs/mutacje/v-plaszcz.json",
+ "ref": "HEAD",
+ "sha": "e16f4d762b3a608cc63489b96ac7a972d824d7b8",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "łydka bez trzymania długości",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 50,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the last film had them: a runner's calf behind the flap: AssertionError: expected 52 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "842c77ad9bcec92d"
+  },
+  {
+   "name": "łydka: ramy z poprzedniego kroku",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 50,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the last film had them: run: AssertionError: expected 2 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "bb945c3926b0f30d"
+  },
+  {
+   "name": "cofnięcie drugiej poły także z górnej",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 50,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the last film had them: stand: RangeError: Maximum call stack size exceeded"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "f65a0354ba8c8fe7"
+  },
+  {
+   "name": "schodzenie się tylko z jednej strony",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 50,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the last film had them: stand: AssertionError: expected 65 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "ba16ead8905c9919"
+  },
+  {
+   "name": "schodzenie się tylko z drugiej strony",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 50,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the last film had them: stand: AssertionError: expected 183 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "2f379876a5e96380"
+  },
+  {
+   "name": "zanik schodzenia liniowy",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 50,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the last film had them: run: AssertionError: expected 126 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "4a80e6a4ce4fadc9"
+  },
+  {
+   "name": "poślizg z własnej prędkości, bez drugiej",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 50,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the last film had them: stand: AssertionError: expected 3 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "261c0f81d050cb7b"
+  },
+  {
+   "name": "zakład nadaje prędkość łańcuszkowi obok",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 50,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the last film had them: run: AssertionError: expected 12 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "7836609815f0285f"
+  },
+  {
+   "name": "zakład nadaje prędkość brzegowi",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 50,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the last film had them: stand: AssertionError: expected 41 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "63b876a1f2806a60"
+  },
+  {
+   "name": "linia zakładu bez udziału łańcuszka obok",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 50,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the last film had them: a quick turn: AssertionError: expected 2 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "7bfa871fe3bc4e61"
+  },
+  {
+   "name": "miękkość nici nie zależy od kroku",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 50,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > SheetChains moves a sheet the same at 30, 60 and 120 pictures a second, also of a figure that turns, and near it at others: AssertionError: expected 0.01704848214189777 to be less than 0.015"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "2924b5eef9d57c4a"
+  },
+  {
+   "name": "stożek uda pcha tył także tam, gdzie ustępuje: położenie",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 50,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the last film had them: sitting down: AssertionError: expected 49 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "6ee97ce714b3d258"
+  },
+  {
+   "name": "stożek uda pcha tył także tam, gdzie ustępuje: prędkość",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 50,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the last film had them: sitting down: AssertionError: expected 10 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "8d3e590fc9c01697"
+  },
+  {
+   "name": "siedzisko podnosi całością od początku",
+   "file": "packages/engine/src/renderer/sheet-legs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 50,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the last film had them: sitting down: AssertionError: expected 304 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "662b300b69ccb6f0"
+  },
+  {
+   "name": "siedzisko nadaje prędkość",
+   "file": "packages/engine/src/renderer/sheet-legs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 50,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the last film had them: sitting down: AssertionError: expected 199 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "f7f2fe1fbf72b2f0"
+  },
+  {
+   "name": "uniesione udo bez łagodnego wejścia",
+   "file": "packages/engine/src/renderer/sheet-legs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 59,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > a flap on a thigh raised alone in a whole crouch keeps its corner within a centimetre of the belt, and its light on the side it looked to on the hips: AssertionError: expected 43.06795057281148 to be less than 42"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "4de5ff998dc4566e"
+  },
+  {
+   "name": "zgięcie światła bez zaniku przy oddalaniu",
+   "file": "packages/engine/src/renderer/sheet-chains.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "4a4697baa2c2b0b5"
+  },
+  {
+   "name": "osie stawów fartucha w pole płaszcza",
+   "file": "packages/engine/src/renderer/sheet-skin.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 47,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the last film had them: stand: AssertionError: expected 1144 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "755ac9f457fff705"
+  },
+  {
+   "name": "pochylenie światła zostaje po wstaniu",
+   "file": "packages/engine/src/renderer/sheet-crease.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "failedFiles": [
+     "packages/engine/test/coat-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-look.test.ts > the light in the crease at the belt stays where the cloth is, however it is gathered, and goes when the fold does: AssertionError: expected 1.3659992218017578 to be close to +0, received difference is 1.3659992218017578, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "1149701e03d40659"
+  }
+ ],
+ "stopped": null
+}

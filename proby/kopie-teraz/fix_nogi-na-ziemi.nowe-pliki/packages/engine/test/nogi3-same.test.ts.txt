@@ -1,0 +1,29 @@
+import { it } from "vitest";
+import { writeFileSync } from "node:fs";
+import { Vector3 } from "../src/babylon";
+import { CharacterDeaths } from "../src/renderer/character-deaths";
+import { startStagger, startSwing } from "../src/renderer/characters";
+import { noteHit } from "../src/renderer/clips/death-clips";
+import { type Held, figure, jointsAtHome } from "./stance-rig";
+it("dump", () => {
+  const out: string[] = [];
+  const dump = (name: string, f: any) => out.push(`${name} ` + jointsAtHome(f.rig).map((p) => [p.x, p.y, p.z].map((v) => (v * 1000).toFixed(1)).join(",")).join(" "));
+  for (const held of ["nothing", "pistol", "rifle", "fists", "baton"] as Held[])
+    for (const [who, idle] of [["man", 0], ["man", 2], ["seki", 1]] as const)
+      for (const act of ["stop", "start", "sprint", "unsprint", "walk", "towalk", "blow", "blow2", "stagger", "twice", "midstop", "die"]) {
+        const f = figure(who, idle, held, 0.4);
+        for (let k = 0; k < 47; k++) f.frame(act === "start" || act === "blow2" ? 0 : 5);
+        for (let k = 0; k < 40; k++) {
+          if (k === 0 && act.startsWith("blow")) startSwing(f.rig, 1, 0.14, 0.3, { own: who === "seki" });
+          if (k === 0 && act === "midstop") startSwing(f.rig, 0, 0.24, 0.3, { own: who === "seki" });
+          if (k === 0 && (act === "stagger" || act === "twice")) startStagger(f.rig, 0.45);
+          if (k === 11 && act === "twice") startStagger(f.rig, 0.6);
+          if (act === "die") {
+            if (k < 8) { if (k === 0) startStagger(f.rig, 0.5); f.frame(0); }
+            else { if (k === 8) { noteHit(f.rig, new Vector3(0, 1.2, 0.3), false); (f as any).d = new CharacterDeaths(() => undefined); (f as any).d.fall(f.rig); } (f as any).d.update(1 / 60); }
+          } else f.frame(act === "start" ? 5 : act === "sprint" ? 6.6 : act === "unsprint" ? 3.4 : act === "walk" ? Math.max(0, 5 - 0.3 * k) : act === "towalk" ? 1.4 : act === "midstop" ? (k < 5 ? 5 : 0) : 0, act === "twice" ? 1 : 0);
+          dump(`${held} ${who}${idle} ${act} ${k}`, f);
+        }
+      }
+  writeFileSync(process.env.NOGI_OUT!, out.join("\n"));
+}, 120000);

@@ -1,0 +1,35 @@
+// @ts-nocheck
+import { appendFileSync } from "node:fs";
+import { it } from "vitest";
+import { Vector3 } from "../src/babylon";
+import { shapeStick } from "../src/input/keymap";
+import { figure, jointsAtHome as home } from "./stance-rig";
+const OUT = process.env.VP_OUT!;
+const ph42 = Array.from({ length: 42 }, (_, i) => i);
+export const ramp = (top, n, to = 0) => Array.from({ length: n }, (_, k) => +(shapeStick(0, 1 - ((k + 1) / n) * (1 - to), 0.12).y * top).toFixed(2));
+const mk = (who, i, held, v, more) => { const f = figure(who, i, held, 0.3); for (let k = 0; k < 48 + more; k++) f.frame(v); return f; };
+const cases = (process.env.CASES ?? "s4,s8,b3,b5").split(",").map((c) => (c[0] === "s" ? [c, 5.95, +c.slice(1)] : [c, 3.5, +c.slice(1)]));
+for (const [name, top, n] of cases)
+  it(name, () => {
+    for (const [who, i] of [["seki", 0], ["man", 0]]) {
+      const steps = ramp(top, n);
+      let [over, a, h, ta, th, end] = [0, 0, 0, "", "", 0];
+      for (const p of ph42) {
+        const f = mk(who, i, "nothing", top, p);
+        let was = home(f.rig), worst = 0;
+        for (let k = 0; k < 40 + n; k++) {
+          f.frame(steps[k] ?? 0);
+          const now = home(f.rig);
+          const d = (j) => Vector3.Distance(now[j], was[j]) * 100;
+          const an = Math.max(d(11), d(12)); worst = Math.max(worst, an, d(0));
+          if (an > a) [a, ta] = [an, `ph${p} f${k}`];
+          if (d(0) > h) [h, th] = [d(0), `ph${p} f${k}`];
+          if (k > n + 30) end = Math.max(end, an, d(0));
+          was = now;
+        }
+        if (worst > 15) over++;
+        f.rig.root.dispose();
+      }
+      appendFileSync(OUT, `${name} ${who} (${steps.join(" ")}) >15: ${over}/42 kostka ${a.toFixed(1)} ${ta} glowa ${h.toFixed(1)} ${th} koniec ${end.toFixed(1)}\n`);
+    }
+  }, 120000);

@@ -1,5 +1,5 @@
 - fix/limit-pobran: 86727f359c814f7a114e655d0b7559eb089af634, worktree limity, odtworzenie: git fetch <plik> fix/limit-pobran:fix/limit-pobran
-- fix/nogi-na-ziemi: 8a5525abe68a4655ebca8636c1ab51b4551eaa1e, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
+- fix/nogi-na-ziemi: a56517dfa53afe37b2289251aaa9b2c1c76d1989, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
 - feat/adr0132-e3f-plaszcz: 9a3354e1e32b93ed7da26433c6863c9ef800fa16, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz
 - fix/radiowoz-przeszkody: 159980256846357646f1ae2491620b0687d0f675, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-przeszkody:fix/radiowoz-przeszkody
 - feat/tulow-z-klipow: 72759ea98d6b9817911adc753bac2454fe374ea4, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow
