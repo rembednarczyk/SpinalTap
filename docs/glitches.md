@@ -1178,11 +1178,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 · Zasięg: obrys w73833921 (x 758–781, z 464–491) ma w OSM 9 m przerwy na zachód między (761; 464,9) a (758,1; 474); w grze dostępny dziedziniec wyłożony kostką, na ortofoto dach zamknięty skrzydłami budynku; zrzut `topo-408-shots/notch.png`
 - Pakiet właściciela: tools/osm-import (korekty budynków)
 
-### G-576 `donorsOf` po `setManifest` wpisuje dawców starego manifestu
-- Status: w PR #2122; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (8.11, weryfikator #407; istniało na main)
-- Ważność: S4 · Zasięg: obietnica dla starego manifestu rozstrzyga się po `clear()` i wpisuje `donorsReady`; w grze manifest ustawia się raz, skutek teoretyczny
-- Pakiet właściciela: packages/engine (renderer: modele)
-
 ### G-585 Na telefonie same pliki dawców ubrań przekraczają limit plików modeli
 - Status: zgłoszone (8.11, budowniczy ADR-0076 etap 4b)
 - Ważność: S4 · Zasięg: profil `low` ma limit 5 plików, a dawców jest 6 (ok. 260 MiB tekstur); limitu nie da się spełnić bez etapu 5 (tekstury tła 512 px) albo mniejszego zbioru dawców
@@ -1191,11 +1186,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-590 Na telefonie plik obsady spoza dawców nie czeka 30 s i pobiera się przy każdym powrocie
 - Status: zgłoszone (8.11, weryfikator #410; skutek G-585)
 - Ważność: S4 (tylko profil Low wybrany ręcznie; domyślnie High także na telefonach, decyzja 1.11) · Zasięg: profil `low`: dawcy sami przekraczają limit 5 plików, więc `kurosawa.vrm` wypada od razu; 3 wyjścia i powroty co 2 s dały 4 pobrania (ok. 45 MiB tekstur na wczytanie); poprawka: limit liczony bez dawców albo w MiB
-- Pakiet właściciela: packages/engine (renderer: modele)
-
-### G-591 `setManifest` z innym manifestem zostawia pliki starego w pamięci
-- Status: w PR #2122; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (8.11, weryfikator #410)
-- Ważność: S4 · Zasięg: przegląd `ModelMemory` widzi tylko `manifestFiles` nowego manifestu; dziś manifest przychodzi raz na renderer, skutek teoretyczny
 - Pakiet właściciela: packages/engine (renderer: modele)
 
 ### G-595 Cała flota zaparkowanych aut jest aktywna, gdy jej obrys zahacza o stożek widoku
@@ -5557,12 +5547,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Decyzja użytkownika 22.12: Lekko śliska jezdnia: 10–20% mniej przyczepności w deszczu, tylko auto Seki, wartość z pomiaru. Złoty hash tylko za osobną zgodą.
 
-### G-1940 Jedno nieudane pobranie modelu zostawia postacie tła z pożyczanym ubraniem bez modelu do końca sesji
-- Ważność: S3 · Zasięg: zerwane połączenie przy ładowaniu; przy ponowieniach zgubione modele gromadzą się w punkcie (0, 0, 0), 5 na 5 prób
-- Opis: character-models.ts:272 zapamiętuje odrzuconą obietnicę dawców. Podobne: G-576. Poprawka: usuwać wpis przy odmowie i zwalniać gotowy egzemplarz. Źródło: audyt kodu 22.12 (K2, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
-- Status: w PR #2122; wcześniej: w naprawie (27.12); wcześniej: zgłoszone
-- Pakiet właściciela: engine
-
 ### G-1941 W pauzie obraz drży, a kroki dalej są odmierzane
 - Ważność: S3 · Zasięg: pauza w ruchu; sprint 4–5 cm na klatkę przy 90 i 144 Hz, auto do 23 cm z wyliczenia; z kodu: wygasają też ostrzegawcze lasery snajperów
 - Opis: SessionLoop.render miesza pozycje zmienną alpha także bez kroków symulacji. Poprawka: w pauzie stała alpha, dt 0 dla postaci i efektów walki, prędkość słuchacza 0. Źródło: audyt kodu 22.12 (K3, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
@@ -5592,12 +5576,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Wstrząs liczy sinusy z bobPhase, która rośnie tylko w ruchu. Źródło: audyt kodu 22.12 (K7, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
 - Status: zgłoszone
 - Pakiet właściciela: engine (camera)
-
-### G-1946 Broń po nieudanym pobraniu zostaje zastępczą bryłą albo niewidoczna do końca sesji
-- Ważność: S4 · Zasięg: zerwane połączenie; widok z oczu i broń w dłoni
-- Opis: ViewWeapon.load i weapon-dress.ts nie ponawiają pobrania. Źródło: audyt kodu 22.12 (K8, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
-- Status: w PR #2122; wcześniej: w naprawie (27.12); wcześniej: zgłoszone
-- Pakiet właściciela: engine
 
 ### G-1947 Jedna odmowa blokady kursora wyłącza ją do przeładowania strony
 - Ważność: S4 · Zasięg: szybkie Esc i Wznów w Chromium; prawdopodobne, niesprawdzone w przeglądarce

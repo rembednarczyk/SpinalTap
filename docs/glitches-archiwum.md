@@ -2,6 +2,28 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1946 Broń po nieudanym pobraniu zostaje zastępczą bryłą albo niewidoczna do końca sesji
+- Ważność: S4 · Zasięg: zerwane połączenie; widok z oczu i broń w dłoni
+- Opis: ViewWeapon.load i weapon-dress.ts nie ponawiają pobrania. Źródło: audyt kodu 22.12 (K8, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: naprawione (27.12, 2122 scalony); wcześniej: w PR #2122; wcześniej: w naprawie (27.12); wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
+### G-591 `setManifest` z innym manifestem zostawia pliki starego w pamięci
+- Status: naprawione (27.12, 2122 scalony); wcześniej: w PR #2122; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (8.11, weryfikator #410)
+- Ważność: S4 · Zasięg: przegląd `ModelMemory` widzi tylko `manifestFiles` nowego manifestu; dziś manifest przychodzi raz na renderer, skutek teoretyczny
+- Pakiet właściciela: packages/engine (renderer: modele)
+
+### G-576 `donorsOf` po `setManifest` wpisuje dawców starego manifestu
+- Status: naprawione (27.12, 2122 scalony); wcześniej: w PR #2122; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (8.11, weryfikator #407; istniało na main)
+- Ważność: S4 · Zasięg: obietnica dla starego manifestu rozstrzyga się po `clear()` i wpisuje `donorsReady`; w grze manifest ustawia się raz, skutek teoretyczny
+- Pakiet właściciela: packages/engine (renderer: modele)
+
+### G-1940 Jedno nieudane pobranie modelu zostawia postacie tła z pożyczanym ubraniem bez modelu do końca sesji
+- Ważność: S3 · Zasięg: zerwane połączenie przy ładowaniu; przy ponowieniach zgubione modele gromadzą się w punkcie (0, 0, 0), 5 na 5 prób
+- Opis: character-models.ts:272 zapamiętuje odrzuconą obietnicę dawców. Podobne: G-576. Poprawka: usuwać wpis przy odmowie i zwalniać gotowy egzemplarz. Źródło: audyt kodu 22.12 (K2, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: naprawione (27.12, 2122 scalony); wcześniej: w PR #2122; wcześniej: w naprawie (27.12); wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
 ### G-1884 Portfel w HUD zawsze w formacie pl-PL, także w wersji angielskiej
 - Ważność: S4 · Zasięg: HUD, język en
 - Opis: hud.tsx:194 używa toLocaleString("pl-PL") zamiast formatNumber(locale). Źródło: audyt kodu 22.12 (D4, docs/plany/audyt-kodu-22-12.md).
