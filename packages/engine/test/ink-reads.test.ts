@@ -126,6 +126,14 @@ describe("the contact shade's blur", () => {
     expect(both(24, 14, () => 1, () => 0, 12, 6).a.reads).toEqual({ depthSampler: 1 });
   });
 
+  it("before WebGL2 reads the depths plainly, as there is no level to ask for, and gives the whole blur's pixel", () => {
+    const old = program(CONTACT_BLUR_FRAGMENT);
+    for (let y = 0; y < 14; y++) for (let x = 0; x < 24; x++) {
+      const { b } = both(24, 14, (i, j) => ((i * 7 + j * 13) % 11 === 0 ? 0.6 : 0), (i) => (i > 5 && i < 9 ? 3 : 10), x, y);
+      expect(old({ vUV: [(x + 0.5) / 24, (y + 0.5) / 14], texel: [2 / 24, 2 / 14] }).color[0], `${x}, ${y}`).toBe(b.color[0]);
+    }
+  });
+
   it("takes its input unfiltered, one byte of it on WebGL2, and is handed all that its program asks for", () => {
     expect([shareFormat(2), shareFormat(1)]).toEqual([6, 5]);
     // `undefined`: an engine that does not say, as WebGPU's.

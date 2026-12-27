@@ -195,6 +195,12 @@
    "plik": "packages/engine/src/npr/line-art.ts",
    "tekst": "abs(depthAt(vUV + o) - d)",
    "zamiana": "abs(depthTexel(vUV + o) - d)"
+  },
+  {
+   "nazwa": "głębokość bez WebGL2 zawsze zero",
+   "plik": "packages/engine/src/npr/gbuffer-formats.ts",
+   "tekst": "float depthTexel(vec2 uv) { return texture2D(depthSampler, uv).r; }",
+   "zamiana": "float depthTexel(vec2 uv) { return 0.0; }"
   }
  ]
 }
