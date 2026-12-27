@@ -16,7 +16,7 @@ import { backReach, wayFrom } from "../world/police-pursuit";
 import { crewSeats } from "../world/police-seats";
 import { MAX_UNITS, PARKED_INPUT, type PoliceCall, type PoliceUnit, onCall } from "../world/police-unit";
 import { type Answer, type Flat, START_GAP, answerCall, flat, leaveBeat, nearestPatrol, watched } from "./police-answer";
-import { carOf, disembody, embody, spotOf } from "./police-unit-body";
+import { carOf, comeOn, disembody, embody, spotOf } from "./police-unit-body";
 
 /*
  * Tessen's dispatch (ADR-0116 §4, H4): which patrol goes out on a call or after her and by which way, a unit made of it
@@ -65,7 +65,7 @@ const takeCall = (ctx: SimContext, answer: Answer, call: PoliceCall): PoliceUnit
   const here = poseOn(u.path, u.along);
   if (live) ctx.world.remove(live);
   if (live) embody(ctx, u, answer.due ?? live.vehicle!.v);
-  else if (answer.due !== undefined && player && flat(here, player.position) <= PATROL_RADIUS && !watched(ctx, player, here)) embody(ctx, u, answer.due);
+  else if (answer.due !== undefined && player && flat(here, player.position) <= PATROL_RADIUS && !watched(ctx, player, here)) comeOn(ctx, u, answer.due);
   return u;
 };
 
