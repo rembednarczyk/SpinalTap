@@ -17,7 +17,7 @@ Film K/film{N}.mp4 do 60 s i arkusz K/ark{N}.png (K to katalog z zadania): „dz
 
 ## Warunki kodu (DOMKNIĘCIE)
 - Najpierw scal origin/main: weszły ponowienia modeli (`character-models.ts`, #2122), a mogą wejść nogi (`clips/*`, `body-pose.ts`), światło na bruku i płaszcz (`toon-material-factory.ts`). Obraz po scaleniu bez zmian poza nimi.
-- Testy na całej obsadzie z `scene.warm` i `skipSkinnedBounds` tam, gdzie wolno; nowy test najwyżej 50 % limitu 20 s w CI. Pozy zmieniają migawki `rynek-*` (`e2e/models.spec.ts`) i `market-shopper-bag` (`e2e/npr-perf.spec.ts`): obejrzyj przed zatwierdzeniem.
+- Testy na całej obsadzie z `scene.warm` i bez `skipSkinnedBounds` (usunięte: obrys liczy się raz na plik od G-622); nowy test najwyżej 50 % limitu 20 s w CI. Pozy zmieniają migawki `rynek-*` (`e2e/models.spec.ts`) i `market-shopper-bag` (`e2e/npr-perf.spec.ts`): obejrzyj przed zatwierdzeniem.
 - Gates biorą tylko 40 najbliższych testów, więc osobno puść wszystkie `packages/engine/test/{arm,body,character,model,clip,pose}-*`.
 - Koszt: procesor na postać dziś i po, przy 46 postaciach blisko; karta z uginaniem i bez; wczytanie jednej postaci (ukrywanie skóry); pamięć. Obietnica zysku tylko z pomiaru.
 - Mutacje docs/mutacje/tulow-z-klipow.json (`--ci`, S/mutacje-ci.md), `pnpm gates` raz.

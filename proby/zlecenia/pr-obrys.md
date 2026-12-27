@@ -26,7 +26,8 @@ Wypiekanie pudełek do danych odpadło: liczenie kosztuje 3 do 7 ms na plik (Nul
 ## Dowód
 - `pnpm dowod`: `model-bounds.test.ts` pada bez zmiany (np. `ganger.vrm`: 19 przeliczeń zamiast 2), przechodzi z nią. Dla każdego pliku z manifestu porównuje pudełka z tymi, które liczy Babylon.
 - `model-bounds-poses.test.ts`: siedem plików, osiem póz, osiem stron, cztery brzegi kadru. Te same siatki w kadrze i ta sama odległość do sortowania co z pudełkami Babylona.
-- Mutacje na GitHubie: 24 z 24 padają (`docs/mutacje/obrys-postaci.json`).
+- Mutacje na GitHubie: 24 z 24 padają (`docs/mutacje/obrys-postaci.json`). Dwudziesta piąta, słabo włączony kształt twarzy, doszła po kontroli i sprawdzona jest lokalnie.
+- Niezależna kontrola: 35 postaci, 7 póz, 8 stron i brzegi kadru bez różnicy w pudełkach, w tym, co widać, i w kolejności; własny pomiar obrysu przy starcie 2553 → 42 ms. Różnica całego startu zależy od obciążenia maszyny, pewny jest sam obrys.
 
 ## Czego ta zmiana nie rusza
 Dzisiejsze pudełko nie obejmuje całej postaci w pozie: siatki ciała wystają poza nie w osi przód-tył do 0,58 m (Kaito, cios), w leżeniu do 0,20 m. Taka siatka może zniknąć przy samym brzegu kadru, tak samo przed zmianą i po niej.
