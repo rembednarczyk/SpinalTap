@@ -12,6 +12,7 @@ import {
   loadGltfPlugin,
 } from "../babylon";
 import type { CastKey } from "@seki/core";
+import { type FileRetries, fileRetriesOf } from "../file-retry";
 import { markSolid } from "../npr/cut-outs";
 import { applyOutline } from "../npr/outline";
 import type { Leggings } from "../npr/toon-material-factory";
@@ -23,7 +24,6 @@ import { boxSkinnedMeshes, cloneBoxed, loadUnboxed } from "./model-bounds";
 import { ModelBytes } from "./model-bytes";
 import { mayHaveHoles } from "./model-holes";
 import { readOrToday, reportTextures } from "./model-ktx2";
-import { ModelRetries } from "./model-retry";
 import { armBoneOf, isFootBone, isHeadBone } from "./model-rig";
 import { wearShorts } from "./model-shorts";
 import type { VariantDress } from "./model-variant";
@@ -337,15 +337,17 @@ export class ModelLibrary {
   private readonly containers = new Map<string, Promise<Loaded>>();
   /** Files whose container is ready (ADR-0076 stage 4a: the background fetch skips these). */
   private readonly ready = new Map<string, Loaded>();
-  /** When to ask again for the files that failed (G-1940). */
-  readonly retries = new ModelRetries();
+  /** When to ask again for the files that failed (G-1940): the engine's clocks, one for both scenes. */
+  readonly retries: FileRetries;
 
   constructor(
     private readonly scene: Scene,
     private readonly materials: ToonMaterials,
     /** The engine's downloads (`modelBytesOf`) when another library on it reads the same files (G-808). */
     private readonly bytes: ModelBytes = new ModelBytes(),
-  ) {}
+  ) {
+    this.retries = fileRetriesOf(scene.getEngine());
+  }
 
   async instantiate(spec: CharacterModelSpec, name: string): Promise<ModelInstance> {
     const { container, springs, sheets, expressions, soles, armsOut } = await this.load(spec);

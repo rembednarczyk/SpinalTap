@@ -5,12 +5,16 @@ import { LUBLIN_CHUNKS, LUBLIN_STREET_PROPS } from "@seki/sim/lublin";
 import { describe, expect, it } from "vitest";
 import { Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
+import type { CityProps } from "../src/renderer/city-props";
 import { MeshSink } from "../src/renderer/mesh-sink";
 import { collectInstances, countByKind, planHalos, toWorld, writeMatrix } from "../src/renderer/mapcity/prop-batch";
 import { propGallery } from "../src/renderer/mapcity/prop-gallery";
 import { PROP_KINDS, buildPropModel, chainModel, farModel, nearModel, propModel } from "../src/renderer/mapcity/prop-models";
 import { PROP_LOD, PROP_SHAPES, bandOf, cellBand, shapeOf, showsNear } from "../src/renderer/mapcity/prop-shapes";
 import { StreetProps } from "../src/renderer/mapcity/street-props";
+
+/** Props files with no model in them. */
+const NO_PROPS = { models: new Map(), byStyle: new Map() } as unknown as CityProps;
 
 const item = (prop: StreetPropKind, x: number, z: number, variant = 0): StreetPropItem => ({ prop, x, y: 0, z, yaw: 0, variant });
 
@@ -225,6 +229,48 @@ describe("street props in the scene (ADR-0047)", () => {
       frames++;
     }
     expect(frames).toBeLessThanOrEqual(3);
+  });
+
+  /** Four hundred benches in one block. */
+  const benches = (props: StreetProps) => {
+    props.spawn(1, Array.from({ length: 400 }, (_, i) => item("bench", 10 + (i % 20) * 3, 10 + Math.floor(i / 20) * 3)), { x: 0, y: 0, z: 0 });
+    props.flush();
+  };
+
+  it("bakes nothing behind the loading screen till the props files come (G-2132)", () => {
+    const props = make("high");
+    benches(props);
+    const eye = { x: 60, y: 2, z: 60 };
+    // More frames than the block has parts: not one of them baked.
+    for (let i = 0; i < 500; i++) props.update(eye, "hold");
+    // The start still waits for the block, its far mesh drawn meanwhile.
+    expect([nearMesh(props) === undefined, props.waiting, props.stats.far]).toEqual([true, 1, 1]);
+    props.setProps(NO_PROPS);
+    props.update(eye, "start");
+    expect([nearMesh(props) === undefined, props.waiting, props.stats.far]).toEqual([false, 0, 0]);
+  });
+
+  it("gives the detail the start waits for most of a frame, that ahead of the camera the frame's slice (G-2132)", () => {
+    // A millisecond a reading: a part a millisecond.
+    const frames = (pace: "whole" | "play" | "start", x: number) => {
+      let t = 0;
+      const props = make("high", () => t++);
+      benches(props);
+      let n = 0;
+      while (!nearMesh(props) && n < 200) {
+        props.update({ x, y: 2, z: 60 }, pace);
+        n++;
+      }
+      return n;
+    };
+    // Some 400 parts: 100 a frame against 8.
+    expect(frames("start", 60)).toBeLessThanOrEqual(6);
+    expect(frames("start", 60)).toBeGreaterThanOrEqual(4);
+    expect(frames("play", 60)).toBeGreaterThan(40);
+    // The block 190 m ahead only comes near later: the same slice in both.
+    expect(frames("start", -190)).toBe(frames("play", -190));
+    expect(frames("start", -190)).toBeGreaterThan(40);
+    expect(frames("whole", 60)).toBe(1);
   });
 
   it("bakes a near cell's pieces into one mesh, far cells into one, and forgets despawned pieces", () => {

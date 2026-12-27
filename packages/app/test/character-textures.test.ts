@@ -21,7 +21,8 @@ vi.mock("@seki/engine", () => {
   return {
     Stage,
     BabylonRenderer: class {
-      loading = { loadCharacterModels: listens("loadCharacterModels"), setWeaponModels: listens("setWeaponModels") };
+      // The start asks nothing again within a test: what failed waits.
+      loading = { loadCharacterModels: listens("loadCharacterModels"), setWeaponModels: listens("setWeaponModels"), retries: { failed: () => 5, again: () => new Promise(() => undefined) } };
     },
     PreviewStage: class {
       setModels = listens("setModels");
@@ -152,7 +153,7 @@ describe("loadCast", () => {
   it("sets the textures on the shared downloads before the preview may ask for a file, and dresses it from the same manifest", async () => {
     const calls: unknown[][] = [];
     const listens = (name: string) => (...args: unknown[]) => void calls.push([name, ...args]);
-    const scenes = { renderer: { loading: { loadCharacterModels: listens("cast"), setWeaponModels: listens("weapons") } }, preview: { setModels: listens("preview"), warm: listens("warm") } };
+    const scenes = { renderer: { loading: { loadCharacterModels: listens("cast"), setCharacterModels: listens("late"), setWeaponModels: listens("weapons"), retries: undefined as never } }, preview: { setModels: listens("preview"), warm: listens("warm") } };
     const asked = vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({ heroine: { url: "seki.vrm" } }) }));
     vi.stubGlobal("fetch", asked);
     loadCast(scenes, "https://x.pl/gra/models/manifest.json", "light", "https://x.pl/gra/index.html");

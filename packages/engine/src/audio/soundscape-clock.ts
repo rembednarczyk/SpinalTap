@@ -1,5 +1,6 @@
 import type { AudioListenerPose } from "@seki/core";
 import { interiorAt, metroHallAt } from "@seki/sim";
+import type { FileRetries } from "../file-retry";
 import type { AmbientScape } from "./ambience";
 import type { Graph } from "./audio-graph";
 import { footstepVoice } from "./footstep-voice";
@@ -43,6 +44,8 @@ export interface SoundscapeParts {
   readonly w3: W3Scape;
   /** The rooms' steady sounds from their things (§17). */
   readonly rooms: RoomScape;
+  /** When to ask again for the recordings lost to the connection (G-2130). */
+  readonly files: FileRetries;
 }
 
 /**
@@ -99,6 +102,7 @@ export class SoundscapeClock {
   tick(g: Graph): void {
     const { voices, ambient, music, radio } = this.parts;
     const now = g.ctx.currentTime;
+    this.parts.files.update(Math.max(0, now - this.lastTick));
     const dt = Math.min(0.25, Math.max(0, now - this.lastTick));
     this.lastTick = now;
     voices.prune(now);

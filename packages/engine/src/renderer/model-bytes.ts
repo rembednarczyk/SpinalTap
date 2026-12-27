@@ -14,6 +14,10 @@ interface Download {
  * weapons, and a second fetch of the 7 MB VRM on a slow link only doubled the transfer. A download
  * is forgotten once its readers have it, so released files (ADR-0076 stage 4b) and failed ones
  * (G-562, G-807) are fetched again on the next ask; only a shared file's bytes wait for the second.
+ *
+ * The files two parts of the engine read each on its own go through here too, with their own
+ * `source` (G-2130): the skinned garments of both scenes, and the car's close-up that is a prop of
+ * the city as well. The files' clock (`FileRetries`) lets both ask in the same frame.
  */
 export class ModelBytes {
   private readonly downloads = new Map<string, Download>();
@@ -25,15 +29,15 @@ export class ModelBytes {
   /** Where the bytes come from; the trial of compressed textures puts its own here before the first ask (`model-ktx2.ts`). */
   source: (url: string) => Promise<ArrayBuffer> = fetchModelBytes;
 
-  /** The file's bytes; a reader that joins a download gets its own copy, as if it had fetched them. */
-  get(url: string): Promise<ArrayBuffer> {
+  /** The file's bytes, fetched by `source`; a reader that joins a download gets its own copy, as if it had fetched them. */
+  get(url: string, source: (url: string) => Promise<ArrayBuffer> = this.source): Promise<ArrayBuffer> {
     const known = this.downloads.get(url);
     if (known) {
       known.readers++;
       this.forgetIfDone(url, known);
       return known.bytes.then((b) => b.slice(0));
     }
-    const download: Download = { bytes: this.source(url), readers: 1, shared: this.owed.delete(url), settled: false };
+    const download: Download = { bytes: source(url), readers: 1, shared: this.owed.delete(url), settled: false };
     this.downloads.set(url, download);
     download.bytes.then(
       () => {
@@ -76,7 +80,7 @@ export class ModelBytes {
 
 const perEngine = new WeakMap<object, ModelBytes>();
 
-/** The downloads of every library on the engine: the game's scene and the preview's share one (ADR-0015). */
+/** The downloads on the engine: the game's scene and the preview's share one (ADR-0015). */
 export const modelBytesOf = (engine: object): ModelBytes => {
   let bytes = perEngine.get(engine);
   if (!bytes) perEngine.set(engine, (bytes = new ModelBytes()));
