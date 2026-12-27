@@ -13,7 +13,8 @@ Tej wersji na telefonie jeszcze nie zmierzono.
 ## Co się zmienia
 - **`GpuPacer`:** trzy klatki w locie, gdy 60 ostatnich klatek było gotowych najwyżej 300 ms po narysowaniu (1-2 s gry). Dwie w pozostałych przypadkach: na starcie, na wolnej karcie, po utracie kontekstu i po powrocie z tła.
   - Mierzony czas zamiast nazwy karty, bo obejmuje też słaby telefon, a wolna karta nie wyjdzie na szybką: sygnał gotowej klatki może się tylko spóźnić.
-  - Dlaczego 60 klatek: pierwsza wersja dawała trzecie miejsce po jednej szybkiej klatce i ekran tytułowy na SwiftShader startował 59-73 s zamiast 57 (lekkie klatki sprzed wczytania miasta).
+  - Dlaczego 60 klatek: jedna szybka klatka, jeszcze bez miasta, nic nie mówi o następnych. Start tytułu na SwiftShader ma ok. 30 klatek, więc zostaje przy dwóch. Ceną jest 1-2 s z dwiema klatkami po każdym zacięciu ponad 300 ms.
+  - Sprostowanie: opis commita `a0b9c68af` podaje, że bez tego warunku tytuł startował dłużej. To się nie potwierdziło: policzone wprost w przeglądarce, tamta wersja też nie miała na starcie trzech klatek w locie, a czasy 51-73 s to rozrzut maszyny.
 - **Ekran ładowania:** klatki rozgrzewki dalej najwyżej dwie naprzód, na każdej karcie (`canWarmUp`).
 - **`?koszt=karta`:** okno „2 klatki w locie” w miejscu „3 klatki w locie”, liczba okien i czas biegu bez zmian. „Równe 30 kl./s” idzie teraz z trzema klatkami.
   - Żadne okno nie luzuje już ogranicznika, więc wynik nie twierdzi, że ogranicznik nie blokuje klatki, gdy ten wstrzymywał rysunek. Mówi wtedy, że pomiar tego nie sprawdza.

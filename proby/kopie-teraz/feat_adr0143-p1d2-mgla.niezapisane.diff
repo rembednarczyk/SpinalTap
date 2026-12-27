@@ -1,158 +1,126 @@
-diff --git a/packages/engine/src/npr/dusk-look.ts b/packages/engine/src/npr/dusk-look.ts
-index 4cc6e9272..8ca3af458 100644
---- a/packages/engine/src/npr/dusk-look.ts
-+++ b/packages/engine/src/npr/dusk-look.ts
-@@ -58,7 +58,7 @@ export const DUSK_LOOK = {
-    * the one gives way to the other; under the horizon, where only an eye high up looks, no glow; the clouds; and the plum on them and
-    * overhead, where the glow is gone, or the night is a black hole; so much more of it over the roofs, for an eye as high (m) as from and to.
-    */
--  sky: { glow: 1.7, overhead: 0.35, from: 0.12, to: 0.45, under: 0.6, below: [-0.08, 0.02], cloud: 0.5, plum: [0.055, 0.03, 0.053], roofs: { high: [12, 24], more: 1.5 } },
-+  sky: { glow: 1.7, overhead: 0.35, from: 0.12, to: 0.45, under: 0.6, below: [-0.08, 0.02], cloud: 0.5, plum: [0.055, 0.03, 0.053], roofs: { high: [12, 24], plum: [0.1025, 0.072, 0.117] } },
-   /** How far a neon tube's colour goes over to its district's, and how much brighter the signs burn at night. */
-   neon: { share: 0.7, gain: 1.5 },
- } as const;
-@@ -239,7 +239,7 @@ export const DUSK_MIST_GLSL = /* glsl */ `#ifdef DUSK
- /** The sky's part before the clouds go over it: the glow lies behind the roofs, overhead it is near black, and the clouds are darker than it. */
- export const DUSK_SKY_GLSL = /* glsl */ `  col *= mix(1.0, ${skyLight("h")}, duskNow);
-   vec3 clouds = cloudLit * mix(1.0, ${f(L.sky.cloud)}, duskNow);
--  vec3 plum = ${vec3(L.sky.plum)} * duskNow * mix(1.0, ${f(L.sky.roofs.more)}, smoothstep(${L.sky.roofs.high.map(f).join(", ")}, vHigh));
-+  vec3 plum = mix(${vec3(L.sky.plum)}, ${vec3(L.sky.roofs.plum)}, smoothstep(${L.sky.roofs.high.map(f).join(", ")}, vHigh)) * duskNow;
-   col += plum * smoothstep(${f(L.sky.from)}, ${f(L.sky.to)}, h);
-   clouds += plum;
- `;
 diff --git a/packages/engine/src/npr/neon-air.ts b/packages/engine/src/npr/neon-air.ts
-index 909905c0e..2b736b395 100644
+index 2b736b395..e0cc04af6 100644
 --- a/packages/engine/src/npr/neon-air.ts
 +++ b/packages/engine/src/npr/neon-air.ts
-@@ -19,25 +19,26 @@ export const NEON_AIR_LOOK = {
+@@ -18,8 +18,8 @@ export const NEON_AIR_LOOK = {
+   steps: { full: 8, lite: 3 },
    far: 96,
    thin: 1.6,
-   /** The vision's share of the light that a metre of the mist throws to the eye, by its mean density; the game's lamps are a quarter as strong as the vision's or less. */
--  light: 0.0032 * 0.9 * 4,
-+  light: 0.0032 * 0.9 * 8,
+-  /** The vision's share of the light that a metre of the mist throws to the eye, by its mean density; the game's lamps are a quarter as strong as the vision's or less. */
+-  light: 0.0032 * 0.9 * 8,
++  /** The vision's share of the light that a metre of the mist throws to the eye (its density is in the grid's mean, `mistDensity`); the game's lamps are a quarter as strong as the vision's or less. */
++  light: 0.0032 * 8,
    /** It comes in over these metres from the eye: what is near stands clear of it, or the lamps wash the walls out. */
--  near: [4, 45],
-+  near: [10, 50],
+   near: [10, 50],
    /** What the strong light by a sign is held back by. */
-   held: 0.25,
-   /** How high over the street the mist lies (m), and its share that does not thin out with the height. */
+@@ -28,10 +28,10 @@ export const NEON_AIR_LOOK = {
    high: 13,
    even: 0.25,
    /**
--   * The street: its light over the walls', how much clearer its hues are than the mix in the air, how much of the point lights' pools and of their glints it takes the place of, and
-+   * The street: its light over the walls', how much clearer its hues are than the mix in the air, how much of a street lamp's amber goes over to the vision's pale light, how dark it lies between the lights, how much of the point lights' pools and of their glints it takes the place of, and
+-   * The street: its light over the walls', how much clearer its hues are than the mix in the air, how much of a street lamp's amber goes over to the vision's pale light, how dark it lies between the lights, how much of the point lights' pools and of their glints it takes the place of, and
++   * The street: its light over the walls', how much clearer its hues are than the mix in the air, how much of a street lamp's amber goes over to the vision's pale light and how much of it is left (it has a pool of its own), how dark it lies between the lights, how much of the point lights' pools and of their glints it takes the place of, and
     * the vision's granite, whose colour the wet street throws `film` of the light back in, by how light the paint there is of the mean.
     */
--  street: { gain: 2, clear: 1.8, pools: 0.75, glints: 0.85, stone: "#6a6486", film: 0.75, mean: 0.12, vary: [0.5, 1.5] },
-+  street: { gain: 1.2, clear: 1.25, warm: 0.55, dark: 0.45, pools: 0.75, glints: 0.85, stone: "#6a6486", film: 0.75, mean: 0.12, vary: [0.5, 1.5] },
+-  street: { gain: 1.2, clear: 1.25, warm: 0.55, dark: 0.45, pools: 0.75, glints: 0.85, stone: "#6a6486", film: 0.75, mean: 0.12, vary: [0.5, 1.5] },
++  street: { gain: 1, clear: 1.25, warm: 0.55, amber: 0.6, dark: 0.45, pools: 0.75, glints: 0.85, stone: "#6a6486", film: 0.75, mean: 0.12, vary: [0.5, 1.5] },
    /** The vents' steam: the vision's share of the light round it, what holds it back, its own violet, and how much of what is behind it a puff hides. */
    steam: { light: 0.62, held: 0.35, own: "#6a5c90", least: 0.22, over: 0.4 },
  } as const;
- 
- const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));
- const vec3 = (hex: string): string => `vec3(${[1, 3, 5].map((i) => f(parseInt(hex.slice(i, i + 2), 16) / 255)).join(", ")})`;
-+const vec3s = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
- const A = NEON_AIR_LOOK;
- const F = NEON_FIELD;
- 
-@@ -49,8 +50,9 @@ vec3 neonStreet(vec3 color, vec3 paint, vec4 l, float known) {
+@@ -50,7 +50,8 @@ vec3 neonStreet(vec3 color, vec3 paint, vec4 l, float known) {
    float px = min(${f(NEON_LOOK.soft)} * fwidth(light), 0.5 * light);
    float steps = ${NEON_LOOK.steps.map(([from, more]) => `${f(more)} * neonStep(light, ${f(from)}, px)`).join(" + ")};
    vec3 hue = pow(l.rgb / max(max(l.r, max(l.g, l.b)), 0.0001), vec3(${f(A.street.clear)}));
-+  hue = mix(hue, ${vec3s(NEON_LOOK.white)} * 0.8, ${f(A.street.warm)} * smoothstep(1.0, 2.0, l.g / max(l.b, 0.0001)) * smoothstep(0.9, 1.3, l.r / max(l.g, 0.0001)));
+-  hue = mix(hue, ${vec3s(NEON_LOOK.white)} * 0.8, ${f(A.street.warm)} * smoothstep(1.0, 2.0, l.g / max(l.b, 0.0001)) * smoothstep(0.9, 1.3, l.r / max(l.g, 0.0001)));
++  float amber = smoothstep(1.0, 2.0, l.g / max(l.b, 0.0001)) * smoothstep(0.9, 1.3, l.r / max(l.g, 0.0001));
++  hue = mix(hue, ${vec3s(NEON_LOOK.white)} * 0.8, ${f(A.street.warm)} * amber) * mix(1.0, ${f(A.street.amber)}, amber);
    vec3 own = pow(paint, vec3(${f(FILM.gamma)})) * hue;
--  vec3 lit = pow(max(color, 0.0), vec3(${f(FILM.gamma)})) + own * mix(light / (1.0 + 0.3 * light) * ${f(NEON_LOOK.even)}, steps, ${f(NEON_LOOK.stepped)}) * ${f(NEON_LOOK.gain)} * known;
-+  vec3 lit = pow(max(color, 0.0) * mix(1.0, ${f(A.street.dark)}, known), vec3(${f(FILM.gamma)})) + own * mix(light / (1.0 + 0.3 * light) * ${f(NEON_LOOK.even)}, steps, ${f(NEON_LOOK.stepped)}) * ${f(NEON_LOOK.gain)} * known;
+   vec3 lit = pow(max(color, 0.0) * mix(1.0, ${f(A.street.dark)}, known), vec3(${f(FILM.gamma)})) + own * mix(light / (1.0 + 0.3 * light) * ${f(NEON_LOOK.even)}, steps, ${f(NEON_LOOK.stepped)}) * ${f(NEON_LOOK.gain)} * known;
    return pow(lit, vec3(${f(1 / FILM.gamma)}));
+diff --git a/packages/engine/src/npr/neon-field.ts b/packages/engine/src/npr/neon-field.ts
+index 0207f33b0..8a699da2d 100644
+--- a/packages/engine/src/npr/neon-field.ts
++++ b/packages/engine/src/npr/neon-field.ts
+@@ -57,6 +57,23 @@ export const neonFalloff = (d: number, reach: number): number => {
+   return (f * f) / (d * d * 0.55 + 0.6);
+ };
+ 
++/** Smooth noise 0..1 over a lattice a metre to a cell, the same everywhere. */
++const smoothNoise = (x: number, z: number): number => {
++  const [i, k] = [Math.floor(x), Math.floor(z)];
++  const [u, v] = [x - i, z - k].map((t) => t * t * (3 - 2 * t)) as [number, number];
++  const at = (a: number, b: number): number => {
++    const h = Math.imul(Math.imul(a, 374761393) ^ Math.imul(b, 668265263), 1274126177);
++    return ((h ^ (h >>> 16)) >>> 0) / 2 ** 32;
++  };
++  return (at(i, k) * (1 - u) + at(i + 1, k) * u) * (1 - v) + (at(i, k + 1) * (1 - u) + at(i + 1, k + 1) * u) * v;
++};
++
++/** How thick the mist is over a place of the street: the vision's banks of 33 m and 10 m, thin between them. */
++export const mistDensity = (x: number, z: number): number => {
++  const t = Math.max(0, Math.min(1, (0.7 * smoothNoise(x / 33, z / 33) + 0.5 * smoothNoise(x / 10, z / 10) - 0.4) / 0.32));
++  return 0.25 + 1.3 * t * t * (3 - 2 * t);
++};
++
+ /** The corners of a metre from its middle, a little within it. */
+ const CORNERS = [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]] as const;
+ const within = (ring: NeonSolid["ring"], x: number, z: number): boolean => {
+@@ -98,7 +115,7 @@ export class NeonField {
+   readonly side: number;
+   /** The grid, four bytes to a cell (the colour and the strength), x first, then y, then z. */
+   readonly data: Uint8Array;
+-  /** The mean of the grid over `mist` metres, kept as the grid is. */
++  /** The mean of the grid over `mist` metres times the mist's density there, kept as the grid is. */
+   readonly mist = new Uint8Array(4 * (F.size / F.mist) ** 2 * (F.tall / F.mist));
+   /** The foot of the window (world y). */
+   floor = -F.under;
+@@ -312,30 +329,31 @@ export class NeonField {
+     this.written(cx, cz);
+   }
+ 
+-  /** The block's mean over the mist's cells. */
++  /** The block's mean over the mist's cells, in the mist there. */
+   private thin(job: Job, cx: number, cz: number): void {
+     const { side, high, sum, mist } = this;
+     const per = F.mist / this.step;
+     const [across, up] = [F.size / F.mist, F.tall / F.mist];
+     const foot = Math.round(job.floor / F.mist);
+     for (let k = 0; k < side / per; k++) for (let j = 0; j < up; j++) for (let i = 0; i < side / per; i++) {
++      const thick = mistDensity(job.bx * F.block + (i + 0.5) * F.mist, job.bz * F.block + (k + 0.5) * F.mist);
+       const to = 4 * (((cz / per + k) * up + mod(foot + j, up)) * across + cx / per + i);
+       for (let c = 0; c < 4; c++) {
+         let mean = 0;
+         for (let q = 0; q < per ** 3; q++) mean += Math.min(F.most, sum[(((k * per + (q % per)) * side + i * per + (Math.floor(q / per) % per)) * high + j * per + Math.floor(q / per ** 2)) * 4 + c]!);
+-        mist[to + c] = Math.round(255 * Math.sqrt(mean / per ** 3 / F.most));
++        mist[to + c] = Math.round(255 * Math.sqrt(Math.min(1, (thick * mean) / per ** 3 / F.most)));
+       }
+     }
+   }
+ 
+-  /** The light in the mist at a place, linear, its colour and its strength; null where none is written. */
++  /** The light in the air at a place, linear, its colour and its strength; null where none is written. */
+   lightAt(x: number, y: number, z: number): readonly [number, number, number, number] | null {
+     const [bx, bz] = [Math.floor(x / F.block), Math.floor(z / F.block)];
+     const slot = this.slots[mod(bz, BLOCKS) * BLOCKS + mod(bx, BLOCKS)]!;
+     if (slot.bx !== bx || slot.bz !== bz || y < slot.floor || y >= slot.floor + F.tall) return null;
+-    const [across, up] = [F.size / F.mist, F.tall / F.mist];
+-    const o = 4 * ((mod(Math.floor(z / F.mist), across) * up + mod(Math.floor(y / F.mist), up)) * across + mod(Math.floor(x / F.mist), across));
+-    const at = (c: number): number => (this.mist[o + c]! / 255) ** 2 * F.most;
++    const cell = (v: number, n: number): number => mod(Math.floor(v / this.step), n);
++    const o = 4 * ((cell(z, this.cells) * this.high + cell(y, this.high)) * this.cells + cell(x, this.cells));
++    const at = (c: number): number => (this.data[o + c]! / 255) ** 2 * F.most;
+     return [at(0), at(1), at(2), at(3)];
+   }
  }
- #endif
-diff --git a/packages/engine/src/npr/neon-look.ts b/packages/engine/src/npr/neon-look.ts
-index 2751228b3..9410e4a60 100644
---- a/packages/engine/src/npr/neon-look.ts
-+++ b/packages/engine/src/npr/neon-look.ts
-@@ -40,16 +40,16 @@ export const NEON_LOOK = {
-    * `clear` that is none of the last two (an awning, a door) keeps its own. The wall is turned to it by `dark` in the shade
-    * and by `lit` (`lamped`: a wine one, or the lamps turned it brown) in the full light, between these brightnesses; the light makes it brighter and hardly another colour.
-    */
--  house: { slate: "#2f2e52", violet: "#2c2559", wine: "#502033", berry: "#501f40", plum: "#582f3e", brushed: "#0d3a4e", shade: [0.14, 0.36], seed: 0.5, red: [1.085, 1.13], blue: [0.8, 0.88], clear: [0.35, 0.5], dark: 0.88, lit: 0.5, lamped: 0.72, from: 0.1, to: 0.34 },
-+  house: { slate: "#2f2e52", violet: "#2c2559", wine: "#502033", berry: "#501f40", plum: "#542a52", brushed: "#0d3a4e", shade: [0.14, 0.36], seed: 0.5, red: [1.085, 1.13], blue: [0.8, 0.88], clear: [0.35, 0.5], dark: 0.88, lit: 0.5, lamped: 0.72, from: 0.1, to: 0.34 },
-   /**
-    * By a sign: light of these strengths and up is a neon's close by. There the wall is up to `gain` brighter over all of the
-    * above (a wine house by the second), and its house's colour goes over to the light's by `hue` (so too); `wide` is how much
-    * it does so in any light of a neon, told by how clear its colour is (`clear`: a street lamp's is pale). The light of a pale
--   * cold sign is `lilac`, as the vision's white boards are.
-+   * cold sign is `lilac`, as the vision's white boards are; an amber one and a street lamp turn a cold or a violet house by `warm` less.
-    */
--  glow: { from: 0.18, to: 0.95, gain: [0.5, 0.4], hue: [0.42, 0.66], wide: [0.08, 0.22], clear: [0.7, 0.95], lilac: "#e29cff" },
--  /** A wall is no lamp: over this brightness it goes on up to `room` more at the most; a wine one has this much of both, and a house of each colour is so bright all over (`ochre`: a wine one of as clear a plaster, no roof of `tiles`, whose red over green is of these), the last two but for the light by a sign. */
--  knee: { from: 0.13, room: 0.25, wine: 0.55, bright: { violet: 1.18, wine: 0.88, ochre: 1.15, clear: [0.44, 0.5], tiles: [1.4, 1.6] } },
-+  glow: { from: 0.12, to: 0.95, gain: [-0.15, 0.7], hue: [0.42, 0.66], warm: 0.75, wide: [0.08, 0.22], clear: [0.7, 0.95], lilac: "#e29cff" },
-+  /** A wall is no lamp: over this brightness it goes on up to `room` more at the most; a wine one has this much of both, and a house of each colour is so bright all over (`plum`: any cold one of that colour, `ochre`: a wine one of as clear a plaster, no roof of `tiles`, whose red over green is of these), the last two but for the light by a sign. */
-+  knee: { from: 0.13, room: 0.25, wine: 0.55, bright: { violet: 1.18, plum: 1.4, wine: 0.88, ochre: 1.15, clear: [0.44, 0.5], tiles: [1.4, 1.6] } },
-   /** The light of the lit sky in the shade, over a wall's own paint, in linear light: the vision has 0.25 of it; a cold paint (green over red, from and from which on wholly) has more. */
-   sky: { light: 0.3, tint: "#443c66", cold: [1, 1.08], more: 4 },
-   /** The dusk brings a pastel wall down to a mid tone; the neons light it as much brighter than that as this power of it, or a pale front would blaze. */
-@@ -165,21 +165,23 @@ vec3 neonHouse(vec3 color, vec3 hue, vec4 l, float seed, float stucco, float kno
-   float near = l.a * ${f(L.fall)};
-   float glow = smoothstep(${f(L.glow.from)}, ${f(L.glow.to)}, near) * known;
-   float ochre = smoothstep(${L.knee.bright.clear.map(f).join(", ")}, clear) * (1.0 - smoothstep(${L.knee.bright.tiles.map(f).join(", ")}, hue.r / max(hue.g, 0.001)));
--  seen *= mix(1.0, mix(mix(${f(L.knee.bright.wine)}, ${f(L.knee.bright.ochre)}, ochre * (1.0 - glow)), mix(${f(L.knee.bright.violet)}, 1.0, glow), blue), red);
-   float cold = step(${f(L.sky.cold[1])}, hue.g / max(hue.r, 0.001));
-+  float plum = cold * step(seed, ${f(L.house.seed)}) * (1.0 - red);
-+  seen *= mix(1.0, mix(mix(${f(L.knee.bright.wine)}, ${f(L.knee.bright.ochre)}, ochre * (1.0 - glow)), mix(${f(L.knee.bright.violet)}, 1.0, glow), blue), red) * mix(1.0, ${f(L.knee.bright.plum)}, plum);
- #if defined(PAINTED)
-   vec3 grey = mix(${hueOf(L.house.brushed)}, ${hueOf(L.house.slate)}, max(cold, smoothstep(${L.house.shade.map(f).join(", ")}, seen0)));
- #else
-   vec3 grey = ${hueOf(L.house.slate)};
- #endif
--  vec3 house = mix(mix(grey, ${hueOf(L.house.plum)}, cold * step(seed, ${f(L.house.seed)})), mix(mix(${hueOf(L.house.wine)}, ${hueOf(L.house.berry)}, ochre), ${hueOf(L.house.violet)}, blue), red);
-+  vec3 house = mix(mix(grey, ${hueOf(L.house.plum)}, plum), mix(mix(${hueOf(L.house.wine)}, ${hueOf(L.house.berry)}, ochre), ${hueOf(L.house.violet)}, blue), red);
-   float share = mix(${f(L.house.dark)}, mix(${f(L.house.lit)}, ${f(L.house.lamped)}, wine), smoothstep(${f(L.house.from)}, ${f(L.house.to)}, seen0)) * plaster;
-   float bright = max(l.r, max(l.g, l.b));
-   float neon = smoothstep(${L.glow.clear.map(f).join(", ")}, 1.0 - min(l.r, min(l.g, l.b)) / max(bright, 0.0001)) * smoothstep(0.02, 0.2, near) * known;
-   vec3 light = pow(l.rgb / max(bright, 0.0001), vec3(${f(1 / FILM.gamma)}));
-   light = mix(${screen(L.glow.lilac)}, light, max(neon, smoothstep(0.9, 1.1, l.r / max(l.b, 0.0001))));
-   light /= max(dot(light, ${EYE}), 0.05);
--  house = mix(house, light, max(mix(${L.glow.wide.map(f).join(", ")}, wine) * neon, mix(${L.glow.hue.map(f).join(", ")}, wine) * glow));
-+  float warm = smoothstep(1.0, 2.0, l.g / max(l.b, 0.0001)) * smoothstep(0.9, 1.3, l.r / max(l.g, 0.0001)) * (1.0 - wine);
-+  house = mix(house, light, (1.0 - ${f(L.glow.warm)} * warm) * max(mix(${L.glow.wide.map(f).join(", ")}, wine) * neon, mix(${L.glow.hue.map(f).join(", ")}, wine) * glow));
-   share = mix(share, ${f(L.house.dark)} * plaster, glow);
-   seen *= 1.0 + mix(${L.glow.gain.map(f).join(", ")}, wine) * glow;
-   seen *= 1.0 + stucco * mix(${f(L.trim[0] - 1)}, ${f(L.trim[1] - 1)}, smoothstep(${f(L.house.from)}, ${f(L.house.to)}, seen0));
 diff --git a/packages/engine/src/renderer/mapcity/neon-sources.ts b/packages/engine/src/renderer/mapcity/neon-sources.ts
-index 11a426563..2d9af8aad 100644
+index 2d9af8aad..1cb50e4b8 100644
 --- a/packages/engine/src/renderer/mapcity/neon-sources.ts
 +++ b/packages/engine/src/renderer/mapcity/neon-sources.ts
-@@ -29,8 +29,8 @@ export const NEON_POWER = {
-   /** A curtain's rod: the vision has every third at 0.55. */
+@@ -30,7 +30,7 @@ export const NEON_POWER = {
    rod: { power: 0.183, reach: 6 },
    lantern: { power: 0.1, reach: 3.8 },
--  /** A shop front throws its light over the street: one every so many metres of it, this strong for a whole one. */
--  shop: { every: 3, power: 0.9, reach: 8, out: 0.5 },
-+  /** A shop front throws its light over the street: one every so many metres of it, this strong for a whole one, so far off the wall, which has the front's light of its own (`shopSpill`), and so high. */
-+  shop: { every: 3, power: 1.5, reach: 8, out: 1.3, up: 1.3 },
+   /** A shop front throws its light over the street: one every so many metres of it, this strong for a whole one, so far off the wall, which has the front's light of its own (`shopSpill`), and so high. */
+-  shop: { every: 3, power: 1.5, reach: 8, out: 1.3, up: 1.3 },
++  shop: { every: 3, power: 2.2, reach: 8, out: 1.3, up: 1.3 },
    /** A street lamp. */
    lamp: { power: 0.9, reach: 14 },
  } as const;
-@@ -162,7 +162,7 @@ export const shopSources = (frames: readonly FacadeFrame[]): NeonSource[] => {
-       const count = Math.max(1, Math.round((to - from) / S.every));
-       return Array.from({ length: count }, (_, i) => {
-         const t = (from + ((to - from) * (i + 0.5)) / count) / w.length;
--        return { x: w.a.x + (w.b.x - w.a.x) * t + w.nx * S.out, y: f.b.base + f.ground * 0.5, z: w.a.z + (w.b.z - w.a.z) * t + w.nz * S.out, color: linear(light), power: (S.power * (to - from)) / count / S.every, reach: S.reach, n: [w.nx, 0, w.nz] as const };
-+        return { x: w.a.x + (w.b.x - w.a.x) * t + w.nx * S.out, y: f.b.base + S.up, z: w.a.z + (w.b.z - w.a.z) * t + w.nz * S.out, color: linear(light), power: (S.power * (to - from)) / count / S.every, reach: S.reach, n: [w.nx, 0, w.nz] as const };
-       });
-     }).flat();
-   })));
-diff --git a/packages/engine/src/renderer/mapcity/prop-halo.ts b/packages/engine/src/renderer/mapcity/prop-halo.ts
-index c237cc4ba..5d306e659 100644
---- a/packages/engine/src/renderer/mapcity/prop-halo.ts
-+++ b/packages/engine/src/renderer/mapcity/prop-halo.ts
-@@ -52,7 +52,7 @@ void main(void) {
- `;
- 
- /** Among the neons (ADR-0143 P1d-2) a lamp's wide light is this much, or it turns the front behind it brown; its core stays. */
--const HALO = { soft: 0.53, core: 0.7 };
-+const HALO = { soft: 0.3, core: 0.7 };
- 
- /**
-  * The street lamps' halos (ADR-0047): camera-facing additive sprites at every light and soft
