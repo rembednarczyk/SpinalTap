@@ -159,8 +159,11 @@ interface Front {
   readonly light: Colour;
 }
 
-/** Whether a building's shop fronts are counted on past a doorway, as the fronts of 2077 are (`walls`, `runOn`); the others' start anew there. */
-export type CountsOn = (f: FacadeFrame) => boolean;
+/**
+ * Whether a building's shop fronts are counted on past a doorway, as the fronts of 2077 are (`walls`, `runOn`); the others' start anew there. Null: from the wall's start as if it had no doorway,
+ * which gives a light by one another front's colour or stands it in the opening: the light of the city without the wet look (ADR-0143 P1c).
+ */
+export type CountsOn = ((f: FacadeFrame) => boolean) | null;
 
 /** The pieces of a wall's ground floor beside its doorways, from and to (m along it). */
 const besideDoorways = (f: FacadeFrame, w: Wall): readonly (readonly [number, number])[] => {
@@ -180,8 +183,8 @@ const litFronts = (frames: readonly FacadeFrame[], countsOn: CountsOn): Front[] 
     if (w.bay <= 0 || w.length < 3 || hiddenWall(f, w)) return [];
     const seed = seedBin(f.style.seed);
     const wide = w.bay * shopWide(seed);
-    return besideDoorways(f, w).flatMap(([start, end]) => {
-      const zero = countsOn(f) ? 0 : start;
+    return (countsOn ? besideDoorways(f, w) : [[0, w.length] as const]).flatMap(([start, end]) => {
+      const zero = !countsOn || countsOn(f) ? 0 : start;
       const first = Math.floor((start - zero) / wide);
       return Array.from({ length: Math.ceil((end - zero) / wide - 0.01) - first }, (_, i): Front[] => {
         const c = first + i;
@@ -192,7 +195,7 @@ const litFronts = (frames: readonly FacadeFrame[], countsOn: CountsOn): Front[] 
   })));
 
 /** The light of the shop fronts over the street before them, each in the front's own colour; none from a shutter. A cyan one is a venue's and tells there as its neon does. */
-export const shopSources = (frames: readonly FacadeFrame[], countsOn: CountsOn = () => false): NeonSource[] => {
+export const shopSources = (frames: readonly FacadeFrame[], countsOn: CountsOn = null): NeonSource[] => {
   const S = P.shop;
   return litFronts(frames, countsOn).flatMap(({ f, w, from, to, light }) => {
     const count = Math.max(1, Math.round((to - from) / S.every));
@@ -204,7 +207,7 @@ export const shopSources = (frames: readonly FacadeFrame[], countsOn: CountsOn =
 };
 
 /** The panes of the lit shop fronts, for a wet street that mirrors them without a pass (ADR-0143 P1c): as `facadeGlass` cuts them out of the wall. */
-export const shopPanes = (frames: readonly FacadeFrame[], countsOn: CountsOn = () => false): WetPane[] =>
+export const shopPanes = (frames: readonly FacadeFrame[], countsOn: CountsOn): WetPane[] =>
   litFronts(frames, countsOn).flatMap(({ f, w, from, to, light }, i) => {
     const half = 0.45 * (to - from);
     if (half < 0.3 || f.ground < 1.6) return [];

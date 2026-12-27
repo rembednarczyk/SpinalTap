@@ -179,7 +179,7 @@ export class CellBuilder {
     const district = districtAt((b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2);
     // The fronts of 2077 are counted on past a doorway (`planFarSolids`).
     const countsOn = (f: FacadeFrame): boolean => cityLook.facades && designOf(f) !== null;
-    neon.field.give(cell.key, [...signSources(signs, dusk.on ? neonOf(district) : null), ...shopSources(cell.frames, countsOn)]);
+    neon.field.give(cell.key, [...signSources(signs, dusk.on ? neonOf(district) : null), ...shopSources(cell.frames, cityLook.wet ? countsOn : null)]);
     if (cityLook.wet) wet.givePanes(cell.key, shopPanes(cell.frames, countsOn));
   }
 
