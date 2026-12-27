@@ -10,7 +10,7 @@ type M = Record<string, [number, string]>;
 const meter = () => {
   const m: M = {};
   const put = (k: string, v: number, at: string) => { if (v > (m[k]?.[0] ?? -9)) m[k] = [v, at]; };
-  return { m, run: (f: Figure, n: number, step: (k: number) => void, at: string) => {
+  return { m, run: (f: Figure, n: number, step: (k: number) => void, at: string, last = true) => {
     let was = jointsAtHome(f.rig);
     for (let k = 0; k < n; k++) {
       step(k);
@@ -21,6 +21,7 @@ const meter = () => {
       put("wristL", d[9]!, w); put("wristR", d[10]!, w); put("sunk", -Math.min(...shoes(f.rig)), w); put("up", Math.min(...shoes(f.rig)), w);
       was = now;
     }
+    if (last) f.rig.root.dispose();
   } };
 };
 const report = (name: string, m: M) => appendFileSync(OUT, `${name.padEnd(40)} ` + Object.entries(m).map(([k, [v, at]]) => `${k} ${cm(v)}${["head", "ankle"].includes(k) && v > 0.1505 ? `<${at}>` : ""}`).join(" | ") + "\n");
@@ -48,14 +49,14 @@ if (on("mid")) it("stopped mid swing", () => {
   }
 }, 900000);
 if (on("cover")) it("cover", () => {
-  for (const held of ["pistol", "rifle", "nothing", "fists", "baton"] as const) for (const hurt of [0, 0.5, 0.8, 1]) for (const v of [0, 1.6, 5]) for (const low of [true, false]) {
+  for (const held of (process.env.VP_HELD ?? "pistol,rifle,nothing,fists,baton").split(",") as Held[]) for (const hurt of [0, 0.5, 0.8, 1]) for (const v of [0, 1.6, 5]) for (const low of [true, false]) {
     const t = meter(), out = meter();
     for (const idle of [0, 1, 2, 3, 4]) for (let pre = 0; pre < 90; pre += 6) {
       const f = figure("man", idle, held, 0.3); f.rig.hurt = hurt;
       for (let k = 0; k < 60 + pre; k++) f.frame(v);
       let am = 0, c = 0;
       const step = (dir: number) => () => { am = Math.max(0, Math.min(1, am + dir * DT / 0.4)); c = low ? Math.max(0, Math.min(1, c + dir * DT / 0.22)) : 0; f.rig.cover = am > 0 ? { amount: am, lateral: 0, low } : null; f.frame(0, stepCover(f.rig, c, DT)); };
-      t.run(f, 45, step(1), `i${idle} pre${pre}`);
+      t.run(f, 45, step(1), `i${idle} pre${pre}`, v !== 0);
       if (v === 0) out.run(f, 70, step(-1), `i${idle} pre${pre}`);
     }
     report(`enter ${low ? "low" : "high"} ${held} hurt${hurt} from ${v}`, t.m);

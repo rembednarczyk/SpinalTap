@@ -1,0 +1,13 @@
+import { it } from "vitest"; import { appendFileSync } from "node:fs"; const log = (...a: unknown[]) => appendFileSync(process.env.VP_OUT!, a.join(" ") + "\n");
+import { stepCover } from "../../src/renderer/clips/cover-clips";
+import { figure, went } from "../stance-rig";
+it("peek", () => {
+  for (const held of ["pistol","rifle"] as const) for (const idle of [0, 2, 3]) for (const e of [0.4, 0.5]) for (const hurt of [0, 1]) {
+    const f = figure("man", idle, held, 1, 0); f.rig.hurt = hurt;
+    let am = 0, c = 0;
+    const dt = 1 / 60;
+    const down = went(f, 60, () => { am = Math.min(1, am + dt / e); c = Math.min(1, c + dt / 0.3); f.rig.cover = { amount: am, lateral: 0, low: true }; f.frame(0, stepCover(f.rig, c, dt), {}, 0); });
+    const up = went(f, 40, () => { am = Math.max(0, am - dt / e); c = Math.max(0, c - dt / 0.3); f.rig.cover = am > 0 ? { amount: am, lateral: 0, low: true } : null; f.frame(0, stepCover(f.rig, c, dt), {}, Math.min(1, (1 - c) / 0.7)); });
+    log(held, idle, e, hurt, "down", down.slice(0, 8).map((w) => (w.arms*100).toFixed(1)).join(" "), "| up", up.slice(0, 26).map((w) => (w.arms*100).toFixed(1)).join(" "));
+  }
+});
