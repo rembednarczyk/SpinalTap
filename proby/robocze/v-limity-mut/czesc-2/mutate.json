@@ -1,0 +1,96 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "86727f359c814f7a114e655d0b7559eb089af634",
+ "baseline": {
+  "files": 6,
+  "tests": 73,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "po nagłówkach dalej limit startu",
+   "file": "packages/engine/src/renderer/model-fetch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 73,
+    "failedFiles": [
+     "packages/engine/test/file-limit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/file-limit.test.ts > a file's download that hangs (G-2138) a body that never starts: given up on after 30000 ms, not a millisecond sooner, its connection let go, to be asked for again: TypeError: .toMatch() expects to receive a string, but got undefined"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/model-bytes.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts"
+   ],
+   "key": "6fdc53122d126c16"
+  },
+  {
+   "name": "menu: downloadFailed zostaje po ponowieniu",
+   "file": "packages/engine/src/renderer/preview-stage.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 6,
+    "tests": 73,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/model-bytes.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts"
+   ],
+   "key": "4991b460ec8a1922"
+  },
+  {
+   "name": "kurtka: pusty kolor",
+   "file": "packages/engine/src/renderer/garment-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 73,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/model-bytes.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts"
+   ],
+   "key": "2b581e438b4c06a1"
+  }
+ ],
+ "stopped": null
+}

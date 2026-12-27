@@ -1,0 +1,16 @@
+# G-2127 i G-2128 (z H9b): sceny uliczne w walce, rozmówca wspomnienia, zapisy sesji z aplikacji
+Zasady: S/brief-rules.md, umiejętność glitch-triage. S=/tmp/claude-0/s/999399459739/scratchpad. Worktree /home/user/SpinalTap/.claude/worktrees/sceny, gałąź fix/sceny-uliczne od origin/main 13feca6fa. Wpisy: `python3 -I tools/rejestry/rej.py show G-2127` w /home/user/SpinalTap/.claude/worktrees/rejestr-1374 (tylko odczyt). Praca LEKKA: jeden vitest naraz, bez przeglądarki. Oba wpisy są z czytania kodu: najpierw odtwórz sondą. Jeśli któregoś nie da się odtworzyć, napisz to z dowodem i nie zmieniaj kodu.
+
+## Osobny commit i test na punkt
+1. **G-2127 (S4)** `packages/sim/src/world/street-scenes.ts` `runEncounters`/`begin`: scena jest zapisana jako obejrzana przy starcie, a warunki (`streetOpen`: gorąco 0, brak zlecenia, flaga prologu) nie patrzą na trwającą walkę z gangiem, na jazdę autem i na lot. Cel: scena nie zaczyna się, gdy ktoś walczy z Seki albo do niej strzela, gdy jedzie autem (kierowca i pasażerka) ani gdy jest w locie; czeka i zaczyna się po uspokojeniu, gdy Seki nadal jest przy niej albo wróci. Użyj istniejącej miary spokoju (`isCalm` w app, jej odpowiednik w sim, `playerHeld`, on-foot), nie pisz drugiej. Rozstrzygnij scenę przerwaną strzałem PO starcie: dziś przepada z wypłatą za to, co zrobiono (G-1979, G-1980, świadoma reguła); tej reguły nie zmieniasz.
+2. **G-2128 (S4)** `packages/app/src/session-loop.ts` `playPendingRecall` ustawia `dialogueActive` bez czyszczenia `focusId`, a `activity-system.ts` bierze za rozmówcę `focusId`, gdy `talkingTo` jest puste. Cel: wspomnienie nie ma rozmówcy, więc nikt obok nie gra rozmowy, a po wspomnieniu nie zostaje stara podpowiedź. Sprawdź też epilog i ekran końcowy.
+3. **H9b (ADR-0031)**: `wake-controller.ts:59` i `session-loop.ts:116` piszą po sesji symulacji wprost. Przenieś je na jedną drogę przez istniejące pisarki (`openTalk`), wywoływaną z aplikacji komendą albo publiczną funkcją sim, zgodnie z tym, jak robi to reszta aplikacji (ADR-0016, ADR-0031). Rozszerz strażnika `tools/code-health/test/focus-writers.test.ts` na `packages/app`. Zachowanie Moriego po przebudzeniu bez zmian (te same zdarzenia w tej samej kolejności).
+
+## Warunki
+Zapis i SAVE_SCHEMA_VERSION bez zmian. Złoty hash: jeśli drgnie od pkt 1, sprawdź, że wyłącznie z tej przyczyny, zmień ręcznie z powodem w commicie; od pkt 2 i 3 nie ma prawa drgnąć. Bez nowych tekstów dla gracza. Bez `any`, `Date.now`, `Math.random`. Zanim napiszesz nowy plik testu, sprawdź, czy nie istnieje. Nowy test najwyżej 50 % limitu 20 s w CI (CI 3,5-5 razy wolniejsze).
+
+## Dowód
+Test każdego punktu pada bez poprawki. Mutacje docs/mutacje/sceny-uliczne.json, `--ci` (S/mutacje-ci.md). Bramki raz: `VITEST_MAX_WORKERS=2 GATES_TSC_JOBS=2 /home/user/bin/seki-heavy timeout 3500 pnpm gates`; biorą 40 najbliższych testów, więc puść też sam testy z nazwami street, encounter, recall, wake, dialogue, focus, end-talk i determinism. Opis PR S/pr-sceny.md, pierwszy wiersz „Naprawia: …” tylko w pełni domknięte, zakończenie jak w S/pr-start.md; changelog.d dla pkt 1; w ADR-0031 oznacz H9b jako zrobione, w ADR-0034 jedno zdanie o warunku startu.
+
+## Kolizje
+Żadna otwarta praca nie rusza tych plików (nogi: clips/*, mokra ulica: npr/*, objazd: police-*). Rejestru nie edytujesz; znaleziska poboczne w raporcie.

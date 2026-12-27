@@ -7,7 +7,7 @@ Plik gry, na który serwer nigdy nie odpowiadał, nie wracał do końca sesji. S
 - **Seki wraca w otwartym menu (G-2140).** Klatka otwartego menu pyta o jej plik, gdy pozwala zegar. Dziesięć otwarć w 10 s to jedno ponowienie zamiast dziesięciu. Zamknięte menu i zamknięta scena nie pytają.
 - **Kurtka na bieżący model (G-2141).** Postać czeka na sam plik, a kurtka idzie na model i strój z chwili, gdy plik już jest. Jedna prośba o plik, także po dwóch zmianach modelu i po powrocie do pierwszego. Postać, która odeszła, nie zakłada nic.
 
-Start gry nie czeka dłużej: limity klatek w `start-prep.ts` są bez zmian, a na kurtkę start dalej czeka tylko do końca pierwszej próby.
+Start gry nie czeka dłużej: limity klatek w `start-prep.ts` są bez zmian, a na kurtkę start dalej czeka tylko do końca pierwszej próby. Niezależna kontrola zmierzyła start przy spisie modeli, który milczy cały czas, bez skracania limitu: 38,1 s z tą zmianą i 37,5 s bez niej, po jednym przebiegu w Chromium bez GPU.
 
 ## Próba w przeglądarce
 Jeden przebieg, Chromium bez GPU, serwer nigdy nie odpowiada na pierwszą prośbę o spis modeli. Limit 180 s skrócony do 20 s w karcie próby, nie w kodzie.

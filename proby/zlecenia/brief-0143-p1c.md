@@ -61,3 +61,10 @@ Zakres P1c obejmuje je w całości, z tymi liczbami docelowymi. Oceny do poprawi
 ## Dopisek 27.12 (po scaleniu #2124)
 13. **Domy z drzwiami:** 11 z 1795 świateł witryn ma złą barwę, a 18 świeci w otworze drzwi (brak 11 w ADR-0143, P1c). Cel: 0 i 0, z testem na domu z drzwiami. Przy okazji G-2133 (teren po świetle bez `neon.touch`) i G-2134 (światło na pomostach mostów).
 Koszt P1d-2b na maszynie bez karty: high +15-18 %, low +10-11 % klatki wobec `?look=full` sprzed niej. Mokra ulica nie może tego powiększyć o więcej niż 5 % na `low`; gdy telefon nie wyrobi, pierwsza idzie mgła na `low`.
+
+## Dopisek 27.12, 14:55 (start pracy)
+- Worktree `mokro` jest gotowy od 13feca6fa, po `pnpm install`. Stan „przed” to `?look=full` z tego commita, stan „po” to `?look=full,mokro`. Do wartości `full` mokro wchodzi dopiero po przyjęciu obrazu, w domknięciu; bez parametru gra ma być identyczna.
+- Zanim zaczniesz pisać, uruchom istniejące S/ark-bruk.py i S/ark-swiatlo.py jako wzór arkusza: na koniec KAŻDEJ rundy oddaj S/pm/mokro/ark-uzytkownik-<runda>.png (wzór z wizji / gra przed / gra po, kadry prog, zdobienia i mega, godzina 22 w deszczu, 1600 px szerokości) oraz krótki film marszu deptakiem przed/po. Orkiestrator pokazuje arkusz użytkownikowi po pierwszej rundzie.
+- Trzeci obraz w drodze (#2113) i tańsza kreska (#2117) już są w main; telefon jeszcze nie zmierzony, więc koszt podawaj w % klatki na low, medium i high.
+- Równolegle działa kontrola objazdu, paczka G-2138 (file-retry, preview-stage, garment-wear) i nogi (clips/*): plików wspólnych z Tobą nie ma. Przeglądarka i ciężkie polecenia tylko przez seki-heavy.
+- Gałąź nie ma jeszcze lekcji ze scalonego #2124: przeczytaj jego sekcję „Znane” w docs/adr/0143-pelna-moc-kierunek-obrazu-miasta.md (P1d-2, brak 11) przed zmianą neon-field i neon-look.

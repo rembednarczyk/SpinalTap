@@ -1,0 +1,6 @@
+// @ts-nocheck
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import { shapeStick } from "../src/input/keymap";
+import { figure, jointsAtHome } from "./stance-rig";
+it("d", () => { const out = []; for (const who of ["seki", "man"]) for (const [top, n] of [[5.95, 4], [5.95, 6], [5.95, 8], [5.95, 12], [3.5, 3], [3.5, 5], [3.5, 8]]) for (const to of [0, 1, 1.6, 3]) for (let ph = 0; ph < 42; ph += 3) { const f = figure(who, 0, "nothing", 0.3); for (let k = 0; k < 48 + ph; k++) f.frame(top); for (let k = 0; k < n + 18; k++) { f.frame(Math.max(to, shapeStick(0, Math.max(0, 1 - (k + 1) / n), 0.12).y * top)); out.push(`${who} ${top}/${n}>${to} ph${ph} f${k} ` + jointsAtHome(f.rig).map((p) => [p.x, p.y, p.z].map((v) => (v * 100).toFixed(1)).join(",")).join(" ")); } } writeFileSync(process.env.DF, out.join("\n")); }, 100000);

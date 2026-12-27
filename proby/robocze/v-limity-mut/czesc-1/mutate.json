@@ -1,0 +1,104 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "86727f359c814f7a114e655d0b7559eb089af634",
+ "baseline": {
+  "files": 6,
+  "tests": 73,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "zegar kawałka nie wraca po kawałku",
+   "file": "packages/engine/src/renderer/model-fetch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 62,
+    "failedFiles": [
+     "packages/engine/test/model-loader.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-loader.test.ts > fetchModelBytes with an idle limit (G-637) lets a slow download finish when chunks keep coming, however long it takes in all: Error: big.vrm did not download: no data for 30 s"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/model-bytes.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts"
+   ],
+   "key": "3b76d684847ddf2c"
+  },
+  {
+   "name": "limit przerywa, ale nie oddaje błędu",
+   "file": "packages/engine/src/renderer/model-fetch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 37,
+    "failedFiles": [
+     "packages/app/test/model-manifest-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/model-manifest-retry.test.ts > the models' manifest after a lost connection (G-2129) never answered, is given up on after 180 s: the start gets no manifest, and both scenes the cast once it comes (G-2138): AssertionError: expected undefined to deeply equal {}"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/model-bytes.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts"
+   ],
+   "key": "d92cfcf16b262f8a"
+  },
+  {
+   "name": "kurtka: brak pliku mimo zmiany modelu nie czeka",
+   "file": "packages/engine/src/renderer/garment-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 62,
+    "failedFiles": [
+     "packages/engine/test/menu-and-garment-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/menu-and-garment-retry.test.ts > the skinned garment (G-2130) lost twice: two characters stand in their own cloth, then both wear it, one ask for both: AssertionError: expected 1 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/file-limit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/model-bytes.test.ts",
+    "packages/app/test/model-manifest-retry.test.ts"
+   ],
+   "key": "b77e797a877ab523"
+  }
+ ],
+ "stopped": null
+}
