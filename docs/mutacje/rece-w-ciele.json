@@ -1498,7 +1498,8 @@
    "tekst": "ROOM.jog * jog * (1 - hurt)",
    "zamiana": "ROOM.jog * jog",
    "testy": [
-    "packages/engine/test/arm-jog.test.ts"
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/arm-limp.test.ts"
    ]
   },
   {

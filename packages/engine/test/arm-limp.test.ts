@@ -51,12 +51,12 @@ describe("limping at a jog", () => {
   ] as const;
   /** The furthest the right wrist may go in a frame at each pace (m): as on main, but Ume's, 40 to 42 mm there, 5 to 14 mm deep in her skirt. */
   const JUMP: Readonly<Record<string, readonly number[]>> = { seki: [0.043, 0.05, 0.058, 0.071], hana: [0.055, 0.047, 0.055, 0.069], kaito: [0.075, 0.06, 0.068, 0.094], ume: [0.048, 0.046, 0.045, 0.045] };
-  /** And how far off the clothes the hands may be on average (m): the left, which goes round the bad leg's thigh, at each pace, and the right. */
-  const NEAR: Readonly<Record<string, { readonly left: readonly number[]; readonly right: number }>> = {
-    seki: { left: [0.057, 0.057, 0.072, 0.082], right: 0.06 },
-    hana: { left: [0.072, 0.079, 0.09, 0.083], right: 0.085 },
-    kaito: { left: [0.094, 0.091, 0.093, 0.098], right: 0.052 },
-    ume: { left: [0.087, 0.089, 0.091, 0.094], right: 0.057 },
+  /** And how far off the clothes the hands may be on average (m): the left, which goes round the bad leg's thigh, at each pace, and the right, no nearer either. */
+  const NEAR: Readonly<Record<string, { readonly left: readonly number[]; readonly right: readonly [number, number] }>> = {
+    seki: { left: [0.057, 0.057, 0.072, 0.082], right: [0.0435, 0.06] },
+    hana: { left: [0.072, 0.079, 0.09, 0.083], right: [0.062, 0.085] },
+    kaito: { left: [0.094, 0.091, 0.093, 0.098], right: [0.0435, 0.052] },
+    ume: { left: [0.087, 0.089, 0.091, 0.094], right: [0.0335, 0.057] },
   };
 
   it.each(Object.keys(JUMP).flatMap((cast) => PACES.map((pace, at) => [cast, at, ...pace] as const)))("%s, pace %d, %d m/s, hurt %d: both arms hang and swing, neither further back than unhurt", async (cast, at, speed, hurt, least, most) => {
@@ -82,11 +82,11 @@ describe("limping at a jog", () => {
     const seen = scene.watch(d, limp, 40, 2);
     for (const side of [0, 1] as const) {
       expect(seen.hand[side], seen.into[side]).toBeLessThan(0.006);
-      expect(seen.mean[side]).toBeLessThan(side === 0 ? NEAR[cast]!.left[at]! : NEAR[cast]!.right);
+      expect(seen.mean[side]).toBeLessThan(side === 0 ? NEAR[cast]!.left[at]! : NEAR[cast]!.right[1]);
     }
     expect(seen.jump[1]).toBeLessThan(JUMP[cast]![at]!);
     expect(seen.jump[0]).toBeLessThan(0.058);
-    expect(seen.mean[1]).toBeGreaterThan(0.03);
+    expect(seen.mean[1]).toBeGreaterThan(NEAR[cast]!.right[0]);
     scene.leave(d);
   });
 
