@@ -1,0 +1,41 @@
+import type { ActivityId, Transform } from "@seki/core";
+import type { Skeleton } from "../babylon";
+import type { CharacterRig } from "./character-rig";
+import { setRoom, skeletonsOf } from "./pose-room";
+
+/** What it may be busy with and still stand and walk as anyone: nothing a limb reaches far in. */
+const EASY: ReadonlySet<ActivityId> = new Set<ActivityId>(["idle"]);
+
+/** Seconds a figure keeps the wide room after the last move that took it: by then the pose has eased back into its stand or its walk. */
+const EASE_BACK = 1.5;
+/** Under this a blend or a hit no longer moves a limb (0..1). */
+const FADED = 0.01;
+
+/** Whether the figure only stands, walks or runs this frame, by the state its pose is made of (G-2131). */
+export const isEasy = (rig: CharacterRig, t: Transform): boolean =>
+  rig.dying === null &&
+  !t.unconscious && !t.dead && !t.car && !t.struck && !t.grab && !(t.crouch! > 0) &&
+  !rig.swing && rig.stagger <= 0 && rig.knockedAt === undefined && !rig.handsBusy &&
+  rig.roll === null && rig.ladderOut === null && rig.cover === null &&
+  Math.max(rig.flinch, rig.guard, rig.airBlend, rig.climbBlend, rig.landing, rig.knockout, rig.carried, rig.drawn, rig.hurt ?? 0) < FADED &&
+  (rig.doing ?? []).every((a) => EASY.has(a));
+
+interface State {
+  /** Seconds it keeps the wide room yet. */
+  left: number;
+  /** The skeletons of the figure built of parts. */
+  readonly own: readonly Skeleton[];
+}
+const states = new WeakMap<CharacterRig, State>();
+
+/**
+ * Gives a posed figure's meshes the room its pose takes: at once what a move needs, back once it is over. `t` is null for
+ * a dead one the deaths pose; `model`, the skeletons of the model over the rig, if it is there.
+ */
+export const stepRoom = (rig: CharacterRig, t: Transform | null, model: readonly Skeleton[] | undefined, dt: number): void => {
+  let s = states.get(rig);
+  if (!s) states.set(rig, (s = { left: 0, own: skeletonsOf(rig.meshes) }));
+  s.left = t && isEasy(rig, t) ? Math.max(0, s.left - dt) : EASE_BACK;
+  for (const own of s.own) setRoom(own, s.left <= 0);
+  if (model) for (const m of model) setRoom(m, s.left <= 0);
+};

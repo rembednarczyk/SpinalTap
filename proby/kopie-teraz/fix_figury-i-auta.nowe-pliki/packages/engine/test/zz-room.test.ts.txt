@@ -1,0 +1,57 @@
+declare const process: any;
+import { beforeAll, it, vi } from "vitest";
+import { type AbstractMesh, type Mesh, VertexBuffer, loadGltfPlugin } from "../src/babylon";
+import { type Doing, CAST, armScene } from "./arm-scene";
+vi.mock("../src/renderer/pose-room", () => ({ roomToMove: () => {}, roomOfClone: () => {}, roomFor: () => {} }));
+let scene: ReturnType<typeof armScene>;
+beforeAll(async () => { await loadGltfPlugin(); scene = armScene(); await scene.warm(); }, 60000);
+const kits = new WeakMap<object, any>();
+const reach = (m: AbstractMesh, step: number): number[] => {
+  let k = kits.get(m);
+  if (!k) {
+    const P = m.getVerticesData(VertexBuffer.PositionKind)!, J = m.getVerticesData(VertexBuffer.MatricesIndicesKind)!, W = m.getVerticesData(VertexBuffer.MatricesWeightsKind)!;
+    const used = [...new Set(m.getIndices()!)].filter((_, i) => i % step === 0);
+    k = { n: used.length, p: used.flatMap((v) => [P[v * 3]!, P[v * 3 + 1]!, P[v * 3 + 2]!]), j: used.flatMap((v) => [0, 1, 2, 3].map((q) => J[v * 4 + q]!)), w: used.flatMap((v) => [0, 1, 2, 3].map((q) => W[v * 4 + q]!)) };
+    kits.set(m, k);
+  }
+  const M = m.skeleton!.getTransformMatrices(m as Mesh);
+  const out = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < k.n; i++) {
+    const [x, y, z] = [k.p[i * 3]!, k.p[i * 3 + 1]!, k.p[i * 3 + 2]!];
+    let [a, b, c, s] = [0, 0, 0, 0];
+    for (let q = 0; q < 4; q++) { const w = k.w[i * 4 + q]!; if (w === 0) continue; const o = k.j[i * 4 + q]! * 16; s += w; a += w * (M[o]! * x + M[o + 4]! * y + M[o + 8]! * z + M[o + 12]!); b += w * (M[o + 1]! * x + M[o + 5]! * y + M[o + 9]! * z + M[o + 13]!); c += w * (M[o + 2]! * x + M[o + 6]! * y + M[o + 10]! * z + M[o + 14]!); }
+    [a, b, c].forEach((v, d) => { out[d] = Math.min(out[d]!, v / s); out[d + 3] = Math.max(out[d + 3]!, v / s); });
+  }
+  return out;
+};
+const G: Record<string, { doing: Doing | ((i: number) => Doing); frames: number }[]> = {
+  stand: [{ doing: {}, frames: 200 }, { doing: { spin: 2 }, frames: 40 }],
+  walk: [1, 1.4, 2].map((speed) => ({ doing: { speed }, frames: 45 })),
+  jog: [2.8, 3.5, 4.2].map((speed) => ({ doing: { speed }, frames: 40 })),
+  sprint: [5, 6, 7].map((speed) => ({ doing: { speed }, frames: 40 })),
+};
+it.each(process.env.WHO ? process.env.WHO.split(",") : [...CAST, "ganger"])("%s", async (cast: string) => {
+  const d = await scene.dressed(cast, Number(process.env.SEED ?? 1));
+  if (process.env.TORSO) { scene.stage.views.setAppearance(d.id, { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: { torso: { id: "hebi_jacket", tint: "jacket-hebi", attachments: [{ point: "chest", mesh: process.env.TORSO }] }, head: { id: "h", tint: null, attachments: [{ point: "head", mesh: "helmet" }] } }, implants: [] } as any); for (let i = 0; i < 400; i++) await new Promise((r) => setTimeout(r, 1)); }
+  const kindOf = (n: string) => n.replace(/^e\d+-(m-)?/, "").replace(/_primitive\d+$|\d+$/, "");
+  let text = `${cast} ${scene.look(d).meshes.map((m) => kindOf(m.name)).filter((n, i, a) => a.indexOf(n) === i).join()}\n`;
+  for (const [name, plays] of Object.entries(G)) {
+    const worst = new Map<string, { v: number[]; e: number[] }>();
+    for (const p of plays) { scene.go(d, {}, 20); for (let i = 0; i < p.frames; i++) {
+      scene.go(d, typeof p.doing === "function" ? p.doing(i) : p.doing, 1);
+      if (i % (name === "stand" ? 10 : 3)) continue;
+      d.rig.root.computeWorldMatrix(true);
+      const drawn = scene.look(d).meshes.filter((m) => m.skeleton && m.getTotalVertices() > 0);
+      for (const n of new Set(drawn.map((m) => m.skeleton!))) { for (const b of n.bones) b.getTransformNode()?.computeWorldMatrix(true); n.prepare(true); }
+      for (const m of drawn) {
+        const e = reach(m, 15), b = m.getBoundingInfo(), k = kindOf(m.name);
+        const w = worst.get(k) ?? { v: [0, 0, 0, 0, 0, 0].map(() => -9), e: [9, 9, 9, -9, -9, -9] }; worst.set(k, w);
+        const lo = b.minimum.asArray(), hi = b.maximum.asArray();
+        for (let q = 0; q < 3; q++) { w.v[q] = Math.max(w.v[q]!, lo[q]! - e[q]!); w.v[q + 3] = Math.max(w.v[q + 3]!, e[q + 3]! - hi[q]!); }
+      }
+    } }
+    for (const [k, w] of worst) text += `  ${name.padEnd(7)} ${k.padEnd(28)} ${w.v.map((v, i) => `${"-x -y -z +x +y +z".split(" ")[i]} ${v.toFixed(2)}`).join(" ")}\n`;
+  }
+  process.stdout.write(text);
+  scene.leave(d);
+}, 240000);

@@ -1,0 +1,192 @@
+diff --git a/packages/engine/src/renderer/character-models.ts b/packages/engine/src/renderer/character-models.ts
+index 0334d9dba..0574f58b8 100644
+--- a/packages/engine/src/renderer/character-models.ts
++++ b/packages/engine/src/renderer/character-models.ts
+@@ -1,4 +1,4 @@
+-import { type AbstractMesh, type Scene, Vector3 } from "../babylon";
++import { type AbstractMesh, type Scene, type Skeleton, Vector3 } from "../babylon";
+ import type { ToonMaterials } from "../npr/toon-material";
+ import { handsInSight, handsViewOf } from "./character-lod";
+ import type { CharacterRig } from "./characters";
+@@ -8,6 +8,7 @@ import { type ModelChoice, donorFiles, hasStillBody, isBackgroundLook, isChild,
+ import { type Donors, type WornVariant, dressVariant, lends } from "./model-dress";
+ import type { CharacterModelManifest, CharacterModelSpec, ModelInstance, ModelLibrary } from "./model-library";
+ import { type ModelFilesNow, ModelMemory } from "./model-memory";
++import { skeletonsOf } from "./pose-room";
+ import { HumanoidRetarget, skeletonProblem } from "./model-rig";
+ import { type ModelVariant, VariantBudget, backgroundLookOf, backgroundVariantOf, childLookOf, variantOf } from "./model-variant";
+ import { wearSoles } from "./soles";
+@@ -23,6 +24,8 @@ export interface Dressed {
+   /** The files its variant may borrow from, in memory as long as it wears them (G-591). */
+   readonly lenders: readonly string[];
+   readonly retarget: HumanoidRetarget;
++  /** Its meshes' and those of all it wears. */
++  readonly skeletons: readonly Skeleton[];
+   /** Hair and cloth secondary motion, if the model has such bones. */
+   readonly springs: SpringBones | null;
+   readonly skirt: SkirtSides | null;
+@@ -363,7 +366,7 @@ export class CharacterModels {
+     const springs = SpringBones.create(model.root, { vrm: model.springs, prefix: model.prefix, stillBody: at.stillBody, colliders: humanoidColliders(model.root, model.prefix) });
+     const skirt = SkirtSides.create(rig, model.root, model.prefix);
+     const sheets = SheetChains.allOf(model.root, model.sheets, model.prefix);
+-    this.dressed.set(rig, { model, url: at.url, lenders: at.lenders, retarget, springs, skirt, sheets, poolKey: at.poolKey, worn, variant: at.wearing.id, budget: at.wearing.budget });
++    this.dressed.set(rig, { model, url: at.url, lenders: at.lenders, retarget, skeletons: skeletonsOf(model.meshes), springs, skirt, sheets, poolKey: at.poolKey, worn, variant: at.wearing.id, budget: at.wearing.budget });
+     // The rig solves a two-handed hold for the model's arms, which it no longer shows itself.
+     rig.reach = retarget.reach;
+     // Its hips sit where its own legs put them (seated at a car's wheel, `poseAtCar`).
+diff --git a/packages/engine/src/renderer/character-views.ts b/packages/engine/src/renderer/character-views.ts
+index 81b589302..b734e408c 100644
+--- a/packages/engine/src/renderer/character-views.ts
++++ b/packages/engine/src/renderer/character-views.ts
+@@ -16,6 +16,7 @@ import { withinDrawDistance } from "./character-lod";
+ import { CharacterModels } from "./character-models";
+ import { type CharacterRig, animateRig, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, hangBag } from "./characters";
+ import { markEnforcer } from "./enforcer-mark";
++import { stepRoom } from "./figure-room";
+ import { easeLift, groundLift } from "./ground-lift";
+ import { drawnMeshes } from "./hair-under";
+ import type { LadderRungs } from "./ladder-hands";
+@@ -378,7 +379,10 @@ export class CharacterViews implements FxActors {
+         if (!shown) continue;
+       }
+       // Dead and held (ADR-0119 E0): the deaths pose it below.
+-      if (kept) continue;
++      if (kept) {
++        stepRoom(v.rig, null, this.models.of(v.rig)?.skeletons, dt);
++        continue;
++      }
+       // On a sidewalk the figure stands on its top (ADR-0041); the kerb is a short step.
+       const lift = easeLift(v.lift, (this.deps.lift ?? groundLift)(t.position.x, t.position.y, t.position.z), dt);
+       if (lift !== v.lift) {
+@@ -421,6 +425,7 @@ export class CharacterViews implements FxActors {
+       else leaveCar(v.rig);
+       // Struck by a car (ADR-0118 stage 2): the ragdoll led by the throw's track, over the clip.
+       this.ragdolls.follow(v.rig, t, dt);
++      stepRoom(v.rig, t, this.models.of(v.rig)?.skeletons, dt);
+       if (id !== followed && t.grab) this.held = id;
+       if (id !== followed) placeBody(v, dt, shoulder !== null, holder?.rig ?? null, this.deps.wall);
+     }
+@@ -433,7 +438,10 @@ export class CharacterViews implements FxActors {
+     this.fallen.update(dt, eye);
+     this.models.update(dt, clock);
+     for (const v of this.views.values()) if (v.rig.root.isEnabled(false)) this.kit.loadouts.update(v.rig);
+-    for (const rig of this.deaths.rigs) this.kit.loadouts.update(rig);
++    for (const rig of this.deaths.rigs) {
++      stepRoom(rig, null, this.models.of(rig)?.skeletons, dt);
++      this.kit.loadouts.update(rig);
++    }
+   }
+ 
+   /** Hides the player's body in first person. */
+diff --git a/packages/engine/src/renderer/garment-assets.ts b/packages/engine/src/renderer/garment-assets.ts
+index 1aac2e8c5..29d0ba3ee 100644
+--- a/packages/engine/src/renderer/garment-assets.ts
++++ b/packages/engine/src/renderer/garment-assets.ts
+@@ -247,7 +247,7 @@ export class GarmentAssets {
+     mesh.scaling.copyFrom(anchor.scaling);
+     mesh.isPickable = false;
+     mesh.metadata = { garmentAsset: id };
+-    roomToMove(mesh);
++    roomToMove(mesh, "jacket");
+     this.paint(mesh, template, tint);
+     const covers: readonly string[] = GARMENT_ASSETS[id].covers;
+     const hidden = meshes.filter((m) => {
+diff --git a/packages/engine/src/renderer/model-bounds.ts b/packages/engine/src/renderer/model-bounds.ts
+index 8fe0cc93d..c908d55ba 100644
+--- a/packages/engine/src/renderer/model-bounds.ts
++++ b/packages/engine/src/renderer/model-bounds.ts
+@@ -1,6 +1,6 @@
+ import { type AbstractMesh, type AssetContainer, type BoundingInfo, LoadAssetContainerAsync, type Mesh, MeshClass, type Scene, VertexBuffer } from "../babylon";
+ import { isHeadBone } from "./model-rig";
+-import { roomToMove } from "./pose-room";
++import { roomAsOf, roomToMove } from "./pose-room";
+ 
+ /**
+  * The boxes round the meshes of a skinned file (G-622). Babylon measures one by skinning every vertex on the processor,
+@@ -91,7 +91,10 @@ export const cloneBoxed = (container: AssetContainer, nameOf: (name: string) =>
+     return this;
+   };
+   try {
+-    return container.instantiateModelsToScene(nameOf, false, { doNotInstantiate: true });
++    const figure = container.instantiateModelsToScene(nameOf, false, { doNotInstantiate: true });
++    // Its own skeletons are hung on the meshes only after they are cloned.
++    for (const mesh of figure.rootNodes.flatMap((n) => n.getChildMeshes(false)) as Mesh[]) if (mesh.source) roomAsOf(mesh, mesh.source);
++    return figure;
+   } finally {
+     MeshClass.prototype.refreshBoundingInfo = refresh;
+   }
+diff --git a/packages/engine/src/renderer/pose-room.ts b/packages/engine/src/renderer/pose-room.ts
+index 30ec05ed7..4388bacc3 100644
+--- a/packages/engine/src/renderer/pose-room.ts
++++ b/packages/engine/src/renderer/pose-room.ts
+@@ -1,16 +1,60 @@
+-import { type AbstractMesh, Vector3 } from "../babylon";
++import { type AbstractMesh, type Skeleton, Vector3 } from "../babylon";
+ 
+ /**
+- * How far past its box at rest a mesh gets in anything a figure does, across, up and ahead or behind (m in the file's own
+- * size, G-2131): of the body, whose legs a sprint, a kick and the way out of a car swing 0.9 m off its trunk and whom a
+- * car throws about its hips (0.40, 0.32 and 1.04 m), and of what hangs on the head alone, the hair on its springs most of
+- * all (0.21, 0.13 and 0.30 m). The figure built of parts, which stands in while its file is on the way, falls and flies
+- * within its box (1.58, 1.46 and 1.68 m). The same on either side, so the see-through ones are sorted as they were.
++ * How far past its box at rest a mesh gets, across, up and ahead or behind (m in the file's own size, G-2131), the same on
++ * either side, so the see-through ones are sorted as they were: `easy` while its figure stands, walks and runs, which are
++ * most of a street's, and `wide` in anything else it does (`figure-room.ts`). Of the body, whom a car throws about its hips;
++ * of a jacket, which has the arms but not the legs; of what hangs on the head alone, its hair on springs most of all; and of
++ * the figure built of parts, which stands in while its file is on the way.
+  */
+-const ROOM = { body: new Vector3(0.45, 0.4, 1.15), head: new Vector3(0.25, 0.2, 0.35), parts: new Vector3(1.75, 1.6, 1.85) } as const;
++const ROOM = {
++  body: { easy: new Vector3(0.05, 0.1, 0.7), wide: new Vector3(0.45, 0.45, 1.15) },
++  jacket: { easy: new Vector3(0, 0.1, 0.35), wide: new Vector3(0.45, 0.45, 1.15) },
++  head: { easy: new Vector3(0.1, 0.07, 0.18), wide: new Vector3(0.25, 0.2, 0.35) },
++  parts: { easy: new Vector3(0.1, 0.1, 0.7), wide: new Vector3(2.9, 2.9, 2.9) },
++} as const;
++export type RoomOf = keyof typeof ROOM;
+ 
+-/** Widens the box of a skinned mesh, as it is at rest, by what its figure's poses take. Once, as it is made: nothing measures it again. */
+-export const roomToMove = (mesh: AbstractMesh, of: keyof typeof ROOM = "body"): void => {
++/** The meshes hung on a skeleton that have room, and whether it is the easy one now. */
++interface Hung {
++  easy: boolean;
++  readonly meshes: Map<AbstractMesh, RoomOf>;
++}
++const hung = new WeakMap<Skeleton, Hung>();
++const hungOn = (skeleton: Skeleton): Hung => {
++  const h = hung.get(skeleton) ?? { easy: false, meshes: new Map<AbstractMesh, RoomOf>() };
++  hung.set(skeleton, h);
++  return h;
++};
++
++const widen = (mesh: AbstractMesh, by: Vector3): void => {
+   const { minimum, maximum } = mesh.getBoundingInfo();
+-  mesh.buildBoundingInfo(minimum.subtract(ROOM[of]), maximum.add(ROOM[of]), mesh.worldMatrixFromCache);
++  mesh.buildBoundingInfo(minimum.subtract(by), maximum.add(by), mesh.worldMatrixFromCache);
++};
++
++/** Widens the box of a skinned mesh, as it is at rest, by what its figure's poses take. Once, as it is made: nothing measures it again. */
++export const roomToMove = (mesh: AbstractMesh, of: RoomOf = "body"): void => {
++  const h = hungOn(mesh.skeleton!);
++  h.meshes.set(mesh, of);
++  widen(mesh, h.easy ? ROOM[of].easy : ROOM[of].wide);
+ };
++
++/** A copy of a mesh with room, its box taken over, has the same on its own skeleton. */
++export const roomAsOf = (copy: AbstractMesh, from: AbstractMesh): void => {
++  const of = from.skeleton && hung.get(from.skeleton)?.meshes.get(from);
++  if (of && copy.skeleton) hungOn(copy.skeleton).meshes.set(copy, of);
++};
++
++/** Gives the meshes on a figure's skeleton the easy room or the wide one; nothing to do as long as it is the one they have. */
++export const setRoom = (skeleton: Skeleton, easy: boolean): void => {
++  const h = hung.get(skeleton);
++  if (!h || h.easy === easy) return;
++  h.easy = easy;
++  for (const [mesh, of] of h.meshes) {
++    if (mesh.isDisposed()) h.meshes.delete(mesh);
++    else widen(mesh, ROOM[of].easy.subtract(ROOM[of].wide).scale(easy ? 1 : -1));
++  }
++};
++
++/** The skeletons a figure's meshes hang on, each once. */
++export const skeletonsOf = (meshes: readonly AbstractMesh[]): Skeleton[] => [...new Set(meshes.flatMap((m) => m.skeleton ?? []))];

@@ -1,194 +1,53 @@
-diff --git a/packages/engine/src/renderer/clips/arms-free.ts b/packages/engine/src/renderer/clips/arms-free.ts
-index 17afd6b0a..d654df2c4 100644
---- a/packages/engine/src/renderer/clips/arms-free.ts
-+++ b/packages/engine/src/renderer/clips/arms-free.ts
-@@ -1,8 +1,8 @@
- import { hasBag } from "../carried-load";
- import type { CharacterRig } from "../character-rig";
- 
--/** How far both arms are free for a gait's clip (0..1): nothing drawn, held, carried or thrown, no guard, no stagger, no way off a ladder, no roll, no cover. */
-+/** How far both arms are free for a gait's clip (0..1): nothing drawn (nor on its way out of the holster or back), held, carried or thrown, no guard, no stagger, no way off a ladder, no roll, no cover. */
- export const armsFree = (rig: CharacterRig): number => {
-   if (rig.grip || rig.handsBusy || rig.swing || rig.leftHold || rig.stagger > 0 || rig.roll !== null || rig.ladderOut || rig.cover || hasBag(rig)) return 0;
--  return (1 - rig.guard) * (rig.aiming ? 1 - rig.drawn : 1);
-+  return (1 - rig.guard) * (rig.aiming && rig.drawn > 0 ? 0 : 1);
- };
-diff --git a/packages/engine/test/arm-close.test.ts b/packages/engine/test/arm-close.test.ts
-index 00a4b756d..de1e61bf0 100644
---- a/packages/engine/test/arm-close.test.ts
-+++ b/packages/engine/test/arm-close.test.ts
-@@ -1,6 +1,7 @@
- import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
- import { setWeaponDrawn } from "../src/renderer/characters";
- import { CAST, armScene, worldOf } from "./arm-scene";
-+import { ownArms } from "./own-arms";
- 
- /*
-  * G-2104 (the user, 25.12: "the hands are too far from the body"): a free arm hangs by the body as far out as it
-@@ -31,7 +32,7 @@ afterEach(() => vi.unstubAllGlobals());
- const figure = async (cast: string) => {
-   const d = await scene.dressed(cast);
-   if (cast === "seki") setWeaponDrawn(d.rig, false, true);
--  return d;
-+  return ownArms(d);
- };
- 
- describe("a free arm hangs by the body (G-2104)", () => {
-diff --git a/packages/engine/test/arm-flung.test.ts b/packages/engine/test/arm-flung.test.ts
-index b62ec33d7..45cd8cb5e 100644
---- a/packages/engine/test/arm-flung.test.ts
-+++ b/packages/engine/test/arm-flung.test.ts
-@@ -2,6 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
- import { Vector3 } from "../src/babylon";
- import { setWeaponDrawn, startStagger, startSwing } from "../src/renderer/characters";
- import { type Doing, CAST, armScene, worldOf } from "./arm-scene";
-+import { ownArms } from "./own-arms";
- 
- /* Arms a blow or a jump flings out, and ones that come down from a phone: out of the body, not into it. */
- 
-@@ -62,7 +63,7 @@ describe("from the phone into a walk (G-2096)", () => {
-   /** The most a wrist goes in a frame (m): some 2 cm in a walk, 8 in a jog. It jumped 19 to 25. */
-   const JUMP = 0.04;
-   it.each(["mei", "seki", "kurosawa"])("%s: the hand comes down by the body in one move", async (who) => {
--    const d = await scene.dressed(who);
-+    const d = ownArms(await scene.dressed(who));
-     if (who === "seki") setWeaponDrawn(d.rig, false, true);
-     const call: Doing = { activity: "phone" };
-     scene.go(d, call);
-diff --git a/packages/engine/test/arm-jog.test.ts b/packages/engine/test/arm-jog.test.ts
-index 3dcd8868c..e14a1fa7f 100644
---- a/packages/engine/test/arm-jog.test.ts
-+++ b/packages/engine/test/arm-jog.test.ts
-@@ -3,6 +3,7 @@ import { Vector3 } from "../src/babylon";
- import { jogOf, jogShown } from "../src/renderer/arm-room";
- import { setWeaponDrawn, startReload } from "../src/renderer/characters";
- import { CAST, type Doing, armScene, worldOf } from "./arm-scene";
-+import { ownArms } from "./own-arms";
- 
- /*
-  * G-2104 in Seki's usual pace, 3.5 m/s, and limping: the hands stood 5 to 9 cm off the clothes on average, as far as
-@@ -21,7 +22,7 @@ type Dressed = Awaited<ReturnType<typeof scene.dressed>>;
- const figure = async (cast: string): Promise<Dressed> => {
-   const d = await scene.dressed(cast);
-   if (cast === "seki") setWeaponDrawn(d.rig, false, true);
--  return d;
-+  return ownArms(d);
- };
- 
- /** How far each elbow is bent (degrees) and each wrist before its shoulder (m), now. */
-diff --git a/packages/engine/test/arm-limp.test.ts b/packages/engine/test/arm-limp.test.ts
-index 9efb16652..17a8a93d7 100644
---- a/packages/engine/test/arm-limp.test.ts
-+++ b/packages/engine/test/arm-limp.test.ts
-@@ -3,6 +3,7 @@ import { Vector3 } from "../src/babylon";
- import { limpPace, pacedArm } from "../src/renderer/arm-room";
- import { setWeaponDrawn } from "../src/renderer/characters";
- import { type Doing, armScene, worldOf } from "./arm-scene";
-+import { ownArms } from "./own-arms";
- 
- /*
-  * G-2104, hurt at a jog. Below half her health Seki goes at 3.5 m/s down to 2.45: a jogger's arm, held back, came on
-@@ -18,7 +19,7 @@ type Dressed = Awaited<ReturnType<typeof scene.dressed>>;
- const figure = async (cast: string): Promise<Dressed> => {
-   const d = await scene.dressed(cast);
-   if (cast === "seki") setWeaponDrawn(d.rig, false, true);
--  return d;
-+  return ownArms(d);
- };
- /** How far back from straight down each upper arm is now, and how far its elbow is bent (degrees). */
- const armsOf = (d: Dressed): { back: number; bend: number }[] => {
-diff --git a/packages/engine/test/arm-load.test.ts b/packages/engine/test/arm-load.test.ts
-index 22a72b4fa..153dc7634 100644
---- a/packages/engine/test/arm-load.test.ts
-+++ b/packages/engine/test/arm-load.test.ts
-@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
- import { Vector3 } from "../src/babylon";
- import { setWeaponDrawn } from "../src/renderer/characters";
- import { type Doing, CAST, armScene, worldOf } from "./arm-scene";
-+import { ownArms } from "./own-arms";
- 
- /* What the hands carry (G-1399) and what the figure has put on (G-2098), against its arms and legs. */
- 
-@@ -131,7 +132,7 @@ describe("the arms of a carrier (G-1399)", () => {
- 
- describe("a crate put down on the way", () => {
-   it.each(["hana", "kurosawa"])("%s: the arms let go of it at once, and in one move", async (who) => {
--    const d = await scene.dressed(who);
-+    const d = ownArms(await scene.dressed(who));
-     scene.go(d, { activity: "carry_box" }, 60);
-     scene.go(d, { speed: 1.4 }, 1);
-     // Hana's wrists went 51 and 59 mm in a frame, and 74 with no easing at all.
-@@ -154,7 +155,7 @@ describe("a jacket put on in the game (G-2098)", () => {
-     const bare = await scene.dressed("seki");
-     const without = bare.rig.armsOut;
-     await wear(bare, look);
--    const d = scene.look(bare);
-+    const d = ownArms(scene.look(bare));
-     setWeaponDrawn(d.rig, false, true);
-     for (const speed of [1.4, 5.95]) {
-       scene.go(d, { speed }, 60);
-diff --git a/packages/engine/test/arm-poses.test.ts b/packages/engine/test/arm-poses.test.ts
-index d6e6c0eff..4a73709ba 100644
---- a/packages/engine/test/arm-poses.test.ts
-+++ b/packages/engine/test/arm-poses.test.ts
-@@ -1,5 +1,6 @@
- import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
- import { type Doing, armScene } from "./arm-scene";
-+import { ownArms } from "./own-arms";
- 
- /*
-  * G-2097: hurt, crouched, going aside, turning, seated, smoking, at a tablet, drinking and carrying the free arms
-@@ -44,7 +45,7 @@ afterEach(() => vi.unstubAllGlobals());
- 
- describe.each(Object.entries(POSES))("%s (G-2097)", (_, { doing, warm, frames, every, cast, but, off }) => {
-   it.each(cast)("%s: no hand and no forearm in the body or the clothes", async (who) => {
--    const d = await scene.dressed(who);
-+    const d = ownArms(await scene.dressed(who));
-     scene.go(d, doing, warm);
-     const seen = scene.watch(d, doing, frames, every);
-     const [hand, fore] = but?.[who] ?? [HAND, FORE];
-diff --git a/packages/engine/test/arm-room.test.ts b/packages/engine/test/arm-room.test.ts
-index 096d81513..ede46c5a6 100644
---- a/packages/engine/test/arm-room.test.ts
-+++ b/packages/engine/test/arm-room.test.ts
-@@ -6,6 +6,7 @@ import { setWeaponDrawn } from "../src/renderer/characters";
- import { ArmClearance, type Reading } from "./arm-clearance";
- import { STAND, fingerStage } from "./finger-measure";
- import { serveModels } from "./game-models";
-+import { ownArms } from "./own-arms";
- 
- /*
-  * G-2011: the hands went through the skirts and the trousers up to 12 cm deep at a walk and a run, the forearms
-@@ -111,7 +112,7 @@ const CAST = [
- describe("the free arms clear the body and the clothes (G-2011)", () => {
-   for (const [cast, file] of CAST) {
-     it.each(cast === "seki" ? [0, 1.4, 3.5, 5.95] : [0, 1.4, 3.5])(`${cast} (${file}) at %s m/s: the hands in nothing over a stride, the forearms in no more than the cloth gives, and not far off`, async (speed) => {
--      const d = await dressed(cast);
-+      const d = ownArms(await dressed(cast));
-       const w = stride(d, speed);
-       expect(w.hand, `a hand: ${w.into}`).toBeLessThan(IN.hand);
-       expect(w.fore, `a forearm: ${w.into}`).toBeLessThan(IN.fore);
-@@ -148,7 +149,7 @@ describe("the free arms clear the body and the clothes (G-2011)", () => {
-   });
- 
-   it("Seki's right arm too with the weapon holstered; a rig without its model has its own lean again", async () => {
--    const d = await dressed("seki");
-+    const d = ownArms(await dressed("seki"));
-     setWeaponDrawn(d.rig, false);
-     for (const speed of [1.4, 5.95]) {
-       const w = stride(d, speed);
-diff --git a/packages/engine/test/character-inspect.test.ts b/packages/engine/test/character-inspect.test.ts
-index 74d861ed7..af75f32c5 100644
---- a/packages/engine/test/character-inspect.test.ts
-+++ b/packages/engine/test/character-inspect.test.ts
-@@ -104,8 +104,9 @@ describe("a dressed character's geometry", () => {
-     expect(y).toBeLessThan(face.hi[1]!);
-     expect(z).toBeGreaterThan(1.5);
- 
-+    // Without the skin under the shoulders of his clothes, 857 triangles (`skin-under.ts`).
-     const facts = figureFacts(worn);
--    expect(facts).toMatchObject({ masculine: true, springs: false, face: ["blink", "a", "i", "u", "e", "o"], meshes: 14, triangles: 15112 });
-+    expect(facts).toMatchObject({ masculine: true, springs: false, face: ["blink", "a", "i", "u", "e", "o"], meshes: 14, triangles: 14255 });
-     views.despawn(1, false);
-   });
- 
+diff --git a/packages/engine/src/renderer/clips/upper-clips.ts b/packages/engine/src/renderer/clips/upper-clips.ts
+index 858365599..60f195ffe 100644
+--- a/packages/engine/src/renderer/clips/upper-clips.ts
++++ b/packages/engine/src/renderer/clips/upper-clips.ts
+@@ -34,8 +34,8 @@ const UPPERS = new Map<LegClip, BodyClip>([
+ const LEANT = 0.4;
+ /** How fast the torso and the arms go over into the clips, out of them and from the walk to the run (per second): the speed is there within a frame. */
+ const EASE = 4;
+-/** ... and the chest leans from the walk into the run so fast: with the sprint's lean of the body on top, the head went on by 5 cm in a frame. */
+-const LEANS = 2;
++/** ... and the chest, slower: with the lean of the body itself and a stand's on top, the head went on by 1 cm more in a frame. */
++const LEANS = 1.5;
+ /** Past the run clip's pace the procedural body leans on into the sprint; so much of its lean the clip's own takes back. */
+ const SPRINT_LEAN = 0.5;
+ /**
+@@ -76,7 +76,8 @@ export const sampleUpper = (mix: readonly (readonly [LegClip, number])[], phase:
+ interface State {
+   w: number;
+   run: number;
+-  /** How far the chest is the run's. */
++  /** How far the chest is the clip's, and how far the run's. */
++  chest: number;
+   lean: number;
+ }
+ const states = new WeakMap<CharacterRig, State>();
+@@ -99,18 +100,22 @@ export const poseUpper = (rig: CharacterRig, speed: number, moving: number, dt:
+   const { upper, chest } = rig;
+   if (!upper || !chest) return;
+   let s = states.get(rig);
+-  if (!s) states.set(rig, (s = { w: 0, run: 0, lean: 0 }));
++  if (!s) states.set(rig, (s = { w: 0, run: 0, chest: 0, lean: 0 }));
+   const gait = gaitOf(rig);
+   s.run = follow(s.run, Math.max(0, Math.min(1, runOf(speed))), dt * EASE);
+   s.lean = follow(s.lean, s.run, dt * LEANS);
+   const upperAt = (run: number): ReturnType<typeof sampleUpper> => sampleUpper(legWeights(gait?.heading ?? 0, run, 0, rig.masculine ?? false), gait?.phase ?? 0);
+   const f = upperAt(s.run);
+-  const torso = s.lean === s.run ? f : upperAt(s.lean);
+-  const to = clipShare(rig, speed) * Math.min(1, moving) * armsFree(rig) * (1 - limpOf(rig.hurt ?? 0)) * f.share;
++  const leant = smooth(s.lean);
++  const torso = leant === s.run ? f : upperAt(leant);
++  const free = armsFree(rig);
++  const to = clipShare(rig, speed) * Math.min(1, moving) * free * (1 - limpOf(rig.hurt ?? 0)) * f.share;
+   s.w = follow(s.w, to, dt * EASE);
++  // Arms that are taken, by a gun or a blow, take the chest with them.
++  s.chest = follow(s.chest, to, dt * (free > 0 ? LEANS : EASE));
+   const w = smooth(s.w);
+-  const lean = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, upper.look.stoop, s.lean) - SPRINT_LEAN * Math.max(0, rig.body.rotation.x - rig.stoop));
+-  Quaternion.SlerpToRef(Quaternion.Identity(), lean.multiply(torso.chest), w, chest.rotationQuaternion!);
++  const lean = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, upper.look.stoop, leant) - SPRINT_LEAN * Math.max(0, rig.body.rotation.x - rig.stoop));
++  Quaternion.SlerpToRef(Quaternion.Identity(), lean.multiply(torso.chest), smooth(s.chest), chest.rotationQuaternion!);
+   if (w <= 0 || f.share <= 0 || rig.dying !== null) return;
+   const out = upper.out.walk + (upper.out.run - upper.out.walk) * s.run;
+   for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, side === 1 && upper.cane ? w * LEANT : w);
