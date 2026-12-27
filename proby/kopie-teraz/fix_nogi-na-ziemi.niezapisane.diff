@@ -52,7 +52,7 @@ index a1dbacc1c..5adb734a5 100644
      ? poseIdle(rig, s, target, dt, leftBy(whole)) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch, leftBy(whole)) + poseFists(rig, s.fightStill, crouchShown(rig), dt) + poseTaunt(rig, s.fightStill, crouchShown(rig), dt) + poseMelee(rig, s.fightStill, crouchShown(rig)) + poseAir(rig, whole.air) + poseRoll(rig, whole.roll) + poseCover(rig, whole.cover) + poseLadderOut(rig, whole.out) + poseDodge(rig) + poseMove(rig, s.fightStill, crouchShown(rig)) + poseNpcBlow(rig, s.fightStill, crouchShown(rig)) + poseHit(rig, s, dt, feet) + poseReload(rig, dt, feet) + poseRecoil(rig, dt, feet)
      : 0;
 diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
-index 21d3bf929..719ecc90b 100644
+index 21d3bf929..2ec6d20d5 100644
 --- a/packages/engine/src/renderer/clips/cut-blow.ts
 +++ b/packages/engine/src/renderer/clips/cut-blow.ts
 @@ -20,6 +20,9 @@ const FADE = 0.1;
@@ -228,6 +228,11 @@ index 21d3bf929..719ecc90b 100644
    }
    keep(rig, s.nodes, s.last);
    s.seen = rig.dying === null;
+@@ -269,3 +317,4 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
+   s.speed = speed;
+   return rig.body.position.x - x;
+ };
++export const debugCut = (rig: CharacterRig): string => { const c = states.get(rig)?.cut; return c ? `cut w${c.w.toFixed(2)} t${c.t.toFixed(2)} blow${c.blow}` : "-"; };
 diff --git a/packages/engine/src/renderer/clips/stop-steps.ts b/packages/engine/src/renderer/clips/stop-steps.ts
 index eddf808b3..5ada2ee7d 100644
 --- a/packages/engine/src/renderer/clips/stop-steps.ts
