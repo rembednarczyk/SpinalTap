@@ -1,9 +1,9 @@
 import { type Camera, Color3, GeometryBufferRenderer, PostProcess, type Scene, ShaderStore } from "../babylon";
-import { CONTACT_SHADE_TINT, type ContactShade } from "./contact-shade";
+import { CONTACT_SHADE_TINT, type ContactShade, SHADE_STEP } from "./contact-shade";
 import { ContactShadePass } from "./contact-shade-pass";
 import { filmedHex } from "./film-curve";
 import { keepCutOutDepth } from "./gbuffer-cut-outs";
-import { type GBufferCaps, NORMAL_DECODE_GLSL, gbufferBytes, gbufferFormats, normalDefines } from "./gbuffer-formats";
+import { DEPTH_TEXEL_GLSL, type GBufferCaps, NORMAL_DECODE_GLSL, gbufferBytes, gbufferFormats, normalDefines, webGLVersionOf } from "./gbuffer-formats";
 import { type InkLight, PAINTED_INK, PAINTED_INK_GLSL, PAINTED_INK_UNIFORMS, PAINTED_LINE_GLSL, PaintedInk } from "./painted-ink";
 import type { LightingRig } from "./lighting";
 import type { ToonMaterials } from "./toon-material";
@@ -14,13 +14,18 @@ import type { ToonMaterials } from "./toon-material";
  */
 const UPSAMPLE_GLSL = /* glsl */ `
 uniform sampler2D colorSampler;
+${DEPTH_TEXEL_GLSL}
+float shareAt(vec2 to) { return texture2D(textureSampler, vUV + to * texel).r; }
 float upsampledShade(float d) {
+  vec4 shares = vec4(shareAt(vec2(-1.0, -1.0)), shareAt(vec2(1.0, -1.0)), shareAt(vec2(-1.0, 1.0)), shareAt(vec2(1.0, 1.0)));
+  // Their mean is under the hard step too, whatever the depths say (ADR-0079).
+  if (max(max(shares.x, shares.y), max(shares.z, shares.w)) <= shadeParams.z - ${SHADE_STEP}) return 0.0;
   float sum = 0.0;
   float wsum = 1e-4;
   for (int i = 0; i < 4; i++) {
     vec2 o = vec2(i == 0 || i == 2 ? -1.0 : 1.0, i < 2 ? -1.0 : 1.0) * texel;
-    float w = exp(-abs(depthAt(vUV + o) - d) / (0.02 * d + 1e-3));
-    sum += texture2D(textureSampler, vUV + o).r * w;
+    float w = exp(-abs(depthTexel(vUV + o) - d) / (0.02 * d + 1e-3));
+    sum += shares[i] * w;
     wsum += w;
   }
   return sum / wsum;
@@ -104,7 +109,7 @@ void main(void) {
   float occ = 0.0;
 #endif
   // One hard step, as a painted shadow shape; the blur before this keeps its edge clean.
-  float shade = shadeParams.y * smoothstep(shadeParams.z - 0.03, shadeParams.z + 0.03, occ);
+  float shade = shadeParams.y * smoothstep(shadeParams.z - ${SHADE_STEP}, shadeParams.z + ${SHADE_STEP}, occ);
   vec3 shaded = mix(base.rgb, base.rgb * shadeTint, shade);
 #ifdef PAINTED_INK
   gl_FragColor = vec4(paintedInk(shaded, base.a, normalAt(vUV), d), 1.0);
@@ -278,9 +283,8 @@ export const inkLightOf = (materials: Pick<ToonMaterials, "cityLook" | "currentR
 const gbufferCaps = (scene: Scene): GBufferCaps => {
   const engine = scene.getEngine();
   const c = engine.getCaps();
-  const version = "webGLVersion" in engine && typeof engine.webGLVersion === "number" ? engine.webGLVersion : 1;
   return {
-    webGLVersion: version,
+    webGLVersion: webGLVersionOf(engine),
     isWebGPU: engine.isWebGPU,
     textureFloatRender: c.textureFloatRender,
     textureFloatLinearFiltering: c.textureFloatLinearFiltering,
