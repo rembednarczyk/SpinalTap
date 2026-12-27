@@ -1,7 +1,6 @@
 import type { Vec3 } from "@seki/core";
 import { STEAM_VENTS } from "@seki/sim";
 import type { ToonMaterials } from "../npr/toon-material";
-import type { ToonNeon } from "../npr/toon-neon";
 import { Color4, type ParticleSystem, type Scene, Vector3 } from "../babylon";
 import { createSteam } from "./atmosphere";
 import { FLUE_TOP } from "./mapcity/facade2077/story";
@@ -26,7 +25,7 @@ export interface SteamVent {
  * particle emitters off screen or far). A vent left behind stops and drops its puffs at once, so it draws nothing.
  */
 export class SteamVents {
-  private readonly vents: { readonly ps: ParticleSystem; readonly at: Vec3; readonly tint: Color4; on: boolean }[];
+  private readonly vents: { readonly ps: ParticleSystem; readonly at: Vec3; on: boolean }[];
 
   /** `make` builds a vent's system (the game's puffs, `createSteam`; a plain one in the tests, which have no canvas). */
   constructor(scene: Scene, vents: readonly SteamVent[], make: (scene: Scene, at: Vector3, tint: Color4, rate: number) => ParticleSystem = createSteam) {
@@ -34,14 +33,13 @@ export class SteamVents {
       const ps = make(scene, new Vector3(v.at.x, v.at.y, v.at.z), v.tint, v.rate);
       ps.stop();
       ps.reset();
-      return { ps, at: v.at, tint: v.tint, on: false };
+      return { ps, at: v.at, on: false };
     });
   }
 
-  /** Starts the vents the camera came near and stops, emptied, those it left; `neon`: a puff takes the colour of the light it is born in (ADR-0143 P1d-2). */
-  follow(camera: { readonly x: number; readonly z: number }, neon?: Pick<ToonNeon, "field" | "steamAt">): void {
+  /** Starts the vents the camera came near and stops, emptied, those it left. */
+  follow(camera: { readonly x: number; readonly z: number }): void {
     for (const v of this.vents) {
-      if (v.on && neon?.field) this.light(v, neon);
       const near = Math.hypot(v.at.x - camera.x, v.at.z - camera.z) <= STEAM_REACH;
       if (near === v.on) continue;
       v.on = near;
@@ -51,14 +49,6 @@ export class SteamVents {
         v.ps.reset();
       }
     }
-  }
-
-  /** The new puffs' two colours, from the light at a man's height over the vent and by the signs over it. */
-  private light({ ps, at, tint }: SteamVents["vents"][number], neon: Pick<ToonNeon, "steamAt">): void {
-    const [low, high] = [neon.steamAt(at.x, at.y + 1.5, at.z, tint), neon.steamAt(at.x, at.y + 5, at.z, tint)];
-    ps.color1 = new Color4(low.r, low.g, low.b, tint.a);
-    ps.color2 = new Color4(high.r, high.g, high.b, tint.a * 0.8);
-    ps.colorDead = new Color4(high.r, high.g, high.b, 0);
   }
 
   /** How many vents steam now (tests). */

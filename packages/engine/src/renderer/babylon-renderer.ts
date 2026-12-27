@@ -256,7 +256,7 @@ export class BabylonRenderer implements RenderPort {
     // Before the grading pipeline, so the ink gets graded too.
     this.lineArt = buildScenePasses(scene, this.rig.camera, { materials: this.materials, quality: stage.options.quality, scan: () => this.fx.fx.uniforms.scan });
     this.speedLines = new SpeedLines(scene, this.rig.camera);
-    this.atmosphere = new Atmosphere(scene, NIGHT_RIG, this.materials.cityLook.dusk, this.materials.cityLook.neons);
+    this.atmosphere = new Atmosphere(scene, NIGHT_RIG, this.materials.cityLook.dusk);
     const world = options.world ?? WORLD_CHUNKS;
     this.farCity = new FarCity(scene, NIGHT_RIG, options.farCity === false ? [] : world);
     if (options.farCity === false) for (const m of this.farCity.meshes) m.setEnabled(false);
