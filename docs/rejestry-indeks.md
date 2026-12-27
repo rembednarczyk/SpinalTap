@@ -5,7 +5,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (12):
+Glitche w naprawie i w PR (13):
 - G-576 · S4 · w PR #2122 · packages/engine (renderer: modele) · `donorsOf` po `setManifest` wpisuje dawców starego manifestu
 - G-591 · S4 · w PR #2122 · packages/engine (renderer: modele) · `setManifest` z innym manifestem zostawia pliki starego w pamięci
 - G-622 · S4 · w naprawie · packages/engine (renderer: modele) · Loader glTF liczy pozycje skóry na CPU dla każdego prymitywu
@@ -18,6 +18,7 @@ Glitche w naprawie i w PR (12):
 - G-2072 · S4 · w naprawie · Rendering / NPR · Postać z pałką stoi z butem 3-9 cm nad ziemią
 - G-2074 · S3 · w naprawie · Rendering / NPR · Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
 - G-2075 · S3 · w naprawie · Rendering / NPR · Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
+- G-2110 · S3 · w naprawie · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
@@ -1037,7 +1038,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2103 · S3 · potwierdzone · engine · Na telefonie co najmniej co dwudziesta klatka trwa trzy odświeżenia (p95 52 ms)…
 - G-2108 · S4 · potwierdzone · engine · Pręty kurtyn neonów wiszą w bryle budynku
 - G-2109 · S4 · zgłoszone · Rendering / NPR · Oranżeria i opaski nadbudów: drobiazgi po przyjęciu P3b-2
-- G-2110 · S3 · zgłoszone · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
+- G-2110 · S3 · w naprawie · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
 - G-2111 · S3 · zgłoszone · tools · Testy generatora fartucha (test_chains.py, test_garments.py) nie są w bramkach…
 - G-2112 · S4 · potwierdzone · sim · Maszt lampionów przy kościele nie ma kolizji
 - G-2113 · S4 · potwierdzone · engine · Fartuch Moriego w kucaniu ma mały rożek przy pasku nad podniesionym udem
