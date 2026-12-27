@@ -27,7 +27,7 @@ const [S0, LEN] = [Number(env.S0 ?? 60), Number(env.LEN ?? 340)];
 type Kind = "free" | "sedan" | "wreck";
 const run = (seed: number, kind: Kind) => {
   const sim = Simulation.fromSnapshot({ ...tenOClock(), seed }, undefined, "off", "high");
-  const pts = Array.from({ length: LEN / 10 + 1 }, (_, k) => lanePose(GRAFA, S0 + 10 * k, 0)).map((p) => [p.x, p.z] as const);
+  const pts = Array.from({ length: LEN / 2 + 1 }, (_, k) => lanePose(GRAFA, S0 + 2 * k, 0)).map((p) => [p.x, p.z] as const);
   const path = lanePath(pts, pts.map(() => GRAFA.speed));
   const at = S0 + Number(env.AT ?? 170);
   const pose = lanePose(GRAFA, S0 + LEN / 2 + 30, 7);
@@ -81,7 +81,6 @@ const run = (seed: number, kind: Kind) => {
     if (Math.abs(a.aside) > Math.abs(aside)) aside = a.aside;
     off = i + 1;
   }
-  writeFileSync(env.OUT + `.log${seed}${kind}`, ((globalThis as any).LOG ?? []).filter((_: string, i: number) => i % 60 === 0).join('\n')); (globalThis as any).LOG = [];
   const big = hits as { J: number }[];
   return { seed, kind, t: +(off / 60).toFixed(1), arrived: a.stage !== "respond", stood: +longest.toFixed(1), where: +where.toFixed(0), ghosts, bodyless: +(bodyless / 60).toFixed(1), aside: +aside.toFixed(2), hits: big.length, sumJ: big.reduce((s, h) => s + h.J, 0), maxJ: Math.max(0, ...big.map((h) => h.J)), list: hits };
 };

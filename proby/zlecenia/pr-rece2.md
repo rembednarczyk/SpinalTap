@@ -198,6 +198,7 @@ Czego nie pokazują testy lokalne: pierwszy test `e2e/models.spec.ts` („placeh
 - Migawka `market-shopper-bag` odświeżona z obrazu CI: torba wisi z dłoni obok nogi (G-1399). Mocniejszy przechył parasola nie pochodzi z tej zmiany: pozę ręki i tułowia ma identyczną z main, a zmienił ją #2080; mieścił się w tolerancji migawki.
 - Drugi przebieg: wszystkie testy zielone, czerwony tylko czas dwóch nowych testów (54% i 64% limitu, próg 50%). Próba Hany podzielona na połówki tych samych klatek z tymi samymi limitami, pierwszy model w `arm-poses` wczytywany w `beforeAll`.
 - Trzeci przebieg: testy rąk zajmowały ok. 1100 s, shard 6 przekroczył 20 minut, a dwa testy w tłoku swoje 20 s. Pomiar odległości (`arm-clearance.ts`, `measure/surface.ts`) jest teraz ok. 3,4 razy szybszy, a 1024 odczyty na ośmiu postaciach są identyczne ze starą wersją.
+- Piąty przebieg (z #2116): wszystkie testy jednostkowe zielone, shard 6 w 12 minut. Czerwone: czas czterech testów, które jako pierwsze w pliku czekały na wczytanie obsady (teraz w `beforeAll`), i losowa scena nocnych reflektorów (G-2125, poprawka testu z #2115, sprawdzona w grze 2 na 2).
 
 ## Znaleziska poboczne, nienaprawiane
 - Podgląd postaci w menu (`preview-stage.ts`) nie woła `clearArms`.
