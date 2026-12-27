@@ -29,7 +29,7 @@ Przerwanie rozmowy miało własną listę pól do sprzątania: gasiło tylko `di
 - `end-talk` i `focus-state` zapisywały dotychczasowe zachowanie (rozmówca zostaje). Zmienione razem z regułą.
 - Mutacje 10 z 10 padają (`docs/mutacje/przerwana-scena.json`); zmiana nie ma progów liczbowych.
 - 56 plików testów scen, rozmów, mikrozdarzeń i zapisu: 450 z 450, w tym `determinism`, `police-unit-golden` i `traffic-golden` bez zmian.
-- `pnpm gates`: BRAMKI
+- `pnpm gates`: 7 z 7. Pełne testy pakietów puszcza CI.
 - Niesprawdzone: gra w przeglądarce.
 
 Schemat zapisu i budżety bez zmian.

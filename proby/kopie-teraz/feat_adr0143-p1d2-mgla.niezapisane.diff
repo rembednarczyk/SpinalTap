@@ -1,15 +1,17 @@
 diff --git a/packages/engine/src/npr/neon-air.ts b/packages/engine/src/npr/neon-air.ts
-index 37b405efe..b4b7b58dc 100644
+index 37b405efe..e38700673 100644
 --- a/packages/engine/src/npr/neon-air.ts
 +++ b/packages/engine/src/npr/neon-air.ts
-@@ -21,27 +21,31 @@ export const NEON_AIR_LOOK = {
+@@ -21,27 +21,33 @@ export const NEON_AIR_LOOK = {
    far: 96,
    thin: 1.6,
    /** The vision's share of the light that a metre of the mist throws to the eye (its density is in the grid's mean, `mistDensity`); the game's lamps are a quarter as strong as the vision's or less. */
 -  light: 0.0032 * 35,
-+  light: 0.0032 * 25,
++  light: 0.0032 * 56,
    /** It comes in over these metres from the eye: what is near stands clear of it, or the lamps wash the walls out. */
    near: [10, 50],
++  /** The most light it throws to the eye (linear), neared ever slower: a street's end full of neons stays a dusk. */
++  most: 0.16,
    /** What the strong light by a sign is held back by. */
    held: 3,
    /** How much clearer its colour is than the mix of all the light on the way. */
@@ -28,7 +30,7 @@ index 37b405efe..b4b7b58dc 100644
 +   * `pools`, `glints`: how much of the point lights' pools and of their glints it takes the place of.
     */
 -  street: { gain: 1, strong: 0.48, clear: 0.95, pale: 0.04, dark: 1.8, knee: 11, under: 0.6, violet: "#2b1f58", night: 1, pools: 0.85, glints: 0.85, stone: "#6c6a72", film: 0.75, mean: 0.12, vary: [0.5, 1.5] },
-+  street: { night: "#4a3a6b", dark: 6.5, knee: 52, full: 0.45, clear: 0.46, strong: 0.042, cold: 0.7, edge: 0.75, stepped: 0.55, drawn: 1.6, joint: 0.1, pools: 0.85, glints: 0.85 },
++  street: { night: "#523a6a", dark: 5.8, knee: 50, full: 0.36, clear: 0.46, strong: 0.055, cold: 0.7, edge: 0.75, stepped: 0.55, drawn: 1.6, joint: 0.1, pools: 0.85, glints: 0.85 },
 +  /** A dark pane lets the mist before it through: `share` of it, `most` of its light at the most (linear), in the wall's own hue so clear; its bars, darker than these, stay drawn. */
 +  pane: { share: 0.3, most: 0.0016, clear: 0.55, bars: [0.008, 0.03] },
    /** The vents' steam: the vision's share of the light round it, what holds it back, its own violet, and how much of what is behind it a puff hides. */
@@ -40,7 +42,7 @@ index 37b405efe..b4b7b58dc 100644
  const vec3s = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
  const A = NEON_AIR_LOOK;
  const F = NEON_FIELD;
-@@ -55,19 +59,24 @@ vec4 neonOnGround(vec2 at) {
+@@ -55,19 +61,24 @@ vec4 neonOnGround(vec2 at) {
    return l * l * ${f(F.most)};
  }
  
@@ -78,10 +80,14 @@ index 37b405efe..b4b7b58dc 100644
  }
  #endif
  #ifdef NEON_AIR
-@@ -95,6 +104,19 @@ vec3 neonHaze(vec3 p, float dist) {
+@@ -93,9 +104,23 @@ vec3 neonHaze(vec3 p, float dist) {
+     from = to;
+   }
    float top = max(max(sum.r, max(sum.g, sum.b)), 0.0001);
-   return pow(sum / top, vec3(${f(A.clear)})) * top * ${f(A.light)} * neonAir.z;
- }
+-  return pow(sum / top, vec3(${f(A.clear)})) * top * ${f(A.light)} * neonAir.z;
++  float light = top * ${f(A.light)};
++  return pow(sum / top, vec3(${f(A.clear)})) * light / (1.0 + light / ${f(A.most)}) * neonAir.z;
++}
 +#ifdef FACADE
 +/** The house's colour behind a pane (\`neonHouse\`). */
 +vec3 neonBehind = vec3(1.0);
@@ -93,12 +99,13 @@ index 37b405efe..b4b7b58dc 100644
 +  float top = max(max(neonBehind.r, max(neonBehind.g, neonBehind.b)), 0.0001);
 +  vec3 hue = mix(vec3(1.0), pow(max(neonBehind, 0.0) / top, vec3(${f(FILM.gamma)})), ${f(A.pane.clear)});
 +  return hue / dot(hue, ${vec3s(SEEN)}) * light * smoothstep(${A.pane.bars.map(f).join(", ")}, own);
-+}
-+#endif
+ }
  #endif
++#endif
  `;
  
-@@ -112,13 +134,22 @@ export const NEON_GLINT_GLSL = /* glsl */ `#if defined(NEON) && defined(MAP_GROU
+ /** Before the point lights: the street has their light from the grid. */
+@@ -112,13 +137,22 @@ export const NEON_GLINT_GLSL = /* glsl */ `#if defined(NEON) && defined(MAP_GROU
  
  /** The street in the neons' light, before the haze. */
  export const NEON_STREET_GLSL = /* glsl */ `#if defined(NEON) && defined(MAP_GROUND)
@@ -125,7 +132,7 @@ index 37b405efe..b4b7b58dc 100644
  #endif
  `;
 diff --git a/packages/engine/src/npr/neon-field.ts b/packages/engine/src/npr/neon-field.ts
-index e44e77150..714597e4e 100644
+index e44e77150..163ea35c2 100644
 --- a/packages/engine/src/npr/neon-field.ts
 +++ b/packages/engine/src/npr/neon-field.ts
 @@ -16,8 +16,8 @@ export interface NeonSource {
@@ -148,7 +155,7 @@ index e44e77150..714597e4e 100644
     * tell, as in the vision; `tell`: its colour counts for so much where several fall. On the street so much of an amber lamp's and front's light goes over to `white` (`pale`), and `amber` of it is left.
     */
 -  share: { neon: { street: 3.6, air: 1.8, tell: 3 }, own: { street: 1.02, air: 1.4, tell: 9 }, venue: { street: 2, air: 1.4, tell: 1 }, shop: { street: 0.2, air: 1, tell: 1 }, lamp: { street: 0.2, air: 0.6, tell: 1 } },
-+  share: { neon: { street: 3.6, air: 1.8, tell: 3 }, own: { street: 1.02, air: 0.7, tell: 24 }, venue: { street: 2, air: 1.4, tell: 2 }, shop: { street: 0.2, air: 1, tell: 1 }, lamp: { street: 0.2, air: 0.4, tell: 1 }, rod: { street: 2, air: 4.5, tell: 3 } },
++  share: { neon: { street: 2.2, air: 1.8, tell: 3 }, own: { street: 1.02, air: 0.7, tell: 24 }, venue: { street: 3.2, air: 1.4, tell: 1 }, shop: { street: 0.2, air: 1, tell: 1 }, lamp: { street: 0.2, air: 0.4, tell: 1 }, rod: { street: 2, air: 3.2, tell: 3 } },
    pale: 0.75,
    amber: 0.6,
    white: [0.5, 0.38, 0.95],

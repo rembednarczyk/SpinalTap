@@ -1,0 +1,148 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-scena-mut.json",
+ "ref": "HEAD",
+ "sha": "88401710a1b5e9a7119dc25d0513c3d3f8a3a266",
+ "baseline": {
+  "files": 4,
+  "tests": 29,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "v1 koniec sceny tylko przy obrazeniach",
+   "file": "packages/sim/src/world/end-talk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 29,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/end-talk.test.ts",
+    "packages/sim/test/focus-state.test.ts",
+    "packages/sim/test/street-scenes.test.ts"
+   ],
+   "key": "9affe6de981d0ae3"
+  },
+  {
+   "name": "v2 mail z terminalem jako rozmowca",
+   "file": "packages/sim/src/world/hook-tracker.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 15,
+    "failedFiles": [
+     "packages/sim/test/interrupted-scene.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/interrupted-scene.test.ts > after a talk closed (G-1980) a mail at a terminal has nobody to talk to: AssertionError: expected { dialogueActive: true, …(26) } to match object { dialogueActive: true, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/end-talk.test.ts",
+    "packages/sim/test/focus-state.test.ts",
+    "packages/sim/test/street-scenes.test.ts"
+   ],
+   "key": "036aa8f4a404cf79"
+  },
+  {
+   "name": "v3 aplikacja nie dowiaduje sie o przerwaniu",
+   "file": "packages/sim/src/world/end-talk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 15,
+    "failedFiles": [
+     "packages/sim/test/interrupted-scene.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/interrupted-scene.test.ts > a street scene cut short by fire (G-1979) is over with it: the next scene starts, the cut one does not come back: AssertionError: expected [] to have a length of 1 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/end-talk.test.ts",
+    "packages/sim/test/focus-state.test.ts",
+    "packages/sim/test/street-scenes.test.ts"
+   ],
+   "key": "fc9bdc05e590ccf5"
+  },
+  {
+   "name": "v4 nagroda bez flagi paid",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 15,
+    "failedFiles": [
+     "packages/sim/test/interrupted-scene.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/interrupted-scene.test.ts > a street scene cut short by fire (G-1979) pays for what she had already done in it, once, and nothing for what she had not: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/end-talk.test.ts",
+    "packages/sim/test/focus-state.test.ts",
+    "packages/sim/test/street-scenes.test.ts"
+   ],
+   "key": "3ee928359f3e0d5b"
+  },
+  {
+   "name": "v5 scena konczy sie dopiero po cichu bez zdarzenia",
+   "file": "packages/sim/src/world/end-talk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 15,
+    "failedFiles": [
+     "packages/sim/test/interrupted-scene.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/interrupted-scene.test.ts > a street scene cut short by fire (G-1979) is over with it: the next scene starts, the cut one does not come back: AssertionError: expected [] to deeply equal [ { encounterId: 's7_poet', …(1) } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/end-talk.test.ts",
+    "packages/sim/test/focus-state.test.ts",
+    "packages/sim/test/street-scenes.test.ts"
+   ],
+   "key": "333bdde2fd220f66"
+  }
+ ],
+ "stopped": null
+}
