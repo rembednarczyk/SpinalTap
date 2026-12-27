@@ -17,7 +17,7 @@ interface Failure {
 
 /**
  * When to ask again for the files that failed, one clock per file for everyone who needs it
- * (G-1940): characters, the donors of their clothes. However many wait for a file, it is asked for
+ * (G-1940): characters, the donors of their clothes, weapons. However many wait for a file, it is asked for
  * as often as for one. The clocks run on the frames' time (`update`).
  */
 export class ModelRetries {
