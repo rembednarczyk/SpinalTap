@@ -1,0 +1,198 @@
+{
+ "opis": "G-2120 i G-2119: strzelec wstaje zza osłony razem z symulacją, wsiadanie do auta bez klatki w połowie",
+ "testy": [
+  "packages/engine/test/cover-clips.test.ts",
+  "packages/engine/test/held-stance.test.ts",
+  "packages/sim/test/w3-cover-picture.test.ts",
+  "packages/sim/test/jumps-between-steps.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "wyjście zza osłony znów we własnym tempie",
+   "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "tekst": "out && s.low && crouch > 0]",
+   "zamiana": "false]",
+   "testy": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wyjście prowadzone także bez podanego kucu",
+   "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "tekst": "out && s.low && crouch > 0]",
+   "zamiana": "out && s.low]",
+   "testy": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kuc dwa razy wolniej w obrazie",
+   "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "tekst": "cycle * (1 - clamp01(crouch))",
+   "zamiana": "cycle * 0.5 * (1 - clamp01(crouch))",
+   "testy": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kuc trzy razy szybciej w obrazie",
+   "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "tekst": "cycle * (1 - clamp01(crouch))",
+   "zamiana": "cycle * clamp01(3 * (1 - clamp01(crouch)))",
+   "testy": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "prowadzone wyjście z wagą z końca klipu",
+   "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "tekst": "s.led ? 1 - s.t / wayOf(s).cycle : s.out",
+   "zamiana": "s.out",
+   "testy": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "prowadzone wyjście gra klip wyjścia",
+   "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "tekst": "  if (s.led) return [lowFrame(rig, true, BODY_CLIPS.coverEnter.cycle, w)];\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kuc proceduralny pod prowadzonym wyjściem",
+   "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "tekst": "  if (s.led) return 0;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "broń strzelca w dole do strzału",
+   "plik": "packages/sim/src/presentation/render-sync.ts",
+   "tekst": "const up = e.ai?.tactic?.cover?.phase === \"peek\" && e.combatant?.engaged;",
+   "zamiana": "const up = false;",
+   "testy": [
+    "packages/sim/test/w3-cover-picture.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "broń w górze także w ukryciu",
+   "plik": "packages/sim/src/presentation/render-sync.ts",
+   "tekst": "phase === \"peek\" && e.combatant?.engaged",
+   "zamiana": "phase !== \"go\" && e.combatant?.engaged",
+   "testy": [
+    "packages/sim/test/w3-cover-picture.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "broń w górze od razu",
+   "plik": "packages/sim/src/presentation/render-sync.ts",
+   "tekst": "Math.min(1, (1 - crouchAt(e.posture, alpha)) / (1 - STOOD))",
+   "zamiana": "1",
+   "testy": [
+    "packages/sim/test/w3-cover-picture.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "broń z końca kroku, bez alfy",
+   "plik": "packages/sim/src/presentation/render-sync.ts",
+   "tekst": "(1 - crouchAt(e.posture, alpha)) / (1 - STOOD)",
+   "zamiana": "(1 - crouchAt(e.posture, 1)) / (1 - STOOD)",
+   "testy": [
+    "packages/sim/test/w3-cover-picture.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "próg strzału STOOD ×0,5",
+   "plik": "packages/sim/src/systems/ai/ganger-cover.ts",
+   "tekst": "export const STOOD = 0.3;",
+   "zamiana": "export const STOOD = 0.15;",
+   "testy": [
+    "packages/sim/test/w3-cover-picture.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "próg strzału STOOD ×3",
+   "plik": "packages/sim/src/systems/ai/ganger-cover.ts",
+   "tekst": "export const STOOD = 0.3;",
+   "zamiana": "export const STOOD = 0.9;",
+   "testy": [
+    "packages/sim/test/w3-cover-picture.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "siadanie bez zwrotu poprzedniego kroku",
+   "plik": "packages/sim/src/world/vehicle/car-seat.ts",
+   "tekst": "player.yaw = player.prevYaw = attitude(car.car.q).yaw;",
+   "zamiana": "player.yaw = attitude(car.car.q).yaw;",
+   "testy": [
+    "packages/sim/test/jumps-between-steps.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "siadanie bez miejsca poprzedniego kroku",
+   "plik": "packages/sim/src/world/vehicle/car-seat.ts",
+   "tekst": "    player.prevPosition = { ...player.position };\n    player.yaw",
+   "zamiana": "    player.yaw",
+   "testy": [
+    "packages/sim/test/jumps-between-steps.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "przeskok w każdym kroku jazdy",
+   "plik": "packages/sim/src/world/vehicle/car-seat.ts",
+   "tekst": "  if (snap) {",
+   "zamiana": "  if (snap || true) {",
+   "testy": [
+    "packages/sim/test/jumps-between-steps.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "powrót za osłonę dalej za kucem",
+   "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "tekst": "out && s.low && crouch > 0]",
+   "zamiana": "s.led || (out && s.low && crouch > 0)]",
+   "testy": [
+    "packages/engine/test/cover-clips.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "leżak w kinie: zwrot sprzed siadania zostaje",
+   "plik": "packages/sim/src/world/cinema-seat.ts",
+   "tekst": "player.yaw = player.prevYaw = CINEMA_SEAT.yaw;",
+   "zamiana": "player.yaw = CINEMA_SEAT.yaw;",
+   "testy": [
+    "packages/sim/test/ck-cinema.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  }
+ ]
+}
