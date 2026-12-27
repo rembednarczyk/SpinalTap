@@ -4,8 +4,8 @@
   "czesc": "stopa",
   "rodzaj": "przyszwa",
   "kroj": {
-    "dlugosc_mm": 272,
-    "pieta_za_kostka_mm": 58,
+    "dlugosc_mm": 285,
+    "pieta_za_kostka_mm": 48,
     "kolumny": 22,
     "kolumn_od_nosa": 6,
     "nosek_rzad": 4

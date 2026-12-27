@@ -10,9 +10,10 @@ import bodybuild
 from bodywarp import ss
 from panels import places, placed
 
-LENGTH, BREADTH = .108, .0475  # a man's hand from the wrist to the middle finger's tip and across its four knuckles, as shares of his height (ANSUR II: 19.3 and 9.0 cm of 175.6, a hand's breadth less the thumb's root)
+LENGTH, BREADTH = .108, .0453  # a man's hand from the wrist to the middle finger's tip and across its four knuckles, as shares of his height (ANSUR II: 19.3 and 9.0 cm of 175.6, a slim man's breadth, less the thumb's root)
 WRIST = -.030, .006  # metres from the wrist's joint between which the forearm passes to the hand's own size
 PALM = .085  # and where the hand is as broad as it gets: the knuckles
+ASIDE = .004  # metres the knuckles lie further from the thumb's side: what the game puts in a fist (`holdInRightHand`) is laid for the template's narrower hand, and the first knuckle came up through a phone
 SEAM = .012  # metres round the wrist in which the points of the forearm's mesh and of the hand's are the same ones
 FINGERS = 'Index', 'Middle', 'Ring', 'Little'
 BENT = 5, 9, 6  # degrees at the knuckle and the two joints after it
@@ -30,6 +31,7 @@ class Rescaled:
         k = 1 + (self.thin - 1) * ss(*WRIST, u) + (self.broad - self.thin) * ss(WRIST[1], PALM, u)
         q[:, 0] = np.sign(p[:, 0]) * (self.at[0] + np.where(u > 0, u * self.long, u))
         q[:, 1:] = self.at[1:] + (p[:, 1:] - self.at[1:]) * np.where(u > WRIST[0], k, 1)[:, None]
+        q[:, 2] += ASIDE * ss(WRIST[1], PALM, u)
         return q
 
 
@@ -47,7 +49,7 @@ def sizes(body, height):
     knuckle = body.joints['J_Bip_R_Middle1'][0] + .016
     long = LENGTH * height / (reach - at[0])
     broad = BREADTH * height / depth(knuckle)
-    return at, long, broad, min(depth(at[0] - .035) * 1.12 / depth(at[0] + .001), 1.0)
+    return at, long, broad, min(depth(at[0] - .035) * 1.19 / depth(at[0] + .001), 1.0)
 
 
 def bend(names, joints):

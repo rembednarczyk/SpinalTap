@@ -11,15 +11,17 @@ from panels import Element, four, from_edges, placed
 from pieces import net, outward
 from wearcut import cleared, rims
 
-# The welt seen from above on a foot 24.6 cm long from the toe's tip (0) to the heel (1): (along, inner side, outer side) in mm from the line through the ankle's and the toes' joints.
-WELT = ((0, 0, 0), (.018, -20, 24), (.06, -35, 39), (.13, -45, 50), (.24, -50, 57), (.36, -49, 57), (.50, -44, 51), (.64, -40, 45), (.78, -39, 42), (.90, -35, 37), (.97, -22, 23), (1, 0, 0))
-# A column's way from the welt to the shaft: (row's height in mm, the share of the way inwards) over the toes and at the heel.
-TOE = ((17, 0), (30, -.012), (42, .05), (50, .17), (57, .33), (66, .50), (79, .67), (96, .81), (117, .93), (142, .985), (166, 1))
-HEEL = ((17, 0), (30, -.10), (46, .02), (62, .20), (77, .40), (92, .56), (106, .68), (120, .80), (135, .90), (150, .97), (166, 1))
+# The welt seen from above on a boot from the toe's tip (0) to the heel (1): (along, inner side, outer side) in mm from the line through the ankle's and the toes' joints.
+WELT = ((0, 0, 0), (.018, -18, 21), (.06, -32, 35), (.13, -41, 46), (.24, -45, 53), (.36, -45, 54), (.50, -41, 49), (.64, -38, 44), (.78, -38, 41), (.90, -35, 37), (.97, -22, 23), (1, 0, 0))
+# A column's way from the welt to the shaft: (row's height over the ground in mm, the share of the way inwards) over the toes and at the heel.
+TOE = ((17, 0), (28, -.008), (35, .04), (41, .14), (48, .30), (58, .48), (73, .65), (92, .80), (115, .93), (138, .985), (146, 1))
+HEEL = ((23, 0), (36, -.08), (50, .01), (64, .16), (78, .36), (92, .54), (104, .68), (116, .80), (128, .90), (138, .97), (146, 1))
 SHAFT = -.0385, .0785, .0355  # metres: the shaft's front edge along z from the ankle's joint, its back edge's place, half its width
-ROLL = .30, .012  # the share of the length (from the toe) at which the sole leaves the ground towards the tip, and how high the tip is
+SIDES = .002  # metres the sole's sides under the ball are off the ground its tip and heel stand on: the clip that sits down leans the boots outwards
+PLAIN = .02  # the elastic's points as far from a seam as this: the leather beside it has the seams' shadow, and on so narrow a piece it would lie on the whole
 CALM = 3  # rounds the upper's normals are evened
-OFF_SKIN = .005  # metres the leather lies off the skin
+OFF_SKIN, FROM = .005, .100  # metres the leather lies off the skin, and how high over the file's floor skin is asked: lower down it is left out of the file
+WAIST = .42, .64  # the shares of the length between which the slab climbs from the ball onto the heel's block
 
 
 def outline(columns, long):
@@ -46,8 +48,8 @@ def softened(v, dense):
     return w * np.clip(end / .05, 0, 1) ** .3
 
 
-def last(at, card):
-    """The upper's net on the right foot: (rows, columns, 3) points and what the sole needs."""
+def last(at, card, ground):
+    """The upper's net on the right foot: (rows, columns, 3) points and what the sole needs; `ground`: how high the sole's underside is in the file."""
     long, columns = card['dlugosc_mm'] / 1000, card['kolumny']
     ankle, ball = at['Foot'], at['ToeBase']
     x, along = outline(columns, long)
@@ -63,8 +65,8 @@ def last(at, card):
     y, k = (toe_y * (1 - heel) + heel_y * heel) / 1000, toe_k * (1 - heel) + heel_k * heel
     px = (line(z) + x)[None] * (1 - k) + (line(ankle[2]) + ring[:, 0])[None] * k
     pz = z[None] * (1 - k) + ring[None, :, 1] * k
-    lift = ROLL[1] * np.clip((ROLL[0] - along / long) / ROLL[0], 0, 1) ** 2
-    y = y + lift[None] * (1 - k)
+    lift = SIDES * ss(0, .025, along / long) * (1 - ss(.35, .55, along / long))
+    y = y + ground + lift[None] * (1 - k)
     return np.stack([px, y, pz], -1), (line(z) + x, z, lift, along / long)
 
 
@@ -88,12 +90,12 @@ def boot(who, side, build):
     at = {k: np.abs(s.at[k]) * [1, 1, 0] + s.at[k] * [0, 0, 1] for k in ('LowerLeg', 'Foot', 'ToeBase')}
     bones = [who.bone(f'J_Bip_{side}_{k}') for k in ('LowerLeg', 'Foot', 'ToeBase')]
     cards = {e['rodzaj']: (entry, e) for entry, e in build}
-    grid, (wx, wz, lift, along) = last(at, cards['przyszwa'][1]['kroj'])
+    grid, (wx, wz, lift, along) = last(at, cards['przyszwa'][1]['kroj'], cards['podeszwa'][1]['kroj']['nad_podloga_mm'] / 1000)
     rows, columns = grid.shape[:2]
     p, t = grid.reshape(-1, 3), net(rows, columns, True)
     centre = np.array([abs(at['Foot'][0]), .05, at['Foot'][2] - .04])
     t = outward(p, t, p - centre)
-    skin = s.p[(s.p[:, 0] > 0) & (s.p[:, 1] < p[:, 1].max() + .01)]
+    skin = s.p[(s.p[:, 0] > 0) & (s.p[:, 1] > FROM) & (s.p[:, 1] < p[:, 1].max() + .01)]
     p = cleared(p, t, skin, np.arange(len(skin))[:, None].repeat(3, 1), OFF_SKIN)  # the foot is asked by its points alone
     n = calm(placed(p, t), rows, columns)
     gore, vamp = cards['gumka'][1]['kroj'], cards['przyszwa'][1]['kroj']
@@ -105,6 +107,8 @@ def boot(who, side, build):
         row, last_ = vamp['nosek_rzad'] * columns, vamp['kolumn_od_nosa']
         cap = [[row + j % columns, row + (j + 1) % columns] for j in range(-last_, last_)] if kind == 'przyszwa' else []
         made[entry['id']] = piece(entry['id'], element['rola'], p, n, t[own], at, bones, cap)
+        if kind == 'gumka':
+            made[entry['id']].edge[:] = PLAIN
     entry, element = cards['podeszwa']
     made[entry['id']] = sole(entry['id'], element, wx, wz, lift, along, at, bones)
     for e in made.values():
@@ -138,7 +142,7 @@ def ring_net(rings, columns):
 def sole(name, element, x, z, lift, along, at, bones):
     """The welt's ledge, the wall, the bottom with the waist raised, and the heel's block under it."""
     k = element['kroj']
-    out, thick, heel, breast = k['rant_mm'] / 1000, k['grubosc_mm'] / 1000, k['obcas_mm'] / 1000, k['obcas_od_piety']
+    ground, out, thick, heel, over, breast = (*(k[n] / 1000 for n in ('nad_podloga_mm', 'rant_mm', 'grubosc_mm', 'obcas_mm', 'nad_obcasem_mm')), k['obcas_od_piety'])
     m = len(x)
     centre = np.array([x.mean(), z.mean()])
     q = np.column_stack([x, z])
@@ -146,11 +150,9 @@ def sole(name, element, x, z, lift, along, at, bones):
     side = np.column_stack([way[:, 1], -way[:, 0]])
     side /= np.linalg.norm(side, axis=1, keepdims=True)
     side *= np.sign((side * (q - centre)).sum(1, keepdims=True))
-    top = heel + thick
-    waist = heel * ss(.40, .60, along)  # the slab climbs from the ball onto the heel's block
-    low = lift + waist
-    high = np.maximum(lift + top, low + thick * .8)
-    rows = [(-.003, high + .0005), (out, high), (out + .0005, (high + low) / 2), (out - .001, low + .0012), (out - .005, low)]
+    climb = ss(*WAIST, along)
+    low, high = ground + lift + (heel - over) * climb, ground + lift + thick + (heel - thick) * climb
+    rows = [(-.003, high + .0005), (out, high), (out + .0002, (high + low) / 2), (out + .0002, low + .0010), (out, low)]
     p = np.concatenate([np.column_stack([q[:, 0] + side[:, 0] * o, y, q[:, 1] + side[:, 1] * o]) for o, y in rows])
     t = ring_net(len(rows), m)
     last_ring = (len(rows) - 1) * m
@@ -162,11 +164,11 @@ def sole(name, element, x, z, lift, along, at, bones):
     n = placed(p, t)
     t = outward(p, t, np.concatenate([(p[:-m] - mean) * [1, 0, 1] + [0, .01, 0], np.tile([0, -1.0, 0], (m, 1))]))
     n = placed(p, t)
-    # the heel's block: the welt's points behind its breast, straight down to the floor
+    # the heel's block: the welt's points behind its breast, straight down to the floor, over the slab's wall so that the two are one
     back = np.flatnonzero(along > 1 - breast)
-    walk = q[back] + side[back] * (out - .001)
+    walk = q[back] + side[back] * (out + .0008)
     c = len(back)
-    block = np.concatenate([np.column_stack([walk[:, 0], np.full(c, heel + .0012), walk[:, 1]]), np.column_stack([walk[:, 0], np.zeros(c), walk[:, 1]])])
+    block = np.concatenate([np.column_stack([walk[:, 0], np.full(c, ground + heel - .0025), walk[:, 1]]), np.column_stack([walk[:, 0], np.full(c, ground), walk[:, 1]])])
     wall = net(2, c, True)
     floor = np.array([[0, i, i + 1] for i in range(1, c - 1)]) + c
     mid = block.mean(0)
