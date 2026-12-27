@@ -81,11 +81,12 @@ const install = () => {
       const channels = k === 'kreska' ? 4 : 1;
       let rozne = 0, max = 0, szum = 0, zera = 0;
       for (let i = 0; i < A.length; i += 4) { let d = 0, s = 0; for (let c = 0; c < channels; c++) { d = Math.max(d, Math.abs(A[i + c] - B[i + c])); s = Math.max(s, Math.abs(A[i + c] - A2[i + c])); } if (d) rozne++; if (s) szum++; if (d > max) max = d; if (!A[i]) zera++; }
-      const nad = (X, Y) => { let kazda = 0, ponad = 0, max = 0; for (let i = 0; i < X.length; i += 4) { const [r, g, b] = [X[i] - Y[i], X[i + 1] - Y[i + 1], X[i + 2] - Y[i + 2]]; if (!r && !g && !b) continue; kazda++; max = Math.max(max, Math.abs(r), Math.abs(g), Math.abs(b)); const y = r * 0.29889531 + g * 0.58662247 + b * 0.11448223, ii = r * 0.59597799 - g * 0.2741761 - b * 0.32180189, qq = r * 0.21147017 - g * 0.52261711 + b * 0.31114694; if (0.5053 * y * y + 0.299 * ii * ii + 0.1957 * qq * qq > 35215 * 0.04) ponad++; } return [kazda, ponad, max]; };
+      const gdzie = [];
+      const nad = (X, Y) => { let kazda = 0, ponad = 0, max = 0; for (let i = 0; i < X.length; i += 4) { const [r, g, b] = [X[i] - Y[i], X[i + 1] - Y[i + 1], X[i + 2] - Y[i + 2]]; if (!r && !g && !b) continue; kazda++; max = Math.max(max, Math.abs(r), Math.abs(g), Math.abs(b)); const y = r * 0.29889531 + g * 0.58662247 + b * 0.11448223, ii = r * 0.59597799 - g * 0.2741761 - b * 0.32180189, qq = r * 0.21147017 - g * 0.52261711 + b * 0.31114694; if (0.5053 * y * y + 0.299 * ii * ii + 0.1957 * qq * qq > 35215 * 0.04) { ponad++; gdzie.push([(i / 4) % w, Math.floor(i / 4 / w)].join()); } } return [kazda, ponad, max]; };
       if (k === 'kreska') {
         const n = 6, ob = { przed: [], po: [] }; for (let i = 0; i < n; i++) { przed(); ob.przed.push(read()); po(); ob.po.push(read()); }
         const szumP = [], miedzy = []; for (let i = 0; i < n; i++) { szumP.push(nad(ob.przed[i], ob.przed[(i + 1) % n])); miedzy.push(nad(ob.przed[i], ob.po[i])); }
-        T.out.push({ k, w, h, szumPrzed: szumP, przedPo: miedzy });
+        T.out.push({ k, w, h, szumPrzed: szumP, przedPo: miedzy, gdzie: [...new Set(gdzie)].slice(0, 40) });
       }
       gl.useProgram(p); draw.apply(gl, a); gl.activeTexture(active);
     } catch (e) { T.out.push({ k, blad: String(e) }); draw.apply(gl, a); }

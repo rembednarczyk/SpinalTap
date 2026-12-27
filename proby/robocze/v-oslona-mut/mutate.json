@@ -1,0 +1,190 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-oslona-mut.json",
+ "ref": "HEAD",
+ "sha": "06a5808e8b10d8d0ab6c832ad30e66dfc4f37ddf",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "prowadzenie zostaje po powrocie do osłony",
+   "file": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 69,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts"
+   ],
+   "key": "04a607a9a69073c0"
+  },
+  {
+   "name": "wysoka osłona też prowadzona kucem",
+   "file": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 69,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts"
+   ],
+   "key": "41c729a18ceb1ab9"
+  },
+  {
+   "name": "prowadzone wyjście z początku wejścia",
+   "file": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 69,
+    "failedFiles": [
+     "packages/engine/test/cover-clips.test.ts",
+     "packages/engine/test/held-stance.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cover-clips.test.ts > cover from the clips (ADR-0129) a hebi_ganger standing up goes as the crouch tells: low while it is down, his gun over a 1.2 m wall once it lets him fire (G-2120): AssertionError: expected 0.39933621883392334 to be less than 0.08",
+     "packages/engine/test/held-stance.test.ts > hiding behind a low cover (ADR-0129, G-2035) man in idle 0 with a pistol stands up out of it facing ahead, from the crouch's height: AssertionError: at crouch 0.94: expected 0.9262951571987756 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts"
+   ],
+   "key": "dcbde7e8d7ee6743"
+  },
+  {
+   "name": "broń w górze bez walki",
+   "file": "packages/sim/src/presentation/render-sync.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/sim/test/w3-cover-picture.test.ts"
+   ],
+   "key": "d176bf5556a90e44"
+  },
+  {
+   "name": "zwrot sprzed drzwi jako oba",
+   "file": "packages/sim/src/world/vehicle/car-seat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/sim/test/jumps-between-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/jumps-between-steps.test.ts > a jump is drawn at once (G-2119) into a car by the door (facing 3.141592653589793) and out of it, the world slowed: none: AssertionError: turn: expected 0.7853981633974483 to be less than 0.12"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/jumps-between-steps.test.ts"
+   ],
+   "key": "b1da8691adae4bde"
+  },
+  {
+   "name": "wysiadanie bez miejsca poprzedniego kroku",
+   "file": "packages/sim/src/world/vehicle/car-seat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/sim/test/jumps-between-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/jumps-between-steps.test.ts > a jump is drawn at once (G-2119) into a car by the door (facing 3.141592653589793) and out of it, the world slowed: none: AssertionError: place: expected 0.8190198027054466 to be less than 0.06"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/jumps-between-steps.test.ts"
+   ],
+   "key": "23579ab074cac125"
+  },
+  {
+   "name": "metro bez zwrotu poprzedniego kroku",
+   "file": "packages/sim/src/world/metro-ride.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/jumps-between-steps.test.ts"
+   ],
+   "key": "983a9ef07d3e3b73"
+  },
+  {
+   "name": "załoga bez zwrotu poprzedniego kroku",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/sim/test/jumps-between-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/jumps-between-steps.test.ts > a jump is drawn at once (G-2119) a patrol car's crew out by its doors and back in: AssertionError: turn: expected 0.3707064798396014 to be less than 0.12"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/jumps-between-steps.test.ts"
+   ],
+   "key": "265d3b6fcaa976fa"
+  }
+ ],
+ "stopped": null
+}
