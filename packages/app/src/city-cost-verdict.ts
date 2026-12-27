@@ -21,7 +21,8 @@ export interface CardEvidence {
   /** So far apart two windows of the same picture may be. */
   readonly noise: number;
   readonly half: number;
-  readonly three: number;
+  /** With two frames in flight in place of the game's three: what the third one gives, as the game never lets a fourth. */
+  readonly two: number;
   readonly first: number;
   /** What half of the pixels take off the time past `floor`: that time stands still where the processor's own wanders. */
   readonly late: number;
@@ -59,14 +60,14 @@ export const cardEvidence = (windows: readonly MeasuredWindow[]): CardEvidence |
   const read = windows[at("read")];
   const first = windows[at("first")];
   const fewer = windows[at("resolution")];
-  if (!read || !first || !fewer || at("three") < 0) return null;
-  const [half, three, asked] = [against[at("resolution")]!, against[at("three")]!, against[at("first")]!];
+  if (!read || !first || !fewer || at("two") < 0) return null;
+  const [half, two, asked] = [against[at("resolution")]!, against[at("two")]!, against[at("first")]!];
   const past = windows.map((w) => ({ ...w, mean: w.mean - (w.floor ?? 0) }));
   const late = againstBase(past)[at("resolution")]!;
   const bases = windows.filter((w) => w.variant === "base");
   const periods = bases.flatMap((w) => w.period ?? []);
   const floors = bases.flatMap((w) => w.floor ?? []);
-  if (half === "refresh" || late === "refresh" || three === "refresh" || asked === "refresh" || periods.length === 0 || floors.length === 0 || periods.some((p) => !sameRefresh(p, periods[0]!))) return "refresh";
+  if (half === "refresh" || late === "refresh" || two === "refresh" || asked === "refresh" || periods.length === 0 || floors.length === 0 || periods.some((p) => !sameRefresh(p, periods[0]!))) return "refresh";
   const period = meanOf(periods);
   const wait = read.work?.ask ?? 0;
   return {
@@ -76,7 +77,7 @@ export const cardEvidence = (windows: readonly MeasuredWindow[]): CardEvidence |
     floor: meanOf(floors),
     noise: Math.max(NEAR * period, noiseOf(windows)),
     half,
-    three,
+    two,
     first: asked,
     late: -late,
     lateNoise: Math.max(LATE_SHARE * period, noiseOf(past)),
@@ -89,16 +90,17 @@ export const cardEvidence = (windows: readonly MeasuredWindow[]): CardEvidence |
   };
 };
 
-/** How much shorter the frame is without the pacer in its way: the better of its two windows, but no more than it held back, nor than the processor and the screen leave unexplained. */
-const pacerGain = ({ mean, floor, three, first, held }: CardEvidence): number => Math.min(held, mean - floor, -Math.min(three, first));
+/** How much shorter the frame is with the pacer asked first, but no more than it held back, nor than the processor and the screen leave unexplained. */
+const pacerGain = ({ mean, floor, first, held }: CardEvidence): number => Math.min(held, mean - floor, -first);
 
 /** The refresh the processor would have to make next. */
 const nextOf = ({ floor, period }: CardEvidence): number => Math.max(1, Math.ceil(floor / period - NEAR) - 1) * period;
 
 /**
- * What holds the frame. Nothing: it is drawn on every refresh. The pacer: it holds frames back, and easing it takes off no
- * less than half of the pixels do, and at least half of what the processor and the screen do not explain. The card: it may
- * take as long as the frame, which lasts longer than explained, and fewer pixels shorten it or the pacer waits for the card.
+ * What holds the frame. Nothing: it is drawn on every refresh. The pacer: it holds frames back, and asking it first takes off
+ * no less than half of the pixels do, and at least half of what the processor and the screen do not explain. The card: it may
+ * take as long as the frame, which lasts longer than explained, and fewer pixels shorten it, or the pacer waits for a card that
+ * surely takes that long (no window eases the pacer, and a browser that tells late of a finished frame makes it wait, too).
  * The screen: the processor misses a refresh and the frame waits for the next one. Both: so it does, and fewer pixels
  * shorten it still.
  */
@@ -110,14 +112,15 @@ export const holderOf = (e: CardEvidence): Holder => {
   if (gain > e.noise && gain >= -e.half && gain >= PACER_SHARE * excess) return "pacer";
   const fits = e.card[1] > e.mean - e.noise;
   const fewer = -e.half > e.noise;
-  if (excess > e.noise) return fits && (fewer || e.held > e.noise) ? "card" : "unknown";
+  if (excess > e.noise) return fits && (fewer || (e.held > e.noise && e.card[0] > e.mean - e.noise)) ? "card" : "unknown";
   if (e.floor <= everyRefresh) return "unknown";
   return fits && (fewer || e.late > e.lateNoise) ? "both" : "screen";
 };
 
 /**
  * Whether our pacer blocks the frame and what its empty turns cost, then in one sentence what holds the frame; no row of
- * another run. The pacer is blamed by the same rule in both: a gain past the noise alone comes of windows apart, too.
+ * another run. The pacer is blamed by the same rule in both: a gain past the noise alone comes of windows apart, too. Where it
+ * held back more than the noise and is not to blame, the row says only that: no window lets more frames in flight than the game.
  */
 export const verdictRows = (windows: readonly MeasuredWindow[], t: Translate): readonly string[] => {
   const e = cardEvidence(windows);
@@ -135,11 +138,11 @@ export const verdictRows = (windows: readonly MeasuredWindow[], t: Translate): r
     next: ms(next),
     noise: ms(e.noise),
     half: signed(e.half),
-    three: signed(e.three),
+    two: signed(e.two),
     first: signed(e.first),
     gain: ms(gain),
     refused: Math.round((e.held / e.period) * 100),
-    name: t(e.three <= e.first ? "cityCost.part.three" : "cityCost.part.first"),
+    name: t("cityCost.part.first"),
     least: ms(e.card[0]),
     most: ms(e.card[1]),
     p95: ms(e.p95),
@@ -149,7 +152,8 @@ export const verdictRows = (windows: readonly MeasuredWindow[], t: Translate): r
   };
   // A card that may miss that refresh too: a faster processor would only wait for it instead.
   const held = holder === "screen" && e.card[1] > next ? "screenThenCard" : holder;
-  return [`${t(holder === "pacer" ? "cityCost.pacer.blocks" : "cityCost.pacer.free", values)}; ${t("cityCost.pacer.idle", values)}`, t(`cityCost.holds.${held}`, values)];
+  const pacer = holder === "pacer" ? "blocks" : e.held > e.noise ? "waits" : "free";
+  return [`${t(`cityCost.pacer.${pacer}`, values)}; ${t("cityCost.pacer.idle", values)}`, t(`cityCost.holds.${held}`, values)];
 };
 
 /**

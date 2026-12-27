@@ -20,7 +20,7 @@ const fakeDeps = () => ({
       isReady: () => true,
       render: () => {},
     },
-    pacer: { canDraw: true, drawn: () => {} },
+    pacer: { canDraw: true, canWarmUp: true, drawn: () => {} },
   },
   materials: { setShadowMatrix: () => {} },
   shadow: { update: () => null },
