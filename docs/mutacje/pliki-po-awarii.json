@@ -8,7 +8,8 @@
     "packages/engine/test/detail-textures-retry.test.ts",
     "packages/engine/test/city-kit-retry.test.ts",
     "packages/engine/test/menu-and-garment-retry.test.ts",
-    "packages/engine/test/late-manifest.test.ts"
+    "packages/engine/test/late-manifest.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
   ],
   "mutacje": [
     {
@@ -485,6 +486,20 @@
       "plik": "packages/engine/src/renderer/renderer-loading.ts",
       "tekst": "if (this.playing()) void",
       "zamiana": "void",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "rekwizyty miasta pytane mimo braku zestawu",
+      "plik": "packages/engine/src/renderer/city-kit-loader.ts",
+      "tekst": "came && this.propsUrls.forEach(",
+      "zamiana": "(came || true) && this.propsUrls.forEach(",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "drugi czytelnik bez własnej kopii bajtów",
+      "plik": "packages/engine/src/renderer/model-bytes.ts",
+      "tekst": "known.bytes.then((b) => b.slice(0))",
+      "zamiana": "known.bytes",
       "oczekiwanie": "pada"
     }
   ]

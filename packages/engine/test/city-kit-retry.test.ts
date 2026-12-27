@@ -200,6 +200,13 @@ describe("the city's files lost to the connection (G-2130)", () => {
     expect(k.states).toEqual(["bare"]);
   });
 
+  it("a kit the server turns out not to have, once the connection is back, asks for none of its props", async () => {
+    const s = stage({ [KIT]: ["lost", 404] });
+    await s.loader.enter();
+    await s.seconds(100);
+    expect([KIT, ...PROPS].map(s.times)).toEqual([2, 0, 0, 0]);
+  });
+
   it("a late file that cannot be read keeps the others that came late", async () => {
     const s = stage({ [PROPS[0]!]: ["lost", "broken"], [PROPS[1]!]: [503, "ok"] });
     await s.loader.enter();
