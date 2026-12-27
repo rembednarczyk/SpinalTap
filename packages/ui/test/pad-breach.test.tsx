@@ -178,12 +178,15 @@ describe("Breach Protocol on the pad (G-1953)", () => {
     }
   });
 
-  it("leaves a focus the player put on a button there while the clock runs", () => {
+  it("leaves a focus the player put on a button there while the clock runs and a pick is made by touch", () => {
     vi.useFakeTimers();
     mount();
     press("Enter");
     act(() => button("Disconnect").focus());
     act(() => vi.advanceTimersByTime(3000));
+    expect(focused()).toBe(button("Disconnect"));
+    fireEvent.click(cell({ row: 2, col: 0 }));
+    expect(cell({ row: 2, col: 0 }).disabled).toBe(true);
     expect(focused()).toBe(button("Disconnect"));
   });
 });
