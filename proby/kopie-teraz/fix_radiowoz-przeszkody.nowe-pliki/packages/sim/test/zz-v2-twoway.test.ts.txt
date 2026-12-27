@@ -21,7 +21,7 @@ base.step();
 const morning: SaveSnapshot = base.snapshot(null, "test", "");
 const [S0, LEN] = [Number(env.S0), Number(env.LEN)];
 const run = (seed: number, kind: string, at: number, watch: boolean, both: boolean) => {
-  const sim = Simulation.fromSnapshot({ ...morning, seed }, undefined, "off", "high");
+  const sim = Simulation.fromSnapshot({ ...morning, seed }, undefined, "off", env.DENS ?? "high");
   const pts = Array.from({ length: LEN / 2 + 1 }, (_, k) => lanePose(GRAFA, S0 + 2 * k, 0)).map((p) => [p.x, p.z] as const);
   const path = lanePath(pts, pts.map(() => GRAFA.speed));
   const pose = both ? lanePose(GRAFA, at + 40, 8) : lanePose(GRAFA, S0 + LEN / 2 + 30, 7);

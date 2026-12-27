@@ -1,5 +1,5 @@
-- fix/nogi-na-ziemi: 0253de20f488ed236e8ff10475d9a38359199cf9, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
-- feat/adr0132-e3f-plaszcz: bd2cce4ca7888754455c5cdcd1907eb71967f1de, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz
+- fix/nogi-na-ziemi: 349cb662e8f3ddae0b9e90a87c8fb9f63bb651f2, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
+- feat/adr0132-e3f-plaszcz: 0a485b74d9a6011da6d2c9a4c603301d0c8b3e16, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz
 - fix/radiowoz-przeszkody: 1be6897c936c756681e70734059610c99ab0d331, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-przeszkody:fix/radiowoz-przeszkody
-- perf/start-rekwizyty: 1aa329eecc90f203749152514e487b38b48eac69, worktree start, odtworzenie: git fetch <plik> perf/start-rekwizyty:perf/start-rekwizyty
+- perf/start-rekwizyty: f804ff74144f5fbb1a59037df532376164855b6a, worktree start, odtworzenie: git fetch <plik> perf/start-rekwizyty:perf/start-rekwizyty
 - feat/tulow-z-klipow: 72759ea98d6b9817911adc753bac2454fe374ea4, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow

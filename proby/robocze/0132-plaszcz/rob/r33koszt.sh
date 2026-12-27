@@ -1,0 +1,2 @@
+O=/tmp/claude-0/s/999399459739/scratchpad/0132-plaszcz/rob
+for i in 1 2 3; do for f in kuro40 ume40 r32mori-fartuch; do echo "== $f load $(cut -d' ' -f1 /proc/loadavg)"; SEKI_PLACHTA=$O/$f.vrm timeout 100 pnpm exec vitest run --config tools/character-preview/src/poses/vitest.config.ts --disable-console-intercept --testNamePattern "measures a sheet" 2>&1 | grep -E "kucanie: |^1 postaci:|^ *1 postaci"; done; done

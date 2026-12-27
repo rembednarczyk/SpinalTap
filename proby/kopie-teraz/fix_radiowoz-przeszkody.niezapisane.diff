@@ -1,0 +1,102 @@
+diff --git a/changelog.d/2026-12-27-radiowoz-objazd.md b/changelog.d/2026-12-27-radiowoz-objazd.md
+index eee9f1bfe..905d3cec5 100644
+--- a/changelog.d/2026-12-27-radiowoz-objazd.md
++++ b/changelog.d/2026-12-27-radiowoz-objazd.md
+@@ -1 +1 @@
+-Radiowóz jadący na wezwanie omija wrak i porzucone auto na swoim pasie, gdy lewy pas jest wolny, zamiast stać za nimi (G-1802).
++Radiowóz jadący na wezwanie omija wrak i porzucone auto na swoim pasie, zamiast stać za nimi: tylko na jezdni, po której nikt nie jeździ z przeciwka, i gdy lewy pas jest wolny aż do powrotu na swój. Zaparkowany radiowóz omija tak samo, więc nie staje już nos w nos z autem z przeciwka (G-1802, G-2135).
+diff --git a/docs/mutacje/radiowoz-przeszkody.json b/docs/mutacje/radiowoz-przeszkody.json
+index 52b14f92d..535a7ef32 100644
+--- a/docs/mutacje/radiowoz-przeszkody.json
++++ b/docs/mutacje/radiowoz-przeszkody.json
+@@ -511,27 +511,6 @@
+       "zamiana": "if (standing(o)) continue;",
+       "oczekiwanie": "pada"
+     },
+-    {
+-      "nazwa": "wraca na pas, choć stoi",
+-      "plik": "packages/sim/src/world/police-round.ts",
+-      "tekst": "(past && Math.abs(forwardSpeed(car)) < STANDS ? 0 : 1)",
+-      "zamiana": "1",
+-      "oczekiwanie": "pada"
+-    },
+-    {
+-      "nazwa": "STANDS x0,5",
+-      "plik": "packages/sim/src/world/police-round.ts",
+-      "tekst": "const STANDS = 0.5;",
+-      "zamiana": "const STANDS = 0.25;",
+-      "oczekiwanie": "pada"
+-    },
+-    {
+-      "nazwa": "STANDS x3",
+-      "plik": "packages/sim/src/world/police-round.ts",
+-      "tekst": "const STANDS = 0.5;",
+-      "zamiana": "const STANDS = 1.5;",
+-      "oczekiwanie": "pada"
+-    },
+     {
+       "nazwa": "odstęp tylko od swojej drogi, nie od auta",
+       "plik": "packages/sim/src/world/police-round.ts",
+diff --git a/packages/sim/src/world/police-round.ts b/packages/sim/src/world/police-round.ts
+index 23cec1ed8..1ce302dce 100644
+--- a/packages/sim/src/world/police-round.ts
++++ b/packages/sim/src/world/police-round.ts
+@@ -23,8 +23,6 @@ const BACK_RATE = 0.6;
+ const PASS_ROOM = 0.9;
+ /** Held up: standing still within this much of the gap it stops short of (m). */
+ const HELD_SLACK = 2;
+-/** It stands under this (m/s). */
+-const STANDS = 0.5;
+ 
+ /** How it goes round a body on its way: its way's offset to the side (m, right of it as the traffic's `lanePose`) and how long a body has held it up (s). */
+ export interface GoingRound {
+@@ -280,11 +278,11 @@ export const gapRound = (st: GoingRound, car: CarState, path: LanePath, along: n
+  * (standing short of it, with nothing else nearer on its way), its way steps aside as far as it takes to leave
+  * `PASS_ROOM`, away from a body, round a car as `roundCar` says, and stays there till past it; then back onto the way.
+  * The most it may drive meanwhile (m/s): `PASS_SPEED` going by, coming back from round a car, and coming back where it may
+- * not drive off yet; else Infinity. Round a car it comes back only as it drives: held there, it stays aside.
++ * not drive off yet; else Infinity.
+  */
+ export const goRound = (st: GoingRound, car: CarState, path: LanePath, along: number, obstacles: readonly Obstacle[], dt: number): number => {
+   const gap = gapAhead(car, path, along, obstacles, st.aside);
+-  const held = Math.abs(forwardSpeed(car)) < STANDS && gap < STOP_GAP + HELD_SLACK && gap < gapAhead(car, path, along, obstacles.filter((o) => !o.pass), st.aside);
++  const held = Math.abs(forwardSpeed(car)) < 0.5 && gap < STOP_GAP + HELD_SLACK && gap < gapAhead(car, path, along, obstacles.filter((o) => !o.pass), st.aside);
+   const by = passedBy(car, path, along, st.aside, obstacles);
+   // A car it goes round held by it, and on round it once aside: not held by a body it went round before it (G-1799).
+   const passable = by !== null && (by.o.yaw === undefined || held || st.aside < 0);
+@@ -300,7 +298,7 @@ export const goRound = (st: GoingRound, car: CarState, path: LanePath, along: nu
+   }
+   const tight = !passing && st.aside !== 0 && !clearToDriveOff(car, path, along, st.aside);
+   const past = !passing && backFromCar(st, car, path, along, obstacles);
+-  const back = BACK_RATE * (tight ? Math.min(1, LAST_RATE + Math.abs(st.aside) / STRAIGHTEN) : 1) * (past && Math.abs(forwardSpeed(car)) < STANDS ? 0 : 1);
++  const back = tight ? BACK_RATE * Math.min(1, LAST_RATE + Math.abs(st.aside) / STRAIGHTEN) : BACK_RATE;
+   const rate = (target !== 0 ? ASIDE_RATE : back) * dt;
+   // Short of a car it has yet to go round it is back in its lane: it goes round one only from there, held by it (G-1799).
+   if (st.blocked > PASS_AFTER || by === null || by.o.yaw !== undefined) st.aside += Math.max(-rate, Math.min(rate, target - st.aside));
+diff --git a/packages/sim/test/police-round-wreck.test.ts b/packages/sim/test/police-round-wreck.test.ts
+index d68a07a53..e5c214ee9 100644
+--- a/packages/sim/test/police-round-wreck.test.ts
++++ b/packages/sim/test/police-round-wreck.test.ts
+@@ -259,6 +259,22 @@ describe("coming back into its lane (G-1802)", () => {
+ });
+ 
+ describe("straightening out as it comes back slowly (G-1802)", () => {
++  it("back on its way past the wreck, it drives off only straight in it: turned by less than 0.1 rad", () => {
++    const path = way(S0);
++    /** The most A may drive in its lane 15 m past a wreck, turned `yaw` to its right and `lat` m right of it; `behind`: how far past the wreck. */
++    const most = (yaw: number, lat = 0, behind = 15): number => {
++      const p = offWay(path, AT + behind, lat);
++      const car = newCar("tessen-hover", p.x, 0, p.z, Math.atan2(p.tx, p.tz) + yaw);
++      return goRound({ aside: 0, blocked: 0 }, car, path, AT + behind, [stoodOn(path, AT)], 1 / 60);
++    };
++    expect(most(0.08, 0.05)).toBe(Infinity);
++    expect(most(0.12, 0.05)).toBe(2);
++    expect(most(0, -0.1)).toBe(2);
++    // 2.2 m to the wreck's nose, 2.3 m to its own tail, 14.7 m back from 3.5 m aside and 6 m to straighten out: 25.2 m.
++    expect(most(0.12, 0.05, 24.5)).toBe(2);
++    expect(most(0.12, 0.05, 26)).toBe(Infinity);
++  });
++
+   it("back from 2.9 m aside in 6.5 s: at 0.6 m/s, over the last 0.7 m down to a tenth of it", () => {
+     const path = way(S0);
+     const st: GoingRound = { aside: -2.9, blocked: 0 };
