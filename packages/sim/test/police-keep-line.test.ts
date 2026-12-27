@@ -62,6 +62,10 @@ describe("what stands beside its way, its car off its line (G-1803)", () => {
     const turned = (yaw: number): number => besideSpeed(carOn(path, 10, 8, 0.7, yaw), path, 10, 0, [beside(2.15, 2)]);
     expect(turned(0)).toBe(Infinity);
     expect(turned(0.1)).toBe(2);
+    // One 1.5 m on past its nose, with nothing beside its body yet.
+    const on = (yaw: number): number => besideSpeed(carOn(path, 10, 8, 0.7, yaw), path, 10, 0, [beside(1.96, 3.8)]);
+    expect(on(0)).toBe(Infinity);
+    expect(on(0.1)).toBeLessThan(Infinity);
   });
 
   it("one within 0.15 m beside its body, its nose past it, it drives by at 2 m/s too: at full throttle back to its line it scraped along it", () => {
@@ -94,6 +98,7 @@ describe("what stands beside its way, its car off its line (G-1803)", () => {
     expect(most(0, crossing(3.6))).toBeLessThan(Infinity);
     expect(most(0, crossing(3.1))).toBe(Infinity);
     expect(most(0.7, beside(1.2, 3, { vx: 40 }))).toBe(2);
+    expect(most(0.7, beside(1.2, 5, { vx: 40 }))).toBeLessThan(Infinity);
     expect(most(0.7, { ...beside(1.2, 3), yaw: undefined })).toBe(Infinity);
   });
 });
