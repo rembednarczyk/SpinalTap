@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FILE_RETRY_MAX_S, FILE_RETRY_S, FileRetries } from "../src/file-retry";
+import { FILE_RETRY_MAX_S, FILE_RETRY_S, FileGone, FileRetries } from "../src/file-retry";
 
 const A = "a.vrm";
 const B = "b.vrm";
@@ -76,5 +76,23 @@ describe("the clock of the files that failed (G-1940)", () => {
     retries.loaded(A);
     await settle();
     expect(come).toBe(true);
+  });
+
+  it("asks until the file comes, and no more once the server says there is none (G-2130)", async () => {
+    for (const [last, brought] of [[() => Promise.resolve("bytes"), "bytes"], [() => Promise.reject(new FileGone("404")), null]] as const) {
+      const retries = new FileRetries();
+      const answers: (() => Promise<string>)[] = [() => Promise.reject(new Error("offline")), last];
+      let asked = 0;
+      retries.failed(A);
+      let got: string | null | undefined;
+      void retries.again(A, () => (answers[asked++] ?? last)()).then((x) => (got = x));
+      for (let s = 0; s < 300; s += 5) {
+        retries.update(5);
+        await new Promise((ok) => setTimeout(ok, 0));
+        if (s < 10) expect(got).toBeUndefined();
+      }
+      expect(got).toBe(brought);
+      expect(asked).toBe(2);
+    }
   });
 });
