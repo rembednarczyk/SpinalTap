@@ -14,4 +14,7 @@ z po-medium "quality=medium&weather=rain&look=full,mokro" 22 mega,prog,zdobienia
 z po-farba "weather=rain&look=full,mokro,farba" 22 zdobienia,mega
 z po-sucho "weather=clear&look=full,mokro" 22 mega,klin
 z po-bez "weather=rain&look=full" 22 mega,prog
+
+/home/user/bin/seki-heavy timeout 900 node $M/spacer.mjs $M/dist-po $M/film/po2 "crowd=off&traffic=off&weather=rain&look=full,mokro" > $M/film-po2.log 2>&1; echo "film rc=$?" >> $M/seria4.log
+/home/user/bin/seki-heavy timeout 1200 node $M/koszt.mjs low > $M/koszt2-low.log 2>&1; echo "koszt low rc=$?" >> $M/seria4.log
 echo KONIEC >> $M/seria4.log

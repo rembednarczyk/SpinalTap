@@ -1,1123 +1,248 @@
-diff --git a/packages/app/src/boot-params.ts b/packages/app/src/boot-params.ts
-index 4f283aee4..ccb868252 100644
---- a/packages/app/src/boot-params.ts
-+++ b/packages/app/src/boot-params.ts
-@@ -38,8 +38,8 @@ export interface BootParams {
-   readonly city: boolean;
-   /** `?cover=low|high`: the cover preview (ADR-0129 stage 1), the heroine goes in and out of cover on a loop. */
-   readonly cover: "low" | "high" | null;
--  /** `?tulow=klip|ugin`: a trial (G-2110), Seki, Hana and Kurosawa walk and run with the torso and the arms of the gait's clips; `ugin`: and the clothes give way under the arm. */
--  readonly body: "klip" | "ugin" | null;
-+  /** False with `?ubranie=sztywne`: no clothes give way under an arm, for a while, to measure on a phone or a computer what that costs (G-2110). */
-+  readonly clothGives: boolean;
-   /** `?telemetry=1`: the driven car's telemetry (ADR-0097 §3). */
-   readonly telemetry: boolean;
-   /**
-@@ -164,7 +164,7 @@ export const bootParams = (search: string): BootParams => {
-     weather: weatherIdOf(params.get("weather")) ?? (reference || cost ? "rain" : null),
-     city: params.get("city") !== "off",
-     cover: oneOf(["low", "high"], params.get("cover")),
--    body: oneOf(["klip", "ugin"], params.get("tulow")),
-+    clothGives: params.get("ubranie") !== "sztywne",
-     telemetry: params.get("telemetry") === "1",
-     models: models !== "off" && (models || !reference) ? (models ?? MODELS_MANIFEST) : null,
-     look: lookOf(params.get("look")),
-diff --git a/packages/app/src/game-renderer.ts b/packages/app/src/game-renderer.ts
-index 642764a55..131d75968 100644
---- a/packages/app/src/game-renderer.ts
-+++ b/packages/app/src/game-renderer.ts
-@@ -1,12 +1,14 @@
--import { type BabylonRenderer, setBodyTrial } from "@seki/engine";
-+import type { BabylonRenderer } from "@seki/engine";
- import { type BootParams, tryOuts } from "./boot-params";
- import { cityPropUrls } from "./city-prop-files";
- 
- type RendererOptions = NonNullable<ConstructorParameters<typeof BabylonRenderer>[1]>;
- 
--type OptionBoot = Pick<BootParams, "city" | "cover" | "look" | "crowdTrial">;
--
--const optionsOf = (boot: OptionBoot, base: string): RendererOptions => ({
-+/**
-+ * The renderer's options in the game, for the page at `base` opened with `boot`: the city's files and textures, and
-+ * what the address tries out. For every page that shows the game's picture (ADR-0144).
-+ */
-+export const gameRendererOptions = (boot: Pick<BootParams, "city" | "cover" | "look" | "crowdTrial"> & Partial<Pick<BootParams, "clothGives">>, base: string): RendererOptions => ({
-   // Buildings and vehicles from the CC0 city kit (public/city/README.md, ADR-0022); ?city=off keeps
-   // the plain blocks. The reference frame uses it too: the scene is ready only once it is in.
-   cityKit: boot.city ? new URL("city/city-kit.glb", base).href : null,
-@@ -19,15 +21,6 @@ const optionsOf = (boot: OptionBoot, base: string): RendererOptions => ({
-   // The grain of the city's plaster, brick, asphalt and roofs (ADR-0092).
-   detailTextures: new URL("textures/", base).href,
-   ...tryOuts(boot),
-+  ...(boot.clothGives === false ? { clothGives: false } : {}),
-   ...(boot.crowdTrial?.people ? { crowdDistance: 0 } : {}),
- });
--
--/**
-- * The renderer's options in the game, for the page at `base` opened with `boot`: the city's files and textures, and
-- * what the address tries out. For every page that shows the game's picture (ADR-0144).
-- * The trial of the torso and arms (`?tulow=`, G-2110) is set here, since the shaders are compiled with it.
-- */
--export const gameRendererOptions = (boot: OptionBoot & Partial<Pick<BootParams, "body">>, base: string): RendererOptions => {
--  setBodyTrial(boot.body ?? null);
--  return optionsOf(boot, base);
--};
-diff --git a/packages/app/test/boot-params.test.ts b/packages/app/test/boot-params.test.ts
-index 04b171f51..a2c6016e7 100644
---- a/packages/app/test/boot-params.test.ts
-+++ b/packages/app/test/boot-params.test.ts
-@@ -14,7 +14,7 @@ const PLAYER: BootParams = {
-   weather: null,
-   city: true,
-   cover: null,
--  body: null,
-+  clothGives: true,
-   telemetry: false,
-   models: "./models/manifest.json",
-   look: null,
 diff --git a/packages/engine/src/npr/cloth-dent.ts b/packages/engine/src/npr/cloth-dent.ts
-index 83cd362d5..ab4602fb2 100644
+index ab4602fb2..1aa275328 100644
 --- a/packages/engine/src/npr/cloth-dent.ts
 +++ b/packages/engine/src/npr/cloth-dent.ts
-@@ -1,13 +1,13 @@
- import { ShaderStore } from "../babylon";
- 
- /*
-- * Clothes that give way under the wearer's own arm (G-2110, a trial). A vertex of loose cloth inside the forearm or the
-+ * Clothes that give way under the wearer's own arm (G-2110). A vertex of loose cloth inside the forearm or the
-  * hand goes to their edge, level and in to the middle of the body, as far as there is room to the skin, and the cloth
-  * round it goes along. Written into Babylon's skinning, so the toon pass, the moon's shadow, the geometry buffer of the
-  * line art and the ink hull all draw the same dent.
-  *
-- * What it needs comes the way the skin's does. The room of a vertex is in its weights: those that may give way sum up to
-- * `DENT_FLAG` and `DENT_SCALE` for each metre, not to one. The arms are the skeleton's last two "bones" (`DentRows`), whose
-+ * What it needs comes the way the skin's does. The room of a vertex is in its weights: those of the clothes sum up to
-+ * `DENT_FLAG` and `DENT_SCALE` for each metre it may give way, not to one. The arms are the skeleton's last two "bones" (`DentRows`), whose
-  * matrices hold points instead of a turn.
-  */
- 
-@@ -19,14 +19,21 @@ const SOFT = 0.04;
+@@ -19,8 +19,10 @@ const SOFT = 0.04;
   * ... and beside a dent over so much (m), each metre off it so much less deep: down to the hem of a skirt the cloth hangs
   * from where the hand has it, and a hand on its way there has some frames to press it in.
   */
--const BESIDE = 0.16;
--const SLOPE = 0.25;
-+const BESIDE = 0.3;
-+const SLOPE = 0.1;
-+/** Off the arm by the second (m) it gives way no more than by the first: a skirt's hem goes in with the cloth over it, but less, or it stood out in a sharp corner. */
-+const HEM = [0.045, 0.075] as const;
+-const BESIDE = 0.3;
+-const SLOPE = 0.1;
++const BESIDE = 0.16;
++const SLOPE = 0.2;
++/** Under it cloth hangs: down from the arm it goes along so much further than round the body. */
++const HANGS = 0.5;
+ /** Off the arm by the second (m) it gives way no more than by the first: a skirt's hem goes in with the cloth over it, but less, or it stood out in a sharp corner. */
+ const HEM = [0.045, 0.075] as const;
  /** Of the light on a cloth's edge a dent has so much less: pressed in, its sides turn to the eye with the normals of an edge. */
- const EDGE_LESS = 0.7;
--/** The dent (m) that has it all. */
--const EDGE_FROM = 0.01;
--/** An arm this far through the cloth and further is less and less beside it, and at last on the body's other side (m); a skirt's hem stands out over 10 cm past the hand. */
--const REACH = [0.11, 0.18] as const;
-+/** It goes as the arm comes this near (m) and is gone where it is so far in: within a frame it flashed. */
-+const EDGE = [-0.06, 0.01] as const;
-+/**
-+ * A chest turned by the gait's clip has its back or its side broad to the eye at a flat angle, and the light on edges lay
-+ * on it in a patch 10 cm wide: there is so much less of it.
-+ */
-+const TURNED_LESS = 0.5;
-+/** An arm this far through the cloth and further is less and less beside it, and at last on the body's other side (m); a skirt's hem stands out some 15 cm past the hand. */
-+const REACH = [0.16, 0.24] as const;
- /** The layer under, next to the skin, goes this much further, so that two pressed layers do not meet (m); `MOST_ROOM`: the most a layer over it gives way. */
- const UNDER = 0.004;
- export const MOST_ROOM = 0.07;
-@@ -36,7 +43,7 @@ const f = (v: number): string => v.toFixed(4);
- const VARYING = `
- #if NUM_BONE_INFLUENCERS>0
- #ifndef BAKED_VERTEX_ANIMATION_TEXTURE
--varying float vDent;
-+varying vec2 vDent;
- #define DENTED
- #endif
- #endif
-@@ -51,27 +58,31 @@ mat4 dentRows(int i) {
-   return mBones[BonesPerMesh - 3 + i];
- #endif
- }
--float dentUnder(vec3 p, vec3 inward, vec3 a, vec3 b, float r) {
-+vec2 dentUnder(vec3 p, vec3 inward, vec3 a, vec3 b, float r) {
+@@ -62,11 +64,13 @@ vec2 dentUnder(vec3 p, vec3 inward, vec3 a, vec3 b, float r) {
    vec3 ab = b - a;
    vec3 w = p - a - ab * clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
    float u = dot(w, inward);
-   float l = length(w - u * inward);
-   float e = (l < r ? sqrt(r * r - l * l) : (r - l) * ${f(SLOPE)}) - u;
+-  float l = length(w - u * inward);
+-  float e = (l < r ? sqrt(r * r - l * l) : (r - l) * ${f(SLOPE)}) - u;
++  vec3 aside = w - u * inward;
++  float l = length(aside);
++  float off = max(length(aside * vec3(1.0, ${f(HANGS)}, 1.0)) - r, 0.0);
++  float e = (l < r ? sqrt(r * r - l * l) : -off * ${f(SLOPE)}) - u;
    float h = max(${f(SOFT)} - abs(e), 0.0) / ${f(SOFT)};
--  return (max(e, 0.0) + h * h * ${f(SOFT / 4)}) * (1.0 - smoothstep(0.0, ${f(BESIDE)}, l - r)) * smoothstep(-r - ${f(REACH[1])}, -r - ${f(REACH[0])}, u);
-+  float most = mix(${f(MOST_ROOM)}, ${f(HEM[0])}, smoothstep(0.0, ${f(HEM[1])}, l - r));
-+  float here = (1.0 - smoothstep(0.0, ${f(BESIDE)}, l - r)) * smoothstep(-r - ${f(REACH[1])}, -r - ${f(REACH[0])}, u);
-+  return vec2(min(max(e, 0.0) + h * h * ${f(SOFT / 4)}, most), smoothstep(${f(EDGE[0])}, ${f(EDGE[1])}, e)) * here;
+-  float most = mix(${f(MOST_ROOM)}, ${f(HEM[0])}, smoothstep(0.0, ${f(HEM[1])}, l - r));
+-  float here = (1.0 - smoothstep(0.0, ${f(BESIDE)}, l - r)) * smoothstep(-r - ${f(REACH[1])}, -r - ${f(REACH[0])}, u);
++  float most = mix(${f(MOST_ROOM)}, ${f(HEM[0])}, smoothstep(0.0, ${f(HEM[1])}, off));
++  float here = (1.0 - smoothstep(0.0, ${f(BESIDE)}, off)) * smoothstep(-r - ${f(REACH[1])}, -r - ${f(REACH[0])}, u);
+   return vec2(min(max(e, 0.0) + h * h * ${f(SOFT / 4)}, most), smoothstep(${f(EDGE[0])}, ${f(EDGE[1])}, e)) * here;
  }
  vec3 dentOf(vec3 p, float room) {
-   mat4 l = dentRows(0);
-   mat4 r = dentRows(1);
-   float strength = l[3].w;
--  if (strength <= 0.0) return vec3(0.0);
-+  vDent.y = r[3].w;
-+  if (strength <= 0.0 || room <= 0.001) return vec3(0.0);
-   vec2 aside = vec2(l[2].w, r[2].w) - p.xz;
-   vec3 inward = vec3(aside.x, 0.0, aside.y) / max(length(aside), 1e-4);
--  float d = max(dentUnder(p, inward, l[0].xyz, l[1].xyz, l[0].w), dentUnder(p, inward, l[1].xyz, l[2].xyz, l[1].w));
--  d = max(d, max(dentUnder(p, inward, r[0].xyz, r[1].xyz, r[0].w), dentUnder(p, inward, r[1].xyz, r[2].xyz, r[1].w)));
-+  vec2 near = max(dentUnder(p, inward, l[0].xyz, l[1].xyz, l[0].w), dentUnder(p, inward, l[1].xyz, l[2].xyz, l[1].w));
-+  near = max(near, max(dentUnder(p, inward, r[0].xyz, r[1].xyz, r[0].w), dentUnder(p, inward, r[1].xyz, r[2].xyz, r[1].w)));
-+  float d = near.x;
-   d += min(d, ${f(UNDER)}) * (1.0 - room / ${f(MOST_ROOM)});
-   d = min(d, room) * strength;
--  vDent = smoothstep(0.0, ${f(EDGE_FROM)}, d);
-+  vDent.x = near.y * strength;
-   return inward * d;
- }
- #endif
-@@ -79,7 +90,7 @@ vec3 dentOf(vec3 p, float room) {
- 
- const LAST = "finalWorld=finalWorld*influence;";
- const VERTEX = `
--vDent = 0.0;
-+vDent = vec2(0.0);
- if (influence[3][3] > ${f(DENT_FLAG - 0.5)}) {
-   float dentRoom = (influence[3][3] - ${f(DENT_FLAG)}) / ${f(DENT_SCALE)};
-   influence /= influence[3][3];
-@@ -87,25 +98,32 @@ if (influence[3][3] > ${f(DENT_FLAG - 0.5)}) {
- }
- ${LAST}`;
- 
--const EDGE = "* rimStrength *";
--/** The toon shader's fragment, a dent's edges with less of the light on edges (`letClothGive` before it). */
-+const RIM = "* rimStrength *";
-+/** The toon shader's fragment, a dent's edges and the broad sides of a turned chest with less of the light on edges. */
- export const dentedFragment = (source: string): string => {
--  if (!gives) return source;
--  if (!source.includes(EDGE)) throw new Error("the toon shader's edge light is not the one the dent is written for");
-+  if (!source.includes(RIM)) throw new Error("the toon shader's edge light is not the one the dent is written for");
-   return source
-     .replace("precision highp float;", `precision highp float;${VARYING}`)
--    .replace(EDGE, `* rimStrength * dentEdge *`)
--    .replace("void main(void) {", `void main(void) {\n  float dentEdge = 1.0;\n#ifdef DENTED\n  dentEdge -= ${f(EDGE_LESS)} * vDent;\n#endif`);
-+    .replace(RIM, `* rimStrength * dentEdge() *`)
-+    .replace("void main(void) {", `float dentEdge() {\n#ifdef DENTED\n  return 1.0 - max(${f(EDGE_LESS)} * vDent.x, ${f(TURNED_LESS)} * vDent.y);\n#else\n  return 1.0;\n#endif\n}\nvoid main(void) {`);
- };
- 
--let gives = false;
--/** Writes the dent into the skinning of every shader compiled from now on. */
-+/** Writes the dent into the skinning of every shader compiled from now on, once: before the first material (`ToonMaterials`). */
- export const letClothGive = (): void => {
-   const parts = ShaderStore.IncludesShadersStore;
-   const [declaration, vertex] = [parts["bonesDeclaration"], parts["bonesVertex"]];
-   if (!declaration || !vertex?.includes(LAST)) throw new Error("the engine's skinning is not the one the dent is written for");
--  gives = true;
-   if (declaration.includes("dentRows")) return;
-   parts["bonesDeclaration"] = declaration + DECLARATION;
-   parts["bonesVertex"] = vertex.replace(LAST, VERTEX);
- };
-+
-+/** Bones' weights as a file has them: those of the clothes sum up to one again. For a mesh whose skeleton has no arms to give way to (`DentRows`). */
-+export const plainWeights = (weights: ArrayLike<number>): Float32Array => {
-+  const out = Float32Array.from(weights);
-+  for (let i = 0; i < out.length; i += 4) {
-+    const sum = out[i]! + out[i + 1]! + out[i + 2]! + out[i + 3]!;
-+    if (sum >= DENT_FLAG - 0.5) for (let k = i; k < i + 4; k++) out[k]! /= sum;
-+  }
-+  return out;
-+};
-diff --git a/packages/engine/src/npr/quality.ts b/packages/engine/src/npr/quality.ts
-index 84293c5ab..7919f1882 100644
---- a/packages/engine/src/npr/quality.ts
-+++ b/packages/engine/src/npr/quality.ts
-@@ -32,6 +32,8 @@ export interface QualityTier {
-   readonly modelFiles: number;
-   /** Metres from the camera within which an apron's loose sheet moves as cloth (ADR-0132 E3f); 0: the still one, on a phone. */
-   readonly sheetReach: number;
-+  /** Metres from the camera within which the clothes give way under the wearer's own arm (`npr/cloth-dent.ts`); 0: not at all, on a phone. */
-+  readonly dentReach: number;
-   /**
-    * Multisampling of the frame the post-process chain starts from (graphics backlog 13.11, step 1).
-    * The canvas's own antialiasing never reaches the screen, because the scene renders into the first
-@@ -52,9 +54,9 @@ export interface QualityTier {
- }
- 
- export const QUALITY_TIERS: Readonly<Record<RenderQuality, QualityTier>> = {
--  low: { shadowMap: 1024, lineArt: false, splashes: false, wetProbe: null, livePreview: false, modelFiles: 5, sheetReach: 0, msaa: 1, sharpen: 0, contactShade: false, bloom: 0, ragdolls: { bodies: 3, iterations: 4 } },
--  medium: { shadowMap: 1024, lineArt: true, splashes: false, wetProbe: 128, livePreview: true, modelFiles: 11, sheetReach: 12, msaa: 2, sharpen: 0, contactShade: false, bloom: 0, ragdolls: { bodies: 6, iterations: 8 } },
--  high: { shadowMap: 2048, lineArt: true, splashes: true, wetProbe: 128, livePreview: true, modelFiles: 11, sheetReach: 12, msaa: 2, sharpen: 0.25, contactShade: true, bloom: 0.55, ragdolls: { bodies: 6, iterations: 8 } },
-+  low: { shadowMap: 1024, lineArt: false, splashes: false, wetProbe: null, livePreview: false, modelFiles: 5, sheetReach: 0, dentReach: 0, msaa: 1, sharpen: 0, contactShade: false, bloom: 0, ragdolls: { bodies: 3, iterations: 4 } },
-+  medium: { shadowMap: 1024, lineArt: true, splashes: false, wetProbe: 128, livePreview: true, modelFiles: 11, sheetReach: 12, dentReach: 16, msaa: 2, sharpen: 0, contactShade: false, bloom: 0, ragdolls: { bodies: 6, iterations: 8 } },
-+  high: { shadowMap: 2048, lineArt: true, splashes: true, wetProbe: 128, livePreview: true, modelFiles: 11, sheetReach: 12, dentReach: 16, msaa: 2, sharpen: 0.25, contactShade: true, bloom: 0.55, ragdolls: { bodies: 6, iterations: 8 } },
- };
- 
- /** Luminance (0..1) above which a pixel blooms (graphics backlog 13.11, step 3). */
-diff --git a/packages/engine/src/npr/toon-material.ts b/packages/engine/src/npr/toon-material.ts
-index fed2f803a..6f82c0b67 100644
---- a/packages/engine/src/npr/toon-material.ts
-+++ b/packages/engine/src/npr/toon-material.ts
-@@ -1,5 +1,6 @@
- import type { BaseTexture, Matrix, Scene, ShaderMaterial, Texture } from "../babylon";
- import { type CityLook, shownLook } from "./city-look";
-+import { letClothGive } from "./cloth-dent";
- import { mayCut } from "./cut-outs";
- import { DetailTextures } from "./detail-textures";
- import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
-@@ -81,6 +82,7 @@ export class ToonMaterials {
-     /** The line-art pass draws over the materials, so the look's ink has who draws it. */
-     lineArt = true,
-   ) {
-+    letClothGive();
-     this.cityLook = shownLook(look, lineArt);
-     this.look = new ToonSceneUniforms(rig);
-     this.dusk = new ToonDusk(this.cityLook.dusk);
-diff --git a/packages/engine/src/renderer/arm-mesh.ts b/packages/engine/src/renderer/arm-mesh.ts
-index 1dc8f3958..d4422f661 100644
---- a/packages/engine/src/renderer/arm-mesh.ts
-+++ b/packages/engine/src/renderer/arm-mesh.ts
-@@ -1,4 +1,5 @@
- import { type Mesh, MeshClass, VertexBuffer } from "../babylon";
-+import { plainWeights } from "../npr/cloth-dent";
- 
- /** A vertex belongs to the arms when at least this share of its skin weight is on their bones. */
- const ARM_WEIGHT = 0.5;
-@@ -13,8 +14,9 @@ const weightOn = (mesh: Mesh, kept: ReadonlySet<number>): Float32Array => {
-   ];
-   for (const [ik, wk] of sets) {
-     const idx = mesh.getVerticesData(ik);
--    const w = mesh.getVerticesData(wk);
--    if (!idx || !w) continue;
-+    const own = mesh.getVerticesData(wk);
-+    if (!idx || !own) continue;
-+    const w = wk === VertexBuffer.MatricesWeightsKind ? plainWeights(own) : own;
-     for (let v = 0; v < n; v++) for (let k = 0; k < 4; k++) if (kept.has(idx[v * 4 + k]!)) out[v] = out[v]! + w[v * 4 + k]!;
-   }
-   return out;
-@@ -58,7 +60,7 @@ export const armMesh = (source: Mesh, kept: ReadonlySet<number>, name: string, w
-     order.forEach((from, to) => {
-       for (let k = 0; k < size; k++) out[to * size + k] = data[from * size + k]!;
-     });
--    mesh.setVerticesData(kind, out, false, size);
-+    mesh.setVerticesData(kind, kind === VertexBuffer.MatricesWeightsKind ? plainWeights(out) : out, false, size);
-   }
-   mesh.setIndices(picked, order.length);
-   mesh.skeleton = source.skeleton;
-diff --git a/packages/engine/src/renderer/babylon-renderer.ts b/packages/engine/src/renderer/babylon-renderer.ts
-index 1e86e606f..2e2b363d4 100644
---- a/packages/engine/src/renderer/babylon-renderer.ts
-+++ b/packages/engine/src/renderer/babylon-renderer.ts
-@@ -59,6 +59,8 @@ export type { MetroRideView } from "./metro-ride";
- export interface RendererOptions {
-   /** The followed figure goes in and out of cover on a loop (ADR-0129 stage 1: `?cover=low|high`, nothing in the game sets it yet). */
-   readonly coverPreview?: CoverPreview;
-+  /** False: no clothes give way under an arm, to measure what that costs (`?ubranie=sztywne`, for a while; G-2110). */
-+  readonly clothGives?: boolean;
-   /**
-    * URL of the city kit (ADR-0022). Skinned blocks are drawn from it once it loads; until
-    * then, and without it, they are plain boxes.
-@@ -117,9 +119,9 @@ const closeUpsIn = (at: string | null | undefined) => (at ? { url: (name: string
-  * ragdolls running at once (ADR-0118 stage 2), which lie on the terrain as drawn, its paving included;
-  * and the cover preview when asked for (ADR-0129 stage 1).
-  */
--const charactersOf = (tier: QualityTier, map: MapCitySlot, coverPreview: CoverPreview | undefined) => ({
-+const charactersOf = (tier: QualityTier, map: MapCitySlot, coverPreview: CoverPreview | undefined, clothGives = true) => ({
-   ...(coverPreview ? { coverPreview } : {}),
--  modelFiles: tier.modelFiles, sheetReach: tier.sheetReach,
-+  modelFiles: tier.modelFiles, sheetReach: tier.sheetReach, dentReach: clothGives ? tier.dentReach : 0,
-   ragdolls: {
-     budget: tier.ragdolls,
-     ground: (x: number, z: number): number | null => {
-@@ -249,7 +251,7 @@ export class BabylonRenderer implements RenderPort {
-       lift: this.map.liftAt,
-       rungs: (x, y, z) => rungsNear(this.props.ladderViews(), x, y, z),
-       wall: wallProbe(scene, (m) => this.props.isBlocker(m), () => this.wallRay),
--      ...charactersOf(tier, this.map, options.coverPreview),
-+      ...charactersOf(tier, this.map, options.coverPreview, options.clothGives),
-     });
-     const eye = this.rig.camera.position;
-     this.crowd = new CrowdViews({ scene, materials: this.materials, eye: () => eye, drawDistance: options.crowdDistance ?? CROWD_DRAW_DISTANCE[stage.options.quality ?? "high"], lift: this.map.liftAt });
-diff --git a/packages/engine/src/renderer/body-trial.ts b/packages/engine/src/renderer/body-trial.ts
-deleted file mode 100644
-index 9e6686b7b..000000000
---- a/packages/engine/src/renderer/body-trial.ts
-+++ /dev/null
-@@ -1,19 +0,0 @@
--import { letClothGive } from "../npr/cloth-dent";
--
--/**
-- * The trial of the torso and the free arms from the gait's own clips (G-2110), set by the address (`?tulow=klip`, or
-- * `?tulow=ugin` where the clothes give way under the arm too) before anything is drawn; nothing in the game sets it.
-- */
--export type BodyTrial = "klip" | "ugin";
--
--/** The figures of the trial: Seki, Hana and Kurosawa. */
--const FILES = /(^|\/)(seki|mori|kurosawa)\.vrm(\?|$)/;
--
--let trial: BodyTrial | null = null;
--/** Before the renderer is made: the clothes give way in the shaders as they are compiled. */
--export const setBodyTrial = (to: BodyTrial | null): void => {
--  trial = to;
--  if (to === "ugin") letClothGive();
--};
--/** The trial a figure of the file takes part in. */
--export const bodyTrialOf = (url: string): BodyTrial | null => (FILES.test(url) ? trial : null);
-diff --git a/packages/engine/src/renderer/character-models.ts b/packages/engine/src/renderer/character-models.ts
-index 01675bc1f..fee19db3a 100644
---- a/packages/engine/src/renderer/character-models.ts
-+++ b/packages/engine/src/renderer/character-models.ts
-@@ -1,6 +1,5 @@
- import { type AbstractMesh, type Scene, Vector3 } from "../babylon";
- import type { ToonMaterials } from "../npr/toon-material";
--import { bodyTrialOf } from "./body-trial";
- import { handsInSight, handsViewOf } from "./character-lod";
- import type { CharacterRig } from "./characters";
- import { drawnMeshes } from "./hair-under";
-@@ -14,7 +13,7 @@ import { type ModelVariant, VariantBudget, backgroundLookOf, backgroundVariantOf
- import { wearSoles } from "./soles";
- import { SheetChains } from "./sheet-chains";
- import { SkirtSides } from "./skirt-sides";
--import { fitUpper, giveChest, pressCloth } from "./upper-fit";
-+import { fitUpper, giveChest, givesAt, pressCloth, readFigure } from "./upper-fit";
- import { SpringBones, humanoidColliders } from "./spring-bones";
- 
- /** An imported model dressed over a procedural rig, which keeps animating invisibly. */
-@@ -77,6 +76,8 @@ export interface CharacterModelsDeps {
-   readonly modelFiles?: number;
-   /** Metres from the camera within which a loose sheet moves as cloth (`QualityTier.sheetReach`); default none. */
-   readonly sheetReach?: number;
-+  /** Metres from the camera within which the clothes give way under an arm (`QualityTier.dentReach`); default none. */
-+  readonly dentReach?: number;
- }
- 
- /**
-@@ -287,12 +288,13 @@ export class CharacterModels {
-       // Fingers move only where they are seen; come into sight, they are at once where they should be.
-       const seen = handsInSight(rig.root.position, sight);
-       d.retarget.update(!seen ? 0 : this.handsHidden.has(rig) ? Infinity : dt);
--      pressCloth(rig, d.retarget);
-+      const off = camera ? Vector3.Distance(camera.globalPosition, rig.root.position) : 0;
-+      pressCloth(rig, d.retarget, givesAt(off, this.deps.dentReach ?? 0));
-       if (seen) this.handsHidden.delete(rig);
-       else this.handsHidden.add(rig);
-       d.springs?.update(dt);
-       d.skirt?.update();
--      for (const s of d.sheets) s.update(dt, camera ? Vector3.Distance(camera.globalPosition, rig.root.position) : 0, this.deps.sheetReach ?? 0);
-+      for (const s of d.sheets) s.update(dt, off, this.deps.sheetReach ?? 0);
-       d.model.face?.update(clock);
-     }
-   }
-@@ -353,8 +355,7 @@ export class CharacterModels {
- 
-   private attach(rig: CharacterRig, model: ModelInstance, at: Attach): void {
-     model.root.setEnabled(true);
--    const trial = bodyTrialOf(at.url);
--    if (trial) giveChest(rig);
-+    giveChest(rig);
-     const retarget = HumanoidRetarget.create(rig, model.root, model.prefix);
-     if (!retarget) {
-       console.warn(`[models] ${at.poolKey}: ${skeletonProblem(model.root, model.prefix)}; keeping the procedural ${at.who}`);
-@@ -363,6 +364,8 @@ export class CharacterModels {
-       return;
-     }
-     for (const m of rig.meshes) m.setEnabled(false);
-+    // Before the look: its apron and its vest are cut of the clothes that give way.
-+    const bare = readFigure(model.meshes);
-     // A smaller or taller model gets smaller or bigger accessories, within reason (as the loadouts' add-ons).
-     const ratio = retarget.headHeight / (rig.head.position.y || 1);
-     const fit = Number.isFinite(ratio) && ratio > 0 ? Math.min(1.25, Math.max(0.8, ratio)) : 1;
-@@ -377,7 +380,7 @@ export class CharacterModels {
-     // Its hips sit where its own legs put them (seated at a car's wheel, `poseAtCar`).
-     rig.hips = retarget.hipHeight;
-     rig.headY = retarget.headHeight;
--    if (trial) fitUpper(rig, model.meshes, retarget, trial === "ugin");
-+    if (bare) fitUpper(rig, { bare, meshes: model.meshes, retarget, look: at.wearing.look, skirt: worn.skirt });
-     // It stands on the model's boots (G-2061), at the size and the build the look gave it.
-     wearSoles(rig, retarget.soles(model.soles));
-     this.builtArms.set(rig, rig.armsOut);
-diff --git a/packages/engine/src/renderer/character-views.ts b/packages/engine/src/renderer/character-views.ts
-index 9381c25bf..c2ed15d4a 100644
---- a/packages/engine/src/renderer/character-views.ts
-+++ b/packages/engine/src/renderer/character-views.ts
-@@ -100,6 +100,8 @@ export interface CharacterViewsDeps {
-   readonly modelFiles?: number;
-   /** Metres within which a loose sheet moves as cloth (`QualityTier.sheetReach`, ADR-0132 E3f). */
-   readonly sheetReach?: number;
-+  /** Metres within which the clothes give way under an arm (`QualityTier.dentReach`). */
-+  readonly dentReach?: number;
-   /**
-    * The struck's ragdolls (ADR-0118 stage 2): how many run at once (`QualityTier.ragdolls`, ADR-0075
-    * §4; default a computer's) and the drawn ground they lie on; the walls are `wall`'s.
-@@ -213,7 +215,7 @@ export class CharacterViews implements FxActors {
-       // The mouth, brows, lashes and eyes fade with the face but cast nothing past its skin (ADR-0079 E3b, stage 2).
-       if (toonSourceOf(m)?.source.castsShadow !== false) deps.shadow.addCaster(m);
-     };
--    this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster, scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}), sheetReach: deps.sheetReach ?? 0 });
-+    this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster, scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}), sheetReach: deps.sheetReach ?? 0, dentReach: deps.dentReach ?? 0 });
-   }
- 
-   has(id: EntityId): boolean {
-diff --git a/packages/engine/src/renderer/clips/upper-clips.ts b/packages/engine/src/renderer/clips/upper-clips.ts
-index c383491f1..858365599 100644
---- a/packages/engine/src/renderer/clips/upper-clips.ts
-+++ b/packages/engine/src/renderer/clips/upper-clips.ts
-@@ -12,7 +12,7 @@ import { smooth } from "../character-poses";
- import { outBy } from "../arm-out";
- 
- /*
-- * The torso and the free arms of a walk and a run from the very clips the legs step by (G-2110, a trial): the clip has
-+ * The torso and the free arms of a walk and a run from the very clips the legs step by (G-2110): the clip has
-  * the arms and the torso fitted to each other, so they are taken together and as they are. The chest leans and turns
-  * over the hips (`rig.chest`, `spine-bend.ts`), the arms swing in its frame, held out by the figure's own one turn for
-  * the walk and one for the run (`upper-fit.ts`). The legs, a gun or a load in the hands, a limp and a crouch are as ever.
-@@ -30,8 +30,12 @@ const UPPERS = new Map<LegClip, BodyClip>([
-   [LEG_CLIPS.runM, BODY_CLIPS.runMUpper],
- ]);
- 
-+/** An arm with a walking stick swings so much of the clip's way: any further and the stick hung over the ground. */
-+const LEANT = 0.4;
- /** How fast the torso and the arms go over into the clips, out of them and from the walk to the run (per second): the speed is there within a frame. */
- const EASE = 4;
-+/** ... and the chest leans from the walk into the run so fast: with the sprint's lean of the body on top, the head went on by 5 cm in a frame. */
-+const LEANS = 2;
- /** Past the run clip's pace the procedural body leans on into the sprint; so much of its lean the clip's own takes back. */
- const SPRINT_LEAN = 0.5;
- /**
-@@ -39,8 +43,10 @@ const SPRINT_LEAN = 0.5;
-  * chest leans so much further on in the run, less what she stoops anyway (radians).
-  */
- const RUN_ON = (10 * Math.PI) / 180;
--/** The lean a figure's chest adds to the clip's, `run` of the way into the run. */
--export const leanOf = (rig: CharacterRig, run: number): number => (rig.masculine ? 0 : Math.max(0, RUN_ON - rig.stoop) * run);
-+/** A man of the game's files stands with his chest so far ahead of the clip's own figure, whose walk leans back: he is taken back by it (radians). */
-+const WALK_BACK = (3 * Math.PI) / 180;
-+/** The lean a figure's chest adds to the clip's, `run` of the way into the run; `stoop`: the bent back its look has. */
-+export const leanOf = (rig: CharacterRig, stoop: number, run: number): number => (rig.masculine ? (stoop > 0 ? 0 : -WALK_BACK * (1 - run)) : Math.max(0, RUN_ON - rig.stoop - stoop) * run);
- 
- /** The chest in the body's frame and the arms' directions in the chest's, as `BodyClip.arms`. */
- export interface Upper {
-@@ -70,6 +76,8 @@ export const sampleUpper = (mix: readonly (readonly [LegClip, number])[], phase:
- interface State {
-   w: number;
-   run: number;
-+  /** How far the chest is the run's. */
-+  lean: number;
- }
- const states = new WeakMap<CharacterRig, State>();
- /** How far the figure's torso and free arms are the gait's clip's, 0..1. */
-@@ -91,17 +99,19 @@ export const poseUpper = (rig: CharacterRig, speed: number, moving: number, dt:
-   const { upper, chest } = rig;
-   if (!upper || !chest) return;
-   let s = states.get(rig);
--  if (!s) states.set(rig, (s = { w: 0, run: 0 }));
-+  if (!s) states.set(rig, (s = { w: 0, run: 0, lean: 0 }));
-   const gait = gaitOf(rig);
-   s.run = follow(s.run, Math.max(0, Math.min(1, runOf(speed))), dt * EASE);
--  const mix = legWeights(gait?.heading ?? 0, s.run, 0, rig.masculine ?? false);
--  const f = sampleUpper(mix, gait?.phase ?? 0);
-+  s.lean = follow(s.lean, s.run, dt * LEANS);
-+  const upperAt = (run: number): ReturnType<typeof sampleUpper> => sampleUpper(legWeights(gait?.heading ?? 0, run, 0, rig.masculine ?? false), gait?.phase ?? 0);
-+  const f = upperAt(s.run);
-+  const torso = s.lean === s.run ? f : upperAt(s.lean);
-   const to = clipShare(rig, speed) * Math.min(1, moving) * armsFree(rig) * (1 - limpOf(rig.hurt ?? 0)) * f.share;
-   s.w = follow(s.w, to, dt * EASE);
-   const w = smooth(s.w);
--  const lean = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, s.run) - SPRINT_LEAN * Math.max(0, rig.body.rotation.x - rig.stoop));
--  Quaternion.SlerpToRef(Quaternion.Identity(), lean.multiply(f.chest), w, chest.rotationQuaternion!);
-+  const lean = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, upper.look.stoop, s.lean) - SPRINT_LEAN * Math.max(0, rig.body.rotation.x - rig.stoop));
-+  Quaternion.SlerpToRef(Quaternion.Identity(), lean.multiply(torso.chest), w, chest.rotationQuaternion!);
-   if (w <= 0 || f.share <= 0 || rig.dying !== null) return;
-   const out = upper.out.walk + (upper.out.run - upper.out.walk) * s.run;
--  for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, w);
-+  for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, side === 1 && upper.cane ? w * LEANT : w);
- };
 diff --git a/packages/engine/src/renderer/cloth-room.ts b/packages/engine/src/renderer/cloth-room.ts
-index cb29f3428..6738befcb 100644
+index 6738befcb..ce741eee8 100644
 --- a/packages/engine/src/renderer/cloth-room.ts
 +++ b/packages/engine/src/renderer/cloth-room.ts
-@@ -1,8 +1,8 @@
- import { type AbstractMesh, Bone, Matrix, type Mesh, type Skeleton, Vector3, VertexBuffer } from "../babylon";
--import { DENT_FLAG, DENT_SCALE, MOST_ROOM } from "../npr/cloth-dent";
-+import { DENT_FLAG, DENT_SCALE, MOST_ROOM, plainWeights } from "../npr/cloth-dent";
- import { toonSourceOf } from "./model-library";
- import { armBoneOf, isHeadBone } from "./model-rig";
--import type { DentArm } from "./upper-rig";
-+import type { DentArm, GivingCloth } from "./upper-rig";
+@@ -46,8 +46,8 @@ export class Skin {
+     }
+   }
  
- /*
-  * Where a file's clothes may give way under an arm (`npr/cloth-dent.ts`), read once from its own body under them: how far
-@@ -31,7 +31,7 @@ const read = (mesh: AbstractMesh): Skinned | null => {
- };
- 
- /** The skin's triangles by the slices they cross. */
--class Skin {
-+export class Skin {
-   private readonly slices = new Map<number, number[][]>();
- 
-   add({ at, triangles }: Skinned): void {
-@@ -69,10 +69,17 @@ class Skin {
+-  /** How far the skin is from (x, y, z) level towards (dx, dz); nothing within `most`: `most`. */
+-  from(x: number, y: number, z: number, dx: number, dz: number, most: number): number {
++  /** How far the skin is from (x, y, z) level towards (dx, dz); nothing within `most`: `most`. `over`: skin on the other side of the point too is in the way. */
++  from(x: number, y: number, z: number, dx: number, dz: number, most: number, over = false): number {
+     let near = most;
+     for (const t of this.slices.get(Math.floor(y / SLICE)) ?? []) {
+       const cut: number[] = [];
+@@ -65,15 +65,15 @@ export class Skin {
+       if (ca < 0 === cb < 0) continue;
+       const s = ca / (ca - cb);
+       const along = (ax + (bx - ax) * s) * dx + (az + (bz - az) * s) * dz;
+-      if (along > -OFF_SKIN) near = Math.min(near, along);
++      if (over || along > -OFF_SKIN) near = Math.min(near, along);
      }
      return near;
    }
-+
-+  /** How far the cloth at (x, y, z) may give way level in to the middle of the body (m). */
-+  roomAt(x: number, y: number, z: number, [mx, mz]: readonly [number, number]): number {
-+    const long = Math.hypot(mx - x, mz - z) || 1;
-+    const room = this.from(x, y, z, (mx - x) / long, (mz - z) / long, Math.min(long, MOST_ROOM + OFF_SKIN)) - OFF_SKIN;
-+    return Math.max(0, Math.min(MOST_ROOM, room));
-+  }
- }
  
- /** The middle of the body the cloth goes in to, level with the hips (the file's metres). */
--const middleOf = (skeleton: Skeleton): readonly [number, number] => {
-+export const middleOf = (skeleton: Skeleton): readonly [number, number] => {
-   const hips = skeleton.bones.find((b) => /_C_Hips$/.test(b.name));
-   const at = hips?.getAbsoluteInverseBindMatrix().clone().invert().getTranslation();
-   return at ? [at.x, at.z] : [0, 0];
-@@ -89,13 +96,18 @@ const MOST_THICK = 0.055;
- 
- const done = new WeakSet<object>();
- 
--/** Writes the room of every vertex of the clothes into its weights, once for the file's own geometry. */
--export const readClothRoom = (meshes: readonly AbstractMesh[]): void => {
-+/** The skin of the file's own meshes, in the space of its skeleton. */
-+export const skinOf = (meshes: readonly AbstractMesh[]): Skin => {
-   const skin = new Skin();
-   for (const m of meshes) {
-     const s = toonSourceOf(m)?.source.part === "skin" ? read(m) : null;
-     if (s) skin.add(s);
+-  /** How far the cloth at (x, y, z) may give way level in to the middle of the body (m). */
+-  roomAt(x: number, y: number, z: number, [mx, mz]: readonly [number, number]): number {
++  /** How far the cloth at (x, y, z) may give way level in to the middle of the body (m); `over`: none where the skin is out through it. */
++  roomAt(x: number, y: number, z: number, [mx, mz]: readonly [number, number], over = false): number {
+     const long = Math.hypot(mx - x, mz - z) || 1;
+-    const room = this.from(x, y, z, (mx - x) / long, (mz - z) / long, Math.min(long, MOST_ROOM + OFF_SKIN)) - OFF_SKIN;
++    const room = this.from(x, y, z, (mx - x) / long, (mz - z) / long, Math.min(long, MOST_ROOM + OFF_SKIN), over) - OFF_SKIN;
+     return Math.max(0, Math.min(MOST_ROOM, room));
    }
-+  return skin;
-+};
-+
-+/** Writes the room of every vertex of the clothes into its weights, once for the file's own geometry. */
-+export const readClothRoom = (meshes: readonly AbstractMesh[], skin: Skin): void => {
-   for (const mesh of meshes) {
-     const part = toonSourceOf(mesh)?.source.part;
-     const geometry = (mesh as Mesh).geometry;
-@@ -104,8 +116,8 @@ export const readClothRoom = (meshes: readonly AbstractMesh[]): void => {
-     if (!s) continue;
-     done.add(geometry);
-     const arm = onArm(mesh.skeleton);
--    const [mx, mz] = middleOf(mesh.skeleton);
--    const weights = Float32Array.from(s.weights);
-+    const middle = middleOf(mesh.skeleton);
-+    const weights = plainWeights(s.weights);
-     for (const v of new Set(Array.from(s.triangles))) {
-       const [x, y, z] = [s.at[v * 3]!, s.at[v * 3 + 1]!, s.at[v * 3 + 2]!];
-       let sleeve = 0;
-@@ -114,10 +126,8 @@ export const readClothRoom = (meshes: readonly AbstractMesh[]): void => {
-         sum += weights[k]!;
-         if (arm[s.bones[k]!]) sleeve += weights[k]!;
-       }
--      if (sleeve > SLEEVE || sum <= 0) continue;
--      const long = Math.hypot(mx - x, mz - z) || 1;
--      const room = Math.min(MOST_ROOM, skin.from(x, y, z, (mx - x) / long, (mz - z) / long, Math.min(long, MOST_ROOM + OFF_SKIN)) - OFF_SKIN);
--      if (room <= 0.001) continue;
-+      if (sum <= 0) continue;
-+      const room = sleeve > SLEEVE ? 0 : skin.roomAt(x, y, z, middle);
-       const by = (DENT_FLAG + DENT_SCALE * room) / sum;
-       for (let k = v * 4; k < v * 4 + 4; k++) weights[k]! *= by;
-     }
-@@ -153,24 +163,25 @@ export const foreThick = (meshes: readonly AbstractMesh[]): number => {
- const row = new Matrix();
- const wornPart = (mesh: AbstractMesh): boolean => ["torso", "legs"].includes(toonSourceOf(mesh)?.source.part ?? "");
- 
-+/** The skeletons of a model's clothes: a file's face and body have one each. */
-+export const clothSkeletons = (meshes: readonly AbstractMesh[]): Skeleton[] => [...new Set(meshes.flatMap((m) => (wornPart(m) && m.skeleton ? [m.skeleton] : [])))];
-+
- /** The two rows of numbers after the bones of the clothes' skeletons the dent reads the arms from. */
--export class DentRows {
-+export class DentRows implements GivingCloth {
-   private readonly rows: readonly (readonly [Bone, Bone])[];
--  private readonly middle: readonly [number, number];
- 
--  constructor(meshes: readonly AbstractMesh[]) {
--    // A file's face and body have a skeleton each.
--    const skeletons = [...new Set(meshes.flatMap((m) => (wornPart(m) && m.skeleton ? [m.skeleton] : [])))];
--    this.middle = skeletons[0] ? middleOf(skeletons[0]) : [0, 0];
-+  constructor(
-+    skeletons: readonly Skeleton[],
-+    private readonly middle: readonly [number, number],
-+  ) {
-     const rowOf = (skeleton: Skeleton, name: string): Bone => skeleton.bones.find((b) => b.name === name) ?? new Bone(name, skeleton);
-     this.rows = skeletons.map((s) => [rowOf(s, "dent-left"), rowOf(s, "dent-right")]);
-   }
- 
--  /** The arms, and how far the cloth gives way to them (0..1). */
--  set(arms: readonly [DentArm, DentArm], strength: number): void {
-+  set(arms: readonly [DentArm, DentArm], strength: number, turned: number): void {
-     for (const side of [0, 1] as const) {
-       const { points: p, fore, hand } = arms[side];
--      Matrix.FromValuesToRef(p[0]!, p[1]!, p[2]!, fore, p[3]!, p[4]!, p[5]!, hand, p[6]!, p[7]!, p[8]!, this.middle[side]!, 0, 0, 0, strength, row);
-+      Matrix.FromValuesToRef(p[0]!, p[1]!, p[2]!, fore, p[3]!, p[4]!, p[5]!, hand, p[6]!, p[7]!, p[8]!, this.middle[side]!, 0, 0, 0, side === 0 ? strength : turned, row);
-       for (const bones of this.rows) bones[side].getLocalMatrix().copyFrom(row);
-     }
-   }
-diff --git a/packages/engine/src/renderer/index.ts b/packages/engine/src/renderer/index.ts
-index c06d2d31f..079405d9d 100644
---- a/packages/engine/src/renderer/index.ts
-+++ b/packages/engine/src/renderer/index.ts
-@@ -30,4 +30,3 @@ export type { OwnCar } from "./own-car-lamps";
- export { VEHICLE_VARIANTS, pickVariant as pickVehicleVariant, type VehicleVariant } from "./vehicle-variants";
- export { mergeCityProps, parseCityProps, type CityProps } from "./city-props";
- export * from "./trial";
--export { type BodyTrial, setBodyTrial } from "./body-trial";
-diff --git a/packages/engine/src/renderer/model-accessories.ts b/packages/engine/src/renderer/model-accessories.ts
-index 72e76422f..8fd42d3c3 100644
---- a/packages/engine/src/renderer/model-accessories.ts
-+++ b/packages/engine/src/renderer/model-accessories.ts
-@@ -119,9 +119,11 @@ const headscarf: Part = (scene, name) => {
-  */
- export const buildSkirt = (scene: Scene, name: string, height: number, build: number, colour: string): Mesh => {
-   const [waist, hem] = [0.58 * height, 0.15 * height];
--  const bell = MeshBuilder.CreateCylinder(name, { diameterTop: 0.19 * height, diameterBottom: 0.3 * height, height: waist - hem, tessellation: 20, cap: MeshClass.NO_CAP, sideOrientation: MeshClass.DOUBLESIDE }, scene);
-+  const bell = MeshBuilder.CreateCylinder(name, { diameterTop: 0.19 * height, diameterBottom: 0.3 * height, height: waist - hem, tessellation: 28, subdivisions: 12, cap: MeshClass.NO_CAP, sideOrientation: MeshClass.DOUBLESIDE }, scene);
-   bell.scaling.set(build, 1, 0.82 * build);
-   at(bell, 0, (waist + hem) / 2, 0);
-+  // It gives way under the hands (`skirt-cloth.ts`), so its points are where they are on the figure, and close enough.
-+  bell.bakeCurrentTransformIntoVertices();
-   const skirt = paint(bell, colour);
-   skirt.isPickable = false;
-   return skirt;
-diff --git a/packages/engine/src/renderer/model-apron.ts b/packages/engine/src/renderer/model-apron.ts
-index 3b1ed2e94..38899ef0b 100644
---- a/packages/engine/src/renderer/model-apron.ts
-+++ b/packages/engine/src/renderer/model-apron.ts
-@@ -1,4 +1,5 @@
- import { type AbstractMesh, Color3, Matrix, type Mesh, MeshClass, type Scene, type TransformNode, Vector3, VertexBuffer, VertexData } from "../babylon";
-+import { DENT_FLAG, plainWeights } from "../npr/cloth-dent";
- import { toonSourceOf } from "./model-library";
- import { type Blend, type Plane, blendSkin, clipPolygon } from "./model-shell-clip";
- 
-@@ -28,6 +29,8 @@ interface Cut {
-   readonly legs: boolean;
-   /** How far it stands off the cloth, in the mesh's units (metres in VRoid files). */
-   readonly lift: number;
-+  /** It gives way under an arm. */
-+  readonly gives: boolean;
-   /**
-    * Straps from the bib over the shoulders up to `top`: their inner and outer edge off the centre
-    * line, against the model's height. The panel takes the cloth facing any way (a fold or an inner
-@@ -39,16 +42,16 @@ interface Cut {
  }
- 
- /** Hem just under the crotch (clear of a seated keeper's thighs), bib at the chest, about 15 cm half-width on a 1.7 m figure. */
--const APRON: Cut = { hem: 0.48, bib: 0.74, halfWidth: 0.09, front: true, legs: true, lift: 0.012 };
-+const APRON: Cut = { hem: 0.48, bib: 0.74, halfWidth: 0.09, front: true, legs: true, lift: 0.012, gives: true };
- /** From the waist to the armpits, round the body, narrower than the arms hanging at its sides. */
--const VEST: Cut = { hem: 0.53, bib: 0.79, halfWidth: 0.09, front: false, legs: false, lift: 0.012 };
-+const VEST: Cut = { hem: 0.53, bib: 0.79, halfWidth: 0.09, front: false, legs: false, lift: 0.012, gives: true };
- /**
-  * The plate carrier: from above the hem of a shirt to the breastbone, about 8.5 cm half-width on a
-  * 1.7 m figure (open sides, inside the arms when they come forward to aim), straps 5.5 to 8.5 cm off
-  * the centre line over the shoulders, clear of the collar's points with the arms leant out (G-2011). Two and a half centimetres off the cloth:
-  * the skin under a VRoid top comes up close to it at the bust.
-  */
--const PLATE: Cut = { hem: 0.6, bib: 0.775, halfWidth: 0.05, front: false, legs: false, lift: 0.025, straps: { inner: 0.032, outer: 0.051, top: 0.82 } };
-+const PLATE: Cut = { hem: 0.6, bib: 0.775, halfWidth: 0.05, front: false, legs: false, lift: 0.025, gives: false, straps: { inner: 0.032, outer: 0.051, top: 0.82 } };
- /** The straps take the cloth facing at least this much up, over the shoulders. */
- const OVER = 0.4;
- 
-@@ -102,10 +105,14 @@ interface Shell {
- }
- 
- /** Writes vertices of `src` into the shell, lifted off the cloth, in the space of the first cloth mesh (`toInto`). */
--const writerOf = (src: Mesh, toInto: Matrix, lift: number, out: Shell) => {
-+const writerOf = (src: Mesh, toInto: Matrix, { lift, gives }: Cut, out: Shell) => {
-   const pos = src.getVerticesData(VertexBuffer.PositionKind)!;
-   const nor = src.getVerticesData(VertexBuffer.NormalKind)!;
--  const skins = SKIN_KINDS.map((k) => [k, src.getVerticesData(k)] as const);
-+  // An apron and a vest give way under an arm as the cloth they are cut of (`npr/cloth-dent.ts`); a plate does not.
-+  const skins = SKIN_KINDS.map((k) => {
-+    const data = src.getVerticesData(k);
-+    return [k, data && !gives && k === VertexBuffer.MatricesWeightsKind ? plainWeights(data) : data] as const;
-+  });
-   const push = (p: Vector3, n: Vector3, skin: (kind: string, data: ArrayLike<number>) => readonly number[]): number => {
-     const pi = Vector3.TransformCoordinates(p.addInPlace(n.scale(lift)), toInto);
-     const ni = Vector3.TransformNormal(n, toInto).normalize();
-@@ -140,9 +147,12 @@ const writerOf = (src: Mesh, toInto: Matrix, lift: number, out: Shell) => {
-       n.addInPlace(new Vector3(nor[i * 3]!, nor[i * 3 + 1]!, nor[i * 3 + 2]!).scaleInPlace(s));
+diff --git a/packages/engine/src/renderer/skirt-cloth.ts b/packages/engine/src/renderer/skirt-cloth.ts
+index e55b7f384..46bf03ced 100644
+--- a/packages/engine/src/renderer/skirt-cloth.ts
++++ b/packages/engine/src/renderer/skirt-cloth.ts
+@@ -37,7 +37,7 @@ export class SkirtCloth implements GivingCloth {
+       over.toModel(p.set(at[i * 3]!, at[i * 3 + 1]!, at[i * 3 + 2]!).scaleInPlace(over.size), p);
+       const under = Math.max(0, over.hips - p.y);
+       // Pressed in to the legs at rest, it let the one that steps through.
+-      const room = Math.min(...STRIDE.map((s) => over.skin.roomAt(p.x, p.y, p.z + s * under, over.middle)));
++      const room = Math.min(...STRIDE.map((s) => over.skin.roomAt(p.x, p.y, p.z + s * under, over.middle, true)));
+       weights[i * 4] = DENT_FLAG + (DENT_SCALE * room) / over.size;
      }
-     const mixed = indices && weights ? blendSkin(b, indices, weights, extra, extra ? 8 : 4) : null;
-+    // Mixed, they sum up to one.
-+    const sum = weights ? b.reduce((s, [i, share]) => s + share * (weights[i * 4]! + weights[i * 4 + 1]! + weights[i * 4 + 2]! + weights[i * 4 + 3]!), 0) : 1;
-+    const flagged = mixed && sum >= DENT_FLAG - 0.5 ? mixed.weights.map((w) => w * Math.max(DENT_FLAG, sum)) : mixed?.weights;
-     const slot = (kind: string): readonly number[] => {
-       const at = kind === VertexBuffer.MatricesIndicesExtraKind || kind === VertexBuffer.MatricesWeightsExtraKind ? 4 : 0;
--      const list = kind === VertexBuffer.MatricesIndicesKind || kind === VertexBuffer.MatricesIndicesExtraKind ? mixed?.bones : mixed?.weights;
-+      const list = kind === VertexBuffer.MatricesIndicesKind || kind === VertexBuffer.MatricesIndicesExtraKind ? mixed?.bones : flagged;
-       return [0, 1, 2, 3].map((k) => list?.[at + k] ?? 0);
-     };
-     return push(p, n.normalize(), slot);
-@@ -169,7 +179,7 @@ const copyCut = (src: Mesh, into: Mesh, f: Frame, cut: Cut, out: Shell): void =>
-   const idx = src.getIndices();
-   if (!src.getVerticesData(VertexBuffer.PositionKind) || !nor || !idx) return;
-   const world = src.computeWorldMatrix(true);
--  const write = writerOf(src, world.multiply(Matrix.Invert(into.computeWorldMatrix(true))), cut.lift, out);
-+  const write = writerOf(src, world.multiply(Matrix.Invert(into.computeWorldMatrix(true))), cut, out);
-   const pos = src.getVerticesData(VertexBuffer.PositionKind)!;
-   const points = new Map<number, Vector3>();
-   const wp = (i: number): Vector3 => {
-diff --git a/packages/engine/src/renderer/model-dress.ts b/packages/engine/src/renderer/model-dress.ts
-index 34e3ee2b3..58fd93e4a 100644
---- a/packages/engine/src/renderer/model-dress.ts
-+++ b/packages/engine/src/renderer/model-dress.ts
-@@ -46,6 +46,8 @@ export interface WornVariant {
-   readonly hat: VariantHat | null;
-   /** Accessory meshes on the model's bones. */
-   readonly meshes: readonly Mesh[];
-+  /** The long skirt among them. */
-+  readonly skirt: Mesh | null;
-   undo(): void;
- }
- 
-@@ -205,6 +207,7 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
-   if (on.rig) on.rig.pace = shape.pace;
-   return {
-     meshes: worn,
-+    skirt,
-     hat,
-     undo: () => {
-       for (const [mesh, material] of own) mesh.material = material;
-diff --git a/packages/engine/src/renderer/upper-fit.ts b/packages/engine/src/renderer/upper-fit.ts
-index a613a0f29..d93c44de2 100644
---- a/packages/engine/src/renderer/upper-fit.ts
-+++ b/packages/engine/src/renderer/upper-fit.ts
-@@ -10,12 +10,14 @@ import { leanOf, sampleUpper, upperShown } from "./clips/upper-clips";
- import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
- import { type HumanoidRetarget, armBoneOf, isHeadBone } from "./model-rig";
- import { toonSourceOf } from "./model-library";
-+import type { ModelVariant } from "./model-variant";
- import { hideSkinUnder } from "./skin-under";
--import { DentRows, foreThick, readClothRoom } from "./cloth-room";
-+import { SkirtCloth } from "./skirt-cloth";
-+import { DentRows, type Skin, clothSkeletons, foreThick, middleOf, readClothRoom, skinOf } from "./cloth-room";
- import type { DentArm, UpperFit } from "./upper-rig";
+     skirt.setVerticesData(VertexBuffer.MatricesIndicesKind, new Float32Array(n * 4), false, 4);
+diff --git a/packages/engine/test/arm-clearance.ts b/packages/engine/test/arm-clearance.ts
+index 4f14790b6..77fdd8513 100644
+--- a/packages/engine/test/arm-clearance.ts
++++ b/packages/engine/test/arm-clearance.ts
+@@ -1,6 +1,7 @@
+ import { Surface } from "../../../tools/character-preview/src/measure/surface";
+ import { type AbstractMesh, type Matrix, type TransformNode, Vector3, VertexBuffer } from "../src/babylon";
+ import { normaliseBoneName } from "../src/renderer/model-rig";
++import { weightsOf } from "./weights-of";
  
  /*
-- * What a figure's body asks of the arms of a gait's clip (G-2110, a trial). The clip has them fitted to its own
-+ * What a figure's body asks of the arms of a gait's clip (G-2110). The clip has them fitted to its own
-  * figure's hips; this one's shoulders and hips are another's, so its arms are held out by one turn for the walk and one
-  * for the run, worked out once when the model is put on, from its body without the clothes. Each frame a hand is only
-  * kept from going into the body, which that one turn should leave next to nothing of; the clothes give way to it.
-@@ -33,7 +35,7 @@ const JOG = runOf(3.5);
- const [OUT, BACK] = [16, 4];
+  * Where a dressed figure's hands and forearms are against its body and clothes (G-2011), measured on the meshes
+@@ -52,7 +53,7 @@ const turnOf = (mesh: AbstractMesh): number => {
+ const cornersOf = (mesh: AbstractMesh, used: readonly number[]): Corner[] => {
+   const pos = mesh.getVerticesData(VertexBuffer.PositionKind)!;
+   const ix = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind);
+-  const ws = mesh.getVerticesData(VertexBuffer.MatricesWeightsKind);
++  const ws = weightsOf(mesh);
+   const own = mesh.skeleton?.bones;
+   return used.map((v) => {
+     const at = new Vector3(pos[v * 3]!, pos[v * 3 + 1]!, pos[v * 3 + 2]!);
+diff --git a/packages/engine/test/body-geometry.ts b/packages/engine/test/body-geometry.ts
+index a7dc3b46f..b4c039b98 100644
+--- a/packages/engine/test/body-geometry.ts
++++ b/packages/engine/test/body-geometry.ts
+@@ -2,6 +2,7 @@
+ import { readFileSync } from "node:fs";
+ import { type AbstractMesh, Matrix, type Mesh, type TransformNode, Vector3, VertexBuffer } from "../src/babylon";
+ import { worldMatrixOf } from "./t-pose";
++import { weightsOf } from "./weights-of";
  
- const [upper, fore, held, undo] = [new Quaternion(), new Quaternion(), new Quaternion(), new Quaternion()];
--const [shoulder, elbow, wrist, p, middle] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3()];
-+const [shoulder, elbow, wrist, p, middle, spot] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3()];
- const hand: ArmSpot[] = [];
- const IDENTITY = Quaternion.Identity();
+ /** A character model of `packages/app/public/models` as a data URL, as the game would load it. */
+ export const characterUrl = (file: string): string => {
+@@ -37,7 +38,7 @@ const skinSet = (mesh: AbstractMesh, bones: RegExp): SkinSet | null => {
+   const skeleton = mesh.skeleton;
+   const positions = mesh.getVerticesData(VertexBuffer.PositionKind);
+   const index = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind);
+-  const weight = mesh.getVerticesData(VertexBuffer.MatricesWeightsKind);
++  const weight = weightsOf(mesh);
+   const indices = mesh.getIndices();
+   if (!skeleton || !positions || !index || !weight || !indices) return null;
+   const used = [...new Set(indices)].sort((a, b) => a - b);
+diff --git a/packages/engine/test/boots-cast.ts b/packages/engine/test/boots-cast.ts
+index 9a3d1dcbc..2397d9971 100644
+--- a/packages/engine/test/boots-cast.ts
++++ b/packages/engine/test/boots-cast.ts
+@@ -12,6 +12,7 @@ import { LONG_GUN, WeaponMounts } from "../src/renderer/weapon-mount";
+ import { modelScene, readModelFile, serveModels } from "./game-models";
+ import { DT, type Held } from "./stance-rig";
+ import { until } from "./two-hand-cast";
++import { weightsOf } from "./weights-of";
  
-@@ -42,16 +44,18 @@ interface Now {
-   readonly rig: CharacterRig;
-   readonly room: BodyRoom;
-   readonly spine: UpperFit["spine"];
-+  readonly look: UpperFit["look"];
-   /** The file's metres in one of the rig's, and the hips under the shoulders in the file's. */
-   readonly size: number;
-   readonly hipY: number;
- }
--const nowOf = (rig: CharacterRig, room: BodyRoom, spine: UpperFit["spine"]): Now => {
-+type Body = Pick<UpperFit, "bare" | "spine" | "look">;
-+const nowOf = (rig: CharacterRig, { bare: room, spine, look }: Body): Now => {
-   const size = room.arm.upper / rig.reach!.upper;
-   const hipY = (rig.reach!.shoulderL.y - (rig.hips ?? rig.legL.position.y)) * size;
-   readBody(rig, room, size, hipY, true);
-   Vector3.CenterToRef(rig.reach!.shoulderL, rig.reach!.shoulderR, middle);
--  return { rig, room, spine, size, hipY };
-+  return { rig, room, spine, look, size, hipY };
- };
+ /* The game's cast dressed in their models, and where their boots are over the floor, measured on the skinned mesh. */
  
- /** How much deeper the hand or the forearm is than it may be (m) and how far under the shoulder: the worst of its spots, as the arm turns that way. */
-@@ -74,12 +78,12 @@ const placeArm = ({ rig, room, spine, size }: Now, side: 0 | 1, chest: Quaternio
+@@ -62,7 +63,7 @@ const solePoints = (meshes: readonly AbstractMesh[], side: "L" | "R"): Point[] =
+     if (!sk || !mesh.isEnabled() || !mesh.getTotalVertices()) continue;
+     const pos = mesh.getVerticesData(VertexBuffer.PositionKind)!;
+     const ix = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind)!;
+-    const ws = mesh.getVerticesData(VertexBuffer.MatricesWeightsKind)!;
++    const ws = weightsOf(mesh);
+     const feet = new Set(sk.bones.flatMap((b, i) => (new RegExp(`J_Bip_${side}_(Foot|ToeBase)`).test(b.name) ? [i] : [])));
+     mesh.computeWorldMatrix(true);
+     for (const v of new Set(mesh.getIndices()!)) {
+diff --git a/packages/engine/test/car-seat-model.test.ts b/packages/engine/test/car-seat-model.test.ts
+index f9462b7ec..ad59e2510 100644
+--- a/packages/engine/test/car-seat-model.test.ts
++++ b/packages/engine/test/car-seat-model.test.ts
+@@ -16,6 +16,7 @@ import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
+ import { vehicleTemplates } from "../src/renderer/vehicle-models";
+ import { readModelFile, serveModels } from "./game-models";
+ import { cropped, depthIn, facesAt, floorUnder, seatCabins, underFloor } from "./seat-cabins";
++import { weightsOf } from "./weights-of";
  
- /** The turn out the arm lacks to have `gap` to the body, the chest turned by `chest`. */
- const lackOf = (now: Now, side: 0 | 1, chest: Quaternion, own: Quaternion, bent: Quaternion, wristTurn: Quaternion, gap: number): Lack => {
--  const { rig, room, hipY } = now;
-+  const { rig, room, hipY, look: { build, down, ahead } } = now;
-   const sign = side === 0 ? -1 : 1;
-   placeArm(now, side, chest, own, bent, wristTurn);
-   handSpots(rig, side, room.arm.hand, hand);
-   const lack: Lack = { turn: -Infinity, gap: Infinity };
--  const look = (spot: ArmSpot, from: Vector3, turn: Quaternion, thick: number, ofHand: boolean): void => {
-+  const check = (spot: ArmSpot, from: Vector3, turn: Quaternion, thick: number, ofHand: boolean): void => {
-     p.set(spot.out * sign, -spot.down, spot.ahead).applyRotationQuaternionInPlace(turn).addInPlace(from);
-     const under = Math.max(0.1, shoulder.y - p.y);
-     // Over the hips the body is bent with the back: the spot is looked up where it was in the file.
-@@ -90,18 +94,21 @@ const lackOf = (now: Now, side: 0 | 1, chest: Quaternion, own: Quaternion, bent:
-       p.applyRotationQuaternionInPlace(undo);
-       p.y -= hipY;
-     }
--    const off = distanceNow(side, p.x, -p.y, p.z) - thick;
-+    // What the look made of the body: the arms are as the file's, further apart on a heavier one, and hang from a bent back.
-+    const bend = Math.max(0, Math.min(1, -p.y / hipY));
-+    const wide = room.arm.shoulder * sign;
-+    const off = distanceNow(side, wide + (p.x - wide) / build, down * bend - p.y, ahead * bend + p.z / build) * build - thick;
-     if (ofHand) lack.gap = Math.min(lack.gap, off);
-     const across = Math.max(0.35, (sign * away[0]!) / (Math.hypot(away[0]!, away[1]!, away[2]!) || 1));
-     lack.turn = Math.max(lack.turn, ((ofHand ? gap : 0) - off) / (across * under));
-   };
--  for (let i = 0; i < HAND_SPOTS; i++) look(hand[i]!, wrist, held, HAND_THICK, true);
--  for (const spot of room.foreSpots) look(spot, elbow, fore, spot.thick, false);
-+  for (let i = 0; i < HAND_SPOTS; i++) check(hand[i]!, wrist, held, HAND_THICK, true);
-+  for (const spot of room.foreSpots) check(spot, elbow, fore, spot.thick, false);
-   return lack;
- };
+ /*
+  * Seated at a car on the game's models (ADR-0097). A dressed model hangs on the rig's body with its
+@@ -210,7 +211,7 @@ const skinOf = (m: AbstractMesh): Skin => {
+       // A face's shape keys change from frame to frame: read with them each frame.
+       bind: m.morphTargetManager ? null : m.getVerticesData(VertexBuffer.PositionKind),
+       index: m.getVerticesData(VertexBuffer.MatricesIndicesKind),
+-      weight: m.getVerticesData(VertexBuffer.MatricesWeightsKind),
++      weight: weightsOf(m),
+       indexExtra: extra ? m.getVerticesData(VertexBuffer.MatricesIndicesExtraKind) : null,
+       weightExtra: extra ? m.getVerticesData(VertexBuffer.MatricesWeightsExtraKind) : null,
+     };
+diff --git a/packages/engine/test/characters.test.ts b/packages/engine/test/characters.test.ts
+index 6ca937139..d8a9c98c7 100644
+--- a/packages/engine/test/characters.test.ts
++++ b/packages/engine/test/characters.test.ts
+@@ -4,6 +4,7 @@ import { Scene, VertexBuffer } from "../src/babylon";
+ import { ToonMaterials } from "../src/npr/toon-material";
+ import { Vector3 } from "../src/babylon";
+ import { DRAW_SECONDS, animateRig, crouchOffset, buildCivilian, buildFixer, buildGanger, buildHeroine, buildRipperdoc, deathFinished, raiseWeapon, setWeaponDrawn, startDeath } from "../src/renderer/characters";
++import { weightsOf } from "./weights-of";
  
- /** The one turn out for a gait, `run` of the way from the walk to the run: the least that keeps both arms off the body at every phase of it. */
--const fitOf = (rig: CharacterRig, room: BodyRoom, spine: UpperFit["spine"], run: number): number => {
-+const fitOf = (rig: CharacterRig, body: Body, run: number): number => {
-   const mix = legWeights(0, run, 0, rig.masculine ?? false);
-   const joints = [rig.legL, rig.kneeL, rig.legR, rig.kneeR];
-   const was = joints.map((n) => rotationOf(n).clone());
-@@ -110,9 +117,9 @@ const fitOf = (rig: CharacterRig, room: BodyRoom, spine: UpperFit["spine"], run:
-     const j = sampleLegs(mix, i / PHASES);
-     poseLeg(rig.legL, rig.kneeL, j, 0, 1, IDENTITY, 1);
-     poseLeg(rig.legR, rig.kneeR, j, 12, 1, IDENTITY, 1);
--    const now = nowOf(rig, room, spine);
-+    const now = nowOf(rig, body);
-     const f = sampleUpper(mix, i / PHASES);
--    const chest = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, run)).multiply(f.chest);
-+    const chest = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, body.look.stoop, run)).multiply(f.chest);
-     for (const side of [0, 1] as const) {
-       const t = armTurns(f.arms, side * 9);
-       const heldOut = (): Quaternion => Quaternion.RotationAxis(Vector3.Forward(), outBy(side, out)).multiply(t.upper);
-@@ -130,21 +137,59 @@ export const giveChest = (rig: CharacterRig): void => {
-   rig.chest.rotationQuaternion = Quaternion.Identity();
- };
+ const scene = new Scene(new NullEngine());
+ const materials = new ToonMaterials(scene);
+@@ -27,7 +28,7 @@ describe.each(Object.entries(builders))("character %s", (name, build) => {
+     for (const m of rig.meshes) {
+       const n = m.getTotalVertices();
+       const colors = m.getVerticesData(VertexBuffer.ColorKind)!;
+-      const weights = m.getVerticesData(VertexBuffer.MatricesWeightsKind)!;
++      const weights = weightsOf(m);
+       const indices = m.getVerticesData(VertexBuffer.MatricesIndicesKind)!;
+       expect(colors).toHaveLength(n * 4);
+       for (let i = 0; i < n; i++) {
+diff --git a/packages/engine/test/mesh-depth.ts b/packages/engine/test/mesh-depth.ts
+index 1150ffed2..f9fa5fdf1 100644
+--- a/packages/engine/test/mesh-depth.ts
++++ b/packages/engine/test/mesh-depth.ts
+@@ -1,4 +1,5 @@
+ import { type AbstractMesh, type TransformNode, Vector3, VertexBuffer } from "../src/babylon";
++import { weightsOf } from "./weights-of";
  
-+/** What a file's figure is under its clothes. */
-+export interface BareFigure {
-+  readonly room: BodyRoom;
-+  readonly skin: Skin;
-+  /** How thick its forearm is with its sleeve (m). */
-+  readonly fore: number;
-+}
- /** The bodies read, by their file's own skin. */
--const bodies = new WeakMap<object, BodyRoom>();
--
--/** Reads the body of the model just put on and holds its arms out for it; takes the chest back where the file has no body to read. */
--export const fitUpper = (rig: CharacterRig, meshes: readonly AbstractMesh[], retarget: HumanoidRetarget, gives: boolean): void => {
--  const skin = meshes.filter((m) => toonSourceOf(m)?.source.part === "skin");
--  // Read before any of the skin is left out.
--  const file = (skin[0] as Mesh | undefined)?.geometry ?? skin;
--  const bare = bodies.get(file) ?? readArmsOut(skin, { armBoneOf, isHeadBone }, true)?.room;
--  if (!bare || !retarget.spine || !rig.reach) return;
--  const { spine } = retarget;
--  bodies.set(file, bare);
--  if (gives) readClothRoom(meshes);
-+const bodies = new WeakMap<object, BareFigure>();
-+
-+/** Reads the file's body once and makes its clothes ready to give way to the arms; null where it has no body to read. */
-+export const readFigure = (meshes: readonly AbstractMesh[]): BareFigure | null => {
-+  const own = meshes.filter((m) => toonSourceOf(m)?.source.part === "skin");
-+  const file = (own[0] as Mesh | undefined)?.geometry;
-+  if (!file) return null;
-+  const known = bodies.get(file);
-+  if (known) return known;
-+  const room = readArmsOut(own, { armBoneOf, isHeadBone }, true)?.room;
-+  if (!room) return null;
-+  const read: BareFigure = { room, skin: skinOf(meshes), fore: foreThick(meshes) };
-+  bodies.set(file, read);
-+  readClothRoom(meshes, read.skin);
-+  // Last: what is under a sleeve is not drawn, but it is there.
-   hideSkinUnder(meshes);
--  rig.upper = { bare, spine, ...(gives ? { cloth: { rows: new DentRows(meshes), fore: foreThick(meshes) } } : {}), out: { walk: fitOf(rig, bare, spine, 0), run: Math.max(fitOf(rig, bare, spine, JOG), fitOf(rig, bare, spine, 1)) } };
-+  return read;
-+};
-+
-+/** A model just put on a rig. */
-+interface PutOn {
-+  readonly bare: BareFigure;
-+  readonly meshes: readonly AbstractMesh[];
-+  readonly retarget: HumanoidRetarget;
-+  readonly look: ModelVariant;
-+  /** The long skirt of the look (`buildSkirt`). */
-+  readonly skirt: Mesh | null;
-+}
-+
-+/** Holds the arms of the model just put on out for its body, and has its clothes give way to them. */
-+export const fitUpper = (rig: CharacterRig, { bare, meshes, retarget, look, skirt }: PutOn): void => {
-+  const { spine } = retarget;
-+  if (!spine || !rig.reach) return;
-+  const size = bare.room.arm.upper / rig.reach.upper;
-+  const { down, ahead } = retarget.shouldersMoved();
-+  const body: Body = { bare: bare.room, spine, look: { stoop: look.figure.stoop, build: look.figure.build, down: down * size, ahead: ahead * size } };
-+  const skeletons = clothSkeletons(meshes);
-+  const middle = skeletons[0] ? middleOf(skeletons[0]) : ([0, 0] as const);
-+  const over = { skin: bare.skin, middle, size, hips: (rig.hips ?? rig.legL.position.y) * size, toModel: (q: Vector3, out: Vector3) => retarget.toModel(q, out) };
-+  rig.upper = {
-+    ...body,
-+    cane: look.accessories.some((a) => a.id === "cane"),
-+    out: { walk: fitOf(rig, body, 0), run: Math.max(fitOf(rig, body, JOG), fitOf(rig, body, 1)) },
-+    cloth: { rows: new DentRows(skeletons, middle), skirt: skirt ? new SkirtCloth(rig.root.getScene(), skirt, over) : null, fore: bare.fore },
-+  };
- };
+ /**
+  * How far points lie inside a weapon's model and whether the eye sees them past it (round 6 of
+@@ -74,7 +75,7 @@ export const skinVertices = (mesh: AbstractMesh, frame: TransformNode, bone: (na
+   mesh.skeleton!.prepare(true);
+   const pos = mesh.getPositionData(true)!;
+   const idx = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind)!;
+-  const wts = mesh.getVerticesData(VertexBuffer.MatricesWeightsKind)!;
++  const wts = weightsOf(mesh);
+   const bones = mesh.skeleton!.bones;
+   const out: Vector3[] = [];
+   for (let v = 0; v < pos.length / 3; v++) {
+diff --git a/packages/engine/test/skirt-probe.ts b/packages/engine/test/skirt-probe.ts
+index 0634105f3..16088832c 100644
+--- a/packages/engine/test/skirt-probe.ts
++++ b/packages/engine/test/skirt-probe.ts
+@@ -1,5 +1,6 @@
+ import { type AbstractMesh, type Matrix, type TransformNode, Vector3, VertexBuffer } from "../src/babylon";
+ import type { ModelInstance } from "../src/renderer/model-library";
++import { weightsOf } from "./weights-of";
  
- /** What the hands were kept from: how far each arm is turned out more than its one turn (radians), and how far the hand is off the body (m). */
-@@ -162,7 +207,7 @@ export const keepOffBody = (rig: CharacterRig, dt: number): void => {
-   if (!fit || !chest || w <= 0 || !rig.reach || rig.dying !== null) return;
-   let kept = states.get(rig);
-   if (!kept) states.set(rig, (kept = { turn: [0, 0], gap: [0, 0] }));
--  const now = nowOf(rig, fit.bare, fit.spine);
-+  const now = nowOf(rig, fit);
-   for (const side of [0, 1] as const) {
-     const [arm, low, end] = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
-     const own = rotationOf(arm).clone();
-@@ -177,25 +222,52 @@ export const keepOffBody = (rig: CharacterRig, dt: number): void => {
-   }
- };
+ /**
+  * Where an imported model's legs go through its skirt (feat/seki-ruch). The meshes are skinned on
+@@ -49,7 +50,7 @@ const skinnedOf = (mesh: AbstractMesh): Skinned | null => {
+   const skeleton = mesh.skeleton;
+   const pos = mesh.getVerticesData(VertexBuffer.PositionKind);
+   const joints = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind);
+-  const weights = mesh.getVerticesData(VertexBuffer.MatricesWeightsKind);
++  const weights = weightsOf(mesh);
+   if (!skeleton || !pos || !joints || !weights) return null;
+   const world = mesh.computeWorldMatrix(true);
+   const bind: Vector3[] = [];
+diff --git a/packages/engine/test/vest-plate-model.test.ts b/packages/engine/test/vest-plate-model.test.ts
+index 41c00c3ed..2d356f289 100644
+--- a/packages/engine/test/vest-plate-model.test.ts
++++ b/packages/engine/test/vest-plate-model.test.ts
+@@ -10,6 +10,7 @@ import { type CharacterDescriptor, CharacterViews } from "../src/renderer/charac
+ import { buildPlate } from "../src/renderer/model-apron";
+ import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
+ import { readModelFile, serveModels } from "./game-models";
++import { weightsOf } from "./weights-of";
  
--/** Half as thick as the palm is wide, about; and how far down the hand and off its line to the palm's side its middle ends (its lengths, m), and on along the fingers (m). */
--const PALM = { thick: 0.03, down: 0.75, fingers: 0.03, in: 0.012 } as const;
--const arms = [new Float32Array(9), new Float32Array(9)] as const;
--/** The clothes give way to the arms of a gait's clip as they are now; `toBody`: the model's space to the rig body's (`HumanoidRetarget`). */
--export const pressCloth = (rig: CharacterRig, retarget: HumanoidRetarget): void => {
--  const cloth = rig.upper?.cloth;
--  if (!cloth || !rig.reach) return;
--  const w = upperShown(rig);
--  const { bare: room, spine } = rig.upper!;
-+/**
-+ * Half as thick as the palm is wide and a centimetre over it, or a pleat's edge lay over the fingers; and how far down
-+ * the hand and off its line to the palm's side its middle ends (its lengths, m), and on along the fingers (m).
-+ */
-+const PALM = { thick: 0.04, down: 0.75, fingers: 0.03, in: 0.012 } as const;
-+const [arms, own] = [
-+  [new Float32Array(9), new Float32Array(9)],
-+  [new Float32Array(9), new Float32Array(9)],
-+] as const;
-+
-+/** The dent goes over so much of the way to where there is none any more. */
-+const FADES = 0.25;
-+/** How far the clothes give way so far from the camera (m), 0..1. */
-+export const givesAt = (off: number, reach: number): number => (reach <= 0 ? 0 : Math.max(0, Math.min(1, (reach - off) / (reach * FADES))));
-+
-+const pressed = new WeakMap<CharacterRig, number>();
-+/** The clothes give way to the arms of a gait's clip as they are now, `gives` of the way (`givesAt`). */
-+export const pressCloth = (rig: CharacterRig, retarget: HumanoidRetarget, gives: number): void => {
-+  if (!rig.upper || !rig.reach) return;
-+  const turned = upperShown(rig);
-+  const { bare: room, spine, look, cloth } = rig.upper;
-+  const w = turned * gives;
-+  const arm = (points: readonly [Float32Array, Float32Array], size: number): [DentArm, DentArm] => [
-+    { points: points[0], fore: cloth.fore * size, hand: PALM.thick * size },
-+    { points: points[1], fore: cloth.fore * size, hand: PALM.thick * size },
-+  ];
-+  // Still and written so already.
-+  if (turned <= 0 && pressed.get(rig) === 0) return;
-+  pressed.set(rig, turned);
-   const size = room.arm.upper / rig.reach.upper;
-   Vector3.CenterToRef(rig.reach.shoulderL, rig.reach.shoulderR, middle);
-   if (w > 0)
-     for (const side of [0, 1] as const) {
-       const joints = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
--      const [own, bent, end] = joints.map(rotationOf) as [Quaternion, Quaternion, Quaternion];
--      placeArm({ rig, room, spine, size, hipY: 0 }, side, rig.chest!.rotationQuaternion!, own, bent, end);
-+      const [turn, bent, end] = joints.map(rotationOf) as [Quaternion, Quaternion, Quaternion];
-+      placeArm({ rig, room, spine, look, size, hipY: 0 }, side, rig.chest!.rotationQuaternion!, turn, bent, end);
-       p.set(side === 0 ? PALM.in : -PALM.in, -PALM.down * room.arm.hand - PALM.fingers, 0).applyRotationQuaternionInPlace(held).addInPlace(wrist);
--      [elbow, wrist, p].forEach((at, i) => retarget.toModel(at.addInPlace(middle.scale(size)), at).toArray(arms[side], i * 3));
-+      const wide = room.arm.shoulder * (side === 0 ? -1 : 1) * (look.build - 1);
-+      [elbow, wrist, p].forEach((at, i) => {
-+        // From the rig body's origin, off the shoulders as the look has them.
-+        at.set(at.x + wide + middle.x * size, at.y - look.down + middle.y * size, at.z + look.ahead + middle.z * size);
-+        at.scaleToRef(1 / size, spot).toArray(own[side], i * 3);
-+        // The build widens the whole model, its skeleton is the file's.
-+        retarget.toModel(at.set(at.x / look.build, at.y, at.z / look.build), at).toArray(arms[side], i * 3);
-+      });
-     }
--  const arm = (side: 0 | 1): DentArm => ({ points: arms[side], fore: cloth.fore, hand: PALM.thick });
--  cloth.rows.set([arm(0), arm(1)], w);
-+  cloth.rows.set(arm(arms, 1), w, turned);
-+  cloth.skirt?.set(arm(own, 1 / size), w, turned);
- };
-diff --git a/packages/engine/src/renderer/upper-rig.ts b/packages/engine/src/renderer/upper-rig.ts
-index 8642399bc..2b9ead104 100644
---- a/packages/engine/src/renderer/upper-rig.ts
-+++ b/packages/engine/src/renderer/upper-rig.ts
-@@ -8,7 +8,12 @@ export interface DentArm {
-   readonly hand: number;
- }
+ const GAME = JSON.parse(new TextDecoder().decode(readModelFile("manifest.json"))) as CharacterModelManifest;
  
--/** What a rig keeps of the trial (G-2110) for the model it wears (`upper-fit.ts`). */
-+/** What gives way to the arms (`DentRows`, `SkirtCloth`): `strength` how far (0..1), `turned` how far the chest is the clip's. */
-+export interface GivingCloth {
-+  set(arms: readonly [DentArm, DentArm], strength: number, turned: number): void;
-+}
-+
-+/** What a rig keeps for the clips' torso and arms of the model it wears (`upper-fit.ts`, G-2110). */
- export interface UpperFit {
-   /** How much further out from the body than in the clip the arms are held (radians). */
-   readonly out: { readonly walk: number; readonly run: number };
-@@ -16,11 +21,15 @@ export interface UpperFit {
-   readonly bare: BodyRoom;
-   /** Its back (`SpineBend`): where a point of the chest goes with the chest turned. */
-   readonly spine: { carry(point: Vector3, chest: Quaternion, out: Vector3): Vector3 };
--  /** The clothes that give way to the arms (`DentRows`) and how thick the forearm is; absent: they do not. */
--  readonly cloth?: { readonly rows: { set(arms: readonly [DentArm, DentArm], strength: number): void }; readonly fore: number };
-+  /** What the look made of the body: a bent back (radians), its width, and where the back took the shoulders (the file's metres, down and ahead). */
-+  readonly look: { readonly stoop: number; readonly build: number; readonly down: number; readonly ahead: number };
-+  /** A walking stick is in the right hand. */
-+  readonly cane: boolean;
-+  /** The clothes that give way to the arms, a long skirt over them, and how thick the forearm is. */
-+  readonly cloth: { readonly rows: GivingCloth; readonly skirt: GivingCloth | null; readonly fore: number };
- }
- 
--/** The part of a rig the trial adds: a back that bends, and the clips its upper body goes by. */
-+/** The part of a rig the clips' upper body adds: a back that bends, and what the model asks of the arms. */
- export interface UpperRig {
-   /** The chest against the body (the hips), where the dressed model's back bends (`spine-bend.ts`); the arms hang from it. Unset: one piece with the body. */
-   chest?: TransformNode;
-diff --git a/packages/engine/test/finger-measure.ts b/packages/engine/test/finger-measure.ts
-index cabc621f0..1dcb442b0 100644
---- a/packages/engine/test/finger-measure.ts
-+++ b/packages/engine/test/finger-measure.ts
-@@ -32,6 +32,7 @@ export const fingerStage = (followed: () => EntityId, models = GAME, sheetReach
-     cameraTarget: followed,
-     lift: () => 0,
-     sheetReach,
-+    dentReach: 16,
-     pose: (id, rig, speed, dt, retarget, clock) => acts.apply(id, rig, speed, dt, retarget, clock),
-   });
-   views.setCharacterModels(models);
-diff --git a/tools/character-preview/src/page/main.ts b/tools/character-preview/src/page/main.ts
-index 01297ef9d..01dbd2d94 100644
---- a/tools/character-preview/src/page/main.ts
-+++ b/tools/character-preview/src/page/main.ts
-@@ -2,7 +2,7 @@
-  * The character preview's page (ADR-0132 E2b): the game's own renderer (toon, line art, grading, shadows,
-  * retarget, clips) with one floor, no simulation and no city. The tool drives it through `window.preview`.
-  */
--import { BabylonRenderer, type CharacterModelManifest, type CharacterModelSpec, Stage, setBodyTrial, figureFacts, figureShape, headAt } from "@seki/engine";
-+import { BabylonRenderer, type CharacterModelManifest, type CharacterModelSpec, Stage, figureFacts, figureShape, headAt } from "@seki/engine";
- import { CALM, type FilmShot, SEAT, doingAt, seatAt } from "../film-shots.ts";
- import { type FigureReport, figureReport } from "../measure/report.ts";
- import { type Actor, type Cell, REPORT_POSES, type Sheet, type Stance } from "../sheets.ts";
-@@ -43,8 +43,6 @@ const PATIENCE = 3000;
- const params = new URLSearchParams(location.search);
- const canvas = document.getElementById("game-canvas") as HTMLCanvasElement;
- const stage = new Stage(canvas, { reference: false, quality: (params.get("quality") ?? "high") as "high" | "medium" | "low" });
--const trial = params.get("tulow");
--setBodyTrial(trial === "klip" || trial === "ugin" ? trial : null);
- const renderer = new BabylonRenderer(stage, { world: [], farCity: false, fogScale: 0.35, cityKit: null, cityProps: null, detailTextures: null });
- for (const m of renderer.farCity.meshes) m.setEnabled(false);
- renderer.setWeather({ id: "clear", rain: 0, wetness: 0, cloud: 0.4, fog: 0, smog: 0 });
-diff --git a/tools/character-preview/src/run.ts b/tools/character-preview/src/run.ts
-index 8450d4792..bc97c61a0 100644
---- a/tools/character-preview/src/run.ts
-+++ b/tools/character-preview/src/run.ts
-@@ -27,8 +27,6 @@ export interface Job {
-   readonly quality: string;
-   readonly captions: boolean;
-   readonly ktx2: Ktx2Format | null;
--  /** The trial of the torso and the arms from the gait's clips (`?tulow=`, G-2110). */
--  readonly bodyTrial?: "klip" | "ugin";
-   /** Shots of a film of one figure: every picture goes to `frame` as it comes, a JPEG. */
-   readonly film?: { readonly who: Actor; readonly shots: readonly FilmShot[]; readonly frame: (shot: number, picture: number, jpeg: Uint8Array) => void };
- }
-@@ -78,7 +76,7 @@ export const runPreview = async (job: Job): Promise<Outcome> => {
-       });
-     }
-     await timed("strona", async () => {
--      await page.goto(`${server.url}/?quality=${job.quality}&shading=${job.shading}${job.ktx2 ? "&tekstury=ktx2" : ""}${job.bodyTrial ? `&tulow=${job.bodyTrial}` : ""}`);
-+      await page.goto(`${server.url}/?quality=${job.quality}&shading=${job.shading}${job.ktx2 ? "&tekstury=ktx2" : ""}`);
-       await page.waitForFunction(() => window.preview !== undefined, null, { timeout: 60_000 });
-     });
-     const files = Object.fromEntries(actors.map((a, i) => [a, { ...job.figures[a]!.spec, url: `${server.url}/plik/${i}/${basename(job.figures[a]!.path)}` }]));
+@@ -104,7 +105,7 @@ const piercing = (scene: Scene, id: EntityId, views: CharacterViews): { count: n
+     const pos = skinned(m);
+     const bones = m.skeleton!.bones;
+     const mi = m.getVerticesData(VertexBuffer.MatricesIndicesKind)!;
+-    const mw = m.getVerticesData(VertexBuffer.MatricesWeightsKind)!;
++    const mw = weightsOf(m);
+     for (const i of new Set(m.getIndices() ?? [])) {
+       let top = 0;
+       for (let k = 1; k < 4; k++) if (mw[i * 4 + k]! > mw[i * 4 + top]!) top = k;
