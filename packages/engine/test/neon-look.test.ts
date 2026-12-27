@@ -201,7 +201,7 @@ describe("how bright a wall is", () => {
   });
 
   it("is of each colour so bright, an ochre one the brighter and no roof of tiles", () => {
-    expect(bright(MAUVE, 0.05) / 0.05).toBeCloseTo(1.18, 4);
+    expect(bright(MAUVE, 0.05) / 0.05).toBeCloseTo(1.28, 4);
     expect(bright(OCHRE, 0.05) / 0.05).toBeCloseTo(1.15, 4);
     // How much of the ochre's there is by how clear it is, and by its red over its green.
     const share = (p: Rgb): number => (bright(p, 0.05) / 0.05 - 0.88) / 0.27;
@@ -228,14 +228,14 @@ describe("a wall by a sign", () => {
   const at = (l: number): number => l / 0.75;
   const gain = (plaster: Rgb, l: number, o: Parameters<typeof house>[2] = {}): number => seenOf(house(plaster, 0.05, { neon: PINK, strength: at(l), ...o })) / seenOf(house(plaster, 0.05));
 
-  it("is up to 70% brighter if tan and 15% darker if not, from a light of 0.12 to one of 0.95", () => {
-    expect([0.119, 0.535, 0.951, 3].map((l) => gain(WARM, l))).toEqual([1, 0.925, 0.85, 0.85].map((v) => near(v)));
+  it("is up to 70% brighter if tan and 10% darker if not, from a light of 0.12 to one of 0.8", () => {
+    expect([0.119, 0.46, 0.801, 3].map((l) => gain(WARM, l))).toEqual([1, 0.95, 0.9, 0.9].map((v) => near(v)));
     expect(gain(WARM, 0.25)).toBeLessThan(0.995);
-    expect(gain(WARM, 0.85)).toBeGreaterThan(0.8505);
+    expect(gain(WARM, 0.72)).toBeGreaterThan(0.9005);
     expect(gain(WINE, 1)).toBeCloseTo(1.7, 4);
-    expect(gain(WARM, 3, { known: 0.5 })).toBeCloseTo(0.925, 4);
+    expect(gain(WARM, 3, { known: 0.5 })).toBeCloseTo(0.95, 4);
     // There its colour's own brightness is no more: the light's own is.
-    expect(gain(MAUVE, 1)).toBeCloseTo(0.85 / 1.18, 3);
+    expect(gain(MAUVE, 1)).toBeCloseTo(0.9 / 1.28, 3);
     expect(gain(OCHRE, 1)).toBeCloseTo((1.7 * 0.88) / 1.15, 3);
   });
 
@@ -245,14 +245,14 @@ describe("a wall by a sign", () => {
     return (m / 0.88 - a) / (b - a);
   };
 
-  it("goes over to the sign's colour by 42% close by, a tan one by 66%, and by 8 and 22% in any light of a neon", () => {
-    expect(turned(WARM, "slate", PINK, 1)).toBeCloseTo(0.42, 3);
+  it("goes over to the sign's colour by 55% close by, a tan one by 66%, and by 8 and 22% in any light of a neon", () => {
+    expect(turned(WARM, "slate", PINK, 1)).toBeCloseTo(0.55, 3);
     expect(turned(WINE, "wine", PINK, 1)).toBeCloseTo(0.66, 3);
     expect(turned(WARM, "slate", PINK, 0.21)).toBeCloseTo(0.08, 3);
     expect(turned(WINE, "wine", PINK, 0.21)).toBeCloseTo(0.22, 3);
     expect(turned(WINE, "wine", PINK, 0.019)).toBeCloseTo(0, 3);
     expect(turned(WINE, "wine", PINK, 0.11)).toBeCloseTo(0.11, 3);
-    expect(turned(WARM, "slate", PINK, 1, undefined, 0.5)).toBeCloseTo(0.21, 3);
+    expect(turned(WARM, "slate", PINK, 1, undefined, 0.5)).toBeCloseTo(0.275, 3);
   });
 
   it("knows a neon by a light clearer than 70%, wholly from 95%: a street lamp's is none", () => {
@@ -268,7 +268,7 @@ describe("a wall by a sign", () => {
   it("is lilac by a pale cold board, and in its own light by a pale warm one", () => {
     const lilac = hexOf("#e29cff");
     const pale: Rgb = [0.8, 0.9, 1];
-    expect(turned(WARM, "slate", pale, 1, lilac)).toBeCloseTo(0.42, 3);
+    expect(turned(WARM, "slate", pale, 1, lilac)).toBeCloseTo(0.55, 3);
     const warm: Rgb = [1, 0.9, 0.85];
     expect(turned(WINE, "wine", warm, 1)).toBeCloseTo(0.66, 3);
   });
@@ -278,7 +278,7 @@ describe("a wall by a sign", () => {
     const wall = house(WARM, 0.5, { neon: PINK, strength: at(1) });
     const to = hexOf(HOUSES.slate).map((c) => c / seenOf(hexOf(HOUSES.slate)));
     const pink = PINK.map((c) => c ** (1 / 2.2));
-    const mixed = to.map((c, i) => c + (pink[i]! / seenOf(pink) - c) * 0.42) as unknown as Rgb;
+    const mixed = to.map((c, i) => c + (pink[i]! / seenOf(pink) - c) * 0.55) as unknown as Rgb;
     expect(shareOf(wall, mixed)).toBeCloseTo(0.88, 3);
   });
 });
@@ -341,7 +341,7 @@ describe("the light in a pixel of a wall", () => {
     // The accepted picture's: all of the way back would blaze, none of it leaves the front dead.
     const lamp = [0.2, 0.2, 0.2, 0.2];
     const v = pixel({ baseColor: [0.9, 0.88, 0.86] }, lamp).slice(0, 3);
-    expect(v).toEqual([0.2095, 0.2023, 0.305].map((c) => near(c)));
+    expect(v).toEqual([0.2112, 0.2026, 0.3032].map((c) => near(c)));
   });
 
   it("is under the panes: a window with a lamp on or off is as it is without the neons", () => {

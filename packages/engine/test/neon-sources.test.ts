@@ -151,7 +151,7 @@ describe("the light of the shop fronts", () => {
     expect(lit.length).toBeGreaterThan(0);
     expect(its.map((s) => s.color)).toEqual(lit.map((c) => c.map((v) => near(v ** 2.2))));
     const each = wide / Math.max(1, Math.round(wide / 3));
-    expect(its[0]).toEqual({ x: expect.any(Number) as number, y: near(2 + 1.3), z: near(wall.a.z - 1.3), color: expect.any(Array) as unknown, power: near((2.2 * each) / 3), reach: 8, n: [wall.nx, 0, wall.nz] });
+    expect(its[0]).toEqual({ x: expect.any(Number) as number, y: near(2 + 1.3), z: near(wall.a.z - 1.3), color: expect.any(Array) as unknown, power: near((2.2 * each) / 3), reach: 8, n: [wall.nx, 0, wall.nz], by: expect.stringMatching(/^(shop|venue)$/) as string });
   });
 
   it("is none of a house without them, one that is lifted, and a wall under three metres", () => {
@@ -175,14 +175,14 @@ describe("the light of the game's own signs and lamps", () => {
     const power = 5.4 * 0.42 * (0.5 + 0.35 * 1.7);
     expect(all).toHaveLength(4);
     expect(all.map((s) => s.x).sort((a, b) => a - b)).toEqual([9.15, 9.15, 10.85, 10.85].map((x) => near(x)));
-    expect(all[0]).toEqual({ x: expect.any(Number) as number, y: 4, z: near(-0.75), color: orange, power: near(power), reach: 11, n: [0, 0, -1] });
+    expect(all[0]).toEqual({ x: expect.any(Number) as number, y: 4, z: near(-0.75), color: orange, power: near(power), reach: 11, n: [0, 0, -1], by: "own" });
     expect(all[1]).toEqual({ ...all[0]!, power: near(1.8 * power), reach: 3.2 });
     expect(propSources({ kind: "neon", size: { x: 0.1, y: 3.4, z: 1 } }, light(1.2, 0), { x: 0, z: 0 }).map((s) => [s.x, s.y])).toEqual([3.15, 3.15, 4.85, 4.85].map((y) => [near(0.75), near(y)]));
     expect(propSources({ kind: "neon", size: { x: 2.5, y: 2.5, z: 0.1 } }, light(0, -1.2), { x: 0, z: 0 })[0]!.power).toBeCloseTo(5.4 * 0.42 * 1.5, 4);
   });
 
   it("is of a lamp a street lamp's: 0.9, for 14 m, all round", () => {
-    expect(propSources({ kind: "lamp" }, light(3, 5), { x: 3, z: 5 })).toEqual([{ x: 3, y: 4, z: 5, color: orange, power: 0.9, reach: 14 }]);
-    expect(lampSources([{ x: 1, y: 6, z: 2, color: [0.5, 1, 0] }])).toEqual([{ x: 1, y: 6, z: 2, color: [near(0.5 ** 2.2), 1, 0], power: 0.9, reach: 14 }]);
+    expect(propSources({ kind: "lamp" }, light(3, 5), { x: 3, z: 5 })).toEqual([{ x: 3, y: 4, z: 5, color: orange, power: 0.9, reach: 14, by: "lamp" }]);
+    expect(lampSources([{ x: 1, y: 6, z: 2, color: [0.5, 1, 0] }])).toEqual([{ x: 1, y: 6, z: 2, color: [near(0.5 ** 2.2), 1, 0], power: 0.9, reach: 14, by: "lamp" }]);
   });
 });

@@ -8,7 +8,7 @@ import { type CityLook, TODAY_LOOK } from "../src/npr/city-look";
 import { DISTRICT_PALETTES, districtAt } from "../src/npr/district-palette";
 import { NIGHT_RIG } from "../src/npr/lighting";
 import { NEON_FIELD, type NeonField, type NeonSource } from "../src/npr/neon-field";
-import { NEON_AIR, NEON_AIR_SAMPLER } from "../src/npr/neon-air";
+import { NEON_AIR, NEON_AIR_SAMPLER, NEON_STREET_SAMPLER } from "../src/npr/neon-air";
 import { NEON, NEON_SAMPLER } from "../src/npr/neon-look";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { ToonNeon } from "../src/npr/toon-neon";
@@ -63,17 +63,21 @@ describe("the light's texture and its uniform", () => {
     neon.update(0.1, { x: 60, z: -20 }, 0, 1, () => ms++);
     expect(now().w).toBeCloseTo(100 / 112, 6);
     neon.update(0.1, { x: 160, z: -20 }, 0, 1, () => ms++);
-    expect(now().w).toBeCloseTo(12 / 112, 6);
+    expect(now().w).toBeCloseTo(16 / 112, 6);
     // A game stepped by hand has all of it at once.
     neon.update(0.01, { x: 560, z: 0 }, 16, Infinity, () => ms++);
     expect(now()).toEqual({ x: 560, y: 28, z: 0, w: 1 });
   });
 
-  it("writes for so many milliseconds a frame", () => {
+  it("writes for so many milliseconds a frame, two and a half times as many till the light is up", () => {
     const { neon, field } = made();
     let ms = 0;
     neon.update(0.1, { x: 0, z: 0 }, 0, 5, () => ms++);
-    expect(field.pending).toBe(256 - 5);
+    expect(field.pending).toBe(256 - 13);
+    neon.update(9, { x: 0, z: 0 }, 0, 1e9, () => ms++);
+    field.give("a", [lamp(8, 8)]);
+    neon.update(0.1, { x: 0, z: 0 }, 0, 5, () => ms++);
+    expect(field.pending).toBe(9 - 2);
   });
 
   it("takes each block to its place on the graphics card, and leaves the card's settings as they were", () => {
@@ -115,7 +119,7 @@ describe("the neons in the city's programs", () => {
       expect(m.get("facade").options.uniforms).toContain("neonAt");
       for (const [preset, light, mist] of [["mapGround", true, true], ["mapTerrain", true, true], ["dressing", false, true], ["cyberDark", false, false], ["importedProp", false, false]] as const) {
         const { defines, samplers } = m.get(preset).options;
-        expect([defines.includes(NEON), samplers.includes(NEON_SAMPLER)], preset).toEqual([light, light]);
+        expect([defines.includes(NEON), samplers.includes(NEON_STREET_SAMPLER)], preset).toEqual([light, light]);
         expect([defines.includes(NEON_AIR), samplers.includes(NEON_AIR_SAMPLER)], preset).toEqual([mist, mist]);
       }
       expect(m.neon.field!.step).toBe(step);
@@ -221,12 +225,12 @@ describe("the city's lights in the air", () => {
     expect(beyond()).toBe(open);
   });
 
-  it("are written for 3 ms a frame, and the player waits for none of it", () => {
+  it("are written for 3 ms a frame, 7.5 till they are up, and the player waits for none of it", () => {
     let ms = 0;
     const { city, field } = cityOf(NEONS, () => ms++);
     city.update(0.016, EYE, false);
-    expect(field.pending).toBe(256 - 3);
-    expect(city.waiting).toBe(256 - 3);
+    expect(field.pending).toBe(256 - 8);
+    expect(city.waiting).toBe(256 - 8);
     expect(city.waitingInReach).toBe(0);
     city.stepped = true;
     city.update(0.016, EYE, false);
