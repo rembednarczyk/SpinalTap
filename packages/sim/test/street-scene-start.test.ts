@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EMPTY_INPUT, type EncounterDef, type InputFrame, type VehicleModel } from "@seki/core";
-import { type Entity, type SimContext, type Simulation, ground } from "../src";
+import { type Entity, type SimContext, Simulation, ground } from "../src";
 import { ENCOUNTERS } from "../src/content/encounters";
 import { threaten } from "../src/systems/combat-system";
 import { runEncounters } from "../src/world/street-scenes";
@@ -232,5 +232,61 @@ describe("the one who plays a street scene is there when she comes back (G-2144)
     const there = atPoint(sim, POET);
     expect(there).toHaveLength(1);
     expect(started).toMatchObject([{ encounterId: "s7_poet", npcId: there[0]!.id }]);
+  });
+});
+
+describe("one killed before the scene stays dead (G-2145)", () => {
+  const reload = (sim: Simulation): Simulation => {
+    sim.calmForSave();
+    return Simulation.fromSnapshot(JSON.parse(JSON.stringify(sim.snapshot(null, "t", ""))));
+  };
+
+  it.each([
+    ["gone 250 m off and back", 250, false],
+    ["saved and loaded on the spot", 0, true],
+    ["saved and loaded 250 m off", 250, true],
+  ] as const)("%s: nobody plays it, and it is not logged as played", (_, d, load) => {
+    const { sim: first, poet, started } = shotByPoet();
+    poet.health = { ...poet.health!, current: 0 };
+    run(first, 1);
+    expect(corpse(first, poet.id)?.downed.dead).toBe(true);
+    if (d > 0) teleportPlayer(first, by(d));
+    run(first, 3 * HZ + 5);
+    const sim = load ? reload(first) : first;
+    const again = collect<{ encounterId: string }>(sim, "EncounterStarted");
+    for (const dz of [14, 3]) {
+      teleportPlayer(sim, by(dz));
+      run(sim, 5);
+      expect(atPoint(sim, POET).filter((e) => !e.downed?.dead)).toEqual([]);
+    }
+    expect([started, again]).toEqual([[], []]);
+    expect(sim.domain.encounters.used).toEqual([]);
+    expect(sim.domain.flags.filter((f) => f.startsWith("paid:"))).toEqual([]);
+  });
+
+  it("one with no name in the story too, his body cleared away before her eyes", () => {
+    const def = ENCOUNTERS.find((e) => e.id === "s7_salaryman")!;
+    const sim = street(2);
+    for (const g of [...sim.world.with("ai")]) sim.world.remove(g);
+    const started = collect(sim, "EncounterStarted");
+    const near = (dz: number) => ground(def.at.x, def.at.z + dz);
+    teleportPlayer(sim, near(14));
+    run(sim, 1);
+    const [man] = atPoint(sim, def);
+    man!.health = { ...man!.health!, current: 0 };
+    run(sim, 1);
+    // As the corpses' pool does (`clearCorpses`): out of the world, its chunk still in.
+    sim.world.remove(corpse(sim, man!.id)!);
+    teleportPlayer(sim, near(2));
+    run(sim, 5);
+    expect(atPoint(sim, def)).toEqual([]);
+    expect(started).toEqual([]);
+  });
+
+  it("only that one's death is kept, under the key of its scene", () => {
+    const { sim, poet } = shotByPoet();
+    poet.health = { ...poet.health!, current: 0 };
+    run(sim, 1);
+    expect(sim.domain.flags.filter((f) => f.startsWith("dead:"))).toEqual(["dead:enc-shiro"]);
   });
 });

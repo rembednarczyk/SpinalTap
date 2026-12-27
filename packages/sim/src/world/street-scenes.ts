@@ -5,6 +5,7 @@ import { ENCOUNTERS } from "../content/encounters";
 import type { Entity } from "./components";
 import type { SimContext } from "./context";
 import { adjustReputation, grantItems, raiseFlag } from "./domain-ops";
+import { isDead } from "./factory";
 import { openTalk } from "./focus";
 import { freeHands } from "./on-foot";
 import { playerEngaged } from "./street";
@@ -59,9 +60,15 @@ const actorOf = (ctx: SimContext, def: EncounterDef): Entity | null => {
   return (def.npcKey && all.find((e) => e.key === def.npcKey)) || all.find((e) => e.id === put) || null;
 };
 
-/** Puts the scene's character at its point once the player is close enough to see it. */
+/** The key of the scene `e` was put in the street for (`EncounterDef.npcKey`): it is unkeyed itself, so its death is kept under this one (G-2145). */
+export const sceneKeyOf = (ctx: SimContext, e: Entity): string | undefined => {
+  const { npcs } = ctx.session.street2;
+  return ENCOUNTERS.find((def) => npcs[def.id] === e.id)?.npcKey;
+};
+
+/** Puts the scene's character at its point once the player is close enough to see it; one killed stays dead (`dead:<key>`), its scene unplayed. */
 const stage = (ctx: SimContext, def: EncounterDef, player: Entity): void => {
-  if (!def.npcKey || actorOf(ctx, def) !== null) return;
+  if (!def.npcKey || isDead(ctx.state.domain.flags, def.npcKey) || actorOf(ctx, def) !== null) return;
   if (flat(player.position, def.at) > def.radius + ENCOUNTER_SPAWN_MARGIN) return;
   const at = { x: def.at.x, y: ctx.streamer.ground.heightAt(def.at.x, def.at.z), z: def.at.z };
   const yaw = Math.atan2(player.position.x - at.x, player.position.z - at.z);
