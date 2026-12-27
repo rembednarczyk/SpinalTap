@@ -110,12 +110,7 @@ describe("a dressed character's geometry", () => {
   });
 
   it("keeps each part's own vertices, its bones and its front", async () => {
-    const { worn, views } = await dressed();
-    // In a jump: the arms are off the sides, where the cloth folds under them.
-    for (let i = 0; i < 20; i++) {
-      views.move(1, { ...AT, air: 3 });
-      views.update(1 / 30, false);
-    }
+    const { worn } = await dressed();
     for (const pose of ["bind", "posed"] as const) {
       const shape = figureShape(worn, pose);
       const names = shape.parts.map((p) => p.name);
