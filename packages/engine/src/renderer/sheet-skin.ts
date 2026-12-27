@@ -54,6 +54,8 @@ export class SheetSkin {
   readonly spots: readonly Spot[];
   /** How far each spot lies from the mean of its points, three numbers each. */
   readonly off: Float64Array;
+  /** Where the turn of a loose sheet's hips is among the numbers of the bones; -1 when it holds itself. */
+  hips = -1;
   private readonly parts: readonly Part[];
   /** The two ways of each joint's piece at rest, turned about: nine numbers for each point. */
   private readonly inverse: Float64Array;
@@ -156,11 +158,11 @@ export class SheetSkin {
   }
 
   /**
-   * The frame of joint `n` as the picture has it: turned back round its chain some of the way to where its cloth looked on the hips, whose turn is at `o` in `bones`. The chains share the cloth
+   * The frame of joint `n` as the picture has it: turned back round its chain some of the way to where its cloth looked on the hips, whose turn is at `hips` in `bones`. The chains share the cloth
    * between them evenly, so it stays where it lay and only its light turns: of a flap down the side of a seated man's thigh the light at the outline filled all one sees of it from the front.
    */
-  faced(n: number, bones: ArrayLike<number>, o: number): Float64Array {
-    const { axes, frames: f } = this;
+  faced(n: number, bones: ArrayLike<number>): Float64Array {
+    const { axes, frames: f, hips: o } = this;
     const i = n * FRAME;
     let sine = 0;
     for (let k = 0; k < 3; k++) sine += (bones[o + k]! * axes[n * 9 + 6]! + bones[o + 3 + k]! * axes[n * 9 + 7]! + bones[o + 6 + k]! * axes[n * 9 + 8]!) * f[i + k]!;
