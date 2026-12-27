@@ -7,6 +7,7 @@ import { inCreationOrder } from "../world/ordering";
 import { solidIndexOf } from "../world/solid-index";
 import { type Collider, circleTouches, colliderTop, overCollider } from "../world/solids";
 import { type Stowage, stowageNear } from "../world/stowage";
+import { offHerFeet } from "../world/on-foot";
 import { playerHeld } from "../world/takedown";
 import { STEP_HEIGHT } from "./movement-system";
 
@@ -26,7 +27,7 @@ export const carriedBody = (ctx: SimContext): Body | null => {
 
 /** The player is free to pick a body up: on her feet, not held, hands empty. */
 const freeHands = (ctx: SimContext, player: Entity): boolean =>
-  !playerHeld(ctx) && ctx.session.carrying === null && !player.climb && !player.mantle && player.fall === undefined;
+  !playerHeld(ctx) && !offHerFeet(ctx) && ctx.session.carrying === null && !player.climb && !player.mantle && player.fall === undefined;
 
 /** The nearest body lying in reach (knocked out or dead, not hidden); ties go to the older one. */
 export const bodyCandidate = (ctx: SimContext, player: Entity): { body: Body; distance: number } | null => {
