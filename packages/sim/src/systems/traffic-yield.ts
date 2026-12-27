@@ -315,7 +315,7 @@ export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<Enti
     // Behind it as far as it would take to stop should it brake (art. 19 ust. 2 pkt 3 PoRD, Gipps; ADR-0133 point 3).
     hold(out, safeSpeed(fwd - st.half.l - o.vehicle.half.l, Math.max(0, o.vehicle.v * along), FOLLOW_GAP, BRAKE, t));
   }
-  // The cars with physics, the player's left standing or driven and Tessen's on a call: as the vehicle ahead.
-  hold(out, roomBeforePlayerCars(ctx, self.position.y, pose, st.half, far, BRAKE, FOLLOW_GAP, SIDE_MARGIN, t, { points: mine, step: WAY_STEP }));
+  // The player's cars with physics, left standing or driven: as the vehicle ahead.
+  hold(out, roomBeforePlayerCars(ctx, self.position.y, pose, st.half, far, BRAKE, FOLLOW_GAP, SIDE_MARGIN, t));
   return out;
 };
