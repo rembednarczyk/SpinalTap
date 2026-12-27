@@ -20,7 +20,7 @@ export interface WetPane {
 }
 
 /** Panes a ground pixel mirrors at most. */
-export const MAX_WET_PANES = 20;
+export const MAX_WET_PANES = 16;
 export const WET_PANE_UNIFORMS = ["paneAt", "paneUp", "paneColor", "paneCount"];
 
 /** How soft a pane's edge is, across and up (m), and by how much more for a metre of the ray's way. */
@@ -44,6 +44,7 @@ vec3 wetPanes(vec3 p, vec3 r) {
     float off = dot(p.xz - at.xy, at.zw);
     if (to < 0.02 || off < 0.0) continue;
     float t = off / to;
+    if (p.y + r.y * t > paneUp[i].y + 3.0) continue;
     vec2 q = p.xz + r.xz * t - at.xy;
     float across = abs(q.y * at.z - q.x * at.w);
     float y = p.y + r.y * t;

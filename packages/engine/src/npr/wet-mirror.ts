@@ -206,8 +206,8 @@ export const WET_PROBE_GLSL = `    env *= step(0.25, standing);
     env = vec3(0.0);
 #endif`;
 
-/** The lamps' own streaks; the pass has the lamps themselves. */
-export const WET_STREAKS_GLSL = `#if defined(WATER_MASK) && (!defined(WET_MIRROR) || defined(WET_MIRROR_LITE))
+/** The lamps' own streaks; the pass has the lamps themselves, and a phone draws them with the other lights over the street (`wetGleams`). */
+export const WET_STREAKS_GLSL = `#if defined(WATER_MASK) && !defined(WET_MIRROR)
 #ifdef DUSK
   spec += lampStreaks(vWorldPos, standing, vWater.y) * wetness * duskStreaks();
 #else
@@ -218,23 +218,31 @@ export const WET_STREAKS_GLSL = `#if defined(WATER_MASK) && (!defined(WET_MIRROR
 /** For the ground without a pass: before \`main\`. */
 export const WET_LITE_GLSL = /* glsl */ `#if defined(WET_MIRROR_LITE) && defined(WATER_MASK)
 ${BANDS_GLSL}${FRESNEL_GLSL}${LIGHT_GLSL}${CIRCLE_GLSL}${WET_PANES_GLSL}
-/** The lights over the street, as thin streaks towards the eye: the lamps where they are, the rest in the colour of the air there. */
-vec3 wetGleams(vec3 p, vec3 r, float dist, float roll) {
-  vec2 to = p.xz - cameraPosition.xz;
-  float turn = atan(to.y, to.x) * ${f(L.lite.streaks.many)};
-  // Two sizes of them, in groups: one size alone stood on the street like a fence.
-  float thin = (0.6 * wetNoise(vec2(turn * 3.1, dist * 0.35)) + 0.55 * wetNoise(vec2(turn, dist * 0.16 + 7.0))) * (0.55 + 0.75 * wetNoise(p.xz / 5.0 + 3.0));
-  vec4 l = texture(${NEON_AIR_SAMPLER}, (p + r * ${f(L.lite.streaks.up)}) * vec3(${f(1 / F.size)}, ${f(1 / F.tall)}, ${f(1 / F.size)}));
-  l *= l * ${f(F.most)};
-  l.rgb = max(mix(vec3(dot(l.rgb, ${EYE})), l.rgb, ${f(L.lite.streaks.clear)}), 0.0);
-  vec3 sum = l.rgb / (0.6 + l.a) * smoothstep(${L.lite.streaks.from.map(f).join(", ")}, thin) * ${f(L.lite.streaks.strong)} * (1.0 - smoothstep(${L.lite.streaks.far.map(f).join(", ")}, dist));
+/** The lights over the street, as thin streaks towards the eye: the lamps where they are, the rest in the colour of the air there. Its alpha: how much of a lamp's hard circle the place has. */
+vec4 wetGleams(vec3 p, vec3 r, float dist, float roll) {
+  vec4 sum = vec4(0.0);
+  if (dist < ${f(L.lite.streaks.far[1])}) {
+    vec2 to = p.xz - cameraPosition.xz;
+    float turn = atan(to.y, to.x) * ${f(L.lite.streaks.many)};
+    // Two sizes of them, in groups: one size alone stood on the street like a fence.
+    float thin = (0.6 * wetNoise(vec2(turn * 3.1, dist * 0.35)) + 0.55 * wetNoise(vec2(turn, dist * 0.16 + 7.0))) * (0.7 + 0.45 * roll);
+    vec4 l = texture(${NEON_AIR_SAMPLER}, (p + r * ${f(L.lite.streaks.up)}) * vec3(${f(1 / F.size)}, ${f(1 / F.tall)}, ${f(1 / F.size)}));
+    l *= l * ${f(F.most)};
+    l.rgb = max(mix(vec3(dot(l.rgb, ${EYE})), l.rgb, ${f(L.lite.streaks.clear)}), 0.0);
+    sum.rgb = l.rgb / (0.6 + l.a) * smoothstep(${L.lite.streaks.from.map(f).join(", ")}, thin) * ${f(L.lite.streaks.strong)} * (1.0 - smoothstep(${L.lite.streaks.far.map(f).join(", ")}, dist));
+  }
+  float level = max(length(r.xz), 0.01);
+  float wide = 0.12 + 0.02 * dist + 0.1 * roll;
   for (int i = 0; i < ${MAX_LAMP_STREAKS}; i++) {
     if (float(i) >= streakCount) break;
     vec3 a = streakLamp[i].xyz - p;
     float far = max(length(a.xz), 0.1);
-    float across = (a.x * r.z - a.z * r.x) / max(length(r.xz), 0.01) / (0.12 + 0.02 * dist + 0.1 * roll);
-    float up = (r.y / max(length(r.xz), 0.01) - a.y / far) / 0.22;
-    sum += streakColor[i].rgb * exp(-across * across - up * up) * step(0.0, dot(a.xz, r.xz)) * ${f(L.lite.lamp)};
+    if (dot(a.xz, r.xz) > 0.0) {
+      float across = (a.x * r.z - a.z * r.x) / (level * wide);
+      float up = (r.y / level - a.y / far) / 0.22;
+      sum.rgb += streakColor[i].rgb * exp(-across * across - up * up) * ${f(L.lite.lamp)};
+    }
+    if (far < ${f(L.circle.radius + 0.4)}) sum.a = max(sum.a, wetCircle(far, a.y, dist * dist * 0.0006) * min(streakColor[i].r * 4.0, 1.0));
   }
   return sum;
 }
@@ -246,15 +254,10 @@ vec3 wetStreet(vec3 color, vec3 p, vec3 v, float dist, float standing, float kno
   r.y = max(r.y, 0.01);
   r = normalize(r);
   float share = wetShare(standing, v.y) * wetness * known;
-  vec3 mirrored = (wetPanes(p, r) * ${f(L.lite.pane)} + wetGleams(p, r, dist, roll)) * (${f(L.bands.dark)} + ${f(L.bands.more)} * smoothstep(${f(L.bands.from - 0.12)}, ${f(L.bands.from + 0.12)}, roll));
+  vec4 gleams = wetGleams(p, r, dist, roll);
+  vec3 mirrored = (wetPanes(p, r) * ${f(L.lite.pane)} + gleams.rgb) * (${f(L.bands.dark)} + ${f(L.bands.more)} * smoothstep(${f(L.bands.from - 0.12)}, ${f(L.bands.from + 0.12)}, roll));
   color = wetScreen(pow(max(color, 0.0), vec3(${G})) * (1.0 - ${f(L.under * 0.7)} * share) + mirrored * share * ${f(L.gain)});
-  float on = 0.0;
-  for (int i = 0; i < ${MAX_LAMP_STREAKS}; i++) {
-    if (float(i) >= streakCount) break;
-    float d = length(p.xz - streakLamp[i].xz);
-    on = max(on, wetCircle(d, streakLamp[i].y - p.y, dist * dist * 0.0006) * min(streakColor[i].r * 4.0, 1.0));
-  }
-  return wetLit(color, on * known * min(wetness * 1.5, 1.0));
+  return wetLit(color, gleams.a * known * min(wetness * 1.5, 1.0));
 }
 #endif
 `;
