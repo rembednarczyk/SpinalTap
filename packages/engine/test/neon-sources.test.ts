@@ -170,6 +170,7 @@ describe("the light of the shop fronts", () => {
         const v = Array.from({ length: sink.positions.length / 12 }, (_, q) => 4 * q).find((q) => Math.abs(sink.normals[3 * q]! - wall.nx) + Math.abs(sink.normals[3 * q + 2]! - wall.nz) < 1e-6)!;
         const [ax, az, bx, bz] = [0, 2, 3, 5].map((k) => sink.positions[3 * v + k]!) as [number, number, number, number];
         const t = ((s.x - ax) * (bx - ax) + (s.z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2);
+        expect((s.x - ax) * wall.nx + (s.z - az) * wall.nz, `${look} before its wall`).toBeCloseTo(1.3, 1);
         const u = sink.uvs[2 * v]! + (sink.uvs[2 * v + 2]! - sink.uvs[2 * v]!) * t;
         const drawn = shopLight(seed, Math.floor(u / (wall.bay * shopWide(seed))));
         expect(drawn && drawn.map((c) => near(c ** 2.2)), `${look} at ${s.x}, ${s.z}`).toEqual(s.color);

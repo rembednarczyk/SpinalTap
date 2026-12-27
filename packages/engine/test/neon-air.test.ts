@@ -91,6 +91,11 @@ describe("the street in a light", () => {
     for (const l of [0.04, 0.1, 0.18, 0.3, 0.46, 0.8, 1.18, 2, 3.4, 5.9, 9]) expect(added(l), String(l)).toBeCloseTo(0.055 * (0.45 * (l / (1 + 0.3 * l)) * 0.55 + 0.55 * steps(l)), 5);
   });
 
+  it("has as much of a coloured light in its strongest channel as of a white one: it is no brighter for its colour", () => {
+    const white = Math.max(...street({ light: 1 }));
+    for (const hue of [PINK, [1, 0, 0], [0.05, 0.2, 1], [0.1, 0.9, 1]] as Rgb[]) expect(Math.max(...street({ hue, light: 1 })), hue.join()).toBeCloseTo(white, 5);
+  });
+
   it("has that over its own brightness, in linear light", () => {
     const [own, light, both] = [street({ color: grey(0.1), light: 0 }), street({ light: 2 }), street({ color: grey(0.1), light: 2 })].map(seenOf) as [number, number, number];
     expect(both ** 2.2).toBeCloseTo(own ** 2.2 + light ** 2.2, 5);
@@ -320,6 +325,7 @@ describe("the mist before a pixel", () => {
     // A dark one has a twentieth of it, a lit one what lies before a wall.
     expect(Math.min(...panes.map(seenOf))).toBeLessThan(0.0017);
     expect(Math.min(...panes.map(seenOf))).toBeGreaterThan(0.0002);
+    expect(Math.max(...panes.map(seenOf))).toBeCloseTo(seenOf(haze), 3);
     // This house is a blue one: so is the mist on its panes, though its light is pink.
     const dark = panes.reduce((a, b) => (seenOf(a) < seenOf(b) ? a : b));
     expect(dark[2]! / dark[0]!).toBeGreaterThan(1.4);

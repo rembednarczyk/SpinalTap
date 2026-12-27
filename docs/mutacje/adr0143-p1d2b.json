@@ -3520,6 +3520,36 @@
    "testy": [
     "packages/engine/test/neon-sources.test.ts"
    ]
+  },
+  {
+   "nazwa": "mgła przed zapaloną szybą jak przed ciemną",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "glass.a * (1.0 - facadeGlow)",
+   "zamiana": "glass.a",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-air.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwne światło na bruku jaśniejsze od białego",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "more * pow(its, ${f(FILM.gamma)})",
+   "zamiana": "more",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-air.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światła witryn ścian bocznych w murze",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "(w.b.x - w.a.x) * t + w.nx * S.out, y: f.b.base + S.up",
+   "zamiana": "(w.b.x - w.a.x) * t, y: f.b.base + S.up",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sources.test.ts"
+   ]
   }
  ]
 }
