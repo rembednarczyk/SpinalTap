@@ -1,16 +1,23 @@
-diff --git a/packages/engine/src/renderer/babylon-renderer.ts b/packages/engine/src/renderer/babylon-renderer.ts
-index 1e86e606f..d12541580 100644
---- a/packages/engine/src/renderer/babylon-renderer.ts
-+++ b/packages/engine/src/renderer/babylon-renderer.ts
-@@ -493,7 +493,7 @@ export class BabylonRenderer implements RenderPort {
-     this.metro.update(dt);
-     this.characters.update(figures, this.stage.options.reference);
-     this.crowd.update(figures, this.stage.options.reference);
--    this.vehicles.update(figures, this.stage.options.reference, this.loading.stepped);
-+    if (this.loading.pace !== "hold") this.vehicles.update(figures, this.stage.options.reference, this.loading.stepped);
-     // The drones fly on the frames' clock; in a game stepped by hand (tests that `freeze` and `step`) they hold their time as
-     // in the reference still, so the steps decide what is in view, not the seconds a frame takes under SwiftShader (ADR-0046).
-     this.drones.update(dt, this.stage.options.reference || this.loading.stepped, build.slice);
+diff --git a/packages/engine/src/renderer/character-skin.ts b/packages/engine/src/renderer/character-skin.ts
+index 6a83b5a47..46ef0207b 100644
+--- a/packages/engine/src/renderer/character-skin.ts
++++ b/packages/engine/src/renderer/character-skin.ts
+@@ -2,6 +2,7 @@ import { Bone, Color3, Matrix, type Mesh, MeshClass, Quaternion, Skeleton, Trans
+ import { applyOutline } from "../npr/outline";
+ import { PRESETS, type PresetName } from "../npr/presets";
+ import { presetHasOutline } from "../npr/toon-material";
++import { roomToMove } from "./model-bounds";
+ import type { RigBuilder } from "./rig-builder";
+ 
+ const EMISSIVE: ReadonlySet<PresetName> = new Set<PresetName>(["heroineVisor", "gangerMask", "docGoggles", "corpoVisor"]);
+@@ -111,6 +112,7 @@ const mergeGroups = (b: RigBuilder, root: TransformNode, skeleton: Skeleton, gro
+     merged.isPickable = false;
+     merged.material = b.materials.get(g.preset ?? (g.outline ? "charVertexColor" : "charVertexColorFlat"));
+     if (g.outline) applyOutline(merged);
++    roomToMove(merged, "parts");
+     out.push(merged);
+   }
+   return out;
 diff --git a/packages/engine/src/renderer/garment-assets.ts b/packages/engine/src/renderer/garment-assets.ts
 index a1c6ccd3e..b5b60d0b3 100644
 --- a/packages/engine/src/renderer/garment-assets.ts
@@ -87,7 +94,7 @@ index 3b1ed2e94..2b59cf79b 100644
    return apron;
  };
 diff --git a/packages/engine/src/renderer/model-bounds.ts b/packages/engine/src/renderer/model-bounds.ts
-index bc1b8ad96..5cd9e6c60 100644
+index bc1b8ad96..4755561b0 100644
 --- a/packages/engine/src/renderer/model-bounds.ts
 +++ b/packages/engine/src/renderer/model-bounds.ts
 @@ -1,4 +1,5 @@
@@ -97,7 +104,7 @@ index bc1b8ad96..5cd9e6c60 100644
  
  /**
   * The boxes round the meshes of a skinned file (G-622). Babylon measures one by skinning every vertex on the processor,
-@@ -31,20 +32,45 @@ export const loadUnboxed = async (source: string | Uint8Array, scene: Scene, plu
+@@ -31,20 +32,46 @@ export const loadUnboxed = async (source: string | Uint8Array, scene: Scene, plu
    return container;
  };
  
@@ -111,9 +118,10 @@ index bc1b8ad96..5cd9e6c60 100644
 + * How far past its box at rest a mesh gets in anything a figure does, across, up and ahead or behind (m in the file's own
 + * size, G-2131): of the body, whose legs a sprint, a kick and the way out of a car swing 0.9 m off its trunk and whom a
 + * car throws about its hips (0.40, 0.32 and 1.04 m), and of what hangs on the head alone, the hair on its springs most of
-+ * all (0.21, 0.13 and 0.30 m). The same on either side, so the see-through ones are sorted as they were.
++ * all (0.21, 0.13 and 0.30 m). The figure built of parts, which stands in while its file is on the way, falls and flies
++ * within its box (1.58, 1.46 and 1.68 m). The same on either side, so the see-through ones are sorted as they were.
 + */
-+const ROOM = { body: new Vector3(0.45, 0.4, 1.15), head: new Vector3(0.25, 0.2, 0.35) } as const;
++const ROOM = { body: new Vector3(0.45, 0.4, 1.15), head: new Vector3(0.25, 0.2, 0.35), parts: new Vector3(1.75, 1.6, 1.85) } as const;
 +
 +/** Widens the box of a skinned mesh, as it is at rest, by what its figure's poses take. Once, as it is made: nothing measures it again. */
 +export const roomToMove = (mesh: AbstractMesh, of: keyof typeof ROOM = "body"): void => {
@@ -150,7 +158,7 @@ index bc1b8ad96..5cd9e6c60 100644
  export const boxSkinnedMeshes = (meshes: readonly AbstractMesh[]): void => {
    const ids = new Map<unknown, number>();
    const idOf = (of: unknown): number => ids.get(of) ?? (ids.set(of, ids.size), ids.size - 1);
-@@ -58,6 +84,7 @@ export const boxSkinnedMeshes = (meshes: readonly AbstractMesh[]): void => {
+@@ -58,6 +85,7 @@ export const boxSkinnedMeshes = (meshes: readonly AbstractMesh[]): void => {
      else {
        // Without the vertices kept as vectors, which only picking reads.
        mesh.refreshBoundingInfo({ applySkeleton: true, applyMorph: true, updatePositionsArray: false });
@@ -177,146 +185,19 @@ index 588c8e57a..af0ecdc4d 100644
      out.push(shorts);
    }
    return out;
-diff --git a/packages/engine/src/renderer/vehicle-fleet.ts b/packages/engine/src/renderer/vehicle-fleet.ts
-index 4f9b65bd9..42a33aa1d 100644
---- a/packages/engine/src/renderer/vehicle-fleet.ts
-+++ b/packages/engine/src/renderer/vehicle-fleet.ts
-@@ -1,9 +1,9 @@
--import { type EntityId, type Transform, VEHICLE_SIZE, type ViewDescriptor, vehicleSpec } from "@seki/core";
-+import { type EntityId, type Transform, VEHICLE_SIZE, vehicleSpec } from "@seki/core";
- import { type GlowLayer, type Mesh, MeshClass, type Plane, type Scene, type ShaderMaterial, Vector3, VertexBuffer } from "../babylon";
- import type { RenderQuality } from "../npr/quality";
- import type { CityKit } from "./city-kit";
--import { type VehicleTemplates, paintOf, vehicleTemplates } from "./vehicle-models";
--import { pickVariant } from "./vehicle-variants";
-+import type { VehicleTemplates } from "./vehicle-models";
-+import { FleetTemplates, type Pair, type VehicleDescriptor } from "./vehicle-fleet-templates";
- import { hoverFx } from "./vehicle-hover-fx";
- import type { CarAt } from "./alchemia/parking-traffic";
- import { keepHurt } from "./car-smoke";
-@@ -17,7 +17,7 @@ import { DRIVING_TINT } from "./vehicle-glass";
- import { VertexRanges } from "./vertex-ranges";
- import { ShownTriangles } from "./shown-triangles";
- 
--export type VehicleDescriptor = Extract<ViewDescriptor, { kind: "vehicle" }>;
-+export type { VehicleDescriptor };
- 
- /** Vehicles driving and parked, those drawn last frame near (close-ups among them) and far, and the meshes drawn (debug, tests). */
- export interface FleetStats {
-@@ -46,12 +46,6 @@ export const VEHICLE_LOD: Readonly<Record<RenderQuality, { readonly near: number
-   low: { near: 45, draw: 120, high: 0, driving: 0, highReach: 0 },
- };
- 
--/** A vehicle's geometry and its look: the variant's key (its close-up's pool) and its paint. */
--interface Pair extends VehicleTemplates {
--  readonly look: string;
--  readonly paint: number;
--}
--
- type Shown = "high" | "near" | "far" | "none";
- 
- interface Member extends LookMember {
-@@ -84,6 +78,8 @@ export interface FleetDeps {
-   readonly chase?: () => { readonly x: number; readonly z: number } | null;
-   /** The scene's glass of the close-ups' panes (`vehicle-glass.ts`, ADR-0131 stage 3b); without it they are the body's. */
-   readonly glass?: ShaderMaterial | null;
-+  /** The vehicles' geometry, one for the street's fleets; its own without. */
-+  readonly templates?: FleetTemplates;
- }
- 
- /** How near the chased point a car's centre must be to be the chased car (m): well under a car's width. */
-@@ -143,7 +139,7 @@ export class Fleet {
-   private readonly members = new Map<EntityId, Member>();
-   /** The damaged ones' transforms (their smoke, ADR-0130 stage 7), kept as they come, move and go. */
-   private readonly hurt = new Map<EntityId, Transform>();
--  private readonly templates = new Map<string, Pair | null>();
-+  private readonly templates: FleetTemplates;
-   /** The looks' close-ups out of their own files, and those files (4.12). */
-   private readonly looks: FleetLooks;
-   private mesh: Mesh | null = null;
-@@ -180,6 +176,7 @@ export class Fleet {
-     this.closeUps.places = VEHICLE_LOD[deps.quality][pool];
-     this.moving = pool === "driving";
-     this.looks = new FleetLooks(deps.closeUps, this);
-+    this.templates = deps.templates ?? new FleetTemplates(deps.quality === "low");
-   }
- 
-   has(id: EntityId): boolean {
-@@ -269,12 +266,14 @@ export class Fleet {
-     this.rear = rear;
-     // The vehicles' looks come with the props files (ADR-0058 stage 4), after the kit.
-     if (kit !== this.kitSeen || kit.loadedProps !== this.propsSeen) {
-+      const same = kit === this.kitSeen && this.looksSame(kit);
-       this.kitSeen = kit;
-       this.propsSeen = kit.loadedProps;
--      this.templates.clear();
--      this.closeUps.clear();
--      this.looks.clear();
--      this.dirty = true;
-+      if (!same) {
-+        this.closeUps.clear();
-+        this.looks.clear();
-+        this.dirty = true;
-+      }
-     }
-     if (this.dirty) this.rebuild(kit);
-     this.clock += dt;
-@@ -283,17 +282,10 @@ export class Fleet {
-     this.looks.tick(dt, this.closeUps.looks);
-   }
- 
--  private pairOf(kit: CityKit, view: VehicleDescriptor): Pair | null {
--    const props = kit.loadedProps;
--    const variant = pickVariant(view.model, view.tint, (k) => kit.data.models.has(k) || (props?.data.models.has(k) ?? false));
--    const paint = variant?.paint ?? paintOf(view.model, view.tint);
--    const look = variant?.key ?? "";
--    const key = `${view.model}:${look}:${paint}`;
--    if (!this.templates.has(key)) {
--      const t = vehicleTemplates(kit.data, view.model, paint, { props, variant, lite: this.deps.quality === "low" });
--      this.templates.set(key, t ? { ...t, look, paint } : null);
--    }
--    return this.templates.get(key) ?? null;
-+  /** Whether every vehicle laid out is what it was before the props came: a file of other props (G-2139) leaves the buffers be. */
-+  private looksSame(kit: CityKit): boolean {
-+    for (const m of this.members.values()) if (this.templates.of(kit, m.view) !== m.pair) return false;
-+    return true;
-   }
- 
-   private draw(kit: CityKit, eye: { x: number; z: number }): void {
-@@ -444,7 +436,7 @@ export class Fleet {
-     this.closeUps.releaseAll();
-     let total = 0;
-     for (const m of this.members.values()) {
--      m.pair = this.pairOf(kit, m.view);
-+      m.pair = this.templates.of(kit, m.view);
-       m.offset = total;
-       m.shown = "none";
-       m.tail = 1;
-diff --git a/packages/engine/src/renderer/vehicle-views.ts b/packages/engine/src/renderer/vehicle-views.ts
-index 9be2582b8..20d686261 100644
---- a/packages/engine/src/renderer/vehicle-views.ts
-+++ b/packages/engine/src/renderer/vehicle-views.ts
-@@ -5,6 +5,7 @@ import { CarSmoke, SmokingCars } from "./car-smoke";
- import { VehicleIndicators } from "./vehicle-indicators";
- import { CloseUpFiles, type FetchBytes } from "./vehicle-closeup-files";
- import { Fleet, type FleetDeps, type FleetStats, VEHICLE_LOD, type VehicleDescriptor } from "./vehicle-fleet";
-+import { FleetTemplates } from "./vehicle-fleet-templates";
- import { type LightingRig, NIGHT_RIG, type PointLightDef } from "../npr/lighting";
- import { VehicleGlass } from "./vehicle-glass";
- import { HEADLIGHT_CARS } from "./vehicle-headlight-plan";
-@@ -71,7 +72,7 @@ export class VehicleViews {
-     const lod = VEHICLE_LOD[deps.quality];
-     this.glass = lod.high + lod.driving > 0 ? new VehicleGlass(deps.scene, lod.highReach) : null;
-     this.glass?.setRig(deps.rig?.() ?? NIGHT_RIG);
--    const fleet: FleetDeps = { ...deps, closeUps: this.closeUpFiles, glass: this.glass?.material ?? null };
-+    const fleet: FleetDeps = { ...deps, closeUps: this.closeUpFiles, glass: this.glass?.material ?? null, templates: new FleetTemplates(deps.quality === "low") };
-     this.driving = new Fleet(fleet, "vehicles", "driving");
-     this.parked = new Fleet(fleet, "parked", "high");
-     this.smoke = new CarSmoke(deps.scene);
 diff --git a/packages/engine/test/model-bounds-parts.test.ts b/packages/engine/test/model-bounds-parts.test.ts
-index 02f6dbb86..55437e5f5 100644
+index 02f6dbb86..21d8c506b 100644
 --- a/packages/engine/test/model-bounds-parts.test.ts
 +++ b/packages/engine/test/model-bounds-parts.test.ts
+@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+ import { type AssetContainer, Bone, LoadAssetContainerAsync, Matrix, type Mesh, MeshClass, type Scene, Skeleton, VertexBuffer, VertexData, loadGltfPlugin } from "../src/babylon";
+ import { MorphTarget } from "@babylonjs/core/Morph/morphTarget";
+ import { MorphTargetManager } from "@babylonjs/core/Morph/morphTargetManager";
+-import { boxSkinnedMeshes, cloneBoxed, loadUnboxed } from "../src/renderer/model-bounds";
++import { boxSkinnedMeshes, cloneBoxed, loadUnboxed, roomToMove } from "../src/renderer/model-bounds";
+ import { disposeModelScenes, modelScene, readModelFile } from "./game-models";
+ 
+ /** The measuring of a file's boxes by itself (G-622): which meshes share one, and what is left to Babylon. */
 @@ -43,7 +43,12 @@ const over = (m: Mesh, kinds: readonly string[]): Mesh => {
    return other;
  };
@@ -331,7 +212,7 @@ index 02f6dbb86..55437e5f5 100644
  const ALL = [VertexBuffer.PositionKind, VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind];
  
  describe("boxSkinnedMeshes", () => {
-@@ -114,6 +119,23 @@ describe("boxSkinnedMeshes", () => {
+@@ -114,6 +119,28 @@ describe("boxSkinnedMeshes", () => {
      expect(heights(smile)[1]).toBeCloseTo(3 + 4 * on, 5);
    });
  
@@ -350,21 +231,27 @@ index 02f6dbb86..55437e5f5 100644
 +    expect(box(body)).toEqual([[-0.45, -0.4, -1.15], [1.45, 1.4, 1.15]]);
 +    expect(box(collar)).toEqual(box(body));
 +    expect(box(lock)).toEqual([[-0.25, -0.2, -0.35], [1.25, 1.2, 0.35]]);
++    // The figure built of parts flies about within its box.
++    const parts = triangle(scene, skeleton, 0);
++    parts.refreshBoundingInfo();
++    roomToMove(parts, "parts");
++    expect(box(parts)).toEqual([[-1.75, -1.6, -1.85], [2.75, 2.6, 1.85]]);
 +  });
 +
    it("leaves a mesh without bones as Babylon measured it", () => {
      const scene = modelScene();
      const plain = triangle(scene, null, 1);
 diff --git a/packages/engine/test/model-bounds-poses.test.ts b/packages/engine/test/model-bounds-poses.test.ts
-index eb8ad15d1..f564c1a65 100644
+index eb8ad15d1..3261e1fca 100644
 --- a/packages/engine/test/model-bounds-poses.test.ts
 +++ b/packages/engine/test/model-bounds-poses.test.ts
-@@ -2,28 +2,45 @@ import type { ActivityId } from "@seki/core";
+@@ -2,28 +2,46 @@ import type { ActivityId } from "@seki/core";
  import { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";
  import { Frustum } from "@babylonjs/core/Maths/math.frustum";
  import { afterAll, beforeAll, expect, it, vi } from "vitest";
 -import { type AbstractMesh, BoundingInfo, LoadAssetContainerAsync, Vector3, loadGltfPlugin } from "../src/babylon";
 +import { type AbstractMesh, BoundingInfo, LoadAssetContainerAsync, type Mesh, Vector3, VertexBuffer, loadGltfPlugin } from "../src/babylon";
++import { skinParts } from "../src/renderer/character-skin";
  import { startStagger, startSwing } from "../src/renderer/characters";
  import { type Doing, armScene } from "./arm-scene";
  import { GAME_MODEL_FILES, disposeModelScenes, modelScene, readModelFile } from "./game-models";
@@ -417,7 +304,7 @@ index eb8ad15d1..f564c1a65 100644
  };
  
  let scene: ReturnType<typeof armScene>;
-@@ -34,56 +51,135 @@ beforeAll(async () => {
+@@ -34,56 +52,171 @@ beforeAll(async () => {
    scene = armScene();
    await scene.warm();
    camera = new FreeCamera("edge", Vector3.Zero(), scene.stage.scene);
@@ -431,15 +318,30 @@ index eb8ad15d1..f564c1a65 100644
  
 +/** Every so many of the vertices a mesh draws. */
 +const STEP = 12;
-+const drawnOf = new WeakMap<AbstractMesh, number[]>();
++interface Skin {
++  readonly own: readonly number[];
++  readonly at: ArrayLike<number>;
++  readonly joints: ArrayLike<number>;
++  readonly weights: ArrayLike<number>;
++}
++const skins = new WeakMap<AbstractMesh, Skin>();
++/** Read once a mesh: a file's buffers are unpacked at every asking. */
++const skinOf = (m: AbstractMesh): Skin => {
++  const data = (kind: string) => m.getVerticesData(kind) ?? [];
++  const skin = skins.get(m) ?? {
++    own: [...new Set(m.getIndices()!)].filter((_, i) => i % STEP === 0),
++    at: data(VertexBuffer.PositionKind),
++    joints: data(VertexBuffer.MatricesIndicesKind),
++    weights: data(VertexBuffer.MatricesWeightsKind),
++  };
++  skins.set(m, skin);
++  return skin;
++};
 +
 +/** The vertices of a mesh as its bones carry them, in its box's own frame: skinned here, as the card does it. */
 +const posed = (m: AbstractMesh): Vector3[] => {
-+  let own = drawnOf.get(m);
-+  if (!own) drawnOf.set(m, (own = [...new Set(m.getIndices()!)].filter((_, i) => i % STEP === 0)));
-+  const at = m.getVerticesData(VertexBuffer.PositionKind)!;
-+  if (!m.skeleton) return own.map((v) => Vector3.FromArray(at, v * 3));
-+  const [joints, weights] = [m.getVerticesData(VertexBuffer.MatricesIndicesKind)!, m.getVerticesData(VertexBuffer.MatricesWeightsKind)!];
++  const { own, at, joints, weights } = skinOf(m);
++  if (!m.skeleton) return own.map((v) => new Vector3(at[v * 3], at[v * 3 + 1], at[v * 3 + 2]));
 +  const bones = m.skeleton.getTransformMatrices(m as Mesh);
 +  return own.map((v) => {
 +    const out = [0, 0, 0, 0];
@@ -453,9 +355,8 @@ index eb8ad15d1..f564c1a65 100644
 +  });
 +};
 +
-+/** The figure's meshes as they stand now, all it hangs on worked out. */
-+const drawnNow = (d: Dressed): AbstractMesh[] => {
-+  const meshes = scene.look(d).meshes.filter((m) => m.getTotalVertices() > 0);
++/** The meshes as they stand now, all they hang on worked out. */
++const asTheyStand = (meshes: AbstractMesh[]): AbstractMesh[] => {
 +  for (const skeleton of new Set(meshes.flatMap((m) => m.skeleton ?? []))) {
 +    for (const b of skeleton.bones) b.getTransformNode()?.computeWorldMatrix(true);
 +    skeleton.prepare(true);
@@ -463,6 +364,10 @@ index eb8ad15d1..f564c1a65 100644
 +  for (const m of meshes) m.computeWorldMatrix(true);
 +  return meshes;
 +};
++const drawnNow = (d: Dressed): AbstractMesh[] => asTheyStand(scene.look(d).meshes.filter((m) => m.getTotalVertices() > 0));
++
++/** The figure built of parts, which the model stands for once it is there: it moves on underneath. */
++const partsNow = (d: Dressed): AbstractMesh[] => asTheyStand(d.rig.root.getChildMeshes(false).filter((m) => skinParts(m as Mesh).length > 0));
 +
 +/** How far (m, in the file's size) a mesh's vertices are past its box, by the mesh; nothing within a millimetre. */
 +const past = (m: AbstractMesh, points: readonly Vector3[]): string[] => {
@@ -490,25 +395,43 @@ index eb8ad15d1..f564c1a65 100644
  });
  
 -it.each(Object.entries(WEARERS))("%s: %s is drawn at the edges of the screen as with Babylon's own boxes, whatever it does", async (url, cast) => {
-+it.each(Object.values(WEARERS))("%s keeps within its meshes' boxes whatever it does (G-2131)", async (cast) => {
++/** In two halves: a figure's whole round of them takes some 4 s. */
++const FALLS = ["struck", "knocked down", "lying", "hit by a car"];
++const ROUNDS = Object.values(WEARERS).flatMap((cast) => [
++  { cast, round: "struck, thrown and lying", names: FALLS },
++  { cast, round: "on its feet, sitting and climbing", names: Object.keys(PLAYS).filter((name) => !FALLS.includes(name)) },
++]);
++
++it.each(ROUNDS)("$cast keeps within its meshes' boxes $round (G-2131)", async ({ cast, names }) => {
 +  const d = await scene.dressed(cast);
-+  for (const [name, of] of Object.entries(PLAYS)) {
-+    play(d, of, () => {
++  for (const name of names) {
++    play(d, PLAYS[name]!, () => {
 +      const meshes = drawnNow(d);
 +      expect(meshes.length).toBeGreaterThan(8);
-+      expect([name, meshes.flatMap((m) => past(m, posed(m)))]).toEqual([name, []]);
++      const parts = partsNow(d);
++      expect(parts.length).toBeGreaterThan(0);
++      expect([name, [...meshes, ...parts].flatMap((m) => past(m, posed(m)))]).toEqual([name, []]);
 +    });
 +  }
 +  scene.leave(d);
 +});
 +
-+it("Seki in the techwear jacket and a helmet, both from their own files or cut to them, keeps within the boxes too (G-2131)", async () => {
-+  const d = await scene.dressed("seki");
-+  const piece = (id: string, point: string, mesh: string) => ({ id, tint: "jacket-hebi", attachments: [{ point, mesh }] });
-+  scene.stage.views.setAppearance(d.id, { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: { torso: piece("hebi_jacket", "chest", "jacket-techwear"), head: piece("helmet", "head", "helmet") }, implants: [] } as never);
-+  await vi.waitFor(() => expect(scene.look(d).meshes.map((m) => m.name).join()).toMatch(/jacket-techwear-rest/), { interval: 5 });
-+  const names = scene.look(d).meshes.map((m) => m.name).join();
-+  for (const made of ["-helmet", "-under", "-shorts", "jacket-techwear,"]) expect(`${names},`).toContain(made);
++const piece = (id: string, point: string, mesh: string) => ({ id, tint: "jacket-hebi", attachments: [{ point, mesh }] });
++const HELMET = piece("helmet", "head", "helmet");
++
++/** Who wears what is made for the figure as it is dressed, and the ends of those meshes' names. */
++const CLOTHES = [
++  { cast: "seki", worn: "a techwear jacket and a helmet", torso: piece("hebi_jacket", "chest", "jacket-techwear"), made: ["jacket-techwear", "jacket-techwear-rest", "helmet", "under", "shorts"] },
++  { cast: "seki", worn: "a ballistic vest and a helmet", torso: piece("ballistic_vest", "chest", "vest-plate"), made: ["vest-plate", "helmet", "under"] },
++  { cast: "fumiko", worn: "an apron", torso: null, made: ["apron"] },
++  { cast: "tomo", worn: "a vest", torso: null, made: ["vest"] },
++];
++
++it.each(CLOTHES)("$cast in $worn, from other files or cut to the figure, keeps within the boxes (G-2131)", async ({ cast, torso, made }) => {
++  const d = await scene.dressed(cast);
++  if (torso) scene.stage.views.setAppearance(d.id, { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: { torso, head: HELMET }, implants: [] } as never);
++  const missing = () => made.filter((end) => !scene.look(d).meshes.some((m) => m.name.endsWith(`-${end}`)));
++  await vi.waitFor(() => expect(missing()).toEqual([]), { interval: 5 });
 +  for (const name of ["sprinting", "kicking", "knocked down", "lying", "on a ladder", "out of a car"]) {
 +    play(d, PLAYS[name]!, () => expect([name, drawnNow(d).flatMap((m) => past(m, posed(m)))]).toEqual([name, []]));
 +  }
@@ -618,55 +541,3 @@ index a74681a3b..0b6fac75e 100644
      }
      // Each figure's are its own: they follow it, not the other.
      const [a, b] = figures.map((f) => f.meshes.find(isSkinned)!);
-diff --git a/packages/engine/test/start-pace-wiring.test.ts b/packages/engine/test/start-pace-wiring.test.ts
-index 798655075..648cb9ef3 100644
---- a/packages/engine/test/start-pace-wiring.test.ts
-+++ b/packages/engine/test/start-pace-wiring.test.ts
-@@ -6,9 +6,11 @@ import type { CityKitLoader } from "../src/renderer/city-kit-loader";
- import type { Cell } from "../src/renderer/mapcity/map-cells";
- import type { MapCity } from "../src/renderer/mapcity/map-city";
- import type { RendererLoading } from "../src/renderer/renderer-loading";
-+import type { VehicleViews } from "../src/renderer/vehicle-views";
- import { nullRenderer } from "./fixtures/null-renderer";
- 
--const kitBytes = (): Uint8Array<ArrayBuffer> => (readFileSync as (url: URL) => Uint8Array<ArrayBuffer>)(new URL("../../app/public/city/city-kit.glb", import.meta.url));
-+const cityBytes = (name: string): Uint8Array<ArrayBuffer> => (readFileSync as (url: URL) => Uint8Array<ArrayBuffer>)(new URL(`../../app/public/city/${name}`, import.meta.url));
-+const kitBytes = (): Uint8Array<ArrayBuffer> => cityBytes("city-kit.glb");
- 
- /** The player's place; the test's city is one building by it. */
- const START = { x: 20, z: 20 };
-@@ -105,4 +107,34 @@ describe("the renderer's pace of the city's detail at a start (G-2132)", () => {
-     expect(near()).toBeGreaterThan(0);
-     scene.dispose();
-   });
-+
-+  it("lays the cars out once, with their looks: not for the kit alone while its props files are on their way (G-2139)", async () => {
-+    let answer = () => {};
-+    const props = new Promise<Response>((r) => (answer = () => r(new Response(cityBytes("vehicle-props.glb")))));
-+    vi.stubGlobal("fetch", (url: string) => (url.includes("props") ? props : Promise.resolve(new Response(kitBytes()))));
-+    const renderer = nullRenderer({ cityKit: "city-kit.glb", cityProps: ["vehicle-props.glb"] }, { quality: "low" });
-+    const { stage, loading, cityKit, vehicles } = renderer as unknown as { stage: { scene: { whenReadyAsync: () => Promise<void>; isReady: () => boolean; dispose: () => void } }; loading: RendererLoading; cityKit: CityKitLoader; vehicles: VehicleViews };
-+    stage.scene.whenReadyAsync = async () => {};
-+    stage.scene.isReady = () => true;
-+    const looks: boolean[] = [];
-+    const update = vehicles.update.bind(vehicles);
-+    vi.spyOn(vehicles, "update").mockImplementation((...of) => (looks.push(cityKit.kit?.loadedProps != null), update(...of)));
-+    renderer.spawn(900002 as EntityId, { kind: "vehicle", model: "taxi", tint: 1, parked: true }, { position: { x: START.x + 5, y: 0, z: START.z }, yaw: 0, pitch: 0, speed: 0 });
-+    let over = false;
-+    void renderer.prepare({ x: START.x, y: 0, z: START.z }, () => {}).then(() => (over = true));
-+    const frames = async (n: number, done = () => false) => {
-+      for (let f = 0; f < n && !done(); f++) {
-+        await new Promise((r) => setTimeout(r, 0));
-+        renderer.frame(1 / 60);
-+      }
-+    };
-+    await frames(50, () => cityKit.kit !== null);
-+    await frames(3);
-+    expect([cityKit.kit !== null, loading.pace, looks]).toEqual([true, "hold", []]);
-+    answer();
-+    await frames(200, () => over);
-+    expect([over, looks.includes(false), vehicles.stats.parked]).toEqual([true, false, 1]);
-+    expect(looks.length).toBeGreaterThan(0);
-+    stage.scene.dispose();
-+  });
- });

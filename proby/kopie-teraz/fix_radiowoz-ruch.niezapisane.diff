@@ -1,0 +1,79 @@
+diff --git a/packages/sim/src/systems/police-stages.ts b/packages/sim/src/systems/police-stages.ts
+index 5d0e889f6..2b69b6bda 100644
+--- a/packages/sim/src/systems/police-stages.ts
++++ b/packages/sim/src/systems/police-stages.ts
+@@ -1,7 +1,7 @@
+ import { type EntityId, PATROL_SIGHT, bodySpec } from "@seki/core";
+ import type { Entity } from "../world/components";
+ import type { SimContext } from "../world/context";
+-import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
++import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PASS_SPEED, PLACE_SHORT, STOP_GAP, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
+ import { besideSpeed } from "../world/police-beside";
+ import { gapRound, goRound, mayRound } from "../world/police-round";
+ import { oneCall, rowPlace } from "../world/police-row";
+@@ -138,9 +138,12 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
+   // steers to close in on her car (G-1588); within it, and on a call, it keeps to them (the column of stage 6c; a call's
+   // junctions it takes on the carriageway).
+   const far = player !== null && flat(car.pos, player.position) > PATROL_SIGHT;
+-  const chord = far && ctx.session.driving !== null && tessenHunts(ctx.state.domain.heat) ? CHASE_CHORD : undefined;
+-  const beside = chord === undefined ? besideSpeed(car, u.path, u.along, u.aside, near) : Infinity;
+-  u.input = pursue(car, u.path, u.along, Math.min(most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, u.aside, chord);
++  const hunt = tessenHunts(ctx.state.domain.heat);
++  const chord = far && ctx.session.driving !== null && hunt ? CHASE_CHORD : undefined;
++  // On a call and in its lane, not on its way round something, it keeps to its line (G-1803).
++  const call = !hunt && u.aside === 0 && most > PASS_SPEED;
++  const beside = call ? besideSpeed(car, u.path, u.along, u.aside, near) : Infinity;
++  u.input = pursue(car, u.path, u.along, Math.min(most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, u.aside, chord, call);
+   if (place < u.path.length && place - u.along <= ARRIVED.gap && Math.abs(forwardSpeed(car)) < ARRIVED.speed) return true;
+   const v = forwardSpeed(car);
+   // Stuck: standing short of the end of its way (a thing on it it does not get by or round: a car across it, a body where there is no room).
+diff --git a/packages/sim/src/world/police-driver.ts b/packages/sim/src/world/police-driver.ts
+index 36af3f528..2b51ff8c0 100644
+--- a/packages/sim/src/world/police-driver.ts
++++ b/packages/sim/src/world/police-driver.ts
+@@ -327,16 +327,18 @@ export const speedTo = (v: number, goal: number, steer: number): DriveInput => {
+  * The driver's controls this step: the wheel by pure pursuit of the point `LOOK` ahead on the way, as
+  * the turn rate the steering assist holds (`hover.ts`: the stick asks for `rate·authority` at most); the
+  * speed by the least of `cruise`, the bends ahead (read over `chord`), the way's end and the gap ahead (Gipps: it stops
+- * `STOP_GAP` short), by throttle and brake; the air brake on once it should stand.
++ * `STOP_GAP` short), by throttle and brake; the air brake on once it should stand. On a `call`, in its lane, it keeps to its
++ * line and takes a sharp corner as slowly as it turns (G-1803, G-2137); on the hunt and going round something it drives as ever.
+  */
+-export const pursue = (car: CarState, path: LanePath, along: number, cruise: number, gap: number, aside = 0, chord = BEND_STEP): DriveInput => {
++export const pursue = (car: CarState, path: LanePath, along: number, cruise: number, gap: number, aside = 0, chord = BEND_STEP, call = false): DriveInput => {
+   const v = forwardSpeed(car);
+   const speed = Math.abs(v);
+-  // On a call, not going round anything: on Tessen's hunt after her car it cuts the corners (`CHASE_CHORD`).
+-  const call = chord === BEND_STEP && cruise > PASS_SPEED;
+   // Going round a body it looks nearer, to be off its way within the room it stopped short of it.
+   const look = cruise <= PASS_SPEED ? PASS_LOOK : call ? lookOn(car, path, along) : lookAhead(speed);
+-  const to = offWay(path, along + look, aside);
++  const end = offWay(path, along + look, aside);
++  // On a call it aims on past its way's end the way it runs there, to come to rest straight in its lane, not turned at that point.
++  const past = call ? Math.max(0, along + look - path.length) : 0;
++  const to = { ...end, x: end.x + end.tx * past, z: end.z + end.tz * past };
+   const { steer, alpha } = steerAt(car, to);
+   let goal = Math.min(cruise, bendSpeed(path, along, speed, chord, call), Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
+   // Facing away from its way (a sharp turn from a standstill): round slowly.
+diff --git a/packages/sim/test/police-corner.test.ts b/packages/sim/test/police-corner.test.ts
+index 0a2f417d5..01a6bbec2 100644
+--- a/packages/sim/test/police-corner.test.ts
++++ b/packages/sim/test/police-corner.test.ts
+@@ -11,7 +11,7 @@ import { driveWay, onStreet } from "./police-way-scene";
+ 
+ const PATH = corner(4);
+ /** The speed `pursue` aims at, read off its throttle (0.5 per m/s) of a car at `v` just under it. */
+-const goalAt = (s: number, v: number, yaw = 0, path = PATH): number => v + 2 * pursue(carOn(path, s, v, 0, yaw), path, s, 14, Infinity).throttle;
++const goalAt = (s: number, v: number, yaw = 0, path = PATH): number => v + 2 * pursue(carOn(path, s, v, 0, yaw), path, s, 14, Infinity, 0, undefined, true).throttle;
+ 
+ describe("a unit on a call in a sharp corner (G-2137)", () => {
+   it("turns into it at the speed its car turns at with 0.7 of its stick, there already as it comes to it", () => {
+@@ -21,7 +21,7 @@ describe("a unit on a call in a sharp corner (G-2137)", () => {
+   });
+ 
+   it("brakes for it sooner by the way its brakes come on late: 0.4 s of its drive", () => {
+-    const brakes = (s: number): boolean => pursue(carOn(PATH, s, 9), PATH, s, 9, Infinity).brake > 0;
++    const brakes = (s: number): boolean => pursue(carOn(PATH, s, 9), PATH, s, 9, Infinity, 0, undefined, true).brake > 0;
+     const from = Array.from({ length: 80 }, (_, k) => 20 + k / 4).find(brakes)!;
+     expect(from).toBeGreaterThan(26);
+     expect(from).toBeLessThan(29.5);
