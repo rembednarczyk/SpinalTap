@@ -1,5 +1,6 @@
 import type { BlockSkin, EntityId, Vec3 } from "@seki/core";
 import { Color3, Constants, type GlowLayer, type Mesh, MeshClass, RawTexture, type Scene, type ShaderMaterial, Texture, VertexData } from "../babylon";
+import { fetchFile, readable } from "../file-retry";
 import { KIT_GRID, kitDetailCodes } from "../npr/detail-kit";
 import { theMaterial, type ToonMaterials } from "../npr/toon-material";
 import {
@@ -171,9 +172,12 @@ export class CityKit {
 
   /** Fetches and parses the kit. */
   static async load(url: string): Promise<CityKitData> {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`city kit ${url}: ${res.status}`);
-    const data = parseCityKit(await res.arrayBuffer());
+    return CityKit.read(await fetchFile(url));
+  }
+
+  /** The kit out of its file's bytes; throws `FileGone` when they are no kit. */
+  static async read(bytes: ArrayBuffer): Promise<CityKitData> {
+    const data = readable(() => parseCityKit(bytes));
     // The sign labels are drawn with the UI font.
     if (typeof document !== "undefined") await document.fonts.ready;
     return data;
