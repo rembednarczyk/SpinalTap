@@ -184,7 +184,7 @@ describe("the city's lights in the air", () => {
 
   it("come from the shop fronts of its houses, and go with them", () => {
     const { city, field } = cityOf();
-    city.stepped = true;
+    city.pace = "whole";
     city.spawn(1, house(20, 40, { shopfront: true }), { x: 0, y: 0, z: 0 });
     city.flush();
     city.update(0.016, EYE, false);
@@ -199,7 +199,7 @@ describe("the city's lights in the air", () => {
 
   it("stop at a house that comes in between and go through where it stood", () => {
     const { city, field } = cityOf();
-    city.stepped = true;
+    city.pace = "whole";
     city.update(0.016, EYE, false);
     field.give("sign", [{ ...lamp(10.5, 6.5), power: 4 }]);
     const beyond = () => (city.flush(), city.update(0.016, EYE, false), at(field, 16, 4, 6));
@@ -213,7 +213,7 @@ describe("the city's lights in the air", () => {
 
   it.each([["along x", box(-60, 8, 30, 11), [10, 4, 13]], ["along z", box(12, -60, 15, 12), [16, 4, 6]]] as const)("stop at a house over many blocks, %s, wherever its corner is", (_, outline, [x, y, z]) => {
     const { city, field } = cityOf();
-    city.stepped = true;
+    city.pace = "whole";
     city.update(0.016, EYE, false);
     field.give("sign", [{ ...lamp(10.5, 6.5), power: 4 }]);
     const beyond = () => (city.flush(), city.update(0.016, EYE, false), at(field, x, y, z));
@@ -232,14 +232,14 @@ describe("the city's lights in the air", () => {
     expect(field.pending).toBe(256 - 8);
     expect(city.waiting).toBe(256 - 8);
     expect(city.waitingInReach).toBe(0);
-    city.stepped = true;
+    city.pace = "whole";
     city.update(0.016, EYE, false);
     expect(city.waiting).toBe(0);
   });
 
   it("wait for the cells they hang on", () => {
     const { city, field } = cityOf(NEONS, () => 0);
-    city.stepped = true;
+    city.pace = "whole";
     city.spawn(1, house(20, 40, { shopfront: true }), { x: 0, y: 0, z: 0 });
     field.give("sign", [lamp(30.5, -10.5)]);
     (city as unknown as { queue: { pending: number } }).queue.pending = 1;
@@ -254,7 +254,7 @@ describe("the city's lights in the air", () => {
 
   it("lie over the street the eye is over", () => {
     const { city, field } = cityOf();
-    city.stepped = true;
+    city.pace = "whole";
     city.spawn(1, { kind: "terrain", grid: { originX: 0, originZ: -40, cell: 10, cols: 9, rows: 9, heights: Array.from({ length: 81 }, () => 27) } }, { x: 0, y: 0, z: 0 });
     city.flush();
     city.update(0.016, { x: 30, y: 29, z: -20 }, false);
