@@ -1,5 +1,6 @@
 import { type AbstractMesh, type Mesh, MeshClass, type Scene, VertexBuffer } from "../babylon";
 import { BodyGrid } from "./garment-fit";
+import { roomToMove } from "./model-bounds";
 
 /**
  * The model's cloth under a garment (ADR-0086, first layer against clipping): the triangles of its
@@ -101,5 +102,6 @@ export const clothRemainder = (scene: Scene, cloth: AbstractMesh, indices: reado
   mesh.material = cloth.material;
   mesh.metadata = cloth.metadata as unknown;
   mesh.isPickable = false;
+  roomToMove(mesh);
   return mesh;
 };

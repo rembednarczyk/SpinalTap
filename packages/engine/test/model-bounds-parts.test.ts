@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type AssetContainer, Bone, LoadAssetContainerAsync, Matrix, type Mesh, MeshClass, type Scene, Skeleton, VertexBuffer, VertexData, loadGltfPlugin } from "../src/babylon";
 import { MorphTarget } from "@babylonjs/core/Morph/morphTarget";
 import { MorphTargetManager } from "@babylonjs/core/Morph/morphTargetManager";
-import { boxSkinnedMeshes, cloneBoxed, loadUnboxed } from "../src/renderer/model-bounds";
+import { boxSkinnedMeshes, cloneBoxed, loadUnboxed, roomToMove } from "../src/renderer/model-bounds";
 import { disposeModelScenes, modelScene, readModelFile } from "./game-models";
 
 /** The measuring of a file's boxes by itself (G-622): which meshes share one, and what is left to Babylon. */
@@ -43,7 +43,12 @@ const over = (m: Mesh, kinds: readonly string[]): Mesh => {
   return other;
 };
 
-const heights = (m: Mesh): [number, number] => [m.getBoundingInfo().minimum.y, m.getBoundingInfo().maximum.y];
+/** From where to where a mesh's box is up, without the room for its figure's poses (0.4 m on either side, G-2131) when it has bones. */
+const heights = (m: Mesh): [number, number] => {
+  const room = m.skeleton ? 0.4 : 0;
+  const { minimum, maximum } = m.getBoundingInfo();
+  return [Math.round((minimum.y + room) * 1e5) / 1e5, Math.round((maximum.y - room) * 1e5) / 1e5];
+};
 const ALL = [VertexBuffer.PositionKind, VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind];
 
 describe("boxSkinnedMeshes", () => {
@@ -112,6 +117,28 @@ describe("boxSkinnedMeshes", () => {
     boxSkinnedMeshes([first, smile]);
     expect(heights(first)).toEqual([2, 3]);
     expect(heights(smile)[1]).toBeCloseTo(3 + 4 * on, 5);
+  });
+
+  it("gives a mesh the body's room, and the head's when the head alone carries it (G-2131)", () => {
+    const scene = modelScene();
+    const skeleton = skeletonOf(scene);
+    const hair = new Bone("J_Bip_C_Head", skeleton, null, Matrix.Identity());
+    new Bone("J_Sec_Hair1", skeleton, hair, Matrix.Identity());
+    const body = triangle(scene, skeleton, 0);
+    const lock = triangle(scene, skeleton, 3);
+    // A collar: the head has one corner of it.
+    const collar = triangle(scene, skeleton, 2);
+    collar.setVerticesData(VertexBuffer.MatricesIndicesKind, [0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0]);
+    boxSkinnedMeshes([body, lock, collar]);
+    const box = (m: Mesh) => [m.getBoundingInfo().minimum, m.getBoundingInfo().maximum].map((v) => v.asArray().map((x) => Math.round(x * 100) / 100));
+    expect(box(body)).toEqual([[-0.45, -0.4, -1.15], [1.45, 1.4, 1.15]]);
+    expect(box(collar)).toEqual(box(body));
+    expect(box(lock)).toEqual([[-0.25, -0.2, -0.35], [1.25, 1.2, 0.35]]);
+    // The figure built of parts flies about within its box.
+    const parts = triangle(scene, skeleton, 0);
+    parts.refreshBoundingInfo();
+    roomToMove(parts, "parts");
+    expect(box(parts)).toEqual([[-1.75, -1.6, -1.85], [2.75, 2.6, 1.85]]);
   });
 
   it("leaves a mesh without bones as Babylon measured it", () => {

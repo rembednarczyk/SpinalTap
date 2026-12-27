@@ -3,7 +3,7 @@ import { type AbstractMesh, Matrix, type Mesh, MeshClass, type Scene, type Skele
 import type { ToonMaterials } from "../npr/toon-material";
 import { clothRemainder, uncoveredTriangles } from "./garment-cover";
 import { type BodySurface, type FittedGarment, type GarmentGeometry, type TargetSkeleton, fitGarment } from "./garment-fit";
-import { loadUnboxed } from "./model-bounds";
+import { loadUnboxed, roomToMove } from "./model-bounds";
 import { type SourceMaterial, readSourceMaterial, toonSourceOf } from "./model-library";
 import { type FileRetries, fileRetriesOf } from "../file-retry";
 import { modelBytesOf } from "./model-bytes";
@@ -246,6 +246,7 @@ export class GarmentAssets {
     mesh.scaling.copyFrom(anchor.scaling);
     mesh.isPickable = false;
     mesh.metadata = { garmentAsset: id };
+    roomToMove(mesh);
     this.paint(mesh, template, tint);
     const covers: readonly string[] = GARMENT_ASSETS[id].covers;
     const hidden = meshes.filter((m) => {
