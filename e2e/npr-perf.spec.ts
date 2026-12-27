@@ -318,17 +318,21 @@ test.describe("the cars' headlights at night, one game", () => {
       const s = window.__seki!;
       const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
       s.simClock!(true);
-      await s.tilesAt(795, 339);
-      s.teleport(795, 339, -Math.PI / 2);
-      s.step(5);
       // 22:00 on the second: the game ran some steps in real time before the freeze (as many as the machine managed, a
       // second of game time each), and the wait command moves the clock by whole minutes. Stepped to the next minute first,
       // the wait lands on 22:00:00, and it puts every car of the timetables back where its timetable says (`RESYNC`).
       const minute = s.state().clock;
       for (let i = 0; i <= 60 && s.state().clock === minute; i++) s.step(1);
       const [h, m] = s.state().clock.split(":").map(Number) as [number, number];
+      // The avenue's map tiles just before she goes there: a step far from them lets them go again.
+      await s.tilesAt(795, 339);
       s.wait((22 * 60 - (h * 60 + m) + 1440) % 1440);
-      s.step(3);
+      // Onto the avenue only now, in the step of the wait: come from afar she finds every car where its timetable has it. There
+      // before it, a car due by her was kept from appearing in her sight, or not, by the steps before the freeze (G-2125).
+      s.teleport(795, 339, -Math.PI / 2);
+      // A step holds till the tiles' ring has moved round her (`SessionLoop.holding`), and the wait with it.
+      for (let i = 0; i < 20 && s.state().clock !== "22:00"; i++) s.step(1);
+      s.step(2);
       const car = s.cars().find((c) => c.lane === named.lane && c.index === named.index);
       if (!car) return { error: `no car ${named.index} of ${named.lane} at ${s.state().clock}` };
       if (Math.hypot(car.x - named.x, car.z - named.z) > 1) return { error: `the car at (${car.x}, ${car.z}), not (${named.x}, ${named.z}): its timetable changed, name another` };

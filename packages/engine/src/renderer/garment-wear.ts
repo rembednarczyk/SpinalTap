@@ -27,6 +27,8 @@ export class GarmentWear {
     /** The colour of a garment tint (`GARMENT_TINT`), or null for the garment's own. */
     private readonly tintOf: (key: PaletteKey) => string | null,
     private readonly onMeshes: (meshes: AbstractMesh[]) => void,
+    /** A garment has arrived on a character. */
+    private readonly onWorn: (who: object) => void = () => undefined,
   ) {}
 
   /** The character's look and model meshes now (null: no model); garments come and go to match. */
@@ -101,6 +103,7 @@ export class GarmentWear {
         this.repaint(worn, w.wanted.get(id) ?? null);
         w.worn.set(id, worn);
         this.onMeshes(GarmentAssets.meshesOf(worn));
+        this.onWorn(who);
       })
       .catch(() => w.coming.delete(id));
   }

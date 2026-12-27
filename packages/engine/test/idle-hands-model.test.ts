@@ -109,8 +109,9 @@ describe("hands of the passers-by on the models (G-1154)", () => {
         views.move(n, at(n, z, leg.speed));
       }
       views.update(1 / FPS);
-      // Half a second to settle into each leg (an activity blends in and out over 0.3 s).
-      if (t % 1.2 < 0.5) continue;
+      // Half a second to settle into each leg (an activity blends in and out over 0.3 s); from the ear the hand comes down in
+      // about nine tenths of one, not 25 cm in a frame (G-2096).
+      if (t % 1.2 < (leg.what === "walking after the phone" ? 1 : 0.5)) continue;
       for (const { url, n } of files) {
         const h = handsOf(scene, n);
         if (leg.what === "on the phone") ear.set(n, Math.min(ear.get(n) ?? 9, h.fromHead[1]));

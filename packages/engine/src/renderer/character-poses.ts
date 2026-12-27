@@ -1,5 +1,6 @@
 import { Quaternion, Vector3 } from "../babylon";
 import { bodyAimTurn } from "./aim-point";
+import { outBy } from "./arm-out";
 import { armLean, freeArm } from "./arm-room";
 import { recoilBack } from "./clips/recoil";
 import type { CharacterRig } from "./character-rig";
@@ -81,7 +82,7 @@ export const poseWeaponArms = (rig: CharacterRig, swing: number, amount: number,
 
   if (reloading > 0 && !rig.leftHold) {
     rig.armL.rotation.x += (-1.05 - rig.armL.rotation.x) * reloading;
-    rig.armL.rotation.z += (0.5 - rig.armL.rotation.z) * reloading;
+    rig.armL.rotation.z += (outBy(0, -0.5) - rig.armL.rotation.z) * reloading;
     rig.elbowL.rotation.x += (-1.5 - rig.elbowL.rotation.x) * reloading;
     return;
   }
@@ -89,7 +90,7 @@ export const poseWeaponArms = (rig: CharacterRig, swing: number, amount: number,
   const support = smooth(rig.aim) * (d >= 0.5 ? 1 : 0);
   if (support > 0 && !rig.leftHold) {
     rig.armL.rotation.x += (-1.3 - rig.armL.rotation.x) * support;
-    rig.armL.rotation.z += (0.42 - rig.armL.rotation.z) * support;
+    rig.armL.rotation.z += (outBy(0, -0.42) - rig.armL.rotation.z) * support;
     rig.elbowL.rotation.x += (-0.42 - rig.elbowL.rotation.x) * support;
   }
 };
@@ -108,8 +109,8 @@ export const applyStagger = (rig: CharacterRig, dt: number): void => {
   rig.body.rotation.x -= 0.32 * k;
   rig.body.rotation.z += 0.12 * k * Math.sin(rig.time * 9);
   rig.head.rotation.x -= 0.35 * k;
-  rig.armR.rotation.z -= 0.5 * k;
-  rig.armL.rotation.z += 0.5 * k;
+  rig.armR.rotation.z += outBy(1, 0.5 * k);
+  rig.armL.rotation.z += outBy(0, 0.5 * k);
   rig.armR.rotation.x += 0.4 * k;
   rig.armL.rotation.x += 0.3 * k;
 };
