@@ -11,4 +11,4 @@ def one(a):
 if __name__=='__main__':
     with Pool(3) as p:
         for f in sys.argv[1:]:
-            K=list(range(28,112,2)); r=p.map(one,[(f,i) for i in K]); print(f,' '.join(f'{i}:{v:.1f}' for i,v in zip(K,r) if v>1),'| max %.1f, klatek >1 cm: %d z %d'%(max(r),sum(v>1 for v in r),len(r)))
+            K=list(range(28,46))+list(range(46,94,8))+list(range(94,112)); r=p.map(one,[(f,i) for i in K]); print(f,' '.join(f'{i}:{v:.1f}' for i,v in zip(K,r) if v>1),'| max %.1f, klatek >1 cm: %d z %d'%(max(r),sum(v>1 for v in r),len(r)))

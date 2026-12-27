@@ -1,0 +1,44 @@
+diff --git a/packages/engine/src/renderer/sheet-chains.ts b/packages/engine/src/renderer/sheet-chains.ts
+index 2c45f0643..a75dfb1d0 100644
+--- a/packages/engine/src/renderer/sheet-chains.ts
++++ b/packages/engine/src/renderer/sheet-chains.ts
+@@ -292,8 +292,8 @@ export class SheetChains {
+         const o = i * FRAME;
+         if (skin.hips < 0) this.put(node, skin.frames, o, points, i * 3, 2 * smooth);
+         else this.put(node, skin.faced(i, bones), 0, points, i * 3, 2 * smooth);
+-        if (skin.hips >= 0) leanLight(node, r, folded > 0 ? skin.folded(i, bones) * folded : 0);
+         node.scaling.set(node.scaling.x * skin.frames[o + 9]!, node.scaling.y * skin.frames[o + 10]!, node.scaling.z * skin.frames[o + 11]!);
++        if (skin.hips >= 0) leanLight(node, r, folded > 0 ? skin.folded(i, bones) * folded : 0);
+       }),
+     );
+   }
+diff --git a/packages/engine/src/renderer/sheet-crease.ts b/packages/engine/src/renderer/sheet-crease.ts
+index a1e93d2e7..4a98467a9 100644
+--- a/packages/engine/src/renderer/sheet-crease.ts
++++ b/packages/engine/src/renderer/sheet-crease.ts
+@@ -11,10 +11,11 @@ const MOST = 1.25;
+ 
+ const LEAN = new Matrix();
+ 
+-/** Leans the light at joint `r` of a chain, which is folded by `angle` (rad); its place, turn and size are as they were. */
++/** Leans the light at joint `r` of a chain, which is folded by `angle` (rad); its place, turn and size, which this node has already, stay. */
+ export const leanLight = (node: TransformNode, r: number, angle: number): void => {
+   const by = Math.tan(Math.max(-MOST, Math.min(MOST, (CREASE[r] ?? 0) * angle)));
+   if (by === 0 && !node.isUsingPivotMatrix()) return;
++  const { y, z } = node.scaling; // the lean comes before the size, and cloth gathered along the chain took half of it
+   Matrix.IdentityToRef(LEAN);
+   LEAN.setRowFromFloats(2, 0, by, 1, 0);
+   node.setPreTransformMatrix(LEAN);
+diff --git a/packages/engine/src/renderer/sheet-legs.ts b/packages/engine/src/renderer/sheet-legs.ts
+index 4c9e5d4e4..768173b71 100644
+--- a/packages/engine/src/renderer/sheet-legs.ts
++++ b/packages/engine/src/renderer/sheet-legs.ts
+@@ -13,7 +13,7 @@ const SOAK = 0.5;
+ const SITS = [0.45, 0.8] as const;
+ const RISES = 0.25;
+ /** The same of one thigh that is raised alone, when the flap begins to lie on it and when it lies: a runner's comes up to the first. */
+-const RAISED = [0.7, 0.95] as const;
++const RAISED = [0.7, 0.85] as const;
+ /** The most the seat lifts a point in a pass (m), and how far ahead of the hips it leaves it. */
+ const UP = 0.02;
+ const UNDER_THIGH = 0;

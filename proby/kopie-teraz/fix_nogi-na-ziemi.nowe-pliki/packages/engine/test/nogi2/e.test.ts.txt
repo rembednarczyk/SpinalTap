@@ -1,0 +1,13 @@
+import { it } from "vitest"; import { appendFileSync } from "node:fs"; const log = (...a: unknown[]) => appendFileSync(process.env.VP_OUT!, a.join(" ") + "\n");
+import { stepCover } from "../../src/renderer/clips/cover-clips";
+import { figure, shoes, went } from "../stance-rig";
+it("x", () => {
+  for (const held of ["nothing", "fists"] as const) for (const more of [0, 12, 24]) {
+    const f = figure("man", 0, held, 0.3, 0); 
+    for (let k = 0; k < 60 + more; k++) f.frame(5);
+    let am = 0, c = 0; const dt = 1 / 60;
+    const s: string[] = [];
+    const w = went(f, 16, () => { am = Math.min(1, am + dt / 0.5); c = Math.min(1, c + dt / 0.3); f.rig.cover = { amount: am, lateral: 0, low: true }; f.frame(0, stepCover(f.rig, c, dt)); s.push(shoes(f.rig).map((v) => (v * 100).toFixed(0)).join("/")); });
+    log("#", held, more, w.map((x) => x.ankles.map((v) => (v * 100).toFixed(1)).join("/")).join(" "), "| up", s.join(" "));
+  }
+});

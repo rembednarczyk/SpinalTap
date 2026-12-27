@@ -1,68 +1,152 @@
-diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
-index 621de064f..5380aaba3 100644
---- a/packages/engine/src/renderer/clips/cut-blow.ts
-+++ b/packages/engine/src/renderer/clips/cut-blow.ts
-@@ -39,6 +39,8 @@ const SHORT_READY = 0.95;
- const LATE = 1.25;
- /** A blow stepped through into: its arms go over by this share of the rest's. With all of it the weapon was hardly drawn back. */
- const WOUND = 0.6;
-+/** A blow begun over the flight of a run brings him down to the ground no faster than this (m/s): at once, it took all of him 19 cm down in a frame. */
-+const FALLS = 6;
- /** The blow itself goes at its own speed this long after it lands (s). */
- const FOLLOW = 0.06;
+diff --git a/packages/engine/src/renderer/clips/melee-clips.ts b/packages/engine/src/renderer/clips/melee-clips.ts
+index d98556616..39df9c611 100644
+--- a/packages/engine/src/renderer/clips/melee-clips.ts
++++ b/packages/engine/src/renderer/clips/melee-clips.ts
+@@ -176,7 +176,7 @@ export const poseMelee = (rig: CharacterRig, still: number, down: number): numbe
+     x += layMelee(rig, mix, clip, t, w * smooth(Math.max(0, ease)), still, false, rig.blade ? 0 : 1, true);
+   }
+   // The clips' hips are told from their mean: standing, the boots hung 3 to 9 cm over the ground (G-2072); down into a crouch as the fists.
+-  standOn(rig, under, w * still);
++  standOn(rig, under, w);
+   crouchStance(rig, crouch, w * still);
+   if (mix.turn) rig.meleeGrip = { turn: mix.turn, weight: mix.weight };
+   return x;
+diff --git a/packages/engine/test/blow-changes.test.ts b/packages/engine/test/blow-changes.test.ts
+index 35b18090e..15bf8f5eb 100644
+--- a/packages/engine/test/blow-changes.test.ts
++++ b/packages/engine/test/blow-changes.test.ts
+@@ -106,6 +106,12 @@ describe("a blow begins and ends (G-2071)", () => {
+     }
+   });
  
-@@ -106,7 +108,7 @@ export interface Cut {
-   readonly fade: number;
-   /** Seconds after which none of it is left, however fast the joints go: a blow lands in its own pose. */
-   readonly until: number;
--  /** A blow took over; `down`, from one standing still: he stands on the ground at once, whatever stride he was stopped in. */
-+  /** A blow took over; `down`, from one standing still: he stands on the ground at once, whatever stride he was stopped in, or falls to it (`FALLS`). */
-   readonly blow: boolean;
-   readonly down: boolean;
-   /** A blow with a short windup: its arms go at their own speed, the head and the legs no faster than out of anything else. */
-@@ -170,7 +172,7 @@ const layCut = (rig: CharacterRig, under: number, pose: Pose, w: number, cut: Cu
-   if (cut.arms) return layOver(rig, pose, 0, w);
-   if (cut.steps) cut.steps.stand(rig, cut.t);
-   layOver(rig, pose, w, cut.through ? w * WOUND : Math.min(w, Math.max(0, 1 - cut.t / cut.armsBy)));
--  rig.body.position.y += footUnder(rig) - under * (1 - w) - (cut.down ? under : pose.under) * w;
-+  rig.body.position.y += footUnder(rig) - under * (1 - w) - (cut.down ? Math.min(under, pose.under + FALLS * cut.t) : pose.under) * w;
-   if (cut.steps) layStep(rig, cut.steps, cut.t, stride);
-   const up = cut.struck === null ? 0 : hipsAt(rig) - cut.struck;
-   if (up > 0) {
-@@ -249,14 +251,15 @@ export const stopsNow = (rig: CharacterRig, speed: number, feet: number, low: bo
++  it("her jab from a stand has no time to go over in: she steps into it in its first frame", () => {
++    const f = ready("her jab", 0);
++    begin(f.rig, BLOWS["her jab"]);
++    expect(went(f, 1, () => f.frame())[0]!.legs).toBeGreaterThan(0.04);
++  });
++
+   it("all of it is the blow's by the last fifth of a second of a long windup, by 95% of a short one", () => {
+     const at = (windup: number, quick: boolean): number => readyIn({ strike: 0, windup, recovery: 0.3, elapsed: 0 }, quick);
+     expect(at(0.5, false)).toBeCloseTo(0.3, 6);
+diff --git a/packages/engine/test/death-from-here.test.ts b/packages/engine/test/death-from-here.test.ts
+index ad4e0e2da..502381a21 100644
+--- a/packages/engine/test/death-from-here.test.ts
++++ b/packages/engine/test/death-from-here.test.ts
+@@ -112,6 +112,16 @@ describe("killed, he falls from the pose he was in (G-2071)", () => {
+     expect(end("runs")).toBe(whole);
+   });
  
- /** A change of speed (m/s) in a frame that is a stop, a start or another gait, not a slide coming to its end. */
- const GAIT = 1;
--/** What the simulation switched since the last frame that the pose may have to go over for: at once, or a little every frame (one cut goes on through that). */
--const switched = (rig: CharacterRig, s: CutState, speed: number, low: boolean): "now" | "on" | null => {
-+/** What the simulation switched since the last frame that the pose may have to go over for: at once, or a little every frame (one cut goes on through that), or behind a cover for its legs' sake only (its arms bring up a gun as fast as they do, G-2120). */
-+const switched = (rig: CharacterRig, s: CutState, speed: number, low: boolean): "now" | "on" | "legs" | null => {
-   // A stagger takes free arms out of the idle's or the kneel's at once too, and at its end gives them back (G-2058); a new one, a shorter one too, starts from upright (G-2074).
-   if (rig.stagger > 0 !== s.stagger > 0 || rig.stagger > s.stagger || (rig.stagger > 0 && rig.staggerTotal !== s.total) || Math.abs(speed - s.speed) > GAIT) return "now";
-   const sw = rig.swing;
-   // One on the way up from behind a cover adds to it, and out of a blow the figure comes back no faster than out of anything else (G-2071).
-   const goes = Math.abs(speed - s.speed) > 1e-3 || (rig.stagger > 0 && (low || !!rig.cover)) || (sw !== null && sw.elapsed > sw.windup + FOLLOW);
--  return goes ? "on" : null;
-+  // The way in's clip takes a badly wounded man's legs out of his stoop at once (G-2075).
-+  return goes ? "on" : rig.cover && !sw ? "legs" : null;
- };
- /** Seconds until a blow's pose has all of the figure at the latest, however fast it goes: the last `BLOW` of the windup, or of a short one the last quarter, are the blow's own. */
- export const readyIn = ({ windup }: Swing, quick: boolean): number => (quick ? SHORT_READY * windup : Math.min(READY * windup, Math.max(FADE, windup - BLOW)));
-@@ -296,7 +299,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
-   const strikes = swings && gait && sw.elapsed < sw.windup + FOLLOW;
-   // Crouched and stopped for the blow he is down on his feet at once: half way out of the walk they stood off the ground.
-   const squat = begun && low && speed < STANDS && s.speed >= STANDS;
--  if (s.seen && fade !== null && !squat && (turn !== "on" || !s.cut)) {
-+  if (s.seen && fade !== null && !squat && (turn === null || turn === "now" || !s.cut)) {
-     // Standing, her fists' windup is all the blow's; a longer one leaves no time to go over in either: it does only from a jump, as of a figure whose guard comes up with the blow.
-     const short = begun && sw.windup <= SHORT + 1e-6 && !(rig.fists && speed < STANDS);
-     const longer = begun && !short && sw.windup <= BLOW + FADE + 1e-6;
-@@ -309,7 +312,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
-     const hit = low && rig.stagger > 0 !== s.stagger > 0;
-     const arms = swings && !gait;
-     /** A run's legs go as far in a frame by themselves, and as a blow begins so do its arms. */
--    const strides = (i: number): boolean => (arms ? !isArm(i) : begun && speed >= STANDS && i > HEAD);
-+    const strides = (i: number): boolean => (arms ? !isArm(i) : turn === "legs" ? isArm(i) : begun && speed >= STANDS && i > HEAD);
-     const jumps = (): boolean => {
-       for (let i = 0; i < JOINTS + 2; i++) if (!strides(i) && apart(now!, shown, i) > FASTEST * dt) return true;
-       return false;
++  it.each(["knockout", "carried"] as const)("%s, he has no pose to fall from: the whole clip is played", (down) => {
++    const f = about("crouched", "front");
++    f.rig[down] = 1;
++    dieFromHere(f.rig);
++    startDeath(f.rig);
++    const whole = about("runs", "front");
++    startDeath(whole.rig);
++    expect(deathClipEnd(f.rig)).toBe(deathClipEnd(whole.rig));
++  });
++
+   it("a kept one lies still once the rest of the clip is over, no sooner", () => {
+     const f = about("crouched", "front");
+     const deaths = new CharacterDeaths(() => undefined);
+diff --git a/packages/engine/test/gait-changes.test.ts b/packages/engine/test/gait-changes.test.ts
+index 1f5ca1adf..8f4318fab 100644
+--- a/packages/engine/test/gait-changes.test.ts
++++ b/packages/engine/test/gait-changes.test.ts
+@@ -45,6 +45,40 @@ describe("stopped from any gait (G-2070)", () => {
+         }
+   });
+ 
++  it("slowed down a little every frame, no joint jumps either", () => {
++    for (const speed of [3.4, 5, 6.6])
++      for (const phase of PHASES)
++        for (const by of [0.3, 0.5]) {
++          const f = moving(WHO[0], "nothing", speed, phase);
++          let v = speed;
++          for (const [k, w] of went(f, 40, () => f.go((v = Math.max(0, v - by)))).entries()) expect(Math.max(w.head, w.arms, w.legs), `from ${speed} m/s, ${by} less every frame, phase ${phase}, frame ${k}`).toBeLessThan(FASTEST * DT);
++        }
++  });
++
++  it("stopped as he walks crouched he goes down on his knee at once: in steps his hips came up 10 cm and a foot hung over the ground", () => {
++    for (const held of ["nothing", "fists", "pistol"] as const) {
++      const f = figure("man", 0, held, 0.3, 1);
++      for (let k = 0; k < 60; k++) f.frame(1.6);
++      for (let k = 0; k < 11; k++) f.frame(0);
++      expect(Math.max(...shoes(f.rig)), held).toBeLessThan(0.02);
++    }
++  });
++
++  it.each(["fists", "baton"] as const)("%s: a foot that is down stays where it is: the fight stance is there at once, not eased in under it", (held) => {
++    for (const who of [WHO[0], WHO[5]])
++      for (const phase of [20, 30]) {
++        const f = moving(who, held, 5, phase);
++        const slid = [0, 0];
++        let was = shoes(f.rig);
++        went(f, 14, () => f.frame(0), (_, w) => {
++          const now = shoes(f.rig);
++          for (const side of [0, 1] as const) if (Math.max(was[side], now[side]) < 0.003) slid[side]! += w.ankles[side];
++          was = now;
++        });
++        expect(Math.max(...slid), `${who.join(" ")}, phase ${phase}`).toBeLessThan(0.06);
++      }
++  });
++
+   it("30 frames a second: no joint goes further in as long", () => {
+     for (const who of [WHO[0], WHO[5]])
+       for (const speed of [3.4, 5, 6.6])
+@@ -157,6 +191,15 @@ describe("into a sprint and out of it (G-2070)", () => {
+     expect(Math.abs(share(7.5) - 1)).toBeLessThan(0.1);
+   });
+ 
++  it("crouched there is none of it, however fast he goes", () => {
++    const lean = (speed: number): number => {
++      const f = figure("man", 0, "nothing", 0.3, 1);
++      for (let k = 0; k < 60; k++) f.frame(speed);
++      return tilt(f.rig);
++    };
++    expect(Math.abs(lean(6.6) - lean(5))).toBeLessThan(4);
++  });
++
+   /** How much of the sprint's lean there is, frame by frame after it goes from `from` to `to` m/s. */
+   const leans = (from: number, to: number, frames: number): number[] => {
+     const f = moving(WHO[0], "nothing", from, 30);
+diff --git a/packages/engine/test/stop-steps.test.ts b/packages/engine/test/stop-steps.test.ts
+index 0769e3cf2..6ca2933cd 100644
+--- a/packages/engine/test/stop-steps.test.ts
++++ b/packages/engine/test/stop-steps.test.ts
+@@ -103,6 +103,8 @@ describe.each(SIDES)("the steps to a stand, foot %s in the air (G-2070)", (up) =
+       f.rig.root.position.addInPlaceFromFloats(0.03, 0.02, 0.07);
+       const after = world(steps.at(f.rig, 0.05, ANY)[down]);
+       expect(Math.hypot(after.x - before.x, after.z - before.z), `turned ${turn}, ${size} times the size`).toBeLessThan(1e-3);
++      // The ground it is on goes up with the root on a stair: it does not sink into it.
++      expect(after.y - before.y, `up a stair, turned ${turn}`).toBeCloseTo(0.02, 4);
+     }
+   });
+ 
+diff --git a/packages/engine/test/weapon-stance.test.ts b/packages/engine/test/weapon-stance.test.ts
+index 6c239feaa..9679fb343 100644
+--- a/packages/engine/test/weapon-stance.test.ts
++++ b/packages/engine/test/weapon-stance.test.ts
+@@ -32,6 +32,22 @@ describe("the stance with a weapon (G-2072)", () => {
+       }
+   });
+ 
++  it("on the way, not standing, the boots leave the ground as they do with nothing in the hand", () => {
++    for (const [who, speed] of [["man", 1.6], ["man", 5], ["seki", 5]] as const) {
++      const up = (held: "baton" | "nothing"): number[] => {
++        const f = figure(who, 0, held, 0.3);
++        for (let k = 0; k < 60; k++) f.frame(speed);
++        return Array.from({ length: 42 }, () => {
++          f.frame(speed);
++          return Math.min(...shoes(f.rig));
++        });
++      };
++      const [baton, nothing] = [up("baton"), up("nothing")];
++      expect(Math.max(...nothing), who).toBeGreaterThan(0.05);
++      baton.forEach((v, k) => expect(Math.abs(v - nothing[k]!), `${who} at ${speed} m/s, frame ${k}`).toBeLessThan(0.01));
++    }
++  });
++
+   it("a crouch takes the hips down as far as with fists", () => {
+     const hips = (held: "baton" | "fists", crouch: number): number => {
+       const f = figure("man", 0, held, 1.5, crouch);
