@@ -1,0 +1,192 @@
+import { bodySpec } from "@seki/core";
+import { onRoad } from "../content/lublin/roads";
+import { inBuilding } from "../content/lublin/places";
+import { BODY_ROOM, BRAKE, LOOK_ON, type Obstacle, PASS_SPEED, SIDE_ROOM, STOP_GAP, extentOn, gapAhead, meets, offWay, poseOn, progressOn, standing } from "./police-driver";
+import type { LanePath } from "./police-lanes";
+import { type CarState, forwardSpeed } from "./vehicle/state";
+
+/*
+ * What a patrol car's driver (`police-driver.ts`) goes round on its way, and how far aside: a body as the traffic goes round
+ * her (G-1164), and what stands there for good, another unit on its call (G-1799), a wreck, a car nobody drives (G-1802).
+ * Such a car it goes round as the traffic goes round a wreck (`traffic-wrecks.ts`), on its left only, where the way round is free; else it waits behind it.
+ */
+
+/** The traffic's going round her (`traffic-yield.ts`, `traffic-drive.ts`): held up this long (s), as far aside as this (m), at these rates (m/s). */
+const PASS_AFTER = 2.5;
+const MAX_ASIDE = 2.8;
+const ASIDE_RATE = 1.2;
+const BACK_RATE = 0.6;
+/** Room it leaves a body going round it (m): a car driven by its controls cuts in a little. */
+const PASS_ROOM = 0.9;
+/** Held up: standing still within this much of the gap it stops short of (m). */
+const HELD_SLACK = 2;
+
+/** How it goes round a body on its way: its way's offset to the side (m, right of it as the traffic's `lanePose`) and how long a body has held it up (s). */
+export interface GoingRound {
+  aside: number;
+  blocked: number;
+}
+
+/** Going round a car parked on its way, as far aside as this at most (m): into the next lane, a lane being 2.75–3.5 m wide (the traffic's round a wreck, `traffic-wrecks.ts`). */
+export const ROUND_MAX = 3.5;
+
+/** The way round is read each this many metres: each metre, in a bend, what it met beside the wreck it had not read before it set off (G-1802). */
+const ROUND_STEP = 0.25;
+/** It is tried further aside in steps of this much (m). */
+const ASIDE_STEP = 0.1;
+
+/** What it goes round: the obstacle, its place across the way and along it, its half extents across and along the way (m). */
+interface Passed {
+  readonly o: Obstacle;
+  readonly lat: number;
+  readonly fwd: number;
+  readonly w: number;
+  readonly l: number;
+}
+
+/**
+ * The nearest one it may go round (`pass`) in its way or beside it, ahead of its tail; null with none. A body from beside
+ * its middle to `reach` ahead (the traffic's `beside`), read along the way `aside` off it. A car parked on the way itself,
+ * within the room `gapAhead` keeps beside one standing (G-1799), as far ahead as a body, read from where it stops short of
+ * each: its near end less the room it keeps behind it, `BODY_ROOM` short of a body's middle. Not further: going round a
+ * body, one parked far on would keep it aside and at `PASS_SPEED` to its end (one of its own row's 60 m on, 27 s).
+ */
+const passedBy = (car: CarState, path: LanePath, along: number, aside: number, obstacles: readonly Obstacle[]): Passed | null => {
+  const half = bodySpec(car.model).half;
+  const v = Math.max(0, forwardSpeed(car));
+  const reach = half.z + LOOK_ON + BODY_ROOM + (v * v) / (2 * BRAKE);
+  const here = poseOn(path, along);
+  let near: Passed | null = null;
+  for (const o of obstacles) {
+    if (!o.pass) continue;
+    const straight = (o.x - here.x) * here.tx + (o.z - here.z) * here.tz;
+    // Across the way where it is (the way bends): a car's place along it, read straight ahead it was over a metre off in a bend (G-1802).
+    const fwd = o.yaw === undefined || straight <= 0 ? straight : progressOn(path, o.x, o.z, along, 0, reach + o.l + (o.room ?? 0) + 5) - along;
+    const by = poseOn(path, along + Math.max(0, fwd));
+    const lat = (o.x - by.x) * by.tz - (o.z - by.z) * by.tx;
+    const { w, l } = extentOn(o, by.tx, by.tz);
+    const off = o.yaw === undefined ? Math.abs(lat - aside) >= half.x + w + PASS_ROOM : Math.abs(lat) - w >= half.x + SIDE_ROOM;
+    const ahead = o.yaw === undefined ? fwd : fwd - l - (o.room ?? 0) + BODY_ROOM;
+    if (fwd < -half.z - l || ahead > reach || off) continue;
+    if (!near || fwd < near.fwd) near = { o, lat, fwd, w, l };
+  }
+  return near;
+};
+
+/** Is the car's left side on the carriageway from its tail to past `by` going round it `c` m to the right of the way. */
+const roundOnRoad = (car: CarState, path: LanePath, along: number, by: Passed, c: number): boolean => {
+  const half = bodySpec(car.model).half;
+  const end = by.fwd + by.l + half.z;
+  const edge = c - half.x;
+  for (let f = -half.z; f <= end; f += ROUND_STEP) {
+    const p = offWay(path, along + f, edge);
+    if (!onRoad(p.x, p.z) || inBuilding(p.x, p.z)) return false;
+  }
+  return true;
+};
+
+/**
+ * Past the car it goes round it needs this much of its lane to come back into, up to the next one waiting in it (m): it comes
+ * back at `BACK_RATE` as it drives off, half way back 30 m on. With less it stopped beside that one or behind it in the other lane.
+ */
+const BACK_ROOM = 30;
+
+/** Does `o` stand in its lane past `by`, nearer than `BACK_ROOM` (a queue at the lights, G-1802)? */
+const onWayBack = (path: LanePath, along: number, by: Passed, halfW: number, o: Obstacle): boolean => {
+  const fwd = progressOn(path, o.x, o.z, along, 0, by.fwd + by.l + BACK_ROOM + 2 * o.l) - along;
+  if (fwd < by.fwd) return false;
+  const p = poseOn(path, along + fwd);
+  const { w, l } = extentOn(o, p.tx, p.tz);
+  return fwd - l < by.fwd + by.l + BACK_ROOM && Math.abs((o.x - p.x) * p.tz - (o.z - p.z) * p.tx) < halfW + w + SIDE_ROOM;
+};
+
+/** Is `o` on the way round to `end` ahead, `c` to its right, now or within `seconds`; read from `at`, `from` m ahead on the way? */
+const inWayRound = (o: Obstacle, at: { x: number; z: number; tx: number; tz: number }, from: number, half: { x: number; z: number }, c: number, end: number, seconds: number): boolean => {
+  const { w, l } = extentOn(o, at.tx, at.tz);
+  const [dx, dz] = [o.x - at.x, o.z - at.z];
+  if (Math.abs(dx * at.tz - dz * at.tx - c) >= half.x + w + SIDE_ROOM) return false;
+  const fwd = from + dx * at.tx + dz * at.tz;
+  const to = fwd + (o.vx * at.tx + o.vz * at.tz) * seconds;
+  return Math.max(fwd, to) > -half.z - l && Math.min(fwd, to) < end + l;
+};
+
+/**
+ * The offset `left` it needs round `by`, or as much more as it takes for the way that far aside to clear it: in a bend that way
+ * runs nearer to it than its side tells, and held by it there it stood in the lane beside (G-1802). Past `ROUND_MAX` with none.
+ */
+const clearOf = (path: LanePath, along: number, by: Passed, left: number, half: { x: number; z: number }): number => {
+  // Past it as far on as it is read standing beside it (`gapAhead`): the way may turn round it there.
+  const end = by.fwd + by.l + half.z + LOOK_ON;
+  const clears = (c: number): boolean => {
+    for (let f = 0; f <= end; f += ROUND_STEP) if (meets(by.o, offWay(path, along + f, c), 0, half.x + SIDE_ROOM)) return false;
+    return true;
+  };
+  let c = left;
+  while (c >= -ROUND_MAX && !clears(c)) c -= ASIDE_STEP;
+  return c;
+};
+
+/**
+ * Is the way round `by` on its left, `c` m to the right of the way (c < 0), free (G-1799, as the traffic's round a wreck):
+ * the car's left side on the carriageway from its tail to past `by`, and no other obstacle beside that way (`SIDE_ROOM`)
+ * on it now or in the time it takes to go by at `PASS_SPEED` (one coming the other way, or one coming up behind it), and
+ * room in its lane past it to come back (`onWayBack`).
+ */
+const wayRoundFree = (car: CarState, path: LanePath, along: number, by: Passed, c: number, obstacles: readonly Obstacle[]): boolean => {
+  if (!roundOnRoad(car, path, along, by, c)) return false;
+  const half = bodySpec(car.model).half;
+  const end = by.fwd + by.l + half.z;
+  const here = poseOn(path, along);
+  const seconds = (end + half.z) / PASS_SPEED;
+  for (const o of obstacles) {
+    if (o === by.o) continue;
+    if (standing(o) && !o.pass && onWayBack(path, along, by, half.x, o)) return false;
+    if (inWayRound(o, here, 0, half, c, end, seconds)) return false;
+    // One coming round the bend, off the line straight ahead: read along the way too (G-1802).
+    if (standing(o)) continue;
+    const s = progressOn(path, o.x, o.z, along, 0, path.length);
+    if (s > along && s < path.length && inWayRound(o, poseOn(path, s), s - along, half, c, end, seconds)) return false;
+  }
+  return true;
+};
+
+/**
+ * How far aside it goes round a car parked on its way (G-1799), `clear` off its middle: on its left, the side a car goes
+ * round another on (art. 23 ust. 1 pkt 2 PoRD, `docs/prawo-drogowe.md`), within `ROUND_MAX` where the way round there is
+ * free, and once stepped to it, on till past it; else 0, and it waits behind it. Not on its right: there the cars of the
+ * streets joining its own stand waiting to come out (a probe on Grafa by Turystyczna ran into one, 8 kJ).
+ */
+const roundCar = (car: CarState, path: LanePath, along: number, aside: number, by: Passed, clear: number, obstacles: readonly Obstacle[]): number => {
+  const left = clearOf(path, along, by, by.lat - clear, bodySpec(car.model).half);
+  // Aside already (round it, or round a body just before it): on round it while the carriageway has room for it there.
+  if (aside < 0) return roundOnRoad(car, path, along, by, Math.max(-ROUND_MAX, left)) ? Math.max(-ROUND_MAX, left) : 0;
+  return Math.abs(left) <= ROUND_MAX && wayRoundFree(car, path, along, by, left, obstacles) ? left : 0;
+};
+
+/**
+ * One step of going round a body or a car parked on its way (the traffic's `PASS_AFTER`): held up by one `PASS_AFTER` s
+ * (standing short of it, with nothing else nearer on its way), its way steps aside as far as it takes to leave
+ * `PASS_ROOM`, away from a body, round a car as `roundCar` says, and stays there till past it; then back onto the way.
+ * The most it may drive meanwhile (m/s): `PASS_SPEED` going by, else Infinity.
+ */
+export const goRound = (st: GoingRound, car: CarState, path: LanePath, along: number, obstacles: readonly Obstacle[], dt: number): number => {
+  const gap = gapAhead(car, path, along, obstacles, st.aside);
+  const held = Math.abs(forwardSpeed(car)) < 0.5 && gap < STOP_GAP + HELD_SLACK && gap < gapAhead(car, path, along, obstacles.filter((o) => !o.pass), st.aside);
+  const by = passedBy(car, path, along, st.aside, obstacles);
+  // A car it goes round held by it, and on round it once aside: not held by a body it went round before it (G-1799).
+  const passable = by !== null && (by.o.yaw === undefined || held || st.aside < 0);
+  if (held) st.blocked += dt;
+  else if (!(st.blocked > PASS_AFTER && passable)) st.blocked = Math.max(0, st.blocked - dt);
+  let target = 0;
+  const passing = st.blocked > PASS_AFTER && passable;
+  if (passing) {
+    const clear = bodySpec(car.model).half.x + by.w + PASS_ROOM;
+    // A body: round it on the side away from it as it stands now (once aside, it keeps that side), as far as it takes.
+    if (by.o.yaw !== undefined) target = roundCar(car, path, along, st.aside, by, clear, obstacles);
+    else target = Math.max(-MAX_ASIDE, Math.min(MAX_ASIDE, by.lat - st.aside >= 0 ? by.lat - clear : by.lat + clear));
+  }
+  const rate = (target !== 0 ? ASIDE_RATE : BACK_RATE) * dt;
+  // Short of a car it has yet to go round it is back in its lane: it goes round one only from there, held by it (G-1799).
+  if (st.blocked > PASS_AFTER || by === null || by.o.yaw !== undefined) st.aside += Math.max(-rate, Math.min(rate, target - st.aside));
+  return passing ? PASS_SPEED : Infinity;
+};
