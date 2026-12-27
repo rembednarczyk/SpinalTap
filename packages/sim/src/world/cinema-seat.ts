@@ -61,7 +61,7 @@ const sitDown = (ctx: SimContext, player: Entity, show: string): void => {
   player.position = { ...CINEMA_SEAT.at };
   player.prevPosition = { ...CINEMA_SEAT.at };
   player.velocity = { x: 0, y: 0, z: 0 };
-  player.yaw = CINEMA_SEAT.yaw;
+  player.yaw = player.prevYaw = CINEMA_SEAT.yaw;
   player.activity = "sit";
   // Leaving her last state (State, "Game Programming Patterns"): the player control skips the posture
   // while she sits, so a sprint, crouch or aim she bought the ticket in would hang on in the lounger, and the
