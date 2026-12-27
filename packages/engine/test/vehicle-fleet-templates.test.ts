@@ -48,7 +48,9 @@ const street = (quality: RenderQuality = "high", model?: VehicleModel) => {
       const kinds = ["position", "normal", "uv", "color"].map((kind) => [`${name} ${kind}`, mesh.getVerticesData(kind)!] as const);
       return [...kinds, [`${name} indices`, mesh.getIndices()!.slice(0, mesh.subMeshes[0]!.indexCount)] as const];
     });
-  return { kit, views, buffers };
+  /** The vertices of the close-ups' pools. */
+  const near = (): number => scene.meshes.filter((m) => /^(vehicles|parked)-hi-/.test(m.name) && m.isEnabled()).reduce((n, m) => n + m.getTotalVertices(), 0);
+  return { kit, views, buffers, near };
 };
 
 /** The buffers of one street that are not the other's to the last number, by name. */
@@ -137,6 +139,19 @@ describe("the street's cars when props files come after them (G-2139)", () => {
     const another = street().kit;
     another.setProps(vehicles);
     expect(templates.of(another, view)).not.toBe(was);
+  });
+
+  it("the close-ups of a look are another file's as soon as it comes, not the ones built before", () => {
+    const { kit, views, near } = street("high", "taxi");
+    const hi = (from: string): CityProps => mergeCityProps(vehicles, { ...vehicles, models: new Map([["veh-koziol-hi", { ...vehicles.models.get(from)! }]]) });
+    const seen = [hi("veh-koziol"), hi("veh-koziol-far")].map((props) => {
+      kit.setProps(props);
+      views.update(0);
+      return near();
+    });
+    expect(seen[0]).toBeGreaterThan(0);
+    expect(seen[1]).toBeGreaterThan(0);
+    expect(seen[1]).toBeLessThan(seen[0]!);
   });
 
   it("the cars of the Low quality are its lighter ones", () => {

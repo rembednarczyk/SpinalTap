@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import type { EntityId } from "@seki/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Scene } from "../src/babylon";
 import type { CityKitLoader } from "../src/renderer/city-kit-loader";
 import type { Cell } from "../src/renderer/mapcity/map-cells";
 import type { MapCity } from "../src/renderer/mapcity/map-city";
@@ -108,7 +109,7 @@ describe("the renderer's pace of the city's detail at a start (G-2132)", () => {
     scene.dispose();
   });
 
-  it("lays the cars out once, with their looks: not for the kit alone while its props files are on their way (G-2139)", async () => {
+  it("lays the cars out once, with their looks, behind the loading screen: not for the kit alone while its props files are on their way (G-2139)", async () => {
     let answer = () => {};
     const props = new Promise<Response>((r) => (answer = () => r(new Response(cityBytes("vehicle-props.glb")))));
     vi.stubGlobal("fetch", (url: string) => (url.includes("props") ? props : Promise.resolve(new Response(kitBytes()))));
@@ -121,7 +122,12 @@ describe("the renderer's pace of the city's detail at a start (G-2132)", () => {
     vi.spyOn(vehicles, "update").mockImplementation((...of) => (looks.push(cityKit.kit?.loadedProps != null), update(...of)));
     renderer.spawn(900002 as EntityId, { kind: "vehicle", model: "taxi", tint: 1, parked: true }, { position: { x: START.x + 5, y: 0, z: START.z }, yaw: 0, pitch: 0, speed: 0 });
     let over = false;
-    void renderer.prepare({ x: START.x, y: 0, z: START.z }, () => {}).then(() => (over = true));
+    /** The vertices of the parked cars standing as the loading screen goes. */
+    let ready = 0;
+    void renderer.prepare({ x: START.x, y: 0, z: START.z }, () => {}).then(() => {
+      over = true;
+      ready = (stage.scene as unknown as Scene).getMeshByName("parked")?.getTotalVertices() ?? 0;
+    });
     const frames = async (n: number, done = () => false) => {
       for (let f = 0; f < n && !done(); f++) {
         await new Promise((r) => setTimeout(r, 0));
@@ -133,8 +139,8 @@ describe("the renderer's pace of the city's detail at a start (G-2132)", () => {
     expect([cityKit.kit !== null, loading.pace, looks]).toEqual([true, "hold", []]);
     answer();
     await frames(200, () => over);
-    expect([over, looks.includes(false), vehicles.stats.parked]).toEqual([true, false, 1]);
-    expect(looks.length).toBeGreaterThan(0);
+    expect([over, looks.includes(false)]).toEqual([true, false]);
+    expect(ready).toBeGreaterThan(100);
     stage.scene.dispose();
   });
 });
