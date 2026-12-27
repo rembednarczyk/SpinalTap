@@ -4,7 +4,6 @@ import { ditherOf } from "./body-dither";
 import { CUT_EDGE } from "./cut-outs";
 import type { DetailBinding } from "./detail-textures";
 import { DUSK } from "./dusk-look";
-import { NEON, NEON_SAMPLER } from "./neon-look";
 import { type CityLook, TODAY_LOOK, marksScene } from "./city-look";
 import { SOLID_MODE } from "./light-mark";
 import { UNPAINTED } from "./paint-look";
@@ -54,7 +53,6 @@ const UNIFORMS = [
   "leggingsTop",
   "leggingsBare",
   "duskNow",
-  "neonAt",
 ];
 
 const SAMPLERS = ["shadowSampler", "shadowMovingSampler", "baseSampler"];
@@ -105,7 +103,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
     {
       attributes: texture ? ["position", "normal", "uv"] : p.city ? ["position", "normal", "uv", "uv2", ...(p.water ? ["uv3"] : [])] : ["position", "normal"],
       uniforms: [...UNIFORMS],
-      samplers: [...SAMPLERS, ...(env ? ["envSampler"] : []), ...(detail ? detail.map(([name]) => name) : []), ...(look.neons && p.city === "facade" ? [NEON_SAMPLER] : [])],
+      samplers: [...SAMPLERS, ...(env ? ["envSampler"] : []), ...(detail ? detail.map(([name]) => name) : [])],
       defines: [
         ...(texture ? ["UV1", "TEXTURE", ...(alpha ? [alpha] : []), ...(tint ? ["TINT"] : []), ...(lining ? ["LINING"] : []), ...(leggings ? ["LEGGINGS"] : [])] : []),
         ...(p.surface === "concrete" ? ["CONCRETE_PANELS"] : p.surface === "metal" ? ["METAL_PANELS"] : []),
@@ -118,7 +116,6 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
         ...(marksScene(look) ? [PAINTED_INK, ...(p.held ? [UNPAINTED] : [])] : []),
         ...(look.paint && p.city ? [PAINTED] : []),
         ...(look.dusk ? [DUSK] : []),
-        ...(look.neons && p.city === "facade" ? [NEON] : []),
         ...(look.rooms && p.city === "facade" ? [ROOMS] : []),
         ...(look.facades && p.city === "facade" ? [PANES] : []),
       ],

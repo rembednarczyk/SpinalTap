@@ -67,7 +67,7 @@ const game = ({ at }: ReturnType<typeof page>, card: number, period = PERIOD) =>
     getSyncParameter: (sync) => (fences.get(sync)! <= at.now ? 3 : 4),
     deleteSync: (sync) => void fences.delete(sync!),
     isContextLost: () => false,
-  });
+  }, undefined, () => at.now);
   const [begin, end, before, after] = [observable(), observable(), observable(), observable()];
   const loops: (() => void)[] = [];
   const engine = {
@@ -128,7 +128,7 @@ describe("the run of the card on the page", () => {
     // Asked first, a turn held back costs the simulation's step alone.
     expect(of("pytanie na początku")).toContain(", opuszczone 363 (1.4), ");
     expect(line.slice(-4, -2)).toEqual([
-      "Ogranicznik nie blokuje klatki: wstrzymał rysunek 150 razy na 100 klatek (3 klatki w locie 0.0 ms, pytanie na początku 0.0 ms, szum 1.6); odświeżenia bez rysunku biorą 5.9 ms procesora na klatkę, z pytaniem na początku 1.4 ms",
+      "Ogranicznik czeka na zgłoszenie gotowej klatki: wstrzymał rysunek 150 razy na 100 klatek, a czy luźniejszy skróciłby klatkę, ten pomiar nie sprawdza (2 klatki w locie 0.0 ms, pytanie na początku 0.0 ms, szum 1.6); odświeżenia bez rysunku biorą 5.9 ms procesora na klatkę, z pytaniem na początku 1.4 ms",
       "Klatkę trzyma karta: trwa 40.0 ms, procesorowi i ekranowi wystarczy 16.0, połowa pikseli zmienia ją o 0.0 ms, a karta zajmuje od 40.0 do 48.0 ms.",
     ]);
     // The screen ends with the same answers at its top, where a phone on its side shows them, the pacer's last.

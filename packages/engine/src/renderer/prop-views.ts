@@ -7,7 +7,6 @@ import type { Atmosphere } from "./atmosphere";
 import type { BlockView, CityKitLoader } from "./city-kit-loader";
 import type { DressBlock } from "./dressing-plan";
 import type { WorldDressing } from "./dressing";
-import { propSources } from "./mapcity/neon-sources";
 import { type PropView, buildBlock, buildLamp, buildLootBag, buildNeon, buildWater } from "./props";
 import type { ScanVisitor } from "./screen-fx";
 import type { Stage } from "./stage";
@@ -188,7 +187,6 @@ export class PropViews {
     const decor = this.decorate(name, view, at, prop, buried ? null : (ground ?? 0));
     const lightKey = prop.light ? name : null;
     if (prop.light && lightKey) materials.addLight(lightKey, prop.light);
-    if (prop.light && !buried) materials.neon.field?.give(name, propSources(view, prop.light, at));
     this.props.set(id, { prop, lightKey, decor, at: glowCentre(prop, at), shown: true });
     this.w3.track(id, prop.root, at);
     this.underground.track(id, prop.root, at);
@@ -207,7 +205,7 @@ export class PropViews {
    * for one under it. Call when terrain arrives.
    */
   settleGround(): void {
-    const { atmosphere, materials } = this.deps;
+    const { atmosphere } = this.deps;
     for (const [id, u] of this.unsettled) {
       const e = this.props.get(id);
       const ground = this.deps.groundAt?.(u.at.x, u.at.z) ?? null;
@@ -218,7 +216,6 @@ export class PropViews {
       for (const m of e.decor.meshes) atmosphere.removeDecoration(m);
       if (e.decor.flicker) atmosphere.removeFlicker(e.decor.flicker);
       e.decor = this.decorate(u.name, u.view, u.at, e.prop, buried ? null : ground);
-      if (buried) materials.neon.field?.give(u.name, []);
     }
   }
 
@@ -312,7 +309,6 @@ export class PropViews {
     this.ladders.delete(id);
     for (const m of e.prop.blockers) this.blockers.delete(m);
     if (e.lightKey) materials.removeLight(e.lightKey);
-    if (e.lightKey) materials.neon.field?.give(e.lightKey, []);
     for (const m of e.decor.meshes) atmosphere.removeDecoration(m);
     if (e.decor.flicker) atmosphere.removeFlicker(e.decor.flicker);
     // Glowing parts (neon faces, lamp bulbs) own their material and texture; the rest share toon presets.
