@@ -1,0 +1,24 @@
+// @ts-nocheck
+import { writeFileSync } from "node:fs";
+import { afterAll, beforeAll, it } from "vitest";
+import { shapeStick } from "../../engine/src/input/keymap";
+import { went } from "../../engine/test/stance-rig";
+import { closeRenderer, game, openRenderer } from "./melee-stage";
+beforeAll(() => { openRenderer(); game().end(); }, 60000);
+afterAll(closeRenderer);
+const sh = (x) => shapeStick(0, Math.max(0, x), 0.12).y;
+it("znow", () => {
+  const out = [];
+  for (const arg of ["piesci","palka"]) for (const [gap, up] of [[7, 4], [9, 8], [12, 4], [12, 8], [16, 4]]) {
+    let n = 0, over = 0, top = 0, stop = 0, info = "";
+    for (let more = 0; more < 40; more += 4) {
+      const g = game(); if (arg === "palka") g.p.meleeWeapon = "baton"; g.step(70 + more, { moveZ: 1 });
+      const plan = [...[1, 2, 3, 4].map((k) => sh(1 - k / 4)), ...Array(gap).fill(0), ...Array.from({ length: up }, (_, k) => sh((k + 1) / up)), ...Array(6).fill(1)];
+      const v = []; let late = 0, first = 0, at = 0;
+      went({ rig: g.rig(), frame: () => undefined, foot: () => 0 }, plan.length, (k) => { g.step(1, { moveZ: plan[k] }); v.push(Math.hypot(g.p.velocity!.x, g.p.velocity!.z).toFixed(2)); }, (k, w) => { if (k >= 4 + gap) { if (w.legs > late) [late, at] = [w.legs, k - 4 - gap]; } else first = Math.max(first, w.legs); });
+      n++; if (late > 0.15) over++; if (late > top) { top = late; info = `po ${more} kl., klatka ${at}, v ${v.slice(3 + gap, 4 + gap + up).join(" ")}, melee ${g.rig().melee} fists ${g.rig().fists}`; } stop = Math.max(stop, first); g.end();
+    }
+    out.push(`${arg} przerwa ${gap}, wychylenie ${up} kl.: ponad 15 cm ${over}/${n}, noga ${(top * 100).toFixed(1)} (przy puszczaniu ${(stop * 100).toFixed(1)}) ${info}`);
+  }
+  writeFileSync(process.env.V_OUT!, out.join("\n") + "\n");
+}, 500000);

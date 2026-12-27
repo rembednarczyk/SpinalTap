@@ -11,6 +11,160 @@ index 1e86e606f..d12541580 100644
      // The drones fly on the frames' clock; in a game stepped by hand (tests that `freeze` and `step`) they hold their time as
      // in the reference still, so the steps decide what is in view, not the seconds a frame takes under SwiftShader (ADR-0046).
      this.drones.update(dt, this.stage.options.reference || this.loading.stepped, build.slice);
+diff --git a/packages/engine/src/renderer/garment-assets.ts b/packages/engine/src/renderer/garment-assets.ts
+index a1c6ccd3e..b5b60d0b3 100644
+--- a/packages/engine/src/renderer/garment-assets.ts
++++ b/packages/engine/src/renderer/garment-assets.ts
+@@ -3,7 +3,7 @@ import { type AbstractMesh, Matrix, type Mesh, MeshClass, type Scene, type Skele
+ import type { ToonMaterials } from "../npr/toon-material";
+ import { clothRemainder, uncoveredTriangles } from "./garment-cover";
+ import { type BodySurface, type FittedGarment, type GarmentGeometry, type TargetSkeleton, fitGarment } from "./garment-fit";
+-import { loadUnboxed } from "./model-bounds";
++import { loadUnboxed, roomToMove } from "./model-bounds";
+ import { type SourceMaterial, readSourceMaterial, toonSourceOf } from "./model-library";
+ import { type FileRetries, fileRetriesOf } from "../file-retry";
+ import { modelBytesOf } from "./model-bytes";
+@@ -246,6 +246,7 @@ export class GarmentAssets {
+     mesh.scaling.copyFrom(anchor.scaling);
+     mesh.isPickable = false;
+     mesh.metadata = { garmentAsset: id };
++    roomToMove(mesh);
+     this.paint(mesh, template, tint);
+     const covers: readonly string[] = GARMENT_ASSETS[id].covers;
+     const hidden = meshes.filter((m) => {
+diff --git a/packages/engine/src/renderer/garment-cover.ts b/packages/engine/src/renderer/garment-cover.ts
+index d13b479ad..8825cc08f 100644
+--- a/packages/engine/src/renderer/garment-cover.ts
++++ b/packages/engine/src/renderer/garment-cover.ts
+@@ -1,5 +1,6 @@
+ import { type AbstractMesh, type Mesh, MeshClass, type Scene, VertexBuffer } from "../babylon";
+ import { BodyGrid } from "./garment-fit";
++import { roomToMove } from "./model-bounds";
+ 
+ /**
+  * The model's cloth under a garment (ADR-0086, first layer against clipping): the triangles of its
+@@ -101,5 +102,6 @@ export const clothRemainder = (scene: Scene, cloth: AbstractMesh, indices: reado
+   mesh.material = cloth.material;
+   mesh.metadata = cloth.metadata as unknown;
+   mesh.isPickable = false;
++  roomToMove(mesh);
+   return mesh;
+ };
+diff --git a/packages/engine/src/renderer/hair-under.ts b/packages/engine/src/renderer/hair-under.ts
+index 9035e2f05..e92a43368 100644
+--- a/packages/engine/src/renderer/hair-under.ts
++++ b/packages/engine/src/renderer/hair-under.ts
+@@ -1,5 +1,6 @@
+ import { type AbstractMesh, Matrix, type Mesh, MeshClass, type Scene, Vector3, VertexBuffer } from "../babylon";
+ import { type Hat, overRim, toHead } from "./hat-shell";
++import { roomToMove } from "./model-bounds";
+ import { toonSourceOf } from "./model-library";
+ import { blendSkin } from "./model-shell-clip";
+ 
+@@ -125,6 +126,7 @@ const draw = (scene: Scene, hair: Mesh, { vertices, indices }: Below): Mesh => {
+   mesh.scaling.copyFrom(hair.scaling);
+   mesh.material = hair.material;
+   mesh.metadata = hair.metadata as unknown;
++  roomToMove(mesh, "head");
+   // No outline taken over: the game's models draw none, so what the hair has now is the scanner's and goes with it (G-2030).
+   mesh.isPickable = false;
+   return mesh;
+diff --git a/packages/engine/src/renderer/model-apron.ts b/packages/engine/src/renderer/model-apron.ts
+index 3b1ed2e94..2b59cf79b 100644
+--- a/packages/engine/src/renderer/model-apron.ts
++++ b/packages/engine/src/renderer/model-apron.ts
+@@ -1,4 +1,5 @@
+ import { type AbstractMesh, Color3, Matrix, type Mesh, MeshClass, type Scene, type TransformNode, Vector3, VertexBuffer, VertexData } from "../babylon";
++import { roomToMove } from "./model-bounds";
+ import { toonSourceOf } from "./model-library";
+ import { type Blend, type Plane, blendSkin, clipPolygon } from "./model-shell-clip";
+ 
+@@ -247,5 +248,6 @@ const buildShell = (scene: Scene, name: string, meshes: readonly AbstractMesh[],
+   apron.rotation.copyFrom(into.rotation);
+   apron.scaling.copyFrom(into.scaling);
+   apron.isPickable = false;
++  roomToMove(apron);
+   return apron;
+ };
+diff --git a/packages/engine/src/renderer/model-bounds.ts b/packages/engine/src/renderer/model-bounds.ts
+index bc1b8ad96..bfac47435 100644
+--- a/packages/engine/src/renderer/model-bounds.ts
++++ b/packages/engine/src/renderer/model-bounds.ts
+@@ -1,4 +1,5 @@
+-import { type AbstractMesh, type AssetContainer, type BoundingInfo, LoadAssetContainerAsync, type Mesh, MeshClass, type Scene, VertexBuffer } from "../babylon";
++import { type AbstractMesh, type AssetContainer, type BoundingInfo, LoadAssetContainerAsync, type Mesh, MeshClass, type Scene, Vector3, VertexBuffer } from "../babylon";
++import { isHeadBone } from "./model-rig";
+ 
+ /**
+  * The boxes round the meshes of a skinned file (G-622). Babylon measures one by skinning every vertex on the processor,
+@@ -31,6 +32,31 @@ export const loadUnboxed = async (source: string | Uint8Array, scene: Scene, plu
+   return container;
+ };
+ 
++/**
++ * How far past its box at rest a mesh gets in anything a figure does, across, up and ahead or behind (m in the file's own
++ * size, G-2131): of the body, whose legs a sprint, a kick and the way out of a car swing 0.9 m off its trunk and whose
++ * jacket a ladder lifts by 0.23 m, and of what hangs on the head alone, the hair on its springs most of all. The same on
++ * either side, so the see-through ones are sorted as they were.
++ */
++const ROOM = { body: new Vector3(0.1, 0.3, 1), head: new Vector3(0.25, 0.2, 0.35) } as const;
++
++/** Widens the box of a skinned mesh, as it is at rest, by what its figure's poses take. Once, as it is made: nothing measures it again. */
++export const roomToMove = (mesh: AbstractMesh, of: keyof typeof ROOM = "body"): void => {
++  const { minimum, maximum } = mesh.getBoundingInfo();
++  mesh.buildBoundingInfo(minimum.subtract(ROOM[of]), maximum.add(ROOM[of]), mesh.worldMatrixFromCache);
++};
++
++/** Whether the head or what hangs on it carries every vertex of the mesh. */
++const isOfHead = (mesh: AbstractMesh): boolean => {
++  const onHead = mesh.skeleton!.bones.map((b) => {
++    for (let at: typeof b | null = b; at; at = at.getParent()) if (isHeadBone(at.name)) return true;
++    return false;
++  });
++  const joints = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind);
++  const weights = mesh.getVerticesData(VertexBuffer.MatricesWeightsKind);
++  return !!joints && !!weights && weights.every((w, i) => w === 0 || onHead[joints[i]!] === true);
++};
++
+ const SKINNED_BY = [
+   VertexBuffer.PositionKind,
+   VertexBuffer.MatricesIndicesKind,
+@@ -44,7 +70,7 @@ const isMorphed = (mesh: AbstractMesh): boolean => {
+   return !!morphs && Array.from({ length: morphs.numTargets }, (_, i) => morphs.getTarget(i).influence).some((v) => v !== 0);
+ };
+ 
+-/** Measures the boxes of a loaded file's skinned meshes as they stand, once for all that share their vertices. */
++/** Measures the boxes of a loaded file's skinned meshes as they stand, with room for their poses, once for all that share their vertices. */
+ export const boxSkinnedMeshes = (meshes: readonly AbstractMesh[]): void => {
+   const ids = new Map<unknown, number>();
+   const idOf = (of: unknown): number => ids.get(of) ?? (ids.set(of, ids.size), ids.size - 1);
+@@ -58,6 +84,7 @@ export const boxSkinnedMeshes = (meshes: readonly AbstractMesh[]): void => {
+     else {
+       // Without the vertices kept as vectors, which only picking reads.
+       mesh.refreshBoundingInfo({ applySkeleton: true, applyMorph: true, updatePositionsArray: false });
++      roomToMove(mesh, isOfHead(mesh) ? "head" : "body");
+       boxes.set(key, mesh.getBoundingInfo());
+     }
+   }
+diff --git a/packages/engine/src/renderer/model-shorts.ts b/packages/engine/src/renderer/model-shorts.ts
+index 588c8e57a..af0ecdc4d 100644
+--- a/packages/engine/src/renderer/model-shorts.ts
++++ b/packages/engine/src/renderer/model-shorts.ts
+@@ -1,5 +1,6 @@
+ import { type AbstractMesh, type Mesh, type TransformNode, Vector3, VertexBuffer } from "../babylon";
+ import { armMesh } from "./arm-mesh";
++import { roomToMove } from "./model-bounds";
+ import { normaliseBoneName } from "./model-rig";
+ 
+ /*
+@@ -66,6 +67,7 @@ export const wearShorts = (meshes: readonly AbstractMesh[], partOf: (m: Abstract
+     shorts.sideOrientation = (m as Mesh).sideOrientation;
+     shorts.material = skirt.material;
+     shorts.metadata = skirt.metadata as unknown;
++    roomToMove(shorts);
+     out.push(shorts);
+   }
+   return out;
 diff --git a/packages/engine/src/renderer/vehicle-fleet.ts b/packages/engine/src/renderer/vehicle-fleet.ts
 index 4f9b65bd9..42a33aa1d 100644
 --- a/packages/engine/src/renderer/vehicle-fleet.ts
@@ -147,6 +301,239 @@ index 9be2582b8..20d686261 100644
      this.driving = new Fleet(fleet, "vehicles", "driving");
      this.parked = new Fleet(fleet, "parked", "high");
      this.smoke = new CarSmoke(deps.scene);
+diff --git a/packages/engine/test/model-bounds-poses.test.ts b/packages/engine/test/model-bounds-poses.test.ts
+index eb8ad15d1..78ffcdc83 100644
+--- a/packages/engine/test/model-bounds-poses.test.ts
++++ b/packages/engine/test/model-bounds-poses.test.ts
+@@ -2,28 +2,45 @@ import type { ActivityId } from "@seki/core";
+ import { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";
+ import { Frustum } from "@babylonjs/core/Maths/math.frustum";
+ import { afterAll, beforeAll, expect, it, vi } from "vitest";
+-import { type AbstractMesh, BoundingInfo, LoadAssetContainerAsync, Vector3, loadGltfPlugin } from "../src/babylon";
++import { type AbstractMesh, BoundingInfo, LoadAssetContainerAsync, type Mesh, Vector3, VertexBuffer, loadGltfPlugin } from "../src/babylon";
+ import { startStagger, startSwing } from "../src/renderer/characters";
+ import { type Doing, armScene } from "./arm-scene";
+ import { GAME_MODEL_FILES, disposeModelScenes, modelScene, readModelFile } from "./game-models";
++import { planThrow, struckTransform } from "./struck-plan";
+ 
+ /**
+- * A character at the edge of the screen (G-622): whatever it does, the same meshes of it are drawn, and the see-through
+- * ones in the same order, as with the boxes Babylon measures itself, each file's by skinning all its vertices.
++ * A character at the edge of the screen: whatever it does, no mesh of it is left out that has a vertex in the picture
++ * (G-2131), and the see-through ones are sorted as with the boxes Babylon measures itself, each file's by skinning all its
++ * vertices (G-622).
+  */
+ 
+ /** Who in the game wears each file. */
+ const WEARERS = { "seki.vrm": "seki", "civilian.vrm": "mei", "mori.vrm": "hana", "base-female.vrm": "ume", "ganger.vrm": "tetsu", "kaito.vrm": "kaito", "kurosawa.vrm": "kurosawa" };
+ 
+-const DOING: Record<string, Doing> = {
+-  standing: {},
+-  walking: { speed: 1.4 },
+-  running: { speed: 6 },
+-  crouching: { with: { crouch: 1 } },
+-  sitting: { activity: "sit" as ActivityId },
+-  struck: {},
+-  striking: {},
+-  lying: { with: { unconscious: true } },
++type Dressed = Awaited<ReturnType<ReturnType<typeof armScene>["dressed"]>>;
++interface Play {
++  readonly begin?: (d: Dressed) => void;
++  readonly doing: Doing | ((i: number) => Doing);
++  /** The pictures looked at, frames from its start. */
++  readonly at: readonly number[];
++}
++
++const HIT = planThrow({ speed: 12 });
++const more = (of: object): Doing => ({ with: of as Doing["with"] & object });
++
++/** What carries a part the furthest off its place at rest, of all the figures do (measured on every clip, 27.12). */
++const PLAYS: Record<string, Play> = {
++  sprinting: { doing: { speed: 6 }, at: [12, 15, 18, 21, 24] },
++  kicking: { begin: (d) => startSwing(d.rig, 0, 0.35, 0.5, { move: "kick", own: true }), doing: more({ guard: 1 }), at: [6, 10, 12, 14] },
++  struck: { begin: (d) => startStagger(d.rig, 0.7), doing: {}, at: [3, 8] },
++  "knocked down": { begin: (d) => startStagger(d.rig, 5), doing: {}, at: [8, 14, 22, 40] },
++  lying: { doing: more({ unconscious: true }), at: [10, 20, 45] },
++  "hurt, crouching": { doing: more({ hurt: 1, crouch: 1 }), at: [15] },
++  "behind a low wall": { doing: more({ crouch: 1, cover: { amount: 1, lateral: 0, low: true } }), at: [10, 30] },
++  sitting: { doing: { activity: "sit" as ActivityId }, at: [15] },
++  "on a ladder": { doing: more({ climb: 1 }), at: [10, 20] },
++  "out of a car": { doing: (i) => more({ car: { act: "exit", t: i / 30, yaw: 0, seat: { x: 0.4, y: 0.33, z: 0 }, floor: 0 } }), at: [5, 12, 20, 28, 36] },
++  "hit by a car": { doing: (i) => more(struckTransform(HIT, i / 30)), at: [4, 12, 24, 40] },
+ };
+ 
+ let scene: ReturnType<typeof armScene>;
+@@ -34,56 +51,135 @@ beforeAll(async () => {
+   scene = armScene();
+   await scene.warm();
+   camera = new FreeCamera("edge", Vector3.Zero(), scene.stage.scene);
+-});
++}, 20_000);
+ afterAll(() => {
+   scene.stage.scene.getEngine().dispose();
+   disposeModelScenes();
+   vi.unstubAllGlobals();
+ });
+ 
++/** Every so many of the vertices a mesh draws. */
++const STEP = 9;
++const drawnOf = new WeakMap<AbstractMesh, number[]>();
++
++/** The vertices of a mesh as its bones carry them, in its box's own frame: skinned here, as the card does it. */
++const posed = (m: AbstractMesh): Vector3[] => {
++  let own = drawnOf.get(m);
++  if (!own) drawnOf.set(m, (own = [...new Set(m.getIndices()!)].filter((_, i) => i % STEP === 0)));
++  const at = m.getVerticesData(VertexBuffer.PositionKind)!;
++  if (!m.skeleton) return own.map((v) => Vector3.FromArray(at, v * 3));
++  const [joints, weights] = [m.getVerticesData(VertexBuffer.MatricesIndicesKind)!, m.getVerticesData(VertexBuffer.MatricesWeightsKind)!];
++  const bones = m.skeleton.getTransformMatrices(m as Mesh);
++  return own.map((v) => {
++    const out = [0, 0, 0, 0];
++    for (let k = v * 4; k < v * 4 + 4; k++) {
++      for (let r = 0; r < 4; r++) {
++        const b = joints[k]! * 16 + r;
++        out[r]! += weights[k]! * (bones[b]! * at[v * 3]! + bones[b + 4]! * at[v * 3 + 1]! + bones[b + 8]! * at[v * 3 + 2]! + bones[b + 12]!);
++      }
++    }
++    return new Vector3(out[0]! / out[3]!, out[1]! / out[3]!, out[2]! / out[3]!);
++  });
++};
++
++/** The figure's meshes as they stand now, all it hangs on worked out. */
++const drawnNow = (d: Dressed): AbstractMesh[] => {
++  const meshes = scene.look(d).meshes.filter((m) => m.getTotalVertices() > 0);
++  for (const skeleton of new Set(meshes.flatMap((m) => m.skeleton ?? []))) {
++    for (const b of skeleton.bones) b.getTransformNode()?.computeWorldMatrix(true);
++    skeleton.prepare(true);
++  }
++  for (const m of meshes) m.computeWorldMatrix(true);
++  return meshes;
++};
++
++/** How far (m, in the file's size) a mesh's vertices are past its box, by the mesh; nothing within a millimetre. */
++const past = (m: AbstractMesh, points: readonly Vector3[]): string[] => {
++  const { minimum: lo, maximum: hi } = m.getBoundingInfo();
++  const off = Math.max(...points.flatMap((p) => [lo.x - p.x, lo.y - p.y, lo.z - p.z, p.x - hi.x, p.y - hi.y, p.z - hi.z]));
++  return off > 0.001 ? [`${m.name} ${off.toFixed(2)}`] : [];
++};
++
++/** The outermost of the points, a few to a side: what comes into the picture first. */
++const outermost = (points: readonly Vector3[]): Vector3[] =>
++  [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => points.reduce((a, b) => (b.x * x + b.y * y + b.z * z > a.x * x + a.y * y + a.z * z ? b : a)))));
++
++/** Runs a play from standing, `see` at each of its pictures. */
++const play = (d: Dressed, { begin, doing, at }: Play, see: () => void): void => {
++  scene.go(d, {}, 6);
++  begin?.(d);
++  for (let i = 0; i <= at.at(-1)!; i++) {
++    scene.go(d, typeof doing === "function" ? doing(i) : doing, 1);
++    if (at.includes(i)) see();
++  }
++};
++
+ it("has a wearer for every file of the game", () => {
+   expect(Object.keys(WEARERS).sort()).toEqual(GAME_MODEL_FILES);
+ });
+ 
+-it.each(Object.entries(WEARERS))("%s: %s is drawn at the edges of the screen as with Babylon's own boxes, whatever it does", async (url, cast) => {
++it.each(Object.values(WEARERS))("%s keeps within its meshes' boxes whatever it does (G-2131)", async (cast) => {
++  const d = await scene.dressed(cast);
++  for (const [name, of] of Object.entries(PLAYS)) {
++    play(d, of, () => {
++      const meshes = drawnNow(d);
++      expect(meshes.length).toBeGreaterThan(8);
++      expect([name, meshes.flatMap((m) => past(m, posed(m)))]).toEqual([name, []]);
++    });
++  }
++  scene.leave(d);
++});
++
++it("Seki in the techwear jacket and a helmet, both from their own files or cut to them, keeps within the boxes too (G-2131)", async () => {
++  const d = await scene.dressed("seki");
++  const piece = (id: string, point: string, mesh: string) => ({ id, tint: "jacket-hebi", attachments: [{ point, mesh }] });
++  scene.stage.views.setAppearance(d.id, { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: { torso: piece("hebi_jacket", "chest", "jacket-techwear"), head: piece("helmet", "head", "helmet") }, implants: [] } as never);
++  await vi.waitFor(() => expect(scene.look(d).meshes.map((m) => m.name).join()).toMatch(/jacket-techwear-rest/), { interval: 5 });
++  const names = scene.look(d).meshes.map((m) => m.name).join();
++  for (const made of ["-helmet", "-under", "-shorts", "jacket-techwear,"]) expect(`${names},`).toContain(made);
++  for (const name of ["sprinting", "kicking", "knocked down", "lying", "on a ladder", "out of a car"]) {
++    play(d, PLAYS[name]!, () => expect([name, drawnNow(d).flatMap((m) => past(m, posed(m)))]).toEqual([name, []]));
++  }
++  scene.leave(d);
++});
++
++it.each(Object.entries(WEARERS))("%s: %s is drawn at the edges of the screen, each mesh with a vertex in it, sorted as with Babylon's own boxes", async (url, cast) => {
+   const file = await LoadAssetContainerAsync(readModelFile(url), modelScene(), { pluginExtension: ".glb" });
+   const babylons = new Map(file.meshes.filter((m) => m.skeleton).map((m) => [m.name, m.getBoundingInfo()]));
+   const d = await scene.dressed(cast);
+-  for (const [pose, doing] of Object.entries(DOING)) {
+-    scene.go(d, {}, 5);
+-    if (pose === "struck") startStagger(d.rig, 0.5);
+-    if (pose === "striking") startSwing(d.rig, 0, 0.2, 0.4);
+-    scene.go(d, doing, pose === "lying" ? 45 : 8);
+-    const pairs = d.meshes.flatMap((m: AbstractMesh) => {
+-      const own = babylons.get(m.name.replace(/^e\d+-m-/, ""));
+-      return own ? [{ m, own: new BoundingInfo(own.minimum, own.maximum, m.computeWorldMatrix(true)) }] : [];
+-    });
+-    expect(pairs.length).toBeGreaterThan(10);
+-
+-    const at = d.rig.root.getAbsolutePosition().add(new Vector3(0, 0.9, 0));
+-    let [some, none] = [0, 0];
+-    for (let side = 0; side < 8; side++) {
+-      const from = at.add(new Vector3(Math.sin((side * Math.PI) / 4) * 4, 0.4, Math.cos((side * Math.PI) / 4) * 4));
+-      const order = (of: (p: (typeof pairs)[number]) => BoundingInfo) => pairs.map((p) => Vector3.Distance(of(p).boundingSphere.centerWorld, from));
+-      expect(order((p) => p.m.getBoundingInfo())).toEqual(order((p) => p.own));
+-      // The figure over each edge of the screen, a step at a time until it is out of it.
+-      for (const [across, up] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+-        for (let step = 0; step < 6; step++) {
+-          const turn = 0.35 + step * 0.1;
+-          camera.position.copyFrom(from);
+-          camera.setTarget(at);
+-          camera.rotation.y += across * turn * 1.6;
+-          camera.rotation.x += up * turn;
+-          const planes = Frustum.GetPlanes(camera.getViewMatrix(true).multiply(camera.getProjectionMatrix(true)));
+-          const drawn = pairs.filter((p) => p.m.isInFrustum(planes)).map((p) => p.m.name);
+-          expect([pose, side, drawn]).toEqual([pose, side, pairs.filter((p) => p.own.isInFrustum(planes, p.m.cullingStrategy)).map((p) => p.m.name)]);
+-          if (drawn.length > 0) some++;
+-          if (drawn.length < pairs.length) none++;
++  for (const name of ["kicking", "out of a car"]) {
++    play(d, { ...PLAYS[name]!, at: [12] }, () => {
++      const pairs = drawnNow(d).flatMap((m) => {
++        const own = babylons.get(m.name.replace(/^e\d+-m-/, ""));
++        return own ? [{ m, own: new BoundingInfo(own.minimum, own.maximum, m.getWorldMatrix()), points: outermost(posed(m).map((p) => Vector3.TransformCoordinates(p, m.getWorldMatrix()))) }] : [];
++      });
++      expect(pairs.length).toBeGreaterThan(10);
++      const at = d.rig.root.getAbsolutePosition().add(new Vector3(0, 0.9, 0));
++      let [some, none] = [0, 0];
++      for (let side = 0; side < 8; side++) {
++        const from = at.add(new Vector3(Math.sin((side * Math.PI) / 4) * 4, 0.4, Math.cos((side * Math.PI) / 4) * 4));
++        const order = (of: (p: (typeof pairs)[number]) => BoundingInfo) => pairs.map((p) => Vector3.Distance(of(p).boundingSphere.centerWorld, from));
++        const [ours, babylonsOrder] = [order((p) => p.m.getBoundingInfo()), order((p) => p.own)];
++        ours.forEach((x, i) => expect(x).toBeCloseTo(babylonsOrder[i]!, 5));
++        // The figure over each edge of the screen, a step at a time until it is out of it.
++        for (const [across, up] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
++          for (let step = 0; step < 8; step++) {
++            const turn = 0.35 + step * 0.1;
++            camera.position.copyFrom(from);
++            camera.setTarget(at);
++            camera.rotation.y += across * turn * 1.6;
++            camera.rotation.x += up * turn;
++            const planes = Frustum.GetPlanes(camera.getViewMatrix(true).multiply(camera.getProjectionMatrix(true)));
++            const inPicture = pairs.filter(({ points }) => points.some((p) => planes.every((plane) => plane.dotCoordinate(p) >= 0)));
++            expect([name, side, inPicture.filter((p) => !p.m.isInFrustum(planes)).map((p) => p.m.name)]).toEqual([name, side, []]);
++            if (inPicture.length > 0) some++;
++            if (pairs.some((p) => !p.m.isInFrustum(planes))) none++;
++          }
+         }
+       }
+-    }
+-    // The steps go over the edge: the figure is in the picture on some and out of it on others.
+-    expect(Math.min(some, none)).toBeGreaterThan(20);
++      // The steps go over the edge: the figure is in the picture on some and left out on others.
++      expect(Math.min(some, none)).toBeGreaterThan(20);
++    });
+   }
+   scene.leave(d);
+ });
 diff --git a/packages/engine/test/start-pace-wiring.test.ts b/packages/engine/test/start-pace-wiring.test.ts
 index 798655075..648cb9ef3 100644
 --- a/packages/engine/test/start-pace-wiring.test.ts

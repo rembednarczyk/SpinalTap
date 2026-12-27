@@ -38,7 +38,7 @@ const street = (quality: RenderQuality = "high", model?: VehicleModel) => {
   const kit = new CityKit(scene, new ToonMaterials(scene), null, data, { labels: false });
   const views = new VehicleViews({ scene, kit: () => kit, glow: null, eye: () => ({ x: 0, z: 0 }), quality, closeUps: null });
   for (let i = 0; i < 52; i++) {
-    const view = { kind: "vehicle", model: model ?? VEHICLE_MODELS[i % VEHICLE_MODELS.length]!, tint: Math.imul(i, 2654435761) >>> 0, parked: i >= 12 } as const;
+    const view = { kind: "vehicle", model: model ?? VEHICLE_MODELS[i % VEHICLE_MODELS.length]!, tint: Math.imul(i, 2654435761) >>> 0, ...(i >= 12 ? { parked: true as const } : {}) } as const;
     views.spawn(i + 1, view, { position: { x: (i % 8) * 9, y: 0, z: Math.floor(i / 8) * 9 }, yaw: i, pitch: 0, speed: 0 });
   }
   /** The fleets' buffers, by the mesh and the kind; of the triangles those drawn (the list has room for more). */
