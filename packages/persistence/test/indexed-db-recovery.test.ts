@@ -11,6 +11,8 @@ import { snapshot } from "./fixtures";
 
 /** The test runner's Node, which this browser package has no types of. */
 declare const process: Record<"on" | "off", (event: "unhandledRejection", listener: () => void) => void>;
+/** Node's own turn of the loop, the one `fake-indexeddb` runs in: the fake timers leave it be. */
+declare const setImmediate: (turn: () => void) => void;
 
 let dbCounter = 0;
 /** Every connection the store opened, in order. */
@@ -230,7 +232,7 @@ describe("IndexedDbSaveStore when the database does not answer (G-2003)", () => 
   };
   /** The turns a request of the fake database takes. */
   const turns = async () => {
-    for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r));
+    for (let i = 0; i < 20; i++) await new Promise<void>((r) => setImmediate(r));
   };
 
   it.each([

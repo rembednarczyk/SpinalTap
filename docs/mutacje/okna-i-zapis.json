@@ -23,6 +23,16 @@
       "oczekiwanie": "pada"
     },
     {
+      "nazwa": "G-1989: karta z gry skraca komunikat na tytule",
+      "plik": "packages/ui/src/hud/toasts.tsx",
+      "tekst": " && !talking && !bare;",
+      "zamiana": " && !talking;",
+      "testy": [
+        "packages/ui/test/title-messages.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
       "nazwa": "G-1989: wyjście do tytułu zostawia komunikaty gry",
       "plik": "packages/app/src/session-flow.ts",
       "tekst": "    patchUi(this.deps.session.ui, { toasts: [] });\n",
