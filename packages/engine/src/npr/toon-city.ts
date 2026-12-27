@@ -1,6 +1,7 @@
 import { STEP_NORM, normTread } from "@seki/core";
 import { DUSK_HOMES, MONUMENT_MARK } from "./dusk-look";
 import { layerGlsl } from "./detail-layers";
+import { NEON_DRAWN_GLSL } from "./neon-air";
 import { SHOP_LIGHT, shopLine } from "./shop-fronts";
 import { HOME_LIGHT } from "./toon-rooms";
 import { WALL_PAINT } from "./wall-paint";
@@ -340,7 +341,7 @@ vec3 groundPaint(vec3 albedo, vec2 q, vec2 meta, vec3 p, float dist) {
 #ifdef DETAIL
   k *= groundDetail(code, q, w, dist);
 #endif
-#ifdef PAINTED
+${NEON_DRAWN_GLSL}#ifdef PAINTED
   drawnLine = line;
   k *= dabAt(w);
 #endif

@@ -114,7 +114,9 @@ export class ToonNeon {
     at.w = Math.min(written, Number.isFinite(slice) ? at.w + dt / RISE : 1);
     air.x += (street - air.x) * (jumped || !Number.isFinite(slice) ? 1 : 1 - Math.exp(-dt / SETTLE));
     air.z = this.night;
-    air.w = Math.max(0, Math.min(NEON_AIR_LOOK.far, NEON_FIELD.fade[1] * at.w - (NEON_FIELD.fade[1] - NEON_FIELD.fade[0])));
+    // The mist looks no further than its own way: it is up long before the corners of the window are.
+    const far = Math.min(NEON_AIR_LOOK.far, field.written(true));
+    air.w = Number.isFinite(slice) ? Math.min(far, (jumped ? 0 : air.w) + (NEON_AIR_LOOK.far * dt) / RISE) : far;
   }
 
   private get gl(): Card | undefined {

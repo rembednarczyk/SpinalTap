@@ -21,27 +21,33 @@ export const NEON_AIR_LOOK = {
   far: 96,
   thin: 1.6,
   /** The vision's share of the light that a metre of the mist throws to the eye (its density is in the grid's mean, `mistDensity`); the game's lamps are a quarter as strong as the vision's or less. */
-  light: 0.0032 * 35,
+  light: 0.0032 * 56,
   /** It comes in over these metres from the eye: what is near stands clear of it, or the lamps wash the walls out. */
   near: [10, 50],
+  /** The most light it throws to the eye (linear), neared ever slower: a street's end full of neons stays a dusk. */
+  most: 0.16,
   /** What the strong light by a sign is held back by. */
   held: 3,
   /** How much clearer its colour is than the mix of all the light on the way. */
-  clear: 1.4,
+  clear: 1.1,
   /** How high over the street the mist lies (m), and its share that does not thin out with the height. */
   high: 13,
   even: 0.25,
   /**
-   * The street: its light over the walls' before the steps and after them, how much clearer its hues are than the mix and how much of them is plain white, how light it lies between the lights (its brightness times `dark`, less and less of it by `knee`: the point lights' pools go flat; `under` of it goes in full light, whose colour the wet stone shows) and how much of that goes over to the night's `violet`, how much of the point lights' pools and of their glints it takes the place of, and
-   * the vision's granite, whose colour the wet street throws `film` of the light back in, by how light the paint there is of the mean.
+   * The street at night has one colour between the lights (`night`), so light there as its own brightness times `dark`, less and less of it by
+   * `knee`: the point lights' pools go flat. In a light it goes over to that one's hue, all of it from a light of `full` on, no clearer than
+   * `clear` and a green one `cold` of the way over to cyan, and gets `strong` of its brightness on top, in the walls' steps with so soft an `edge` and `stepped` of it in them.
+   * The stone is drawn over all of it: its slabs by `drawn` as strong as by day, their joints `joint` darker still.
+   * `pools`, `glints`: how much of the point lights' pools and of their glints it takes the place of.
    */
-  street: { gain: 1, strong: 0.48, clear: 0.95, pale: 0.04, dark: 1.8, knee: 11, under: 0.6, violet: "#2b1f58", night: 1, pools: 0.85, glints: 0.85, stone: "#6c6a72", film: 0.75, mean: 0.12, vary: [0.5, 1.5] },
+  street: { night: "#523a6a", dark: 5.8, knee: 50, full: 0.36, clear: 0.46, strong: 0.055, cold: 0.7, edge: 0.75, stepped: 0.55, drawn: 1.6, joint: 0.1, pools: 0.85, glints: 0.85 },
+  /** A dark pane lets the mist before it through: `share` of it, `most` of its light at the most (linear), in the wall's own hue so clear; its bars, darker than these, stay drawn. */
+  pane: { share: 0.3, most: 0.0016, clear: 0.55, bars: [0.008, 0.03] },
   /** The vents' steam: the vision's share of the light round it, what holds it back, its own violet, and how much of what is behind it a puff hides. */
   steam: { light: 0.62, held: 0.35, own: "#6a5c90", least: 0.22, over: 0.4 },
 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));
-const vec3 = (hex: string): string => `vec3(${[1, 3, 5].map((i) => f(parseInt(hex.slice(i, i + 2), 16) / 255)).join(", ")})`;
 const vec3s = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
 const A = NEON_AIR_LOOK;
 const F = NEON_FIELD;
@@ -55,19 +61,24 @@ vec4 neonOnGround(vec2 at) {
   return l * l * ${f(F.most)};
 }
 
-/** The street's colour with the neons' light \`l\` on it, in the walls' steps; paint = its own, known = \`neonKnown\` by night. */
-vec3 neonStreet(vec3 color, vec3 paint, vec4 l, float known) {
-  float light = l.a * ${f(A.street.gain)};
-  float px = min(${f(NEON_LOOK.soft)} * fwidth(light), 0.5 * light);
-  float steps = ${NEON_LOOK.steps.map(([from, more]) => `${f(more)} * neonStep(light, ${f(from)}, px)`).join(" + ")};
-  vec3 hue = pow(l.rgb / max(max(l.r, max(l.g, l.b)), 0.0001), vec3(${f(A.street.clear)}));
-  hue = mix(hue, vec3(0.8), ${f(A.street.pale)});
-  vec3 own = pow(paint, vec3(${f(FILM.gamma)})) * hue;
-  float seen = dot(color, ${vec3s(SEEN)}) * ${f(A.street.dark)};
-  vec3 dark = mix(color, mix(color * ${f(A.street.dark)}, ${hueOf(A.street.violet)} * seen, ${f(A.street.night)}) / (1.0 + ${f(A.street.knee)} * seen), known);
-  dark *= 1.0 - ${f(A.street.under)} * smoothstep(0.0, 1.0, light) * known;
-  vec3 lit = pow(max(dark, 0.0), vec3(${f(FILM.gamma)})) + own * mix(light / (1.0 + 0.3 * light) * ${f(NEON_LOOK.even)}, steps, ${f(NEON_LOOK.stepped)}) * ${f(A.street.strong)} * known;
-  return pow(lit, vec3(${f(1 / FILM.gamma)}));
+/** The slabs and joints \`groundPaint\` drew, as a factor: the light lies under them. */
+float streetDrawn = 1.0;
+
+/** The street's colour with the neons' light \`l\` on it, known = \`neonKnown\` by night. */
+vec3 neonStreet(vec3 color, vec4 l, float known) {
+  float light = l.a;
+  float steps = ${NEON_LOOK.steps.map(([from, more]) => `${f(more)} * smoothstep(${f(from * (1 - A.street.edge))}, ${f(from * (1 + A.street.edge))}, light)`).join(" + ")};
+  float more = mix(light / (1.0 + 0.3 * light) * ${f(NEON_LOOK.even)}, steps, ${f(A.street.stepped)}) * ${f(A.street.strong)};
+  vec3 hue = pow(l.rgb / max(max(l.r, max(l.g, l.b)), 0.0001), vec3(${f(1 / FILM.gamma)}));
+  hue.b += ${f(A.street.cold)} * max(hue.g - max(hue.r, hue.b), 0.0);
+  float clear = 1.0 - min(hue.r, min(hue.g, hue.b));
+  hue = 1.0 - (1.0 - hue) * ${f(A.street.clear)} * smoothstep(0.0, 0.5, clear) / max(clear, 0.001);
+  float seen = dot(color, ${vec3s(SEEN)}) / max(streetDrawn, 0.2) * ${f(A.street.dark)};
+  seen /= 1.0 + ${f(A.street.knee / A.street.dark)} * seen;
+  float its = dot(hue, ${vec3s(SEEN)});
+  seen = pow(pow(seen, ${f(FILM.gamma)}) + more * pow(its, ${f(FILM.gamma)}), ${f(1 / FILM.gamma)});
+  vec3 to = mix(${hueOf(A.street.night)}, hue / its, smoothstep(0.0, ${f(A.street.full)}, light));
+  return mix(color, to * seen * streetDrawn, known);
 }
 #endif
 #ifdef NEON_AIR
@@ -93,8 +104,22 @@ vec3 neonHaze(vec3 p, float dist) {
     from = to;
   }
   float top = max(max(sum.r, max(sum.g, sum.b)), 0.0001);
-  return pow(sum / top, vec3(${f(A.clear)})) * top * ${f(A.light)} * neonAir.z;
+  float light = top * ${f(A.light)};
+  return pow(sum / top, vec3(${f(A.clear)})) * light / (1.0 + light / ${f(A.most)}) * neonAir.z;
 }
+#ifdef FACADE
+/** The house's colour behind a pane (\`neonHouse\`). */
+vec3 neonBehind = vec3(1.0);
+
+/** What of the mist \`haze\` lies on a dark pane of the brightness \`own\`. */
+vec3 neonPane(vec3 haze, float own) {
+  float light = dot(haze, ${vec3s(SEEN)}) * ${f(A.pane.share)};
+  light /= 1.0 + light / ${f(A.pane.most)};
+  float top = max(max(neonBehind.r, max(neonBehind.g, neonBehind.b)), 0.0001);
+  vec3 hue = mix(vec3(1.0), pow(max(neonBehind, 0.0) / top, vec3(${f(FILM.gamma)})), ${f(A.pane.clear)});
+  return hue / dot(hue, ${vec3s(SEEN)}) * light * smoothstep(${A.pane.bars.map(f).join(", ")}, own);
+}
+#endif
 #endif
 `;
 
@@ -112,13 +137,22 @@ export const NEON_GLINT_GLSL = /* glsl */ `#if defined(NEON) && defined(MAP_GROU
 
 /** The street in the neons' light, before the haze. */
 export const NEON_STREET_GLSL = /* glsl */ `#if defined(NEON) && defined(MAP_GROUND)
-  vec3 stone = ${vec3(A.street.stone)} * clamp(dot(albedo, ${`vec3(${SEEN.map(f).join(", ")})`}) / ${f(A.street.mean)}, ${A.street.vary.map(f).join(", ")});
-  color = neonStreet(color, mix(albedo, stone, ${f(A.street.film)} * wetness), neonOnGround(vWorldPos.xz), neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0));
+  color = neonStreet(color, neonOnGround(vWorldPos.xz), neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0));
+#endif
+`;
+
+/** At the end of `groundPaint`: what it drew on the stone (its factor `k`, the joints `line`); a sett's joints are in `k` alone. */
+export const NEON_DRAWN_GLSL = `#ifdef NEON
+  streetDrawn = code > 3.5 && code < 4.5 ? k : pow(max(k, 0.0), ${f(A.street.drawn)}) * (1.0 - ${f(A.street.joint)} * line);
 #endif
 `;
 
 /** The mist over whatever is there, after the haze. */
 export const NEON_MIST_GLSL = /* glsl */ `#ifdef NEON_AIR
-  color = pow(pow(max(color, 0.0), vec3(${f(FILM.gamma)})) + neonHaze(vWorldPos, dist), vec3(${f(1 / FILM.gamma)}));
+  vec3 haze = neonHaze(vWorldPos, dist);
+#if defined(NEON) && defined(FACADE)
+  haze = mix(haze, neonPane(haze, dot(glass.rgb, ${vec3s(SEEN)})), glass.a * (1.0 - facadeGlow));
+#endif
+  color = pow(pow(max(color, 0.0), vec3(${f(FILM.gamma)})) + haze, vec3(${f(1 / FILM.gamma)}));
 #endif
 `;

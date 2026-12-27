@@ -218,6 +218,9 @@ export const NEON_MAIN_GLSL = /* glsl */ `#ifdef NEON
     house = mix(house, neonMonument(color, wall), kept);
 #endif
     color = mix(house, color, glass.a);
+#ifdef NEON_AIR
+    neonBehind = house;
+#endif
   }
 #endif
 `;

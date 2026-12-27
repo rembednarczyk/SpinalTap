@@ -139,7 +139,7 @@ export const signSources = (sink: MeshSink, neon: readonly [string, string] | nu
 const ofHeap = ({ area, x, y, z, n, color, what }: Heap): NeonSource[] => {
   const at = { x: x / area, y: y / area, z: z / area, color: linear(color) };
   if (what === "lantern") return [{ ...at, power: P.lantern.power, reach: P.lantern.reach }];
-  if (what === "rod") return [{ ...at, power: P.rod.power, reach: P.rod.reach }];
+  if (what === "rod") return [{ ...at, power: P.rod.power, reach: P.rod.reach, by: "rod" }];
   const len = Math.hypot(...n) || 1;
   const out: Colour = [n[0] / len, n[1] / len, n[2] / len];
   const S = P.sign;

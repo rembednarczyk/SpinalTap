@@ -16,8 +16,8 @@ export interface NeonSource {
   readonly power: number;
   readonly reach: number;
   readonly n?: readonly [number, number, number];
-  /** A shop front, a cyan one of a venue, a street lamp or a sign of the game's own; every other is a neon of the map (`NEON_FIELD.share`). */
-  readonly by?: "shop" | "lamp" | "own" | "venue";
+  /** A shop front, a cyan one of a venue, a street lamp, a sign of the game's own or a curtain's rod; every other is a neon of the map (`NEON_FIELD.share`). */
+  readonly by?: "shop" | "lamp" | "own" | "venue" | "rod";
 }
 
 /** A building in the light's way: where its outline is and how high it stands (world y). */
@@ -47,10 +47,10 @@ export const NEON_FIELD = {
   /** The eye going further than this at once has the light come up again (m). */
   jump: 48,
   /**
-   * How much of what it gives the walls a neon, a sign of the game's own (it is five times as strong), a venue's cyan front, any other front and a street lamp give the street and the mist: there the signs
+   * How much of what it gives the walls a neon, a sign of the game's own (it is five times as strong), a venue's cyan front, any other front, a street lamp and a curtain's rod give the street and the mist: there the signs
    * tell, as in the vision; `tell`: its colour counts for so much where several fall. On the street so much of an amber lamp's and front's light goes over to `white` (`pale`), and `amber` of it is left.
    */
-  share: { neon: { street: 3.6, air: 1.8, tell: 3 }, own: { street: 1.02, air: 1.4, tell: 9 }, venue: { street: 2, air: 1.4, tell: 1 }, shop: { street: 0.2, air: 1, tell: 1 }, lamp: { street: 0.2, air: 0.6, tell: 1 } },
+  share: { neon: { street: 2.2, air: 1.8, tell: 3 }, own: { street: 1.02, air: 0.7, tell: 100 }, venue: { street: 3.2, air: 1.4, tell: 1 }, shop: { street: 0.2, air: 1, tell: 1 }, lamp: { street: 0.2, air: 0.4, tell: 1 }, rod: { street: 2, air: 3.2, tell: 3 } },
   pale: 0.75,
   amber: 0.6,
   white: [0.5, 0.38, 0.95],
@@ -240,8 +240,8 @@ export class NeonField {
     }
   }
 
-  /** How far round the eye (m, along the axes) the light is of here: to the nearest block not written since it came in, `fade`'s end at the most. */
-  written(): number {
+  /** How far round the eye (m, along the axes, or `straight`) the light is of here: to the nearest block not written since it came in, `fade`'s end at the most. */
+  written(straight = false): number {
     if (!this.eye) return 0;
     const { x, z } = this.eye;
     const [x0, z0] = [Math.round(x / F.block) - BLOCKS / 2, Math.round(z / F.block) - BLOCKS / 2];
@@ -249,7 +249,7 @@ export class NeonField {
     let far: number = F.fade[1];
     for (let bx = x0; bx < x0 + BLOCKS; bx++) for (let bz = z0; bz < z0 + BLOCKS; bz++) {
       const s = this.slots[mod(bz, BLOCKS) * BLOCKS + mod(bx, BLOCKS)]!;
-      if (s.bx !== bx || s.bz !== bz) far = Math.min(far, Math.max(off(x, bx), off(z, bz)));
+      if (s.bx !== bx || s.bz !== bz) far = Math.min(far, straight ? Math.hypot(off(x, bx), off(z, bz)) : Math.max(off(x, bx), off(z, bz)));
     }
     return far;
   }
@@ -373,10 +373,10 @@ export class NeonField {
     const amber = (s.by === "shop" || s.by === "lamp") && r >= g && g >= b;
     const its = this.through(s, dx, s.y - job.street[o]!, dz, flat, this.way) * F.share[s.by ?? "neon"].street * (amber ? F.amber : 1);
     if (its <= 0) return;
-    const f = s.by ? its : its ** F.low;
+    const f = s.by && s.by !== "rod" ? its : its ** F.low;
     const pale = amber ? F.pale : 0;
-    // By the square of its strength: the strongest light there gives the hue, or three signs side by side would be one grey.
-    for (const c of [0, 1, 2] as const) this.sums.street[4 * o + c]! += (s.color[c] + (F.white[c] - s.color[c]) * pale) * f * f * F.share[s.by ?? "neon"].tell;
+    // By the cube of its strength: the strongest light there gives the hue, or three signs side by side would be one grey.
+    for (const c of [0, 1, 2] as const) this.sums.street[4 * o + c]! += (s.color[c] + (F.white[c] - s.color[c]) * pale) * f ** 3 * F.share[s.by ?? "neon"].tell;
     this.sums.street[4 * o + 3]! += f;
   }
 
