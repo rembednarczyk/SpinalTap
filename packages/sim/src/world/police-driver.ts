@@ -53,7 +53,7 @@ const TURN = { rate: 1.5, grip: 0.85 * 8.5, still: 0.35, fullAt: 12 } as const;
 
 /** How fast it goes by what it goes round (m/s, `police-round.ts`), and how near it then looks along its way (m). */
 export const PASS_SPEED = 2;
-const PASS_LOOK = 3;
+export const PASS_LOOK = 3;
 /** More room it stops short of a body, or of a car it goes round, than of a car (m): enough to turn round it from a standstill. */
 export const BODY_ROOM = 2.5;
 

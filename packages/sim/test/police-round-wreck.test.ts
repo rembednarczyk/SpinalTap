@@ -4,7 +4,8 @@ import { type Simulation, type Entity } from "../src";
 import { obstacles } from "../src/systems/police-stages";
 import type { SimContext } from "../src/world/context";
 import { BODY_ROOM, type Obstacle, STOP_GAP, offWay, poseOn } from "../src/world/police-driver";
-import { type GoingRound, ROUND_MAX, goRound } from "../src/world/police-round";
+import { type GoingRound, goRound } from "../src/world/police-round";
+import { ROUND_MAX } from "../src/world/police-one-way";
 import { type LanePath, lanePath } from "../src/world/police-lanes";
 import { type CarState, newCar } from "../src/world/vehicle/state";
 import { hunted } from "./police-crew-scene";
@@ -30,7 +31,7 @@ describe("a unit on a call goes round what stands on its way for good, in her si
     ["a wreck at a slant (0.2 rad)", wreck({ yaw: 0.2 })],
   ] as const)
     it(`${name}: on its left, on the carriageway, without touching it`, () => {
-      const run = driveWay(S0, put, PAST);
+      const run = driveWay(S0, put, PAST, 40);
       expect(run.passed).toBeGreaterThan(0);
       expect(run.passed).toBeLessThan(23);
       expect(run.stood).toBeGreaterThan(2);

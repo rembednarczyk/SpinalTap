@@ -1,8 +1,8 @@
 import { type EntityId, PATROL_SIGHT, bodySpec } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext } from "../world/context";
-import { BODY_ROOM, BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, gapAhead, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
-import { goRound } from "../world/police-round";
+import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
+import { gapRound, goRound, mayRound } from "../world/police-round";
 import { oneCall, rowPlace } from "../world/police-row";
 import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/police-crew";
 import { deserted } from "../world/police-seats";
@@ -76,8 +76,8 @@ const crewOnTrail = (ctx: SimContext, u: PoliceUnit): boolean =>
   tessenHuntCars(ctx.state.domain.flags).includes(u.id) &&
   ctx.world.with("security").entities.some((g) => !!g.ai?.alerted && !g.downed && u.crew.includes(securityKey(g.security)));
 
-/** What stands on its way for good: it goes round it, stopping short of it with room to turn out, as of a body (`BODY_ROOM`). */
-const STOOD = { pass: true, room: BODY_ROOM } as const;
+/** What stands on its way for good: it goes round it where it may (`mayRound`). */
+const STOOD = { pass: true } as const;
 /** A car nobody drives stands under this (m/s): pushed or rolling on, it does not. */
 const LEFT_STANDING = 0.5;
 
@@ -128,11 +128,11 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
   }
   const car = body.car;
   u.along = progressOn(u.path, car.pos.x, car.pos.z, u.along);
-  const near = obstacles(ctx, u.id);
+  const near = mayRound(u.path, u.along, bodySpec(car.model).half, obstacles(ctx, u.id));
   const most = goRound(u, car, u.path, u.along, near, dt);
   // In the line it stops at its place: `pursue` stops `STOP_GAP` short of the gap it is given (Gipps).
   const short = PLACE_SHORT + BRAKE_LAG * Math.max(0, forwardSpeed(car));
-  const gap = Math.min(gapAhead(car, u.path, u.along, near, u.aside, BRAKE_LAG), line - u.along + STOP_GAP - short);
+  const gap = Math.min(gapRound(u, car, u.path, u.along, near, BRAKE_LAG), line - u.along + STOP_GAP - short);
   // On Tessen's hunt after her at the wheel, out of its crew's range of sight, it cuts the lane's corners as its pursuit
   // steers to close in on her car (G-1588); within it, and on a call, it keeps to them (the column of stage 6c; a call's
   // junctions it takes on the carriageway).

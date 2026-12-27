@@ -1,14 +1,16 @@
 import { bodySpec } from "@seki/core";
 import { onRoad } from "../content/lublin/roads";
 import { inBuilding } from "../content/lublin/places";
-import { BODY_ROOM, BRAKE, LOOK_ON, type Obstacle, PASS_SPEED, SIDE_ROOM, STOP_GAP, extentOn, gapAhead, meets, offWay, poseOn, progressOn, standing } from "./police-driver";
+import { BODY_ROOM, BRAKE, LOOK_ON, type Obstacle, PASS_LOOK, PASS_SPEED, SIDE_ROOM, STOP_GAP, extentOn, gapAhead, meets, offWay, poseOn, progressOn, standing } from "./police-driver";
 import type { LanePath } from "./police-lanes";
+import { ROUND_MAX, oneWayBeside } from "./police-one-way";
 import { type CarState, forwardSpeed } from "./vehicle/state";
 
 /*
  * What a patrol car's driver (`police-driver.ts`) goes round on its way, and how far aside: a body as the traffic goes round
  * her (G-1164), and what stands there for good, another unit on its call (G-1799), a wreck, a car nobody drives (G-1802).
- * Such a car it goes round as the traffic goes round a wreck (`traffic-wrecks.ts`), on its left only, where the way round is free; else it waits behind it.
+ * Such a car it goes round as the traffic goes round a wreck (`traffic-wrecks.ts`), on its left only, where nobody drives the
+ * other way (`mayRound`) and the way round is free; else it waits behind it.
  */
 
 /** The traffic's going round her (`traffic-yield.ts`, `traffic-drive.ts`): held up this long (s), as far aside as this (m), at these rates (m/s). */
@@ -20,15 +22,14 @@ const BACK_RATE = 0.6;
 const PASS_ROOM = 0.9;
 /** Held up: standing still within this much of the gap it stops short of (m). */
 const HELD_SLACK = 2;
+/** It stands under this (m/s). */
+const STANDS = 0.5;
 
 /** How it goes round a body on its way: its way's offset to the side (m, right of it as the traffic's `lanePose`) and how long a body has held it up (s). */
 export interface GoingRound {
   aside: number;
   blocked: number;
 }
-
-/** Going round a car parked on its way, as far aside as this at most (m): into the next lane, a lane being 2.75–3.5 m wide (the traffic's round a wreck, `traffic-wrecks.ts`). */
-export const ROUND_MAX = 3.5;
 
 /** The way round is read each this many metres: each metre, in a bend, what it met beside the wreck it had not read before it set off (G-1802). */
 const ROUND_STEP = 0.25;
@@ -106,6 +107,28 @@ const bends = (path: LanePath, from: number, room: number): boolean => {
   return false;
 };
 
+/** Farther off its way than this a car does not stand on it (m): it may be read as one to go round, nothing comes of it. */
+const OFF_WAY = 6;
+
+/**
+ * The obstacles as a unit on `path` reads them: a car standing for good on it one to go round only where nobody drives the
+ * other way beside its lane by the map (`oneWayBeside`), from where its tail stands behind it to `BACK_ROOM` past it, back in its
+ * lane well before (G-1802, G-2135), and within `ROUND_MAX` aside. It stops short of that one with room to turn out, as of a
+ * body; of any other as ever.
+ */
+export const mayRound = (path: LanePath, along: number, half: { x: number; z: number }, obstacles: readonly Obstacle[]): Obstacle[] =>
+  obstacles.map((o) => {
+    if (!o.pass || o.yaw === undefined) return o;
+    const s = progressOn(path, o.x, o.z, along, BACK_ROOM, path.length);
+    const at = poseOn(path, s);
+    if (Math.hypot(o.x - at.x, o.z - at.z) > OFF_WAY) return o;
+    const room = Math.max(o.room ?? 0, BODY_ROOM);
+    const { w, l } = extentOn(o, at.tx, at.tz);
+    const aside = half.x + w + PASS_ROOM - ((o.x - at.x) * at.tz - (o.z - at.z) * at.tx);
+    const may = aside <= ROUND_MAX && oneWayBeside(path, s - l - room - STOP_GAP - 2 * half.z, s + l + half.z + BACK_ROOM);
+    return may ? { ...o, room } : { ...o, pass: false };
+  });
+
 /**
  * May it come back into its lane past `by` from `c`, at `PASS_SPEED` at the slowest (G-1802): its left side on the carriageway, and
  * no sharp bend there? Aside inside a bend, or turned out of it to come back, it ran wide onto the pavement across the road;
@@ -147,13 +170,13 @@ const onWayBack = (path: LanePath, along: number, by: Passed, halfW: number, o: 
   return fwd - l + (v * v) / (2 * BRAKE) < by.fwd + by.l + BACK_ROOM && Math.abs((o.x - p.x) * p.tz - (o.z - p.z) * p.tx) < halfW + w + SIDE_ROOM;
 };
 
-/** Is `o` on the way round to `end` ahead, `c` to its right, now or within `seconds`; read from `at`, `from` m ahead on the way? */
-const inWayRound = (o: Obstacle, at: { x: number; z: number; tx: number; tz: number }, from: number, half: { x: number; z: number }, c: number, end: number, seconds: number): boolean => {
+/** Is `o` on the way round to `end` ahead, `c` to its right, now or by when the car is there at `PASS_SPEED`; read from `at`, `from` m ahead on the way? */
+const inWayRound = (o: Obstacle, at: { x: number; z: number; tx: number; tz: number }, from: number, half: { x: number; z: number }, c: number, end: number): boolean => {
   const { w, l } = extentOn(o, at.tx, at.tz);
   const [dx, dz] = [o.x - at.x, o.z - at.z];
   if (Math.abs(dx * at.tz - dz * at.tx - c) >= half.x + w + SIDE_ROOM) return false;
   const fwd = from + dx * at.tx + dz * at.tz;
-  const to = fwd + (o.vx * at.tx + o.vz * at.tz) * seconds;
+  const to = fwd + (o.vx * at.tx + o.vz * at.tz) * ((end + half.z) / PASS_SPEED);
   return Math.max(fwd, to) > -half.z - l && Math.min(fwd, to) < end + l;
 };
 
@@ -177,22 +200,24 @@ const clearOf = (path: LanePath, along: number, by: Passed, left: number, half: 
  * Is the way round `by` on its left, `c` m to the right of the way (c < 0), free (G-1799, as the traffic's round a wreck):
  * the car's left side on the carriageway from its tail to past `by`, and no other obstacle beside that way (`SIDE_ROOM`)
  * on it now or in the time it takes to go by at `PASS_SPEED` (one coming the other way, or one coming up behind it), and
- * its lane past it to come back into (`backInLane`, `onWayBack`).
+ * its lane past it to come back into (`backInLane`, `onWayBack`). Free on past `by` till it is back in its lane: from `c` at
+ * `BACK_RATE` driving at `PASS_SPEED`, its car `PASS_LOOK` behind its way, its nose and the gap it stops at beyond; one standing in the lane beside there, or
+ * coming up behind in it, it met on its way back (G-1802, Grafa: 4.5-8.4 kJ).
  */
 const wayRoundFree = (car: CarState, path: LanePath, along: number, by: Passed, c: number, obstacles: readonly Obstacle[]): boolean => {
   if (!roundOnRoad(car, path, along, by, c) || !backInLane(car, path, along, by, c)) return false;
   const half = bodySpec(car.model).half;
   const end = by.fwd + by.l + half.z;
+  const back = end - (c * PASS_SPEED) / BACK_RATE + PASS_LOOK + half.z + STOP_GAP;
   const here = poseOn(path, along);
-  const seconds = (end + half.z) / PASS_SPEED;
   for (const o of obstacles) {
     if (o === by.o) continue;
     if (!o.pass && onWayBack(path, along, by, half.x, o)) return false;
-    if (inWayRound(o, here, 0, half, c, end, seconds)) return false;
-    // One coming round the bend, off the line straight ahead: read along the way too (G-1802).
-    if (standing(o)) continue;
-    const s = progressOn(path, o.x, o.z, along, 0, path.length);
-    if (s > along && s < path.length && inWayRound(o, poseOn(path, s), s - along, half, c, end, seconds)) return false;
+    if (inWayRound(o, here, 0, half, c, end)) return false;
+    // Farther on read along the way, not straight ahead: the way bends (G-1802).
+    const s = progressOn(path, o.x, o.z, along, path.length, path.length);
+    if (standing(o) && s - along <= end) continue;
+    if (s > 0 && s < path.length && inWayRound(o, poseOn(path, s), s - along, half, c, back)) return false;
   }
   return true;
 };
@@ -210,15 +235,48 @@ const roundCar = (car: CarState, path: LanePath, along: number, aside: number, b
   return Math.abs(left) <= ROUND_MAX && wayRoundFree(car, path, along, by, left, obstacles) ? left : 0;
 };
 
+/** How far right of its way its car is (m). */
+const besideWay = (car: CarState, path: LanePath, along: number): number => {
+  const p = poseOn(path, along);
+  return (car.pos.x - p.x) * p.tz - (car.pos.z - p.z) * p.tx;
+};
+
+/**
+ * Is it on its way back from the lane on its left, past a car it went round there: its way or its car, which follows it, out
+ * there yet and that one behind its tail on the way?
+ */
+const backFromCar = (st: GoingRound, car: CarState, path: LanePath, along: number, obstacles: readonly Obstacle[]): boolean => {
+  if (st.aside >= 0 && besideWay(car, path, along) >= 0) return false;
+  const half = bodySpec(car.model).half;
+  return obstacles.some((o) => {
+    if (!o.pass || o.yaw === undefined) return false;
+    const s = progressOn(path, o.x, o.z, along, BACK_ROOM, 0);
+    const p = poseOn(path, s);
+    const { w, l } = extentOn(o, p.tx, p.tz);
+    return along - s > half.z + l && Math.abs((o.x - p.x) * p.tz - (o.z - p.z) * p.tx) - w < half.x + SIDE_ROOM;
+  });
+};
+
+/**
+ * The gap ahead on its way `aside` (`gapAhead`). On its way back from the lane on its left its car is further out than
+ * its way: what stands before it there holds it too, or it drove off past one into its side (G-1802).
+ */
+export const gapRound = (st: GoingRound, car: CarState, path: LanePath, along: number, obstacles: readonly Obstacle[], lag = 0): number => {
+  const gap = gapAhead(car, path, along, obstacles, st.aside, lag);
+  if (!backFromCar(st, car, path, along, obstacles)) return gap;
+  return Math.min(gap, gapAhead(car, path, along, obstacles, Math.min(st.aside, besideWay(car, path, along)), lag));
+};
+
 /**
  * One step of going round a body or a car parked on its way (the traffic's `PASS_AFTER`): held up by one `PASS_AFTER` s
  * (standing short of it, with nothing else nearer on its way), its way steps aside as far as it takes to leave
  * `PASS_ROOM`, away from a body, round a car as `roundCar` says, and stays there till past it; then back onto the way.
- * The most it may drive meanwhile (m/s): `PASS_SPEED` going by, and coming back where it may not drive off yet; else Infinity.
+ * The most it may drive meanwhile (m/s): `PASS_SPEED` going by, coming back from round a car, and coming back where it may
+ * not drive off yet; else Infinity. Round a car it comes back only as it drives: held there, it stays aside.
  */
 export const goRound = (st: GoingRound, car: CarState, path: LanePath, along: number, obstacles: readonly Obstacle[], dt: number): number => {
   const gap = gapAhead(car, path, along, obstacles, st.aside);
-  const held = Math.abs(forwardSpeed(car)) < 0.5 && gap < STOP_GAP + HELD_SLACK && gap < gapAhead(car, path, along, obstacles.filter((o) => !o.pass), st.aside);
+  const held = Math.abs(forwardSpeed(car)) < STANDS && gap < STOP_GAP + HELD_SLACK && gap < gapAhead(car, path, along, obstacles.filter((o) => !o.pass), st.aside);
   const by = passedBy(car, path, along, st.aside, obstacles);
   // A car it goes round held by it, and on round it once aside: not held by a body it went round before it (G-1799).
   const passable = by !== null && (by.o.yaw === undefined || held || st.aside < 0);
@@ -232,10 +290,11 @@ export const goRound = (st: GoingRound, car: CarState, path: LanePath, along: nu
     if (by.o.yaw !== undefined) target = roundCar(car, path, along, st.aside, by, clear, obstacles);
     else target = Math.max(-MAX_ASIDE, Math.min(MAX_ASIDE, by.lat - st.aside >= 0 ? by.lat - clear : by.lat + clear));
   }
-  const slow = !passing && st.aside !== 0 && !clearToDriveOff(car, path, along, st.aside);
-  const back = slow ? BACK_RATE * Math.min(1, LAST_RATE + Math.abs(st.aside) / STRAIGHTEN) : BACK_RATE;
+  const tight = !passing && st.aside !== 0 && !clearToDriveOff(car, path, along, st.aside);
+  const past = !passing && backFromCar(st, car, path, along, obstacles);
+  const back = BACK_RATE * (tight ? Math.min(1, LAST_RATE + Math.abs(st.aside) / STRAIGHTEN) : 1) * (past && Math.abs(forwardSpeed(car)) < STANDS ? 0 : 1);
   const rate = (target !== 0 ? ASIDE_RATE : back) * dt;
   // Short of a car it has yet to go round it is back in its lane: it goes round one only from there, held by it (G-1799).
   if (st.blocked > PASS_AFTER || by === null || by.o.yaw !== undefined) st.aside += Math.max(-rate, Math.min(rate, target - st.aside));
-  return passing || slow ? PASS_SPEED : Infinity;
+  return passing || tight || past ? PASS_SPEED : Infinity;
 };
