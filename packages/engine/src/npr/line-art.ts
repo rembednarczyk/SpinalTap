@@ -73,20 +73,16 @@ ${PAINTED_INK_GLSL}${PAINTED_LINE_GLSL}
 /** Today's line on a pixel d metres away. */
 float todaysLine(float d) {
   vec2 o = texel * lineParams.x;
-  vec2 offs[4];
-  offs[0] = vec2(o.x, 0.0);
-  offs[1] = vec2(-o.x, 0.0);
-  offs[2] = vec2(0.0, o.y);
-  offs[3] = vec2(0.0, -o.y);
   vec3 n = normalAt(vUV);
   float dEdge = 0.0;
   float nEdge = 0.0;
   for (int i = 0; i < 4; i++) {
-    float dn = depthAt(vUV + offs[i]);
+    vec2 at = vUV + (i == 0 ? vec2(o.x, 0.0) : i == 1 ? vec2(-o.x, 0.0) : i == 2 ? vec2(0.0, o.y) : vec2(0.0, -o.y));
+    float dn = depthAt(at);
     // Only the nearer side draws the line, so silhouettes stay one pixel wide.
     float gap = dn <= 0.0 ? 1.0 : max(0.0, dn - d) / d;
     dEdge = max(dEdge, gap);
-    nEdge = max(nEdge, 1.0 - dot(n, normalAt(vUV + offs[i])));
+    nEdge = max(nEdge, 1.0 - dot(n, normalAt(at)));
   }
   float line = max(smoothstep(lineParams.y, lineParams.y * 2.0, dEdge), smoothstep(lineParams.z, lineParams.z * 1.6, nEdge));
   return line * (1.0 - smoothstep(lineParams.w * 0.55, lineParams.w, d));
