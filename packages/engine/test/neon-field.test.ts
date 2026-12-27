@@ -115,6 +115,8 @@ describe("the light of the neons in the air", () => {
     expect([11.9, 12.1].map((s) => at(s))).toEqual([-8, 0]);
     // After a jump it is under the new street, whatever it was under before.
     expect(at(27, 500)).toBe(16);
+    // There without the slack: 11 m over the foot is its next step, which a walk leaves.
+    expect([at(35, 500), at(35, 1000)]).toEqual([16, 24]);
   });
 
   it("comes up again only where the eye went further than 48 m at once", () => {

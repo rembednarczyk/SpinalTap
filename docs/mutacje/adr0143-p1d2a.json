@@ -3731,6 +3731,16 @@
    "testy": [
     "packages/engine/test/neon-sources.test.ts"
    ]
+  },
+  {
+   "nazwa": "spód siatki po skoku",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "if (jumped || foot < this.floor",
+   "zamiana": "if (foot < this.floor",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
   }
  ]
 }
