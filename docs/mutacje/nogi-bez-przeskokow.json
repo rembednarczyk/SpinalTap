@@ -830,6 +830,24 @@
    ]
   },
   {
+   "nazwa": "SINKS ×0,5 (steps)",
+   "plik": "packages/engine/src/renderer/clips/stop-steps.ts",
+   "tekst": "const SINKS = 1.5;",
+   "zamiana": "const SINKS = 0.75;",
+   "testy": [
+    "packages/engine/test/stop-steps.test.ts"
+   ]
+  },
+  {
+   "nazwa": "SINKS ×3 (steps)",
+   "plik": "packages/engine/src/renderer/clips/stop-steps.ts",
+   "tekst": "const SINKS = 1.5;",
+   "zamiana": "const SINKS = 4.5;",
+   "testy": [
+    "packages/engine/test/stop-steps.test.ts"
+   ]
+  },
+  {
    "nazwa": "STEP_SPEED ×0,5 (steps)",
    "plik": "packages/engine/src/renderer/clips/stop-steps.ts",
    "tekst": "const STEP_SPEED = 2.6;",
@@ -1470,6 +1488,15 @@
     "packages/engine/test/npc-blows.test.ts",
     "packages/engine/test/stance-changes.test.ts",
     "packages/engine/test/weapon-stance.test.ts"
+   ]
+  },
+  {
+   "nazwa": "biodra nie wiedzą, jak nisko już są",
+   "plik": "packages/engine/src/renderer/clips/stop-steps.ts",
+   "tekst": "      hips.last = hips.now;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/stop-steps.test.ts"
    ]
   },
   {

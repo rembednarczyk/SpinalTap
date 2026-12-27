@@ -119,16 +119,33 @@ describe.each(SIDES)("the steps to a stand, foot %s in the air (G-2070)", (up) =
     expect(Vector3.Distance(steps.at(f.rig, 1, 0.14)[up], to[up])).toBeLessThan(1e-3);
   });
 
-  it("over a stride too wide the hips come down till the leg is 1.5% short of straight, less and less so to the end", () => {
+  it("over a stride too wide the hips come down at 1.5 m/s till the leg is 1.5% short of straight, less and less so to the end", () => {
     const { thigh, shin } = legLengths(figure("man", 0, "nothing", 0.1).rig);
     const long = (f: Figure, side: 0 | 1): number => {
       const hip = solesOf(f.rig).feet[side].hip.applyRotationQuaternion(rotationOf(f.rig.body)).add(f.rig.body.position);
       return Vector3.Distance(hip, ankleOf(f.rig, side)) / (thigh + shin);
     };
     const { f, steps } = stopped(up, 0.62, 0.42, 0.02);
-    f.rig.body.position.y += SUNK;
-    layStep(f.rig, steps, 0, ANY);
-    near(Math.max(long(f, 0), long(f, 1)), 1 - 0.015, 2e-3);
+    const high = f.rig.body.position.y + SUNK;
+    let was = 0;
+    let there = 0;
+    for (let k = 0; k <= 13; k++) {
+      f.rig.body.position.y = high;
+      layStep(f.rig, steps, k / 100, ANY);
+      steps.shown(f.rig);
+      const low = high - f.rig.body.position.y;
+      expect(low - was, `${k / 100} s`).toBeLessThan(0.0151);
+      if (k === 2) near(low, 0.03, 1e-3);
+      const [leg, wants] = [Math.max(long(f, 0), long(f, 1)), 1 - 0.015 * steps.left(k / 100)];
+      // Straight till they are low enough.
+      if (there === 0 && leg > 0.995) expect(k).toBeLessThan(9);
+      else {
+        there ||= k;
+        if (k > there) near(leg, wants, 2e-3, `at ${k / 100} s`);
+      }
+      was = low;
+    }
+    expect(there).toBeGreaterThan(2);
   });
 
   it("never goes into the ground, should the pose it goes to lie in it", () => {

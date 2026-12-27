@@ -27,6 +27,8 @@ const HEEL_UP = 0.1;
 
 /** The share of a leg's length a step leaves it bent by: put down quite straight, its knee went back 17 cm in a frame. */
 const SPARE = 0.015;
+/** The fastest the hips come down for the feet of a stop (m/s): a tall man's were down 7 cm in a thirtieth of a second, and all of him with them. A foot they are too high for is down that much later. */
+const SINKS = 1.5;
 
 const smooth = (k: number): number => {
   const t = Math.min(1, Math.max(0, k));
@@ -44,6 +46,8 @@ export interface Steps {
   readonly shown: (rig: CharacterRig) => void;
   /** How much of the way there is left, 1..0. */
   readonly left: (t: number) => number;
+  /** How far the hips are down for the feet `t` seconds on, of the `wish` they are too high by (m). */
+  readonly down: (t: number, wish: number) => number;
   /** Both feet stand where the figure's own do. */
   readonly there: (t: number) => boolean;
 }
@@ -88,6 +92,8 @@ export const stepsFrom = (rig: CharacterRig, pace: Pace | null = null): Steps =>
   const to = [from[0].clone(), from[1].clone()] as const;
   const last = [from[0].clone(), from[1].clone()] as const;
   const root = rig.root.position.clone();
+  /** How far the hips are down for the feet and when (s): as laid last, and as shown last. */
+  const hips = { now: 0, t: 0, last: 0, at: 0 };
   // The higher foot is the one in the air.
   const first = pace?.first ?? (from[0].y > from[1].y ? 0 : 1);
   let took: readonly [number, number] | null = null;
@@ -104,6 +110,10 @@ export const stepsFrom = (rig: CharacterRig, pace: Pace | null = null): Steps =>
   const left = (t: number): number => 1 - smooth(t / (off() + times()[1]));
   return {
     left,
+    down: (t, wish) => {
+      hips.t = t;
+      return (hips.now = pace ? wish : Math.min(wish, hips.last + SINKS * (t - hips.at)));
+    },
     there: (t) => left(t) <= 0 && Vector3.Distance(last[0], to[0]) + Vector3.Distance(last[1], to[1]) < 1e-3,
     stand: (r, t) => {
       for (const side of [0, 1] as const) {
@@ -132,6 +142,8 @@ export const stepsFrom = (rig: CharacterRig, pace: Pace | null = null): Steps =>
     shown: (r) => {
       last[0].copyFrom(ankleOf(r, 0));
       last[1].copyFrom(ankleOf(r, 1));
+      hips.last = hips.now;
+      hips.at = hips.t;
     },
   };
 };
@@ -149,11 +161,13 @@ export const layStep = (rig: CharacterRig, steps: Steps, t: number, most: number
   const at = steps.at(rig, t, most);
   const left = steps.left(t);
   const long = 1 - SPARE * left;
+  const high = rig.body.position.y;
   for (let i = 0; i < 3; i++) {
     const down = Math.max(tooHigh(rig, 0, at[0], long), tooHigh(rig, 1, at[1], long));
     if (down <= 0) break;
     rig.body.position.y -= down;
   }
+  rig.body.position.y = high - steps.down(t, high - rig.body.position.y);
   for (const side of [0, 1] as const) moveAnkle(rig, side, at[side].subtract(ankleOf(rig, side)), left);
   // Never into the ground.
   rig.body.position.y += Math.max(0, footUnder(rig));
