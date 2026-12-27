@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/npr/cloth-dent.ts b/packages/engine/src/npr/cloth-dent.ts
-index 9f27cfe10..b28ec97fd 100644
+index 9f27cfe10..10d41ec2d 100644
 --- a/packages/engine/src/npr/cloth-dent.ts
 +++ b/packages/engine/src/npr/cloth-dent.ts
 @@ -15,6 +15,14 @@ export const DENT_FLAG = 2;
@@ -7,9 +7,9 @@ index 9f27cfe10..b28ec97fd 100644
  /** The cloth beside the arm goes along over so much (m). */
  const SOFT = 0.04;
 +/** ... and so far ahead of it and behind (m): a hand on its way there has some frames to press it in. */
-+const BESIDE = 0.08;
++const BESIDE = 0.12;
 +/** How steeply a dent runs out beside the arm: 1 is 45 degrees. */
-+const SLOPE = 0.5;
++const SLOPE = 0.35;
 +/** Of the light on a cloth's edge a dent has so much less: pressed in, its sides turn to the eye with the normals of an edge. */
 +const EDGE_LESS = 0.7;
 +/** The dent (m) that has it all. */
@@ -141,18 +141,20 @@ index e570e9738..c383491f1 100644
    if (w <= 0 || f.share <= 0 || rig.dying !== null) return;
    const out = upper.out.walk + (upper.out.run - upper.out.walk) * s.run;
 diff --git a/packages/engine/src/renderer/upper-fit.ts b/packages/engine/src/renderer/upper-fit.ts
-index ee5a34c3d..cc0db5f9a 100644
+index ee5a34c3d..a613a0f29 100644
 --- a/packages/engine/src/renderer/upper-fit.ts
 +++ b/packages/engine/src/renderer/upper-fit.ts
-@@ -1,4 +1,4 @@
+@@ -1,16 +1,16 @@
 -import { type AbstractMesh, Quaternion, TransformNode, Vector3 } from "../babylon";
 +import { type AbstractMesh, type Mesh, Quaternion, TransformNode, Vector3 } from "../babylon";
  import { outBy } from "./arm-out";
  import { readArmsOut } from "./arm-room";
  import { away, distanceNow, readBody } from "./body-now";
-@@ -7,10 +7,11 @@ import type { CharacterRig } from "./character-rig";
- import { LEG_CLIPS } from "./clips/leg-clips.generated";
- import { poseLeg, sampleLegs } from "./clips/leg-pose";
+ import type { ArmSpot, BodyRoom } from "./body-room";
+ import type { CharacterRig } from "./character-rig";
+-import { LEG_CLIPS } from "./clips/leg-clips.generated";
+-import { poseLeg, sampleLegs } from "./clips/leg-pose";
++import { legWeights, poseLeg, runOf, sampleLegs } from "./clips/leg-pose";
  import { armTurns, rotationOf } from "./clips/pose-lay";
 -import { sampleUpper, upperShown } from "./clips/upper-clips";
 +import { leanOf, sampleUpper, upperShown } from "./clips/upper-clips";
@@ -163,11 +165,36 @@ index ee5a34c3d..cc0db5f9a 100644
  import { DentRows, foreThick, readClothRoom } from "./cloth-room";
  import type { DentArm, UpperFit } from "./upper-rig";
  
-@@ -111,10 +112,11 @@ const fitOf = (rig: CharacterRig, room: BodyRoom, spine: UpperFit["spine"], gait
+@@ -27,6 +27,8 @@ const GAP = 0.008;
+ const [LEAST, MOST, STEP] = [-0.12, 0.45, 0.01];
+ /** Phases of a gait looked at. */
+ const PHASES = 16;
++/** The pace the game runs at most, between the two clips. */
++const JOG = runOf(3.5);
+ /** How fast a hand comes out of the body and goes back (per second). */
+ const [OUT, BACK] = [16, 4];
+ 
+@@ -98,23 +100,23 @@ const lackOf = (now: Now, side: 0 | 1, chest: Quaternion, own: Quaternion, bent:
+   return lack;
+ };
+ 
+-/** The one turn out for a gait: the least that keeps both arms off the body at every phase of it. */
+-const fitOf = (rig: CharacterRig, room: BodyRoom, spine: UpperFit["spine"], gait: "walk" | "run"): number => {
+-  const legs = rig.masculine ? (gait === "walk" ? LEG_CLIPS.walkM : LEG_CLIPS.runM) : LEG_CLIPS[gait];
++/** The one turn out for a gait, `run` of the way from the walk to the run: the least that keeps both arms off the body at every phase of it. */
++const fitOf = (rig: CharacterRig, room: BodyRoom, spine: UpperFit["spine"], run: number): number => {
++  const mix = legWeights(0, run, 0, rig.masculine ?? false);
+   const joints = [rig.legL, rig.kneeL, rig.legR, rig.kneeR];
+   const was = joints.map((n) => rotationOf(n).clone());
+   let out: number = LEAST;
+   for (let i = 0; i < PHASES; i++) {
+-    const mix = [[legs, 1]] as [typeof legs, number][];
+     const j = sampleLegs(mix, i / PHASES);
+     poseLeg(rig.legL, rig.kneeL, j, 0, 1, IDENTITY, 1);
      poseLeg(rig.legR, rig.kneeR, j, 12, 1, IDENTITY, 1);
      const now = nowOf(rig, room, spine);
      const f = sampleUpper(mix, i / PHASES);
-+    const chest = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, gait === "run" ? 1 : 0)).multiply(f.chest);
++    const chest = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, run)).multiply(f.chest);
      for (const side of [0, 1] as const) {
        const t = armTurns(f.arms, side * 9);
        const heldOut = (): Quaternion => Quaternion.RotationAxis(Vector3.Forward(), outBy(side, out)).multiply(t.upper);
@@ -176,7 +203,7 @@ index ee5a34c3d..cc0db5f9a 100644
      }
    }
    joints.forEach((n, i) => (n.rotationQuaternion ? n.rotationQuaternion.copyFrom(was[i]!) : n.rotation.copyFrom(was[i]!.toEulerAngles())));
-@@ -128,13 +130,20 @@ export const giveChest = (rig: CharacterRig): void => {
+@@ -128,14 +130,21 @@ export const giveChest = (rig: CharacterRig): void => {
    rig.chest.rotationQuaternion = Quaternion.Identity();
  };
  
@@ -194,10 +221,12 @@ index ee5a34c3d..cc0db5f9a 100644
    const { spine } = retarget;
 +  bodies.set(file, bare);
    if (gives) readClothRoom(meshes);
+-  rig.upper = { bare, spine, ...(gives ? { cloth: { rows: new DentRows(meshes), fore: foreThick(meshes) } } : {}), out: { walk: fitOf(rig, bare, spine, "walk"), run: fitOf(rig, bare, spine, "run") } };
 +  hideSkinUnder(meshes);
-   rig.upper = { bare, spine, ...(gives ? { cloth: { rows: new DentRows(meshes), fore: foreThick(meshes) } } : {}), out: { walk: fitOf(rig, bare, spine, "walk"), run: fitOf(rig, bare, spine, "run") } };
++  rig.upper = { bare, spine, ...(gives ? { cloth: { rows: new DentRows(meshes), fore: foreThick(meshes) } } : {}), out: { walk: fitOf(rig, bare, spine, 0), run: Math.max(fitOf(rig, bare, spine, JOG), fitOf(rig, bare, spine, 1)) } };
  };
  
+ /** What the hands were kept from: how far each arm is turned out more than its one turn (radians), and how far the hand is off the body (m). */
 @@ -168,8 +177,8 @@ export const keepOffBody = (rig: CharacterRig, dt: number): void => {
    }
  };

@@ -8,9 +8,12 @@ import { armBoneOf } from "./model-rig";
  */
 
 /** So far from the shoulder's joint the covered skin is left out (m). */
-const ROUND = 0.09;
-/** Cloth so far over the skin still covers it, and so far under it (m): the two are drawn through each other in places. */
-const [OVER, UNDER] = [0.07, 0.012];
+const ROUND = 0.13;
+/** Cloth anywhere over the skin along its normal covers it, a wide sleeve or a flap under the arm too, and cloth so far under it (m): in places the two are drawn through each other. */
+const UNDER = 0.012;
+
+/** The cloth looked at, round the shoulder (m). */
+const CLOTH = 0.45;
 
 const at = (data: ArrayLike<number>, i: number): Vector3 => new Vector3(data[i * 3]!, data[i * 3 + 1]!, data[i * 3 + 2]!);
 
@@ -19,7 +22,7 @@ const shouldersOf = (skeleton: Skeleton): Vector3[] =>
 
 type Triangle = readonly [Vector3, Vector3, Vector3];
 const [p, q] = [new Vector3(), new Vector3()];
-/** Whether the line from `from` along `way` meets the triangle within the cloth's reach over and under the skin. */
+/** Whether the line from `from` along `way` meets the triangle over the skin or hardly under it. */
 const covers = ([a, ab, ac]: Triangle, from: Vector3, way: Vector3): boolean => {
   Vector3.CrossToRef(way, ac, p);
   const det = Vector3.Dot(ab, p);
@@ -29,7 +32,7 @@ const covers = ([a, ab, ac]: Triangle, from: Vector3, way: Vector3): boolean => 
   Vector3.CrossToRef(to, ab, q);
   const v = Vector3.Dot(way, q) / det;
   const t = Vector3.Dot(ac, q) / det;
-  return u >= 0 && v >= 0 && u + v <= 1 && t >= -UNDER && t <= OVER;
+  return u >= 0 && v >= 0 && u + v <= 1 && t >= -UNDER;
 };
 
 const done = new WeakSet<object>();
@@ -45,7 +48,7 @@ export const hideSkinUnder = (meshes: readonly AbstractMesh[]): void => {
     if (!pos || !ix) continue;
     for (let i = 0; i < ix.length; i += 3) {
       const [a, b, c] = [at(pos, ix[i]!), at(pos, ix[i + 1]!), at(pos, ix[i + 2]!)];
-      if (near(a, ROUND * 2.5)) cloth.push([a, b.subtractInPlace(a), c.subtractInPlace(a)]);
+      if (near(a, CLOTH)) cloth.push([a, b.subtractInPlace(a), c.subtractInPlace(a)]);
     }
   }
   for (const m of meshes) {

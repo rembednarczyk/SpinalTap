@@ -24,10 +24,32 @@ Każdy plik modelu ma jeden zegar ponowień (`model-retry.ts`, `ModelRetries` w 
 - Nowe są ponowienia dawców i broni, których wcześniej nie było: najwyżej raz na minutę na plik po rozbiegu.
 
 ## Dowód
-DOWOD
+- `pnpm dowod`: `model-retry.test.ts` i `weapon-retry.test.ts` padają bez zmiany, przechodzą z nią (awaria raz, trzy razy i na stałe, plik własny i dawcy, zniknięcie postaci i zmiana manifestu w trakcie, liczba egzemplarzy w scenie i żądań).
+- Mutacje na GitHubie: 31 z 31 padają (`docs/mutacje/wczytywanie-postaci.json`), oba progi zegara w dół i w górę.
 - Bez awarii: istniejące testy wczytywania (kolejność i liczba pobrań, wygląd) przechodzą bez zmian.
 - `pnpm gates`: 0 z 7 padło. Wszystkie `model-*` i `character-*` w `packages/engine` razem z testem broni: 220 z 220.
 - Niesprawdzone: prawdziwe zerwanie sieci w przeglądarce, podgląd postaci w menu.
+
+## Inne pamięci pobrań (przegląd kodu, bez zmian w tym PR)
+| plik | po awarii | wraca |
+|---|---|---|
+| `renderer/model-library.ts`, `model-bytes.ts` | wpis zapomniany | tak |
+| `renderer/garment-assets.ts` | wpis zapomniany, ale `garment-wear.ts` pyta dopiero przy zmianie wyglądu albo modelu | częściowo |
+| `renderer/renderer-loading.ts` z `app/src/model-manifest.ts` | brak manifestu postaci: cała obsada to figury | nie |
+| `renderer/city-kit-loader.ts` | proste bryły i dekoracje proceduralne | nie |
+| `renderer/vehicle-closeup-files.ts` | wpis `failed`, auto w wersji „near” | nie |
+| `renderer/model-ktx2.ts` (dekoder) | dzisiejsze tekstury | nie, ale jest zamiennik |
+| `npr/detail-textures.ts` | szara tekstura 1×1 | nie |
+| `audio/samples.ts` | wpis `failed`, dźwięk z syntezy | nie |
+| `renderer/preview-stage.ts` | Seki wraca przy następnym otwarciu; broń bez zegara, przy zmianie broni | częściowo |
+
+## Pomiar G-622 (bez zmiany kodu)
+Jeden przebieg w Chromium z renderowaniem programowym, build main f2a2439, 640×360. Bez telefonu i bez GPU, więc liczby są orientacyjne.
+- Start w Neon Koi (22,6 s): obrys skóry 2,37 s, z tego 1,94 s przy plikach i 0,43 s przy klonach.
+- Nowa postać z gotowego pliku (ok. 16 siatek): 24 do 58 ms. Na początku gry 45 siatek naraz: 194 ms.
+- Najdłuższe zadanie z obrysem: 914 ms, w tym 747 ms obrysu. Najdłuższe w ogóle: 4,9 s, bez obrysu.
+- Kto go czyta: Babylon przy odrzucaniu siatek poza kadrem i sortowaniu przezroczystych. Nasze mapy cienia postaci liczą od korzenia figury (`shadow-square.ts`), a skaner bierze listę siatek.
+- Bez obrysu postać znikałaby przy brzegu kadru. Pudełko z samej geometrii jest takie samo w `civilian`, `kaito`, `mori` i `seki`, ale w `base-female`, `ganger` i `kurosawa` przesunięte o 1,3 do 1,5 m, więc `useBoundingInfoFromGeometry` dla wszystkich plików byłoby błędem.
 
 Schemat zapisu, złote hashe i budżety bez zmian.
 

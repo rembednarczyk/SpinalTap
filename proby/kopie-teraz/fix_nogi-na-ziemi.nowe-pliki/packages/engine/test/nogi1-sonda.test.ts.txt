@@ -99,3 +99,15 @@ it("palka but", () => {
     LINES.push(`${who} ${idle} ${held} stoi ${cm(s)} krótki klęk ${cm(c)} długi klęk ${cm(d)}`); writeFileSync(process.env.SONDA_OUT, LINES.join("\n"));
   }
 }, 600000);
+
+it("losowo", () => {
+  for (const held of ["nothing", "pistol", "baton", "fists"] as const) for (const who of ["man", "seki"] as const) {
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const runs = Array.from({ length: 12 }, () => {
+      const plan = []; let left = 0, v = 0, hit = false;
+      for (let k = 0; k < 300; k++) { hit = false; if (left-- <= 0) { v = [0, 0, 1.4, 3.5, 5.95][Math.floor(rnd() * 5)]; left = 2 + Math.floor(rnd() * 25); hit = rnd() < 0.2; } plan.push([v, hit]); }
+      return play(who, 0, held, (k, r) => { if (k >= 300) return null; const [v, hit] = plan[k]; if (hit) { startStagger(r, 0.45); r.flinch = 1; } return { v }; }, 5);
+    });
+    show(`losowo ${who} ${held}`, worst(runs));
+  }
+}, 600000);
