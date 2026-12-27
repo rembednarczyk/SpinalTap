@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "2249c3ab394882d19fba366dd3d7edb02c834a7e",
+ "baseline": {
+  "files": 7,
+  "tests": 59,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "odsunięcie nie wygasa do linii",
+   "file": "packages/sim/src/world/police-beside.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 31,
+    "failedFiles": [
+     "packages/sim/test/police-keep-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-keep-line.test.ts > what stands beside its way, its car off its line (G-1803) nothing on its line; 0.7 m off it, it keeps 0.15 m from what its nose is at, on its way back to its line over 10 m: AssertionError: expected 4 to be Infinity // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-comes-on.test.ts",
+    "packages/sim/test/traffic-parked-bend.test.ts",
+    "packages/sim/test/traffic-parked-bend-street.test.ts",
+    "packages/sim/test/police-stood.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "1591f267bc9c1f31"
+  },
+  {
+   "name": "takenBeside wzdłuż ±3 m",
+   "file": "packages/sim/src/world/police-beside.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 31,
+    "failedFiles": [
+     "packages/sim/test/police-keep-line.test.ts",
+     "packages/sim/test/police-unit-golden.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-keep-line.test.ts > a corner with one waiting in the lane beside (G-1803) one 1.5 to 5 m off its way there, as far on as it is asked for, takes the lane; a body does not: AssertionError: expected [ true, true, true, true ] to deeply equal [ false, true, true, false ]",
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) the hunt on foot, sent on and called off (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > the hunt on foot, sent on and called off (seed 1) 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-comes-on.test.ts",
+    "packages/sim/test/traffic-parked-bend.test.ts",
+    "packages/sim/test/traffic-parked-bend-street.test.ts",
+    "packages/sim/test/police-stood.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "081ffe0bb7657557"
+  },
+  {
+   "name": "turnSpeed bez wzrostu z prędkością",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 40,
+    "failedFiles": [
+     "packages/sim/test/police-corner.test.ts",
+     "packages/sim/test/police-unit-golden.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-corner.test.ts > a unit on a call in a sharp corner (G-2137) turns into it at the speed its car turns at with 0.7 of its stick, there already as it comes to it: AssertionError: expected 1.411123580556907 to be greater than 1.7",
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call far from her, in and out of her reach (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call far from her, in and out of her reach (seed 1) 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-comes-on.test.ts",
+    "packages/sim/test/traffic-parked-bend.test.ts",
+    "packages/sim/test/traffic-parked-bend-street.test.ts",
+    "packages/sim/test/police-stood.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "4b814cc3fea17e3d"
+  },
+  {
+   "name": "wejście: tylko tył auta",
+   "file": "packages/sim/src/systems/police-unit-body.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 59,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-comes-on.test.ts",
+    "packages/sim/test/traffic-parked-bend.test.ts",
+    "packages/sim/test/traffic-parked-bend-street.test.ts",
+    "packages/sim/test/police-stood.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "fa46d340aa39d770"
+  }
+ ],
+ "stopped": null
+}

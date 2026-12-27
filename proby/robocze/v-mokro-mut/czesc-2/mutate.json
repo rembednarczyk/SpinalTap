@@ -1,0 +1,161 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "ef22a18df5c2ddd22053d29af6d4d4eb826632c0",
+ "baseline": {
+  "files": 9,
+  "tests": 140,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "normalne zamiast głębi",
+   "file": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 140,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/paint-pass.test.ts"
+   ],
+   "key": "8b1af6e2cc97405c"
+  },
+  {
+   "name": "nałożenie nie zna latarń",
+   "file": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 140,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/paint-pass.test.ts"
+   ],
+   "key": "54f4ae1d1259686d"
+  },
+  {
+   "name": "pomniejszony obraz z jednego rogu",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 140,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/paint-pass.test.ts"
+   ],
+   "key": "0bb6e9d4cbaee6c7"
+  },
+  {
+   "name": "skrawek brukuje też wcześniejsze trawniki",
+   "file": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 140,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/paint-pass.test.ts"
+   ],
+   "key": "d4ae55a02e8f7223"
+  },
+  {
+   "name": "lampiony: smuga jak z bliska",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 57,
+    "failedFiles": [
+     "packages/engine/test/wet-trace.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-trace.test.ts > a light in the wet street a lantern over the street is mirrored within 5 degrees of where a mirror has it, on stone and in water, and nowhere else: AssertionError: expected 5.339596004219472 to be less than 5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/paint-pass.test.ts"
+   ],
+   "key": "e5d3df6766839e1e"
+  }
+ ],
+ "stopped": null
+}

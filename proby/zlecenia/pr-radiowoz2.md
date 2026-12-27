@@ -25,7 +25,7 @@ Reguły pościgu się nie zmieniają: wejście w ruch, trzymanie linii i nieczek
 *Tylko przejazdy, które dojechały przed i po. Razem zawiera też Grafę S 220 na 24 ziarnach. Osobno liczony nierozpoznany obiekt: 10 → 8 uderzeń, najmocniejsze 14 → 3,1 kJ.
 
 - **Czas dojazdu:** mediana razem +3 %, ale cel 5 % trzyma się tylko łącznie. Drugie wezwanie +8 %, dodatkowe miejsca +9 %, Grafa S 220 na 24 ziarnach 18,4 → 21,0 s (+14 %). Według ulic: 3 Maja 23,4 → 25,6 s, Grafa 21,2 → 22,9 s, Lubartowska 43,1 → 51,3 s (droga z kilkoma zawrotkami, które radiowóz przedtem ścinał nawet o 11 m).
-- **Zderzenia ze stojącym autem: 18 → 4.** Cztery, które zostały, to otarcia bokiem w ciasnym skręcie o auto czekające na innym pasie niż radiowóz: Lubartowska S 626 (2 kJ, dwie sceny), S 608 (0,3 kJ) i Grafa S 407 (0,6 kJ). Te auta stoją na swoich pasach. W auto stojące przed nim na jego własnym pasie radiowóz nie uderzył ani razu.
+- **Zderzenia ze stojącym autem: 18 → 4.** Cztery, które zostały, to otarcia bokiem w ciasnym skręcie o auto czekające na innym pasie niż radiowóz: Lubartowska S 626 (2 kJ, dwie sceny), S 608 (0,3 kJ) i Grafa S 407 (0,6 kJ). Te auta stoją na swoich pasach. W auto stojące przed nim na jego własnym pasie radiowóz nie uderzył ani razu. W jadące wolno (2,8 m/s), które zjechało mu na bok, uderzył raz: 5,5 kJ, al. Tysiąclecia S 472, ziarno 307.
 - **Grafa S 220, ziarno 308** (10,9 kJ w poprzedniej wersji): 0 zderzeń, dojazd 38,3 s; na bazie 27,4 s.
 - **Ściany:** zostają otarcia o barierki, najmocniejsze 8,7 kJ na 3 Maja S 227 (ta sama scena na bazie: 31,7 kJ w ścianę i 9,1 kJ w stojące auto).
 - **Powroty** (poza tabelą): 8 → 4 uderzenia, najmocniejsze 32,5 → 1,4 kJ.
@@ -40,10 +40,10 @@ Reguły pościgu się nie zmieniają: wejście w ruch, trzymanie linii i nieczek
 - Auto z boku, które samo skręca w chwili wejścia radiowozu, potrafi go jeszcze otrzeć: al. Tysiąclecia S 469, ziarno 16, 2,8 kJ.
 
 ## Testy
-- `police-keep-line`, `police-comes-on` (G-1803), `police-corner` (G-2137, G-2143), `traffic-parked-bend`, `traffic-parked-bend-street` (G-2136), `police-stood` (G-2143). @DOWOD@
-- @TESTY@
-- @MUT@
-- @GATES@
+- `police-keep-line`, `police-comes-on` (G-1803), `police-corner` (G-2137, G-2143), `traffic-parked-bend`, `traffic-parked-bend-street` (G-2136), `police-stood` (G-2143). `pnpm dowod` dla każdego z sześciu: pada bez zmiany, przechodzi z nią.
+- Wszystkie testy `police*`, `traffic*` i `determinism*`: 813 zielonych. Potem doszły tylko trzy sprawdzenia w `police-keep-line`, zielone.
+- Mutacje `docs/mutacje/radiowoz-ruch.json`: 69 z 69 na GitHubie. Z pięciu mutacji niezależnej kontroli, które przedtem przechodziły, cztery teraz padają; piąta dotyczyła warunku `most > PASS_SPEED`, który usunąłem jako zbędny (te same wyniki 8 przejazdów przy wraku na Grafie). `--auto-progi` dołożyło 34 mutacje stałych; 13 z nich, na dawnych stałych ruchu (`traffic-siren.ts`, `traffic-yield.ts`), których ta zmiana nie rusza, ta lista testów nie łapie.
+- `pnpm gates`: wszystkie zielone (typecheck, lint, depcheck, code-health, testy powiązane, hashe, build). e2e nie było puszczane.
 - Migawki: `police-unit-golden` (trzy sceny z wezwaniem i dwie pościgu pieszo, te dopiero po odwołaniu pościgu) i `traffic-golden` (przejazd syreny) zmienione przez nową jazdę na wezwaniu. PIT, blokada i pościg autem stoją. Złote hashe, zapis i budżety bez zmian.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

@@ -1,3 +1,3 @@
 # r2-f.sh <tag> <kto> <ujecia> ...
 K=/tmp/claude-0/s/999399459739/scratchpad/tulow2; T=$1; shift
-while [ $# -gt 0 ]; do rm -rf $K/$T/po/$1/{$2,}; /home/user/bin/seki-heavy timeout 900 node $K/film.ts /home/user/SpinalTap/.claude/worktrees/tulow po $1 $2 $T; shift 2; done
+while [ $# -gt 0 ]; do /home/user/bin/seki-heavy timeout 900 node $K/film.ts /home/user/SpinalTap/.claude/worktrees/tulow po $1 $2 $T; shift 2; done

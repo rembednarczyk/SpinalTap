@@ -1,0 +1,165 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "ef22a18df5c2ddd22053d29af6d4d4eb826632c0",
+ "baseline": {
+  "files": 9,
+  "tests": 140,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "nałożenie nie zna próbnika głębi",
+   "file": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 140,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/paint-pass.test.ts"
+   ],
+   "key": "8d96e5e8e85803e0"
+  },
+  {
+   "name": "przebiegi nie znają wilgoci",
+   "file": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 140,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/paint-pass.test.ts"
+   ],
+   "key": "c3045d1619791761"
+  },
+  {
+   "name": "elewacje 2077: liczone dalej także bez nich",
+   "file": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 140,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/paint-pass.test.ts"
+   ],
+   "key": "c278f70ac2e1f11a"
+  },
+  {
+   "name": "promień blisko oka urwany",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 57,
+    "failedFiles": [
+     "packages/engine/test/wet-trace.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-trace.test.ts > a light in the wet street a pane on the right is mirrored within 5 degrees of where a mirror has it, on stone and in water, and nowhere else: AssertionError: expected 10.4027291908692 to be less than 5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/paint-pass.test.ts"
+   ],
+   "key": "f895271388b4fa36"
+  },
+  {
+   "name": "nałożenie: próg brzegu odbicia",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 140,
+    "failedFiles": [
+     "packages/engine/test/wet-mix.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-mix.test.ts > the wet street with its reflection is read eight times round a pixel, closer together in water, each by its own weight and as far as there is something: AssertionError: expected [ 0.2, 0.15, 0.25 ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/paint-pass.test.ts"
+   ],
+   "key": "910516266cd9a0d9"
+  }
+ ],
+ "stopped": null
+}

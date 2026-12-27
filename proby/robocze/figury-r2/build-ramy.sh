@@ -7,10 +7,10 @@ cat >> $D/pose-room.ts <<'T'
 const G = globalThis as unknown as Record<string, unknown>;
 const ALL = new Set<Hung>();
 G.__hung = (h: Hung) => ALL.add(h);
-G.__zapas = (of: RoomOf, which: "easy" | "wide", x: number, y: number, z: number): void => {
-  const to = new Vector3(x, y, z), by = to.subtract(ROOM[of][which]);
-  for (const h of ALL) if (h.easy === (which === "easy")) for (const [m, k] of h.meshes) if (k === of && !m.isDisposed()) widen(m, by);
-  ROOM[of][which].copyFrom(to);
+G.__zapas = (of: RoomOf, which: "easy" | "wide", x: number, y: number, z: number, behind = z): void => {
+  const to = room(x, y, z, behind), was = ROOM[of][which];
+  for (const h of ALL) if (h.easy === (which === "easy")) for (const [m, k] of h.meshes) if (k === of && !m.isDisposed()) widen(m, [to[0].subtract(was[0]), to[1].subtract(was[1])]);
+  was[0].copyFrom(to[0]); was[1].copyFrom(to[1]);
 };
 G.__tyl = (z: number): void => { for (const h of ALL) if (h.easy) for (const [m, k] of h.meshes) if (k === "body" && !m.isDisposed()) { const { minimum, maximum } = m.getBoundingInfo(); m.buildBoundingInfo(minimum.clone(), maximum.subtract(new Vector3(0, 0, z)), m.worldMatrixFromCache); } };
 G.__czynne = (): string[] => { const m = [...ALL].flatMap((h) => [...h.meshes.keys()]).find((x) => !x.isDisposed() && /^e/.test(x.name))!; const a = m.getScene().getActiveMeshes(); return a.data.slice(0, a.length).map((x) => x.name); };

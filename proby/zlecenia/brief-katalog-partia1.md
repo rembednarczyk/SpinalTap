@@ -127,3 +127,11 @@ Uzupełnienie 23.12: rozmiar paczki gry na razie nie jest kryterium (użytkownik
 
 ## Dodatek 24.12: próba 3D Builds (decyzja użytkownika)
 Poza trzema pozycjami partii zbuduj w Blenderze jeszcze `lokiec-krazkowy` w jednym poziomie (seryjny) według karty z `K/katalog.json`, z osobnym czasem w `czas.json`. Wersję 3D Builds robi orkiestrator, nie autor partii: z tych samych wymiarów karty, eksport STL, potem ta sama droga do GLB. Wynik obu: arkusz obok siebie w rendererze gry (0,5 m, 3 m, 10 m, zgięcie 0/60/120°), trójkąty L0-L3, czas do pliku gotowego do gry. Ocenia osobny agent, który nie wie, która wersja jest skąd.
+
+## Dopisek 27.12: plecak szkolny (decyzja użytkownika, G-2149)
+Do partii dochodzi czwarta, zwykła rzecz bez poziomów: `plecak-szkolny`, zamiast dzisiejszych pudełek `bag` z `packages/engine/src/renderer/model-accessories.ts`. Razem ze `stelaz-plecowy`, bo oba trzymają się pleców i mają pasy po ubraniu.
+- Bryła: korpus z zaokrąglonymi brzegami, klapa, kieszeń, uchwyt, dwie szelki leżące na barkach i wracające pod pachami do dołu plecaka. Kolory z dzisiejszej puli `BAGS`.
+- Leży na plecach w dwóch miejscach, na barkach i w pasie: szpara do 2 cm w staniu, chodzie, biegu i zatrzymaniu, szelki nie wchodzą w ciało ani w ubranie, brak jasnego błysku na ściance.
+- Dopasowanie do ciała dziecka (Hina, Nao) i dorosłego z puli. Dziecko dostaje zwykły noszony przedmiot, żadnych wszczepów ani zmian ciała.
+- Film: Hina i dorosły przechodzień, chód, bieg, stop, z boku i z tyłu, dziś obok nowego.
+- Wejście do gry osobnym PR-em: zamiana dodatku w dzisiejszej obsadzie nie musi czekać na nowe postacie.

@@ -45,3 +45,9 @@ PR #2124 (światło na bruku i w mgle: `npr/*`, `mapcity/map-city.ts`, `neon-sou
 ## Dopisek 27.12: decyzja użytkownika po filmie 1. wersji
 Użytkownik: „Ruch jest w porządku, scal tułów po poprawkach ubrań”. Ruch tułowia i rąk zostaje taki jak na filmie (stan 6aa3edfdf): nie zmieniaj go już. Poprawiasz tylko ubrania (plecak dzieci, rąbek Hany i drobne z oceny).
 Wyjątek: mniejszy zamach wolnej ręki postaci z laską (b1495ac53, Ume) zostaje, bo jest już gotowy i wynika z oceny; orkiestrator zgłosił go użytkownikowi.
+
+## Dopisek 27.12: plecaki i Ume (decyzja użytkownika)
+Użytkownik: „Zostaw słabszy zamach Ume, co do plecaków to trzeba będzie po prostu zrobić lepszy model generatorem”.
+- Ume: b1495ac53 zostaje.
+- Plecak dzieci: poprawka e6f6814a4 zostaje i na tym koniec, bez kolejnych rund kształtu, pochylenia i szelek. Nowy model powstanie w generatorze (G-2149). W ocenie plecak blokuje tylko wtedy, gdy nadal błyska prawie białym kolorem, którego dziś nie ma; reszta idzie do „Znane” z odesłaniem do G-2149.
+- Rąbek spódnicy Hany ocenia się jak dotąd.
