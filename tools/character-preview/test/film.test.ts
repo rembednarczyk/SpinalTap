@@ -4,9 +4,9 @@ import { SEAT, clothShots, doingAt, seatAt } from "../src/film-shots.ts";
 describe("the film of clothes in movement", () => {
   const shots = clothShots();
 
-  it("shows every movement from the front and from the side, and the gaits from behind, in a minute", () => {
+  it("shows every movement from the front and from the side, in a minute", () => {
     const moves = ["stanie", "chód", "bieg", "zwrot", "siad", "kucanie"];
-    expect(shots.map((s) => s.name)).toEqual([...moves.flatMap((m) => [`${m}, z przodu`, `${m}, z boku`]), ...["chód", "bieg"].flatMap((m) => [`${m}, od tyłu`, `${m}, ze skosa`])]);
+    expect(shots.map((s) => s.name)).toEqual(moves.flatMap((m) => [`${m}, z przodu`, `${m}, z boku`]));
     expect(shots.reduce((sum, s) => sum + s.seconds, 0)).toBeLessThan(60);
     for (const s of shots) expect(Number.isInteger(s.seconds * 30), s.name).toBe(true);
   });

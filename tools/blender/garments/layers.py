@@ -17,7 +17,6 @@ STITCH, SEAM = .0012, .0016  # metres: a stitch line's width, the dark of the se
 CUFF, LEG = .14, .32  # the same at a cuff and at a trouser leg, down which an eye sees further
 ROUND = .40  # metres to each side in which an island of the skin has cloth
 UNDER_BIB = .05  # the same under an apron's bib, whose sides stand off the shirt when the body bends
-UNDER_COAT = .09  # the same behind the front edges of an open coat
 SAFE, LID = .065, .10  # metres a hidden triangle lies from the edge of what covers it, and the furthest a cover may hang over it
 
 
@@ -54,13 +53,12 @@ def shaded(sewn):
     for rank, n, e in all_:
         for high, name, lid in all_:
             if high > rank and name not in NO_SHADOW and not (name == 'przod' and UPON.get(n, 0) < 0):  # a strap runs under the apron's sheet, but its stitched end lies on it
-                e.shade = np.maximum(e.shade, (COAT_CUFF if rank >= 400 and name.startswith('mankiet') else FLAT.get(name, 1)) * ss(FAR, NEAR, np.linalg.norm(lent(e.p, lid.p, lid.t, lid.w)[0] - e.p, axis=1)))
+                e.shade = np.maximum(e.shade, FLAT.get(name, 1) * ss(FAR, NEAR, np.linalg.norm(lent(e.p, lid.p, lid.t, lid.w)[0] - e.p, axis=1)))
 
 
 UPON = {'karczek': 1, 'mankiet_L': 1, 'mankiet_R': 1, 'kolnierz': 2, 'listwa': 2, 'kieszen': 2, 'pasek': 2, 'troczek': -1, 'szelka_L': -1, 'szelka_R': -1, 'guziki': 3, 'klamra': 3}
 # the elements that lie on others of their own garment, and how high; an apron's straps under its sheet
 FLAT = {'kieszen': .45}  # a pocket stands too little off its cloth for a whole shadow
-COAT_CUFF = .45  # on a coat's dark wool the whole shadow of the turned-up cuff lay as soot
 NO_SHADOW = 'karczek', 'guziki', 'klamra'  # the yoke goes on as the shirt, the others are smaller than the cloth's net
 
 
