@@ -1,46 +1,27 @@
-import subprocess,re,sys
-S='/tmp/claude-0/s/999399459739/scratchpad/'; R=S+'v3-mut/'; D='packages/engine/src/renderer/'; T='packages/engine/test/arm-%s.test.ts'
-A,B,H,C,AC,AP,CA,RIG=D+'arm-clear.ts',D+'body-now.ts',D+'hands-on-thighs.ts',D+'clips/activity-clips.ts',D+'character-activities.ts',D+'clips/body-pose.ts',D+'character-animation.ts',D+'melee-poses.ts'
-M=[
-("broń: ręka wolna",A,"if (!rig.aiming) return free;","return free;","flung room"),
-("drabina: ręce wolne",A,"(1 - rig.climbBlend) * (1 - rig.knockout)","(1 - rig.knockout)","flung"),
-("nieprzytomny: ręce wolne",A,"(1 - rig.climbBlend) * (1 - rig.knockout)","(1 - rig.climbBlend)","flung"),
-("zajęte ręce (chwyt, ciało na barku) wolne",A,"if (rig.handsBusy || ","if (","flung"),
-("parasol: lewa wolna",A," || (side === 0 && rig.leftHold)","","flung load close room"),
-("ranny opiera tylko lewą",AP,"* free) as [number, number], KNEES","* free).map((x, i) => (i ? 0 : x)) as [number, number], KNEES","rest"),
-("ranny opiera tylko prawą",AP,"* free) as [number, number], KNEES","* free).map((x, i) => (i ? x : 0)) as [number, number], KNEES","rest"),
-("siad: na udzie tylko lewa",H,"hands[1] + (1 - hands[1]) * w]","0]","rest"),
-("siad: na udzie tylko prawa",H,"[left, right] = [hands[0] + (1 - hands[0]) * w,","[left, right] = [0,","rest"),
-("HALF_BENT 1",AP,"HALF_BENT = 0.5;","HALF_BENT = 1;","rest poses"),
-("IN 0,6",H,"[0.2, 0.15]","[0.6, 0.15]","rest"),
-("DIP -0,5",H,"[0.2, 0.15]","[0.2, -0.5]","rest"),
-("ASIDE -0,04",H,"ASIDE = 0.02","ASIDE = -0.04","rest"),
-("STRETCH 1,3",H,"[0.1, 0.97]","[0.1, 1.3]","rest"),
-("szew palenia, over 2,4",C,"over: 0.8, to: 0.4","over: 2.4, to: 0.4","rest poses"),
-("szew palenia, to 1,2",C,"over: 0.8, to: 0.4","over: 0.8, to: 1.2","rest poses"),
-("ranna w siadzie: od razu LAP",H,"far + (LAP - far) * w","LAP","rest"),
-("siad: w zamiast w*w",AC,"w * w * seatedShare(b)","w * seatedShare(b)","rest"),
-("OPENS 1,8",A,"[0.6, 0.25, 0.3, 0.6]","[1.8, 0.25, 0.3, 0.6]","close poses rest"),
-("BACK_IN 0,9",A,"[0.6, 0.25, 0.3, 0.6]","[0.6, 0.25, 0.9, 0.6]","close poses rest"),
-("BACK_OUT 1,8",A,"[0.6, 0.25, 0.3, 0.6]","[0.6, 0.25, 0.3, 1.8]","close poses rest"),
-("MOST_BACK 0,75",A,"[0.05, 0.4, 0.25]","[0.05, 0.4, 0.75]","close poses rest"),
-("LEAST_OUT 0",A,"[0.05, 0.4, 0.25]","[0, 0.4, 0.25]","close poses rest"),
-("LADEN 0 (torba)",A,"LADEN = 0.1;","LADEN = 0;","load"),
-("RUNS.over 0,4",A,"over: 1.4 }","over: 0.4 }","close room"),
-("LEG_FROM/FULL ×3",B,"[-0.03, 0.08]","[-0.09, 0.24]","close poses"),
-("KNEE 0,2",B,"[0.08, 0.06, 0.5]","[0.08, 0.06, 0.2]","poses rest close"),
-("zasłona: lewa do ciała",RIG,"outBy(0, 0.45)","outBy(0, -0.45)","signs flung lean room"),
-("palec tylko z lewej dłoni (OF_HAND znak strony)",D+'hand-spots.ts',"side * OF_HAND + finger","finger","load close"),
-("lewa ranna 3 cm dalej",A,"hurt: rig.hurt ?? 0,","hurt: (rig.hurt ?? 0) * (side === 0 ? 15 : 1),","poses rest"),
-("prawa ranna 3 cm dalej",A,"hurt: rig.hurt ?? 0,","hurt: (rig.hurt ?? 0) * (side === 1 ? 15 : 1),","poses rest"),
-]
-W=[int(x) for x in sys.argv[1].split(',')]
-for i,(n,p,f,t,ts) in [(i,M[i]) for i in W]:
-    p=R+p; s=open(p).read()
-    if s.count(f)!=1: print(i,n,'ILE',s.count(f),flush=True); continue
-    
-    open(p,'w').write(s.replace(f,t))
-    try: r=subprocess.run(['timeout','500','npx','vitest','run','--bail','1',*[T%x for x in ts.split()]],cwd=R,capture_output=True,text=True)
-    finally: open(p,'w').write(s)
-    o=r.stdout+r.stderr; q=re.findall(r'Tests\s+(.*)',o); why=re.findall(r'(FAIL .*|AssertionError.*)',o)[:2]
-    print(i,n,'=>','pada' if r.returncode==1 and 'failed' in ''.join(q) else 'PRZECHODZI' if r.returncode==0 else f'kod {r.returncode}',q,[w[-140:] for w in why],flush=True)
+import json,sys,os
+S=os.path.dirname(os.path.abspath(__file__))
+N='packages/engine/src/npr/'; R='packages/engine/src/renderer/'
+F=N+'neon-field.ts';T=N+'toon-neon.ts';A=N+'neon-air.ts';L=N+'neon-look.ts';SH=N+'shop-fronts.ts';Q=R+'mapcity/neon-sources.ts'
+t=['packages/engine/test/'+x+'.test.ts' for x in ['neon-air','neon-street','neon-field','neon-wiring','neon-scene','neon-look','neon-sources','shop-fronts','steam-vents','dusk-look']]
+M=[('mgła: x i z komórki zamienione',F,'(Math.floor(k / per) * across + Math.floor(i / per)) * up','(Math.floor(i / per) * across + Math.floor(k / per)) * up'),
+('mgła: bez wysokości okna',F,'mod(foot + j, up)','mod(j, up)'),
+('mgła: średnia przez pole zamiast objętości',F,'per ** 3','per ** 2'),
+('mgła: ławice z zamienionych osi',F,'mistDensity(job.bx * F.block + (i + 0.5) * F.mist, job.bz * F.block + (k + 0.5) * F.mist)','mistDensity(job.bz * F.block + (k + 0.5) * F.mist, job.bx * F.block + (i + 0.5) * F.mist)'),
+('mgła: siła w górę obcięta przed udziałem',F,'const w = Math.min(F.most, f * air);','const w = Math.min(F.most, f) * air;'),
+('mgła: wyżej pod ulicą gęstsza',A,'exp(-max(high, 0.0) /','exp(-high /'),
+('bruk: żółte też w cyjan',A,'max(hue.g - max(hue.r, hue.b), 0.0)','max(hue.g - hue.b, 0.0)'),
+('bruk: siła bez jasności barwy',A,'more * pow(its, ','more * pow(1.0, '),
+('szyba świecąca też za mgłą',A,'glass.a * (1.0 - facadeGlow)','glass.a'),
+('szyba: barwa nie wyrównana',A,'return hue / dot(hue, ${vec3s(SEEN)}) * light','return hue * light'),
+('śliwka też na winnym domu',L,'step(seed, ${f(L.house.seed)}) * (1.0 - red)','step(seed, ${f(L.house.seed)})'),
+('barwa bez rozjaśnienia do domu za szybą po skoku',T,'at.w = Math.min(written, Number.isFinite(slice) ? at.w + dt / RISE : 1);','at.w = Number.isFinite(slice) ? Math.min(1, at.w + dt / RISE) : written;'),
+('karta: odwrócona tekstura',T,'    engine._unpackFlipY(false);\n',''),
+('para: górą bierze dolne światło',R+'steam-vents.ts','neon.steamAt(at.x, at.y + 5, at.z, tint)]','neon.steamAt(at.x, at.y + 5, at.x, tint)]'),
+('witryna boczna przy samej ścianie',Q,'(w.b.x - w.a.x) * t + w.nx * S.out','(w.b.x - w.a.x) * t'),
+('witryna: wąska bez światła',Q,'const count = Math.max(1, Math.round((to - from) / S.every));','const count = Math.round((to - from) / S.every);'),
+('wieczór: wszystkie witryny naraz',SH,'hash(vec2(c, seed * 31.0))','0.5'),
+('plama latarni: jasność tylko z czerwieni',R+'mapcity/prop-halo.ts','max(vColor.r, vColor.g)','vColor.r')]
+for n,p,a,b in M:
+    c=open(p).read().count(a)
+    if c!=1: print('ZLE',n,c); sys.exit(1)
+json.dump({'opis':'P1d-2b weryfikator 2','testy':t,'mutacje':[dict(nazwa=n,plik=p,tekst=a,zamiana=b,oczekiwanie='pada') for n,p,a,b in M]},open(S+'/v3-mut.json','w'),ensure_ascii=False,indent=1); print(len(M))

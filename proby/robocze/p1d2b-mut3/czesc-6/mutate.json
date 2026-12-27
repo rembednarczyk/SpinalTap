@@ -1,0 +1,548 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "a2dade2d7cf7f33bda73514c21e00e85f3084b92",
+ "baseline": {
+  "files": 5,
+  "tests": 132,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "para: światło w górę",
+   "file": "packages/engine/src/npr/neon-air.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the mist's uniform and the steam colours the steam by the light round it, over a violet of its own, by as much as it is night: AssertionError: expected [ 1, 0.8442887555997768, 1 ] to deeply equal [ NumberCloseTo 1 (5 digits), …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "eaeb791cfb3f4c6a"
+  },
+  {
+   "name": "siatka mgły: komórka w dół",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/neon-scene.test.ts",
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-scene.test.ts > the street's light and the mist's on the materials are there, smooth and going round at the window's edge, the field's own bytes, and the uniforms the ones that are written: AssertionError: expected [ [ 128, 20, 128 ], 2 ] to deeply equal [ [ 64, 10, 64 ], 2 ]",
+     "packages/engine/test/neon-street.test.ts > the light in the mist is of each kind by its own share: AssertionError: expected 0 to be greater than 0.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-scene.test.ts"
+   ],
+   "key": "e3f4bc274e241023"
+  },
+  {
+   "name": "udział own: bruk w dół",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the light on the street is of a neon of the map, a sign of the game, a venue, a shop, a lamp and a rod by their own shares: AssertionError: expected 0.11534025374855825 to be close to 0.22359009257723064, received difference is 0.1082498388286724, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "5631f9eec96a2b3d"
+  },
+  {
+   "name": "udział venue: mgła w dół",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the light in the mist is of each kind by its own share: AssertionError: venue: expected 0.7009194159004867 to be close to 1.4, received difference is 0.6990805840995132, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "78d0ffa91c1aaa77"
+  },
+  {
+   "name": "udział shop: barwa w dół",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the light on the street is of the strongest light's hue where two fall: by the cube of each, a sign of the game before a neon before the rest: AssertionError: expected 0.5056790123456789 to be close to 1, received difference is 0.4943209876543211, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "d2d726b0d64f8121"
+  },
+  {
+   "name": "udział rod: bruk w dół",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the light on the street is of a neon of the map, a sign of the game, a venue, a shop, a lamp and a rod by their own shares: AssertionError: expected 0.34122260668973475 to be close to 0.5614585060814615, received difference is 0.22023589939172677, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "4f81f1b803bfc050"
+  },
+  {
+   "name": "bursztyn: siła w dół",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the light on the street goes over to a pale violet of an amber lamp and shop, 75% of the way, and is 60% as strong: AssertionError: expected 0.08138408304498271 to be close to 0.15782830064275105, received difference is 0.07644421759776834, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "e118f9600d0d6ace"
+  },
+  {
+   "name": "szyld mapy: potęga na bruku w dół",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the light on the street is of a neon of the map, a sign of the game, a venue, a shop, a lamp and a rod by their own shares: AssertionError: expected 0.7797001153402536 to be close to 0.6001952380101971, received difference is 0.1795048773300565, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "3e6935d083f2e9b6"
+  },
+  {
+   "name": "mgła, ławice 10 m w dół",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the light in the mist lies in banks of 33 and 10 m, a quarter thick between them: AssertionError: expected [ Array(8) ] to deeply equal [ NumberCloseTo 0.25 (4 digits), …(7) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "1bdc23bc940cb2f6"
+  },
+  {
+   "name": "mgła, ławice: do w dół",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the light in the mist lies in banks of 33 and 10 m, a quarter thick between them: AssertionError: expected [ 0.25, 0.25, 0.25, …(5) ] to deeply equal [ NumberCloseTo 0.25 (4 digits), …(7) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "ea523ce12fa0097c"
+  },
+  {
+   "name": "bursztyn tylko witryn i latarń",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the light on the street is taken 42 cm over the street, wherever that is: AssertionError: expected 0.5381314878892733 to be close to 0.8943603703089226, received difference is 0.35622888241964923, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "27c1fb67397d0224"
+  },
+  {
+   "name": "znane: osie",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > what is known of the light goes as far as the nearest block not written yet, along the axes or straight: AssertionError: expected [ 80, 80 ] to deeply equal [ 64, 80 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "987b115cf5ee2128"
+  },
+  {
+   "name": "światło w miejscu: pod oknem",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > what is known of the light is the light itself at a place, and nothing where none is written: AssertionError: expected [ true, true, true, false ] to deeply equal [ false, true, true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "6e6fef7e282c1b34"
+  },
+  {
+   "name": "mgła od nowa po skoku",
+   "file": "packages/engine/src/npr/toon-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/neon-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-street.test.ts > the mist's uniform and the steam goes out to its 96 m in 0.4 s, no further than the light is written, and from the eye again after a jump: AssertionError: expected 96 to be close to 2.4, received difference is 93.6, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "405c69b9f19546ca"
+  },
+  {
+   "name": "witryna: co ile metrów w dół",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/neon-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-sources.test.ts > the light of the shop fronts is one every three metres of a front, 1.3 m before the wall and up it, in the front's own colour; none from a shutter: AssertionError: expected [ …(11) ] to deeply equal [ [ NumberCloseTo{…}, …(2) ], …(6) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "76185ff52f844097"
+  },
+  {
+   "name": "witryna: wysokość w dół",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/neon-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-sources.test.ts > the light of the shop fronts is one every three metres of a front, 1.3 m before the wall and up it, in the front's own colour; none from a shutter: AssertionError: expected { Object (x, y, ...) } to deeply equal { x: NumberCloseTo{…}, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "2af8b0e42a656f7e"
+  },
+  {
+   "name": "szyld gry to szyld gry",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/neon-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-sources.test.ts > the light of the game's own signs and lamps is of a sign 5.4 times a board's and reaches 11 m, 1.8 times as strong close by, along the wall it is on: AssertionError: expected { x: 9.15, y: 4, z: -0.75, …(4) } to deeply equal { x: Any<Number>, y: 4, …(6) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "ea02ec43771ec27b"
+  },
+  {
+   "name": "niebo z neonami nad dachami B w dół",
+   "file": "packages/engine/src/npr/dusk-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 30,
+    "failedFiles": [
+     "packages/engine/test/dusk-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/dusk-look.test.ts > the sky and the neon is a clearer plum over the roofs among the neons, for an eye from 12 to 24 m high: AssertionError: expected [ +0, +0, 0.042968750000000035, …(2) ] to deeply equal [ NumberCloseTo 0 (3 digits), …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "e312f61810d8f5a4"
+  },
+  {
+   "name": "przy szyldzie: jaśniej bordo w dół",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 54,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > a wall by a sign is up to 70% brighter if tan and 14% darker if not, from a light of 0.12 to one of 0.8: AssertionError: expected 1.349999981025264 to be close to 1.7, received difference is 0.35000001897473587, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "1776b979392ac8f9"
+  },
+  {
+   "name": "neon na zimnym domu do w dół",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 54,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > a wall by a sign knows one on a house that is neither violet nor wine by a light clearer than 35%, wholly from 70%: AssertionError: expected [ 0.000009583828601883382, …(2) ] to deeply equal [ NumberCloseTo 0 (3 digits), …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "675e0269f061178e"
+  },
+  {
+   "name": "kolor śliwki",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 54,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > the colour of a house at night goes by the hue of its plaster: AssertionError: plum: expected 0.48338971251472573 to be close to 0.49353857131177403, received difference is 0.010148858797048299, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "c84dc7d2fa4d8eed"
+  },
+  {
+   "name": "bursztyn: czerwień do w górę",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 54,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > a wall by a sign goes three quarters less over to an amber light and a lamp's, but for a tan house: AssertionError: expected 0.6799701424854566 to be close to 0.25, received difference is 0.4299701424854566, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "a3defa6bd2dfab2f"
+  }
+ ],
+ "stopped": null
+}

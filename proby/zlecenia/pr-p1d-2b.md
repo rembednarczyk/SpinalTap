@@ -71,7 +71,7 @@ Zmiany wynikają z przyjętej wersji obrazu za `neony`. Jeden próg jest niższy
 | `neon-look`: fiolet nieba na ścianie | 30% | 25% | wartość z przyjętej wersji; osobnego powodu commit nie podaje |
 | `neon-look`: dom fioletowy, dom śliwkowy | 1,18; `#582f3e` | 1,28; `#542a52` | odcień i jasność sąsiadów KOI z oceny ścian |
 | `neon-look`: czerwień do błękitu śliwkowego domu | >1 | >0,95 (jest 0,971) | **niższy próg**: nowy `#542a52` ma prawie tyle błękitu co czerwieni, stary `#582f3e` miał go wyraźnie mniej |
-| `neon-look`: błękit domu przy cyjanowym i żółtym szyldzie | cyjan do żółtego >1,2 | żółty do różu >1 (jest 1,018) | **inne porównanie**: bursztyn barwi zimny dom ćwierć tego co dawniej, więc dom zachowuje błękit i stary stosunek wynosi ok. 1,00 |
+| `neon-look`: błękit domu przy cyjanowym i żółtym szyldzie | cyjan do żółtego >1,2 | żółty do różu >1 (jest 1,018) | **inne porównanie**: bursztyn barwi zimny dom ćwierć tego co inne światła, więc dom zachowuje błękit i stary stosunek wynosi ok. 1,00 |
 | `neon-look`: pastelowa ściana, trzy kanały | 0,2319; 0,2243; 0,3379 | 0,2087; 0,2002; 0,2996 | wartości z przyjętej wersji |
 | `neon-look`: rozpoznanie neonu po czystości barwy | mierzone przy świetle 0,179 | przy 0,119 | jasność ściany zmienia się teraz od 0,12, a nie od 0,18; progi 70% i 95% bez zmian |
 | `neon-look`: światło przed wzejściem | 0,3 siły w całym oknie | pełne do 0,3 zasięgu, dalej nic | światło wschodzi od gracza na zewnątrz |
@@ -86,7 +86,8 @@ Zmiany wynikają z przyjętej wersji obrazu za `neony`. Jeden próg jest niższy
 ## Testy
 - **Bez `neony`:** tekst shadera ścian, ziemi i nieba jest ten sam co na main, sprawdzone jednorazowo na 2048 zestawach opcji. Na stałe pilnuje tego `neon-scene.test.ts`: w żadnym zestawie bez neonów nie ma ich kodu, tekstury ani siatki. Cztery kadry na main i na gałęzi (dwa bez parametru, dwa z `mrok`) mają tę samą medianę jasności, a różnice leżą na ruchomych szyldach, kurtynie neonów, kablach i smugach na mokrym bruku.
 - **Obraz `?look=full`** przed domknięciem i po nim: trzy kadry (deptak, klinika, telefon na `low`), ta sama mediana jasności, 0,6–1,9% pikseli różnych o więcej niż 8 z 255, wszystkie na rzeczach w ruchu.
-- **Mutacje** (`docs/mutacje/adr0143-p1d2b.json`): 345 z 345 pada. W pierwszym przebiegu przeżyło 6 i dostało testy, w drugim puszczono 118 dotkniętych zmianą testów.
+- **Mutacje** (`docs/mutacje/adr0143-p1d2b.json`): 350 z 350 pada. Autor znalazł w pierwszym przebiegu 6 bez testu, sprawdzający 5 kolejnych (położenie witryny wzdłuż ściany, zerowanie i obcięcie mgły, dach na drodze światła, blok do odświeżenia); wszystkie mają testy. W ostatnim przebiegu ruszyło 181 dotkniętych zmianą testów, reszta ma wynik z poprzednich.
+- **Położenie witryn:** test porównuje każde światło z narysowaną siatką ściany bez drzwi, dla 7 wyglądów domu. Domu z drzwiami nie obejmuje (brak 11).
 - **`pnpm dowod`:** `dusk-look` i `steam-vents` padają z plikami z main, przechodzą ze zmianą. Testy nowych plików nie ładują się bez nich, więc tam czerwień pokazują mutacje.
 - **`pnpm gates`:** 0 z 7 padło. Hash symulacji, budżety, schemat zapisu i migawki NPR bez zmian.
 - **Nie sprawdzono:** telefonu, prawdziwej karty graficznej, kosztu na `medium`, kolejności wczytywania kafli po teleporcie w grze. W sondzie teren sąsiedniego kafla, który przyszedł po świetle, zostawił bruk bez światła (0,000 zamiast 0,357), dopóki nic innego nie odświeżyło bloku; w zwykłym marszu nie powinno to wystąpić, bo kafle przychodzą od 172 m, a światło sięga 112 m.
