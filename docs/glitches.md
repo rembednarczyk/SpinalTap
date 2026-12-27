@@ -6152,7 +6152,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2123 Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - Ważność: S4 · Zasięg: tools/character-preview, gdy po Seki wczyta się Hana; w grze nie sprawdzane
 - Opis: 27.12, kontrola G-2104: Kaito i Tetsu w koszulce z X i ze skórą na nogawkach, Mei i Hina z cudzymi rękami. Tak samo przed poprawką rąk. Arkusz jednej postaci jest dobry. Najpierw sprawdzić, czy to samo zdarza się w grze przy wymianie obsady w tłumie.
-- Status: potwierdzone
+- Status: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: tools, engine
 
 ### G-2126 Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
@@ -6164,7 +6164,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2131 Pudełko siatek postaci nie obejmuje pozy, więc część ciała może zniknąć przy brzegu kadru
 - Ważność: S4 · Zasięg: postać przy samym brzegu ekranu w ciosie, trafieniu albo leżąca
 - Opis: Pomiar z naprawy G-622: siatki ciała wystają poza obrys w osi przód-tył do 0,58 m (Kaito, cios), w leżeniu do 0,20 m. Tak samo przed G-622 i po. Kierunek: zapas pudełka z największej pozy, z pomiarem liczby rysowanych siatek.
-- Status: zgłoszone (27.12)
+- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: engine
 
 ### G-2132 Start gry ma zadanie głównego wątku trwające ponad 2 s
@@ -6201,7 +6201,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2139 vehicle-fleet: rebuild buduje bufory aut drugi raz po wczytaniu plików rekwizytów (ok. 0,75 s przy starcie)
 - Ważność: S4 · Zasięg: start gry
 - Opis: Znalezisko poprawki G-2132 (raport autora, niesprawdzone przez kontrolę): VehicleFleet.rebuild w packages/engine/src/renderer liczy bufory aut od nowa po plikach rekwizytów miasta, choć część aut się nie zmieniła; pomiar w Chromium ze SwiftShaderem.
-- Status: zgłoszone (27.12)
+- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: packages/engine/src/renderer
 
 ### G-2142 Próbny płaszcz: kreska w kucaniu, koszt i wrażliwość pół na chwilę startu, do zamknięcia przed wejściem do gry
@@ -6219,19 +6219,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2144 Postać sceny ulicznej nie staje ponownie po odejściu Seki, a scena gra się bez niej
 - Ważność: S3 · Zasięg: sceny uliczne z postacią, powrót z ponad ok. 100 m
 - Opis: Sonda kontroli G-2127 (s7_pachinko): po ucieczce na 14-60 m postać stoi, po 120, 250 i 500 m jej nie ma, a scena rusza bez niej i przepada. street2.npcs trzyma id postaci usuniętej z kawałkiem mapy, więc stage() nie stawia nowej (street-scenes.ts actorOf). Na main tak samo.
-- Status: w naprawie (27.12)
+- Status: w PR #2135; wcześniej: w naprawie (27.12)
 - Pakiet właściciela: packages/sim
 
 ### G-2145 Scena uliczna z postacią zabitą w walce gra się bez nikogo albo z postacią żywą po wczytaniu
 - Ważność: S3 · Zasięg: sceny uliczne, postać zginęła przed sceną
 - Opis: Sonda kontroli G-2127: po odejściu na 60-100 m i powrocie scena nie rusza (dobrze), po 250 m gra się bez nikogo i zapisuje jako obejrzana, a po zapisie i wczytaniu na miejscu postać stoi żywa (60 HP) i gra scenę.
-- Status: w naprawie (27.12)
+- Status: w PR #2135; wcześniej: w naprawie (27.12)
 - Pakiet właściciela: packages/sim
 
 ### G-2146 Wspomnienie może otworzyć się, gdy Seki jedzie autem albo jest w locie
 - Ważność: S4 · Zasięg: session-loop.ts playPendingRecall
 - Opis: Z kodu, przy G-2128 (autor i kontrola, bez sondy): warunkiem jest tylko isCalm; sceny uliczne pytają też o freeHands.
-- Status: w naprawie (27.12)
+- Status: w PR #2135; wcześniej: w naprawie (27.12)
 - Pakiet właściciela: app
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
