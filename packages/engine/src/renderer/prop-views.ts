@@ -208,7 +208,7 @@ export class PropViews {
    * for one under it. Call when terrain arrives.
    */
   settleGround(): void {
-    const { atmosphere, materials } = this.deps;
+    const { atmosphere } = this.deps;
     for (const [id, u] of this.unsettled) {
       const e = this.props.get(id);
       const ground = this.deps.groundAt?.(u.at.x, u.at.z) ?? null;
