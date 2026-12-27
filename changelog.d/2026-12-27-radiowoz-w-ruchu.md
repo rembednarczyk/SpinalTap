@@ -1,1 +1,0 @@
-Radiowóz na wezwaniu trzyma się swojego pasa: nie wpada w barierkę na 3 Maja ani w auta czekające obok, a ruch na łuku hamuje przed zaparkowanym radiowozem i nie czeka bez końca na skrzyżowaniu, gdy radiowóz sam stoi (G-1803, G-2136, G-2137, G-2143).
