@@ -11,12 +11,12 @@ Radiowóz na wezwaniu staje 2,5 m przed stojącym autem (`STOP_GAP`), także gdy
 `police-unit-golden`, osobny commit z opisem. Etapy PIT i blokady drogi są w tych samych krokach, różnią się tylko pozycje. W „hunt on foot” (ziarno 1) dochodzi zderzenie patrolu ruchu z zaparkowanym radiowozem: radiowóz stoi tam gdzie przedtem, tylko teraz ma jeszcze ciało. `determinism` i `traffic-golden` bez zmian.
 
 ## Czego tu nie ma
-G-1802 (objazd wraku i porzuconego auta) powstawał razem z tą poprawką i dwa razy nie przeszedł niezależnej kontroli: na ulicy dwukierunkowej radiowóz staje nos w nos z autem z przeciwka, a wracając na pas, uderza w auto stojące na lewym pasie. Radiowóz nadal stoi za wrakiem. G-1803 zostaje otwarty.
+G-1802 (objazd wraku i porzuconego auta) powstawał razem z tą poprawką i dwa razy nie przeszedł niezależnej kontroli: na ulicy dwukierunkowej radiowóz staje nos w nos z autem z przeciwka, a wracając na pas, uderza w auto stojące na lewym pasie. Radiowóz nadal stoi za wrakiem. Decyzją użytkownika z 27.12 powstaje węższa próba. G-1803 zostaje otwarty.
 
 ## Dowód
 - Niezależna kontrola przyjęła G-1805 osobno: odstęp mierzony do bliższego końca auta, test pada na starym kodzie, 16 przejazdów po Grafa bez przeszkody ma ten sam średni czas (34,8 s) co main.
-- Testy `police-*`, `traffic-*` i `determinism` po wydzieleniu: TESTY.
-- Mutacje `docs/mutacje/g1805.json`: MUTACJE.
+- Wszystkie testy `police-*`, `traffic-*` i `determinism` przeszły u autora razem z objazdem (698/698); dla samej tej zmiany pełny przebieg robi CI.
+- Mutacje `docs/mutacje/g1805.json`: 14 z 14 pada, 11 na GitHubie, 3 lokalnie po zaostrzeniu testu miejsca postoju.
 - Nie sprawdzono: e2e lokalnie, innych ulic niż Grafa.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

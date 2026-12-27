@@ -1,0 +1,52 @@
+import { it } from "vitest";
+import { writeFileSync } from "node:fs";
+import { Vector3 } from "../src/babylon";
+import { startStagger, startSwing } from "../src/renderer/characters";
+import { DT, ankles, figure, joints, shoes, tilt } from "./stance-rig";
+import { hipsAt } from "../src/renderer/clips/ground";
+
+const out: string[] = [];
+const home = (r: any, p: Vector3[]) => { r.root.computeWorldMatrix(true); const m = r.root.getWorldMatrix().clone().invert(); return p.map((q) => Vector3.TransformCoordinates(q, m)); };
+const run = (name: string, f: any, frames: number, step: (k: number) => void) => {
+  let was = home(f.rig, joints(f.rig));
+  const rows: string[] = [];
+  let m = [0, 0, 0];
+  for (let k = 0; k < frames; k++) {
+    step(k);
+    const now = home(f.rig, joints(f.rig));
+    const d = now.map((p, i) => Math.round(Vector3.Distance(p, was[i]!) * 1000));
+    was = now;
+    const arm = Math.max(...d.slice(5, 11)), leg = Math.max(...d.slice(1, 5), ...d.slice(11));
+    m = [Math.max(m[0]!, d[0]!), Math.max(m[1]!, arm), Math.max(m[2]!, leg)];
+    rows.push(`${String(k).padStart(2)} head ${d[0]} arm ${arm} leg ${leg} ank ${d[11]},${d[12]} shoes ${shoes(f.rig).map((v) => Math.round(v * 1000))} z ${home(f.rig, ankles(f.rig)).map((p) => (p.z * 100).toFixed(0))} hips ${(hipsAt(f.rig) * 100).toFixed(1)} tilt ${tilt(f.rig).toFixed(1)}`);
+  }
+  out.push(`## ${name} MAX head ${m[0]} arm ${m[1]} leg ${m[2]}`, ...rows);
+};
+it("probe", () => {
+  const B: [string, any, number, (r: any) => void][] = [
+    ["man", "fists", 0.45, (r) => startSwing(r, 0, 0.45, 0.22, { own: false })],
+    ["man", "baton", 0.45, (r) => startSwing(r, 0, 0.45, 0.22, { own: false })],
+    ["man", "pistol", 0.45, (r) => startSwing(r, 0, 0.45, 0.22, { own: false })],
+    ["man", "fists", 0.45, (r) => startSwing(r, 0, 0.45, 0.65, { move: "kick", own: false })],
+    ["seki", "fists", 0.15, (r) => startSwing(r, 0, 0.15, 0.2, { own: true })],
+    ["seki", "fists", 0.3, (r) => startSwing(r, 2, 0.3, 0.4, { own: true })],
+    ["seki", "baton", 0.15, (r) => startSwing(r, 0, 0.15, 0.25, { own: true })],
+    ["seki", "baton", 0.2, (r) => startSwing(r, 1, 0.2, 0.3, { own: true })],
+    ["seki", "baton", 0.3, (r) => startSwing(r, 2, 0.3, 0.5, { own: true })],
+    ["seki", "baton", 0.45, (r) => startSwing(r, 0, 0.45, 0.65, { move: "heavy", own: true })],
+  ];
+  for (const [who, held, w, blow] of B)
+    for (const [came, goes] of [[0, 0], [5, 0], [5, 5]]) for (const idle of [0, 1]) {
+      const f = figure(who as any, idle, held, 0.5);
+      for (let k = 0; k < 50; k++) f.frame(came);
+      let sw = ""; blow(f.rig); sw = JSON.stringify({ s: f.rig.swing!.strike, w: f.rig.swing!.windup, m: f.rig.swing!.move });
+      run(`${who} ${held} ${sw} ${came}->${goes} idle ${idle}`, f, 60, () => f.frame(goes));
+    }
+  for (const held of ["pistol", "nothing", "fists"] as const) for (const crouch of [0, 1]) for (const cover of [0, 1]) {
+    const f = figure("man", 0, held, 0.5, crouch);
+    f.rig.cover = cover ? { amount: 1, lateral: 0, low: true } : null;
+    for (let k = 0; k < 50; k++) f.frame(0, crouch);
+    run(`stagger ${held} crouch ${crouch} cover ${cover}`, f, 60, (k) => { if (k === 0 || k === 9) { startStagger(f.rig, 0.45); f.rig.flinch = 1; } f.frame(0, crouch); });
+  }
+  writeFileSync("/tmp/claude-0/s/999399459739/scratchpad/nogi1-blow.txt", out.join("\n"));
+}, 120000);

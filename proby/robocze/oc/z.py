@@ -1,0 +1,5 @@
+exec(open('s.py').read().split("go('stop.png'")[0])
+go('z1.png','po','palka-seki',range(76,88),(0.02,.5,.42,.92),4,500)
+go('z2.png','po','palka-seki',range(84,100),(.42,.5,.85,.95),4,500)
+go('z2p.png','przed','palka-seki',range(84,92),(.42,.5,.85,.95),4,500)
+go('z3.png','po','palka-bieg',range(108,124),(.3,.5,.8,.95),4,500)

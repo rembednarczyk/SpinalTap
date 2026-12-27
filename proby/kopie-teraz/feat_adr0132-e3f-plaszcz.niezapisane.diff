@@ -1,50 +1,85 @@
 diff --git a/packages/engine/src/renderer/sheet-net.ts b/packages/engine/src/renderer/sheet-net.ts
-index f6c319f9c..9b48696f1 100644
+index f6c319f9c..f2ca191b9 100644
 --- a/packages/engine/src/renderer/sheet-net.ts
 +++ b/packages/engine/src/renderer/sheet-net.ts
-@@ -42,6 +42,9 @@ const SLIPS = 1.2;
+@@ -42,6 +42,11 @@ const SLIPS = 1.2;
  const CALMED = 0.7;
  /** How much tighter the cloth folds over the edge of a seat, a share. */
  const OVER_SEAT = 0.5;
 +/** How far over the belt a flap may lie on a raised thigh (m). */
 +const LID = Number((globalThis as any).process?.env?.LID ?? 0);
-+const EARLY = (globalThis as any).process?.env?.EARLY === '1';
++const LID2 = Number((globalThis as any).process?.env?.LID2 ?? 0);
++const LID0 = Number((globalThis as any).process?.env?.LID0 ?? 0);
++const FR = Number((globalThis as any).process?.env?.FR ?? 0);
  /** The last chains of a flap, which he sits on. */
  const TAIL = 2;
  
-@@ -270,10 +273,12 @@ export class SheetNet {
+@@ -219,6 +224,9 @@ export class SheetNet {
+       }
+       this.keepLength(shown);
+     }
++    this.lid([shown], 0, LID0);
++    this.lid([shown], 1, LID2);
++    this.outward(shown);
+   }
+ 
+   back(): void {
+@@ -249,6 +257,7 @@ export class SheetNet {
+     const { points, before, legs } = this;
+     const { bones, was } = legs;
+     const side = this.rows * 3;
++    const both = [points, before];
+     for (let s = 1; s <= steps; s++) {
+       if (s > 1) was.set(bones);
+       else way.at(0, dt, was, points, side);
+@@ -270,6 +279,7 @@ export class SheetNet {
        for (let pass = 0; pass < PASSES; pass++) {
          this.pullAcross(pass % 2 === 0);
          this.pullAlong();
-+        if (EARLY && this.skin.hips >= 0) this.lid(bones);
++        if (this.skin.hips >= 0) this.lid(both, 0, LID);
          for (let l = 0; l < legs.count; l++) this.clear(l);
          legs.carry(points, before, side, this.tail);
          if (this.beside) this.cling(this.beside);
-         if (this.under) this.layOver(this.under);
-+        if (!EARLY && this.skin.hips >= 0) this.lid(bones);
-       }
-       this.keepLength();
-     }
-@@ -328,6 +333,25 @@ export class SheetNet {
+@@ -328,6 +338,45 @@ export class SheetNet {
        }
    }
  
-+  /** A raised thigh takes the flap out over its side, not up: nothing that hangs from the belt stands higher over it than `LID`, where it stood off the thigh in a corner. */
-+  private lid(bones: ArrayLike<number>): void {
-+    const { points, before, rows } = this;
++  /**
++   * A raised thigh takes the flap out over its side, not up: nothing of the chains from `first` on stands higher over the belt than `most`, where it stood off the thigh in a corner. The points
++   * get no speed of it.
++   */
++  private lid(sets: readonly Float64Array[], first: number, most: number): void {
++    const { rows } = this;
++    const { bones } = this.legs;
++    const [p] = sets as [Float64Array];
 +    const o = this.skin.hips + 3;
-+    const [x, y, z] = [bones[o]!, bones[o + 1]!, bones[o + 2]!];
-+    for (let i = 0; i < points.length; i += 3) {
-+      const r = (i / 3) % rows;
-+      if (r < HELD) continue;
-+      const b = i - (r - HELD + 1) * 3;
-+      const over = (points[i]! - points[b]!) * x + (points[i + 1]! - points[b + 1]!) * y + (points[i + 2]! - points[b + 2]!) * z - LID;
-+      if (over <= 0) continue;
-+      for (const p of [points, before]) {
-+        p[i] = p[i]! - x * over;
-+        p[i + 1] = p[i + 1]! - y * over;
-+        p[i + 2] = p[i + 2]! - z * over;
++    const up = [bones[o]!, bones[o + 1]!, bones[o + 2]!];
++    for (let c = first; c < this.chains; c++)
++      for (let r = HELD; r < rows; r++) {
++        const belt = (c * rows + HELD - 1) * 3;
++        const i = (c * rows + r) * 3;
++        let over = -most;
++        for (let k = 0; k < 3; k++) over += (p[i + k]! - p[belt + k]!) * up[k]!;
++        if (over <= 0) continue;
++        for (const q of sets) for (let k = 0; k < 3; k++) q[i + k] = q[i + k]! - up[k]! * over;
 +      }
++  }
++
++  /** The first points under the belt, all but the front edge's, no nearer the hips' middle than the belt over them: over a raised thigh the cloth gathered into the body and showed a black slit. */
++  private outward(p: Float64Array): void {
++    const { rows } = this;
++    const { bones } = this.legs;
++    const o = this.skin.hips;
++    for (let c = 0; c < this.chains; c++) {
++      const belt = (c * rows + HELD - 1) * 3;
++      let up = 0;
++      for (let k = 0; k < 3; k++) up += (p[belt + k]! - bones[o + 9 + k]!) * bones[o + 3 + k]!;
++      for (let k = 0; k < 3; k++) OUT[k] = p[belt + k]! - bones[o + 9 + k]! - up * bones[o + 3 + k]!;
++      const long = length(OUT[0]!, OUT[1]!, OUT[2]!) || 1;
++      let off = 0;
++      for (let k = 0; k < 3; k++) off += ((p[belt + 3 + k]! - p[belt + k]!) * OUT[k]!) / long;
++      if (off >= 0) continue;
++      for (let k = 0; k < 3; k++) p[belt + 3 + k] = p[belt + 3 + k]! - (OUT[k]! / long) * off * (c === 0 ? FR : 1);
 +    }
 +  }
 +
