@@ -48,9 +48,9 @@ export const NEON_FIELD = {
   jump: 48,
   /**
    * How much of what it gives the walls a neon, a sign of the game's own (it is five times as strong), a venue's cyan front, any other front and a street lamp give the street and the mist: there the signs
-   * tell, as in the vision. On the street so much of an amber lamp's and front's light goes over to `white` (`pale`), and `amber` of it is left.
+   * tell, as in the vision; `tell`: its colour counts for so much where several fall. On the street so much of an amber lamp's and front's light goes over to `white` (`pale`), and `amber` of it is left.
    */
-  share: { neon: { street: 3.5, air: 1.8 }, own: { street: 1.3, air: 1.4 }, venue: { street: 1.3, air: 1.4 }, shop: { street: 0.35, air: 1 }, lamp: { street: 0.55, air: 0.6 } },
+  share: { neon: { street: 6, air: 1.8, tell: 3 }, own: { street: 1.4, air: 1.4, tell: 2.5 }, venue: { street: 1.4, air: 1.4, tell: 1 }, shop: { street: 0.25, air: 1, tell: 1 }, lamp: { street: 0.32, air: 0.6, tell: 1 } },
   pale: 0.75,
   amber: 0.6,
   white: [0.62, 0.54, 0.86],
@@ -373,7 +373,7 @@ export class NeonField {
     if (f <= 0) return;
     const pale = amber ? F.pale : 0;
     // By the square of its strength: the strongest light there gives the hue, or three signs side by side would be one grey.
-    for (const c of [0, 1, 2] as const) this.sumStreet[4 * o + c]! += (s.color[c] + (F.white[c] - s.color[c]) * pale) * f * f;
+    for (const c of [0, 1, 2] as const) this.sumStreet[4 * o + c]! += (s.color[c] + (F.white[c] - s.color[c]) * pale) * f * f * F.share[s.by ?? "neon"].tell;
     this.sumStreet[4 * o + 3]! += f;
   }
 

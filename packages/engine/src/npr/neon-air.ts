@@ -21,7 +21,7 @@ export const NEON_AIR_LOOK = {
   far: 96,
   thin: 1.6,
   /** The vision's share of the light that a metre of the mist throws to the eye (its density is in the grid's mean, `mistDensity`); the game's lamps are a quarter as strong as the vision's or less. */
-  light: 0.0032 * 40,
+  light: 0.0032 * 35,
   /** It comes in over these metres from the eye: what is near stands clear of it, or the lamps wash the walls out. */
   near: [10, 50],
   /** What the strong light by a sign is held back by. */
@@ -32,10 +32,10 @@ export const NEON_AIR_LOOK = {
   high: 13,
   even: 0.25,
   /**
-   * The street: its light over the walls' before the steps and after them, how much clearer its hues are than the mix, how light it lies between the lights (its brightness times `dark`, less and less of it by `knee`: the point lights' pools go flat) and how much of that goes over to the night's `violet`, how much of the point lights' pools and of their glints it takes the place of, and
+   * The street: its light over the walls' before the steps and after them, how much clearer its hues are than the mix, how light it lies between the lights (its brightness times `dark`, less and less of it by `knee`: the point lights' pools go flat; `under` of it goes in full light, whose colour the wet stone shows) and how much of that goes over to the night's `violet`, how much of the point lights' pools and of their glints it takes the place of, and
    * the vision's granite, whose colour the wet street throws `film` of the light back in, by how light the paint there is of the mean.
    */
-  street: { gain: 1, strong: 0.6, clear: 1.6, dark: 2.2, knee: 7, violet: "#2e2550", night: 0.9, pools: 0.85, glints: 0.85, stone: "#6d6878", film: 0.75, mean: 0.12, vary: [0.5, 1.5] },
+  street: { gain: 1, strong: 0.48, clear: 1.15, dark: 2.1, knee: 7.5, under: 0.7, violet: "#2e2550", night: 0.9, pools: 0.85, glints: 0.85, stone: "#6c6a72", film: 0.75, mean: 0.12, vary: [0.5, 1.5] },
   /** The vents' steam: the vision's share of the light round it, what holds it back, its own violet, and how much of what is behind it a puff hides. */
   steam: { light: 0.62, held: 0.35, own: "#6a5c90", least: 0.22, over: 0.4 },
 } as const;
@@ -64,6 +64,7 @@ vec3 neonStreet(vec3 color, vec3 paint, vec4 l, float known) {
   vec3 own = pow(paint, vec3(${f(FILM.gamma)})) * hue;
   float seen = dot(color, ${vec3s(SEEN)}) * ${f(A.street.dark)};
   vec3 dark = mix(color, mix(color * ${f(A.street.dark)}, ${hueOf(A.street.violet)} * seen, ${f(A.street.night)}) / (1.0 + ${f(A.street.knee)} * seen), known);
+  dark *= 1.0 - ${f(A.street.under)} * smoothstep(0.0, 1.0, light) * known;
   vec3 lit = pow(max(dark, 0.0), vec3(${f(FILM.gamma)})) + own * mix(light / (1.0 + 0.3 * light) * ${f(NEON_LOOK.even)}, steps, ${f(NEON_LOOK.stepped)}) * ${f(A.street.strong)} * known;
   return pow(lit, vec3(${f(1 / FILM.gamma)}));
 }
