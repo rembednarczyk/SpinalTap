@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { type Simulation, type Entity } from "../src";
 import { obstacles } from "../src/systems/police-stages";
 import type { SimContext } from "../src/world/context";
-import { BODY_ROOM, type Obstacle, STOP_GAP, poseOn } from "../src/world/police-driver";
+import { BODY_ROOM, type Obstacle, STOP_GAP, offWay, poseOn } from "../src/world/police-driver";
 import { type GoingRound, ROUND_MAX, goRound } from "../src/world/police-round";
 import { type LanePath, lanePath } from "../src/world/police-lanes";
 import { type CarState, newCar } from "../src/world/vehicle/state";
@@ -121,11 +121,6 @@ describe("a wreck by a bend (G-1802)", () => {
     expect(run.off).toBe(0);
     expect(run.hits).toBe(0);
   });
-
-  it("where the carriageway narrows before it is back in its lane (Grafa from 138 m), it waits", () => {
-    expect(at(130).passed).toBeGreaterThan(0);
-    expect(at(136).passed).toBe(-1);
-  });
 });
 
 describe("what holds it and how far aside a body puts it (G-1164, G-1802)", () => {
@@ -194,14 +189,16 @@ describe("its lane past the wreck, to come back into (G-1802)", () => {
     expect(goes(path, 30.5, [stoodOn(path, 41), past(32)])).toBe(true);
   });
 
+  /** `to` m along Grafa from 190 m, `left` m to the left of its lane, then turning left by `turn` rad, and back `back` m on. */
+  const turning = (turn: number, back = 40, left = 0, to = 35): LanePath => {
+    const [a, b] = [offWay(way(S0), 0, -left), offWay(way(S0), to, -left)];
+    const h = Math.atan2(b.x - a.x, b.z - a.z);
+    const c = [b.x + back * Math.sin(h - turn), b.z + back * Math.cos(h - turn)] as const;
+    const points = [[a.x, a.z], [b.x, b.z], c, [c[0] + 40 * Math.sin(h), c[1] + 40 * Math.cos(h)]] as const;
+    return lanePath(points, points.map(() => 13));
+  };
+
   it("a way turning by 0.7 rad there does not hold it, by 0.9 rad it does, turning back 8 m on too", () => {
-    const turning = (turn: number, back = 40): LanePath => {
-      const [a, b] = [poseOn(way(S0), 0), poseOn(way(S0), 35)];
-      const h = Math.atan2(b.x - a.x, b.z - a.z);
-      const c = [b.x + back * Math.sin(h - turn), b.z + back * Math.cos(h - turn)] as const;
-      const points = [[a.x, a.z], [b.x, b.z], c, [c[0] + 40 * Math.sin(h), c[1] + 40 * Math.cos(h)]] as const;
-      return lanePath(points, points.map(() => 13));
-    };
     for (const [turn, free] of [[0.7, true], [0.9, false]] as const) {
       const path = turning(turn);
       expect(goes(path, 5, [stoodOn(path, 15)]), `${turn} rad`).toBe(free);
@@ -209,14 +206,34 @@ describe("its lane past the wreck, to come back into (G-1802)", () => {
     const chicane = turning(0.9, 8);
     expect(goes(chicane, 5, [stoodOn(chicane, 15)])).toBe(false);
   });
+
+  it("where the carriageway ends on its left before it is back in its lane, it waits", () => {
+    // 4 m to the left of the lane 4.5 m are left: enough going round, not coming back as the way turns to the edge.
+    const [straight, edge] = [turning(0, 40, 4, 20), turning(0.5, 40, 4, 20)];
+    expect(goes(straight, 7, [stoodOn(straight, 17)])).toBe(true);
+    expect(goes(edge, 7, [stoodOn(edge, 17)])).toBe(false);
+  });
+
+  it("a way turning left just past the wreck: further aside than on the straight, clear of its front corner", () => {
+    const asideOn = (path: LanePath): number => {
+      const st: GoingRound = { aside: 0, blocked: 0 };
+      for (let i = 0; i < 400; i++) goRound(st, carOn(path, 22), path, 22, [stoodOn(path, 32)], 1 / 60);
+      return st.aside;
+    };
+    expect(asideOn(turning(0))).toBeCloseTo(-2.92, 2);
+    expect(asideOn(turning(0.7))).toBeLessThan(-3.1);
+  });
 });
 
 describe("coming back into its lane (G-1802)", () => {
   /** The most A may drive at `s` m of Grafa, `aside` m off its lane with nothing on it. */
-  const most = (s: number, aside: number): number => {
-    const path = way(190 > s ? 100 : 190);
-    const along = s - (190 > s ? 100 : 190);
-    return goRound({ aside, blocked: 0 }, carOn(path, along), path, along, [], 1 / 60);
+  const most = (s: number, aside: number, v = 0): number => {
+    const s0 = s < S0 ? 100 : S0;
+    const path = way(s0);
+    const car = carOn(path, s - s0);
+    const p = poseOn(path, s - s0);
+    car.vel = { x: p.tx * v, y: 0, z: p.tz * v };
+    return goRound({ aside, blocked: 0 }, car, path, s - s0, [], 1 / 60);
   };
 
   it("it drives off at once where the way is straight and its side on the carriageway for 30 m, else it comes back at 2 m/s first", () => {
@@ -231,6 +248,12 @@ describe("coming back into its lane (G-1802)", () => {
     // The other way, round a body: 3.6 m right of it.
     expect(most(140, 2.9)).toBe(2);
     expect(most(140, 1)).toBe(Infinity);
+  });
+
+  it("driving, it slows down for the bend by what it takes to brake sooner: 42 m from it at 11 m/s, not at 9 m/s", () => {
+    // Braking at 4 m/s² from 9 m/s takes 10.1 m, from 11 m/s 15.1 m.
+    expect(most(190, -1, 9)).toBe(Infinity);
+    expect(most(190, -1, 11)).toBe(2);
   });
 });
 

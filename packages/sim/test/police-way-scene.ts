@@ -70,8 +70,8 @@ export const sedanOn = (sim: Simulation, s0: number, spot: Spot): Entity => {
   return sim.world.add({ ...e, car: carAt(sim, "sedan", e.position.x, e.position.z, e.yaw, e.position.y) } as Entity);
 };
 
-/** A corner of its car this far over the edge is still on the carriageway (m): with nothing on its way it cuts Grafa's edge by 0.3 m. */
-const KERB = 0.5;
+/** A corner of its car this far over the edge is still on the carriageway (m): with nothing on its way it cuts Grafa's edge by 0.2 m. */
+const KERB = 0.3;
 /** Does a unit's car, its middle at `p` heading `yaw`, stand on the carriageway with all four corners? */
 const onCarriageway = (p: { x: number; z: number }, yaw: number): boolean => {
   const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
