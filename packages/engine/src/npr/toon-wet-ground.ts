@@ -27,6 +27,11 @@ export class ToonWetGround {
 
   constructor(private readonly materials: ReadonlyMap<string, ShaderMaterial>) {}
 
+  /** How wet the streets look, 0 dry .. 1 as in the rain. */
+  get wetness(): number {
+    return this.wet;
+  }
+
   /** District tint of the wet street. */
   setTint(color: string): void {
     if (color === this.tint) return;

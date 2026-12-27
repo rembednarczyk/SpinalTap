@@ -338,6 +338,7 @@ export class PropViews {
       const l = prop.light.position;
       const head = l.y + 0.05;
       const cone = atmosphere.addLightCone(`${name}-cone`, new Vector3(l.x, head, l.z), view.color, Math.max(1, head - at.y - 0.25));
+      if (this.deps.materials.cityLook.wet) return { meshes: [cone], flicker: null };
       const refl = atmosphere.addReflection(`${name}-refl`, new Vector3(l.x, at.y, l.z), new Vector3(-Math.sign(at.x) || 1, 0, 0), 1.4, 5, view.color, 0.35);
       return { meshes: [cone, refl], flicker: null };
     }
@@ -345,7 +346,8 @@ export class PropViews {
     const thinX = view.size.x <= view.size.z && view.size.x <= view.size.y;
     const towards = thinX ? new Vector3(at.x > 0 ? -1 : 1, 0, 0) : new Vector3(0, 0, -1);
     const width = thinX ? view.size.z : view.size.x;
-    const meshes = street === null ? [] : [atmosphere.addReflection(`${name}-refl`, new Vector3(at.x, street, at.z), towards, Math.max(1.2, width), 7, view.color, 0.55)];
+    // The wet street of the trial look mirrors the sign itself (ADR-0143 P1c).
+    const meshes = street === null || this.deps.materials.cityLook.wet ? [] : [atmosphere.addReflection(`${name}-refl`, new Vector3(at.x, street, at.z), towards, Math.max(1.2, width), 7, view.color, 0.55)];
     const sign = prop.glowing[0]?.material as unknown as { emissiveColor?: Color3 } | null;
     if (sign?.emissiveColor && (view.label === "HOTEL" || view.label === "KUSURI")) {
       const flicker = sign as { emissiveColor: Color3 };

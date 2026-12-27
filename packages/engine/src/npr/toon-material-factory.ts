@@ -14,6 +14,7 @@ import { PAINTED_INK } from "./painted-ink";
 import { PANES } from "./toon-panes";
 import { ROOMS } from "./toon-rooms";
 import { TOON_FRAGMENT, TOON_VERTEX } from "./toon-shader";
+import { WET_MIRROR, WET_MIRROR_LITE } from "./wet-mirror";
 
 const UNIFORMS = [
   "world",
@@ -92,6 +93,8 @@ export interface ToonMaterialSpec {
   readonly detail?: DetailBinding | null;
   /** The parts of the trial look compiled in (ADR-0143). */
   readonly look?: CityLook;
+  /** No pass draws the wet street's reflections (a phone): the ground does. */
+  readonly mirrorsItself?: boolean;
 }
 
 /** Whether the neons' mist lies before a surface: not the characters, what they hold, nor what glows. */
@@ -102,7 +105,8 @@ const misty = (p: ToonPreset, look: CityLook): boolean => look.neons && !p.fill 
  * probe, and the preset's own colours. The shared light rig, lights and shadow come later.
  */
 export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, spec: ToonMaterialSpec = {}): ShaderMaterial => {
-  const { texture = null, alpha = null, tint = false, lining = null, leggings = null, extra = [], env = null, detail = null, look = TODAY_LOOK } = spec;
+  const { texture = null, alpha = null, tint = false, lining = null, leggings = null, extra = [], env = null, detail = null, look = TODAY_LOOK, mirrorsItself = false } = spec;
+  const lite = look.wet && mirrorsItself && p.water === true;
   const m = new ShaderMaterial(
     `toon-${name}`,
     scene,
@@ -110,7 +114,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
     {
       attributes: texture ? ["position", "normal", "uv"] : p.city ? ["position", "normal", "uv", "uv2", ...(p.water ? ["uv3"] : [])] : ["position", "normal"],
       uniforms: [...UNIFORMS],
-      samplers: [...SAMPLERS, ...(env ? ["envSampler"] : []), ...(detail ? detail.map(([name]) => name) : []), ...(look.neons && p.city ? [p.city === "facade" ? NEON_SAMPLER : NEON_STREET_SAMPLER] : []), ...(misty(p, look) ? [NEON_AIR_SAMPLER] : [])],
+      samplers: [...SAMPLERS, ...(env ? ["envSampler"] : []), ...(detail ? detail.map(([name]) => name) : []), ...(look.neons && p.city ? [p.city === "facade" ? NEON_SAMPLER : NEON_STREET_SAMPLER] : []), ...(lite ? [NEON_SAMPLER] : []), ...(misty(p, look) ? [NEON_AIR_SAMPLER] : [])],
       defines: [
         ...(texture ? ["UV1", "TEXTURE", ...(alpha ? [alpha] : []), ...(tint ? ["TINT"] : []), ...(lining ? ["LINING"] : []), ...(leggings ? ["LEGGINGS"] : [])] : []),
         ...(p.surface === "concrete" ? ["CONCRETE_PANELS"] : p.surface === "metal" ? ["METAL_PANELS"] : []),
@@ -125,6 +129,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
         ...(look.dusk ? [DUSK] : []),
         ...(look.neons && p.city ? [NEON] : []),
         ...(misty(p, look) ? [NEON_AIR] : []),
+        ...(look.wet ? [WET_MIRROR, ...(lite ? [WET_MIRROR_LITE] : [])] : []),
         ...(look.rooms && p.city === "facade" ? [ROOMS] : []),
         ...(look.facades && p.city === "facade" ? [PANES] : []),
       ],

@@ -68,6 +68,8 @@ export class ToonMaterials {
   /** The detail layers of the city's facades and ground (ADR-0092). */
   readonly detail: DetailTextures;
   private readonly detailed = new Set<ShaderMaterial>();
+  /** No pass can draw the wet street's reflections. */
+  private readonly mirrorsItself: boolean;
   /** The brush's patterns on the walls and the ground (ADR-0143 P1d-1), one texture for both. */
   private patterns: BaseTexture | null = null;
 
@@ -81,6 +83,7 @@ export class ToonMaterials {
     /** The line-art pass draws over the materials, so the look's ink has who draws it. */
     lineArt = true,
   ) {
+    this.mirrorsItself = !lineArt;
     this.cityLook = shownLook(look, lineArt);
     this.look = new ToonSceneUniforms(rig);
     this.dusk = new ToonDusk(this.cityLook.dusk);
@@ -103,7 +106,7 @@ export class ToonMaterials {
       const p: ToonPreset = PRESETS[preset];
       const city = p.city !== undefined;
       const paint = this.cityLook.paint && city ? [[PAINT_SAMPLER, (this.patterns ??= paintTexture(this.scene))] as const] : [];
-      const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? [...this.detail.binding, ...paint] : null, look: this.cityLook });
+      const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? [...this.detail.binding, ...paint] : null, look: this.cityLook, mirrorsItself: this.mirrorsItself });
       if (city) this.detailed.add(m);
       return m;
     });
