@@ -231,8 +231,8 @@ export const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
       if (tooFar(wish, stride)) cut.w = upTo(Math.min(was, most), wish, (w) => tooFar(w, stride));
       lay(cut.w, stride);
     } else {
-      if (own && tooFar(cut.w)) {
-        // The run it is laid over changed that much by itself, slowed a little less than a gait: on from where she was shown.
+      if (own) {
+        // The run it is laid over changed that much by itself, slowed a little less than a gait: on from where she was shown, which is never too far.
         layShown(rig, s.nodes, s.last);
         pose = poseOf(rig);
         cut.off = offBy(pose, own);

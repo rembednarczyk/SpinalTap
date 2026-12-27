@@ -181,6 +181,14 @@ describe("a gamepad's stick let go over a few frames (G-2070)", () => {
     expect(ways.reduce((sum, d) => sum + d, 0) / ways.length).toBeGreaterThan(0.038);
   });
 
+  it.each(["nothing", "baton"] as const)("%s: slowed to a walk in five frames her head goes on evenly: what is laid over the run starts anew from where she was shown", (held) => {
+    for (let phase = 0; phase < 42; phase++) {
+      const f = moving(WHO[5], held, 3.5, phase);
+      went(f, 25, (k) => f.go(letGo(3.5, 5, 1.6)[k] ?? 1.6), (k, w) => expect(w.head, `phase ${phase}, frame ${k}`).toBeLessThan(0.012));
+      f.rig.root.dispose();
+    }
+  });
+
   it("the stop is what takes it below 0.9 m/s, and its steps are one till she stands", () => {
     /** Whether she is stopped, now at `now` m/s, slowed so far by less than a gait a frame. */
     const stops = (now: number): boolean => {

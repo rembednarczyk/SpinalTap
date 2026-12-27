@@ -1770,8 +1770,26 @@
   {
    "nazwa": "zwalniany bieg nie liczy przejścia od nowa",
    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-   "tekst": "if (own && tooFar(cut.w))",
-   "zamiana": "if (false)",
+   "tekst": "      if (own) {",
+   "zamiana": "      if (false) {",
+   "testy": [
+    "packages/engine/test/gait-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zwalniany bieg liczy przejście od nowa dopiero, gdy poprzednie też jest za daleko",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "      if (own) {",
+   "zamiana": "      if (own && tooFar(cut.w)) {",
+   "testy": [
+    "packages/engine/test/gait-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przejście liczone od nowa trzyma stare odchylenie od biegu",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "        cut.off = offBy(pose, own);",
+   "zamiana": "",
    "testy": [
     "packages/engine/test/gait-changes.test.ts"
    ]
