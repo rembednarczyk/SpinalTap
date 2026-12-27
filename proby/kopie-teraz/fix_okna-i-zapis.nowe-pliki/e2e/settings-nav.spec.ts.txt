@@ -1,0 +1,83 @@
+import { join } from "node:path";
+import { type Page, expect, test } from "@playwright/test";
+import { waitForGame } from "./helpers";
+
+/**
+ * The arrows and the pad reach the options' "Reload now" (G-2047), on every tab, from the row above it and from the
+ * one below, and leave it for them. They go by where things stand on the screen (`use-screen-nav.ts`), so it takes a
+ * real layout: jsdom has none. `SHOTS` keeps the first tab for review.
+ */
+
+/**
+ * Every tab in both languages, in one call (under SwiftShader a click of Playwright's own took over 10 s): each move
+ * onto the button, off it, and where it should have gone.
+ */
+const walkTabs = (page: Page) =>
+  page.evaluate(async () => {
+    const RELOAD = "[data-testid=settings-reload] button";
+    const name = (el: Element | null | undefined) =>
+      el?.matches(RELOAD) ? "RELOAD" : el?.id || `${el?.closest("[role=radiogroup]")?.getAttribute("aria-label") ?? ""}/${el?.textContent}`;
+    const y = (el: Element) => {
+      const box = el.getBoundingClientRect();
+      return box.top + box.height / 2;
+    };
+    const press = (from: HTMLElement, key: string) => {
+      from.focus();
+      window.dispatchEvent(new KeyboardEvent("keydown", { key, code: key, bubbles: true, cancelable: true }));
+      return name(document.activeElement);
+    };
+    const drawn = () => new Promise((r) => setTimeout(r, 50));
+    const out: { at: string; onto: string[]; missed: string[]; up: string; above: string[]; down: string; below: string }[] = [];
+    for (const locale of ["en", "pl"] as const) {
+      window.__seki!.session.intents.changeSettings({ locale, quality: "low" });
+      await drawn();
+      for (const tab of document.querySelectorAll<HTMLElement>("[role=tab]")) {
+        tab.click();
+        await drawn();
+        const all = [...tab.closest(".screen")!.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled])")];
+        const at = all.findIndex((el) => el.matches(RELOAD));
+        const [last, button, below] = [all[at - 1]!, all[at]!, all[at + 1]!];
+        const above = all.slice(0, at).filter((el) => Math.abs(y(el) - y(last)) < 4);
+        const onto = [...above.map((el) => [el, "ArrowDown"] as const), [below, "ArrowUp"] as const];
+        out.push({
+          at: `${locale}/${tab.textContent}`,
+          onto: onto.map(([el, key]) => `${name(el)} ${key}`),
+          missed: onto.map(([el, key]) => [`${name(el)} ${key}`, press(el, key)] as const).filter(([, to]) => to !== "RELOAD").map((m) => m.join(" -> ")),
+          up: press(button, "ArrowUp"),
+          above: above.map(name),
+          down: press(button, "ArrowDown"),
+          below: name(below),
+        });
+      }
+    }
+    return out;
+  });
+
+for (const [name, width, height] of [
+  ["phone", 667, 375],
+  ["desktop", 1280, 720],
+] as const) {
+  test(`${name}: the arrows reach "Reload now" from the rows around it on every tab`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/?seed=3&models=off&city=off");
+    await waitForGame(page);
+    await page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".screen button")].find((b) => b.textContent === "Settings")!.click());
+    await expect(page.getByTestId("settings")).toBeVisible();
+    const tabs = await walkTabs(page);
+    expect(tabs).toHaveLength(10);
+    for (const t of tabs) {
+      expect.soft(t.onto.length, t.at).toBeGreaterThan(1);
+      expect.soft(t.missed, t.at).toEqual([]);
+      expect.soft(t.above, `${t.at}: up from it`).toContain(t.up);
+      expect.soft(t.down, `${t.at}: down from it`).toBe(t.below);
+    }
+    if (process.env.SHOTS) {
+      await page.evaluate(() => {
+        document.querySelector<HTMLElement>("[role=tab]")!.click();
+        document.querySelector<HTMLElement>("[role=radiogroup][aria-label='Tekstury postaci'] button:last-child")!.focus();
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", code: "ArrowDown", cancelable: true }));
+      });
+      await page.screenshot({ path: join(process.env.SHOTS, `settings-nav-${name}.png`) });
+    }
+  });
+}
