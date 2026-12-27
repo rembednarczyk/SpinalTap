@@ -1,0 +1,1089 @@
+{
+ "spec": "docs/mutacje/breach-pad-liczby.json",
+ "ref": "HEAD",
+ "sha": "84b36d4045fa6f7401f7178c6c9e6b29b3c9d803",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "G-1953: panel bez data-pad-nav",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > Breach Protocol on the pad (G-1953) opens with the focus on the first cell allowed, so a stray A neither ends the run nor takes the Auto: AssertionError: expected '7A' to be '[ ]' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "068c5a5ca723a534"
+  },
+  {
+   "name": "G-1953: panel bierze klawisze także pod rozmową",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > B and Escape in Breach Protocol (G-1953) leaves its keys to a conversation that came over it, and takes them and the focus back after: AssertionError: expected <button type=\"button\" …(5)></button> to be <button type=\"button\" …(5)></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "f5f6e96ad1905984"
+  },
+  {
+   "name": "G-1953: Escape zamyka panel pod rozmową",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > B and Escape in Breach Protocol (G-1953) leaves its keys to a conversation that came over it, and takes them and the focus back after: AssertionError: expected \"vi.fn()\" to not be called at all, but actually been called 1 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "df5820d9b84408aa"
+  },
+  {
+   "name": "G-1953: Escape bez zdobytych demonów",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > B and Escape in Breach Protocol (G-1953) disconnects with what was won so far, as the Disconnect button does: AssertionError: expected [ [ [] ] ] to deeply equal [ [ [ 'icepick' ] ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "0e01e34fe89b6c08"
+  },
+  {
+   "name": "G-1953: Escape i B bez skutku",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > B and Escape in Breach Protocol (G-1953) disconnects with what was won so far, as the Disconnect button does: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "3efc2e38f6438b38"
+  },
+  {
+   "name": "G-1953: przytrzymany Enter wybiera",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > B and Escape in Breach Protocol (G-1953) does not take a run of picks from an Enter or a space held down, only from a fresh press: AssertionError: held \"Enter\": expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "e95225eb5e7bf866"
+  },
+  {
+   "name": "G-1953: przytrzymana spacja wybiera",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > B and Escape in Breach Protocol (G-1953) does not take a run of picks from an Enter or a space held down, only from a fresh press: AssertionError: held \" \": expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "75afd2085a7a9883"
+  },
+  {
+   "name": "G-1953: świeży Enter zablokowany",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > B and Escape in Breach Protocol (G-1953) does not take a run of picks from an Enter or a space held down, only from a fresh press: AssertionError: fresh \"Enter\": expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "afe8b7862807ffe7"
+  },
+  {
+   "name": "G-1953: fokus nie wraca po rozmowie",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > B and Escape in Breach Protocol (G-1953) leaves its keys to a conversation that came over it, and takes them and the focus back after: AssertionError: expected <body><div>…(3)</div></body> to be <button type=\"button\" …(5)></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "5102961edb900fbf"
+  },
+  {
+   "name": "G-1953: fokus zostaje na wybranej komórce",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > Breach Protocol on the pad (G-1953) plays the winning path to the end with the arrows and A, and sends it with the last A: AssertionError: expected <button type=\"button\" …(2)></button> to be <button type=\"button\" …(4)></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "3080578d2b73d837"
+  },
+  {
+   "name": "G-1953: fokus gubi się na koniec czasu",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > Breach Protocol on the pad (G-1953) puts the focus on Finish when the time runs out, wherever it was: AssertionError: cell: expected <button type=\"button\" …(5)></button> to be <button type=\"button\" …(1)></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "a9076339cfc5853c"
+  },
+  {
+   "name": "G-1953: wyłączona komórka trzyma fokus",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > Breach Protocol on the pad (G-1953) plays the winning path to the end with the arrows and A, and sends it with the last A: AssertionError: expected <button type=\"button\" …(2)></button> to be <button type=\"button\" …(4)></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "782064d54135a26d"
+  },
+  {
+   "name": "G-1953: fokus zabierany graczowi",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > Breach Protocol on the pad (G-1953) leaves a focus the player put on a button there while the clock runs and a pick is made by touch: AssertionError: expected <button type=\"button\" …(5)></button> to be <button type=\"button\" …(1)></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "b2906a8397ecfde7"
+  },
+  {
+   "name": "G-1953: fokus na wyłączonej komórce po końcu",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > Breach Protocol on the pad (G-1953) puts the focus on Finish when the time runs out, wherever it was: AssertionError: cell: expected <button type=\"button\" …(6)></button> to be <button type=\"button\" …(1)></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "7bdebc5d750cb501"
+  },
+  {
+   "name": "G-1953: fokus na najdalszej komórce",
+   "file": "packages/ui/src/breach/breach-logic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > Breach Protocol on the pad (G-1953) opens with the focus on the first cell allowed, so a stray A neither ends the run nor takes the Auto: AssertionError: expected <button type=\"button\" …(5)></button> to be <button type=\"button\" …(4)></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "7390330e5f4b5991"
+  },
+  {
+   "name": "G-1953: Escape trzymany od wcześniej zamyka",
+   "file": "packages/ui/src/menus/use-back-key.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > B and Escape in Breach Protocol (G-1953) does not close for an Escape held since before it opened, and keeps the held key from what is under it: AssertionError: expected \"vi.fn()\" to not be called at all, but actually been called 1 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "d1b8b6b99f1bbead"
+  },
+  {
+   "name": "G-1953: pauza bierze Escape panelu",
+   "file": "packages/app/src/hotkeys.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 12,
+    "failedFiles": [
+     "packages/app/test/breach-keys-session.test.tsx",
+     "packages/app/test/hotkeys.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/breach-keys-session.test.tsx > leaving a breach with one press (G-1953) disconnects on Escape without a pause, also while the key stays down, and pauses on the next press: AssertionError: expected false to be true // Object.is equality",
+     "packages/app/test/hotkeys.test.ts > bindHotkeys leaves an Esc a panel took, and one held down, out of the pause (G-1953): AssertionError: expected [ 'unlock', 'pause', 'unlock', …(1) ] to deeply equal [ 'unlock', 'unlock', 'unlock' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/breach-keys-session.test.tsx",
+    "packages/app/test/hotkeys.test.ts"
+   ],
+   "key": "0d89ffd10d6685a2"
+  },
+  {
+   "name": "G-1953: pauza bierze przytrzymany Escape",
+   "file": "packages/app/src/hotkeys.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 12,
+    "failedFiles": [
+     "packages/app/test/breach-keys-session.test.tsx",
+     "packages/app/test/hotkeys.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/breach-keys-session.test.tsx > leaving a breach with one press (G-1953) disconnects on Escape without a pause, also while the key stays down, and pauses on the next press: AssertionError: expected 'paused' to be 'playing' // Object.is equality",
+     "packages/app/test/hotkeys.test.ts > bindHotkeys leaves an Esc a panel took, and one held down, out of the pause (G-1953): AssertionError: expected [ 'unlock', 'unlock', 'pause', …(2) ] to deeply equal [ 'unlock', 'unlock', 'unlock' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/breach-keys-session.test.tsx",
+    "packages/app/test/hotkeys.test.ts"
+   ],
+   "key": "bfc1b6abb236833f"
+  },
+  {
+   "name": "G-1884: portfel zawsze pl-PL",
+   "file": "packages/ui/src/hud/hud.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/ui/test/money.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/money.test.tsx > money (G-2023) shows the wallet on the HUD in the language of the settings, not always the Polish one (G-1884), the sign apart in its colour: AssertionError: expected '1240' to be '1,240 zł' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/ui/test/money.test.tsx"
+   ],
+   "key": "cbf27a6c477b932f"
+  },
+  {
+   "name": "G-1962: kilometry z kropką",
+   "file": "packages/ui/src/hud/minimap.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/number-locale.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/number-locale.test.tsx > decimals in the player's language (G-1962) writes the kilometres of the route, and whole metres under one: AssertionError: expected [ '1.2 km', '1.2 km' ] to deeply equal [ '1.2 km', '1,2 km' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/number-locale.test.tsx"
+   ],
+   "key": "2570c24f2faa0eed"
+  },
+  {
+   "name": "G-1962: próg kilometrów x0,5",
+   "file": "packages/ui/src/hud/minimap.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/number-locale.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/number-locale.test.tsx > decimals in the player's language (G-1962) writes the kilometres of the route, and whole metres under one: AssertionError: expected [ '1.0 km', '1,0 km' ] to deeply equal [ '999 m', '999 m' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/ui/test/number-locale.test.tsx"
+   ],
+   "key": "18bed24d86d17ee4"
+  },
+  {
+   "name": "G-1962: próg kilometrów x3",
+   "file": "packages/ui/src/hud/minimap.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/number-locale.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/number-locale.test.tsx > decimals in the player's language (G-1962) writes the kilometres of the route, and whole metres under one: AssertionError: expected [ '1240 m', '1240 m' ] to deeply equal [ '1.2 km', '1,2 km' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/number-locale.test.tsx"
+   ],
+   "key": "ca68a275de1de991"
+  },
+  {
+   "name": "G-1962: zryw z kropką",
+   "file": "packages/ui/src/hud/body-hud.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/number-locale.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/number-locale.test.tsx > decimals in the player's language (G-1962) writes the dash's cooldown, on the icon and for the screen reader: AssertionError: expected [ '1.3 s', '1.3 s' ] to deeply equal [ '1.3 s', '1,3 s' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/number-locale.test.tsx"
+   ],
+   "key": "f943d832b498a8f0"
+  },
+  {
+   "name": "G-1962: wszczep z kropką",
+   "file": "packages/ui/src/hud/ability-widget.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/number-locale.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/number-locale.test.tsx > decimals in the player's language (G-1962) writes the seconds an implant still works: AssertionError: expected [ '2.5 s', '2.5 s' ] to deeply equal [ '2.5 s', '2,5 s' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/number-locale.test.tsx"
+   ],
+   "key": "efecff3d390a0eb2"
+  },
+  {
+   "name": "G-1962: zegar Breach z kropką",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/number-locale.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/number-locale.test.tsx > decimals in the player's language (G-1962) writes the breach's clock: AssertionError: expected [ '29.7 s', '29.7 s' ] to deeply equal [ '29.7 s', '29,7 s' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/number-locale.test.tsx"
+   ],
+   "key": "d0e21894d8c1d0e2"
+  },
+  {
+   "name": "G-1962: najmniej miejsc x0,5",
+   "file": "packages/ui/src/i18n/number.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/number-locale.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/number-locale.test.tsx > decimals in the player's language (G-1962) writes the kilometres of the route, and whole metres under one: AssertionError: expected [ '1 km', '1 km' ] to deeply equal [ '1.0 km', '1,0 km' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/number-locale.test.tsx"
+   ],
+   "key": "044f40f3722b2fde"
+  },
+  {
+   "name": "G-1962: najwięcej miejsc x0,5",
+   "file": "packages/ui/src/i18n/number.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/number-locale.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/number-locale.test.tsx > decimals in the player's language (G-1962) writes the kilometres of the route, and whole metres under one: AssertionError: expected [ '1 km', '1 km' ] to deeply equal [ '1.2 km', '1,2 km' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/ui/test/number-locale.test.tsx"
+   ],
+   "key": "e814b1b651ac7117"
+  },
+  {
+   "name": "G-1962: miejsc x3",
+   "file": "packages/ui/src/i18n/number.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/number-locale.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/number-locale.test.tsx > decimals in the player's language (G-1962) writes the kilometres of the route, and whole metres under one: AssertionError: expected [ '1.200 km', '1,200 km' ] to deeply equal [ '1.2 km', '1,2 km' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/number-locale.test.tsx"
+   ],
+   "key": "64bae736d5180198"
+  },
+  {
+   "name": "G-1962: format wspólny dla języków",
+   "file": "packages/ui/src/i18n/number.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/number-locale.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/number-locale.test.tsx > decimals in the player's language (G-1962) writes the kilometres of the route, and whole metres under one: AssertionError: expected [ '1.2 km', '1.2 km' ] to deeply equal [ '1.2 km', '1,2 km' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/ui/test/number-locale.test.tsx"
+   ],
+   "key": "e2c0c618781b848e"
+  },
+  {
+   "name": "G-1962: format wspólny dla opcji",
+   "file": "packages/ui/src/i18n/number.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/number-locale.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/number-locale.test.tsx > formatNumber builds one format per language and options, however often a clock on the HUD asks: AssertionError: expected \"NumberFormat\" to be called 2 times, but got 0 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/number-locale.test.tsx"
+   ],
+   "key": "8035e4df3772e72e"
+  },
+  {
+   "name": "G-1962: format budowany co wywołanie",
+   "file": "packages/ui/src/i18n/number.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/number-locale.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/number-locale.test.tsx > formatNumber builds one format per language and options, however often a clock on the HUD asks: AssertionError: expected \"NumberFormat\" to be called 2 times, but got 100 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/number-locale.test.tsx"
+   ],
+   "key": "0e173508a125cd26"
+  },
+  {
+   "name": "G-1962: ceny w powiadomieniach zawsze po angielsku",
+   "file": "packages/app/src/presenters/trade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "packages/app/test/money-toasts-locale.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/money-toasts-locale.test.ts > money in the app's toasts (G-1962) writes a transfer and a price with the thousands of the player's language: AssertionError: expected [ '+1,240 zł', '−1,500 zł' ] to deeply equal [ '+1 240 zł', '−1 500 zł' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/money-toasts-locale.test.ts"
+   ],
+   "key": "e81a170364adb029"
+  },
+  {
+   "name": "G-1962: łup w powiadomieniu zawsze po angielsku",
+   "file": "packages/app/src/loot-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "packages/app/test/money-toasts-locale.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/money-toasts-locale.test.ts > money in the app's toasts (G-1962) writes the money found in a bag the same way: AssertionError: expected [ '1,240 zł', '1,240 zł' ] to deeply equal [ '1,240 zł', '1 240 zł' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/money-toasts-locale.test.ts"
+   ],
+   "key": "70fe752280e0a52c"
+  },
+  {
+   "name": "strażnik: nie widzi toFixed",
+   "file": "tools/i18n-scan/src/numbers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/i18n-scan/test/numbers.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/i18n-scan/test/numbers.test.ts > plain numbers in the player's texts (G-1962) counts what JSX shows, what a reader hears and what fills a catalog text: AssertionError: expected [ 6, 7 ] to deeply equal [ 1, 2, 3, 4, 5, 6, 7, 8, 9 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/i18n-scan/test/numbers.test.ts"
+   ],
+   "key": "aa6861cc8e48aa78"
+  },
+  {
+   "name": "strażnik: nie widzi języka na stałe",
+   "file": "tools/i18n-scan/src/numbers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/i18n-scan/test/numbers.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/i18n-scan/test/numbers.test.ts > plain numbers in the player's texts (G-1962) counts what JSX shows, what a reader hears and what fills a catalog text: AssertionError: expected [ 1, 2, 3, 4, 5, 7, 8, 9 ] to deeply equal [ 1, 2, 3, 4, 5, 6, 7, 8, 9 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/i18n-scan/test/numbers.test.ts"
+   ],
+   "key": "1d82454569cc8bf7"
+  },
+  {
+   "name": "strażnik: nie widzi braku języka",
+   "file": "tools/i18n-scan/src/numbers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/i18n-scan/test/numbers.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/i18n-scan/test/numbers.test.ts > plain numbers in the player's texts (G-1962) counts what JSX shows, what a reader hears and what fills a catalog text: AssertionError: expected [ 1, 2, 3, 4, 5, 6, 8, 9 ] to deeply equal [ 1, 2, 3, 4, 5, 6, 7, 8, 9 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/i18n-scan/test/numbers.test.ts"
+   ],
+   "key": "34f4762ecf3bcb46"
+  },
+  {
+   "name": "strażnik: liczy współrzędne SVG",
+   "file": "tools/i18n-scan/src/numbers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/i18n-scan/test/numbers.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/i18n-scan/test/numbers.test.ts > plain numbers in the player's texts (G-1962) leaves coordinates, styles, data attributes, code and the language's own format alone: AssertionError: expected [ 1, 1, 2, 3, 8 ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/i18n-scan/test/numbers.test.ts"
+   ],
+   "key": "309438bdaeaecb0c"
+  },
+  {
+   "name": "strażnik: nie widzi aria-label",
+   "file": "tools/i18n-scan/src/numbers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/i18n-scan/test/numbers.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/i18n-scan/test/numbers.test.ts > plain numbers in the player's texts (G-1962) counts what JSX shows, what a reader hears and what fills a catalog text: AssertionError: expected [ 1, 2, 4, 5, 6, 7, 8, 9 ] to deeply equal [ 1, 2, 3, 4, 5, 6, 7, 8, 9 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/i18n-scan/test/numbers.test.ts"
+   ],
+   "key": "da87cd206d1c529f"
+  },
+  {
+   "name": "strażnik: nie widzi t()",
+   "file": "tools/i18n-scan/src/numbers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/i18n-scan/test/numbers.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/i18n-scan/test/numbers.test.ts > plain numbers in the player's texts (G-1962) counts what JSX shows, what a reader hears and what fills a catalog text: AssertionError: expected [ 1, 2, 3, 6, 7, 8, 9 ] to deeply equal [ 1, 2, 3, 4, 5, 6, 7, 8, 9 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/i18n-scan/test/numbers.test.ts"
+   ],
+   "key": "7cd22829e3def9ea"
+  },
+  {
+   "name": "strażnik: nie widzi translate()",
+   "file": "tools/i18n-scan/src/numbers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/i18n-scan/test/numbers.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/i18n-scan/test/numbers.test.ts > plain numbers in the player's texts (G-1962) counts what JSX shows, what a reader hears and what fills a catalog text: AssertionError: expected [ 1, 2, 3, 4, 5, 6, 7, 8 ] to deeply equal [ 1, 2, 3, 4, 5, 6, 7, 8, 9 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/i18n-scan/test/numbers.test.ts"
+   ],
+   "key": "1077264d9e0cd5ee"
+  },
+  {
+   "name": "strażnik: liczy warunek",
+   "file": "tools/i18n-scan/src/numbers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/i18n-scan/test/numbers.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/i18n-scan/test/numbers.test.ts > plain numbers in the player's texts (G-1962) leaves coordinates, styles, data attributes, code and the language's own format alone: AssertionError: expected [ 7 ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/i18n-scan/test/numbers.test.ts"
+   ],
+   "key": "a4da5ceaeba4bc28"
+  },
+  {
+   "name": "strażnik: pomija całą aplikację",
+   "file": "tools/i18n-scan/src/numbers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/i18n-scan/test/numbers.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/i18n-scan/test/numbers.test.ts > plain numbers in the player's texts (G-1962) skips the measurement panels, and only them: AssertionError: expected [] to deeply equal [ 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/i18n-scan/test/numbers.test.ts"
+   ],
+   "key": "68acf800daf78829"
+  },
+  {
+   "name": "BREACH_SECONDS ×0,5",
+   "file": "packages/ui/src/breach/breach-logic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 29,
+    "failedFiles": [
+     "packages/ui/test/number-locale.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/number-locale.test.tsx > decimals in the player's language (G-1962) writes the breach's clock: AssertionError: expected [ '14.7 s', '14,7 s' ] to deeply equal [ '29.7 s', '29,7 s' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx",
+    "packages/app/test/breach-keys-session.test.tsx",
+    "packages/app/test/hotkeys.test.ts",
+    "packages/ui/test/number-locale.test.tsx",
+    "tools/i18n-scan/test/numbers.test.ts",
+    "packages/app/test/money-toasts-locale.test.ts"
+   ],
+   "key": "2a29e5bf5a9d20f6",
+   "auto": {
+    "constant": "BREACH_SECONDS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "BREACH_SECONDS ×3",
+   "file": "packages/ui/src/breach/breach-logic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 29,
+    "failedFiles": [
+     "packages/ui/test/number-locale.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/number-locale.test.tsx > decimals in the player's language (G-1962) writes the breach's clock: AssertionError: expected [ '89.7 s', '89,7 s' ] to deeply equal [ '29.7 s', '29,7 s' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx",
+    "packages/app/test/breach-keys-session.test.tsx",
+    "packages/app/test/hotkeys.test.ts",
+    "packages/ui/test/number-locale.test.tsx",
+    "tools/i18n-scan/test/numbers.test.ts",
+    "packages/app/test/money-toasts-locale.test.ts"
+   ],
+   "key": "2309d411fea74672",
+   "auto": {
+    "constant": "BREACH_SECONDS",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

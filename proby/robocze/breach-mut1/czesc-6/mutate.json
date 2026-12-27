@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "84b36d4045fa6f7401f7178c6c9e6b29b3c9d803",
+ "baseline": {
+  "files": 3,
+  "tests": 21,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-1953: przytrzymany Enter wybiera",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > B and Escape in Breach Protocol (G-1953) does not take a run of picks from an Enter or a space held down, only from a fresh press: AssertionError: held \"Enter\": expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "e95225eb5e7bf866"
+  },
+  {
+   "name": "G-1953: fokus na wyłączonej komórce po końcu",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > Breach Protocol on the pad (G-1953) puts the focus on Finish when the time runs out, wherever it was: AssertionError: cell: expected <button type=\"button\" …(6)></button> to be <button type=\"button\" …(1)></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "7bdebc5d750cb501"
+  },
+  {
+   "name": "G-1962: próg kilometrów x3",
+   "file": "packages/ui/src/hud/minimap.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/number-locale.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/number-locale.test.tsx > decimals in the player's language (G-1962) writes the kilometres of the route, and whole metres under one: AssertionError: expected [ '1240 m', '1240 m' ] to deeply equal [ '1.2 km', '1,2 km' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/number-locale.test.tsx"
+   ],
+   "key": "ca68a275de1de991"
+  },
+  {
+   "name": "G-1962: format wspólny dla opcji",
+   "file": "packages/ui/src/i18n/number.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/number-locale.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/number-locale.test.tsx > formatNumber builds one format per language and options, however often a clock on the HUD asks: AssertionError: expected \"NumberFormat\" to be called 2 times, but got 0 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/number-locale.test.tsx"
+   ],
+   "key": "8035e4df3772e72e"
+  },
+  {
+   "name": "strażnik: nie widzi aria-label",
+   "file": "tools/i18n-scan/src/numbers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/i18n-scan/test/numbers.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/i18n-scan/test/numbers.test.ts > plain numbers in the player's texts (G-1962) counts what JSX shows, what a reader hears and what fills a catalog text: AssertionError: expected [ 1, 2, 4, 5, 6, 7, 8, 9 ] to deeply equal [ 1, 2, 3, 4, 5, 6, 7, 8, 9 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/i18n-scan/test/numbers.test.ts"
+   ],
+   "key": "da87cd206d1c529f"
+  }
+ ],
+ "stopped": null
+}

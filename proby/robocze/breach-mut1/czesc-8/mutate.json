@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "84b36d4045fa6f7401f7178c6c9e6b29b3c9d803",
+ "baseline": {
+  "files": 4,
+  "tests": 23,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-1953: świeży Enter zablokowany",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > B and Escape in Breach Protocol (G-1953) does not take a run of picks from an Enter or a space held down, only from a fresh press: AssertionError: fresh \"Enter\": expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "afe8b7862807ffe7"
+  },
+  {
+   "name": "G-1953: Escape trzymany od wcześniej zamyka",
+   "file": "packages/ui/src/menus/use-back-key.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > B and Escape in Breach Protocol (G-1953) does not close for an Escape held since before it opened, and keeps the held key from what is under it: AssertionError: expected \"vi.fn()\" to not be called at all, but actually been called 1 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "d1b8b6b99f1bbead"
+  },
+  {
+   "name": "G-1962: wszczep z kropką",
+   "file": "packages/ui/src/hud/ability-widget.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/number-locale.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/number-locale.test.tsx > decimals in the player's language (G-1962) writes the seconds an implant still works: AssertionError: expected [ '2.5 s', '2.5 s' ] to deeply equal [ '2.5 s', '2,5 s' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/number-locale.test.tsx"
+   ],
+   "key": "efecff3d390a0eb2"
+  },
+  {
+   "name": "G-1962: ceny w powiadomieniach zawsze po angielsku",
+   "file": "packages/app/src/presenters/trade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "packages/app/test/money-toasts-locale.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/money-toasts-locale.test.ts > money in the app's toasts (G-1962) writes a transfer and a price with the thousands of the player's language: AssertionError: expected [ '+1,240 zł', '−1,500 zł' ] to deeply equal [ '+1 240 zł', '−1 500 zł' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/money-toasts-locale.test.ts"
+   ],
+   "key": "e81a170364adb029"
+  },
+  {
+   "name": "strażnik: nie widzi translate()",
+   "file": "tools/i18n-scan/src/numbers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/i18n-scan/test/numbers.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/i18n-scan/test/numbers.test.ts > plain numbers in the player's texts (G-1962) counts what JSX shows, what a reader hears and what fills a catalog text: AssertionError: expected [ 1, 2, 3, 4, 5, 6, 7, 8 ] to deeply equal [ 1, 2, 3, 4, 5, 6, 7, 8, 9 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/i18n-scan/test/numbers.test.ts"
+   ],
+   "key": "1077264d9e0cd5ee"
+  }
+ ],
+ "stopped": null
+}

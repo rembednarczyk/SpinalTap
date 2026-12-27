@@ -1,0 +1,170 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "84b36d4045fa6f7401f7178c6c9e6b29b3c9d803",
+ "baseline": {
+  "files": 6,
+  "tests": 35,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-1953: Escape bez zdobytych demonów",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > B and Escape in Breach Protocol (G-1953) disconnects with what was won so far, as the Disconnect button does: AssertionError: expected [ [ [] ] ] to deeply equal [ [ [ 'icepick' ] ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "0e01e34fe89b6c08"
+  },
+  {
+   "name": "G-1953: wyłączona komórka trzyma fokus",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > Breach Protocol on the pad (G-1953) plays the winning path to the end with the arrows and A, and sends it with the last A: AssertionError: expected <button type=\"button\" …(2)></button> to be <button type=\"button\" …(4)></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "782064d54135a26d"
+  },
+  {
+   "name": "G-1962: kilometry z kropką",
+   "file": "packages/ui/src/hud/minimap.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/number-locale.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/number-locale.test.tsx > decimals in the player's language (G-1962) writes the kilometres of the route, and whole metres under one: AssertionError: expected [ '1.2 km', '1.2 km' ] to deeply equal [ '1.2 km', '1,2 km' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/number-locale.test.tsx"
+   ],
+   "key": "2570c24f2faa0eed"
+  },
+  {
+   "name": "G-1962: miejsc x3",
+   "file": "packages/ui/src/i18n/number.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/number-locale.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/number-locale.test.tsx > decimals in the player's language (G-1962) writes the kilometres of the route, and whole metres under one: AssertionError: expected [ '1.200 km', '1,200 km' ] to deeply equal [ '1.2 km', '1,2 km' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/number-locale.test.tsx"
+   ],
+   "key": "64bae736d5180198"
+  },
+  {
+   "name": "strażnik: nie widzi braku języka",
+   "file": "tools/i18n-scan/src/numbers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/i18n-scan/test/numbers.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/i18n-scan/test/numbers.test.ts > plain numbers in the player's texts (G-1962) counts what JSX shows, what a reader hears and what fills a catalog text: AssertionError: expected [ 1, 2, 3, 4, 5, 6, 8, 9 ] to deeply equal [ 1, 2, 3, 4, 5, 6, 7, 8, 9 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/i18n-scan/test/numbers.test.ts"
+   ],
+   "key": "34f4762ecf3bcb46"
+  },
+  {
+   "name": "BREACH_SECONDS ×3",
+   "file": "packages/ui/src/breach/breach-logic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 29,
+    "failedFiles": [
+     "packages/ui/test/number-locale.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/number-locale.test.tsx > decimals in the player's language (G-1962) writes the breach's clock: AssertionError: expected [ '89.7 s', '89,7 s' ] to deeply equal [ '29.7 s', '29,7 s' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx",
+    "packages/app/test/breach-keys-session.test.tsx",
+    "packages/app/test/hotkeys.test.ts",
+    "packages/ui/test/number-locale.test.tsx",
+    "tools/i18n-scan/test/numbers.test.ts",
+    "packages/app/test/money-toasts-locale.test.ts"
+   ],
+   "key": "2309d411fea74672",
+   "auto": {
+    "constant": "BREACH_SECONDS",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

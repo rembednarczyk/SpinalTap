@@ -1,0 +1,164 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "84b36d4045fa6f7401f7178c6c9e6b29b3c9d803",
+ "baseline": {
+  "files": 6,
+  "tests": 35,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-1953: panel bez data-pad-nav",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > Breach Protocol on the pad (G-1953) opens with the focus on the first cell allowed, so a stray A neither ends the run nor takes the Auto: AssertionError: expected '7A' to be '[ ]' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "068c5a5ca723a534"
+  },
+  {
+   "name": "G-1953: fokus nie wraca po rozmowie",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-breach.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-breach.test.tsx > B and Escape in Breach Protocol (G-1953) leaves its keys to a conversation that came over it, and takes them and the focus back after: AssertionError: expected <body><div>…(3)</div></body> to be <button type=\"button\" …(5)></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/ui/test/pad-breach.test.tsx"
+   ],
+   "key": "5102961edb900fbf"
+  },
+  {
+   "name": "G-1953: pauza bierze Escape panelu",
+   "file": "packages/app/src/hotkeys.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 12,
+    "failedFiles": [
+     "packages/app/test/breach-keys-session.test.tsx",
+     "packages/app/test/hotkeys.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/breach-keys-session.test.tsx > leaving a breach with one press (G-1953) disconnects on Escape without a pause, also while the key stays down, and pauses on the next press: AssertionError: expected false to be true // Object.is equality",
+     "packages/app/test/hotkeys.test.ts > bindHotkeys leaves an Esc a panel took, and one held down, out of the pause (G-1953): AssertionError: expected [ 'unlock', 'pause', 'unlock', …(1) ] to deeply equal [ 'unlock', 'unlock', 'unlock' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/breach-keys-session.test.tsx",
+    "packages/app/test/hotkeys.test.ts"
+   ],
+   "key": "0d89ffd10d6685a2"
+  },
+  {
+   "name": "G-1962: zegar Breach z kropką",
+   "file": "packages/ui/src/breach/breach-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/ui/test/number-locale.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/number-locale.test.tsx > decimals in the player's language (G-1962) writes the breach's clock: AssertionError: expected [ '29.7 s', '29.7 s' ] to deeply equal [ '29.7 s', '29,7 s' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/number-locale.test.tsx"
+   ],
+   "key": "d0e21894d8c1d0e2"
+  },
+  {
+   "name": "G-1962: łup w powiadomieniu zawsze po angielsku",
+   "file": "packages/app/src/loot-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "packages/app/test/money-toasts-locale.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/money-toasts-locale.test.ts > money in the app's toasts (G-1962) writes the money found in a bag the same way: AssertionError: expected [ '1,240 zł', '1,240 zł' ] to deeply equal [ '1,240 zł', '1 240 zł' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/money-toasts-locale.test.ts"
+   ],
+   "key": "70fe752280e0a52c"
+  },
+  {
+   "name": "strażnik: liczy warunek",
+   "file": "tools/i18n-scan/src/numbers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/i18n-scan/test/numbers.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/i18n-scan/test/numbers.test.ts > plain numbers in the player's texts (G-1962) leaves coordinates, styles, data attributes, code and the language's own format alone: AssertionError: expected [ 7 ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/i18n-scan/test/numbers.test.ts"
+   ],
+   "key": "a4da5ceaeba4bc28"
+  }
+ ],
+ "stopped": null
+}

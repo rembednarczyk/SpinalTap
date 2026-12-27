@@ -33,6 +33,9 @@ Przerwanie rozmowy miało własną listę pól do sprzątania: gasiło tylko `di
 - `pnpm gates`: 7 z 7. Pełne testy pakietów puszcza CI.
 - Niesprawdzone: gra w przeglądarce.
 
+## Test modeli postaci (G-2118)
+CI tej gałęzi padło na `model-donors.test.ts`, którego zmiana nie dotyka: test wczytuje całą obsadę i trwa w CI od 9 do ponad 20 s przy limicie 20 s. Poprawka jest tutaj, bo blokuje każdy PR. Oba testy wczytujące obsadę pomijają liczenie obrysu skóry, o który nie pytają (`skipSkinnedBounds`): 2 do 4 razy krócej na maszynie roboczej, limity i oczekiwania bez zmian. Kod gry bez zmian. Zepsuty zestaw dawców ubrań nadal je zatrzymuje.
+
 Schemat zapisu i budżety bez zmian.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
