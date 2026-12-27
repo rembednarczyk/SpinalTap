@@ -1,0 +1,107 @@
+{
+  "opis": "G-1805: radiowóz na wezwaniu staje 2,5 m przed stojącym autem, przy każdym obrocie; progi z obu stron",
+  "testy": [
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-stop-short.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "BRAKE_LAG 0.2",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const BRAKE_LAG = 0.4;",
+      "zamiana": "const BRAKE_LAG = 0.2;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BRAKE_LAG 1.2",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const BRAKE_LAG = 0.4;",
+      "zamiana": "const BRAKE_LAG = 1.2;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PLACE_SHORT 0.25",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const PLACE_SHORT = 0.5;",
+      "zamiana": "const PLACE_SHORT = 0.25;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PLACE_SHORT 1.5",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const PLACE_SHORT = 0.5;",
+      "zamiana": "const PLACE_SHORT = 1.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "MOVING 0.5",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const MOVING = 1;",
+      "zamiana": "const MOVING = 0.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "MOVING 3",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const MOVING = 1;",
+      "zamiana": "const MOVING = 3;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "STOP_GAP 1.25",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const STOP_GAP = 2.5;",
+      "zamiana": "const STOP_GAP = 1.25;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "STOP_GAP 7.5",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const STOP_GAP = 2.5;",
+      "zamiana": "const STOP_GAP = 7.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SIDE_ROOM 0.2",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const SIDE_ROOM = 0.4;",
+      "zamiana": "const SIDE_ROOM = 0.2;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SIDE_ROOM 1.2",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const SIDE_ROOM = 0.4;",
+      "zamiana": "const SIDE_ROOM = 1.2;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "odstęp jak dawniej, od pasa auta",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "  if (!standing(o)) return -o.w;",
+      "zamiana": "  return -o.w;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "odstęp z połową długości zamiast rozciągłości",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "extentOn(o, p.tx, p.tz).l);\n};",
+      "zamiana": "o.l);\n};",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "koniec obok drogi cofa",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "  return Math.max(0, (o.x + o.vx * t",
+      "zamiana": "  return Math.max(-99, (o.x + o.vx * t",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zapas hamulca także dla aut w ruchu",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "(standing(o) ? lag * v : 0)",
+      "zamiana": "lag * v",
+      "oczekiwanie": "pada"
+    }
+  ]
+}
