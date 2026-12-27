@@ -13,6 +13,8 @@ export interface ToonPixel {
   readonly pattern?: (u: number, v: number) => readonly [number, number, number?];
   /** How much a varying changes from pixel to pixel; 0 without it. */
   readonly fwidth?: number;
+  /** What the neons' light in the air (`neon-field.ts`) holds at a place of its texture, wherever it is looked at; none without it. */
+  readonly air?: (at: readonly number[]) => readonly number[];
 }
 
 const PLAIN: Record<string, unknown> = {
@@ -34,15 +36,17 @@ const flat = (v: Value): Value => (Array.isArray(v) ? v.map(() => 0) : 0);
 let probe: readonly number[] = [0, 0, 0];
 let pattern: NonNullable<ToonPixel["pattern"]> = () => [0.5, 0.5];
 let width = 0;
+let air: NonNullable<ToonPixel["air"]> = () => [0, 0, 0, 0];
 
 /** The colour and the alpha `main` leaves. */
 export const toonPixel = (p: ToonPixel): number[] => {
   const key = p.defines.join(" ");
-  const program = programs.get(key) ?? glslProgram(TOON_FRAGMENT, p.defines, { textureCube: () => [...probe, 1], texture2D: (sampler, uv) => (sampler === 7 ? patterned(uv) : [0.5, 0.5, 0.5, 1]), dFdx: flat, dFdy: flat, fwidth: (v) => (Array.isArray(v) ? v.map(() => width) : width) });
+  const program = programs.get(key) ?? glslProgram(TOON_FRAGMENT, p.defines, { texture: (_, at) => [...air(at as number[])], textureCube: () => [...probe, 1], texture2D: (sampler, uv) => (sampler === 7 ? patterned(uv) : [0.5, 0.5, 0.5, 1]), dFdx: flat, dFdy: flat, fwidth: (v) => (Array.isArray(v) ? v.map(() => width) : width) });
   programs.set(key, program);
   probe = p.probe ?? [0, 0, 0];
   pattern = p.pattern ?? (() => [0.5, 0.5]);
   width = p.fwidth ?? 0;
+  air = p.air ?? (() => [0, 0, 0, 0]);
   const globals = structuredClone({ ...PLAIN, ...p.with }) as Record<string, Value>;
   return program.call("main", [], globals).out["gl_FragColor"] as number[];
 };

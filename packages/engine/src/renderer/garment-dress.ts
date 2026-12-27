@@ -2,7 +2,6 @@ import type { AppearanceDescriptor, GarmentMeshId, PaletteKey } from "@seki/core
 import type { AbstractMesh, Mesh, Scene, TransformNode } from "../babylon";
 import { applyOutline } from "../npr/outline";
 import type { ToonMaterials } from "../npr/toon-material";
-import { wearArmsOut } from "./arm-room";
 import type { CharacterRig } from "./characters";
 import { ADD_ONS } from "./garment-addons";
 import { type GarmentAssets, type SkinnedGarmentId, isSkinnedGarment } from "./garment-assets";
@@ -11,7 +10,7 @@ import { HairUnderHats } from "./hair-under";
 import { type Hat, drawInBack, fitHat } from "./hat-shell";
 import { IMPORTED_OUTLINE_WIDTH } from "./model-library";
 import type { VariantHat } from "./model-dress";
-import { type AnchorBone, armBoneOf, isHeadBone } from "./model-rig";
+import type { AnchorBone } from "./model-rig";
 
 /** What of a dressed model the garments need: its meshes, its bone anchors and its size against the rig's. */
 export interface GarmentModel {
@@ -21,9 +20,6 @@ export interface GarmentModel {
   /** The model variant's own hat (ADR-0076). */
   readonly hat?: VariantHat | null | undefined;
 }
-
-/** A bone's name in the file, without the figure's prefix. */
-const bare = (name: string): string => name.replace(/^.*(?=J_(Bip|Sec|Adj)_)/, "");
 
 interface Attached {
   readonly id: GarmentMeshId;
@@ -38,8 +34,6 @@ interface Attached {
  */
 export class GarmentDresser {
   private readonly attached = new Map<CharacterRig, Attached[]>();
-  /** The meshes of the models dressed over the rigs. */
-  private readonly bodies = new WeakMap<CharacterRig, readonly AbstractMesh[]>();
   /** Skinned garments on the imported models (ADR-0086). */
   private readonly wear: GarmentWear;
   /** The models' hair under a helmet (G-2015). */
@@ -53,28 +47,13 @@ export class GarmentDresser {
     tintOf: (key: PaletteKey) => string | null,
   ) {
     this.hair = new HairUnderHats(scene);
-    this.wear = new GarmentWear(assets, tintOf, onMeshes, (rig) => this.clearOf(rig as CharacterRig));
+    this.wear = new GarmentWear(assets, tintOf, onMeshes);
   }
 
   /** Builds the character's garments again for its look, on the model while one is dressed. */
   dress(rig: CharacterRig, name: string, look: AppearanceDescriptor, model: GarmentModel | null): void {
     this.attach(rig, name, look, model);
     this.wear.sync(rig, name, look, model?.meshes ?? null);
-    if (model) this.bodies.set(rig, model.meshes);
-    else this.bodies.delete(rig);
-    this.clearOf(rig);
-  }
-
-  /** The arms hang clear of what is worn now (G-2098). */
-  private clearOf(rig: CharacterRig): void {
-    const meshes = this.bodies.get(rig);
-    if (!meshes) return;
-    const shells = (this.attached.get(rig) ?? []).filter((a) => a.mesh.skeleton);
-    const skinned = this.wear.worn(rig).flatMap((id) => {
-      const mesh = this.wear.meshOf(rig, id);
-      return mesh ? [{ id, mesh }] : [];
-    });
-    rig.armsOut = wearArmsOut(rig.armsOut, meshes, [...shells, ...skinned], { armBoneOf: (n) => armBoneOf(bare(n)), isHeadBone: (n) => isHeadBone(bare(n)) });
   }
 
   /** Takes off what hangs on the model (it is about to go); the rest stays on the rig. */

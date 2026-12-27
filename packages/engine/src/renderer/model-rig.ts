@@ -168,7 +168,6 @@ export class HumanoidRetarget {
   private readonly fingers: { side: 0 | 1; curl: FingerCurl }[] = [];
   private readonly shown = new FingersShown();
   private armReach: ArmReach | null = null;
-  private shoulders: readonly TransformNode[] = [];
   /** Head and chest bones with their model-space rotation at rest (rig joint at identity). */
   private readonly anchors = new Map<AnchorBone, { bone: TransformNode; rest: Matrix }>();
   /** Height of the head bone over the rig body's origin (the feet), in metres. */
@@ -268,7 +267,6 @@ export class HumanoidRetarget {
       fore: length(hands.R) || upper,
       palm,
     };
-    self.shoulders = [found.upperArmL!, found.upperArmR!];
     self.anchors.set("head", { bone: found.head!, rest: restOf.get("head")! });
     const nodes = root.getDescendants(false).filter((n): n is TransformNode => "rotation" in n);
     const chest = CHEST.map((alias) => nodes.find((n) => normaliseBoneName(n.name, prefix) === alias)).find((n) => n !== undefined);
@@ -370,16 +368,6 @@ export class HumanoidRetarget {
   /** The model's shoulders and arm lengths in the rig body's frame, for a hold the rig solves for them (G-282). */
   get reach(): ArmReach {
     return this.armReach!;
-  }
-
-  /** How far the shoulders have gone down and ahead from where the file has them: a bent back's (`wearFigure`), in the rig body's metres. */
-  shouldersMoved(): { readonly down: number; readonly ahead: number } {
-    this.updateFrame();
-    this.memo.clear();
-    const [l, r] = this.shoulders.map((n) => this.bodyPosition(n).scale(Math.abs(this.root.scaling.y) || 1));
-    const middle = Vector3.Center(l!, r!);
-    const { shoulderL, shoulderR } = this.reach;
-    return { down: (shoulderL.y + shoulderR.y) / 2 - middle.y, ahead: middle.z - (shoulderL.z + shoulderR.z) / 2 };
   }
 
   /** A man's build (shoulders broad against the hips): the walk and the idle are a man's (ADR-0090). */

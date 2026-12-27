@@ -1,4 +1,3 @@
-import { outBy } from "./arm-out";
 import { armLean, freeArm } from "./arm-room";
 import type { CharacterRig } from "./character-rig";
 import { type ArmPose, easeDrawn, mixPose, smooth } from "./character-poses";
@@ -105,10 +104,10 @@ export const poseMeleeArms = (rig: CharacterRig, swing: number, dt: number, run:
   if (!rig.leftHold) {
     const g = smooth(rig.guard) * (rig.drawn >= 0.5 ? 1 : 0);
     rig.armL.rotation.x += (-1.35 - rig.armL.rotation.x) * g;
-    rig.armL.rotation.z += (outBy(0, 0.45) - rig.armL.rotation.z) * g;
+    rig.armL.rotation.z += (-0.45 - rig.armL.rotation.z) * g;
     rig.elbowL.rotation.x += (-1.25 - rig.elbowL.rotation.x) * g;
     const blow = rig.swing ? swingPhase(rig.swing.elapsed, rig.swing.windup, rig.swing.recovery).cock : 0;
-    rig.armL.rotation.z += outBy(0, 0.35) * blow * (1 - g);
+    rig.armL.rotation.z += 0.35 * blow * (1 - g);
   }
 };
 

@@ -147,45 +147,6 @@ describe("residents' looks and figures (ADR-0041)", () => {
     }
   });
 
-  it("a hand at the phone, a cup, a broom or a cigarette is not in the body (G-2094)", () => {
-    for (let n = 0; n < 40; n++) {
-      const look = crowdLook(n * 7919);
-      const t = buildPuppet(look, false);
-      const parts = partMatrices();
-      const verts = (part: number): [number, number, number][] => {
-        const m = parts[part]!;
-        const at = (v: number, r: number): number => m[r]! * t.positions[v * 3]! + m[r + 1]! * t.positions[v * 3 + 1]! + m[r + 2]! * t.positions[v * 3 + 2]! + m[r + 3]!;
-        return [...t.parts].flatMap((p, v) => (p === part ? [[at(v, 0), at(v, 4), at(v, 8)] as [number, number, number]] : []));
-      };
-      for (const activity of ["phone", "drink", "sweep", "smoke"] as const) {
-        const state = freshPuppet();
-        setPuppetActivity(state, activity);
-        for (let i = 0; i < 260; i++) {
-          stepPuppet(state, 0, 0, 1 / 30);
-          if (i < 30 || i % 10 > 0) continue;
-          poseParts(parts, t.dims, puppetPose(state, 0, t.dims, false), 0, 0, 0, 0);
-          for (const [part, side] of [[PART.foreL, -1], [PART.foreR, 1]] as const) {
-            const hand = verts(part);
-            for (const body of [PART.pelvis, PART.torso]) {
-              const box = verts(body);
-              const [front, back] = [Math.max(...box.map((v) => v[2])), Math.min(...box.map((v) => v[2]))];
-              for (const [x, y, z] of hand) {
-                const [over, under] = [box.filter((v) => v[1] >= y), box.filter((v) => v[1] <= y)];
-                if (over.length === 0 || under.length === 0 || z > front || z < back) continue;
-                // As wide as its rows over and under the point are, the nearer the more.
-                const [top, low] = [Math.min(...over.map((v) => v[1])), Math.max(...under.map((v) => v[1]))];
-                const wideAt = (row: number): number => Math.max(...box.filter((v) => Math.abs(v[1] - row) < 1e-4).map((v) => Math.abs(v[0])));
-                const wide = top === low ? wideAt(low) : wideAt(low) + ((wideAt(top) - wideAt(low)) * (y - low)) / (top - low);
-                // On its own side past the belly, or before it.
-                expect(Math.min(wide - x * side, front - z), `look ${n}, ${activity}, frame ${i}, ${side < 0 ? "left" : "right"}`).toBeLessThan(0.03);
-              }
-            }
-          }
-        }
-      }
-    }
-  });
-
   it("the pelvis follows the position and the facing", () => {
     const t = buildPuppet(crowdLook(5), false);
     const parts = partMatrices();

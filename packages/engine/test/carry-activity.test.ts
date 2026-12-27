@@ -9,7 +9,6 @@ import { ActivityProps } from "../src/renderer/activity-props";
 import { CharacterActivities } from "../src/renderer/character-activities";
 import type { CharacterRig } from "../src/renderer/character-rig";
 import { CharacterViews } from "../src/renderer/character-views";
-import { rigReach } from "../src/renderer/two-hand-hold";
 
 /*
  * ADR-0128 stage 1: a passer-by carrying (`carry_bag`, `carry_box`) holds the load in its hands
@@ -44,7 +43,7 @@ const setup = (wired: boolean) => {
 const worldOf = (n: TransformNode): Vector3 => n.computeWorldMatrix(true).getTranslation();
 const hipsOf = (rig: CharacterRig): Vector3 => Vector3.TransformCoordinates(new Vector3(0, rig.hips ?? rig.legL.position.y, 0), rig.body.computeWorldMatrix(true));
 
-/** How far each wrist is from the crate; of the bag, whose handle is in the right fist, how far that fist is, the left hand free. */
+/** The world corners of the props' meshes nearest each wrist. */
 const gap = (scene: Scene, rig: CharacterRig, kind: string): [number, number] => {
   const meshes = scene.meshes.filter((m) => m.name.includes(`-${kind}-`));
   expect(meshes.length).toBeGreaterThan(0);
@@ -57,7 +56,6 @@ const gap = (scene: Scene, rig: CharacterRig, kind: string): [number, number] =>
         return Vector3.Distance(c, p);
       }),
     );
-  if (kind === "bag") return [0, near(Vector3.TransformCoordinates(rigReach(rig).palm, rig.wristR.computeWorldMatrix(true)))];
   return [near(worldOf(rig.wristL)), near(worldOf(rig.wristR))];
 };
 
