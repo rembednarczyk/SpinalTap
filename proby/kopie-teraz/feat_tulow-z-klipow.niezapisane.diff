@@ -1,144 +1,41 @@
 diff --git a/packages/engine/src/npr/cloth-dent.ts b/packages/engine/src/npr/cloth-dent.ts
-index 1aa275328..87ab5fb9a 100644
+index 87ab5fb9a..5ac4b3feb 100644
 --- a/packages/engine/src/npr/cloth-dent.ts
 +++ b/packages/engine/src/npr/cloth-dent.ts
-@@ -23,12 +23,17 @@ const BESIDE = 0.16;
- const SLOPE = 0.2;
- /** Under it cloth hangs: down from the arm it goes along so much further than round the body. */
- const HANGS = 0.5;
-+/** ... and so far (m) under it round the body too, each metre counting so much: a hem goes in as one, or its corner stood out as a spike. */
-+const LOW = 0.15;
-+const ROUND = 0.35;
+@@ -26,6 +26,8 @@ const HANGS = 0.5;
+ /** ... and so far (m) under it round the body too, each metre counting so much: a hem goes in as one, or its corner stood out as a spike. */
+ const LOW = 0.15;
+ const ROUND = 0.35;
++/** ... of cloth with so much room (m), none and whole: trousers and what lies on a thigh stay, or it came out through them in a run. */
++const LOOSE = [0.025, 0.045] as const;
  /** Off the arm by the second (m) it gives way no more than by the first: a skirt's hem goes in with the cloth over it, but less, or it stood out in a sharp corner. */
--const HEM = [0.045, 0.075] as const;
-+const HEM = [0.035, 0.075] as const;
+ const HEM = [0.035, 0.075] as const;
  /** Of the light on a cloth's edge a dent has so much less: pressed in, its sides turn to the eye with the normals of an edge. */
--const EDGE_LESS = 0.7;
--/** It goes as the arm comes this near (m) and is gone where it is so far in: within a frame it flashed. */
--const EDGE = [-0.06, 0.01] as const;
-+const EDGE_LESS = 0.9;
-+/** It goes as the arm comes this near (m) and is gone where it touches: over some frames, within one it flashed. */
-+const EDGE = [-0.12, 0] as const;
-+/** ... whole beside the arm so far (m) and not at all from the second on: a skirt's hem, pressed in with the cloth over it, turned its whole side to the eye. */
-+const EDGE_BESIDE = [0.12, 0.26] as const;
- /**
-  * A chest turned by the gait's clip has its back or its side broad to the eye at a flat angle, and the light on edges lay
-  * on it in a patch 10 cm wide: there is so much less of it.
-@@ -66,12 +71,14 @@ vec2 dentUnder(vec3 p, vec3 inward, vec3 a, vec3 b, float r) {
+@@ -65,13 +67,13 @@ mat4 dentRows(int i) {
+   return mBones[BonesPerMesh - 3 + i];
+ #endif
+ }
+-vec2 dentUnder(vec3 p, vec3 inward, vec3 a, vec3 b, float r) {
++vec2 dentUnder(vec3 p, vec3 inward, float loose, vec3 a, vec3 b, float r) {
+   vec3 ab = b - a;
+   vec3 w = p - a - ab * clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
    float u = dot(w, inward);
    vec3 aside = w - u * inward;
    float l = length(aside);
--  float off = max(length(aside * vec3(1.0, ${f(HANGS)}, 1.0)) - r, 0.0);
-+  float round = mix(1.0, ${f(ROUND)}, smoothstep(0.0, ${f(LOW)}, -aside.y));
-+  float off = max(length(aside * vec3(round, ${f(HANGS)}, round)) - r, 0.0);
+-  float round = mix(1.0, ${f(ROUND)}, smoothstep(0.0, ${f(LOW)}, -aside.y));
++  float round = mix(1.0, ${f(ROUND)}, loose * smoothstep(0.0, ${f(LOW)}, -aside.y));
+   float off = max(length(aside * vec3(round, ${f(HANGS)}, round)) - r, 0.0);
    float e = (l < r ? sqrt(r * r - l * l) : -off * ${f(SLOPE)}) - u;
    float h = max(${f(SOFT)} - abs(e), 0.0) / ${f(SOFT)};
-   float most = mix(${f(MOST_ROOM)}, ${f(HEM[0])}, smoothstep(0.0, ${f(HEM[1])}, off));
--  float here = (1.0 - smoothstep(0.0, ${f(BESIDE)}, off)) * smoothstep(-r - ${f(REACH[1])}, -r - ${f(REACH[0])}, u);
--  return vec2(min(max(e, 0.0) + h * h * ${f(SOFT / 4)}, most), smoothstep(${f(EDGE[0])}, ${f(EDGE[1])}, e)) * here;
-+  float here = 1.0 - smoothstep(0.0, ${f(BESIDE)}, off);
-+  float dark = smoothstep(${f(EDGE[0])}, ${f(EDGE[1])}, e) * (1.0 - smoothstep(${f(EDGE_BESIDE[0])}, ${f(EDGE_BESIDE[1])}, off));
-+  return vec2(min(max(e, 0.0) + h * h * ${f(SOFT / 4)}, most) * here, dark) * smoothstep(-r - ${f(REACH[1])}, -r - ${f(REACH[0])}, u);
- }
- vec3 dentOf(vec3 p, float room) {
-   mat4 l = dentRows(0);
-@@ -103,12 +110,15 @@ if (influence[3][3] > ${f(DENT_FLAG - 0.5)}) {
- ${LAST}`;
- 
- const RIM = "* rimStrength *";
-+const NIGHT_RIM = "duskRim(color, rimTint.rgb, dot(n, v), dist)";
- /** The toon shader's fragment, a dent's edges and the broad sides of a turned chest with less of the light on edges. */
- export const dentedFragment = (source: string): string => {
--  if (!source.includes(RIM)) throw new Error("the toon shader's edge light is not the one the dent is written for");
-+  if (!source.includes(RIM) || !source.includes(NIGHT_RIM)) throw new Error("the toon shader's edge light is not the one the dent is written for");
-   return source
-     .replace("precision highp float;", `precision highp float;${VARYING}`)
-     .replace(RIM, `* rimStrength * dentEdge() *`)
-+    // The rim painted at night too, and none at all on what has none by day.
-+    .replace(NIGHT_RIM, `mix(color, ${NIGHT_RIM}, dentEdge() * step(0.001, rimStrength))`)
-     .replace("void main(void) {", `float dentEdge() {\n#ifdef DENTED\n  return 1.0 - max(${f(EDGE_LESS)} * vDent.x, ${f(TURNED_LESS)} * vDent.y);\n#else\n  return 1.0;\n#endif\n}\nvoid main(void) {`);
- };
- 
-diff --git a/packages/engine/src/npr/presets.ts b/packages/engine/src/npr/presets.ts
-index fd38356a6..e8bdd7545 100644
---- a/packages/engine/src/npr/presets.ts
-+++ b/packages/engine/src/npr/presets.ts
-@@ -79,6 +79,8 @@ export const PRESETS = {
-   moriHair: { base: "#e8e6dc", ...CHAR },
-   // Merged procedural characters: colour per vertex, baked from the part presets above.
-   charVertexColor: { base: "#ffffff", ...CHAR },
-+  // Hard things worn, with broad flat sides: no light on their edges.
-+  charStiff: { base: "#ffffff", ...CHAR, rimStrength: 0 },
-   charVertexColorFlat: { base: "#ffffff", rimStrength: 0, outline: false, fill: 0.45 },
-   // The crowd of residents (ADR-0041): colour per vertex, the alpha flags self-lit trims as the dressing's.
-   crowd: { base: "#ffffff", ...CHAR, vertexFlags: true },
-diff --git a/packages/engine/src/renderer/clips/upper-clips.ts b/packages/engine/src/renderer/clips/upper-clips.ts
-index 60f195ffe..4ed8bc7fe 100644
---- a/packages/engine/src/renderer/clips/upper-clips.ts
-+++ b/packages/engine/src/renderer/clips/upper-clips.ts
-@@ -32,6 +32,8 @@ const UPPERS = new Map<LegClip, BodyClip>([
- 
- /** An arm with a walking stick swings so much of the clip's way: any further and the stick hung over the ground. */
- const LEANT = 0.4;
-+/** ... and the other arm of one who leans on a stick so much: all of it threw the hand as high as the waist, far ahead of a bent back. */
-+const LEANT_FREE = 0.7;
- /** How fast the torso and the arms go over into the clips, out of them and from the walk to the run (per second): the speed is there within a frame. */
- const EASE = 4;
- /** ... and the chest, slower: with the lean of the body itself and a stand's on top, the head went on by 1 cm more in a frame. */
-@@ -118,5 +120,5 @@ export const poseUpper = (rig: CharacterRig, speed: number, moving: number, dt:
-   Quaternion.SlerpToRef(Quaternion.Identity(), lean.multiply(torso.chest), smooth(s.chest), chest.rotationQuaternion!);
-   if (w <= 0 || f.share <= 0 || rig.dying !== null) return;
-   const out = upper.out.walk + (upper.out.run - upper.out.walk) * s.run;
--  for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, side === 1 && upper.cane ? w * LEANT : w);
-+  for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, upper.cane ? w * (side === 1 ? LEANT : LEANT_FREE) : w);
- };
-diff --git a/packages/engine/src/renderer/model-dress.ts b/packages/engine/src/renderer/model-dress.ts
-index 58fd93e4a..afdbd229b 100644
---- a/packages/engine/src/renderer/model-dress.ts
-+++ b/packages/engine/src/renderer/model-dress.ts
-@@ -1,6 +1,7 @@
- import { type AbstractMesh, Color3, Matrix, type Mesh, type Scene, type Texture, type TransformNode, Vector3 } from "../babylon";
- import type { ToonMaterials } from "../npr/toon-material";
- import type { ActivityId } from "@seki/core";
-+import { restPack } from "./back-pack";
- import type { CharacterRig } from "./character-rig";
- import { buildAccessories, buildCane, buildSkirt, isHat, SCARF } from "./model-accessories";
- import { HairUnderHats } from "./hair-under";
-@@ -140,9 +141,12 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
-   const hair = new HairUnderHats(ctx.scene);
-   let hat: VariantHat | null = null;
-   const hats = v.accessories.filter(isHat);
-+  const packs = v.accessories.filter((a) => a.id === "bag");
-+  let pack: Mesh | null = null;
-   for (const [bone, part, items] of [
-     ["head", name, v.accessories.filter((a) => !isHat(a))],
--    ["chest", name, v.accessories],
-+    ["chest", name, v.accessories.filter((a) => a.id !== "bag")],
-+    ["chest", `${name}-pack`, packs],
-     ["head", `${name}-hat`, hats],
-   ] as const satisfies readonly (readonly [AnchorBone, string, readonly Worn[]])[]) {
-     const mesh = buildAccessories(ctx.scene, part, items, bone);
-@@ -156,8 +160,10 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
-     mesh.parent = anchor;
-     mesh.position.setAll(0);
-     mesh.scaling.setAll(fit);
--    mesh.material = ctx.materials.get("charVertexColor");
-+    // A pack's flat sides turn edge-on whole: with the characters' light on edges its back flashed white in a run (G-2110).
-+    mesh.material = ctx.materials.get(items === packs ? "charStiff" : "charVertexColor");
-     worn.push(mesh);
-+    if (items === packs) pack = mesh;
-     if (items === hats) {
-       const scarf = hats.some((a) => a.id === "headscarf") ? fitHat(anchor, SCARF, meshes, fit) : null;
-       if (scarf) mesh.scaling.setAll(scarf.size);
-@@ -196,9 +202,10 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
-     cane?.mesh.setEnabled(caneShows(rig));
-     if (cane?.mesh.isEnabled(false)) cane.place();
-     skirt?.setEnabled(skirtShows(rig));
-+    if (pack) restPack(rig, pack, fit);
-   };
-   follow();
--  const observer = cane || skirt ? ctx.scene.onBeforeRenderObservable.add(follow) : null;
-+  const observer = cane || skirt || pack ? ctx.scene.onBeforeRenderObservable.add(follow) : null;
-   // The figure last: the accessories' anchors are sized by the model's scale before it widens.
-   // An armed character stays upright: its two-handed hold is solved from the shoulders and arm
-   // lengths the retarget measured at rest (G-282), which a bent back or a new width would move.
+@@ -88,8 +90,9 @@ vec3 dentOf(vec3 p, float room) {
+   if (strength <= 0.0 || room <= 0.001) return vec3(0.0);
+   vec2 aside = vec2(l[2].w, r[2].w) - p.xz;
+   vec3 inward = vec3(aside.x, 0.0, aside.y) / max(length(aside), 1e-4);
+-  vec2 near = max(dentUnder(p, inward, l[0].xyz, l[1].xyz, l[0].w), dentUnder(p, inward, l[1].xyz, l[2].xyz, l[1].w));
+-  near = max(near, max(dentUnder(p, inward, r[0].xyz, r[1].xyz, r[0].w), dentUnder(p, inward, r[1].xyz, r[2].xyz, r[1].w)));
++  float loose = smoothstep(${f(LOOSE[0])}, ${f(LOOSE[1])}, room);
++  vec2 near = max(dentUnder(p, inward, loose, l[0].xyz, l[1].xyz, l[0].w), dentUnder(p, inward, loose, l[1].xyz, l[2].xyz, l[1].w));
++  near = max(near, max(dentUnder(p, inward, loose, r[0].xyz, r[1].xyz, r[0].w), dentUnder(p, inward, loose, r[1].xyz, r[2].xyz, r[1].w)));
+   float d = near.x;
+   d += min(d, ${f(UNDER)}) * (1.0 - room / ${f(MOST_ROOM)});
+   d = min(d, room) * strength;

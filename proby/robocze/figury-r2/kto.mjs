@@ -19,7 +19,7 @@ for (const [nazwa, godzina, x, z] of [['Rynek, tłum', 17, 531, -53]]) {
     await page.waitForFunction(() => window.__seki.modelsLoading() === 0 && window.__seki.citySettled(), null, { timeout: 120000 });
     await klatki(6);
     const w = {};
-    const E = { body: [.05, .1, .75], head: [.05, .07, .15], hair: [.25, .2, .35] }, W = { body: [.45, .45, 1.15], head: [.25, .2, .35], hair: [.25, .2, .35] };
+    const E = { body: [.05, .1, .85], head: [.05, .08, .165], hair: [.25, .2, .35] }, W = { body: [.45, .45, 1.15], head: [.25, .2, .35], hair: [.25, .2, .35] };
     if (i === 0) for (const [n, f] of await page.evaluate(() => __figury())) console.log(n, JSON.stringify(f));
     const ust = async (e, w) => { await page.evaluate(([e, w]) => { for (const x of ['body', 'head', 'hair']) { __zapas(x, 'easy', ...(e[x] ?? [0, 0, 0])); __zapas(x, 'wide', ...(w[x] ?? [0, 0, 0])); } }, [e, w]); await klatki(3); return page.evaluate(() => [__czynne().filter((x) => /^e\d+-/.test(x)), __seki.perf().activeMeshes]); };
     const [bez, n0] = await ust({}, {});

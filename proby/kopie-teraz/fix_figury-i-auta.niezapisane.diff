@@ -1,0 +1,27 @@
+diff --git a/packages/engine/src/renderer/figure-room.ts b/packages/engine/src/renderer/figure-room.ts
+index c9afdcada..a79584d45 100644
+--- a/packages/engine/src/renderer/figure-room.ts
++++ b/packages/engine/src/renderer/figure-room.ts
+@@ -16,7 +16,6 @@ const FADED = 0.01;
+ const isEasy = (rig: CharacterRig, t: Transform): boolean =>
+   !t.car && !t.struck && !t.grab && !t.moves?.dodge && !((t.crouch ?? 0) > 0) &&
+   !rig.swing && rig.stagger <= 0 && !rig.handsBusy && rig.roll === null && rig.ladderOut === null && rig.cover === null &&
+-  (rig.doing ?? []).every((a) => a === "idle") &&
+   !(rig.aiming && (rig.aim > FADED || rig.reload > 0)) &&
+   Math.max(rig.flinch, rig.guard, fightWeight(rig), rig.airBlend, rig.climbBlend, rig.knockout, rig.hurt ?? 0) < FADED;
+ 
+diff --git a/packages/engine/src/renderer/pose-room.ts b/packages/engine/src/renderer/pose-room.ts
+index ebe62f523..745827752 100644
+--- a/packages/engine/src/renderer/pose-room.ts
++++ b/packages/engine/src/renderer/pose-room.ts
+@@ -10,8 +10,8 @@ import { isHeadBone } from "./model-rig";
+  * the way and swings its umbrella, its bag and its gun with it (0.53, 0.73 and 0.88 m, and 2.70, 1.62 and 1.86 at a car).
+  */
+ const ROOM = {
+-  body: { easy: new Vector3(0.05, 0.1, 0.75), wide: new Vector3(0.45, 0.45, 1.15) },
+-  head: { easy: new Vector3(0.05, 0.07, 0.15), wide: new Vector3(0.25, 0.2, 0.35) },
++  body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },
++  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.25, 0.2, 0.35) },
+   hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },
+   parts: { easy: new Vector3(0.65, 0.85, 1), wide: new Vector3(2.9, 1.8, 2.05) },
+ } as const;
