@@ -253,7 +253,8 @@ const swingIn = (rig: CharacterRig, side: 0 | 1, swing: number, run: number, w: 
 /** Takes an arm posed as `freeArm` over into a jog's, or a limping one's as fast, as far as it is free (0..1). */
 const jogIn = (rig: CharacterRig, side: 0 | 1, swing: number, { run, jog }: Gait, free: number): void => {
   const from = freeArm(swing, run);
-  const to = pacedArm(swing, jog, limpOf(rig.hurt ?? 0));
+  // Hands that hold someone are not a limping one's (G-1594).
+  const to = pacedArm(swing, jog, rig.handsBusy ? 0 : limpOf(rig.hurt ?? 0));
   const w = to.share * free;
   const [arm, elbow] = side === 0 ? [rig.armL, rig.elbowL] : [rig.armR, rig.elbowR];
   arm.rotation.x += (to.armX - from.armX) * w;

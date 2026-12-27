@@ -1708,6 +1708,24 @@
    "testy": [
     "packages/engine/test/arm-rest.test.ts"
    ]
+  },
+  {
+   "nazwa": "ręce trzymające kogoś chodzą jak u rannego",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "rig.handsBusy ? 0 : limpOf(rig.hurt ?? 0)",
+   "zamiana": "limpOf(rig.hurt ?? 0)",
+   "testy": [
+    "packages/engine/test/hurt-gait.test.ts"
+   ]
+  },
+  {
+   "nazwa": "po telefonie ręce schodzą o połowę wolniej",
+   "plik": "packages/engine/src/renderer/character-activities.ts",
+   "tekst": "const ARMS_DOWN_SECONDS = 1.6;",
+   "zamiana": "const ARMS_DOWN_SECONDS = 2.4;",
+   "testy": [
+    "packages/engine/test/idle-hands-model.test.ts"
+   ]
   }
  ]
 }
