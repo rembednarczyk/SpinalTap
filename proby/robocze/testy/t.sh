@@ -2,7 +2,7 @@
 # t.sh <name> <files...>: one vitest run, tests over 1 s listed
 S=/tmp/claude-0/s/999399459739/scratchpad; n=$1; shift
 cd /home/user/SpinalTap/.claude/worktrees/testy
-VITEST_MAX_WORKERS=1 /home/user/bin/seki-heavy timeout 900 pnpm exec vitest run --reporter=json --outputFile=$S/testy/r-$n.json "$@" > $S/testy/r-$n.log 2>&1
+VITEST_MAX_WORKERS=1 /home/user/bin/seki-heavy timeout 900 ${PRE:-} pnpm exec vitest run ${COV:+--coverage --coverage.thresholds.statements=0 --coverage.reportsDirectory=$S/testy/cov --coverage.reporter=json-summary} --reporter=json --outputFile=$S/testy/r-$n.json "$@" > $S/testy/r-$n.log 2>&1
 echo "exit $? load $(cut -d' ' -f1 /proc/loadavg)"
 python3 -I - $S/testy/r-$n.json <<'P'
 import json,sys

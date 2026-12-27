@@ -38,3 +38,11 @@ Oceniający obraz dostaje osobną ocenę za zdobienia (cel 8).
 
 ## Przejęte uwagi z P3b-2 (trzecia ocena obrazu, 26.12)
 Jarzmo: 2-3 okna więcej, balkon, skrzynki na pustych płytach. Zbiorniki: gładkie normalne, szwy co 1,15 m, zacieki, sensowne wnętrze wizjerów. Kapsuły: różne postacie i posłanie. Nawis: 3-4 okna niższych pięter. Sale łuków Koi: druga linia lamp albo antresola na 60% wysokości. Elementy na dachu Jarzma i Nawisu.
+
+## Dopisek 27.12 ok. 22:55: ściany pierwsze (ma pierwszeństwo przed starszym tekstem)
+Użytkownik 27.12: „Tak, zacznij od ścian, światło na postaciach potem”. Gładkie ściany to dziś największa różnica wobec wizji.
+- **Bez plam farby.** Użytkownik mówi o plamach P1d-1, że „pogarszają miasto”, i rozstrzygnie o nich po całej pełnej mocy. Wszystko z tej porcji działa za `?look=elewacje` i wygląda dobrze bez `farba`. Nie przenoś tu plam farby ani ciemnych plam jak sadza. Zniszczenie robią czytelne rzeczy: ubytki tynku do cegły z wyraźną krawędzią, wilgoć przy cokole i pod rynnami, spękania, faktura stiuku i boni, sieć lubelska.
+- **Obraz główny to `?look=full,elewacje`** (tak ogląda to użytkownik), a obok te same kadry z `farba`, żeby nic się nie kłóciło. Arkusz dla użytkownika: wzór | dziś | po, bez farby; druga strona z farbą.
+- **Światło i mokro są już gotowe:** P1d-2 (światło na ścianach, własny ciemny kolor domu) w main, P1c (mokra ulica) wchodzi w PR #2138. Faktura ma być widoczna nocą w świetle neonów, nie tylko w dzień; światła, gruntu i odbić nie zmieniasz. Odbicie w bruku bierze gotowy obraz, więc sprawdź jeden kadr mokrej ulicy po zmianie.
+- Karta: docs/plany/karta-wizji.md w repo ma pierwszeństwo przed kopią w S. Kadry i podgląd na żywo: S/podglad-zywo.md, zdjęcia przed i po na GitHubie: S/zdjecia-ci.md.
+- Dopiski i pomiary z P1d-1, P1d-2 i P3b-2 w ADR-0143 przeczytaj przed pracą: wspólny shader ściany (`toon-city.ts`, `neon-field.ts`, `wall-paint.ts`) ma już limity i strażników.
