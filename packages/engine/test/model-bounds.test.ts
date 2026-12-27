@@ -35,15 +35,9 @@ const measures = (): (() => number) => {
 
 const isSkinned = (m: AbstractMesh): boolean => m.skeleton !== null && m.getTotalVertices() > 0;
 const boxOf = (m: AbstractMesh): number[] => [m.getBoundingInfo().minimum, m.getBoundingInfo().maximum].flatMap((v) => v.asArray());
-/** A box with the room for the figure's poses on either side (G-2131), of the body or of what hangs on its head. */
-const roomy = (box: readonly number[], name: string): number[] => {
-  const room = /Face|Hair/.test(name) ? [0.25, 0.2, 0.35] : [0.45, 0.45, 1.15];
-  return box.map((v, i) => v + (i < 3 ? -1 : 1) * room[i % 3]!);
-};
-const rounded = (box: readonly number[]): number[] => box.map((v) => Math.round(v * 1e4) / 1e4);
 
 describe("the boxes of a character's meshes (G-622)", () => {
-  it.each(GAME_MODEL_FILES)("%s: measured once for the vertices its meshes share, not again for a figure, and as Babylon measures them, with room for its poses", async (url) => {
+  it.each(GAME_MODEL_FILES)("%s: measured once for the vertices its meshes share, not again for a figure, and as Babylon measures them", async (url) => {
     const babylons = (await LoadAssetContainerAsync(readModelFile(url), modelScene(), { pluginExtension: ".glb" })).meshes.filter(isSkinned);
     const shared = new Set(babylons.map((m) => (m as Mesh).getVertexBuffer(VertexBuffer.PositionKind))).size;
     const today = new Map(babylons.map((m) => [m.name, boxOf(m)]));
@@ -59,7 +53,7 @@ describe("the boxes of a character's meshes (G-622)", () => {
     for (const { meshes, prefix } of [{ meshes: library.templateMeshes(), prefix: "" }, ...figures]) {
       const skinned = meshes.filter(isSkinned);
       expect(skinned.length).toBeGreaterThan(10);
-      for (const m of skinned) expect([m.name, rounded(boxOf(m))]).toEqual([m.name, rounded(roomy(today.get(m.name.slice(prefix.length))!, m.name))]);
+      for (const m of skinned) expect([m.name, boxOf(m)]).toEqual([m.name, today.get(m.name.slice(prefix.length))]);
     }
     // Each figure's are its own: they follow it, not the other.
     const [a, b] = figures.map((f) => f.meshes.find(isSkinned)!);
