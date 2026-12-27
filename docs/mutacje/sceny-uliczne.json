@@ -1,0 +1,33 @@
+{
+  "opis": "Sceny uliczne czekają na spokój (G-2127), wspomnienie bez rozmówcy (G-2128), rozmowy z aplikacji jedną drogą (ADR-0031 H9b)",
+  "testy": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+  ],
+  "mutacje": [
+    { "nazwa": "G-2127: scena nie pyta o walkę", "plik": "packages/sim/src/world/street-scenes.ts", "tekst": "if (!freeHands(ctx, player) || playerEngaged(ctx, player)) return false;", "zamiana": "if (!freeHands(ctx, player) || !playerEngaged) return false;" },
+    { "nazwa": "G-2127: scena nie pyta, czy Seki stoi na nogach", "plik": "packages/sim/src/world/street-scenes.ts", "tekst": "if (!freeHands(ctx, player) || playerEngaged(ctx, player)) return false;", "zamiana": "if (!freeHands || playerEngaged(ctx, player)) return false;" },
+    { "nazwa": "G-2127: scena gra się nad ciałem swojej postaci", "plik": "packages/sim/src/world/street-scenes.ts", "tekst": "  return !actor || !incapacitated(ctx, actor);", "zamiana": "  return !actor || !!incapacitated;" },
+    { "nazwa": "G-2127: scena bez postaci na miejscu nie rusza", "plik": "packages/sim/src/world/street-scenes.ts", "tekst": "  return !actor || !incapacitated(ctx, actor);", "zamiana": "  return !!actor && !incapacitated(ctx, actor);" },
+    { "nazwa": "G-2127: postać pojawia się dopiero ze startem", "plik": "packages/sim/src/world/street-scenes.ts", "tekst": "    stage(ctx, def, player);\n", "zamiana": "    if (ready(ctx, def, player)) stage(ctx, def, player);\n" },
+    { "nazwa": "wolne ręce: auto nie przeszkadza", "plik": "packages/sim/src/world/on-foot.ts", "tekst": "!playerHeld(ctx) && !offHerFeet(ctx) &&", "zamiana": "!playerHeld(ctx) &&" },
+    { "nazwa": "wolne ręce: chwyt nie przeszkadza", "plik": "packages/sim/src/world/on-foot.ts", "tekst": "!playerHeld(ctx) && !offHerFeet(ctx) &&", "zamiana": "!!playerHeld && !offHerFeet(ctx) &&" },
+    { "nazwa": "wolne ręce: drabina nie przeszkadza", "plik": "packages/sim/src/world/on-foot.ts", "tekst": "=== null && !player.climb && !player.mantle", "zamiana": "=== null && !player.mantle" },
+    { "nazwa": "wolne ręce: podciąganie nie przeszkadza", "plik": "packages/sim/src/world/on-foot.ts", "tekst": "=== null && !player.climb && !player.mantle", "zamiana": "=== null && !player.climb" },
+    { "nazwa": "wolne ręce: lot nie przeszkadza", "plik": "packages/sim/src/world/on-foot.ts", "tekst": "!player.mantle && player.fall === undefined;", "zamiana": "!player.mantle;" },
+    { "nazwa": "spokój po strzale krótszy o połowę", "plik": "packages/sim/src/world/street.ts", "tekst": "const THREAT_SECONDS = 3;", "zamiana": "const THREAT_SECONDS = 1.5;" },
+    { "nazwa": "spokój po strzale trzy razy dłuższy", "plik": "packages/sim/src/world/street.ts", "tekst": "const THREAT_SECONDS = 3;", "zamiana": "const THREAT_SECONDS = 9;" },
+    { "nazwa": "wróg w walce liczy się z połowy odległości", "plik": "packages/sim/src/world/street.ts", "tekst": "const ENGAGE_RADIUS = 30;", "zamiana": "const ENGAGE_RADIUS = 15;" },
+    { "nazwa": "wróg w walce liczy się z trzykrotnej odległości", "plik": "packages/sim/src/world/street.ts", "tekst": "const ENGAGE_RADIUS = 30;", "zamiana": "const ENGAGE_RADIUS = 90;" },
+    { "nazwa": "G-1979: przerwana scena wraca", "plik": "packages/sim/src/world/street-scenes.ts", "tekst": "encounters: markEncounter(domain.encounters, def, domain.clock)", "zamiana": "encounters: (markEncounter(domain.encounters, def, domain.clock), domain.encounters)" },
+    { "nazwa": "G-2128: wspomnienie zostawia wskazany cel", "plik": "packages/app/src/session-loop.ts", "tekst": "    openTalk(simulation.session);\n", "zamiana": "    void openTalk;\n    simulation.session.dialogueActive = true;\n" },
+    { "nazwa": "G-2128: HUD nie wie, że cel zniknął", "plik": "packages/app/src/session-loop.ts", "tekst": "    simulation.bus.emit(\"InteractionFocusChanged\", { targetId: null, prompt: null });\n", "zamiana": "" },
+    { "nazwa": "H9b: Mori nie jest rozmówcą po przebudzeniu", "plik": "packages/app/src/controllers/wake-controller.ts", "tekst": "openTalk(sim.session, mori.id);", "zamiana": "openTalk(sim.session);" },
+    { "nazwa": "H9b: aplikacja znów pisze sesję wprost", "plik": "packages/app/src/controllers/wake-controller.ts", "tekst": "openTalk(sim.session, mori.id);", "zamiana": "openTalk(sim.session);\n    sim.session.talkingTo = mori.id;" },
+    { "nazwa": "openTalk zostawia wskazany cel", "plik": "packages/sim/src/world/focus.ts", "tekst": "  if (partner !== undefined) session.talkingTo = partner;\n  clearFocus(session);", "zamiana": "  if (partner !== undefined) session.talkingTo = partner;" }
+  ]
+}
