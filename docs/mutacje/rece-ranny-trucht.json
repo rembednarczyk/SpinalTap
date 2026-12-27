@@ -356,6 +356,18 @@
    "testy": [
     "packages/engine/test/arm-body.test.ts"
    ]
+  },
+  {
+   "nazwa": "lekko ranna: zapas dłoni przy spódnicy jak przy najgorszej ranie",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "const drags = hurt * (1 - shown.still);",
+   "zamiana": "const drags = Math.ceil(hurt) * (1 - shown.still);"
+  },
+  {
+   "nazwa": "lekko ranna: zapas dłoni przy spódnicy jak u zdrowej",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "const drags = hurt * (1 - shown.still);",
+   "zamiana": "const drags = Math.floor(hurt) * (1 - shown.still);"
   }
  ]
 }

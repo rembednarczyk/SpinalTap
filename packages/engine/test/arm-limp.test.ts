@@ -104,6 +104,20 @@ describe("limping at a jog", () => {
     scene.leave(d);
   });
 
+  // A scratch does not drag the leg: her hands stand off the skirt for as much as she limps, neither as for the worst wound nor as for none.
+  it("hana, barely hurt at 3.185 m/s: the hands stand off by a part of a limp's room", async () => {
+    const d = await figure("hana");
+    const limp: Doing = { speed: 3.185, with: { hurt: 0.3 } };
+    scene.go(d, limp, 60);
+    const seen = scene.watch(d, limp, 60, 2);
+    for (const [side, least, most] of [[0, 0.064, 0.074], [1, 0.05, 0.0595]] as const) {
+      expect(seen.hand[side], seen.into[side]).toBeLessThan(0.002);
+      expect(seen.mean[side]).toBeGreaterThan(least);
+      expect(seen.mean[side]).toBeLessThan(most);
+    }
+    scene.leave(d);
+  });
+
   it("seki, hurt and healed in the middle of it: the arms go over smoothly", async () => {
     const d = await figure("seki");
     const well: Doing = { speed: 3.5 };
