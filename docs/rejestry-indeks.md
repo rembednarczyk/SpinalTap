@@ -5,14 +5,10 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (13):
-- G-576 · S4 · w PR #2122 · packages/engine (renderer: modele) · `donorsOf` po `setManifest` wpisuje dawców starego manifestu
-- G-591 · S4 · w PR #2122 · packages/engine (renderer: modele) · `setManifest` z innym manifestem zostawia pliki starego w pamięci
+Glitche w naprawie i w PR (9):
 - G-622 · S4 · w naprawie · packages/engine (renderer: modele) · Loader glTF liczy pozycje skóry na CPU dla każdego prymitywu
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
-- G-1940 · S3 · w PR #2122 · engine · Jedno nieudane pobranie modelu zostawia postacie tła z pożyczanym ubraniem bez…
-- G-1946 · S4 · w PR #2122 · engine · Broń po nieudanym pobraniu zostaje zastępczą bryłą albo niewidoczna do końca se…
 - G-2070 · S3 · w naprawie · Rendering / NPR · Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
 - G-2071 · S4 · w naprawie · Rendering / NPR · Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jedn…
 - G-2072 · S4 · w naprawie · Rendering / NPR · Postać z pałką stoi z butem 3-9 cm nad ziemią
@@ -111,7 +107,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (943: ID · ważność · status · pakiet · tytuł)
+## Glitche (939: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -296,10 +292,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-555 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Import nie rysuje obszarów `highway=service` z `area=yes`
 - G-565 · S4 · zgłoszone · tools/osm-import (szerokość jezdni) · Jezdnia Ruskiej przy Szkolnej i przy Targu na Ruskiej węższa od prawdziwej
 - G-566 · S4 · zgłoszone · tools/osm-import (korekty budynków) · Wcięcie Nadstawnej 4 to w grze otwarte podwórze, a w rzeczywistości niski dach
-- G-576 · S4 · w PR #2122 · packages/engine (renderer: modele) · `donorsOf` po `setManifest` wpisuje dawców starego manifestu
 - G-585 · S4 · zgłoszone · packages/engine (renderer: modele), too… · Na telefonie same pliki dawców ubrań przekraczają limit plików modeli
 - G-590 · S4 · zgłoszone · packages/engine (renderer: modele) · Na telefonie plik obsady spoza dawców nie czeka 30 s i pobiera się przy każdym…
-- G-591 · S4 · w PR #2122 · packages/engine (renderer: modele) · `setManifest` z innym manifestem zostawia pliki starego w pamięci
 - G-595 · S3 · częściowo · packages/engine (renderer: pojazdy) · Cała flota zaparkowanych aut jest aktywna, gdy jej obrys zahacza o stożek widoku
 - G-622 · S4 · w naprawie · packages/engine (renderer: modele) · Loader glTF liczy pozycje skóry na CPU dla każdego prymitywu
 - G-630 · S4 · zgłoszone · tools/osm-import · Budynki LoD1 dopasowane luźno (IoU 0,5–0,7) zostają przy starej wysokości
@@ -947,13 +941,11 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1937 · S4 · zgłoszone · sim · Włamanie do auta z ukrytym ciałem daje pusty bagażnik
 - G-1938 · S4 · zgłoszone · sim · Spłoszony kierowca nie zwalnia na zawrotce
 - G-1939 · S4 · zgłoszone · sim · Deszcz nie zmienia przyczepności auta: parametr grip nie jest podawany
-- G-1940 · S3 · w PR #2122 · engine · Jedno nieudane pobranie modelu zostawia postacie tła z pożyczanym ubraniem bez…
 - G-1941 · S3 · zgłoszone · app, engine · W pauzie obraz drży, a kroki dalej są odmierzane
 - G-1942 · S4 · zgłoszone · ui · Przycisk „Użyj” na dotyku zostaje wciśnięty, gdy zniknie pod palcem
 - G-1943 · S4 · zgłoszone · ui · Przycisk kucania na dotyku świeci po wysiadce z auta
 - G-1944 · S4 · zgłoszone · engine (audio) · Krople i syk aut słychać z pełną głośnością w metrze i pokojach
 - G-1945 · S4 · zgłoszone · engine (camera) · Trafienie w bezruchu przechyla kamerę bez wstrząsu
-- G-1946 · S4 · w PR #2122 · engine · Broń po nieudanym pobraniu zostaje zastępczą bryłą albo niewidoczna do końca se…
 - G-1947 · S4 · zgłoszone · engine (input) · Jedna odmowa blokady kursora wyłącza ją do przeładowania strony
 - G-1948 · S4 · zgłoszone · engine (camera) · Kąt widzenia skacze na ok. 1 s po wczytaniu w aucie
 - G-1949 · S4 · zgłoszone · engine (camera) · Za kierownicą kamera liczy te same promienie dwa razy
