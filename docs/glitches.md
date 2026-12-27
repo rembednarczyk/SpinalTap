@@ -6190,6 +6190,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Profil z G-622 (Chromium bez GPU, start 13,4 s): najdłuższe zadanie 2,1 s, w tym wypiek rekwizytów ulicy 0,76 s i programy karty ok. 0,5 s; dalej klik Start 1,2 s oraz grunt i bufory aut 0,8 s. Kierunek: podzielić wypiek rekwizytów na klatki albo wypiec go wcześniej.
 - Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: engine
+- Kontrola 27.12 (runda 2) nie przyjęła: bez ok. 3 s etapu ulic kurtki dwóch gangsterów Hebi ubierają się już w trakcie gry; start jest krótszy w 4 z 6 par, wolniejszy w 2. Runda 3, wąska: start czeka na ubrania w drodze.
 
 ### G-2133 Teren wczytany po świetle neonów zostawia bruk bez światła
 - Ważność: S4 · Zasięg: ?look=neony, tylko gdy kawałek terenu przyjdzie po policzeniu światła
