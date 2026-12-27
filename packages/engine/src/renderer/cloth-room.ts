@@ -156,22 +156,28 @@ export interface DentArm {
   readonly hand: number;
 }
 
-/** The two rows of numbers after a skeleton's bones the dent reads the arms from. */
+const row = new Matrix();
+const wornPart = (mesh: AbstractMesh): boolean => ["torso", "legs"].includes(toonSourceOf(mesh)?.source.part ?? "");
+
+/** The two rows of numbers after the bones of the clothes' skeletons the dent reads the arms from. */
 export class DentRows {
-  private readonly bones: readonly [Bone, Bone];
+  private readonly rows: readonly (readonly [Bone, Bone])[];
   private readonly middle: readonly [number, number];
 
-  constructor(skeleton: Skeleton) {
-    this.middle = middleOf(skeleton);
-    const row = (name: string): Bone => skeleton.bones.find((b) => b.name === name) ?? new Bone(name, skeleton);
-    this.bones = [row("dent-left"), row("dent-right")];
+  constructor(meshes: readonly AbstractMesh[]) {
+    // A file's face and body have a skeleton each.
+    const skeletons = [...new Set(meshes.flatMap((m) => (wornPart(m) && m.skeleton ? [m.skeleton] : [])))];
+    this.middle = skeletons[0] ? middleOf(skeletons[0]) : [0, 0];
+    const rowOf = (skeleton: Skeleton, name: string): Bone => skeleton.bones.find((b) => b.name === name) ?? new Bone(name, skeleton);
+    this.rows = skeletons.map((s) => [rowOf(s, "dent-left"), rowOf(s, "dent-right")]);
   }
 
   /** The arms, and how far the cloth gives way to them (0..1). */
   set(arms: readonly [DentArm, DentArm], strength: number): void {
     for (const side of [0, 1] as const) {
       const { points: p, fore, hand } = arms[side];
-      Matrix.FromValuesToRef(p[0]!, p[1]!, p[2]!, fore, p[3]!, p[4]!, p[5]!, hand, p[6]!, p[7]!, p[8]!, this.middle[side]!, 0, 0, 0, strength, this.bones[side].getLocalMatrix());
+      Matrix.FromValuesToRef(p[0]!, p[1]!, p[2]!, fore, p[3]!, p[4]!, p[5]!, hand, p[6]!, p[7]!, p[8]!, this.middle[side]!, 0, 0, 0, strength, row);
+      for (const bones of this.rows) bones[side].getLocalMatrix().copyFrom(row);
     }
   }
 }

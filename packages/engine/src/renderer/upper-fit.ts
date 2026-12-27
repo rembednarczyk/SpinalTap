@@ -143,9 +143,8 @@ export const fitUpper = (rig: CharacterRig, meshes: readonly AbstractMesh[], ret
   const bare = readArmsOut(skin, { armBoneOf, isHeadBone }, true)?.room;
   if (!bare || !retarget.spine || !rig.reach) return;
   const { spine } = retarget;
-  const skeleton = gives ? skin[0]!.skeleton : null;
-  if (skeleton) readClothRoom(meshes);
-  rig.upper = { bare, spine, ...(skeleton ? { cloth: { rows: new DentRows(skeleton), fore: foreThick(meshes) } } : {}), out: { walk: fitOf(rig, bare, spine, "walk"), run: fitOf(rig, bare, spine, "run") } };
+  if (gives) readClothRoom(meshes);
+  rig.upper = { bare, spine, ...(gives ? { cloth: { rows: new DentRows(meshes), fore: foreThick(meshes) } } : {}), out: { walk: fitOf(rig, bare, spine, "walk"), run: fitOf(rig, bare, spine, "run") } };
 };
 
 /** What the hands were kept from: how far each arm is turned out more than its one turn (radians), and how far the hand is off the body (m). */
