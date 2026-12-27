@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { type FenceGl, GpuPacer, KEEPS_UP_MS, KEPT_UP_FRAMES } from "../src/renderer/gpu-pacer";
 import type { Stage } from "../src/renderer/stage";
 import { sceneStartPrep } from "../src/renderer/start-prep";
@@ -111,6 +111,30 @@ describe("GPU pacer (G-029)", () => {
   it("lets two until the card has kept up for 60 frames", () => {
     expect(KEPT_UP_FRAMES).toBe(60);
     expect([0, 1, 59, 60, 61].map((frames) => after(50, frames).fill())).toEqual([2, 2, 2, 3, 3]);
+  });
+
+  it("times its frames by the page's own clock where it is given none", () => {
+    const now = vi.spyOn(performance, "now");
+    const lets = (frameMs: number): number => {
+      const { gl, fences } = fakeGl();
+      const pacer = new GpuPacer(gl);
+      for (let i = 0; i < KEPT_UP_FRAMES; i++) {
+        now.mockReturnValue(i * 1000);
+        pacer.drawn();
+        now.mockReturnValue(i * 1000 + frameMs);
+        fences[i]!.done = true;
+        expect(pacer.canDraw).toBe(true);
+      }
+      let drawn = 0;
+      for (; pacer.canDraw; drawn++) pacer.drawn();
+      return drawn;
+    };
+    try {
+      expect(lets(KEEPS_UP_MS)).toBe(3);
+      expect(lets(KEEPS_UP_MS + 1)).toBe(2);
+    } finally {
+      now.mockRestore();
+    }
   });
 
   it("goes back to two at a single late frame, and counts anew", () => {

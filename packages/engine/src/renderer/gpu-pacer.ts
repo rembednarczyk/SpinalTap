@@ -29,8 +29,9 @@ export const KEPT_UP_FRAMES = 60;
  * Three in flight where the last `KEPT_UP_FRAMES` finished frames were each done within `KEEPS_UP_MS` of their drawing
  * (ADR-0079 C1): with two the user's phone waited for the page after many frames. Two anywhere else, so also while
  * the title starts under SwiftShader (some 30 frames). The time is measured, not told by the card's name: it covers a weak
- * phone too, and as a fence is only ever seen late, a slow card is never taken for a fast one. Two at least, because Chrome
- * may report a fence finished only a frame late.
+ * phone too, and a fence is only ever seen late. A card of 95 to 145 ms a frame goes to and fro: two of its frames fit in the
+ * time and three do not, so the third comes in and goes again, for a tenth of the frames. Two at least, because Chrome may
+ * report a fence finished only a frame late.
  * Without WebGL2 fences (`gl` null) every frame is drawn.
  */
 export class GpuPacer {

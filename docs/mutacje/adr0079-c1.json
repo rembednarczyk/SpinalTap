@@ -114,6 +114,15 @@
       "testy": [
         "packages/app/test/browser-name.test.ts"
       ]
+    },
+    {
+      "nazwa": "domyślny zegar stoi",
+      "plik": "packages/engine/src/renderer/gpu-pacer.ts",
+      "tekst": "= () => performance.now(),",
+      "zamiana": "= () => 0,",
+      "testy": [
+        "packages/engine/test/gpu-pacer.test.ts"
+      ]
     }
   ]
 }
