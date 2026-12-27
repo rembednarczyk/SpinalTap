@@ -1,10 +1,17 @@
 diff --git a/packages/engine/src/npr/cloth-dent.ts b/packages/engine/src/npr/cloth-dent.ts
-index 1aa275328..c33da52a5 100644
+index 1aa275328..87ab5fb9a 100644
 --- a/packages/engine/src/npr/cloth-dent.ts
 +++ b/packages/engine/src/npr/cloth-dent.ts
-@@ -26,9 +26,11 @@ const HANGS = 0.5;
+@@ -23,12 +23,17 @@ const BESIDE = 0.16;
+ const SLOPE = 0.2;
+ /** Under it cloth hangs: down from the arm it goes along so much further than round the body. */
+ const HANGS = 0.5;
++/** ... and so far (m) under it round the body too, each metre counting so much: a hem goes in as one, or its corner stood out as a spike. */
++const LOW = 0.15;
++const ROUND = 0.35;
  /** Off the arm by the second (m) it gives way no more than by the first: a skirt's hem goes in with the cloth over it, but less, or it stood out in a sharp corner. */
- const HEM = [0.045, 0.075] as const;
+-const HEM = [0.045, 0.075] as const;
++const HEM = [0.035, 0.075] as const;
  /** Of the light on a cloth's edge a dent has so much less: pressed in, its sides turn to the eye with the normals of an edge. */
 -const EDGE_LESS = 0.7;
 -/** It goes as the arm comes this near (m) and is gone where it is so far in: within a frame it flashed. */
@@ -17,7 +24,13 @@ index 1aa275328..c33da52a5 100644
  /**
   * A chest turned by the gait's clip has its back or its side broad to the eye at a flat angle, and the light on edges lay
   * on it in a patch 10 cm wide: there is so much less of it.
-@@ -70,8 +72,9 @@ vec2 dentUnder(vec3 p, vec3 inward, vec3 a, vec3 b, float r) {
+@@ -66,12 +71,14 @@ vec2 dentUnder(vec3 p, vec3 inward, vec3 a, vec3 b, float r) {
+   float u = dot(w, inward);
+   vec3 aside = w - u * inward;
+   float l = length(aside);
+-  float off = max(length(aside * vec3(1.0, ${f(HANGS)}, 1.0)) - r, 0.0);
++  float round = mix(1.0, ${f(ROUND)}, smoothstep(0.0, ${f(LOW)}, -aside.y));
++  float off = max(length(aside * vec3(round, ${f(HANGS)}, round)) - r, 0.0);
    float e = (l < r ? sqrt(r * r - l * l) : -off * ${f(SLOPE)}) - u;
    float h = max(${f(SOFT)} - abs(e), 0.0) / ${f(SOFT)};
    float most = mix(${f(MOST_ROOM)}, ${f(HEM[0])}, smoothstep(0.0, ${f(HEM[1])}, off));
@@ -29,7 +42,7 @@ index 1aa275328..c33da52a5 100644
  }
  vec3 dentOf(vec3 p, float room) {
    mat4 l = dentRows(0);
-@@ -103,12 +106,15 @@ if (influence[3][3] > ${f(DENT_FLAG - 0.5)}) {
+@@ -103,12 +110,15 @@ if (influence[3][3] > ${f(DENT_FLAG - 0.5)}) {
  ${LAST}`;
  
  const RIM = "* rimStrength *";
@@ -59,6 +72,26 @@ index fd38356a6..e8bdd7545 100644
    charVertexColorFlat: { base: "#ffffff", rimStrength: 0, outline: false, fill: 0.45 },
    // The crowd of residents (ADR-0041): colour per vertex, the alpha flags self-lit trims as the dressing's.
    crowd: { base: "#ffffff", ...CHAR, vertexFlags: true },
+diff --git a/packages/engine/src/renderer/clips/upper-clips.ts b/packages/engine/src/renderer/clips/upper-clips.ts
+index 60f195ffe..4ed8bc7fe 100644
+--- a/packages/engine/src/renderer/clips/upper-clips.ts
++++ b/packages/engine/src/renderer/clips/upper-clips.ts
+@@ -32,6 +32,8 @@ const UPPERS = new Map<LegClip, BodyClip>([
+ 
+ /** An arm with a walking stick swings so much of the clip's way: any further and the stick hung over the ground. */
+ const LEANT = 0.4;
++/** ... and the other arm of one who leans on a stick so much: all of it threw the hand as high as the waist, far ahead of a bent back. */
++const LEANT_FREE = 0.7;
+ /** How fast the torso and the arms go over into the clips, out of them and from the walk to the run (per second): the speed is there within a frame. */
+ const EASE = 4;
+ /** ... and the chest, slower: with the lean of the body itself and a stand's on top, the head went on by 1 cm more in a frame. */
+@@ -118,5 +120,5 @@ export const poseUpper = (rig: CharacterRig, speed: number, moving: number, dt:
+   Quaternion.SlerpToRef(Quaternion.Identity(), lean.multiply(torso.chest), smooth(s.chest), chest.rotationQuaternion!);
+   if (w <= 0 || f.share <= 0 || rig.dying !== null) return;
+   const out = upper.out.walk + (upper.out.run - upper.out.walk) * s.run;
+-  for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, side === 1 && upper.cane ? w * LEANT : w);
++  for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, upper.cane ? w * (side === 1 ? LEANT : LEANT_FREE) : w);
+ };
 diff --git a/packages/engine/src/renderer/model-dress.ts b/packages/engine/src/renderer/model-dress.ts
 index 58fd93e4a..afdbd229b 100644
 --- a/packages/engine/src/renderer/model-dress.ts
