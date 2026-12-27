@@ -6308,6 +6308,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: engine, sim
 
+### G-2121 Kucający za murkiem wystaje głową nad jego górę
+- Ważność: S4 · Zasięg: strzelcy Hebi i Tessen za niską osłoną 1,2 m; arena oslona 2,30 s, oslona-ranny 1,95 s
+- Opis: 27.12, paczka G-2120: staw głowy kucającego jest na 1,20 m, a skulone ciało w symulacji ma 1,26 m, więc czubek głowy widać nad murkiem i da się go trafić. Kierunek: niższy kuc za osłoną w pozie i w ciele symulacji razem; zmienia trudność, więc z pomiarem trafień przed i po.
+- Status: potwierdzone
+- Pakiet właściciela: engine, sim
+
+### G-2122 Seki kuca w symulacji cztery razy szybciej niż na obrazie
+- Ważność: S4 · Zasięg: chowanie się Seki za niską osłoną; arena oslona
+- Opis: 27.12, paczka G-2120: w symulacji jest na dole po 0,22 s, na obrazie po ok. 0,9 s, bo klęknięcie gra własnym tempem (ADR-0090 pkt 15). Przez ok. 0,7 s widać ją nad murkiem, choć już jest osłonięta. Kierunek: szybszy klip, gdy chowa się pod ostrzałem.
+- Status: potwierdzone
+- Pakiet właściciela: engine
+
+### G-2123 Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
+- Ważność: S4 · Zasięg: tools/character-preview, gdy po Seki wczyta się Hana; w grze nie sprawdzane
+- Opis: 27.12, kontrola G-2104: Kaito i Tetsu w koszulce z X i ze skórą na nogawkach, Mei i Hina z cudzymi rękami. Tak samo przed poprawką rąk. Arkusz jednej postaci jest dobry. Najpierw sprawdzić, czy to samo zdarza się w grze przy wymianie obsady w tłumie.
+- Status: potwierdzone
+- Pakiet właściciela: tools, engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
