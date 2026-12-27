@@ -27,10 +27,11 @@ export const KEPT_UP_FRAMES = 60;
  * GPU that keeps up the fences are done by the next frame, so nothing is skipped.
  *
  * Three in flight where the last `KEPT_UP_FRAMES` finished frames were each done within `KEEPS_UP_MS` of their drawing
- * (ADR-0079 C1): with two the user's phone waited for the page after many frames. Two anywhere else: after a single quick
- * frame the title took 15 s longer to start under SwiftShader, three frames of the new city deep in the queue. The time is
- * measured, not told by the card's name: it covers a weak phone too, and as a fence is only ever seen late, a slow card is
- * never taken for a fast one. Two at least, because Chrome may report a fence finished only a frame late.
+ * (ADR-0079 C1): with two the user's phone waited for the page after many frames. Two anywhere else: with a third after a
+ * single quick frame the title started in 59-73 s under SwiftShader in place of 51-61, its first frames of the city three
+ * deep in the queue. The time is measured, not told by the card's name: it covers a weak phone too, and as a fence is only
+ * ever seen late, a slow card is never taken for a fast one. Two at least, because Chrome may report a fence finished only
+ * a frame late.
  * Without WebGL2 fences (`gl` null) every frame is drawn.
  */
 export class GpuPacer {
