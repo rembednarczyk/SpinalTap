@@ -99,11 +99,7 @@ export const standOn = (rig: CharacterRig, before: number, w: number): void => {
 };
 
 /** Where the hips' middle is over the ground. */
-export const hipsAt = (rig: CharacterRig): number => {
-  up.set(0, 1, 0);
-  into(rig.body);
-  return rig.body.position.y + rig.legL.position.y * up.y;
-};
+const hipsAt = (rig: CharacterRig): number => rig.body.position.y + new Vector3(0, rig.legL.position.y, 0).applyRotationQuaternion(rotationOf(rig.body)).y;
 /** How far under where they are standing the hips are (m). */
 const hipDrop = (rig: CharacterRig): number => rig.legL.position.y - hipsAt(rig);
 /** The same at the full crouch, whose lean takes them a little lower than its drop. */
@@ -111,73 +107,40 @@ export const fullDrop = (rig: CharacterRig): number => rig.legL.position.y * (1 
 
 const legsOf = (rig: CharacterRig) => [[rig.legL, rig.kneeL], [rig.legR, rig.kneeR]] as const;
 
-/** How far ahead a leg that takes a stride bends its knee at least, of its thigh's length out of line (m). */
-const NUDGE = 0.03;
-
 /** Where the ankle is, in the root's frame. */
-export const ankleOf = (rig: CharacterRig, side: 0 | 1): Vector3 => {
+const ankleOf = (rig: CharacterRig, side: 0 | 1): Vector3 => {
   const [thigh, knee] = legsOf(rig)[side];
   const { hip, thigh: long, shin } = solesOf(rig).feet[side];
   const at = shin.applyRotationQuaternion(rotationOf(knee)).addInPlaceFromFloats(0, -long, 0);
   return at.applyRotationQuaternionInPlace(rotationOf(thigh)).addInPlace(hip).applyRotationQuaternionInPlace(rotationOf(rig.body)).addInPlace(rig.body.position);
 };
 
-/** What `moveAnkle` works in, some ten times a frame in a transition: the leg's turns in the root's frame, its knee, shin and the way to the ankle from the hip, and which way the knee is bent. */
-const [upper, lower, turned] = [new Quaternion(), new Quaternion(), new Quaternion()];
-const [k, shin, along, out] = [new Vector3(), new Vector3(), new Vector3(), new Vector3()];
-/** Bends `out` ahead by `by` more, square to `along`. */
-const aheadOf = (by: number): void => {
-  out.z += by;
-  along.scaleAndAddToRef(-along.z * by, out);
-};
-/** `q` turned on as the unit vector `from` turns to `to`. */
-const turnedBy = (from: Vector3, to: Vector3, q: Quaternion): void => {
-  Quaternion.FromUnitVectorsToRef(from, to, turned).multiplyToRef(q, q);
-};
-const turnTo = (node: CharacterRig["body"], q: Quaternion): void => {
-  if (node.rotationQuaternion) node.rotationQuaternion.copyFrom(q);
-  else node.rotation.copyFrom(q.toEulerAngles());
-};
-
 /**
  * Turns a thigh and a shin so that the ankle is `by` off where it was, in the root's frame, and the
- * knee stays on its side. A leg too short for it is straight. `stride`: the ankle goes a stride, not a few
- * centimetres, as much of one as is left (0..1), so the leg swings there whole before it bends, or a knee bent ahead of a leg behind ends up behind one ahead.
+ * knee stays on its side. A leg too short for it is straight.
  */
-export const moveAnkle = (rig: CharacterRig, side: 0 | 1, by: Vector3, stride = 0): void => {
-  const thigh = side === 0 ? rig.legL : rig.legR;
-  const knee = side === 0 ? rig.kneeL : rig.kneeR;
+const moveAnkle = (rig: CharacterRig, side: 0 | 1, by: Vector3): void => {
+  const [thigh, knee] = legsOf(rig)[side];
   const { thigh: long, shin: hangs } = solesOf(rig).feet[side];
   const low = hangs.length();
   const turn = rotationOf(rig.body);
-  turn.multiplyToRef(rotationOf(thigh), upper);
-  upper.multiplyToRef(rotationOf(knee), lower);
-  k.set(0, -long, 0).applyRotationQuaternionInPlace(upper);
-  shin.copyFrom(hangs).applyRotationQuaternionInPlace(lower);
-  k.addToRef(shin, along);
-  const from = stride > 0 ? along.normalizeToNew() : null;
-  along.addInPlace(by);
-  const far = Math.min(along.length(), (long + low) * 0.9999);
-  along.normalize();
-  out.copyFrom(k);
-  if (from) out.applyRotationQuaternionInPlace(Quaternion.FromUnitVectorsToRef(from, along, turned));
-  along.scaleAndAddToRef(-Vector3.Dot(out, along), out);
-  // Nearly straight, it has no side to speak of: ahead, as one quite straight.
-  if (stride > 0) aheadOf(NUDGE * stride);
+  const upper = turn.multiply(rotationOf(thigh));
+  const lower = upper.multiply(rotationOf(knee));
+  const k = new Vector3(0, -long, 0).applyRotationQuaternion(upper);
+  const shin = hangs.applyRotationQuaternion(lower);
+  const ankle = k.add(shin).addInPlace(by);
+  const far = Math.min(ankle.length(), (long + low) * 0.9999);
+  const along = ankle.normalizeToNew();
+  const out = k.subtract(along.scale(Vector3.Dot(k, along)));
   // A straight leg bends its knee ahead.
-  if (out.lengthSquared() < 1e-8) {
-    out.setAll(0);
-    aheadOf(1);
-  }
+  if (out.lengthSquared() < 1e-8) out.copyFrom(Vector3.Forward().subtract(along.scale(along.z)));
   const a = (long ** 2 - low ** 2 + far ** 2) / (2 * far);
-  out.normalize().scaleInPlace(Math.sqrt(Math.max(0, long ** 2 - a ** 2)));
-  along.scaleAndAddToRef(a, out);
-  // The shin goes from the knee, now at `out`, to the ankle.
-  along.scaleInPlace(far).subtractInPlace(out).normalize();
-  turnedBy(k.normalize(), out.normalize(), upper);
-  turnedBy(shin.normalize(), along, lower);
-  turnTo(thigh, Quaternion.InverseToRef(turn, turned).multiplyInPlace(upper));
-  turnTo(knee, Quaternion.InverseToRef(upper, turned).multiplyInPlace(lower));
+  const bent = along.scale(a).add(out.normalize().scale(Math.sqrt(Math.max(0, long ** 2 - a ** 2))));
+  const turned = (from: Vector3, to: Vector3): Quaternion => Quaternion.FromUnitVectorsToRef(from.normalizeToNew(), to.normalizeToNew(), new Quaternion());
+  const newUpper = turned(k, bent).multiply(upper);
+  const newLower = turned(shin, along.scale(far).subtract(bent)).multiply(lower);
+  turnTowards(thigh, Quaternion.Inverse(turn).multiply(newUpper), 1);
+  turnTowards(knee, Quaternion.Inverse(newUpper).multiply(newLower), 1);
 };
 
 /**
@@ -262,7 +225,7 @@ export interface CrouchUnder {
    * than the simulation's crouch) and no further than the crouch is shown: a wound's stoop is none.
    */
   readonly down: number;
-  /** The thighs' turns in the root's frame and the knees'; none when it is not down at all. */
+  /** The thighs' turns in the root's frame and the knees'. */
   readonly legs: readonly (readonly [Quaternion, Quaternion])[];
   /** How far the boot behind stands on its toes (`onToes`). */
   readonly toes: number;
@@ -270,10 +233,8 @@ export interface CrouchUnder {
 /** The crouch now, shown `shown` of the way down (`crouchShown`). */
 export const crouchUnder = (rig: CharacterRig, shown: number): CrouchUnder => {
   const drop = hipDrop(rig);
-  const down = Math.min(1, shown, Math.max(0, drop / fullDrop(rig)));
-  if (down <= 0) return { drop, down, legs: [], toes: 0 };
   const turn = rotationOf(rig.body);
-  return { drop, down, legs: legsOf(rig).map(([thigh, knee]) => [turn.multiply(rotationOf(thigh)), rotationOf(knee).clone()] as const), toes: onToes(rig) };
+  return { drop, down: Math.min(1, shown, Math.max(0, drop / fullDrop(rig))), legs: legsOf(rig).map(([thigh, knee]) => [turn.multiply(rotationOf(thigh)), rotationOf(knee).clone()] as const), toes: onToes(rig) };
 };
 
 /**

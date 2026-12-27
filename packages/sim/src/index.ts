@@ -78,6 +78,8 @@ export {
   wholeRam,
 } from "./systems";
 export { GRAB_PROMPT, TAKEDOWN_PROMPT } from "./world/takedown";
+// How the app opens a talk nobody pressed the key for (a flashback, the first waking): the fields' one writer (ADR-0031 H9).
+export { openTalk } from "./world/focus";
 export { LADDER_DROP_MIN, LADDER_OFF_TIME } from "./world/ladder-off";
 export { LADDER_TOP_TIME, ladderTopAt } from "./world/ladder-top";
 export { playerStatsOf } from "./world/player-stats";
