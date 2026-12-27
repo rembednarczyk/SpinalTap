@@ -5119,7 +5119,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1803 Radiowóz na Grafa uderza w auta ruchu (ok. 2 zderzenia na przejazd, do 3,7 kJ)
 - Ważność: S3 · Zasięg: radiowóz na wezwaniu przez Grafa z ruchem ulicznym
 - Opis: Znalezisko G-1799: sonda bez zaparkowanego radiowozu, ziarno 4: 2 zderzenia radiowozu z autami ruchu na przejazd; ziarno 1 z B: 3,7 kJ przy aucie zjeżdżającym przed syreną. Do tego ziarno 4 z B: po objeździe radiowóz i auto wyjeżdżające z Turystycznej czekają na siebie 64 s (klasa G-1690). Raport $S/g1799-raport.md.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (20.12)
+- Status: częściowo (27.12, #2139); wcześniej: w naprawie (27.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: sim
 - 27.12: kontrola G-1802 widziała na Grafa S 228-234 zderzenia radiowozu ze stojącymi autami ruchu przed przeszkodą, do 4,7 kJ na przejazd; tak samo na main.
 - 27.12, kontrola: pościg pieszo na Lubartowskiej S 500 daje zderzenie 73 kJ, tak samo na main; w pościgu radiowóz nadal może pojawić się w aucie. Auta zaparkowane z kafli: G-2150. Turystyczna: G-2151.
@@ -6157,7 +6157,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2143 Radiowóz na wezwaniu stoi za przeszkodą na Grafa przy dużym ruchu, choć objazd wolno
 - Ważność: S4 · Zasięg: Grafa S 258-290, porzucone auto na pasie, duży ruch
 - Opis: Kontrola G-1802, ziarna 202-204: w 3 z 4 przejazdów radiowóz stał do końca pomiaru (S 258-278), na main tak samo; w prześledzonym obok stały na prawym pasie dwa auta ruchu, przyczyna nieustalona. U autora 5 z 6 długich postojów na Biernackiego jest 36-44 m za zaparkowanym radiowozem, też bez przyczyny. Dane: v3-rad-*.out w kopii roboczej (gałąź proby/generator-22-12).
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Status: częściowo (27.12, #2139); wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: sim
 - 27.12, dwie kontrole paczki radiowozu: postoje zostają na Biernackiego S 488 (za zaparkowanym radiowozem) i S 1045 (koniec pasa tras 111 i 112), al. Tysiąclecia S 467-469 (kolejka trasy 70), 3 Maja S 142 (117 s), Ruska S 258 (106 s), Lubartowska S 616 (102 s), Narutowicza S 103 (trasa 8, za autem trasy 9, 99 s). Radiowóz i auto ruchu potrafią stać naprzeciw siebie, dopóki gracz patrzy. Droga na Lubartowskiej S 600-630 biegnie ok. 17 s poza jezdnią.
 - 27.12: także Biernackiego S 449 (trasa 70, wezwanie S 480), 108-110 s w 5 z 8 scen, przed zmianą 103-112 s.
