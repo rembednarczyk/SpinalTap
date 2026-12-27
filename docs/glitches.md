@@ -5119,7 +5119,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1802 Radiowóz na wezwaniu nie objeżdża wraku ruchu ani auta bez kierowcy na pasie
 - Ważność: S3 · Zasięg: radiowóz na wezwaniu, wrak albo porzucone auto na jego pasie
 - Opis: Znalezisko G-1799 (agent a55582c2): goRound w world/police-driver.ts objeżdża tylko przeszkody pass, a obstacles() w police-call-system.ts daje pass ciałom i (po G-1799) zaparkowanym jednostkom; wrak ruchu i sedan bez kierowcy dają postój 81,8 s na Grafa, potem przejazd duchem bez wzroku graczki. Objazd wraku jest tylko w traffic-wrecks.ts dla ruchu. Uwaga: test G-1164 z autem w poprzek pasa zakłada dziś, że radiowóz utknie. Raport $S/g1799-raport.md. Po scaleniu G-1799.
-- Status: potwierdzone (27.12), czeka na decyzję o zakresie; wcześniej: zgłoszone (20.12)
+- Status: potwierdzone (27.12), węższa próba po decyzji użytkownika; wcześniej: potwierdzone (27.12), czeka na decyzję o zakresie; wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: sim
 - 27.12: dwie rundy, dwa razy NIE PRZYJĘTE. Kod próby: gałąź proby/radiowoz-objazd (709609426). Na Grafa działa (wrak S 290 0/6 → 6/6), na ulicy dwukierunkowej radiowóz staje nos w nos z autem z przeciwka (Prusa, Biernackiego do 105,7 s), a wracając na pas, uderza w auto stojące na lewym pasie 14-30 m za wrakiem (4,5-8,4 kJ). Potrzebne: wolny lewy pas aż do powrotu na swój, liczony z czasem powrotu, testy na Prusa i Biernackiego.
 
