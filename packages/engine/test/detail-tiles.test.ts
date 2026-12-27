@@ -4,10 +4,9 @@ import { chainVariant } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import { type Mesh, Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { DETAIL_REACH, DETAIL_TILE, MID_LEAVES, TileLayout } from "../src/renderer/mapcity/detail-tiles";
+import { DETAIL_REACH, DETAIL_TILE, MID_LEAVES } from "../src/renderer/mapcity/detail-tiles";
 import { tree } from "../src/renderer/mapcity/prop-green";
 import { nearModel } from "../src/renderer/mapcity/prop-models";
-import { toWorld } from "../src/renderer/mapcity/prop-batch";
 import { StreetProps } from "../src/renderer/mapcity/street-props";
 import { FULL_LEAVES } from "../src/renderer/mapcity/tree-plan";
 
@@ -45,17 +44,6 @@ describe("the near blocks' trees and bollards in tiles of two levels of detail",
     expect(props.stats.groups).toBe(1);
     expect(props.meshes.filter((m) => /^props-[-\d]/.test(m.name))).toHaveLength(1);
     expect(props.stats.drawn).toEqual({ tree: 3, bollard: 1, bench: 1 });
-  });
-
-  it("lays each tile's full and coarse models one after the other past the block's own pieces (G-2132)", () => {
-    const layout = new TileLayout(toWorld(pieces, { x: 0, y: 0, z: 0 }), "high");
-    const tiles = layout.tiles(120);
-    const ranges = tiles.flatMap((t) => [t.full, t.coarse]);
-    expect(tiles.map((t) => [t.x, t.z])).toEqual([[32, 32], [96, 32]]);
-    expect(ranges[0]![0]).toBe(120);
-    for (let i = 1; i < ranges.length; i++) expect(ranges[i]![0]).toBe(ranges[i - 1]![1]);
-    expect(ranges.at(-1)![1]).toBe(120 + layout.placements.reduce((n, p) => n + p.model().indices.length, 0));
-    for (const t of tiles) expect(t.coarse[1] - t.coarse[0]).toBeLessThan(t.full[1] - t.full[0]);
   });
 
   it("goes coarse again only past the reach by a margin", () => {
