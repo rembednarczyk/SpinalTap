@@ -22,10 +22,20 @@ const at = (data: ArrayLike<number>, i: number): Vector3 => new Vector3(data[i *
 const shouldersOf = (skeleton: Skeleton): Vector3[] =>
   skeleton.bones.filter((b) => armBoneOf(b.name)?.joint === "upper").map((b) => b.getAbsoluteInverseBindMatrix().clone().invert().getTranslation());
 
-type Triangle = readonly [Vector3, Vector3, Vector3];
+/** A corner, the edges from it, and how far its other corners are from it at most (m, squared). */
+interface Triangle {
+  readonly a: Vector3;
+  readonly ab: Vector3;
+  readonly ac: Vector3;
+  readonly reach: number;
+}
 const [p, q, to] = [new Vector3(), new Vector3(), new Vector3()];
 /** Whether the line from `from` along `way` meets the triangle over the skin or hardly under it. */
-const covers = ([a, ab, ac]: Triangle, from: Vector3, way: Vector3): boolean => {
+const covers = ({ a, ab, ac, reach }: Triangle, from: Vector3, way: Vector3): boolean => {
+  // Most are nowhere near the line.
+  const [x, y, z] = [a.x - from.x, a.y - from.y, a.z - from.z];
+  const along = x * way.x + y * way.y + z * way.z;
+  if (x * x + y * y + z * z - along * along > reach) return false;
   Vector3.CrossToRef(way, ac, p);
   const det = Vector3.Dot(ab, p);
   if (Math.abs(det) < 1e-12) return false;
@@ -50,7 +60,7 @@ export const hideSkinUnder = (meshes: readonly AbstractMesh[]): void => {
     if (!pos || !ix) continue;
     for (let i = 0; i < ix.length; i += 3) {
       const [a, b, c] = [at(pos, ix[i]!), at(pos, ix[i + 1]!), at(pos, ix[i + 2]!)];
-      if (shoulders.some((s) => Vector3.DistanceSquared(s, a) < CLOTH * CLOTH)) cloth.push([a, b.subtractInPlace(a), c.subtractInPlace(a)]);
+      if (shoulders.some((s) => Vector3.DistanceSquared(s, a) < CLOTH * CLOTH)) cloth.push({ a, ab: b.subtractInPlace(a), ac: c.subtractInPlace(a), reach: Math.max(b.lengthSquared(), c.lengthSquared()) });
     }
   }
   for (const m of meshes) {
