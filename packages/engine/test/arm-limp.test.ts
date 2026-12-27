@@ -91,7 +91,7 @@ describe("limping at a jog", () => {
   });
 
   // Her long skirt swings out past the hand within a frame or two, not at every step: the right hand was 20 mm in it at 2.97 m/s, the left 17 and 16.
-  it.each([[2.97, 0.5, 151, 48], [2.45, 1, 167, 44]])("hana at %d m/s: no step brings a hand into the skirt", async (speed, hurt, before, frames) => {
+  it.each([[2.97, 0.5, 151, 24], [2.97, 0.5, 175, 24], [2.45, 1, 167, 22], [2.45, 1, 189, 22]])("hana at %d m/s, hurt %d, from frame %d: no step brings a hand into the skirt", async (speed, hurt, before, frames) => {
     const d = await figure("hana");
     const limp: Doing = { speed, with: { hurt } };
     scene.go(d, {}, 10);

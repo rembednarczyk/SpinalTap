@@ -1,4 +1,4 @@
-import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { type Doing, armScene } from "./arm-scene";
 
 /*
@@ -37,6 +37,8 @@ const POSES: Readonly<Record<string, Pose>> = {
 };
 
 const scene = armScene();
+// The first figure's file is read here: the first case took it on its own time, 64% of its limit in CI. A test's 20 s, not a hook's 10.
+beforeAll(async () => scene.leave(await scene.dressed(FILES[0])), 20_000);
 afterAll(() => scene.stage.scene.getEngine().dispose());
 afterEach(() => vi.unstubAllGlobals());
 
