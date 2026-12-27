@@ -1,0 +1,13 @@
+diff --git a/packages/engine/src/npr/outline.ts b/packages/engine/src/npr/outline.ts
+index ebceff52b..70ca3e44a 100644
+--- a/packages/engine/src/npr/outline.ts
++++ b/packages/engine/src/npr/outline.ts
+@@ -23,7 +23,7 @@ export const outlineModelMeshes = (meshes: readonly AbstractMesh[], enabled: boo
+   for (const m of meshes) {
+     const data = m.metadata as { toonOutline?: boolean; toonSource?: { readonly preset: string } } | null;
+     if (m.getTotalVertices() === 0) continue;
+-    if (data?.toonSource?.preset === "importedCoat") applyOutline(m, COAT_OUTLINE_WIDTH);
++    if (data?.toonSource?.preset === "importedCoat") void 0;
+     else if (enabled && data?.toonOutline !== false) applyOutline(m, IMPORTED_OUTLINE_WIDTH);
+   }
+ };

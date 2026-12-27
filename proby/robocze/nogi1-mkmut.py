@@ -3,8 +3,8 @@ R='/home/user/SpinalTap/.claude/worktrees/nogi/'
 D='packages/engine/src/renderer/'
 T='packages/engine/test/'
 t=lambda *n:[T+x+'.test.ts' for x in n]
-gait=t('gait-changes'); blow=t('blow-changes'); steps=t('stop-steps'); death=t('death-from-here'); again=t('struck-again'); stance=t('weapon-stance')
-wide=t('gait-changes','blow-changes','struck-again','stop-cast','stop-steps','blow-cut','npc-blows','stance-changes','weapon-stance')
+gait=t('gait-changes'); blow=t('blow-changes'); steps=t('stop-steps'); death=t('death-from-here'); again=t('stagger-again'); stance=t('weapon-stance')
+wide=t('gait-changes','blow-changes','stagger-again','stop-cast','stop-steps','blow-cut','npc-blows','stance-changes','weapon-stance')
 F={'anim':D+'character-animation.ts','deaths':D+'character-deaths.ts','body':D+'clips/body-pose.ts','cut':D+'clips/cut-blow.ts','death':D+'clips/death-clips.ts','ground':D+'clips/ground.ts','melee':D+'clips/melee-clips.ts','steps':D+'clips/stop-steps.ts','shown':D+'clips/shown-pose.ts','fists':D+'clips/fist-clips.ts'}
 M=[]
 def m(name,f,a,b,tests,exp=None):
