@@ -8,20 +8,9 @@ import { lowCables } from "./cable-spans";
 import { fittedLooks, loadLooks, vehicleChecks } from "./vehicle-pieces";
 import { drawnPieces, pavingOverlapSteps } from "./paving-overlap";
 const t = <T,>(n: string, f: () => T): T => { const a = performance.now(); const r = f(); appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/testy/prof.txt", `${n} ${Math.round(performance.now() - a)}\n`); return r; };
-it("p", () => {
-  const { kit, look } = t("loadLooks", loadLooks);
-  t("fittedLooks", () => fittedLooks(kit, look));
-  const vc = t("vehicleChecks", () => vehicleChecks([]));
-  for (const k of ["vehicle-closeup-off-body","vehicle-closeup-seat","vehicle-closeup-cabin-open","vehicle-closeup-window","vehicle-closeup-door","vehicle-skin-remnant"]) t(k, vc[k]!);
-  const w = t("WORLD_SCENERY", () => [...WORLD_SCENERY]);
-  const c = t("cityTrim", cityTrim);
-  const pl = t("mapSignPlates", () => mapSignPlates(c.frames, c.name));
-  t("platesInTrim", () => platesInTrim(pl, c.shells));
-  t("signs again", signsInCornice);
-  t("doorframes", propsInDoorFrames);
-  t("facadePlates", facadePlates);
-  t("propsInCornice", propsInCornice);
+it("p", async () => {
+  const { Session } = await import("node:inspector/promises"); const { writeFileSync } = await import("node:fs"); const ses = new Session(); ses.connect(); await ses.post("Profiler.enable"); await ses.post("Profiler.start");
   t("lowCables", lowCables);
-  const d = t("drawnPieces", () => drawnPieces(w, groundY));
-  t("overlapSteps", () => pavingOverlapSteps(d));
+  appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/testy/prof.txt", JSON.stringify((globalThis as any).CNT) + "\n");
+  writeFileSync("/tmp/claude-0/s/999399459739/scratchpad/testy/prof/a.cpuprofile", JSON.stringify((await ses.post("Profiler.stop")).profile));
 }, 200000);

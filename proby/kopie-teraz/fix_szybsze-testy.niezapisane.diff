@@ -1,0 +1,171 @@
+diff --git a/tools/glitch-scan/test/cable-spans.ts b/tools/glitch-scan/test/cable-spans.ts
+index 26aeea821..a933c3cbc 100644
+--- a/tools/glitch-scan/test/cable-spans.ts
++++ b/tools/glitch-scan/test/cable-spans.ts
+@@ -35,10 +35,24 @@ const surfaceAt = memoAt(surfaceY);
+ const lowest = (sink: MeshSink): { x: number; z: number; clearance: number } => {
+   const p = sink.positions;
+   let best = { x: 0, z: 0, clearance: Infinity };
+-  const edge = (i: number, j: number) => {
++  // The quads of a ribbon share their sides, each with corners of its own: a side is walked once, by its corners' places.
++  const places = new Map<string, number>();
++  const place = Array.from({ length: p.length / 3 }, (_, i) => {
++    const key = `${p[i * 3]},${p[i * 3 + 1]},${p[i * 3 + 2]}`;
++    return places.get(key) ?? places.set(key, i).get(key)!;
++  });
++  const walked = new Set<number>();
++  const C = ((globalThis as any).CNT ??= { sides: 0, walked: 0, samples: 0, ms: 0, tris: 0, spans: 0 }); C.spans++; C.tris += sink.indices.length / 3; const T0 = performance.now();
++  const edge = (from: number, to: number) => {
++    C.sides++;
++    const [i, j] = [Math.min(place[from]!, place[to]!), Math.max(place[from]!, place[to]!)];
++    const side = i * place.length + j;
++    if (walked.has(side)) return;
++    walked.add(side);
+     const ax = p[i * 3]!, ay = p[i * 3 + 1]!, az = p[i * 3 + 2]!;
+     const bx = p[j * 3]!, by = p[j * 3 + 1]!, bz = p[j * 3 + 2]!;
+     const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / STEP));
++    C.walked++; C.samples += n + 1;
+     for (let k = 0; k <= n; k++) {
+       const x = ax + ((bx - ax) * k) / n;
+       const y = ay + ((by - ay) * k) / n;
+@@ -53,6 +67,7 @@ const lowest = (sink: MeshSink): { x: number; z: number; clearance: number } =>
+     edge(b, c);
+     edge(c, a);
+   }
++  C.ms += performance.now() - T0;
+   return best;
+ };
+ 
+diff --git a/tools/glitch-scan/test/facade-solids.ts b/tools/glitch-scan/test/facade-solids.ts
+index 2f90e87d2..e864e411d 100644
+--- a/tools/glitch-scan/test/facade-solids.ts
++++ b/tools/glitch-scan/test/facade-solids.ts
+@@ -78,10 +78,12 @@ export interface Solid {
+   readonly building: string;
+   readonly part: string;
+   readonly bounds: Box2;
++  /** Its lowest and highest point: a piece all under or over it has no point in it. */
++  readonly y: readonly [number, number];
+   readonly inside: (x: number, y: number, z: number) => boolean;
+ }
+ 
+-export const boxSolid = (b: SolidBox): Solid => ({ building: b.building, part: b.part, bounds: footprint(b), inside: (x, y, z) => inSolid(b, x, y, z) });
++export const boxSolid = (b: SolidBox): Solid => ({ building: b.building, part: b.part, bounds: footprint(b), y: [b.c.y - b.h / 2, b.c.y + b.h / 2], inside: (x, y, z) => inSolid(b, x, y, z) });
+ 
+ /** The trim bands round the outlines (`trimBands`) as solids: between the outline and the band's face, past a touch (as `platesInTrim`). */
+ export const trimSolids = (shells: readonly TrimShell[], part = "trim"): Solid[] =>
+@@ -90,7 +92,7 @@ export const trimSolids = (shells: readonly TrimShell[], part = "trim"): Solid[]
+       const ring = offsetRing(s.ring, band.out - TOUCH.out);
+       if (ring === null) return [];
+       const face = band.gaps ? offsetRing(s.ring, band.out) : null;
+-      return [{ building: s.building, part, bounds: boundsOf(ring), inside: (x: number, y: number, z: number) => y > band.bottom + TOUCH.y && y < band.top - TOUCH.y && pointInRing({ x, z }, ring) && !inBandGap(band, face, x, z) }];
++      return [{ building: s.building, part, bounds: boundsOf(ring), y: [band.bottom, band.top], inside: (x: number, y: number, z: number) => y > band.bottom + TOUCH.y && y < band.top - TOUCH.y && pointInRing({ x, z }, ring) && !inBandGap(band, face, x, z) }];
+     }),
+   );
+ 
+@@ -155,6 +157,18 @@ const first = (ids: Iterable<number>, pass: (id: number) => boolean): number | u
+   return undefined;
+ };
+ 
++/** The bounds of flat points (`Piece`). */
++const boxOf = (points: Float64Array): Box2 & { readonly minY: number; readonly maxY: number } => {
++  const [lo, hi] = [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]];
++  for (let i = 0; i < points.length; i++) {
++    const v = points[i]!;
++    const k = i % 3;
++    if (v < lo[k]!) lo[k] = v;
++    if (v > hi[k]!) hi[k] = v;
++  }
++  return { minX: lo[0]!, minY: lo[1]!, minZ: lo[2]!, maxX: hi[0]!, maxY: hi[1]!, maxZ: hi[2]! };
++};
++
+ /** Each piece with a point in a solid, out of every outline in `rings`. */
+ export const piecesInSolids = (pieces: readonly Piece[], solids: readonly Solid[], rings: readonly (readonly P2[])[]): PlateInSolid[] => {
+   const index = new BinIndex();
+@@ -163,6 +177,9 @@ export const piecesInSolids = (pieces: readonly Piece[], solids: readonly Solid[
+   rings.forEach((r, i) => walls.add(i, boundsOf(r)));
+   const out: PlateInSolid[] = [];
+   for (const p of pieces) {
++    // Its points looked up one by one only where a solid's bounds meet the piece's: most of the city's pieces have none.
++    const b = boxOf(p.points);
++    if (![...index.within(b)].some((i) => solids[i]!.y[1] >= b.minY && solids[i]!.y[0] <= b.maxY)) continue;
+     let hit: Solid | null = null;
+     let points = 0;
+     let low = Infinity;
+diff --git a/tools/glitch-scan/test/sign-cornice.ts b/tools/glitch-scan/test/sign-cornice.ts
+index e0d3b5c24..39a7e2020 100644
+--- a/tools/glitch-scan/test/sign-cornice.ts
++++ b/tools/glitch-scan/test/sign-cornice.ts
+@@ -98,6 +98,12 @@ export const platesInTrim = (plates: readonly Plate[], shells: readonly TrimShel
+   shells.forEach((s, i) => index.add(i, boundsOf(outer[i]!.flatMap((o) => o.ring ?? s.ring).concat(s.ring))));
+   const out: PlateInTrim[] = [];
+   for (const p of plates) {
++    // A plate no band near it reaches in height has no sample in one: most of the city's signs, not sampled.
++    const corners = [p.a, p.b, p.d, [p.b[0] + p.d[0] - p.a[0], p.b[1] + p.d[1] - p.a[1], p.b[2] + p.d[2] - p.a[2]]] as const;
++    const ys = corners.map((c) => c[1]);
++    const [bottom, top] = [Math.min(...ys), Math.max(...ys)];
++    const reached = [...index.within(boundsOf(corners.map(([x, , z]) => ({ x, z }))))].some((i) => outer[i]!.some(({ band, ring }) => ring !== null && top > band.bottom && bottom < band.top));
++    if (!reached) continue;
+     let building: string | null = null;
+     let points = 0;
+     let low = Infinity;
+diff --git a/tools/glitch-scan/test/vehicle-pieces.ts b/tools/glitch-scan/test/vehicle-pieces.ts
+index 2bc7f0669..92930ff4d 100644
+--- a/tools/glitch-scan/test/vehicle-pieces.ts
++++ b/tools/glitch-scan/test/vehicle-pieces.ts
+@@ -115,7 +115,8 @@ export const vehicleChecks = (parked: readonly ParkedCar[]): Record<string, () =
+   const props = look.data;
+   const has = (k: string) => kit.models.has(k) || props.models.has(k);
+   const keyOf = (model: VehicleModel, v: VehicleVariant | null) => `${model}:${v?.key ?? "procedural"}`;
+-  const closeUps = closeUpChecks(kit, look);
++  const skins: Skins = new Map();
++  const closeUps = closeUpChecks(kit, look, skins);
+   /** The faults of every look of every body, near, far and on the phone. */
+   const faults = (): Map<string, Partial<Record<string, string>>> => {
+     if (memo) return memo;
+@@ -148,10 +149,13 @@ export const vehicleChecks = (parked: readonly ParkedCar[]): Record<string, () =
+      * A skin keeping its source's colour or white amid its paint, lit and untinted (#1378: the Merc's yellow round its
+      * star, the white specks of its bumper's lip half grown into by the paint).
+      */
+-    "vehicle-skin-remnant": () => skinRemnants(kit, look),
++    "vehicle-skin-remnant": () => skinRemnants(kit, look, skins),
+   };
+ };
+ 
++/** The skins' texels decoded so far, by the skin's name: the close-ups' doors read them first, the remnants' check again. */
++type Skins = Map<string, ReturnType<typeof decodePng>>;
++
+ /** The colours of the bakes' own decals (a Porsche's stripe in Hebi's green, Tessen's lights): not remnants. */
+ const OWN_DECALS: readonly string[] = [...Object.values(FACTION_COLORS).filter((c): c is string => c !== undefined), ...TESSEN_LIGHTS];
+ 
+@@ -159,7 +163,7 @@ const OWN_DECALS: readonly string[] = [...Object.values(FACTION_COLORS).filter((
+  * The skins of the looks, near and close up, as the renderer finds them (a look's model's `skin` in its file): each
+  * once, by name (`skin <name>`), with the count of its source's colour left amid its paint (`sourceRemnants`).
+  */
+-const skinRemnants = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps): Finding[] => {
++const skinRemnants = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps, decoded: Skins): Finding[] => {
+   const skins = new Map<string, CityProps>();
+   const add = (data: CityProps, key: string) => {
+     const skin = data.models.get(key)?.skin;
+@@ -171,7 +175,7 @@ const skinRemnants = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps):
+     else add(look.data, `${variant.key}-hi`);
+   }
+   return [...skins].flatMap(([skin, data]) => {
+-    const { count, at } = sourceRemnants(decodePng(data.skins!.get(skin)!.color, inflateSync), OWN_DECALS);
++    const { count, at } = sourceRemnants(decoded.get(skin) ?? decodePng(data.skins!.get(skin)!.color, inflateSync), OWN_DECALS);
+     return count > 0 ? [{ at: `skin ${skin}`, what: `${count} texels of the source's colour or white amid the paint, the first at ${at!.join(",")}` }] : [];
+   });
+ };
+@@ -248,11 +252,10 @@ interface CloseUp {
+  * is the same on every car of its look, so it is found once a body and look (`closeup <body>:<close-up>`), not
+  * at every parked car.
+  */
+-const closeUpChecks = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps): Record<CloseUpKind, () => Finding[]> => {
++const closeUpChecks = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps, skins: Skins): Record<CloseUpKind, () => Finding[]> => {
+   let fitted: CloseUp[] | null = null;
+   const memo = new Map<CloseUpStage, Map<string, Partial<Record<CloseUpKind, string>>>>();
+   const files = new Map<string, CityProps>();
+-  const skins = new Map<string, ReturnType<typeof decodePng>>();
+   /** A close-up's skin's texels, decoded once a skin. */
+   const skinOf = (data: CityProps, key: string) => {
+     if (!skins.has(key)) skins.set(key, decodePng(data.skins!.get(key)!.color, inflateSync));

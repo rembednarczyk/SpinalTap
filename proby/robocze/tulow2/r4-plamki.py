@@ -21,7 +21,7 @@ def klatka(p):
             y,x=[int(t.mean()) for t in np.where(m)]
             out.append((n if jest==0 else n+'-rabek',s,x,y))
     # dziury: tlo zamkniete w obrysie postaci
-    s_,t_,n_,c_=A;tlo=~(s_|t_|n_|c_)
+    s_,t_,n_,c_=A;tlo=np.minimum.reduce([np.asarray(Image.open(p+'.a.png').convert('RGB')).astype(int)[sl0][...,q] for q in (0,1,2)])>32
     l,c=nd.label(tlo);duze=np.bincount(l.ravel());
     for k,sl in enumerate(nd.find_objects(l),1):
         s=int(duze[k])
@@ -32,8 +32,8 @@ def klatka(p):
         y,x=[int(t.mean()) for t in np.where(m)];out.append(('dziura',s,x,y))
     # jasne albo skorne skupisko na tkaninie na samym obrazie
     j=np.asarray(Image.open(p+'.jpg').convert('RGB')).astype(int)[sl0];L=j.max(2)
-    ub=nd.binary_erosion(nd.binary_closing(t_|n_,E8,iterations=2),E8,iterations=2)
-    med=nd.grey_opening(L,(13,13));z=ub&(L>med+45)
+    ub=nd.binary_erosion(nd.binary_closing(n_,E8,iterations=2),E8,iterations=2)
+    med=nd.grey_opening(L,(13,13));z=ub&(L>med+70)&~nd.binary_dilation(B[0],E8,iterations=2)
     l,c=nd.label(z,E8)
     for k,sl in enumerate(nd.find_objects(l),1):
         m=l==k;s=int(m.sum())
