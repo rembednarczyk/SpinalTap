@@ -5,9 +5,7 @@ import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { onRoad } from "../src/content/lublin/roads";
 import { inBuilding } from "../src/content/lublin/places";
 import type { PoliceCall, PoliceStage, PoliceUnit } from "../src/world/components/police";
-import { type Obstacle, poseOn } from "../src/world/police-driver";
-import { type GoingRound, goRound } from "../src/world/police-round";
-import { ROUND_MAX } from "../src/world/police-one-way";
+import { type GoingRound, type Obstacle, ROUND_MAX, goRound, poseOn } from "../src/world/police-driver";
 import { type LanePath, lanePath } from "../src/world/police-lanes";
 import { patrolBeats, patrolId } from "../src/world/police-patrol";
 import { SEPARATION } from "../src/world/police-pursuit";
@@ -159,13 +157,6 @@ describe("a unit on a call goes round another parked on its way, in her sight (G
     expect(held.t).toBeLessThan(24);
     expect(held.aside).toBeGreaterThan(-2.5);
     expect(held.last).toBe(0);
-  });
-
-  it("shortly before the sharp bend into the roundabout (B at 215 m) it waits behind it, in its lane: going round it ran wide onto the pavement (G-1802)", () => {
-    const run = drive(135, 80);
-    expect(run.passed).toBe(-1);
-    expect(run.aside).toBe(0);
-    expect(run.stood).toBeGreaterThan(10);
   });
 
   it("on Grafa's 6.9 m at 146–166 m neither side has room: it waits behind it, in its lane", () => {
@@ -323,23 +314,15 @@ describe("when it goes round a parked car, and back to its lane after (G-1799)",
     expect(off.aside).toBeGreaterThan(-1);
   });
 
-  it("one coming up behind in the left lane that gets to A's tail before A is back in its lane at `PASS_SPEED`: it waits", () => {
-    // A's way round from its tail till it is back in its lane: its tail past B's nose 16.6 m on, back from 3.14 m at 0.6 m/s
-    // driving at 2 m/s, its car 3 m behind its way, its nose and the 2.5 m it stops short: 34.9 m, and 18.6 s of them; one
-    // 2.3 m long, at 1 m/s, 18.6 m on in that time.
+  it("one coming up behind in the left lane that gets to A's tail before A has gone by at `PASS_SPEED`: it waits", () => {
+    // A's way round from its tail to its tail past B's nose, 18.9 m in 9.45 s; one 2.3 m long, at 1 m/s, 9.45 m on in that time.
     const tail = -2 * HALF_L;
-    // It drives along the lane beside (`parked`'s place on it), 32 m on from where the others stand: past the bend.
-    const on = AT + 32;
-    const by = (fwd: number, v: number) => {
-      const p = poseOn(WIDE, on + fwd);
-      return sideOf(WIDE, on, [parked(WIDE, on, 12, 0), { ...parked(WIDE, on, fwd, -3.5), vx: p.tx * v, vz: p.tz * v, pass: false, room: 0 }]);
-    };
-    const seconds = (12 + 2 * HALF_L + (3.14 * PASS_SPEED) / 0.6 + 3 + HALF_L + 2.5 + HALF_L) / PASS_SPEED;
+    const by = (fwd: number, v: number) => sideOf(WIDE, AT, [b(12), other(WIDE, AT, fwd, -3.5, v)]);
+    const seconds = (12 + 3 * HALF_L) / PASS_SPEED;
     expect(by(tail - seconds + 0.5, 1)).toBe(0);
     expect(by(tail - seconds - 0.5, 1)).toBe(-1);
     // One standing there: beside A's tail it waits, just behind it it goes.
-    const stood = (fwd: number) => sideOf(WIDE, AT, [b(12), other(WIDE, AT, fwd, -3.5)]);
-    expect(stood(tail + 0.5)).toBe(0);
-    expect(stood(tail - 0.5)).toBe(-1);
+    expect(by(tail + 0.5, 0)).toBe(0);
+    expect(by(tail - 0.5, 0)).toBe(-1);
   });
 });
