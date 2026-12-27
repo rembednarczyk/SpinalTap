@@ -2,6 +2,18 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2119 Przy wsiadaniu do auta przez jedną klatkę Seki stoi pół metra dalej
+- Ważność: S4 · Zasięg: arena auto 0,60 s, tempo ×0,5; ten sam zapis pozycji idzie do renderera gry
+- Opis: 26.12, arena krok 3 i kontrola: symulacja przestawia ją w jednym kroku od drzwi na środek auta (1,7 m, ok. 1,7 rad), a obraz między krokami dostaje punkt i zwrot w połowie drogi. Kierunek: przeskok pozycji bez interpolacji (jak przy teleporcie). Widać też sięganie ręką do ziemi obok progu. Obrazu w pełnej grze nie oglądano.
+- Status: naprawione (27.12, 2116 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: sim
+
+### G-2120 Hebi strzela przez murek, gdy na obrazie jeszcze kuca
+- Ważność: S3 · Zasięg: arena oslona 2,98 s (trafia Seki) i oslona-ranny 2,65 s; murek 1,2 m
+- Opis: 26.12, arena krok 3: przy strzale symulacja ma go prawie prosto (crouch < 0,3), a obraz pokazuje go w kucki, bo poza wstaje wolniej niż symulacja. Kucający Hebi wystaje też czubkiem głowy nad murek 1,2 m, a Seki po rozkazie schowania się w 0,5 s jest dopiero w połowie drogi. Kierunek: wspólny czas wstawania w symulacji i w pozie, dowód paskiem z areny.
+- Status: naprawione (27.12, 2116 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: engine, sim
+
 ### G-2107 W zwrocie w miejscu spod fartucha na łańcuszkach wystaje skrawek spodni
 - Ważność: S4 · Zasięg: fartuch Moriego z generatora, wersja z rzędem punktów (ADR-0132 E3f); jeszcze nie w grze
 - Opis: Druga postać próbna pokazuje do 0,27 cm² spodni w dwóch klatkach z 60, trzecia 0,09 cm² w jednej; stała płachta ma tam 0. Tkanina odsuwa się w bok i odsłania brzeg uda. Warunek ADR-0132 (nie gorsze od stałej w żadnej klatce) zostaje i ma być spełniony przed wejściem Moriego do gry. Jedna paczka z G-2105 i G-2106.

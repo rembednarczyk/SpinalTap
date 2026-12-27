@@ -6296,18 +6296,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: Infra / Build
 
-### G-2119 Przy wsiadaniu do auta przez jedną klatkę Seki stoi pół metra dalej
-- Ważność: S4 · Zasięg: arena auto 0,60 s, tempo ×0,5; ten sam zapis pozycji idzie do renderera gry
-- Opis: 26.12, arena krok 3 i kontrola: symulacja przestawia ją w jednym kroku od drzwi na środek auta (1,7 m, ok. 1,7 rad), a obraz między krokami dostaje punkt i zwrot w połowie drogi. Kierunek: przeskok pozycji bez interpolacji (jak przy teleporcie). Widać też sięganie ręką do ziemi obok progu. Obrazu w pełnej grze nie oglądano.
-- Status: potwierdzone
-- Pakiet właściciela: sim
-
-### G-2120 Hebi strzela przez murek, gdy na obrazie jeszcze kuca
-- Ważność: S3 · Zasięg: arena oslona 2,98 s (trafia Seki) i oslona-ranny 2,65 s; murek 1,2 m
-- Opis: 26.12, arena krok 3: przy strzale symulacja ma go prawie prosto (crouch < 0,3), a obraz pokazuje go w kucki, bo poza wstaje wolniej niż symulacja. Kucający Hebi wystaje też czubkiem głowy nad murek 1,2 m, a Seki po rozkazie schowania się w 0,5 s jest dopiero w połowie drogi. Kierunek: wspólny czas wstawania w symulacji i w pozie, dowód paskiem z areny.
-- Status: potwierdzone
-- Pakiet właściciela: engine, sim
-
 ### G-2121 Kucający za murkiem wystaje głową nad jego górę
 - Ważność: S4 · Zasięg: strzelcy Hebi i Tessen za niską osłoną 1,2 m; arena oslona 2,30 s, oslona-ranny 1,95 s
 - Opis: 27.12, paczka G-2120: staw głowy kucającego jest na 1,20 m, a skulone ciało w symulacji ma 1,26 m, więc czubek głowy widać nad murkiem i da się go trafić. Kierunek: niższy kuc za osłoną w pozie i w ciele symulacji razem; zmienia trudność, więc z pomiarem trafień przed i po.
