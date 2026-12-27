@@ -1,0 +1,16 @@
+import { afterAll, beforeAll, it } from "vitest";
+import { setWeaponDrawn } from "../src/renderer/characters";
+import { CAST, armScene } from "./arm-scene";
+const scene = armScene();
+beforeAll(scene.warm, 20_000);
+afterAll(() => scene.stage.scene.getEngine().dispose());
+it("x", async () => {
+  for (const cast of CAST) for (const v of [1.4, 3.5, 5]) for (const ph of [0, 7, 14, 21]) {
+    const d = await scene.dressed(cast);
+    if (cast === "seki") setWeaponDrawn(d.rig, false, true);
+    scene.go(d, {}, 77); scene.go(d, { speed: v }, 53 + ph);
+    const j = Array.from({ length: 24 }, () => scene.watch(d, {}, 1, 1).jump);
+    console.log("W", cast, v, ph, [0, 1].map((s) => j.map((x) => (x[s]! * 1000).toFixed(0)).join(",")).join(" | "));
+    scene.leave(d);
+  }
+}, 100000);

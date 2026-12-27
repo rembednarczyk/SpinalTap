@@ -1,0 +1,2 @@
+O=/tmp/claude-0/s/999399459739/scratchpad/0132-plaszcz/rob
+for i in 1 2 3; do for f in $O/kuro40.vrm $O/ume40.vrm $O/r32mori-fartuch.vrm; do echo "== $(basename $f) load $(cut -d' ' -f1 /proc/loadavg) działa $(cut -d' ' -f4 /proc/loadavg)"; SEKI_PLACHTA=$f timeout 100 pnpm exec vitest run --config tools/character-preview/src/poses/vitest.config.ts --disable-console-intercept --testNamePattern "measures a sheet" 2>&1 | grep -E "koszt klatki|postaci:|przyjście" | sed 's/30 a 60.*koszt/koszt/'; done; done

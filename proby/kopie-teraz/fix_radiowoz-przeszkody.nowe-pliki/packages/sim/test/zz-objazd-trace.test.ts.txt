@@ -1,0 +1,10 @@
+import { it } from "vitest";
+import { writeFileSync } from "node:fs";
+import { poseOn } from "../src/world/police-driver";
+import { SEDAN, driveWay, vehicleOn, way } from "./police-way-scene";
+it("t", () => {
+  const out: string[] = [];
+  for (const s0 of [190, 116]) { const path = way(s0); let i = 0; out.push("== " + s0);
+    driveWay(s0, (sim) => { vehicleOn(sim, s0, { at: 80 }, 1); const step = sim.step.bind(sim); (sim as any).step = () => { step(); i++; const a = sim.session.police.units[0]!; const c: any = sim.world.with("car").entities.find((e) => e.id === a.id); if (!c || i % 30 || a.along < 60) return; const on = poseOn(path, a.along); out.push(`${(i / 60).toFixed(1)} along ${a.along.toFixed(1)} aside ${a.aside.toFixed(2)} lat ${((c.position.x - on.x) * on.tz - (c.position.z - on.z) * on.tx).toFixed(2)} v ${Math.hypot(c.car.vel.x, c.car.vel.z).toFixed(1)} gap`); }; }, 80 + SEDAN.l, 40); }
+  writeFileSync("/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/objazd-trace.txt", out.join("\n") + "\n");
+});
