@@ -1,5 +1,5 @@
 {
- "opis": "Nogi bez przeskoków (G-2070, G-2071, G-2072, G-2074, G-2075): progi z obu stron i miejsca podłączenia. Bez oczekiwanego upadku: HEAD to numer stawu, nie próg (biodra 2 i 3 idą z tułowiem, a HEAD ×0 zmienia jedną z 900 losowych scen); WAITS ×0,5 przesuwa jedną klatkę kroku o najwyżej 42 mm w 25 z 900 losowych scen, zawsze pod granicą 15 cm",
+ "opis": "Nogi bez przeskoków (G-2070, G-2071, G-2072, G-2074, G-2075): progi z obu stron i miejsca podłączenia. Bez oczekiwanego upadku: JOINTS 14 daje tablicę o jedno puste miejsce dłuższą; HEAD to numer stawu, nie próg (biodra 2 i 3 idą z tułowiem, a HEAD ×0 zmienia jedną z 900 losowych scen); WAITS ×0,5 przesuwa jedną klatkę kroku o najwyżej 42 mm w 25 z 900 losowych scen, zawsze pod granicą 15 cm",
  "testy": [
   "packages/engine/test/gait-changes.test.ts",
   "packages/engine/test/blow-changes.test.ts",
@@ -612,7 +612,8 @@
     "packages/engine/test/npc-blows.test.ts",
     "packages/engine/test/stance-changes.test.ts",
     "packages/engine/test/weapon-stance.test.ts"
-   ]
+   ],
+   "oczekiwanie": "przechodzi"
   },
   {
    "nazwa": "HEAD ×0,5 (cut)",
