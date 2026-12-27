@@ -6,6 +6,7 @@ import { type CharacterRig, buildGanger } from "../src/renderer/characters";
 import { Loadouts } from "../src/renderer/loadout";
 import type { ModelChoice } from "../src/renderer/model-cast";
 import { type CharacterModelManifest, ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
+import { MODEL_LINGER_S } from "../src/renderer/model-memory";
 import { backgroundVariantOf, variantOf } from "../src/renderer/model-variant";
 import { WeaponMounts } from "../src/renderer/weapon-mount";
 import { disposeModelScenes, modelScene, readModelFile, skipSkinnedBounds } from "./game-models";
@@ -267,5 +268,50 @@ describe("a manifest that changes while the models load (G-576)", () => {
     // Dressed at once from the pool, with the donors kept from before.
     const next = s.spawn(TETSU);
     expect(await s.legsOf(next)).toBe("donor.vrm");
+  });
+});
+
+describe("the files of a manifest replaced (G-591)", () => {
+  const OTHER: CharacterModelManifest = { civilian: { url: "other.vrm" } };
+
+  it("go like any file nobody wears, with their pooled models, the ones that came late too", async () => {
+    const net = serve({}, ["second.vrm"]);
+    const s = stage();
+    s.leave(s.spawn(PLAIN));
+    void s.models.preload([TETSU]);
+    await s.settled();
+    s.models.setManifest(OTHER);
+    await s.seconds(1);
+    net.release("second.vrm");
+    for (let i = 0; i < 400 && !s.library.isLoaded("second.vrm"); i++) await tick();
+    expect(s.library.loadedFiles().sort()).toEqual(["donor.vrm", "own.vrm", "second.vrm"]);
+    await s.seconds(MODEL_LINGER_S + 1);
+    expect(s.library.loadedFiles()).toEqual([]);
+    expect(s.standing()).toBe(0);
+  });
+
+  it("stay while a character dressed before still wears them, its trousers' donor too", async () => {
+    serve();
+    const s = stage();
+    const rig = s.spawn(TETSU);
+    await s.settled();
+    s.models.setManifest(OTHER);
+    await s.seconds(MODEL_LINGER_S + 1);
+    // Without the donor's file its trousers would lose their texture.
+    expect(await s.legsOf(rig)).toBe("second.vrm");
+    expect(s.library.isLoaded("own.vrm")).toBe(true);
+    s.leave(rig);
+    await s.seconds(MODEL_LINGER_S + 1);
+    expect(s.library.loadedFiles()).toEqual([]);
+  });
+
+  it("go at once behind a new scene's loading screen", async () => {
+    serve();
+    const s = stage();
+    s.leave(s.spawn(TETSU));
+    await s.settled();
+    s.models.setManifest(OTHER);
+    await Promise.all(s.models.preload([]));
+    expect(s.library.loadedFiles()).toEqual([]);
   });
 });

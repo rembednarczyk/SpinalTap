@@ -20,6 +20,8 @@ export interface Dressed {
   readonly model: ModelInstance;
   /** Its file (ADR-0076 stage 4b: a file nobody wears may be let go of). */
   readonly url: string;
+  /** The files its variant may borrow from, in memory as long as it wears them (G-591). */
+  readonly lenders: readonly string[];
   readonly retarget: HumanoidRetarget;
   /** Hair and cloth secondary motion, if the model has such bones. */
   readonly springs: SpringBones | null;
@@ -44,6 +46,7 @@ interface Wearing {
 
 interface Attach {
   readonly url: string;
+  readonly lenders: readonly string[];
   readonly poolKey: string;
   readonly who: string;
   readonly name: string;
@@ -83,6 +86,8 @@ export interface CharacterModelsDeps {
  */
 export class CharacterModels {
   private manifest: CharacterModelManifest = {};
+  /** Every file a manifest has named: one replaced leaves its files to be let go of (G-591). */
+  private readonly named = new Set<string>();
   private readonly dressed = new Map<CharacterRig, Dressed>();
   /** How far the procedural build's arms lean out, of each dressed rig, given back with the model. */
   private readonly builtArms = new WeakMap<CharacterRig, CharacterRig["armsOut"]>();
@@ -142,6 +147,7 @@ export class CharacterModels {
   /** Takes a new manifest; the caller dresses the characters already on screen. */
   setManifest(manifest: CharacterModelManifest): void {
     this.manifest = manifest;
+    for (const f of manifestFiles(manifest)) this.named.add(f.url);
     this.donors.clear();
     this.donorsReady.clear();
   }
@@ -195,7 +201,7 @@ export class CharacterModels {
     // A model released by a cleared scene (new game, load, streaming) is reused at once.
     const pooled = this.pool.get(poolKey)?.pop();
     if (pooled && ready) {
-      this.attach(rig, pooled, { url: spec.url, poolKey, who, name, wearing, donors: ready, stillBody });
+      this.attach(rig, pooled, { url: spec.url, lenders, poolKey, who, name, wearing, donors: ready, stillBody });
       return;
     }
     this.loading.set(rig, spec.url);
@@ -214,7 +220,7 @@ export class CharacterModels {
           this.pooled(model, poolKey);
           return this.again(rig, choice, name, []);
         }
-        this.attach(rig, model, { url: spec.url, poolKey, who, name, wearing, donors, stillBody });
+        this.attach(rig, model, { url: spec.url, lenders, poolKey, who, name, wearing, donors, stillBody });
       })
       .catch((err: unknown) => {
         this.loading.delete(rig);
@@ -338,7 +344,7 @@ export class CharacterModels {
     const springs = SpringBones.create(model.root, { vrm: model.springs, prefix: model.prefix, stillBody: at.stillBody, colliders: humanoidColliders(model.root, model.prefix) });
     const skirt = SkirtSides.create(rig, model.root, model.prefix);
     const sheets = model.sheets.flatMap((s) => SheetChains.create(model.root, s, model.prefix) ?? []);
-    this.dressed.set(rig, { model, url: at.url, retarget, springs, skirt, sheets, poolKey: at.poolKey, worn, variant: at.wearing.id, budget: at.wearing.budget });
+    this.dressed.set(rig, { model, url: at.url, lenders: at.lenders, retarget, springs, skirt, sheets, poolKey: at.poolKey, worn, variant: at.wearing.id, budget: at.wearing.budget });
     // The rig solves a two-handed hold for the model's arms, which it no longer shows itself.
     rig.reach = retarget.reach;
     // Its hips sit where its own legs put them (seated at a car's wheel, `poseAtCar`).
@@ -377,11 +383,9 @@ export class CharacterModels {
   private sweep(dt: number, wanted?: readonly string[]): void {
     const { library } = this.deps;
     this.unswept = 0;
-    const used = new Set<string>([...this.loading.values(), ...[...this.dressed.values()].map((d) => d.url), ...(wanted ?? [])]);
+    const used = new Set<string>([...this.loading.values(), ...[...this.dressed.values()].flatMap((d) => [d.url, ...d.lenders]), ...(wanted ?? [])]);
     const kept = new Set(donorFiles(this.manifest).map((f) => f.url));
-    const loaded = manifestFiles(this.manifest)
-      .map((f) => f.url)
-      .filter((url) => library.isLoaded(url));
+    const loaded = [...this.named].filter((url) => library.isLoaded(url));
     const files: ModelFilesNow = { loaded, used, kept };
     for (const url of this.memory.sweep(dt, files, wanted !== undefined)) {
       for (const [key, models] of this.pool) {
