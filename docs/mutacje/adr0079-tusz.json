@@ -1,0 +1,164 @@
+{
+ "opis": "Kreska i cień kontaktowy bez odczytów, które niczego nie zmieniają (ADR-0079): zasięg, cztery odczyty przed rozmyciem, stopień cienia, wejście rozmycia w jednym bajcie",
+ "testy": [
+  "packages/engine/test/ink-reads.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "cień kontaktowy: zasięg ×0,5",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "d >= shadeParams.w)",
+   "zamiana": "d >= shadeParams.w * 0.5)"
+  },
+  {
+   "nazwa": "cień kontaktowy: zasięg ×3",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "d >= shadeParams.w)",
+   "zamiana": "d >= shadeParams.w * 3.0)"
+  },
+  {
+   "nazwa": "cień kontaktowy: bez skrótu za zasięgiem",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "if (d <= 0.0 || d >= shadeParams.w)",
+   "zamiana": "if (d <= 0.0)"
+  },
+  {
+   "nazwa": "rozmycie: bez pytania, czy jest cień",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "  if (!anyShare()) { gl_FragColor = vec4(0.0); return; }\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "rozmycie: cień dopiero od połowy bajtu",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "texture2D(textureSampler, b).r > 0.0;",
+   "zamiana": "texture2D(textureSampler, b).r > 0.5 / 255.0;"
+  },
+  {
+   "nazwa": "rozmycie: bez rogu a",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "return texture2D(textureSampler, a).r + ",
+   "zamiana": "return "
+  },
+  {
+   "nazwa": "rozmycie: bez rogu b, a",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "texture2D(textureSampler, vec2(b.x, a.y)).r + ",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "rozmycie: bez rogu a, b",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "texture2D(textureSampler, vec2(a.x, b.y)).r + ",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "rozmycie: bez rogu b",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": " + texture2D(textureSampler, b).r > 0.0",
+   "zamiana": " > 0.0"
+  },
+  {
+   "nazwa": "rozmycie: rogi o teksel wcześniej",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "vec2 a = (first + 1.0) / size;\n  vec2 b = (first + 3.0) / size;",
+   "zamiana": "vec2 a = first / size;\n  vec2 b = (first + 2.0) / size;"
+  },
+  {
+   "nazwa": "rozmycie: rogi o teksel dalej",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "vec2 a = (first + 1.0) / size;\n  vec2 b = (first + 3.0) / size;",
+   "zamiana": "vec2 a = (first + 2.0) / size;\n  vec2 b = (first + 4.0) / size;"
+  },
+  {
+   "nazwa": "rozmycie: próbka z filtrem",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "return texelFetch(textureSampler, clamp(ivec2(floor(uv * vec2(size))), ivec2(0), size - 1), 0).r;",
+   "zamiana": "return texture2D(textureSampler, uv).r;"
+  },
+  {
+   "nazwa": "rozmycie: próbka bez przycięcia do brzegu",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "clamp(ivec2(floor(uv * vec2(size))), ivec2(0), size - 1)",
+   "zamiana": "ivec2(floor(uv * vec2(size)))"
+  },
+  {
+   "nazwa": "wejście rozmycia bez filtra",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "{ samplingMode: 2, textureFormat: GB_FORMAT.r }",
+   "zamiana": "{ samplingMode: 1, textureFormat: GB_FORMAT.r }"
+  },
+  {
+   "nazwa": "wejście rozmycia w czterech bajtach",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "{ samplingMode: 2, textureFormat: GB_FORMAT.r }",
+   "zamiana": "{ samplingMode: 2, textureFormat: GB_FORMAT.rgba }"
+  },
+  {
+   "nazwa": "jeden bajt także przed WebGL2",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "webGLVersion >= 2 ?",
+   "zamiana": "webGLVersion >= 1 ?"
+  },
+  {
+   "nazwa": "przebieg nie bierze wejścia z shareTarget",
+   "plik": "packages/engine/src/npr/contact-shade-pass.ts",
+   "tekst": ", ...shareTarget(webGLVersionOf(engine)) }",
+   "zamiana": " }"
+  },
+  {
+   "nazwa": "kreska: zasięg ×0,5",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "d < lineParams.w ? todaysLine",
+   "zamiana": "d < lineParams.w * 0.5 ? todaysLine"
+  },
+  {
+   "nazwa": "kreska: zasięg ×3",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "d < lineParams.w ? todaysLine",
+   "zamiana": "d < lineParams.w * 3.0 ? todaysLine"
+  },
+  {
+   "nazwa": "kreska: na niebie za krawędzią bez tuszu",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "dn <= 0.0 ? 1.0 : max(0.0, dn - d) / d;\n    dEdge = max(dEdge, gap);\n    nEdge = max(nEdge, 1.0 - dot(n, normalAt(at)));\n  }\n  float line",
+   "zamiana": "dn <= 0.0 ? 0.0 : max(0.0, dn - d) / d;\n    dEdge = max(dEdge, gap);\n    nEdge = max(nEdge, 1.0 - dot(n, normalAt(at)));\n  }\n  float line"
+  },
+  {
+   "nazwa": "stopień cienia: próg skrótu ×0,5",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "max(shares.z, shares.w)) <= shadeParams.z - ${SHADE_STEP})",
+   "zamiana": "max(shares.z, shares.w)) <= (shadeParams.z - ${SHADE_STEP}) * 0.5)"
+  },
+  {
+   "nazwa": "stopień cienia: próg skrótu ×3",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "max(shares.z, shares.w)) <= shadeParams.z - ${SHADE_STEP})",
+   "zamiana": "max(shares.z, shares.w)) <= (shadeParams.z - ${SHADE_STEP}) * 3.0)"
+  },
+  {
+   "nazwa": "stopień cienia: skrót pyta trzy rogi",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "max(max(shares.x, shares.y), max(shares.z, shares.w))",
+   "zamiana": "max(max(shares.x, shares.y), shares.z)"
+  },
+  {
+   "nazwa": "stopień cienia: udziały w złej kolejności",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "sum += shares[i] * w;",
+   "zamiana": "sum += shares[3 - i] * w;"
+  },
+  {
+   "nazwa": "SHADE_STEP ×0,5",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "export const SHADE_STEP = 0.03;",
+   "zamiana": "export const SHADE_STEP = 0.015;"
+  },
+  {
+   "nazwa": "SHADE_STEP ×3",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "export const SHADE_STEP = 0.03;",
+   "zamiana": "export const SHADE_STEP = 0.09;"
+  }
+ ]
+}
