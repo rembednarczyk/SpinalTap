@@ -197,6 +197,7 @@ Czego nie pokazują testy lokalne: pierwszy test `e2e/models.spec.ts` („placeh
 - `idle-hands-model`: dłoń po telefonie schodzi z ucha w ok. 0,9 s (G-2096), a test sprawdzał ją po 0,5 s. W tym jednym odcinku sprawdza po 1 s; warunki „pod barkiem” i „nie przy twarzy” bez zmian.
 - Migawka `market-shopper-bag` odświeżona z obrazu CI: torba wisi z dłoni obok nogi (G-1399). Mocniejszy przechył parasola nie pochodzi z tej zmiany: pozę ręki i tułowia ma identyczną z main, a zmienił ją #2080; mieścił się w tolerancji migawki.
 - Drugi przebieg: wszystkie testy zielone, czerwony tylko czas dwóch nowych testów (54% i 64% limitu, próg 50%). Próba Hany podzielona na połówki tych samych klatek z tymi samymi limitami, pierwszy model w `arm-poses` wczytywany w `beforeAll`.
+- Trzeci przebieg: testy rąk zajmowały ok. 1100 s, shard 6 przekroczył 20 minut, a dwa testy w tłoku swoje 20 s. Pomiar odległości (`arm-clearance.ts`, `measure/surface.ts`) jest teraz ok. 3,4 razy szybszy, a 1024 odczyty na ośmiu postaciach są identyczne ze starą wersją.
 
 ## Znaleziska poboczne, nienaprawiane
 - Podgląd postaci w menu (`preview-stage.ts`) nie woła `clearArms`.

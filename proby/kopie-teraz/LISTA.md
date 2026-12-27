@@ -1,6 +1,6 @@
-- feat/adr0143-p1d2-mgla: eeab5f36580c2e6252bbe414c7f511d1de6ec789, worktree mgla, odtworzenie: git fetch <plik> feat/adr0143-p1d2-mgla:feat/adr0143-p1d2-mgla
+- feat/adr0143-p1d2-mgla: b2c44889f8e991b21fb72e3791d2c1a2e326792d, worktree mgla, odtworzenie: git fetch <plik> feat/adr0143-p1d2-mgla:feat/adr0143-p1d2-mgla
 - fix/arena-oslona-auto: 2af0f6603a666ab7024400b6f184adcde78babbf, worktree oslona, odtworzenie: git fetch <plik> fix/arena-oslona-auto:fix/arena-oslona-auto
 - feat/adr0132-e3f-plaszcz: adc97e17b40767b86c1e495bb99f328ed5dd32d3, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz
-- fix/rece-w-ciele: 8e786474f438c081caadc90f33e586be4a71459b, worktree rece, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
-- perf/tanszy-tusz: 3aa2a51831e3e54077ff1c5aedac0069a1ab2585, worktree tusz, odtworzenie: git fetch <plik> perf/tanszy-tusz:perf/tanszy-tusz
-- fix/auto-wsiadanie: 5307e795bc18b04638cd9af68239a8683921ba58, worktree wsiadanie, odtworzenie: git fetch <plik> fix/auto-wsiadanie:fix/auto-wsiadanie
+- fix/rece-w-ciele: e31cc01ab61562eaf793be8c7bb9f4ab1e45b62b, worktree rece, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
+- perf/tanszy-tusz: 49e0e0256131a646dc973cdf7692c54454cfd040, worktree tusz, odtworzenie: git fetch <plik> perf/tanszy-tusz:perf/tanszy-tusz
+- fix/auto-wsiadanie: dfa2750a646e094dba07713e08d465b935a2185d, worktree wsiadanie, odtworzenie: git fetch <plik> fix/auto-wsiadanie:fix/auto-wsiadanie
