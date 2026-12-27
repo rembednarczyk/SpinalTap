@@ -38,7 +38,7 @@ export class SessionLoop {
     // controls (the phone, the character menu): the empty frame below is no letting go of the key.
     const { session } = this.deps.sim();
     if (!screen.inControl) session.bodyHold = null;
-    session.panelUp = !screen.inControl;
+    session.street2.panelUp = !screen.inControl;
     if (!screen.running || this.holding()) return;
     const c = this.deps.controllers();
     // While she wakes (a new game's first seconds) the player waits for her to stand.

@@ -77,7 +77,7 @@ const stage = (ctx: SimContext, def: EncounterDef, player: Entity): void => {
 
 /** May the scene start now: no panel up, she out of a fight and on her feet, its character (if it has one) there and not lying dead. */
 const ready = (ctx: SimContext, def: EncounterDef, player: Entity): boolean => {
-  if (ctx.session.panelUp || !freeHands(ctx, player) || playerEngaged(ctx, player)) return false;
+  if (ctx.session.street2.panelUp || !freeHands(ctx, player) || playerEngaged(ctx, player)) return false;
   if (!def.npcKey) return true;
   const actor = actorOf(ctx, def);
   return actor !== null && !incapacitated(ctx, actor);

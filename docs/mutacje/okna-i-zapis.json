@@ -115,7 +115,7 @@
     {
       "nazwa": "G-2018: scena nie pyta o okno",
       "plik": "packages/sim/src/world/street-scenes.ts",
-      "tekst": "ctx.session.panelUp || !freeHands",
+      "tekst": "ctx.session.street2.panelUp || !freeHands",
       "zamiana": "!freeHands",
       "testy": [
         "packages/sim/test/street-scene-start.test.ts",
@@ -126,7 +126,7 @@
     {
       "nazwa": "G-2018: gra nie mówi o oknie",
       "plik": "packages/app/src/session-loop.ts",
-      "tekst": "    session.panelUp = !screen.inControl;\n",
+      "tekst": "    session.street2.panelUp = !screen.inControl;\n",
       "zamiana": "",
       "testy": [
         "packages/app/test/encounter-panel-session.test.ts"
@@ -136,8 +136,8 @@
     {
       "nazwa": "G-2018: okno zostaje na zawsze",
       "plik": "packages/app/src/session-loop.ts",
-      "tekst": "session.panelUp = !screen.inControl;",
-      "zamiana": "session.panelUp ||= !screen.inControl;",
+      "tekst": "session.street2.panelUp = !screen.inControl;",
+      "zamiana": "session.street2.panelUp ||= !screen.inControl;",
       "testy": [
         "packages/app/test/encounter-panel-session.test.ts"
       ],
