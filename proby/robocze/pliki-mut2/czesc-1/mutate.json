@@ -1,0 +1,257 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "d531b5a9bc512102eac1644e20b9892944ea7211",
+ "baseline": {
+  "files": 7,
+  "tests": 62,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "błąd serwera od 500 w dół",
+   "file": "packages/engine/src/file-retry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 34,
+    "failedFiles": [
+     "packages/engine/test/audio-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/audio-retry.test.ts > a recording lost to the connection (G-2130) the server's 404: 1 asks: AssertionError: expected \"vi.fn()\" to be called 1 times, but got 2 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/audio-retry.test.ts",
+    "packages/engine/test/vehicle-closeup-retry.test.ts",
+    "packages/engine/test/detail-textures-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "5fad1bd7c70cbe64"
+  },
+  {
+   "name": "plik nie do odczytania to awaria",
+   "file": "packages/engine/src/file-retry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/city-kit-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/city-kit-retry.test.ts > the city's files lost to the connection (G-2130) answered with broken, a file is asked for once: AssertionError: expected 2 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/audio-retry.test.ts",
+    "packages/engine/test/vehicle-closeup-retry.test.ts",
+    "packages/engine/test/detail-textures-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "426bed15030948f7"
+  },
+  {
+   "name": "spis bez ponowienia",
+   "file": "packages/app/src/boot-cast.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 44,
+    "failedFiles": [
+     "packages/app/test/model-manifest-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/model-manifest-retry.test.ts > the models' manifest after a lost connection (G-2129) starts at once without it after lost, and gives both scenes the cast when it comes: AssertionError: expected \"vi.fn()\" to be called 2 times, but got 1 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/audio-retry.test.ts",
+    "packages/engine/test/vehicle-closeup-retry.test.ts",
+    "packages/engine/test/detail-textures-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "693c53dcb860b82d"
+  },
+  {
+   "name": "dźwięk: pytanie bez zegara",
+   "file": "packages/engine/src/audio/samples.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/audio-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/audio-retry.test.ts > a recording lost to the connection (G-2130) lost 1 times: the rain's loop comes in after 5 s, the synthesis till then: AssertionError: expected 2 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/audio-retry.test.ts",
+    "packages/engine/test/vehicle-closeup-retry.test.ts",
+    "packages/engine/test/detail-textures-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "3e4a680ee37225bd"
+  },
+  {
+   "name": "auto: pytanie bez zegara",
+   "file": "packages/engine/src/renderer/vehicle-closeup-files.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 62,
+    "failedFiles": [
+     "packages/engine/test/vehicle-closeup-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-closeup-retry.test.ts > a look's close-up file lost to the connection (G-2130) lost 1 times: it is in after 5 s: AssertionError: expected { models: Map{ …(1) }, …(4) } to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/audio-retry.test.ts",
+    "packages/engine/test/vehicle-closeup-retry.test.ts",
+    "packages/engine/test/detail-textures-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "1e16dd9d8a820dc1"
+  },
+  {
+   "name": "miasto: rekwizyty pytane od razu",
+   "file": "packages/engine/src/renderer/city-kit-loader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/city-kit-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/city-kit-retry.test.ts > the city's files lost to the connection (G-2130) a props file lost 1 times: the start goes on without it, and it goes in behind the next loading screen: AssertionError: expected [ Array(2) ] to have a length of 1 but got 2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/audio-retry.test.ts",
+    "packages/engine/test/vehicle-closeup-retry.test.ts",
+    "packages/engine/test/detail-textures-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "b512967743121181"
+  },
+  {
+   "name": "miasto: brak zestawu pytany znowu",
+   "file": "packages/engine/src/renderer/city-kit-loader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/city-kit-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/city-kit-retry.test.ts > the city's files lost to the connection (G-2130) answered with 404, a file is asked for once: AssertionError: expected 2 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/audio-retry.test.ts",
+    "packages/engine/test/vehicle-closeup-retry.test.ts",
+    "packages/engine/test/detail-textures-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "5e51984f449650de"
+  },
+  {
+   "name": "menu: zegar stoi pod menu",
+   "file": "packages/engine/src/renderer/preview-stage.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 62,
+    "failedFiles": [
+     "packages/engine/test/menu-and-garment-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/menu-and-garment-retry.test.ts > the weapon in the menu's preview (G-2130) lost 1 times: it is in her hand after 5 s of the menu's frames, the game's standing still: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/app/test/model-manifest-retry.test.ts",
+    "packages/engine/test/file-retry.test.ts",
+    "packages/engine/test/audio-retry.test.ts",
+    "packages/engine/test/vehicle-closeup-retry.test.ts",
+    "packages/engine/test/detail-textures-retry.test.ts",
+    "packages/engine/test/city-kit-retry.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "f39eb8c77f45e830"
+  }
+ ],
+ "stopped": null
+}

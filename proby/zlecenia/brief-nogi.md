@@ -37,3 +37,6 @@ Dopisek 26.12: przejście ze sprintu do biegu (łokieć 60→17→60 stopni, nad
 - Płynność nie może zabrać czytelności: trafienie i cios mają być wyraźne, a czas ciosu i jego zasięg w symulacji bez zmian. Zasięg ciosów (G-2116) to osobna paczka po tej.
 - Obok pracuje jedna ciężka praca z przeglądarką. Najwyżej jeden własny przebieg przeglądarki naraz, bez typecheck równolegle z testami.
 - Otwarte PR-y i prace: #2119 (sceny, sim i dwa testy modeli), radiowóz (sim), panel Breach (ui), tułów (engine/renderer: retarget i shader ubrania), światło na bruku (engine/npr, wstrzymane). Jeśli dotkniesz `clips/*` albo `character-animation.ts` w miejscu, które zmienia też `tulow`, napisz to w raporcie.
+
+## Dopisek 27.12 dla nogi-2 (z przyjętej 3. oceny nogi-1)
+Drobne, wejdą razem z nogi-2: śmierć w zachwianiu, prawa stopa sunie 55-60 cm po ziemi w 9 klatkach (unieść kostkę do 10-12 cm albo skrócić drogę do 25 cm) i biodra zwalniają do 2,4 cm na klatkę ok. klatki 97 (co najmniej 4,5); drugie trafienie za niską osłoną, głowa rusza w tył po 4 klatkach (najwyżej 2).

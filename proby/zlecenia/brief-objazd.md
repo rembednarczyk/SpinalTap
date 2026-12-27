@@ -21,3 +21,6 @@ Testy z obu stron dla obu błędów na prawdziwych ulicach (Grafa, Prusa, Bierna
 
 ## Kolizje
 Nogi i tułów nie dotykają policji. Rejestru nie edytujesz; znaleziska poboczne w raporcie.
+
+## Dopisek 27.12, 10:20
+Zderzenia w scenach licz przez `hitsOf(sim)` z `crash-pace-scene.ts` (dodane w PR #2125). Nie dopisuj kolejnego pliku z napisem "VehicleHit": powyżej 20 plików `tools/test-related/test/select.test.ts` pada w CI. Puść ten test przed oddaniem, bramki go nie obejmują.

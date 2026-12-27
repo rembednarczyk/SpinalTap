@@ -1,0 +1,36 @@
+import { it } from "vitest";
+import { writeFileSync } from "node:fs";
+import { Vector3 } from "../src/babylon";
+import { startSwing } from "../src/renderer/characters";
+import { DT, figure, joints } from "./stance-rig";
+const out: string[] = [];
+const home = (r: any, p: Vector3[]) => { r.root.computeWorldMatrix(true); const m = r.root.getWorldMatrix().clone().invert(); return p.map((q) => Vector3.TransformCoordinates(q, m)); };
+it("probe", () => {
+  const S: [string, boolean, number, number, number, string?][] = [["baton", false, 0, 0.16, 0.3], ["baton", false, 1, 0.14, 0.3], ["baton", false, 2, 0.24, 0.5], ["baton", true, 0, 0.15, 0.32], ["baton", true, 1, 0.15, 0.34], ["baton", true, 2, 0.26, 0.55], ["fists", false, 0, 0.12, 0.22], ["fists", false, 2, 0.3, 0.45], ["fists", false, 2, 0.45, 0.7, "heavy"], ["fists", false, 2, 0.3, 0.65, "kick"], ["fists", false, 0, 0.45, 0.22, "npc"], ["baton", false, 0, 0.5, 0.3, "npc"], ["baton", true, 2, 0.45, 0.55, "npc"]];
+  for (const [held, blade, strike, w, r, move] of S) {
+    const row: string[] = [];
+    const land = Math.round(w / DT) - 1;
+    for (const stopAt of [-20, -3, -1, 0, 1, 3, 6, 10, 14, 20]) {
+      if (stopAt > land) continue;
+      let far = [0, 0];
+      for (const ph of [0, 7, 14, 21]) {
+        const pose = (came: number) => {
+          const f = figure(move === "npc" ? "man" : "seki", 0, held as any, 0.5);
+          f.rig.blade = blade;
+          for (let k = 0; k < 50 + ph; k++) f.frame(came);
+          for (let k = -20; k <= land; k++) {
+            if (k === 0) startSwing(f.rig, strike, w, r, move === "npc" ? { own: false } : { own: true, ...(move ? { move: move as any } : {}) });
+            f.frame(k >= stopAt ? 0 : came);
+          }
+          return home(f.rig, joints(f.rig));
+        };
+        const [a, b] = [pose(5), pose(0)];
+        const d = a.map((p, i) => Math.round(Vector3.Distance(p, b[i]!) * 1000));
+        far = [Math.max(far[0]!, ...d.slice(9, 11)), Math.max(far[1]!, ...d.slice(11))];
+      }
+      row.push(`${stopAt}: wr ${far[0]} ank ${far[1]}`);
+    }
+    out.push(`${blade ? "blade" : held} s${strike} w${w} ${move ?? ""} | ` + row.join(" | "));
+  }
+  writeFileSync(process.env.NOGI_OUT!, out.join("\n"));
+}, 120000);

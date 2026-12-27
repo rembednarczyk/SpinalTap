@@ -22,3 +22,6 @@ Na każdy plik z listy test, który pada bez poprawki: awaria raz, kilka razy, n
 
 ## Kolizje
 Obrys (#2123, `model-library.ts`, `garment-assets.ts`) i próba tułowia (`character-models.ts`). Światło (mgla): `npr/*`, `mapcity/*`; w `detail-textures.ts` i `city-kit-loader.ts` zmieniaj jak najmniej. Rejestru nie edytujesz; znaleziska poboczne w raporcie.
+
+## Dopisek 27.12, 09:59
+PR #2124 (światło na bruku i w mgle: `npr/*`, `mapcity/map-city.ts`, `neon-sources.ts`, `babylon-renderer.ts`, `toon-material*.ts`) wchodzi do main. Przed bramkami scal origin/main.

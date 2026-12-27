@@ -1,0 +1,33 @@
+// @ts-nocheck
+import { readFileSync } from "node:fs";
+import { it } from "vitest";
+import { PLAYER_SPAWN } from "@seki/sim";
+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+import { LUBLIN_CHUNKS, LUBLIN_STREET_PROPS } from "@seki/sim/lublin";
+import { Scene } from "../src/babylon";
+import { ToonMaterials } from "../src/npr/toon-material";
+import { mergeCityProps, parseCityProps } from "../src/renderer/city-props";
+import { StreetProps } from "../src/renderer/mapcity/street-props";
+import * as fs from "node:fs";
+import { Session } from "node:inspector";
+import { createHash } from "node:crypto";
+it("bench", () => {
+  const dir = new URL("../../app/public/city/", import.meta.url);
+  const files = /files|PROP/ && fs.readdirSync(dir).filter((f) => /-props\.glb$/.test(f));
+  const props = files.map((f) => { const b = readFileSync(new URL(f, dir)); return parseCityProps(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); }).reduce(mergeCityProps);
+  const at = PLAYER_SPAWN.position; let prof = ""; const ses = new Session(); const log = [JSON.stringify(at), files.join()];
+  for (let r = 0; r < 3; r++) {
+    const scene = new Scene(new NullEngine());
+    const sp = new StreetProps({ scene, materials: new ToonMaterials(scene), quality: "high" });
+    LUBLIN_CHUNKS.forEach((c, i) => sp.spawn(i + 1, LUBLIN_STREET_PROPS[c.id] ?? [], { x: 0, y: 0, z: 0 }));
+    let t = performance.now(); sp.flush(); const f = performance.now() - t;
+    t = performance.now(); sp.setProps(props); const s = performance.now() - t;
+    if (r === 2) { ses.connect(); ses.post("Profiler.enable"); ses.post("Profiler.start"); }
+    t = performance.now(); sp.update({ x: at.x, y: 2, z: at.z }, true); const u = performance.now() - t;
+    if (r === 2) ses.post("Profiler.stop", (_, { profile: P }) => { const nz = new Map(P.nodes.map((n) => [n.id, n])); const par = new Map(); for (const n of P.nodes) for (const c of n.children ?? []) par.set(c, n.id); const own = new Map(), all = new Map(); P.samples.forEach((id, i) => { const d = P.timeDeltas[i] / 1000; const nm = (x) => nz.get(x).callFrame.functionName + ":" + nz.get(x).callFrame.lineNumber + "@" + nz.get(x).callFrame.url.split("/").pop(); own.set(nm(id), (own.get(nm(id)) ?? 0) + d); const seen = new Set(); for (let n = id; n !== undefined; n = par.get(n)) { if (!seen.has(nm(n))) { seen.add(nm(n)); all.set(nm(n), (all.get(nm(n)) ?? 0) + d); } } }); const top = (m, k) => [...m].sort((a, b) => b[1] - a[1]).slice(0, k).map(([a, b]) => "  " + b.toFixed(0) + " " + a).join("\n"); prof = "own\n" + top(own, 16) + "\nall\n" + top(all, 45); });
+    log.push(`flush ${f.toFixed(0)} setProps ${s.toFixed(0)} bakes ${u.toFixed(0)}`);
+    if (r === 0) { const h = createHash("sha1"); for (const b of [...sp.blocks.values()].sort((a, c) => (a.key < c.key ? -1 : 1))) if (b.near) { for (const k of ["position", "normal", "color", "uv"]) { const d = b.near.getVerticesData(k); h.update(new Uint8Array(d.buffer, d.byteOffset, d.byteLength)); } const i = b.lod?.indices; if (i) h.update(new Uint8Array(i.buffer, i.byteOffset, i.byteLength)); } log.push("sha " + h.digest("hex")); }
+    if (r === 0) for (const b of sp.blocks.values()) if (b.near) log.push(`${b.key} ${b.band} vert ${(b.near.getTotalVertices() / 1e6).toFixed(2)}M tiles ${b.lod?.tiles.length} own idx ${b.lod?.own}/${b.lod?.indices.length} full ${b.lod?.fullTiles}`);
+  }
+  fs.writeFileSync(process.env.G2132_OUT, log.join("\n") + "\n" + prof);
+}, 120000);

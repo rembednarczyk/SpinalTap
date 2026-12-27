@@ -26,3 +26,6 @@ Film K/film{N}.mp4 do 60 s i arkusz K/ark{N}.png (K to katalog z zadania): „dz
 
 ## Kolizje
 Nogi (worktree nogi, G-2070 i dalsze) zmieniają `clips/*` i `body-pose.ts`; obrys (worktree obrys, G-622) `model-library.ts`; płaszcz `sheet-*.ts` i światło brzegowe luźnej tkaniny; ciało Moriego nie wchodzi do gry. Rejestru nie edytujesz.
+
+## Dopisek 27.12, 09:59
+PR #2124 (światło na bruku i w mgle: `npr/*`, `mapcity/map-city.ts`, `neon-sources.ts`, `babylon-renderer.ts`, `toon-material*.ts`) wchodzi do main. Przed bramkami scal origin/main.

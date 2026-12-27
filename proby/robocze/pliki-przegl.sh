@@ -1,0 +1,1 @@
+cd /home/user/SpinalTap/.claude/worktrees/pliki && pnpm build > /tmp/claude-0/s/999399459739/scratchpad/pliki-build.log 2>&1 && timeout 700 node /tmp/claude-0/s/999399459739/scratchpad/pliki-spis.mjs /home/user/SpinalTap/.claude/worktrees/pliki/packages/app/dist /tmp/claude-0/s/999399459739/scratchpad/pliki-spis

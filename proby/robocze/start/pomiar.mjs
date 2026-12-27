@@ -8,16 +8,12 @@ const L = process.argv[2];
 const TYPY = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 const { chromium } = createRequire(join(execSync('npm root -g').toString().trim(), 'x.js'))('playwright');
 const r = (x) => Math.round(x);
-const pamiec = (srvPid) => { // VmHWM (MB) of our browser's renderer and GPU processes
-  const out = {};
-  for (const p of readdirSync('/proc').filter((x) => /^\d+$/.test(x))) {
-    try {
-      const c = readFileSync(`/proc/${p}/cmdline`, 'utf8');
-      if (!c.includes(srvPid)) continue;
-      const t = /--type=([\w-]+)/.exec(c)?.[1]; if (t !== 'renderer' && t !== 'gpu-process') continue;
-      const h = +/VmHWM:\s+(\d+)/.exec(readFileSync(`/proc/${p}/status`, 'utf8'))[1];
-      out[t] = Math.max(out[t] ?? 0, r(h / 1024));
-    } catch {}
+const pamiec = (pid) => { // VmHWM (MB) of our own browser's processes, by descent from this script
+  const rodzic = new Map(), out = {};
+  for (const p of readdirSync('/proc').filter((x) => /^\d+$/.test(x))) try { rodzic.set(+p, +readFileSync(`/proc/${p}/stat`, 'utf8').replace(/.*\) /s, '').split(' ')[1]); } catch {}
+  for (const p of rodzic.keys()) {
+    let q = p; while (q && q !== pid) q = rodzic.get(q); if (q !== pid) continue;
+    try { const t = /--type=([\w-]+)/.exec(readFileSync(`/proc/${p}/cmdline`, 'utf8'))?.[1]; if (t !== 'renderer' && t !== 'gpu-process') continue; out[t] = Math.max(out[t] ?? 0, r(+/VmHWM:\s+(\d+)/.exec(readFileSync(`/proc/${p}/status`, 'utf8'))[1] / 1024)); } catch {}
   }
   return out;
 };
@@ -55,7 +51,7 @@ for (const arg of process.argv.slice(3)) {
   const gra = await page.evaluate(() => performance.now());
   await page.waitForTimeout(6000);
   let profil; if (prof) ({ profile: profil } = await cdp.send('Profiler.stop'));
-  const mem = pamiec(znak);
+  const mem = pamiec(process.pid);
   const D = await page.evaluate(() => ({ lt: globalThis.__lt, raf: globalThis.__raf, pasek: globalThis.__pasek, gl: globalThis.__gl, res: performance.getEntriesByType('resource').map((e) => [e.startTime, e.responseEnd, e.name.replace(/.*\//, ''), e.transferSize]), heap: performance.memory?.usedJSHeapSize }));
   const pok = D.pasek.filter((x) => x[0] > start && x[1] === 'gra' && D.pasek.some((y) => y[0] < x[0] && y[0] > start && y[1] !== 'gra')).at(0)?.[0] ?? gra;
   console.log(`\n==== ${nazwa}, load ${execSync('cat /proc/loadavg').toString().trim()}, od strony do New Game ${r(nowa)} ms, do Start ${r(start)} ms`);

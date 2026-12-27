@@ -57,3 +57,7 @@ Zakres P1c obejmuje je w całości, z tymi liczbami docelowymi. Oceny do poprawi
 - 10. Skok na nowe miejsce: przez ok. 20 klatek widać ciemny płat mokrej jezdni o ostrych brzegach, w klatce 30 już go nie ma. Dotyczy tylko teleportu i wczytania, nie marszu. Propozycja: światło bruku w pierwszych 10 klatkach albo zaczernienie przejścia. Wada mała.
 - 11. Inny etap (P1c, bez wpływu na ocenę): zygzaki odblasku szyldu przed RAMEN i przed drzewem na placu, z prostym, uciętym brzegiem na bruku. Były już przed zmianą, ale bez dawnych owali widać je bardziej; w P1c trzeba je usunąć w pierwszej kolejności.
 - 12. Inny etap (P1c, bez wpływu): brak odbić witryn i szyldów na mokrej ulicy, stąd p90 bruku deptaka 0,115 wobec 0,31 w szkicu. To największa różnica w odbiorze całego kadru, nie wliczam jej do oceny.
+
+## Dopisek 27.12 (po scaleniu #2124)
+13. **Domy z drzwiami:** 11 z 1795 świateł witryn ma złą barwę, a 18 świeci w otworze drzwi (brak 11 w ADR-0143, P1c). Cel: 0 i 0, z testem na domu z drzwiami. Przy okazji G-2133 (teren po świetle bez `neon.touch`) i G-2134 (światło na pomostach mostów).
+Koszt P1d-2b na maszynie bez karty: high +15-18 %, low +10-11 % klatki wobec `?look=full` sprzed niej. Mokra ulica nie może tego powiększyć o więcej niż 5 % na `low`; gdy telefon nie wyrobi, pierwsza idzie mgła na `low`.

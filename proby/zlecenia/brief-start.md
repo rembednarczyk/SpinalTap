@@ -21,3 +21,6 @@ Test, który pada bez zmiany: liczba powtórzonych prac albo najdłuższy kawał
 
 ## Kolizje
 Światło na bruku (PR #2124, wejdzie lada chwila): `map-city.ts`, `toon-material*.ts`, `babylon-renderer.ts`. Pliki po awarii (worktree pliki): `detail-textures.ts`, `city-kit-loader.ts`, `boot-cast.ts`, być może `main.tsx`. W tych plikach zmieniaj jak najmniej. Rejestru nie edytujesz; znaleziska poboczne w raporcie.
+
+## Dopisek 27.12, 09:59
+PR #2124 (światło na bruku i w mgle: `npr/*`, `mapcity/map-city.ts`, `neon-sources.ts`, `babylon-renderer.ts`, `toon-material*.ts`) wchodzi do main. Przed bramkami scal origin/main.
