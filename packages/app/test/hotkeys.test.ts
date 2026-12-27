@@ -78,6 +78,20 @@ describe("bindHotkeys", () => {
     expect(calls).toEqual(["unlock", "pause", "unlock", "resume", "unlock"]);
   });
 
+  it("leaves an Esc a panel took, and one held down, out of the pause (G-1953)", () => {
+    const panel = (e: Event): void => e.preventDefault();
+    win.addEventListener("keydown", panel);
+    bind();
+    press("Escape");
+    win.removeEventListener("keydown", panel);
+    press("Escape", true);
+    screen = "paused";
+    press("Escape", true);
+    expect(calls).toEqual(["unlock", "unlock", "unlock"]);
+    press("Escape");
+    expect(calls).toEqual(["unlock", "unlock", "unlock", "unlock", "resume"]);
+  });
+
   it("pauses on P with the pointer let go first, once a press and only in control", () => {
     bind();
     press("KeyP");
