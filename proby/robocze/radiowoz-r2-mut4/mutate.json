@@ -1,0 +1,42 @@
+{
+ "spec": "docs/mutacje/g1799.json",
+ "ref": "HEAD",
+ "sha": "7096094268045e126106730c7305d9ef8d766546",
+ "baseline": {
+  "files": 2,
+  "tests": 45,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "BODY_ROOM for cars",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/sim/test/police-round-wreck.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-wreck.test.ts > a unit on a call goes round what stands on its way for good, in her sight (G-1802) it stops 5 m short of it, room to turn out: `STOP_GAP` and as much again as for a body: AssertionError: expected 2.527389717968447 to be less than 0.4"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts"
+   ],
+   "key": "ff4b4b74efb8e256"
+  }
+ ],
+ "stopped": null
+}

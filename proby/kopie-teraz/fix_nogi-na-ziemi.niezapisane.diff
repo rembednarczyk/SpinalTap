@@ -37,12 +37,13 @@ index 7e91430da..b3e94837e 100644
      return false;
    }
 diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
-index 41c00f2e6..110552328 100644
+index 41c00f2e6..38f891d6f 100644
 --- a/packages/engine/src/renderer/clips/cut-blow.ts
 +++ b/packages/engine/src/renderer/clips/cut-blow.ts
-@@ -1,10 +1,11 @@
+@@ -1,10 +1,12 @@
  import { Quaternion, Vector3 } from "../../babylon";
  import type { CharacterRig, Swing } from "../character-rig";
++import { legLengths } from "../soles";
  import { onToes, putOnToes } from "../toes-up";
 -import { footUnder, standOnToes } from "./ground";
 +import { ankleOf, footUnder, standOnToes } from "./ground";
@@ -54,16 +55,16 @@ index 41c00f2e6..110552328 100644
  
  /*
   * One pose cut short for another. A stagger ends a swing at once, and with it went all of its clip in
-@@ -34,6 +35,8 @@ const READY = 0.75;
+@@ -34,6 +36,8 @@ const READY = 0.75;
  const SHORT = 0.25;
  const SHORT_READY = 0.95;
  const LATE = 1.25;
-+/** The arms of a blow stepped through into are the windup's this soon (s): going over with the rest, the weapon was hardly drawn back. */
-+const WINDS = 0.06;
++/** A blow stepped through into: its arms go over by this share of the rest's. With all of it the weapon was hardly drawn back. */
++const WOUND = 0.6;
  /** The blow itself goes at its own speed this long after it lands (s). */
  const FOLLOW = 0.06;
  
-@@ -111,15 +114,15 @@ const poseFrom = ({ turns, rest }: Shown): Pose => ({
+@@ -111,15 +115,15 @@ const poseFrom = ({ turns, rest }: Shown): Pose => ({
  /** The first of `nodesOf` that is an arm's: all after it are, and what they hold. */
  const ARMS_FROM = 6;
  
@@ -75,7 +76,7 @@ index 41c00f2e6..110552328 100644
 -  if (!arms) putOnToes(rig, onToes(rig) + (pose.toes - onToes(rig)) * w);
 +/** Lays `pose` over the figure's own, `w` of the way, the arms and what they hold `arms` of it. */
 +const layOver = (rig: CharacterRig, pose: Pose, w: number, arms = w): void => {
-+  nodesOf(rig).forEach((n, i) => turnTowards(n, pose.turns[i]!, i < ARMS_FROM ? w : arms));
++  nodesOf(rig).forEach((n, i) => (i >= ARMS_FROM || w > 0) && turnTowards(n, pose.turns[i]!, i < ARMS_FROM ? w : arms));
 +  rig.body.position.addInPlace(pose.body.subtract(rig.body.position).scale(w));
 +  rig.gunHold.position.addInPlace(pose.gun.subtract(rig.gunHold.position).scale(arms));
 +  putOnToes(rig, onToes(rig) + (pose.toes - onToes(rig)) * w);
@@ -87,7 +88,7 @@ index 41c00f2e6..110552328 100644
    }
  };
  
-@@ -140,7 +143,7 @@ const HEAD = 1;
+@@ -140,7 +144,7 @@ const HEAD = 1;
  /** Which of them are the arms' and what they hold; the ankles come last. */
  const isArm = (i: number): boolean => i >= ARMS_FROM && i <= ARMS_FROM + 6;
  
@@ -96,7 +97,7 @@ index 41c00f2e6..110552328 100644
    readonly pose: Pose;
    readonly fade: number;
    /** Seconds after which none of it is left, however fast the joints go: a blow lands in its own pose. */
-@@ -152,9 +155,13 @@ interface Cut {
+@@ -152,9 +156,13 @@ interface Cut {
    readonly quick: boolean;
    /** The end of a baton's or a blade's swing: its arms alone, the torso comes back slower (`weaponEaseOut`). */
    readonly arms: boolean;
@@ -105,13 +106,13 @@ index 41c00f2e6..110552328 100644
    /** How the pose was off the figure's own as it was cut: one that runs on is laid over with that, its legs not held still. */
    readonly off: Pose | null;
 -  /** The steps to a stand; null for none. */
-+  /** A short windup from the other foot ahead: both step past each other for it, and the arms wind up sooner than the rest goes over. */
++  /** A short windup from the other foot ahead: both step past each other for it, and the arms wind up ahead of the rest (`WOUND`). */
 +  readonly through: boolean;
 +  /** The steps to a stand, or through into a blow; null for none. */
    steps: Steps | null;
    t: number;
    w: number;
-@@ -195,9 +202,9 @@ export const easeOver = (rig: CharacterRig, seconds: number): void => {
+@@ -195,9 +203,9 @@ export const easeOver = (rig: CharacterRig, seconds: number): void => {
  /** Lays `w` of the cut's pose over the figure's own (`own`), stands it as far off the ground as the two are and has it step. */
  const layCut = (rig: CharacterRig, own: Pose, pose: Pose, w: number, cut: Cut, stride: number): void => {
    layOver(rig, own, 1);
@@ -120,11 +121,11 @@ index 41c00f2e6..110552328 100644
 -  layOver(rig, pose, w);
 +  if (cut.arms) return layOver(rig, pose, 0, w);
 +  if (cut.steps) cut.steps.stand(rig, cut.t);
-+  layOver(rig, pose, w, cut.through ? Math.min(w, 1 - smooth(Math.min(1, cut.t / WINDS))) : w);
++  layOver(rig, pose, w, cut.through ? w * WOUND : w);
    rig.body.position.y += footUnder(rig) - own.under * (1 - w) - (cut.down ? own.under : pose.under) * w;
    if (cut.steps) layStep(rig, cut.steps, cut.t, stride);
    standOnToes(rig);
-@@ -208,13 +215,13 @@ const offBy = (a: Pose, b: Pose): Pose => ({ ...a, turns: a.turns.map((q, i) =>
+@@ -208,13 +216,13 @@ const offBy = (a: Pose, b: Pose): Pose => ({ ...a, turns: a.turns.map((q, i) =>
  const putOn = (b: Pose, off: Pose): Pose => ({ ...off, turns: b.turns.map((q, i) => q.multiply(off.turns[i]!)), body: b.body.add(off.body), gun: b.gun.add(off.gun) });
  
  /** Lays the next frame of the cut: as much of the pose gone as its fade wants, but no joint faster than `FASTEST`. */
@@ -140,7 +141,7 @@ index 41c00f2e6..110552328 100644
    const far = (cut.blow ? INTO : FASTEST) * dt;
    const tooFar = (w: number, stride = far): boolean => {
      layCut(rig, own, pose, w, cut, stride);
-@@ -247,6 +254,9 @@ const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
+@@ -247,6 +255,9 @@ const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
    cut.steps?.shown(rig);
  };
  
@@ -150,21 +151,22 @@ index 41c00f2e6..110552328 100644
  /** The figure goes over from the pose it was last shown in to what it does next, as from a cut blow: a man stopped dead from a run. */
  export const easeFromHere = (rig: CharacterRig): void => easeOver(rig, FADE);
  
-@@ -270,6 +280,13 @@ const switched = (rig: CharacterRig, s: CutState, speed: number, low: boolean):
+@@ -270,6 +281,14 @@ const switched = (rig: CharacterRig, s: CutState, speed: number, low: boolean):
  /** Seconds until a blow's pose has all of the figure at the latest, however fast it goes: the last `BLOW` of the windup, or of a short one the last quarter, are the blow's own. */
  const readyIn = ({ windup }: Swing, quick: boolean): number => (quick ? SHORT_READY * windup : Math.min(READY * windup, Math.max(FADE, windup - BLOW)));
  
 +/** Where the weapon's blow has the feet, if it lands on the other one ahead than the figure has there now; else null. */
 +const throughTo = (rig: CharacterRig, sw: Swing): readonly [Vector3, Vector3] | null => {
 +  if (sw.move) return null;
-+  const to = weaponFeetAt(rig.blade, sw.strike, Math.abs(rig.legL.position.x));
++  const { thigh, shin } = legLengths(rig);
++  const to = weaponFeetAt(rig.blade, sw.strike, Math.abs(rig.legL.position.x), thigh, shin);
 +  return (ankleOf(rig, 0).z - ankleOf(rig, 1).z) * (to[0].z - to[1].z) < 0 ? to : null;
 +};
 +
  /**
   * After all of the frame's poses: keeps the figure's pose as shown, and once a stagger cut a swing, the
   * simulation switched what it does (`switched`) or a new pose asked for it (`easeOver`) gives way from it. `low`: down on the knee or on the way, whose own
-@@ -309,7 +326,8 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
+@@ -309,7 +328,8 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
        const pose = poseOf(rig);
        const stops = edge && speed < STANDS && s.speed > speed && feet > 0.99 && !low && !sw;
        const runs = edge && speed >= STANDS && s.speed >= STANDS && !sw;
@@ -284,7 +286,7 @@ index 299864f6b..912bb5d3b 100644
 +  if (cut && cut.w > 0) stepCut(rig, cut, dt);
  };
 diff --git a/packages/engine/src/renderer/clips/melee-clips.ts b/packages/engine/src/renderer/clips/melee-clips.ts
-index ba67d9795..7e72e731a 100644
+index ba67d9795..97526854e 100644
 --- a/packages/engine/src/renderer/clips/melee-clips.ts
 +++ b/packages/engine/src/renderer/clips/melee-clips.ts
 @@ -6,7 +6,7 @@ import { BODY_CLIPS } from "./body-clips.generated";
@@ -296,25 +298,35 @@ index ba67d9795..7e72e731a 100644
  import { rotationOf } from "./pose-lay";
  
  /*
-@@ -77,6 +77,13 @@ export const weaponTailOf = (clip: BodyClip, hit: number): number => {
+@@ -77,6 +77,14 @@ export const weaponTailOf = (clip: BodyClip, hit: number): number => {
    return t;
  };
  const TAILS = new Map<BodyClip, number>([...IMPACT].map(([c, hit]) => [c, weaponTailOf(c, hit)]));
-+/** Where the ankles stand as strike `strike` of a weapon's combo lands, in the figure's frame (m; left, right), its hip joints `hip` out from the middle. */
-+export const weaponFeetAt = (blade: boolean, strike: number, hip: number): readonly [Vector3, Vector3] => {
++/** Where the ankles stand as strike `strike` of a weapon's combo lands, in the figure's frame (m; left, right), on legs `hip` out from the middle and as long as `thigh` and `shin`. */
++export const weaponFeetAt = (blade: boolean, strike: number, hip: number, thigh: number, shin: number): readonly [Vector3, Vector3] => {
 +  const clip = weaponStrikeOf(blade, strike);
 +  const { legs, hips, chest } = fightFrame(clip, IMPACT.get(clip) ?? weaponImpactOf(clip), false, 0);
-+  const foot = (at: number, out: number): Vector3 => dir(legs, at + 6).subtractInPlace(dir(legs, at)).addInPlace(hips).scaleInPlace(RIG_LEG).addInPlace(new Vector3(out, 0, 0).applyRotationQuaternion(chest));
++  const bone = (at: number, long: number): Vector3 => dir(legs, at + 3).subtractInPlace(dir(legs, at)).normalize().scaleInPlace(long);
++  const foot = (at: number, out: number): Vector3 => bone(at, thigh).addInPlace(bone(at + 3, shin)).addInPlace(hips.scale(RIG_LEG)).addInPlace(new Vector3(out, 0, 0).applyRotationQuaternion(chest));
 +  return [foot(0, -hip), foot(12, hip)];
 +};
  /** Seconds the swing eases in over the stance, and out at its end (the clips follow through far round). */
  const EASE_IN = 0.08;
  const EASE_OUT = 0.2;
 diff --git a/packages/engine/src/renderer/clips/stop-steps.ts b/packages/engine/src/renderer/clips/stop-steps.ts
-index 5ada2ee7d..f2b955306 100644
+index 5ada2ee7d..2114f56a2 100644
 --- a/packages/engine/src/renderer/clips/stop-steps.ts
 +++ b/packages/engine/src/renderer/clips/stop-steps.ts
-@@ -35,7 +35,7 @@ const landing = (k: number): number => 1 - (1 - Math.min(1, Math.max(0, k))) **
+@@ -19,6 +19,8 @@ const LAND_LEAST = 0.066;
+ /** How high a foot is lifted over a step, of its length, and at most (m). */
+ const LIFT = 0.25;
+ const LIFT_MOST = 0.08;
++/** The foot left behind goes that much higher: it leaves on its toes, which dragged 20 cm along the ground under its heel. */
++const TOES = 1.6;
+ 
+ /** How much higher the ankle is over the toes of a foot left behind (m): the heel up, the hips need not come down for it. */
+ const HEEL_UP = 0.1;
+@@ -35,7 +37,7 @@ const landing = (k: number): number => 1 - (1 - Math.min(1, Math.max(0, k))) **
  
  export interface Steps {
    /** Reads where the feet of the pose laid stand (the figure's own): the steps go there. */
@@ -323,7 +335,7 @@ index 5ada2ee7d..f2b955306 100644
    /** Where each ankle is `t` seconds on, in the root's frame, no further than `most` from where it was last shown. */
    readonly at: (rig: CharacterRig, t: number, most: number) => readonly [Vector3, Vector3];
    /** Keeps where the ankles are shown this frame. */
-@@ -46,35 +46,76 @@ export interface Steps {
+@@ -46,41 +48,82 @@ export interface Steps {
    readonly there: (t: number) => boolean;
  }
  
@@ -334,9 +346,9 @@ index 5ada2ee7d..f2b955306 100644
 +  readonly from: number;
 +  readonly two: number;
 +  readonly go: (k: number) => number;
-+  /** Where they go (x, z) till a share `own(t)` of it is where the figure's own pose has them. */
++  /** Where they go (x, z), till a share `own` of it, for the first foot (0) and the other (1), is where the figure's own pose has them. */
 +  readonly to: readonly [Vector3, Vector3];
-+  readonly own: (t: number) => number;
++  readonly own: (t: number, nth: 0 | 1) => number;
 +}
 +
 +/** How soft a foot's start and landing are in a step through a blow, 0 one speed .. 1 `smooth`: it has no time to spare. */
@@ -344,8 +356,8 @@ index 5ada2ee7d..f2b955306 100644
 +/** The shares of the windup the front foot is back by, and the other one sets off at. */
 +const BACK_BY = 0.56;
 +const OFF_AT = 0.45;
-+/** From this share of the windup on the feet go by the blow's own pose: till then it is on its way there itself. */
-+const OWN_FROM = 0.7;
++/** From these shares of the windup on the foot that is down and the one still going go by the blow's own pose: till then it is on its way there itself. */
++const OWN_FROM = [0.45, 0.7] as const;
 +/** The steps into a blow that lands on the other foot ahead, about at `to`: the front one goes back at once, the other through past it, down as the blow lands `windup` seconds on. Both turned about at once, they slid through each other over the last four frames. */
 +export const stepsThroughFrom = (rig: CharacterRig, windup: number, to: readonly [Vector3, Vector3]): Steps =>
 +  stepsFrom(rig, {
@@ -358,7 +370,7 @@ index 5ada2ee7d..f2b955306 100644
 +      return t + (smooth(t) - t) * SOFT;
 +    },
 +    to,
-+    own: (t) => smooth((t / windup - OWN_FROM) / (1 - OWN_FROM)),
++    own: (t, nth) => smooth((t / windup - OWN_FROM[nth]) / (1 - OWN_FROM[nth])),
 +  });
 +
  /** The steps from the pose the figure has now. */
@@ -395,7 +407,7 @@ index 5ada2ee7d..f2b955306 100644
 +      for (const side of [0, 1] as const) {
 +        to[side].copyFrom(ankleOf(r, side));
 +        if (!pace) continue;
-+        const [own, aim] = [pace.own(t), pace.to[side]];
++        const [own, aim] = [pace.own(t, side === first ? 0 : 1), pace.to[side]];
 +        to[side].x += (aim.x - to[side].x) * (1 - own);
 +        to[side].z += (aim.z - to[side].z) * (1 - own);
 +      }
@@ -408,3 +420,10 @@ index 5ada2ee7d..f2b955306 100644
          const was = stays(r, side);
          const long = Math.hypot(to[side].x - was.x, to[side].z - was.z);
          const p = Vector3.Lerp(was, to[side], k);
+         // The foot that stays comes down on its toes meanwhile, if it was off the ground too.
+         const waits = side === first ? was.y : was.y + (Math.min(was.y, to[side].y + HEEL_UP) - was.y) * smooth(t / one);
+-        p.y = waits + (to[side].y - waits) * k + Math.min(LIFT_MOST, LIFT * long) * 4 * k * (1 - k);
++        p.y = waits + (to[side].y - waits) * k + Math.min(LIFT_MOST, LIFT * long) * (side === first || pace ? 1 : TOES) * 4 * k * (1 - k);
+         // Where it stands moves too, as the stance comes in over the idle.
+         const by = p.subtract(last[side]);
+         return last[side].add(by.scale(Math.min(1, most / Math.max(1e-6, by.length()))));

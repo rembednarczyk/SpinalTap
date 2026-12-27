@@ -1,0 +1,139 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "b82843270eeb204adac67a688cd86cb37f6ef863",
+ "baseline": {
+  "files": 3,
+  "tests": 24,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "loader nie liczy obrysu siatek bez kości",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "be6873b10a3697ba"
+  },
+  {
+   "name": "wspólny obrys dla różnych szkieletów",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes measures by itself a mesh of the same positions hung on other bones, or on another skeleton: AssertionError: expected [ [ 2, 3 ], [ +0, 1 ], [ 2, 3 ], …(2) ] to deeply equal [ Array(5) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "9aa02bfca20d1522"
+  },
+  {
+   "name": "wspólny obrys dla różnych dalszych wag",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes measures by itself a mesh whose fifth bone on is another, or weighs otherwise: AssertionError: expected [ [ 2, 3 ], [ +0, 1 ], [ 2, 3 ] ] to deeply equal [ [ 2, 3 ], [ +0, 1 ], [ +0, 1 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "38cc0d8f25884ae0"
+  },
+  {
+   "name": "jeden obrys na wszystkie siatki, bez własnego miejsca",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes measures a mesh as its bones carry it, once for all that share its vertices: AssertionError: expected BoundingInfo{ _isLocked: false, …(2) } not to be BoundingInfo{ _isLocked: false, …(2) } // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "6552c3ac93d55c05"
+  },
+  {
+   "name": "klon dzieli obrys z plikiem",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "ef0d78d1c363c16e"
+  }
+ ],
+ "stopped": null
+}

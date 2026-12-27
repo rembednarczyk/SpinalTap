@@ -1,0 +1,633 @@
+{
+ "spec": "docs/mutacje/obrys-postaci.json",
+ "ref": "HEAD",
+ "sha": "a8239090320e2eccd23b263a918a89554d139f38",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "loader liczy obrys skóry jak dawniej",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > cloneBoxed and loadUnboxed measures no skinned mesh as it loads, and gives every mesh Babylon's measuring back: AssertionError: expected 19 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "526e371dc26ab56f"
+  },
+  {
+   "name": "loader nie liczy obrysu siatek bez kości",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > cloneBoxed and loadUnboxed measures a mesh without bones as it loads: AssertionError: expected [ +0, 1 ] to deeply equal [ +0, 3 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "be6873b10a3697ba"
+  },
+  {
+   "name": "siatki pliku zostają bez liczenia obrysu na zawsze",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > cloneBoxed and loadUnboxed measures no skinned mesh as it loads, and gives every mesh Babylon's measuring back: AssertionError: expected [ …(20) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "58ff023c566dac99"
+  },
+  {
+   "name": "obrys pliku nieliczony",
+   "file": "packages/engine/src/renderer/model-library.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds.test.ts > the boxes of a character's meshes (G-622) base-female.vrm: measured once for the vertices its meshes share, not again for a figure, and as Babylon measures them: AssertionError: expected +0 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "fd9c7bcd10009d0b"
+  },
+  {
+   "name": "obrys liczony osobno dla każdej siatki",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes measures a mesh as its bones carry it, once for all that share its vertices: AssertionError: expected \"refreshBoundingInfo\" to be called 1 times, but got 2 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "29be20dc6f683690"
+  },
+  {
+   "name": "kształt twarzy bez własnego obrysu",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes measures by itself a mesh with a blend shape on: AssertionError: expected [ [ 2, 3 ], [ 2, 3 ] ] to deeply equal [ [ 2, 3 ], [ 2, 7 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "fe1a3d542c978dc3"
+  },
+  {
+   "name": "wspólny obrys dla różnych szkieletów",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes measures by itself a mesh of the same positions hung on other bones, or on another skeleton: AssertionError: expected [ [ 2, 3 ], [ +0, 1 ], [ 2, 3 ], …(2) ] to deeply equal [ Array(5) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "9aa02bfca20d1522"
+  },
+  {
+   "name": "wspólny obrys dla różnych wierzchołków",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes measures by itself a mesh of the same positions hung on other bones, or on another skeleton: AssertionError: expected [ Array(5) ] to deeply equal [ Array(5) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "0f69657ca05a9310"
+  },
+  {
+   "name": "wspólny obrys dla różnych kości",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes measures by itself a mesh of the same positions hung on other bones, or on another skeleton: AssertionError: expected [ [ 2, 3 ], [ 2, 3 ], [ +0, 1 ], …(2) ] to deeply equal [ Array(5) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "5acd65798483c426"
+  },
+  {
+   "name": "wspólny obrys dla różnych wag",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes measures by itself a mesh of the same positions hung on other bones, or on another skeleton: AssertionError: expected [ Array(5) ] to deeply equal [ Array(5) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "f0edd8ab25604db9"
+  },
+  {
+   "name": "wspólny obrys dla różnych dalszych kości",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes measures by itself a mesh whose fifth bone on is another, or weighs otherwise: AssertionError: expected [ [ 2, 3 ], [ 2, 3 ], [ +0, 1 ] ] to deeply equal [ [ 2, 3 ], [ +0, 1 ], [ +0, 1 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "bddc32cedbdfdaae"
+  },
+  {
+   "name": "wspólny obrys dla różnych dalszych wag",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes measures by itself a mesh whose fifth bone on is another, or weighs otherwise: AssertionError: expected [ [ 2, 3 ], [ +0, 1 ], [ 2, 3 ] ] to deeply equal [ [ 2, 3 ], [ +0, 1 ], [ +0, 1 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "38cc0d8f25884ae0"
+  },
+  {
+   "name": "obrys z samej geometrii, bez kości",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes measures a mesh as its bones carry it, once for all that share its vertices: AssertionError: expected [ [ +0, 1 ], [ +0, 1 ] ] to deeply equal [ [ 2, 3 ], [ 2, 3 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "7e6d804dcead7cd8"
+  },
+  {
+   "name": "obrys bez kształtów twarzy",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes measures by itself a mesh with a blend shape on: AssertionError: expected [ [ 2, 3 ], [ 2, 3 ] ] to deeply equal [ [ 2, 3 ], [ 2, 7 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "ee716a66d16b49ee"
+  },
+  {
+   "name": "wierzchołki trzymane jako wektory",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes measures a mesh as its bones carry it, once for all that share its vertices: AssertionError: expected [ [ Vector3{ …(4) }, …(2) ], null ] to deeply equal [ null, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "6837c911338f2040"
+  },
+  {
+   "name": "siatki wspólnych wierzchołków bez obrysu",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes measures a mesh as its bones carry it, once for all that share its vertices: AssertionError: expected [ [ 2, 3 ], [ +0, 1 ] ] to deeply equal [ [ 2, 3 ], [ 2, 3 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "b1565335f71a4d08"
+  },
+  {
+   "name": "jeden obrys na wszystkie siatki, bez własnego miejsca",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes measures a mesh as its bones carry it, once for all that share its vertices: AssertionError: expected BoundingInfo{ _isLocked: false, …(2) } not to be BoundingInfo{ _isLocked: false, …(2) } // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "6552c3ac93d55c05"
+  },
+  {
+   "name": "liczone też siatki bez kości",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes leaves a mesh without bones as Babylon measured it: AssertionError: expected \"refreshBoundingInfo\" to not be called at all, but actually been called 1 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "973e83ff23119da2"
+  },
+  {
+   "name": "klon liczy obrys sam",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds.test.ts > the boxes of a character's meshes (G-622) base-female.vrm: measured once for the vertices its meshes share, not again for a figure, and as Babylon measures them: AssertionError: expected 30 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "a427a5ff6782f884"
+  },
+  {
+   "name": "klon bez kości też z kopii",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > cloneBoxed and loadUnboxed clones a mesh without bones with Babylon's own box, and puts the measuring back though the cloning fails: AssertionError: expected \"refreshBoundingInfo\" to be called at least once"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "ee31fe9eea1a1ce6"
+  },
+  {
+   "name": "klon z obrysem samej geometrii",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds.test.ts > the boxes of a character's meshes (G-622) base-female.vrm: measured once for the vertices its meshes share, not again for a figure, and as Babylon measures them: AssertionError: expected [ 'a-Face_primitive0', …(1) ] to deeply equal [ 'a-Face_primitive0', …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "be532e7a882de301"
+  },
+  {
+   "name": "klon dzieli obrys z plikiem",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds.test.ts > the boxes of a character's meshes (G-622) base-female.vrm: measured once for the vertices its meshes share, not again for a figure, and as Babylon measures them: AssertionError: expected +0 to be close to 50, received difference is 50, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "ef0d78d1c363c16e"
+  },
+  {
+   "name": "liczenie Babylona nieoddane po klonowaniu",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > cloneBoxed and loadUnboxed clones a mesh without bones with Babylon's own box, and puts the measuring back though the cloning fails: AssertionError: expected [Function] to be [Function refreshBoundingInfo] // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "a558fda7ba2124c6"
+  },
+  {
+   "name": "ubranie liczy obrys pliku",
+   "file": "packages/engine/src/renderer/garment-assets.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/model-bounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds.test.ts > the boxes of a character's meshes (G-622) does not measure a garment's file, of which only the cloth is read: AssertionError: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "14605bdb981d0725"
+  }
+ ],
+ "stopped": null
+}

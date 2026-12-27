@@ -19,3 +19,6 @@ Test, który pada bez zmiany (liczba przeliczeń obrysu na plik i na klon) i tes
 
 ## Kolizje
 Próba tułowia (tulow): `character-models.ts`, `model-rig.ts`, `skin-under.ts`. Płaszcz: `character-models.ts` (jedna linia). Światło (mgla): `npr/*`, `mapcity/*`. Rejestru nie edytujesz; znaleziska poboczne w raporcie.
+
+## Dopisek 27.12, 08:55
+PR #2122 (modele) wszedł do main jako squash. Przed bramkami scal origin/main; przy konflikcie w plikach z #2122 wersja z main jest tą samą treścią co Twoja baza.
