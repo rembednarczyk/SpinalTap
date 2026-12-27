@@ -49,6 +49,11 @@ const smooth = (most: typeof SMOOTH): void => {
   for (const k of Object.keys(SMOOTH) as (keyof typeof SMOOTH)[]) expect(most[k], k).toBeLessThan(SMOOTH[k]);
 };
 
+const stepLook = (sim: Simulation, look: () => void): void => {
+  sim.step();
+  look();
+};
+
 /** She by a car of hers, its driver's door on her side or the other. */
 const byCar = (yaw: number): Simulation => {
   const sim = Simulation.create({ seed: 3, crowd: "off", traffic: "off" });
@@ -77,10 +82,10 @@ describe("a jump is drawn at once (G-2119)", () => {
     };
     act();
     expect(sim.player()!.seated).toBeDefined();
-    for (let i = 0; i < 5; i++) (sim.step(), look());
+    for (let i = 0; i < 5; i++) stepLook(sim, look);
     act();
     expect(sim.player()!.seated).toBeUndefined();
-    for (let i = 0; i < 5; i++) (sim.step(), look());
+    for (let i = 0; i < 5; i++) stepLook(sim, look);
 
     smooth(most);
   });
@@ -94,7 +99,7 @@ describe("a jump is drawn at once (G-2119)", () => {
       const loaded = reload(sim);
       const { most, look } = watch(loaded, () => loaded.player()!.id);
       look();
-      for (let i = 0; i < 5; i++) (loaded.step(), look());
+      for (let i = 0; i < 5; i++) stepLook(loaded, look);
       smooth(most);
     }
   });
@@ -109,7 +114,7 @@ describe("a jump is drawn at once (G-2119)", () => {
     sim.step();
     for (let i = 0; i < 3600 && sim.session.passenger; i++) sim.step();
     look();
-    for (let i = 0; i < 5; i++) (sim.step(), look());
+    for (let i = 0; i < 5; i++) stepLook(sim, look);
     smooth(most);
   });
 
@@ -119,7 +124,7 @@ describe("a jump is drawn at once (G-2119)", () => {
     const both = [0, 1].map((i) => watch(sim, () => crewOf(sim)[i]?.id));
     until(sim, () => (both.forEach((w) => w.look()), stage(sim) === "engage" && unitOf(sim)!.acts.length === 0));
     until(sim, () => (both.forEach((w) => w.look()), stage(sim) !== "engage" && unitOf(sim)!.crew.length === 0));
-    for (const { most } of both) smooth({ ...most, turn: 0 });
+    for (const { most } of both) smooth(most);
   });
 });
 
