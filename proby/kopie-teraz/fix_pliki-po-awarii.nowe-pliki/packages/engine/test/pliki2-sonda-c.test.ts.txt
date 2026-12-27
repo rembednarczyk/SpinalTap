@@ -1,0 +1,44 @@
+// @ts-ignore
+import { appendFileSync, readFileSync } from "node:fs";
+import { afterEach, beforeEach, it, vi } from "vitest";
+import { nullRenderer } from "./fixtures/null-renderer";
+const out = (k: string, v: string) => appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/pliki2-out.txt", k + " " + v + "\n");
+const B = "https://x.pl/city/";
+const PROPS = ["city-props.glb", "vehicle-props.glb", "vehicles/veh-koziol-hi.glb", "vehicles/veh-porsche.glb", "drone-props.glb"];
+const disk = (u: string) => { const b = readFileSync(new URL("../../app/public/city/" + u.slice(B.length), import.meta.url)) as unknown as Uint8Array; return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
+const settle = async (n = 12) => { for (let i = 0; i < n; i++) await new Promise((ok) => setTimeout(ok, 0)); };
+beforeEach(() => void vi.spyOn(console, "warn").mockImplementation(() => undefined));
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+const run = async (fail: RegExp | null, times: number, status = 0) => {
+  let clock = 0, live = 0, peak = 0, left = times;
+  const asks: string[] = [], at: number[] = [];
+  vi.stubGlobal("fetch", async (u: string) => {
+    asks.push(u.replace(B, ""));
+    const bad = fail?.test(u);
+    if (bad) { at.push(clock); live++; peak = Math.max(peak, live); }
+    await new Promise((ok) => setTimeout(ok, 0));
+    if (bad) { live--; if (left-- > 0) { if (status) return { ok: false, status }; throw new TypeError("Failed to fetch"); } }
+    return { ok: true, status: 200, arrayBuffer: async () => disk(u) };
+  });
+  const r = nullRenderer({ cityKit: B + "city-kit.glb", cityProps: PROPS.map((p) => B + p), vehicleCloseUps: B + "vehicles/" } as never, { quality: "high" } as never);
+  const x = r as unknown as { cityKit: { ready: Promise<unknown>; enter?: () => Promise<unknown>; kit: unknown; props: { models: Map<string, unknown> } | null }; loading: { deps: { cityKit: () => Promise<unknown> } }; vehicles: { update(dt: number): void; stats?: unknown; closeUpFiles: { get(n: string, u: object): unknown } }; stage: unknown };
+  await x.loading.deps.cityKit();
+  const car = (id: number, model: string, d: number) => r.spawn(id, { kind: "vehicle", model, tint: 0 } as never, { position: { x: 0, y: 0, z: d }, yaw: 0, pitch: 0, speed: 0 } as never);
+  car(1, "taxi", 4); car(2, "sedan", 7);
+  const drawn = () => (r as unknown as { stage: { scene: { meshes: { name: string; isEnabled(): boolean }[] } } }).stage?.scene?.meshes.filter((m) => /^(vehicles|parked)/.test(m.name) && m.isEnabled()).map((m) => m.name).sort();
+  const frames = async (n: number) => { for (let i = 0; i < n; i++) { clock++; r.frame(1); await settle(4); } };
+  return { r, x, asks, at, frames, drawn, peak: () => peak };
+};
+it("C no failure order", async () => {
+  const s = await run(null, 0); await s.frames(5);
+  out("C-kolejnosc", JSON.stringify([s.asks, s.drawn()]));
+}, 90000);
+it("D koziol close-up lost for good", async () => {
+  const s = await run(/veh-koziol-hi/, 1e9); await s.frames(140);
+  out("D-koziol", JSON.stringify([s.at, s.peak(), s.drawn()]));
+}, 90000);
+it("E kit lost twice (503): cars", async () => {
+  const s = await run(/city-kit/, 2, 503); await s.frames(20);
+  const a = s.drawn(); await s.x.loading.deps.cityKit(); await s.frames(3); const b = s.drawn(); await s.frames(10); await s.x.loading.deps.cityKit(); await s.frames(3);
+  out("E-kit", JSON.stringify([s.at, a, b, s.drawn(), s.asks]));
+}, 90000);
