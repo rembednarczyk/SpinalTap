@@ -36,7 +36,7 @@ Na starcie w przeglądarce zysk czasu jest w granicy szumu. Pewna jest jedna bud
 - Każde przybycie i odjazd zaparkowanego auta nadal układa bufory całej floty od nowa (130–300 ms w Node). To osobna sprawa.
 
 ## Testy
-`model-bounds-poses` żądał dotąd tego samego zbioru siatek co z pudełek Babylona, czyli pilnował tego błędu. Teraz żąda, żeby rysowana była każda siatka z wierzchołkiem w kadrze: siedem plików postaci w jedenastu ruchach, ubrania, brzegi ekranu z ośmiu stron. `vehicle-fleet-templates`, `start-pace-wiring` i `model-textures` pilnują pozostałych dwóch. Mutacje `docs/mutacje/figury-i-auta.json`: 46 z 46. GATES_WYNIK Złote hashe, migawki i zapis bez zmian.
+`model-bounds-poses` żądał dotąd tego samego zbioru siatek co z pudełek Babylona, czyli pilnował tego błędu. Teraz żąda, żeby rysowana była każda siatka z wierzchołkiem w kadrze: siedem plików postaci w jedenastu ruchach, ubrania, brzegi ekranu z ośmiu stron. `vehicle-fleet-templates`, `start-pace-wiring` i `model-textures` pilnują pozostałych dwóch. Mutacje `docs/mutacje/figury-i-auta.json`: 46 z 46. `pnpm gates` zielone, 848 testów z plików o postaciach, ubraniach, autach i tłumie przechodzi. Budżety `e2e/npr-perf.spec.ts`: 13 z 13 scen w dwóch przebiegach (w pierwszym karcie zabrakło pamięci maszyny, sceny od Alchemii powtórzone). `e2e/models.spec.ts` nie był puszczany, liczby `rynek-modele` są z własnego pomiaru tej samej sceny. Złote hashe, migawki i zapis bez zmian.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
