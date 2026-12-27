@@ -1,0 +1,237 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-sceny-mut.json",
+ "ref": "HEAD",
+ "sha": "f4d9fc6ef4d364eb98af75b2e75de99bd0257e15",
+ "baseline": {
+  "files": 7,
+  "tests": 44,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "V1 kino nie przeszkadza",
+   "file": "packages/sim/src/world/on-foot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 44,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for her to stand on her feet (G-2127) nor on a ladder, pulling herself up, in the cinema or in a takedown: AssertionError: cinema: expected 's7_poet' to be null // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/sim/test/street-scenes.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "4d5f46246d445b94"
+  },
+  {
+   "name": "V2 niesione ciało nie przeszkadza",
+   "file": "packages/sim/src/world/on-foot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 44,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/sim/test/street-scenes.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "525d543a3a7c03be"
+  },
+  {
+   "name": "V3 nieprzytomny wróg nadal liczy się jako walka",
+   "file": "packages/sim/src/world/street.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 44,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/sim/test/street-scenes.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "a332e16ad587877c"
+  },
+  {
+   "name": "V4 strzał w dokładnie 3 s nie liczy się",
+   "file": "packages/sim/src/world/street.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 40,
+    "failedFiles": [
+     "packages/sim/test/street-scene-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-scene-start.test.ts > a street scene waits for the end of a fight (G-2127) under fire it neither starts nor is lost; it starts once the fire is over: AssertionError: expected [ { encounterId: 's7_poet', …(2) } ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 41,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/sim/test/street-scenes.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "6affbd378e4a1153"
+  },
+  {
+   "name": "V5 niegotowa scena zatrzymuje pętlę",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 44,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 42,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/sim/test/street-scenes.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "c3f0b5c069995392"
+  },
+  {
+   "name": "V6 start sceny bez zdarzenia o celu",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 44,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 36,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/sim/test/street-scenes.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "2be98847561507a9"
+  },
+  {
+   "name": "V7 Mori: zdarzenia odwrotnie",
+   "file": "packages/app/src/controllers/wake-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 15,
+    "failedFiles": [
+     "packages/app/test/wake-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/wake-session.test.ts > the first waking (17.12) Mori's talk opens as one she started with him: the same events in the same order, he the partner (H9b): AssertionError: expected [ Array(2) ] to deeply equal [ [ …(3) ], …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/sim/test/street-scenes.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "4f5aac30afa53c52"
+  },
+  {
+   "name": "V8 wspomnienie gra się w walce",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 44,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 40,
+   "tests": [
+    "packages/sim/test/street-scene-start.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/takedown-carry-limits.test.ts",
+    "packages/sim/test/street-scenes.test.ts",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "tools/code-health/test/focus-writers.test.ts"
+   ],
+   "key": "34761bbc39483a59"
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,114 @@
+diff --git a/packages/sim/test/street-scene-start.test.ts b/packages/sim/test/street-scene-start.test.ts
+index ebe4384b8..a71f7335a 100644
+--- a/packages/sim/test/street-scene-start.test.ts
++++ b/packages/sim/test/street-scene-start.test.ts
+@@ -1,6 +1,6 @@
+ import { describe, expect, it } from "vitest";
+-import { EMPTY_INPUT, type InputFrame, type VehicleModel } from "@seki/core";
+-import { type Entity, type SimContext, type Simulation, ground } from "../src";
++import { EMPTY_INPUT, type EncounterDef, type InputFrame, type VehicleModel } from "@seki/core";
++import { type Entity, type SimContext, Simulation, ground } from "../src";
+ import { ENCOUNTERS } from "../src/content/encounters";
+ import { threaten } from "../src/systems/combat-system";
+ import { runEncounters } from "../src/world/street-scenes";
+@@ -190,3 +190,100 @@ describe("a street scene waits for her to stand on her feet (G-2127)", () => {
+     expect(started.map((e) => e.npcId)).toEqual([poet!.id]);
+   });
+ });
++
++/** Whoever stands or lies within a metre of a scene's point, the crowd aside. */
++const atPoint = (sim: Simulation, def: EncounterDef): Entity[] =>
++  [...sim.world].filter((e) => !e.player && !e.passerby && e.view?.kind === "npc" && Math.hypot(e.position.x - def.at.x, e.position.z - def.at.z) < 1);
++
++/** `d` metres east of the scene's point, along the city: past some 100 m its piece of the map falls asleep. */
++const away = (d: number) => ground(POET.at.x + d, POET.at.z);
++
++/** The poet in his place, she by him and no scene yet: a shot has just been fired. */
++const shotByPoet = () => {
++  const t = evening();
++  teleportPlayer(t.sim, by(3));
++  threaten(ctxOf(t.sim), "gunfire", 7);
++  run(t.sim, 2);
++  const [poet] = atPoint(t.sim, POET);
++  expect(poet?.view).toMatchObject({ cast: "shiro" });
++  return { ...t, poet: poet! };
++};
++
++describe("the one who plays a street scene is there when she comes back (G-2144)", () => {
++  it.each([60, 120, 250, 500])("from %i m: once in his place, and the scene plays with him", (d) => {
++    const { sim, started, poet } = shotByPoet();
++    teleportPlayer(sim, away(d));
++    run(sim, 3 * HZ + 5);
++    expect([...sim.world].some((e) => e.id === poet.id), "his piece of the map is still in").toBe(d < 100);
++    // Seen from outside the scene's radius, and still one after another round.
++    for (const out of [away(d), by(40)]) {
++      teleportPlayer(sim, by(14));
++      run(sim, 2);
++      expect(atPoint(sim, POET)).toHaveLength(1);
++      teleportPlayer(sim, out);
++      run(sim, 2);
++    }
++    expect(started).toEqual([]);
++    teleportPlayer(sim, by(3));
++    run(sim, 1);
++    const there = atPoint(sim, POET);
++    expect(there).toHaveLength(1);
++    expect(started).toMatchObject([{ encounterId: "s7_poet", npcId: there[0]!.id }]);
++  });
++});
++
++describe("one killed before the scene stays dead (G-2145)", () => {
++  const reload = (sim: Simulation): Simulation => {
++    sim.calmForSave();
++    return Simulation.fromSnapshot(JSON.parse(JSON.stringify(sim.snapshot(null, "t", ""))));
++  };
++
++  it.each([
++    ["gone 250 m off and back", 250, false],
++    ["saved and loaded on the spot", 0, true],
++    ["saved and loaded 250 m off", 250, true],
++  ] as const)("%s: nobody plays it, and it is not logged as played", (_, d, load) => {
++    const { sim: first, poet, started } = shotByPoet();
++    poet.health = { ...poet.health!, current: 0 };
++    run(first, 1);
++    expect(corpse(first, poet.id)?.downed.dead).toBe(true);
++    if (d > 0) teleportPlayer(first, away(d));
++    run(first, 3 * HZ + 5);
++    const sim = load ? reload(first) : first;
++    const again = collect<{ encounterId: string }>(sim, "EncounterStarted");
++    for (const dz of [14, 3]) {
++      teleportPlayer(sim, by(dz));
++      run(sim, 5);
++      expect(atPoint(sim, POET).filter((e) => !e.downed?.dead)).toEqual([]);
++    }
++    expect([started, again]).toEqual([[], []]);
++    expect(sim.domain.encounters.used).toEqual([]);
++    expect(sim.domain.flags.filter((f) => f.startsWith("paid:"))).toEqual([]);
++  });
++
++  it("one with no name in the story too, his body cleared away before her eyes", () => {
++    const def = ENCOUNTERS.find((e) => e.id === "s7_salaryman")!;
++    const sim = street(2);
++    for (const g of [...sim.world.with("ai")]) sim.world.remove(g);
++    const started = collect(sim, "EncounterStarted");
++    const near = (dz: number) => ground(def.at.x, def.at.z + dz);
++    teleportPlayer(sim, near(14));
++    run(sim, 1);
++    const [man] = atPoint(sim, def);
++    man!.health = { ...man!.health!, current: 0 };
++    run(sim, 1);
++    // As the corpses' pool does (`clearCorpses`): out of the world, its chunk still in.
++    sim.world.remove(corpse(sim, man!.id)!);
++    teleportPlayer(sim, near(2));
++    run(sim, 5);
++    expect(atPoint(sim, def)).toEqual([]);
++    expect(started).toEqual([]);
++  });
++
++  it("the others' scenes play on", () => {
++    const { sim, poet } = shotByPoet();
++    poet.health = { ...poet.health!, current: 0 };
++    run(sim, 1);
++    expect(sim.domain.flags.filter((f) => f.startsWith("dead:"))).toEqual(["dead:enc-shiro"]);
++  });
++});

@@ -4,7 +4,7 @@ Scena uliczna zapisywała się jako obejrzana od razu po wejściu w jej promień
 
 ## Zmiana
 - **Start sceny (G-2127).** `runEncounters` pyta o dwie istniejące miary: `playerEngaged` (strzał z ostatnich 3 s albo wróg w walce do 30 m) i `freeHands` (auto, lot, drabina, podciąganie, kino, chwyt, ciało na ramieniu). `freeHands` przeszło z `carry-system` do `on-foot`, bez zmiany treści. Postać sceny stoi na miejscu także w czasie czekania.
-- **Postać zabita w tej walce.** Scena nie gra się nad jej ciałem. Nie zapisuje się też jako obejrzana.
+- **Postać zabita w tej walce.** Dopóki ciało leży na miejscu, scena się nad nim nie gra i nie zapisuje się jako obejrzana (wyjątki niżej).
 - **Wspomnienie i epilog (G-2128).** Otwierają się przez `openTalk` bez rozmówcy i mówią HUD-owi, że wskazany cel zniknął. Stara podpowiedź nie wraca po zamknięciu.
 - **Jedna droga z aplikacji (ADR-0031 H9b).** Rozmowę Moriego po przebudzeniu też otwiera `openTalk`. Strażnik `focus-writers` obejmuje `packages/app/src`.
 
@@ -19,8 +19,11 @@ Na Placu Litewskim, ze strzelcem 6 m od Seki, scena poety przed zmianą zaczyna�
 
 Mutacje `docs/mutacje/sceny-uliczne.json`: 20 z 20, w tym próg 3 s i 30 m w obie strony. `pnpm gates` zielone. 47 plików testów wybranych po nazwach (sceny, rozmowy, wspomnienia, determinizm): 272 testy zielone. Złote hashe, zapis i budżety bez zmian.
 
+Niezależna kontrola przeszła wszystkie 15 scen zwykłym spacerem, 180 przejść na main i tyle samo po zmianie: 147 startów i 147, lista zdarzeń identyczna.
+
 ## Czego nie ma
 - Postać sceny, która zniknęła razem z kawałkiem mapy (Seki odeszła daleko i wróciła), nie staje z powrotem i scena gra się bez niej. Tak było i przed zmianą; do osobnego wpisu.
+- Postać zabita w walce: po odejściu na 250 m i powrocie scena gra się bez nikogo i zapisuje jako obejrzana, a po zapisie i wczytaniu na miejscu postać stoi żywa. Oba do osobnych wpisów.
 - Sprawdzone testami bez przeglądarki. e2e puszcza CI.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

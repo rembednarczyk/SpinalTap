@@ -1,45 +1,86 @@
-diff --git a/packages/sim/src/world/police-driver.ts b/packages/sim/src/world/police-driver.ts
-index 800b55c1c..7bf1ed743 100644
---- a/packages/sim/src/world/police-driver.ts
-+++ b/packages/sim/src/world/police-driver.ts
-@@ -247,6 +247,31 @@ export const gapAhead = (car: CarState, path: LanePath, along: number, obstacles
- /** The look-ahead of the pursuit at `speed` (m/s). */
- export const lookAhead = (speed: number): number => Math.min(LOOK.most, LOOK.least + LOOK.per * speed);
+diff --git a/packages/sim/src/systems/traffic-player-cars.ts b/packages/sim/src/systems/traffic-player-cars.ts
+index dad9745d1..e62dea20e 100644
+--- a/packages/sim/src/systems/traffic-player-cars.ts
++++ b/packages/sim/src/systems/traffic-player-cars.ts
+@@ -12,26 +12,55 @@ const extentOn = (yaw: number, h: { readonly x: number; readonly z: number }, po
+   return { ext: h.z * along + h.x * across, side: h.z * across + h.x * along };
+ };
  
-+/** On a call its look-ahead cuts the lane's corners by this much at most (m): a unit is 1.12 m wide to each side, the lane beside may run 2.6 m off (G-1803). */
-+const CUT = 0.3;
-+/** The look-ahead is shortened to that in steps of this much, never under `PASS_LOOK` (m). */
-+const LOOK_BACK = 0.5;
++type Seen = { readonly fwd: number; readonly at: Pose };
++
++/** The lane bends away from the straight line ahead where it runs this far off it (m); up to there the straight reading holds, as ever. */
++const BENT = 0.1;
 +
 +/**
-+ * The look-ahead on its way, `most` at most (m), whose straight line leaves the way by `CUT` at most (G-1803): the full
-+ * one round a corner drew it into the queue standing in the lane beside, and into the wall inside the corner.
++ * Where on the way ahead (`way`, a point every `step` m of the lane from the vehicle on) the car at (x, z) is, the lane bending on
++ * the way there: how far along it (m), and the lane's heading there. Null on the straight, or with the car past the way's end.
 + */
-+export const lookOn = (path: LanePath, along: number, most: number): number => {
-+  const from = poseOn(path, along);
-+  for (let look = most; look > PASS_LOOK; look -= LOOK_BACK) {
-+    const to = poseOn(path, along + look);
-+    const [dx, dz] = [to.x - from.x, to.z - from.z];
-+    const len = Math.max(1e-9, Math.hypot(dx, dz));
-+    let off = 0;
-+    for (let d = 1; d < look; d++) {
-+      const p = poseOn(path, along + d);
-+      off = Math.max(off, Math.abs((p.x - from.x) * dz - (p.z - from.z) * dx) / len);
-+    }
-+    if (off <= CUT) return look;
++const onBend = (x: number, z: number, pose: Pose, way: readonly { readonly x: number; readonly z: number }[], step: number): Seen | null => {
++  let near = 0;
++  let best = Infinity;
++  for (let k = 0; k < way.length; k++) {
++    const d = (way[k]!.x - x) ** 2 + (way[k]!.z - z) ** 2;
++    if (d < best) [near, best] = [k, d];
 +  }
-+  return PASS_LOOK;
++  if (near === 0 || near === way.length - 1) return null;
++  const [p, a, b] = [way[near]!, way[near - 1]!, way[near + 1]!];
++  if (Math.abs((p.x - pose.x) * pose.tz - (p.z - pose.z) * pose.tx) < BENT) return null;
++  const len = Math.max(1e-9, Math.hypot(b.x - a.x, b.z - a.z));
++  const at = { x: p.x, z: p.z, tx: (b.x - a.x) / len, tz: (b.z - a.z) / len };
++  return { fwd: near * step + (x - p.x) * at.tx + (z - p.z) * at.tz, at };
 +};
 +
- /** The wheel to `target` (pure pursuit, Coulter), within the turn the car has at its speed; also its angle off it (rad). */
- export const steerAt = (car: CarState, target: { readonly x: number; readonly z: number }): { steer: number; alpha: number } => {
-   const speed = Math.abs(forwardSpeed(car));
-@@ -284,7 +309,7 @@ export const pursue = (car: CarState, path: LanePath, along: number, cruise: num
-   const v = forwardSpeed(car);
-   const speed = Math.abs(v);
-   // Going round a body it looks nearer, to be off its way within the room it stopped short of it.
--  const look = cruise <= PASS_SPEED ? PASS_LOOK : lookAhead(speed);
-+  const look = cruise <= PASS_SPEED ? PASS_LOOK : chord === BEND_STEP ? lookOn(path, along, lookAhead(speed)) : lookAhead(speed);
-   const { steer, alpha } = steerAt(car, offWay(path, along + look, aside));
-   let goal = Math.min(cruise, bendSpeed(path, along, speed, chord), Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
-   // Facing away from its way (a sharp turn from a standstill): round slowly.
+ /**
+- * The player's cars with physics (ADR-0097) seen by the street's traffic: the most a vehicle of the
++ * The player's cars with physics (ADR-0097) and Tessen's on a call seen by the street's traffic: the most a vehicle of the
+  * traffic at `pose`, `half` its half length and width, may drive to stop `gap0` short of the nearest
+  * of them in its way, within `reach` (m/s; Infinity with none). As the vehicle ahead going its way
+  * (the safe speed of the car-following model, Gipps 1981: its reaction's way and both braking ways), with the car's
+- * footprint turned to the lane.
++ * footprint turned to the lane. One of Tessen's is read along the lane's bend too (`way`, G-2136): straight ahead of a
++ * vehicle in Grafa's bend one parked round it was beside the way till 6 m short of it.
+  */
+-export const roomBeforePlayerCars = (ctx: SimContext, y: number, pose: Pose, half: Half, reach: number, brake: number, gap0: number, margin: number, reaction = CIVIL_REACTION): number => {
++export const roomBeforePlayerCars = (ctx: SimContext, y: number, pose: Pose, half: Half, reach: number, brake: number, gap0: number, margin: number, reaction = CIVIL_REACTION, way: { readonly points: () => readonly { readonly x: number; readonly z: number }[]; readonly step: number } | null = null): number => {
+   let allowed = Infinity;
+   for (const c of ctx.world.with("car")) {
+     if (Math.abs(c.position.y - y) > 2) continue;
+-    const dx = c.position.x - pose.x;
+-    const dz = c.position.z - pose.z;
+-    const fwd = dx * pose.tx + dz * pose.tz;
+-    if (fwd <= 0 || fwd > reach + 6) continue;
+-    const { ext, side } = extentOn(c.yaw, bodySpec(c.car.model).half, pose);
+-    if (Math.abs(dx * pose.tz - dz * pose.tx) > half.w + side + margin) continue;
+-    const gap = fwd - half.l - ext;
+-    // Behind it as behind the vehicle ahead, at its speed along the lane (art. 19 ust. 2 pkt 3 PoRD; ADR-0133 point 3).
+-    allowed = Math.min(allowed, safeSpeed(gap, Math.max(0, c.car.vel.x * pose.tx + c.car.vel.z * pose.tz), gap0, brake, reaction));
++    const h = bodySpec(c.car.model).half;
++    const hold = ({ fwd, at }: Seen): void => {
++      if (fwd <= 0 || fwd > reach + 6) return;
++      const { ext, side } = extentOn(c.yaw, h, at);
++      if (Math.abs((c.position.x - at.x) * at.tz - (c.position.z - at.z) * at.tx) > half.w + side + margin) return;
++      // Behind it as behind the vehicle ahead, at its speed along the lane (art. 19 ust. 2 pkt 3 PoRD; ADR-0133 point 3).
++      allowed = Math.min(allowed, safeSpeed(fwd - half.l - ext, Math.max(0, c.car.vel.x * at.tx + c.car.vel.z * at.tz), gap0, brake, reaction));
++    };
++    const [dx, dz] = [c.position.x - pose.x, c.position.z - pose.z];
++    hold({ fwd: dx * pose.tx + dz * pose.tz, at: pose });
++    if (!way || !c.police || Math.hypot(dx, dz) > reach + 6) continue;
++    const bend = onBend(c.position.x, c.position.z, pose, way.points(), way.step);
++    if (bend) hold(bend);
+   }
+   return allowed;
+ };
+diff --git a/packages/sim/src/systems/traffic-yield.ts b/packages/sim/src/systems/traffic-yield.ts
+index 60ae6199e..9664af311 100644
+--- a/packages/sim/src/systems/traffic-yield.ts
++++ b/packages/sim/src/systems/traffic-yield.ts
+@@ -315,7 +315,7 @@ export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<Enti
+     // Behind it as far as it would take to stop should it brake (art. 19 ust. 2 pkt 3 PoRD, Gipps; ADR-0133 point 3).
+     hold(out, safeSpeed(fwd - st.half.l - o.vehicle.half.l, Math.max(0, o.vehicle.v * along), FOLLOW_GAP, BRAKE, t));
+   }
+-  // The player's cars with physics, left standing or driven: as the vehicle ahead.
+-  hold(out, roomBeforePlayerCars(ctx, self.position.y, pose, st.half, far, BRAKE, FOLLOW_GAP, SIDE_MARGIN, t));
++  // The cars with physics, the player's left standing or driven and Tessen's on a call: as the vehicle ahead.
++  hold(out, roomBeforePlayerCars(ctx, self.position.y, pose, st.half, far, BRAKE, FOLLOW_GAP, SIDE_MARGIN, t, { points: mine, step: WAY_STEP }));
+   return out;
+ };

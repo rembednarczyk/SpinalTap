@@ -19,3 +19,6 @@ Test każdego wpisu pada bez poprawki; test najwyżej 50 % limitu 20 s w CI (CI 
 
 ## Kolizje
 Sceny uliczne (worktree sceny: `street-scenes.ts`, `focus.ts`) i nogi (`clips/*`): nie ruszaj. Rejestru nie edytujesz; znaleziska poboczne w raporcie.
+
+## Dopisane 27.12 15:50
+CI #2132 padło na czasie: jeden test z czterema przejazdami trwał 21,7 s na wolnej maszynie. Dlatego: jeden przejazd radiowozu na przypadek testu (`it.each`), lokalnie najwyżej 3 s na przypadek. Gałąź #2132 ma teraz e32efa993: podział testów w `police-round-{wreck,lane}.test.ts` i scalony main, kod gry bez zmian. Jeśli dotykasz tych testów, najpierw `git fetch origin && git merge origin/fix/radiowoz-przeszkody`.
