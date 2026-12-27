@@ -8,6 +8,7 @@ import type { CityKitData } from "./city-kit-data";
 import { type CityProps, mergeCityProps, parseCityProps } from "./city-props";
 import { type DressBlock, isWalkedRoof } from "./dressing-plan";
 import type { WorldDressing } from "./dressing";
+import { modelBytesOf } from "./model-bytes";
 import type { Stage } from "./stage";
 
 export type BlockView = Extract<ViewDescriptor, { kind: "block" }>;
@@ -128,10 +129,15 @@ export class CityKitLoader {
   /** Asks for a file until it comes, for the next loading screen; false when it will not. */
   private async again(url: string): Promise<boolean> {
     const live = () => !this.deps.stage.scene.isDisposed;
-    const bytes = await this.retries.again(url, () => fetchFile(url), live);
+    const bytes = await this.retries.again(url, () => this.fetch(url), live);
     if (!bytes || !live()) return false;
     this.late.set(url, bytes);
     return true;
+  }
+
+  /** One download at a time with the cars' close-ups: the Kozioł's file is a prop of the city too (G-2130). */
+  private fetch(url: string): Promise<ArrayBuffer> {
+    return modelBytesOf(this.deps.stage.scene.getEngine()).get(url, fetchFile);
   }
 
   private get retries(): FileRetries {
@@ -184,7 +190,7 @@ export class CityKitLoader {
     scene.addPendingData(token);
     const one = async (url: string): Promise<void> => {
       try {
-        const bytes = await fetchFile(url);
+        const bytes = await this.fetch(url);
         this.files.set(url, readable(() => parseCityProps(bytes)));
       } catch (err: unknown) {
         console.warn(`[city] ${url} failed to load, keeping the procedural decor`, err);

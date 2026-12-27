@@ -41,8 +41,9 @@ interface Failure {
 /**
  * When to ask again for the files that failed, one clock per file for everyone who needs it
  * (G-1940): characters, the donors of their clothes, weapons, and every other file of the game
- * (G-2129, G-2130). However many wait for a file, it is asked for
- * as often as for one. The clocks run on the frames' time (`update`).
+ * (G-2129, G-2130). However many wait for a file, its clock lets them all go in one frame; those
+ * that read it each on their own (two scenes, the city and a car) share the download then
+ * (`ModelBytes`), so it is asked for as often as for one. The clocks run on the frames' time (`update`).
  */
 export class FileRetries {
   private readonly failures = new Map<string, Failure>();

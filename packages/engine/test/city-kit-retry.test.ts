@@ -9,6 +9,7 @@ import { type BlockView, CityKitLoader } from "../src/renderer/city-kit-loader";
 import type { CityProps } from "../src/renderer/city-props";
 import type { KitState } from "../src/renderer/dressing";
 import type { Stage } from "../src/renderer/stage";
+import type { CloseUpFiles } from "../src/renderer/vehicle-closeup-files";
 import { nullRenderer } from "./fixtures/null-renderer";
 
 /**
@@ -98,20 +99,30 @@ describe("the city's files lost to the connection (G-2130)", () => {
     expect(PROPS.slice(1).map(s.times)).toEqual([1, 1]);
   });
 
-  it("the kit lost: plain blocks till the next loading screen, then the kit, its props and the blocks that waited", async () => {
+  it("the kit lost: plain blocks till the next loading screen, then the kit, its props and the blocks that waited, met before the failure or after", async () => {
     const all = await whole();
     const s = stage({ [KIT]: ["lost", "ok"] });
     const skin = { style: "tower", seed: 1 } as unknown as NonNullable<BlockView["skin"]>;
+    const block = { kind: "block", size: { x: 10, y: 20, z: 10 }, material: "concrete", skin } as unknown as BlockView & { skin: typeof skin };
+    s.loader.addSkin(1, block, new Vector3(0, 10, 0), null);
     await s.loader.enter();
     expect(s.states).toEqual(["bare"]);
     expect(PROPS.map(s.times)).toEqual([0, 0, 0]);
-    s.loader.addSkin(1, { kind: "block", size: { x: 10, y: 20, z: 10 }, material: "concrete", skin } as unknown as BlockView & { skin: typeof skin }, new Vector3(0, 10, 0), null);
+    s.loader.addSkin(2, block, new Vector3(1000, 10, 0), null);
     await s.seconds(10);
     expect(s.loader.kit).toBeNull();
     expect(s.states).toEqual(["bare"]);
     await s.loader.enter();
-    const add = s.loader.kit!;
-    expect(add).not.toBeNull();
+    expect(s.loader.kit).not.toBeNull();
+    s.loader.flush();
+    const { meshCount } = s.loader;
+    s.loader.remove(1);
+    s.loader.flush();
+    expect(s.loader.meshCount, "the block met before the failure").toBeLessThan(meshCount);
+    s.loader.remove(2);
+    const second = s.loader.meshCount;
+    s.loader.flush();
+    expect(s.loader.meshCount, "the block met after it").toBeLessThan(second);
     expect(s.states).toEqual(["bare", "kit"]);
     expect([...s.loader.props!.models.keys()]).toEqual(all);
     expect([KIT, ...PROPS].map(s.times)).toEqual([2, 1, 1, 1]);
@@ -144,6 +155,37 @@ describe("the city's files lost to the connection (G-2130)", () => {
     expect(s.times(PROPS[1]!)).toBe(5);
     await s.seconds(60);
     expect(s.times(PROPS[1]!)).toBe(6);
+  });
+
+  it("a prop that is a car's close-up too (the Kozioł) is asked for once for both, once a minute at most, never twice at once", async () => {
+    const at = "https://x.pl/city/";
+    const koziol = "veh-koziol-hi";
+    let asked = 0;
+    let now = 0;
+    let peak = 0;
+    vi.stubGlobal("fetch", async (url: string) => {
+      if (!url.includes(koziol)) return { ok: true, status: 200, arrayBuffer: async () => FILES.get(url.slice(at.length))! };
+      asked++;
+      peak = Math.max(peak, ++now);
+      await new Promise((ok) => setTimeout(ok, 0));
+      now--;
+      throw new TypeError("Failed to fetch");
+    });
+    const renderer = nullRenderer({ cityKit: at + KIT, cityProps: [`${at}vehicles/${koziol}.glb`], vehicleCloseUps: `${at}vehicles/` });
+    const { cityKit, vehicles } = renderer as unknown as { cityKit: CityKitLoader; vehicles: { closeUpFiles: CloseUpFiles } };
+    await cityKit.ready;
+    const car = {};
+    const seconds = async (n: number) => {
+      for (let s = 0; s < n; s += 5) {
+        renderer.loading.retries.update(5);
+        vehicles.closeUpFiles.get(koziol, car);
+        for (let i = 0; i < 4; i++) await new Promise((ok) => setTimeout(ok, 0));
+      }
+    };
+    await seconds(75);
+    expect([asked, peak]).toEqual([5, 1]);
+    await seconds(60);
+    expect([asked, peak]).toEqual([6, 1]);
   });
 
   it.each([404, "broken"] as const)("answered with %s, a file is asked for once", async (answer) => {

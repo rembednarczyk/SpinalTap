@@ -1,5 +1,5 @@
 import type { EntityId, Transform } from "@seki/core";
-import { fileRetriesOf } from "../file-retry";
+import { fetchFile, fileRetriesOf } from "../file-retry";
 import type { CarAt } from "./alchemia/parking-traffic";
 import { CarSmoke, SmokingCars } from "./car-smoke";
 import { VehicleIndicators } from "./vehicle-indicators";
@@ -10,6 +10,7 @@ import { VehicleGlass } from "./vehicle-glass";
 import { HEADLIGHT_CARS } from "./vehicle-headlight-plan";
 import { VehicleHeadlights } from "./vehicle-headlights";
 import { TailLights } from "./tail-lights";
+import { modelBytesOf } from "./model-bytes";
 import { OwnCarLamps } from "./own-car-lamps";
 
 export { VEHICLE_LOD, type FleetStats, type VehicleDescriptor } from "./vehicle-fleet";
@@ -62,8 +63,11 @@ export class VehicleViews {
 
   constructor(private readonly deps: VehicleViewsDeps) {
     const at = deps.closeUps;
+    const engine = deps.scene.getEngine();
+    // One download at a time with the city's props: the Kozioł's file is one of them too (G-2130).
+    const fetch: FetchBytes = (url) => modelBytesOf(engine).get(url, at?.fetch ?? fetchFile);
     // A file let go takes its skins' materials with it.
-    this.closeUpFiles = at ? new CloseUpFiles(at.url, (_, props) => this.releaseSkins(props.skins?.keys() ?? []), at.fetch, fileRetriesOf(deps.scene.getEngine())) : null;
+    this.closeUpFiles = at ? new CloseUpFiles(at.url, (_, props) => this.releaseSkins(props.skins?.keys() ?? []), fetch, fileRetriesOf(engine)) : null;
     const lod = VEHICLE_LOD[deps.quality];
     this.glass = lod.high + lod.driving > 0 ? new VehicleGlass(deps.scene, lod.highReach) : null;
     this.glass?.setRig(deps.rig?.() ?? NIGHT_RIG);

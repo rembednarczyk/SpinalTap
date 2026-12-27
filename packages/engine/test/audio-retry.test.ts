@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type AudioSampleManifest, SampleBank } from "../src/audio/samples";
 import { SynthAudio } from "../src/audio/synth-audio";
-import { FileGone } from "../src/file-retry";
+import { FILE_RETRY_S, FileGone, FileRetries } from "../src/file-retry";
 import { FakeAudioContext, ManualTimer } from "./fixtures/fake-audio-context";
 
 /**
@@ -143,6 +143,17 @@ describe("a recording lost to the connection (G-2130)", () => {
     audio.tick();
     await audio.sampleBank.settled();
     expect(fetch).toHaveBeenCalledTimes(asks);
+  });
+
+  it("a recording that came leaves its clock as if it had never failed", async () => {
+    const retries = new FileRetries();
+    const fetch = vi.fn(async () => new ArrayBuffer(8)).mockImplementationOnce(() => Promise.reject(new Error("offline")));
+    const bank = new SampleBank(fetch, retries);
+    const ctx = new FakeAudioContext().asContext();
+    await bank.request(ctx, "a.ogg");
+    retries.update(FILE_RETRY_S);
+    expect(await bank.request(ctx, "a.ogg")).not.toBeNull();
+    expect(retries.failed("a.ogg")).toBe(FILE_RETRY_S);
   });
 
   it("never asks again without a clock moving", async () => {

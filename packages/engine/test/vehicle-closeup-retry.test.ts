@@ -99,6 +99,18 @@ describe("a look's close-up file lost to the connection (G-2130)", () => {
     expect(s.letGo()).toBe(0);
   });
 
+  it("a file that came starts from the short wait when it is let go and lost again", async () => {
+    const s = stage("lost", "lost", "ok", "lost");
+    const car = {};
+    await s.seconds(15, car);
+    expect(s.files.get(NAME, car)).not.toBeNull();
+    s.files.release(NAME, car);
+    await s.seconds(4, car);
+    expect(s.asks).toHaveLength(4);
+    await s.seconds(1, car);
+    expect(s.asks).toHaveLength(5);
+  });
+
   it("a load let go that fails late neither holds back nor drops the newer one's file (PR #1347)", async () => {
     const s = stage();
     const car = {};

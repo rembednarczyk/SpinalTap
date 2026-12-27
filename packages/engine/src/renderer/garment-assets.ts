@@ -6,6 +6,7 @@ import { type BodySurface, type FittedGarment, type GarmentGeometry, type Target
 import { loadUnboxed } from "./model-bounds";
 import { type SourceMaterial, readSourceMaterial, toonSourceOf } from "./model-library";
 import { type FileRetries, fileRetriesOf } from "../file-retry";
+import { modelBytesOf } from "./model-bytes";
 import { fetchModelBytes } from "./model-fetch";
 
 /**
@@ -183,7 +184,8 @@ export class GarmentAssets {
   constructor(
     private readonly scene: Scene,
     private readonly materials: ToonMaterials,
-    private readonly fetchBytes: (url: string) => Promise<ArrayBuffer> = fetchModelBytes,
+    /** One download at a time for the game's scene and the menu's preview, each with its own garments (G-2130). */
+    private readonly fetchBytes: (url: string) => Promise<ArrayBuffer> = (url) => modelBytesOf(scene.getEngine()).get(url, fetchModelBytes),
   ) {
     this.retries = fileRetriesOf(scene.getEngine());
   }
