@@ -1,4 +1,4 @@
-- feat/adr0143-p1c-mokro: 6917e6b8a2a80be6eba2c807ffe946b22a79ac35, worktree mokro, odtworzenie: git fetch <plik> feat/adr0143-p1c-mokro:feat/adr0143-p1c-mokro
+- feat/adr0143-p1c-mokro: 24bf661f7a7e2827ef542624eaf69af58cb2c938, worktree mokro, odtworzenie: git fetch <plik> feat/adr0143-p1c-mokro:feat/adr0143-p1c-mokro
 - fix/nogi-na-ziemi: 5382cbc4855425d655a3c6171c7e05574dbb34d4, worktree nogi, odtworzenie: git fetch <plik> fix/nogi-na-ziemi:fix/nogi-na-ziemi
 - fix/radiowoz-ruch: 89181f69f6eea2a777c4946b283d8cb9deccc7c6, worktree radiowoz2, odtworzenie: git fetch <plik> fix/radiowoz-ruch:fix/radiowoz-ruch
 - fix/postac-sceny: 5c9bbfd1b407b106ffba79bd2faa1979d2fe6252, worktree sceny2, odtworzenie: git fetch <plik> fix/postac-sceny:fix/postac-sceny

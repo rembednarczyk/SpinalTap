@@ -1319,9 +1319,9 @@
    ]
   },
   {
-   "nazwa": "przykucnięty przeciwnik staje do ciosu w powietrzu",
+   "nazwa": "przykucnięty staje do ciosu w powietrzu",
    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-   "tekst": "const squat = begun && low && !sw.own && speed < STANDS && s.speed >= STANDS;",
+   "tekst": "const squat = begun && low && speed < STANDS && s.speed >= STANDS;",
    "zamiana": "const squat = false;",
    "testy": [
     "packages/engine/test/npc-blows.test.ts"
@@ -1608,8 +1608,8 @@
   {
    "nazwa": "przejście za osłoną zaczyna się co klatkę od nowa",
    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-   "tekst": "(turn === null || turn === \"now\" || !s.cut || halts(s, speed))",
-   "zamiana": "(turn !== \"on\" || !s.cut || halts(s, speed))",
+   "tekst": "(turn === null || turn === \"now\" || !s.cut)",
+   "zamiana": "(turn !== \"on\" || !s.cut)",
    "testy": [
     "packages/engine/test/cover-wounded.test.ts"
    ]
@@ -1711,114 +1711,6 @@
    "zamiana": "!!rig.cover",
    "testy": [
     "packages/engine/test/stagger-again.test.ts"
-   ]
-  },
-  {
-   "nazwa": "puszczona gałka nie zatrzymuje krokami",
-   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-   "tekst": "speed < STANDS && !!s.cut?.off;",
-   "zamiana": "false;",
-   "testy": [
-    "packages/engine/test/gait-changes.test.ts"
-   ]
-  },
-  {
-   "nazwa": "przejście biegu liczone od nowa także powyżej prędkości stania",
-   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-   "tekst": "speed < STANDS && !!s.cut?.off;",
-   "zamiana": "!!s.cut?.off;",
-   "testy": [
-    "packages/engine/test/gait-changes.test.ts"
-   ]
-  },
-  {
-   "nazwa": "kroki do stania zaczynają się od nowa w każdej klatce",
-   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-   "tekst": "speed < STANDS && !!s.cut?.off;",
-   "zamiana": "speed < STANDS;",
-   "testy": [
-    "packages/engine/test/gait-changes.test.ts"
-   ]
-  },
-  {
-   "nazwa": "postawa nie wchodzi od razu przy puszczonej gałce",
-   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-   "tekst": "|| halts(s, speed) || !!s.cut?.steps)",
-   "zamiana": "|| !!s.cut?.steps)",
-   "testy": [
-    "packages/engine/test/gait-changes.test.ts"
-   ]
-  },
-  {
-   "nazwa": "postawa nie idzie za krokami do stania",
-   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-   "tekst": " || !!s.cut?.steps) &&",
-   "zamiana": ") &&",
-   "testy": [
-    "packages/engine/test/gait-changes.test.ts"
-   ]
-  },
-  {
-   "nazwa": "puszczona gałka nie zaczyna kroków",
-   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-   "tekst": "!s.cut || halts(s, speed)))",
-   "zamiana": "!s.cut))",
-   "testy": [
-    "packages/engine/test/gait-changes.test.ts"
-   ]
-  },
-  {
-   "nazwa": "zwalniany bieg nie liczy przejścia od nowa",
-   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-   "tekst": "if (own && tooFar(cut.w))",
-   "zamiana": "if (false)",
-   "testy": [
-    "packages/engine/test/gait-changes.test.ts"
-   ]
-  },
-  {
-   "nazwa": "Seki w kucki staje do ciosu od razu",
-   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-   "tekst": "low && !sw.own && speed",
-   "zamiana": "low && speed",
-   "testy": [
-    "packages/engine/test/blow-changes.test.ts"
-   ]
-  },
-  {
-   "nazwa": "drugi cios krokami także z kucnięcia",
-   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-   "tekst": "feet > 0.99 && !low ? throughTo",
-   "zamiana": "feet > 0.99 ? throughTo",
-   "testy": [
-    "packages/engine/test/blow-changes.test.ts"
-   ]
-  },
-  {
-   "nazwa": "krok przez cios zawsze, nie tylko do drugiej stopy z przodu",
-   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-   "tekst": "* (to[0].z - to[1].z) < 0 ? to : null;",
-   "zamiana": "* (to[0].z - to[1].z) < 9 ? to : null;",
-   "testy": [
-    "packages/engine/test/blow-changes.test.ts"
-   ]
-  },
-  {
-   "nazwa": "koniec ciosu bronią prowadzi całą postać",
-   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-   "tekst": "  if (cut.arms) return layOver(rig, pose, 0, w);\n",
-   "zamiana": "",
-   "testy": [
-    "packages/engine/test/blow-changes.test.ts"
-   ]
-  },
-  {
-   "nazwa": "gołe pięści liczą się jak broń",
-   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-   "tekst": "!!rig.melee && !rig.fists;",
-   "zamiana": "!!rig.melee;",
-   "testy": [
-    "packages/engine/test/blow-changes.test.ts"
    ]
   }
  ]
