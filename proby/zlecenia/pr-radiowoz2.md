@@ -49,7 +49,7 @@ Pościg zostaje bez zmian: wejście w ruch, trzymanie linii, czytanie łuku i ni
 
 ## Testy
 - `police-keep-line`, `police-comes-on` (G-1803), `police-corner` (G-2137, G-2143), `traffic-parked-bend`, `traffic-parked-bend-street` (G-2136), `police-stood` (G-2143). `pnpm dowod` dla każdego z sześciu: pada bez zmiany, przechodzi z nią.
-- Wszystkie testy `police*`, `traffic*` i `determinism*`: 813 zielonych. @@TESTY@@
+- Wszystkie testy `police*`, `traffic*` i `determinism*`: 816 zielonych na końcowym kodzie (104 pliki).
 - Mutacje `docs/mutacje/radiowoz-ruch.json`: 72, wszystkie padają na GitHubie (69 w poprzednim biegu, 3 nowe w ostatnim: czytanie łuku także w pościgu, zasięg bez drogi hamowania, wejście sprawdzane tylko przy tyle radiowozu). Dwie ostatnie znalazła niezależna kontrola; brakujące testy są dopisane. Z pięciu mutacji niezależnej kontroli, które przedtem przechodziły, cztery teraz padają; piąta dotyczyła warunku `most > PASS_SPEED`, który usunąłem jako zbędny (te same wyniki 8 przejazdów przy wraku na Grafie). `--auto-progi` dołożyło 34 mutacje stałych; 13 z nich, na dawnych stałych ruchu (`traffic-siren.ts`, `traffic-yield.ts`), których ta zmiana nie rusza, ta lista testów nie łapie.
 - `pnpm gates`: wszystkie zielone (typecheck, lint, depcheck, code-health, testy powiązane, hashe, build). e2e nie było puszczane.
 - Migawki: `police-unit-golden` (trzy sceny z wezwaniem i dwie pościgu pieszo, te dopiero po odwołaniu pościgu; ograniczenie G-2136 żadnej z nich nie zmienia) i `traffic-golden` (przejazd syreny) zmienione przez nową jazdę na wezwaniu. PIT, blokada i pościg autem stoją. Złote hashe, zapis i budżety bez zmian.
