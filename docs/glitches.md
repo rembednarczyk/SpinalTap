@@ -5116,18 +5116,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: sim
 
-### G-1802 Radiowóz na wezwaniu nie objeżdża wraku ruchu ani auta bez kierowcy na pasie
-- Ważność: S3 · Zasięg: radiowóz na wezwaniu, wrak albo porzucone auto na jego pasie
-- Opis: Znalezisko G-1799 (agent a55582c2): goRound w world/police-driver.ts objeżdża tylko przeszkody pass, a obstacles() w police-call-system.ts daje pass ciałom i (po G-1799) zaparkowanym jednostkom; wrak ruchu i sedan bez kierowcy dają postój 81,8 s na Grafa, potem przejazd duchem bez wzroku graczki. Objazd wraku jest tylko w traffic-wrecks.ts dla ruchu. Uwaga: test G-1164 z autem w poprzek pasa zakłada dziś, że radiowóz utknie. Raport $S/g1799-raport.md. Po scaleniu G-1799.
-- Status: potwierdzone (27.12), węższa próba po decyzji użytkownika; wcześniej: potwierdzone (27.12), czeka na decyzję o zakresie; wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: sim
-- 27.12: dwie rundy, dwa razy NIE PRZYJĘTE. Kod próby: gałąź proby/radiowoz-objazd (709609426). Na Grafa działa (wrak S 290 0/6 → 6/6), na ulicy dwukierunkowej radiowóz staje nos w nos z autem z przeciwka (Prusa, Biernackiego do 105,7 s), a wracając na pas, uderza w auto stojące na lewym pasie 14-30 m za wrakiem (4,5-8,4 kJ). Potrzebne: wolny lewy pas aż do powrotu na swój, liczony z czasem powrotu, testy na Prusa i Biernackiego.
-
 ### G-1803 Radiowóz na Grafa uderza w auta ruchu (ok. 2 zderzenia na przejazd, do 3,7 kJ)
 - Ważność: S3 · Zasięg: radiowóz na wezwaniu przez Grafa z ruchem ulicznym
 - Opis: Znalezisko G-1799: sonda bez zaparkowanego radiowozu, ziarno 4: 2 zderzenia radiowozu z autami ruchu na przejazd; ziarno 1 z B: 3,7 kJ przy aucie zjeżdżającym przed syreną. Do tego ziarno 4 z B: po objeździe radiowóz i auto wyjeżdżające z Turystycznej czekają na siebie 64 s (klasa G-1690). Raport $S/g1799-raport.md.
-- Status: zgłoszone (20.12)
+- Status: w naprawie (27.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: sim
+- 27.12: kontrola G-1802 widziała na Grafa S 228-234 zderzenia radiowozu ze stojącymi autami ruchu przed przeszkodą, do 4,7 kJ na przejazd; tak samo na main.
 
 ### G-1804 Goła ziemia między trawnikami przy chodniku Pączka po przesunięciu jezdni (niecala-1-2, -25,75 760,25)
 - Ważność: S4 · Zasięg: jedno miejsce na Niecałej, zachodni chodnik ulicy Pączka
@@ -5936,44 +5930,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Infra / Build
 
-### G-2070 Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
-- Ważność: S3 · Zasięg: wszystkie postacie, które stają z biegu poza zaczepką osiłka
-- Opis: Kostka przesuwa się do 61 cm w jednej klatce przy zatrzymaniu z biegu. W zaczepce osiłka (ADR-0125 4b2b2) naprawia to easeFromHere, reszta gry bez zmian. Pomiar autora 4b2b2, 24.12. Miejsce: packages/engine/src/renderer/clips (przejście biegu w postój).
-- Status: w naprawie (27.12); wcześniej: potwierdzone
-- Pakiet właściciela: Rendering / NPR
-- Ocena G-2011 (25.12): skacze też nadgarstek: 0,47-0,56 m w jednej klatce przy ruszeniu do sprintu i 0,38-0,44 m przy zatrzymaniu z biegu, tak samo na main.
-- Arena, sytuacja stop (26.12): 0,05 s po puszczeniu gałki Seki stoi już prosto, bez kroku hamującego. Trzecia kontrola paczki rąk: przy zwolnieniu ze sprintu do biegu nadgarstek przeskakuje o 461 mm u Seki i 524 u Tetsu w jednej klatce, na main 443 i 511.
-- Puszczenie sprintu: łokieć prostuje się w jednej klatce z 60 do 17 stopni i wraca przez ok. 7 klatek, a w tej samej klatce prostuje się cały tułów (gaitOf w character-animation.ts: run spada od razu, jog rośnie 3/s). Próbna łatka kontroli trzyma łokieć powyżej 60 stopni, ale zwiększa skok nadgarstka z 366 do 415 mm.
-
-### G-2071 Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jednej klatce
-- Ważność: S4 · Zasięg: NPC walczący na pięści
-- Opis: Pomiar autora 4b2b2 na main, próg płynności w naszych testach to 15 cm na klatkę. Do sprawdzenia, czy to błąd przejścia, czy naturalna prędkość ciosu. Razem z tym: przy skanerze osiłek stoi w zaczepce 2,5 s, a gest trwa 1,5 s, bo obraz nie dostaje zwolnionego czasu.
-- Status: w naprawie (27.12); wcześniej: zgłoszone
-- Pakiet właściciela: Rendering / NPR
-
-### G-2072 Postać z pałką stoi z butem 3-9 cm nad ziemią
-- Ważność: S4 · Zasięg: wszyscy z pałką w ręku
-- Opis: Pomiar kontroli paczki G-2057 na wierzchołkach butów, 24.12, tak samo na main. Testy obsady nie obejmują pałki.
-- Status: w naprawie (27.12); wcześniej: potwierdzone
-- Pakiet właściciela: Rendering / NPR
-- Kontrola 2 paczki G-2057 (24.12): krótkie wstanie z klęku z pałką wsuwa but do -4,3 cm (na main -8,4).
-
 ### G-2073 Przechodnie w czynnościach mają buty 2-6 cm w podłodze
 - Ważność: S3 · Zasięg: palenie, telefon, rozmowa, picie, sprzedaż
 - Opis: Na main 5-7 cm, na gałęzi paczki G-2057 2-6 cm: poziomowanie stóp (levelToes) jest w czynnościach wyłączone. Pomiar kontroli paczki, 24.12.
 - Status: potwierdzone
-- Pakiet właściciela: Rendering / NPR
-
-### G-2074 Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
-- Ważność: S3 · Zasięg: strzelcy z pistoletem za niską osłoną
-- Opis: Pomiar kontroli paczki G-2057 na wierzchołkach butów, 24.12, tak samo na main. Drugie trafienie 0,7 s po ogłuszeniu.
-- Status: w naprawie (27.12); wcześniej: potwierdzone
-- Pakiet właściciela: Rendering / NPR
-
-### G-2075 Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
-- Ważność: S3 · Zasięg: ranni przy niskiej osłonie
-- Opis: Na main 42-48 cm, na gałęzi paczki G-2057 31-35 cm. Pomiar kontroli paczki, 24.12.
-- Status: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 
 ### G-2076 W chwycie i w scenie pobudki stopa trzyma skręt ze stania
@@ -6089,7 +6049,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2110 W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu wyprostowany, ręce jak w chodzie
 - Ważność: S3 · Zasięg: wszystkie zdrowe postacie w chodzie i biegu, Seki przy 3,5 m/s
 - Opis: ADR-0090 pkt 4 (17.11) zostawił górę ciała proceduralną. poseBody nie skręca tułowia, a pochylenie i ręce biegu zaczynają się od 5 m/s (nogi biegną od 2-4 m/s); retarget nie rusza kręgosłupa ani klatki. W klipach biegu pochylenie 5-14 stopni, skręt barków wobec bioder do 29, łokieć 76-121; w chodzie skręt do 22, łokieć 25-66. Uwaga użytkownika 26.12.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (brief gotowy, start po scaleniu paczki rąk G-2104)
+- Status: w naprawie (27.12), cała obsada; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (brief gotowy, start po scaleniu paczki rąk G-2104)
 - Pakiet właściciela: engine (renderer/clips, model-rig), tools/animations
 - 27.12, użytkownik: ręce zostają w naturalnym położeniu dla modelu, a ubranie ugina się pod nimi. Próba razem z tułowiem na Seki, Hanie i Kurosawie; zapis w docs/decyzje.md.
 
@@ -6158,7 +6118,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2123 Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - Ważność: S4 · Zasięg: tools/character-preview, gdy po Seki wczyta się Hana; w grze nie sprawdzane
 - Opis: 27.12, kontrola G-2104: Kaito i Tetsu w koszulce z X i ze skórą na nogawkach, Mei i Hina z cudzymi rękami. Tak samo przed poprawką rąk. Arkusz jednej postaci jest dobry. Najpierw sprawdzić, czy to samo zdarza się w grze przy wymianie obsady w tłumie.
-- Status: potwierdzone
+- Status: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: tools, engine
 
 ### G-2126 Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
@@ -6167,22 +6127,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: rendering
 
-### G-2127 Jednorazowa scena uliczna może otworzyć się pod ostrzałem i przepaść
-- Ważność: S4 · Zasięg: sim, sceny uliczne
-- Opis: Z kodu, przy kontroli #2119: runEncounters nie sprawdza trwającej walki ani jazdy autem, a scena jest zapisana jako obejrzana przy starcie. Otwarta w walce ginie po pierwszym strzale i nie wraca. Do sprawdzenia sondą: czy sceny startują w pościgu i alarmie.
-- Status: zgłoszone (27.12)
-- Pakiet właściciela: packages/sim
-
-### G-2128 Wspomnienie ustawia rozmowę bez zdjęcia celu: postać obok może grać w nim rozmowę
-- Ważność: S4 · Zasięg: sim i app, wspomnienia
-- Opis: Z kodu, przy naprawie G-1980: session-loop.ts:116 ustawia dialogueActive bez czyszczenia focusId, a activity-system bierze za rozmówcę focusId, gdy talkingTo jest puste. Do potwierdzenia sondą. Łączy się z H9b.
-- Status: zgłoszone (27.12)
-- Pakiet właściciela: app
-
 ### G-2131 Pudełko siatek postaci nie obejmuje pozy, więc część ciała może zniknąć przy brzegu kadru
 - Ważność: S4 · Zasięg: postać przy samym brzegu ekranu w ciosie, trafieniu albo leżąca
 - Opis: Pomiar z naprawy G-622: siatki ciała wystają poza obrys w osi przód-tył do 0,58 m (Kaito, cios), w leżeniu do 0,20 m. Tak samo przed G-622 i po. Kierunek: zapas pudełka z największej pozy, z pomiarem liczby rysowanych siatek.
-- Status: zgłoszone (27.12)
+- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: engine
 
 ### G-2132 Start gry ma zadanie głównego wątku trwające ponad 2 s
@@ -6204,47 +6152,47 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: engine
 
-### G-2135 Radiowóz objeżdżający zaparkowany radiowóz zakleszcza się z autem z przeciwka albo uderza w auto na lewym pasie
-- Ważność: S3 · Zasięg: radiowóz na wezwaniu omija zaparkowany radiowóz (G-1799)
-- Opis: Kontrola G-1802 na main: na ulicy dwukierunkowej nos w nos z ustępującym autem w 15 z 16 prób; przy aucie stojącym 14-30 m dalej na lewym pasie zderzenie 5,1-9,1 kJ na auto. Przed zakrętem Grafa w rondo (S 205-225) zjeżdża z jezdni na 1,2-2,2 s przy 13-15 m/s. Przyczyna: wayRoundFree liczy tylko minięcie, bez powrotu na pas. Naprawiać razem z G-1802.
-- Status: zgłoszone (27.12)
-- Pakiet właściciela: sim
-
 ### G-2136 Patrol ruchu uderza na łuku w zaparkowany radiowóz
 - Ważność: S4 · Zasięg: łuk Grafa, radiowóz zaparkowany na wezwaniu
 - Opis: Zderzenie 10,5 kJ: roomBeforePlayerCars czyta pas po stycznej, więc na łuku ruch hamuje za późno. Znalezisko z G-1805.
-- Status: zgłoszone (27.12)
+- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: sim
 
 ### G-2137 Radiowóz bez przeszkody zahacza o mury na 3 Maja i zjeżdża z jezdni na końcu Prusa
 - Ważność: S3 · Zasięg: trasa 25 (S 130-250), trasa 106 (S 590)
 - Opis: Sonda kontroli G-1802: uderzenia do 77 kJ na 3 Maja i 2 s środkiem poza jezdnią na Prusa. Droga sondy szła po pasie ruchu co 2 m, więc najpierw potwierdzić na drogach wyznaczanych przez grę.
-- Status: zgłoszone (27.12)
-- Pakiet właściciela: sim
-
-### G-2138 Pobrania spisu modeli, dźwięków, zbliżeń aut i elementów miasta nie mają limitu czasu: gdy serwer nigdy nie odpowie, plik nie wraca
-- Ważność: S3 · Zasięg: start gry i dźwięk przy zawieszonym połączeniu
-- Opis: Znalezisko poprawki G-2129/G-2130. Samo fetch(url) bez przerwania w packages/engine/src/audio/samples.ts, renderer/{city-kit-loader,city-kit,vehicle-closeup-files}.ts i w odczycie spisu modeli; limit mają tylko modele (renderer/model-fetch.ts) i kafle mapy (app/src/map-tiles-fetch.ts). Ponawianie z G-2130 rusza dopiero po błędzie, więc zawieszona prośba nie wraca nigdy. Potwierdzone odczytem kodu, bez próby w przeglądarce.
 - Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: packages/engine/src/renderer, packages/engine/src/audio
+- Pakiet właściciela: sim
 
 ### G-2139 vehicle-fleet: rebuild buduje bufory aut drugi raz po wczytaniu plików rekwizytów (ok. 0,75 s przy starcie)
 - Ważność: S4 · Zasięg: start gry
 - Opis: Znalezisko poprawki G-2132 (raport autora, niesprawdzone przez kontrolę): VehicleFleet.rebuild w packages/engine/src/renderer liczy bufory aut od nowa po plikach rekwizytów miasta, choć część aut się nie zmieniła; pomiar w Chromium ze SwiftShaderem.
+- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2142 Próbny płaszcz: kreska w kucaniu, koszt i wrażliwość pół na chwilę startu, do zamknięcia przed wejściem do gry
+- Ważność: S3 · Zasięg: postacie w płaszczu (Kurosawa, Ume, część mieszkańców), dopiero po ich wejściu do gry
+- Opis: Płaszcz (ADR-0132 E3f, PR #2130) zamknięty jako narzędzie na zlecenie użytkownika z 27.12. Zostaje: (1) czarna kreska przy pasie w kucaniu u kobiety, ponad 1 cm w 20 z 84 klatek, do 2,5 cm; (2) koszt 0,50-0,87 ms na płaszcz i 18-27 ms raz przy przyjściu postaci, cel 0,5 ms; (3) przesunięcie startu o jedną klatkę 1/60 s zmienia położenie pół do 561 mm w szybkim zwrocie; kroki spoza 1/30 s do 73 mm; (4) packages/engine/src/renderer/sheet-net.ts advance(): opór liczy się z nowego kroku zamiast poprzedniego (skutek ok. 0,1 mm); (5) sheet-chains.ts show(): zanik światła w zagięciu bez testu. Obraz i koszt pokazać użytkownikowi przed wejściem do gry.
+- Status: odłożone (27.12, do etapu E8b)
+- Pakiet właściciela: engine
+
+### G-2143 Radiowóz na wezwaniu stoi za przeszkodą na Grafa przy dużym ruchu, choć objazd wolno
+- Ważność: S4 · Zasięg: Grafa S 258-290, porzucone auto na pasie, duży ruch
+- Opis: Kontrola G-1802, ziarna 202-204: w 3 z 4 przejazdów radiowóz stał do końca pomiaru (S 258-278), na main tak samo; w prześledzonym obok stały na prawym pasie dwa auta ruchu, przyczyna nieustalona. U autora 5 z 6 długich postojów na Biernackiego jest 36-44 m za zaparkowanym radiowozem, też bez przyczyny. Dane: v3-rad-*.out w kopii roboczej (gałąź proby/generator-22-12).
+- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: sim
+
+### G-2147 Ślizg buta i resztki przeskoków przy puszczaniu gałki i ciosie w klatce zatrzymania
+- Ważność: S4 · Zasięg: Seki na padzie albo dotyku, szybkie zatrzymaj-ruszaj; cios zaczęty w klatce zatrzymania
+- Opis: Zostaje po #2136 (tabele w opisie PR, sekcja Znane): but, który stoi, sunie przy szybkim zatrzymaj-ruszaj do 121 cm bez broni (main 88), średnio z biegu 35 cm; cios w klatce zatrzymania: kostka 15-25 cm (main 67-77); prosty klatkę po ruszeniu do 18,6 cm (main 37); prędkość drgająca do 25 cm (main 33). Bez testu: drugie puszczenie w tym samym przejściu (offAgain), feet > 0.99 przy throughTo, gait w strikes.
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2148 Każdy zaparkowany samochód, który przybywa albo odjeżdża, układa całą flotę aut od nowa
+- Ważność: S4 · Zasięg: ulice z parkingami, chwilowe zacięcie
+- Opis: Zgłosił autor paczki G-2139: przybycie i odjazd zaparkowanego auta budują bufory całej floty od nowa, 130-300 ms w Node (bez karty graficznej); w przeglądarce niezmierzone. Miejsce: packages/engine/src/renderer/vehicle-fleet.ts.
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: packages/engine/src/renderer
-
-### G-2140 Podgląd w menu: gdy plik Seki padnie przy otwartym menu, Seki stoi jako figura zastępcza mimo powrotu sieci, aż do ponownego otwarcia
-- Ważność: S4 · Zasięg: menu postaci po zerwanym połączeniu
-- Opis: Znalezisko kontroli G-2129/G-2130 (sonda: 150 s po powrocie sieci bez nowej prośby; na main tak samo). packages/engine/src/renderer/preview-stage.ts pyta o plik Seki ponownie tylko w setViewport, czyli przy otwarciu menu, i nie patrzy na zegar FileRetries: 10 otwarć w 10 s to 10 próśb.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: packages/engine/src/renderer
-
-### G-2141 Kurtka ginie, gdy model postaci zmieni się w czasie jej pobierania
-- Ważność: S3 · Zasięg: postać, której model podmienia się podczas pobierania pliku kurtki; rzadkie, w grze niewidziane
-- Opis: Z kodu, bez testu, starsze niż G-2132: `GarmentWear.bring` (packages/engine/src/renderer/garment-wear.ts) po pobraniu zdejmuje kurtkę, bo `w.meshes` jest już inne, a `sync` przy zmianie modelu nie poprosił o nową, bo `coming` jeszcze ją miał. Postać zostaje bez kurtki do następnej zmiany stroju. Kierunek: po zdjęciu poprosić ponownie dla bieżących siatek.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

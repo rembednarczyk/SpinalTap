@@ -1,5 +1,6 @@
 import type { Entity } from "./components";
 import type { SimContext } from "./context";
+import { playerHeld } from "./takedown";
 
 /*
  * Leaving the state on foot (State, "Game Programming Patterns": its exit). Driving, or a metro ride, the movement and
@@ -12,13 +13,17 @@ import type { SimContext } from "./context";
  * She is off her feet: in a car from the press of getting in to the end of getting out (`driving` holds all of it),
  * or in the cinema's lounger. What she does on her feet asks here and does nothing meanwhile (the dash, G-1973).
  */
-export const offHerFeet = (ctx: SimContext): boolean => ctx.session.driving !== null || ctx.session.street2.seated !== undefined;
+export const offHerFeet = (ctx: Pick<SimContext, "session">): boolean => ctx.session.driving !== null || ctx.session.street2.seated !== undefined;
 
 /**
  * In the air: a jump or a fall, not a pull-up or a ladder. Steps, kerbs and slopes keep her on the ground (`SNAP_DOWN`).
  * She sits down nowhere from there, or `endOnFoot` would take the fall's damage off her (G-1974).
  */
 export const inFlight = (p: Entity): boolean => p.fall !== undefined && !p.climb && !p.mantle;
+
+/** She is free to pick a body up or to be stopped for a street scene or a flashback: on her feet, not held, hands empty. */
+export const freeHands = (ctx: Pick<SimContext, "session">, player: Entity): boolean =>
+  !playerHeld(ctx) && !offHerFeet(ctx) && ctx.session.carrying === null && !player.climb && !player.mantle && player.fall === undefined;
 
 /** Ends her movement on foot: a ladder, a pull-up, a jump or a fall, a roll, a dodge, a dash, the slow walk after a landing. */
 export const endOnFoot = (p: Entity): void => {

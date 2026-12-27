@@ -11,6 +11,7 @@ import numpy as np
 import gcard
 import pieces
 from apron import apron
+from coat import coat
 from panels import Element, cut_out, four, lent, loops, placed, rims, sewn, split
 import basewear  # noqa: E402  (panels.py has put characters/ on the path)
 import collar  # noqa: E402
@@ -338,7 +339,9 @@ def dress(who, garment, elements, materials, card, worn):
         base = gcard.sewn(entry, garment, elements, materials)
         build.append((entry, {**base, 'kroj': {**base['kroj'], **entry.get('kroj', {}), **card.get('kroj', {}).get(garment['klucz'] + '.' + entry['id'], {})}}))
     kinds = {e['rodzaj'] for _, e in build}
-    if 'kolnierz' in kinds:
+    if any(e.get('rodzaj') == 'wyloga' for e, _ in build):
+        made = coat(who, garment['kroj'], build, worn)
+    elif 'kolnierz' in kinds:
         made = shirt(who, {**garment['kroj'], 'kolnierz': next(e['kroj'] for _, e in build if e['rodzaj'] == 'kolnierz')}, build)
     elif 'nogawki' in kinds:
         made = trousers(who, build)
