@@ -36,9 +36,9 @@ def asked(argv):
     faults = gcard.faults(elements, garments, a.materials) + (karta.sprawdz(card) if card.get('cialo') else ['karta nie ma sekcji `cialo`'])
     names = a.ubrania.split(',')
     faults += [f'ubrania {k} nie ma w bibliotece' for k in names if k not in garments]
-    able = {'fartuch', 'plaszcz'} & set(names) and not a.polaczone
+    able = 'fartuch' in names and not a.polaczone
     if a.plachta == CHAINS and not able:
-        faults.append('--plachta: łańcuszki mają tylko fartuch i płaszcz, w pliku z osobnymi warstwami')
+        faults.append('--plachta: łańcuszki ma tylko fartuch, w pliku z osobnymi warstwami')
     a.plachta = a.plachta or (CHAINS if able else STILL)
     if not faults:
         a.garments = sorted((garments[k] for k in names), key=lambda g: g['warstwa'])
@@ -59,7 +59,6 @@ import basewear  # noqa: E402
 import bodybuild  # noqa: E402
 import bodymeasure  # noqa: E402
 import chains  # noqa: E402
-import coatchains  # noqa: E402
 import donor  # noqa: E402
 import head  # noqa: E402
 import layers  # noqa: E402
@@ -133,28 +132,13 @@ def cut_away(who, sewn, body, whole):
     p, n = body.points, glb.array(body.at['NORMAL']).astype(float)
     left = [t[~layers.hidden(p, t, n, tight, edge, safe)] for t in tris]
     left = [t[~layers.apart(p, t, edge, tight, safe)] for t in left]
-    over = next((made for g, made in sewn if g['klucz'] == 'plaszcz'), None)
-    if over:
-        left = under_coat(who, sewn, over, p, left, n)
     for i, (_, made) in enumerate(sewn):  # of the cloth only what lies deep under a sheet that hangs from the chest: a skirt swings away from the legs
-        bibs = [sheet(made_['przod']) for g, made_ in sewn[i + 1:] if g['klucz'] == 'fartuch']
+        bibs = [sheet(made_['przod']) for g, made_ in sewn[i + 1:] if g['warstwa'] >= 30]
         for name, e in made.items():
             for lid in bibs:
                 deep = lid.p[(lid.edge <= .0011) | (lid.p[:, 1] < belt)]
                 layers.compact(e, layers.hidden(e.p, e.t, e.n, [lid], deep, layers.UNDER_BIB))
     return skins, left, said
-
-
-def under_coat(who, sewn, over, p, tris, n):
-    """The skin's triangles `tris` left under the coat `over`, and the shirt under it cut down in place: what lies deep behind its edges. The trousers stay whole, for the flaps swing."""
-    cover = [e for k, e in over.items() if k.startswith(('przod', 'plecy', 'rekaw'))]
-    edge = layers.openings(cover, (0, 0))
-    safe = np.where(np.abs(edge[:, 0]) > abs(who.s.at['LowerArm'][0]), layers.CUFF, np.where(edge[:, 1] < who.belt - .02, layers.LEG, layers.UNDER_COAT))
-    for g, made in sewn:
-        if g['warstwa'] < 20:
-            for name, e in made.items():  # the sleeves lie in the coat's own from the armhole to the wrist
-                layers.compact(e, np.full(len(e.t), True) if name.startswith(('rekaw', 'mankiet')) else layers.hidden(e.p, e.t, e.n, cover, edge, safe))
-    return [t[~layers.hidden(p, t, n, cover, edge, safe)] for t in tris]
 
 
 def sheet(e):
@@ -171,12 +155,7 @@ def softened(blob, body, who):
         basewear.put(blob, body.glb, body.at[name], own[here], rows)
 
 
-def layer_name(g):
-    """The node of a garment's own layer in the file."""
-    return f"Ubranie_{g['warstwa']}_{g['klucz']}"
-
-
-def added(blob, glb, elements, columns, loose=None, joints=12):
+def added(blob, glb, elements, columns, loose=None):
     """The attributes and the indices of the elements as one primitive, their arrays at the buffer's end; `loose`: {an element's id: (which of its points hang on
     the chains, their weights over the new bones)}."""
     at = np.cumsum([0] + [len(e.p) for e in elements])
@@ -186,7 +165,7 @@ def added(blob, glb, elements, columns, loose=None, joints=12):
     rows = {'POSITION': (np.concatenate([e.p for e in elements]), '<f4', 'VEC3'), 'NORMAL': (n, '<f4', 'VEC3'),
             'TEXCOORD_0': (np.concatenate([layers.drawn(e, columns) for e in elements]), '<f4', 'VEC2'), 'JOINTS_0': (bones, '<u2', 'VEC4'), 'WEIGHTS_0': (weights, '<f4', 'VEC4')}
     if loose:
-        rows.update(chains.eight(elements, loose, bones, weights, joints))
+        rows.update(chains.eight(elements, loose, bones, weights))
     out = {k: accessor(blob, glb, np.ascontiguousarray(x.astype(kind)), width) for k, (x, kind, width) in rows.items()}
     return out, accessor(blob, glb, np.concatenate([e.t + o for e, o in zip(elements, at)]).astype('<u4').reshape(-1, 1), 'SCALAR')
 
@@ -211,17 +190,12 @@ def dressed(card, garments, elements, materials, base=None, whole=False, one=Fal
     count = {g['klucz']: {n: len(e.t) for n, e in made.items()} for g, made in sewn}
     skins, left, said = cut_away(who, sewn, body, whole)
     said['skora']['zostalo'] = sum(map(len, left))
-    blob, tree, loose, joints = bytearray(glb.bin), glb.json, None, 12
+    blob, tree, loose = bytearray(glb.bin), glb.json, None
     if cloth == CHAINS:
-        hangs, own = next((g, made) for g, made in sewn if g['klucz'] in ('fartuch', 'plaszcz'))
-        places, material = [body.joints[n] for n in who.names], materials[hangs['tkanina']]
-        if hangs['klucz'] == 'plaszcz':
-            entries, new, loose, joints = coatchains.hung(who, own, places, material, 'Ubranie' if one else layer_name(hangs))
-        else:
-            entry, new, loose = chains.hung(who, sewn, places, material)
-            entries = [entry]
+        apron_ = next(g for g in garments if g['klucz'] == 'fartuch')
+        entry, new, loose = chains.hung(who, sewn, [body.joints[n] for n in who.names], materials[apron_['tkanina']])
         chains.boned(blob, glb, bodymeasure.BODY, new, accessor)
-        tree['extras'] = {**tree.get('extras', {}), 'sheets': entries}
+        tree['extras'] = {**tree.get('extras', {}), 'sheets': [entry]}
     mesh = tree['meshes'][bodymeasure.BODY]
     softened(blob, body, who)
     kind = lambda q: tree['materials'][q['material']]['name']
@@ -237,13 +211,13 @@ def dressed(card, garments, elements, materials, base=None, whole=False, one=Fal
     for name, number in materials.items():
         basewear.pictured(blob, glb, number, f'ubranie-{name}', png)
     of = {(g['klucz'], e['id']): e.get('material', elements[e['element']]['material']) for g, _ in sewn for e in g['elementy']}
-    groups = [('Ubranie', [(g, sewn_) for g, sewn_ in sewn])] if one else [(layer_name(g), [(g, made)]) for g, made in sewn]
+    groups = [('Ubranie', [(g, sewn_) for g, sewn_ in sewn])] if one else [(f"Ubranie_{g['warstwa']}_{g['klucz']}", [(g, made)]) for g, made in sewn]
     for name, inside in groups:
         prims = []
         for k, number in materials.items():
             own = [(n, e) for g, made in inside for n, e in made.items() if of.get((g['klucz'], n), 'Tops') == k and len(e.t)]
             if own:
-                at, indices = added(blob, glb, [e for _, e in own], columns, loose if any(g['klucz'] in ('fartuch', 'plaszcz') for g, _ in inside) else None, joints)
+                at, indices = added(blob, glb, [e for _, e in own], columns, loose if any(g['klucz'] == 'fartuch' for g, _ in inside) else None)
                 prims.append({'attributes': at, 'indices': indices, 'material': number, 'extras': {'elementy': [[n, len(e.t)] for n, e in own]}})
         tree['meshes'].append({'name': name, 'primitives': prims})
         tree['nodes'].append({'name': name, 'mesh': len(tree['meshes']) - 1, 'skin': bodymeasure.BODY})

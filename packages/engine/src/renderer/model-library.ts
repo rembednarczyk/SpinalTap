@@ -14,7 +14,7 @@ import {
 import type { CastKey } from "@seki/core";
 import { type FileRetries, fileRetriesOf } from "../file-retry";
 import { markSolid } from "../npr/cut-outs";
-import { outlineModelMeshes } from "../npr/outline";
+import { applyOutline } from "../npr/outline";
 import type { Leggings } from "../npr/toon-material-factory";
 import { leggingsOn } from "./model-coverings";
 import type { PresetName } from "../npr/presets";
@@ -248,10 +248,8 @@ export const pluginExtensionFor = (url: string): string | undefined =>
  * `vertexColors: false` drops the meshes' COLOR_0 (VRM files: MToon does not read it). Babylon
  * compiles VERTEXCOLOR into the toon shader for any mesh with the buffer, and the albedo is
  * multiplied by it: `kaito.vrm` carries one of zeros and drew as a black figure (G-474).
- *
- * `coats`: the meshes that take `importedCoat` instead of `preset`.
  */
-export const convertModelMaterials = (container: AssetContainer, materials: ToonMaterials, preset: PresetName, vertexColors = true, coats: ReadonlySet<string> = new Set()): void => {
+export const convertModelMaterials = (container: AssetContainer, materials: ToonMaterials, preset: PresetName, vertexColors = true): void => {
   const replaced = new Set<unknown>();
   const groups = new Map<string, AbstractMesh[]>();
   const dataIds = new Map<object, number>();
@@ -273,10 +271,9 @@ export const convertModelMaterials = (container: AssetContainer, materials: Toon
       continue;
     }
     if (source.texture) read.add(source.texture);
-    const worn = coats.has(mesh.name) ? "importedCoat" : preset;
-    mesh.material = materials.forImported(source.base, source.texture, worn, source);
+    mesh.material = materials.forImported(source.base, source.texture, preset, source);
     mesh.isPickable = false;
-    const toonSource: ToonSource = { preset: worn, source };
+    const toonSource: ToonSource = { preset, source };
     mesh.metadata = { ...(mesh.metadata as object | null), toonOutline: source.outline, toonSource };
     // Primitives of one glTF mesh have their own Geometry but share the vertex data.
     const data = mesh.getVertexBuffer("position")?.getData() ?? mesh;
@@ -319,6 +316,16 @@ const releaseUnreadTextures = (container: AssetContainer, read: ReadonlySet<Base
   for (const t of container.textures) if (!read.has(t)) t.dispose();
   container.textures.length = 0;
   container.textures.push(...kept);
+};
+
+/** Thin enough to stay under most clothing layers when a model opts into the hull. */
+export const IMPORTED_OUTLINE_WIDTH = 0.006;
+
+export const outlineModelMeshes = (meshes: readonly AbstractMesh[], enabled: boolean): void => {
+  if (!enabled) return;
+  for (const m of meshes) {
+    if ((m.metadata as { toonOutline?: boolean } | null)?.toonOutline !== false && m.getTotalVertices() > 0) applyOutline(m, IMPORTED_OUTLINE_WIDTH);
+  }
 };
 
 /**
@@ -471,7 +478,7 @@ export class ModelLibrary {
           const { texture } = readSourceMaterial(m);
           if (texture && !mayHaveHoles(spec.url, m.name)) markSolid(texture);
         }
-        convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !vrm, new Set(sheets.flatMap((s) => s.loose?.mesh ?? [])));
+        convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !vrm);
         boxSkinnedMeshes(container.meshes);
         reportTextures(spec.url, container.textures);
         const loaded = { container, springs, sheets, expressions, soles: readSoles(container.meshes, isFootBone), armsOut: readArmsOut(container.meshes, { armBoneOf, isHeadBone }) };

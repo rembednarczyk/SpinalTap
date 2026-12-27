@@ -90,7 +90,7 @@ export class PreviewStage {
   private dressing = false;
   /** The heroine's model failed to load or had no humanoid bones: the procedural rig shows instead. */
   private dressFailed = false;
-  /** Her file failed: the open menu asks again once its clock lets it (G-807, G-2140). */
+  /** Her file failed to download: the menu asks again when it next opens (G-807). */
   private downloadFailed = false;
   private characters: CharacterModelManifest = {};
   private weaponModels: WeaponManifest = {};
@@ -138,6 +138,10 @@ export class PreviewStage {
     if (r === rect || (r && rect && r.x === rect.x && r.y === rect.y && r.width === rect.width && r.height === rect.height)) return;
     this.rect = rect;
     this.dirty = true;
+    if (rect && !r && this.downloadFailed) {
+      this.downloadFailed = false;
+      this.dress();
+    }
   }
 
   setAppearance(appearance: AppearanceDescriptor): void {
@@ -184,7 +188,6 @@ export class PreviewStage {
   render(dt: number): void {
     // The game's frames stand still under the menu: what failed to load is asked for on the menu's (G-2130).
     fileRetriesOf(this.engine).update(dt);
-    this.dressAgain();
     const frame = this.engine.frameId;
     if (frame !== this.lastFrame + 1) this.dirty = true;
     this.lastFrame = frame;
@@ -280,14 +283,6 @@ export class PreviewStage {
     return this.characters.heroine !== undefined && this.dressed === null && !this.dressFailed;
   }
 
-  /** Asked every frame of the open menu rather than awaited: a menu or a scene closed meanwhile leaves nothing behind (G-2140). */
-  private dressAgain(): void {
-    const spec = this.characters.heroine;
-    if (!this.downloadFailed || !this.rect || !this.scene || !spec || fileRetriesOf(this.engine).waits(spec.url)) return;
-    this.downloadFailed = false;
-    this.dress();
-  }
-
   /** Puts the imported heroine over the rig once it loads; the rig animates it from inside. */
   private dress(): void {
     const spec = this.characters.heroine;
@@ -316,8 +311,7 @@ export class PreviewStage {
         this.dressFailed = true;
         this.downloadFailed = true;
         this.dirty = true;
-        // What failed after the download waits as well, or an open menu would try it every frame.
-        console.warn(`[preview] ${spec.url} failed to load, asking again in ${fileRetriesOf(this.engine).failed(spec.url)} s`, err);
+        console.warn(`[preview] ${spec.url} failed to load`, err);
       });
   }
 

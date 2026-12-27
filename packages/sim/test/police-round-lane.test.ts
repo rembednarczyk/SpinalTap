@@ -94,13 +94,9 @@ describe("on Grafa a unit goes round only with the left lane free till it is bac
       expect(goes.along).toBeGreaterThan(160);
     });
 
-  const parked: Put = (sim, s0) => parkedOn(sim, s0, AT);
-
-  it("one standing there 18 m past another unit parked on its call: it waits too (G-2135)", () => {
+  it("past another unit parked on its call the same (G-2135)", () => {
+    const parked: Put = (sim, s0) => parkedOn(sim, s0, AT);
     expect(run(18, parked, 25).aside).toBe(0);
-  });
-
-  it("one standing there 30 m past another unit parked on its call: it goes round too (G-2135)", () => {
     const goes = run(30, parked);
     expect(goes.passed).toBeGreaterThan(0);
     expect(goes.hits).toBe(0);

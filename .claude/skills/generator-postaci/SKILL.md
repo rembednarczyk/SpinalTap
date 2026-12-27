@@ -57,8 +57,6 @@ Grubość, ciężar, zgięcie, tarcie, luz i brzegi tkaniny stoją tylko w `tool
 
 Biblioteka i budowa: `tools/blender/garments/README.md`. Kolejność: karta elementu albo ubrania, `gcard.py`, `garmentbuild.py` (z `--bez-wyciec` do porównania), `garmentcheck.py` w pozach silnika, `garmentsheet.py` i obejrzenie arkusza na wszystkich ciałach. Miary nie widzą rozerwanej tkaniny, więc każde ciało obejrzyj. Fartuch oglądaj w klęku (`kucanie`) i w biegu w klatkach 6 i 14: tam uniesione udo najłatwiej przebija płachtę. Zapas wycięcia większy niż trzeba (np. `CUFF` 0,20 zamiast 0,14) wypuszcza skórę ramienia przez rękaw w kucaniu, więc po jego zmianie obejrzyj też siad i kucanie w rendererze gry.
 
-Płaszcz (`--ubrania koszula,spodnie,plaszcz`) jest próbny i zamknięty decyzją użytkownika z 27.12: nie wkładaj go do manifestu ani obsady przed gotową postacią (E8b). Oglądaj go na filmie (`tools/character-preview/src/film.ts`), także od tyłu i ze skosa, bo tam wychodzą rozcięcie i światło brzegowe. Co zostaje świadomie, wylicza ADR-0132, „Płaszcz próbny”.
-
 ## Podgląd w stylu gry i raport liczbowy (E2b)
 1. `pnpm podglad:postac <plik.vrm|klucz obsady> --out <scratchpad>/<zadanie>-podglad` (ok. 10–20 s): sześć ujęć w prawdziwym rendererze gry i `raport.json`. Pozostałe arkusze: `--arkusze obrot,pozy,miny,rozmowa,odleglosci,szereg`, dziś i nowy obok siebie `--dzis mori`, do ośmiu ciał w jednej skali `--ciala a.vrm,b.vrm`. Opis: `tools/character-preview/README.md`.
 2. Raport: wzrost i obwody w cm (z ubraniem i sama skóra), przenikanie części w pozach, normalne, stopy. Pliki z gry mają dziś wady (dłoń w udzie w chodzie, rękaw w pasze), więc nowy plik porównuj z dzisiejszym (`--dzis`), a nie z zerem.

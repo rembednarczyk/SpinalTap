@@ -222,12 +222,12 @@ export class GarmentAssets {
   /**
    * Puts the garment on a dressed model's skeleton (that of its body) and draws only the uncovered
    * triangles of the cloth under it.
-   * Null when the model has no VRoid top on a skeleton to follow. At once: awaiting the file in
-   * here would leave a gap for the model to change in (G-2141).
+   * Null when the model has no VRoid top on a skeleton to follow, or the file failed.
    */
-  wear(id: SkinnedGarmentId, template: GarmentTemplate, meshes: readonly AbstractMesh[], name: string, tint: string | null): WornGarment | null {
+  async wear(id: SkinnedGarmentId, meshes: readonly AbstractMesh[], name: string, tint: string | null): Promise<WornGarment | null> {
+    const template = await this.template(id);
     const anchor = meshes.find((m) => m.skeleton && toonSourceOf(m)?.source.part === "skin" && m.getTotalVertices() > 0 && /body/i.test(m.name));
-    if (!anchor?.skeleton || anchor.isDisposed()) return null;
+    if (!template || !anchor?.skeleton || anchor.isDisposed()) return null;
     const fit = this.fitFor(id, template, meshes, anchor);
     const fitted = fit.garment;
     const mesh = new MeshClass(`${name}-${id}`, this.scene);

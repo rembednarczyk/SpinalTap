@@ -6,7 +6,6 @@ import { ToonMaterials } from "../../../../packages/engine/src/npr/toon-material
 import { ModelLibrary } from "../../../../packages/engine/src/renderer/model-library.ts";
 import { SheetChains } from "../../../../packages/engine/src/renderer/sheet-chains.ts";
 import { STAND, fingerStage } from "../../../../packages/engine/test/finger-measure.ts";
-import { CALM, clothShots, doingAt } from "../film-shots.ts";
 
 /*
  * The game's own poses of character files, for the tape and the cloth check of ADR-0132 E3c (`tools/blender/characters/test/
@@ -16,7 +15,6 @@ import { CALM, clothShots, doingAt } from "../film-shots.ts";
  *
  * SEKI_POZY_SIAD=1 adds sitting and crouching, which the clothes made of elements are asked too (E3e). SEKI_POZY_PLACHTA=1 every frame of these
  * and a turn on the spot and in a run, for a sheet that hangs on chains (E3f); SEKI_POZY_KROKI=<file> the steps of `drape.STEPS` (JSON) as `kroki`;
- * SEKI_POZY_FILM=1 every picture of the film's own shots (`film-shots.ts`), by the movement's name, for the simulated cloth beside the film;
  * SEKI_POZY_KTO=2 takes them of another figure, who stands and kneels in her own way; SEKI_POZY_KLATEK=60 draws sixty pictures a second, SEKI_POZY_STALA=1 leaves the sheet still, as on a phone.
  */
 type Views = ReturnType<typeof fingerStage>["views"];
@@ -60,7 +58,7 @@ const stepsOf = async (scene: Scene, file: string, steps: readonly Step[]): Prom
   const turn = (axis: Vector3, degrees: number): Quaternion => Quaternion.RotationAxis(axis, (degrees * Math.PI) / 180);
   return steps.map(([left, right, apart, kneeL, kneeR]) => {
     model.resetPose();
-    const sheets = SheetChains.allOf(model.root, model.sheets, model.prefix);
+    const sheets = model.sheets.map((s) => SheetChains.create(model.root, s, model.prefix)!);
     for (let i = 0; i <= 55; i++) {
       const part = Math.min(1, i / 10);
       for (const [side, lift, knee, mark] of [["L", left, kneeL, -1], ["R", right, kneeR, 1]] as const) {
@@ -75,48 +73,14 @@ const stepsOf = async (scene: Scene, file: string, steps: readonly Step[]): Prom
   });
 };
 
-const serve = (file: string): void => {
-  vi.stubGlobal("fetch", () => {
-    const b = new Uint8Array(readFileSync(file));
-    return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(b.buffer) });
-  });
-};
-
-/** The bones of a file at every picture of the film's shots from the front: what `film.ts` draws, on the spot. */
-const filmOf = async (file: string): Promise<Record<string, Record<string, number[]>[]>> => {
-  const id = CALM as EntityId;
-  const out: Record<string, Record<string, number[]>[]> = {};
-  for (const shot of clothShots().filter((s) => s.yaw === 0)) {
-    const stage = fingerStage(() => id, { civilian: { url: file } } as unknown as Parameters<typeof fingerStage>[1], 12);
-    serve(file); // the stage serves the game's own files first
-    const put = (t: number): void => {
-      const { activity, yaw = 0, speed = 0, crouch } = doingAt(shot, t);
-      stage.acts.set(id, activity ?? null);
-      stage.views.move(id, { ...STAND, yaw, speed, ...(crouch ? { crouch } : {}) } as Transform);
-      stage.views.update(1 / 30);
-    };
-    stage.views.spawn(id, { kind: "npc", preset: "civilian" } as unknown as Parameters<Views["spawn"]>[1], STAND);
-    await stage.ready();
-    const bones = stage.scene.transformNodes.filter((n): n is TransformNode => n.name.startsWith(`e${id}-m-J_`));
-    for (let i = 0; i < shot.before * 30; i++) put(-shot.before);
-    out[shot.name.split(",")[0]!] = Array.from({ length: Math.round(shot.seconds * 30) }, (_, i) => {
-      put(i / 30);
-      return Object.fromEntries(bones.map((n) => [n.name.split("-m-")[1]!, [...n.computeWorldMatrix(true).asArray()].map((v) => Math.round(v * 1e6) / 1e6)]));
-    });
-    stage.scene.getEngine().dispose();
-  }
-  return out;
-};
-
 it("writes the poses of the files", async () => {
   const out: Record<string, Record<string, Record<string, number[]>[]>> = {};
   for (const file of files) {
-    if (env.SEKI_POZY_FILM) {
-      out[file] = await filmOf(file);
-      continue;
-    }
     const stage = fingerStage(() => IDS[0]!, { civilian: { url: file } } as unknown as Parameters<typeof fingerStage>[1], env.SEKI_POZY_STALA ? 0 : 12);
-    serve(file);
+    vi.stubGlobal("fetch", () => {
+      const b = new Uint8Array(readFileSync(file));
+      return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(b.buffer) });
+    });
     for (const id of IDS) stage.views.spawn(id, { kind: "npc", preset: "civilian" } as unknown as Parameters<typeof stage.views.spawn>[1], STAND);
     await stage.ready();
     const bones = new Map(IDS.map((id) => [id, stage.scene.transformNodes.filter((n): n is TransformNode => n.name.startsWith(`e${id}-m-J_`))]));
