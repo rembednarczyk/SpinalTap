@@ -5122,6 +5122,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie (27.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: sim
 - 27.12: kontrola G-1802 widziała na Grafa S 228-234 zderzenia radiowozu ze stojącymi autami ruchu przed przeszkodą, do 4,7 kJ na przejazd; tak samo na main.
+- 27.12, kontrola: pościg pieszo na Lubartowskiej S 500 daje zderzenie 73 kJ, tak samo na main; w pościgu radiowóz nadal może pojawić się w aucie. Auta zaparkowane z kafli: G-2150. Turystyczna: G-2151.
 
 ### G-1804 Goła ziemia między trawnikami przy chodniku Pączka po przesunięciu jezdni (niecala-1-2, -25,75 760,25)
 - Ważność: S4 · Zasięg: jedno miejsce na Niecałej, zachodni chodnik ulicy Pączka
@@ -6181,6 +6182,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola G-1802, ziarna 202-204: w 3 z 4 przejazdów radiowóz stał do końca pomiaru (S 258-278), na main tak samo; w prześledzonym obok stały na prawym pasie dwa auta ruchu, przyczyna nieustalona. U autora 5 z 6 długich postojów na Biernackiego jest 36-44 m za zaparkowanym radiowozem, też bez przyczyny. Dane: v3-rad-*.out w kopii roboczej (gałąź proby/generator-22-12).
 - Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: sim
+- 27.12, dwie kontrole paczki radiowozu: postoje zostają na Biernackiego S 488 (za zaparkowanym radiowozem) i S 1045 (koniec pasa tras 111 i 112), al. Tysiąclecia S 467-469 (kolejka trasy 70), 3 Maja S 142 (117 s), Ruska S 258 (106 s), Lubartowska S 616 (102 s), Narutowicza S 103 (trasa 8, za autem trasy 9, 99 s). Radiowóz i auto ruchu potrafią stać naprzeciw siebie, dopóki gracz patrzy. Droga na Lubartowskiej S 600-630 biegnie ok. 17 s poza jezdnią.
 
 ### G-2147 Ślizg buta i resztki przeskoków przy puszczaniu gałki i ciosie w klatce zatrzymania
 - Ważność: S4 · Zasięg: Seki na padzie albo dotyku, szybkie zatrzymaj-ruszaj; cios zaczęty w klatce zatrzymania
@@ -6199,6 +6201,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Dodatek bag z packages/engine/src/renderer/model-accessories.ts to proste bryły na kości klatki, bez dopasowania do ciała. Przy tułowiu z klipu (G-2110) plecak odchylał się w biegu Hiny ok. 25 stopni (przed zmianą ok. 3) i błyskał jasną ścianką; G-2110 poprawia to doraźnie. Decyzja użytkownika 27.12: zrobić lepszy model generatorem.
 - Status: później (nowy model plecak-szkolny w pierwszej partii katalogu generatora, ADR-0132 K1)
 - Pakiet właściciela: tools/blender, engine (renderer/model-accessories)
+
+### G-2150 Radiowóz na wezwaniu nie widzi aut zaparkowanych z kafli mapy i w nie wjeżdża
+- Ważność: S3 · Zasięg: Biernackiego S 499, Narutowicza S 134; każda ulica z zaparkowanymi autami przy linii radiowozu
+- Opis: obstacles() w packages/sim/src/systems/police-stages.ts czyta tylko vehicle, car i body, bez encji parkedCar. Biernackiego, trasa 70, wezwanie S 500, ziarno 11, mały ruch: radiowóz 0,1 m od swojej linii, 1 m przed końcem drogi, uderza przodem w hatchbacka, 3,1 kJ (8 uderzeń w tym punkcie przed zmianą z paczki G-1803 i po niej). Narutowicza S 134: otarcie 1,7-2,3 kJ po zakręcie. Znalezione w kontroli 27.12.
+- Status: zgłoszone
+- Pakiet właściciela: sim (systems/police-stages)
+
+### G-2151 Auto ruchu wjeżdża z pełną prędkością w stojący radiowóz przy włączaniu się na Turystycznej
+- Ważność: S3 · Zasięg: Turystyczna, trasy 94 i 95, S 330
+- Opis: Wezwanie na trasie 94, ziarno 608, mały ruch: radiowóz stoi i przepuszcza, a auto trasy 95 uderza w niego z 10,6 m/s, 18,3 kJ. Na bazie ta scena nie ma zderzenia. Znalezione w kontroli paczki G-1803 27.12.
+- Status: zgłoszone
+- Pakiet właściciela: sim (systems/traffic-drive, police-unit-body)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
