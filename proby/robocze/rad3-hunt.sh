@@ -1,0 +1,1 @@
+S=/tmp/claude-0/s/999399459739/scratchpad; cd /home/user/SpinalTap/.claude/worktrees/radiowoz2; cp $S/v-rad2-hunt.test.ts packages/sim/test/zz-rad2-hunt.test.ts; rm -f $S/rad3-h.out; OUT=$S/rad3-h.out timeout 1400 pnpm exec vitest run packages/sim/test/zz-rad2-hunt.test.ts > $S/rad3-h.log 2>&1; rm packages/sim/test/zz-rad2-hunt.test.ts

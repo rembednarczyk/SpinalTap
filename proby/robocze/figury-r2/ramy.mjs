@@ -16,12 +16,12 @@ const stan = () => page.evaluate(() => { const p = window.__seki.perf(); return 
 const Z = (t) => page.evaluate((t) => { for (const a of t) __zapas(...a); }, t);
 const ile = (l) => { const m = new Map(); for (const x of l) m.set(x, (m.get(x) ?? 0) + 1); return m; };
 console.log('kod', JSON.stringify(await stan())); const kod = await page.evaluate(() => __czynne());
-const K = ['legs', 'arms', 'trunk', 'head', 'hair', 'parts'];
+const K = ['body', 'head', 'hair', 'parts'];
 await Z(K.flatMap((k) => [[k, 'easy', 0, 0, 0], [k, 'wide', 0, 0, 0]])); await klatki(4); const bez = await page.evaluate(() => __czynne()); console.log('bez zapasu', JSON.stringify(await stan()));
 const roz = (l) => { const a = ile(l), b0 = ile(bez); return `więcej: ${[...a.keys()].filter((x) => (a.get(x)) > (b0.get(x) ?? 0)).join(', ')} mniej: ${[...b0.keys()].filter((x) => b0.get(x) > (a.get(x) ?? 0)).join(', ')}`; };
 console.log('kod', roz(kod));
 for (const [n, t] of JSON.parse(process.argv[2])) {
-  await Z(['legs', 'arms', 'trunk', 'head', 'hair'].map((k) => [k, 'easy', ...(t[k] ?? [0, 0, 0])])); await klatki(4);
+  await Z(['body', 'head', 'hair'].map((k) => [k, 'easy', ...(t[k] ?? [0, 0, 0])])); await klatki(4);
   console.log(n, JSON.stringify(await stan()), roz(await page.evaluate(() => __czynne())));
 }
 await b.close(); s.stop();

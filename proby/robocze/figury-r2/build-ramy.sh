@@ -14,7 +14,7 @@ G.__zapas = (of: RoomOf, which: "easy" | "wide", x: number, y: number, z: number
 };
 G.__czynne = (): string[] => { const m = [...ALL].flatMap((h) => [...h.meshes.keys()]).find((x) => !x.isDisposed() && /^e/.test(x.name))!; const a = m.getScene().getActiveMeshes(); return a.data.slice(0, a.length).map((x) => x.name); };
 T
-sed -i 's|  hung.set(skeleton, h);|  hung.set(skeleton, h); (globalThis as unknown as { __hung?: (h: Hung) => void }).__hung?.(h);|' $D/pose-room.ts
+sed -i 's|  hung.set(mesh.skeleton!, on);|  hung.set(mesh.skeleton!, on); (globalThis as unknown as { __hung?: (h: Hung) => void }).__hung?.(on);|' $D/pose-room.ts
 cat >> $D/figure-room.ts <<'T'
 const SEEN = new Map<string, unknown>();
 (globalThis as unknown as Record<string, unknown>).__figury = () => [...SEEN];
