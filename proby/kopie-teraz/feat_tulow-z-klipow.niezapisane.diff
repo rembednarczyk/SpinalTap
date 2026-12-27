@@ -1,0 +1,171 @@
+diff --git a/packages/app/src/arena/arena-main.ts b/packages/app/src/arena/arena-main.ts
+index 1e1bf7bb5..4a1e610a7 100644
+--- a/packages/app/src/arena/arena-main.ts
++++ b/packages/app/src/arena/arena-main.ts
+@@ -1,4 +1,4 @@
+-import { BabylonRenderer, Stage, captureFrame, setBodyTrial } from "@seki/engine";
++import { BabylonRenderer, Stage, captureFrame } from "@seki/engine";
+ import { SIM_DT, SeededRandom } from "@seki/sim";
+ import { DEFAULT_SETTINGS } from "@seki/ui";
+ import { loadCast } from "../boot-cast";
+@@ -56,7 +56,6 @@ const canvas = document.getElementById("game-canvas") as HTMLCanvasElement;
+ const stage = new Stage(canvas, { reference: false, quality });
+ // Of the city's files only those of the car of `auto`: the rest would hold the start up, nothing else of the city stands here.
+ const options = gameRendererOptions(boot, document.baseURI);
+-setBodyTrial(boot.body);
+ const renderer = new BabylonRenderer(stage, { ...options, cityProps: [options.cityProps ?? []].flat().filter((url) => /\/(vehicle-props|veh-koziol-hi)\.glb$/.test(url)) });
+ // The grain is drawn afresh each frame; held, it adds no difference between two pictures of a moment.
+ renderer.grading.pipeline.grain.animated = false;
+diff --git a/packages/app/src/game-renderer.ts b/packages/app/src/game-renderer.ts
+index aa60ab2f1..642764a55 100644
+--- a/packages/app/src/game-renderer.ts
++++ b/packages/app/src/game-renderer.ts
+@@ -1,14 +1,12 @@
+-import type { BabylonRenderer } from "@seki/engine";
++import { type BabylonRenderer, setBodyTrial } from "@seki/engine";
+ import { type BootParams, tryOuts } from "./boot-params";
+ import { cityPropUrls } from "./city-prop-files";
+ 
+ type RendererOptions = NonNullable<ConstructorParameters<typeof BabylonRenderer>[1]>;
+ 
+-/**
+- * The renderer's options in the game, for the page at `base` opened with `boot`: the city's files and textures, and
+- * what the address tries out. For every page that shows the game's picture (ADR-0144).
+- */
+-export const gameRendererOptions = (boot: Pick<BootParams, "city" | "cover" | "look" | "crowdTrial">, base: string): RendererOptions => ({
++type OptionBoot = Pick<BootParams, "city" | "cover" | "look" | "crowdTrial">;
++
++const optionsOf = (boot: OptionBoot, base: string): RendererOptions => ({
+   // Buildings and vehicles from the CC0 city kit (public/city/README.md, ADR-0022); ?city=off keeps
+   // the plain blocks. The reference frame uses it too: the scene is ready only once it is in.
+   cityKit: boot.city ? new URL("city/city-kit.glb", base).href : null,
+@@ -23,3 +21,13 @@ export const gameRendererOptions = (boot: Pick<BootParams, "city" | "cover" | "l
+   ...tryOuts(boot),
+   ...(boot.crowdTrial?.people ? { crowdDistance: 0 } : {}),
+ });
++
++/**
++ * The renderer's options in the game, for the page at `base` opened with `boot`: the city's files and textures, and
++ * what the address tries out. For every page that shows the game's picture (ADR-0144).
++ * The trial of the torso and arms (`?tulow=`, G-2110) is set here, since the shaders are compiled with it.
++ */
++export const gameRendererOptions = (boot: OptionBoot & Partial<Pick<BootParams, "body">>, base: string): RendererOptions => {
++  setBodyTrial(boot.body ?? null);
++  return optionsOf(boot, base);
++};
+diff --git a/packages/app/src/main.tsx b/packages/app/src/main.tsx
+index ae99a339d..a57cebf61 100644
+--- a/packages/app/src/main.tsx
++++ b/packages/app/src/main.tsx
+@@ -1,6 +1,6 @@
+ import "./fonts";
+ import { degToRad } from "@seki/core";
+-import { BabylonRenderer, BrowserInput, PerfProbe, PreviewStage, Stage, SynthAudio, VehicleTelemetry, setBodyTrial, whenSceneReady } from "@seki/engine";
++import { BabylonRenderer, BrowserInput, PerfProbe, PreviewStage, Stage, SynthAudio, VehicleTelemetry, whenSceneReady } from "@seki/engine";
+ import { audioSampleManifest } from "./audio-manifest";
+ import { loadCast } from "./boot-cast";
+ import { STORY_SOURCES } from "@seki/narrative";
+@@ -81,7 +81,6 @@ const settings = settingsInForce(boot, saved);
+ const quality = settings.quality;
+ const renderQuality = quality;
+ const stage = new Stage(canvas, { reference, quality: renderQuality });
+-setBodyTrial(boot.body);
+ const renderer = new BabylonRenderer(stage, gameRendererOptions(boot, document.baseURI));
+ // The driven car's telemetry (ADR-0097 §3), a developer's mode: made only behind `?telemetry=1`.
+ const telemetry = boot.telemetry ? new VehicleTelemetry(stage.scene) : null;
+diff --git a/packages/engine/src/renderer/character-rig.ts b/packages/engine/src/renderer/character-rig.ts
+index 5e33845fb..98050e855 100644
+--- a/packages/engine/src/renderer/character-rig.ts
++++ b/packages/engine/src/renderer/character-rig.ts
+@@ -1,4 +1,4 @@
+-import type { UpperFit } from "./upper-rig";
++import type { UpperRig } from "./upper-rig";
+ import type { ActivityId, MeleeMove } from "@seki/core";
+ import type { Mesh, Quaternion, TransformNode } from "../babylon";
+ import type { ArmsOut } from "./arm-room";
+@@ -6,7 +6,7 @@ import type { LadderRungs } from "./ladder-rungs";
+ import type { ArmReach, TwoHandGrip } from "./two-hand-grip";
+ 
+ /** A procedurally built character with a jointed skeleton for procedural animation. */
+-export interface CharacterRig {
++export interface CharacterRig extends UpperRig {
+   readonly root: TransformNode;
+   /** Everything above the feet; bobs while walking and tips over on death. */
+   readonly body: TransformNode;
+@@ -28,10 +28,6 @@ export interface CharacterRig {
+   grip: TwoHandGrip | null;
+   /** The arms the hold is solved for while an imported model is dressed over the rig; null: the rig's own. */
+   reach: ArmReach | null;
+-  /** The chest against the body (the hips), where the dressed model's back bends (`spine-bend.ts`); the arms hang from it. Unset: one piece with the body. */
+-  chest?: TransformNode;
+-  /** Its torso and free arms go by the gait's own clips (`clips/upper-clips.ts`), held out as it needs (`upper-fit.ts`). */
+-  upper?: UpperFit;
+   /** The dressed model's hip joints over its feet (m), where they differ from the rig's own; unset: the rig's. */
+   hips?: number;
+   /** The dressed model's head bone over its feet (m), where it differs from the rig's own; unset: the rig's. */
+diff --git a/packages/engine/src/renderer/character-views.ts b/packages/engine/src/renderer/character-views.ts
+index 559859c13..6e20cbcbe 100644
+--- a/packages/engine/src/renderer/character-views.ts
++++ b/packages/engine/src/renderer/character-views.ts
+@@ -14,7 +14,7 @@ import { CharacterDeaths } from "./character-deaths";
+ import { CharacterKit } from "./character-kit";
+ import { withinDrawDistance } from "./character-lod";
+ import { CharacterModels } from "./character-models";
+-import { type CharacterRig, animateRig, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, hangBag } from "./characters";
++import { type CharacterRig, animateRig, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, hangBag, keepOffBody } from "./characters";
+ import { markEnforcer } from "./enforcer-mark";
+ import { easeLift, groundLift } from "./ground-lift";
+ import { drawnMeshes } from "./hair-under";
+@@ -37,7 +37,6 @@ import type { GunKind, WeaponManifest } from "./weapon-mount";
+ import { takeMoves } from "./clips/move-clips";
+ import { rollCrouch } from "./clips/roll-clips";
+ import { stepCover } from "./clips/cover-clips";
+-import { keepOffBody } from "./upper-fit";
+ import { type CoverPreview, coverPreviewOf } from "./clips/cover-preview";
+ 
+ export { isFallenWeapon };
+diff --git a/packages/engine/src/renderer/characters.ts b/packages/engine/src/renderer/characters.ts
+index 712a988bb..5c188cf28 100644
+--- a/packages/engine/src/renderer/characters.ts
++++ b/packages/engine/src/renderer/characters.ts
+@@ -4,6 +4,7 @@
+  */
+ export type { CharacterRig, Swing } from "./character-rig";
+ export { clearArms } from "./arm-clear";
++export { keepOffBody } from "./upper-fit";
+ export { hangBag } from "./carried-load";
+ export { buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc } from "./character-builds";
+ export {
+diff --git a/packages/engine/src/renderer/model-rig.ts b/packages/engine/src/renderer/model-rig.ts
+index 31a60842e..49c27fc4d 100644
+--- a/packages/engine/src/renderer/model-rig.ts
++++ b/packages/engine/src/renderer/model-rig.ts
+@@ -1,5 +1,5 @@
+ import { Matrix, Quaternion, TransformNode, Vector3 } from "../babylon";
+-import type { CharacterRig } from "./characters";
++import type { CharacterRig } from "./character-rig";
+ import { FingerCurl } from "./finger-curl";
+ import { BENDS_OF_HAND } from "./clips/finger-table";
+ import { FingersShown } from "./finger-pose";
+diff --git a/packages/engine/src/renderer/upper-rig.ts b/packages/engine/src/renderer/upper-rig.ts
+index 09b4d7cdf..8642399bc 100644
+--- a/packages/engine/src/renderer/upper-rig.ts
++++ b/packages/engine/src/renderer/upper-rig.ts
+@@ -1,4 +1,4 @@
+-import type { Quaternion, Vector3 } from "../babylon";
++import type { Quaternion, TransformNode, Vector3 } from "../babylon";
+ import type { BodyRoom } from "./body-room";
+ 
+ /** An arm as the cloth meets it, in the skeleton's space: from the elbow to the wrist and on to the knuckles, so thick (m). */
+@@ -19,3 +19,11 @@ export interface UpperFit {
+   /** The clothes that give way to the arms (`DentRows`) and how thick the forearm is; absent: they do not. */
+   readonly cloth?: { readonly rows: { set(arms: readonly [DentArm, DentArm], strength: number): void }; readonly fore: number };
+ }
++
++/** The part of a rig the trial adds: a back that bends, and the clips its upper body goes by. */
++export interface UpperRig {
++  /** The chest against the body (the hips), where the dressed model's back bends (`spine-bend.ts`); the arms hang from it. Unset: one piece with the body. */
++  chest?: TransformNode;
++  /** Its torso and free arms go by the gait's own clips (`clips/upper-clips.ts`), held out as it needs (`upper-fit.ts`). */
++  upper?: UpperFit;
++}

@@ -3,4 +3,4 @@
 - feat/adr0132-e3f-plaszcz: adc97e17b40767b86c1e495bb99f328ed5dd32d3, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz
 - fix/radiowoz-przeszkody: 9f1718e3a8120e669f181c30576b9597cb488fe9, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-przeszkody:fix/radiowoz-przeszkody
 - fix/przerwana-scena: 71e57888f12842a3e13ef9b6fe290f82a6bff25a, worktree scena, odtworzenie: git fetch <plik> fix/przerwana-scena:fix/przerwana-scena
-- feat/tulow-z-klipow: 17edf50ec81d4792ca4b62e95cf861a6c65fae81, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow
+- feat/tulow-z-klipow: c517f3ae3629c2a43a4736da7b0503799caeab5d, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow

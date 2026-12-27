@@ -20,7 +20,11 @@ Panel nie był w nawigacji pada (`data-pad-nav`) i nikt w nim nie słuchał Esca
 Błędu już nie było: zdjął go #2037 (commit b2a707629). Test portfela nosi numer glitcha i pada z dawną linią.
 
 ## Dowód
-@@DOWOD@@
+- `pnpm dowod`: testy obu napraw padają bez zmiany, przechodzą z nią. Cała gra samymi klawiszami aż do wysłania wyniku: `pad-breach.test.tsx`; jedno naciśnięcie w prawdziwej sesji z pauzą: `breach-keys-session.test.tsx`; liczby w obu językach: `number-locale.test.tsx`, `money-toasts-locale.test.ts`.
+- Mutacje na GitHubie: 44 z 44 padają (`docs/mutacje/breach-pad-liczby.json` i progi automatyczne).
+- `pnpm gates`: 0 z 7 padło. Pełne testy `packages/ui`: 530 z 530. Testy `packages/app` przy zmienionych plikach i `tools/i18n-scan`: 374 z 374.
+- W `e2e/` żaden scenariusz nie czyta zmienionych liczb, więc bez zmian.
+- Niesprawdzone: gra w przeglądarce i prawdziwy pad. Osiągalność komórek strzałkami liczona na wymiarach z CSS, nie na zmierzonym układzie.
 
 Schemat zapisu, złote hashe i budżety bez zmian.
 
