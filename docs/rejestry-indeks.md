@@ -5,10 +5,16 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (10):
+Glitche w naprawie i w PR (16):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1803 · S3 · w naprawie · sim · Radiowóz na Grafa uderza w auta ruchu (ok. 2 zderzenia na przejazd, do 3,7 kJ)
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
+- G-1891 · S3 · w naprawie · sim · Gang dalej proponuje robotę przy przestępstwie ulicznym, które się skończyło
+- G-1989 · S3 · w naprawie · ui, app · Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
+- G-2003 · S3 · w naprawie · persistence, app · Zapis gry: otwarcie bazy bez odpowiedzi blokuje autozapis do przeładowania stro…
+- G-2018 · S3 · w naprawie · app · Spotkanie uliczne otwiera rozmowę nad otwartym telefonem
+- G-2019 · S3 · w naprawie · ui · Licznik 15 s karty kontraktu biegnie pod oknem czekania
+- G-2047 · S3 · w naprawie · packages/ui · Komunikat o przeładowaniu w ustawieniach leży pod ekranem telefonu
 - G-2110 · S3 · w naprawie · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - G-2131 · S4 · w naprawie · engine · Pudełko siatek postaci nie obejmuje pozy, więc część ciała może zniknąć przy br…
@@ -908,7 +914,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1886 · S4 · zgłoszone · app · Eksport zapisu może się urwać w Safari (revokeObjectURL po 0 ms)
 - G-1887 · S4 · zgłoszone · sim · Wczytanie w aucie zmienia obrót gracza, a w trakcie wsiadania pozycję o 1–3 m
 - G-1888 · S3 · zgłoszone · tools · test:related nie wybiera testów, które składają nazwę pliku w czasie działania…
-- G-1891 · S3 · zgłoszone · sim · Gang dalej proponuje robotę przy przestępstwie ulicznym, które się skończyło
+- G-1891 · S3 · w naprawie · sim · Gang dalej proponuje robotę przy przestępstwie ulicznym, które się skończyło
 - G-1894 · S4 · zgłoszone · sim · Przy trzymanym skanerze pościg wygasa w czasie rzeczywistym, a ścigający zwalni…
 - G-1897 · S4 · zgłoszone · sim · Patrol bez drogi do graczki szuka jej od nowa w każdym kroku
 - G-1899 · S4 · zgłoszone · engine · Cały atlas nazw 1024×2048 idzie do karty graficznej przy każdej nowej nazwie
@@ -959,7 +965,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1971 · S4 · zgłoszone · sim · Wzorzec police-lanes-main bierze denser z kodu, który sprawdza
 - G-1981 · S3 · potwierdzone · testy · traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runne…
 - G-1986 · S3 · potwierdzone · tools, .github · Odświeżenie mapy kończy się na zielono, choć żadne źródło nie dało świeżych dan…
-- G-1989 · S3 · zgłoszone · ui, app · Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
+- G-1989 · S3 · w naprawie · ui, app · Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
 - G-1995 · S4 · zgłoszone · app · Kolory skanera zostają na ekranie tytułowym po wyjściu z gry z włączonym skaner…
 - G-1996 · S4 · zgłoszone · ui · Czerwona winieta i znacznik trafienia migają po każdym zamontowaniu HUD-u, takż…
 - G-1997 · S4 · zgłoszone · app · Toasty z pierwszej klatki po wczytaniu gasną pod ekranem ładowania
@@ -968,7 +974,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2000 · S3 · potwierdzone · e2e (QA) · e2e models.spec: test VRoid blisko limitu 150 s, a shard 2 blisko limitu 25 min
 - G-2001 · S3 · zgłoszone · sim (content) · Alchemia, dach pawilonu: torba Hebi obok Rena jest poza zasięgiem gracza
 - G-2002 · S3 · potwierdzone · tools, .github · CI: Unit tests (2) dobija do 20 minut limitu zadania
-- G-2003 · S3 · zgłoszone · persistence, app · Zapis gry: otwarcie bazy bez odpowiedzi blokuje autozapis do przeładowania stro…
+- G-2003 · S3 · w naprawie · persistence, app · Zapis gry: otwarcie bazy bez odpowiedzi blokuje autozapis do przeładowania stro…
 - G-2004 · S4 · potwierdzone · ui, app · „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak ś…
 - G-2007 · S4 · zgłoszone · packages/sim (systems/ai: policja) · Radiowóz z martwą załogą zajmuje miejsce w pościgu
 - G-2008 · S4 · zgłoszone · packages/app (controllers) · Po braku kafli ekran ładowania ma tylko Przeładuj
@@ -978,8 +984,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2013 · S4 · zgłoszone · tools · Miernik pól klas nie liczy pól odziedziczonych
 - G-2014 · S3 · potwierdzone · engine · Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
 - G-2016 · S3 · potwierdzone · e2e · Test graphics-toggles.spec.ts:29 zajmuje 60 % limitu i na wolnym runnerze zatrz…
-- G-2018 · S3 · zgłoszone · app · Spotkanie uliczne otwiera rozmowę nad otwartym telefonem
-- G-2019 · S3 · zgłoszone · ui · Licznik 15 s karty kontraktu biegnie pod oknem czekania
+- G-2018 · S3 · w naprawie · app · Spotkanie uliczne otwiera rozmowę nad otwartym telefonem
+- G-2019 · S3 · w naprawie · ui · Licznik 15 s karty kontraktu biegnie pod oknem czekania
 - G-2020 · S3 · zgłoszone · engine · Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
 - G-2021 · S4 · zgłoszone · ui · Drobiazgi po zmianie klawisza radia i Entera w oknach
 - G-2032 · S3 · zgłoszone · engine · Telefon leży na krawędzi dłoni, a kciuk przebija ekran
@@ -995,7 +1001,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2043 · S4 · zgłoszone · packages/app · Poświata pościgu zostaje na ekranie tytułowym po wyjściu w trakcie pościgu
 - G-2044 · S4 · potwierdzone · packages/app · Ręczny zapis starej gry melduje „zapisano” w nowej grze
 - G-2045 · S4 · zgłoszone · packages/app · Drugi bilet kupiony przed dojściem kafli pokazuje odmowę kiosku w trakcie jazdy
-- G-2047 · S3 · potwierdzone · packages/ui · Komunikat o przeładowaniu w ustawieniach leży pod ekranem telefonu
+- G-2047 · S3 · w naprawie · packages/ui · Komunikat o przeładowaniu w ustawieniach leży pod ekranem telefonu
 - G-2048 · S4 · potwierdzone · packages/ui · Padem w dół z lewej zakładki ustawień fokus przeskakuje język i jakość
 - G-2049 · S4 · zgłoszone · packages/sim · Podpowiedź wysiadania pokazuje się, gdy obok auta nie ma miejsca
 - G-2050 · S4 · potwierdzone · packages/sim · Trzy mutacje dosuwania Seki do ściany przechodzą testy

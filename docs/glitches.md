@@ -5346,7 +5346,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1891 Gang dalej proponuje robotę przy przestępstwie ulicznym, które się skończyło
 - Ważność: S3 · Zasięg: zdarzenia uliczne z propozycją dołączenia, po wyniku failed i assisted
 - Opis: close() w micro-events.ts zdejmuje klucz i ai.victim, zostawia interactable i ai.crime; przyjęcie nic nie robi, lidera nie da się obezwładnić, a zranienie go nie jest napaścią. Źródło: audyt kodu 22.12 (A3, docs/plany/audyt-kodu-22-12-ai-policja.md).
-- Status: zgłoszone
+- Status: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1894 Przy trzymanym skanerze pościg wygasa w czasie rzeczywistym, a ścigający zwalniają
@@ -5653,7 +5653,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1989 Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
 - Ważność: S3 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
 - Opis: Toasty rysuje tylko HUD (packages/ui/src/hud/hud.tsx:236), a HUD nie jest montowany na ekranach title i loading (packages/ui/src/game-ui.tsx:62). loadAsync i importAsync zgłaszają wynik wyłącznie toastem (packages/app/src/controllers/save-controller.ts:90-95, 181-184). Dotyczy też komunikatu o udanym imporcie. Nieodtworzone. Osobne zlecenie obok H1 (plan, tabela C).
-- Status: zgłoszone
+- Status: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: ui, app
 
 ### G-1995 Kolory skanera zostają na ekranie tytułowym po wyjściu z gry z włączonym skanerem
@@ -5707,7 +5707,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2003 Zapis gry: otwarcie bazy bez odpowiedzi blokuje autozapis do przeładowania strony
 - Ważność: S3 · Zasięg: przeglądarki, w których openDB nie kończy się wcale (np. druga karta ze starą wersją)
 - Opis: Z czytania kodu przy G-1878, nieodtworzone: gdy openDB nie odpowie ani błędem, ani sukcesem (blocked), flaga inFlight w autosave-controller.ts zostaje i kolejne autozapisy nie ruszają. Naprawa zaczyna od testu z otwarciem, które nie kończy się nigdy; możliwe rozwiązanie: limit czasu próby. Pokrewne: G-1878, G-1881, G-1994.
-- Status: zgłoszone
+- Status: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: persistence, app
 
 ### G-2004 „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak śladu po kolejnej porażce
@@ -5768,13 +5768,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2018 Spotkanie uliczne otwiera rozmowę nad otwartym telefonem
 - Ważność: S3 · Zasięg: spotkania uliczne w czasie, gdy gracz ma otwarty telefon
 - Opis: Znalezisko autora paczki G-1982 (22.12, packages/app/src, compose.ts, onEncounter): spotkanie nie sprawdza otwartych okien, więc rozmowa pojawia się nad telefonem. Z odczytu kodu, nieodtworzone w grze.
-- Status: zgłoszone
+- Status: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: app
 
 ### G-2019 Licznik 15 s karty kontraktu biegnie pod oknem czekania
 - Ważność: S3 · Zasięg: oferta kontraktu przyjęta w czasie czekania
 - Opis: Znalezisko autora paczki G-1982 (22.12): karta oferty odlicza 15 s także wtedy, gdy zasłania ją okno czekania, więc oferta może przepaść niezauważona. Z odczytu kodu, nieodtworzone w grze.
-- Status: zgłoszone
+- Status: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: ui
 
 ### G-2020 Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
@@ -5874,7 +5874,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2047 Komunikat o przeładowaniu w ustawieniach leży pod ekranem telefonu
 - Ważność: S3 · Zasięg: ustawienia ogólne na 667 × 375, po zmianie jakości grafiki albo tekstur postaci
 - Opis: Komunikat i przycisk „Przeładuj teraz” są na samym dole długiej listy, więc po wyborze gracz ich nie widzi, dopóki nie przewinie. Zachowanie sprzed #2051, znalazł weryfikator tej zmiany. Propozycja: komunikat pod zmienionym wierszem albo przyklejony do dołu panelu.
-- Status: potwierdzone
+- Status: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: packages/ui
 
 ### G-2048 Padem w dół z lewej zakładki ustawień fokus przeskakuje język i jakość
@@ -6183,6 +6183,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: sim
 - 27.12, dwie kontrole paczki radiowozu: postoje zostają na Biernackiego S 488 (za zaparkowanym radiowozem) i S 1045 (koniec pasa tras 111 i 112), al. Tysiąclecia S 467-469 (kolejka trasy 70), 3 Maja S 142 (117 s), Ruska S 258 (106 s), Lubartowska S 616 (102 s), Narutowicza S 103 (trasa 8, za autem trasy 9, 99 s). Radiowóz i auto ruchu potrafią stać naprzeciw siebie, dopóki gracz patrzy. Droga na Lubartowskiej S 600-630 biegnie ok. 17 s poza jezdnią.
+- 27.12: także Biernackiego S 449 (trasa 70, wezwanie S 480), 108-110 s w 5 z 8 scen, przed zmianą 103-112 s.
 
 ### G-2147 Ślizg buta i resztki przeskoków przy puszczaniu gałki i ciosie w klatce zatrzymania
 - Ważność: S4 · Zasięg: Seki na padzie albo dotyku, szybkie zatrzymaj-ruszaj; cios zaczęty w klatce zatrzymania
