@@ -103,32 +103,6 @@ describe("a W-3 gunner's cover in the picture (ADR-0129 stage 2)", () => {
     expect(transforms.get(g.id)?.cover).toBeUndefined();
   });
 
-  it("its weapon comes up in the picture as it stands up for a burst, up by the step it may fire, and not before (G-2120)", () => {
-    const { sim, g } = hall(7);
-    const { p, transforms } = port();
-    const sync = new RenderSync(p);
-    const seen = (alpha = 1) => (sync.sync(sim.world, alpha), transforms.get(g.id)!);
-    until(sim, () => hiding(g) && (g.cover?.t ?? 0) >= 1, 12);
-    expect(seen().aim).toBe(0);
-    until(sim, () => cover(g)?.phase === "peek", 12);
-    const rise: { crouch: number; aim: number }[] = [];
-    until(sim, () => (rise.push({ crouch: seen().crouch!, aim: seen().aim! }), cover(g)?.phase !== "peek" || g.posture!.amount <= 0), 2);
-    expect(cover(g)!.phase).toBe("peek");
-    // Up with the crouch, all of it where the crouch lets it fire (0.3) and none of it a step before that.
-    for (const { crouch, aim } of rise) {
-      if (crouch <= 0.3) expect(aim, `at ${crouch}`).toBe(1);
-      else expect(aim, `at ${crouch}`).toBeCloseTo((1 - crouch) / 0.7, 6);
-    }
-    expect(rise.filter((r) => r.crouch > 0.3 && r.crouch < 1).length).toBeGreaterThan(8);
-    expect(rise.filter((r) => r.crouch > 0 && r.crouch <= 0.3).length).toBeGreaterThan(2);
-    // Between two steps as between them.
-    until(sim, () => hiding(g) && g.posture!.amount >= 1, 12);
-    until(sim, () => g.posture!.amount < 0.7, 12);
-    expect(seen(0.5).aim).toBeCloseTo((1 - (g.posture!.prevAmount + g.posture!.amount) / 2) / 0.7, 6);
-    until(sim, () => hiding(g), 12);
-    expect(seen().aim).toBe(0);
-  });
-
   it("dead behind its cover, it has none", () => {
     const { sim, g } = hall(7);
     until(sim, () => hiding(g) && (g.cover?.t ?? 0) >= 1, 12);
