@@ -1,3 +1,2 @@
-2138|/home/user/SpinalTap/.claude/worktrees/mokro|/tmp/claude-0/s/999399459739/scratchpad/pr-p1c.md
 2139|/home/user/SpinalTap/.claude/worktrees/radiowoz2|/tmp/claude-0/s/999399459739/scratchpad/pr-radiowoz2.md
 2140|/home/user/SpinalTap/.claude/worktrees/figury|/tmp/claude-0/s/999399459739/scratchpad/pr-figury.md

@@ -51,3 +51,12 @@ Użytkownik: „Zostaw słabszy zamach Ume, co do plecaków to trzeba będzie po
 - Ume: b1495ac53 zostaje.
 - Plecak dzieci: poprawka e6f6814a4 zostaje i na tym koniec, bez kolejnych rund kształtu, pochylenia i szelek. Nowy model powstanie w generatorze (G-2149). W ocenie plecak blokuje tylko wtedy, gdy nadal błyska prawie białym kolorem, którego dziś nie ma; reszta idzie do „Znane” z odesłaniem do G-2149.
 - Rąbek spódnicy Hany ocenia się jak dotąd.
+
+## Dopisek 27.12, 22:58: jedna wąska runda ubrań (decyzja użytkownika, ma pierwszeństwo)
+Użytkownik po trzeciej ocenie i obrazku S/tulow2/ocena3-uzytkownik.png: „Tak, zrób tę wąską rundę i scal tułów”. Stan wyjściowy a445828ea. To ostatnia runda obrazu.
+1. **Kurosawa, bieg z przodu:** skóra uda przez czarne spodnie tuż pod bluzą, 11 z 45 klatek, do 23 px. Klatki S/tulow2/k8/po/kurosawa/bieg-przod 2, 3, 4, 15, 27, 28.
+2. **Przechodząca (civilian.vrm z puli), chód od tyłu:** białe punkty na czarnej spódnicy pod rąbkiem, 20 z 63 klatek, do 13 px. Klatki S/tulow2/k8/po/ulica-k/chod-tyl 7, 9, 23, 25, 42, 57, 58, 60. W k5 ich nie było.
+- Zacznij od sprawdzenia przyczyny (podejrzenie: `cloth-under.ts` cofa spodnie albo pas spódnicy, a nie to, co pod nimi). Jedna zasada dla wszystkich plików, bez wyjątków na postać. Usunięte wcześniej wady (brzuch i rąbek Hiny oraz jasnej kamizelki) nie mogą wrócić.
+- **Ruch bez zmian:** pozy kości identyczne z a445828ea (porównaj liczbami na całej obsadzie). Nie poprawiasz rogu rąbka Hany, barku Kurosawy, plecaków, szelek ani niczego innego.
+- **Miara, której dotąd brakło:** cała obsada z filmu oraz obie pule przechodniów, chód, bieg i sprint, przód, tył i bok, wszystkie klatki pełnego cyklu, ta sama kamera (4,2 m, klatka 420x560). Plamka to nowe skupisko od 4 px w obrysie ubrania, którego nie ma w tej samej klatce „dziś”; każde trafienie obejrzyj i odróżnij kontur, palce i światło od przebicia. Cel: 0 klatek z przebiciem na każdym ujęciu. Tabela plamki.md (postać, ruch, strona, klatki, największa plamka, „dziś”). Osobno Seki od tyłu w chodzie i biegu. Nie oddawaj, dopóki tabela nie jest czysta; jeśli którejś pozycji nie da się domknąć bez zmiany ruchu, przerwij i napisz to wprost.
+- Dodatkowo tania miara geometryczna bez przeglądarki, jeśli wychodzi zgodna z obrazem: przyda się jako test w domknięciu.

@@ -1,0 +1,2 @@
+# kopiuje zrodla engine z galezi do miary i naklada latki miary
+K=/tmp/claude-0/s/999399459739/scratchpad/tulow2; cd $K; cp /home/user/SpinalTap/.claude/worktrees/tulow/packages/engine/src/renderer/{cloth-under,cloth-room,upper-fit,skin-under}.ts miara-po/packages/engine/src/renderer/; cp /home/user/SpinalTap/.claude/worktrees/tulow/packages/engine/src/npr/cloth-dent.ts miara-po/packages/engine/src/npr/

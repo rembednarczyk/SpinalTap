@@ -1,0 +1,80 @@
+diff --git a/packages/engine/src/renderer/cloth-under.ts b/packages/engine/src/renderer/cloth-under.ts
+index 013c05a94..01ca78c80 100644
+--- a/packages/engine/src/renderer/cloth-under.ts
++++ b/packages/engine/src/renderer/cloth-under.ts
+@@ -56,9 +56,9 @@ class Top {
+       }
+   }
+ 
+-  /** The cloth over the point as `over`, or that of the hem at most `BELOW` over it, and how far up that is (m). */
+-  overOrHem(x: number, y: number, z: number, dx: number, dz: number): readonly [Over, number] | null {
+-    for (let up = 0; up < BELOW; up += 0.005) {
++  /** The cloth over the point as `over`, or that of the hem at most `most` over it, and how far up that is (m). */
++  overOrHem(x: number, y: number, z: number, dx: number, dz: number, most = BELOW): readonly [Over, number] | null {
++    for (let up = 0; up < most; up += 0.005) {
+       const over = this.over(x, y + up, z, dx, dz);
+       if (over) return [over, up];
+     }
+@@ -153,3 +153,39 @@ export const tuckUnderTop = (meshes: readonly AbstractMesh[]): Tucked => {
+   }
+   return tucked;
+ };
++
++/**
++ * Leaves out the skin under what `tuckUnderTop` had go with the top: it still goes by the legs, and a thigh or a hip came
++ * out through the trousers and the skirt right under the hem. Only where the cloth of the legs is over it and goes on
++ * down, so far as that is moved and a mouth more; once for the file's own geometry, after the skin was read (`skinOf`).
++ */
++export const hideSkinUnderTucked = (meshes: readonly AbstractMesh[]): void => {
++  const partOf = (m: AbstractMesh) => toonSourceOf(m)?.source.part;
++  for (const m of meshes) {
++    const geometry = (m as Mesh).geometry;
++    if (partOf(m) !== "skin" || !m.skeleton || !geometry || done.has(geometry)) continue;
++    done.add(geometry);
++    const own = read(m);
++    const [top, legs] = ["torso", "legs"].map((part) => new Top(meshes.filter((t) => partOf(t) === part && t.skeleton === m.skeleton).flatMap((t) => read(t) ?? [])));
++    if (!own) continue;
++    const [mx, mz] = middleOf(m.skeleton);
++    const known = new Map<number, boolean>();
++    const covered = (v: number): boolean => {
++      let is = known.get(v);
++      if (is === undefined) {
++        const [x, y, z] = [own.at[v * 3]!, own.at[v * 3 + 1]!, own.at[v * 3 + 2]!];
++        const long = Math.hypot(x - mx, z - mz) || 1;
++        const [dx, dz] = [(x - mx) / long, (z - mz) / long];
++        is = [0, MOUTH].every((down) => legs!.over(x, y - down, z, dx, dz)) && !!top!.overOrHem(x, y, z, dx, dz, BELOW + MOUTH);
++        known.set(v, is);
++      }
++      return is;
++    };
++    const left: number[] = [];
++    for (let i = 0; i < own.triangles.length; i += 3) {
++      const t = [own.triangles[i]!, own.triangles[i + 1]!, own.triangles[i + 2]!];
++      if (!t.every(covered)) left.push(...t);
++    }
++    if (left.length > 0 && left.length < own.triangles.length) (m as Mesh).setIndices(left, m.getTotalVertices());
++  }
++};
+diff --git a/packages/engine/src/renderer/upper-fit.ts b/packages/engine/src/renderer/upper-fit.ts
+index b8ad7946a..378d5909c 100644
+--- a/packages/engine/src/renderer/upper-fit.ts
++++ b/packages/engine/src/renderer/upper-fit.ts
+@@ -13,7 +13,7 @@ import { toonSourceOf } from "./model-library";
+ import type { ModelVariant } from "./model-variant";
+ import { hideSkinUnder } from "./skin-under";
+ import { SkirtCloth } from "./skirt-cloth";
+-import { tuckUnderTop } from "./cloth-under";
++import { hideSkinUnderTucked, tuckUnderTop } from "./cloth-under";
+ import { DentRows, type Skin, clothSkeletons, foreThick, middleOf, readClothRoom, skinOf } from "./cloth-room";
+ import type { DentArm, UpperFit } from "./upper-rig";
+ 
+@@ -160,7 +160,8 @@ export const readFigure = (meshes: readonly AbstractMesh[]): BareFigure | null =
+   const read: BareFigure = { room, skin: skinOf(meshes), fore: foreThick(meshes) };
+   bodies.set(file, read);
+   readClothRoom(meshes, read.skin, tuckUnderTop(meshes));
+-  // Last: what is under a sleeve is not drawn, but it is there.
++  // Last: what is under a sleeve or a belt is not drawn, but it is there.
++  hideSkinUnderTucked(meshes);
+   hideSkinUnder(meshes);
+   return read;
+ };
