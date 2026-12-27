@@ -63,7 +63,7 @@ describe("the light's texture and its uniform", () => {
     neon.update(0.1, { x: 60, z: -20 }, 0, 1, () => ms++);
     expect(now().w).toBeCloseTo(100 / 112, 6);
     neon.update(0.1, { x: 160, z: -20 }, 0, 1, () => ms++);
-    expect(now().w).toBeCloseTo(0.25, 6);
+    expect(now().w).toBeCloseTo(12 / 112, 6);
     // A game stepped by hand has all of it at once.
     neon.update(0.01, { x: 560, z: 0 }, 16, Infinity, () => ms++);
     expect(now()).toEqual({ x: 560, y: 28, z: 0, w: 1 });
