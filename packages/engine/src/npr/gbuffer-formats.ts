@@ -31,9 +31,6 @@ export interface GBufferCaps {
   readonly textureHalfFloatLinearFiltering: boolean;
 }
 
-/** The engine's WebGL version, 1 where it does not say (WebGPU, the tests' null engine). */
-export const webGLVersionOf = (engine: object): number => ("webGLVersion" in engine && typeof engine.webGLVersion === "number" ? engine.webGLVersion : 1);
-
 export interface GBufferTarget {
   readonly textureType: number;
   readonly textureFormat: number;
@@ -90,16 +87,3 @@ vec3 decodeNormal(vec4 t) {
 
 /** The define `NORMAL_DECODE_GLSL` needs for the geometry buffer's normals. */
 export const normalDefines = (encoded: boolean): string => (encoded ? "#define ENCODED_NORMALS" : "");
-
-/**
- * GLSL `depthTexel`: the buffer's depth behind a branch that not every pixel of a quad takes (ADR-0079). There a plain read has
- * no neighbours to take its level and its anisotropy from (Babylon gives the buffer 4), and gave another depth than the
- * buffer holds; on WebGL2 the only level there is gets asked for by name.
- */
-export const DEPTH_TEXEL_GLSL = /* glsl */ `
-#ifdef WEBGL2
-float depthTexel(vec2 uv) { return textureLod(depthSampler, uv, 0.0).r; }
-#else
-float depthTexel(vec2 uv) { return texture2D(depthSampler, uv).r; }
-#endif
-`;

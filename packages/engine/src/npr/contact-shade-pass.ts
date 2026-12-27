@@ -1,6 +1,6 @@
 import { type Camera, CameraClass, GeometryBufferRenderer, PostProcess, type Scene, ShaderStore, Vector3 } from "../babylon";
-import { CONTACT_BLUR_FRAGMENT, CONTACT_OCCLUSION_FRAGMENT, type ContactShade, halfTangents, shareTarget } from "./contact-shade";
-import { normalDefines, webGLVersionOf } from "./gbuffer-formats";
+import { CONTACT_BLUR_FRAGMENT, CONTACT_OCCLUSION_FRAGMENT, type ContactShade, halfTangents } from "./contact-shade";
+import { normalDefines } from "./gbuffer-formats";
 
 /**
  * The two passes in front of the line art (graphics backlog 13.11, step 2): occlusion from the
@@ -52,7 +52,7 @@ export class ContactShadePass {
       effect.setFloat3("upView", up.x, up.y, up.z);
       effect.setFloat4("shadeParams", shade.radius, active() ? shade.strength : 0, shade.threshold, fadeDistance);
     };
-    this.blur = new PostProcess("contact-blur", "seekiContactBlur", { uniforms: ["texel"], samplers: ["depthSampler"], size: 0.5, camera, ...shareTarget(webGLVersionOf(engine)) });
+    this.blur = new PostProcess("contact-blur", "seekiContactBlur", ["texel"], ["depthSampler"], 0.5, camera);
     this.blur.onApply = (effect) => {
       effect.setTexture("depthSampler", depth());
       effect.setFloat2("texel", 2 / engine.getRenderWidth(), 2 / engine.getRenderHeight());

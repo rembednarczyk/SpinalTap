@@ -1,11 +1,12 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
-import type { CarPose, StruckPose, Transform } from "@seki/core";
+import { type CarPose, ENEMY_TYPES, type StruckPose, type Transform, appearanceOfEnemy } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Scene, Vector3 } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CharacterViews } from "../src/renderer/character-views";
+import { setWeaponDrawn } from "../src/renderer/characters";
 import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
 import { coverFrames } from "../src/renderer/clips/cover-clips";
 
@@ -150,5 +151,73 @@ describe("cover from the clips (ADR-0129)", () => {
     expect(seen[75]!).toMatchObject({ cover: 1, yaw: 0 });
     expect(seen[75]!.hips).toBeLessThan(seen[15]!.hips - 0.3);
     expect(seen.at(-1)!.cover).toBe(0);
+  });
+
+  it.each(["hebi_ganger", "hebi_lookout", "hebi_enforcer", "tessen_guard"] as const)("a %s standing up goes as the crouch tells: low while it is down, his gun over a 1.2 m wall once it lets him fire (G-2120)", (who) => {
+    const WALL = 1.2;
+    /** Up to where the simulation fires (`STOOD`), at its pace (`COVER_CROUCH_TIME`), 60 steps a second; the gun comes up with him. */
+    const risen = (to: number): { muzzle: number; head: number } => {
+      const scene = new Scene(new NullEngine());
+      const views = new CharacterViews({ scene, materials: new ToonMaterials(scene), shadow: { addCaster: () => undefined } as unknown as MoonShadow, camera: { camera: { position: new Vector3(2, 1.6, 2) } } as unknown as CameraRig, cameraTarget: () => null, lift: () => 0 });
+      const hides: Transform = { ...STAND, crouch: 1, aim: 0, cover: { amount: 1, lateral: 0, low: true } };
+      const type = ENEMY_TYPES[who];
+      views.spawn(1, { kind: "enemy", preset: who === "tessen_guard" ? "corpo" : "ganger" }, STAND);
+      views.setAppearance(1, appearanceOfEnemy(type));
+      const rig = views.rigOf(1)!;
+      setWeaponDrawn(rig, true, true);
+      const draw = (t: Transform): void => {
+        views.move(1, t);
+        views.update(1 / 60);
+      };
+      for (let i = 0; i < 90; i++) draw(hides);
+      for (let k = 1; 1 - k / 18 > to - 1e-6; k++) draw({ ...hides, crouch: 1 - k / 18, aim: Math.min(1, k / 18 / 0.7), cover: { amount: 1 - (k + 1) / 24, lateral: 0, low: true } });
+      const at = new Vector3();
+      expect(views.muzzleOf(1, at, new Vector3())).toMatchObject({ shown: true });
+      rig.root.computeWorldMatrix(true);
+      return { muzzle: at.y, head: rig.head.computeWorldMatrix(true).getTranslation().y };
+    };
+    const down = risen(1);
+    expect(down.muzzle).toBeLessThan(WALL - 0.5);
+    // Barely begun, he is still down behind it: not up before the simulation has him so.
+    expect(risen(0.8).head - down.head).toBeLessThan(0.08);
+    // The last step before he may fire, and the first he may.
+    expect(risen(1 / 3).muzzle).toBeGreaterThan(WALL - 0.02);
+    expect(risen(5 / 18).muzzle).toBeGreaterThan(WALL + 0.02);
+  });
+
+  it("the way in comes in over 0.12 s, and the way out no crouch leads eases off over its last 0.3 s", () => {
+    const views = viewsOf();
+    /** How much of the figure the clips have after `n` frames more of `at`. */
+    const weight = (n: number, at: (i: number) => Transform): number => {
+      for (let i = 1; i <= n; i++) frame(views, at(i));
+      return coverFrames(views.rigOf(1)!).reduce((sum, f) => sum + f.w, 0);
+    };
+    const goesIn = (i: number): Transform => ({ ...STAND, cover: { amount: Math.min(1, (i * DT) / ENTER), lateral: 0, low: true } });
+    // 0.067 s in, past half of the way; 0.133 s in, all of it.
+    expect(weight(2, goesIn)).toBeCloseTo(0.583, 2);
+    expect(weight(2, (i) => goesIn(i + 2))).toBeCloseTo(1, 3);
+    weight(30, (i) => goesIn(i + 4));
+    const goesOut = (i: number): Transform => (i * DT < EXIT ? { ...STAND, cover: { amount: 1 - (i * DT) / EXIT, lateral: 0, low: true } } : STAND);
+    // The clip's 1.2 s: all of it to 0.9 s, past half still at 1.033 s.
+    expect(weight(27, goesOut)).toBeCloseTo(1, 3);
+    expect(weight(4, () => STAND)).toBeCloseTo(0.583, 2);
+  });
+
+  it("with no crouch told the way out plays at its clip's own pace, with one to where the crouch is (G-2120)", () => {
+    const after = (crouch?: (t: number) => number): number => {
+      const views = viewsOf();
+      const told = (c: number | undefined): { crouch?: number } => (c === undefined ? {} : { crouch: c });
+      for (const a of ramp(ENTER)) frame(views, { ...STAND, ...told(crouch && 1), cover: { amount: a, lateral: 0, low: true } });
+      for (let i = 0; i < 20; i++) frame(views, { ...STAND, ...told(crouch && 1), cover: { amount: 1, lateral: 0, low: true } });
+      let last = 0;
+      for (const [i, a] of ramp(0.3).entries()) last = frame(views, { ...STAND, ...told(crouch?.((i + 1) * DT)), cover: { amount: 1 - a * 0.75, lateral: 0, low: true } }).hips;
+      return last;
+    };
+    const [own, held, up] = [after(), after(() => 0.95), after((t) => Math.max(0, 1 - t / 0.3))];
+    const down = after(() => 1);
+    expect(own - down).toBeLessThan(0.1);
+    // Off balance the crouch stands, and the figure with it.
+    expect(held - down).toBeLessThan(0.03);
+    expect(up - down).toBeGreaterThan(0.3);
   });
 });
