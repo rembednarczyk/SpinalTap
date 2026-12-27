@@ -69,6 +69,7 @@ for (const arg of process.argv.slice(3)) {
   }
   const sieć = D.res.filter((x) => x[1] >= start && x[0] < pok);
   console.log(`sieć w czasie startu: ${sieć.length} plików, od ${sieć.length ? r(Math.min(...sieć.map((x) => x[0])) - start) : '-'} do ${sieć.length ? r(Math.max(...sieć.map((x) => x[1])) - start) : '-'} ms`);
+  console.log('ostatnie pliki: ' + JSON.stringify(sieć.sort((x, y) => y[1] - x[1]).slice(0, 12).map((x) => [r(x[0] - start), r(x[1] - start), x[2]])));
   if (!prof) {
     if (process.env.KADRY) { // Draw calls and triangles from fixed places, the game frozen, everything baked.
       await page.evaluate(() => window.__seki.setPaused(true));
