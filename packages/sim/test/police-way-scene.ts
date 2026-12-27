@@ -11,6 +11,7 @@ import { crewSeats } from "../src/world/police-seats";
 import { lanePose } from "../src/world/traffic";
 import { nextCarId } from "../src/world/vehicle/saved-cars";
 import { carAt, teleportPlayer } from "./helpers";
+import { hitsOf } from "./crash-pace-scene";
 
 /*
  * A unit of Tessen's driving to a call along Grafa's lane, 170 m of it, with something standing on it, in her sight
@@ -113,7 +114,7 @@ export const driveWay = (s0: number, put: (sim: Simulation) => void, past: numbe
   sim.step();
   let facing = pose.yaw + Math.PI;
   const out: Way = { passed: -1, stop: -1, stood: 0, stopAt: 0, along: 0, lat: 0, aside: 0, off: 0, hits: 0, t: 0 };
-  sim.bus.on("VehicleHit", (h) => void (out.hits += h.vehicleId === a.id || h.other === a.id ? 1 : 0));
+  const hits = hitsOf(sim);
   let stand = 0;
   for (let i = 0; i < seconds * 60 && a.stage === "respond"; i++) {
     teleportPlayer(sim, spot, facing);
@@ -131,6 +132,7 @@ export const driveWay = (s0: number, put: (sim: Simulation) => void, past: numbe
     if (out.passed < 0 && a.along > past + HALF_L) out.passed = i / 60;
     out.t = (i + 1) / 60;
   }
+  out.hits = hits.filter((h) => h.vehicleId === a.id || h.other === a.id).length;
   // Arrived it rolls to a stop yet.
   for (let i = 0; i < 60 && a.stage !== "respond"; i++) sim.step();
   const c = sim.world.with("car").entities.find((e) => e.id === a.id);
