@@ -1,11 +1,13 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import type { ShaderMaterial } from "@babylonjs/core/Materials/shaderMaterial";
+import { InternalTexture, InternalTextureSource } from "@babylonjs/core/Materials/Textures/internalTexture";
 import type { EntityId, ViewDescriptor } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { RawTexture, Scene } from "../src/babylon";
+import { type BaseTexture, Constants, RawTexture, Scene } from "../src/babylon";
 import { type CityLook, TODAY_LOOK } from "../src/npr/city-look";
+import { DISTRICT_PALETTES } from "../src/npr/district-palette";
 import { NIGHT_RIG } from "../src/npr/lighting";
-import { NEON_FIELD, type NeonField } from "../src/npr/neon-field";
+import { NEON_FIELD, type NeonField, type NeonSource } from "../src/npr/neon-field";
 import { NEON, NEON_SAMPLER } from "../src/npr/neon-look";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { ToonNeon } from "../src/npr/toon-neon";
@@ -16,6 +18,7 @@ import { planFarBuilding, planNearBuilding } from "../src/renderer/mapcity/facad
 import { planFarSolids, planNearFrames } from "../src/renderer/mapcity/cell-plan";
 import { MapCity, type MapView } from "../src/renderer/mapcity/map-city";
 import { MapEntries } from "../src/renderer/mapcity/map-entries";
+import { NEON_POWER, tubeColour } from "../src/renderer/mapcity/neon-sources";
 import { boundsOf, cleanRing } from "../src/renderer/mapcity/polygon";
 import { PropHaloMaterial } from "../src/renderer/mapcity/prop-halo";
 import { StreetProps } from "../src/renderer/mapcity/street-props";
@@ -124,6 +127,41 @@ describe("the neons in the city's programs", () => {
   });
 });
 
+describe("the light's texture on a wall's material", () => {
+  /** The facades' material as the renderer has it, over an engine with as much of a graphics card as the texture needs. */
+  const facade = () => {
+    const engine = new NullEngine();
+    const made: { data: unknown; size: number[]; sampling: number }[] = [];
+    const blocks: number[][] = [];
+    const card = { pixelStorei: () => {}, texSubImage3D: (_t: number, _l: number, ...at: number[]) => blocks.push(at.slice(0, 3)) };
+    Object.assign(engine, {
+      _gl: card, _bindTextureDirectly: () => true, _unpackFlipY: () => {},
+      createRawTexture3D: (data: unknown, w: number, h: number, d: number, _format: number, _generateMipMaps: boolean, _invertY: boolean, sampling: number) => (made.push({ data, size: [w, h, d], sampling }), new InternalTexture(engine, InternalTextureSource.Raw3D, true)),
+    });
+    const materials = new ToonMaterials(new Scene(engine), NIGHT_RIG, null, NEONS);
+    const held = materials.get("facade") as unknown as { _textures: Record<string, BaseTexture | undefined>; _vectors4: Record<string, { x: number; y: number; z: number; w: number } | undefined> };
+    return { materials, held, made, blocks };
+  };
+
+  it("is there, the grid's own bytes, smooth and going round at the window's edge", () => {
+    const { materials, held, made, blocks } = facade();
+    const texture = held._textures[NEON_SAMPLER]!;
+    expect(texture.name).toBe("neon-field");
+    // Kept at its place in the world modulo the window, it is read past its edge; a cell to a metre, it is read between them.
+    expect([texture.wrapU, texture.wrapV, texture.wrapR]).toEqual([1, 1, 1].map(() => Constants.TEXTURE_WRAP_ADDRESSMODE));
+    expect(made.map(({ size, sampling }) => ({ size, sampling }))).toEqual([{ size: [256, 40, 256], sampling: Constants.TEXTURE_BILINEAR_SAMPLINGMODE }]);
+    expect(made[0]!.data === materials.neon.field!.data).toBe(true);
+    materials.neon.update(0.1, { x: 0, z: 0 }, 0, Infinity, () => 0);
+    expect(blocks).toHaveLength(256);
+  });
+
+  it("goes with the eye: the wall's own uniform is the one that is written", () => {
+    const { materials, held } = facade();
+    materials.neon.update(0.1, { x: 30, z: -20 }, 0, Infinity, () => 0);
+    expect(held._vectors4["neonAt"]).toEqual({ x: 30, y: 12, z: -20, w: 1 });
+  });
+});
+
 const box = (x0: number, z0: number, x1: number, z1: number) => [{ x: x0, z: z0 }, { x: x1, z: z0 }, { x: x1, z: z1 }, { x: x0, z: z1 }];
 const house = (x0: number, x1: number, extra: object = {}): MapView => ({ kind: "building", outline: box(x0, 0, x1, 12), height: 14, levels: 4, use: "residential", look: 3, ...extra });
 
@@ -199,6 +237,32 @@ describe("the city's lights in the air", () => {
     city.flush();
     city.update(0.016, { x: 30, y: 29, z: -20 }, false);
     expect(field.floor).toBe(16);
+  });
+
+  it("are a cell's signs and tubes, the tubes in the dusk's colour of the district, and its shop fronts besides", () => {
+    /** What a cell with one house gives. */
+    const givenBy = (look: CityLook, view: MapView): readonly NeonSource[] => {
+      const { city, field } = cityOf(look);
+      const given = new Map<string, readonly NeonSource[]>();
+      field.give = (owner, sources) => void given.set(owner, sources);
+      city.spawn(1, view, { x: 0, y: 0, z: 0 });
+      city.flush();
+      return [...given.values()].flat();
+    };
+    const shops = (all: readonly NeonSource[]) => all.filter((s) => s.reach === NEON_POWER.shop.reach);
+    const tubes = (all: readonly NeonSource[]) => all.filter((s) => s.reach === NEON_POWER.tube.reach);
+    const view = house(20, 40, { shopfront: true, look: 1 });
+    const today = givenBy(NEONS, view);
+    // One house of 20 by 12 m: a light every 4 m of its shop fronts on all four sides, and its boards and the tube under its eaves.
+    expect(shops(today)).toHaveLength(16);
+    expect(tubes(today).length).toBeGreaterThan(5);
+    expect(today.filter((s) => s.reach === NEON_POWER.sign.reach).length).toBeGreaterThan(0);
+    const dusk = givenBy({ ...NEONS, dusk: true }, view);
+    expect(tubes(dusk)).toHaveLength(tubes(today).length);
+    const linear = (c: readonly number[]) => c.map((x) => near(x ** 2.2));
+    const drawn = tubes(today)[0]!.color.map((x) => x ** (1 / 2.2)) as [number, number, number];
+    expect(tubes(dusk)[0]!.color).toEqual(linear(tubeColour(drawn, DISTRICT_PALETTES["shinsekai-7"].neon)));
+    expect(tubes(dusk)[0]!.color).not.toEqual(tubes(today)[0]!.color.map((x) => near(x, 2)));
   });
 
   it("come from the street lamps", () => {
