@@ -111,13 +111,13 @@ describe("a weapon after a failed download (G-1946)", () => {
     await settle();
     hand.dispose();
     await seconds(5);
-    expect(await gone).toBeNull();
     expect(net.times("rifle.glb")).toBe(1);
+    expect(await gone).toBeNull();
     const left = mounts.mount(new TransformNode("other", scene), "rifle", "left", "hand");
     await settle();
     mounts.setManifest({ rifle: "newer.glb" });
     await seconds(10);
-    expect(await left).toBeNull();
     expect(net.times("rifle.glb")).toBe(2);
+    expect(await left).toBeNull();
   });
 });
