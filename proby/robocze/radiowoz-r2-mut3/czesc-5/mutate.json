@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "af180faaa68e9605f269641e346d012af3e60e80",
+ "baseline": {
+  "files": 1,
+  "tests": 19,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wayRoundFree SIDE_ROOM x0.5",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "packages/sim/test/police-round-parked.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-parked.test.ts > which side it goes round a parked car on, and when it waits (G-1799) one standing beside the way round: within `SIDE_ROOM` of A's side there it waits: AssertionError: expected -1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/sim/test/police-round-parked.test.ts"
+   ],
+   "key": "5183dba06eb9c12a"
+  },
+  {
+   "name": "no carriageway check",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "packages/sim/test/police-round-parked.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-parked.test.ts > a unit on a call goes round another parked on its way, in her sight (G-1799) on Grafa's 6.9 m at 146–166 m neither side has room: it waits behind it, in its lane: AssertionError: expected 18.7 to be -1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/sim/test/police-round-parked.test.ts"
+   ],
+   "key": "5067b481e80b0ad4"
+  },
+  {
+   "name": "car reach room x0.5",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "packages/sim/test/police-round-parked.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-parked.test.ts > when it goes round a parked car, and back to its lane after (G-1799) a car only as far on as a body, from where it stops short of it: 10.8 m standing, past its room (3.5 m) and nose (2.3 m): AssertionError: expected Infinity to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/sim/test/police-round-parked.test.ts"
+   ],
+   "key": "797d48b651252f5a"
+  },
+  {
+   "name": "PASS_AFTER x3",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "packages/sim/test/police-round-parked.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-parked.test.ts > a unit on a call goes round another parked on its way, in her sight (G-1799) on Grafa's 8.5 m it goes by on its left 2.5 s after it stopped behind it, without touching it; out of her sight the same: AssertionError: expected 11.96666666666684 to be less than 6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-round-parked.test.ts"
+   ],
+   "key": "7c6676e9709e779e"
+  },
+  {
+   "name": "aside kept short of a car",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "packages/sim/test/police-round-parked.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-parked.test.ts > a unit on a call goes round another parked on its way, in her sight (G-1799) she on its lane 100 m on, one of its row parked 60 m past her: it goes round her and parks behind it in its lane, as before: AssertionError: expected -0.9900000000000297 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/police-round-parked.test.ts"
+   ],
+   "key": "ce63108ee62c2891"
+  }
+ ],
+ "stopped": null
+}

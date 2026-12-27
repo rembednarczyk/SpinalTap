@@ -1,0 +1,165 @@
+diff --git a/docs/adr/0076-modele-postaci-npc.md b/docs/adr/0076-modele-postaci-npc.md
+index 0c9111387..446672598 100644
+--- a/docs/adr/0076-modele-postaci-npc.md
++++ b/docs/adr/0076-modele-postaci-npc.md
+@@ -255,6 +255,7 @@ Bez zmian w obu. Wygląd zależy od `look` i manifestu, a złoty hash go nie czy
+ - **Zastępstwo:** postać, której plik jeszcze idzie, stoi jako figura riga proceduralnego (jak dotąd przy wczytywaniu), a model podmienia ją po wczytaniu. Podmiana nie przeskakuje pozy: model wisi na ciele riga, a `HumanoidRetarget.create` od razu ustawia kości z bieżącej pozy riga, przed pierwszą klatką po podmianie (test: ramiona opuszczone zamiast T-pozy pliku, udo w kierunku uda riga w chodzie). Zastępstwo modelem z puli odpadło: dla Kurosawy byłby to `kaito.vrm`, czyli druga twarz Kaito w kadrze (decyzja 4), a podmiana model→model wymaga przeniesienia broni i dodatków z kości jednego modelu na drugi.
+ - **Stały zbiór dawców (G-560):** pierwsza wersja liczyła dawców z plików już wczytanych i liczyła ich od nowa po każdym nowym pliku, więc ten sam `look` z `topFrom`/`bottomFrom` dawał inne ubranie po `prefetch` albo po pliku Kurosawy (`donorOf` wybiera teksturę ułamkiem długości listy). To łamało „Determinizm” z §3. Teraz dawcy to stały zbiór z samego manifestu (`donorFiles`: plik Seki, pliki `backgroundFiles`, czyli ról i pul tła, i pliki obsady oznaczone `lends: true`), niezależny od historii wczytań. `prefetch` wczytuje cały ten zbiór. Ubieranie z pożyczką czeka na pliki tego zbioru (wczytuje je, jeśli trzeba), nie na ustanie wczytywań. Plik noszony tylko przez postać nazwaną nie pożycza bez `lends`: `kurosawa.vrm` nie, bo każda scena z pożyczką czekałaby na plik II aktu. `base-female.vrm` (Ume, Sachiko, Kiku) ma `lends: true` we wpisie Ume (G-575): bez niego postacie F00 i tło `civilian` traciły ubrania z main, a `civilian.vrm` jedyne źródło góry; Neon Koi i tak go wczytuje. Żeby pożyczająca postać sceny startu nie stała po ekranie ładowania jako figura riga, `startFiles` dokłada zbiór dawców, gdy w scenie jest postać, która może pożyczyć (wygląd tła liczy się zawsze, bo budżet wariantów może dać inny numer). Z tego samego zbioru pożyczają postacie nazwane: te z jawnym `topFrom`/`bottomFrom` (Ren, `topFrom: 0`) i te, których `dress` tych pól nie ma, bo wtedy biorą je z ziarna wariantu (`variantOf`). `ModelLibrary.settled` i `onLoaded` odpadły.
+ - **Nieudane pobranie (G-1940, G-1946, 27.12):** każdy plik modelu ma jeden zegar ponowień (`ModelRetries` w `ModelLibrary`: 5, 10, 20, 40, potem co 60 s), wspólny dla postaci, dawców ubrań i broni. Nowa postać i nowy uchwyt broni pytają o własny plik od razu (z pożyczanym ubraniem w trakcie przerwy dawcy: po tej przerwie); o brakującego dawcę pyta tylko zegar. Gdy brakuje choć jednego dawcy, postać z pożyczanym ubraniem stoi jako figura riga, bo krótsza lista dałaby jej inne ubranie (G-560). Gdy dawca nie wróci nigdy, zostaje nią do końca sesji; postacie bez pożyczek ubierają się normalnie. Model z nieudanej próby wraca do puli; gdy jego plik jest jeszcze w drodze, ponowienie czeka na niego, żeby nie powstał drugi egzemplarz.
++- **Obrys siatek raz na plik (G-622, 27.12):** pudełko, po którym Babylon pomija siatki poza kadrem i sortuje przezroczyste, liczy `boxSkinnedMeshes` (`model-bounds.ts`) raz na wspólne wierzchołki pliku, a figury biorą je z siatek pliku; loader i klon nie skórują wierzchołków na procesorze. Pudełka są co do bitu takie, jak liczył Babylon, więc kadr i kolejność się nie zmieniają. Nie wypiekamy ich do danych, bo liczenie kosztuje 3 do 7 ms na plik. Start w Neon Koi (Chromium bez GPU): 1,7 do 1,9 s obrysu przed, 0,05 s po.
+ - **Wygląd postaci nazwanych względem main (G-575):** dawców ubrania (plik albo „własna”) dla każdego wpisu `cast` liczy sonda ze sceną z właścicielami wszystkich plików; test `model-donors.test.ts` pilnuje barmana i bywalców Neon Koi po nazwach plików. Main to dawcy ze wszystkich plików manifestu, z `kurosawa.vrm` (#404). Zmieniają się tylko spodnie pięciu postaci, które spodnie Kurosawy miały dopiero od #404, więc nowy wygląd przyjmujemy:
+ 
+   | Postać | Część | main | etap 4a |
+diff --git a/packages/engine/test/game-models.ts b/packages/engine/test/game-models.ts
+index 8d6e068f2..22413cfd3 100644
+--- a/packages/engine/test/game-models.ts
++++ b/packages/engine/test/game-models.ts
+@@ -2,7 +2,7 @@
+ import { readFileSync } from "node:fs";
+ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+ import { vi } from "vitest";
+-import { MeshClass, Scene } from "../src/babylon";
++import { Scene } from "../src/babylon";
+ 
+ const read = readFileSync as (u: URL) => Uint8Array;
+ 
+@@ -37,18 +37,6 @@ export const disposeModelScenes = (): void => {
+   for (const engine of engines.splice(0)) engine.dispose();
+ };
+ 
+-/**
+- * Leaves out the box round a skinned mesh until the caller's `vi.restoreAllMocks()`: Babylon's loader and each clone skin
+- * every vertex on the processor for it (G-622), over half the time of a test that loads the cast (G-2118). Only for a
+- * test that asks nothing of a figure's size: bounds, culling, picking.
+- */
+-export const skipSkinnedBounds = (): void => {
+-  const real = MeshClass.prototype.refreshBoundingInfo;
+-  vi.spyOn(MeshClass.prototype, "refreshBoundingInfo").mockImplementation(function (this: MeshClass, ...of: Parameters<typeof real>) {
+-    return this.skeleton ? this : real.apply(this, of);
+-  });
+-};
+-
+ /** The game's own model files, and the garments' beside them (ADR-0086), served from disk to `fetch`. */
+ export const serveModels = (): void => {
+   vi.stubGlobal("fetch", (url: string) => {
+diff --git a/packages/engine/test/model-background-load.test.ts b/packages/engine/test/model-background-load.test.ts
+index e9053ce52..06f328033 100644
+--- a/packages/engine/test/model-background-load.test.ts
++++ b/packages/engine/test/model-background-load.test.ts
+@@ -1,5 +1,5 @@
+ import type { EntityId, ViewDescriptor } from "@seki/core";
+-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++import { afterEach, describe, expect, it, vi } from "vitest";
+ import { type AbstractMesh, type Scene, type TransformNode, Vector3 } from "../src/babylon";
+ import type { CameraRig } from "../src/camera/camera-rig";
+ import type { MoonShadow } from "../src/npr/moon-shadow";
+@@ -8,7 +8,7 @@ import { CharacterViews } from "../src/renderer/character-views";
+ import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
+ import { findHumanoidBones } from "../src/renderer/model-rig";
+ import { backgroundVariantOf, variantOf } from "../src/renderer/model-variant";
+-import { disposeModelScenes, modelScene, readModelFile, skipSkinnedBounds } from "./game-models";
++import { disposeModelScenes, modelScene, readModelFile } from "./game-models";
+ 
+ /**
+  * Loading the character models in the background (ADR-0076 stage 4a, G-547): the loading screen
+@@ -89,8 +89,6 @@ const borrowingLook = (): number => {
+   for (let look = 0; ; look++) if (variantOf(backgroundVariantOf(look), undefined, false).bottomFrom !== null) return look;
+ };
+ 
+-beforeEach(skipSkinnedBounds);
+-
+ afterEach(() => {
+   disposeModelScenes();
+   vi.restoreAllMocks();
+diff --git a/packages/engine/test/model-bounds-parts.test.ts b/packages/engine/test/model-bounds-parts.test.ts
+index c64c52cb4..a4c1a177b 100644
+--- a/packages/engine/test/model-bounds-parts.test.ts
++++ b/packages/engine/test/model-bounds-parts.test.ts
+@@ -56,6 +56,8 @@ describe("boxSkinnedMeshes", () => {
+     expect(spy).toHaveBeenCalledTimes(1);
+     expect([heights(first), heights(other)]).toEqual([[2, 3], [2, 3]]);
+     expect(other.getBoundingInfo()).not.toBe(first.getBoundingInfo());
++    // Nor does it leave a vector for every vertex behind.
++    expect([first._positions, other._positions]).toEqual([null, null]);
+     vi.restoreAllMocks();
+   });
+ 
+@@ -69,8 +71,34 @@ describe("boxSkinnedMeshes", () => {
+     new Bone("still2", still.skeleton, null, Matrix.Identity());
+     const light = over(first, [VertexBuffer.PositionKind, VertexBuffer.MatricesIndicesKind]);
+     light.setVerticesData(VertexBuffer.MatricesWeightsKind, [0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0]);
+-    boxSkinnedMeshes([first, otherBones, still, light]);
+-    expect([first, otherBones, still, light].map(heights)).toEqual([[2, 3], [0, 1], [0, 1], [0, 1]]);
++    const tall = over(first, [VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind]);
++    tall.setVerticesData(VertexBuffer.PositionKind, [0, 0, 0, 1, 0, 0, 0, 4, 0]);
++    boxSkinnedMeshes([first, otherBones, still, light, tall]);
++    expect([first, otherBones, still, light, tall].map(heights)).toEqual([[2, 3], [0, 1], [0, 1], [0, 1], [2, 6]]);
++  });
++
++  it("measures by itself a mesh whose fifth bone on is another, or weighs otherwise", () => {
++    const scene = modelScene();
++    const EXTRA = [VertexBuffer.MatricesIndicesExtraKind, VertexBuffer.MatricesWeightsExtraKind] as const;
++    const [up, still] = [1, 0].map((bone) => [bone, 0, 0, 0, bone, 0, 0, 0, bone, 0, 0, 0]);
++    const all = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
++    const first = triangle(scene, skeletonOf(scene), 1);
++    // The fifth bone carries it all.
++    first.setVerticesData(VertexBuffer.MatricesWeightsKind, all.map(() => 0));
++    const eight = (kinds: readonly string[], bones: number[], weights: number[]): Mesh => {
++      const m = over(first, [...ALL, ...kinds]);
++      if (!kinds.includes(EXTRA[0])) m.setVerticesData(EXTRA[0], bones);
++      if (!kinds.includes(EXTRA[1])) m.setVerticesData(EXTRA[1], weights);
++      m.numBoneInfluencers = 8;
++      return m;
++    };
++    first.setVerticesData(EXTRA[0], up!);
++    first.setVerticesData(EXTRA[1], all);
++    first.numBoneInfluencers = 8;
++    const otherBone = eight([EXTRA[1]], still!, all);
++    const otherWeight = eight([EXTRA[0]], up!, all.map((_, i) => (i % 4 === 1 ? 1 : 0)));
++    boxSkinnedMeshes([first, otherBone, otherWeight]);
++    expect([first, otherBone, otherWeight].map(heights)).toEqual([[2, 3], [0, 1], [0, 1]]);
+   });
+ 
+   it("measures by itself a mesh with a blend shape on", () => {
+diff --git a/packages/engine/test/model-donors.test.ts b/packages/engine/test/model-donors.test.ts
+index 229772bb2..565f42047 100644
+--- a/packages/engine/test/model-donors.test.ts
++++ b/packages/engine/test/model-donors.test.ts
+@@ -6,7 +6,7 @@ import type { MoonShadow } from "../src/npr/moon-shadow";
+ import { ToonMaterials } from "../src/npr/toon-material";
+ import { CharacterViews } from "../src/renderer/character-views";
+ import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
+-import { disposeModelScenes, modelScene, readModelFile, serveModels, skipSkinnedBounds } from "./game-models";
++import { disposeModelScenes, modelScene, readModelFile, serveModels } from "./game-models";
+ 
+ /**
+  * The files the named characters' tops and trousers come from (ADR-0076 stage 4a, G-575): a dress
+@@ -57,7 +57,6 @@ const idOf = (t: unknown): number => (t as { uniqueId: number }).uniqueId;
+ /** The named characters `cast` in a scene with every file's owner: the file each one's top and trousers come from. */
+ const donorsOfCast = async (cast: readonly CastKey[]): Promise<Record<string, { top: string; legs: string }>> => {
+   serveModels();
+-  skipSkinnedBounds();
+   const views = viewsOn(modelScene());
+   views.setCharacterModels(GAME);
+   // Named ones first: the owners' files load after, so a donor set counted from what has loaded would miss them.
+diff --git a/packages/engine/test/model-retry.test.ts b/packages/engine/test/model-retry.test.ts
+index 052d70ef2..28af5f3a8 100644
+--- a/packages/engine/test/model-retry.test.ts
++++ b/packages/engine/test/model-retry.test.ts
+@@ -9,7 +9,7 @@ import { type CharacterModelManifest, ModelLibrary, toonSourceOf } from "../src/
+ import { MODEL_LINGER_S } from "../src/renderer/model-memory";
+ import { backgroundVariantOf, variantOf } from "../src/renderer/model-variant";
+ import { WeaponMounts } from "../src/renderer/weapon-mount";
+-import { disposeModelScenes, modelScene, readModelFile, skipSkinnedBounds } from "./game-models";
++import { disposeModelScenes, modelScene, readModelFile } from "./game-models";
+ 
+ /**
+  * A model file that failed to download (G-1940): it is asked for again until it comes, a character
+@@ -111,7 +111,6 @@ const stage = (manifest: CharacterModelManifest = MANIFEST) => {
+ };
+ 
+ beforeEach(() => {
+-  skipSkinnedBounds();
+   vi.spyOn(console, "warn").mockImplementation(() => undefined);
+ });
+ 

@@ -1,0 +1,410 @@
+diff --git a/packages/engine/src/renderer/character-deaths.ts b/packages/engine/src/renderer/character-deaths.ts
+index 7e91430da..b3e94837e 100644
+--- a/packages/engine/src/renderer/character-deaths.ts
++++ b/packages/engine/src/renderer/character-deaths.ts
+@@ -1,7 +1,7 @@
+ import { deathSink } from "./character-animation";
+ import { type CharacterRig, animateRig, deathFinished, startDeath } from "./characters";
+ import { slackHands } from "./finger-pose";
+-import { deathPosed, poseDeathFromClip } from "./clips/death-clips";
++import { deathPosed, dieFromHere, poseDeathFromClip } from "./clips/death-clips";
+ import { endKnockdown, poseKnockdown } from "./clips/knockdown-clips";
+ 
+ /**
+@@ -55,6 +55,7 @@ export class CharacterDeaths {
+   }
+ 
+   fall(rig: CharacterRig): void {
++    dieFromHere(rig);
+     startDeath(rig);
+     this.dying.push(rig);
+   }
+@@ -68,6 +69,7 @@ export class CharacterDeaths {
+   /** Dead and kept in its view (ADR-0119 E0): it falls, or lies on its ragdoll when `ragdoll`, then holds the pose. */
+   keep(rig: CharacterRig, ragdoll: boolean): void {
+     if (ragdoll) this.onRagdoll(rig);
++    dieFromHere(rig);
+     startDeath(rig);
+     this.kept.set(rig, false);
+   }
+@@ -141,7 +143,7 @@ export class CharacterDeaths {
+     animateRig(rig, 0, dt);
+     // Killed while knocked down (ADR-0125 etap 3b): it lies on from the knockdown's pose, the death clip only straightens the root.
+     poseKnockdown(rig);
+-    poseDeathFromClip(rig);
++    poseDeathFromClip(rig, dt);
+     slackHands(rig, slackOf(rig.dying ?? 0));
+     return false;
+   }
+diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
+index 41c00f2e6..110552328 100644
+--- a/packages/engine/src/renderer/clips/cut-blow.ts
++++ b/packages/engine/src/renderer/clips/cut-blow.ts
+@@ -1,10 +1,11 @@
+ import { Quaternion, Vector3 } from "../../babylon";
+ import type { CharacterRig, Swing } from "../character-rig";
+ import { onToes, putOnToes } from "../toes-up";
+-import { footUnder, standOnToes } from "./ground";
++import { ankleOf, footUnder, standOnToes } from "./ground";
+ import { turnTowards } from "./leg-pose";
+ import { rotationOf } from "./pose-lay";
+-import { type Steps, layStep, stepsFrom } from "./stop-steps";
++import { weaponFeetAt } from "./melee-clips";
++import { type Steps, layStep, stepsFrom, stepsThroughFrom } from "./stop-steps";
+ 
+ /*
+  * One pose cut short for another. A stagger ends a swing at once, and with it went all of its clip in
+@@ -34,6 +35,8 @@ const READY = 0.75;
+ const SHORT = 0.25;
+ const SHORT_READY = 0.95;
+ const LATE = 1.25;
++/** The arms of a blow stepped through into are the windup's this soon (s): going over with the rest, the weapon was hardly drawn back. */
++const WINDS = 0.06;
+ /** The blow itself goes at its own speed this long after it lands (s). */
+ const FOLLOW = 0.06;
+ 
+@@ -111,15 +114,15 @@ const poseFrom = ({ turns, rest }: Shown): Pose => ({
+ /** The first of `nodesOf` that is an arm's: all after it are, and what they hold. */
+ const ARMS_FROM = 6;
+ 
+-/** Lays `pose` over the figure's own, `w` of the way; `arms`: of the arms alone. */
+-const layOver = (rig: CharacterRig, pose: Pose, w: number, arms = false): void => {
+-  nodesOf(rig).forEach((n, i) => !(arms && i < ARMS_FROM) && turnTowards(n, pose.turns[i]!, w));
+-  if (!arms) rig.body.position.addInPlace(pose.body.subtract(rig.body.position).scale(w));
+-  rig.gunHold.position.addInPlace(pose.gun.subtract(rig.gunHold.position).scale(w));
+-  if (!arms) putOnToes(rig, onToes(rig) + (pose.toes - onToes(rig)) * w);
++/** Lays `pose` over the figure's own, `w` of the way, the arms and what they hold `arms` of it. */
++const layOver = (rig: CharacterRig, pose: Pose, w: number, arms = w): void => {
++  nodesOf(rig).forEach((n, i) => turnTowards(n, pose.turns[i]!, i < ARMS_FROM ? w : arms));
++  rig.body.position.addInPlace(pose.body.subtract(rig.body.position).scale(w));
++  rig.gunHold.position.addInPlace(pose.gun.subtract(rig.gunHold.position).scale(arms));
++  putOnToes(rig, onToes(rig) + (pose.toes - onToes(rig)) * w);
+   for (const side of [0, 1] as const) {
+-    rig.hands.fist[side] += (pose.fist[side]! - rig.hands.fist[side]) * w;
+-    rig.hands.hold[side] += (pose.hold[side]! - rig.hands.hold[side]) * w;
++    rig.hands.fist[side] += (pose.fist[side]! - rig.hands.fist[side]) * arms;
++    rig.hands.hold[side] += (pose.hold[side]! - rig.hands.hold[side]) * arms;
+   }
+ };
+ 
+@@ -140,7 +143,7 @@ const HEAD = 1;
+ /** Which of them are the arms' and what they hold; the ankles come last. */
+ const isArm = (i: number): boolean => i >= ARMS_FROM && i <= ARMS_FROM + 6;
+ 
+-interface Cut {
++export interface Cut {
+   readonly pose: Pose;
+   readonly fade: number;
+   /** Seconds after which none of it is left, however fast the joints go: a blow lands in its own pose. */
+@@ -152,9 +155,13 @@ interface Cut {
+   readonly quick: boolean;
+   /** The end of a baton's or a blade's swing: its arms alone, the torso comes back slower (`weaponEaseOut`). */
+   readonly arms: boolean;
++  /** A blow felled him: he gives at once and is slower at the end, not at both. */
++  readonly struck: boolean;
+   /** How the pose was off the figure's own as it was cut: one that runs on is laid over with that, its legs not held still. */
+   readonly off: Pose | null;
+-  /** The steps to a stand; null for none. */
++  /** A short windup from the other foot ahead: both step past each other for it, and the arms wind up sooner than the rest goes over. */
++  readonly through: boolean;
++  /** The steps to a stand, or through into a blow; null for none. */
+   steps: Steps | null;
+   t: number;
+   w: number;
+@@ -195,9 +202,9 @@ export const easeOver = (rig: CharacterRig, seconds: number): void => {
+ /** Lays `w` of the cut's pose over the figure's own (`own`), stands it as far off the ground as the two are and has it step. */
+ const layCut = (rig: CharacterRig, own: Pose, pose: Pose, w: number, cut: Cut, stride: number): void => {
+   layOver(rig, own, 1);
+-  if (cut.arms) return layOver(rig, pose, w, true);
+-  if (cut.steps) cut.steps.stand(rig);
+-  layOver(rig, pose, w);
++  if (cut.arms) return layOver(rig, pose, 0, w);
++  if (cut.steps) cut.steps.stand(rig, cut.t);
++  layOver(rig, pose, w, cut.through ? Math.min(w, 1 - smooth(Math.min(1, cut.t / WINDS))) : w);
+   rig.body.position.y += footUnder(rig) - own.under * (1 - w) - (cut.down ? own.under : pose.under) * w;
+   if (cut.steps) layStep(rig, cut.steps, cut.t, stride);
+   standOnToes(rig);
+@@ -208,13 +215,13 @@ const offBy = (a: Pose, b: Pose): Pose => ({ ...a, turns: a.turns.map((q, i) =>
+ const putOn = (b: Pose, off: Pose): Pose => ({ ...off, turns: b.turns.map((q, i) => q.multiply(off.turns[i]!)), body: b.body.add(off.body), gun: b.gun.add(off.gun) });
+ 
+ /** Lays the next frame of the cut: as much of the pose gone as its fade wants, but no joint faster than `FASTEST`. */
+-const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
++export const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
+   const own = poseOf(rig);
+   const pose = cut.off ? putOn(own, cut.off) : cut.pose;
+   cut.t += dt;
+   const gone = Math.min(1, cut.t / cut.fade);
+   const most = Math.max(0, 1 - (cut.t / cut.until) ** (cut.quick ? LATE : 1));
+-  const wish = Math.min(cut.w, 1 - smooth(gone), most);
++  const wish = Math.min(cut.w, cut.struck ? (1 - gone) ** 2 : 1 - smooth(gone), most);
+   const far = (cut.blow ? INTO : FASTEST) * dt;
+   const tooFar = (w: number, stride = far): boolean => {
+     layCut(rig, own, pose, w, cut, stride);
+@@ -247,6 +254,9 @@ const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
+   cut.steps?.shown(rig);
+ };
+ 
++/** A cut of the pose the figure has now, that gives way in `fade` seconds (`stepCut`, by the caller): a death's (`death-clips.ts`). */
++export const cutHere = (rig: CharacterRig, fade: number): Cut => ({ pose: poseOf(rig), fade, until: Infinity, blow: false, down: false, quick: false, arms: false, through: false, struck: true, off: null, steps: null, t: 0, w: 1, shown: jointsOf(rig) });
++
+ /** The figure goes over from the pose it was last shown in to what it does next, as from a cut blow: a man stopped dead from a run. */
+ export const easeFromHere = (rig: CharacterRig): void => easeOver(rig, FADE);
+ 
+@@ -270,6 +280,13 @@ const switched = (rig: CharacterRig, s: CutState, speed: number, low: boolean):
+ /** Seconds until a blow's pose has all of the figure at the latest, however fast it goes: the last `BLOW` of the windup, or of a short one the last quarter, are the blow's own. */
+ const readyIn = ({ windup }: Swing, quick: boolean): number => (quick ? SHORT_READY * windup : Math.min(READY * windup, Math.max(FADE, windup - BLOW)));
+ 
++/** Where the weapon's blow has the feet, if it lands on the other one ahead than the figure has there now; else null. */
++const throughTo = (rig: CharacterRig, sw: Swing): readonly [Vector3, Vector3] | null => {
++  if (sw.move) return null;
++  const to = weaponFeetAt(rig.blade, sw.strike, Math.abs(rig.legL.position.x));
++  return (ankleOf(rig, 0).z - ankleOf(rig, 1).z) * (to[0].z - to[1].z) < 0 ? to : null;
++};
++
+ /**
+  * After all of the frame's poses: keeps the figure's pose as shown, and once a stagger cut a swing, the
+  * simulation switched what it does (`switched`) or a new pose asked for it (`easeOver`) gives way from it. `low`: down on the knee or on the way, whose own
+@@ -309,7 +326,8 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
+       const pose = poseOf(rig);
+       const stops = edge && speed < STANDS && s.speed > speed && feet > 0.99 && !low && !sw;
+       const runs = edge && speed >= STANDS && s.speed >= STANDS && !sw;
+-      s.cut = { pose, fade: stops ? STOP_FADE : fade, blow: begun, down: begun && speed < STANDS && feet > 0.99, quick, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : null, t: 0, w: 1, shown };
++      const through = quick && !rig.fists && speed < STANDS && feet > 0.99 && !low ? throughTo(rig, sw) : null;
++      s.cut = { pose, fade: stops ? STOP_FADE : fade, blow: begun, through: through !== null, struck: false, down: begun && speed < STANDS && feet > 0.99, quick, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, t: 0, w: 1, shown };
+     }
+     layOver(rig, own, 1);
+   }
+diff --git a/packages/engine/src/renderer/clips/death-clips.ts b/packages/engine/src/renderer/clips/death-clips.ts
+index 299864f6b..912bb5d3b 100644
+--- a/packages/engine/src/renderer/clips/death-clips.ts
++++ b/packages/engine/src/renderer/clips/death-clips.ts
+@@ -2,12 +2,14 @@ import type { Vec3 } from "@seki/core";
+ import { Quaternion, Vector3 } from "../../babylon";
+ import { deathLift } from "../character-animation";
+ import type { CharacterRig } from "../character-rig";
++import { putOnToes } from "../toes-up";
+ import type { BodyClip } from "./body-clip";
+ import { BODY_CLIPS } from "./body-clips.generated";
+ import { sampleBody } from "./body-sample";
++import { type Cut, cutHere, stepCut } from "./cut-blow";
+ import { diedDown } from "./knockdown-clips";
+ import { RIG_LEG, poseLeg } from "./leg-pose";
+-import { poseArms } from "./pose-lay";
++import { poseArms, rotationOf } from "./pose-lay";
+ 
+ /*
+  * Deaths from Mixamo clips (ADR-0090, the user's clips of 18.11) in place of the procedural fall
+@@ -53,7 +55,41 @@ export const deathClipOf = (rig: CharacterRig): BodyClip => {
+   return ahead.x * (hit.at.x - p.x) + ahead.z * (hit.at.z - p.z) < 0 ? BODY_CLIPS.deathBack : BODY_CLIPS.deathFront;
+ };
+ 
+-const chosen = new WeakMap<CharacterRig, BodyClip>();
++/** Seconds the pose it died in gives way to the fall over. */
++const FROM_HERE = 0.2;
++/** The pose each figure died in and how high its hips were in it (m): the fall goes on from there. */
++const from = new WeakMap<CharacterRig, { readonly cut: Cut; readonly hips: number }>();
++/**
++ * The figure dies as it is posed now: ask before its death starts. The clips fall from an upright
++ * stand; killed as he reeled, he was stood up straight in a frame and fell from there (G-2071).
++ */
++export const dieFromHere = (rig: CharacterRig): void => {
++  if (rig.dying !== null || rig.knockout > 0 || rig.carried > 0) return;
++  const hips = new Vector3(0, rig.legL.position.y, 0).applyRotationQuaternion(rotationOf(rig.body)).y + rig.body.position.y;
++  chosen.delete(rig);
++  from.set(rig, { cut: cutHere(rig, FROM_HERE), hips });
++};
++/** He gives further than he was already down by this share of it, in the same fade: from as low as he was the knees took 6 frames to go. */
++const GIVES = 0.5;
++/** Seconds into the clip its hips have come down to `hips` (m over the ground, `stand` upright). */
++const downTo = (clip: BodyClip, hips: number, stand: number): number => {
++  let f = 0;
++  while (f < clip.frames - 1 && stand + clip.hips[f * 3 + 1]! * RIG_LEG > hips) f++;
++  return (f * clip.cycle) / clip.frames;
++};
++
++interface Fall {
++  readonly clip: BodyClip;
++  /** Seconds of the clip left out: he is that low already. */
++  readonly skip: number;
++}
++const chosen = new WeakMap<CharacterRig, Fall>();
++const fallOf = (rig: CharacterRig): Fall => {
++  const clip = deathClipOf(rig);
++  const died = from.get(rig);
++  const stand = rig.legL.position.y;
++  return { clip, skip: died ? downTo(clip, died.hips - GIVES * Math.max(0, stand - died.hips), stand) : 0 };
++};
+ 
+ /** How far `clip` carries the hips along the ground at its end, in leg lengths. */
+ const endCarry = (clip: BodyClip): number => {
+@@ -65,13 +101,16 @@ const endCarry = (clip: BodyClip): number => {
+ export const deathCarryShare = (clip: BodyClip): number => Math.min(1, DEATH_CARRY / (endCarry(clip) * RIG_LEG));
+ 
+ /** Seconds from the death to the last frame of the rig's death clip (shorter than the linger: nothing has sunk yet). */
+-export const deathClipEnd = (rig: CharacterRig): number => (chosen.get(rig) ?? deathClipOf(rig)).cycle;
++export const deathClipEnd = (rig: CharacterRig): number => {
++  const { clip, skip } = chosen.get(rig) ?? fallOf(rig);
++  return clip.cycle - skip;
++};
+ 
+ /** The death clip has played to its last frame: the body lies still in it (ADR-0119 E0 holds it there). */
+ export const deathPosed = (rig: CharacterRig): boolean => rig.dying !== null && rig.dying >= deathClipEnd(rig);
+ 
+ /** Lays the death clip on a dying rig, after `animateRig` (which played the procedural fall). */
+-export const poseDeathFromClip = (rig: CharacterRig): void => {
++export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
+   if (rig.dying === null) return;
+   // Killed while knocked down (ADR-0125 etap 3b): it lies as the knockdown laid it (`poseKnockdown`), upright root and no lift.
+   if (diedDown(rig)) {
+@@ -79,12 +118,13 @@ export const poseDeathFromClip = (rig: CharacterRig): void => {
+     rig.root.position.y -= deathLift(rig.dying);
+     return;
+   }
+-  let clip = chosen.get(rig);
+-  if (!clip) {
+-    clip = deathClipOf(rig);
+-    chosen.set(rig, clip);
++  let fall = chosen.get(rig);
++  if (!fall) {
++    fall = fallOf(rig);
++    chosen.set(rig, fall);
+   }
+-  const f = sampleBody(clip, rig.dying, false);
++  const { clip, skip } = fall;
++  const f = sampleBody(clip, rig.dying + skip, false);
+   const share = deathCarryShare(clip);
+   // The root stays upright: the clip turns the body down instead of the procedural tip of the root,
+   // and lies on the ground without the lift that tip needed.
+@@ -102,4 +142,7 @@ export const poseDeathFromClip = (rig: CharacterRig): void => {
+   poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, 1, unlean, 1);
+   for (const e of [rig.elbowL, rig.elbowR]) e.rotation.y = e.rotation.z = 0;
+   poseArms(rig, f, 1, 1);
++  putOnToes(rig, 0);
++  const cut = from.get(rig)?.cut;
++  if (cut && cut.w > 0) stepCut(rig, cut, dt);
+ };
+diff --git a/packages/engine/src/renderer/clips/melee-clips.ts b/packages/engine/src/renderer/clips/melee-clips.ts
+index ba67d9795..7e72e731a 100644
+--- a/packages/engine/src/renderer/clips/melee-clips.ts
++++ b/packages/engine/src/renderer/clips/melee-clips.ts
+@@ -6,7 +6,7 @@ import { BODY_CLIPS } from "./body-clips.generated";
+ import { type BodyFrame, sampleBody } from "./body-sample";
+ import { fightFrame, fightWeight, layFight, mostAt, strikeTime } from "./fist-clips";
+ import { crouchStance, crouchUnder, footUnder, standOn } from "./ground";
+-import { swing } from "./leg-pose";
++import { RIG_LEG, swing } from "./leg-pose";
+ import { rotationOf } from "./pose-lay";
+ 
+ /*
+@@ -77,6 +77,13 @@ export const weaponTailOf = (clip: BodyClip, hit: number): number => {
+   return t;
+ };
+ const TAILS = new Map<BodyClip, number>([...IMPACT].map(([c, hit]) => [c, weaponTailOf(c, hit)]));
++/** Where the ankles stand as strike `strike` of a weapon's combo lands, in the figure's frame (m; left, right), its hip joints `hip` out from the middle. */
++export const weaponFeetAt = (blade: boolean, strike: number, hip: number): readonly [Vector3, Vector3] => {
++  const clip = weaponStrikeOf(blade, strike);
++  const { legs, hips, chest } = fightFrame(clip, IMPACT.get(clip) ?? weaponImpactOf(clip), false, 0);
++  const foot = (at: number, out: number): Vector3 => dir(legs, at + 6).subtractInPlace(dir(legs, at)).addInPlace(hips).scaleInPlace(RIG_LEG).addInPlace(new Vector3(out, 0, 0).applyRotationQuaternion(chest));
++  return [foot(0, -hip), foot(12, hip)];
++};
+ /** Seconds the swing eases in over the stance, and out at its end (the clips follow through far round). */
+ const EASE_IN = 0.08;
+ const EASE_OUT = 0.2;
+diff --git a/packages/engine/src/renderer/clips/stop-steps.ts b/packages/engine/src/renderer/clips/stop-steps.ts
+index 5ada2ee7d..f2b955306 100644
+--- a/packages/engine/src/renderer/clips/stop-steps.ts
++++ b/packages/engine/src/renderer/clips/stop-steps.ts
+@@ -35,7 +35,7 @@ const landing = (k: number): number => 1 - (1 - Math.min(1, Math.max(0, k))) **
+ 
+ export interface Steps {
+   /** Reads where the feet of the pose laid stand (the figure's own): the steps go there. */
+-  readonly stand: (rig: CharacterRig) => void;
++  readonly stand: (rig: CharacterRig, t: number) => void;
+   /** Where each ankle is `t` seconds on, in the root's frame, no further than `most` from where it was last shown. */
+   readonly at: (rig: CharacterRig, t: number, most: number) => readonly [Vector3, Vector3];
+   /** Keeps where the ankles are shown this frame. */
+@@ -46,35 +46,76 @@ export interface Steps {
+   readonly there: (t: number) => boolean;
+ }
+ 
++/** When each foot goes, the first one's then the other's (s), and how much of the way it is `k` of its time in. */
++interface Pace {
++  readonly first: 0 | 1;
++  readonly one: number;
++  readonly from: number;
++  readonly two: number;
++  readonly go: (k: number) => number;
++  /** Where they go (x, z) till a share `own(t)` of it is where the figure's own pose has them. */
++  readonly to: readonly [Vector3, Vector3];
++  readonly own: (t: number) => number;
++}
++
++/** How soft a foot's start and landing are in a step through a blow, 0 one speed .. 1 `smooth`: it has no time to spare. */
++const SOFT = 0.4;
++/** The shares of the windup the front foot is back by, and the other one sets off at. */
++const BACK_BY = 0.56;
++const OFF_AT = 0.45;
++/** From this share of the windup on the feet go by the blow's own pose: till then it is on its way there itself. */
++const OWN_FROM = 0.7;
++/** The steps into a blow that lands on the other foot ahead, about at `to`: the front one goes back at once, the other through past it, down as the blow lands `windup` seconds on. Both turned about at once, they slid through each other over the last four frames. */
++export const stepsThroughFrom = (rig: CharacterRig, windup: number, to: readonly [Vector3, Vector3]): Steps =>
++  stepsFrom(rig, {
++    first: ankleOf(rig, 0).z > ankleOf(rig, 1).z ? 0 : 1,
++    one: BACK_BY * windup,
++    from: OFF_AT * windup,
++    two: (1 - OFF_AT) * windup,
++    go: (k) => {
++      const t = Math.min(1, Math.max(0, k));
++      return t + (smooth(t) - t) * SOFT;
++    },
++    to,
++    own: (t) => smooth((t / windup - OWN_FROM) / (1 - OWN_FROM)),
++  });
++
+ /** The steps from the pose the figure has now. */
+-export const stepsFrom = (rig: CharacterRig): Steps => {
++export const stepsFrom = (rig: CharacterRig, pace: Pace | null = null): Steps => {
+   const from = [ankleOf(rig, 0), ankleOf(rig, 1)] as const;
+   const to = [from[0].clone(), from[1].clone()] as const;
+   const last = [from[0].clone(), from[1].clone()] as const;
+   const root = rig.root.position.clone();
+   // The higher foot is the one in the air.
+-  const first = from[0].y > from[1].y ? 0 : 1;
++  const first = pace?.first ?? (from[0].y > from[1].y ? 0 : 1);
+   let took: readonly [number, number] | null = null;
+   const seconds = (side: 0 | 1, least: number, fast: number): number => Math.max(least, Math.hypot(to[side].x - from[side].x, to[side].z - from[side].z) / fast);
+-  const times = (): readonly [number, number] => (took ??= [seconds(first, LAND_LEAST, LAND_SPEED), seconds(first === 0 ? 1 : 0, STEP_LEAST, STEP_SPEED)]);
++  const times = (): readonly [number, number] => (took ??= pace ? [pace.one, pace.two] : [seconds(first, LAND_LEAST, LAND_SPEED), seconds(first === 0 ? 1 : 0, STEP_LEAST, STEP_SPEED)]);
+   /** The root goes on a little under a foot that stays: where it was, in the root's frame now. */
+   const stays = (r: CharacterRig, side: 0 | 1): Vector3 => {
+     const gone = r.root.position.subtract(root);
+     gone.y = 0;
+     return from[side].subtract(gone.applyRotationQuaternion(Quaternion.Inverse(rotationOf(r.root))).scale(1 / (Math.abs(r.root.scaling.y) || 1)));
+   };
+-  const left = (t: number): number => 1 - smooth(t / (times()[0] + times()[1]));
++  /** When the second foot sets off. */
++  const off = (): number => pace?.from ?? times()[0];
++  const left = (t: number): number => 1 - smooth(t / (off() + times()[1]));
+   return {
+     left,
+     there: (t) => left(t) <= 0 && Vector3.Distance(last[0], to[0]) + Vector3.Distance(last[1], to[1]) < 1e-3,
+-    stand: (r) => {
+-      to[0].copyFrom(ankleOf(r, 0));
+-      to[1].copyFrom(ankleOf(r, 1));
++    stand: (r, t) => {
++      for (const side of [0, 1] as const) {
++        to[side].copyFrom(ankleOf(r, side));
++        if (!pace) continue;
++        const [own, aim] = [pace.own(t), pace.to[side]];
++        to[side].x += (aim.x - to[side].x) * (1 - own);
++        to[side].z += (aim.z - to[side].z) * (1 - own);
++      }
+     },
+     at: (r, t, most) => {
+       const [one, two] = times();
+       return ([0, 1] as const).map((side) => {
+-        const k = side === first ? landing(t / one) : smooth((t - one) / two);
++        const k = side === first ? (pace?.go ?? landing)(t / one) : (pace?.go ?? smooth)((t - off()) / two);
+         const was = stays(r, side);
+         const long = Math.hypot(to[side].x - was.x, to[side].z - was.z);
+         const p = Vector3.Lerp(was, to[side], k);

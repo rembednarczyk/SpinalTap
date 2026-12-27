@@ -1,0 +1,24 @@
+import { it } from "vitest";
+import { DUSK } from "../src/npr/dusk-look";
+import { NEON_AIR } from "../src/npr/neon-air";
+import { NEON } from "../src/npr/neon-look";
+import { shopLight } from "../src/npr/shop-fronts";
+import { facadeFrame, seedBin, wallMeta } from "../src/renderer/mapcity/facade-frame";
+import { shopSources } from "../src/renderer/mapcity/neon-sources";
+import { cleanRing } from "../src/renderer/mapcity/polygon";
+import { seenOf } from "./neon-wall";
+import { toonPixel } from "./toon-pixel";
+it("p", () => {
+  const G = { vWorldPos: [32, 0, -64], vNormal: [0, 1, 0], vUV: [0.5, 0.5], vUV2: [2, 0], cameraPosition: [32, 1.7, -60], neonAt: [32, 12, -60, 1], duskNow: [1, 0, 0, 0], sunDir: [0, 1, 0], baseColor: [0.02, 0.02, 0.02] };
+  const lamp = { pointPos: [[32, 3, -64, 12]], pointColor: [[1, 0.7, 0.4, 1]], pointClip: [[-1e4, -1e4, 1e4, 1e4]], pointClipY: [[-1e4, 1e4]], pointCount: 1 };
+  const glint = { ...lamp, pointPos: [[32, 1.7, -68, 12]] };
+  const px = (d: string[], w: object) => toonPixel({ defines: d, with: { ...G, ...w } as never }).slice(0, 3);
+  for (const base of [0.02, 0.1, 0.5]) for (const [n, l] of [["lamp", lamp], ["glint", { ...glint, gloss: 0.85 }], ["glint, matt", glint]] as const)
+    for (const known of [0, 1]) console.log(base, n, "known", known, [0, 1].map((c) => seenOf(px(["MAP_GROUND", DUSK, NEON], { baseColor: [base, base, base], neonAt: [32, 12, -60, known], ...l, pointCount: c })).toFixed(5)).join(" -> "));
+  const own = (v: number) => v / (5.8 - 50 * v); for (const [n, l] of [["lamp", lamp], ["glint", { ...glint, gloss: 0.85 }], ["matt", glint]] as const) { const v = (known: number, pointCount: number) => seenOf(px(["MAP_GROUND", DUSK, NEON], { neonAt: [32, 12, -60, known], ...l, pointCount })); console.log(n, "share", (own(v(1, 1)) - own(v(1, 0))) / (v(0, 1) - v(0, 0))); }
+  const pinks = [1235, 7, 90, 411, 2024, 5000, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12].map((look) => { const f = facadeFrame({ id: 1, ring: cleanRing([{x:0,z:0},{x:18,z:0},{x:18,z:12},{x:0,z:12}]), base: 2, foot: 2, height: 16, levels: 4, use: "residential", look, roof: 4, shopfront: true } as never, () => null); const s = shopSources([f]); return look + ":" + s.filter((x) => x.color[0] === 1 && x.color[2]! > x.color[1]!).length + "/" + s.length + "/" + seedBin(f.style.seed).toFixed(2); });
+  console.log(pinks.join(" "));
+  const M = { vWorldPos: [0, 1, 0], cameraPosition: [0, 1, 90], neonAir: [0, 8, 1, 96], duskNow: [1, 0, 0, 0], vUV2: [...wallMeta(3.2, 3, 1, 0.41)], neonField: 9, neonAt: [0, 12, 0, 1] };
+  for (let bay = 0; bay < 8; bay++) { const [a, b] = [["FACADE", DUSK, NEON, NEON_AIR], ["FACADE", DUSK, NEON]].map((defines) => toonPixel({ defines, with: { ...M, vUV: [3 * bay + 1.2, 4 + 3.2 * 0.4] } as never, mist: () => [1, 0.05, 0.25, 1].map((c) => Math.sqrt((c * 0.2) / 12)) }).slice(0, 3)); console.log(bay, a!.map((c, i) => (c ** 2.2 - b![i]! ** 2.2).toFixed(6)).join(" ")); }
+  void shopLight;
+});

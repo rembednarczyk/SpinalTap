@@ -48,15 +48,15 @@ for (const arg of process.argv.slice(3)) {
   }
   if (!prof) {
     await page.evaluate(() => window.__seki.setPaused(true));
-    const p = await page.evaluate(() => window.__seki.state().player?.position ?? null);
+    const p = await page.evaluate(() => window.__seki.state().player);
     for (let i = 0; p && i < 4; i++) {
       const a = (i * Math.PI) / 2;
       await page.evaluate(([p, a]) => window.__seki.view({ x: p.x + Math.sin(a) * 3, y: p.y + 1.6, z: p.z + Math.cos(a) * 3 }, { x: p.x, y: p.y + 1, z: p.z }), [p, a]);
       await page.waitForTimeout(4000);
       const s = await page.evaluate(() => window.__seki.perf());
-      console.log(`  kadr ${i}: rysowań ${s.drawCalls}, siatek ${s.activeMeshes}, postaci ${JSON.stringify(Object.fromEntries(Object.entries(s.byName).filter(([k]) => /^e|m-|prim/i.test(k))))}`);
+      console.log(`  kadr ${i}: rysowań ${s.drawCalls}, siatek ${s.activeMeshes}, postaci ${JSON.stringify(Object.fromEntries(Object.entries(s.byName).filter(([k]) => /^e($|-)|m-|prim/i.test(k))))}`);
     }
-    if (!p) console.log('  brak pozycji', JSON.stringify(await page.evaluate(() => Object.keys(window.__seki.state()))));
+    if (!p?.x) console.log('  brak pozycji', JSON.stringify(await page.evaluate(() => Object.keys(window.__seki.state()))));
   } else {
     writeFileSync(join(L, `${nazwa}.cpuprofile`), JSON.stringify(profil));
     const mapy = new Map();
