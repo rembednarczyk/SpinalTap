@@ -45,7 +45,7 @@ const groundAndWater: Keep = (view, at) => {
   return d < 100 || Math.abs(d - START_REACH) < 150;
 };
 
-const world = (keep: Keep = buildings, props: Promise<unknown> = Promise.resolve(), models: readonly Promise<unknown>[] = []) => {
+const world = (keep: Keep = buildings) => {
   const scene = new Scene(new NullEngine());
   const materials = new ToonMaterials(scene);
   // Each look at the clock takes 10 ms: a slice of the frame (8 ms) builds one cell.
@@ -66,9 +66,8 @@ const world = (keep: Keep = buildings, props: Promise<unknown> = Promise.resolve
     stage: { scene, pacer: { canDraw: true, canWarmUp: true, drawn: () => {} } } as unknown as Stage,
     materials,
     shadow: { update: () => null } as unknown as MoonShadow,
-    characters: { modelLoading: { start: () => models, meshes: () => [], rest: () => {} } } as unknown as CharacterViews,
-    cityKit: () => props,
-    props: () => props,
+    characters: { modelLoading: { start: () => [], meshes: () => [], rest: () => {} } } as unknown as CharacterViews,
+    cityKit: async () => {},
     cityWaiting: () => city.waitingInReach,
     gbuffer: null,
   });
@@ -80,7 +79,6 @@ const world = (keep: Keep = buildings, props: Promise<unknown> = Promise.resolve
     const build = loading.cityBuild(whole, place, 16);
     city.flush(build.slice, build.from, build.reach);
     const eye = { x: place.x, y: groundY(place.x, place.z) + 1.7, z: place.z };
-    city.pace = loading.pace;
     city.update(1 / 60, eye, false, null, eye, eye);
     loading.tick();
   };
@@ -116,7 +114,7 @@ const world = (keep: Keep = buildings, props: Promise<unknown> = Promise.resolve
     };
     return new Map([...cells].filter(([, c]) => keep(c)).map(([k, c]) => [k, `${[...c.names].sort().join("|")} far ${sum(c.far)} signs ${sum(c.signs)} ground ${sum(c.ground)} water ${sum(c.water)}`]));
   };
-  return { scene, city, cells, due, frame, loading, prepare, inReach, sync, port, picture };
+  return { scene, city, cells, due, frame, prepare, inReach, sync, port, picture };
 };
 
 /**
@@ -149,79 +147,6 @@ describe("the start's city behind the loading screen (ADR-0115 B1)", () => {
     for (const c of afterPrep) expect(c.far).toBeNull();
     // Their frames change nothing: the wet probe is not drawn again for them (each of its renders is six faces).
     expect(w.city.flush(Infinity, START, START_REACH)).toBe(false);
-    w.scene.dispose();
-  });
-
-  it("builds no near detail before the props files it is built with come, then all of it before the city stage ends (G-2132)", async () => {
-    let come = () => {};
-    const w = world(buildings, new Promise<void>((r) => (come = r)));
-    const near = () => [...w.cells.values()].filter((c) => c.near !== null).length;
-    const stages: PrepareStage[] = [];
-    let atCityEnd: number | null = null;
-    w.sync.sync(START, []);
-    const over = w.loading.prepare({ x: START.x, y: 0, z: START.z }, (_, stage) => {
-      stages.push(stage);
-      if (stage === "shaders") atCityEnd ??= w.city.waitingInReach;
-    });
-    const frames = async (n: number) => {
-      for (let f = 0; f < n; f++) {
-        await new Promise((r) => setTimeout(r, 0));
-        w.frame(START);
-      }
-    };
-    await frames(5);
-    expect([w.city.pace, near(), stages.at(-1)]).toEqual(["hold", 0, "models"]);
-    // The far blocks stand meanwhile, and the start waits for the detail.
-    expect(w.city.waitingInReach).toBeGreaterThan(3);
-    expect(w.city.flush(Infinity, START, START_REACH)).toBe(false);
-    come();
-    await frames(1);
-    expect([w.city.pace, near()]).toEqual(["start", 2]);
-    await frames(40);
-    await over;
-    w.frame(START);
-    expect([w.city.pace, atCityEnd]).toEqual(["play", 0]);
-    expect(near()).toBeGreaterThan(4);
-    w.scene.dispose();
-  });
-
-  it("holds the detail for the props alone, not for the models still on their way, and not past the city kit's stage (G-2132)", async () => {
-    const start = async (props: Promise<unknown>, models: readonly Promise<unknown>[]) => {
-      const w = world(() => false, props, models);
-      void w.loading.prepare({ x: START.x, y: 0, z: START.z }, () => {});
-      const paces: [string, number][] = [];
-      for (let f = 0; f < 4000 && paces.length < 2; f++) {
-        if (f < 3 || f % 100 === 0) await new Promise((r) => setTimeout(r, 0));
-        if (paces.at(-1)?.[0] !== w.loading.pace) paces.push([w.loading.pace, f]);
-        w.loading.tick();
-      }
-      // Back to the title: the game's pace again.
-      w.loading.cancel();
-      expect(w.loading.pace).toBe("play");
-      w.scene.dispose();
-      return paces;
-    };
-    const never = new Promise(() => {});
-    expect((await start(Promise.resolve(), [never]))[0]![0]).toBe("start");
-    // Props that never answer: given up on after 1800 frames, and the detail is built without them.
-    const paces = await start(never, []);
-    expect(paces.map(([p]) => p)).toEqual(["hold", "start"]);
-    expect(paces[1]![1]).toBeGreaterThanOrEqual(1800);
-    expect(paces[1]![1]).toBeLessThanOrEqual(1900);
-  });
-
-  it("hands its pace on to the street furniture (G-2132)", () => {
-    const w = world();
-    const items = Array.from({ length: 6 }, (_, i) => ({ prop: "bench" as const, x: i * 3, y: 0, z: 0, yaw: 0, variant: 0 }));
-    w.city.spawn(9001 as Parameters<typeof w.city.spawn>[0], { kind: "street-props", items } as MapView, { x: START.x, y: 0, z: START.z });
-    const eye = { x: START.x, y: 2, z: START.z };
-    const detail = (pace: typeof w.city.pace) => {
-      w.city.pace = pace;
-      w.city.flush();
-      for (let f = 0; f < 20; f++) w.city.update(1 / 60, eye, false);
-      return w.city.meshes.filter((m) => /^props-[-\d]/.test(m.name)).length;
-    };
-    expect([detail("hold"), detail("whole")]).toEqual([0, 1]);
     w.scene.dispose();
   });
 

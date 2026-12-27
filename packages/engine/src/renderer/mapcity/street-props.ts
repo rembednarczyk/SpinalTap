@@ -6,7 +6,7 @@ import type { CityProps } from "../city-props";
 import type { Obstacle } from "./facade-props";
 import { barrierBlock } from "./barrier-models";
 import { type FixedFurniture, WORLD_FURNITURE } from "./fixed-furniture";
-import { type DetailPace, bakeSlice } from "./frame-slice";
+import { frameSlice } from "./frame-slice";
 import { LampHalos } from "./lamp-halos";
 import { cellKey } from "./map-index";
 import { type WorldProp, toWorld } from "./prop-batch";
@@ -207,10 +207,10 @@ export class StreetProps {
   }
 
   /**
-   * Bands of the blocks from the camera, the detailed meshes they need, the halos' look. `pace`: what a frame bakes of the
-   * blocks due, every one in a game stepped by hand, else the game's slice or the loading screen's.
+   * Bands of the blocks from the camera, the detailed meshes they need, the halos' look. `whole` (a game stepped by hand):
+   * every block due bakes in this frame, not in the frame's slice.
    */
-  update(eye: Vec3, pace: DetailPace = "play"): void {
+  update(eye: Vec3, whole = false): void {
     const now = this.now();
     const frame = this.lastUpdate === null ? 0 : now - this.lastUpdate;
     this.lastUpdate = now;
@@ -221,7 +221,7 @@ export class StreetProps {
       block.band = blockBand(d, this.lod, block.band);
       if (!block.baked && (block.band === "near" || d < this.lod.medium + PREFETCH)) due.push({ block, d, near: block.band === "near" });
     }
-    this.bakeDue(due, (near) => bakeSlice(pace, near, frame));
+    this.bakeDue(due, whole ? Infinity : frameSlice(frame));
     let waiting = 0;
     for (const block of this.blocks.values()) {
       if (block.band === "near" && !block.baked) waiting += 1;
@@ -261,16 +261,15 @@ export class StreetProps {
 
   /**
    * Bakes on the blocks due for their detail, the near ones first and the nearest first, for
-   * `budget` ms of the frame: at least a part of the first (or its mesh), so a slow frame still gets on; with none, nothing.
+   * `budget` ms of the frame: at least a part of the first (or its mesh), so a slow frame still gets on.
    */
-  private bakeDue(due: { block: PropBlock; d: number; near: boolean }[], budget: (near: boolean) => number): void {
+  private bakeDue(due: { block: PropBlock; d: number; near: boolean }[], budget: number): void {
     if (due.length === 0) return;
     due.sort((a, b) => (a.near === b.near ? a.d - b.d : a.near ? -1 : 1));
     const start = this.now();
-    for (const [i, { block, near }] of due.entries()) {
-      const ms = budget(near);
-      const stop = () => this.now() - start >= ms;
-      if (ms === 0 || (i > 0 && stop())) return;
+    const stop = () => this.now() - start >= budget;
+    for (const [i, { block }] of due.entries()) {
+      if (i > 0 && stop()) return;
       if (!continueNear(this.bake, block, stop)) return;
     }
   }

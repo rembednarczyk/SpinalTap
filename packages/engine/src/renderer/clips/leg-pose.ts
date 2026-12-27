@@ -179,8 +179,8 @@ export const poseLeg = (thigh: CharacterRig["legL"], knee: CharacterRig["kneeL"]
   // The shin in the thigh's frame: the knee turns from the thigh, not from the body.
   const clipLower = swing(ankle.subtract(kn).applyRotationQuaternion(Quaternion.Inverse(clipUpper)));
   // A shorter stride swings less far from standing.
-  const upper = Quaternion.Slerp(Quaternion.Identity(), clipUpper, pace);
-  const lower = Quaternion.Slerp(Quaternion.Identity(), clipLower, pace);
+  const upper = pace === 1 ? clipUpper : Quaternion.Slerp(Quaternion.Identity(), clipUpper, pace);
+  const lower = pace === 1 ? clipLower : Quaternion.Slerp(Quaternion.Identity(), clipLower, pace);
   turnTowards(thigh, upper, w);
   turnTowards(knee, lower, w);
 };

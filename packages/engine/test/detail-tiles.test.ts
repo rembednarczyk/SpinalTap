@@ -2,12 +2,11 @@ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import type { StreetPropItem, StreetPropKind } from "@seki/core";
 import { chainVariant } from "@seki/sim";
 import { describe, expect, it } from "vitest";
-import { type Mesh, MeshClass, Scene } from "../src/babylon";
+import { type Mesh, Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { DETAIL_REACH, DETAIL_TILE, MID_LEAVES, TileLayout, TileLod } from "../src/renderer/mapcity/detail-tiles";
+import { DETAIL_REACH, DETAIL_TILE, MID_LEAVES } from "../src/renderer/mapcity/detail-tiles";
 import { tree } from "../src/renderer/mapcity/prop-green";
 import { nearModel } from "../src/renderer/mapcity/prop-models";
-import { toWorld } from "../src/renderer/mapcity/prop-batch";
 import { StreetProps } from "../src/renderer/mapcity/street-props";
 import { FULL_LEAVES } from "../src/renderer/mapcity/tree-plan";
 
@@ -45,52 +44,6 @@ describe("the near blocks' trees and bollards in tiles of two levels of detail",
     expect(props.stats.groups).toBe(1);
     expect(props.meshes.filter((m) => /^props-[-\d]/.test(m.name))).toHaveLength(1);
     expect(props.stats.drawn).toEqual({ tree: 3, bollard: 1, bench: 1 });
-  });
-
-  it("lays each tile's full and coarse models one after the other past the block's own pieces (G-2132)", () => {
-    const layout = new TileLayout(toWorld(pieces, { x: 0, y: 0, z: 0 }), "high");
-    const tiles = layout.tiles(120);
-    const ranges = tiles.flatMap((t) => [t.full, t.coarse]);
-    expect(tiles.map((t) => [t.x, t.z])).toEqual([[32, 32], [96, 32]]);
-    expect(ranges[0]![0]).toBe(120);
-    for (let i = 1; i < ranges.length; i++) expect(ranges[i]![0]).toBe(ranges[i - 1]![1]);
-    expect(ranges.at(-1)![1]).toBe(120 + layout.placements.reduce((n, p) => n + p.model().indices.length, 0));
-    for (const t of tiles) expect(t.coarse[1] - t.coarse[0]).toBeLessThan(t.full[1] - t.full[0]);
-  });
-
-  it.each(["low", "medium", "high"] as const)("asks for the same model every time, the far tree of the phones and the thinned one too (%s, G-2132)", (quality) => {
-    // A bake asks for each model some seven times (its part, its room in the mesh, its place, its tile's range): built anew
-    // each time, the phones' far trees made their bake slower than before the models went straight into the mesh.
-    const { placements } = new TileLayout(toWorld(pieces, { x: 0, y: 0, z: 0 }), quality);
-    // Three trees in full and coarse; but on phones the bollard and its chain too.
-    expect(placements).toHaveLength(quality === "low" ? 6 : 10);
-    for (const { model } of placements) expect(model()).toBe(model());
-  });
-
-  it("turns each chain of a bollard its own way, the post's place kept (G-2132)", () => {
-    const post = { ...item("bollard", 30, 20, chainVariant(2, 1.5, 0.5)), yaw: 0.3 };
-    const [at] = toWorld([post], { x: 0, y: 0, z: 0 });
-    const yaws = at!.chains!.map((c) => c.yaw);
-    expect(new Set([at!.yaw, ...yaws]).size).toBeGreaterThan(1);
-    const { placements } = new TileLayout([at!], "high");
-    // The post and its two chains in full, then coarse.
-    const turns = [at!.yaw, ...yaws];
-    expect(placements.map((p) => p.at.yaw)).toEqual([...turns, ...turns]);
-    for (const p of placements) expect([p.at.x, p.at.z]).toEqual([30, 20]);
-  });
-
-  it("draws the block's own pieces at every level, then each tile's range (G-2132)", () => {
-    const mesh = new MeshClass("block", new Scene(new NullEngine()));
-    const lod = new TileLod(mesh, Uint16Array.from({ length: 24 }, (_, i) => i), 6, [
-      { x: 0, z: 0, full: [6, 12], coarse: [12, 15] },
-      { x: 1000, z: 0, full: [15, 21], coarse: [21, 24] },
-    ]);
-    const drawn = () => [...mesh.getIndices()!];
-    const own = [0, 1, 2, 3, 4, 5];
-    lod.show({ x: Infinity, z: Infinity });
-    expect(drawn()).toEqual([...own, 12, 13, 14, 21, 22, 23]);
-    lod.show({ x: 0, z: 0 });
-    expect(drawn()).toEqual([...own, 6, 7, 8, 9, 10, 11, 21, 22, 23]);
   });
 
   it("goes coarse again only past the reach by a margin", () => {

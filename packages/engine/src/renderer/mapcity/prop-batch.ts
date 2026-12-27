@@ -138,48 +138,6 @@ export const bake = (sink: MeshSink, model: MeshSink, p: WorldProp): void => {
   for (const i of model.indices) indices.push(base + i);
 };
 
-/** A mesh's vertices and triangles in the types the card takes. */
-export interface PackedMesh {
-  readonly positions: Float32Array;
-  readonly normals: Float32Array;
-  readonly colors: Float32Array;
-  readonly uvs: Float32Array;
-  readonly indices: Uint16Array | Uint32Array;
-}
-
-/**
- * What `bake` appends, written straight into a packed mesh from its vertex `base` and index `first` (G-2132): the start
- * of a game bakes some ten million vertices of trees, and most of that time went on growing plain arrays number by number,
- * converting and joining them. The arithmetic of `bake`, rounded once as it is stored: the same bytes. The UVs stay zero.
- */
-export const placeModel = (out: PackedMesh, base: number, first: number, model: MeshSink, p: WorldProp): void => {
-  const c = Math.cos(p.yaw);
-  const s = Math.sin(p.yaw);
-  const k = p.scale;
-  const w = p.spread ?? 1;
-  const across = k * w;
-  const { positions: mp, normals: mn } = model;
-  const { positions, normals, indices } = out;
-  const n = model.vertexCount * 3;
-  for (let i = 0, o = base * 3; i < n; i += 3, o += 3) {
-    const x = mp[i]!;
-    const z = mp[i + 2]!;
-    positions[o] = p.x + (x * c + z * s) * across;
-    positions[o + 1] = p.y + mp[i + 1]! * k;
-    positions[o + 2] = p.z + (-x * s + z * c) * across;
-    const nx = mn[i]! / w;
-    const ny = mn[i + 1]!;
-    const nz = mn[i + 2]! / w;
-    const r = w === 1 ? 1 : 1 / Math.hypot(nx, ny, nz);
-    normals[o] = (nx * c + nz * s) * r;
-    normals[o + 1] = ny * r;
-    normals[o + 2] = (-nx * s + nz * c) * r;
-  }
-  out.colors.set(model.colors, base * 4);
-  const mi = model.indices;
-  for (let i = 0; i < mi.length; i++) indices[first + i] = base + mi[i]!;
-};
-
 const hex = (h: string): [number, number, number] => {
   const n = parseInt(h.slice(1, 7), 16);
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
