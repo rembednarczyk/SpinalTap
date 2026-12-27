@@ -19,25 +19,26 @@ export const NEON_AIR_LOOK = {
   far: 96,
   thin: 1.6,
   /** The vision's share of the light that a metre of the mist throws to the eye, by its mean density; the game's lamps are a quarter as strong as the vision's or less. */
-  light: 0.0032 * 0.9 * 4,
+  light: 0.0032 * 0.9 * 8,
   /** It comes in over these metres from the eye: what is near stands clear of it, or the lamps wash the walls out. */
-  near: [4, 45],
+  near: [10, 50],
   /** What the strong light by a sign is held back by. */
   held: 0.25,
   /** How high over the street the mist lies (m), and its share that does not thin out with the height. */
   high: 13,
   even: 0.25,
   /**
-   * The street: its light over the walls', how much clearer its hues are than the mix in the air, how much of the point lights' pools and of their glints it takes the place of, and
+   * The street: its light over the walls', how much clearer its hues are than the mix in the air, how much of a street lamp's amber goes over to the vision's pale light, how dark it lies between the lights, how much of the point lights' pools and of their glints it takes the place of, and
    * the vision's granite, whose colour the wet street throws `film` of the light back in, by how light the paint there is of the mean.
    */
-  street: { gain: 2, clear: 1.8, pools: 0.75, glints: 0.85, stone: "#6a6486", film: 0.75, mean: 0.12, vary: [0.5, 1.5] },
+  street: { gain: 1.2, clear: 1.25, warm: 0.55, dark: 0.45, pools: 0.75, glints: 0.85, stone: "#6a6486", film: 0.75, mean: 0.12, vary: [0.5, 1.5] },
   /** The vents' steam: the vision's share of the light round it, what holds it back, its own violet, and how much of what is behind it a puff hides. */
   steam: { light: 0.62, held: 0.35, own: "#6a5c90", least: 0.22, over: 0.4 },
 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));
 const vec3 = (hex: string): string => `vec3(${[1, 3, 5].map((i) => f(parseInt(hex.slice(i, i + 2), 16) / 255)).join(", ")})`;
+const vec3s = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
 const A = NEON_AIR_LOOK;
 const F = NEON_FIELD;
 
@@ -49,8 +50,9 @@ vec3 neonStreet(vec3 color, vec3 paint, vec4 l, float known) {
   float px = min(${f(NEON_LOOK.soft)} * fwidth(light), 0.5 * light);
   float steps = ${NEON_LOOK.steps.map(([from, more]) => `${f(more)} * neonStep(light, ${f(from)}, px)`).join(" + ")};
   vec3 hue = pow(l.rgb / max(max(l.r, max(l.g, l.b)), 0.0001), vec3(${f(A.street.clear)}));
+  hue = mix(hue, ${vec3s(NEON_LOOK.white)} * 0.8, ${f(A.street.warm)} * smoothstep(1.0, 2.0, l.g / max(l.b, 0.0001)) * smoothstep(0.9, 1.3, l.r / max(l.g, 0.0001)));
   vec3 own = pow(paint, vec3(${f(FILM.gamma)})) * hue;
-  vec3 lit = pow(max(color, 0.0), vec3(${f(FILM.gamma)})) + own * mix(light / (1.0 + 0.3 * light) * ${f(NEON_LOOK.even)}, steps, ${f(NEON_LOOK.stepped)}) * ${f(NEON_LOOK.gain)} * known;
+  vec3 lit = pow(max(color, 0.0) * mix(1.0, ${f(A.street.dark)}, known), vec3(${f(FILM.gamma)})) + own * mix(light / (1.0 + 0.3 * light) * ${f(NEON_LOOK.even)}, steps, ${f(NEON_LOOK.stepped)}) * ${f(NEON_LOOK.gain)} * known;
   return pow(lit, vec3(${f(1 / FILM.gamma)}));
 }
 #endif

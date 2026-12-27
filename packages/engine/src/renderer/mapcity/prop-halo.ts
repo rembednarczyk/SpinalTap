@@ -52,7 +52,7 @@ void main(void) {
 `;
 
 /** Among the neons (ADR-0143 P1d-2) a lamp's wide light is this much, or it turns the front behind it brown; its core stays. */
-const HALO = { soft: 0.53, core: 0.7 };
+const HALO = { soft: 0.3, core: 0.7 };
 
 /**
  * The street lamps' halos (ADR-0047): camera-facing additive sprites at every light and soft

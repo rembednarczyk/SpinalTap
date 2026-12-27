@@ -29,8 +29,8 @@ export const NEON_POWER = {
   /** A curtain's rod: the vision has every third at 0.55. */
   rod: { power: 0.183, reach: 6 },
   lantern: { power: 0.1, reach: 3.8 },
-  /** A shop front throws its light over the street: one every so many metres of it, this strong for a whole one. */
-  shop: { every: 3, power: 0.9, reach: 8, out: 0.5 },
+  /** A shop front throws its light over the street: one every so many metres of it, this strong for a whole one, so far off the wall, which has the front's light of its own (`shopSpill`), and so high. */
+  shop: { every: 3, power: 1.5, reach: 8, out: 1.3, up: 1.3 },
   /** A street lamp. */
   lamp: { power: 0.9, reach: 14 },
 } as const;
@@ -162,7 +162,7 @@ export const shopSources = (frames: readonly FacadeFrame[]): NeonSource[] => {
       const count = Math.max(1, Math.round((to - from) / S.every));
       return Array.from({ length: count }, (_, i) => {
         const t = (from + ((to - from) * (i + 0.5)) / count) / w.length;
-        return { x: w.a.x + (w.b.x - w.a.x) * t + w.nx * S.out, y: f.b.base + f.ground * 0.5, z: w.a.z + (w.b.z - w.a.z) * t + w.nz * S.out, color: linear(light), power: (S.power * (to - from)) / count / S.every, reach: S.reach, n: [w.nx, 0, w.nz] as const };
+        return { x: w.a.x + (w.b.x - w.a.x) * t + w.nx * S.out, y: f.b.base + S.up, z: w.a.z + (w.b.z - w.a.z) * t + w.nz * S.out, color: linear(light), power: (S.power * (to - from)) / count / S.every, reach: S.reach, n: [w.nx, 0, w.nz] as const };
       });
     }).flat();
   })));

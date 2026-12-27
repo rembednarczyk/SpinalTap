@@ -58,7 +58,7 @@ export const DUSK_LOOK = {
    * the one gives way to the other; under the horizon, where only an eye high up looks, no glow; the clouds; and the plum on them and
    * overhead, where the glow is gone, or the night is a black hole; so much more of it over the roofs, for an eye as high (m) as from and to.
    */
-  sky: { glow: 1.7, overhead: 0.35, from: 0.12, to: 0.45, under: 0.6, below: [-0.08, 0.02], cloud: 0.5, plum: [0.055, 0.03, 0.053], roofs: { high: [12, 24], more: 1.5 } },
+  sky: { glow: 1.7, overhead: 0.35, from: 0.12, to: 0.45, under: 0.6, below: [-0.08, 0.02], cloud: 0.5, plum: [0.055, 0.03, 0.053], roofs: { high: [12, 24], plum: [0.1025, 0.072, 0.117] } },
   /** How far a neon tube's colour goes over to its district's, and how much brighter the signs burn at night. */
   neon: { share: 0.7, gain: 1.5 },
 } as const;
@@ -239,7 +239,7 @@ export const DUSK_MIST_GLSL = /* glsl */ `#ifdef DUSK
 /** The sky's part before the clouds go over it: the glow lies behind the roofs, overhead it is near black, and the clouds are darker than it. */
 export const DUSK_SKY_GLSL = /* glsl */ `  col *= mix(1.0, ${skyLight("h")}, duskNow);
   vec3 clouds = cloudLit * mix(1.0, ${f(L.sky.cloud)}, duskNow);
-  vec3 plum = ${vec3(L.sky.plum)} * duskNow * mix(1.0, ${f(L.sky.roofs.more)}, smoothstep(${L.sky.roofs.high.map(f).join(", ")}, vHigh));
+  vec3 plum = mix(${vec3(L.sky.plum)}, ${vec3(L.sky.roofs.plum)}, smoothstep(${L.sky.roofs.high.map(f).join(", ")}, vHigh)) * duskNow;
   col += plum * smoothstep(${f(L.sky.from)}, ${f(L.sky.to)}, h);
   clouds += plum;
 `;
