@@ -6129,12 +6129,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: rendering
 
-### G-2131 Pudełko siatek postaci nie obejmuje pozy, więc część ciała może zniknąć przy brzegu kadru
-- Ważność: S4 · Zasięg: postać przy samym brzegu ekranu w ciosie, trafieniu albo leżąca
-- Opis: Pomiar z naprawy G-622: siatki ciała wystają poza obrys w osi przód-tył do 0,58 m (Kaito, cios), w leżeniu do 0,20 m. Tak samo przed G-622 i po. Kierunek: zapas pudełka z największej pozy, z pomiarem liczby rysowanych siatek.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: engine
-
 ### G-2132 Start gry ma zadanie głównego wątku trwające ponad 2 s
 - Ważność: S3 · Zasięg: każde wejście do gry; na telefonie niezmierzone
 - Opis: Profil z G-622 (Chromium bez GPU, start 13,4 s): najdłuższe zadanie 2,1 s, w tym wypiek rekwizytów ulicy 0,76 s i programy karty ok. 0,5 s; dalej klik Start 1,2 s oraz grunt i bufory aut 0,8 s. Kierunek: podzielić wypiek rekwizytów na klatki albo wypiec go wcześniej.
@@ -6165,12 +6159,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Sonda kontroli G-1802: uderzenia do 77 kJ na 3 Maja i 2 s środkiem poza jezdnią na Prusa. Droga sondy szła po pasie ruchu co 2 m, więc najpierw potwierdzić na drogach wyznaczanych przez grę.
 - Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: sim
-
-### G-2139 vehicle-fleet: rebuild buduje bufory aut drugi raz po wczytaniu plików rekwizytów (ok. 0,75 s przy starcie)
-- Ważność: S4 · Zasięg: start gry
-- Opis: Znalezisko poprawki G-2132 (raport autora, niesprawdzone przez kontrolę): VehicleFleet.rebuild w packages/engine/src/renderer liczy bufory aut od nowa po plikach rekwizytów miasta, choć część aut się nie zmieniła; pomiar w Chromium ze SwiftShaderem.
-- Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: packages/engine/src/renderer
 
 ### G-2142 Próbny płaszcz: kreska w kucaniu, koszt i wrażliwość pół na chwilę startu, do zamknięcia przed wejściem do gry
 - Ważność: S3 · Zasięg: postacie w płaszczu (Kurosawa, Ume, część mieszkańców), dopiero po ich wejściu do gry
