@@ -1193,13 +1193,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S3 · Zasięg: zaparkowane auta są we wspólnej siatce floty z zasięgiem rysowania 240 m (`VEHICLE_LOD` w `vehicle-views.ts`); jedno nowe auto 170 m od kamery (Kapucyńska, (153,7; −147,9)) poszerza obrys siatki tak, że przecina stożek widoku sceny `reference`, i cała flota staje się aktywna, choć auta w kadrze nie ma: 193/82 → 196/83; poprawka: podział floty na komórki albo obrys liczony z aut w zasięgu, bez podnoszenia budżetu; blokuje #409
 - Pakiet właściciela: packages/engine (renderer: pojazdy)
 
-### G-622 Loader glTF liczy pozycje skóry na CPU dla każdego prymitywu
-- Status: w PR #2123; wcześniej: w naprawie (27.12); wcześniej: potwierdzone (27.12); wcześniej: zgłoszone (11.11, naprawiacz G-620; do sprawdzenia w przeglądarce)
-- Ważność: S4 · Zasięg: `refreshBoundingInfo(true, true)` przy wczytywaniu VRM kosztuje 40–450 ms na plik w NullEngine; jeśli tak samo w przeglądarce, wydłuża wczytywanie postaci; inne testy modeli (`model-textures`, `model-cast-colours`, `model-donors`, `model-figure*`) też nie zwalniają silników
-- Pakiet właściciela: packages/engine (renderer: modele)
-- 27.12, pomiar w NullEngine: obrys skóry to ponad połowa czasu testu wczytującego obsadę (3,9 s do 1,7 s po pominięciu). W przeglądarce niezmierzone. Loader pomija liczenie, gdy geometria ma useBoundingInfoFromGeometry; klony liczą je osobno w Mesh._copySource. Przed zmianą w grze sprawdzić odrzucanie postaci poza kadrem.
-- 27.12, pomiar w Chromium bez GPU na maszynie roboczej (build f2a2439): przy starcie w Neon Koi 2,37 s obrysu skóry (1,94 s przy plikach, 0,43 s przy klonach), nowa postać 24-58 ms, najdłuższe zadanie głównego wątku z obrysem 914 ms. Na telefonie niezmierzone. Kandydat na następną lekką pracę; kto czyta obrys: raport w PR paczki G-1940.
-
 ### G-630 Budynki LoD1 dopasowane luźno (IoU 0,5–0,7) zostają przy starej wysokości
 - Status: zgłoszone (12.11, kurator przeglądu wysokości LoD1) ; osobny PR po heights
 - Ważność: S4 · Zasięg: 25 budynków z różnicą > 3 m, np. Kowalska 5 (w66309797) 24,5 m wobec LoD1 14,8 m obok Kowalskiej 7 z 15,3 m (uskok 9 m), Kuratorium Oświaty (T-253); proponowana kontrola `lod1-loose-match` (baza 25)
