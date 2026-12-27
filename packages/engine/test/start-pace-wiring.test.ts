@@ -1,8 +1,14 @@
+// @ts-expect-error The engine is typed for the browser; the test reads the file off disk.
+import { readFileSync } from "node:fs";
 import type { EntityId } from "@seki/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { CityKitLoader } from "../src/renderer/city-kit-loader";
 import type { Cell } from "../src/renderer/mapcity/map-cells";
 import type { MapCity } from "../src/renderer/mapcity/map-city";
+import type { RendererLoading } from "../src/renderer/renderer-loading";
 import { nullRenderer } from "./fixtures/null-renderer";
+
+const kitBytes = (): Uint8Array<ArrayBuffer> => (readFileSync as (url: URL) => Uint8Array<ArrayBuffer>)(new URL("../../app/public/city/city-kit.glb", import.meta.url));
 
 /** The player's place; the test's city is one building by it. */
 const START = { x: 20, z: 20 };
@@ -15,6 +21,48 @@ describe("the renderer's pace of the city's detail at a start (G-2132)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+  });
+
+  it("holds the detail for the first try of a lost kit alone, and at the next start for the kit that came late to go in (G-2130)", async () => {
+    const asks: ((r: Response | Error) => void)[] = [];
+    vi.stubGlobal("fetch", () => new Promise<Response>((ok, no) => asks.push((r) => (r instanceof Error ? no(r) : ok(r)))));
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const renderer = nullRenderer({ cityKit: "city-kit.glb" }, { quality: "low" });
+    const { stage, loading, cityKit } = renderer as unknown as { stage: { scene: { whenReadyAsync: () => Promise<void>; isReady: () => boolean; dispose: () => void } }; loading: RendererLoading; cityKit: CityKitLoader };
+    stage.scene.whenReadyAsync = async () => {};
+    stage.scene.isReady = () => true;
+    const start = () => {
+      const run = { over: false };
+      void renderer.prepare({ x: START.x, y: 0, z: START.z }, () => {}).then(() => (run.over = true));
+      return run;
+    };
+    const frame = async (dt = 1 / 60) => {
+      for (let i = 0; i < 3; i++) await new Promise((r) => setTimeout(r, 0));
+      renderer.frame(dt);
+    };
+    const first = start();
+    for (let i = 0; i < 5; i++) await frame();
+    expect(loading.pace).toBe("hold");
+    asks.shift()!(new TypeError("Failed to fetch"));
+    // The next frame, not the five seconds of the file's clock.
+    await frame();
+    expect([loading.pace, asks.length]).toEqual(["start", 0]);
+    for (let i = 0; i < 20 && !first.over; i++) await frame();
+    expect(first.over).toBe(true);
+    // The second ask, in play, comes: the kit goes in behind the next loading screen, before the detail is built.
+    await frame(5);
+    await frame();
+    expect(asks).toHaveLength(1);
+    asks.shift()!(new Response(kitBytes()));
+    await frame();
+    expect(cityKit.kit).toBeNull();
+    const wentIn: string[] = [];
+    vi.spyOn(cityKit as unknown as { takeKit: () => void }, "takeKit").mockImplementation(() => void wentIn.push(loading.pace));
+    const second = start();
+    expect(loading.pace).toBe("hold");
+    for (let i = 0; i < 20 && !second.over; i++) await frame();
+    expect([second.over, wentIn]).toEqual([true, ["hold"]]);
+    stage.scene.dispose();
   });
 
   it("holds the detail till the city kit's files answer, then builds it at the start's pace, and at the game's once it is over", async () => {

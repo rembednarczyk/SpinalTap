@@ -5,9 +5,10 @@ import { describe, expect, it } from "vitest";
 import { type Mesh, MeshClass, Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { DETAIL_REACH, DETAIL_TILE, MID_LEAVES, TileLayout, TileLod } from "../src/renderer/mapcity/detail-tiles";
-import { tree } from "../src/renderer/mapcity/prop-green";
-import { nearModel } from "../src/renderer/mapcity/prop-models";
+import { farTree, tree } from "../src/renderer/mapcity/prop-green";
+import { farModel, nearModel } from "../src/renderer/mapcity/prop-models";
 import { toWorld } from "../src/renderer/mapcity/prop-batch";
+import { treeSpeciesOf } from "../src/renderer/mapcity/prop-shapes";
 import { StreetProps } from "../src/renderer/mapcity/street-props";
 import { FULL_LEAVES } from "../src/renderer/mapcity/tree-plan";
 
@@ -58,6 +59,15 @@ describe("the near blocks' trees and bollards in tiles of two levels of detail",
     for (const t of tiles) expect(t.coarse[1] - t.coarse[0]).toBeLessThan(t.full[1] - t.full[0]);
   });
 
+  it("places each tile's models as its ranges say: all in full, then all coarse (G-2132)", () => {
+    const layout = new TileLayout(toWorld(pieces, { x: 0, y: 0, z: 0 }), "high");
+    const lengths = layout.placements.map((p) => p.model().indices.length);
+    // Two trees, the bollard and its chain; the lone tree of the second tile.
+    const counts = [4, 4, 1, 1];
+    const placed = counts.map((n) => lengths.splice(0, n).reduce((sum, l) => sum + l, 0));
+    expect(placed).toEqual(layout.tiles(0).flatMap((t) => [t.full[1] - t.full[0], t.coarse[1] - t.coarse[0]]));
+  });
+
   it.each(["low", "medium", "high"] as const)("asks for the same model every time, the far tree of the phones and the thinned one too (%s, G-2132)", (quality) => {
     // A bake asks for each model some seven times (its part, its room in the mesh, its place, its tile's range): built anew
     // each time, the phones' far trees made their bake slower than before the models went straight into the mesh.
@@ -65,6 +75,15 @@ describe("the near blocks' trees and bollards in tiles of two levels of detail",
     // Three trees in full and coarse; but on phones the bollard and its chain too.
     expect(placements).toHaveLength(quality === "low" ? 6 : 10);
     for (const { model } of placements) expect(model()).toBe(model());
+  });
+
+  it("keeps one far tree per species, each its own (G-2132)", () => {
+    const shapes = Array.from({ length: 40 }, (_, i) => i);
+    const species = [...new Set(shapes.map(treeSpeciesOf))];
+    expect(species.length).toBeGreaterThan(1);
+    // Asked for twice, so that what the first round kept answers the second.
+    for (const shape of [...shapes, ...shapes]) expect(farModel("tree", shape)!.positions).toEqual(farTree(treeSpeciesOf(shape)).positions);
+    expect(new Set(shapes.map((shape) => farModel("tree", shape))).size).toBe(species.length);
   });
 
   it("turns each chain of a bollard its own way, the post's place kept (G-2132)", () => {
