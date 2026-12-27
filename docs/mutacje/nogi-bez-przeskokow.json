@@ -3,7 +3,7 @@
  "testy": [
   "packages/engine/test/gait-changes.test.ts",
   "packages/engine/test/blow-changes.test.ts",
-  "packages/engine/test/struck-again.test.ts",
+  "packages/engine/test/stagger-again.test.ts",
   "packages/engine/test/stop-cast.test.ts",
   "packages/engine/test/stop-steps.test.ts",
   "packages/engine/test/blow-cut.test.ts",
@@ -111,7 +111,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -128,7 +128,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -145,7 +145,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -162,7 +162,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -179,7 +179,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -196,7 +196,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -213,7 +213,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -230,7 +230,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -247,7 +247,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -264,7 +264,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -281,7 +281,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -298,7 +298,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -315,7 +315,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -332,7 +332,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -349,7 +349,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -366,7 +366,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -383,7 +383,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -400,7 +400,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -417,7 +417,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -434,7 +434,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -451,7 +451,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -468,7 +468,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -485,7 +485,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -502,7 +502,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -519,7 +519,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -537,7 +537,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -554,7 +554,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -571,7 +571,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -588,7 +588,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -605,7 +605,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -623,7 +623,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -641,7 +641,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -659,7 +659,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -676,7 +676,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -1232,7 +1232,7 @@
    "tekst": " || rig.stagger > s.stagger || ",
    "zamiana": " || ",
    "testy": [
-    "packages/engine/test/struck-again.test.ts"
+    "packages/engine/test/stagger-again.test.ts"
    ]
   },
   {
@@ -1250,7 +1250,7 @@
    "tekst": "(rig.stagger > 0 && (low || !!rig.cover)) || ",
    "zamiana": "",
    "testy": [
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stance-changes.test.ts"
    ]
   },
@@ -1334,7 +1334,7 @@
    "testy": [
     "packages/engine/test/blow-cut.test.ts",
     "packages/engine/test/stance-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts"
+    "packages/engine/test/stagger-again.test.ts"
    ]
   },
   {
@@ -1464,7 +1464,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -1481,7 +1481,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -1505,7 +1505,7 @@
    "tekst": " || (rig.stagger > 0 && rig.staggerTotal !== s.total)",
    "zamiana": "",
    "testy": [
-    "packages/engine/test/struck-again.test.ts"
+    "packages/engine/test/stagger-again.test.ts"
    ]
   },
   {
@@ -1516,7 +1516,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -1533,7 +1533,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
@@ -1550,7 +1550,7 @@
    "testy": [
     "packages/engine/test/gait-changes.test.ts",
     "packages/engine/test/blow-changes.test.ts",
-    "packages/engine/test/struck-again.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
     "packages/engine/test/stop-cast.test.ts",
     "packages/engine/test/stop-steps.test.ts",
     "packages/engine/test/blow-cut.test.ts",
