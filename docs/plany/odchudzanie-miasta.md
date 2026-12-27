@@ -67,6 +67,12 @@ Kafle 32 m: 541, 726 i 335 wywołań, a tylko 0,2–0,5 mln trójkątów mniej n
 - Na Rynku tych aut nie ma w kadrze, więc zysku nie pokaże dzisiejsze miejsce pomiaru. Telefonu nie zmierzono.
 - `?koszt=karta` mierzy teraz dwie rzeczy więcej: bufor geometrii osobno od przebiegów kreski i meble spoza kadru (trzy razy w biegu). W tych oknach obraz się nie zmienia, a trójkątów ubywa: Rynek 5,08 → 3,30 mln, Krakowskie 6,14 → 4,64 (bez deszczu, tłumu i modeli). `?koszt=karta,ulica` stoi na Krakowskim.
 
+**Po piątym i szóstym pomiarze (26.12, Rynek i Krakowskie, ADR-0079), kolejność:**
+1. **C1. Trzecia klatka w locie** na prawdziwej karcie (-8,0 ms na Krakowskim, -2,0 na Rynku), a odświeżenia bez rysunku robią tylko kroki symulacji (dziś 5,2 ms procesora na klatkę). Obraz bez zmian.
+2. Pomiar: równe 30 kl./s razem z C1. Gdy trzyma się w obu miejscach, wchodzi E3d.
+3. K1 dla ulic (drugie rysowanie miasta ok. 3,4 ms na Krakowskim) i tańsze przebiegi kreski (Rynek), z tym samym obrazem.
+4. Kafle mebli (B2) odpadają: -1,1 ms na Rynku, zero na Krakowskim.
+
 ## Etap 0. Pomiar (trzy PR)
 Kod: `app/src/city-cost-*.ts`, `engine/src/perf/frame-cost.ts`.
 
