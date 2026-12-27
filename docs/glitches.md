@@ -6216,24 +6216,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: sim
 
-### G-2144 Postać sceny ulicznej nie staje ponownie po odejściu Seki, a scena gra się bez niej
-- Ważność: S3 · Zasięg: sceny uliczne z postacią, powrót z ponad ok. 100 m
-- Opis: Sonda kontroli G-2127 (s7_pachinko): po ucieczce na 14-60 m postać stoi, po 120, 250 i 500 m jej nie ma, a scena rusza bez niej i przepada. street2.npcs trzyma id postaci usuniętej z kawałkiem mapy, więc stage() nie stawia nowej (street-scenes.ts actorOf). Na main tak samo.
-- Status: w PR #2135; wcześniej: w naprawie (27.12)
-- Pakiet właściciela: packages/sim
-
-### G-2145 Scena uliczna z postacią zabitą w walce gra się bez nikogo albo z postacią żywą po wczytaniu
-- Ważność: S3 · Zasięg: sceny uliczne, postać zginęła przed sceną
-- Opis: Sonda kontroli G-2127: po odejściu na 60-100 m i powrocie scena nie rusza (dobrze), po 250 m gra się bez nikogo i zapisuje jako obejrzana, a po zapisie i wczytaniu na miejscu postać stoi żywa (60 HP) i gra scenę.
-- Status: w PR #2135; wcześniej: w naprawie (27.12)
-- Pakiet właściciela: packages/sim
-
-### G-2146 Wspomnienie może otworzyć się, gdy Seki jedzie autem albo jest w locie
-- Ważność: S4 · Zasięg: session-loop.ts playPendingRecall
-- Opis: Z kodu, przy G-2128 (autor i kontrola, bez sondy): warunkiem jest tylko isCalm; sceny uliczne pytają też o freeHands.
-- Status: w PR #2135; wcześniej: w naprawie (27.12)
-- Pakiet właściciela: app
-
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

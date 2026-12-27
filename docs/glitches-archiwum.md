@@ -2,6 +2,24 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2146 Wspomnienie może otworzyć się, gdy Seki jedzie autem albo jest w locie
+- Ważność: S4 · Zasięg: session-loop.ts playPendingRecall
+- Opis: Z kodu, przy G-2128 (autor i kontrola, bez sondy): warunkiem jest tylko isCalm; sceny uliczne pytają też o freeHands.
+- Status: naprawione (27.12, 2135 scalony); wcześniej: w PR #2135; wcześniej: w naprawie (27.12)
+- Pakiet właściciela: app
+
+### G-2145 Scena uliczna z postacią zabitą w walce gra się bez nikogo albo z postacią żywą po wczytaniu
+- Ważność: S3 · Zasięg: sceny uliczne, postać zginęła przed sceną
+- Opis: Sonda kontroli G-2127: po odejściu na 60-100 m i powrocie scena nie rusza (dobrze), po 250 m gra się bez nikogo i zapisuje jako obejrzana, a po zapisie i wczytaniu na miejscu postać stoi żywa (60 HP) i gra scenę.
+- Status: naprawione (27.12, 2135 scalony); wcześniej: w PR #2135; wcześniej: w naprawie (27.12)
+- Pakiet właściciela: packages/sim
+
+### G-2144 Postać sceny ulicznej nie staje ponownie po odejściu Seki, a scena gra się bez niej
+- Ważność: S3 · Zasięg: sceny uliczne z postacią, powrót z ponad ok. 100 m
+- Opis: Sonda kontroli G-2127 (s7_pachinko): po ucieczce na 14-60 m postać stoi, po 120, 250 i 500 m jej nie ma, a scena rusza bez niej i przepada. street2.npcs trzyma id postaci usuniętej z kawałkiem mapy, więc stage() nie stawia nowej (street-scenes.ts actorOf). Na main tak samo.
+- Status: naprawione (27.12, 2135 scalony); wcześniej: w PR #2135; wcześniej: w naprawie (27.12)
+- Pakiet właściciela: packages/sim
+
 ### G-2128 Wspomnienie ustawia rozmowę bez zdjęcia celu: postać obok może grać w nim rozmowę
 - Ważność: S4 · Zasięg: sim i app, wspomnienia
 - Opis: Z kodu, przy naprawie G-1980: session-loop.ts:116 ustawia dialogueActive bez czyszczenia focusId, a activity-system bierze za rozmówcę focusId, gdy talkingTo jest puste. Do potwierdzenia sondą. Łączy się z H9b.
