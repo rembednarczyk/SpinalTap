@@ -109,7 +109,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (941: ID · ważność · status · pakiet · tytuł)
+## Glitche (943: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -299,7 +299,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-590 · S4 · zgłoszone · packages/engine (renderer: modele) · Na telefonie plik obsady spoza dawców nie czeka 30 s i pobiera się przy każdym…
 - G-591 · S4 · w naprawie · packages/engine (renderer: modele) · `setManifest` z innym manifestem zostawia pliki starego w pamięci
 - G-595 · S3 · częściowo · packages/engine (renderer: pojazdy) · Cała flota zaparkowanych aut jest aktywna, gdy jej obrys zahacza o stożek widoku
-- G-622 · S4 · zgłoszone · packages/engine (renderer: modele) · Loader glTF liczy pozycje skóry na CPU dla każdego prymitywu
+- G-622 · S4 · potwierdzone · packages/engine (renderer: modele) · Loader glTF liczy pozycje skóry na CPU dla każdego prymitywu
 - G-630 · S4 · zgłoszone · tools/osm-import · Budynki LoD1 dopasowane luźno (IoU 0,5–0,7) zostają przy starej wysokości
 - G-633 · S4 · zgłoszone · tools/osm-import, packages/engine (rece… · Klasztor Dominikanów: środek dachu 5 m nad LoD1
 - G-636 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Bariera leżąca na ścianie budynku liczy się w skanie jako wycięta
@@ -1051,6 +1051,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2126 · S3 · zgłoszone · rendering · Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
 - G-2127 · S4 · zgłoszone · packages/sim · Jednorazowa scena uliczna może otworzyć się pod ostrzałem i przepaść
 - G-2128 · S4 · zgłoszone · app · Wspomnienie ustawia rozmowę bez zdjęcia celu: postać obok może grać w nim rozmo…
+- G-2129 · S3 · zgłoszone · app · Nieudane pobranie spisu modeli zostawia całą obsadę jako figury zastępcze do ko…
+- G-2130 · S4 · zgłoszone · engine · Dźwięki, elementy miasta, zbliżenia aut i tekstury detalu nie wracają po nieuda…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

@@ -1204,10 +1204,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine (renderer: pojazdy)
 
 ### G-622 Loader glTF liczy pozycje skóry na CPU dla każdego prymitywu
-- Status: zgłoszone (11.11, naprawiacz G-620; do sprawdzenia w przeglądarce)
+- Status: potwierdzone (27.12); wcześniej: zgłoszone (11.11, naprawiacz G-620; do sprawdzenia w przeglądarce)
 - Ważność: S4 · Zasięg: `refreshBoundingInfo(true, true)` przy wczytywaniu VRM kosztuje 40–450 ms na plik w NullEngine; jeśli tak samo w przeglądarce, wydłuża wczytywanie postaci; inne testy modeli (`model-textures`, `model-cast-colours`, `model-donors`, `model-figure*`) też nie zwalniają silników
 - Pakiet właściciela: packages/engine (renderer: modele)
 - 27.12, pomiar w NullEngine: obrys skóry to ponad połowa czasu testu wczytującego obsadę (3,9 s do 1,7 s po pominięciu). W przeglądarce niezmierzone. Loader pomija liczenie, gdy geometria ma useBoundingInfoFromGeometry; klony liczą je osobno w Mesh._copySource. Przed zmianą w grze sprawdzić odrzucanie postaci poza kadrem.
+- 27.12, pomiar w Chromium bez GPU na maszynie roboczej (build f2a2439): przy starcie w Neon Koi 2,37 s obrysu skóry (1,94 s przy plikach, 0,43 s przy klonach), nowa postać 24-58 ms, najdłuższe zadanie głównego wątku z obrysem 914 ms. Na telefonie niezmierzone. Kandydat na następną lekką pracę; kto czyta obrys: raport w PR paczki G-1940.
 
 ### G-630 Budynki LoD1 dopasowane luźno (IoU 0,5–0,7) zostają przy starej wysokości
 - Status: zgłoszone (12.11, kurator przeglądu wysokości LoD1) ; osobny PR po heights
@@ -6211,6 +6212,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Z kodu, przy naprawie G-1980: session-loop.ts:116 ustawia dialogueActive bez czyszczenia focusId, a activity-system bierze za rozmówcę focusId, gdy talkingTo jest puste. Do potwierdzenia sondą. Łączy się z H9b.
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: app
+
+### G-2129 Nieudane pobranie spisu modeli zostawia całą obsadę jako figury zastępcze do końca sesji
+- Ważność: S3 · Zasięg: zerwane połączenie przy starcie gry
+- Opis: Z kodu, przy naprawie G-1940: packages/app/src/model-manifest.ts nie ponawia pobrania manifestu. Kierunek: ten sam zegar ponowień co w model-retry.ts (5, 10, 20, 40, 60 s).
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: app
+
+### G-2130 Dźwięki, elementy miasta, zbliżenia aut i tekstury detalu nie wracają po nieudanym pobraniu
+- Ważność: S4 · Zasięg: zerwane połączenie w trakcie gry
+- Opis: Tabela z paczki G-1940, trzy wiersze sprawdzone przez kontrolę: audio/samples.ts, city-kit-loader.ts, vehicle-closeup-files.ts, detail-textures.ts zapamiętują awarię na stałe; garment-wear.ts i broń w podglądzie menu nie ponawiają same. Kierunek: jeden zegar ponowień (model-retry.ts).
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
