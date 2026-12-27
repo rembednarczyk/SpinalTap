@@ -6121,6 +6121,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: 27.12, kontrola G-2104: Kaito i Tetsu w koszulce z X i ze skórą na nogawkach, Mei i Hina z cudzymi rękami. Tak samo przed poprawką rąk. Arkusz jednej postaci jest dobry. Najpierw sprawdzić, czy to samo zdarza się w grze przy wymianie obsady w tłumie.
 - Status: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: tools, engine
+- 27.12: arkusz ciala z sześcioma postaciami naraz (Seki, Hana, Kaito, Tetsu, Mei, Hina) ma dobre tekstury przed poprawką #2140 i po niej, więc błędu nie odtwarza; pilnuje go test model-textures. Zamknąć po obejrzeniu kolejnych wczytań w jednej otwartej stronie podglądu.
 
 ### G-2126 Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
 - Ważność: S3 · Zasięg: renderer, telefon po powrocie z tła
