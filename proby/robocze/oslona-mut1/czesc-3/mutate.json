@@ -1,0 +1,142 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "169eaef0dcb623b15a256fc133100479884e4f70",
+ "baseline": {
+  "files": 4,
+  "tests": 92,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "kuc dwa razy wolniej w obrazie",
+   "file": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 68,
+    "failedFiles": [
+     "packages/engine/test/cover-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cover-clips.test.ts > cover from the clips (ADR-0129) a hebi_ganger standing up goes as the crouch tells: low while it is down, his gun over a 1.2 m wall once it lets him fire (G-2120): AssertionError: expected 0.9525284622013569 to be greater than 1.18"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts"
+   ],
+   "key": "7ab097f6257c4146"
+  },
+  {
+   "name": "kuc proceduralny pod prowadzonym wyjściem",
+   "file": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 68,
+    "failedFiles": [
+     "packages/engine/test/held-stance.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/held-stance.test.ts > hiding behind a low cover (ADR-0129, G-2035) man in idle 2 with a pistol stands up out of it facing ahead, from the crouch's height: AssertionError: at crouch 0.17: expected 0.15215884844625582 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts"
+   ],
+   "key": "962b4d485e6a9b04"
+  },
+  {
+   "name": "broń z końca kroku, bez alfy",
+   "file": "packages/sim/src/presentation/render-sync.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/w3-cover-picture.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/w3-cover-picture.test.ts > a W-3 gunner's cover in the picture (ADR-0129 stage 2) its weapon comes up in the picture as it stands up for a burst, up by the step it may fire, and not before (G-2120): AssertionError: expected 0.47619047619047644 to be close to 0.43650793650793673, received difference is 0.03968253968253971, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/w3-cover-picture.test.ts"
+   ],
+   "key": "1a428fd13dd2f4f4"
+  },
+  {
+   "name": "siadanie bez miejsca poprzedniego kroku",
+   "file": "packages/sim/src/world/vehicle/car-seat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/sim/test/jumps-between-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/jumps-between-steps.test.ts > a jump is drawn at once (G-2119) into a car by the door (facing 3.141592653589793) and out of it, the world slowed: none: AssertionError: place: expected 0.8411637328568385 to be less than 0.06"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/jumps-between-steps.test.ts"
+   ],
+   "key": "1569cd56ae0da7aa"
+  },
+  {
+   "name": "OUT ×0,5",
+   "file": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 92,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts",
+    "packages/sim/test/w3-cover-picture.test.ts",
+    "packages/sim/test/jumps-between-steps.test.ts"
+   ],
+   "key": "8d85e0032382dde6",
+   "auto": {
+    "constant": "OUT",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}

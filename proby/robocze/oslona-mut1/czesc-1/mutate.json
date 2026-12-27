@@ -1,0 +1,144 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "169eaef0dcb623b15a256fc133100479884e4f70",
+ "baseline": {
+  "files": 4,
+  "tests": 92,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wyjście zza osłony znów we własnym tempie",
+   "file": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 68,
+    "failedFiles": [
+     "packages/engine/test/cover-clips.test.ts",
+     "packages/engine/test/held-stance.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cover-clips.test.ts > cover from the clips (ADR-0129) a hebi_ganger standing up goes as the crouch tells: low while it is down, his gun over a 1.2 m wall once it lets him fire (G-2120): AssertionError: expected 0.7633283385038376 to be greater than 1.18",
+     "packages/engine/test/held-stance.test.ts > hiding behind a low cover (ADR-0129, G-2035) man in idle 0 with a pistol stands up out of it facing ahead, from the crouch's height: AssertionError: at crouch 0.83: expected 0.1670999926345734 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts"
+   ],
+   "key": "da7c337984773180"
+  },
+  {
+   "name": "prowadzone wyjście z wagą z końca klipu",
+   "file": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 68,
+    "failedFiles": [
+     "packages/engine/test/cover-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cover-clips.test.ts > cover from the clips (ADR-0129) a hebi_ganger standing up goes as the crouch tells: low while it is down, his gun over a 1.2 m wall once it lets him fire (G-2120): AssertionError: expected 0.7891190860867501 to be greater than 1.18"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts"
+   ],
+   "key": "c533edc3e2196804"
+  },
+  {
+   "name": "broń w górze także w ukryciu",
+   "file": "packages/sim/src/presentation/render-sync.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/w3-cover-picture.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/w3-cover-picture.test.ts > a W-3 gunner's cover in the picture (ADR-0129 stage 2) its weapon comes up in the picture as it stands up for a burst, up by the step it may fire, and not before (G-2120): AssertionError: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/w3-cover-picture.test.ts"
+   ],
+   "key": "6b99b4f8400acf2f"
+  },
+  {
+   "name": "próg strzału STOOD ×3",
+   "file": "packages/sim/src/systems/ai/ganger-cover.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/w3-cover-picture.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/w3-cover-picture.test.ts > a W-3 gunner's cover in the picture (ADR-0129 stage 2) its weapon comes up in the picture as it stands up for a burst, up by the step it may fire, and not before (G-2120): AssertionError: at 0.9444444444444444: expected 0.5555555555555559 to be close to 0.0793650793650794, received difference is 0.4761904761904765, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/w3-cover-picture.test.ts"
+   ],
+   "key": "c5afc77a747dd8e3"
+  },
+  {
+   "name": "IN ×0,5",
+   "file": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 92,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts",
+    "packages/sim/test/w3-cover-picture.test.ts",
+    "packages/sim/test/jumps-between-steps.test.ts"
+   ],
+   "key": "9b8b269589f293eb",
+   "auto": {
+    "constant": "IN",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}

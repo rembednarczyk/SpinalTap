@@ -1,0 +1,129 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "9092d392c4a160283076e8ce601e400dc4da747c",
+ "baseline": {
+  "files": 4,
+  "tests": 93,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wyjście prowadzone także bez podanego kucu",
+   "file": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 69,
+    "failedFiles": [
+     "packages/engine/test/cover-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cover-clips.test.ts > cover from the clips (ADR-0129) the way in behind a low cover ends on the crouch's height, and out stands her up: AssertionError: expected 0.381395161151886 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts"
+   ],
+   "key": "b805655e470b0b3b"
+  },
+  {
+   "name": "prowadzone wyjście z wagą z końca klipu",
+   "file": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 69,
+    "failedFiles": [
+     "packages/engine/test/cover-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cover-clips.test.ts > cover from the clips (ADR-0129) a hebi_ganger standing up goes as the crouch tells: low while it is down, his gun over a 1.2 m wall once it lets him fire (G-2120): AssertionError: expected 0.7891190860867501 to be greater than 1.18"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts"
+   ],
+   "key": "c533edc3e2196804"
+  },
+  {
+   "name": "IN ×0,5",
+   "file": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/cover-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cover-clips.test.ts > cover from the clips (ADR-0129) the way in comes in over 0.12 s, and the way out no crouch leads eases off over its last 0.3 s: AssertionError: expected 1 to be close to 0.583, received difference is 0.41700000000000004, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts",
+    "packages/sim/test/w3-cover-picture.test.ts",
+    "packages/sim/test/jumps-between-steps.test.ts"
+   ],
+   "key": "9b8b269589f293eb",
+   "auto": {
+    "constant": "IN",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "OUT ×3",
+   "file": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/cover-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cover-clips.test.ts > cover from the clips (ADR-0129) the way in comes in over 0.12 s, and the way out no crouch leads eases off over its last 0.3 s: AssertionError: expected 0.2592592592592593 to be close to 1, received difference is 0.7407407407407407, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts",
+    "packages/sim/test/w3-cover-picture.test.ts",
+    "packages/sim/test/jumps-between-steps.test.ts"
+   ],
+   "key": "74150e6d4a133a4b",
+   "auto": {
+    "constant": "OUT",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

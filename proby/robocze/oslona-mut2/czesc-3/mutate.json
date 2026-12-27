@@ -1,0 +1,100 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "9092d392c4a160283076e8ce601e400dc4da747c",
+ "baseline": {
+  "files": 4,
+  "tests": 93,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "kuc dwa razy wolniej w obrazie",
+   "file": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 69,
+    "failedFiles": [
+     "packages/engine/test/cover-clips.test.ts",
+     "packages/engine/test/held-stance.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cover-clips.test.ts > cover from the clips (ADR-0129) a hebi_ganger standing up goes as the crouch tells: low while it is down, his gun over a 1.2 m wall once it lets him fire (G-2120): AssertionError: expected 0.9525284622013569 to be greater than 1.18",
+     "packages/engine/test/held-stance.test.ts > hiding behind a low cover (ADR-0129, G-2035) man in idle 0 with a pistol stands up out of it facing ahead, from the crouch's height: AssertionError: at crouch 0.78: expected 0.1872811954021158 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts"
+   ],
+   "key": "7ab097f6257c4146"
+  },
+  {
+   "name": "prowadzone wyjście gra klip wyjścia",
+   "file": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 69,
+    "failedFiles": [
+     "packages/engine/test/held-stance.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/held-stance.test.ts > hiding behind a low cover (ADR-0129, G-2035) man in idle 0 with a pistol stands up out of it facing ahead, from the crouch's height: AssertionError: expected 0.10754609790115215 to be less than 0.08"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts"
+   ],
+   "key": "cec3301f11468a0a"
+  },
+  {
+   "name": "IN ×3",
+   "file": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "failedFiles": [
+     "packages/engine/test/cover-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cover-clips.test.ts > cover from the clips (ADR-0129) the way in comes in over 0.12 s, and the way out no crouch leads eases off over its last 0.3 s: AssertionError: expected 0.0901793425798913 to be close to 0.583, received difference is 0.49282065742010867, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/held-stance.test.ts",
+    "packages/sim/test/w3-cover-picture.test.ts",
+    "packages/sim/test/jumps-between-steps.test.ts"
+   ],
+   "key": "76b5d613c0431820",
+   "auto": {
+    "constant": "IN",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}
