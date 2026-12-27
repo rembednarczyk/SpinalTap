@@ -14,6 +14,9 @@ const MOUTH = 0.05;
 /** Cloth anywhere over the skin along its normal covers it, a wide sleeve too, and cloth so far under it (m): in places the two go through each other. */
 const UNDER = 0.012;
 
+/** So near the middle of the body the skin stays (m): the front of the neck looks down on the collar, and with it gone one saw through under the chin. */
+const NECK = 0.07;
+
 /** The cloth looked at, round the shoulder (m). */
 const CLOTH = 0.45;
 
@@ -54,6 +57,7 @@ const done = new WeakSet<object>();
 export const hideSkinUnder = (meshes: readonly AbstractMesh[]): void => {
   const partOf = (m: AbstractMesh) => toonSourceOf(m)?.source.part;
   const shoulders = meshes.flatMap((m) => (partOf(m) === "torso" && m.skeleton ? shouldersOf(m.skeleton) : [])).slice(0, 2);
+  const middle = shoulders.reduce((sum, s) => sum + s.x / shoulders.length, 0);
   const cloth: Triangle[] = [];
   for (const m of meshes) {
     const [pos, ix] = partOf(m) === "torso" ? [m.getVerticesData(VertexBuffer.PositionKind), m.getIndices()] : [];
@@ -75,7 +79,7 @@ export const hideSkinUnder = (meshes: readonly AbstractMesh[]): void => {
       if (is === undefined) {
         const from = at(pos, v);
         const way = at(out, v);
-        const joint = shoulders.find((s) => Vector3.DistanceSquared(s, from) < ROUND * ROUND);
+        const joint = Math.abs(from.x - middle) > NECK && shoulders.find((s) => Vector3.DistanceSquared(s, from) < ROUND * ROUND);
         const off = joint && from.subtract(joint);
         const looked = !off ? [] : off.length() < ROUND / 2 ? [from] : [from, from.add(off.normalize().scaleInPlace(MOUTH))];
         known.set(v, (is = looked.length > 0 && looked.every((o) => cloth.some((t) => covers(t, o, way)))));
