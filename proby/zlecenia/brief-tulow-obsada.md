@@ -35,3 +35,9 @@ PR #2124 (światło na bruku i w mgle: `npr/*`, `mapcity/map-city.ts`, `neon-sou
 - Gdy #2136 wejdzie do main jednym commitem, scalenie main da konflikty w tych samych plikach. Weź swoją wersję tylko tam, gdzie `git diff b4558a85c origin/main -- <plik>` jest pusty.
 - Najdłuższa droga głowy na klatkę przy zmianie tempa (nogi: do 4,8 cm przy puszczeniu gałki, 3,4 bieg do sprintu) nie rośnie przez tułów z klipu. Zmierz to na początku, bo oba systemy pochylają ciało.
 - Równolegle: figury (worktree figury: `model-bounds.ts`, `model-library.ts`, `vehicle-fleet.ts`) i mokra ulica (worktree mokro: `npr/toon-material*.ts`, `toon-shader.ts`). Zmiany w tych plikach trzymaj jak najmniejsze. Przeglądarka tylko przez seki-heavy, najwyżej jedna.
+
+## Dopisek 27.12, 21:15: stary kod rąk (rozstrzygnięcie orkiestratora)
+- Punkt 5 dotyczy tylko kodu, do którego po zmianie nie dochodzi już żadna postać. Ręce uzbrojonych, rannych, idących tyłem i z zajętą ręką zostają w starym kodzie, bo ten zakres użytkownik zna.
+- W DOMKNIĘCIU: wypisz gałęzie `arm-*.ts` i `body-*.ts` z informacją, kto z nich jeszcze korzysta; usuń te bez użytkownika razem z ich testami. Podaj w opisie PR, ile linii odeszło i ile zostało. Jeśli odejdzie 0, napisz to wprost.
+- Testy starego kodu nie mogą sprawdzać wyłącznie postaci bez klipu, której nie ma w grze: tam, gdzie gra używa klipu, próg ma mierzyć klip. Klip dostaje własne testy na całej obsadzie (dłoń w ciele, dłoń w ubraniu, skok nadgarstka na 1/60 s, droga głowy).
+- Do materiału rundy 2 dodaj 2 kadry z gry (nie z podglądu): postać z modelem w chodzie i dziecko w biegu.
