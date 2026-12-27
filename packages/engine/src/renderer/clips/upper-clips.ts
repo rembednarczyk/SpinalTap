@@ -34,6 +34,13 @@ const UPPERS = new Map<LegClip, BodyClip>([
 const EASE = 4;
 /** Past the run clip's pace the procedural body leans on into the sprint; so much of its lean the clip's own takes back. */
 const SPRINT_LEAN = 0.5;
+/**
+ * A woman of the game's files stands with her neck behind her hips and ran straighter than the clip's own figure: her
+ * chest leans so much further on in the run, less what she stoops anyway (radians).
+ */
+const RUN_ON = (10 * Math.PI) / 180;
+/** The lean a figure's chest adds to the clip's, `run` of the way into the run. */
+export const leanOf = (rig: CharacterRig, run: number): number => (rig.masculine ? 0 : Math.max(0, RUN_ON - rig.stoop) * run);
 
 /** The chest in the body's frame and the arms' directions in the chest's, as `BodyClip.arms`. */
 export interface Upper {
@@ -92,7 +99,7 @@ export const poseUpper = (rig: CharacterRig, speed: number, moving: number, dt: 
   const to = clipShare(rig, speed) * Math.min(1, moving) * armsFree(rig) * (1 - limpOf(rig.hurt ?? 0)) * f.share;
   s.w = follow(s.w, to, dt * EASE);
   const w = smooth(s.w);
-  const lean = Quaternion.RotationAxis(Vector3.Right(), -SPRINT_LEAN * Math.max(0, rig.body.rotation.x - rig.stoop));
+  const lean = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, s.run) - SPRINT_LEAN * Math.max(0, rig.body.rotation.x - rig.stoop));
   Quaternion.SlerpToRef(Quaternion.Identity(), lean.multiply(f.chest), w, chest.rotationQuaternion!);
   if (w <= 0 || f.share <= 0 || rig.dying !== null) return;
   const out = upper.out.walk + (upper.out.run - upper.out.walk) * s.run;
