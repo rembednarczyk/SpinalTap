@@ -6161,18 +6161,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: rendering
 
-### G-2127 Jednorazowa scena uliczna może otworzyć się pod ostrzałem i przepaść
-- Ważność: S4 · Zasięg: sim, sceny uliczne
-- Opis: Z kodu, przy kontroli #2119: runEncounters nie sprawdza trwającej walki ani jazdy autem, a scena jest zapisana jako obejrzana przy starcie. Otwarta w walce ginie po pierwszym strzale i nie wraca. Do sprawdzenia sondą: czy sceny startują w pościgu i alarmie.
-- Status: w PR; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: packages/sim
-
-### G-2128 Wspomnienie ustawia rozmowę bez zdjęcia celu: postać obok może grać w nim rozmowę
-- Ważność: S4 · Zasięg: sim i app, wspomnienia
-- Opis: Z kodu, przy naprawie G-1980: session-loop.ts:116 ustawia dialogueActive bez czyszczenia focusId, a activity-system bierze za rozmówcę focusId, gdy talkingTo jest puste. Do potwierdzenia sondą. Łączy się z H9b.
-- Status: w PR; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: app
-
 ### G-2131 Pudełko siatek postaci nie obejmuje pozy, więc część ciała może zniknąć przy brzegu kadru
 - Ważność: S4 · Zasięg: postać przy samym brzegu ekranu w ciosie, trafieniu albo leżąca
 - Opis: Pomiar z naprawy G-622: siatki ciała wystają poza obrys w osi przód-tył do 0,58 m (Kaito, cios), w leżeniu do 0,20 m. Tak samo przed G-622 i po. Kierunek: zapas pudełka z największej pozy, z pomiarem liczby rysowanych siatek.

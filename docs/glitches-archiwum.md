@@ -2,6 +2,18 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2128 Wspomnienie ustawia rozmowę bez zdjęcia celu: postać obok może grać w nim rozmowę
+- Ważność: S4 · Zasięg: sim i app, wspomnienia
+- Opis: Z kodu, przy naprawie G-1980: session-loop.ts:116 ustawia dialogueActive bez czyszczenia focusId, a activity-system bierze za rozmówcę focusId, gdy talkingTo jest puste. Do potwierdzenia sondą. Łączy się z H9b.
+- Status: naprawione (27.12, 2133 scalony); wcześniej: w PR; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: app
+
+### G-2127 Jednorazowa scena uliczna może otworzyć się pod ostrzałem i przepaść
+- Ważność: S4 · Zasięg: sim, sceny uliczne
+- Opis: Z kodu, przy kontroli #2119: runEncounters nie sprawdza trwającej walki ani jazdy autem, a scena jest zapisana jako obejrzana przy starcie. Otwarta w walce ginie po pierwszym strzale i nie wraca. Do sprawdzenia sondą: czy sceny startują w pościgu i alarmie.
+- Status: naprawione (27.12, 2133 scalony); wcześniej: w PR; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: packages/sim
+
 ### G-2135 Radiowóz objeżdżający zaparkowany radiowóz zakleszcza się z autem z przeciwka albo uderza w auto na lewym pasie
 - Ważność: S3 · Zasięg: radiowóz na wezwaniu omija zaparkowany radiowóz (G-1799)
 - Opis: Kontrola G-1802 na main: na ulicy dwukierunkowej nos w nos z ustępującym autem w 15 z 16 prób; przy aucie stojącym 14-30 m dalej na lewym pasie zderzenie 5,1-9,1 kJ na auto. Przed zakrętem Grafa w rondo (S 205-225) zjeżdża z jezdni na 1,2-2,2 s przy 13-15 m/s. Przyczyna: wayRoundFree liczy tylko minięcie, bez powrotu na pas. Naprawiać razem z G-1802.
