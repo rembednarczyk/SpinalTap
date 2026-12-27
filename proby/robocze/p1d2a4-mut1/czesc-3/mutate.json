@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "044648f47b76c2ac374b91409533ab9d536760b2",
+ "baseline": {
+  "files": 2,
+  "tests": 64,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "tekstura bez zawijania",
+   "file": "packages/engine/src/npr/toon-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the light's texture on a wall's material is there, the grid's own bytes, smooth and going round at the window's edge: AssertionError: expected [ +0, +0, +0 ] to deeply equal [ 1, 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ],
+   "key": "546ab5ec99325733"
+  },
+  {
+   "name": "komórka bez szyldów",
+   "file": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the city's lights in the air are a cell's signs and tubes, the tubes in the dusk's colour of the district, and its shop fronts besides: AssertionError: expected 0 to be greater than 5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ],
+   "key": "7cd5da5909062bc4"
+  },
+  {
+   "name": "zabytek jak zwykły dom",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 43,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > a floodlit monument among the neons keeps the brightness and the colour the dusk leaves it where no sign is by, of plaster: AssertionError: expected 0.563656612435248 to be greater than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "ce5e166dd906918b"
+  },
+  {
+   "name": "granica światła na zabytku w dół",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 43,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > a floodlit monument among the neons takes the light of a sign by it, by a quarter of the screen's white at the most: AssertionError: expected 0.2357142857142857 to be close to 0.2416666666666667, received difference is 0.005952380952380987, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "ba359f96bb292f15"
+  },
+  {
+   "name": "światło w dzień",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 43,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > the light in a pixel of a wall lights it by night, and by day and on a roof leaves it as it is without the neons: AssertionError: expected [ 0.4939445006782892, …(3) ] to deeply equal [ NumberCloseTo 0.3 (5 digits), …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "d69878e80c1cbd19"
+  }
+ ],
+ "stopped": null
+}
