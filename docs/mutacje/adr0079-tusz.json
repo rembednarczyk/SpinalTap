@@ -153,6 +153,18 @@
    "plik": "packages/engine/src/npr/line-art.ts",
    "tekst": "smoothstep(shadeParams.z - ${SHADE_STEP}, shadeParams.z",
    "zamiana": "smoothstep(shadeParams.z - 0.05, shadeParams.z"
+  },
+  {
+   "nazwa": "skrót stopnia także w kresce próbnej",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "#ifndef PAINTED_INK\n  vec4 shares",
+   "zamiana": "#ifndef NIGDY\n  vec4 shares"
+  },
+  {
+   "nazwa": "kreska próbna czyta głębokość z podanym poziomem",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "abs(depthAt(vUV + o) - d)",
+   "zamiana": "abs(depthTexel(vUV + o) - d)"
   }
  ]
 }

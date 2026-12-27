@@ -127,9 +127,11 @@ describe("the contact shade's blur", () => {
 
 describe("the hard step of the shade in the line art", () => {
   const SHADED = preprocess(LINE_ART_FRAGMENT, ["WEBGL2", "SHADED"]);
-  const upsampled = glslProgram(["float depthTexel(", "float shareAt(", "float upsampledShade("].map((f) => functionText(SHADED, f)).join("\n"), [], EXTERN);
+  const stepOf = (glsl: string) => glslProgram(["float depthAt(", "float depthTexel(", "float shareAt(", "float upsampledShade("].map((f) => functionText(glsl, f)).join("\n"), [], EXTERN);
+  const upsampled = stepOf(SHADED);
+  const painted = stepOf(preprocess(LINE_ART_FRAGMENT, ["WEBGL2", "SHADED", "PAINTED_INK"]));
   /** The share the step gets at a pixel d metres away, from its four corners' shares and depths. */
-  const at = (d: number, shares: readonly number[], depths: readonly number[]) => {
+  const at = (d: number, shares: readonly number[], depths: readonly number[], ink = upsampled) => {
     const corner = (x: number, y: number) => (x > 32 ? 1 : 0) + (y > 32 ? 2 : 0);
     pictures = {
       textureSampler: { w: 64, h: 64, at: (x, y) => [shares[corner(x, y)]!], linear: false },
@@ -137,9 +139,9 @@ describe("the hard step of the shade in the line art", () => {
     };
     reads = {};
     plain = 0;
-    const share = upsampled.call("upsampledShade", [d], { ...SAMPLERS, vUV: [32.5 / 64, 32.5 / 64], texel: [1 / 64, 1 / 64], shadeParams: [0, CONTACT_SHADE.strength, CONTACT_SHADE.threshold, 0] }).value as number;
-    if (plain > 0) throw new Error("a depth behind the branch without its level");
-    return { share, reads };
+    const share = ink.call("upsampledShade", [d], { ...SAMPLERS, vUV: [32.5 / 64, 32.5 / 64], texel: [1 / 64, 1 / 64], shadeParams: [0, CONTACT_SHADE.strength, CONTACT_SHADE.threshold, 0] }).value as number;
+    if (ink === upsampled && plain > 0) throw new Error("a depth behind the branch without its level");
+    return { share, reads, plain };
   };
   const clamped = (v: number) => Math.min(Math.max(v, 0), 1);
   /** How far up the hard step a share is, 0..1. */
@@ -164,6 +166,15 @@ describe("the hard step of the shade in the line art", () => {
         expect(step(got.share), name).toBeCloseTo(step(mean(d, shares, depths)), 9);
         expect(got.reads, name).toEqual(v > foot ? { textureSampler: 4, depthSampler: 4 } : { textureSampler: 4 });
       }
+    }
+  });
+
+  it("stays as it was under the painted ink: all four depths, read plainly, whatever the shares", () => {
+    for (const v of [0, CONTACT_SHADE.threshold - SHADE_STEP - 0.001, 0.2, 1]) {
+      const got = at(20, [v, 0, v, 0], [20, 20.4, 20, 0], painted);
+      expect(got.share).toBe(mean(20, [v, 0, v, 0], [20, 20.4, 20, 0]));
+      expect(got.reads).toEqual({ textureSampler: 4, depthSampler: 4 });
+      expect(got.plain).toBe(4);
     }
   });
 });

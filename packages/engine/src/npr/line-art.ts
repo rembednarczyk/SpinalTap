@@ -11,21 +11,31 @@ import type { ToonMaterials } from "./toon-material";
 /**
  * Joint bilateral upsampling of the half-resolution shade: four neighbours weighed by how close
  * their depth is to this pixel's, so the shade's edge follows the silhouettes at full resolution.
+ *
+ * The painted ink keeps the step without the short cut: it reads the buffer behind branches of its own, where the level is
+ * undefined, and the short cut in front of it moved up to 9 of its pixels in SwiftShader (ADR-0079).
  */
 const UPSAMPLE_GLSL = /* glsl */ `
 uniform sampler2D colorSampler;
 ${DEPTH_TEXEL_GLSL}
 float shareAt(vec2 to) { return texture2D(textureSampler, vUV + to * texel).r; }
 float upsampledShade(float d) {
+#ifndef PAINTED_INK
   vec4 shares = vec4(shareAt(vec2(-1.0, -1.0)), shareAt(vec2(1.0, -1.0)), shareAt(vec2(-1.0, 1.0)), shareAt(vec2(1.0, 1.0)));
   // Their mean is under the hard step too, whatever the depths say (ADR-0079).
   if (max(max(shares.x, shares.y), max(shares.z, shares.w)) <= shadeParams.z - ${SHADE_STEP}) return 0.0;
+#endif
   float sum = 0.0;
   float wsum = 1e-4;
   for (int i = 0; i < 4; i++) {
     vec2 o = vec2(i == 0 || i == 2 ? -1.0 : 1.0, i < 2 ? -1.0 : 1.0) * texel;
+#ifdef PAINTED_INK
+    float w = exp(-abs(depthAt(vUV + o) - d) / (0.02 * d + 1e-3));
+    sum += texture2D(textureSampler, vUV + o).r * w;
+#else
     float w = exp(-abs(depthTexel(vUV + o) - d) / (0.02 * d + 1e-3));
     sum += shares[i] * w;
+#endif
     wsum += w;
   }
   return sum / wsum;
