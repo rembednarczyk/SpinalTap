@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { DUSK, DUSK_GLSL, DUSK_WALL_GLSL, MONUMENT_MARK } from "../src/npr/dusk-look";
+import { DUSK_LOOK, DUSK, DUSK_GLSL, DUSK_WALL_GLSL, MONUMENT_MARK } from "../src/npr/dusk-look";
 import { NEON } from "../src/npr/neon-look";
+import { SHOP_ROLL_GLSL, shopLight } from "../src/npr/shop-fronts";
 import { FACADE_GLSL } from "../src/npr/toon-city";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 import { PAINTED } from "../src/npr/wall-paint";
@@ -94,8 +95,8 @@ describe("the steps of the light on a wall", () => {
 describe("the lit sky on a wall in the shade", () => {
   const sky = (green: number): number[] => linear(lit({ strength: 0, paint: [0.5, 0.5 * green, 0.5] })).map((v, i) => v / (0.5 * [1, green, 1][i]!) ** 2.2);
 
-  it("is 30% of a violet, and four times that on a cold paint", () => {
-    const violet = linear(hexOf("#443c66")).map((v) => 0.3 * v);
+  it("is a quarter of a violet, and four times that on a cold paint", () => {
+    const violet = linear(hexOf("#443c66")).map((v) => 0.25 * v);
     expect(sky(0.99)).toEqual(violet.map((v) => near(v, 5)));
     expect(sky(1.04)).toEqual(violet.map((v) => near(2.5 * v, 5)));
     expect(sky(1.081)).toEqual(violet.map((v) => near(4 * v, 5)));
@@ -108,7 +109,7 @@ const COLD: Rgb = [0.46, 0.5, 0.5];
 const MAUVE: Rgb = [0.5, 0.42, 0.5];
 const WINE: Rgb = [0.5, 0.4, 0.35];
 const OCHRE: Rgb = [0.6, 0.48, 0.25];
-const HOUSES = { slate: "#2f2e52", violet: "#2c2559", wine: "#502033", berry: "#501f40", plum: "#582f3e", brushed: "#0d3a4e" } as const;
+const HOUSES = { slate: "#2f2e52", violet: "#2c2559", wine: "#502033", berry: "#501f40", plum: "#542a52", brushed: "#0d3a4e" } as const;
 
 describe("the colour of a house at night", () => {
   /** A wall in the shade is 88% in its house's colour. */
@@ -225,15 +226,15 @@ describe("a wall by a sign", () => {
   const at = (l: number): number => l / 0.75;
   const gain = (plaster: Rgb, l: number, o: Parameters<typeof house>[2] = {}): number => seenOf(house(plaster, 0.05, { neon: PINK, strength: at(l), ...o })) / seenOf(house(plaster, 0.05));
 
-  it("is up to half as bright again, a tan one by 40%, from a light of 0.18 to one of 0.95", () => {
-    expect([0.179, 0.565, 0.951, 3].map((l) => gain(WARM, l))).toEqual([1, 1.25, 1.5, 1.5].map((v) => near(v)));
-    expect(gain(WARM, 0.25)).toBeGreaterThan(1.005);
-    expect(gain(WARM, 0.85)).toBeLessThan(1.495);
-    expect(gain(WINE, 1)).toBeCloseTo(1.4, 4);
-    expect(gain(WARM, 3, { known: 0.5 })).toBeCloseTo(1.25, 4);
+  it("is up to 70% brighter if tan and 15% darker if not, from a light of 0.12 to one of 0.95", () => {
+    expect([0.119, 0.535, 0.951, 3].map((l) => gain(WARM, l))).toEqual([1, 0.925, 0.85, 0.85].map((v) => near(v)));
+    expect(gain(WARM, 0.25)).toBeLessThan(0.995);
+    expect(gain(WARM, 0.85)).toBeGreaterThan(0.8505);
+    expect(gain(WINE, 1)).toBeCloseTo(1.7, 4);
+    expect(gain(WARM, 3, { known: 0.5 })).toBeCloseTo(0.925, 4);
     // There its colour's own brightness is no more: the light's own is.
-    expect(gain(MAUVE, 1)).toBeCloseTo(1.5 / 1.18, 3);
-    expect(gain(OCHRE, 1)).toBeCloseTo((1.4 * 0.88) / 1.15, 3);
+    expect(gain(MAUVE, 1)).toBeCloseTo(0.85 / 1.18, 3);
+    expect(gain(OCHRE, 1)).toBeCloseTo((1.7 * 0.88) / 1.15, 3);
   });
 
   /** How far the house's colour went over to that of a light, once 88% of the wall is in it. */
@@ -253,8 +254,8 @@ describe("a wall by a sign", () => {
   });
 
   it("knows a neon by a light clearer than 70%, wholly from 95%: a street lamp's is none", () => {
-    const wide = (clear: number): number => turned(WINE, "wine", [1, 1 - clear, 1 - clear], 0.179) / 0.22;
-    const full = 1 - ((0.2 - 0.179) / 0.18) ** 2 * (3 - 2 * ((0.2 - 0.179) / 0.18));
+    const wide = (clear: number): number => turned(WINE, "wine", [1, 1 - clear, 1 - clear], 0.119) / 0.22;
+    const full = 1 - ((0.2 - 0.119) / 0.18) ** 2 * (3 - 2 * ((0.2 - 0.119) / 0.18));
     // A pale light so far off has nothing of it.
     expect(wide(0.699)).toBeCloseTo(0, 3);
     expect(wide(0.951)).toBeCloseTo(full, 2);
@@ -338,7 +339,7 @@ describe("the light in a pixel of a wall", () => {
     // The accepted picture's: all of the way back would blaze, none of it leaves the front dead.
     const lamp = [0.2, 0.2, 0.2, 0.2];
     const v = pixel({ baseColor: [0.9, 0.88, 0.86] }, lamp).slice(0, 3);
-    expect(v).toEqual([0.2319, 0.2243, 0.3379].map((c) => near(c)));
+    expect(v).toEqual([0.2095, 0.2023, 0.305].map((c) => near(c)));
   });
 
   it("is under the panes: a window with a lamp on or off is as it is without the neons", () => {
@@ -370,7 +371,8 @@ describe("the light in a pixel of a wall", () => {
     expect(pink[0]! / cyan[0]!).toBeGreaterThan(1.5);
     expect(cyan[1]! / pink[1]!).toBeGreaterThan(1.15);
     expect(yellow[1]! / pink[1]!).toBeGreaterThan(1.1);
-    expect(cyan[2]! / yellow[2]!).toBeGreaterThan(1.2);
+    // An amber light turns a cold house a quarter as far (`glow.warm`).
+    expect(yellow[2]! / pink[2]!).toBeGreaterThan(0.95);
     // An awning keeps its own paint, with the colour of the light on that.
     expect(awning[0]![0]! / awning[1]![0]!).toBeGreaterThan(1.15);
     expect(awning[1]![2]! / awning[2]![2]!).toBeGreaterThan(1.05);
@@ -380,7 +382,7 @@ describe("the light in a pixel of a wall", () => {
     // In the shade, where 88% of a house is in its one colour.
     const shade = { sunDir: [0, 0, -1], baseColor: [0.46, 0.5, 0.5], vUV2: [...plainMeta(0.2)] };
     const [on, off, before] = [pixel(shade, by(PINK, 1.4), ["FACADE", NEON]), pixel(shade, undefined, ["FACADE", NEON]), pixel(shade, undefined, ["FACADE"])].map((c) => c.slice(0, 3)) as [number[], number[], number[]];
-    expect(seenOf(on)).toBeGreaterThan(1.3 * seenOf(off));
+    expect(seenOf(on)).toBeGreaterThan(1.25 * seenOf(off));
     expect(shareOf(off, hexOf(HOUSES.plum))).toBeGreaterThan(0.8);
     expect(shareOf(before, hexOf(HOUSES.plum))).toBeLessThan(0.2);
   });
@@ -416,7 +418,7 @@ describe("the light in a pixel of a wall", () => {
 
   it("goes by the seed of the house: of two cold ones the one is plum, the other slate", () => {
     const [plum, slate] = [0.2, 0.8].map((seed) => pixel({ baseColor: [0.46, 0.5, 0.5], vUV2: [...plainMeta(seed)] })) as [number[], number[]];
-    expect(plum[0]! / plum[2]!).toBeGreaterThan(1);
+    expect(plum[0]! / plum[2]!).toBeGreaterThan(0.85);
     expect(slate[0]! / slate[2]!).toBeLessThan(0.7);
   });
 });
@@ -480,7 +482,7 @@ describe("a floodlit monument among the neons", () => {
 
 describe("what the neons take off the dusk", () => {
   const helpers = ["float hash(", "float vnoise(", "float gridLine("].map((s) => functionText(TOON_FRAGMENT, s)).join("\n");
-  const parts = ["float facadeMaterial(", "void facadeDecode(", "float facadeWindow(", "vec4 facadeGlass("].map((s) => functionText(FACADE_GLSL, s)).join("\n");
+  const parts = SHOP_ROLL_GLSL + ["float facadeMaterial(", "void facadeDecode(", "float facadeWindow(", "vec4 facadeGlass("].map((s) => functionText(FACADE_GLSL, s)).join("\n");
   const [neons, dusk] = [[DUSK, "FACADE", NEON], [DUSK, "FACADE"]].map((d) => glslProgram(helpers + DUSK_GLSL + parts + DUSK_WALL_GLSL, d)) as [ReturnType<typeof glslProgram>, ReturnType<typeof glslProgram>];
 
   it("is three quarters of its cold grey", () => {
@@ -490,9 +492,9 @@ describe("what the neons take off the dusk", () => {
   });
 
   it("has a shop front's light go up nine metres of its wall, 1.8 times as strong at its foot", () => {
-    const spill = (p: typeof neons, y: number): number => seenOf(p.call("shopSpill", [[1.5, y], [...wallMeta(3.2, 3, 9, 0.41)]], { duskNow: [1, 0, 0, 0] }).value as number[]);
+    const spill = (p: typeof neons, y: number): number => seenOf(p.call("shopSpill", [[3, y], [...wallMeta(3.2, 3, 9, 0.41)]], { duskNow: [1, 0, 0, 0] }).value as number[]);
     // The ground floor is 4 m high; the light begins to go 0.6 m under its top.
-    const foot = spill(dusk, 2);
+    const foot = DUSK_LOOK.spill.gain * seenOf(shopLight(0.41, 0)!);
     expect(foot).toBeGreaterThan(0);
     expect(spill(neons, 3.39) / foot).toBeCloseTo(1.8, 3);
     expect(spill(neons, 7.9) / foot).toBeCloseTo(0.45, 3);

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { DISTRICT_PALETTES } from "../src/npr/district-palette";
 import type { NeonSource } from "../src/npr/neon-field";
+import { shopLight, shopWide } from "../src/npr/shop-fronts";
 import { MeshSink, type Vec } from "../src/renderer/mesh-sink";
-import { type MapBuilding, facadeFrame } from "../src/renderer/mapcity/facade-frame";
+import { type MapBuilding, facadeFrame, seedBin } from "../src/renderer/mapcity/facade-frame";
 import { ROD_SEED } from "../src/renderer/mapcity/neon-curtain";
 import { lampSources, neonOf, propSources, shopSources, signSources, tubeColour } from "../src/renderer/mapcity/neon-sources";
 import { cleanRing } from "../src/renderer/mapcity/polygon";
@@ -138,15 +139,19 @@ describe("the light of the shop fronts", () => {
   const rect = (x0: number, z0: number, x1: number, z1: number) => cleanRing([{ x: x0, z: z0 }, { x: x1, z: z0 }, { x: x1, z: z1 }, { x: x0, z: z1 }]);
   const frame = (extra: Partial<MapBuilding> = {}) => facadeFrame({ id: 1, ring: rect(0, 0, 18, 12), base: 2, foot: 2, height: 16, levels: 4, use: "residential", look: 1235, roof: 4, shopfront: true, ...extra }, () => null);
 
-  it("is one every four metres of a wall with shops, half a metre before it and half up its ground floor", () => {
+  it("is one every three metres of a front, 1.3 m before the wall and up it, in the front's own colour; none from a shutter", () => {
     const f = frame();
     const all = shopSources([f]);
     const wall = f.walls.find((w) => w.length > 17 && w.nz < 0)!;
     const its = all.filter((s) => s.n![2] < -0.5);
-    // 18 m: four and a half, so five.
-    expect(its.map((s) => s.x).sort((a, b) => a - b)).toEqual([1.8, 5.4, 9, 12.6, 16.2].map((x) => near(x)));
-    expect(its[0]).toEqual({ x: expect.any(Number) as number, y: near(2 + f.ground / 2), z: near(wall.a.z - 0.5), color: [0.84, 0.72, 0.5], power: 0.25, reach: 8, n: [wall.nx, 0, wall.nz] });
-    expect(all).toHaveLength(2 * 5 + 2 * 3);
+    const seed = seedBin(f.style.seed);
+    const wide = wall.bay * shopWide(seed);
+    // The last front may be half a one.
+    const lit = Array.from({ length: Math.ceil(wall.length / wide - 0.01) }, (_, c) => c).flatMap((c) => Array.from({ length: Math.max(1, Math.round((Math.min((c + 1) * wide, wall.length) - c * wide) / 3)) }, () => shopLight(seed, c)).filter((x) => x !== null));
+    expect(lit.length).toBeGreaterThan(0);
+    expect(its.map((s) => s.color)).toEqual(lit.map((c) => c.map((v) => near(v ** 2.2))));
+    const each = wide / Math.max(1, Math.round(wide / 3));
+    expect(its[0]).toEqual({ x: expect.any(Number) as number, y: near(2 + 1.3), z: near(wall.a.z - 1.3), color: expect.any(Array) as unknown, power: near((2.2 * each) / 3), reach: 8, n: [wall.nx, 0, wall.nz] });
   });
 
   it("is none of a house without them, one that is lifted, and a wall under three metres", () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DOOR_MARK, DUSK, DUSK_GLSL, DUSK_LOOK, DUSK_NEON_GLSL, DUSK_WALL_GLSL, MONUMENT_MARK, duskLamp, duskRig } from "../src/npr/dusk-look";
 import { DAY_RIG, NIGHT_RIG } from "../src/npr/lighting";
+import { SHOP_ROLL_GLSL } from "../src/npr/shop-fronts";
 import { FACADE_GLSL } from "../src/npr/toon-city";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 import { WET_REFLECTION_GLSL, wetReflection } from "../src/npr/wet-reflection";
@@ -13,7 +14,7 @@ const AIR = { violet: [0.1, 0.086, 0.153], brown: [0.145, 0.09, 0.06] };
 /** The dusk of the trial look (ADR-0143 P1b, `?look=mrok`): its GLSL run on the CPU, night `[1, 0, …]`, day `[0, 1, …]`, a room `[0, 0, …]`. */
 
 const helpers = ["float hash(", "float vnoise(", "float gridLine("].map((s) => functionText(TOON_FRAGMENT, s)).join("\n");
-const FACADE_PARTS = ["float facadeMaterial(", "void facadeDecode(", "float facadeWindow(", "vec4 facadeGlass("].map((s) => functionText(FACADE_GLSL, s)).join("\n");
+const FACADE_PARTS = SHOP_ROLL_GLSL + ["float facadeMaterial(", "void facadeDecode(", "float facadeWindow(", "vec4 facadeGlass("].map((s) => functionText(FACADE_GLSL, s)).join("\n");
 const glsl = glslProgram(helpers + DUSK_GLSL + FACADE_PARTS + DUSK_WALL_GLSL, [DUSK, "FACADE"]);
 const today = glslProgram(helpers + FACADE_PARTS, ["FACADE"]);
 type Dusk = readonly [number, number, number, number];
@@ -350,13 +351,13 @@ describe("the sky and the neon", () => {
   const sky = (rise: number, dusk: number | null, cover = 2) => luma(skyColour(rise, dusk, cover));
   const over = (rise: number, cover?: number) => sky(rise, 1, cover) / sky(rise, null, cover);
 
-  it("is plummer over the roofs by half, for an eye from 12 to 24 m high", () => {
+  it("is a clearer plum over the roofs, for an eye from 12 to 24 m high", () => {
     const over = (high: number, i: number): number => skyColour(0.9, 1, 2, high)[i]! - skyColour(0.9, 1)[i]!;
-    // What the plum adds to the sky overhead at the street's level, by its channels.
-    [0.055, 0.03, 0.053].forEach((plum, i) => {
-      expect([1.6, 11.9, 18, 24.1, 60].map((high) => over(high, i) / plum)).toEqual([0, 0, 0.25, 0.5, 0.5].map((v) => expect.closeTo(v, 3) as number));
+    // What the roofs' plum has over the street's, by its channels.
+    [0.1025 - 0.055, 0.072 - 0.03, 0.117 - 0.053].forEach((plum, i) => {
+      expect([1.6, 11.9, 18, 24.1, 60].map((high) => over(high, i) / plum)).toEqual([0, 0, 0.5, 1, 1].map((v) => expect.closeTo(v, 3) as number));
       expect(over(14.5, i)).toBeGreaterThan(0.02 * plum);
-      expect(over(21.5, i)).toBeLessThan(0.48 * plum);
+      expect(over(21.5, i)).toBeLessThan(0.96 * plum);
     });
     // The clouds have it at every height over the horizon, the glow in its band has none.
     expect(skyColour(0.1, 1, 2, 60)).toEqual(skyColour(0.1, 1));
