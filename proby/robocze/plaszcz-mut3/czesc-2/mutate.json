@@ -1,0 +1,209 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8ffc3e79b8b7b7e2de66c0293be572b40fdb1ccb",
+ "baseline": {
+  "files": 5,
+  "tests": 62,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "SHOWN w górę (dziewięć przejść daje ten sam obraz do 0,05 mm, tylko drożej)",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 5,
+    "tests": 62,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "f90002e93537369c"
+  },
+  {
+   "name": "APART w górę",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 46,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the passed film had them: run: AssertionError: expected 164 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "cd63e4b00708faa4"
+  },
+  {
+   "name": "LID w górę",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 55,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > a flap on a thigh raised alone lies at most 5 mm over the belt, and its front edge 7 mm under the belt and 28 further down: AssertionError: expected [ [ 7, 28, 28, 28 ], …(4) ] to deeply equal [ [ 7, 28, 28, 28 ], …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "f8b1a4d2f196fc7b"
+  },
+  {
+   "name": "LID_EDGE dalsze w górę",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 55,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > a flap on a thigh raised alone lies at most 5 mm over the belt, and its front edge 7 mm under the belt and 28 further down: AssertionError: expected [ [ 7, 84, 84, 84 ], …(4) ] to deeply equal [ [ 7, 28, 28, 28 ], …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "7e2479a88ab51775"
+  },
+  {
+   "name": "lewa poła nie trzyma prawej",
+   "file": "packages/engine/src/renderer/sheet-chains.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 46,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the passed film had them: stand: AssertionError: expected 183 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "1042a71b94fc6bf7"
+  },
+  {
+   "name": "łydka cienka także w obrazie",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 46,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the passed film had them: run: AssertionError: expected 19 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "6426457668a85580"
+  },
+  {
+   "name": "tył płaszcza nieniesiony",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 46,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the passed film had them: sitting down: AssertionError: expected 1625 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "3cb5702556f60558"
+  }
+ ],
+ "stopped": null
+}

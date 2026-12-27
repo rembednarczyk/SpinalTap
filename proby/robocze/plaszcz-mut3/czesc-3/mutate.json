@@ -1,0 +1,213 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8ffc3e79b8b7b7e2de66c0293be572b40fdb1ccb",
+ "baseline": {
+  "files": 5,
+  "tests": 62,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "DEEPEST w dół",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 46,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the passed film had them: run: AssertionError: expected 29 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "4badd63f018e4572"
+  },
+  {
+   "name": "SLIPS w dół",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 46,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the passed film had them: stand: AssertionError: expected 39 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "8bb22a4570893dd7"
+  },
+  {
+   "name": "CLEAR w dół",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 46,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the passed film had them: crouch: AssertionError: expected 10 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "f6b36e794619cf1a"
+  },
+  {
+   "name": "zakład przed brzegiem w dół",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 46,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the passed film had them: run: AssertionError: expected 29 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "9f389e9d1d3284ba"
+  },
+  {
+   "name": "prawa poła nie trzyma lewej",
+   "file": "packages/engine/src/renderer/sheet-chains.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 46,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the passed film had them: stand: AssertionError: expected 65 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "dd3a7a47b0429e75"
+  },
+  {
+   "name": "udo uniesione bez położenia poły",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 55,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the passed film had them: crouch: AssertionError: expected 10 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "c1fb847dab70589d"
+  },
+  {
+   "name": "brzeg nie wraca nad drugi",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 46,
+    "failedFiles": [
+     "packages/engine/test/coat-flaps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-flaps.test.ts > the coat's flaps lie where the passed film had them: stand: AssertionError: expected 172 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/coat-flaps.test.ts",
+    "packages/engine/test/coat-legs.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/sheet-chains.test.ts"
+   ],
+   "key": "0ee213306aee3dcb"
+  }
+ ],
+ "stopped": null
+}

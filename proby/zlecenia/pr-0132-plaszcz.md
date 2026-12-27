@@ -2,7 +2,7 @@ feat(tools,engine): próbny płaszcz z połami na łańcuszkach, narzędzie gene
 
 **Gracz nie zobaczy zmiany:** żaden plik z płaszczem nie wchodzi do manifestu ani obsady. Decyzja użytkownika z 27.12: jedna wąska runda i zamknięcie, do gry dopiero z gotowymi postaciami (E8b).
 
-**Limit trójkątów karty płaszcza rośnie z 5300 do 6600.** Sam płaszcz ma 5843 (mężczyzna, 184 cm) i 6467 (kobieta, 150 cm), bo poły mają podszewkę, zagięte brzegi i kolumny na fałdy. Cała postać ma 17,6 i 19,0 tys. przy limicie 20 tys.
+**Limit trójkątów karty płaszcza to 6600, a w pierwszej wersji tej próby był 5300.** Sam płaszcz ma 5843 (mężczyzna, 184 cm) i 6467 (kobieta, 150 cm), bo poły mają podszewkę, zagięte brzegi i kolumny na fałdy. Cała postać ma 17,6 i 19,0 tys. przy limicie 20 tys.
 
 **Koszt jest wysoki:** jeden płaszcz 0,50 do 0,71 ms procesora na klatkę przy 60 klatkach i 0,62 do 0,80 przy 30; fartuch w tych samych seriach 0,09 do 0,11 i 0,12 do 0,16. W 0,5 ms nie mieści się pewnie ani jeden. Przyjście postaci kosztuje raz 18 do 26 ms (fartuch 4). Maszyna była dzielona (obciążenie 2,6 do 3,9). Od 12 m od kamery wchodzi wersja nieruchoma (0,02 ms), przy oddalaniu się od 13,8 m, a na `low` zawsze. Przed wejściem do gry trzeba to obniżyć.
 
@@ -31,7 +31,7 @@ Poły sztywniejsze od wzoru w szybkim zwrocie, równe fałdy, linia rąbka w sia
 - Pliki ośmiu ciał w koszuli i spodniach oraz Moriego z fartuchem są bajt w bajt takie jak z `main`. `test_garments.py` i `test_chains.py`: zielone.
 - Testy: `coat-flaps`, `coat-legs`, `coat-look`, nowy przypadek w `sheet-worn` (gra rusza poły jako parę) i `test_coat.py` (puszczany ręcznie, jak reszta testów budowy; w CI go nie ma).
 - Mutacje na GitHubie: 110 ze 110 zgodnych (`docs/mutacje/adr0132-e3f-plaszcz.json`), w tym jedna równoważna: dziewięć przejść z łydki zamiast trzech daje ten sam obraz do 0,05 mm. Z progów automatycznych bez testu są `CALM`, `BOX` i `FPS`: dwa numery postaci i zegar narzędzi podglądu. Kod Pythona: 19 z 19 mutacji lokalnych pada.
-- `pnpm gates`: @@GATES@@
+- `pnpm gates`: 0 z 7 padło (pełne testy pakietów idą w CI).
 - Niesprawdzone: pełna gra z płaszczem, telefon, koszt karty graficznej, zdjęcia po poprawce 60 klatek (porównane są położenia stawów, bez nowego filmu).
 
 Schemat zapisu, złote hashe i budżety bez zmian.
