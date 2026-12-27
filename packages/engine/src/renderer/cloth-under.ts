@@ -138,7 +138,10 @@ export const tuckUnderTop = (meshes: readonly AbstractMesh[]): Tucked => {
       }
       if (up === 0 && top.over(x, y - MOUTH, z, dx, dz) && [-MOUTH, MOUTH].every((s) => top.over(x + dz * s, y, z - dx * s, dx, dz))) hidden.add(v);
     }
+    // New points would box the file's meshes anew, unskinned (`model-bounds.ts`); these went in, the old boxes hold them.
+    const boxes = (m as Mesh).geometry!.meshes.map((of) => [of, of.getBoundingInfo()] as const);
     m.setVerticesData(VertexBuffer.PositionKind, at);
+    for (const [of, box] of boxes) of.buildBoundingInfo(box.minimum, box.maximum, of.worldMatrixFromCache);
     m.setVerticesData(VertexBuffer.MatricesIndicesKind, bones, false, 4);
     m.setVerticesData(VertexBuffer.MatricesWeightsKind, weights, false, 4);
     const left: number[] = [];
