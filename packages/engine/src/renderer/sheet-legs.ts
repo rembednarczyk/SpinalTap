@@ -14,7 +14,7 @@ const SITS = [0.45, 0.8] as const;
 const RISES = 0.25;
 /** The most the seat lifts a point in a pass (m), and how far ahead of the hips it leaves it. */
 const UP = 0.02;
-const UNDER_THIGH = 0.12;
+const UNDER_THIGH = 0;
 /** How much faster than up his weight draws the tail forward: slack, it stood off behind him in a bag. */
 const DRAWN = 2;
 /** How far over the seat (m) the thighs' cones let the cloth be. */

@@ -34,7 +34,7 @@ const GRAVITY = 9.81;
 const DEEPEST = 0.07;
 const BESIDE = 0.06;
 /** How the two flaps of a coat keep together at the vent: the share of the gap between them that a pass takes up at most, and the gap at which they let go of each other (m). */
-const CLING = 0.17;
+const CLING = 0.22;
 const APART = 0.5;
 /** The speed at which the one slips off the other and nothing holds them (m/s). */
 const SLIPS = 1.2;
