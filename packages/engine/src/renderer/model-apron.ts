@@ -1,5 +1,5 @@
 import { type AbstractMesh, Color3, Matrix, type Mesh, MeshClass, type Scene, type TransformNode, Vector3, VertexBuffer, VertexData } from "../babylon";
-import { roomToMove } from "./model-bounds";
+import { roomToMove } from "./pose-room";
 import { toonSourceOf } from "./model-library";
 import { type Blend, type Plane, blendSkin, clipPolygon } from "./model-shell-clip";
 

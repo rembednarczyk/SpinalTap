@@ -1,6 +1,6 @@
 import { type AbstractMesh, type Mesh, type TransformNode, Vector3, VertexBuffer } from "../babylon";
 import { armMesh } from "./arm-mesh";
-import { roomToMove } from "./model-bounds";
+import { roomToMove } from "./pose-room";
 import { normaliseBoneName } from "./model-rig";
 
 /*

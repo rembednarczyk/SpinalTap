@@ -12,7 +12,7 @@
   },
   {
    "nazwa": "G-2131: zapas body x ×0.5",
-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
    "tekst": "body: new Vector3(0.45, 0.4, 1.15)",
    "zamiana": "body: new Vector3(0.225, 0.4, 1.15)",
    "testy": [
@@ -21,7 +21,7 @@
   },
   {
    "nazwa": "G-2131: zapas body x ×3",
-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
    "tekst": "body: new Vector3(0.45, 0.4, 1.15)",
    "zamiana": "body: new Vector3(1.35, 0.4, 1.15)",
    "testy": [
@@ -30,7 +30,7 @@
   },
   {
    "nazwa": "G-2131: zapas body y ×0.5",
-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
    "tekst": "body: new Vector3(0.45, 0.4, 1.15)",
    "zamiana": "body: new Vector3(0.45, 0.2, 1.15)",
    "testy": [
@@ -39,7 +39,7 @@
   },
   {
    "nazwa": "G-2131: zapas body y ×3",
-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
    "tekst": "body: new Vector3(0.45, 0.4, 1.15)",
    "zamiana": "body: new Vector3(0.45, 1.2, 1.15)",
    "testy": [
@@ -48,7 +48,7 @@
   },
   {
    "nazwa": "G-2131: zapas body z ×0.5",
-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
    "tekst": "body: new Vector3(0.45, 0.4, 1.15)",
    "zamiana": "body: new Vector3(0.45, 0.4, 0.575)",
    "testy": [
@@ -57,7 +57,7 @@
   },
   {
    "nazwa": "G-2131: zapas body z ×3",
-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
    "tekst": "body: new Vector3(0.45, 0.4, 1.15)",
    "zamiana": "body: new Vector3(0.45, 0.4, 3.45)",
    "testy": [
@@ -66,7 +66,7 @@
   },
   {
    "nazwa": "G-2131: zapas head x ×0.5",
-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
    "tekst": "head: new Vector3(0.25, 0.2, 0.35)",
    "zamiana": "head: new Vector3(0.125, 0.2, 0.35)",
    "testy": [
@@ -75,7 +75,7 @@
   },
   {
    "nazwa": "G-2131: zapas head x ×3",
-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
    "tekst": "head: new Vector3(0.25, 0.2, 0.35)",
    "zamiana": "head: new Vector3(0.75, 0.2, 0.35)",
    "testy": [
@@ -84,7 +84,7 @@
   },
   {
    "nazwa": "G-2131: zapas head y ×0.5",
-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
    "tekst": "head: new Vector3(0.25, 0.2, 0.35)",
    "zamiana": "head: new Vector3(0.25, 0.1, 0.35)",
    "testy": [
@@ -93,7 +93,7 @@
   },
   {
    "nazwa": "G-2131: zapas head y ×3",
-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
    "tekst": "head: new Vector3(0.25, 0.2, 0.35)",
    "zamiana": "head: new Vector3(0.25, 0.6, 0.35)",
    "testy": [
@@ -102,7 +102,7 @@
   },
   {
    "nazwa": "G-2131: zapas head z ×0.5",
-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
    "tekst": "head: new Vector3(0.25, 0.2, 0.35)",
    "zamiana": "head: new Vector3(0.25, 0.2, 0.175)",
    "testy": [
@@ -111,7 +111,7 @@
   },
   {
    "nazwa": "G-2131: zapas head z ×3",
-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
    "tekst": "head: new Vector3(0.25, 0.2, 0.35)",
    "zamiana": "head: new Vector3(0.25, 0.2, 1.05)",
    "testy": [
@@ -120,7 +120,7 @@
   },
   {
    "nazwa": "G-2131: zapas parts x ×0.5",
-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
    "tekst": "parts: new Vector3(1.75, 1.6, 1.85)",
    "zamiana": "parts: new Vector3(0.875, 1.6, 1.85)",
    "testy": [
@@ -129,7 +129,7 @@
   },
   {
    "nazwa": "G-2131: zapas parts x ×3",
-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
    "tekst": "parts: new Vector3(1.75, 1.6, 1.85)",
    "zamiana": "parts: new Vector3(5.25, 1.6, 1.85)",
    "testy": [
@@ -138,7 +138,7 @@
   },
   {
    "nazwa": "G-2131: zapas parts y ×0.5",
-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
    "tekst": "parts: new Vector3(1.75, 1.6, 1.85)",
    "zamiana": "parts: new Vector3(1.75, 0.8, 1.85)",
    "testy": [
@@ -147,7 +147,7 @@
   },
   {
    "nazwa": "G-2131: zapas parts y ×3",
-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
    "tekst": "parts: new Vector3(1.75, 1.6, 1.85)",
    "zamiana": "parts: new Vector3(1.75, 4.8, 1.85)",
    "testy": [
@@ -156,7 +156,7 @@
   },
   {
    "nazwa": "G-2131: zapas parts z ×0.5",
-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
    "tekst": "parts: new Vector3(1.75, 1.6, 1.85)",
    "zamiana": "parts: new Vector3(1.75, 1.6, 0.925)",
    "testy": [
@@ -165,7 +165,7 @@
   },
   {
    "nazwa": "G-2131: zapas parts z ×3",
-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
    "tekst": "parts: new Vector3(1.75, 1.6, 1.85)",
    "zamiana": "parts: new Vector3(1.75, 1.6, 5.55)",
    "testy": [
@@ -174,7 +174,7 @@
   },
   {
    "nazwa": "G-2131: zapas body połowa, na pozach",
-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
    "tekst": "body: new Vector3(0.45, 0.4, 1.15)",
    "zamiana": "body: new Vector3(0.225, 0.2, 0.575)",
    "testy": [
@@ -183,7 +183,7 @@
   },
   {
    "nazwa": "G-2131: zapas parts połowa, na pozach",
-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
    "tekst": "parts: new Vector3(1.75, 1.6, 1.85)",
    "zamiana": "parts: new Vector3(0.875, 0.8, 0.925)",
    "testy": [
@@ -192,7 +192,7 @@
   },
   {
    "nazwa": "G-2131: zapas head połowa, na pozach",
-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
    "tekst": "head: new Vector3(0.25, 0.2, 0.35)",
    "zamiana": "head: new Vector3(0.125, 0.1, 0.175)",
    "testy": [
@@ -201,7 +201,7 @@
   },
   {
    "nazwa": "G-2131: zapas po jednej stronie",
-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
    "tekst": "minimum.subtract(ROOM[of])",
    "zamiana": "minimum",
    "testy": [

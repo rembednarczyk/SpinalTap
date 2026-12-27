@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type AssetContainer, Bone, LoadAssetContainerAsync, Matrix, type Mesh, MeshClass, type Scene, Skeleton, VertexBuffer, VertexData, loadGltfPlugin } from "../src/babylon";
 import { MorphTarget } from "@babylonjs/core/Morph/morphTarget";
 import { MorphTargetManager } from "@babylonjs/core/Morph/morphTargetManager";
-import { boxSkinnedMeshes, cloneBoxed, loadUnboxed, roomToMove } from "../src/renderer/model-bounds";
+import { boxSkinnedMeshes, cloneBoxed, loadUnboxed } from "../src/renderer/model-bounds";
+import { roomToMove } from "../src/renderer/pose-room";
 import { disposeModelScenes, modelScene, readModelFile } from "./game-models";
 
 /** The measuring of a file's boxes by itself (G-622): which meshes share one, and what is left to Babylon. */

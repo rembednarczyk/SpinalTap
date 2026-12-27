@@ -1,6 +1,6 @@
 import { type AbstractMesh, type Mesh, MeshClass, type Scene, VertexBuffer } from "../babylon";
 import { BodyGrid } from "./garment-fit";
-import { roomToMove } from "./model-bounds";
+import { roomToMove } from "./pose-room";
 
 /**
  * The model's cloth under a garment (ADR-0086, first layer against clipping): the triangles of its
