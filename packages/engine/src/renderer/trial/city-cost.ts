@@ -1,16 +1,15 @@
 import type { AbstractMesh } from "../../babylon";
 import { WET_PROBE_STRENGTH } from "../../npr/toon-environment";
 import type { BabylonRenderer } from "../babylon-renderer";
-import { SLOW_IN_FLIGHT } from "../gpu-pacer";
 import type { Stage } from "../stage";
 import { furnitureInView } from "./furniture-in-view";
 
 /**
  * The parts of the city's picture the cost trial takes out one at a time (ADR-0079 E3b, `?koszt=`), and what `?koszt=karta`
- * does to the graphics card in their place: a geometry buffer that stands still, only the furniture in view, two frames in
- * flight in place of three, a wait for each frame. In the order they go out together: the ink hands the scene's multisampling to the pass behind it before the effects leave the chain.
+ * does to the graphics card in their place: a geometry buffer that stands still, only the furniture in view, a third frame in
+ * flight, a wait for each frame. In the order they go out together: the ink hands the scene's multisampling to the pass behind it before the effects leave the chain.
  */
-export const CITY_PARTS = ["shadow", "ink", "outline", "post", "wet", "furniture", "far", "resolution", "still", "tiles", "two", "read"] as const;
+export const CITY_PARTS = ["shadow", "ink", "outline", "post", "wet", "furniture", "far", "resolution", "still", "tiles", "three", "read"] as const;
 export type CityPart = (typeof CITY_PARTS)[number];
 
 export interface CityCostDeps {
@@ -48,7 +47,7 @@ export class CityCost {
       case "resolution": return this.pixels();
       case "still": return this.still();
       case "tiles": return furnitureInView(this.deps.stage.scene.meshes, this.deps.stage.scene.frustumPlanes);
-      case "two": return this.inFlight(SLOW_IN_FLIGHT);
+      case "three": return this.inFlight(3);
       case "read": return this.read();
     }
   }

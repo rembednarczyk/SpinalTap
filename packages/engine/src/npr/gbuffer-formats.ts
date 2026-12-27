@@ -31,6 +31,9 @@ export interface GBufferCaps {
   readonly textureHalfFloatLinearFiltering: boolean;
 }
 
+/** The engine's WebGL version, 1 where it does not say (WebGPU, the tests' null engine). */
+export const webGLVersionOf = (engine: object): number => ("webGLVersion" in engine && typeof engine.webGLVersion === "number" ? engine.webGLVersion : 1);
+
 export interface GBufferTarget {
   readonly textureType: number;
   readonly textureFormat: number;
