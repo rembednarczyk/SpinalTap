@@ -111,8 +111,11 @@ export const skinOf = (meshes: readonly AbstractMesh[]): Skin => {
   return skin;
 };
 
-/** Writes the room of every vertex of the clothes into its weights, once for the file's own geometry. */
-export const readClothRoom = (meshes: readonly AbstractMesh[], skin: Skin): void => {
+/** How much of the way each vertex of a mesh goes with the top over it (0..1). */
+export type Tucked = ReadonlyMap<AbstractMesh, Float32Array>;
+
+/** Writes the room of every vertex of the clothes into its weights, once for the file's own geometry; what is `tucked` under the top may go right to the skin, or a hand pressed the top through it. */
+export const readClothRoom = (meshes: readonly AbstractMesh[], skin: Skin, tucked: Tucked): void => {
   for (const mesh of meshes) {
     const part = toonSourceOf(mesh)?.source.part;
     const geometry = (mesh as Mesh).geometry;
@@ -122,6 +125,7 @@ export const readClothRoom = (meshes: readonly AbstractMesh[], skin: Skin): void
     done.add(geometry);
     const [arm, leg] = [onArm(mesh.skeleton), onLeg(mesh.skeleton)];
     const middle = middleOf(mesh.skeleton);
+    const under = tucked.get(mesh);
     const weights = plainWeights(s.weights);
     for (const v of new Set(Array.from(s.triangles))) {
       const [x, y, z] = [s.at[v * 3]!, s.at[v * 3 + 1]!, s.at[v * 3 + 2]!];
@@ -132,7 +136,7 @@ export const readClothRoom = (meshes: readonly AbstractMesh[], skin: Skin): void
         if (leg[s.bones[k]!]) trousers += weights[k]!;
       }
       if (sum <= 0) continue;
-      const room = sleeve > SLEEVE ? 0 : Math.max(0, skin.roomAt(x, y, z, middle) - (part === "legs" ? OFF_LEGS - OFF_SKIN : 0));
+      const room = sleeve > SLEEVE ? 0 : Math.max(0, skin.roomAt(x, y, z, middle) + OFF_SKIN - (part === "legs" ? OFF_LEGS * (1 - (under?.[v] ?? 0)) : OFF_SKIN));
       const by = (DENT_FLAG + DENT_SCALE * (trousers > TROUSERS ? Math.min(room, LOOSE[0]) : room)) / sum;
       for (let k = v * 4; k < v * 4 + 4; k++) weights[k]! *= by;
     }

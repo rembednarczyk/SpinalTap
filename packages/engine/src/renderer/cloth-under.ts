@@ -1,5 +1,5 @@
 import { type AbstractMesh, type Mesh, VertexBuffer } from "../babylon";
-import { middleOf } from "./cloth-room";
+import { type Tucked, middleOf } from "./cloth-room";
 import { toonSourceOf } from "./model-library";
 
 /*
@@ -106,7 +106,8 @@ const mixed = (own: Worn, v: number, { of, corners }: Over, share: number): [bon
 const done = new WeakSet<object>();
 
 /** Has what is worn under the file's top go with it, and leaves out what never shows, once for the file's own geometry; before `readClothRoom`. */
-export const tuckUnderTop = (meshes: readonly AbstractMesh[]): void => {
+export const tuckUnderTop = (meshes: readonly AbstractMesh[]): Tucked => {
+  const tucked = new Map<AbstractMesh, Float32Array>();
   const partOf = (m: AbstractMesh) => toonSourceOf(m)?.source.part;
   const legs = meshes.filter((m) => partOf(m) === "legs" && m.skeleton && (m as Mesh).geometry && !done.has((m as Mesh).geometry!));
   for (const m of legs) {
@@ -116,6 +117,8 @@ export const tuckUnderTop = (meshes: readonly AbstractMesh[]): void => {
     if (!own) continue;
     const [mx, mz] = middleOf(m.skeleton!);
     const [at, bones, weights] = [own.at, own.bones, own.weights].map((data) => Float32Array.from(data)) as [Float32Array, Float32Array, Float32Array];
+    const shares = new Float32Array(at.length / 3);
+    tucked.set(m, shares);
     const hidden = new Set<number>();
     for (const v of new Set(Array.from(own.triangles))) {
       const [x, y, z] = [own.at[v * 3]!, own.at[v * 3 + 1]!, own.at[v * 3 + 2]!];
@@ -125,6 +128,7 @@ export const tuckUnderTop = (meshes: readonly AbstractMesh[]): void => {
       if (!found) continue;
       const [over, up] = found;
       const near = Math.max(0, Math.min(1, (CLOSE[1] - over.off) / (CLOSE[1] - CLOSE[0]))) * (1 - up / BELOW);
+      shares[v] = near;
       if (near > 0) {
         const to = mixed(own, v, over, near);
         for (let k = 0; k < 4; k++) [bones[v * 4 + k], weights[v * 4 + k]] = to[k] ?? [0, 0];
@@ -144,4 +148,5 @@ export const tuckUnderTop = (meshes: readonly AbstractMesh[]): void => {
     }
     if (left.length > 0 && left.length < own.triangles.length) (m as Mesh).setIndices(left, m.getTotalVertices());
   }
+  return tucked;
 };

@@ -159,8 +159,7 @@ export const readFigure = (meshes: readonly AbstractMesh[]): BareFigure | null =
   if (!room) return null;
   const read: BareFigure = { room, skin: skinOf(meshes), fore: foreThick(meshes) };
   bodies.set(file, read);
-  tuckUnderTop(meshes);
-  readClothRoom(meshes, read.skin);
+  readClothRoom(meshes, read.skin, tuckUnderTop(meshes));
   // Last: what is under a sleeve is not drawn, but it is there.
   hideSkinUnder(meshes);
   return read;
