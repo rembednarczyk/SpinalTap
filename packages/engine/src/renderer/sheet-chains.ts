@@ -1,4 +1,5 @@
 import { Matrix, Quaternion, type TransformNode } from "../babylon";
+import { leanBones, leanLight } from "./sheet-crease";
 import { HELD, type SheetSpec } from "./sheet-file";
 import { SheetNet, Way } from "./sheet-net";
 import { FRAME } from "./sheet-skin";
@@ -150,7 +151,10 @@ export class SheetChains {
     this.joints = spec.joints.map((chain) => chain.map((n) => named.get(n)!));
     this.lag = spec.loose?.turn ?? TURN_LAG;
     this.net = new SheetNet(spec, legs, this.skeleton.size);
-    if (spec.loose) this.net.skin.hips = bone(spec.legs[0]!.over) * 12;
+    if (spec.loose) {
+      this.net.skin.hips = bone(spec.legs[0]!.over) * 12;
+      leanBones(root, new Set(this.joints.flat()));
+    }
     this.rest = Float64Array.from(spec.rest.flat(2));
     this.still = new Float64Array(this.rest.length);
     this.lastStill = new Float64Array(this.rest.length);
@@ -281,12 +285,14 @@ export class SheetChains {
     if (smooth > 0) this.net.show();
     const { shown: points, rows, skin } = this.net;
     if (smooth > 0) skin.lay(points);
+    const folded = this.net.folded * smooth;
     this.joints.forEach((chain, c) =>
       chain.forEach((node, r) => {
         const i = c * rows + r + HELD - 1;
         const o = i * FRAME;
         if (skin.hips < 0) this.put(node, skin.frames, o, points, i * 3, 2 * smooth);
         else this.put(node, skin.faced(i, bones), 0, points, i * 3, 2 * smooth);
+        if (skin.hips >= 0) leanLight(node, r, folded > 0 ? skin.folded(i, bones) * folded : 0);
         node.scaling.set(node.scaling.x * skin.frames[o + 9]!, node.scaling.y * skin.frames[o + 10]!, node.scaling.z * skin.frames[o + 11]!);
       }),
     );

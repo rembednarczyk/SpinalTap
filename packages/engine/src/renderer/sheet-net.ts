@@ -42,9 +42,9 @@ const SLIPS = 1.2;
 const CALMED = 0.7;
 /** How much tighter the cloth folds over the edge of a seat, a share. */
 const OVER_SEAT = 0.5;
-/** How far over the belt a flap lies on a raised thigh at most (m), and how much further its front edge, which lies before the hip, for each metre the thigh rises. */
+/** How far over the belt a flap lies on a raised thigh at most (m), and its front edge, which lies before the hip: the first point under the belt, and those after it, which come out over the thigh. */
 const LID = 0.005;
-const LID_RISES = 0.055;
+const LID_EDGE = [0.007, 0.028] as const;
 /** The last chains of a flap, which he sits on. */
 const TAIL = 2;
 
@@ -137,6 +137,8 @@ export class SheetNet {
 
   /** The points as they are shown: out of the whole shins too. */
   readonly shown: Float64Array;
+  /** How much what is shown lies on a thigh raised alone, 0..1. */
+  folded = 0;
   /** The other flap of a coat. */
   beside: SheetNet | null = null;
   /** The sheet whose last chain hangs under this one's. */
@@ -222,7 +224,8 @@ export class SheetNet {
       }
       this.keepLength(shown);
     }
-    this.lie(legs.alone());
+    this.folded = legs.alone();
+    this.lie(this.folded);
   }
 
   /**
@@ -241,13 +244,12 @@ export class SheetNet {
       for (let k = 0; k < 3; k++) high += (p[belt + k]! - bones[mid + k]!) * bones[up + k]!;
       for (let k = 0; k < 3; k++) OUT[k] = p[belt + k]! - bones[mid + k]! - high * bones[up + k]!;
       const long = length(OUT[0]!, OUT[1]!, OUT[2]!) || 1;
-      const most = c === 0 ? LID + LID_RISES * this.legs.rise(up) : LID;
       let off = 0;
       for (let k = 0; k < 3; k++) off += ((p[belt + 3 + k]! - p[belt + k]!) * OUT[k]!) / long;
       if (off < 0) for (let k = 0; k < 3; k++) p[belt + 3 + k]! -= (OUT[k]! / long) * off * much;
       for (let r = HELD; r < rows; r++) {
         const i = (c * rows + r) * 3;
-        let over = -most;
+        let over = -(c > 0 ? LID : LID_EDGE[r > HELD ? 1 : 0]);
         for (let k = 0; k < 3; k++) over += (p[i + k]! - p[belt + k]!) * bones[up + k]!;
         if (over > 0) for (let k = 0; k < 3; k++) p[i + k]! -= bones[up + k]! * over * much;
       }

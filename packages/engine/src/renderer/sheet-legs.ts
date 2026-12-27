@@ -102,14 +102,6 @@ export class SheetLegs {
     return share * share * (3 - 2 * share) * (1 - this.seated);
   }
 
-  /** How far the thigh on the sheet's own side goes up for each metre of it; `up`: the number of the way up in `bones`. */
-  rise(up: number): number {
-    const { ends, bones } = this;
-    const e = (this.thighs[0] ?? 0) * 6;
-    const way = [ends[e + 3]! - ends[e]!, ends[e + 4]! - ends[e + 1]!, ends[e + 5]! - ends[e + 2]!];
-    return Math.max(0, (way[0]! * bones[up]! + way[1]! * bones[up + 1]! + way[2]! * bones[up + 2]!) / (length(way[0]!, way[1]!, way[2]!) || 1));
-  }
-
   /** How much a thigh's cone holds a place of the tail out, 0..1: near the seat his weight, not the thigh's round, says how the cloth lies. */
   over(x: number, y: number, z: number): number {
     const { seat } = this;

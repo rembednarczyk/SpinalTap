@@ -175,6 +175,18 @@ export class SheetSkin {
     return FACED;
   }
 
+  /** The angle by which the cloth of joint `n`, as `faced` left it, is folded out from how it hung on the hips (rad). */
+  folded(n: number, bones: ArrayLike<number>): number {
+    const { axes, hips: o } = this;
+    let [sine, cos] = [0, 0];
+    for (let k = 0; k < 3; k++) {
+      const out = bones[o + k]! * axes[n * 9 + 6]! + bones[o + 3 + k]! * axes[n * 9 + 7]! + bones[o + 6 + k]! * axes[n * 9 + 8]!;
+      sine += out * FACED[3 + k]!;
+      cos += out * FACED[6 + k]!;
+    }
+    return Math.atan2(sine, cos);
+  }
+
   /** Lays the frames and the spots as the chains' `points` lie. */
   lay(points: Float64Array): void {
     this.eachJoint((c, r) => this.frameAt(points, c, r));
