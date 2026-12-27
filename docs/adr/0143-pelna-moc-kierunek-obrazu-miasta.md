@@ -148,7 +148,7 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
   - **Malowane smugi** szyldów i lamp są pod mokro schowane. Skrawek trawnika do 40 m² jest pod mokro brukiem.
   - **Światło na bruku i mgła** (`neon-field.ts`, `neon-air.ts`) mają pod mokro osobne liczby: witryna świeci na bruk do 4,4 m, szyld na ścianie do 3,2 m, bursztyn w mgle idzie w róż, a przy światłach mgła jest gęstsza.
   - **Braki z P1d-2b.** 11 zamknięty: w sondzie do 260 m od kliniki 0 świateł w złej barwie i 0 w otworze drzwi (było 11 i 18), z testem domu z drzwiami. 1–9 poprawiane razem z odbiciami i przyjęte w obrazie; liczb docelowych nie zmierzono osobno, bo odbicie leży na tym samym pikselu co światło. 10 (ciemny płat przez ok. 20 klatek po teleporcie) nie był w tej porcji ruszany.
-  - **Zostaje:** G-2133 (teren wczytany po świetle), G-2134 (światło na pomostach mostów) i brak 10. Na stojącej wodzie dalej niż ok. 40 m od oka odbity promień trafia we własny bruk i odbicie słabnie.
+  - **Zostaje:** G-2133 (teren wczytany po świetle), G-2134 (światło na pomostach mostów) i brak 10. Dalej niż ok. 40 m od oka, na kamieniu i na wodzie, odbity promień trafia we własny bruk i odbicie słabnie.
   - Pomiary i testy są w opisie PR. Telefon i prawdziwa karta graficzna nie były mierzone.
 - `?look=elewacje` zostaje po P2, dopóki P3a nie wejdzie dla gracza.
 
