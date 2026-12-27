@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { type Simulation, type Entity } from "../src";
 import { obstacles } from "../src/systems/police-stages";
 import type { SimContext } from "../src/world/context";
-import { type Obstacle, poseOn } from "../src/world/police-driver";
+import { BODY_ROOM, type Obstacle, STOP_GAP, poseOn } from "../src/world/police-driver";
 import { type GoingRound, ROUND_MAX, goRound } from "../src/world/police-round";
 import { newCar } from "../src/world/vehicle/state";
 import { hunted } from "./police-crew-scene";
@@ -77,6 +77,10 @@ describe("where a unit on a call waits behind it instead (G-1802)", () => {
     const run = driveWay(S0, queue(31), PAST, 40);
     expect(run.passed).toBeGreaterThan(0);
     expect(run.hits).toBe(0);
+    // Another wreck so near does not hold it: it goes round both.
+    const two = driveWay(S0, (sim) => [AT, AT + 8].forEach((at) => vehicleOn(sim, S0, { at }, 1)), AT + 8 + SEDAN.l);
+    expect(two.passed).toBeGreaterThan(0);
+    expect(two.hits).toBe(0);
     // Behind it then, back over more than half of the way across.
     expect(run.lat).toBeGreaterThan(-1.6);
   });
@@ -96,13 +100,38 @@ describe("a wreck in a bend (G-1802)", () => {
   });
 
   it("where the lane beside does not clear it, it waits in its own lane: it does not stand beside it in the other", () => {
-    for (const s of [226, 228]) {
+    for (const s of [227, 229]) {
       const { s0, put } = at(s);
       const run = driveWay(s0, put, PAST, 25);
       expect(run.passed, `${s} m`).toBe(-1);
       expect(run.aside, `${s} m`).toBe(0);
       expect(Math.abs(run.lat), `${s} m`).toBeLessThan(0.3);
     }
+  });
+});
+
+describe("what holds it and how far aside a body puts it (G-1164, G-1802)", () => {
+  /** How far aside A standing on Grafa goes `seconds` after `o`, `ahead` m on in its lane, held it. */
+  const asideFor = (ahead: number, o: Pick<Obstacle, "w" | "l" | "room">, box: boolean, seconds: number): number => {
+    const path = way(S0);
+    const [at, p] = [poseOn(path, 70), poseOn(path, 70 + ahead)];
+    const car = newCar("tessen-hover", at.x, 0, at.z, Math.atan2(at.tx, at.tz));
+    const st: GoingRound = { aside: 0, blocked: 0 };
+    const thing: Obstacle = { x: p.x, z: p.z, vx: 0, vz: 0, ...o, pass: true, ...(box && { yaw: Math.atan2(p.tx, p.tz) }) };
+    for (let i = 0; i < seconds * 60; i++) goRound(st, car, path, 70, [thing], 1 / 60);
+    return st.aside;
+  };
+
+  it("a wreck holds it within 2 m of where it stops short of it, not further off", () => {
+    // From its middle to the wreck's: both half lengths, `STOP_GAP`, the wreck's room and the 2 m.
+    const edge = HALF_L + SEDAN.l + STOP_GAP + BODY_ROOM + 2;
+    expect(asideFor(edge - 0.1, { ...SEDAN, room: BODY_ROOM }, true, 3)).toBeLessThan(0);
+    expect(asideFor(edge + 0.1, { ...SEDAN, room: BODY_ROOM }, true, 3)).toBe(0);
+  });
+
+  it("round a body 2.8 m aside at most, wide as it may be", () => {
+    // 1.12 + 1.2 + 0.9 m off its middle would be 3.22 m.
+    expect(Math.abs(asideFor(8, { w: 1.2, l: 1.2 }, false, 6))).toBeCloseTo(2.8, 6);
   });
 });
 

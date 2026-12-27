@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STOP_GAP, poseOn } from "../src/world/police-driver";
+import { STOP_GAP, poseOn, speedTo } from "../src/world/police-driver";
 import { rowPlace } from "../src/world/police-row";
 import { HALF_L, SEDAN, type Way, driveWay, vehicleOn, way } from "./police-way-scene";
 
@@ -31,5 +31,10 @@ describe("a unit comes to rest short of a car standing on its way (G-1805)", () 
     const run = driveWay(S0, () => {}, 160, 30, 160);
     expect(run.along).toBeLessThanOrEqual(place);
     expect(run.along).toBeGreaterThan(place - 1.5);
+  });
+
+  it("it brakes by 0.35 per m/s over the speed it aims at: `BRAKE_LAG` reckons with that", () => {
+    expect(speedTo(10, 9, 0).brake).toBeCloseTo(0.35, 6);
+    expect(speedTo(10, 8, 0).brake).toBeCloseTo(0.7, 6);
   });
 });

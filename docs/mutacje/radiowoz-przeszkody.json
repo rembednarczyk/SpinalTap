@@ -286,6 +286,20 @@
       "tekst": "    if (s > along && s < path.length && inWayRound(",
       "zamiana": "    if (s < 0 && inWayRound(",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ASIDE_STEP x0,5 (gęstość szukania, nie próg)",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "const ASIDE_STEP = 0.1;",
+      "zamiana": "const ASIDE_STEP = 0.05;",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "ASIDE_STEP x3 (gęstość szukania, nie próg)",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "const ASIDE_STEP = 0.1;",
+      "zamiana": "const ASIDE_STEP = 0.3;",
+      "oczekiwanie": "przechodzi"
     }
   ]
 }
