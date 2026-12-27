@@ -1,6 +1,6 @@
 import { type CyberwareLoadout, type DomainState, EMPTY_INPUT, type InputFrame, WEAPON_CATALOG } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { BREAK_IN_PROMPT, DASH_COOLDOWN, DASH_IFRAMES, type Entity, SIM_DT, Simulation, TAKE_CAR_PROMPT, aabbFromCenter } from "../src";
+import { BREAK_IN_PROMPT, DASH_COOLDOWN, DASH_IFRAMES, type Entity, SIM_DT, Simulation, TAKE_CAR_PROMPT, aabbFromCenter, gangerEntity } from "../src";
 import { driveHeightAt } from "../src/world/drive-surface";
 import { POLICE_CAR_PLACE, TAKE_POLICE_PROMPT } from "../src/world/vehicle/police-car";
 import { PLAYER_CAR_ID_BASE } from "../src/world/vehicle/saved-cars";
@@ -87,14 +87,17 @@ describe("getting into a car in the air (G-1974)", () => {
     teleportPlayer(sim, { ...STREET_START, y: ground + height });
     const inAir: (string | null)[] = [];
     let boardedIn: "air" | "ground" | null = null;
+    /** Steps from the one she landed in to the one she got in. */
+    let after = 0;
     for (let i = 0; i < 240 && boardedIn === null; i++) {
       const p = sim.player()!;
       const flying = p.fall !== undefined;
       if (flying) inAir.push(sim.session.focusPrompt);
       sim.step(i > 0 && p.position.y - ground <= from ? INTERACT : press());
+      if (landed.length > 0) after++;
       if (sim.session.driving !== null) boardedIn = flying && landed.length === 0 ? "air" : "ground";
     }
-    return { sim, landed, inAir, boardedIn };
+    return { sim, landed, inAir, boardedIn, after };
   };
 
   it("does not take the fall's damage off her: 12 m hurt the same with the key pressed all the way as without", () => {
@@ -107,6 +110,8 @@ describe("getting into a car in the air (G-1974)", () => {
       expect(keyed.landed.map((l) => l.damage), `from ${from} m`).toEqual([plain.landed[0]!.damage]);
       expect(keyed.sim.player()!.health!.current, `from ${from} m`).toBe(health);
       expect(keyed.boardedIn, `from ${from} m`).toBe("ground");
+      // The slow walk of a hard landing does not keep her from it.
+      expect(keyed.after, `from ${from} m`).toBeLessThan(4);
       // No prompt that does nothing: none of the car's in the air (the step she leaves the ground may still show the last).
       expect(keyed.inAir.slice(1).filter((p) => p === TAKE_CAR_PROMPT), `from ${from} m`).toEqual([]);
     }
@@ -126,7 +131,9 @@ describe("getting into a car in the air (G-1974)", () => {
       for (let i = 0; i < 300 && sim.session.focusPrompt !== prompt; i++) sim.step();
       expect(sim.session.focusPrompt).toBe(prompt);
       const y = sim.player()!.position.y;
-      sim.step(press({ jump: true }));
+      // The key in the very step she jumps, the prompt of the step before still up.
+      sim.step(press({ jump: true, interact: true }));
+      expect([sim.session.driving, sim.session.carAct], prompt).toEqual([null, null]);
       sim.step();
       expect(sim.player()!.position.y).toBeGreaterThan(y);
       expect(sim.session.focusPrompt).toBeNull();
@@ -293,5 +300,41 @@ describe("the gun at the wheel (ADR-0097 §3)", () => {
     sim.step();
     sim.step(FIRE);
     expect(shots).toHaveLength(inside + 1);
+  });
+});
+
+describe("hands on a body or a guard off her feet", () => {
+  /** What the app sends with the interact key when the session offers it (`TakedownController`, `CarryController`). */
+  const grabs = (sim: Simulation): void => {
+    if (sim.session.takedownTarget) sim.enqueue({ type: "takedown" });
+    if (sim.session.bodyTarget) sim.enqueue({ type: "carry-body" });
+  };
+  const beside = (sim: Simulation, what: "guard" | "body"): void => {
+    const p = sim.player()!;
+    // Behind her car's back, within reach of her seat, the guard's back to her.
+    const at = { x: p.position.x + 1.3, y: p.position.y, z: p.position.z };
+    if (what === "guard") sim.world.add(gangerEntity(4000, { key: "guard", position: at, yaw: Math.PI / 2 }, null, 80, p.chunk ?? "", undefined, "tessen_guard"));
+    else {
+      const downed = { playerAt: { ...at }, fought: false, found: false, reported: false, finder: null, wake: 0, dead: false, lookedBy: [], carried: false, hidden: false, frame: null };
+      sim.world.add({ id: 4001, position: at, prevPosition: at, yaw: 0, prevYaw: 0, pitch: 0, health: { current: 10, max: 10 }, unconscious: true, downed } as unknown as Entity);
+    }
+  };
+
+  it.each(["guard", "body"] as const)("none offered nor taken from the seat, offered on her feet: %s", (what) => {
+    const onFoot = byOwnCar();
+    beside(onFoot, what);
+    onFoot.step();
+    expect(what === "guard" ? onFoot.session.takedownTarget : onFoot.session.bodyTarget).not.toBeNull();
+
+    const sim = byOwnCar();
+    sim.step(INTERACT);
+    actWith(sim, press());
+    beside(sim, what);
+    for (let i = 0; i < 5; i++) {
+      sim.step();
+      expect([sim.session.takedownTarget, sim.session.bodyTarget]).toEqual([null, null]);
+      grabs(sim);
+    }
+    expect([sim.session.takedown, sim.session.carrying]).toEqual([null, null]);
   });
 });

@@ -185,6 +185,46 @@
       "testy": [
         "packages/sim/test/ck-cinema.test.ts"
       ]
+    },
+    {
+      "nazwa": "w locie zamknięte tylko własne auto",
+      "plik": "packages/sim/src/world/vehicle/car-boarding.ts",
+      "tekst": "else if (inFlight(player)) return;",
+      "zamiana": "else if (inFlight(player) && ctx.session.focusPrompt === TAKE_CAR_PROMPT) return;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/off-her-feet.test.ts"
+      ]
+    },
+    {
+      "nazwa": "po twardym lądowaniu się nie wsiada",
+      "plik": "packages/sim/src/world/on-foot.ts",
+      "tekst": "p.fall !== undefined && !p.climb && !p.mantle;",
+      "zamiana": "(p.fall !== undefined || p.landing !== undefined) && !p.climb && !p.mantle;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/off-her-feet.test.ts"
+      ]
+    },
+    {
+      "nazwa": "chwyt z fotela",
+      "plik": "packages/sim/src/systems/takedown-system.ts",
+      "tekst": "playerHeld(ctx) || offHerFeet(ctx) || ctx.session.carrying",
+      "zamiana": "playerHeld(ctx) || ctx.session.carrying",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/off-her-feet.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ciało podniesione z fotela",
+      "plik": "packages/sim/src/systems/carry-system.ts",
+      "tekst": "!playerHeld(ctx) && !offHerFeet(ctx) && ",
+      "zamiana": "!playerHeld(ctx) && ",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/off-her-feet.test.ts"
+      ]
     }
   ]
 }
