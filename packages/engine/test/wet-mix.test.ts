@@ -103,6 +103,16 @@ describe("the hard circles of the street lamps", () => {
     }
   });
 
+  it("are as soft at the edge as a pixel is wide on the street, a flat look's too", () => {
+    // From 12 m the eye looks down by 0.13, and the edge is 28 cm soft.
+    const v = 0.384;
+    const p = streetAt(scene([]), 0.5, v);
+    const { away, down } = place(scene([]), 0.5, v);
+    expect([down < 0.14, away / 360 / down < 0.29]).toEqual([true, true]);
+    const plain = mixed(scene([]), 0.5, v, [0, 0, 0]).slice(0, 3);
+    for (const off of [2.02, 2.48]) expect(mixed(scene([[p[0] + off, 6, p[2], 1]]), 0.5, v, [0, 0, 0]).slice(0, 3)).toEqual(inCircle(plain, circle(off, 6, away / 360 / down)).map((x) => near(x)));
+  });
+
   it("have no edge narrower than a pixel far off, nor softer than 33 cm", () => {
     // Seen flat, a pixel is wide on the street.
     const far: WetScene = scene([]);

@@ -100,6 +100,7 @@ describe("the panes a phone's street mirrors", () => {
     // The other way, behind the wall, and along it.
     expect(at([1, 0, 10.8], [-0.95, 0.3, 0])).toEqual([0, 0, 0]);
     expect(at([5.5, 0, 10.8], [0.95, 0.3, 0])).toEqual([0, 0, 0]);
+    expect(at([5.05, 0, 10.8], [0.95, 0.3, 0], [{ ...PANE, y: 0 }])).toEqual([0, 0, 0]);
     expect(at([4.95, 0, 10.8], [0.019, 0.3, 0])).toEqual([0, 0, 0]);
     expect(at([4.95, 0, 10.8], [0.021, 0.3, 0])[0]).toBeGreaterThan(0);
   });
@@ -185,6 +186,8 @@ describe("the street of a phone", () => {
     expect(Math.abs(peak.z - (16 * 1.6) / 7.1)).toBeLessThan(0.8);
     // Behind the eye's look there is none.
     expect(street([0, 0, 8], lamps([[0, 5.5, 4], [1, 1, 1]]))).toEqual(street([0, 0, 8]).map((x) => near(x)));
+    // Nor of a lamp behind the eye that hangs as steep as the ray goes up the other way.
+    expect(street([0, 0, 1.2], lamps([[0, 5.5, -2.9], [1, 1, 1]]))).toEqual(street([0, 0, 1.2]).map((x) => near(x)));
   });
 
   it("has the hard circle of every lamp, a dim one's as much weaker, all eight of them", () => {
@@ -196,6 +199,12 @@ describe("the street of a phone", () => {
       const black: readonly [V3, V3] = [[90, 6, 90], [0, 0, 0]];
       expect(street(p, lamps(...Array.from({ length: 7 }, () => black), [[0.5, y, 9 - off], [red, 0, 0]])), `${off} ${y}`).toEqual(made(p, [0, 0, 0], { on }).map((v) => near(v, 4)));
     }
+  });
+
+  it("has the circles dry with it from two thirds on", () => {
+    const p: V3 = [0.5, 0, 9];
+    const { d } = ray(p);
+    for (const wetness of [0.1, 0.3, 0.6, 0.7]) expect(street(p, { ...lamps([[0.5, 6, 9], [1, 0, 0]]), wetness }), String(wetness)).toEqual(made(p, [0, 0, 0], { on: circle(0.1, 6, d * d * 0.0006), wetness }).map((v) => near(v, 4)));
   });
 
   describe("the thin streaks of the lights over the street", () => {

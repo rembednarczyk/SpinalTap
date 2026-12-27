@@ -25,11 +25,12 @@ import { type Value, glslProgram } from "./glsl-functions";
 const WET: CityLook = { ...TODAY_LOOK, ink: true, dusk: true, neons: true, wet: true };
 const DRY: CityLook = { ...WET, wet: false };
 const near = (v: number, digits = 4) => expect.closeTo(v, digits) as number;
-type Parts = Pick<BabylonRenderer, "materials" | "lineArt"> & { stage: Stage; rig: { camera: { _postProcesses: (PostProcess | null)[] } } };
+type Parts = { materials: BabylonRenderer["materials"]; stage: Stage; rig: { camera: { _postProcesses: (PostProcess | null)[] } } };
 const made = (look: CityLook | undefined, quality: RenderQuality = "medium") => {
-  const parts = nullRenderer(look ? { look } : {}, { quality }) as unknown as Parts & BabylonRenderer;
+  const r = nullRenderer(look ? { look } : {}, { quality }) as unknown as BabylonRenderer;
+  const parts = r as unknown as Parts;
   const chain = () => parts.rig.camera._postProcesses.filter((p): p is PostProcess => p !== null);
-  return { r: parts as unknown as BabylonRenderer, ...parts, materials: parts.materials, stage: parts.stage, chain, names: () => chain().map((p) => p.name) };
+  return { r, materials: parts.materials, stage: parts.stage, chain, names: () => chain().map((p) => p.name) };
 };
 const told = (pass: PostProcess): Map<string, unknown[]> => {
   const set = new Map<string, unknown[]>();
@@ -124,6 +125,22 @@ describe("the passes of the wet street", () => {
     expect(told(mix).get("smallSampler")).toEqual([trace]);
     expect(told(mix).get("texel")).toEqual([1 / w, 1 / h]);
     expect(told(mix).get("lamps")).toEqual([materials.wet.lampCircles()]);
+  });
+});
+
+describe("the lens the passes are told", () => {
+  it("has its shift, too: a picture off the middle of it is mirrored where it is", () => {
+    const { chain, stage } = made(WET, "high");
+    const m = stage.scene.activeCamera!.getProjectionMatrix().clone();
+    m.setRowFromFloats(2, 0.1, 0.24, m.m[10]!, m.m[11]!);
+    stage.scene.activeCamera!.getProjectionMatrix = () => m;
+    for (const pass of chain().slice(1, 3)) expect(told(pass).get("lens")).toEqual([m.m[0], m.m[5], near(0.1), near(0.24)]);
+  });
+});
+
+describe("the light of the neons under the wet look", () => {
+  it("falls on the street as the wet look has it, with the grid of a computer and of a phone", () => {
+    for (const quality of ["high", "low"] as const) for (const look of [WET, DRY]) expect((made(look, quality).materials.neon.field as unknown as { wet: boolean }).wet).toBe(look.wet);
   });
 });
 

@@ -216,6 +216,14 @@ describe("a scrap of lawn on the wet street", () => {
     expect(laid("sidewalk", 2).codes).toEqual([grass, grass, grass, kerb]);
   });
 
+  it("is as large with its ring the other way round", () => {
+    const ground = new MeshSink();
+    ground.quad([{ x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }, { x: 1, y: 0, z: 1 }, { x: 0, y: 0, z: 1 }], { x: 0, y: 1, z: 0 }, [0, 0, 0, 1], undefined, [SURFACE_CODE.grass, 0]);
+    const ring = rect(0, 0, 8, 10);
+    for (const its of [ring, [...ring].reverse()]) paveScrap(ground, 0, { surface: "grass", ring: its } as unknown as GroundEntry);
+    expect(ground.uvs2[0]).toBe(SURFACE_CODE.grass);
+  });
+
   it("is nothing without its entry", () => {
     const ground = new MeshSink();
     expect(() => paveScrap(ground, 0, undefined)).not.toThrow();

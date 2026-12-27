@@ -35,7 +35,7 @@ describe("how much of a mirror the street is", () => {
   });
 
   it("is cut across in bands that look one size from everywhere, from 6 cm to 8 m", () => {
-    for (const at of PLACES.slice(0, 60)) for (const [away, high] of [[0.5, 1.6], [3, 1.6], [12, 1.6], [12, 0.2], [25, 1.6], [60, 1.6], [90, 20]] as const) expect(num("wetBand", [...at], away, high)).toBeCloseTo(band(at, away, high), 6);
+    for (const at of PLACES.slice(0, 60)) for (const [away, high] of [[0.5, 1.6], [3, 1.6], [12, 1.6], [12, 0.2], [2, 0.2], [1.2, 0.1], [25, 1.6], [60, 1.6], [90, 20]] as const) expect(num("wetBand", [...at], away, high)).toBeCloseTo(band(at, away, high), 6);
   });
 });
 

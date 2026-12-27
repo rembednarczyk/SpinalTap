@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { band, glow } from "./wet-look";
-import { type Box, EYE, type P3, STONE, WATER, type WetScene, light, seenAt, streetAt, traced } from "./wet-scene";
+import { band, film, glow } from "./wet-look";
+import { type Box, EYE, type P3, RIM, STONE, WATER, type WetScene, light, seenAt, streetAt, traced } from "./wet-scene";
 import { PIXELS, STREET } from "./wet-street";
 
 /** What each place of the wet street mirrors (ADR-0143 P1c, `wetTraceFragment`), in a street of boxes: its GLSL run on the CPU. */
@@ -91,6 +91,58 @@ describe("at the edge of the picture", () => {
   it("comes to it without a step", () => {
     const row = Array.from({ length: 30 }, (_, i) => much(0.003 + i * 0.004));
     row.slice(1).forEach((x, i) => expect(Math.abs(x - row[i]!)).toBeLessThan(0.12));
+  });
+});
+
+/** Red of what a place of the street `z` metres on mirrors, 0.5 m to the right. */
+const mirrors = (scene: WetScene, z: number, small?: number): number => red(traced({ ...scene, ...(small === undefined ? {} : { small }) }, ...seenAt(scene, [0.5, 0, z])));
+
+describe("the march", () => {
+  it("begins over the street by the depth of a pixel, 80 cm at the most", () => {
+    // A lit strip along the street behind the place: a ray that began sooner would meet the low one, and one that began later would miss the high one.
+    const strip = (z: number, dz: number, high: number): number => mirrors({ boxes: [{ lo: [-20, 0, z + dz], hi: [20, high, z + dz + 0.1], color: PINK }], mark: () => WATER }, z);
+    expect([strip(18, 0.3, 0.15), strip(22, 0.6, 0.15), strip(26, 0.6, 0.15)]).toEqual([0, 0, 0]);
+    for (const [z, dz, high] of [[26, 0.3, 0.2], [26, 0.6, 0.2], [30, 0.6, 0.15]] as const) expect(strip(z, dz, high)).toBeGreaterThan(1);
+  });
+
+  it("meets a thing as deep as 1.1 m behind its front, and more far off", () => {
+    // A lit board over the street on this side of the place: the ray goes up behind it.
+    const board = (z: number, dz: number, y: number): number => mirrors({ boxes: [{ lo: [-9, y, z - dz], hi: [9, y + 0.4, z - dz + 0.05], color: PINK }], mark: () => WATER, down: 0.2 }, z);
+    for (const [z, dz, y] of [[2, 0.2, 0.8], [2, 0.8, 0.8], [5, 0.8, 0.4], [8, 0.5, 0.4]] as const) expect(board(z, dz, y), `${z} ${dz}`).toBeGreaterThan(1);
+  });
+
+  it("still goes on from an eye as low as 60 cm to what stands far down the street", () => {
+    const low: WetScene = { eye: [0, 0.6, 0], boxes: [{ lo: [-90, 0, 60], hi: [90, 1.5, 61], color: PINK }] };
+    for (const mark of [STONE, WATER]) expect(mirrors({ ...low, mark: () => mark }, 25)).toBeGreaterThan(1);
+    // Lower still the lean of the stone would send some rays into it: they go flat over it.
+    const lying: WetScene = { eye: [0, 0.15, 0], boxes: [{ lo: [-90, 0, 45], hi: [90, 3, 46], color: PINK }] };
+    expect(red(traced(lying, ...seenAt(lying, [7.38, 0, 15])))).toBeGreaterThan(0.05);
+  });
+});
+
+describe("a front whose top the picture cuts off", () => {
+  // The eye looks down at the street, and only the front's lowest 1.7 m are in the picture.
+  const front = (z: number, mark: number): number => mirrors({ boxes: [{ lo: [-90, 0, 6], hi: [90, 9, 7], color: PINK }], mark: () => mark, down: 0.5 }, z) / red(glow(light(PINK)));
+
+  it("is mirrored as it is at the edge up to 2.5 m, and no more from 3.3 m on", () => {
+    // The ray from 2.4 m on meets it 2.4 m up, from 2.8 m on 1.8 m up, from 1.8 m on 3.7 m up.
+    for (const mark of [STONE, WATER]) {
+      expect(front(2.4, mark)).toBeGreaterThan(0.5);
+      expect(front(2.8, mark)).toBeGreaterThan(0.7);
+      expect(front(1.8, mark)).toBeLessThan(0.05);
+    }
+  });
+});
+
+describe("the picture a reflection is read from", () => {
+  it("is in standing water 70% the sharp one, on stone the small one alone", () => {
+    const wall: WetScene = { boxes: [{ lo: [-90, 0, 12], hi: [90, 4, 13], color: PINK }], sky: [0, 0, 0, 0] };
+    const of = (mark: number, z: number): number => mirrors({ ...wall, mark: () => mark }, z, 0) / mirrors({ ...wall, mark: () => mark }, z);
+    expect(of(WATER, 4)).toBeCloseTo(0.7, 4);
+    // Half standing: half of that.
+    const places = Array.from({ length: 30 }, (_, i) => 4 + 0.1 * i).filter((z) => film([0.5, z], 0) === 0);
+    expect(places.length).toBeGreaterThan(0);
+    for (const z of places) expect([of(STONE, z), of(RIM, z)], String(z)).toEqual([0, expect.closeTo(0.35, 4)]);
   });
 });
 
