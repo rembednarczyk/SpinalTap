@@ -6245,6 +6245,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: packages/engine/src/renderer
 
+### G-2140 Podgląd w menu: gdy plik Seki padnie przy otwartym menu, Seki stoi jako figura zastępcza mimo powrotu sieci, aż do ponownego otwarcia
+- Ważność: S4 · Zasięg: menu postaci po zerwanym połączeniu
+- Opis: Znalezisko kontroli G-2129/G-2130 (sonda: 150 s po powrocie sieci bez nowej prośby; na main tak samo). packages/engine/src/renderer/preview-stage.ts pyta o plik Seki ponownie tylko w setViewport, czyli przy otwarciu menu, i nie patrzy na zegar FileRetries: 10 otwarć w 10 s to 10 próśb.
+- Status: zgłoszone (27.12)
+- Pakiet właściciela: packages/engine/src/renderer
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
