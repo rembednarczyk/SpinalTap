@@ -1,9 +1,7 @@
-Tylko dokumentacja.
+Porcja rejestru i dokumentacji z 27.12, bez zmian w kodzie.
 
-- **Decyzje użytkownika z 26.12** (`docs/decyzje.md`): dodatkowa runda farby, poprawka rąk, praca tułowia z klipów, farba scalana jako wyłączona opcja z decyzją na końcu „Pełnej mocy”.
-- **G-2110**: tułów stoi w chodzie i biegu, choć ruch jest w klipach.
-- **Czwarty pomiar telefonu** (`?koszt=karta`, ADR-0079): klatkę trzyma karta graficzna, `GpuPacer` jej nie blokuje. Przyczyna dopisana do G-2103.
-- **Plan odchudzania karty** K1–K3 w `docs/plany/odchudzanie-miasta.md`.
+- ADR-0079: wynik trzeciej klatki w locie (#2113) i tańszej kreski (#2117, jeszcze otwarty), plan odchudzania miasta uzupełniony.
+- Rejestr glitchy: archiwum po #2114 i #2116, nowe wpisy do G-2126, statusy paczek w toku.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

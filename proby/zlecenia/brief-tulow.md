@@ -30,3 +30,9 @@ Zasada tej próby: **ręka idzie z klipu, ciało jest twarde, ubranie ustępuje.
 5. FILM w trzech kolumnach: dziś | ręce i tułów z klipu | to samo z uginanym ubraniem. Chód 1,4, bieg 3,5, sprint 5,5, ruszanie i zatrzymanie; przód, bok, tył; zbliżenia na biodro i dłoń.
 6. Raport ma odpowiedzieć liczbami: największe wejście dłoni w ciało i w ubranie, skok nadgarstka na klatkę, odstęp dłoni od CIAŁA dziś i po, koszt procesora na postać dziś i po, instrukcje dodane w shaderze, oraz ile linii z `arm-clear.ts`, `body-now.ts`, `body-room.ts`, `arm-room.ts` i ich testów dałoby się usunąć. Napisz wprost, gdzie ta droga jest gorsza (np. dłoń przy udzie podniesionym pod długą spódnicą, cienkie ubranie bez zapasu).
 7. Paczki rąk nie cofaj: jest w grze i zostaje do porównania. Decyzja o zastąpieniu jej po filmie.
+
+## Dopisek 27.12, 05:35
+- Paczka rąk jest w main (24c64a6d4, #2114); worktree tulow stoi na tym commicie.
+- Pomiar odległości dłoni w testach (`packages/engine/test/arm-clearance.ts`, `arm-scene.ts` z `warm()`) jest teraz ok. 3,4 razy szybszy i nadaje się do liczenia tabeli „dziś | klip | klip z uginaniem”.
+- Obok działa jedna ciężka praca z przeglądarką (worktree mgla). Najwyżej jeden własny przebieg przeglądarki naraz.
+- Poprawek nie sprawdzaj w samej symulacji ani w samym teście: film i liczby pochodzą z gry albo z podglądu postaci w rendererze gry.

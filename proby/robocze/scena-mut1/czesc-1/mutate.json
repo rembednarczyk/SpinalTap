@@ -1,0 +1,160 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "88401710a1b5e9a7119dc25d0513c3d3f8a3a266",
+ "baseline": {
+  "files": 4,
+  "tests": 29,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-1979: scena zostaje po końcu rozmowy",
+   "file": "packages/sim/src/world/end-talk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 27,
+    "failedFiles": [
+     "packages/sim/test/interrupted-scene.test.ts",
+     "packages/sim/test/street-scenes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/interrupted-scene.test.ts > a street scene cut short by fire (G-1979) is over with it: the next scene starts, the cut one does not come back: AssertionError: expected 's7_poet' to be null",
+     "packages/sim/test/street-scenes.test.ts > street encounters (ADR-0034) the poet stands under his lamp in the evening and the scene starts up close: AssertionError: expected [] to deeply equal [ { encounterId: 's7_poet', …(1) } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/end-talk.test.ts",
+    "packages/sim/test/focus-state.test.ts",
+    "packages/sim/test/street-scenes.test.ts"
+   ],
+   "key": "d0fe391bdfb3cc7b"
+  },
+  {
+   "name": "G-1980: przerwanie zostawia rozmówcę",
+   "file": "packages/sim/src/world/end-talk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 27,
+    "failedFiles": [
+     "packages/sim/test/focus-state.test.ts",
+     "packages/sim/test/interrupted-scene.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/focus-state.test.ts > focus and conversation after each event of the simulation (H9) violence ends the talk as its dialogue does: the partner forgotten (G-1980), the focus left alone: AssertionError: expected { dialogueActive: false, …(4) } to deeply equal { focusId: -11, …(4) }",
+     "packages/sim/test/interrupted-scene.test.ts > after a talk cut short by fire (G-1980) a street scene has nobody of the last talk playing it: AssertionError: expected { dialogueActive: true, …(26) } to match object { dialogueActive: true, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/end-talk.test.ts",
+    "packages/sim/test/focus-state.test.ts",
+    "packages/sim/test/street-scenes.test.ts"
+   ],
+   "key": "eda39023a3032519"
+  },
+  {
+   "name": "zwykły koniec zostawia rozmówcę",
+   "file": "packages/sim/src/world/focus.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 27,
+    "failedFiles": [
+     "packages/sim/test/focus-state.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/focus-state.test.ts > focus and conversation after each event of the simulation (H9) the end of a dialogue forgets the partner and leaves the focus alone, telling the HUD nothing: AssertionError: expected { dialogueActive: false, …(4) } to deeply equal { focusId: -11, …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/end-talk.test.ts",
+    "packages/sim/test/focus-state.test.ts",
+    "packages/sim/test/street-scenes.test.ts"
+   ],
+   "key": "c281037c4291fa8e"
+  },
+  {
+   "name": "ostrzał bez rozmowy mówi o przerwaniu",
+   "file": "packages/sim/src/world/end-talk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 29,
+    "failedFiles": [
+     "packages/sim/test/end-talk.test.ts",
+     "packages/sim/test/interrupted-scene.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/end-talk.test.ts > endTalk says nothing with no conversation open, nor after the game is over: AssertionError: expected { dialogueActive: false, …(2) } to deeply equal { dialogueActive: false, …(2) }",
+     "packages/sim/test/interrupted-scene.test.ts > a street scene cut short by fire (G-1979) fire with no talk open ends nothing and says nothing: AssertionError: expected [ [], [], …(1) ] to deeply equal [ [], [], [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/end-talk.test.ts",
+    "packages/sim/test/focus-state.test.ts",
+    "packages/sim/test/street-scenes.test.ts"
+   ],
+   "key": "e671b448fce65c82"
+  },
+  {
+   "name": "przerwana scena wraca",
+   "file": "packages/sim/src/world/street-scenes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 29,
+    "failedFiles": [
+     "packages/sim/test/interrupted-scene.test.ts",
+     "packages/sim/test/street-scenes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/interrupted-scene.test.ts > a street scene cut short by fire (G-1979) is over with it: the next scene starts, the cut one does not come back: AssertionError: expected 's7_poet' to be null",
+     "packages/sim/test/street-scenes.test.ts > street encounters (ADR-0034) the poet stands under his lamp in the evening and the scene starts up close: AssertionError: expected [] to deeply equal [ 's7_poet' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/end-talk.test.ts",
+    "packages/sim/test/focus-state.test.ts",
+    "packages/sim/test/street-scenes.test.ts"
+   ],
+   "key": "97c600a420a6b125"
+  }
+ ],
+ "stopped": null
+}

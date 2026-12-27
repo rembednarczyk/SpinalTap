@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/npr/neon-air.ts b/packages/engine/src/npr/neon-air.ts
-index 37b405efe..cb6845d33 100644
+index 37b405efe..b4b7b58dc 100644
 --- a/packages/engine/src/npr/neon-air.ts
 +++ b/packages/engine/src/npr/neon-air.ts
 @@ -21,27 +21,31 @@ export const NEON_AIR_LOOK = {
@@ -7,7 +7,7 @@ index 37b405efe..cb6845d33 100644
    thin: 1.6,
    /** The vision's share of the light that a metre of the mist throws to the eye (its density is in the grid's mean, `mistDensity`); the game's lamps are a quarter as strong as the vision's or less. */
 -  light: 0.0032 * 35,
-+  light: 0.0032 * 20,
++  light: 0.0032 * 25,
    /** It comes in over these metres from the eye: what is near stands clear of it, or the lamps wash the walls out. */
    near: [10, 50],
    /** What the strong light by a sign is held back by. */
@@ -23,12 +23,12 @@ index 37b405efe..cb6845d33 100644
 -   * the vision's granite, whose colour the wet street throws `film` of the light back in, by how light the paint there is of the mean.
 +   * The street at night has one colour between the lights (`night`), so light there as its own brightness times `dark`, less and less of it by
 +   * `knee`: the point lights' pools go flat. In a light it goes over to that one's hue, all of it from a light of `full` on, no clearer than
-+   * `clear`, and gets `strong` of its brightness on top, in the walls' steps with so soft an `edge` and `stepped` of it in them.
++   * `clear` and a green one `cold` of the way over to cyan, and gets `strong` of its brightness on top, in the walls' steps with so soft an `edge` and `stepped` of it in them.
 +   * The stone is drawn over all of it: its slabs by `drawn` as strong as by day, their joints `joint` darker still.
 +   * `pools`, `glints`: how much of the point lights' pools and of their glints it takes the place of.
     */
 -  street: { gain: 1, strong: 0.48, clear: 0.95, pale: 0.04, dark: 1.8, knee: 11, under: 0.6, violet: "#2b1f58", night: 1, pools: 0.85, glints: 0.85, stone: "#6c6a72", film: 0.75, mean: 0.12, vary: [0.5, 1.5] },
-+  street: { night: "#4a3a6b", dark: 4, knee: 20, full: 0.45, clear: 0.46, strong: 0.05, edge: 0.75, stepped: 0.55, drawn: 1.6, joint: 0.1, pools: 0.85, glints: 0.85 },
++  street: { night: "#4a3a6b", dark: 6.5, knee: 52, full: 0.45, clear: 0.46, strong: 0.042, cold: 0.7, edge: 0.75, stepped: 0.55, drawn: 1.6, joint: 0.1, pools: 0.85, glints: 0.85 },
 +  /** A dark pane lets the mist before it through: `share` of it, `most` of its light at the most (linear), in the wall's own hue so clear; its bars, darker than these, stay drawn. */
 +  pane: { share: 0.3, most: 0.0016, clear: 0.55, bars: [0.008, 0.03] },
    /** The vents' steam: the vision's share of the light round it, what holds it back, its own violet, and how much of what is behind it a puff hides. */
@@ -40,7 +40,7 @@ index 37b405efe..cb6845d33 100644
  const vec3s = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
  const A = NEON_AIR_LOOK;
  const F = NEON_FIELD;
-@@ -55,19 +59,23 @@ vec4 neonOnGround(vec2 at) {
+@@ -55,19 +59,24 @@ vec4 neonOnGround(vec2 at) {
    return l * l * ${f(F.most)};
  }
  
@@ -66,6 +66,7 @@ index 37b405efe..cb6845d33 100644
 +  float steps = ${NEON_LOOK.steps.map(([from, more]) => `${f(more)} * smoothstep(${f(from * (1 - A.street.edge))}, ${f(from * (1 + A.street.edge))}, light)`).join(" + ")};
 +  float more = mix(light / (1.0 + 0.3 * light) * ${f(NEON_LOOK.even)}, steps, ${f(A.street.stepped)}) * ${f(A.street.strong)};
 +  vec3 hue = pow(l.rgb / max(max(l.r, max(l.g, l.b)), 0.0001), vec3(${f(1 / FILM.gamma)}));
++  hue.b += ${f(A.street.cold)} * max(hue.g - max(hue.r, hue.b), 0.0);
 +  float clear = 1.0 - min(hue.r, min(hue.g, hue.b));
 +  hue = 1.0 - (1.0 - hue) * ${f(A.street.clear)} * smoothstep(0.0, 0.5, clear) / max(clear, 0.001);
 +  float seen = dot(color, ${vec3s(SEEN)}) / max(streetDrawn, 0.2) * ${f(A.street.dark)};
@@ -77,7 +78,7 @@ index 37b405efe..cb6845d33 100644
  }
  #endif
  #ifdef NEON_AIR
-@@ -95,6 +103,19 @@ vec3 neonHaze(vec3 p, float dist) {
+@@ -95,6 +104,19 @@ vec3 neonHaze(vec3 p, float dist) {
    float top = max(max(sum.r, max(sum.g, sum.b)), 0.0001);
    return pow(sum / top, vec3(${f(A.clear)})) * top * ${f(A.light)} * neonAir.z;
  }
@@ -97,7 +98,7 @@ index 37b405efe..cb6845d33 100644
  #endif
  `;
  
-@@ -112,13 +133,22 @@ export const NEON_GLINT_GLSL = /* glsl */ `#if defined(NEON) && defined(MAP_GROU
+@@ -112,13 +134,22 @@ export const NEON_GLINT_GLSL = /* glsl */ `#if defined(NEON) && defined(MAP_GROU
  
  /** The street in the neons' light, before the haze. */
  export const NEON_STREET_GLSL = /* glsl */ `#if defined(NEON) && defined(MAP_GROUND)
@@ -124,7 +125,7 @@ index 37b405efe..cb6845d33 100644
  #endif
  `;
 diff --git a/packages/engine/src/npr/neon-field.ts b/packages/engine/src/npr/neon-field.ts
-index e44e77150..76c3fdc19 100644
+index e44e77150..714597e4e 100644
 --- a/packages/engine/src/npr/neon-field.ts
 +++ b/packages/engine/src/npr/neon-field.ts
 @@ -16,8 +16,8 @@ export interface NeonSource {
@@ -147,7 +148,7 @@ index e44e77150..76c3fdc19 100644
     * tell, as in the vision; `tell`: its colour counts for so much where several fall. On the street so much of an amber lamp's and front's light goes over to `white` (`pale`), and `amber` of it is left.
     */
 -  share: { neon: { street: 3.6, air: 1.8, tell: 3 }, own: { street: 1.02, air: 1.4, tell: 9 }, venue: { street: 2, air: 1.4, tell: 1 }, shop: { street: 0.2, air: 1, tell: 1 }, lamp: { street: 0.2, air: 0.6, tell: 1 } },
-+  share: { neon: { street: 3.6, air: 1.8, tell: 3 }, own: { street: 1.02, air: 1.4, tell: 9 }, venue: { street: 2, air: 1.4, tell: 1 }, shop: { street: 0.2, air: 1, tell: 1 }, lamp: { street: 0.2, air: 0.4, tell: 1 }, rod: { street: 2, air: 6, tell: 3 } },
++  share: { neon: { street: 3.6, air: 1.8, tell: 3 }, own: { street: 1.02, air: 0.7, tell: 24 }, venue: { street: 2, air: 1.4, tell: 2 }, shop: { street: 0.2, air: 1, tell: 1 }, lamp: { street: 0.2, air: 0.4, tell: 1 }, rod: { street: 2, air: 4.5, tell: 3 } },
    pale: 0.75,
    amber: 0.6,
    white: [0.5, 0.38, 0.95],

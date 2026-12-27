@@ -1,7 +1,6 @@
 - feat/adr0143-p1d2-mgla: a20b1dce5e9ce5f2b404c0e3b4c681094d61ddfe, worktree mgla, odtworzenie: git fetch <plik> feat/adr0143-p1d2-mgla:feat/adr0143-p1d2-mgla
 - feat/adr0132-e3f-plaszcz: adc97e17b40767b86c1e495bb99f328ed5dd32d3, worktree plaszcz, odtworzenie: git fetch <plik> feat/adr0132-e3f-plaszcz:feat/adr0132-e3f-plaszcz
-- fix/radiowoz-przeszkody: f34ac0d7ea8f77216bf3f9b3e4da1afd74ad87f2, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-przeszkody:fix/radiowoz-przeszkody
-- fix/rece-w-ciele: ec143016bb76494d79c365299c98a74b8eb7996e, worktree rece, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
-- fix/przerwana-scena: ef422b1e58d78aed212a888409f9bbbbeb81ece0, worktree scena, odtworzenie: git fetch <plik> fix/przerwana-scena:fix/przerwana-scena
-- perf/tanszy-tusz: a1239501ca172daf7894c5fb2c8e33ec6de55cf4, worktree tusz, odtworzenie: git fetch <plik> perf/tanszy-tusz:perf/tanszy-tusz
-- fix/auto-wsiadanie: 5fe5a361e00293f57e601b0b9d5f92ec37107bfa, worktree wsiadanie, odtworzenie: git fetch <plik> fix/auto-wsiadanie:fix/auto-wsiadanie
+- fix/radiowoz-przeszkody: 9f1718e3a8120e669f181c30576b9597cb488fe9, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-przeszkody:fix/radiowoz-przeszkody
+- fix/przerwana-scena: 88401710a1b5e9a7119dc25d0513c3d3f8a3a266, worktree scena, odtworzenie: git fetch <plik> fix/przerwana-scena:fix/przerwana-scena
+- perf/tanszy-tusz: 10b726e810a177a6a39089cea245fe8d465c178a, worktree tusz, odtworzenie: git fetch <plik> perf/tanszy-tusz:perf/tanszy-tusz
+- fix/auto-wsiadanie: f9a6c5b6f639de2d44443a914ab1ea9c7feaf83e, worktree wsiadanie, odtworzenie: git fetch <plik> fix/auto-wsiadanie:fix/auto-wsiadanie
