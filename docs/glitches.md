@@ -6223,29 +6223,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie (27.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: sim
 
-### G-2138 Pobrania spisu modeli, dźwięków, zbliżeń aut i elementów miasta nie mają limitu czasu: gdy serwer nigdy nie odpowie, plik nie wraca
-- Ważność: S3 · Zasięg: start gry i dźwięk przy zawieszonym połączeniu
-- Opis: Znalezisko poprawki G-2129/G-2130. Samo fetch(url) bez przerwania w packages/engine/src/audio/samples.ts, renderer/{city-kit-loader,city-kit,vehicle-closeup-files}.ts i w odczycie spisu modeli; limit mają tylko modele (renderer/model-fetch.ts) i kafle mapy (app/src/map-tiles-fetch.ts). Ponawianie z G-2130 rusza dopiero po błędzie, więc zawieszona prośba nie wraca nigdy. Potwierdzone odczytem kodu, bez próby w przeglądarce.
-- Status: w PR #2131; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: packages/engine/src/renderer, packages/engine/src/audio
-
 ### G-2139 vehicle-fleet: rebuild buduje bufory aut drugi raz po wczytaniu plików rekwizytów (ok. 0,75 s przy starcie)
 - Ważność: S4 · Zasięg: start gry
 - Opis: Znalezisko poprawki G-2132 (raport autora, niesprawdzone przez kontrolę): VehicleFleet.rebuild w packages/engine/src/renderer liczy bufory aut od nowa po plikach rekwizytów miasta, choć część aut się nie zmieniła; pomiar w Chromium ze SwiftShaderem.
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: packages/engine/src/renderer
-
-### G-2140 Podgląd w menu: gdy plik Seki padnie przy otwartym menu, Seki stoi jako figura zastępcza mimo powrotu sieci, aż do ponownego otwarcia
-- Ważność: S4 · Zasięg: menu postaci po zerwanym połączeniu
-- Opis: Znalezisko kontroli G-2129/G-2130 (sonda: 150 s po powrocie sieci bez nowej prośby; na main tak samo). packages/engine/src/renderer/preview-stage.ts pyta o plik Seki ponownie tylko w setViewport, czyli przy otwarciu menu, i nie patrzy na zegar FileRetries: 10 otwarć w 10 s to 10 próśb.
-- Status: w PR #2131; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: packages/engine/src/renderer
-
-### G-2141 Kurtka ginie, gdy model postaci zmieni się w czasie jej pobierania
-- Ważność: S3 · Zasięg: postać, której model podmienia się podczas pobierania pliku kurtki; rzadkie, w grze niewidziane
-- Opis: Z kodu, bez testu, starsze niż G-2132: `GarmentWear.bring` (packages/engine/src/renderer/garment-wear.ts) po pobraniu zdejmuje kurtkę, bo `w.meshes` jest już inne, a `sync` przy zmianie modelu nie poprosił o nową, bo `coming` jeszcze ją miał. Postać zostaje bez kurtki do następnej zmiany stroju. Kierunek: po zdjęciu poprosić ponownie dla bieżących siatek.
-- Status: w PR #2131; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: engine
 
 ### G-2142 Próbny płaszcz: kreska w kucaniu, koszt i wrażliwość pół na chwilę startu, do zamknięcia przed wejściem do gry
 - Ważność: S3 · Zasięg: postacie w płaszczu (Kurosawa, Ume, część mieszkańców), dopiero po ich wejściu do gry
