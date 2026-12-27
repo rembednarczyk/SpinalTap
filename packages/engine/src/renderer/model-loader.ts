@@ -7,8 +7,7 @@ import {
   type TransformNode,
   loadGltfPlugin,
 } from "../babylon";
-import { outlineModelMeshes } from "../npr/outline";
-import { convertModelMaterials, pluginExtensionFor } from "./model-library";
+import { convertModelMaterials, outlineModelMeshes, pluginExtensionFor } from "./model-library";
 import type { PresetName } from "../npr/presets";
 import type { ToonMaterials } from "../npr/toon-material";
 

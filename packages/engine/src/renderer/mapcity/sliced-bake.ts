@@ -1,5 +1,6 @@
 import { type Mesh, MeshClass, type Scene, VertexData } from "../../babylon";
 import { MeshSink } from "../mesh-sink";
+import { type PackedMesh, type WorldProp, placeModel } from "./prop-batch";
 
 /**
  * A mesh baked over frames (ADR-0050, the street furniture's near blocks): its parts write into
@@ -7,67 +8,64 @@ import { MeshSink } from "../mesh-sink";
  * from the typed arrays in a frame of its own. So no frame pays for a block of some hundred
  * thousand vertices at once: not for growing its plain arrays (V8 copies a growing array whole,
  * five of them some megabytes each), not for converting them (Babylon makes a `Float32Array` of a
- * plain array as it uploads it) and not for its bounds over a plain array. The same vertices as
- * the parts baked into one `MeshSink`, in float32 as Babylon uploads them.
+ * plain array as it uploads it) and not for its bounds over a plain array. After the parts come the
+ * models put in place whole (the trees, nearly all the vertices), whose sizes are known: the packed
+ * mesh is made with room for them and they are written straight into it (G-2132). The same vertices
+ * as all of it baked into one `MeshSink`, in float32 as Babylon uploads them.
  */
 
 /** A part of the mesh, written into the sink it is given (its indices from that sink's start). */
 export type BakePart = (sink: MeshSink) => void;
 
+/** A model put in place whole after the parts; `model` gives the same one every time it is asked. */
+export interface Placement {
+  readonly model: () => MeshSink;
+  readonly at: WorldProp;
+}
+
 /** Vertices a chunk is closed at. */
 const CHUNK = 8192;
-
-/** A mesh's vertices and triangles as Babylon takes them without converting. */
-export interface PackedMesh {
-  readonly positions: Float32Array;
-  readonly normals: Float32Array;
-  readonly colors: Float32Array;
-  readonly uvs: Float32Array;
-  readonly indices: Uint16Array | Uint32Array;
-}
-
-interface Chunk {
-  readonly positions: Float32Array;
-  readonly normals: Float32Array;
-  readonly colors: Float32Array;
-  readonly uvs: Float32Array;
-  /** From the start of the whole mesh. */
-  readonly indices: Uint32Array;
-}
 
 type Key = "positions" | "normals" | "colors" | "uvs";
 
 export class SlicedBake {
   private next = 0;
+  private placed = 0;
   private sink = new MeshSink();
-  private readonly chunks: Chunk[] = [];
+  private readonly chunks: PackedMesh[] = [];
+  /** Vertices and indices written so far. */
   private vertices = 0;
-  private closedIndices = 0;
+  private indices = 0;
+  private own = 0;
   private packedMesh: PackedMesh | null = null;
 
-  constructor(private readonly parts: readonly BakePart[]) {}
+  constructor(
+    private readonly parts: readonly BakePart[],
+    private readonly placements: readonly Placement[] = [],
+  ) {}
 
-  /** All parts are in and packed: the mesh can be made (`packed`). */
+  /** All parts and models are in: the mesh can be made (`packed`). */
   get ready(): boolean {
-    return this.packedMesh !== null;
+    return this.packedMesh !== null && this.placed === this.placements.length;
   }
 
   get packed(): PackedMesh | null {
-    return this.packedMesh;
+    return this.ready ? this.packedMesh : null;
   }
 
-  /** Indices written so far, in the order of the parts: where the next part's triangles start in `packed`. */
-  get indexCount(): number {
-    return this.closedIndices + this.sink.indices.length;
+  /** The parts' indices, before those of the models, in their order; known once `ready`. */
+  get ownIndices(): number {
+    return this.own;
   }
 
-  /** Bakes parts until `stop()`, asked after each; the last part packs the chunks. */
+  /** Bakes parts, packs them, then puts the models in place, until `stop()`, asked after each. */
   run(stop: () => boolean): void {
     while (!this.ready) {
       if (this.next < this.parts.length) {
         this.parts[this.next++]!(this.sink);
         if (this.sink.vertexCount >= CHUNK) this.close();
-      } else this.pack();
+      } else if (!this.packedMesh) this.pack();
+      else this.place(this.packedMesh, this.placements[this.placed++]!);
       if (stop()) return;
     }
   }
@@ -86,14 +84,22 @@ export class SlicedBake {
     for (let i = 0; i < indices.length; i++) indices[i] = s.indices[i]! + base;
     this.chunks.push({ positions: Float32Array.from(s.positions), normals: Float32Array.from(s.normals), colors: Float32Array.from(s.colors), uvs: Float32Array.from(s.uvs), indices });
     this.vertices += s.vertexCount;
-    this.closedIndices += indices.length;
+    this.indices += indices.length;
     this.sink = new MeshSink();
   }
 
+  /** The packed mesh: the parts' chunks joined, with room for the models. */
   private pack(): void {
     this.close();
-    const join = (key: Key): Float32Array => {
-      const out = new Float32Array(this.chunks.reduce((n, c) => n + c[key].length, 0));
+    this.own = this.indices;
+    let vertices = this.vertices;
+    let count = this.indices;
+    for (const { model } of this.placements) {
+      vertices += model().vertexCount;
+      count += model().indices.length;
+    }
+    const join = (key: Key, size: number): Float32Array => {
+      const out = new Float32Array(vertices * size);
       let at = 0;
       for (const c of this.chunks) {
         out.set(c[key], at);
@@ -101,15 +107,20 @@ export class SlicedBake {
       }
       return out;
     };
-    const count = this.chunks.reduce((n, c) => n + c.indices.length, 0);
-    const indices = this.vertices > 65535 ? new Uint32Array(count) : new Uint16Array(count);
+    const indices = vertices > 65535 ? new Uint32Array(count) : new Uint16Array(count);
     let at = 0;
     for (const c of this.chunks) {
       indices.set(c.indices, at);
       at += c.indices.length;
     }
-    this.packedMesh = { positions: join("positions"), normals: join("normals"), colors: join("colors"), uvs: join("uvs"), indices };
+    this.packedMesh = { positions: join("positions", 3), normals: join("normals", 3), colors: join("colors", 4), uvs: join("uvs", 2), indices };
     this.chunks.length = 0;
+  }
+
+  private place(out: PackedMesh, { model, at }: Placement): void {
+    placeModel(out, this.vertices, this.indices, model(), at);
+    this.vertices += model().vertexCount;
+    this.indices += model().indices.length;
   }
 }
 

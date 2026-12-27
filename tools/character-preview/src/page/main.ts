@@ -201,9 +201,8 @@ const preview = {
     if (from === 0) {
       light(1);
       renderer.despawn(BOX, "unloaded");
-      const height = shot.seatHeight ?? SEAT.size.y;
-      const [x, y, z] = seatAt(shot.yaw, height);
-      if (shot.seat) renderer.spawn(BOX, { kind: "block", size: { ...SEAT.size, y: height }, material: "concrete" }, { position: { x, y, z }, yaw: shot.yaw, pitch: 0, speed: 0 });
+      const [x, y, z] = seatAt(shot.yaw);
+      if (shot.seat) renderer.spawn(BOX, { kind: "block", size: SEAT.size, material: "concrete" }, { position: { x, y, z }, yaw: shot.yaw, pitch: 0, speed: 0 });
       await place({ [who]: doingAt(shot, -shot.before) }, CALM);
       aim(shot.camera);
       walk(shot.before * 30);
