@@ -1,15 +1,23 @@
 import type { HeatState } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { TRAFFIC_ROUTES, TRAFFIC_ROWS } from "../src/content/traffic";
 import { CHASE_UNITS, allOut, chaseLacks, keptOnHunt } from "../src/world/police-chase";
 import { blockRank } from "../src/world/police-block";
-import { patrolBeats } from "../src/world/police-patrol";
+import { patrolBeats, patrolId } from "../src/world/police-patrol";
 import { crewSeats } from "../src/world/police-seats";
-import type { PoliceDispatch, PoliceUnit } from "../src/world/police-unit";
+import { PARKED_INPUT, type PoliceDispatch, type PoliceUnit } from "../src/world/police-unit";
 import { lanePose } from "../src/world/traffic";
-import { ground } from "../src";
-import { carOf, hunted, load, tenOClock } from "./police-crew-scene";
-import { teleportPlayer } from "./helpers";
+import { nextCarId } from "../src/world/vehicle/saved-cars";
+import { v3 } from "../src/world/vehicle/frame";
+import { type Entity, ground } from "../src";
+import { unitRoutes } from "../src/content/police-reach";
+import { dispatch } from "../src/systems/police-dispatch";
+import { poseOn, progressOn } from "../src/world/police-driver";
+import { nearestLanePoint } from "../src/world/police-lanes";
+import { afterHerCar } from "../src/world/police-pursuit";
+import { carOf, ctxOf, hunted, load, tenOClock } from "./police-crew-scene";
+import { morningOnGrafa, way } from "./police-way-scene";
+import { carAt, teleportPlayer } from "./helpers";
 
 /*
  * A patrol car nobody is left to drive (G-2007): it stands on the street, abandoned, till she looks away, and is none of the
@@ -43,6 +51,52 @@ describe("a car with its crew dead in the hunt's count (G-2007)", () => {
 
   it("three with a crew are all there may be, one of them going back too; one abandoned is none of them", () => {
     expect([out(a, b), out(a, b, dead), out(a, b, c), out(a, b, unit(9, "manned", "return"))].map(allOut)).toEqual([false, false, true, true]);
+  });
+});
+
+describe("a car with its crew dead beside those that go on (G-2007)", () => {
+  /** A unit on its way along Grafa's 170 m from 190 m along it. */
+  const PATH = way(190);
+  const on = (id: number, dead = false): PoliceUnit => ({ ...unit(id, dead ? "dead" : "manned", dead ? "engage" : "respond"), path: PATH, along: 20, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, acts: [] });
+
+  it("the next one drives up behind her car itself, not a place further back for the dead", () => {
+    /** How far along Grafa the way after her car ends for the unit 9, `others` out with it. */
+    const ends = (...others: PoliceUnit[]): number => {
+      const sim = morningOnGrafa();
+      const p = poseOn(PATH, 100);
+      const [spot, yaw] = [ground(p.x, p.z, 0.05), Math.atan2(p.tx, p.tz)];
+      teleportPlayer(sim, spot, yaw);
+      const hers = sim.world.add({ id: nextCarId(sim.world), position: { ...spot }, prevPosition: { ...spot }, yaw, prevYaw: yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car: carAt(sim, "sedan", spot.x, spot.z, yaw) } as Entity);
+      hers.car!.vel = v3(p.tx * 6, 0, p.tz * 6);
+      sim.session.driving = hers.id;
+      hunted(sim, spot, 2);
+      const u = on(9);
+      sim.session.police.units.push(...others, u);
+      const ctx = { ...ctxOf(sim), tick: 0 };
+      expect(afterHerCar(ctx, ctx.world.with("player").first!, u, poseOn(PATH, 20), 10)).toBe(true);
+      const end = poseOn(u.path, u.path.length);
+      return progressOn(PATH, end.x, end.z, 100, 100, 100);
+    };
+    const alone = ends();
+    expect(ends(on(5, true))).toBeCloseTo(alone, 6);
+    expect(alone - ends(on(5))).toBeGreaterThan(9);
+  });
+
+  it("with more out than three for them, the next is of a beat her ring of lanes holds, or none comes", () => {
+    const sim = morningOnGrafa();
+    const p = poseOn(PATH, 100);
+    teleportPlayer(sim, ground(p.x, p.z, 0.05), 0);
+    sim.step();
+    const near = nearestLanePoint(p.x, p.z)!;
+    const held = unitRoutes(TRAFFIC_ROWS, patrolBeats(), sim.player()!.position.x, sim.player()!.position.z, 0, () => false);
+    const [inRing, beyond] = [patrolBeats().filter((b) => held.has(b.route)), patrolBeats().filter((b) => !held.has(b.route))];
+    expect([inRing.length > 3, beyond.length > 0]).toEqual([true, true]);
+    const next = (dead: readonly { unit: number }[]): PoliceUnit | null => {
+      sim.session.police.units = dead.map((b) => ({ ...on(patrolId(b.unit), true), unit: b.unit }));
+      return dispatch(ctxOf(sim), sim.player()!, { at: { x: p.x, y: 0, z: p.z }, kind: "secure", seconds: 10 }, near);
+    };
+    expect(held.has(patrolBeats()[next(inRing.slice(0, 3))!.unit]!.route)).toBe(true);
+    expect(next(inRing)).toBeNull();
   });
 });
 

@@ -1,6 +1,7 @@
 import { VEHICLE_SIZE } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import type { Entity, Simulation } from "../src";
+import { type Entity, type Simulation, ground } from "../src";
+import { dispatch } from "../src/systems/police-dispatch";
 import { parkedProp } from "../src/content/parked-cars";
 import { stepStage } from "../src/systems/police-stages";
 import { embody } from "../src/systems/police-unit-body";
@@ -8,13 +9,15 @@ import { besideSpeed } from "../src/world/police-beside";
 import { driveHeightAt } from "../src/world/drive-surface";
 import { type Obstacle, gapAhead, meets, offWay, poseOn } from "../src/world/police-driver";
 import { pullOver } from "../src/world/police-kerb";
+import type { LanePath } from "../src/world/police-lanes";
 import { parkedAhead, parkedNear } from "../src/world/police-parked";
 import { propEntity } from "../src/world/factory";
 import { crewSeats } from "../src/world/police-seats";
 import { PARKED_INPUT, type PoliceUnit } from "../src/world/police-unit";
 import { solidIndexOf } from "../src/world/solid-index";
 import { carOn, corner } from "./police-corner-scene";
-import { ctxOf } from "./police-crew-scene";
+import { ctxOf, hunted } from "./police-crew-scene";
+import { teleportPlayer } from "./helpers";
 import { HALF_L, HALF_W, driveWay, morningOnGrafa, way } from "./police-way-scene";
 
 /*
@@ -121,10 +124,11 @@ describe("a unit pulling over at its way's end with a car parked there (G-2150)"
 
 describe("a unit on its call by a street of parked cars (G-2150)", () => {
   /** The unit's step 40 m along Grafa at 8 m/s, `lat` m right of its line: the most throttle and brake it gives. */
-  const steps = (put: (sim: Simulation) => void, lat = 0, over: Partial<PoliceUnit> = {}): { throttle: number; brake: number; steer: number } => {
+  const steps = (put: (sim: Simulation) => void, lat = 0, over: Partial<PoliceUnit> = {}, heat = false): { throttle: number; brake: number; steer: number } => {
     const sim = morningOnGrafa();
     put(sim);
     const u: PoliceUnit = { unit: 0, id: 3978000, call: { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, stage: "respond", path: PATH, along: 60, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [], ...over };
+    if (heat) hunted(sim, { x: 0, y: 0, z: 0 });
     const ctx = ctxOf(sim);
     const body = embody(ctx, u, 0);
     u.aside = over.aside ?? 0;
@@ -138,6 +142,29 @@ describe("a unit on its call by a street of parked cars (G-2150)", () => {
     const free = steps(() => {});
     expect(steps((sim) => void parkBy(sim, 70, 0.6)).brake).toBeGreaterThan(free.brake + 0.3);
     expect(steps((sim) => [66, 72, 78].forEach((at) => void parkBy(sim, at, 1.4)))).toEqual(free);
+  });
+
+  it("on Tessen's hunt, or on its way round something, it drives as ever", () => {
+    const put = (sim: Simulation): void => void parkBy(sim, 70, 0.6);
+    expect(steps(put, 0, {}, true)).toEqual(steps(() => {}, 0, {}, true));
+    expect(steps(put, -1, { aside: -1 })).toEqual(steps(() => {}, -1, { aside: -1 }));
+  });
+
+  it("sent on a call it pulls over clear of one 12 m short of its way's end, on Tessen's hunt as ever", () => {
+    const call = (hunt: boolean, spot?: { x: number; z: number; tx: number; tz: number }): LanePath => {
+      const sim = morningOnGrafa();
+      const p = poseOn(PATH, 100);
+      teleportPlayer(sim, ground(p.x, p.z, 0.05), 0);
+      sim.step();
+      if (spot) park(sim, spot.x, spot.z, Math.atan2(spot.tx, spot.tz));
+      if (hunt) hunted(sim, { x: 0, y: 0, z: 0 });
+      return dispatch(ctxOf(sim), sim.player()!, { at: { x: p.x, y: 0, z: p.z }, kind: "secure", seconds: 60 })!.path;
+    };
+    const free = call(false);
+    const spot = offWay(free, free.length - 12, HALF_W + 0.1 + CAR.w);
+    const [clear, hunt] = [call(false, spot), call(true, spot)];
+    expect(Math.hypot(...(["x", "z"] as const).map((k) => poseOn(clear, clear.length)[k] - poseOn(free, free.length)[k]))).toBeGreaterThan(0.15);
+    expect(poseOn(hunt, hunt.length)).toEqual(poseOn(free, free.length));
   });
 
   it("a row by the kerb on both sides of its lane all along its way: it gets there in the same time", () => {
