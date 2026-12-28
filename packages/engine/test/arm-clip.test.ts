@@ -66,12 +66,16 @@ describe("the cast by the gait's clip", () => {
     scene.leave(d);
   });
 
-  it.each(WHO)("%s: the clothes give way to the arms", async (who) => {
+  // Those looked at in every frame have a case of their own for each gait: all three in one take over half a test's time in CI.
+  const GAITS = WHO.flatMap((who) =>
+    WHOLE.has(who) ? STRIDES.map((gait) => ({ who, at: `at ${gait[0]} m/s`, gaits: [gait] })) : [{ who, at: "in every gait", gaits: [...STRIDES] }],
+  );
+  it.each(GAITS)("$who $at: the clothes give way to the arms", async ({ who, gaits }) => {
     const d = await unarmed(who);
     const { model, worn } = modelsOf().of(d.rig)!;
     const cloth = [...model.meshes, ...worn.meshes].filter((m) => m.isEnabled());
     let caught = 0;
-    for (const [speed, stride] of STRIDES) {
+    for (const [speed, stride] of gaits) {
       scene.go(d, { speed }, 33);
       expect(upperShown(d.rig), `${speed} m/s`).toBe(1);
       // The hem is on the hand's way in one or two frames of a stride.
@@ -86,7 +90,8 @@ describe("the cast by the gait's clip", () => {
         if (left > LEFT) caught++;
       }
     }
-    expect(caught).toBeLessThanOrEqual(who in HEM ? 3 : 0);
+    // Hana's hem is caught in a walk only.
+    expect(caught).toBeLessThanOrEqual(who in HEM && gaits[0]![0] === WALK ? 3 : 0);
     scene.leave(d);
   });
 
