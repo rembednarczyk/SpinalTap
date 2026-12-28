@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MAP_TILE_DRAW_RADIUS, MAP_TRAFFIC_ROUTES_FILE, type MapTilePort, mapTilesWithin } from "@seki/core";
 import type { MapTileContent } from "../src/content/lublin/tile-registry";
-import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
+import { lublinTables, setLublinTables, worldChunkHeld } from "../src/content/lublin/tile-slot";
 import { CONTENT_REACH, MapTileRegistry, openMapTiles, withContentReach } from "../src/content/lublin/tiles";
 import { setTrafficSource, trafficSource } from "../src/content/lublin/traffic-slot";
 import { OFF_TILE_REACH } from "../src/content/lublin/off-tile-reach.generated";
@@ -269,6 +269,25 @@ describe("the ground's chunks off the tiles over a tile that left (ADR-0115 B3c8
     expect(registry.tables.keptSince!(W3, since)).toBe(false);
     expect(registry.tables.keptSince!(W3, registry.tables.left!())).toBe(true);
     expect(registry.tables.keptSince!("no-such-chunk", 0)).toBe(false);
+  });
+
+  it("may be read while its row is held, as a map chunk while its own is, and the whole city always (G-2166)", () => {
+    const [near, quay] = ["stare-miasto-0-0", "nabrzeze-0-0"];
+    const readable = () => [near, quay, TRASA, W3].map(worldChunkHeld);
+    expect(readable()).toEqual([true, true, true, true]);
+    const start = ring(true, false);
+    setLublinTables(start.tables);
+    expect(readable()).toEqual([true, false, true, false]);
+    // Tables with no count of what left: by the chunk's own content alone.
+    setLublinTables({ ...start.tables, keptSince: undefined } as never);
+    expect([near, quay].map(worldChunkHeld)).toEqual([true, false]);
+    const registry = ring(true);
+    setLublinTables(registry.tables);
+    expect(readable()).toEqual([true, true, true, true]);
+    registry.leave("10_1");
+    expect(worldChunkHeld(W3)).toBe(false);
+    registry.enter("10_1", content("10_1"));
+    expect(worldChunkHeld(W3)).toBe(true);
   });
 
   it("is kept so in the game's registry (`openMapTiles`)", async () => {
