@@ -1,0 +1,115 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "b32c72e873b607fe98cb9cda5e6a7e91193fd67c",
+ "baseline": {
+  "files": 5,
+  "tests": 52,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2048: pierwszy z rzędu zamiast najbliższego w bok",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > the settings on a phone, 667 × 375, a change waiting for a reload (G-2048) goes row by row both ways, to what stands least aside in each: AssertionError: expected [ 'usual', 'reload', …(2) ] to deeply equal [ 'lighter', 'reload', …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx"
+   ],
+   "key": "ab12adb8e12df53b"
+  },
+  {
+   "name": "G-2048: suwak w górę też w prawo",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > a shop's lines, a quantity beside its button (854 × 480) everything is reached: a slider takes left and right, so down goes on to the button on its right: AssertionError: expected [ 'sell2', 'all2', 'sell2' ] to deeply equal [ 'sell2', 'all2', 'all' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx"
+   ],
+   "key": "c74672219c6d5869"
+  },
+  {
+   "name": "G-2049: droga przez ścianę, granica ×3",
+   "file": "packages/sim/src/world/vehicle/door-approach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/vehicle-exit-prompt.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/vehicle-exit-prompt.test.ts > a way through a footprint is told as the full search tells it, thin walls and near misses too, in a few looks: AssertionError: expected 10.187 to be less than 7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/vehicle-exit-prompt.test.ts",
+    "packages/sim/test/car-boarding-limits.test.ts"
+   ],
+   "key": "a77936c53f4700cb"
+  },
+  {
+   "name": "G-2064: bez zawijania wstecz",
+   "file": "packages/ui/src/menus/focus-trap.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "failedFiles": [
+     "packages/ui/test/focus-trap.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/focus-trap.test.tsx > Tab in the wait (G-2064) goes round its own stops and back to the clock once it is gone: AssertionError: expected <button type=\"button\" …(2)></button> to be <button type=\"button\" …(1)></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/focus-trap.test.tsx",
+    "packages/ui/test/sheet-focus.test.tsx"
+   ],
+   "key": "a055382729465860"
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,139 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "b32c72e873b607fe98cb9cda5e6a7e91193fd67c",
+ "baseline": {
+  "files": 6,
+  "tests": 56,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2050: ześlizg zawsze włączony",
+   "file": "packages/sim/src/systems/traffic-push.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/sim/test/push-beside-wall.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/push-beside-wall.test.ts > a push off a vehicle's side against a wall askew of it (G-2050) takes her straight up to the wall and not along it, whichever way it leans: AssertionError: 0.2 rad: expected -0.01907109033412102 to be close to +0, received difference is 0.01907109033412102, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/push-beside-wall.test.ts"
+   ],
+   "key": "aded2d8b9d2df42a"
+  },
+  {
+   "name": "G-2048: dowolny dalszy rząd",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > the settings on a phone, 667 × 375, a change waiting for a reload (G-2048) goes down from a tab at the left to the first row, not past it: AssertionError: expected 'reload' to be 'en' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx"
+   ],
+   "key": "716ce3ffbcdf8ddd"
+  },
+  {
+   "name": "G-2048: TOUCHING ×0,3",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > left and right take neighbours that overlap by half a pixel, not by two: AssertionError: 0.5 px: expected 'c' to be 'b' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx"
+   ],
+   "key": "8dd1ddc577dc590f"
+  },
+  {
+   "name": "G-2049: droga przez ścianę zawsze wolna",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/vehicle-exit-prompt.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/vehicle-exit-prompt.test.ts > the prompt at the wheel (G-2049) says there is no room behind walls all round, and the key does nothing: AssertionError: expected 'prompt.car.exit' to be 'prompt.car.no-room' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/vehicle-exit-prompt.test.ts",
+    "packages/sim/test/car-boarding-limits.test.ts"
+   ],
+   "key": "934c1a0a735bec2b"
+  },
+  {
+   "name": "G-2064: bez zawijania w przód",
+   "file": "packages/ui/src/menus/focus-trap.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "failedFiles": [
+     "packages/ui/test/focus-trap.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/focus-trap.test.tsx > Tab in the wait (G-2064) goes round its own stops and back to the clock once it is gone: AssertionError: expected <button type=\"button\" …(3)>…(3)</button> to be <button type=\"button\" …(2)></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/focus-trap.test.tsx",
+    "packages/ui/test/sheet-focus.test.tsx"
+   ],
+   "key": "c8cca00983fe548f"
+  }
+ ],
+ "stopped": null
+}

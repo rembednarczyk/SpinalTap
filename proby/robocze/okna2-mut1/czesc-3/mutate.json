@@ -1,0 +1,140 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "b32c72e873b607fe98cb9cda5e6a7e91193fd67c",
+ "baseline": {
+  "files": 6,
+  "tests": 56,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2050: powrót na start ze środkiem w aucie od początku",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/sim/test/push-beside-wall.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/push-beside-wall.test.ts > a deep push with a post and a wall behind her (G-2050) stops at the post, though it is farther than her body from where the push would end: AssertionError: expected -0.19002507706619665 to be close to -0.20999999999999994, received difference is 0.01997492293380329, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/push-beside-wall.test.ts"
+   ],
+   "key": "f159663eb49e8e72"
+  },
+  {
+   "name": "G-2048: rząd bez warunku własnego środka",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > a tall box beside a low one is in its row from either, though the middle of one is past the other: AssertionError: expected [ 'small', 'long' ] to deeply equal [ 'long', 'small' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx"
+   ],
+   "key": "e666ff5dc4a76ba0"
+  },
+  {
+   "name": "G-2049: podpowiedź bez pytania o miejsce",
+   "file": "packages/sim/src/world/vehicle/car-seat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/vehicle-exit-prompt.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/vehicle-exit-prompt.test.ts > the prompt at the wheel (G-2049) says there is no room behind walls all round, and the key does nothing: AssertionError: expected 'prompt.car.exit' to be 'prompt.car.no-room' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/vehicle-exit-prompt.test.ts",
+    "packages/sim/test/car-boarding-limits.test.ts"
+   ],
+   "key": "b10c2cf55e3306ed"
+  },
+  {
+   "name": "G-2064: każde okno, nie tylko górne",
+   "file": "packages/ui/src/menus/focus-trap.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "failedFiles": [
+     "packages/ui/test/focus-trap.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/focus-trap.test.tsx > the trap is the top window's: the kiosk over the phone, then the phone again: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/focus-trap.test.tsx",
+    "packages/ui/test/sheet-focus.test.tsx"
+   ],
+   "key": "4603715980f37220"
+  },
+  {
+   "name": "G-2064: bez powiadomienia nad oknami",
+   "file": "packages/ui/src/menus/focus-trap.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "failedFiles": [
+     "packages/ui/test/focus-trap.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/focus-trap.test.tsx > the trap stops at the notice over every window too: the city's new map asks for a reload: AssertionError: expected <button type=\"button\" …(2)></button> to be <button type=\"button\" …(1)></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/focus-trap.test.tsx",
+    "packages/ui/test/sheet-focus.test.tsx"
+   ],
+   "key": "ccc4cf7bd92fe57c"
+  }
+ ],
+ "stopped": null
+}

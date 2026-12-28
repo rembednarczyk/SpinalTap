@@ -1,0 +1,139 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "b32c72e873b607fe98cb9cda5e6a7e91193fd67c",
+ "baseline": {
+  "files": 5,
+  "tests": 52,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2048: rzędy innej kolumny też zatrzymują",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > two columns of a window goes down a column past what stands between in the other: AssertionError: expected 'sort' to be 'side' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx"
+   ],
+   "key": "4ab4ec83735172c3"
+  },
+  {
+   "name": "G-2048: sąsiad suwaka z całego okna",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > a shop's lines, a quantity beside its button (854 × 480) up reaches a button on its left, and another line's are none of its own: AssertionError: expected [ 'less', 'other' ] to deeply equal [ 'less', 'below' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx"
+   ],
+   "key": "9ce817a0398e4e7c"
+  },
+  {
+   "name": "G-2049: droga przez ścianę, granica ×0,5",
+   "file": "packages/sim/src/world/vehicle/door-approach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/vehicle-exit-prompt.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/vehicle-exit-prompt.test.ts > the prompt at the wheel (G-2049) says there is no room behind walls all round, and the key does nothing: AssertionError: expected 'prompt.car.exit' to be 'prompt.car.no-room' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/vehicle-exit-prompt.test.ts",
+    "packages/sim/test/car-boarding-limits.test.ts"
+   ],
+   "key": "a2bcc6cb1ca36c5e"
+  },
+  {
+   "name": "G-2064: oddaje, choć gracz wybrał co innego",
+   "file": "packages/ui/src/menus/focus-trap.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "failedFiles": [
+     "packages/ui/test/sheet-focus.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/sheet-focus.test.tsx > closing an inventory sheet with the pad's B does not take the focus from where the player already put it: AssertionError: expected <button type=\"button\" …(1)>…(1)</button> to be <button type=\"button\" …(7)>…(2)</button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/focus-trap.test.tsx",
+    "packages/ui/test/sheet-focus.test.tsx"
+   ],
+   "key": "1b1e9ca674e9e5d2"
+  },
+  {
+   "name": "G-2048: ukryte elementy też są rzędem",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > an element the styles hide is in no row: its empty box stands in the page's corner, over the list scrolled past it: AssertionError: expected [ 'hidden', 'from' ] to deeply equal [ 'up', 'from' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx"
+   ],
+   "key": "f5e0d19fa6518a2a"
+  }
+ ],
+ "stopped": null
+}

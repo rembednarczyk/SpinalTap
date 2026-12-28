@@ -1,251 +1,28 @@
-diff --git a/packages/engine/src/renderer/activity-props.ts b/packages/engine/src/renderer/activity-props.ts
-index 05a9bbe04..da2e472c1 100644
---- a/packages/engine/src/renderer/activity-props.ts
-+++ b/packages/engine/src/renderer/activity-props.ts
-@@ -1,5 +1,5 @@
- import type { ActivityId } from "@seki/core";
--import { Color3, type Mesh, MeshBuilder, type Scene, StandardMaterial, TransformNode, Vector3 } from "../babylon";
-+import { Color3, type Mesh, MeshBuilder, Quaternion, type Scene, StandardMaterial, TransformNode, Vector3 } from "../babylon";
- import type { ToonMaterials } from "../npr/toon-material";
- import type { ActivityProp } from "./activity-poses";
- import { BAG, CRATE, placeCrate, takeBag } from "./carried-load";
-@@ -12,6 +12,23 @@ const HAND_REACH = 0.305 / 0.28;
- /** How far each hand closes on the thing of an activity whose clip does not show it (the procedural poses'; G-2017), left then right. */
- export const PROP_FIST: Partial<Readonly<Record<ActivityId, readonly [number, number]>>> = { drink: [0, 0.5], eat: [0.35, 0], sweep: [0.85, 0.85], carry_bag: [0, 0.8], carry_box: [0.12, 0.12] };
- 
-+/**
-+ * How a model's right hand holds its phone (G-2032), in the forearm's axes from the wrist (-Y to the fingers, -X out of the palm, +Z to the thumb)
-+ * and in metres for a hand whose `reach.palm` is `HAND`: the phone's middle goes with the size of the hand, the phone does not. Its back lies
-+ * across the fingers, bent as far as `FINGERS` (the index to the little one), and its screen, `LIFT` up, faces the eyes of one who types and the
-+ * ear of one who talks. The thumb keeps the clip's movement
-+ * over the screen, its root folded no further than `THUMB`, where it would go into it.
-+ */
-+export const PHONE_HOLD = {
-+  HAND: 0.0553,
-+  MIDDLE: [-0.03, -0.097, -0.006],
-+  LIFT: 0.0075,
-+  WIDE: [0.49, 0.82, 0.31],
-+  SCREEN: [-0.81, 0.29, 0.51],
-+  FINGERS: [0.13, 0.21, 0.35, 0.41],
-+  THUMB: 0.55,
-+} as const;
-+
- /** Beyond this distance from the camera the held things are not drawn (a few pixels each). */
- export const PROP_DRAW_DISTANCE = 16;
- 
-@@ -95,8 +112,14 @@ export class ActivityProps {
-   }
- 
-   /** Moves a right-hand prop into an imported model's hand (it follows the rig forearm's turn). */
--  holdOnModel(node: TransformNode, retarget: HumanoidRetarget): boolean {
--    return retarget.holdInRightHand(node, new Vector3(0, -0.05, 0));
-+  holdOnModel(node: TransformNode, kind: ActivityProp, meshes: readonly Mesh[], retarget: HumanoidRetarget): boolean {
-+    if (kind !== "phone") return retarget.holdInRightHand(node, new Vector3(0, -0.05, 0));
-+    const screen = new Vector3(...PHONE_HOLD.SCREEN).normalize();
-+    const long = Vector3.Cross(screen, new Vector3(...PHONE_HOLD.WIDE)).normalize();
-+    const [phone] = meshes;
-+    phone!.rotationQuaternion = Quaternion.RotationQuaternionFromAxis(Vector3.Cross(long, screen), long, screen);
-+    phone!.position.set(...PHONE_HOLD.MIDDLE).scaleInPlace(retarget.reach.palm.length() / PHONE_HOLD.HAND).addInPlace(screen.scale(PHONE_HOLD.LIFT));
-+    return retarget.holdInRightHand(node, Vector3.Zero());
-   }
- 
-   /** Each frame: a crate before the belly, level (G-1399); a bag waits on the rig until its arm hangs (`hangBag`). */
 diff --git a/packages/engine/src/renderer/character-activities.ts b/packages/engine/src/renderer/character-activities.ts
-index be7fc4acb..aad27ee64 100644
+index aad27ee64..df6b6139b 100644
 --- a/packages/engine/src/renderer/character-activities.ts
 +++ b/packages/engine/src/renderer/character-activities.ts
-@@ -2,13 +2,13 @@ import type { ActivityId, ActivityOptions, EntityId } from "@seki/core";
- import type { Mesh, Scene, TransformNode } from "../babylon";
- import type { ToonMaterials } from "../npr/toon-material";
- import { ACTIVITY_BLEND_SECONDS, type ActivityBlend, type ActivityProp, activityJoints, blendJoints, blendWeight, freshBlend, isCarry, isSeated, propsOf, setBlendTarget, stepBlend } from "./activity-poses";
--import { ActivityProps, PROP_DRAW_DISTANCE, PROP_FIST, isLoad } from "./activity-props";
-+import { ActivityProps, PHONE_HOLD, PROP_DRAW_DISTANCE, PROP_FIST, isLoad } from "./activity-props";
- import { applyActivityPose } from "./activity-rig";
- import { handAtLips, layActivityClip, layCarryClip } from "./clips/activity-clips";
- import { poseWake } from "./clips/wake-clip";
- import { leaveBag } from "./carried-load";
- import type { CharacterRig } from "./character-rig";
--import { closeHand } from "./finger-pose";
-+import { bendFingers, closeHand } from "./finger-pose";
- import { seatHands } from "./hands-on-thighs";
- import type { HumanoidRetarget } from "./model-rig";
- 
-@@ -192,7 +192,7 @@ export class CharacterActivities {
-     for (const h of d.props) {
-       if (h.node.isEnabled() !== near) h.node.setEnabled(near);
-       if (!near) leaveBag(rig, h.node);
--      if (retarget && h.hand === "right" && h.onModel !== retarget && this.props.holdOnModel(h.node, retarget)) h.onModel = retarget;
-+      if (retarget && h.hand === "right" && h.onModel !== retarget && this.props.holdOnModel(h.node, h.kind, h.meshes, retarget)) h.onModel = retarget;
-       // A load is placed between the hands only where it is drawn (G-1401: three world matrices a frame).
-       if (near && isLoad(h.kind)) this.props.holdLoad(rig, h.node, h.kind);
-       // The cigarette glows as the hand brings it to the lips (the smoking clip's drags).
-@@ -241,11 +241,12 @@ const seatedShare = (b: ActivityBlend): number => {
-   return (b.current !== null && isSeated(b.current) ? cross : 0) + (b.from !== null && isSeated(b.from) ? 1 - cross : 0);
- };
- 
--/** The hands close on the things of the blend's activities (`PROP_FIST`); one on a weapon or its fore-end keeps that. */
-+/** The hands close on the things of the blend's activities (`PROP_FIST`, `PHONE_HOLD`); one on a weapon or its fore-end keeps that. */
- const holdThings = (rig: CharacterRig, b: ActivityBlend, w: number): void => {
+@@ -246,7 +246,7 @@ const holdThings = (rig: CharacterRig, b: ActivityBlend, w: number): void => {
    const cross = smoothstep(b.cross);
    const armed = rig.hands.hold.map((h) => h > 0);
    for (const [activity, share] of [[b.from, 1 - cross], [b.current, cross]] as const) {
-+    if (activity === "phone" && !armed[1]) bendFingers(rig, 1, PHONE_HOLD.FINGERS, PHONE_HOLD.THUMB, w * share);
+-    if (activity === "phone" && !armed[1]) bendFingers(rig, 1, PHONE_HOLD.FINGERS, PHONE_HOLD.THUMB, w * share);
++    if (activity === "phone") bendFingers(rig, 1, PHONE_HOLD.FINGERS, PHONE_HOLD.THUMB, w * share);
      const fist = activity && PROP_FIST[activity];
      if (!fist) continue;
      for (const side of [0, 1] as const) if (fist[side] > 0 && !armed[side]) closeHand(rig, side, fist[side], w * share);
-diff --git a/packages/engine/src/renderer/finger-pose.ts b/packages/engine/src/renderer/finger-pose.ts
-index 358940fc2..f9cae42e3 100644
---- a/packages/engine/src/renderer/finger-pose.ts
-+++ b/packages/engine/src/renderer/finger-pose.ts
-@@ -44,6 +44,14 @@ export const closeHand = (rig: CharacterRig, side: 0 | 1, fist: number, w: numbe
-   rig.hands.hold[side] = hold;
- };
- 
-+/** The free fingers of one hand, index to little, go `w` of the way to `bends`; the thumb keeps its movement, its root folded no further than `root`. */
-+export const bendFingers = (rig: CharacterRig, side: 0 | 1, bends: readonly number[], root: number, w: number): void => {
-+  const thumb = side * HAND;
-+  const free = rig.hands.fingers.slice(thumb, thumb + HAND);
-+  const to = [Math.min(root, free[0]!), free[1]!, ...bends];
-+  to.forEach((b, i) => (rig.hands.fingers[thumb + i] = free[i]! + (b - free[i]!) * w));
-+};
-+
- /** Both hands go slack, `w` of the way, and let go of what they held. */
- export const slackHands = (rig: CharacterRig, w: number): void => {
-   for (const side of [0, 1] as const) {
-diff --git a/tools/character-preview/src/page/main.ts b/tools/character-preview/src/page/main.ts
-index 01dbd2d94..d5ed091a9 100644
---- a/tools/character-preview/src/page/main.ts
-+++ b/tools/character-preview/src/page/main.ts
-@@ -79,7 +79,7 @@ const standing = (stance: Stance) => {
- const spawn = (who: Actor, stance: Stance): void => {
-   const id = ids.get(who)!;
-   const at = standing(stance);
--  renderer.spawn(id, who === "seki" ? { kind: "heroine" } : { kind: "npc", preset: "civilian", umbrella: false, cast: KEYS[who] }, at);
-+  renderer.spawn(id, stance.enemy ? { kind: "enemy", preset: "ganger" } as never : who === "seki" ? { kind: "heroine" } : { kind: "npc", preset: "civilian", umbrella: false, cast: KEYS[who] }, at);
-   if (who === "seki") renderer.playEffect({ kind: "weapon", entityId: id, drawn: false, instant: true });
-   renderer.setActivity(id, stance.activity ?? null);
- };
-@@ -104,6 +104,13 @@ const place = async (who: Cell["who"], first = 1): Promise<void> => {
-     spawn(actor, stance);
-   }
-   await patiently("modele", () => renderer.stats.modelsLoading === 0);
-+  for (const [actor, stance] of Object.entries(who) as [Actor, Stance][]) {
-+    if (!stance.wear) continue;
-+    const id = ids.get(actor)!;
-+    const point = stance.wear[0] === "helmet" ? "head" : "chest";
-+    renderer.setAppearance(id, { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: { [point === "head" ? "head" : "torso"]: { ...(stance.tint ? { tint: stance.tint } : {}), attachments: stance.wear.map((mesh) => ({ point, mesh })) } }, implants: [] } as never);
-+  }
-+  await patiently("ubrania", () => renderer.stats.garmentsLoading === 0);
- };
- 
- const walk = (steps: number): void => {
-@@ -112,7 +119,14 @@ const walk = (steps: number): void => {
- 
- const aim = (camera: Cell["camera"]): void => {
-   const point = ([x, y, z]: readonly [number, number, number]) => ({ x, y, z });
--  if ("headOf" in camera) {
-+  if ("handOf" in camera) {
-+    const shape = figureShape(wornBy(camera.handOf)!, "posed");
-+    const at = (n: string) => shape.boneAt[shape.boneNames.indexOf(n)]!;
-+    const [h, m] = [at("rhand"), at("rmiddle1")];
-+    const [x, y, z] = [(h[0] + m[0]) / 2, (h[1] + m[1]) / 2, (h[2] + m[2]) / 2];
-+    const turn = (camera.angle * Math.PI) / 180;
-+    renderer.rig.setReferenceView(point([x + Math.sin(turn) * camera.distance, y + camera.up, z + Math.cos(turn) * camera.distance]), point([x, y, z]));
-+  } else if ("headOf" in camera) {
-     const worn = wornBy(camera.headOf);
-     const [x, y, z] = (worn && headAt(worn)) ?? [0, 1.5, 0];
-     const turn = (camera.angle * Math.PI) / 180;
-@@ -132,6 +146,10 @@ const draw = async (cell: Cell): Promise<void> => {
-   walk(cell.steps);
-   aim(cell.camera);
-   holdFaces(cell);
-+  const fx = (renderer as unknown as { fx: { setScanning(on: boolean): void; setScanFocus(id: number | null, kind?: "person"): void } }).fx;
-+  fx.setScanning(cell.scan !== undefined);
-+  fx.setScanFocus(cell.scan ? ids.get(cell.scan)! : null, "person");
-+  if (cell.scan) { walk(15); aim(cell.camera); for (let i = 0; i < 12; i++) { stage.scene.render(); await nap(60); } }
-   if (!stage.scene.isReady()) {
-     stage.scene.render(); // asks for the shaders this picture needs
-     await patiently("shadery", () => stage.scene.isReady());
-@@ -154,6 +172,7 @@ const preview = {
-     const { seki, ...cast } = files;
-     const manifest: CharacterModelManifest = {
-       ...(seki ? { heroine: seki } : {}),
-+      ...(cast.badany ? { ganger: cast.badany } : {}),
-       cast: Object.fromEntries(Object.entries(cast).map(([who, spec]) => [KEYS[who as keyof typeof KEYS], spec])),
-     };
-     renderer.loading.setCharacterModels(manifest);
-diff --git a/tools/character-preview/src/sheets.ts b/tools/character-preview/src/sheets.ts
-index 9fc0d1bb7..b0f91bbac 100644
---- a/tools/character-preview/src/sheets.ts
-+++ b/tools/character-preview/src/sheets.ts
-@@ -18,6 +18,9 @@ export interface Stance {
-   readonly crouch?: number;
-   readonly hurt?: number;
-   readonly activity?: "talk" | "sit" | "phone";
-+  readonly wear?: readonly string[];
-+  readonly tint?: string;
-+  readonly enemy?: boolean;
- }
- 
- export type Mouth = "blink" | "a" | "i" | "u" | "e" | "o";
-@@ -27,6 +30,7 @@ export interface Cell {
-   readonly camera:
-     | { readonly from: Place; readonly to: Place; readonly fov?: number }
-     /** On a face: so far from the head bone, turned by so many degrees from its front. */
-+    | { readonly handOf: Actor; readonly distance: number; readonly angle: number; readonly up: number; readonly fov: number }
-     | { readonly headOf: Actor; readonly distance: number; readonly angle: number; readonly fov: number };
-   readonly who: Partial<Readonly<Record<Actor, Stance>>>;
-   /** Steps of 1/30 s before the picture: the clip's phase. */
-@@ -34,6 +38,7 @@ export interface Cell {
-   readonly face?: Partial<Readonly<Record<Mouth, number>>>;
-   /** The figures stay as the last cell left them (a turn round one pose). */
-   readonly keep?: boolean;
-+  readonly scan?: Actor;
- }
- 
- export interface Sheet {
-@@ -241,7 +246,31 @@ export const bodiesSheet = (count: number): Sheet => {
-   };
- };
- 
-+const J = { wear: ["jacket-techwear"], tint: "jacket-hebi" };
-+const V = { wear: ["vest-plate"], tint: "vest" };
-+const seki = (label: string, angle: number, stance: Stance, steps = 30, distance = 3.1): Cell => ({ label, camera: { ...round(angle, distance) }, who: { seki: stance }, steps });
-+const wearSheet: Sheet = { width: 340, height: 500, columns: 6, daylight: 1, cells: [
-+  seki("kurtka 0", 0, J), seki("kurtka 60", 60, J), seki("kurtka 180", 180, J), seki("kurtka 240", 240, J), seki("kurtka bieg 60", 60, { ...J, speed: 5.5 }, 25), seki("kurtka kuca 30", 30, { ...J, crouch: 1 }),
-+  seki("kamizelka 0", 0, V), seki("kamizelka 60", 60, V), seki("kamizelka 180", 180, V), seki("bez 0", 0, {}), seki("bez 60", 60, {}), seki("bez 180", 180, {}),
-+] };
-+const neck: Sheet = { width: 500, height: 500, columns: 4, daylight: 1, cells: [150, 180, 210, 0].map((a, i) => ({ label: `kurtka, kark ${a}`, camera: { headOf: "seki", distance: 1, angle: a, fov: 0.5 }, who: { seki: J }, steps: i ? 0 : 20, keep: i > 0 })) };
-+const capHeads = (who: Actor, name: string): Cell[] => [0, 90, 215].map((a, i) => ({ label: `${name} ${a}`, camera: { headOf: who, distance: 1.1, angle: a, fov: 0.46 }, who: { [who]: TALK }, steps: i ? 0 : 20, keep: i > 0 }));
-+const caps: Sheet = { width: 340, height: 380, columns: 6, daylight: 1, cells: [...capHeads("cialo-1", "sabu"), ...capHeads("cialo-2", "genzo"), ...capHeads("cialo-3", "tomo"), ...capHeads("cialo-4", "gull-guard")] };
-+const phoneHands = (who: Actor, name: string): Cell[] => ([[0, 0.1], [60, 0.15], [-60, 0.15], [-120, 0.5], [0, 0.45]] as const).map(([a, up], i) => ({ label: `${name} ${a}`, camera: { handOf: who, distance: 0.62, angle: a, up, fov: 0.4 }, who: { [who]: { activity: "phone" } }, steps: i ? 0 : 60, keep: i > 0 }));
-+const ear: Cell[] = ([-60, 20] as const).map((a, i) => ({ label: `rozmowa przy uchu ${a}`, camera: { headOf: "cialo-9" as never, distance: 1, angle: a, fov: 0.5 }, who: { "cialo-9": { activity: "phone" } } as never, steps: i ? 0 : 60, keep: i > 0 }));
-+void ear;
-+const phones: Sheet = { width: 380, height: 380, columns: 5, daylight: 1, cells: [...phoneHands("cialo-5", "kobieta"), ...phoneHands("cialo-6", "mezczyzna"), ...phoneHands("cialo-7", "dziecko")] };
-+const H = { enemy: true, wear: ["helmet"] };
-+const S2 = (label: string, who: Actor, angle: number): Cell => ({ label, camera: { headOf: who, distance: 1.4, angle, fov: 0.5 }, who: { [who]: {} }, steps: 20, scan: who });
-+const scanCell = (label: string, stance: Stance, angle: number): Cell => ({ label, camera: { headOf: "badany", distance: 1.4, angle, fov: 0.5 }, who: { badany: stance }, steps: 20, scan: "badany" });
-+const scans: Sheet = { width: 420, height: 460, columns: 5, daylight: 0, cells: [scanCell("skaner: helm 20", H, 20), scanCell("skaner: helm 150", H, 150), { ...scanCell("skaner: czapka", {}, 20), camera: { headOf: "cialo-3", distance: 1.4, angle: 20, fov: 0.5 }, who: { "cialo-3": {} }, scan: "cialo-3" }, S2("skaner: chusta", "cialo-8", 20), { ...scanCell("bez skanera", H, 20), scan: undefined as never }] };
-+
- export const SHEETS = {
-+  pdubranie: [wearSheet],
-+  pdkark: [neck],
-+  pdczapki: [caps],
-+  pdtelefon: [phones],
-+  pdskaner: [scans],
-   szybki: [quick],
-   obrot: [turn],
-   pozy: [poses],
-diff --git a/tools/character-preview/src/site.ts b/tools/character-preview/src/site.ts
-index a1a8c4d4f..e1917e92c 100644
---- a/tools/character-preview/src/site.ts
-+++ b/tools/character-preview/src/site.ts
-@@ -68,7 +68,7 @@ export const serve = async (page: string, files: readonly string[]): Promise<Ser
-   const server = createServer((ask, answer) => {
-     const path = decodeURIComponent(new URL(ask.url ?? "/", "http://x").pathname);
-     const given = /^\/plik\/(\d+)\/(ktx2\/)?/.exec(path);
--    const file = given ? givenFile(files[Number(given[1])], given[2] !== undefined) : path.startsWith("/gra/") ? under(PUBLIC, path.slice(5)) : path.startsWith("/map/") ? under(PUBLIC, path) : under(page, path === "/" ? "index.html" : path);
-+    const file = given ? givenFile(files[Number(given[1])], given[2] !== undefined) : path.startsWith("/gra/") ? under(PUBLIC, path.slice(5)) : path.startsWith("/map/") || path.startsWith("/garments/") ? under(PUBLIC, path) : under(page, path === "/" ? "index.html" : path);
-     if (!file || !existsSync(file) || !statSync(file).isFile()) {
-       answer.writeHead(404).end();
-       return;
+diff --git a/packages/engine/test/finger-reactions.test.ts b/packages/engine/test/finger-reactions.test.ts
+index e240b9f56..3e08e2dfc 100644
+--- a/packages/engine/test/finger-reactions.test.ts
++++ b/packages/engine/test/finger-reactions.test.ts
+@@ -109,6 +109,10 @@ describe("Seki's hands in what she does (G-2017)", () => {
+     doing("phone");
+     const phone = fists(play("the phone", 1.5), "right");
+     phone.forEach((v, i) => expect(v, bendName(i)).toBeGreaterThan(0.1));
++    // A handgun in it at the time: the grip on that, not the phone's.
++    stage.views.setAppearance(1, HANDGUN);
++    expectHeld(play("the handgun raised on the phone", 1.2, { aim: 1 }), "right", 1);
++    emptyHanded();
+     doing("drink");
+     play("a drink", 1.2);
+     expectHeld(was!, "right", 0.5);
