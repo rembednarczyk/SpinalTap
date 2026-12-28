@@ -1,0 +1,139 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "60d845cc88c8ec15246a946fdd2b171bad900c9c",
+ "baseline": {
+  "files": 3,
+  "tests": 57,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "dzień i noc zamienione",
+   "file": "packages/engine/src/npr/toon-rooms.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 57,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the water behind the panes is turquoise and about 0.6 bright at night, two thirds of it by day, in each of the three windows: AssertionError: 0: expected 0.3889593176173058 to be greater than 0.55"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts"
+   ],
+   "key": "bcdb6ffcfdf54f02"
+  },
+  {
+   "name": "karpie bez rozstawu",
+   "file": "packages/engine/src/npr/koi-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 57,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts"
+   ],
+   "key": "a1c26fc5ca8d4cea"
+  },
+  {
+   "name": "zegar pyta o fasadę bez wnętrz",
+   "file": "packages/engine/src/npr/toon-material.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 57,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts"
+   ],
+   "key": "d6ebdc6ba54fab4a"
+  },
+  {
+   "name": "barwa światła szyldu",
+   "file": "packages/engine/src/renderer/koi-sign.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 57,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game lights the street as the plate did: AssertionError: expected { position: { x: 315, …(2) }, …(3) } to deeply equal { position: { x: 315, …(2) }, …(3) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts"
+   ],
+   "key": "5e7a51562abcbf01"
+  },
+  {
+   "name": "tablica banku przy długości okna bez szerokości witryny",
+   "file": "packages/engine/src/renderer/mapcity/venue-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 57,
+    "failedFiles": [
+     "packages/engine/test/facade2077-crown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-crown.test.ts > the story buildings' own pieces (ADR-0143, P3a-2) carry Neon Koi's row of arches over the aquarium's three windows, under the sign, up to the bank's board: AssertionError: expected 21.014000000000003 to be less than 16"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts"
+   ],
+   "key": "d207770ed4f97bde"
+  }
+ ],
+ "stopped": null
+}

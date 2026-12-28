@@ -1,0 +1,103 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "e9743a6d8edd0bbbc9f2d3c2f9b95a471e57aedb",
+ "baseline": {
+  "files": 7,
+  "tests": 135,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "rampa LANE_EDGE x5",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 118,
+    "failedFiles": [
+     "packages/sim/test/traffic-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-tiles.test.ts > the traffic's net read from the map tiles (ADR-0115 B3c5c) joins the whole city's routes from the tiles, to the bit, and puts every point where the route made in the game does: AssertionError: expected [ Array(129) ] to deeply equal [ Array(129) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/sim/test/traffic-tiles.test.ts",
+    "packages/sim/test/lane-room.test.ts",
+    "packages/sim/test/parked-overlap.test.ts",
+    "packages/sim/test/parked-street-rules.test.ts",
+    "packages/sim/test/tile-registry-parked.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/police-parked-street.test.ts"
+   ],
+   "key": "32473f4096b58108"
+  },
+  {
+   "name": "rogi: zasieg bez polowy auta",
+   "file": "packages/sim/src/content/parked-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 135,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/sim/test/traffic-tiles.test.ts",
+    "packages/sim/test/lane-room.test.ts",
+    "packages/sim/test/parked-overlap.test.ts",
+    "packages/sim/test/parked-street-rules.test.ts",
+    "packages/sim/test/tile-registry-parked.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/police-parked-street.test.ts"
+   ],
+   "key": "c71ef4569ce18153"
+  },
+  {
+   "name": "wolno tylko na poczatku ulicy",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 118,
+    "failedFiles": [
+     "packages/sim/test/traffic-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-tiles.test.ts > the traffic's net read from the map tiles (ADR-0115 B3c5c) joins the whole city's routes from the tiles, to the bit, and puts every point where the route made in the game does: AssertionError: expected [ Array(129) ] to deeply equal [ Array(129) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/sim/test/traffic-tiles.test.ts",
+    "packages/sim/test/lane-room.test.ts",
+    "packages/sim/test/parked-overlap.test.ts",
+    "packages/sim/test/parked-street-rules.test.ts",
+    "packages/sim/test/tile-registry-parked.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/police-parked-street.test.ts"
+   ],
+   "key": "7a9b2e168835dead"
+  }
+ ],
+ "stopped": null
+}

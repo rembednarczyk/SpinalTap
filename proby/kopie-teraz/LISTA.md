@@ -1,4 +1,4 @@
 - feat/adr0143-p4-koi-witryna: 60d845cc88c8ec15246a946fdd2b171bad900c9c, worktree koi, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-witryna:feat/adr0143-p4-koi-witryna
-- feat/adr0143-p3a3-malunek: 5809802ae8aeec823ae376540087bd15251dedd3, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
+- feat/adr0143-p3a3-malunek: 025d194cc78f903c0695ca9406d67f5c4e468047, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
 - fix/pas-ruchu: e9743a6d8edd0bbbc9f2d3c2f9b95a471e57aedb, worktree pas, odtworzenie: git fetch <plik> fix/pas-ruchu:fix/pas-ruchu
 - fix/petla-klatki: 87a124126a9f557f91d7a313ebd66893c5a3625c, worktree petla, odtworzenie: git fetch <plik> fix/petla-klatki:fix/petla-klatki

@@ -1,0 +1,1023 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "5809802ae8aeec823ae376540087bd15251dedd3",
+ "baseline": {
+  "files": 8,
+  "tests": 134,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "WALL_WEAR.brick.far[0] ×0.5",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 106,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "68ff96f1fb9c176f"
+  },
+  {
+   "name": "WALL_WEAR.brick.noon[0] ×0.5",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 62,
+    "failedFiles": [
+     "packages/engine/test/wall-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-wear.test.ts > the light of the brick is turned from crimson by day, and on a warm house from olive by night: AssertionError: expected +0 to be close to 0.9900990099009901, received difference is 0.9900990099009901, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "bc7ae983212c71d5"
+  },
+  {
+   "name": "WALL_WEAR.brick.warm[0] ×0.5",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 62,
+    "failedFiles": [
+     "packages/engine/test/wall-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-wear.test.ts > the light of the brick is turned from crimson by day, and on a warm house from olive by night: AssertionError: expected 0.525 to be close to 1.05, received difference is 0.525, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "5448a021d95a2a03"
+  },
+  {
+   "name": "WALL_WEAR.brick.seam[1] ×0.5",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 62,
+    "failedFiles": [
+     "packages/engine/test/wall-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-wear.test.ts > the light of the brick is darker on a warm house, and its joints are lighter by night, most on a warm one: AssertionError: expected [ 1.3, 1.6 ] to deeply equal [ 1.3, 2.2 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "8b23d4e28d13f93c"
+  },
+  {
+   "name": "WALL_WEAR.kept.rise ×0.5",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-inserts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-inserts.test.ts > the places without plaster begin at once: a metre of place is 0.6 of the loss, so the edge is no wider than a pixel: AssertionError: expected 0.007999999999995566 to be less than 0.004"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "82209592f26a62a5"
+  },
+  {
+   "name": "WALL_WEAR.kept.rim ×0.5",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the edge of a place on a kept wall is a pale line 2 cm wide, 1.6 as light as the wall: AssertionError: expected [ 1.6, 1 ] to deeply equal [ 1.6, 1.6 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "7b5bfa5a78064bd0"
+  },
+  {
+   "name": "WALL_WEAR.kept.off ×0.5",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the edge of a place on a kept wall keeps 12 cm off a field of the net and 4 off a frame, on a phone 19: AssertionError: expected [ true, true ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "f5904b0ec6daa4bb"
+  },
+  {
+   "name": "WALL_WEAR.warm.brick ×0.5",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 75,
+    "failedFiles": [
+     "packages/engine/test/wall-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-wear.test.ts > the light of the brick is darker on a warm house, and its joints are lighter by night, most on a warm one: AssertionError: expected 0.2849999999999999 to be close to 0.57, received difference is 0.28500000000000003, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "935121a26049baec"
+  },
+  {
+   "name": "WALL_WEAR.damp.pipeEdge[0] ×0.5",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 75,
+    "failedFiles": [
+     "packages/engine/test/wall-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-wear.test.ts > the damp runs down the drainpipe of a wall in the vision's state, at the end it hangs by, and on no kept one: AssertionError: 0.15: expected 0.5846836219546253 to be close to 0.6456213017751479, received difference is 0.06093767982052256, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "6d49d31e1bb6fe3e"
+  },
+  {
+   "name": "WALL_WEAR.low ×0.5",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-stucco.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-stucco.test.ts > the blocks are 42 by 84 cm on a ground floor, all a little darker than the plaster, in stucco: AssertionError: expected 0.15 to be close to 0.3, received difference is 0.15, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "77c6b40b6a53a571"
+  },
+  {
+   "name": "WALL_WEAR.beltHue[2] ×0.5",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-net.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-net.test.ts > the belt from afar stands 3.8 m over the street for the shop fronts' light, and is turned to the hue those spill, but on the silver house: AssertionError: expected [ Infinity, Infinity ] to deeply equal [ 1.2, 0.95 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "f06866e5d87847ce"
+  },
+  {
+   "name": "WALL_WEAR.day.brick ×0.5",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 62,
+    "failedFiles": [
+     "packages/engine/test/wall-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-wear.test.ts > the light it leaves by day burns to no white: the plaster a tone down in the sun, the stucco and the brick lighter in the shade: AssertionError: expected 0.3400000341208075 to be close to 0.68, received difference is 0.33999996587919257, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "2de56881c31ef44d"
+  },
+  {
+   "name": "WALL_COAT.tone[1] ×0.5",
+   "file": "packages/engine/src/npr/wall-coat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-coat.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-coat.test.ts > the coat has four flat tones, each under a third lighter than the one before it on the screen, and thin strokes between them: AssertionError: expected 0.56 to be close to 1.12, received difference is 0.56, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "af4d1d2e193d073c"
+  },
+  {
+   "name": "WALL_COAT.dark[0] ×0.5",
+   "file": "packages/engine/src/npr/wall-coat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 73,
+    "failedFiles": [
+     "packages/engine/test/wall-coat.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-coat.test.ts > the coat has four flat tones, each under a third lighter than the one before it on the screen, and thin strokes between them: AssertionError: expected 1.55 to be close to 1.3565, received difference is 0.1935, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "79471e3e054526b0"
+  },
+  {
+   "name": "WALL_COAT.light[1] ×0.5",
+   "file": "packages/engine/src/npr/wall-coat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 73,
+    "failedFiles": [
+     "packages/engine/test/wall-coat.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-coat.test.ts > the coat has a third of the deepest ones there, from a third of a place on, and a quarter of the pale ones, where the dark are not: AssertionError: expected 0.41008300781250007 to be close to 0.56, received difference is 0.1499169921875, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "412e53932142bded"
+  },
+  {
+   "name": "WALL_COAT.stroke.cols ×0.5",
+   "file": "packages/engine/src/npr/wall-coat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 73,
+    "failedFiles": [
+     "packages/engine/test/wall-coat.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-coat.test.ts > the strokes cover what they are asked to, by their number and their size: AssertionError: expected [ 0.18, 0.27, 0.43, 0.55 ] to deeply equal [ 0.34, 0.47, 0.67, 0.81 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "2064057be302b5ec"
+  },
+  {
+   "name": "WALL_COAT.stroke.wide[1] ×0.5",
+   "file": "packages/engine/src/npr/wall-coat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 73,
+    "failedFiles": [
+     "packages/engine/test/wall-coat.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-coat.test.ts > the strokes cover what they are asked to, by their number and their size: AssertionError: expected [ 0.16, 0.29, 0.48, 0.66 ] to deeply equal [ 0.34, 0.47, 0.67, 0.81 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "b981da6349cff6a5"
+  },
+  {
+   "name": "WALL_COAT.stroke.other ×0.5",
+   "file": "packages/engine/src/npr/wall-coat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 73,
+    "failedFiles": [
+     "packages/engine/test/wall-coat.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-coat.test.ts > the strokes cover what they are asked to, by their number and their size: AssertionError: expected [ 0.33, 0.47, 0.67, 0.81 ] to deeply equal [ 0.34, 0.47, 0.67, 0.81 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "38e3e1efa4665075"
+  },
+  {
+   "name": "WALL_COAT.day ×0.5",
+   "file": "packages/engine/src/npr/wall-coat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 73,
+    "failedFiles": [
+     "packages/engine/test/wall-coat.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-coat.test.ts > the coat is a little stronger by day and three fifths as light, and on an ochre house a fifth stronger in the light strokes and a tenth weaker in the dark: AssertionError: expected 0.8336359225921336 to be close to 0.6949485985321078, received difference is 0.13868732406002582, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "466ff659e1aea1b7"
+  },
+  {
+   "name": "WALL_NET.belt.sight[0] ×0.5",
+   "file": "packages/engine/src/npr/wall-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-net.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-net.test.ts > the belt from afar loses its ribs all at once, from 6.2 to 8.5 cm to a pixel, and its frame after them, from 7 to 10: AssertionError: ribs 0.05: expected 0.7852842554488645 to be close to 0.7, received difference is 0.08528425544886453, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "dfe4740fec7f34fb"
+  },
+  {
+   "name": "WALL_NET.belt.least ×0.5",
+   "file": "packages/engine/src/npr/wall-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-net.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-net.test.ts > the belt from afar has a frame no thinner than 1.3 of a pixel, and no edges on its face from 3.2 cm to a pixel on: AssertionError: expected [ false, false ] to deeply equal [ true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "5780344d6ef1034a"
+  },
+  {
+   "name": "WALL_NET.node ×0.5",
+   "file": "packages/engine/src/npr/wall-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-net.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-net.test.ts > the tracks begin at rings of 32 mm with a hole of 12, and have one node on a branch: AssertionError: expected 0 to be greater than 0.95"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "e4094a39ee3c0442"
+  },
+  {
+   "name": "WORN_SPOTS.side.u ×0.5",
+   "file": "packages/engine/src/npr/worn-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-inserts.test.ts",
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-inserts.test.ts > the places without plaster are where the plan keeps the electronics off them, on every wall of the fourteen: AssertionError: w67499278 10.39, 5.07: expected 0.0027750427810765755 to be less than 0.001",
+     "packages/engine/test/wall-spots.test.ts > the broad places of a bare house are one by the pipe, one on the first pier between the upper storeys, one on the second a storey lower: AssertionError: side in 1, 0: expected -0.11760000000000007 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ],
+   "key": "99df5c513611c6c6"
+  },
+  {
+   "name": "WORN_SPOTS.side.lean ×0.5",
+   "file": "packages/engine/src/npr/worn-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the broad places of a bare house have three bays bitten out of their edge and three flakes off beside it: AssertionError: flake -0.95: expected 0.026249999999999926 to be greater than 0.03"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ],
+   "key": "9c73dcccfa080a94"
+  },
+  {
+   "name": "WORN_SPOTS.high.u ×0.5",
+   "file": "packages/engine/src/npr/worn-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the broad places of a bare house are one by the pipe, one on the first pier between the upper storeys, one on the second a storey lower: AssertionError: high in 1, 0: expected -0.018800000000000313 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ],
+   "key": "44cd70fc2c264d2c"
+  },
+  {
+   "name": "WORN_SPOTS.low.half ×0.5",
+   "file": "packages/engine/src/npr/worn-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-inserts.test.ts",
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-inserts.test.ts > the places without plaster are where the plan keeps the electronics off them, on every wall of the fourteen: AssertionError: w67499276 4.83: expected 0.07391099364294305 to be greater than 0.08",
+     "packages/engine/test/wall-spots.test.ts > the broad places of a bare house are one by the pipe, one on the first pier between the upper storeys, one on the second a storey lower: AssertionError: low in 1, 0: expected -0.19320000000000034 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ],
+   "key": "7b84c08f85df88cb"
+  },
+  {
+   "name": "WORN_SPOTS.off.ledge ×0.5",
+   "file": "packages/engine/src/npr/worn-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the broad places of a bare house on a house of one storey are under the cornice and over the ledge, the one by the pipe along it: AssertionError: low out 1, 0: expected 0.03757016356528323 to be less than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ],
+   "key": "70ed9db38a95a33d"
+  },
+  {
+   "name": "WORN_SPOTS.rag ×0.5",
+   "file": "packages/engine/src/npr/worn-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the broad places of a bare house have an edge by its real distance, at an end as at a side, ragged by 21 cm at the most: AssertionError: expected 0.105 to be close to 0.21, received difference is 0.105, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ],
+   "key": "f1d5ff007a8a6d57"
+  },
+  {
+   "name": "INSERT_UV.step ×0.5",
+   "file": "packages/engine/src/npr/worn-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 76,
+    "failedFiles": [
+     "packages/engine/test/wall-net.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-net.test.ts > the belt over the shop fronts is a field of motifs of 26 cm on a light wall, as long as its mark says: AssertionError: expected 0.9999993309176701 to be close to 1.24, received difference is 0.24000066908232986, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "aa33efcbd399d720"
+  },
+  {
+   "name": "węzły ścieżek #2 (0.05) ×0.5",
+   "file": "packages/engine/src/npr/wall-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-net.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-net.test.ts > the tracks begin at rings of 32 mm with a hole of 12, and have one node on a branch: AssertionError: expected 1 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "f0d2a314aaaa4761"
+  },
+  {
+   "name": "panel stoi na polu",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 76,
+    "failedFiles": [
+     "packages/engine/test/facade2077-inserts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-inserts.test.ts > the electronics let into the fronts stand where the accepted picture has them: AssertionError: expected [ …(16) ] to deeply equal [ …(16) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "80e4a7eebd4e18d5"
+  },
+  {
+   "name": "ubytek wzdłuż półki na domu o jednym piętrze #0 (1.5) ×3",
+   "file": "packages/engine/src/npr/wall-spots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the broad places of a bare house on a house of one storey are under the cornice and over the ledge, the one by the pipe along it: AssertionError: expected 0.19999999999999984 to be less than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "1bf9a0b702e638f2"
+  },
+  {
+   "name": "odprysk 1 obok",
+   "file": "packages/engine/src/npr/wall-spots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the broad places of a bare house have three bays bitten out of their edge and three flakes off beside it: AssertionError: flake 1: expected -0.133630373275727 to be greater than 0.03"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "9c3261b8e38e3405"
+  },
+  {
+   "name": "tynk bez pociągnięć obok pola",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 106,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "0be080655629e656"
+  },
+  {
+   "name": "oliwka dopiero w połowie",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 93,
+    "failedFiles": [
+     "packages/engine/test/wall-stucco.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-stucco.test.ts > the colour of a wall under the neons goes back to a warm plaster's own hue by a green or an amber sign, which made it olive: AssertionError: expected 0 to be greater than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "5edd02b945953bc5"
+  }
+ ],
+ "stopped": null
+}
