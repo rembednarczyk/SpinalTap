@@ -2,7 +2,7 @@ import { CUT_EDGE } from "./cut-outs";
 import { KIT_DETAIL_GLSL } from "./detail-kit";
 import { DETAIL_GLSL } from "./detail-layers";
 import { DUSK_GLSL, DUSK_KEPT_GLSL, DUSK_WALL_GLSL, duskLamp } from "./dusk-look";
-import { FIGURE_NEON_GLSL, FIGURE_NEON_MAIN_GLSL, FIGURE_NEON_VERTEX } from "./figure-neon";
+import { FIGURE_NEON_CLOTH_GLSL, FIGURE_NEON_GLSL, FIGURE_NEON_MAIN_GLSL, FIGURE_NEON_VERTEX } from "./figure-neon";
 import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
 import { PANES_GLSL, PANES_KEPT_GLSL, PANES_MAIN_GLSL, PANES_PAINT_GLSL, PANES_UP_GLSL } from "./toon-panes";
 import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
@@ -417,7 +417,7 @@ ${WET_STREAKS_GLSL}
   vec3 paint = mix(albedo * shadeColor, albedo, clamp(moon, 0.0, 1.0));
   vec3 color = paint * lit + spec + emissiveColor;
 
-  float fres = 1.0 - max(dot(n, v), 0.0);
+${FIGURE_NEON_CLOTH_GLSL}  float fres = 1.0 - max(dot(n, v), 0.0);
 #ifdef DUSK
   // In the dark a character's rim is painted, below, not added: added, it turns white on a light cloth.
   if (fill > 0.0) fres *= 1.0 - duskNow.x;
