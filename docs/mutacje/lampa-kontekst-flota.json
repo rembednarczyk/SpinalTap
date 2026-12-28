@@ -52,6 +52,7 @@
   {"nazwa": "zakresy: trzy liczby na wierzchołek zawsze", "plik": "packages/engine/src/renderer/vertex-ranges.ts", "tekst": "held?.getSize() ?? 3", "zamiana": "3"},
   {"nazwa": "miejsca: o jeden za ciasne", "plik": "packages/engine/src/renderer/vertex-room.ts", "tekst": "r.to - r.from >= count &&", "zamiana": "r.to - r.from >= count - 1 &&"},
   {"nazwa": "miejsca: nie najciaśniejsze", "plik": "packages/engine/src/renderer/vertex-room.ts", "tekst": "r.to - r.from < best.to - best.from", "zamiana": "r.to - r.from > best.to - best.from"},
-  {"nazwa": "miejsca: nie łączy z poprzednim", "plik": "packages/engine/src/renderer/vertex-room.ts", "tekst": "const from = before?.to === at ? before.from : at;", "zamiana": "const from = at;"}
+  {"nazwa": "miejsca: nie łączy z poprzednim", "plik": "packages/engine/src/renderer/vertex-room.ts", "tekst": "const from = before?.to === at ? before.from : at;", "zamiana": "const from = at;"},
+  {"nazwa": "poświaty: latarnia na słupie gaśnie", "plik": "packages/engine/src/renderer/mapcity/lamp-halos.ts", "tekst": "this.poleLit = this.pole ? poleLights(this.pole) : [];", "zamiana": "this.poleLit = [];"}
  ]
 }

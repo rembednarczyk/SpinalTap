@@ -230,6 +230,8 @@ describe("the street furniture with the CC-BY props (ADR-0063)", () => {
     early.flush();
     const s = make("high");
     expect(halo(s)).not.toEqual(halo(early));
+    // A lamp keeps all its halos when it becomes a pole.
+    expect(halo(early)).toHaveLength(halo(s).length);
     s.setProps(props);
     expect(halo(s)).toEqual(halo(early));
   });
