@@ -16,7 +16,8 @@ class Osoba:
     """Plik postaci: `prym` to lista {mat, skora, P, J, W, T}; J to numery kości w `kosci(skora)`, `poz` ich miejsca w spoczynku."""
 
     def __init__(self, sciezka):
-        b = open(sciezka, 'rb').read()
+        with open(sciezka, 'rb') as f:
+            b = f.read()
         n, = struct.unpack_from('<I', b, 12)
         g = self.g = json.loads(b[20:20 + n])
         self.bin = b[28 + n:]
