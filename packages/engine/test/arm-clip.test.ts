@@ -6,12 +6,12 @@ import type { CharacterRig } from "../src/renderer/characters";
 import { upperShown } from "../src/renderer/clips/upper-clips";
 import { toonSourceOf } from "../src/renderer/model-library";
 import { ArmClearance } from "./arm-clearance";
-import { type Doing, armScene, worldOf } from "./arm-scene";
+import { type Doing, ROLES, armScene, worldOf } from "./arm-scene";
 import { clothLeft } from "./cloth-left";
 import { GAME } from "./finger-measure";
 
 /*
- * The whole cast in a walk, a run and a sprint with the gait's own torso and arms (G-2110): no hand in the body, next to none
+ * The whole cast in a walk, a run and a sprint with the gait's own torso and arms (G-2110): no hand in the body but for a known fault of three, next to none
  * left in the clothes, and no jump on the way from one gait to another. The arms a clip does not have are told in the other `arm-*` tests.
  */
 
@@ -19,15 +19,22 @@ const scene = armScene();
 beforeAll(() => scene.warm(), 20_000);
 afterAll(() => scene.stage.scene.getEngine().dispose());
 const modelsOf = (): CharacterModels => (scene.stage.views as unknown as { models: CharacterModels }).models;
-const WHO = ["seki", ...Object.keys(GAME.cast!)];
 /** The passers-by come from the same files as the cast. */
+const WHO = ["seki", ...Object.keys(GAME.cast!), ...ROLES];
 const [WALK, RUN, SPRINT] = [1.4, 3.5, 5.5];
+/** Each gait and its stride in frames of 1/30 s. */
+const STRIDES = [[WALK, 34], [RUN, 22], [SPRINT, 20]] as const;
 const FRAME = 1 / 60;
+/**
+ * A known fault: in a walk these three put a hand into the skin for a few sixtieths of a second of a stride, this deep (m). Their rig is a man's as
+ * built, so `fitUpper` tells their arms by the men's clip; it tells the others' by the women's, which keeps a man's arms further out.
+ */
+const INTO: Readonly<Record<string, number>> = { ganger: 0.0033, fixer: 0.0058, ripperdoc: 0.0055 };
 /** One of each file, the children and the long skirts are looked at in every frame of a stride, who else wears the same in every fourth. */
 const WHOLE: ReadonlySet<string> = new Set(["seki", "kaito", "kurosawa", "mori", "mei", "hina", "hana", "ume", "sachiko", "kiku", "setsuko"]);
 /** How far an arm may still be in clothes that have given way (m): 18 mm in Sachiko's, 17 in Kurosawa's trousers, 11 and less in the others'. */
 const LEFT = 0.02;
-/** Hana's wide skirt is thrown ahead of the hand by its springs, by 65 mm in a frame at most: one to three frames of a stride. */
+/** Hana's wide skirt is thrown ahead of the hand by its springs, by 65 mm in a frame of these: one to three frames of a stride. */
 const HEM: Readonly<Record<string, number>> = { hana: 0.07 };
 
 const unarmed = async (who: string) => {
@@ -37,21 +44,41 @@ const unarmed = async (who: string) => {
 };
 
 describe("the cast by the gait's clip", () => {
-  it.each(WHO)("%s: no hand is in the body, and the clothes give way to it", async (who) => {
+  it.each(WHO)("%s: no hand is in the body in any sixtieth of a second of a stride", async (who) => {
+    const d = await unarmed(who);
+    const skin = ArmClearance.of(d.meshes.filter((m) => toonSourceOf(m)?.source.part === "skin"), d.bones[0].wrist.name.replace("J_Bip_L_Hand", ""));
+    const [walk, ...faster] = STRIDES.map(([speed, stride]) => {
+      scene.go(d, { speed }, 33);
+      let deepest = 0;
+      for (let i = 0; i < 2 * stride; i++) {
+        scene.go(d, { speed, dt: FRAME }, 1);
+        deepest = Math.max(deepest, ...skin.read().hand.map((hand) => hand.depth));
+      }
+      return deepest;
+    }) as [number, number, number];
+    expect(faster).toEqual([0, 0]);
+    const known = INTO[who];
+    if (known === undefined) expect(walk).toBe(0);
+    else {
+      // Within a millimetre: neither worse nor mended with its line left here.
+      expect(Math.abs(walk - known)).toBeLessThan(0.001);
+    }
+    scene.leave(d);
+  });
+
+  it.each(WHO)("%s: the clothes give way to the arms", async (who) => {
     const d = await unarmed(who);
     const { model, worn } = modelsOf().of(d.rig)!;
     const cloth = [...model.meshes, ...worn.meshes].filter((m) => m.isEnabled());
-    const skin = ArmClearance.of(d.meshes.filter((m) => toonSourceOf(m)?.source.part === "skin"), d.bones[0].wrist.name.replace("J_Bip_L_Hand", ""));
     let caught = 0;
-    for (const [speed, stride] of [[WALK, 34], [RUN, 22], [SPRINT, 20]] as const) {
+    for (const [speed, stride] of STRIDES) {
       scene.go(d, { speed }, 33);
       expect(upperShown(d.rig), `${speed} m/s`).toBe(1);
       // The hem is on the hand's way in one or two frames of a stride.
       for (let i = 0; i < stride; i++) {
         scene.go(d, { speed }, 1);
-        const at = `${speed} m/s, frame ${i}`;
-        if (i % 5 === 0) for (const hand of skin.read().hand) expect(hand.depth, `${at}, into ${hand.into}`).toBeLessThan(0.001);
         if (i % (WHOLE.has(who) ? 1 : 4) > 0) continue;
+        const at = `${speed} m/s, frame ${i}`;
         // Trousers and the end of a top give way no more than the legs leave room.
         const { left, points, into } = clothLeft(cloth);
         expect(left, `${at}, into ${into}`).toBeLessThan(HEM[who] ?? LEFT);
