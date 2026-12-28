@@ -192,6 +192,8 @@ export class CharacterModels {
     const files = startFiles(this.manifest, choices);
     // A new scene (new game, loaded save): the old one's files nobody wears now go (ADR-0076 stage 4b).
     this.sweep(0, files.map((f) => f.url));
+    // The backpack comes along, unwaited for: asked for only by its first wearer, it left that one standing as the figure of parts meanwhile.
+    if (files.length > 0) void packShelfOf(this.deps.scene).load();
     return files.map((spec) => this.deps.library.preload(spec));
   }
 
