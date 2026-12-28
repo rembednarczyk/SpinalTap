@@ -6,21 +6,21 @@ import { loadCast } from "./boot-cast";
 import { STORY_SOURCES } from "@seki/narrative";
 import { IndexedDbSaveStore, MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { SIM_DT } from "@seki/sim";
-import { DEFAULT_SETTINGS, GameUi, createUiStore, PAD_AIM_EVENT } from "@seki/ui";
+import { DEFAULT_SETTINGS, GameUi, createUiStore, translate, PAD_AIM_EVENT } from "@seki/ui";
 import { createRoot } from "react-dom/client";
 import { browserClock } from "./browser-clock";
 import type { DebugApi } from "./debug-api";
 import { createFrameLog, wireDebug } from "./debug-wiring";
 import { GameSession } from "./game-session";
 import { gameLoop, hearWorld, moveWorld } from "./game-frame";
-import { runFrames } from "./game-stop";
 import { CarAudio } from "./presenters/car-audio";
 import { feedOwnCarLamps } from "./presenters/car-lamps";
 import { bindGameplayFx } from "./presenters/gameplay-fx";
 import { hearHovers } from "./presenters/hover-audio";
 import { buttonModesFor, keymapFor } from "./controls";
+import { pushToastTimed } from "./controllers/shared";
 import { bindAudioMix } from "./controllers/audio-mix";
-import { bindCrashWatch, crashNotice, uiErrors } from "./crash-watch";
+import { bindCrashWatch } from "./crash-watch";
 import { gameRendererOptions } from "./game-renderer";
 import { bindHotkeys } from "./hotkeys";
 import { bindPageHidden } from "./page-lifecycle";
@@ -33,7 +33,7 @@ import { feedTelemetry } from "./telemetry-feed";
 import { feedLookTuning, viewLook } from "./look-tuning";
 import { type SettingsStorage, applyEffects, applyVolumes, defaultAimMode, defaultRenderResolution, loadHintsSeen, loadSettings, saveHintsSeen, saveSettings, settingsInForce, settingsToSave } from "./settings";
 import { webHaptics } from "./haptics";
-import { type PadMenuTarget, createPadAimFeed, feedPadMenu, pressPadKey } from "./pad-menu-feed";
+import { type PadMenuTarget, createPadAimFeed, feedPadMenu } from "./pad-menu-feed";
 import { bindBackdrop, startReference } from "./reference-mode";
 import { bootParams } from "./boot-params";
 import { bootMapUpdated, bootTiles } from "./boot-tiles";
@@ -178,7 +178,7 @@ const padMenu: PadMenuTarget = {
   paused: () => session.screen === "paused",
   pause: () => session.pause(),
   resume: () => session.resume(),
-  press: pressPadKey,
+  press: (key, code) => window.dispatchEvent(new KeyboardEvent("keydown", { key, code, bubbles: true, cancelable: true })),
 };
 /** The stick's angle for the dialogue wheel (ADR-0107 stage 2), as an event on the window. */
 const padAim = createPadAimFeed((angle) => window.dispatchEvent(new CustomEvent(PAD_AIM_EVENT, { detail: angle })));
@@ -253,13 +253,18 @@ bindBackdrop(ui, renderer.rig, reference);
 bindAudioMix(ui, audio, settings);
 
 // System keys and pointer-lock driven pause.
-bindHotkeys({ window, document }, session, input, audio, { touch: touchDevice, reference, stopped: () => ui.getState().stopped !== null });
+bindHotkeys({ window, document }, session, input, audio, { touch: touchDevice, reference });
 // A phone kills a tab in the background without warning: autosave the moment it hides.
 if (!reference) bindPageHidden(document, window, () => session.pageHidden());
 // A broken frame or a lost GPU context gets a notice instead of a silent black screen (gap audit).
-bindCrashWatch(window, canvas, () => performance.now(), crashNotice(ui, __APP_VERSION__));
+bindCrashWatch(window, canvas, () => performance.now(), (r) => {
+  const locale = ui.getState().settings.locale;
+  if (r.kind === "error") pushToastTimed(ui, "system", translate(locale, "crash.error"), translate(locale, "crash.errorText", { message: r.message, version: __APP_VERSION__ }), true);
+  else if (r.kind === "context-lost") pushToastTimed(ui, "system", translate(locale, "crash.contextLost"), translate(locale, "crash.contextLostText"), true);
+  else pushToastTimed(ui, "system", translate(locale, "crash.contextRestored"));
+});
 
-createRoot(uiRoot, { onCaughtError: uiErrors(() => performance.now()) }).render(<GameUi store={ui} intents={session.intents} touch={touchDevice ? input.virtualPad : undefined} version={__APP_VERSION__} />);
+createRoot(uiRoot).render(<GameUi store={ui} intents={session.intents} touch={touchDevice ? input.virtualPad : undefined} version={__APP_VERSION__} />);
 
 const debug = wireDebug({ session, ui, loop, stage, renderer, preview, probe, frames, reference });
 window.__seki = debug;
@@ -279,7 +284,7 @@ if (reference) startReference({ session, ui, uiRoot, input, loop, debug });
  * work that the snapshot's first readback waited out. A drawn frame can ask for more shaders
  * (shadows, the probe); the still is the first after which the scene stays ready.
  */
-const pageFrame = () => {
+stage.engine.runRenderLoop(() => {
   if (reference) drawScene = session.screen === "playing";
   // A game stepped by hand (tests, the still) builds the city whole each frame (#1355).
   renderer.loading.stepped = loop.paused;
@@ -287,10 +292,7 @@ const pageFrame = () => {
   if (!reference || !drawScene || !stage.scene.isReady(true)) return;
   stage.engine.stopRenderLoop();
   debug.still = true;
-};
-// The still ends with its first error, as the snapshot must; the game goes on past one (G-2180).
-if (reference) stage.engine.runRenderLoop(pageFrame);
-else runFrames(pageFrame, { engine: stage.engine, ui, input, audio, session, press: padMenu.press, now: () => performance.now(), next: requestAnimationFrame });
+});
 // The title's Lublin loaded and compiled; on a slow machine that may take minutes (G-1595).
 whenSceneReady(stage.scene, () => {
   debug.ready = true;

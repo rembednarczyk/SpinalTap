@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { useUi } from "../use-ui";
 import { SCROLLER, inSight, pastStep, scrollStep, scrollsOn } from "./pad-scroll";
 
 /**
@@ -15,10 +14,7 @@ import { SCROLLER, inSight, pastStep, scrollStep, scrollsOn } from "./pad-scroll
  * whatever side it is on (G-2047). A list that scrolls inside the screen, marked `data-pad-list`, is
  * entered at what it shows: its other items have places too, over whatever stands around it. Text that scrolls
  * (`data-pad-scroll`, `pad-scroll.ts`) is read by up and down on the way to the next button (G-2170).
- * Up and down miss no row (`nextRow`, G-2048, G-2165). A notice drawn over every window (`data-over-windows`, the city's
- * new map) stands over the top of the one the arrows walk, wherever it is drawn: up from its first row comes to the notice,
- * down goes back in. With no window up the arrows are the game's (G-2182). A window with arrows of its own hands over the
- * one that has nothing to do there (`toNotice`, G-2191).
+ * Up and down miss no row (`nextRow`, G-2048, G-2165).
  */
 
 const FOCUSABLE = 'button:not([disabled]), [role="tab"], select, input:not([type="hidden"]):not([disabled]), a[href]';
@@ -95,55 +91,6 @@ const isStop = (el: HTMLElement): boolean =>
 
 /** The region's buttons, fields and texts the arrows go over. */
 const focusables = (region: HTMLElement): HTMLElement[] => [...region.querySelectorAll<HTMLElement>(`${FOCUSABLE}, ${SCROLLER}`)].filter(isStop);
-
-/** The buttons of the notices over every window. */
-const overWindows = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>("[data-over-windows]")].flatMap(focusables);
-
-/** Where `toNotice` came from. */
-let cameFrom: Element | null = null;
-
-/**
- * From a window with arrows of its own to the notice over it: by the one with nothing (more) to do there (G-2191).
- * False with no notice up: the arrow is the window's.
- */
-export const toNotice = (): boolean => {
-  const notice = overWindows()[0];
-  if (!notice) return false;
-  if (document.activeElement !== notice) cameFrom = document.activeElement;
-  notice.focus();
-  return true;
-};
-
-/** Back into that window, to what had the focus there; with nothing focused its keys are its own again. */
-const fromNotice = (notice: HTMLElement): void => {
-  notice.blur();
-  if (cameFrom instanceof HTMLElement && cameFrom.isConnected && cameFrom !== document.body) cameFrom.focus();
-  cameFrom = null;
-};
-
-const PRESS = new Set(["Enter", "NumpadEnter", "Space"]);
-
-/**
- * The keys of a focused notice, before any window hears them: it is pressed, not the answer or the wait under it.
- * With the controls `taken` the arrows are its too, else the next press would be for a button the player has left.
- */
-const onNoticeKey = (e: KeyboardEvent, taken: boolean): void => {
-  const notice = overWindows().find((el) => el === document.activeElement);
-  if (!notice) return;
-  if (PRESS.has(e.code)) {
-    e.stopImmediatePropagation();
-    if (e.isTrusted) return;
-    e.preventDefault();
-    notice.click();
-  } else if (taken && DIRECTIONS[e.code] && !activeRegion()) {
-    e.stopImmediatePropagation();
-    e.preventDefault();
-    if (DIRECTIONS[e.code] === "down") fromNotice(notice);
-  }
-};
-
-/** Is `el` in the region, or in a notice over it? */
-const inReach = (region: HTMLElement, el: HTMLElement): boolean => region.contains(el) || overWindows().includes(el);
 
 const isSlider = (el: Element | null): el is HTMLInputElement => el instanceof HTMLInputElement && el.type === "range";
 
@@ -236,16 +183,9 @@ const enter = (region: HTMLElement, first: HTMLElement | undefined, dir: Directi
  */
 export const moveFocus = (region: HTMLElement, focused: HTMLElement | null, dir: Direction, native = false): boolean => {
   const items = focusables(region);
-  const notice = overWindows()[0];
-  if (focused && focused === notice) {
-    if (dir === "down" && items[0]) enter(region, items[0], dir);
-    else if (dir === "down") notice.blur();
-    return true;
-  }
   if (!focused || !region.contains(focused) || focused === region) {
-    const first = items[0] ?? notice;
-    enter(region, first, dir);
-    return first !== undefined;
+    enter(region, items[0], dir);
+    return items.length > 0;
   }
   const text = focused.closest<HTMLElement>(SCROLLER);
   const to = target(items, focused, dir, text);
@@ -253,7 +193,7 @@ export const moveFocus = (region: HTMLElement, focused: HTMLElement | null, dir:
     if (!native) scrollStep(text, dir);
     return !native;
   }
-  (to ?? (dir === "up" ? notice : undefined))?.focus();
+  to?.focus();
   return items.length > 0;
 };
 
@@ -314,19 +254,13 @@ const stepSlider = (el: HTMLInputElement, dir: "left" | "right"): void => {
 const typing = (el: Element | null): boolean => el instanceof HTMLInputElement && (el.type === "text" || el.type === "search" || el.type === "number");
 
 export const useScreenNav = (): void => {
-  const taken = useUi((s) => s.controlBlocked || s.screen !== "playing");
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => onNoticeKey(e, taken);
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [taken]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
       const region = activeRegion();
       if (!region) return;
       const focused = document.activeElement;
-      const inside = focused instanceof HTMLElement && inReach(region, focused) && focused !== region;
+      const inside = focused instanceof HTMLElement && region.contains(focused) && focused !== region;
       // A part with keys of its own (the inventory grid) has the focus: the keys are its.
       const own = inside ? focused.closest("[data-own-keys]") : null;
       if (own && region.contains(own)) return;

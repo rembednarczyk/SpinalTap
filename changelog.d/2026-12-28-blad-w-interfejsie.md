@@ -1,1 +1,0 @@
-Błąd w jednym oknie, w komunikatach albo w HUD-zie nie zabiera już całego interfejsu: okno się zamyka i oddaje sterowanie, HUD próbuje wrócić, a pauza i zapis działają dalej. Autozapis nie nadpisuje ostatniego dobrego zapisu po zatrzymaniu gry ani po przerwanej czynności w ekwipunku, sklepie i rozmowie (G-2190).
