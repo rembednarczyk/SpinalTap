@@ -162,7 +162,7 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 - **Stan P3a-3, porcja a (28.12), ściany centrum, za `?look=elewacje`; obraz przyjęty 28.12.** Bez `elewacje` tekst shadera i siatki miasta są te same co na main.
   - **Stan ściany** to jedna liczba na dom: 0 zadbany, 1 pełne ubytki, 2 zaniedbany. Centrum ma `CENTER_STATE` = 0,5 (wariant 2, „ślady wieku”), a co drugi dom 0,625. Wariant 1, zadbany, to 0 w tej samej stałej (`facade2077/state.ts`). Wybór między nimi należy do użytkownika i nie jest jeszcze zapisany.
   - **Znak ściany** (`npr/worn-mark.ts`): wielokrotność 64 w `uv2.y` niesie długość ściany (do 20 przęseł) i stronę rynny albo rodzaj detalu, a alfa koloru (0,8825 do 0,945) stan, piętra pól sieci i liczbę pięter. Szyby nadbudów mają znak od 4096.
-  - **Shader** (`npr/wall-wear.ts`, `wall-coat.ts`, `wall-net.ts`, `wall-inserts.ts`): jedna tekstura wzorów (szumy, spękania, sieć) i pociągnięcia pędzla w alfie tekstury farby. Telefon (`WORN_LITE`) ma mniejszą teksturę i mniej odczytów i nie dostaje wstawek elektronicznych.
+  - **Shader** (`npr/wall-wear.ts`, `wall-coat.ts`, `wall-net.ts`, `wall-inserts.ts`): jedna tekstura wzorów (szumy, spękania, sieć) i pociągnięcia pędzla w alfie tekstury farby. Telefon (`WORN_LITE`) ma mniejszą teksturę i mniej odczytów, a panel i ścieżki namalowane bez brył; kanału i czujnika tam nie ma.
   - **Wstawki** (`facade2077/inserts.ts`): panel serwisowy, kanał instalacyjny, czujnik i ścieżki obwodu, od dwóch rodzajów na dom, z odstępem od ubytków, rynien i pól sieci. Pas sieci nad parterem mają klinika i apteka obok.
   - Pomiary i testy są w opisie PR. Telefon i prawdziwa karta graficzna nie były mierzone.
 - `?look=elewacje` zostaje po P2, dopóki P3a nie wejdzie dla gracza.

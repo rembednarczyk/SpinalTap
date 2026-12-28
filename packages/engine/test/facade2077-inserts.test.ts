@@ -281,12 +281,25 @@ describe("the marks of a worn wall", () => {
   });
 
   it("are on the stucco of the built front as on its walls, near and far, and tell a stretch of the wall with tracks", () => {
-    const far = new MeshSink();
-    planFarSolids(far, clinicCell().frames, true);
     const { sink } = built();
+    // Until `wornWalls` has turned it into the wall's code, a stretch with tracks is a wall to the rest: no character, no pane of a superstructure.
+    expect(TRACKS).toBeGreaterThan(0.83 + 0.015);
+    expect(TRACKS).toBeLessThan(0.97 - 0.015);
     const count = (s: MeshSink, marks: readonly number[]) => Array.from({ length: s.vertexCount }, (_, i) => i).filter((i) => metaStorey(s.uvs2[2 * i]!) === 0 && marks.includes(markOf(s, i))).length;
     expect(count(sink, [1, 2])).toBeGreaterThan(1000);
-    expect(count(far, [1, 2])).toBeGreaterThan(100);
+    // Every stucco of a far front, not its walls' own trims alone.
+    let stucco = 0;
+    for (const { f, d } of clinicCell().fronts) {
+      const one = new MeshSink();
+      planFarSolids(one, [f], true);
+      const paint = frontColors(f, d).stucco;
+      for (let i = 0; i < one.vertexCount; i++) {
+        if (metaStorey(one.uvs2[2 * i]!) !== 0 || !paint.every((c, k) => Math.abs(c - one.colors[4 * i + k]!) < 0.001)) continue;
+        expect(markOf(one, i), d.id).toBe(d.overlit ? 2 : 1);
+        stucco++;
+      }
+    }
+    expect(stucco).toBeGreaterThan(100);
     const alphas = Array.from({ length: sink.vertexCount }, (_, i) => sink.colors[4 * i + 3]!);
     expect(alphas).not.toContain(TRACKS);
     const codes = new Set(clinicCell().fronts.map(({ f, d }) => wallAlpha({ state: wallState(f), ...fieldPlan(d), floors: Math.max(0, ...f.walls.map((v) => wallGrid(f, v)?.rows ?? 0)), tracks: true })));

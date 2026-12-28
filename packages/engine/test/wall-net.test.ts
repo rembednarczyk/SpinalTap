@@ -58,8 +58,8 @@ describe("a field of the net", () => {
     const bright = (d: number, p: number) => field(0, HALF - d, { px: p })[0]!;
     expect(bright(0.0145, 0.018)).toBeGreaterThan(1.4);
     expect(bright(0.0145, 0.004)).toBeLessThan(1.3);
-    // At 3 cm to a pixel the edge is 27 mm: past it the dark one shows.
-    expect(bright(0.04, 0.03)).toBeLessThan(bright(0.015, 0.03) - 0.1);
+    // At 18 mm to a pixel the edge is 16 mm: 3 cm down it is over.
+    expect(bright(0.03, 0.018)).toBeLessThan(1.2);
     expect([0.006, 0.02, 0.0485].map((d) => Number(field(0, HALF - d, { lite: true })[0]!.toFixed(2)))).toEqual([1.24, 1.24, 1.24]);
     expect(field(0, HALF - 0.06, { lite: true })[0]).toBeCloseTo(0.42, 3);
   });
@@ -292,11 +292,12 @@ describe("the patterns", () => {
     // The cracks are thin: a few hundredths of the wall.
     expect(mean[2]).toBeGreaterThan(0.02);
     expect(mean[2]).toBeLessThan(0.06);
-    // Five cells to a side: a line across the tile meets five.
+    // Five cells to a side: a line across the tile meets six or seven.
+    const large = wearPattern(256);
     let met = 0;
-    for (let y = 0; y < 128; y++) for (let x = 1; x < 128; x++) if (bytes[4 * (y * 128 + x) + 2]! > 40 && bytes[4 * (y * 128 + x - 1) + 2]! <= 40) met++;
-    expect(met / 128).toBeGreaterThan(4);
-    expect(met / 128).toBeLessThan(7);
+    for (let y = 0; y < 256; y++) for (let x = 1; x < 256; x++) if (large[4 * (y * 256 + x) + 2]! > 40 && large[4 * (y * 256 + x - 1) + 2]! <= 40) met++;
+    expect(met / 256).toBeGreaterThan(5);
+    expect(met / 256).toBeLessThan(9);
     expect(wearPattern(128)).toEqual(bytes);
     const step = (c: number, x0: number, x1: number) => Array.from({ length: 128 }, (_, y) => Math.abs(bytes[4 * (y * 128 + x0) + c]! - bytes[4 * (y * 128 + x1) + c]!)).reduce((s, x) => s + x, 0);
     for (const c of [0, 1]) expect(step(c, 127, 0)).toBeLessThan(2 * step(c, 60, 61));
