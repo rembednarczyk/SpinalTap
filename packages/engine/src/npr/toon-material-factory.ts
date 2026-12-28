@@ -5,6 +5,7 @@ import { dentedFragment } from "./cloth-dent";
 import { CUT_EDGE } from "./cut-outs";
 import type { DetailBinding } from "./detail-textures";
 import { DUSK } from "./dusk-look";
+import { FIGURE_NEON, FIGURE_NEON_CROWD, FIGURE_NEON_UNIFORMS } from "./figure-neon";
 import { NEON_AIR, NEON_AIR_SAMPLER, NEON_STREET_SAMPLER } from "./neon-air";
 import { NEON, NEON_SAMPLER } from "./neon-look";
 import { type CityLook, TODAY_LOOK, marksScene } from "./city-look";
@@ -103,6 +104,9 @@ export interface ToonMaterialSpec {
 /** Whether the neons' mist lies before a surface: not the characters, what they hold, nor what glows. */
 const misty = (p: ToonPreset, look: CityLook): boolean => look.neons && !p.fill && !p.held && !p.emissive;
 
+/** Whether the neons light a surface as a person's (`figure-neon.ts`): not the eyes and the lips, which have no rim. */
+const figured = (p: ToonPreset, look: CityLook): boolean => look.figures && !!p.fill && !!p.rimStrength;
+
 /**
  * Compiles one toon shader material from a preset: the defines of its surface, texture and
  * probe, and the preset's own colours. The shared light rig, lights and shadow come later.
@@ -116,7 +120,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
     { vertexSource: TOON_VERTEX, fragmentSource: dentedFragment(TOON_FRAGMENT) },
     {
       attributes: texture ? ["position", "normal", "uv"] : p.city ? ["position", "normal", "uv", "uv2", ...(p.water ? ["uv3"] : [])] : ["position", "normal"],
-      uniforms: [...UNIFORMS],
+      uniforms: [...UNIFORMS, ...(figured(p, look) ? FIGURE_NEON_UNIFORMS : [])],
       samplers: [...SAMPLERS, ...(env ? ["envSampler"] : []), ...(detail ? detail.map(([name]) => name) : []), ...(look.neons && p.city ? [p.city === "facade" ? NEON_SAMPLER : NEON_STREET_SAMPLER] : []), ...(misty(p, look) ? [NEON_AIR_SAMPLER] : [])],
       defines: [
         ...(texture ? ["UV1", "TEXTURE", ...(alpha ? [alpha] : []), ...(tint ? ["TINT"] : []), ...(lining ? ["LINING"] : []), ...(leggings ? ["LEGGINGS"] : [])] : []),
@@ -132,6 +136,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
         ...(look.dusk ? [DUSK] : []),
         ...(look.neons && p.city ? [NEON] : []),
         ...(misty(p, look) ? [NEON_AIR] : []),
+        ...(figured(p, look) ? [FIGURE_NEON, ...(p.vertexFlags ? [FIGURE_NEON_CROWD] : [])] : []),
         ...(look.wet ? [WET_MIRROR, ...(lite ? [WET_MIRROR_LITE] : [])] : []),
         ...(look.rooms && p.city === "facade" ? [ROOMS] : []),
         ...(look.facades && p.city === "facade" ? [PANES] : []),

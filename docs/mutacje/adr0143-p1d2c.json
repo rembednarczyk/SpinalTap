@@ -1,0 +1,1611 @@
+{
+ "opis": "ADR-0143 P1d-2 porcja c: światło neonów na postaciach, progi z obu stron i miejsca podłączenia",
+ "testy": [
+  "packages/engine/test/figure-neon.test.ts",
+  "packages/engine/test/figure-neon-pixel.test.ts",
+  "packages/engine/test/figure-neon-wiring.test.ts",
+  "packages/app/test/boot-params.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "odczyt: wysokość w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "read: { up: 1.4,",
+   "zamiana": "read: { up: 0.7,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odczyt: wysokość w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "read: { up: 1.4,",
+   "zamiana": "read: { up: 4.2,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odczyt: wkoło w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "round: 1.5, over: 1.6 }",
+   "zamiana": "round: 0.75, over: 1.6 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odczyt: wkoło w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "round: 1.5, over: 1.6 }",
+   "zamiana": "round: 4.5, over: 1.6 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odczyt: nad w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "over: 1.6 },\n  /** The light",
+   "zamiana": "over: 0.8 },\n  /** The light",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odczyt: nad w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "over: 1.6 },\n  /** The light",
+   "zamiana": "over: 4.8 },\n  /** The light",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "siła: od w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "strength: [0.1, 0.36]",
+   "zamiana": "strength: [0.05, 0.36]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "siła: od w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "strength: [0.1, 0.36]",
+   "zamiana": "strength: [0.3, 0.36]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "siła: cała od w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "strength: [0.1, 0.36]",
+   "zamiana": "strength: [0.1, 0.18]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "siła: cała od w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "strength: [0.1, 0.36]",
+   "zamiana": "strength: [0.1, 1.08]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło z góry: udział w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "tall: 0.5",
+   "zamiana": "tall: 0.25",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło z góry: udział w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "tall: 0.5",
+   "zamiana": "tall: 1.5",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło z góry: samo z siebie w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "+ 0.2 * mid[3]",
+   "zamiana": "+ 0.1 * mid[3]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło z góry: samo z siebie w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "+ 0.2 * mid[3]",
+   "zamiana": "+ 0.6 * mid[3]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa: najsłabszy kanał w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "weakest: 0.36",
+   "zamiana": "weakest: 0.18",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa: najsłabszy kanał w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "weakest: 0.36",
+   "zamiana": "weakest: 0.9",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa: przepalenie w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "burn: 1.1",
+   "zamiana": "burn: 0.55",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa: przepalenie w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "burn: 1.1",
+   "zamiana": "burn: 3.3",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa: bursztyn w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "amber: 0.94",
+   "zamiana": "amber: 0.47",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa: bursztyn w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "amber: 0.94",
+   "zamiana": "amber: 2.82",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa: pytana co metry w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "way: 0.25, time",
+   "zamiana": "way: 0.125, time",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa: pytana co metry w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "way: 0.25, time",
+   "zamiana": "way: 0.75, time",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa: pytana co sekundy w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "time: 0.5 }",
+   "zamiana": "time: 0.25 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa: pytana co sekundy w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "time: 0.5 }",
+   "zamiana": "time: 1.5 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wygładzenie w czasie w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "settle: 0.35",
+   "zamiana": "settle: 0.175",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wygładzenie w czasie w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "settle: 0.35",
+   "zamiana": "settle: 1.05",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "skok w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "jump: 4",
+   "zamiana": "jump: 2",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "skok w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "jump: 4",
+   "zamiana": "jump: 12",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zgaszone światło: odcięcie w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "now.s < 0.002",
+   "zamiana": "now.s < 0.0001",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zgaszone światło: odcięcie w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "now.s < 0.002",
+   "zamiana": "now.s < 0.007",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: jasność z dala od światła w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.47, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: jasność z dala od światła w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [1, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: jasność od światła w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 0.5], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: jasność od światła w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 3], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: strony od w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.95, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: strony od w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.4, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: strony do w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.5], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: strony do w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, 0.3], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: z bliska od w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.26, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: z bliska od w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.555, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: z bliska cała w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.53], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: z bliska cała w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.9], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: z daleka od w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.18, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: z daleka od w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.415, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: z daleka cała w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.37], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: z daleka cała w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.9], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: odległość od w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [1.25, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: odległość od w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [3.8, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: odległość do w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 2.6], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: odległość do w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 12], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: pierś z bliska od w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.315, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: pierś z bliska od w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.655, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: pierś z bliska cała w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.635], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: pierś z bliska cała w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.95], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: pierś z daleka od w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.3, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: pierś z daleka od w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.65, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: pierś z daleka cała w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.61] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: pierś z daleka cała w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.95] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: miękkość w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.15, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: miękkość w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.9, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: koniec piersi od w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.116, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: koniec piersi od w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.047, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: koniec piersi do w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.056], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: koniec piersi do w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, 0.1], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: zgięcie od w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [3.5, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: zgięcie od w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [10.5, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: zgięcie do w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 7.5], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: zgięcie do w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 33], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: tłum w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.125, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: tłum w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.75, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: jaśniej od tkaniny w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 0.56, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: jaśniej od tkaniny w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 3.36, share: 0.95, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: krycie w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.475, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: krycie w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 1, pale: 0.3 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: krycie skóry w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.15 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: krycie skóry w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 }",
+   "zamiana": "rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.9 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "czysta barwa: od w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "chroma: [0.5, 0.7]",
+   "zamiana": "chroma: [0.25, 0.7]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "czysta barwa: od w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "chroma: [0.5, 0.7]",
+   "zamiana": "chroma: [0.69, 0.7]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "czysta barwa: do w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "chroma: [0.5, 0.7]",
+   "zamiana": "chroma: [0.5, 0.51]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "czysta barwa: do w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "chroma: [0.5, 0.7]",
+   "zamiana": "chroma: [0.5, 0.99]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "czysta barwa: jasność od w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "bright: [0.3, 0.42]",
+   "zamiana": "bright: [0.15, 0.42]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "czysta barwa: jasność od w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "bright: [0.3, 0.42]",
+   "zamiana": "bright: [0.41, 0.42]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "czysta barwa: jasność do w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "bright: [0.3, 0.42]",
+   "zamiana": "bright: [0.3, 0.31]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "czysta barwa: jasność do w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "bright: [0.3, 0.42]",
+   "zamiana": "bright: [0.3, 0.9]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "czysta barwa: udział krawędzi",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "share: 0 }",
+   "zamiana": "share: 0.5 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "płaszczyzna: od w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "plane: { from: [0.3, 0.42]",
+   "zamiana": "plane: { from: [0.15, 0.42]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "płaszczyzna: od w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "plane: { from: [0.3, 0.42]",
+   "zamiana": "plane: { from: [0.41, 0.42]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "płaszczyzna: do w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "plane: { from: [0.3, 0.42]",
+   "zamiana": "plane: { from: [0.3, 0.31]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "płaszczyzna: do w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "plane: { from: [0.3, 0.42]",
+   "zamiana": "plane: { from: [0.3, 0.9]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "płaszczyzna: siła w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "gain: 0.15, paint",
+   "zamiana": "gain: 0.075, paint",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "płaszczyzna: siła w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "gain: 0.15, paint",
+   "zamiana": "gain: 0.45, paint",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "płaszczyzna: farba od w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "paint: [0.22, 0.5]",
+   "zamiana": "paint: [0.11, 0.5]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "płaszczyzna: farba od w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "paint: [0.22, 0.5]",
+   "zamiana": "paint: [0.45, 0.5]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "płaszczyzna: farba do w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "paint: [0.22, 0.5]",
+   "zamiana": "paint: [0.22, 0.25]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "płaszczyzna: farba do w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "paint: [0.22, 0.5]",
+   "zamiana": "paint: [0.22, 0.95]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "płaszczyzna: czarna tkanina w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "(paint + 0.06)",
+   "zamiana": "(paint + 0.03)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "płaszczyzna: czarna tkanina w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "(paint + 0.06)",
+   "zamiana": "(paint + 0.18)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: najciemniejsza barwa światła w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "dot(figureNeonHue, eye), 0.35)",
+   "zamiana": "dot(figureNeonHue, eye), 0.05)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź: najciemniejsza barwa światła w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "dot(figureNeonHue, eye), 0.35)",
+   "zamiana": "dot(figureNeonHue, eye), 1.05)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tłum: ilu w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "crowd: 16",
+   "zamiana": "crowd: 8",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tłum: ilu w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "crowd: 16",
+   "zamiana": "crowd: 48",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tłum: sięg od środka w dół",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "body: 1,",
+   "zamiana": "body: 0.5,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tłum: sięg od środka w górę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "body: 1,",
+   "zamiana": "body: 3,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ściana z jednej strony liczona jak ciemność",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "(a[3] > 0 && b[3] > 0 ? a[3] - b[3] : a[3] > 0 ? 2 * (a[3] - mid[3]) : 2 * (mid[3] - b[3]))",
+   "zamiana": "(a[3] - b[3])",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło odwraca się ku ziemi",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "Math.max(0, slope(ways[1]))",
+   "zamiana": "slope(ways[1])",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bursztyn przy każdej barwie",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "i === 1 && c[0] === top ? L.amber",
+   "zamiana": "i === 1 ? L.amber",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w domu też",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "night > 0 && !this.indoors(at)",
+   "zamiana": "night > 0",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w dzień czyta",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "night > 0 && !this.indoors(at)",
+   "zamiana": "!this.indoors(at)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "noc nie liczy się w sile",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "    to.s *= night;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "z ciemności w starej barwie",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "now.s <= 0 ? 1 : k",
+   "zamiana": "k",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zdjęcie bez od razu",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "const k = dt <= 0 || ",
+   "zamiana": "const k = ",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zdjęcie nie pyta o barwę",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "!was || dt <= 0 || asked",
+   "zamiana": "!was || asked",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "miejsce skoku z pierwszego kadru",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "    was.at.x = at.x;\n    was.at.z = at.z;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa po wejściu z dachu nie pytana",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "ago: out ? 0 : Infinity",
+   "zamiana": "ago: 0",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "siatka w głębi modelu bez światła",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "n = n.parent as Node | null",
+   "zamiana": "n = null",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tłum: ciemni zajmują miejsca",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "if (light.s > 0) this.near.push",
+   "zamiana": "this.near.push",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tłum: bez kolejności",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "    this.near.sort((a, b) => a.d - b.d);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tłum: poprzedni kadr zostaje",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "    this.near.length = 0;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tłum: puste miejsce na środku mapy",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "it?.x ?? 1e6, it?.z ?? 1e6",
+   "zamiana": "it?.x ?? 0, it?.z ?? 0",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tłum: pierwszy, nie najbliższy",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "      neonNear = d;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez światła inny kolor",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "  if (s <= 0.0) return color;\n",
+   "zamiana": "",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź i na tym, co za nią",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": " * step(${f(DUSK_LOOK.rim.back)}, toEye)",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź ciemniejsza od tkaniny",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "max(mix(${pair(L.rim.light)}, smoothstep(${pair(L.rim.toward)}, toward)), dot(cloth, eye) * ${f(L.rim.gain)} / max(dot(figureNeonHue, eye), 0.35))",
+   "zamiana": "mix(${pair(L.rim.light)}, smoothstep(${pair(L.rim.toward)}, toward))",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dawna krawędź zostaje na tkaninie",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "mix(cloth, color, pale)",
+   "zamiana": "color",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "blada skóra traci własną krawędź",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "mix(cloth, color, pale)",
+   "zamiana": "cloth",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa znaku: bez sześcianu",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "[]) ** 3 * F.wet.tell",
+   "zamiana": "[]) * F.wet.tell",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa znaku: bez wagi",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": " ** 3 * F.wet.tell[s.by ?? \"neon\"]",
+   "zamiana": " ** 3",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa znaku: tylko swój kawałek x",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "for (let i = bx - 1; i <= bx + 1; i++) for (let k = bz - 1; k <= bz + 1; k++) {\n      for (const { list } of this.given.get(blockKey(i, k))?.values() ?? []) for (const s of list) {\n        const [dx, dz] = [s.x - x",
+   "zamiana": "for (let i = bx; i <= bx; i++) for (let k = bz - 1; k <= bz + 1; k++) {\n      for (const { list } of this.given.get(blockKey(i, k))?.values() ?? []) for (const s of list) {\n        const [dx, dz] = [s.x - x",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa znaku: tylko swój kawałek z",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "for (let i = bx - 1; i <= bx + 1; i++) for (let k = bz - 1; k <= bz + 1; k++) {\n      for (const { list } of this.given.get(blockKey(i, k))?.values() ?? []) for (const s of list) {\n        const [dx, dz] = [s.x - x",
+   "zamiana": "for (let i = bx - 1; i <= bx + 1; i++) for (let k = bz; k <= bz; k++) {\n      for (const { list } of this.given.get(blockKey(i, k))?.values() ?? []) for (const s of list) {\n        const [dx, dz] = [s.x - x",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa znaku: bez wysokości",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "s.y - y, dz, Math.hypot(dx, dz), [])",
+   "zamiana": "0, dz, Math.hypot(dx, dz), [])",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dom bez względu na wysokość",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "y < top && within(ring, x, z)",
+   "zamiana": "within(ring, x, z)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dom po prostokącie",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "y < top && within(ring, x, z)",
+   "zamiana": "y < top",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "noc z miasta nie dochodzi",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "() => this.night, (",
+   "zamiana": "() => 1, (",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tłum dostaje światło jednej postaci",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "if (effect && crowd) figures.crowd.bind(effect);\n        else if",
+   "zamiana": "if",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przełącznik nie dochodzi do siatki",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": ", this.cityLook.wet, this.cityLook.figures)",
+   "zamiana": ", this.cityLook.wet, false)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "postacie bez neonów",
+   "plik": "packages/engine/src/npr/city-look.ts",
+   "tekst": "figures: look.figures && look.neons",
+   "zamiana": "figures: look.figures",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "domyślnie włączone",
+   "plik": "packages/engine/src/npr/city-look.ts",
+   "tekst": "wet: false, figures: false }",
+   "zamiana": "wet: false, figures: true }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "oczy i usta też",
+   "plik": "packages/engine/src/npr/toon-material-factory.ts",
+   "tekst": "look.figures && !!p.fill && !!p.rimStrength",
+   "zamiana": "look.figures && !!p.fill",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "miasto też",
+   "plik": "packages/engine/src/npr/toon-material-factory.ts",
+   "tekst": "look.figures && !!p.fill && !!p.rimStrength",
+   "zamiana": "look.figures && !!p.rimStrength",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "program bez przełącznika",
+   "plik": "packages/engine/src/npr/toon-material-factory.ts",
+   "tekst": "look.figures && !!p.fill && !!p.rimStrength",
+   "zamiana": "!!p.fill && !!p.rimStrength",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tłum jak postać",
+   "plik": "packages/engine/src/npr/toon-material-factory.ts",
+   "tekst": "...(p.vertexFlags ? [FIGURE_NEON_CROWD] : [])",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez uniformów",
+   "plik": "packages/engine/src/npr/toon-material-factory.ts",
+   "tekst": "...(figured(p, look) ? FIGURE_NEON_UNIFORMS : [])",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "postać nieśledzona",
+   "plik": "packages/engine/src/renderer/character-views.ts",
+   "tekst": "      this.deps.materials.neon.figures?.follow(v.rig.root, v.rig.root.position, dt);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mieszkańcy nieśledzeni",
+   "plik": "packages/engine/src/renderer/crowd-views.ts",
+   "tekst": "      if (lights) lights.crowd.add((p.x - eye.x) ** 2 + (p.z - eye.z) ** 2, p, lights.follow(m, p, dt));\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mieszkańcy: bez nowego kadru",
+   "plik": "packages/engine/src/renderer/crowd-views.ts",
+   "tekst": "    lights?.crowd.begin();\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mieszkańcy: bez końca kadru",
+   "plik": "packages/engine/src/renderer/crowd-views.ts",
+   "tekst": "    lights?.crowd.end();\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mieszkańcy: odległość od środka mapy",
+   "plik": "packages/engine/src/renderer/crowd-views.ts",
+   "tekst": "lights.crowd.add((p.x - eye.x) ** 2 + (p.z - eye.z) ** 2, p",
+   "zamiana": "lights.crowd.add(p.x ** 2 + p.z ** 2, p",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "shader: tkanina brana po krawędzi",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "${FIGURE_NEON_CLOTH_GLSL}  float fres = 1.0 - max(dot(n, v), 0.0);",
+   "zamiana": "  float fres = 1.0 - max(dot(n, v), 0.0);\n#ifdef FIGURE_NEON\n  vec3 cloth = vec3(0.5);\n#endif",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "shader: światło nienakładane",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "${FIGURE_NEON_MAIN_GLSL}\n",
+   "zamiana": "\n",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "shader: odległość nieczytana",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "dot(n, v), dist);\n#endif\n`;",
+   "zamiana": "dot(n, v), 1.0);\n#endif\n`;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "shader: farba nieczytana",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "figureNeon(color, cloth, albedo, n",
+   "zamiana": "figureNeon(color, cloth, vec3(0.0), n",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "adres: full włącza postacie",
+   "plik": "packages/app/src/boot-params.ts",
+   "tekst": "figures: parts.includes(\"postacie\")",
+   "zamiana": "figures: on(\"postacie\")",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/app/test/boot-params.test.ts"
+   ]
+  },
+  {
+   "nazwa": "adres: postacie nieczytane",
+   "plik": "packages/app/src/boot-params.ts",
+   "tekst": "figures: parts.includes(\"postacie\")",
+   "zamiana": "figures: false",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/app/test/boot-params.test.ts"
+   ]
+  },
+  {
+   "nazwa": "adres: same postacie to nic",
+   "plik": "packages/app/src/boot-params.ts",
+   "tekst": " || look.figures ? look",
+   "zamiana": " ? look",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/app/test/boot-params.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwa: nowa niezapamiętana między pytaniami",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "if (was) was.hue = hue;",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tłum: światło bez wygładzania",
+   "plik": "packages/engine/src/renderer/crowd-views.ts",
+   "tekst": "lights.follow(m, p, dt)",
+   "zamiana": "lights.follow(m, p, 0)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tłum: światło czytane na wysokości zero",
+   "plik": "packages/engine/src/renderer/crowd-views.ts",
+   "tekst": "lights.follow(m, p, dt)",
+   "zamiana": "lights.follow(m, { x: p.x, y: 0, z: p.z }, dt)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "postać: światło czytane na wysokości zero",
+   "plik": "packages/engine/src/renderer/character-views.ts",
+   "tekst": "follow(v.rig.root, v.rig.root.position, dt)",
+   "zamiana": "follow(v.rig.root, { x: v.rig.root.position.x, y: 0, z: v.rig.root.position.z }, dt)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tłum: jedno światło dla wszystkich mieszkańców",
+   "plik": "packages/engine/src/renderer/crowd-views.ts",
+   "tekst": "lights.follow(m, p, dt)",
+   "zamiana": "lights.follow(this, p, dt)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tłum: najbliżsi liczeni bez osi z",
+   "plik": "packages/engine/src/renderer/crowd-views.ts",
+   "tekst": "lights.crowd.add((p.x - eye.x) ** 2 + (p.z - eye.z) ** 2, p",
+   "zamiana": "lights.crowd.add((p.x - eye.x) ** 2, p",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  }
+ ]
+}
