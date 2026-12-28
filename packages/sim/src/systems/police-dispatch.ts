@@ -1,16 +1,14 @@
 import { type Vec3, bodySpec } from "@seki/core";
-import { unitRoutes } from "../content/police-reach";
-import { TRAFFIC_ROUTES, TRAFFIC_ROWS, projectOn } from "../content/traffic";
+import { TRAFFIC_ROUTES, projectOn } from "../content/traffic";
 import { slice } from "../content/traffic-lane";
 import type { Entity } from "../world/components";
 import type { SimContext } from "../world/context";
 import { lowerFlag, raiseFlag } from "../world/domain-ops";
 import { forgetBlock } from "../world/police-block";
-import { CHASE_SECONDS, type StopReason, allOut, chaseGoal, joinedFlag, joinedUnits, keptOnHunt, seenAway, stopFlag, stopsOf, tessenHunts } from "../world/police-chase";
+import { CHASE_SECONDS, type StopReason, chaseGoal, joinedFlag, joinedUnits, keptOnHunt, seenAway, stopFlag, stopsOf, tessenHunts } from "../world/police-chase";
 import { deliveryWayIn, isDeliveryRoute } from "../world/police-deliveries";
 import { poseOn } from "../world/police-driver";
-import { parkedNear } from "../world/police-parked";
-import { PULL_REACH, pullOver } from "../world/police-kerb";
+import { pullOver } from "../world/police-kerb";
 import { type LanePath, type LanePoint, lanePath, nearestLanePoint } from "../world/police-lanes";
 import { PATROL_RADIUS, patrolBeats, patrolId } from "../world/police-patrol";
 import { forgetPit } from "../world/police-pit";
@@ -30,13 +28,11 @@ import { carOf, comeOn, disembody, embody, spotOf } from "./police-unit-body";
 export const dispatch = (ctx: SimContext, player: Entity | null, call: PoliceCall, to: LanePoint | null = null): PoliceUnit | null => {
   const d = ctx.session.police;
   const near = to ?? nearestLanePoint(call.at.x, call.at.z);
-  if (allOut(d) || !near) return null;
+  if (d.units.length >= MAX_UNITS || !near) return null;
   const goal = { route: near.route, s: near.s };
-  // Abandoned ones among them (`allOut`), more beats are out than her ring of lanes reckons with (`unitRoutes`): of the others one it holds.
-  const known = d.units.length >= MAX_UNITS && player ? unitRoutes(TRAFFIC_ROWS, patrolBeats(), player.position.x, player.position.z, 0, () => false) : null;
   const free = patrolBeats()
     .map((b) => b.unit)
-    .filter((unit) => !onCall(d, unit) && (known === null || known.has(patrolBeats()[unit]!.route)));
+    .filter((unit) => !onCall(d, unit));
   const taken = d.units.map((u) => spotOf(ctx, u));
   // On a delivery street (stage 6b2) it comes in on it as a van does, out of her sight, off the other units.
   if (isDeliveryRoute(goal.route)) {
@@ -58,9 +54,7 @@ export const huntCar = (ctx: SimContext, player: Entity, goal: LanePoint): Polic
 
 /** The patrol of `answer` out on `call` along its way (by the kerb at its end); one on the street becomes the car on the call where it drives, as it drives. */
 const takeCall = (ctx: SimContext, answer: Answer, call: PoliceCall): PoliceUnit => {
-  // Clear of the cars parked by the kerb there (G-2150); on Tessen's hunt as ever.
-  const parked = tessenHunts(ctx.state.domain.heat) ? [] : parkedNear(ctx, poseOn(answer.path, answer.path.length), PULL_REACH);
-  const path = pullOver(answer.path, bodySpec("tessen-hover").half.x, parked);
+  const path = pullOver(answer.path, bodySpec("tessen-hover").half.x);
   const u: PoliceUnit = { unit: answer.unit, id: patrolId(answer.unit), call, stage: "respond", path, along: 0, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [] };
   ctx.session.police.units.push(u);
   // Off its way at its timetable's speed if it answers from where that puts it: a loaded game has not got the patrol on
@@ -88,7 +82,7 @@ const SHORT_OF_HER = 8;
 export const pullUp = (ctx: SimContext, patrol: Entity, at: Vec3): void => {
   const st = patrol.vehicle;
   const d = ctx.session.police;
-  if (!st?.patrol || allOut(d) || onCall(d, st.patrol.unit)) return;
+  if (!st?.patrol || d.units.length >= MAX_UNITS || onCall(d, st.patrol.unit)) return;
   const r = TRAFFIC_ROUTES[st.route]!;
   // Short of her if she stands on its lane ahead (`SHORT_OF_HER`), braking harder than at 4 m/s² if it must: never on her (v1742c).
   const her = projectOn(r.points, at.x, at.z);
@@ -116,7 +110,7 @@ export const joinHunt = (ctx: SimContext, patrol: Entity, player: Entity): void 
 const afterHer = (ctx: SimContext, patrol: Entity, player: Entity): PoliceUnit | null => {
   const st = patrol.vehicle;
   const d = ctx.session.police;
-  if (!st?.patrol || allOut(d) || onCall(d, st.patrol.unit)) return null;
+  if (!st?.patrol || d.units.length >= MAX_UNITS || onCall(d, st.patrol.unit)) return null;
   const goal = chaseGoal(player.position, player.position);
   const answer = goal && nearestPatrol(ctx, goal, [st.patrol.unit]);
   return answer ? takeCall(ctx, answer, { at: { ...player.position }, kind: "secure", seconds: CHASE_SECONDS }) : null;
