@@ -5,6 +5,7 @@ import { NEON_DRAWN_GLSL } from "./neon-air";
 import { SHOP_LIGHT, shopLine } from "./shop-fronts";
 import { HOME_LIGHT } from "./toon-rooms";
 import { WALL_PAINT } from "./wall-paint";
+import { WORN_MARK, WORN_TOP } from "./worn-mark";
 
 /**
  * Toon shader parts of the city from map data (ADR-0044), compiled in only with the FACADE or
@@ -30,6 +31,10 @@ void facadeDecode(vec2 meta, out float storey, out float bay, out float style, o
   // Quantised: an interpolated constant wobbles in its last bits, and hashes of it would sparkle.
   bay = floor(fract(meta.x) * 1000.0 + 0.5) / 100.0;
   float code = floor(meta.y + 0.0005);
+#ifdef WORN
+  // The mark of a worn wall (WORN_MARK); over them all is a pane of the superstructures.
+  code -= code < ${WORN_TOP}.0 ? ${WORN_MARK}.0 * floor(code / ${WORN_MARK}.0) : 0.0;
+#endif
 #ifdef DUSK
   code -= ${MONUMENT_MARK}.0 * step(${MONUMENT_MARK - 0.5}, code);
 #endif

@@ -10,6 +10,7 @@ import { NEON_AIR_GLSL, NEON_GLINT_GLSL, NEON_MIST_GLSL, NEON_STREET_GLSL, NEON_
 import { NEON_GLSL, NEON_MAIN_GLSL, NEON_PAINT_GLSL } from "./neon-look";
 import { SURFACE_GLSL } from "./toon-surface";
 import { WALL_COAT_GLSL, WALL_HAZE_GLSL, WALL_PAINT, WALL_PAINT_GLSL, WALL_SHADE_GLSL, WALL_SUN_GLSL } from "./wall-paint";
+import { WALL_WEAR_GLSL, WALL_WORN_GLSL } from "./wall-wear";
 import { PAINT_MARKS_GLSL } from "./paint-look";
 import { INK_MARK_GLSL } from "./painted-ink";
 import { LAMP_STREAK_GLSL } from "./lamp-streaks";
@@ -217,7 +218,7 @@ float gridLine(float x, float period, float w) {
   float d = abs(fract(x / period + 0.5) - 0.5) * period;
   return 1.0 - step(w, d);
 }
-${DETAIL_GLSL}${KIT_DETAIL_GLSL}${DUSK_GLSL}${FACADE_GLSL}${NEON_GLSL}${NEON_AIR_GLSL}${DUSK_WALL_GLSL}${ROOMS_GLSL}${PANES_GLSL}${GROUND_GLSL}
+${DETAIL_GLSL}${KIT_DETAIL_GLSL}${DUSK_GLSL}${FACADE_GLSL}${WALL_WEAR_GLSL}${NEON_GLSL}${NEON_AIR_GLSL}${DUSK_WALL_GLSL}${ROOMS_GLSL}${PANES_GLSL}${GROUND_GLSL}
 ${WATER_GLSL}${WET_REFLECTION_GLSL}
 #ifdef WATER_MASK
 ${SETT_JOINT_GLSL}
@@ -276,7 +277,7 @@ ${DUSK_KEPT_GLSL}${PANES_KEPT_GLSL}#ifdef FACADE
 ${NEON_PAINT_GLSL.before}#ifdef DUSK
   albedo = mix(duskPaint(albedo), albedo, kept * duskNow.x);
 #endif
-${NEON_PAINT_GLSL.after}${WALL_COAT_GLSL}${PANES_PAINT_GLSL}#endif
+${NEON_PAINT_GLSL.after}${WALL_WORN_GLSL}${WALL_COAT_GLSL}${PANES_PAINT_GLSL}#endif
 #ifdef MAP_GROUND
   albedo = groundPaint(albedo, vUV, vUV2, vWorldPos, dist);
 #endif

@@ -251,15 +251,17 @@ export const WALL_HAZE_GLSL = /* glsl */ `#if defined(PAINTED) && defined(FACADE
 #endif
 `;
 
+/** The vision's hash of a cell, 0..1. */
+export const patternHash = (x: number, y: number): number => {
+  let [a, b, c] = [fract01(x * 0.1031), fract01(y * 0.1031), fract01(x * 0.1031)];
+  const d = a * (b + 33.33) + b * (c + 33.33) + c * (a + 33.33);
+  [a, b, c] = [a + d, b + d, c + d];
+  return fract01((a + b) * c);
+};
+
 /** The vision's noise, strokes and the paint in them, `size` texels to a side: r, g and b of `PAINT_SAMPLER`, 0..1. */
 export const paintPattern = (size: number): { readonly noise: Float32Array; readonly strokes: Float32Array; readonly body: Float32Array } => {
-  const fract = (x: number): number => x - Math.floor(x);
-  const hash = (x: number, y: number): number => {
-    let [a, b, c] = [fract(x * 0.1031), fract(y * 0.1031), fract(x * 0.1031)];
-    const d = a * (b + 33.33) + b * (c + 33.33) + c * (a + 33.33);
-    [a, b, c] = [a + d, b + d, c + d];
-    return fract((a + b) * c);
-  };
+  const hash = patternHash;
   const noise = octaves(size, CELLS.noise, 0.5, hash).map((x) => Math.max(0, Math.min(1, (x - 0.22) * 1.75)));
   const [broad, fine] = [strokesOf(size, CELLS.broad, 0.35, 0, hash), strokesOf(size, CELLS.fine, -0.5, 0.37, hash)];
   const mist = octaves(size, 6, 0, hash);
@@ -267,7 +269,7 @@ export const paintPattern = (size: number): { readonly noise: Float32Array; read
 };
 
 /** The vision's noise of six octaves from `cells` to a side on, the picture moved by `shift` of it; the octaves finer than two texels are left to the mean. */
-const octaves = (size: number, first: number, moved: number, hash: (x: number, y: number) => number): Float32Array => {
+export const octaves = (size: number, first: number, moved: number, hash: (x: number, y: number) => number): Float32Array => {
   const noise = new Float32Array(size * size);
   let [cells, weight] = [first, 0.5];
   for (let o = 0; o < 6; o++, cells *= 2, weight *= 0.52) {

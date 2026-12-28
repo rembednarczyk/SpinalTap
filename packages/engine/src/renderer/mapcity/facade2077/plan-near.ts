@@ -15,6 +15,7 @@ import { flue, openPane } from "./story-parts";
 import { NO_FRONT, type Overhead, Taken } from "./taken";
 import { type CorniceLook, LEDGE, TUBE_CLEAR, cornice, ledge, posts } from "./trim";
 import { type UpperGlass, wallGrid } from "./window-grid";
+import { wornWalls } from "./worn";
 
 /**
  * The fronts of 2077 (ADR-0143, P3a) built onto a tenement near the camera, in its cell's own mesh: no new meshes or
@@ -321,7 +322,9 @@ export interface Fronts2077 {
 export const planFronts2077 = (frames: readonly FacadeFrame[], lite: boolean, over: Overhead): Fronts2077 => {
   const sink = new MeshSink();
   return { sink, built: new Map(frames.flatMap((f) => {
+    const from = sink.vertexCount;
     const built = planFacade2077(sink, f, lite, over);
+    wornWalls(sink, from, f);
     return built ? [[f, built] as const] : [];
   })) };
 };
