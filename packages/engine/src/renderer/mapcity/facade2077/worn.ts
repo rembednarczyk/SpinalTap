@@ -8,6 +8,7 @@ import { fieldPlan } from "./fields";
 import { shaded } from "./front";
 import { TRACKS } from "./inserts";
 import { wallState } from "./state";
+import { wallGrid } from "./window-grid";
 
 /** How near two paints are one, and how near a wall's plane a vertex of it lies (m). */
 const NEAR = { paint: 0.004, plane: 0.03 } as const;
@@ -33,7 +34,7 @@ export const wornWalls = (sink: MeshSink, from: number, f: FacadeFrame): void =>
   const own: readonly Rgba[] = [stucco, stone, shaded(stucco), shaded(stone)];
   const plain: readonly Rgba[] = [hexColor(f.style.plaster), hexColor(f.style.trim)];
   const paint = (i: number, c: Rgba): boolean => c.every((x, k) => Math.abs(x - sink.colors[4 * i + k]!) < NEAR.paint);
-  const code = { state: wallState(f), ...fieldPlan(d) };
+  const code = { state: wallState(f), ...fieldPlan(d), floors: Math.max(0, ...f.walls.map((w) => wallGrid(f, w)?.rows ?? 0)) };
   const [open, tracked] = [wallAlpha(code), wallAlpha({ ...code, tracks: true })];
   const plinth = hexColor(f.style.plinth);
   const pipes = drainpipes(f);

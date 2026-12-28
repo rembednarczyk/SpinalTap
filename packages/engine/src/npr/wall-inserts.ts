@@ -9,6 +9,8 @@ export const WALL_INSERTS = {
   /** A plate's edge to the light and from it, its seam, a screw. */
   edge: [1.45, 0.55],
   seam: 0.25,
+  /** How light a flap of the channel is over its rails. */
+  flap: 1.45,
   /** How light the house's metal is here over its own, by night and by day, and how much of its hue it keeps under the neons. */
   metal: [1.25, 2.2],
   own: 0.7,
@@ -50,9 +52,34 @@ float insertPlate(vec2 p, vec2 hs, float wide, float s) {
 /** The electronics at q (their own metres), \`more\` which of them; tone = what is left of the metal's light, own = a colour of its own (its weight in w). */
 void wearInsert(vec2 q, float more, float storey, float night, float px, out float tone, out vec4 own) {
   vec2 p = vec2(mod(q.x, ${f(INSERT_UV.step)}) - ${f(INSERT_UV.step / 2)}, q.y - ${f(INSERT_UV.high)});
+  bool wide = p.y > ${f(INSERT_UV.wide / 2)};
+  if (wide) p.y -= ${f(INSERT_UV.wide)};
   float s = 0.6 * px;
   float seen = smoothstep(${two(I.sight)}, 0.01 / px);
   own = vec4(0.0);
+  if (more < ${f(INSERT_MARK.panel + 0.5)} && wide) {
+    // The other plate, laid across: a round fan behind its grating, a tall display with a line on it, two diodes over a row of plugs.
+    tone = insertPlate(p, vec2(${f(P.high)}, ${f(P.half)}), 0.022, s);
+    float r = length(p - vec2(-0.13, 0.0));
+    float ring = 1.0 - smoothstep(0.128 - s, 0.128 + s, r);
+    float cut = mix(0.62, fract(r / 0.028) < 0.55 ? 0.2 : 1.05, seen * step(0.03, r));
+    vec2 bar = abs(p - vec2(-0.13, 0.0));
+    cut = mix(cut, 1.3, seen * step(min(bar.x, bar.y), 0.007));
+    tone = mix(tone, cut, ring);
+    tone = mix(tone, 0.45, (1.0 - smoothstep(0.004 - s, 0.004 + s, abs(r - 0.138))));
+    tone = mix(tone, 0.3, insertIn(p, vec2(0.105, 0.035), vec2(0.07, 0.115), s));
+    float pane = insertIn(p, vec2(0.105, 0.035), vec2(0.056, 0.1), s);
+    float wave = abs(p.y - 0.035 - 0.035 * sin(p.x * 95.0) * step(0.07, p.x)) - 0.004;
+    wearGlow = vec4(mix(${screen(I.screen)}, ${screen(I.graph)}, (1.0 - smoothstep(-s, s, wave)) * seen), pane * mix(0.75, 1.0, night));
+    for (int i = 0; i < 2; i++) {
+      float d = length(p - vec2(0.225, 0.11 - 0.05 * float(i)));
+      tone = mix(tone, 0.25, 1.0 - smoothstep(0.016 - s, 0.016 + s, d));
+      wearGlow = mix(wearGlow, vec4(i == 0 ? ${screen(I.diodes[1])} : ${screen(I.diodes[0])}, 1.0), 1.0 - smoothstep(0.011 - s, 0.011 + s, d));
+    }
+    float plug = abs(fract((p.x - 0.05) / 0.05) - 0.5) * 0.05;
+    tone = mix(tone, 0.28, insertIn(vec2(plug, p.y), vec2(0.0, -0.135), vec2(0.014, 0.018), s) * step(0.05, p.x) * step(p.x, 0.25) * seen);
+    return;
+  }
   if (more < ${f(INSERT_MARK.panel + 0.5)}) {
     tone = insertPlate(p, vec2(${f(P.half)}, ${f(P.high)}), 0.022, s);
     // The grille: slots under small hoods.
@@ -89,16 +116,17 @@ void wearInsert(vec2 q, float more, float storey, float night, float px, out flo
     tone = mix(tone, ${f(I.seam)}, 1.0 - smoothstep(0.004 - s, 0.004 + s, abs(x - 0.052)));
     tone = mix(tone, 0.5, (1.0 - smoothstep(0.007 - s, 0.007 + s, x)));
     // A flap to a storey.
-    vec2 b = vec2(p.x, y - 0.62 * storey);
+    // In the length with the window it hangs lower, clear of it.
+    vec2 b = vec2(p.x, y - (turn > -0.5 && turn < 0.5 ? 0.3 : 0.62) * storey);
     float flap = insertIn(b, vec2(0.0), vec2(${f(C.half)}, 0.21), s);
-    float face = insertPlate(b, vec2(${f(C.half)}, 0.21), 0.012, s) * 1.22;
+    float face = insertPlate(b, vec2(${f(C.half)}, 0.21), 0.012, s) * ${f(I.flap)};
     face = mix(face, 0.35, insertIn(b, vec2(0.0, -0.12), vec2(0.03, 0.011), s));
     face *= 1.0 - 0.6 * seen * (1.0 - smoothstep(0.007 - s, 0.007 + s, length(vec2(x, abs(b.y)) - vec2(0.045, 0.175))));
     tone = mix(tone, face, flap);
     // Its shade on the rails under it.
     tone *= 1.0 - 0.45 * insertIn(b, vec2(0.0, -0.225), vec2(${f(C.half)}, 0.014), s);
-    if (turn > -0.5 && turn < 0.5) {
-      vec2 w = vec2(p.x, y - 0.24 * storey);
+    if (p.y > 0.0 && p.y < ${f(C.window + 0.6)}) {
+      vec2 w = vec2(p.x, p.y - ${f(C.window)});
       float frame = insertIn(w, vec2(0.0), vec2(${f(C.half)}, 0.3), s);
       float pane = insertIn(w, vec2(0.0), vec2(0.056, 0.275), s);
       tone = mix(tone, insertPlate(w, vec2(${f(C.half)}, 0.3), 0.014, s) * 1.3, frame);

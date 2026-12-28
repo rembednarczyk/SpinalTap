@@ -1,3 +1,4 @@
+import { WORN_MARK } from "./worn-mark";
 import { FILM, SEEN } from "./film-curve";
 import { NEON_FIELD } from "./neon-field";
 
@@ -110,6 +111,10 @@ float neonStucco(vec2 q, vec2 meta, vec3 n, float dist) {
   float fy = fract((q.y - ground) / storey);
   float wide = ${f(L.frame)};
   float framed = facadeWindow(style, 0.5 + sign(u - 0.5) * max(abs(u - 0.5) - wide / bay, 0.0), clamp(fy + sign(0.52 - fy) * min(wide / storey, abs(0.52 - fy)), 0.0, 1.0));
+#if defined(WORN) && !defined(WORN_LITE)
+  // Near a front of 2077 has frames built round its windows: a painted one looked out from under them.
+  if (meta.y > ${f(WORN_MARK - 0.5)}) framed *= smoothstep(18.0, 40.0, dist);
+#endif
   return framed * (1.0 - facadeWindow(style, u, fy)) * (1.0 - smoothstep(50.0, 130.0, dist));
 }
 

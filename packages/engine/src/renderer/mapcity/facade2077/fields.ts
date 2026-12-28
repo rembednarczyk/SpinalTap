@@ -25,6 +25,9 @@ export interface Field {
   readonly u1: number;
   readonly y0: number;
   readonly y1: number;
+  /** How high one of its motifs is, and how many of them it has. */
+  readonly motif: number;
+  readonly count: number;
 }
 
 /** The fields between the windows as `wearField` in the shader has them: `pane` is the window's share of its bay and storey (`WINDOW_RECT`). */
@@ -39,7 +42,7 @@ export const fieldsOn = (g: WallGrid, d: FacadeDesign, pane: readonly [number, n
   for (let row = 1; row <= g.rows; row++) {
     if (!((rows >> (row - 1)) & 1)) continue;
     const mid = g.ground + (row - 1 + (pane[2] + pane[3]) / 2) * g.storey;
-    for (let at = 1; at < g.bays; at++) out.push({ at, row, u0: at * g.bay - half, u1: at * g.bay + half, y0: mid - tall, y1: mid + tall });
+    for (let at = 1; at < g.bays; at++) out.push({ at, row, u0: at * g.bay - half, u1: at * g.bay + half, y0: mid - tall, y1: mid + tall, motif, count });
   }
   return out;
 };

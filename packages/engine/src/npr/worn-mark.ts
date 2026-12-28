@@ -2,24 +2,24 @@
  * Over the style in uv2.y, above the monuments' 32: a worn wall. More of it tells on a wall how many bays long it is and where
  * its drainpipe runs down: 1 + 3 for a bay (none past `WORN_BAYS`), + 1 for a pipe at the wall's start, + 2 at its end; on a
  * trim 2 is a stucco darker than its plaster (`FacadeDesign.overlit`), 3 the plinth band, 4 the metal under the shop windows,
- * 5 to 7 the electronics let into the wall (`INSERT_MARK`).
+ * 5 to 8 the electronics let into the wall and the belt of the net (`INSERT_MARK`).
  */
 export const WORN_MARK = 64;
 /** The longest wall whose length the mark tells. */
 export const WORN_BAYS = 20;
 /** What is over the marks is a pane of the superstructures (`toon-panes.ts`). */
 export const WORN_TOP = 4096;
-/** The marks of the electronics (`facade2077/inserts.ts`): a service panel, a conduit's channel, a sensor's face; their uv are metres from their own middle (`INSERT_UV`). */
-export const INSERT_MARK = { panel: 5, channel: 6, sensor: 7 } as const;
-/** The corner of an insert's own metres in its uv: whole steps of it along the wall, and high enough up for no damp of the street. */
-export const INSERT_UV = { step: 10, high: 40 } as const;
+/** The marks of the electronics (`facade2077/inserts.ts`): a service panel, a conduit's channel, a sensor's face; and the belt of the net over the shop fronts, whose storey is how many motifs long it is, in tenths. Their uv are metres from their own middle (`INSERT_UV`). */
+export const INSERT_MARK = { panel: 5, channel: 6, sensor: 7, belt: 8 } as const;
+/** The corner of an insert's own metres in its uv: whole steps of it along the wall, and high enough up for no damp of the street; a panel laid across is `wide` higher yet. */
+export const INSERT_UV = { step: 16, high: 40, wide: 20 } as const;
 
 /**
  * The state of a worn wall and where its ornament is, in the colour's alpha: uv2.y is full (the longest wall with a pipe at its end
  * is 63 of its 64 marks, and past 4096 are the panes). A plain wall's alpha is 1; nothing reads one between the superstructures'
- * 0.83 and the characters' 0.97 (`PERSON_FLAG`), so a worn wall has `from` less a step for each of its code, 0.945 down to 0.882.
+ * 0.83 and the characters' 0.97 (`PERSON_FLAG`), so a worn wall has `from` less a step for each of its code, 0.945 down to 0.8825.
  */
-export const WALL_CODE = { from: 0.945, steps: 16384, states: 32, state: 8, rows: 8, most: 1023 } as const;
+export const WALL_CODE = { from: 0.945, steps: 65536, states: 32, state: 8, rows: 8 } as const;
 
 export interface WallCode {
   /** How worn: 0 kept, 1 as the vision has it, 2 neglected; in eighths, up to 2. */
@@ -30,20 +30,36 @@ export interface WallCode {
   readonly under: boolean;
   /** A stretch with metal tracks from a field to a panel. */
   readonly tracks?: boolean;
+  /** How many storeys there are over the ground floor, up to 3: where the cornice is. */
+  readonly floors: number;
 }
 
 export const wallAlpha = (c: WallCode): number => {
   const state = Math.max(0, Math.min(2 * WALL_CODE.state, Math.round(c.state * WALL_CODE.state)));
-  return WALL_CODE.from - (state + WALL_CODE.states * (c.rows + WALL_CODE.rows * ((c.under ? 1 : 0) + (c.tracks ? 2 : 0)))) / WALL_CODE.steps;
+  return WALL_CODE.from - (state + WALL_CODE.states * (c.rows + WALL_CODE.rows * ((c.under ? 1 : 0) + (c.tracks ? 2 : 0) + 4 * Math.max(0, Math.min(3, c.floors))))) / WALL_CODE.steps;
 };
 
 /** The fields of the net (m): how high at least a motif is, how far a field keeps off the middle between two windows' edges, its frame and the gap inside it; under a sill how wide of its bay, from and to by the storey's floor. The shader and the plan both read it. */
 export const NET_FIELD = { least: 0.58, off: 0.75, frame: 0.05, gap: 0.016, share: 0.36, sill: 0.17, head: 0.27 } as const;
 
-/** Sizes of the electronics (m), one source for the plan and the shader: a panel's halves and how far it stands out; a channel's half; a sensor's halves, how far it stands out and its lead's half; how far before the wall the tracks lie, the room they need, a line's half, how far they step aside and where. */
+/** The belt of the net over the shop fronts (m): how high a motif is, where its middle is under the ground floor's top, and the shortest one. */
+export const NET_BELT = { motif: 0.26, under: 0.3, least: 3 } as const;
+
+/** The cornice's foot over the last storey's top (m), about. */
+export const EAVES = 0.1;
+
+/**
+ * Where the plaster is off (`facade2077/spots.ts`, `npr/wall-spots.ts`): at most three places on a wall, as ellipses with a ragged
+ * edge (halves in m). The first is by the drainpipe or a corner over the ledge, the second at the same end under the cornice, the third
+ * under one end of a sill. A kept wall (state under `aged`) has at most the first, and only by a pipe, so big; a wall shorter
+ * than `short` none, for round a corner it met the next wall's. The electronics keep `clear` off them.
+ */
+export const WORN_SPOTS = { kept: 0.06, aged: 0.4, whole: 0.99, short: 4, foot: { u: 0.4, y: 0.92, half: [0.3, 0.42] }, small: [0.2, 0.27], top: { u: 0.42, y: 0.5, half: [0.36, 0.3] }, sill: { u: 0.02, y: 0.33, half: [0.4, 0.2] }, rag: 0.17, clear: 0.4 } as const;
+
+/** Sizes of the electronics (m), one source for the plan and the shader: a panel's halves and how far it stands out; a channel's half and where its window is over its start; a sensor's halves, how far it stands out and its lead's half; and the tracks: how far before the wall, a line's half, how far apart, how long at least and at the most, where they begin and end beside the pier's middle and at which distance from the field's edge they step over. */
 export const INSERT = {
   panel: { half: 0.2, high: 0.3, out: 0.035 },
-  channel: { half: 0.075, out: 0.045 },
+  channel: { half: 0.075, out: 0.045, window: 2.4 },
   sensor: { half: 0.09, high: 0.065, out: 0.11, lead: 0.012 },
-  tracks: { out: 0.014, half: 0.17, least: 0.3, most: 0.46, line: 0.0125, bend: 0.1, at: 0.16, apart: 0.06 },
+  tracks: { out: 0.014, line: 0.0125, apart: 0.075, least: 0.62, most: 1.3, from: 0.2, to: -0.1, at: 0.24 },
 } as const;

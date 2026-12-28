@@ -1,4 +1,4 @@
-import { INSERT, NET_FIELD } from "./worn-mark";
+import { INSERT, NET_BELT, NET_FIELD } from "./worn-mark";
 
 /**
  * Lublin's net in relief on the fronts of 2077 (ADR-0143 P3a-3): whole fields of it in a frame, between the windows or under
@@ -8,9 +8,9 @@ import { INSERT, NET_FIELD } from "./worn-mark";
  */
 export const WALL_NET = {
   /** What is seen of the plaster under the ribs, of their face, of its edge to the light and from it, and of the plaster in their shade. */
-  ground: 0.74,
-  face: 1.22,
-  bright: 1.55,
+  ground: 0.7,
+  face: 1.24,
+  bright: 1.6,
   dark: 0.72,
   cast: 0.42,
   /** The lit and the dark edge's width, how far the shade falls (m), and no less than so much of a pixel. */
@@ -21,11 +21,12 @@ export const WALL_NET = {
   sight: [0.7, 1.5],
   mean: 1.0,
   /** How much of all of it the calm houses have. */
-  calm: 0.7,
+  calm: 1.2,
   /** The tracks: their steel, how bright, a node's ring (m). */
   steel: [0.72, 0.8, 0.9],
   track: 2.4,
-  node: 0.03,
+  node: 0.032,
+  hole: 0.012,
 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));
@@ -33,6 +34,7 @@ const two = (p: readonly number[]): string => p.map(f).join(", ");
 const N = WALL_NET;
 const F = NET_FIELD;
 const T = INSERT.tracks;
+const STEP = T.from - T.to;
 
 /** `sampler`: the wear's texture, the net in its alpha. */
 export const wallNetGlsl = (sampler: string, lite: string): string => /* glsl */ `
@@ -79,9 +81,10 @@ vec2 netField(vec2 p, vec2 hs, float motif, vec2 way, vec2 lamp, vec2 px2, vec2 
   return vec2(mix(mix(1.0, ${f(N.mean)}, inside), tone, seen), max(inside, over * seen));
 }
 
-/** Which field of a wall is the nearest: p = metres from its middle, hs = its halves; motif 0 where there is none. rows = the storeys that have them, a bit each. */
-float wearField(vec2 q, vec4 pane, float bay, float bays, float storey, float ground, float rows, bool under, out vec2 p, out vec2 hs, out vec2 way) {
+/** Which field of a wall is the nearest: p = metres from its middle, hs = its halves; motif 0 where there is none. rows = the storeys that have them, a bit each. On a stretch of tracks a field over a panel is the one of its storey still from under it, and one under a panel has lost its uppermost motif. */
+float wearField(vec2 q, vec4 pane, float bay, float bays, float storey, float ground, float rows, bool under, bool tracks, out vec2 p, out vec2 hs, out vec2 way) {
   p = vec2(9.0); hs = vec2(0.0); way = vec2(0.0);
+  bool hung = rows > 1.5 && rows < 2.5;
   float up = (q.y - ground) / storey;
   float row; float at; float motif; float count;
   if (under) {
@@ -96,13 +99,17 @@ float wearField(vec2 q, vec4 pane, float bay, float bays, float storey, float gr
     hs = 0.5 * motif * vec2(count, 1.0);
     way = vec2(0.25 * count, 0.25 + 0.5 * mod(at, 2.0));
   } else {
-    row = floor(up);
+    row = tracks && hung ? 1.0 : floor(up);
     at = floor(q.x / bay + 0.5);
     if (row < -0.5 || at < 0.5 || at > bays - 0.5) return 0.0;
     float high = (pane.z - pane.y) * storey;
     count = max(1.0, floor(high / ${f(F.least)}));
     motif = min(high / count, (1.0 - 2.0 * pane.x) * bay - ${f(F.off)});
     p = vec2(q.x - at * bay, q.y - ground - (row + 0.5 * (pane.y + pane.z)) * storey);
+    if (tracks && !hung && count > 1.5) {
+      count -= 1.0;
+      p.y += 0.5 * motif;
+    }
     hs = 0.5 * motif * vec2(1.0, count);
     way = vec2(0.25 + 0.5 * mod(at, 2.0), 0.25 * count + 0.5 * mod(row, 2.0));
   }
@@ -111,20 +118,32 @@ float wearField(vec2 q, vec4 pane, float bay, float bays, float storey, float gr
   return motif;
 }
 
-/** 1 on a metal track or its node: x = metres from the pier's middle, t = from the field's edge. */
+/** 1 on a metal track or a node of it: x = metres along from the pier's middle, t = from the field's edge. Three lines, each over at half a right angle and on to the panel, a node to each by the field and one on a short branch. */
 float netTracks(float x, float t, float px) {
   float s = 0.6 * px;
-  float on = 0.0;
+  float line = 9.0;
+  float node = 9.0;
   for (int i = 0; i < 3; i++) {
     float o = (float(i) - 1.0) * ${f(T.apart)};
-    float c = t - ${f(T.at)} - o;
-    float step2 = clamp(c, ${f(-T.bend / 2)}, ${f(T.bend / 2)});
-    float d = abs(x - o + step2) * (abs(c) < ${f(T.bend / 2)} ? 0.707 : 1.0);
-    on = max(on, 1.0 - smoothstep(${f(T.line)} - s, ${f(T.line)} + s, d));
-    float ring = length(vec2(x - o + step2, i == 1 ? t - 0.02 : c - sign(float(i) - 0.5) * ${f(T.bend / 2)}));
-    on = max(on, 1.0 - smoothstep(${f(N.node)} - s, ${f(N.node)} + s, ring));
-    on *= smoothstep(0.009 - s, 0.009 + s, ring);
+    float c = t - ${f(T.at)} + 0.414 * o;
+    float over = clamp(c, 0.0, ${f(STEP)});
+    float d = abs(x - ${f(T.from)} - o + over) * (c > 0.0 && c < ${f(STEP)} ? 0.707 : 1.0);
+    float from = i == 1 ? 0.13 : 0.05;
+    line = min(line, max(d, from - t));
+    node = min(node, length(vec2(x - ${f(T.from)} - o, t - from)));
   }
-  return on;
+  // The branch off the last line, up and out to a node of its own.
+  vec2 b = vec2(x - ${f(T.to + T.apart)}, t - ${f(T.at + STEP + 0.06)});
+  float along = clamp(0.5 * (b.x + b.y), 0.0, 0.11);
+  line = min(line, length(b - along));
+  node = min(node, length(b - 0.11));
+  float on = 1.0 - smoothstep(${f(T.line)} - s, ${f(T.line)} + s, line);
+  on = max(on, 1.0 - smoothstep(${f(N.node)} - s, ${f(N.node)} + s, node));
+  return on * smoothstep(${f(N.hole)} - s, ${f(N.hole)} + s, node);
+}
+
+/** The belt over the shop fronts: p = metres from its middle, count = its motifs. */
+vec2 netBelt(vec2 p, float count, vec2 lamp, vec2 px, vec2 qx, vec2 qy) {
+  return netField(p, 0.5 * ${f(NET_BELT.motif)} * vec2(count, 1.0) + ${f(F.frame + F.gap)}, ${f(NET_BELT.motif)}, vec2(0.25 * count, 0.25), lamp, px, qx, qy);
 }
 `;

@@ -1,6 +1,7 @@
 import { Constants, RawTexture, type Scene } from "../babylon";
 import { MONUMENT_MARK } from "./dusk-look";
 import { FILM, SEEN } from "./film-curve";
+import { coatPattern } from "./wall-coat";
 
 /**
  * The painted walls of the trial look (ADR-0143 P1d-1, `?look=farba`): what the brush of `paint-look.ts` has to run
@@ -14,7 +15,7 @@ import { FILM, SEEN } from "./film-curve";
 
 /** The define of the facades' and the ground's programs under the paint. */
 export const PAINTED = "PAINTED";
-/** The sampler of the patterns: r the vision's noise of 14 cells, g the shades of its brush strokes, b how the paint lies in them; tiled. */
+/** The sampler of the patterns: r the vision's noise of 14 cells, g the shades of its brush strokes, b how the paint lies in them, a the strokes of the fronts of 2077 (`wall-coat.ts`); tiled. */
 export const PAINT_SAMPLER = "paintSampler";
 
 export const WALL_PAINT = {
@@ -335,8 +336,9 @@ const SIZE = 256;
 /** The patterns on the graphics card, made once for a scene's materials: 0.35 MB with its mipmaps. */
 export const paintTexture = (scene: Scene): RawTexture => {
   const { noise, strokes, body } = paintPattern(SIZE);
+  const coat = coatPattern(SIZE, patternHash);
   const data = new Uint8Array(4 * SIZE * SIZE);
-  for (let i = 0; i < SIZE * SIZE; i++) data.set([Math.round(noise[i]! * 255), Math.round(strokes[i]! * 255), Math.round(body[i]! * 255), 255], 4 * i);
+  for (let i = 0; i < SIZE * SIZE; i++) data.set([Math.round(noise[i]! * 255), Math.round(strokes[i]! * 255), Math.round(body[i]! * 255), Math.round(coat[i]! * 255)], 4 * i);
   const t = new RawTexture(data, SIZE, SIZE, Constants.TEXTUREFORMAT_RGBA, scene, true, false, Constants.TEXTURE_TRILINEAR_SAMPLINGMODE);
   t.name = "wall-paint";
   t.wrapU = Constants.TEXTURE_WRAP_ADDRESSMODE;

@@ -2,6 +2,7 @@ import { type Rgba, hexColor } from "../../mesh-sink";
 import { doorwaysOn } from "../facade-plan";
 import type { FacadeDesign, Family, FrontColors, FrontDoor } from "./family";
 import { type Front, shaded } from "./front";
+import { BELTED } from "./inserts";
 import { FRAME_GAP, HOOD, REACH, hood, hoodTop, ribs } from "./parts";
 import { CLEAR } from "./taken";
 
@@ -161,7 +162,7 @@ const backings = (fr: Front, colors: FrontColors): void => {
 export const SHEET = 1.5;
 
 /** What fills the strip over the shop windows where no board hangs. */
-const fascia = (fr: Front, family: Family, colors: FrontColors, cloth: Rgba): void => {
+const fascia = (fr: Front, family: Family, colors: FrontColors, cloth: Rgba, belted: boolean): void => {
   const top = fr.f.ground - FASCIA.top;
   const strips = fr.ground.flatMap((g) => {
     if (g.gate) return [];
@@ -174,7 +175,8 @@ const fascia = (fr: Front, family: Family, colors: FrontColors, cloth: Rgba): vo
   const row = strips.filter((s) => s.whole).length > 1;
   for (const { foot, u0, u1, spare, whole } of strips) {
     if (family === "lace") for (const [a, b] of fr.f.style.shopfront ? spare : [[u0 - 0.2, u1 + 0.2] as const]) awning(fr, a + 0.02, b - 0.02, cloth, [cloth[0] * 0.55, cloth[1] * 0.55, cloth[2] * 0.55, 1]);
-    if (family === "comb") for (const [a, b] of spare) ribs(fr, "fin", a, b, foot, top, REACH.low, 0.4, colors.metal);
+    // A belted front has the net there (`belts`).
+    if (family === "comb" && !belted) for (const [a, b] of spare) ribs(fr, "fin", a, b, foot, top, REACH.low, 0.4, colors.metal);
     if (family === "capsule") {
       for (const [a, b] of spare) {
         if (b - a < SHEET) continue;
@@ -222,6 +224,6 @@ export const groundFloor = (fr: Front, d: FacadeDesign, bay: number, colors: Fro
     canopy(fr, o, colors);
   }
   if (d.overlit || d.backed) backings(fr, colors);
-  fascia(fr, family, colors, cloth);
+  fascia(fr, family, colors, cloth, BELTED.has(d.id));
   if (family === "lace") ironBrackets(fr, bay, colors);
 };
