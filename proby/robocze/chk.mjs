@@ -1,18 +1,19 @@
 async function x(){
 const meta = {
-  name: 'postacie-drobne-koniec',
-  description: 'Domknięcie drobnych wad postaci: telefon przy pisaniu w dłoni, rozmowa jak dotąd; wąska niezależna kontrola',
-  phases: [{ title: 'Naprawa' }, { title: 'Kontrola' }],
+  name: 'lokiec-3dbuilds',
+  description: 'Próba 3D Builds na jednej protezie łokcia: budowa bez podglądania wersji z Blendera, potem ślepe porównanie obu wersji',
+  phases: [{ title: 'Budowa' }, { title: 'Kadry' }, { title: 'Ocena' }],
 }
 const S = '/tmp/claude-0/s/999399459739/scratchpad'
-const W = '/home/user/SpinalTap/.claude/worktrees/postacie-drobne'
-const V = { type: 'object', required: ['przyjete', 'uwagi', 'sprawdzone'], properties: { przyjete: { type: 'boolean' }, uwagi: { type: 'array', items: { type: 'string' } }, sprawdzone: { type: 'string' } } }
-let uwagi = null, r = null, v = null
-for (let i = 1; i <= 2; i++) {
-  r = await agent(`Domykasz paczkę poprawek postaci w Seki Senshi. Pracujesz tylko w ${W}, małymi commitami, bez pusha. Zlecenie: ${S}/brief-postacie-drobne.md, robisz TYLKO punkty z „Dopisek 28.12: runda domykająca”; zasady: ${S}/brief-rules.md. Reszta paczki jest przyjęta, nie zmieniaj jej.${uwagi ? `\nKontrola nie przyjęła poprzedniej wersji, rozlicz się z każdą uwagą blokującą:\n- ${uwagi.join('\n- ')}\nPoprzedni raport:\n${r}` : ''}\nNie kończ tury z czekaniem na wynik. Raport do 1200 znaków po polsku.`, { label: `domknięcie ${i}`, phase: 'Naprawa', agentType: 'glitch-fixer' })
-  v = await agent(`Wąska niezależna kontrola domknięcia paczki poprawek postaci w Seki Senshi. Worktree autora ${W} (tylko odczyt; własne próby w osobnym worktree w ${S}, usuń go po pracy). Zlecenie: ${S}/brief-postacie-drobne.md, dopisek „runda domykająca”. Wcześniej przyjęte (commit 8e6783edd): G-2012, G-2014, G-2033, G-2034 i telefon przy pisaniu; nie sprawdzaj ich od nowa, tylko potwierdź różnicą kodu, że nic w nich się nie zmieniło. Sprawdź: (1) w rozmowie telefon, palce i ramiona są takie jak na origin/main, liczbowo na obsadzie w obu klipach; (2) pisanie takie jak w 8e6783edd; (3) przejścia pisanie, rozmowa, brak czynności i powrót modelu do puli bez skoku i bez telefonu zostającego w złym miejscu; (4) testy naprawdę tego pilnują: najwyżej 5 własnych mutacji; (5) nie został martwy kod; (6) opis PR ${S}/pr-postacie-drobne.md i changelog.d bez fałszywych zdań. Raport autora to twierdzenia do sprawdzenia:\n${r}\nBramek nie powtarzaj, czytaj wyniki. Uwagi blokujące zacznij od „BLOKUJE”. przyjete=true tylko bez nich.`, { label: `kontrola domknięcia ${i}`, phase: 'Kontrola', schema: V, agentType: 'change-verifier' })
-  if (v?.przyjete) return { przyjete: true, r, v }
-  uwagi = v?.uwagi ?? ['Kontrola nie oddała wyniku; sprawdź pracę sam jeszcze raz.']
-}
-return { przyjete: false, r, v }
+const O = `${S}/lokiec-3dbuilds`
+const ZAS = `Zlecenie: ${S}/brief-lokiec-3dbuilds.md (przeczytaj całe). Przedmiot to proteza łokcia dla postaci w grze i nic poza nią: żadnej broni, jej części, akcesoriów, replik ani rekwizytów, w żadnej skali. Pracujesz poza repozytorium, wyniki w ${O}. Nie kończ tury z czekaniem na wynik.`
+phase('Budowa')
+const a = await agent(`Budujesz protezę łokcia w 3D Builds: część A zlecenia. ${ZAS} Nie otwieraj żadnego pliku wersji z Blendera wymienionego w punkcie A2 i napisz w raporcie, które pliki czytałeś. Jeśli narzędzie czegoś nie potrafi albo odmawia, zapisz dokładny komunikat i oddaj to, co powstało, bez obchodzenia odmowy. Raport do 1500 znaków po polsku: co powstało, trójkąty, zgodność z kartą, kolizje do 105°, czas i praca ręczna, czego nie sprawdzono.`, { label: 'budowa łokcia', phase: 'Budowa' })
+if (!a) return { gotowe: false, a }
+const K = { type: 'object', required: ['gotowe', 'arkusz', 'klucz', 'liczby', 'uwagi'], properties: { gotowe: { type: 'boolean' }, arkusz: { type: 'string' }, klucz: { type: 'string' }, liczby: { type: 'string' }, uwagi: { type: 'string' } } }
+const k = await agent(`Przygotowujesz ślepe porównanie dwóch wersji protezy łokcia: część B zlecenia, bez samej oceny. ${ZAS} Raport budowy (twierdzenia do sprawdzenia, zmierz sam trójkąty, wymiary i kolizje):\n${a}\nZrób te same kadry obu wersji w tym samym świetle i pozach: z 10 m, 3 m i 0,5 m, ręka prosta i zgięta do 105°, z boku i od tyłu. Przeglądarka pojedynczo przez /home/user/bin/seki-heavy. Pliki dla oceniających w ${O}/slepe/ tylko z nazwami X i Y, bez śladu pochodzenia w nazwach i na obrazach; klucz w ${O}/klucz.txt; arkusz X | Y w ${O}/arkusz.png. Obejrzyj arkusz przed oddaniem. gotowe=false, gdy któraś wersja się nie wczytuje albo kadry nie są porównywalne.`, { label: 'kadry X i Y', phase: 'Kadry', schema: K })
+if (!k?.gotowe) return { gotowe: false, a, k }
+const V = { type: 'object', required: ['X', 'Y', 'lepsza', 'uzasadnienie'], properties: { X: { type: 'object', required: ['czytelnosc', 'staw', 'wykonczenie'], properties: { czytelnosc: { type: 'number' }, staw: { type: 'number' }, wykonczenie: { type: 'number' } } }, Y: { type: 'object', required: ['czytelnosc', 'staw', 'wykonczenie'], properties: { czytelnosc: { type: 'number' }, staw: { type: 'number' }, wykonczenie: { type: 'number' } } }, lepsza: { type: 'string', enum: ['X', 'Y', 'remis'] }, uzasadnienie: { type: 'string' } } }
+const o = await parallel([1, 2].map((i) => () => agent(`Oceniasz na ślepo dwie wersje, X i Y, tej samej protezy łokcia dla postaci w grze w stylu cyberpunkowego anime. Otwórz obrazy z ${O}/slepe/ (tylko ten katalog, żadnych innych plików ani kluczy)${i === 2 ? ', zaczynając od Y' : ''}. Oceń każdą od 0 do 10: czytelnosc (z 3 i 10 m widać, że to proteza stawu), staw (wiarygodność mechaniczna przy ręce prostej i zgiętej), wykonczenie (z 0,5 m: krawędzie, przebicia, przyleganie do ciała, spójność z rysunkiem gry). Wskaż lepszą i uzasadnij konkretami z obrazów, do 900 znaków po polsku.`, { label: `ocena ${i}`, phase: 'Ocena', schema: V })))
+return { gotowe: true, a, k, oceny: o }
 }

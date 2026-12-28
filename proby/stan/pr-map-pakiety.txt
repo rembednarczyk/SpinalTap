@@ -1,1 +1,2 @@
 2153|/home/user/SpinalTap/.claude/worktrees/tkanki|/tmp/claude-0/s/999399459739/scratchpad/pr-0132-e3d.md
+2154|/home/user/SpinalTap/.claude/worktrees/postacie-drobne|/tmp/claude-0/s/999399459739/scratchpad/pr-postacie-drobne.md

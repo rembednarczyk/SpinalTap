@@ -74,3 +74,6 @@ Ocena: plama farby 4, zgodność z wizją 4, postacie 4. Główna przyczyna: śc
 - Arkusz: Seki dziś | po, z 2 m pod różowym (NEON KOI), turkusowym (KLINIKA) i żółtym (RAMEN) szyldem, przodem i bokiem; bez szyldu; dzień 13:00; twarz z bliska; mieszkaniec i przeciwnik z 5 m; `quality=low`. Postać stoi w zwykłej pozie. Do tego 3 s filmu, gdy Seki mija dwa szyldy: barwa przechodzi płynnie.
 - Koszt: czas procesora na postać przy zwykłym tłumie i 12 osobach w kadrze; liczba uniformów.
 - Kolizje: `malunek` (czeka na użytkownika) zmienia `toon-shader.ts`, `toon-material*.ts` i `neon-look.ts` w kilku wierszach, `tulow` (czeka) `toon-material*.ts`, `presets.ts` i `quality.ts`. Rób małe, wydzielone zmiany w nowym pliku i jedno wpięcie. Tekstur ścian i mroku nie ruszaj.
+
+## Dopisek 28.12 11:10 do P1d-2 c (domknięcie)
+Obraz przyjęty w 3. rundzie (9/8/7). W domknięciu, o ile nie wydłuża to pracy o osobną rundę obrazu: (1) krótki film 60 kl./s z ruchem Seki pod KLINIKĄ i RAMEN i miara migotania kropek na spódnicy oraz linii na włosach (tego w ocenie nie sprawdzono); (2) opis PR wymienia wady z trzeciej oceny liczbami, w tym łopatkę 11 px, pas na piersi 8 px, włosy cięte tuszem i ścianki mieszkańca z klocków. Niczego w obrazie nie zmieniaj bez wpisania tego do raportu.
