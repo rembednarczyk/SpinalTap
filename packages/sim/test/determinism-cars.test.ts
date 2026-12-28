@@ -72,12 +72,8 @@ const pitRun = (): PitRun => {
 };
 
 describe("determinism of cars with physics on the road (G-1826)", () => {
-  // The first run is both tests', the second only of the one that compares them (the two in one test took up to 81% of the limit in CI).
-  let first: PitRun | undefined;
-  const firstRun = (): PitRun => (first ??= pitRun());
-
-  it("a whole PIT on Grafa, the two bodies' crash in it, ends at the recorded hash", () => {
-    const a = firstRun();
+  it("a whole PIT on Grafa, the two bodies' crash in it, ends the same twice and at the recorded hash", () => {
+    const a = pitRun();
     // The run goes through both: the bodies' crash each way, and one PIT from its turn to its flag's lowering 20 s on.
     // Soft, so a run that misses one still shows whether the hash moved with it (`docs/mutacje/g1826.json`).
     expect.soft(a.pairHits).toBeGreaterThan(0);
@@ -86,11 +82,9 @@ describe("determinism of cars with physics on the road (G-1826)", () => {
     expect.soft(a.flags.size).toBe(1);
     expect.soft(a.lastUp).toBe(STEPS - 2);
     expect.soft(a.upAtEnd).toBe(false);
+    const b = pitRun();
+    expect(b.hash).toBe(a.hash);
     // G-1391: a unit keeps who sits in its car (`seats`), the one field that moves it: without it the run hashes to 6aed1fa6, the golden of before.
     expect(a.hash).toMatchInlineSnapshot(`"82bcf976"`);
-  });
-
-  it("ends the same twice", () => {
-    expect(pitRun().hash).toBe(firstRun().hash);
   });
 });

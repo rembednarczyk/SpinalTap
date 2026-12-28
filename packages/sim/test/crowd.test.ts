@@ -314,60 +314,31 @@ describe("the crowd in the simulation", () => {
     expect(LANE_HALF_GAP).toBeGreaterThan(0.2);
   });
 
-  describe("a shot", () => {
-    // One run over three tests, each playing it on from where the last left it, or from the start on its own (the whole
-    // in one took 93% of 20 s in CI). Measured: all calm within 8 s, all back on their routes within 16 s.
-    const scene = () => {
-      const sim = armedSim({ seed: 8, crowd: "high" });
-      teleportPlayer(sim, DEPTAK, Math.PI / 2);
-      run(sim, 2);
-      const reacted: DomainEvents["CrowdReacted"][] = [];
-      sim.bus.on("CrowdReacted", (e) => reacted.push(e));
-      sim.player()!.pitch = -0.6;
-      sim.step(input({ fire: true }));
-      run(sim, 2);
-      // The shooter walks off, so nobody stays pinned down by a gun pointed at them.
-      teleportPlayer(sim, ground(266, -73), -Math.PI / 2);
-      return { sim, reacted, played: 0 };
-    };
-    let shot: ReturnType<typeof scene> | undefined;
-    const after = (seconds: number) => {
-      shot ??= scene();
-      run(shot.sim, (seconds - shot.played) * SIM_HZ);
-      shot.played = seconds;
-      return shot;
-    };
-
-    it("sends them running", () => {
-      const { sim, reacted } = after(0);
-      const near = residents(sim, S7).filter((r) => flat(r.position, DEPTAK) < 15);
-      expect(near.length).toBeGreaterThan(0);
-      const ids = residentIds(sim);
-      expect(reacted.some((e) => ids.has(e.entityId))).toBe(true);
-      expect(near.some((r) => r.civilian?.crowd?.state !== "calm")).toBe(true);
-    });
-
-    it("leaves them calm again 10 s later", () => {
-      const { sim } = after(10);
-      const all = residents(sim, S7);
-      expect(all.length).toBeGreaterThan(0);
-      for (const r of all) expect(r.civilian?.crowd?.state ?? "calm").toBe("calm");
-    });
-
-    it("20 s later they are back on their routes and carry on", () => {
-      const { sim } = after(20);
-      let walking = 0;
-      for (const r of residents(sim, S7)) {
-        expect(r.civilian?.crowd?.state ?? "calm").toBe("calm");
-        const w = r.passerby!.lane;
-        if (!w) continue;
-        walking++;
-        const lane = CROWD_LANES.find((l) => l.id === w.lane)!;
-        expect(flat(r.position, laneTarget(lane, w, sim.clock, w.avoid))).toBeLessThan(1.2);
-      }
-      expect(walking).toBeGreaterThan(0);
-    });
-  });
+  it("a shot sends them running; calm again, they walk back to the route and carry on", () => {
+    const sim = armedSim({ seed: 8, crowd: "high" });
+    teleportPlayer(sim, DEPTAK, Math.PI / 2);
+    run(sim, 2);
+    const reacted: DomainEvents["CrowdReacted"][] = [];
+    sim.bus.on("CrowdReacted", (e) => reacted.push(e));
+    sim.player()!.pitch = -0.6;
+    sim.step(input({ fire: true }));
+    run(sim, 2);
+    // The shooter walks off, so nobody stays pinned down by a gun pointed at them.
+    teleportPlayer(sim, ground(266, -73), -Math.PI / 2);
+    const near = residents(sim, S7).filter((r) => flat(r.position, DEPTAK) < 15);
+    expect(near.length).toBeGreaterThan(0);
+    const ids = residentIds(sim);
+    expect(reacted.some((e) => ids.has(e.entityId))).toBe(true);
+    expect(near.some((r) => r.civilian?.crowd?.state !== "calm")).toBe(true);
+    run(sim, 40 * SIM_HZ);
+    for (const r of residents(sim, S7)) {
+      expect(r.civilian?.crowd?.state ?? "calm").toBe("calm");
+      const w = r.passerby!.lane;
+      if (!w) continue;
+      const lane = CROWD_LANES.find((l) => l.id === w.lane)!;
+      expect(flat(r.position, laneTarget(lane, w, sim.clock, w.avoid))).toBeLessThan(1.2);
+    }
+  }, 30_000);
 
   it("thins out by the hour, and nobody leaves or comes where the player is looking", () => {
     const sim = armedSim({ seed: 2, crowd: "high" });

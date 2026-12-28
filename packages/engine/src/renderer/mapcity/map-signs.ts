@@ -8,6 +8,7 @@ import { DUSK, DUSK_LOOK, DUSK_NEON_GLSL, DUSK_NEON_STREAK_GLSL, DUSK_NEON_UNIFO
 import { PAINT_MARK } from "../../npr/paint-look";
 import { PAINTED_INK } from "../../npr/painted-ink";
 import { WATER_GLSL } from "../../npr/water-mask";
+import { WET_MIRROR } from "../../npr/wet-mirror";
 import { LANTERN_GLSL, LANTERN_VERTEX } from "./lantern-shader";
 import { NEON_CURTAIN, ROD_SEED } from "./neon-curtain";
 import { LAMP_SEED, LANTERN_SEED, MAP_SIGN_BLADES, MAP_SIGN_BOARDS, MAP_SIGN_KIND, NEAR_ONLY } from "./sign-plan";
@@ -85,6 +86,10 @@ void main(void) {
   }
   vFacing = abs(dot(normalize(normal), normalize(cameraPosition - position)));
   gl_Position = viewProjection * vec4(vWorld, 1.0);
+#ifdef WET_MIRROR
+  // The street mirrors the signs themselves (ADR-0143 P1c): no painted streaks.
+  if (uv2.y > ${MAP_SIGN_KIND.reflection - 0.5} && uv2.y < ${MAP_SIGN_KIND.reflection + 0.5}) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+#endif
 }
 `;
 
@@ -454,13 +459,13 @@ export class MapSignMaterial {
    * `glyphSize` is the glyph atlas's side: 512 on the phone (ADR-0064), 1024 otherwise. `inked`: the look's painted ink
    * is on (ADR-0143), so the tubes mark themselves as lights for it.
    */
-  constructor(scene: Scene, atlas?: BaseTexture, glyphSize = 1024, inked = false, dusk = false) {
+  constructor(scene: Scene, atlas?: BaseTexture, glyphSize = 1024, inked = false, dusk = false, wet = false) {
     const m = new ShaderMaterial("map-signs", scene, { vertexSource: MAP_SIGNS_VERTEX, fragmentSource: MAP_SIGNS_FRAGMENT }, {
       attributes: ["position", "normal", "color", "uv", "uv2", "uv3"],
       uniforms: ["viewProjection", "cameraPosition", "time", "intensity", "fogDensity", "reduce", ...(dusk ? DUSK_NEON_UNIFORMS : [])],
       samplers: ["atlas", "names", "ads", "glyphs"],
       needAlphaBlending: true,
-      ...(inked || dusk ? { defines: [...(inked ? [PAINTED_INK] : []), ...(dusk ? [DUSK] : [])] } : {}),
+      ...(inked || dusk ? { defines: [...(inked ? [PAINTED_INK] : []), ...(dusk ? [DUSK] : []), ...(wet ? [WET_MIRROR] : [])] } : {}),
     });
     if (atlas) {
       m.setTexture("atlas", atlas);
