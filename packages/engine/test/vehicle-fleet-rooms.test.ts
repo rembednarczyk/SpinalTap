@@ -7,7 +7,7 @@ import { type Mesh, Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CityKit } from "../src/renderer/city-kit";
 import { parseCityKit } from "../src/renderer/city-kit-data";
-import { parseCityProps } from "../src/renderer/city-props";
+import { mergeCityProps, parseCityProps } from "../src/renderer/city-props";
 import { Fleet, VEHICLE_LOD } from "../src/renderer/vehicle-fleet";
 import { SPARE } from "../src/renderer/vehicle-fleet-buffers";
 import { mirrorCard } from "./fixtures/card-mirror";
@@ -22,9 +22,10 @@ const file = (name: string): ArrayBuffer => {
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
 };
 const data = parseCityKit(file("city-kit.glb"));
-const props = parseCityProps(file("city-props.glb"));
+const props = mergeCityProps(parseCityProps(file("city-props.glb")), parseCityProps(file("vehicle-props.glb")));
 const at = (x: number, z: number): Transform => ({ position: { x, y: 0, z }, yaw: x, pitch: 0, speed: 0 });
-const MODELS: readonly VehicleModel[] = ["sedan", "van", "delivery"];
+/** Of two sizes; the far version of the second has its rear lamps on the glass that dims. */
+const MODELS: readonly VehicleModel[] = ["sedan", "datsun"];
 interface Car {
   readonly id: number;
   readonly model: VehicleModel;
@@ -40,7 +41,7 @@ const fleetOf = (cars: readonly Car[]) => {
   const kit = new CityKit(scene, new ToonMaterials(scene), null, data, { labels: false });
   kit.setProps(props);
   const fleet = new Fleet({ scene, kit: () => kit, glow: null, eye: () => ({ x: 0, z: 0 }), quality: "high", closeUps: null }, "parked", "high");
-  const spawn = (c: Car) => fleet.spawn(c.id, { kind: "vehicle", model: c.model, tint: c.tint, parked: true }, at(c.x, c.id));
+  const spawn = (c: Car) => fleet.spawn(c.id, { kind: "vehicle", model: c.model, tint: c.tint, parked: true }, at(c.x, c.id % 97));
   /** Every third car brakes, so the lamps' colours of a car that went would show in the one in its place. */
   const frame = () => fleet.update(kit, { x: 0, z: 0 }, 1 / 60, (id) => ({ tail: id % 3 === 0 ? 0.25 : 1, backwards: false }));
   const mesh = () => scene.getMeshByName("parked") as Mesh;
@@ -74,7 +75,7 @@ describe("a car that comes to a fleet or goes from it (G-2148)", () => {
     fleet.despawn(7);
     frame();
     expect(card.floats).toBe(0);
-    expect(["position", "normal", "uv", "color"].map((k) => mesh().getVertexBuffer(k))).toEqual(buffers);
+    expect(["position", "normal", "uv", "color"].every((k, i) => mesh().getVertexBuffer(k) === buffers[i]), "the buffers that were there").toBe(true);
     expect(fleet.stats.parked).toBe(20);
   });
 
@@ -95,7 +96,7 @@ describe("a car that comes to a fleet or goes from it (G-2148)", () => {
       if (i % 3 === 0) frame();
     }
     frame();
-    expect(mesh().getVertexBuffer("position")).toBe(buffer);
+    expect(mesh().getVertexBuffer("position") === buffer, "the buffers that were there").toBe(true);
     expect(drawn()).toEqual(fleetOf([...here.values()]).drawn());
   });
 
@@ -107,6 +108,18 @@ describe("a car that comes to a fleet or goes from it (G-2148)", () => {
     spawn(carOf(2));
     frame();
     expect(drawn()).toEqual(before);
+  });
+
+  it("gone before it was ever drawn, takes no place from those that come", () => {
+    const { fleet, spawn, frame, mesh } = fleetOf(row(SPARE.from));
+    const buffer = mesh().getVertexBuffer("position");
+    for (let i = 0; i < 3 * SPARE.cars; i++) {
+      spawn(carOf(100));
+      fleet.despawn(100);
+    }
+    spawn(carOf(100));
+    frame();
+    expect(mesh().getVertexBuffer("position") === buffer, "the buffers that were there").toBe(true);
   });
 
   it("the last to go leaves no picture, and the next to come has one", () => {
@@ -136,13 +149,13 @@ describe("a car that comes to a fleet or goes from it (G-2148)", () => {
   ])("a fleet of %i has room to spare for %i of its largest", (n, cars) => {
     expect(SPARE).toEqual({ from: 16, cars: 8 });
     // Every one of one tint, so of one look and one size.
-    const same = (i: number): Car => ({ ...carOf(100, "sedan"), id: 100 * (i + 1) });
+    const same = (i: number): Car => ({ ...carOf(100, "datsun"), id: 100 * (i + 1) });
     const { spawn, frame, mesh, drawn } = fleetOf(Array.from({ length: n }, (_, i) => same(i)));
     const buffer = mesh().getVertexBuffer("position");
     let came = 0;
     while (mesh().getVertexBuffer("position") === buffer && came < 40) {
       came++;
-      spawn(same(n + came));
+      spawn(same(n + came - 1));
       frame();
     }
     // The one that found no place had them all laid out again.
