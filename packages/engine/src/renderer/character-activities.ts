@@ -246,7 +246,7 @@ const holdThings = (rig: CharacterRig, b: ActivityBlend, w: number): void => {
   const cross = smoothstep(b.cross);
   const armed = rig.hands.hold.map((h) => h > 0);
   for (const [activity, share] of [[b.from, 1 - cross], [b.current, cross]] as const) {
-    if (activity === "phone" && !armed[1]) bendFingers(rig, 1, PHONE_HOLD.FINGERS, PHONE_HOLD.THUMB, w * share);
+    if (activity === "phone") bendFingers(rig, 1, PHONE_HOLD.FINGERS, PHONE_HOLD.THUMB, w * share);
     const fist = activity && PROP_FIST[activity];
     if (!fist) continue;
     for (const side of [0, 1] as const) if (fist[side] > 0 && !armed[side]) closeHand(rig, side, fist[side], w * share);
