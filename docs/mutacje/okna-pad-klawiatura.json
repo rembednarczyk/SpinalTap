@@ -257,6 +257,149 @@
         "packages/sim/test/car-boarding-limits.test.ts"
       ],
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2064: bez pułapki",
+      "plik": "packages/ui/src/menus/focus-trap.tsx",
+      "tekst": "if (e.code === \"Tab\" &&",
+      "zamiana": "if (e.code === \"Off\" &&",
+      "testy": [
+        "packages/ui/test/focus-trap.test.tsx",
+        "packages/ui/test/sheet-focus.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2064: każde okno, nie tylko górne",
+      "plik": "packages/ui/src/menus/focus-trap.tsx",
+      "tekst": " && open.at(-1) === el) onTab",
+      "zamiana": ") onTab",
+      "testy": [
+        "packages/ui/test/focus-trap.test.tsx",
+        "packages/ui/test/sheet-focus.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2064: okno zostaje na stosie po zamknięciu",
+      "plik": "packages/ui/src/menus/focus-trap.tsx",
+      "tekst": "      open.splice(open.indexOf(el), 1);\n",
+      "zamiana": "",
+      "testy": [
+        "packages/ui/test/focus-trap.test.tsx",
+        "packages/ui/test/sheet-focus.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2064: skróty przeglądarki też",
+      "plik": "packages/ui/src/menus/focus-trap.tsx",
+      "tekst": "!e.ctrlKey && !e.altKey && !e.metaKey && ",
+      "zamiana": "",
+      "testy": [
+        "packages/ui/test/focus-trap.test.tsx",
+        "packages/ui/test/sheet-focus.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2064: bez oddania fokusu",
+      "plik": "packages/ui/src/menus/focus-trap.tsx",
+      "tekst": "useEffect(() => () => void giveBack(opener), [opener]);",
+      "zamiana": "void opener;",
+      "testy": [
+        "packages/ui/test/focus-trap.test.tsx",
+        "packages/ui/test/sheet-focus.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2064: oddaje, choć gracz wybrał co innego",
+      "plik": "packages/ui/src/menus/focus-trap.tsx",
+      "tekst": "if (at && at !== document.body && at.isConnected) return true;",
+      "zamiana": "",
+      "testy": [
+        "packages/ui/test/focus-trap.test.tsx",
+        "packages/ui/test/sheet-focus.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2064: bez zawijania wstecz",
+      "plik": "packages/ui/src/menus/focus-trap.tsx",
+      "tekst": "all[(next + all.length) % all.length]?.focus();",
+      "zamiana": "all[next % all.length]?.focus();",
+      "testy": [
+        "packages/ui/test/focus-trap.test.tsx",
+        "packages/ui/test/sheet-focus.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2064: bez zawijania w przód",
+      "plik": "packages/ui/src/menus/focus-trap.tsx",
+      "tekst": "all[(next + all.length) % all.length]?.focus();",
+      "zamiana": "all[(next + all.length) % (all.length + 1)]?.focus();",
+      "testy": [
+        "packages/ui/test/focus-trap.test.tsx",
+        "packages/ui/test/sheet-focus.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2064: z zewnątrz z Shift od początku",
+      "plik": "packages/ui/src/menus/focus-trap.tsx",
+      "tekst": "at < 0 ? (e.shiftKey ? all.length - 1 : 0) :",
+      "zamiana": "at < 0 ? 0 :",
+      "testy": [
+        "packages/ui/test/focus-trap.test.tsx",
+        "packages/ui/test/sheet-focus.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2064: bez powiadomienia nad oknami",
+      "plik": "packages/ui/src/menus/focus-trap.tsx",
+      "tekst": "...[...document.querySelectorAll(\"[data-over-windows]\")].flatMap(stops)",
+      "zamiana": "",
+      "testy": [
+        "packages/ui/test/focus-trap.test.tsx",
+        "packages/ui/test/sheet-focus.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2064: ukryte też",
+      "plik": "packages/ui/src/menus/focus-trap.tsx",
+      "tekst": ".filter((el) => el.checkVisibility?.() ?? true)",
+      "zamiana": "",
+      "testy": [
+        "packages/ui/test/focus-trap.test.tsx",
+        "packages/ui/test/sheet-focus.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2064: wewnątrz też prowadzi strona",
+      "plik": "packages/ui/src/menus/focus-trap.tsx",
+      "tekst": "if (at >= 0 && at < own.length && next >= 0 && next < own.length) return;\n",
+      "zamiana": "",
+      "testy": [
+        "packages/ui/test/focus-trap.test.tsx",
+        "packages/ui/test/sheet-focus.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2064: rozmowa nad Breachem nie zwalnia",
+      "plik": "packages/ui/src/breach/breach-panel.tsx",
+      "tekst": "useFocusTrap(free)",
+      "zamiana": "useFocusTrap()",
+      "testy": [
+        "packages/ui/test/focus-trap.test.tsx",
+        "packages/ui/test/sheet-focus.test.tsx"
+      ],
+      "oczekiwanie": "pada"
     }
   ]
 }
