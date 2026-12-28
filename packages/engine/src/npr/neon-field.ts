@@ -105,7 +105,8 @@ export const mistDensity = (x: number, z: number): number => {
 
 /** The corners of a metre from its middle, a little within it. */
 const CORNERS = [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]] as const;
-const within = (ring: NeonSolid["ring"], x: number, z: number): boolean => {
+/** Whether a place lies in an outline. */
+export const within = (ring: NeonSolid["ring"], x: number, z: number): boolean => {
   let inside = false;
   for (let a = 0, b = ring.length - 1; a < ring.length; b = a++) {
     const [p, q] = [ring[a]!, ring[b]!];

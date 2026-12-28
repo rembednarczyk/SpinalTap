@@ -1,0 +1,239 @@
+import type { Effect } from "../babylon";
+import { FILM, SEEN } from "./film-curve";
+import type { NeonField } from "./neon-field";
+
+/**
+ * The light of the neons on the people (ADR-0143 P1d-2, `?look=neony,postacie`; off without it, and no part of `full`): read off the light in
+ * the air (`neon-field.ts`) once a frame for each figure, on the processor, as one way it comes from, one colour and one strength; the
+ * characters' program only takes those. A figure keeps its own paint: the light is a rim on the edges turned to the sign and a faint tint
+ * of the dark cloth facing it, none on the planes of skin and of light hair. The crowd is one mesh, so its program gets the nearest
+ * residents' lights with their places and a vertex takes the one it stands in.
+ */
+
+/** The defines of the characters' programs: a figure's own, and the crowd's shared mesh over it. */
+export const FIGURE_NEON = "FIGURE_NEON";
+export const FIGURE_NEON_CROWD = "FIGURE_NEON_CROWD";
+export const FIGURE_NEON_UNIFORMS = ["figureNeonFrom", "figureNeonHue", "crowdNeonAt", "crowdNeonHue"] as const;
+
+export const FIGURE_NEON_LOOK = {
+  /** How high over the feet the light is read, how far round there and up from there (m). */
+  read: { up: 1.4, round: 1.5, over: 1.6 },
+  /** The light in the air from which on a figure has any of it, and all of it. */
+  strength: [0.2, 1.1],
+  /** The light's colour is made this much clearer, over the greys several signs mix to: so much of its weakest channel goes. */
+  pure: 0.7,
+  /** Seconds in which the light follows the figure past the signs; a step longer than `jump` (m) is a teleport: at once. */
+  settle: 0.35,
+  jump: 4,
+  /** The rim: the turn from the eye where it begins and is whole, from close by and from afar (m), its brightness at the least, how much brighter than the paint, and its share. */
+  rim: { near: [0.5, 0.56], far: [0.4, 0.52], over: [4, 14], light: 0.55, gain: 1.12, share: 0.9 },
+  /** The planes facing the light: from which turn to it on, how strong, and between which brightnesses of the paint it goes out (skin, light hair). */
+  plane: { from: [0.3, 0.42], gain: 0.5, paint: [0.22, 0.5] },
+  /** Residents whose light the crowd's program takes, the nearest to the eye. */
+  crowd: 16,
+  /** How far from a resident's middle its vertices reach (m, over the ground). */
+  body: 1,
+} as const;
+
+const L = FIGURE_NEON_LOOK;
+const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
+const pair = (p: readonly number[]): string => p.map(f).join(", ");
+
+export const FIGURE_NEON_VERTEX = {
+  declare: /* glsl */ `#ifdef FIGURE_NEON_CROWD
+/** A resident's place (x, z) and the way to its light (x, z); the light's colour times its strength, and the way up to it. */
+uniform vec4 crowdNeonAt[${L.crowd}];
+uniform vec4 crowdNeonHue[${L.crowd}];
+varying vec4 vNeonFrom;
+varying vec3 vNeonHue;
+#endif
+`,
+  main: /* glsl */ `#ifdef FIGURE_NEON_CROWD
+  vNeonFrom = vec4(0.0, 1.0, 0.0, 0.0);
+  vNeonHue = vec3(0.0);
+  float neonNear = ${f(L.body)};
+  for (int i = 0; i < ${L.crowd}; i++) {
+    float d = length(crowdNeonAt[i].xy - wp.xz);
+    if (d < neonNear) {
+      neonNear = d;
+      float s = max(max(crowdNeonHue[i].r, crowdNeonHue[i].g), crowdNeonHue[i].b);
+      vNeonFrom = vec4(crowdNeonAt[i].z, crowdNeonHue[i].w, crowdNeonAt[i].w, s);
+      vNeonHue = crowdNeonHue[i].rgb / max(s, 0.0001);
+    }
+  }
+#endif
+`,
+} as const;
+
+export const FIGURE_NEON_GLSL = /* glsl */ `
+#ifdef FIGURE_NEON
+#ifdef FIGURE_NEON_CROWD
+varying vec4 vNeonFrom;
+varying vec3 vNeonHue;
+#define figureNeonFrom vNeonFrom
+#define figureNeonHue vNeonHue
+#else
+/** The way to the neons' light round this figure, and how strong it is (0..1); its colour as the screen has it, the brightest channel 1. */
+uniform vec4 figureNeonFrom;
+uniform vec3 figureNeonHue;
+#endif
+/** A character's colour with the neons' light on it; paint = its own, toEye = dot(normal, to the eye). */
+vec3 figureNeon(vec3 color, vec3 paint, vec3 n, float toEye, float dist) {
+  float s = figureNeonFrom.w;
+  if (s <= 0.0) return color;
+  float toward = dot(n, figureNeonFrom.xyz);
+  float seen = dot(color, vec3(${pair(SEEN)}));
+  float dark = 1.0 - smoothstep(${pair(L.plane.paint)}, dot(paint, vec3(${pair(SEEN)})));
+  color += (paint + 0.06) * figureNeonHue * smoothstep(${pair(L.plane.from)}, toward) * dark * s * ${f(L.plane.gain)};
+  float away = smoothstep(${pair(L.rim.over)}, dist);
+  vec2 edge = mix(vec2(${pair(L.rim.near)}), vec2(${pair(L.rim.far)}), away);
+  float rim = smoothstep(edge.x, edge.y, 1.0 - toEye) * step(-0.2, toEye) * smoothstep(0.0, 0.12, toward);
+  // Never darker than the edge was: the figure stands off the dark by it.
+  vec3 light = figureNeonHue * max(${f(L.rim.light)}, seen * ${f(L.rim.gain)}) / max(dot(figureNeonHue, vec3(${pair(SEEN)})), 0.35);
+  return mix(color, min(light, vec3(1.0)), rim * s * ${f(L.rim.share)});
+}
+#endif
+`;
+
+/** After the character's own rim. */
+export const FIGURE_NEON_MAIN_GLSL = `#ifdef FIGURE_NEON
+  color = figureNeon(color, albedo, n, dot(n, v), dist);
+#endif
+`;
+
+interface Place {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+/** The light on one figure: the way to it, its strength 0..1 and its colour (the screen's, the brightest channel 1). */
+export interface FigureLight {
+  x: number;
+  y: number;
+  z: number;
+  s: number;
+  r: number;
+  g: number;
+  b: number;
+}
+
+type Read = readonly [number, number, number, number];
+const DARK: Read = [0, 0, 0, 0];
+
+/** The light in the air round a figure standing at `at`, off the grid: seven readings of it. */
+export const figureLightAt = (field: Pick<NeonField, "lightAt">, at: Place): FigureLight => {
+  const { up, round, over } = L.read;
+  const y = at.y + up;
+  const read = (dx: number, dy: number, dz: number): Read => field.lightAt(at.x + dx, y + dy, at.z + dz) ?? DARK;
+  const mid = read(0, 0, 0);
+  const ways = [[read(round, 0, 0), read(-round, 0, 0)], [read(0, over, 0), read(0, -over / 2, 0)], [read(0, 0, round), read(0, 0, -round)]] as const;
+  // In a wall there is no light, which says nothing of where it comes from: the other side against the middle then.
+  const slope = ([a, b]: readonly [Read, Read]): number => (a[3] > 0 && b[3] > 0 ? a[3] - b[3] : a[3] > 0 ? 2 * (a[3] - mid[3]) : 2 * (mid[3] - b[3]));
+  const [x, h, z] = [slope(ways[0]), Math.max(0, slope(ways[1])) + 0.2 * mid[3], slope(ways[2])];
+  const len = Math.hypot(x, h, z) || 1;
+  // The strongest light round gives the colour, or two signs would be one grey.
+  const sum = [0, 0, 0];
+  for (const l of [mid, ...ways.flat()]) for (const c of [0, 1, 2] as const) sum[c]! += l[c] * l[3] ** 2;
+  const grey = L.pure * Math.min(...sum);
+  const top = Math.max(...sum) - grey || 1;
+  const [r, g, b] = sum.map((c) => ((c - grey) / top) ** (1 / FILM.gamma)) as [number, number, number];
+  const t = Math.min(1, Math.max(0, (mid[3] - L.strength[0]) / (L.strength[1] - L.strength[0])));
+  return { x: x / len, y: h / len, z: z / len, s: t * t * (3 - 2 * t), r, g, b };
+};
+
+interface Followed {
+  readonly now: FigureLight;
+  at: { x: number; z: number };
+}
+
+interface Node {
+  readonly parent: unknown;
+}
+
+const NONE: FigureLight = { x: 0, y: 1, z: 0, s: 0, r: 0, g: 0, b: 0 };
+
+/** The light on every figure, eased in time; a figure is told by its root, a resident of the crowd by itself. */
+export class FigureNeon {
+  /** The residents', for the crowd's one mesh. */
+  readonly crowd = new CrowdNeon();
+  private readonly lit = new WeakMap<object, Followed>();
+
+  constructor(
+    private readonly field: NeonField,
+    /** Day 0 .. night 1. */
+    private readonly night: () => number,
+    /** Whether a place is under a building's roof: no light of the street in a room. */
+    private readonly indoors: (at: Place) => boolean,
+  ) {}
+
+  /** The light on `who`, standing at `at`, `dt` seconds after the last frame; at once in a still (0), at the first sight and after a jump. */
+  follow(who: object, at: Place, dt: number): FigureLight {
+    const was = this.lit.get(who);
+    const night = this.night();
+    const to = night > 0 && !this.indoors(at) ? figureLightAt(this.field, at) : { ...(was?.now ?? NONE), s: 0 };
+    to.s *= night;
+    if (!was) {
+      this.lit.set(who, { now: to, at: { x: at.x, z: at.z } });
+      return to;
+    }
+    const { now } = was;
+    const k = dt <= 0 || Math.hypot(at.x - was.at.x, at.z - was.at.z) > L.jump ? 1 : 1 - Math.exp(-dt / L.settle);
+    was.at.x = at.x;
+    was.at.z = at.z;
+    // Out of the dark the light comes in its own colour and from its own side, not out of the last one's.
+    const turn = now.s <= 0 ? 1 : k;
+    for (const c of ["x", "y", "z", "r", "g", "b"] as const) now[c] += (to[c] - now[c]) * turn;
+    now.s += (to.s - now.s) * k;
+    if (now.s < 0.002 && to.s <= 0) now.s = 0;
+    return now;
+  }
+
+  /** The light on the figure a mesh belongs to, given to its program; none on a mesh of nobody's. */
+  bind(effect: Pick<Effect, "setFloat3" | "setFloat4">, mesh: Node): void {
+    let light = NONE;
+    for (let n: Node | null = mesh; n; n = n.parent as Node | null) {
+      const found = this.lit.get(n);
+      if (!found) continue;
+      light = found.now;
+      break;
+    }
+    const len = Math.hypot(light.x, light.y, light.z) || 1;
+    effect.setFloat4("figureNeonFrom", light.x / len, light.y / len, light.z / len, light.s);
+    effect.setFloat3("figureNeonHue", light.r, light.g, light.b);
+  }
+}
+
+/** The lights of the residents nearest to the eye as the crowd's program takes them, in arrays kept from frame to frame. */
+export class CrowdNeon {
+  readonly at = new Array<number>(4 * L.crowd).fill(0);
+  readonly hue = new Array<number>(4 * L.crowd).fill(0);
+  private readonly near: { d: number; x: number; z: number; light: FigureLight }[] = [];
+
+  begin(): void {
+    this.near.length = 0;
+  }
+
+  /** A resident drawn this frame, `d` from the eye (squared). */
+  add(d: number, at: Place, light: FigureLight): void {
+    if (light.s > 0) this.near.push({ d, x: at.x, z: at.z, light });
+  }
+
+  bind(effect: Pick<Effect, "setArray4">): void {
+    effect.setArray4("crowdNeonAt", this.at);
+    effect.setArray4("crowdNeonHue", this.hue);
+  }
+
+  end(): void {
+    this.near.sort((a, b) => a.d - b.d);
+    for (let i = 0; i < L.crowd; i++) {
+      const it = this.near[i];
+      const o = 4 * i;
+      const l = it?.light ?? NONE;
+      const len = Math.hypot(l.x, l.y, l.z) || 1;
+      // An empty place lies nowhere near.
+      this.at.splice(o, 4, it?.x ?? 1e6, it?.z ?? 1e6, l.x / len, l.z / len);
+      this.hue.splice(o, 4, l.r * l.s, l.g * l.s, l.b * l.s, l.y / len);
+    }
+  }
+}
