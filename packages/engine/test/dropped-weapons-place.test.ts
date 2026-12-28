@@ -169,29 +169,29 @@ describe("the weapon of a dead one (G-1301)", () => {
     const free = viewsIn();
     spawn(free.views, dead(at(0, 0)));
     const { x, z } = named(free.scene, "e7-hand-pistol")[0]!.position;
-    // A hole 0.1 m wide: the body lies over it as it did.
-    const holed = viewsIn([box(-9, x - 0.05, -6, 0, -9, 9), box(x + 0.05, 9, -6, 0, -9, 9), box(-9, 9, -6, 0, -9, z - 0.05), box(-9, 9, -6, 0, z + 0.05, 9)]);
+    // A hole 6 cm wide: the body lies over it as it did.
+    const holed = viewsIn([box(-9, x - 0.03, -6, 0, -9, 9), box(x + 0.03, 9, -6, 0, -9, 9), box(-9, 9, -6, 0, -9, z - 0.03), box(-9, 9, -6, 0, z + 0.03, 9)]);
     spawn(holed.views, dead(at(0, 0)));
     const back = named(holed.scene, "e7-hand-pistol")[0]!.position;
     expect(Math.hypot(back.x - x, back.z - z)).toBeCloseTo(0.1, 2);
   });
 
-  it("(c) from 8 m up it falls to the ground, no jump down to it, and no further than 1.6 m off along it", () => {
+  it("(c) from 14 m up it falls to the ground in 1.7 s, no jump down to it, and no further than 1.6 m off along it", () => {
     const { scene, views } = viewsIn();
-    const t = at(0, 0, 0, 8);
+    const t = at(0, 0, 0, 14);
     spawn(views, t);
     setWeaponDrawn(views.rigOf(7)!, true);
     watch(views, { ...t, air: -1 }, 1);
-    noteHit(views.rigOf(7)!, { x: 0, y: 9.2, z: 0.3 }, false);
+    noteHit(views.rigOf(7)!, { x: 0, y: 15.2, z: 0.3 }, false);
     const gun = named(scene, "e7-hand-pistol")[0]!;
     let [was, most] = [gun.getAbsolutePosition().y, 0];
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 54; i++) {
       watch(views, dead(t), DT);
       most = Math.max(most, was - gun.getAbsolutePosition().y);
       was = gun.getAbsolutePosition().y;
     }
     expect(was).toBeCloseTo(0.014, 3);
-    expect(most).toBeLessThan(0.5);
+    expect(most).toBeLessThan(0.65);
     const off = Math.hypot(gun.position.x, gun.position.z);
     expect(off).toBeGreaterThan(1.3);
     expect(off).toBeLessThan(1.61);

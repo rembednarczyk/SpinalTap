@@ -22,8 +22,6 @@ import { lastHitOf } from "./clips/death-clips";
 export const HALF_THICK: Readonly<Record<WeaponLook, number>> = { pistol: 0.014, revolver: 0.02, smg: 0.024, shotgun: 0.021, rifle: 0.022, baton: 0.021, blade: 0.034, fists: 0 };
 
 const GRAVITY = 9.81;
-/** Longest flight (s), but for a fall from higher: past it the weapon lies on the ground under it. */
-const MAX_FLIGHT = 1.2;
 /** Let go: out from the body (m/s, along the ground) and down. */
 const RELEASE = { side: 0.6, down: 0.4 } as const;
 /** Thrown along the hit's or the throw's way (m/s). */
@@ -68,8 +66,6 @@ interface Falling {
   /** Let go past the edge the body is on: it goes back over it, stopped by nothing. */
   readonly back: boolean;
   readonly turn: { readonly from: Quaternion; readonly to: Quaternion; readonly over: number };
-  /** It is on the ground after this long, whatever is under it (s). */
-  readonly longest: number;
   t: number;
   landed: boolean;
 }
@@ -140,12 +136,11 @@ export class DroppedWeapons {
     const to = lying(heading.applyRotationQuaternion(Quaternion.RotationAxis(Vector3.Up(), spin)), sideUp);
     const half = HALF_THICK[look];
     const drop = Math.max(0, pos.y - (this.groundAt(pos.x, pos.z, feet) + half));
-    const falls = (vel.y + Math.sqrt(vel.y * vel.y + 2 * GRAVITY * drop)) / GRAVITY || 1e-3;
-    const over = Math.min(MAX_FLIGHT, falls);
+    const over = (vel.y + Math.sqrt(vel.y * vel.y + 2 * GRAVITY * drop)) / GRAVITY || 1e-3;
     const on = this.backOver(pos, root, feet);
     const back = on !== pos;
     if (back) vel.set((on.x - pos.x) / over, vel.y, (on.z - pos.z) / over);
-    this.weapons.set(rig, { node, look, half, feet, from: { x: root.x, z: root.z }, vel, back, turn: { from: rot, to, over }, longest: Math.max(MAX_FLIGHT, falls + 0.1), t: 0, landed: false });
+    this.weapons.set(rig, { node, look, half, feet, from: { x: root.x, z: root.z }, vel, back, turn: { from: rot, to, over }, t: 0, landed: false });
   }
 
   /** A body made dead (a load, a chunk back): its weapon lies where it lay (`was`), else beside it, flat, with no flight. */
@@ -164,7 +159,7 @@ export class DroppedWeapons {
     at.y = this.groundAt(at.x, at.z, root.y) + HALF_THICK[look];
     const barrel = ahead.applyRotationQuaternion(Quaternion.RotationAxis(Vector3.Up(), BESIDE.turn));
     this.unhook(node, was?.at ?? at, was?.turn ?? lying(barrel, 1), Vector3.One());
-    this.weapons.set(rig, { node, look, half: HALF_THICK[look], feet: root.y, from: { x: root.x, z: root.z }, vel: Vector3.Zero(), back: false, turn: { from: node.rotationQuaternion!, to: node.rotationQuaternion!, over: 1 }, longest: MAX_FLIGHT, t: 0, landed: true });
+    this.weapons.set(rig, { node, look, half: HALF_THICK[look], feet: root.y, from: { x: root.x, z: root.z }, vel: Vector3.Zero(), back: false, turn: { from: node.rotationQuaternion!, to: node.rotationQuaternion!, over: 1 }, t: 0, landed: true });
   }
 
   /** The falling weapons fly on and land; those far from the camera at `eye` are not drawn (ADR-0040). */
@@ -261,7 +256,7 @@ export class DroppedWeapons {
     w.vel.y -= GRAVITY * dt;
     p.addInPlace(w.vel.scale(dt));
     const ground = this.groundAt(p.x, p.z, w.feet) + w.half;
-    if (p.y <= ground || w.t >= w.longest) {
+    if (p.y <= ground) {
       p.y = ground;
       w.landed = true;
     }

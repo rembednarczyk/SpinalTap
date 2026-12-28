@@ -45,6 +45,8 @@ describe("wall probe (G-458)", () => {
     expect(asked).toBe(scan);
     expect(probe({ x: 0, y: 0.3, z: 1 }, AHEAD, 2.9)).toBeCloseTo(1, 3);
     expect(asked).toBe(scan);
+    probe({ x: 0, y: 0.3, z: 5 }, AHEAD, 1.8);
+    expect(asked).toBe(2 * scan);
     // A wall 30 m off, from close by it and with a long ray from here.
     const far = MeshBuilder.CreateBox("wall", { size: 1 }, scene);
     far.position.set(30, 0.5, 0);

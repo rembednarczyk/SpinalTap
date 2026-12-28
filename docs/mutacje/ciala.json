@@ -10,7 +10,8 @@
   "packages/engine/test/dropped-weapons.test.ts",
   "packages/engine/test/death-from-here.test.ts",
   "packages/engine/test/body-lay.test.ts",
-  "packages/engine/test/death-clips.test.ts"
+  "packages/engine/test/death-clips.test.ts",
+  "packages/engine/test/wall-probe.test.ts"
  ],
  "mutacje": [
   {
@@ -287,18 +288,18 @@
    "plik": "packages/engine/src/renderer/clips/death-reach.ts",
    "tekst": "const FROM = 0.05;",
    "zamiana": "const FROM = 0;",
-   "oczekiwanie": "przechodzi",
+   "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/death-walls.test.ts",
     "packages/engine/test/corpse-hold.test.ts"
    ]
   },
   {
-   "nazwa": "FROM 0,5: bez początku upadku",
+   "nazwa": "FROM 0,5: stojąca postać niczego nie dokłada do zasięgu",
    "plik": "packages/engine/src/renderer/clips/death-reach.ts",
    "tekst": "const FROM = 0.05;",
    "zamiana": "const FROM = 0.5;",
-   "oczekiwanie": "pada",
+   "oczekiwanie": "przechodzi",
    "testy": [
     "packages/engine/test/death-walls.test.ts",
     "packages/engine/test/corpse-hold.test.ts"
