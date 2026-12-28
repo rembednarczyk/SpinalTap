@@ -5,8 +5,9 @@ import { PRESETS } from "../src/npr/presets";
 import { QUALITY_TIERS } from "../src/npr/quality";
 import type { CharacterModels } from "../src/renderer/character-models";
 import { buildPlate, buildVest } from "../src/renderer/model-apron";
+import type { ModelVariant } from "../src/renderer/model-variant";
 import { toonSourceOf } from "../src/renderer/model-library";
-import { givesAt, keepOffBody, keptOff, pressCloth } from "../src/renderer/upper-fit";
+import { fitUpper, givesAt, keepOffBody, keptOff, pressCloth, readFigure } from "../src/renderer/upper-fit";
 import type { DentArm } from "../src/renderer/upper-rig";
 import { upperShown } from "../src/renderer/clips/upper-clips";
 import { armScene } from "./arm-scene";
@@ -75,6 +76,23 @@ describe("the arms of a figure", () => {
     scene.leave(d);
   });
 
+  it.each([[0.3, -0.07], [3, 0.45]])("to the body's side when it is thin, and never by more than 0.45: a build of %s, %s", async (build, out) => {
+    const d = await scene.dressed("mei");
+    const { model, retarget } = modelsOf().of(d.rig)!;
+    const look = { figure: { stoop: 0, build }, accessories: [] } as unknown as ModelVariant;
+    fitUpper(d.rig, { bare: readFigure(model.meshes)!, meshes: model.meshes, retarget, look, skirt: null, shells: [] });
+    expect(d.rig.upper!.out.run).toBeCloseTo(out, 6);
+    scene.leave(d);
+  });
+
+  it("are looked after in every frame of a gait, and no more once it stands", async () => {
+    const d = await scene.dressed("kaito");
+    expect(keptOff(d.rig)).toBeUndefined();
+    scene.go(d, { speed: 3.5 }, 5);
+    expect(Math.min(...keptOff(d.rig)!.gap)).toBeGreaterThan(0);
+    scene.leave(d);
+  });
+
   it("are kept out of the body: sixteen times faster out than a second, four times back", async () => {
     const d = await scene.dressed("mei");
     scene.go(d, { speed: 1.4 }, 60);
@@ -123,7 +141,7 @@ describe("the arms of a figure", () => {
       expect(hand).toBe(0.04);
       expect(fore).toBe(rig.upper.cloth.fore);
       expect(Vector3.Distance(elbow, wrist)).toBeCloseTo(Math.hypot(arm.fore.out, arm.fore.down, arm.fore.ahead), 3);
-      expect(Vector3.Distance(wrist, palm)).toBeCloseTo(Math.hypot(0.75 * arm.hand + 0.03, 0.012), 3);
+      expect(Vector3.Distance(wrist, palm)).toBeCloseTo(Math.hypot(0.75 * arm.hand + 0.03, 0.012), 4);
     }
     // Where the model's own wrists are.
     const torso = d.meshes.find((m) => toonSourceOf(m)?.source.part === "torso")!;
@@ -152,7 +170,7 @@ describe("the arms of a figure", () => {
 
 describe("the skin under a file's clothes", () => {
   /** The triangles of the skin drawn round the shoulders, on the back and right under the top's hem. */
-  it.each([["mei", 61, 0, 50], ["kaito", 24, 0, 52], ["hana", 49, 2, 433]] as const)("%s has %i triangles of it left round the shoulders, %i on the back and %i at the waist", async (who, shoulders, back, waist) => {
+  it.each([["mei", 61, 0, 50, 557], ["kaito", 24, 0, 52, 1496], ["hana", 49, 2, 433, 0]] as const)("%s has %i triangles of it left round the shoulders, %i on the back, %i at the waist, and %i of what is worn under the top", async (who, shoulders, back, waist, belt) => {
     const d = await scene.dressed(who);
     const skins = d.meshes.filter((m) => toonSourceOf(m)?.source.part === "skin");
     const joint = (name: string): Vector3 => skins[0]!.skeleton!.bones.find((b) => b.name.endsWith(name))!.getAbsoluteInverseBindMatrix().clone().invert().getTranslation();
@@ -167,7 +185,8 @@ describe("the skin under a file's clothes", () => {
         else if (Math.abs(p.x) < 0.2 && Math.abs(p.y - hips.y) < 0.08) left[2]!++;
       }
     }
-    expect(left).toEqual([shoulders, back, waist]);
+    const under = d.meshes.filter((m) => toonSourceOf(m)?.source.part === "legs").reduce((sum, m) => sum + m.getTotalIndices() / 3, 0);
+    expect([...left, under]).toEqual([shoulders, back, waist, belt]);
     scene.leave(d);
   });
 });

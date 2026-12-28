@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { type Mesh, type Scene, type Skeleton, VertexBuffer } from "../src/babylon";
+import { type Mesh, type Scene, type Skeleton, Vector3, VertexBuffer } from "../src/babylon";
 import { hideSkinUnderTucked, tuckUnderTop } from "../src/renderer/cloth-under";
 import { type Tube, clothBones, clothScene, drawnOf, goneOf, pointOf, shareOf, spanOf, tube, vertexAt } from "./cloth-figure";
 
@@ -77,6 +77,8 @@ describe("what is worn under the top", () => {
   it("tells how far each vertex goes with the top, keeps the boxes, and does it once for a file's geometry", () => {
     const legs = trousers();
     const twin = legs.clone("twin", null)!;
+    // As skinned (`model-bounds.ts`), wider than its points.
+    for (const m of [legs, twin]) m.buildBoundingInfo(new Vector3(-1, 0, -1), new Vector3(1, 2, 1));
     const box = legs.getBoundingInfo().maximum.asArray();
     const shares = tuckUnderTop([legs, top(0.005)]).get(legs)!;
     expect(shares[vertexAt(legs, [0, 1.04, LEGS])]).toBe(1);
