@@ -1,0 +1,143 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "6b0c355397f3a97e46d87c643b7d8b9f6d0fe9e4",
+ "baseline": {
+  "files": 2,
+  "tests": 15,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "UNDER w górę",
+   "file": "packages/sim/src/content/lane-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/lane-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lane-room.test.ts > the room a lane's line keeps from the map's solids (G-2163) reads a piece to its side, at the height of a car: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts"
+   ],
+   "key": "26d99431ec6a6f48"
+  },
+  {
+   "name": "pas nie ustępuje",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/lane-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lane-room.test.ts > the lanes by them, made here from the whole city Niecała goes by the tree at (63.5; 313.5), on the carriageway's own side: AssertionError: expected [ { x: 63.63891717594977, …(3) } ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts"
+   ],
+   "key": "0c9d193cbc212536"
+  },
+  {
+   "name": "łącznik bez zapasu 8 cm",
+   "file": "packages/sim/src/content/lane-graph-make.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/sim/test/police-lanes-clear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-lanes-clear.test.ts > the patrol cars' links by the solids (G-2168) keep half a car from them all, a hand's breadth more where an arc does: AssertionError: expected 5 to be less than 5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/police-lanes-clear.test.ts"
+   ],
+   "key": "bf43c61a6d44c8a7"
+  },
+  {
+   "name": "END_REACH ×3",
+   "file": "packages/sim/src/content/lane-graph-make.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 15,
+    "failedFiles": [
+     "packages/sim/test/police-lanes-clear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "packages/sim/test/police-lanes-clear.test.ts > (file): failed without a failed test"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 248,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts",
+    "packages/sim/test/police-lanes-clear.test.ts"
+   ],
+   "key": "67f53c111451cdfd",
+   "auto": {
+    "constant": "END_REACH",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "LANE_REACH ×3",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 15,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts",
+    "packages/sim/test/police-lanes-clear.test.ts"
+   ],
+   "key": "6c57b45d88d09167",
+   "auto": {
+    "constant": "LANE_REACH",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

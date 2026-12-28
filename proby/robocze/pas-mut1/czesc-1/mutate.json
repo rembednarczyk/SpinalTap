@@ -1,0 +1,142 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "6b0c355397f3a97e46d87c643b7d8b9f6d0fe9e4",
+ "baseline": {
+  "files": 2,
+  "tests": 15,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "LINE_ROOM: 0,04 zamiast 0,08",
+   "file": "packages/sim/src/content/lane-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/lane-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lane-room.test.ts > the room a lane's line keeps from the map's solids (G-2163) is half a patrol car and a hand's breadth: AssertionError: expected 1.1600000000000001 to be close to 1.2, received difference is 0.039999999999999813, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts"
+   ],
+   "key": "3a74872f83fe43ba"
+  },
+  {
+   "name": "GIVE x3",
+   "file": "packages/sim/src/content/lane-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/lane-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lane-room.test.ts > the room a lane's line keeps from the map's solids (G-2163) gives way only to a solid nearer than a hand's breadth by a car, and then goes by it with the room of a car at speed: AssertionError: expected 1.2 to be close to 1.3, received difference is 0.10000000000000009, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts"
+   ],
+   "key": "56fa832ccad8e311"
+  },
+  {
+   "name": "LANE_END x3",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/lane-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lane-room.test.ts > the lanes by them, made here from the whole city goes by Cicha's wall with the room of a car at speed, and at its dead end no nearer than the turn round needs: AssertionError: expected [ …(9) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts"
+   ],
+   "key": "eae22a4b0940bf87"
+  },
+  {
+   "name": "zaparkowane auto o połowę krótsze",
+   "file": "packages/sim/src/content/parked-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/sim/test/police-lanes-clear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-lanes-clear.test.ts > the patrol cars' links by the solids (G-2168) reads a line to its ends and a parked car to its sides: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/police-lanes-clear.test.ts"
+   ],
+   "key": "89481d4275e75425"
+  },
+  {
+   "name": "MIN_RADIUS ×0,5",
+   "file": "packages/sim/src/content/lane-graph-make.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 15,
+    "failedFiles": [
+     "packages/sim/test/police-lanes-clear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-lanes-clear.test.ts > the patrol cars' links by the solids (G-2168) keep half a car from them all, a hand's breadth more where an arc does: AssertionError: expected [ true ] to deeply equal [ false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts",
+    "packages/sim/test/police-lanes-clear.test.ts"
+   ],
+   "key": "57c3e22be46869bf",
+   "auto": {
+    "constant": "MIN_RADIUS",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}
