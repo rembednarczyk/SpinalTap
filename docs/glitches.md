@@ -6152,6 +6152,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: później
 - Pakiet właściciela: sim
 
+### G-2179 Dłoń wroga Hebi, fixera i felczera wchodzi w chodzie do 6 mm w udo
+- Ważność: S4 · Zasięg: ganger, fixer i ripperdoc w chodzie po wejściu tułowia z klipów; w biegu 0
+- Opis: Kontrola G-2110 (28.12): 3,3-5,8 mm w 2-7 klatkach na 60-70. Prawdopodobnie fitUpper liczy odstęp przed ustawieniem płci chodu, więc na klipie kobiet. Pod spodniami raczej niewidoczne. Poprawka zmienia kąty rąk o ok. 1,5 stopnia, więc potrzebuje zgody użytkownika na ruch.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
