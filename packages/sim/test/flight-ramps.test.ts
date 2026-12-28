@@ -123,8 +123,8 @@ describe("flights' ramps in the city (G-236)", () => {
   it("leaves every chunk's terrain a cell or more off a flight's band as the pads and the steps' ramps shape it on the import's grid (G-236 round 3)", () => {
     // A point of the finer grid is moved only within a band; bilinear, it moves the ground up to a cell's diagonal past it.
     const reach = (r: (typeof FLIGHT_RAMPS)[number]) => r.width / 2 + STEPS_CELL * Math.SQRT2 + 0.05;
-    const near = (x: number, z: number) =>
-      FLIGHTS.some((r) => {
+    const near = (flights: typeof FLIGHTS, x: number, z: number) =>
+      flights.some((r) => {
         const [dx, dz] = [r.b.x - r.a.x, r.b.z - r.a.z];
         const t = Math.max(0, Math.min(1, ((x - r.a.x) * dx + (z - r.a.z) * dz) / (dx * dx + dz * dz)));
         return Math.hypot(x - r.a.x - t * dx, z - r.a.z - t * dz) < reach(r);
@@ -139,9 +139,15 @@ describe("flights' ramps in the city (G-236)", () => {
     for (const c of MAP_CHUNKS) {
       const before = shapeGrid(w3Grid(c.terrain), PADS, RAMPS);
       const after = FLIGHTS_SHAPED.get(c.id)!;
+      // Only the flights that reach into the chunk can be near a point of it (asked of all, the points took up to 88% of the limit in CI).
+      const b = c.bounds;
+      const here = FLIGHTS.filter((r) => {
+        const m = reach(r);
+        return Math.min(r.a.x, r.b.x) - m <= b.maxX && Math.max(r.a.x, r.b.x) + m >= b.minX && Math.min(r.a.z, r.b.z) - m <= b.maxZ && Math.max(r.a.z, r.b.z) + m >= b.minZ;
+      });
       for (let x = c.bounds.minX; x <= c.bounds.maxX; x += 0.5) {
         for (let z = c.bounds.minZ; z <= c.bounds.maxZ; z += 0.5) {
-          if (!near(x, z) && !dug(x, z)) worst = Math.max(worst, Math.abs(terrainHeightAt(after, x, z) - terrainHeightAt(before, x, z)));
+          if (!near(here, x, z) && !dug(x, z)) worst = Math.max(worst, Math.abs(terrainHeightAt(after, x, z) - terrainHeightAt(before, x, z)));
         }
       }
     }
