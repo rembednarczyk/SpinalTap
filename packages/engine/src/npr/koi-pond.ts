@@ -15,6 +15,10 @@ export const POND = {
   far: 120,
   /** How bright it is by day over the night's, as in the sketch: at full light it outshone the street. */
   day: 0.65,
+  /** A carp's size, its outline's units in metres: the least, and up to how much more. */
+  carp: [1.65, 0.9],
+  /** How far past the pane's edge a carp's middle goes before it comes in at the other one (m): out of sight, tail and all. */
+  past: 0.8,
 } as const;
 
 /** The seconds the fish swim by. */
@@ -66,10 +70,10 @@ vec3 pondWater(vec2 q, vec2 s, vec2 size, float id, float px, float dist, float 
     float roll = hash(vec2(n * 3.1 + 2.7, id));
     float z = 0.25 + n * 0.24;
     float way = hash(vec2(n * 5.7 + 0.3, id)) > 0.5 ? 1.0 : -1.0;
-    float lap = size.x + 1.6;
+    float lap = size.x + ${f(2 * POND.past)};
     float x = mod(t * (0.18 + 0.2 * roll) * way + (n + 0.35 * roll) * lap / 7.0, lap) - 0.5 * lap;
     float y = (hash(vec2(n * 9.3 + 1.0, id)) * 1.7 - 0.8) * size.y * 0.3 + 0.06 * sin(t + n);
-    float big = 1.65 + 0.9 * roll;
+    float big = ${f(POND.carp[0])} + ${f(POND.carp[1])} * roll;
     vec2 p = (q + s * z - vec2(x, y)) * vec2(way, 1.0) / big;
     float fp = px * (1.0 + z / dist) / big;
     float d = pondCarp(p, t + n * 3.0);
