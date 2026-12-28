@@ -328,5 +328,13 @@ describe("the arrows and the pad come to what stands beside the windows (G-2182)
     run(() => patchUi(game.ui, { debrief: JOB_CARD, mapUpdated: true }));
     for (const code of ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]) pad(code);
     expect(document.activeElement).toBe(document.body);
+    // On the notice by Tab, too: the arrows still walk her.
+    reload()!.focus();
+    const heard: string[] = [];
+    const hear = (e: KeyboardEvent) => void (e.defaultPrevented || heard.push(e.code));
+    window.addEventListener("keydown", hear);
+    for (const code of ["ArrowUp", "ArrowDown"]) pad(code);
+    window.removeEventListener("keydown", hear);
+    expect(heard).toEqual(["ArrowUp", "ArrowDown"]);
   });
 });

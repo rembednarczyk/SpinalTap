@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render as mount, screen } from "@testing-library/react";
-import { ACT_TWO_OPENING, QUEST_MIRROR } from "@seki/core";
 import { GameUi, PART_RETRIES, PART_RETRY_MS, type UiState, createUiStore, patchUi, pushToast, translate } from "@seki/ui";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { CRASH_NOTICE_MS, bindCrashWatch, crashNotice, uiErrors } from "../src/crash-watch";
+import { bindCrashWatch, crashNotice, uiErrors } from "../src/crash-watch";
 import { PANEL_TRAITS, type PanelId } from "../src/panels";
 import { type Game, mountGame, run } from "./game-ui";
 import { JOB_CARD, fillBag, openPanel } from "./open-panel";
@@ -75,9 +74,9 @@ describe("a part of the UI that throws as it draws (G-2190)", () => {
     run(() => patchUi(game.ui, { buffs: good }));
     wait(PART_RETRY_MS);
     expect(hud()).not.toBeNull();
-    // The rest of the tries: one was used.
+    // The two tries left, the last of them good.
     run(() => patchUi(game.ui, { buffs: broken }));
-    wait(PART_RETRY_MS * (PART_RETRIES - 2));
+    wait(PART_RETRY_MS);
     run(() => patchUi(game.ui, { buffs: good }));
     wait(PART_RETRY_MS);
     expect(hud()).not.toBeNull();
@@ -97,6 +96,10 @@ describe("a part of the UI that throws as it draws (G-2190)", () => {
     run(() => patchUi(game.ui, { buffs: good }));
     wait(PART_RETRY_MS);
     expect(hud()).not.toBeNull();
+  });
+
+  it("three tries a second apart: past what is gone with its message, and no blink of the HUD at every error", () => {
+    expect([PART_RETRIES, PART_RETRY_MS]).toEqual([3, 1000]);
   });
 
   /** What each window draws from, spoiled while it is up. */
@@ -152,6 +155,16 @@ describe("a part of the UI that throws as it draws (G-2190)", () => {
     run(() => patchUi(game.ui, { inventory }));
     key("KeyI");
     expect(game.session.characterScreenOpen).toBe(true);
+    // Nor do they use up the tries of the window while it is closed, when nobody opens it.
+    const { ammo } = game.ui.getState();
+    key("KeyI");
+    run(() => patchUi(game.ui, { ammo: poison() }));
+    key("KeyI");
+    expect(game.ui.getState().characterTab).toBeNull();
+    run(() => patchUi(game.ui, { ammo }));
+    wait(PART_RETRY_MS);
+    key("KeyI");
+    expect(game.session.characterScreenOpen).toBe(true);
   });
 
   it("the focus goes back to what had it before the window", () => {
@@ -203,12 +216,20 @@ describe("a part of the UI that throws as it draws (G-2190)", () => {
       open(id);
       patchUi(game.ui, { dialogue: poison() });
     };
-    run(() => {
-      session.sim["holder"].domain = { ...session.sim.domain, quests: { ...session.sim.domain.quests, [QUEST_MIRROR.id]: { status: "active", step: 0 } } } as never;
+    // A flashback with answers: played only once they are given.
+    const remember = () => run(() => {
+      const { domain } = session.sim;
+      session.sim["holder"].domain = { ...domain, character: { ...domain.character, memories: ["courier_case"] } };
     });
+    remember();
     for (let i = 0; i < 5; i++) game.step(1);
-    expect(opened).toEqual([ACT_TWO_OPENING]);
+    expect(opened).toEqual(["recall_courier_case"]);
     expect(session.inControl).toBe(true);
+    run(() => session.newGame());
+    game.step(1);
+    remember();
+    game.step(1);
+    expect(opened).toHaveLength(2);
   });
 
   it("the title: its list of saves that will not draw leads back to it, and after the tries to the page's reload", () => {
@@ -218,6 +239,7 @@ describe("a part of the UI that throws as it draws (G-2190)", () => {
       expect(screen.queryByTestId("stopped-screen")).toBeNull();
       fireEvent.click(screen.getByText(translate("en", "title.load")));
       expect(screen.queryByTestId("title-screen")).toBeNull();
+      if (i < PART_RETRIES) expect(screen.queryByTestId("stopped-screen")).toBeNull();
       wait(PART_RETRY_MS);
     }
     expect(screen.getByTestId("stopped-screen").textContent).toContain(BOOM);
@@ -252,10 +274,10 @@ describe("the error of a part, told", () => {
     const reports: unknown[] = [];
     const caught = uiErrors(() => now, (e) => void reports.push(e));
     caught("a");
-    now = CRASH_NOTICE_MS - 1;
+    now = 9_999;
     caught("b");
     expect(reports).toEqual(["a"]);
-    now = CRASH_NOTICE_MS;
+    now = 10_000;
     caught("c");
     expect(reports).toEqual(["a", "c"]);
   });
