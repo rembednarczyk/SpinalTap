@@ -22,7 +22,7 @@ const KIT: Readonly<Record<FacadeDesign["family"], { readonly channel: boolean; 
   comb: { channel: true, sensors: 0 },
   order: { channel: false, sensors: 1 },
   lace: { channel: false, sensors: 1 },
-  capsule: { channel: true, sensors: 1 },
+  capsule: { channel: false, sensors: 1 },
   wave: { channel: true, sensors: 1 },
 };
 
@@ -85,13 +85,15 @@ const servicePanel = (fr: Front, g: WallGrid, d: FacadeDesign, fields: readonly 
   const top = fr.f.eave - fr.f.b.base - TUBE_CLEAR - 0.04;
   // Under a field first, as low as there are fields to look at from the street, by turns from the middle.
   const spots = fields.flatMap((f) => [{ f, s: -1 as const }, { f, s: 1 as const }]).sort((a, b) => a.f.row - b.f.row || a.s - b.s || ((a.f.at * 7 + d.layout) % 5) - ((b.f.at * 7 + d.layout) % 5));
-  for (const turned of [false, true]) for (const { f, s } of spots) {
+  // First where no cable hangs its lanterns before it.
+  for (const veiled of [false, true]) for (const turned of [false, true]) for (const { f, s } of spots) {
     const u = f.at * g.bay;
     const edge = s < 0 ? f.y0 : f.y1;
     const [w, h] = turned ? [high, half] : [half, high];
     for (const long of [t.most, 0.34, t.least]) {
       const panel = edge + s * long;
       const [y0, y1] = s < 0 ? [panel - 2 * h, panel] : [panel, panel + 2 * h];
+      if (!veiled && fr.taken.all.some((h) => h.what === "cable" && h.u0 < u + 0.7 && h.u1 > u - 0.7 && h.y0 < y1 + 0.5 && h.y1 > y0 - 0.5)) continue;
       if (y1 > top || y0 < g.ground + LEDGE.top + 0.05) continue;
       if (!fr.open(u - w - 0.03, u + w + 0.03, y0 - 0.03, y1 + 0.03, out) || !fr.open(u - t.half, u + t.half, Math.min(edge, panel), Math.max(edge, panel), t.out) || fields.some((x) => x !== f && overlaps(x, u - w - 0.06, u + w + 0.06, y0 - 0.06, y1 + 0.06)) || built(fr, u - w, u + w, Math.min(y0, edge), Math.max(y1, edge))) continue;
       plate(fr, "panel", u, y0, y1, w, out, colors.metal, "lrt", { turned });
@@ -117,7 +119,7 @@ const built = (fr: Front, u0: number, u1: number, y0: number, y1: number): boole
 /** Up the wall by its end, at the one without the drainpipe, else where between the fields and the frames it has room. */
 const channel = (fr: Front, g: WallGrid, fields: readonly Field[], colors: FrontColors): boolean => {
   const { half, out } = INSERT.channel;
-  const [y0, y1] = [fr.f.ground + LEDGE.top + 0.01, fr.f.eave - fr.f.b.base - TUBE_CLEAR];
+  const [y0, y1] = [fr.f.ground + LEDGE.top + 0.035, fr.f.eave - fr.f.b.base - TUBE_CLEAR];
   const pipes = fr.taken.all.filter((h) => h.what === "pipe").map((h) => (h.u0 + h.u1) / 2);
   const ends = [0.2, fr.w.length - 0.2].sort((a, b) => Math.min(99, ...pipes.map((p) => Math.abs(p - b))) - Math.min(99, ...pipes.map((p) => Math.abs(p - a))));
   const piers = Array.from({ length: g.bays - 1 }, (_, c) => (c + 1) * g.bay);

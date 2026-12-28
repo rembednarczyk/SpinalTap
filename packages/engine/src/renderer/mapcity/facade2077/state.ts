@@ -14,5 +14,5 @@ export const setCenterState = (s: number): void => {
 /** A kept street: every second house whole, the others with a flaw or two; else all about as worn, an eighth more or less. */
 export const wallState = (f: FacadeFrame): number => {
   const turn = (f.b.look >>> 5) & 1;
-  return center === 0 ? 0.25 * turn : center + (turn ? 0.125 : 0);
+  return center === 0 ? 0.25 * turn : center + (turn ? 0 : 0.125);
 };

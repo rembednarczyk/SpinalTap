@@ -33,8 +33,8 @@ export const WALL_WEAR = {
   coat: { size: 3, weight: [0.8, 0.2], from: [0.42, 0.6], tone: [1.02, 1.55, 2.1], edge: 0.6, day: 0.8, noon: 0.62, trim: 0.35 },
   /** The wall's own colour: over which power its hue is stronger in the light tone and in the dark one, the cold a bluish house's dark takes, from and from which blue over red on; and by day. */
   hue: { light: 1.45, dark: 1.95, cold: [0.86, 0.96, 1.1], blue: [1.02, 1.12], day: 1.5 },
-  /** Less worn than the vision's (state 1): how much higher the brick's edge is at state 0, how much of that is given back beside the pipe or the corner (from, to, m) and to which height a ground floor of blocks loses any, from which sum its cracks open; and how much of the damp is left at state 0. Under `least` nothing is bare. */
-  kept: { lift: 0.3, near: 0.27, beside: [0.35, 1.25], low: 1.5, crack: [0.655, 0.72], damp: 0.45, least: 0.06 },
+  /** Less worn than the vision's (state 1): how much higher the brick's edge is at state 0, by which power of what is wanting to 1, how much of that is given back beside the pipe or the corner (from, to, m) and to which height a ground floor of blocks loses any, how far off the middle between two windows it is less by how much (the electronics are there), from which sum its cracks open; and how much of the damp is left at state 0. Under `least` nothing is bare. */
+  kept: { lift: 0.3, power: 2.6, near: 0.25, pier: [0.25, 0.6, 0.12], beside: [0.35, 1.25], low: 1.5, crack: [0.655, 0.72], damp: 0.45, least: 0.06 },
   /** A warm plaster (blue over red in its paint, from and from which on not): by night so much of the light of the others, and its hue by lower powers, for the light tone and the dark. */
   warm: { from: [0.66, 0.72], tone: 0.68, hue: [1.1, 1.4] },
   /** The ochre of the deepest houses (blue over red in their paint, from and from which on not), which the neons turn to a dark red: a calm wall, with so much of the coat, and by night so much darker, so much less of its brick bare, and that brick so dark. */
@@ -186,7 +186,8 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   float state = told < -0.5 ? 0.5 : mod(told, ${f(WALL_CODE.states)}) / ${f(WALL_CODE.state)};
   float places = max(floor(told / ${f(WALL_CODE.states)}), 0.0);
   float kept = clamp(1.0 - state, 0.0, 1.0);
-  float stroke = texture2D(${PAINT_SAMPLER}, q / ${f(W.coat.size)} + house).g;
+  // From arm's length a texel softer: cut into tones its edge would go in steps.
+  float stroke = texture2D(${PAINT_SAMPLER}, q / ${f(W.coat.size)} + house, 1.4 * (1.0 - smoothstep(0.003, 0.009, max(px.x, px.y)))).g;
   float calm = 1.0 - smoothstep(${two(W.calm.from)}, hue.b / max(hue.r, 0.001));
   wearWarm = 1.0 - smoothstep(${two(W.warm.from)}, hue.b / max(hue.r, 0.001));
   float dusky = mix(1.0, mix(mix(1.0, ${f(W.warm.tone)}, wearWarm), ${f(W.calm.tone)}, calm), night);
@@ -329,7 +330,9 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   // The cracks, and the plaster off its brick.
   float beside2 = ends > 0.5 ? abs(q.x - pipe) : fromEnd;
   float near = 1.0 - smoothstep(${two(W.kept.beside)}, beside2);
-  loss += kept * (${f(W.kept.near)} * near - ${f(W.kept.lift)});
+  float whole = pow(kept, ${f(W.kept.power)});
+  float lack = whole * (${f(W.kept.near)} * near - ${f(W.kept.lift)}) - ${f(W.kept.pier[2])} * step(0.001, kept) * (1.0 - smoothstep(${two(W.kept.pier.slice(0, 2))}, abs(q.x - floor(cell.x + 0.5) * bay))) * (1.0 - near);
+  loss += lack;
   float bare = mix(1.0, kept > 0.0 ? near * step(q.y, ${f(W.kept.low)}) : 0.0, blocks) * free * step(${f(W.kept.least)}, state) * smoothstep(0.1, 0.16, off2) * step(places, ${f(2 * WALL_CODE.rows - 0.5)});
   vec2 opens = mix(vec2(${two(W.crack.from)}), vec2(${two(W.kept.crack)}), min(2.0 * kept, 1.0));
   float crack = ${tex(`q / ${f(W.crack.size)} + house`)}.b;
@@ -344,7 +347,7 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   vec3 brick = wearBricks(q, px) * pow((1.0 - damp) * (0.75 + 0.5 * s2.r), ${GAMMA});
 #ifndef ${WORN_LITE}
   // The upper edge of the plaster throws its shade on the brick.
-  brick *= 1.0 - ${f(W.lip.dark)} * (1.0 - smoothstep(edge - soft, edge + soft, wearLoss(q + lamp * ${f(W.lip.high)}, house, red + kept * (${f(W.kept.near)} * near - ${f(W.kept.lift)}))));
+  brick *= 1.0 - ${f(W.lip.dark)} * (1.0 - smoothstep(edge - soft, edge + soft, wearLoss(q + lamp * ${f(W.lip.high)}, house, red + lack)));
 #endif
   wearBare = off;
   wearBrick = brick;

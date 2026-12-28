@@ -8,8 +8,8 @@ import { INSERT, NET_FIELD } from "./worn-mark";
  */
 export const WALL_NET = {
   /** What is seen of the plaster under the ribs, of their face, of its edge to the light and from it, and of the plaster in their shade. */
-  ground: 0.76,
-  face: 1.16,
+  ground: 0.74,
+  face: 1.22,
   bright: 1.55,
   dark: 0.72,
   cast: 0.42,
