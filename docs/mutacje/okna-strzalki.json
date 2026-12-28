@@ -410,6 +410,86 @@
         "packages/ui/test/pad-windows.test.tsx"
       ],
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2166: miasto z kafli także w grze i na ekranie ładowania",
+      "plik": "packages/app/src/session-loop.ts",
+      "tekst": "else if (this.deps.screen.screen === \"title\")",
+      "zamiana": "else",
+      "testy": [
+        "packages/app/test/import-over-ring.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2166: dźwięk za tytułem czyta kawałki bez kafla",
+      "plik": "packages/engine/src/audio/near-ring.ts",
+      "tekst": " && worldChunkHeld(c.id)",
+      "zamiana": "",
+      "testy": [
+        "packages/app/test/import-over-ring.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2166: głośniki czytają kawałek bez kafla",
+      "plik": "packages/engine/src/audio/near-ring.ts",
+      "tekst": " && worldChunkHeld(c.id)",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/radio-chunks.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2166: kawałek bez kafla nie wraca, gdy kafel przyjdzie",
+      "plik": "packages/engine/src/audio/near-ring.ts",
+      "tekst": "if (inRing && want.size === inRing.size && [...want].every((c) => inRing?.has(c))) return null;",
+      "zamiana": "if (inRing) return null;",
+      "testy": [
+        "packages/engine/test/radio-chunks.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2166: hala W-3 poza kaflami liczona jak kawałek mapy",
+      "plik": "packages/sim/src/content/lublin/tile-slot.ts",
+      "tekst": "t.keptSince ? t.keptSince(id, t.left?.() ?? 0) : (t.holdsChunk?.(id) ?? true)",
+      "zamiana": "t.holdsChunk?.(id) ?? true",
+      "testy": [
+        "packages/sim/test/tile-world-memories.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2166: kafel, który wyszedł i wrócił, dalej liczony jak brakujący",
+      "plik": "packages/sim/src/content/lublin/tile-slot.ts",
+      "tekst": "t.keptSince(id, t.left?.() ?? 0)",
+      "zamiana": "t.keptSince(id, 0)",
+      "testy": [
+        "packages/sim/test/tile-world-memories.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2171: odmowa ukryta na dotyku",
+      "plik": "packages/ui/src/wave2.css",
+      "tekst": ".touch-mode .hud__prompt:not(.hud__prompt--refused) { display: none; }",
+      "zamiana": ".touch-mode .hud__prompt { display: none; }",
+      "testy": [
+        "packages/app/test/prompt-refusal-ui.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2171: zwykła podpowiedź widoczna na dotyku obok przycisku",
+      "plik": "packages/ui/src/wave2.css",
+      "tekst": ", .touch-mode .hud__prompt:not(.hud__prompt--refused) { display: none; }",
+      "zamiana": " { display: none; }",
+      "testy": [
+        "packages/app/test/prompt-refusal-ui.test.tsx"
+      ],
+      "oczekiwanie": "pada"
     }
   ]
 }
