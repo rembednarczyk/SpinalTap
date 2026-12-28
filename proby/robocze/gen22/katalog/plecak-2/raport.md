@@ -14,7 +14,7 @@ Propozycja, jeszcze nie w grze. Nic nie zacommitowano; repo i partia 1 były tyl
 | 1. Bladoliliowy bok od przodu (warunek przyjęcia) | ściana boczna patrzy prosto w bok i jest lekko podcięta ku plecom, róg za nią odwraca się w tył | **Hina: próg spełniony we wszystkich 6 kolorach i 4 kątach.** Wiśniowy 36°: ×3,19 → ×1,25, RGB 150/117/141 → 85/46/61. **Dorosły: spełniony od 36°, przy 20° nie**, tabela niżej |
 | 2. Haczyki lamówki w górnych rogach klapy | górny róg zaokrąglony, lamówka kończy się przed rogiem | haczyk z boku zniknął; pod dużym powiększeniem zostaje mały ostry koniec |
 | 3. Jasna nitka nad prawą kieszenią | fałdy ku bokom słabiej odchylają normalne | zniknęła w kadrach z 1,3 m |
-| 4. Biała plama i ząb przy lamówce dna, białe brzegi kieszeni | trzy punkty więcej na rogu, lamówka zwęża się i bierze normalne ściany obok | **częściowo**: ząb i plama wyraźnie mniejsze, kilka jasnych pikseli zostało na końcu lamówki i na skraju prawej kieszeni |
+| 4. Biała plama i ząb przy lamówce dna, białe brzegi kieszeni | trzy punkty więcej na rogu, lamówka zwęża się i bierze normalne ściany obok | **częściowo**: ząb i plama mniejsze; jasny koniec lamówki i jasny brzeg na dalszej kieszeni nadal widać z 1,3 m |
 | 5. Kanciaste lamówki klapek | 9 punktów na łuku zamiast 6, trójkąty zabrane schowanym ściankom | łuk łagodny w kadrach gry, z 1,3 m widać jeszcze pojedyncze załamania |
 | 6. Cętki na klapkach z 7-12 m | osobny panel plecionki o 32 % mniejszym kontraście | **mały zysk**: rozrzut jasności z 7-10 m 31 → 29 %. Klapka ma wtedy ok. 50 pikseli i cętki robią na niej głównie pasek, sprzączka i lamówka |
 | 7. Klapa sięga 37 % | dolny łuk niżej u dorosłych | ok. 40 % wysokości plecaka od tyłu (z arkusza kolorów) |
@@ -61,7 +61,7 @@ Zmiana wersji: progi 14, 32 i 63 m, największy skok konturu 0,91 px. Klapa w od
 
 ## Wady, które zostają
 - Dorosły od przodu przy 20°: jasna krawędź plecaka, powyżej progu.
-- Cena poprawki boku: na zewnętrznej krawędzi lewej kieszeni dorosłego z 1,3 m od tyłu widać jasną nitkę na ok. 1 px, a na krawędzi worka wąski jasny brzeg. Bez niej czarny u Hiny miał przy 36° ×1,69.
+- Cena poprawki boku: na zewnętrznej krawędzi lewej kieszeni dorosłego z 1,3 m od tyłu widać nową jasną nitkę szeroką na 1-3 px, a na krawędzi worka wąski jasny brzeg. Bez niej czarny u Hiny miał przy 36° ×1,69.
 - Resztki z wad 2, 4, 5 i 6, opisane w tabeli.
 - Włosy Hiny zakrywają górę klapy i naszywkę z X.
 - L0 waży dwa razy tyle co w wersji 1, tekstura 1,7 raza.
