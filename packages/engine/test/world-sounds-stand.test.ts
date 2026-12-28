@@ -30,10 +30,10 @@ const listen = (at: AudioListenerPose) => {
   audio.unlock();
   audio.setListener(at);
   const asked = vi.spyOn((audio as unknown as { voices: { voice(...a: unknown[]): void } }).voices, "voice").mockImplementation(() => {});
-  const during = (seconds: number, is: (v: Voice) => boolean): number[] => {
+  const during = (seconds: number, is: (v: Voice) => boolean, tick = TICK): number[] => {
     asked.mockClear();
-    for (let i = 0; i < Math.round(seconds / TICK); i++) {
-      ctx.currentTime += TICK;
+    for (let i = 0; i < Math.round(seconds / tick); i++) {
+      ctx.currentTime += tick;
       audio.tick();
     }
     return asked.mock.calls.filter((c) => is(c[1] as Voice)).map((c) => c[2] as number);
@@ -74,9 +74,40 @@ describe("the world's sounds while it stands (G-1941)", () => {
     expect(first(20)).toBeCloseTo(first(0), 5);
   });
 
+  it("is put off by the whole hold also where a tab in the background steps the clock once a second", () => {
+    const first = (tick: number): number => {
+      const { audio, during } = listen(BY_LEAK);
+      during(1, isCar);
+      audio.hold(true);
+      expect(during(20, isCar, tick)).toEqual([]);
+      audio.hold(false);
+      return during(15, isCar)[0]!;
+    };
+    // The car is planned on a step of the clock, so to within one of them.
+    expect(Math.abs(first(1) - first(TICK))).toBeLessThan(TICK * 1.01);
+  });
+
   it("lets the rain fall on", () => {
     const { audio, during } = listen(BY_LEAK);
     audio.hold(true);
     expect(during(5, isDrop).length).toBeGreaterThan(5);
+  });
+});
+
+describe("the clock of a tab in the background, a step a second or rarer (G-1941)", () => {
+  it("makes up no footsteps for the time between two steps, and gives lost files all of it", () => {
+    const { audio, during } = listen({ ...BY_LEAK, speed: 5 });
+    const { voices, clock } = audio as unknown as { voices: { footstep(...a: unknown[]): void }; clock: { parts: { files: { update(dt: number): void } } } };
+    const steps = vi.spyOn(voices, "footstep").mockImplementation(() => {});
+    during(2, isCar);
+    // Her run at the usual clock: about three steps a second.
+    expect(steps.mock.calls.length).toBeGreaterThan(3);
+    const files = vi.spyOn(clock.parts.files, "update");
+    for (const gap of [1, 3, 60]) {
+      steps.mockClear();
+      during(gap, isCar, gap);
+      expect(steps.mock.calls.length, `${gap} s`).toBeLessThanOrEqual(1);
+      expect(files.mock.lastCall![0], `${gap} s`).toBeCloseTo(gap, 5);
+    }
   });
 });

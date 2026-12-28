@@ -18,7 +18,7 @@ import type { SaveController } from "./controllers/save-controller";
 import type { StartSaveController } from "./controllers/start-save-controller";
 import { buildCityMap } from "./city-map";
 import { narrativeNumber, narrativeText } from "./content-text";
-import { composeIntents, controllerIntents } from "./intents";
+import { composeIntents } from "./intents";
 import type { GameSessionDeps, SessionTiles } from "./session-deps";
 import { SessionFlow } from "./session-flow";
 import { SessionLoop } from "./session-loop";
@@ -62,6 +62,8 @@ export class GameSession {
   readonly debug: SessionDebug;
   /** The map's tiles round the player (ADR-0115 B3c6d3), null when the whole city is in (tests, tools). */
   readonly tiles: SessionTiles | null;
+  /** The last frame threw and no whole one came after it yet, as the page's loop tells (`runFrames`). */
+  pictureLost = false;
   private readonly flow: SessionFlow;
   private readonly loop: SessionLoop;
   private readonly view: SessionScreen;
@@ -103,12 +105,14 @@ export class GameSession {
       restore: (snapshot, play) => this.flow.restore(snapshot, true, play),
       askStart: () => this.flow.askStart(),
       thisGame: () => this.flow.thisGame(),
+      broken: () => this.loop.broken,
+      pictureLost: () => this.pictureLost,
     });
     const c = this.c;
     this.saves = c.saves;
     this.starts = c.starts;
     this.debug = { openBreach: (key, daemons) => c.hack.openBreach(key, daemons), openMetro: (from) => c.metro.open(from, false), showActivity: (id, activity) => deps.render.setActivity?.(id, activity) };
-    this.intents = composeIntents(this.flow, c.saves, controllerIntents(c, () => this.flow.sim));
+    this.intents = composeIntents({ flow: this.flow, saves: c.saves, parts: view, run: (work) => this.loop.command(work) }, c, () => this.flow.sim);
     void c.saves.refreshSlots();
   }
 

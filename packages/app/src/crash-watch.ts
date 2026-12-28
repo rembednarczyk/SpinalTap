@@ -1,3 +1,6 @@
+import { type UiStore, translate } from "@seki/ui";
+import { pushToastTimed } from "./controllers/shared";
+
 /** The part of `window` the crash watch reads; tests pass a fake. */
 export interface CrashWindow {
   addEventListener(type: "error" | "unhandledrejection", listener: (e: Event) => void): void;
@@ -49,5 +52,39 @@ export const bindCrashWatch = (win: CrashWindow, canvas: CrashCanvas, now: () =>
     win.removeEventListener("unhandledrejection", onError);
     canvas.removeEventListener("webglcontextlost", lost);
     canvas.removeEventListener("webglcontextrestored", restored);
+  };
+};
+
+/** The notices of the crash watch, in the player's language. On a stopped game (`game-stop.ts`) its window has told more. */
+export const crashNotice = (ui: UiStore, version: string): ((r: CrashReport) => void) => (r) => {
+  const { settings, stopped } = ui.getState();
+  const { locale } = settings;
+  if (stopped !== null) return;
+  if (r.kind === "error") pushToastTimed(ui, "system", translate(locale, "crash.error"), translate(locale, "crash.errorText", { message: r.message, version }), true);
+  else if (r.kind === "context-lost") pushToastTimed(ui, "system", translate(locale, "crash.contextLost"), translate(locale, "crash.contextLostText"), true);
+  else pushToastTimed(ui, "system", translate(locale, "crash.contextRestored"));
+};
+
+/**
+ * Hands an error to the page as one nobody caught: the browser writes it to the console with its stack, and the crash
+ * watch and the browser tests hear of it the way they hear of every other.
+ */
+export const throwLater = (error: unknown): void =>
+  queueMicrotask(() => {
+    throw error;
+  });
+
+/**
+ * Errors in the UI's drawing (G-2190), for React's root: caught by the part they broke (`Part`), they would go no
+ * further than React's own entry in the console. Handed to the page they reach the console with their stack and the
+ * player as every other error; one per `CRASH_NOTICE_MS`, a part drawn again and again would say the same.
+ */
+export const uiErrors = (now: () => number, report: (error: unknown) => void = throwLater): ((error: unknown) => void) => {
+  let last = Number.NEGATIVE_INFINITY;
+  return (error) => {
+    const at = now();
+    if (at - last < CRASH_NOTICE_MS) return;
+    last = at;
+    report(error);
   };
 };

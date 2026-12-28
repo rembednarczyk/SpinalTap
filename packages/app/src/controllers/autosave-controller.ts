@@ -23,10 +23,14 @@ export const AUTOSAVE_RETRY_TICKS = 30 * SIM_HZ;
 /** Triggers that come from where the player walks, held back by `AUTOSAVE_PLACE_COOLDOWN_TICKS`. */
 const PLACE_TRIGGERS: ReadonlySet<AutosaveTrigger> = new Set(["district", "interior"]);
 
-/** Shows that an autosave went through (once per save) or failed (while it keeps failing, once per interval). */
+/** Shows that an autosave went through (once per save), failed or is held back (while it goes on, once per interval). */
 export interface AutosaveView {
   saved(): void;
   failed(error: unknown): void;
+  /** An autosave is due, but the game may be damaged (`broken`): the last good one is kept instead. */
+  held(): void;
+  /** The same with autosave off: there is no save of its own to hold, only the player's to choose well. */
+  damaged(): void;
 }
 
 export interface AutosaveControllerDeps {
@@ -46,6 +50,11 @@ export interface AutosaveControllerDeps {
    * for the floor, the page hiding too.
    */
   readonly airborne: () => boolean;
+  /**
+   * An error cut a step of this game or a command to it short (`SessionLoop.broken`, G-2180): nobody knows what of it is half done, and a
+   * good step after it mends nothing. The slot keeps the last whole game until a new one or a load.
+   */
+  readonly broken: () => boolean;
   /**
    * Writes the slot. The snapshot is taken and encoded before the first await, so a write
    * started in a `visibilitychange` handler reaches IndexedDB within the same task.
@@ -76,6 +85,8 @@ export class AutosaveController {
   private failedTick: number | null = null;
   /** The tick the player was last told that the autosave fails; null once one worked. */
   private toldTick: number | null = null;
+  /** The tick the player was last told that the game may be damaged. */
+  private heldTick: number | null = null;
 
   constructor(private readonly deps: AutosaveControllerDeps) {
     const ask = (trigger: AutosaveTrigger) => () => this.request(trigger);
@@ -112,6 +123,7 @@ export class AutosaveController {
     this.savedTick = null;
     this.failedTick = null;
     this.toldTick = null;
+    this.heldTick = null;
     this.district = sim.district;
   }
 
@@ -124,9 +136,17 @@ export class AutosaveController {
       this.district = district;
     }
     if (sim.tick - this.sinceTick >= this.interval) this.request("interval");
+    if (this.heldTick === null && !this.deps.enabled() && this.deps.broken()) {
+      this.heldTick = sim.tick;
+      this.deps.view.damaged();
+    }
     if (this.failedTick !== null && sim.tick - this.failedTick < AUTOSAVE_RETRY_TICKS) return;
     if (this.pending === null || this.inFlight || !this.deps.enabled() || !this.deps.safe() || this.deps.airborne()) return;
-    void this.flush(true);
+    if (!this.deps.broken()) void this.flush(true);
+    else if (this.heldTick === null || sim.tick - this.heldTick >= this.interval) {
+      this.heldTick = sim.tick;
+      this.deps.view.held();
+    }
   }
 
   /**
@@ -137,7 +157,7 @@ export class AutosaveController {
    */
   hidden(): void {
     const tick = this.deps.sim().tick;
-    if (this.hiddenTick === tick || this.inFlight || !this.deps.enabled() || !this.deps.safe()) return;
+    if (this.hiddenTick === tick || this.inFlight || !this.deps.enabled() || !this.deps.safe() || this.deps.broken()) return;
     if (this.deps.airborne()) {
       this.request("hidden");
       return;
