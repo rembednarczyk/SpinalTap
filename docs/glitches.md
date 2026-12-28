@@ -6175,6 +6175,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: później
 - Pakiet właściciela: packages/engine, tools/blender (ADR-0132 E7)
 
+### G-2174 W rozmowie telefonicznej telefon wchodzi w głowę postaci
+- Ważność: S3 · Zasięg: wszystkie postacie rozmawiające przez telefon, najgorzej Hana, Hina i Kurosawa
+- Opis: W klipach phoneTalk i phonePace dłoń podchodzi do policzka bliżej, niż gruby jest telefon: skóra głowy jest w telefonie w 902 z 3360 chwil (35 postaci), u Hiny do 47 mm. Próba z 28.12 (chwyt za przedni brzeg, commit f6727859e w fix/postacie-drobne) wyjmuje telefon z głowy, ale wkłada go w bark i ubranie w 611 z 910 chwil (main 28), więc została odrzucona. Potrzebna drobna zmiana pozy ręki albo inny klip; test musi mierzyć głowę, szyję, bark, klatkę i ubranie. Sondy: v-pd3-sonda-bark w plikach roboczych sesji. Zmiana ruchu ręki wymaga zgody użytkownika (decyzja 27.12).
+- Status: potwierdzone
+- Pakiet właściciela: engine
+
+### G-2175 Okulary z wariantu wyglądu stoją daleko przed twarzą, a zauszniki wystają poza głowę
+- Ważność: S4 · Zasięg: Sachiko, Mika, Kurosawa
+- Opis: Widać z bliska na zdjęciach z kontroli G-2032 (28.12), tak samo na main. Pokrewne: G-2034 (rozmiar dodatku z czaszki zamiast ze wzrostu).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
