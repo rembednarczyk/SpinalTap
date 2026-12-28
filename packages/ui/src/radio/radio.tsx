@@ -25,8 +25,8 @@ export const RadioKey = () => {
   return null;
 };
 
-/** The radio in the phone: three stations and off, the one playing marked. A touch screen has no key to name. `first`: the arrows start at it. */
-export const RadioTuner = ({ touch = false, first = false }: { touch?: boolean; first?: boolean }) => {
+/** The radio in the phone: three stations and off, the one playing marked. A touch screen has no key to name. */
+export const RadioTuner = ({ touch = false }: { touch?: boolean }) => {
   const station = useUi((s) => s.settings.radioStation);
   const intents = useRadioIntents();
   const t = useT();
@@ -50,7 +50,6 @@ export const RadioTuner = ({ touch = false, first = false }: { touch?: boolean; 
             type="button"
             role="radio"
             aria-checked={station === o.id}
-            data-pad-first={first && station === o.id ? "" : undefined}
             className={`radio__station${station === o.id ? " radio__station--on" : ""}`}
             data-testid={`radio-${o.id ?? "off"}`}
             onClick={() => intents.setRadioStation(o.id)}

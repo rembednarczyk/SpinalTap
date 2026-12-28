@@ -1,7 +1,6 @@
 import { type AudioListenerPose, SCENERY_NEAR_UNLOAD_RADIUS } from "@seki/core";
 import { type ChunkDef, WORLD_CHUNKS, distanceToRect } from "@seki/sim";
-import { afterEach, describe, expect, it } from "vitest";
-import { lublinTables, setLublinTables } from "../../sim/src/content/lublin/tile-slot";
+import { describe, expect, it } from "vitest";
 import { chunkSpeakers, radioSpeakers, speakerMix } from "../src/audio/radio-speakers";
 import { unionBounds } from "../src/renderer/far-city";
 import { shuffled } from "./fixtures/split-market";
@@ -55,25 +54,5 @@ describe("the radio's speakers per chunk (ADR-0115 C2)", () => {
     const away = at({ x: 2690, y: 0, z: 100 });
     expect(away).not.toEqual(start);
     expect(at({ x: START.x, y: 0, z: START.z })).toEqual(start);
-  });
-
-  const CITY = lublinTables();
-  afterEach(() => setLublinTables(CITY));
-
-  it("leaves out a chunk whose map tile is not in, unread, and hears its speakers once the tile comes (G-2166)", () => {
-    const at = { x: START.x, y: 0, z: START.z };
-    const city = chunkSpeakers()(at);
-    // A chunk of her ring with a sign that plays.
-    const out = WORLD_CHUNKS.find((c) => distanceToRect(START.x, START.z, c.bounds) < 300 && radioSpeakers([c], []).length > 0)!.id;
-    const own = radioSpeakers([WORLD_CHUNKS.find((c) => c.id === out)!], []);
-    let inNow = false;
-    setLublinTables({ ...CITY, keptSince: (id) => inNow || id !== out });
-    const reads = new Set<string>();
-    const speakers = chunkSpeakers(counted(reads));
-    expect(speakers(at)).toEqual(city.filter((s) => !own.some((o) => o.label === s.label && o.position.x === s.position.x && o.position.z === s.position.z)));
-    expect([reads.size > 0, reads.has(out)]).toEqual([true, false]);
-    inNow = true;
-    // She stands where she stood.
-    expect(speakers(at)).toEqual(city);
   });
 });

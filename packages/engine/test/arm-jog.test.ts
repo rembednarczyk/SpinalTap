@@ -3,7 +3,6 @@ import { Vector3 } from "../src/babylon";
 import { jogOf, jogShown } from "../src/renderer/arm-room";
 import { setWeaponDrawn, startReload } from "../src/renderer/characters";
 import { CAST, type Doing, armScene, worldOf } from "./arm-scene";
-import { ownArms } from "./own-arms";
 
 /*
  * G-2104 in Seki's usual pace, 3.5 m/s, and limping: the hands stood 5 to 9 cm off the clothes on average, as far as
@@ -22,7 +21,7 @@ type Dressed = Awaited<ReturnType<typeof scene.dressed>>;
 const figure = async (cast: string): Promise<Dressed> => {
   const d = await scene.dressed(cast);
   if (cast === "seki") setWeaponDrawn(d.rig, false, true);
-  return ownArms(d);
+  return d;
 };
 
 /** How far each elbow is bent (degrees) and each wrist before its shoulder (m), now. */

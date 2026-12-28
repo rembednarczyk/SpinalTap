@@ -103,7 +103,6 @@ export class GameSession {
       restore: (snapshot, play) => this.flow.restore(snapshot, true, play),
       askStart: () => this.flow.askStart(),
       thisGame: () => this.flow.thisGame(),
-      broken: () => this.loop.broken,
     });
     const c = this.c;
     this.saves = c.saves;
@@ -131,14 +130,9 @@ export class GameSession {
     return this.view.inControl;
   }
 
-  /** The clock runs: playing, with no menu or panel up that stands it, and the tiles round her in. */
+  /** The clock runs: playing, with no menu or panel up that stands it. */
   get running(): boolean {
-    return this.loop.running;
-  }
-
-  /** The world on the screen stands (`SessionLoop.still`): nothing of it moves nor sounds a step. */
-  get still(): boolean {
-    return this.loop.still;
+    return this.view.running;
   }
 
   /** The character menu is open; the app draws the preview instead of the game. */

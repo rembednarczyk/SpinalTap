@@ -122,11 +122,9 @@ const headscarf: Part = (scene, name) => {
  */
 export const buildSkirt = (scene: Scene, name: string, height: number, build: number, colour: string): Mesh => {
   const [waist, hem] = [0.58 * height, 0.15 * height];
-  const bell = MeshBuilder.CreateCylinder(name, { diameterTop: 0.19 * height, diameterBottom: 0.3 * height, height: waist - hem, tessellation: 28, subdivisions: 12, cap: MeshClass.NO_CAP, sideOrientation: MeshClass.DOUBLESIDE }, scene);
+  const bell = MeshBuilder.CreateCylinder(name, { diameterTop: 0.19 * height, diameterBottom: 0.3 * height, height: waist - hem, tessellation: 20, cap: MeshClass.NO_CAP, sideOrientation: MeshClass.DOUBLESIDE }, scene);
   bell.scaling.set(build, 1, 0.82 * build);
   at(bell, 0, (waist + hem) / 2, 0);
-  // It gives way under the hands (`skirt-cloth.ts`), so its points are where they are on the figure, and close enough.
-  bell.bakeCurrentTransformIntoVertices();
   const skirt = paint(bell, colour);
   skirt.isPickable = false;
   return skirt;

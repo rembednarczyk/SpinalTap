@@ -105,11 +105,7 @@ export interface SessionUiState {
    * come, so a notice asks the player to save and reload the page, in place of the loading screen's tiles that failed.
    */
   readonly mapUpdated: boolean;
-  /** The game stopped for good, no frame of it getting through (G-2180): the words of its error, null while it runs. */
-  readonly stopped: string | null;
   readonly prompt: string | null;
-  /** The prompt says why the interact key does nothing (no room to get out): shown with no key and no touch "Use" button (G-2171). */
-  readonly promptRefused: boolean;
   /**
    * What the attack button does with the prompt's target (the grab's kill, ADR-0075), shown with
    * the prompt and on the touch fire button; null for nothing.
@@ -346,7 +342,6 @@ export const initialUiState: UiState = {
   screen: "title",
   loading: NO_LOADING,
   mapUpdated: false,
-  stopped: null,
   hp: 100,
   maxHp: 100,
   eddies: 0,
@@ -355,7 +350,6 @@ export const initialUiState: UiState = {
   objective: null,
   cameraMode: "FPP",
   prompt: null,
-  promptRefused: false,
   promptHold: null,
   promptLong: null,
   vehicle: null,

@@ -29,38 +29,17 @@ export interface SessionLoopDeps {
 export class SessionLoop {
   /** Frames the picture held for tiles round the player not in yet (`holding`): the browser's check of the hysteresis band, v1657 (ADR-0115 B3c8d3). */
   heldFrames = 0;
-  /** The last game a step of which was cut short by an error (`broken`). */
-  private failed: Simulation | null = null;
 
   constructor(private readonly deps: SessionLoopDeps) {}
 
   step(input: InputFrame): void {
-    const { screen } = this.deps;
+    const { screen, ui } = this.deps;
     // A hold of the interact key on a body (ADR-0119 E3) ends without effect when a panel takes the
     // controls (the phone, the character menu): the empty frame below is no letting go of the key.
     const { session } = this.deps.sim();
     if (!screen.inControl) session.bodyHold = null;
     session.street2.panelUp = !screen.inControl;
-    if (!this.running) return;
-    const simulation = this.deps.sim();
-    try {
-      this.play(input);
-    } catch (e) {
-      this.failed = simulation;
-      throw e;
-    }
-  }
-
-  /**
-   * An error cut a step of the running game short (G-2180): its systems, the conversation or the controllers may have
-   * done half of it, and the steps after it go on from there. It holds until another game takes this one's place.
-   */
-  get broken(): boolean {
-    return this.failed === this.deps.sim();
-  }
-
-  private play(input: InputFrame): void {
-    const { screen, ui } = this.deps;
+    if (!screen.running || this.holding()) return;
     const c = this.deps.controllers();
     // While she wakes (a new game's first seconds) the player waits for her to stand.
     const frame = screen.inControl && !c.wake.holding ? c.hack.withTouchScan(input) : EMPTY_INPUT;
@@ -87,27 +66,11 @@ export class SessionLoop {
     const holding = this.holding();
     if (holding) this.heldFrames++;
     if (!holding) drawWorld(this.deps.renderSync, this.deps.sim(), alpha);
-    // Behind the title there is no picture to hold, the way there cleared it (G-2043): the city of the tiles there are (G-2166).
-    else if (this.deps.screen.screen === "title") drawWorld(this.deps.renderSync, this.deps.sim(), alpha, (at) => this.deps.tiles!.holds(at));
     // After the rings moved, and not while the picture holds (ADR-0115 B3c8d): the renderer's rings are still round
     // where she was then, and the tiles there are its to read (the drones' planner, the scenery) till they move.
     if (at) this.pump(at, !holding);
     c.weather.frame();
     c.hud.frame();
-  }
-
-  /** The simulation steps: playing, no panel up that stands the clock, and the tiles round her in. */
-  get running(): boolean {
-    return this.deps.screen.running && !this.holding();
-  }
-
-  /**
-   * The world on the screen stands (G-1941): a game under way that does not step, whatever stops it. Not the title,
-   * whose city goes on behind it (G-2043), nor death, where she still falls.
-   */
-  get still(): boolean {
-    const { screen } = this.deps.screen;
-    return (screen === "playing" || screen === "paused") && !this.running;
   }
 
   /** Asks for the tiles round `at`; one that would not come stops the game on the loading screen, which names it, instead of a picture that holds without a word. */

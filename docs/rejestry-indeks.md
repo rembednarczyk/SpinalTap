@@ -5,17 +5,23 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (5):
+Glitche w naprawie i w PR (12):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
+- G-1941 · S3 · w naprawie · app, engine · W pauzie obraz drży, a kroki dalej są odmierzane
+- G-2036 · S4 · w naprawie · packages/sim · Testy ruchu nie pilnują dwóch miejsc: pojawiania auta przed wrakiem i czasu pan…
+- G-2037 · S4 · w naprawie · tools · test:related nie wybiera traffic.test ani vehicle-traffic-struck przy zmianie m…
+- G-2091 · S4 · w naprawie · Rendering / NPR · Światło reflektora drona zostaje w scenie po ukryciu dronów
+- G-2110 · S3 · w naprawie · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2163 · S3 · w naprawie · packages/sim · Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
-- G-2168 · S4 · w naprawie · dane mapy · Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
+- G-2166 · S4 · w naprawie · packages/app · Wyjście do tytułu z ekranu brakujących kafli może zostawić tło tytułu bez miasta
+- G-2170 · S3 · w naprawie · packages/ui (phone, metro, menus) · Telefon, kiosk metra oraz mapa, dziennik, karta i postępy nie mają nawigacji st…
+- G-2171 · S4 · w naprawie · packages/ui (hud) · Podpowiedź o braku miejsca do wysiadania ma przed sobą klawisz: „[E] Brak miejs…
+- G-2172 · S3 · w naprawie · packages/sim (traffic) · Dosunięcie Seki spod auta może przenieść ją przez cienką ścianę
 
-Glitche S1–S2 zgłoszone i potwierdzone (3):
+Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
-- G-2180 · S2 · potwierdzone · app · Wyjątek w jednej klatce zatrzymuje rysowanie na stałe, a komunikat mówi, że gra…
 
 Backlog „Następne”:
 - 1. [1.12] Trasa „pierwsze 2 godziny gry”.
@@ -104,7 +110,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (924: ID · ważność · status · pakiet · tytuł)
+## Glitche (931: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -933,6 +939,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1937 · S4 · zgłoszone · sim · Włamanie do auta z ukrytym ciałem daje pusty bagażnik
 - G-1938 · S4 · zgłoszone · sim · Spłoszony kierowca nie zwalnia na zawrotce
 - G-1939 · S4 · zgłoszone · sim · Deszcz nie zmienia przyczepności auta: parametr grip nie jest podawany
+- G-1941 · S3 · w naprawie · app, engine · W pauzie obraz drży, a kroki dalej są odmierzane
 - G-1942 · S4 · zgłoszone · ui · Przycisk „Użyj” na dotyku zostaje wciśnięty, gdy zniknie pod palcem
 - G-1943 · S4 · zgłoszone · ui · Przycisk kucania na dotyku świeci po wysiadce z auta
 - G-1944 · S4 · zgłoszone · engine (audio) · Krople i syk aut słychać z pełną głośnością w metrze i pokojach
@@ -960,10 +967,12 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2001 · S3 · zgłoszone · sim (content) · Alchemia, dach pawilonu: torba Hebi obok Rena jest poza zasięgiem gracza
 - G-2002 · S3 · częściowo · tools, .github · CI: Unit tests (2) dobija do 20 minut limitu zadania
 - G-2004 · S4 · potwierdzone · ui, app · „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak ś…
-- G-2008 · S4 · częściowo · packages/app (controllers) · Po braku kafli ekran ładowania ma tylko Przeładuj
+- G-2008 · S4 · zgłoszone · packages/app (controllers) · Po braku kafli ekran ładowania ma tylko Przeładuj
 - G-2013 · S4 · zgłoszone · tools · Miernik pól klas nie liczy pól odziedziczonych
 - G-2020 · S3 · zgłoszone · engine · Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
 - G-2021 · S4 · zgłoszone · ui · Drobiazgi po zmianie klawisza radia i Entera w oknach
+- G-2036 · S4 · w naprawie · packages/sim · Testy ruchu nie pilnują dwóch miejsc: pojawiania auta przed wrakiem i czasu pan…
+- G-2037 · S4 · w naprawie · tools · test:related nie wybiera traffic.test ani vehicle-traffic-struck przy zmianie m…
 - G-2039 · S3 · zgłoszone · packages/engine · Tekstury postaci migoczą z 10 m, bo modele nie mają mipmap
 - G-2040 · S4 · zgłoszone · packages/engine · Test pamięci tekstur i limity ADR-0076 liczą mipmapy, których gra nie tworzy
 - G-2041 · S4 · zgłoszone · packages/engine · Podgląd postaci w menu trzyma drugą kopię tekstur Seki (33,3 MiB)
@@ -983,12 +992,14 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
 - G-2085 · S4 · potwierdzone · AI / NPC · Wróg bez warty zostaje obrócony tam, gdzie ostatnio patrzył, po tropie dalej od…
 - G-2087 · S4 · częściowo · Rendering / NPR · Drobne wady nadbudów 2077 przy klinice po drugiej ocenie
+- G-2091 · S4 · w naprawie · Rendering / NPR · Światło reflektora drona zostaje w scenie po ukryciu dronów
 - G-2099 · S4 · później · packages/sim · Blokada policji liczy w zwolnieniu dojazd bez skali czasu
 - G-2100 · S4 · zgłoszone · tools/blender/garments · Opadanie płachty (cel nauki fartucha) wchodzi w spodnie pod paskiem
 - G-2102 · S4 · później · sim · Auto rzucone zderzeniem w zwolnieniu jedzie dalej i mocniej rani leżącego niż b…
 - G-2103 · S3 · potwierdzone · engine · Na telefonie co najmniej co dwudziesta klatka trwa trzy odświeżenia (p95 52 ms)…
 - G-2108 · S4 · potwierdzone · engine · Pręty kurtyn neonów wiszą w bryle budynku
 - G-2109 · S4 · zgłoszone · Rendering / NPR · Oranżeria i opaski nadbudów: drobiazgi po przyjęciu P3b-2
+- G-2110 · S3 · w naprawie · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
 - G-2111 · S3 · zgłoszone · tools · Testy generatora fartucha (test_chains.py, test_garments.py) nie są w bramkach…
 - G-2112 · S4 · potwierdzone · sim · Maszt lampionów przy kościele nie ma kolizji
 - G-2113 · S4 · potwierdzone · engine · Fartuch Moriego w kucaniu ma mały rożek przy pasku nad podniesionym udem
@@ -1016,19 +1027,21 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2160 · S4 · zgłoszone · packages/engine (renderer/arm-clear, bo… · Pierwsza klatka upadku z biegu lub chodu wkłada prawą dłoń w spodnie
 - G-2161 · S4 · potwierdzone · packages/engine · Lampa, pod którą później pojawi się pomost mostu, zostawia plamę światła na ter…
 - G-2162 · S4 · zgłoszone · packages/engine · Stok może ucinać plamy reflektorów aut prostą linią
-- G-2163 · S3 · w naprawie · packages/sim · Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
-- G-2168 · S4 · w naprawie · dane mapy · Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
+- G-2163 · S3 · potwierdzone · packages/sim · Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
+- G-2166 · S4 · w naprawie · packages/app · Wyjście do tytułu z ekranu brakujących kafli może zostawić tło tytułu bez miasta
+- G-2168 · S4 · zgłoszone · dane mapy · Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
 - G-2169 · S4 · zgłoszone · packages/sim · Drugi radiowóz pojawia się tuż przy autobusie trasy 13 i w niego uderza
+- G-2170 · S3 · w naprawie · packages/ui (phone, metro, menus) · Telefon, kiosk metra oraz mapa, dziennik, karta i postępy nie mają nawigacji st…
+- G-2171 · S4 · w naprawie · packages/ui (hud) · Podpowiedź o braku miejsca do wysiadania ma przed sobą klawisz: „[E] Brak miejs…
+- G-2172 · S3 · w naprawie · packages/sim (traffic) · Dosunięcie Seki spod auta może przenieść ją przez cienką ścianę
 - G-2173 · S4 · później · packages/engine, tools/blender (ADR-013… · Ruch tkanek dorosłych ciał z generatora szarpie przy przestawieniu postaci o mn…
 - G-2174 · S3 · potwierdzone · engine · W rozmowie telefonicznej telefon wchodzi w głowę postaci
 - G-2175 · S4 · zgłoszone · engine · Okulary z wariantu wyglądu stoją daleko przed twarzą, a zauszniki wystają poza…
 - G-2176 · S4 · później · engine · Światło neonów na postaciach (?look=postacie): do sprawdzenia i poprawy przed w…
 - G-2177 · S4 · zgłoszone · engine · Obrys skanera zalewa wskazaną postać jednym kolorem i pomija dodatki ubrania (k…
 - G-2178 · S4 · później · sim · Radiowóz na Rondzie Mohyły zwalnia do ok. 1,5 m/s na ciasnych łukach
-- G-2179 · S4 · zgłoszone · engine · Dłoń wroga Hebi, fixera i felczera wchodzi w chodzie do 6 mm w udo
-- G-2180 · S2 · potwierdzone · app · Wyjątek w jednej klatce zatrzymuje rysowanie na stałe, a komunikat mówi, że gra…
-- G-2181 · S4 · zgłoszone · sim · Auto z fizyką przepycha Seki przez cienką ścianę: partFrom sprawdza tylko konie…
-- G-2182 · S4 · zgłoszone · ui · Komunikat o nowej mapie i karta rozliczenia bez strzałek i pada
+- G-2184 · S4 · zgłoszone · tools/osm-import, tools/orto (szerokośc… · Jezdnia Cichej i Dolnej Panny Marii szersza niż w Lublinie: ściana i słupki sto…
+- G-2185 · S3 · potwierdzone · packages/sim · Radiowóz zjeżdżający do krawężnika na wezwaniu uderza w drzewo
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -1292,7 +1305,7 @@ Decyzje z 7 dni do 20.12 (76):
 - ? · Wzrok policji (G-1390)
 - ? · Cel paranoid (G-1851)
 
-## Topografia (441: ID · miejsce · status)
+## Topografia (443: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1735,3 +1748,5 @@ Decyzje z 7 dni do 20.12 (76):
 - T-443 · Krakowskie Przedmieście i inne dzielnice, 74 punkty pasa ruchu pieszego · celowe
 - T-444 · Krakowskie Przedmieście (−66,4; 61) · do poprawy, S4 → G-1861
 - T-445 · Stare Miasto, Brama Krakowska r7224409 (472,6; −91,2), w617597406, w617597407,… · do poprawy
+- T-446 · Osie pasów: Niecała przy drzewie (63,5; 313,5), Dolna Panny Marii przy słupkach… · celowe
+- T-447 · Cicha (x −184…−175, z 200…238) i Dolna Panny Marii (330…335; −199…−194) · do poprawy

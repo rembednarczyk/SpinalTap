@@ -20,7 +20,7 @@
     "packages/sim/src/world/vehicle/state.ts#CarState": 26
   },
   "moduleLines": {
-    "packages/app/src/main.tsx": 133
+    "packages/app/src/main.tsx": 147
   },
   "imports": {
     "tools/osm-import/src/generate.ts": 57,

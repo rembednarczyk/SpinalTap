@@ -73,7 +73,7 @@ const Thread = ({ thread }: { thread: PhoneThreadVm }) => {
         <Portrait name={thread.contact} />
         <span>{thread.contact}</span>
       </div>
-      <ol className="phone__messages" data-pad-scroll tabIndex={0}>
+      <ol className="phone__messages">
         {thread.messages.map((m) => (
           <li key={m.id} className={`phone__message phone__message--${m.priority}`}>
             <span className="phone__time">
@@ -94,7 +94,7 @@ const Thread = ({ thread }: { thread: PhoneThreadVm }) => {
 
 /**
  * The phone (T): an inbox with one thread per contact. Opening a thread marks it read. T or Esc
- * closes it, the arrows and the pad walk it (`data-pad-nav`), from the thread on show. Not available under a panel that keeps it shut (`phoneBlocked`: a conversation, a shop, a menu, the wait).
+ * closes it. Not available under a panel that keeps it shut (`phoneBlocked`: a conversation, a shop, a menu, the wait).
  */
 export const PhonePanel = ({ touch = false }: { touch?: boolean }) => {
   const open = useUi((s) => s.phoneOpen);
@@ -127,14 +127,14 @@ export const PhonePanel = ({ touch = false }: { touch?: boolean }) => {
 
   if (!open) return null;
   return (
-    <TrapWindow className="phone" role="dialog" aria-label={t("phone.label")} data-testid="phone" data-pad-nav>
+    <TrapWindow className="phone" role="dialog" aria-label={t("phone.label")} data-testid="phone">
       <header className="phone__bar">
         <span className="phone__title">{t("phone.label")}</span>
         <button type="button" className="phone__close" aria-label={t("phone.close")} onClick={() => intents.closePhone()}>
           ✕
         </button>
       </header>
-      <RadioTuner touch={touch} first={phone.threads.length === 0} />
+      <RadioTuner touch={touch} />
       {phone.threads.length === 0 ? (
         <p className="phone__empty">{t("phone.empty")}</p>
       ) : (
@@ -146,7 +146,6 @@ export const PhonePanel = ({ touch = false }: { touch?: boolean }) => {
                   type="button"
                   role="tab"
                   aria-selected={current?.from === th.from}
-                  data-pad-first={current?.from === th.from ? "" : undefined}
                   className={`phone__contact${current?.from === th.from ? " phone__contact--on" : ""}`}
                   onClick={() => setSelected(th.from)}
                 >

@@ -202,11 +202,6 @@ export class SynthAudio implements AudioPort, AudioScenePort {
     this.clock.setPose(pose, this.host.graph);
   }
 
-  /** The world on the screen stands: its things sound nothing new till it goes on (`SoundscapeClock.hold`). */
-  hold(on: boolean): void {
-    this.clock.hold(on);
-  }
-
   setMetroRide(riding: boolean): void {
     this.clock.setRiding(riding, this.host.graph);
   }

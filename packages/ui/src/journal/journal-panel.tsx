@@ -80,7 +80,7 @@ export const JournalPanel = () => {
   ];
 
   return (
-    <div className="sheet journal" data-testid="journal" data-pad-scroll tabIndex={0}>
+    <div className="sheet journal" data-testid="journal">
       <h2 className="sheet__name">{t("journal.heading")}</h2>
       <div className="journal__tabs" role="tablist">
         {tabs.map(([id, label, count]) => (
@@ -89,7 +89,6 @@ export const JournalPanel = () => {
             type="button"
             role="tab"
             aria-selected={tab === id}
-            data-pad-first={tab === id ? "" : undefined}
             className={`journal__tab${tab === id ? " journal__tab--on" : ""}`}
             onClick={() => setTab(id)}
           >

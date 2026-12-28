@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { bakeTests, bakedTests, rootScripts } from "./bake.ts";
 import { EVENTS_FILE, changedEvents, emittedEvents, eventDependents } from "./events.ts";
 import { namedImporters } from "./names.ts";
-import { assetReaders, farTests, goldenTests, importers, isAsset, isFrozen, isGolden, isPartOf, isTest, ownerOf, relatedTests, standInsOf } from "./graph.ts";
+import { assetReaders, farTests, goldenTests, importers, isAsset, isFrozen, isGolden, isTest, relatedTests, standInsOf } from "./graph.ts";
 
 export interface SelectOptions {
   readonly depth: number;
@@ -109,26 +109,19 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
   // not +1.1 as for any importer's events).
   const isHub = (f: string): boolean => (rev.get(f)?.size ?? 0) > o.hub;
   const usersOf = (f: string): string[] => [...(rev.get(f) ?? [])].filter((u) => !isTest(u));
-  // So is one that the parts of that source import besides it (traffic-yield.ts of traffic-system.ts, G-2037): it alone leads to them all.
-  // A part of a part (traffic-aside.ts of traffic-wrecks.ts, ADR-0133 P2b2) is one of the first source up that emits,
-  // or that emits by its parts, as a system split into its steps does (traffic-system.ts by traffic-drive.ts).
+  // A part of a part (traffic-aside.ts of traffic-wrecks.ts, ADR-0133 P2b2) is one of the first source up that emits.
   const known = new Set(changedEvents(null, sources.get(EVENTS_FILE) ?? ""));
-  const emits = (f: string): boolean => emittedEvents(sources.get(f) ?? "", known).length > 0;
-  /** The parts of `f` that emit when it does not itself; an index is a list of modules, which are no parts of it. */
-  const voicesOf = (f: string): string[] =>
-    emits(f) || /\/index\.tsx?$/.test(f) || isHub(f) ? [] : [...sources.keys()].filter((p) => rev.get(p)?.has(f) && isPartOf(p, f, usersOf, isHub) && emits(p));
   const ownersOf = (f: string): string[] => {
-    const up = emits(f) ? [] : voicesOf(f);
-    if (up.length > 0) return up;
-    for (let owner = ownerOf(f, usersOf, isHub); owner !== undefined; owner = ownerOf(owner, usersOf, isHub)) {
+    const up: string[] = [];
+    for (let users = usersOf(f); users.length === 1; users = usersOf(up.at(-1)!)) {
+      const owner = users[0]!;
       if (isHub(owner) || start.includes(owner) || up.includes(owner)) break;
-      const voices = voicesOf(owner);
-      up.push(owner, ...voices);
-      if (emits(owner) || voices.length > 0) break;
+      up.push(owner);
+      if (emittedEvents(sources.get(owner) ?? "", known).length > 0) break;
     }
     return up;
   };
-  const owners = [...new Set(code.flatMap(ownersOf))].filter((f) => !code.includes(f));
+  const owners = [...new Set(code.flatMap(ownersOf))];
   const events = eventsOf(root, sources, code, o.base ?? "origin/main", owners);
   // The owner's events rank after the walk's tests of the same rank (3): they are a guess.
   const viaBus = [events.own, events.byOwners].map((named, step) => {
