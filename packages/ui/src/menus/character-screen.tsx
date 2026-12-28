@@ -84,7 +84,7 @@ const ScreenTabs = ({ tab, show }: { readonly tab: CharacterTab; readonly show: 
  * The character screen (plan §7): Inventory, Sheet, Progress (ADR-0059), Journal and Map
  * (ADR-0045) as tabs of one full-screen menu. I, Tab, K, J and M open it on their tab and close
  * it from there; Esc or the cross closes it. While it is open the game clock stands (the app
- * stops the simulation).
+ * stops the simulation). The arrows and the pad walk the tab on show (`data-pad-nav`), the brackets turn the tabs.
  */
 export const CharacterScreen = () => {
   const t = useT();
@@ -144,7 +144,7 @@ export const CharacterScreen = () => {
             ✕
           </button>
         </header>
-        <div className="cscreen__body">
+        <div className="cscreen__body" data-pad-nav>
           {tab === "inventory" && <InventoryTab />}
           {tab === "sheet" && <CharacterPanel />}
           {tab === "progress" && <ProgressTab />}
