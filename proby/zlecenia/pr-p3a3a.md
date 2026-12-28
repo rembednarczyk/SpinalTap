@@ -1,4 +1,4 @@
-Pod `?look=elewacje` (najlepiej `?look=full,elewacje`) czternaście kamienic Krakowskiego dostaje ściany z wizji: tynk malowany pędzlem, wypukłą sieć między oknami, nieliczne ubytki i elektronikę wpuszczoną w mur. Bez `elewacje` gra się nie zmienia. To porcja a z P3a-3 (ADR-0143).
+Pod `?look=elewacje` (najlepiej `?look=full,elewacje`) czternaście kamienic Krakowskiego dostaje ściany z wizji: tynk malowany pędzlem, wypukłą sieć między oknami, nieliczne ubytki i elektronikę wpuszczoną w mur. Bez `elewacje` gra się nie zmienia. **Z `elewacje` klatka jest droższa, na `low` o 28–34% (niżej, „Koszt”).** To porcja a z P3a-3 (ADR-0143).
 
 ## Co widać
 - **Tynk** ma trzy równe tony w barwie domu, z ostrą krawędzią pociągnięcia. Szare chmury zniknęły.
@@ -30,13 +30,25 @@ Z oceny, w której obraz przyjęto (kolor i pędzel 7, wypukłość 7,5, mało z
 - `facade2077/{state,spots,fields,inserts,worn}.ts`: stan domu, miejsca ubytków, pola, wstawki i znaki.
 
 ## Koszt
-KOSZT_TU
+**Klatka jest wyraźnie droższa, najbardziej w wersji na telefon.** Main i gałąź z `?look=full,elewacje`, noc, deszcz, 640×360, maszyny GitHuba bez karty graficznej, kolejność przed, po, po, przed, mediana z 8 klatek na przebieg:
+
+| Jakość | Klinika i apteka | Neon Koi | Obrazy na karcie |
+| --- | --- | --- | --- |
+| `high` | +11,3% | +10,5% | +1,75 MB |
+| `medium` | +17,8% | +21,2% | +1,75 MB |
+| `low` | **+28,5%** | **+34,4%** | +0,70 MB |
+
+- Ten sam kod w tych samych przebiegach różnił się o najwyżej 1% na `high`, 13% na `medium` i 7% na `low`. W 1280×720, po jednym przebiegu przed i po, wyszło +22% i +17% na `medium`, +26% i +24% na `low`; `high` nie zmieścił się w limicie 20 minut.
+- Bez karty graficznej shader liczy procesor, więc na telefonie i prawdziwej karcie procent będzie inny. **Tego nie mierzono, a przed włączeniem `elewacje` dla gracza trzeba.**
+- **Odczyty tekstur na piksel ściany**, policzone z shadera na losowym wzorze: `high` i `medium` średnio 8,4, najwyżej 12; `low` średnio 8,2, najwyżej 10. Telefon oszczędza więc na nich mało i od tego warto zacząć, gdy nie wyrobi.
+- **Start:** wzór liczy się raz, 0,4–0,7 s dla `high` i `medium` i 0,1 s dla `low` (w teście na tej maszynie), tylko z `elewacje`.
+- Wywołania rysowania bez zmian, trójkątów w kadrze o 908 mniej na `high` i `medium` i o 4 więcej na `low`.
 
 ## Testy
 - **Bez `elewacje`** tekst shaderów jest ten sam co na main w 1171 zestawach opcji (poza pustymi wierszami), a siatki bliska, daleka i na telefon mają te same wierzchołki. Sprawdzone jednorazowo.
 - **Przyjęty obraz się nie zmienił:** od c994b9210 tekst shadera i wszystkie siatki są identyczne. Zniknął przełącznik próbny i dwie nieużywane liczby.
 - **Progi z obu stron:** shader ściany liczy się w testach na procesorze (`wall-wear`, `wall-stucco`, `wall-coat`, `wall-net`, `wall-inserts`, `wall-worn-pixel`), miejsca wstawek i znaki w `facade2077-inserts` i `facade2077-room`, podłączenie w `city-look-wiring`.
-- **Mutacje** (`docs/mutacje/adr0143-p3a3a.json`): MUTACJE_TU
+- **Mutacje** (`docs/mutacje/adr0143-p3a3a.json`): 694 z 694 zgodnych: 689 w drugiej rundzie na maszynach GitHuba, pięć ostatnich po dopisaniu testów, w osobnym przebiegu. 692 mają paść i padają. Dwie są równoważne przy dzisiejszych danych: granica 20 przęseł (żadna ściana nie jest dłuższa) i ubytek domu w wariancie 1 (centrum ma wariant 2).
 - **`pnpm dowod`:** testy padają z plikami z main i przechodzą ze zmianą.
 
 ## Nie sprawdzono

@@ -79,7 +79,7 @@ def zbuduj(w='rzezba'):
     N_=lambda pk,r=.0052,b=3,kr=4: z.dodaj('nic',*rura(curve(pk,kr),r,b),'nic',lit=1.25,gr='nic')
     pr_=(c.J('R_Index3')+c.J('R_Thumb3'))/2
     if w=='rzezba': N_([oczko,oczko+np.array([-.05,-.09,-.02]),(oczko+pr_)/2+np.array([0,-.075,.02]),pr_]); N_([pr_,pr_+np.array([-.05,-.09,-.10]),np.array([-.20,.80,.14]),np.array([-.215,.62,.012])])
-    if w=='plaska': N_([oczko,oczko+np.array([-.03,-.07,.01]),np.array([-.10,1.10,.17]),np.array([-.02,1.02,.17]),np.array([.03,.93,.10])])
+    if w=='plaska': N_([oczko,oczko+np.array([-.03,-.07,.01]),np.array([-.05,1.16,.30]),np.array([-.09,1.06,.25]),np.array([-.06,1.0,.22])])
     if w=='rzezba':   # stalowy kołnierz w murze, z którego się wychyla
         o=np.array([0,.985,0]); X_,Y_,Z_=np.eye(3)
         for a0,a1,r0,r1,ko in ((-.02,.035,1.,1.,'metal'),(.035,.050,1.,.93,'proteza2')):
