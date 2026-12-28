@@ -3,6 +3,7 @@ import { inBuilding, wallWithin } from "./lublin/places";
 import { type Pt, surfacesAt } from "./lublin/roads";
 import { breaklineDistance } from "./lublin/breaklines";
 import { surfaceY } from "./lublin/terrain";
+import { LINE_ROOM } from "./lane-room";
 import { footprint } from "./parked-geometry";
 import { chunkOf, clearOfStops, clearOfZebras, offMultiLaneKerbs, offOtherRoads } from "./parked-street-rules";
 import { type KerbStrip, clearOfFurniture, clearOfKeptWays } from "./parked-room";
@@ -134,6 +135,8 @@ export const fits = (x: number, z: number, yaw: number, model: VehicleModel, own
   }
   // Off every lane cars drive (a junction, a bend of a crossing street).
   if (byLane(x, z, LANE_CLEAR + width / 2)) return false;
+  // Its corners too, turned towards the lane (a bay of the square's, G-2163): a car on the lane's line goes by them.
+  if (underBody(x, z, yaw, model).some((p) => byLane(p.x, p.z, LINE_ROOM))) return false;
   if (own && !offOtherRoads(x, z, width / 2, own)) return false;
   return clearOfGame(x, z, length / 2, length / 2) && chunkOf(x, z) !== "";
 };
