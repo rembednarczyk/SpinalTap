@@ -5,6 +5,7 @@ import { HOLSTER_NOTE_MS } from "../src/hud/weapon-strip";
 import { GameUi, type TouchPadSink, type UiIntents, type UiState, type WeaponStripVm, createUiStore, patchUi } from "../src";
 
 const intents = (): UiIntents => ({
+  partFailed: vi.fn(),
   newGame: vi.fn(),
   retryLoading: vi.fn(),
   resume: vi.fn(),

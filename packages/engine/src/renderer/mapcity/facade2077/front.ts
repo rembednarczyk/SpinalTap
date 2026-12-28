@@ -1,6 +1,6 @@
 import { WALL_DETAIL } from "../../../npr/detail-layers";
 import type { MeshSink, Rgba } from "../../mesh-sink";
-import { type FacadeFrame, type Wall, frameWallMeta, trimMeta, wallMeta } from "../facade-frame";
+import { type FacadeFrame, type Wall, trimMeta, wallMeta } from "../facade-frame";
 import { type Uv, face } from "../sink-ops";
 import { groundGlass } from "../door-slots";
 import type { Taken } from "./taken";
@@ -52,8 +52,6 @@ export class Front {
   private readonly smooth: Uv;
   /** The grooves of sheet metal, for the big plates (`face`'s `paint`). */
   readonly grooved: Uv;
-  /** The wall's own, for a stretch of it drawn again. */
-  readonly wallMeta: Uv;
 
   constructor(
     private readonly sink: MeshSink,
@@ -65,7 +63,6 @@ export class Front {
     this.dz = (w.b.z - w.a.z) / w.length;
     this.smooth = trimMeta(f.style.seed);
     this.grooved = wallMeta(0, 0, 0, f.style.seed, WALL_DETAIL.metal);
-    this.wallMeta = frameWallMeta(f, w);
     this.upper = upperGlass(f, w);
     this.ground = groundGlass(f, w).flatMap((g) => (g.u0 < w.length - 0.1 ? [{ u0: g.u0, u1: Math.min(g.u1, w.length), y0: g.y0, y1: g.y1, gate: g.gate === true, cut: g.u1 > w.length }] : []));
   }
