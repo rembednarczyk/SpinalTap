@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { lookOn, pursue } from "../src/world/police-driver";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { lanePath } from "../src/world/police-lanes";
-import { keepsLine, oneWayBeside } from "../src/world/police-one-way";
+import { keepsLine, oneWayBeside, roomBeside } from "../src/world/police-one-way";
 import { carOn, corner } from "./police-corner-scene";
 import { driveWay, onStreet } from "./police-way-scene";
 
@@ -62,16 +62,16 @@ describe("a unit on a call in a sharp corner (G-2137)", () => {
     expect(look(-0.06)).toBeCloseTo(near, 2);
   });
 
-  it("keeps to its line on a two-way street and 20 m before one; not on one all its own way", () => {
+  it("keeps to its line on a two-way street and 20 m before one; not on one all its own way with room beside its lane", () => {
     const wayOf = (street: string) => {
       const { points, speed } = TRAFFIC_ROUTES.find((r) => r.street === street)!;
       return lanePath(points, points.map(() => speed));
     };
     expect([150, 200, 250].map((s) => keepsLine(wayOf("3 Maja"), s))).toEqual([true, true, true]);
-    // Where a stretch all one way, 40 m of it at least, ends and one both ways begins.
+    // Where a stretch all one way, 40 m of it at least, ends and one both ways begins, a carriageway with room beside the lane.
     const ends = TRAFFIC_ROUTES.flatMap((r) => {
       const path = lanePath(r.points, r.points.map(() => r.speed));
-      const s = Array.from({ length: Math.max(0, Math.floor(path.length) - 41) }, (_, k) => k + 40).find((k) => oneWayBeside(path, k - 40, k) && !oneWayBeside(path, k + 1, k + 1));
+      const s = Array.from({ length: Math.max(0, Math.floor(path.length) - 41) }, (_, k) => k + 40).find((k) => oneWayBeside(path, k - 40, k) && !oneWayBeside(path, k + 1, k + 1) && roomBeside(path, k - 21, k));
       return s === undefined ? [] : [{ path, s }];
     });
     expect(ends.length).toBeGreaterThan(5);
