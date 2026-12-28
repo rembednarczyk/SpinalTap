@@ -1,3 +1,3 @@
 - feat/adr0143-p3a3-malunek: 63fea594a0af64b861ca2ee38be34b21546417c1, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
-- feat/adr0143-p1d2-postacie: 219cccb6f563d516b1b815db09150f37ddf62070, worktree swiatlo-postaci, odtworzenie: git fetch <plik> feat/adr0143-p1d2-postacie:feat/adr0143-p1d2-postacie
+- feat/adr0143-p1d2-postacie: baabbf34c68a14547963d24d3f20f04c306ed246, worktree swiatlo-postaci, odtworzenie: git fetch <plik> feat/adr0143-p1d2-postacie:feat/adr0143-p1d2-postacie
 - feat/tulow-z-klipow: d8f800c3b5eadd7672d7cae8c5914dd9672e2895, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow

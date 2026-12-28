@@ -1,0 +1,1 @@
+S=/tmp/claude-0/s/999399459739/scratchpad; cd $S/rad6-head && git checkout -q packages/sim/src && cp -r /home/user/SpinalTap/.claude/worktrees/radiowoz4/packages/sim/src/. packages/sim/src/ && diff -r /home/user/SpinalTap/.claude/worktrees/radiowoz4/packages/sim/src packages/sim/src && echo synced

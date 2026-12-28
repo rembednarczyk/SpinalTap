@@ -5,7 +5,9 @@ from scipy import ndimage as nd
 from importlib import import_module
 M=import_module('r5-licz')
 def sk(p):
-    s,t,l,c=M.kl(p); F=nd.binary_opening(s|t|l|c); ys=np.where(F.any(1))[0]; y0=ys.min(); h=ys.max()-y0
+    s,t,l,c=M.kl(p); F=nd.binary_opening(s|t|l|c); ys=np.where(F.any(1))[0]
+    if not len(ys): return 0,0
+    y0=ys.min(); h=ys.max()-y0
     cl=c|l; w=nd.binary_opening(cl,np.ones((3,9))).sum(1); y1=int(y0+.56*h); q=np.where(w[y1:]<.55*np.maximum.accumulate(w[y1:]))[0]; hem=y1+(q[0] if len(q) else len(w)-y1)-4
     L=np.maximum.accumulate(cl,1); R=np.maximum.accumulate(cl[:,::-1],1)[:,::-1]
     n=s&L&R; n[:y1]=False; n[hem:]=False
