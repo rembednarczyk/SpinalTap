@@ -2,6 +2,20 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2183 Test pościgu pieszego radiowozów na granicy czasu CI
+- Ważność: S4 · Zasięg: packages/sim/test/police-unit-golden.test.ts, the hunt on foot (seed 1)
+- Opis: W CI 8,0 s, 12,6 s i 20,3 s (limit 20 s) na trzech maszynach; trzeci raz padł na #2162, który nie zmienia symulacji. Cały plik 50, 55 i 89 s. Do podziału albo krótszego śladu bez utraty sprawdzeń, razem z G-2002.
+- Status: naprawione (28.12, 2162 scalony); wcześniej: w naprawie (28.12, #2162); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
+### G-2110 W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu wyprostowany, ręce jak w chodzie
+- Ważność: S3 · Zasięg: wszystkie zdrowe postacie w chodzie i biegu, Seki przy 3,5 m/s
+- Opis: ADR-0090 pkt 4 (17.11) zostawił górę ciała proceduralną. poseBody nie skręca tułowia, a pochylenie i ręce biegu zaczynają się od 5 m/s (nogi biegną od 2-4 m/s); retarget nie rusza kręgosłupa ani klatki. W klipach biegu pochylenie 5-14 stopni, skręt barków wobec bioder do 29, łokieć 76-121; w chodzie skręt do 22, łokieć 25-66. Uwaga użytkownika 26.12.
+- Status: naprawione (28.12, 2162 scalony); wcześniej: w naprawie (27.12), cała obsada; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (brief gotowy, start po scaleniu paczki rąk G-2104)
+- Pakiet właściciela: engine (renderer/clips, model-rig), tools/animations
+- 27.12, użytkownik: ręce zostają w naturalnym położeniu dla modelu, a ubranie ugina się pod nimi. Próba razem z tułowiem na Seki, Hanie i Kurosawie; zapis w docs/decyzje.md.
+- 28.12: wąska runda ubrań usunęła oba przebicia (Kurosawa bieg, przechodząca chód od tyłu) i klin skóry przy obojczyku Hany; 15 z 17 postaci czystych. Zostaje Sachiko i słabiej Ume od tyłu: krótka spódnica z pliku wychodzi przez długą, u Sachiko w 60 z 63 klatek chodu (dziś 22), do 47 px. Czeka na decyzję użytkownika.
+
 ### G-2166 Wyjście do tytułu z ekranu brakujących kafli może zostawić tło tytułu bez miasta
 - Ważność: S4 · Zasięg: awaria sieci przy wczytywaniu kafli mapy
 - Opis: Z kodu, nieuruchomione (kontrola #2148, 28.12): od G-2043 droga do tytułu czyści renderer, a dopóki brakuje kafla, SessionLoop.render nie woła drawWorld, więc widoki miasta nie wracają. Wcześniej zostawał stary obraz.
