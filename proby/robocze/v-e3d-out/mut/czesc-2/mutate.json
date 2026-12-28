@@ -1,0 +1,133 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "66f9c62b3babc93aecd4c31cc12b46d5e7234105",
+ "baseline": {
+  "files": 3,
+  "tests": 44,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "V2 powrót z daleka bez nowego startu",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "cfa35d7e4537ad70"
+  },
+  {
+   "name": "V6 swings bez zaniku",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > TissueBones comes upon one in the middle of a run as if he had run so before: AssertionError: expected 2.2597911267659962 to be less than 0.8"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "270c73cb543153d5"
+  },
+  {
+   "name": "V10 rysowanie bez zaniku",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > TissueBones moves the same at 30, 60 and 100 pictures a second: AssertionError: expected 1.8263627836534186 to be less than 0.45"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "68f657887de38b5c"
+  },
+  {
+   "name": "V14 silnik szuka kości bez przedrostka",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/tissue-worn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-worn.test.ts > gives no soft tissue to Hina, Nao, a child of the crowd or Seki, and gives it to a grown one: AssertionError: expected 0 to be greater than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/tissue-worn.test.ts"
+   ],
+   "key": "e8ee3d11cec6c2ea"
+  },
+  {
+   "name": "V18 pośladki trzyma koszula, nie spodnie",
+   "file": "tools/blender/characters/tkanka.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the soft tissue: what each card gives, how far it goes in a run, and none for a child (E3d): AssertionError: ..FFFF......."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "1e1da2cde88e4b2a"
+  }
+ ],
+ "stopped": null
+}

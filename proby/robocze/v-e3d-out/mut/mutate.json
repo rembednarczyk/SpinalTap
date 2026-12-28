@@ -1,0 +1,486 @@
+{
+ "spec": "docs/mutacje/v-e3d.json",
+ "ref": "HEAD",
+ "sha": "66f9c62b3babc93aecd4c31cc12b46d5e7234105",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "V1 cięcie liczone już od drugiej klatki",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "c95fca3bd3075f54"
+  },
+  {
+   "name": "V2 powrót z daleka bez nowego startu",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "cfa35d7e4537ad70"
+  },
+  {
+   "name": "V3 raz blisko, zawsze blisko",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > TissueBones gives way over 0.35 s when the camera goes, and not at the very edge of its reach: AssertionError: expected 0.998161448693414 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "722cfe8d59f8c5f9"
+  },
+  {
+   "name": "V4 zanik liniowy",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > TissueBones moves the same at 30, 60 and 100 pictures a second: AssertionError: expected 0.5221059752909585 to be less than 0.45"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "713e4dad084a96e1"
+  },
+  {
+   "name": "V5 podtrzymanie wspólne dla wszystkich z pliku",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > TissueBones moves less the more is worn, from the next picture on: AssertionError: expected 0.01484005504902874 to be greater than 0.3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts",
+    "packages/engine/test/tissue-worn.test.ts"
+   ],
+   "key": "331b378db6eb0494"
+  },
+  {
+   "name": "V6 swings bez zaniku",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > TissueBones comes upon one in the middle of a run as if he had run so before: AssertionError: expected 2.2597911267659962 to be less than 0.8"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "270c73cb543153d5"
+  },
+  {
+   "name": "V7 tłumienie nie rośnie z ubraniem",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > TissueBones goes a few millimetres in a run, as it was looked at on the film: AssertionError: expected 6.368606594998009 to be close to 6.305, received difference is 0.06360659499800914, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "314a3cfff1de78c0"
+  },
+  {
+   "name": "V8 sztywność nie rośnie z ubraniem",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > TissueBones goes a few millimetres in a run, as it was looked at on the film: AssertionError: expected 7.288855040452668 to be close to 6.305, received difference is 0.983855040452668, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "cb05190156c329a3"
+  },
+  {
+   "name": "V9 nowy start nie zeruje wychylenia",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > TissueBones goes on over a slow picture and starts anew, still, after one longer than a tenth of a second: AssertionError: expected 4.254057602091649 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "a46b8457b0d1943b"
+  },
+  {
+   "name": "V10 rysowanie bez zaniku",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > TissueBones moves the same at 30, 60 and 100 pictures a second: AssertionError: expected 1.8263627836534186 to be less than 0.45"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "68f657887de38b5c"
+  },
+  {
+   "name": "V11 pauza tylko dla ujemnego czasu",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > TissueBones waits in a pause as it is: AssertionError: expected [ 0.011162366373839069, …(1) ] to deeply equal [ +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "ab707cc822aa19be"
+  },
+  {
+   "name": "V12 miejsce z torsu dla wszystkich",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > TissueBones goes a few millimetres in a run, as it was looked at on the film: AssertionError: expected 3.064690603798576 to be close to 2.769, received difference is 0.29569060379857603, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "4f2b392acf0266ef"
+  },
+  {
+   "name": "V13 model z puli zachowuje obrót kości",
+   "file": "packages/engine/src/renderer/model-library.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 33,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/tissue-worn.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/model-release.test.ts",
+    "packages/engine/test/model-still-body.test.ts"
+   ],
+   "key": "2a845f68c0fb6fa9"
+  },
+  {
+   "name": "V14 silnik szuka kości bez przedrostka",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/tissue-worn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-worn.test.ts > gives no soft tissue to Hina, Nao, a child of the crowd or Seki, and gives it to a grown one: AssertionError: expected 0 to be greater than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/tissue-worn.test.ts"
+   ],
+   "key": "e8ee3d11cec6c2ea"
+  },
+  {
+   "name": "V15 nieznane miejsce ubrania przechodzi",
+   "file": "packages/engine/src/renderer/tissue-file.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > readTissue leaves all of it out when one bone is not whole: AssertionError: {\"at\":\"glowa\"}: expected { …(2) } to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "dc593d7ba189916a"
+  },
+  {
+   "name": "V16 plik traci włosy i spódnice",
+   "file": "packages/engine/src/renderer/file-parts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/tissue-worn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-worn.test.ts > reads all a file says of itself, and nothing where there is no JSON: AssertionError: expected [ true, +0, false, true ] to deeply equal [ true, +0, true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/tissue-worn.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/model-release.test.ts",
+    "packages/engine/test/model-still-body.test.ts"
+   ],
+   "key": "c8e5a43ec408f337"
+  },
+  {
+   "name": "V17 plik traci płachty",
+   "file": "packages/engine/src/renderer/file-parts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 19,
+    "failedFiles": [
+     "packages/engine/test/sheet-worn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-worn.test.ts > moves a sheet as cloth near the camera and holds it still beyond the reach and on a phone: AssertionError: expected { joint: 1, copy: 1, swing: +0, …(1) } to match object { joint: 2, copy: +0 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/tissue-worn.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/model-release.test.ts",
+    "packages/engine/test/model-still-body.test.ts"
+   ],
+   "key": "65a672b9f70a85a5"
+  },
+  {
+   "name": "V18 pośladki trzyma koszula, nie spodnie",
+   "file": "tools/blender/characters/tkanka.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the soft tissue: what each card gives, how far it goes in a run, and none for a child (E3d): AssertionError: ..FFFF......."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "1e1da2cde88e4b2a"
+  },
+  {
+   "name": "V19 mięśnie nie usztywniają",
+   "file": "tools/blender/characters/tkanka.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the soft tissue: what each card gives, how far it goes in a run, and none for a child (E3d): AssertionError: ..FFF......F"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "6f935f5716215290"
+  },
+  {
+   "name": "V20 wagi pośladków dwa razy szersze",
+   "file": "tools/blender/characters/tkanka.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "780042e03fe982c7"
+  }
+ ],
+ "stopped": null
+}
