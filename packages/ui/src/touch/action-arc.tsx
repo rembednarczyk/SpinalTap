@@ -148,7 +148,7 @@ const useLingeringPrompt = (): string | null => {
     const t = setTimeout(() => setHeld(null), USE_LINGER_MS);
     return () => clearTimeout(t);
   }, [prompt, refusal]);
-  return refusal ? null : (prompt ?? held);
+  return prompt ?? held;
 };
 
 /**
