@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+cd /tmp/claude-0/s/999399459739/scratchpad/v-testy-wt
+VITEST_MAX_WORKERS=1 timeout 1500 pnpm exec vitest run -c vitest.v-rev.config.ts packages/sim/test/{crowd,w3-sabotage,w5-street-life,contract-variation,m4-contracts,traffic-player-car,traffic-wreck,traffic-bodies-bend,traffic-bodies-beside,traffic-bodies-shifted,determinism-cars,vehicle-carjack,scene-models-parts,street-content-tiles,baked-terrain,bank-between,places-ghosts,player-car-p1-ramp,look-on-the-spot,flight-ramps,bridge-edges-ai}.test.ts packages/app/test/{alchemia-market,alchemia-p2,vehicle-look-session}.test.ts packages/engine/test/{map-city,model-kurosawa}.test.ts --reporter=verbose

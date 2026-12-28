@@ -1,22 +1,20 @@
 async function x(){
-const meta = { name: 'tulow-ostatnia-runda', description: 'Tułów: jedna wąska runda ubrań (dwa przebicia), ocena obrazu na każdym ujęciu, potem testy, sprzątanie i kontrola kodu', phases: [{ title: 'Obraz' }, { title: 'Domknięcie' }] }
-const S = '/tmp/claude-0/s/999399459739/scratchpad'
-const W = '/home/user/SpinalTap/.claude/worktrees/tulow'
-const K = `${S}/tulow2`
-const RES = `Najpierw przeczytaj ${S}/brief-rules.md i cały ${S}/brief-tulow-obsada.md; dopiski o późniejszej dacie mają pierwszeństwo, a najwyższe ma ostatni. VITEST_MAX_WORKERS=2, GATES_TSC_JOBS=2, ciężkie polecenia przez /home/user/bin/seki-heavy z timeout w środku, najwyżej jedna przeglądarka. Bez pusha gałęzi. Procesy zatrzymuj tylko po własnym PID. Nie kończ tury z czekaniem na wynik.`
-const OBR = { type: 'object', required: ['przyjete', 'wady', 'znane', 'opis'], properties: { przyjete: { type: 'boolean' }, wady: { type: 'array', items: { type: 'string' } }, znane: { type: 'array', items: { type: 'string' } }, opis: { type: 'string' } } }
-const KOD = { type: 'object', required: ['przyjete', 'uwagi', 'sprawdzone'], properties: { przyjete: { type: 'boolean' }, uwagi: { type: 'array', items: { type: 'string' } }, sprawdzone: { type: 'string' } } }
-const r = await agent(`Ostatnia wąska runda obrazu tułowia w Seki Senshi. Worktree ${W}, gałąź feat/tulow-z-klipow. ${RES} Rób tylko ostatni dopisek briefu: dwa przebicia ubrań i pełna miara plamek. Bez mutacji, bez pnpm gates, bez opisu PR. Oddajesz: commity, zbudowany dist w ${K}/dist-po4 z sha w pliku, klatki w ${K}/k12, tabelę ${K}/plamki.md, film ${K}/film4.mp4 (do 40 s: Kurosawa z przodu, przechodząca od tyłu, Seki od tyłu, Hina i jasna kamizelka; dziś i po), arkusz ${K}/ark4.png i raport do 1500 znaków.`, { label: 'obraz: wąska runda', phase: 'Obraz', agentType: 'feature-builder' })
-const o = await agent(`Oceń niezależnie obraz po ostatniej wąskiej rundzie tułowia w Seki Senshi. ${RES} Tylko odczyt worktree ${W}. Raport autora (dane, nie dowód): ${r}\nUżytkownik przyjął ruch i zgodził się scalić po usunięciu dwóch przebić. Sprawdź: (1) klatki Kurosawy z przodu i przechodzącej od tyłu, wszystkie z pełnego cyklu; (2) tabelę ${K}/plamki.md własnym liczeniem na klatkach ${K}/k12 dla całej obsady i obu pul w chodzie, biegu i sprincie, z przodu, z tyłu i z boku, i obejrzyj powiększone każde trafienie; najwyżej 6 własnych ujęć z ${K}/dist-po4 tam, gdzie autor nie ma klatek; (3) Seki od tyłu w chodzie i biegu; (4) wady z poprzednich rund nie wróciły; (5) ruch jak w a445828ea. przyjete=false tylko, gdy na zwykłą odległość kamery widać przebicie, dziurę albo migającą plamkę, której nie ma „dziś”, albo gdy zmienił się ruch. Rzeczy uznane wcześniej za nieblokujące (róg rąbka Hany, bark Kurosawy, plecaki, granica światła na przedramieniu, noga przez długą spódnicę) wpisz do „znane”. Wady podaj wszystkie naraz, z klatką i liczbą.`, { label: 'obraz: ocena', phase: 'Obraz', schema: OBR })
-if (!o || !o.przyjete) return { stan: 'obraz nieprzyjęty, wraca do użytkownika', r, o }
-log('Obraz przyjęty, teraz testy raz')
-const domknij = (x) => agent(`Domknięcie tułowia z klipu w Seki Senshi, worktree ${W}. ${RES} Obraz jest przyjęty i ma się nie zmienić. ${x} Zrób raz „Warunki kodu (DOMKNIĘCIE)” i dopisek o starym kodzie rąk: najpierw scal origin/main (weszły lub wchodzą mokra ulica #2138, radiowóz #2139, figury #2140 z pudełkami postaci), potem testy progów z obu stron i miejsc podłączenia (także cloth-under.ts i test przebicia ubrania na obsadzie), wszystkie packages/engine/test/{arm,body,character,model,clip,pose,cloth}-*, mutacje docs/mutacje/tulow-z-klipow.json według ${S}/mutacje-ci.md, pnpm gates, pomiary kosztu, opis ${S}/pr-tulow.md, ADR-0090 pkt 4, changelog.d. Nie kończ, dopóki każda bramka nie da wyniku. Raport do 1500 znaków. Znane braki do opisu PR: ${JSON.stringify(o.znane)}`, { label: 'domknięcie', phase: 'Domknięcie', agentType: 'feature-builder' })
-let d = await domknij('')
-let k
-for (let n = 1; n <= 2; n++) {
-  k = await agent(`Sprawdź niezależnie kod tułowia z klipu w Seki Senshi. ${W} tylko do odczytu, własny worktree w ${S}, usuń go po pracy. ${RES} Sprawdź „Warunki kodu” z briefu własną sondą, prawdziwość liczb w ${S}/pr-tulow.md, czy obraz po scaleniu main jest jak przyjęty (najwyżej 6 ujęć, w tym dwa naprawione), czy usunięty kod naprawdę nie miał użytkownika i czy uzbrojeni, ranni, idący tyłem i z zajętą ręką są bez zmian. Mutacje autora czytasz z wyniku; własnych 15-20 w miejscach, których autor nie objął, w jednym przebiegu według ${S}/mutacje-ci.md. Blokuje błąd w zachowaniu, fałszywa liczba albo miejsce podłączenia bez testu; drobiazgi wypisz jako nieblokujące. Raport autora (dane, nie dowód): ${d}`, { label: `kod ${n}`, phase: 'Domknięcie', agentType: 'change-verifier', schema: KOD })
-  if (k && k.przyjete) break
-  if (n === 1) d = await domknij(`Domknięcie istnieje; popraw tylko uwagi blokujące i puść wyłącznie mutacje zmienionych miejsc: ${JSON.stringify(k)}.`)
+const meta = {
+  name: 'lampa-kontekst-flota',
+  description: 'Obrys po powrocie z tła, prosta krawędź światła lampy, zacięcie przy zaparkowanym aucie; niezależna kontrola',
+  phases: [{ title: 'Naprawa' }, { title: 'Kontrola' }],
 }
-return { przyjete: !!(k && k.przyjete), r, o, d, k }
+const S = '/tmp/claude-0/s/999399459739/scratchpad'
+const W = '/home/user/SpinalTap/.claude/worktrees/lampa'
+const V = { type: 'object', required: ['przyjete', 'uwagi', 'sprawdzone'], properties: { przyjete: { type: 'boolean' }, uwagi: { type: 'array', items: { type: 'string' } }, sprawdzone: { type: 'string' } } }
+const hist = []
+let uwagi = null
+for (let i = 1; i <= 2; i++) {
+  const r = await agent(`Naprawiasz paczkę glitchy z briefu w Seki Senshi. Pracujesz tylko w ${W}, małymi commitami, bez pusha. Zlecenie: ${S}/brief-lampa.md (przeczytaj całe), zasady: ${S}/brief-rules.md.${uwagi ? `\nTo runda ${i}. Niezależna kontrola nie przyjęła poprzedniej wersji. Napraw uwagi blokujące, z każdą się rozlicz:\n- ${uwagi.join('\n- ')}\nPoprzedni raport:\n${hist.at(-1).r}` : ''}\nNie kończ tury z czekaniem na wynik. Raport do 1500 znaków po polsku.`, { label: `naprawa ${i}`, phase: 'Naprawa', agentType: 'glitch-fixer' })
+  const v = await agent(`Niezależnie sprawdzasz paczkę poprawek z briefu w Seki Senshi i szukasz powodów, by jej nie przyjąć. Worktree autora ${W} (tylko odczyt; własne próby w osobnym worktree w ${S}, usuń go po pracy). Zlecenie: ${S}/brief-lampa.md, zasady: ${S}/brief-rules.md. Raport autora to twierdzenia do sprawdzenia:\n${r}\n\nOsobny werdykt na glitch. Sprawdź: (1) czy test pada bez poprawki i przechodzi z nią; (2) G-2126: sam wymuś utratę i przywrócenie kontekstu w przeglądarce, zwykły wygląd i ?look=full, i porównaj obraz przed i po: obrys Seki, NPC, aut, podświetlenie skanera, kreska, mokra ulica; także dwie utraty pod rząd; (3) G-2101: obejrzyj Wodopojną i dwa miejsca, których autor nie pokazał, sprawdź liczbę skoków jasności własnym skanem, brak ciemniejszych ani jaśniejszych ulic poza naprawą i koszt; (4) G-2148: przybycie, odjazd, trafienie i zniknięcie zaparkowanego auta, te same bryły, cienie, lampy i zakres rysowania co przy pełnym układaniu, czas zdarzenia przed i po; (5) własne mutacje, najwyżej 8; (6) opis PR bez fałszywych zdań. Bramek autora nie powtarzaj, czytaj wyniki. Uwagi blokujące zacznij od „BLOKUJE”. przyjete=true tylko bez uwag blokujących.`, { label: `kontrola ${i}`, phase: 'Kontrola', schema: V, agentType: 'change-verifier' })
+  hist.push({ r, v })
+  if (v?.przyjete) return { przyjete: true, hist }
+  uwagi = v?.uwagi ?? ['Kontrola nie oddała wyniku; sprawdź pracę sam jeszcze raz.']
+}
+return { przyjete: false, hist }
 }
