@@ -46,8 +46,10 @@ const PROBOSTWO = "Probostwo#czechowka-1-2.2:f";
  * `s0`, looking back at it: the first vehicle of the lane at `s0` is wrecked there. Then, for up to `seconds` or
  * `after` s past the stop of the vehicle that comes up behind it, each step: the follower's stop, its first step
  * aside, its pass (its tail past the wreck's nose), its furthest aside, its horns, and any vehicle in the wreck.
+ * Played on by `to`, to the step the follower is first seen behind the wreck (`"seen"`) or to the end, so two tests can
+ * share one run (G-1981: a seed of the narrow street whole took up to 79% of the limit on slow CI runners).
  */
-const behindWreck = (seed: number, prefix: string, s0: number, side: number, seconds: number, after: number) => {
+const wreckRun = (seed: number, prefix: string, s0: number, side: number, seconds: number, after: number) => {
   const route = TRAFFIC_ROWS.findIndex((r) => r.id.startsWith(prefix));
   expect(route, prefix).toBeGreaterThanOrEqual(0);
   const lane = TRAFFIC_ROUTES[route]!;
@@ -69,22 +71,30 @@ const behindWreck = (seed: number, prefix: string, s0: number, side: number, sec
   const horns: { id: number; step: number }[] = [];
   sim.bus.on("VehicleHorned", (h) => horns.push({ id: h.vehicleId, step }));
   const out = { sim, wreck: w, follower: null as V | null, stop: -1, aside: -1, pass: -1, most: 0, into: 0, horns: [] as number[] };
-  for (; step < seconds / SIM_DT && (out.stop < 0 || step < out.stop + after / SIM_DT); step++) {
+  const to = (until: "seen" | "end") => {
+    while (step < seconds / SIM_DT && (out.stop < 0 || step < out.stop + after / SIM_DT) && (until === "end" || !out.follower)) {
+      one();
+      step++;
+    }
+    out.horns = horns.filter((h) => h.id === out.follower?.id).map((h) => h.step);
+    return out;
+  };
+  const one = (): void => {
     sim.step();
     expect(sim.world.has(w), "the wreck in her sight stands").toBe(true);
     const all = vehicles(sim);
     out.into += all.filter((v) => v !== w && overlap(v, w)).length;
     out.follower ??= all.filter((v) => v !== w && v.vehicle.route === route && v.vehicle.s < w.vehicle.s && v.vehicle.s > w.vehicle.s - 40).sort((a, b) => b.vehicle.s - a.vehicle.s)[0] ?? null;
     const f = out.follower?.vehicle;
-    if (!f) continue;
+    if (!f) return;
     if (out.stop < 0 && f.v < 0.05) out.stop = step;
     if (out.aside < 0 && Math.abs(f.aside) > 0.05) out.aside = step;
     if (out.pass < 0 && f.s > w.vehicle.s + w.vehicle.half.l + f.half.l) out.pass = step;
     out.most = Math.max(out.most, Math.abs(f.aside));
-  }
-  out.horns = horns.filter((h) => h.id === out.follower?.id).map((h) => h.step);
-  return out;
+  };
+  return to;
 };
+const behindWreck = (...scene: Parameters<typeof wreckRun>) => wreckRun(...scene)("end");
 
 const SEEDS = [1, 2, 3] as const;
 
@@ -121,10 +131,17 @@ describe("the traffic behind a wreck (ADR-0130 stage 4)", () => {
     expect(past).toBeLessThan(12);
   });
 
-  // Each seed its own test, the median over the three once all are in (`narrow`, run once a seed: on its own the median
-  // test runs the three itself).
-  const narrowRuns = new Map<number, ReturnType<typeof behindWreck>>();
-  const narrow = (seed: number) => narrowRuns.get(seed) ?? narrowRuns.set(seed, behindWreck(seed, PROBOSTWO, 250, 4, 40, 9)).get(seed)!;
+  // Each seed two tests over one run (to the vehicle that comes up, then on to the end), the median over the three once all
+  // are in (`narrow`, run once a seed: a test on its own plays what it needs itself).
+  const narrowRuns = new Map<number, ReturnType<typeof wreckRun>>();
+  const narrow = (seed: number, until: "seen" | "end" = "end") =>
+    (narrowRuns.get(seed) ?? narrowRuns.set(seed, wreckRun(seed, PROBOSTWO, 250, 4, 40, 9)).get(seed)!)(until);
+
+  it.each(SEEDS)("on a narrow street of one lane (seed %i): a vehicle comes up behind the wreck, none drove or appeared into it", (seed) => {
+    const r = narrow(seed, "seen");
+    expect(r.follower, "a vehicle came up behind the wreck").not.toBeNull();
+    expect(r.into, "none drove or appeared into the wreck").toBe(0);
+  });
 
   it.each(SEEDS)("on a narrow street of one lane (seed %i): waits behind it in its lane, sounding the horn", (seed) => {
     const lane = TRAFFIC_ROUTES[TRAFFIC_ROWS.findIndex((r) => r.id.startsWith(PROBOSTWO))]!;

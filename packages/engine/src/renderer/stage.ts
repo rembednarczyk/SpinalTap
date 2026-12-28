@@ -1,6 +1,5 @@
 import { Color4, Engine, GlowLayer, Scene } from "../babylon";
 import type { RenderQuality } from "../npr/quality";
-import { dropLateCompiles } from "./effect-sources";
 import { GpuPacer } from "./gpu-pacer";
 
 export type { RenderQuality } from "../npr/quality";
@@ -66,7 +65,6 @@ export class Stage {
     readonly options: StageOptions,
   ) {
     const low = options.quality === "low";
-    dropLateCompiles();
     this.engine = new Engine(canvas, !low, { preserveDrawingBuffer: true, stencil: true, antialias: !low }, true);
     // Phones report device pixel ratios of 2-3; cap the render resolution on low quality.
     if (low) this.engine.setHardwareScalingLevel(lowQualityScaling(window.devicePixelRatio));

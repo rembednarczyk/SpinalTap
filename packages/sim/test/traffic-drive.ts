@@ -90,6 +90,23 @@ export const driving = (seed: number, x: number, z: number, player: { readonly x
 };
 
 /**
+ * A seed's minute of the morning rush at (x, z), in two tests of 30 s (G-1816: the minute went past 75% of the 20 s limit
+ * on slow CI runners): the second goes on with the first's run, kept in memory, or plays the first 30 s itself when it runs
+ * alone. Its steps and its count of the vehicles meeting are the minute's as one test. `halvesOf` gives the tests' cases.
+ */
+export const minutes = (x: number, z: number) => {
+  const runs = new Map<number, ReturnType<typeof driving>>();
+  return (seed: number, seconds: number) => {
+    const run = runs.get(seed) ?? runs.set(seed, driving(seed, x, z)).get(seed)!;
+    if (seconds >= 60) runs.delete(seed);
+    return run.to(seconds);
+  };
+};
+
+export const halvesOf = (seeds: readonly number[]) =>
+  seeds.flatMap((seed) => [[seed, "its first 30 s", 30] as const, [seed, "the whole minute", 60] as const]);
+
+/**
  * One minute of the morning rush with the player 25 m south of a junction looking at it (or at
  * `player`): the times two vehicles came to overlap, the times two of one route did, and the
  * vehicle-seconds stood within 60 m of it, away from the last 40 m of a lane (held at a lane's end

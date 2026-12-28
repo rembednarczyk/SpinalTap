@@ -168,9 +168,6 @@ export class MapEntries {
     return h === null ? null : h + this.surfaceLift(x, h, z);
   };
 
-  /** The ground a lamp's pool lies on (G-2101): of a lamp on a bridge its deck, of one under it the terrain, as its foot's height `foot` tells. */
-  readonly poolGround = (x: number, z: number, foot: number): number | null => this.decks.heightAt(x, z, foot) ?? this.heightAt(x, z);
-
   /** The highest other building at (x, z), for the firewalls against it. */
   readonly neighbourAt = (x: number, z: number, self: number): number | null => {
     let top: number | null = null;

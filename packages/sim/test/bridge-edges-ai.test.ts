@@ -40,17 +40,15 @@ const chase = (from: P, fr: number, to: P, tr: number, chunk: string, seconds: n
 };
 
 describe("chasing over the edges of the bridges away from the flights of steps (G-255)", () => {
-  it("gets from the lower bridge of Mełgiewska down to the street south of it", () => {
+  it.each([
+    [0.1, 2447, 319],
+    [0.2, 2449, 318],
+    [0.6, 2449, 318],
+  ])("gets from the lower bridge of Mełgiewska, %f of the way along it, down to the street south of it (%i, %i)", (t, x, z) => {
     const D = BRIDGE_DECKS.get("nabrzeze-0-1")![0]!;
-    for (const [t, to] of [
-      [0.1, { x: 2447, z: 319 }],
-      [0.2, { x: 2449, z: 318 }],
-      [0.6, { x: 2449, z: 318 }],
-    ] as const) {
-      const from = { x: D.a.x + (D.b.x - D.a.x) * t, z: D.a.z + (D.b.z - D.a.z) * t };
-      expect(chase(from, Infinity, to, -Infinity, "nabrzeze-0-1", 30), `deck at ${t} → (${to.x}, ${to.z})`).not.toBeNull();
-    }
-  }, 120_000);
+    const from = { x: D.a.x + (D.b.x - D.a.x) * t, z: D.a.z + (D.b.z - D.a.z) * t };
+    expect(chase(from, Infinity, { x, z }, -Infinity, "nabrzeze-0-1", 30)).not.toBeNull();
+  });
 
   it("gets past the wall of the abutment's level ground west of Mełgiewska's lower bridge, not up it (G-738)", () => {
     // From the bank south-west of the ramp: the way round its corner, by the 1.5 m wall at its foot.

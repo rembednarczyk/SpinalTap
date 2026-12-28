@@ -18,6 +18,34 @@ const read = <T>(db: IDBPDatabase, ask: (saves: IDBPObjectStore<unknown, [typeof
   return ask(tx.store);
 };
 
+/** How long an open may go without an answer, neither the database nor an error (another tab in its way), ms; the player waits this long for word of a save. */
+export const OPEN_LIMIT_MS = 10_000;
+
+/**
+ * The limit runs out in this many turns of the page. One timer would give up on a database that answered long ago: a
+ * start that holds the page longer than the whole limit (shaders on a slow phone) leaves the answer waiting behind it.
+ */
+const OPEN_TURNS = 10;
+
+/** `opening`, or a TimeoutError once its time is out (G-2003). It may still come through: nobody waits for it then, so it is closed. */
+const inTime = (opening: Promise<IDBPDatabase>): Promise<IDBPDatabase> =>
+  new Promise((resolve, reject) => {
+    let turns = 0;
+    const wait = () => setTimeout(turn, OPEN_LIMIT_MS / OPEN_TURNS);
+    const turn = (): void => {
+      if (++turns < OPEN_TURNS) {
+        timer = wait();
+        return;
+      }
+      reject(new DOMException("the database did not open in time", "TimeoutError"));
+      opening.then((db) => db.close()).catch(() => {});
+    };
+    let timer = wait();
+    opening.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+
+const timedOut = (e: unknown): boolean => e instanceof DOMException && e.name === "TimeoutError";
+
 /** IndexedDB-backed SaveStore. One record per slot, value is the encoded save string. */
 export class IndexedDbSaveStore implements SaveStore {
   private db: Promise<IDBPDatabase> | null = null;
@@ -28,14 +56,16 @@ export class IndexedDbSaveStore implements SaveStore {
 
   private open(): Promise<IDBPDatabase> {
     if (this.db) return this.db;
-    const opened: Promise<IDBPDatabase> = openDB(this.dbName, 1, {
-      upgrade(db) {
-        db.createObjectStore(STORE);
-      },
-      // The browser dropped the connection, or another page deletes or upgrades the database and waits for this one.
-      terminated: () => this.forget(opened),
-      blocking: () => this.forget(opened),
-    });
+    const opened: Promise<IDBPDatabase> = inTime(
+      openDB(this.dbName, 1, {
+        upgrade(db) {
+          db.createObjectStore(STORE);
+        },
+        // The browser dropped the connection, or another page deletes or upgrades the database and waits for this one.
+        terminated: () => this.forget(opened),
+        blocking: () => this.forget(opened),
+      }),
+    );
     this.db = opened;
     return opened;
   }
@@ -58,13 +88,14 @@ export class IndexedDbSaveStore implements SaveStore {
 
   /**
    * Browsers name a lost connection differently and Safari may not announce it (G-1878), so any failure drops the
-   * connection and is tried once more on a new one. The second failure is the caller's.
+   * connection and is tried once more on a new one. The second failure is the caller's, and so is an open that ran out
+   * of time: a second one would wait behind it as long again (G-2003). The next call opens anew.
    */
   private async run<T>(work: (db: IDBPDatabase) => Promise<T>, again: () => boolean = () => true): Promise<T> {
     try {
       return await this.attempt(work);
     } catch (e) {
-      if (!again()) throw e;
+      if (timedOut(e) || !again()) throw e;
       return this.attempt(work);
     }
   }

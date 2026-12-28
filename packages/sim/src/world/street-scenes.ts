@@ -75,9 +75,9 @@ const stage = (ctx: SimContext, def: EncounterDef, player: Entity): void => {
   ctx.session.street2.npcs = { ...ctx.session.street2.npcs, [def.id]: passerBy(ctx, at, yaw, 60, undefined, def.npcKey).id };
 };
 
-/** May the scene start now: she out of a fight and on her feet, its character (if it has one) there and not lying dead. */
+/** May the scene start now: no panel up, she out of a fight and on her feet, its character (if it has one) there and not lying dead. */
 const ready = (ctx: SimContext, def: EncounterDef, player: Entity): boolean => {
-  if (!freeHands(ctx, player) || playerEngaged(ctx, player)) return false;
+  if (ctx.session.street2.panelUp || !freeHands(ctx, player) || playerEngaged(ctx, player)) return false;
   if (!def.npcKey) return true;
   const actor = actorOf(ctx, def);
   return actor !== null && !incapacitated(ctx, actor);

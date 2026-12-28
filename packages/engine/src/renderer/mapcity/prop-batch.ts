@@ -1,7 +1,6 @@
 import { DECAL_KINDS, SITE_KINDS, type StreetPropItem, type StreetPropKind, TREE_SPECIES, type Vec3 } from "@seki/core";
 import { type BollardChain, bollardChains } from "@seki/sim";
 import type { MeshSink } from "../mesh-sink";
-import { type PoolSheet, type SheetOf, levelAt } from "./lamp-pool";
 import type { PropLight } from "./prop-lamps";
 import { type CellBand, scaleOf, shapeMount, shapeOf, showsNear, spreadOf, treeStyleAt } from "./prop-shapes";
 import { vertex } from "./sink-ops";
@@ -194,43 +193,37 @@ type P3 = { readonly x: number; readonly y: number; readonly z: number };
 /** The pool under a light hanging `height` over the ground: wider the higher it hangs (m, half its side). */
 export const poolSize = (height: number): number => Math.min(2.5 + height * 0.6, 7.5);
 
-/** A pool on the ground: how wide (m, half its side) and its sheet over it. */
-export interface HaloPool {
-  readonly size: number;
-  readonly sheet: PoolSheet;
-}
-
-/** A light's halo: a camera-facing sprite of `size` at `at` (the shader spreads the corners from uv) and its soft pool on the ground under it. */
-export const planHalo = (sink: MeshSink, at: P3, color: string, size: number, pool: HaloPool | null): void => {
+/**
+ * A light's halo: a camera-facing sprite of `size` at `at` (the shader spreads the corners from uv)
+ * and, with `pool`, a soft pool of its size on the ground at its height under the light.
+ */
+export const planHalo = (sink: MeshSink, at: P3, color: string, size: number, pool: { readonly y: number; readonly size: number } | null): void => {
   const [r, g, b] = hex(color);
+  const corners: [number, number][] = [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ];
   const up = { x: 0, y: 1, z: 0 };
-  /** The cells of a square round (at.x, at.z), its corners' heights row by row; those wholly outside the circle light nothing. */
-  const square = (cells: number, heights: readonly number[], s: number, kind: number): void => {
-    const side = (n: number): number => (2 * n) / cells - 1;
-    const ids = heights.map((y, n) => vertex(sink, { x: at.x, y, z: at.z }, up, [r, g, b, 1], [side(n % (cells + 1)), side(Math.floor(n / (cells + 1)))], [s, kind]));
-    for (let k = 0; k < cells; k++)
-      for (let i = 0; i < cells; i++) {
-        const nearest = Math.hypot(...[i, k].map((n) => Math.max(0, side(n), -side(n + 1))));
-        if (nearest >= 1) continue;
-        const o = k * (cells + 1) + i;
-        sink.indices.push(ids[o]!, ids[o + 1]!, ids[o + cells + 2]!, ids[o]!, ids[o + cells + 2]!, ids[o + cells + 1]!);
-      }
+  const quad = (center: P3, s: number, kind: number) => {
+    const ids = corners.map((uv) => vertex(sink, center, up, [r, g, b, 1], uv, [s, kind]));
+    sink.indices.push(ids[0]!, ids[1]!, ids[2]!, ids[0]!, ids[2]!, ids[3]!);
   };
-  square(1, [at.y, at.y, at.y, at.y], size, HALO_KIND.sprite);
-  if (pool) square(pool.sheet.cells, pool.sheet.heights, pool.size, HALO_KIND.pool);
+  quad(at, size, HALO_KIND.sprite);
+  if (pool) quad({ x: at.x, y: pool.y, z: at.z }, pool.size, HALO_KIND.pool);
 };
 
 /**
  * The halos of a piece's lights: a camera-facing sprite at each light and a soft pool on the
- * ground under lamps that light the pavement, `sheetOf` the pool's lie on it (level at the lamp's foot without).
+ * ground under lamps that light the pavement.
  */
-export const planHalos = (sink: MeshSink, p: WorldProp, lights: readonly PropLight[], sheetOf: SheetOf = levelAt): void => {
+export const planHalos = (sink: MeshSink, p: WorldProp, lights: readonly PropLight[]): void => {
   // A lamp on a low wall's crown pools its light on the pavement under it, not on the crown (G-1122).
   const ground = p.y - shapeMount(p.prop, p.shape);
   for (const l of lights) {
     const at = placePoint(p, l.at);
-    const size = poolSize(at.y - ground);
-    planHalo(sink, at, l.color, l.size * p.scale, l.pool ? { size, sheet: sheetOf(at.x, at.z, size, ground) } : null);
+    planHalo(sink, at, l.color, l.size * p.scale, l.pool ? { y: ground + 0.24, size: poolSize(at.y - ground) } : null);
   }
 };
 
