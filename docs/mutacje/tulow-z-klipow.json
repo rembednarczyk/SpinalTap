@@ -2038,7 +2038,7 @@
       "zamiana": "",
       "oczekiwanie": "pada",
       "testy": [
-        "packages/engine/test/whole-figure.test.ts"
+        "packages/engine/test/cloth-under.test.ts"
       ]
     }
   ]

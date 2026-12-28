@@ -74,6 +74,12 @@ describe("what is worn under the top", () => {
     expect(Math.min(...beside)).toBeLessThan(0.09);
   });
 
+  it("goes by its own bones when a point of it has more than four: an apron on chains", () => {
+    const legs = trousers();
+    legs.setVerticesData(VertexBuffer.MatricesWeightsExtraKind, new Float32Array(legs.getTotalVertices() * 4), false, 4);
+    expect(tuckUnderTop([legs, top(0.005)]).size).toBe(0);
+  });
+
   it("tells how far each vertex goes with the top, keeps the boxes, and does it once for a file's geometry", () => {
     const legs = trousers();
     const twin = legs.clone("twin", null)!;
