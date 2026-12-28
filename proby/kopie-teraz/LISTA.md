@@ -2,5 +2,4 @@
 - fix/interfejs-po-bledzie: 84ae4e906bf2d6f849b302afc4117cb423b417da, worktree interfejs, odtworzenie: git fetch <plik> fix/interfejs-po-bledzie:fix/interfejs-po-bledzie
 - feat/adr0143-p4-koi-witryna: 60d845cc88c8ec15246a946fdd2b171bad900c9c, worktree koi, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-witryna:feat/adr0143-p4-koi-witryna
 - feat/adr0143-p3a3-malunek: 574547fc0cc9d9749c6e7d57779fe2d1ab9c64d5, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
-- fix/petla-klatki: 3391394c1e4fff6cec943a98bccebda03931aa45, worktree petla, odtworzenie: git fetch <plik> fix/petla-klatki:fix/petla-klatki
 - feat/plecak-z-generatora: 898ba817ff5e1fad37bd753c322a1da25179f1f1, worktree plecak, odtworzenie: git fetch <plik> feat/plecak-z-generatora:feat/plecak-z-generatora

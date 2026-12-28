@@ -19,12 +19,19 @@ await page.evaluate(() => document.querySelector('.map-updated button').addEvent
 const c = 'window.__seki.session.c';
 const okna = { rozmowa: [`${c}.dialogue.open('fixer')`, 'ArrowLeft'], kiosk: [`${c}.metro.open('doki', false)`, 'ArrowUp'], przejazd: [`window.__seki.session.bus.emit('MetroDeparted', { from: 'doki', to: 'kanal', seconds: 30 })`, 'ArrowUp'], czekanie: [`${c}.wait.openWait()`, 'ArrowUp'], koniec: [`(ui.setState({ endScreen: { acts: [], choices: [], level: 3, contracts: 1, memories: 1 } }), ${c}.endScreen.open = true)`, 'ArrowUp'] };
 for (const [n, [otworz, w]] of Object.entries(okna)) {
+  if (process.env.TYLKO && !process.env.TYLKO.split(',').includes(n)) continue;
   await page.evaluate(otworz); await page.waitForTimeout(400);
+  const migawka = (g) => page.evaluate((g) => { const u = ui.getState(); const a = document.activeElement; return g + ' ' + JSON.stringify({ blocked: u.controlBlocked, screen: u.screen, wait: !!u.wait, end: !!u.endScreen, ride: !!u.metroRide, dlg: !!u.dialogue, toasty: u.toasts.map((t) => t.title?.key ?? t.title), fokus: a.className + '|' + a.textContent.slice(0, 20), w: a.closest('[data-testid]')?.dataset.testid, slady: window.slady.splice(0) }); }, g);
+  await page.evaluate(() => { if (window.slady) return; window.slady = []; window.addEventListener('keydown', (e) => window.slady.push(`${e.code}${e.isTrusted ? '' : '*'}`), true); document.addEventListener('click', (e) => window.slady.push(`klik ${e.detail} ${e.isTrusted} ${e.target.textContent.slice(0, 12)}`), true); });
+  console.log(await migawka('otwarte'));
   const naKom = () => page.evaluate(() => document.activeElement === document.querySelector('.map-updated button'));
   let ile = 0; while (!(await naKom()) && ile < 30) { await page.keyboard.press(w); ile++; }
   const doszlo = await naKom(); const przed = await page.evaluate(() => window.kliki);
-  await page.keyboard.press('Enter');
+  console.log(await migawka('na komunikacie'));
+  await page.keyboard.press('Enter'); await page.waitForTimeout(100);
+  console.log(await migawka('po Enter'));
   await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true })));
+  console.log(await migawka('po Enter pada'));
   const kliki = (await page.evaluate(() => window.kliki)) - przed;
   const otwarte = await page.evaluate(() => { const u = ui.getState(); return !!(u.dialogue || u.metroMap || u.metroRide || u.wait || u.endScreen); });
   await page.keyboard.press('ArrowDown');
