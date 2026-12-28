@@ -1,0 +1,13 @@
+diff --git a/packages/engine/src/npr/wall-wear.ts b/packages/engine/src/npr/wall-wear.ts
+index 916c3febd..aa90a9a9d 100644
+--- a/packages/engine/src/npr/wall-wear.ts
++++ b/packages/engine/src/npr/wall-wear.ts
+@@ -32,8 +32,6 @@ export const WALL_WEAR = {
+   lip: { high: 0.045, dark: 0.45 },
+   /** Metres of a tile of the cracks, how dark they are, and from which sum of the brick's noise they open. */
+   crack: { size: 3, dark: 0.8, from: [0.5, 0.62] },
+-  /** How much of the coat (`wall-coat.ts`) is on a trim: a stucco is smooth. */
+-  coat: { trim: 0 },
+   /** The wall's own colour: over which power its hue is stronger in the light tone and in the dark one, the cold a bluish house's dark takes, from and from which blue over red on; and by day. */
+   hue: { light: 1.45, dark: 1.95, cold: [0.86, 0.96, 1.1], blue: [1.02, 1.12], day: 1.5 },
+   /** A kept wall (state under 1) is bare in few places (`wall-spots.ts`): how fast the loss rises into one (of the noise to a metre), from how far outside a crack runs to it (m) and how wide and dark it is; and how much of the damp is left at state 0. */

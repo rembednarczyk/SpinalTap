@@ -1,0 +1,138 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "c6bd5ead3a837f7103535adb7723810596125fe5",
+ "baseline": {
+  "files": 5,
+  "tests": 169,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "arms-free bez torby",
+   "file": "packages/engine/src/renderer/clips/arms-free.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 154,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 80,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "60e897a913b29471"
+  },
+  {
+   "name": "upper-clips bieg bez odjęcia zgarbienia wyglądu",
+   "file": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 141,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure ume holds them out by 4 degrees in a walk and -2.9 in a run: AssertionError: expected [ 4, -2.3 ] to deeply equal [ 4, -2.9 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "78515b577263d824"
+  },
+  {
+   "name": "body-room gołe ciało jak ubrane",
+   "file": "packages/engine/src/renderer/body-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 141,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure ume holds them out by 4 degrees in a walk and -2.9 in a run: AssertionError: expected [ 4, -3.4 ] to deeply equal [ 4, -2.9 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "75ae1d611fa47419"
+  },
+  {
+   "name": "model-rig prawe przedramię z nadgarstkiem",
+   "file": "packages/engine/src/renderer/model-rig.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 154,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 80,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "0edcba9ba73fa903"
+  },
+  {
+   "name": "model-apron wagi zmieszane bez zapasu",
+   "file": "packages/engine/src/renderer/model-apron.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 40,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "df43b73aaced6fac"
+  }
+ ],
+ "stopped": null
+}

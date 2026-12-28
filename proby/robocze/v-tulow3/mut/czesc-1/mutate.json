@@ -1,0 +1,141 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "c6bd5ead3a837f7103535adb7723810596125fe5",
+ "baseline": {
+  "files": 5,
+  "tests": 184,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "arm-clear hangArm bez udziału klipu",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 146,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) hana stopping: no wrist goes over 0.072 m in a frame: AssertionError: expected 0.08714594681018081 to be less than 0.072"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 34,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/upper-clips.test.ts",
+    "packages/engine/test/arm-close.test.ts"
+   ],
+   "key": "74297cb45a974b9d"
+  },
+  {
+   "name": "upper-clips klatka przy zajętych rękach wolno",
+   "file": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 154,
+    "failedFiles": [
+     "packages/engine/test/upper-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-clips.test.ts > the clip's torso and arms come over the chest slower, in two thirds of a second, and leave it with the arms when those are taken: AssertionError: expected 0.9077148437501938 to be close to 0.5, received difference is 0.40771484375019384, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "8d95d9f8fb1a4c6b"
+  },
+  {
+   "name": "upper-clips faza kroku zgubiona",
+   "file": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 154,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 89,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "c3f05dc2a31c4f2c"
+  },
+  {
+   "name": "upper-fit dłoń odsuwana mimo wychodzenia z klipu",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 154,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 88,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "aa003cb6b703ac87"
+  },
+  {
+   "name": "spine-bend pamięć kości po wyprostowaniu",
+   "file": "packages/engine/src/renderer/spine-bend.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 154,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 89,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "f2515cc3a70b6ff2"
+  }
+ ],
+ "stopped": null
+}

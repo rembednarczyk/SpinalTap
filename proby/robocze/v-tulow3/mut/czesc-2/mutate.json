@@ -1,0 +1,148 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "c6bd5ead3a837f7103535adb7723810596125fe5",
+ "baseline": {
+  "files": 7,
+  "tests": 214,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "arm-clear clearArm bez udziału klipu",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 184,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 62,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/upper-clips.test.ts",
+    "packages/engine/test/arm-close.test.ts"
+   ],
+   "key": "30f0300e28f049bc"
+  },
+  {
+   "name": "upper-clips przygarbiony mężczyzna cofany",
+   "file": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 154,
+    "failedFiles": [
+     "packages/engine/test/upper-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-clips.test.ts > the clip's torso and arms lean a woman's chest 10 degrees further on in a run, less what she stoops, and take a man's back by 3 in a walk: AssertionError: expected -0.05235987755982988 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "45012a0cec4e3556"
+  },
+  {
+   "name": "body-now ciało gołe ze spódnicą",
+   "file": "packages/engine/src/renderer/body-now.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 154,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure to the body's side when it is thin, and never by more than 0.45: a build of 0.3, -0.07: AssertionError: expected -0.06000000000000002 to be close to -0.07, received difference is 0.009999999999999988, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "fb5a85b549313933"
+  },
+  {
+   "name": "model-rig lewy nadgarstek bez klatki",
+   "file": "packages/engine/src/renderer/model-rig.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 154,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > a jacket put on in the game (G-2098) ganger in `hebi_jacket`: the clip's arms are out of it as it gives way: AssertionError: 3.5 m/s, e1-m-Body_primitive0-jacket-techwear-rest into e1-jacket-techwear: expected 0.013475240557232517 to be less than 0.012"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 35,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "9af617b9588f39e9"
+  },
+  {
+   "name": "skirt-cloth szkielet zostaje po zdjęciu",
+   "file": "packages/engine/src/renderer/skirt-cloth.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 55,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > the room of a long skirt over it has a skeleton of its own, gone with the skirt: AssertionError: expected [ Array(2) ] to not include Skeleton{ name: 'legs-91-bones', …(22) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/skirt-under.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "7156dea67d1ee205"
+  }
+ ],
+ "stopped": null
+}

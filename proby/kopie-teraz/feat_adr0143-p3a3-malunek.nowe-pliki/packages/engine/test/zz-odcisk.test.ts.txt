@@ -1,0 +1,36 @@
+import { createHash } from "node:crypto";
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import { TOON_FRAGMENT, TOON_VERTEX } from "../src/npr/toon-shader";
+import { TOON_FRAGMENT as MF, TOON_VERTEX as MV } from "../zz-main/src/npr/toon-shader";
+import { planFarSolids, planNearFrames } from "../src/renderer/mapcity/cell-plan";
+import * as M from "../zz-main/src/renderer/mapcity/cell-plan";
+import { planFronts2077 } from "../src/renderer/mapcity/facade2077/plan-near";
+import { MeshSink } from "../src/renderer/mesh-sink";
+import { MeshSink as MainSink } from "../zz-main/src/renderer/mesh-sink";
+import { clinicCell } from "./facade2077-fixture";
+import { preprocess } from "./glsl-functions";
+const h = (x: string | Buffer) => createHash("sha256").update(x).digest("hex").slice(0, 16);
+const mesh = (s: any) => { const c = createHash("sha256"); for (const k of ["positions", "normals", "colors", "uvs", "uvs2", "indices"]) c.update(Buffer.from(Float64Array.from(s[k]).buffer)); return `${c.digest("hex").slice(0, 16)} v${s.vertexCount} t${s.indices.length / 3}`; };
+it("odcisk", () => {
+  const { frames, over } = clinicCell();
+  const out: Record<string, unknown> = { frag: h(TOON_FRAGMENT), vert: h(TOON_VERTEX) };
+  const all = ["FACADE", "NEON", "NEON_AIR", "DUSK", "PAINTED", "PAINTED_INK", "ROOMS", "FOG", "MAP_GROUND", "FIGURE_NEON", "TEXTURE", "ALPHABLEND", "WET_MIRROR"];
+  let same = 0;
+  for (let m = 0; m < 1 << all.length; m += 7) { const d = all.filter((_, i) => (m >> i) & 1); if (preprocess(TOON_FRAGMENT, d) .replace(/\n\s*\n/g, "\n") === preprocess(MF, d).replace(/\n\s*\n/g, "\n")) same++; else { out["inny"] = d; break; } }
+  out["bez WORN jak main"] = same; out["vert jak main"] = TOON_VERTEX === MV;
+  for (const lite of [false, true]) {
+    const fronts = planFronts2077(frames, lite, over);
+    out[`fronts ${lite}`] = mesh(fronts.sink);
+    const s = new MeshSink();
+    (planNearFrames as any)(s, frames, lite, undefined, undefined, fronts.built);
+    out[`near ${lite}`] = mesh(s);
+    const [a, b] = [new MeshSink(), new MainSink()];
+    (planNearFrames as any)(a, frames, lite); (M.planNearFrames as any)(b, frames, lite);
+    out[`near bez elewacji ${lite}`] = `${mesh(a)} / main ${mesh(b)}`;
+  }
+  const f = new MeshSink(); planFarSolids(f, frames, true); out["far"] = mesh(f);
+  const [a, b] = [new MeshSink(), new MainSink()]; planFarSolids(a, frames, false); M.planFarSolids(b, frames as any, false);
+  out["far bez elewacji"] = `${mesh(a)} / main ${mesh(b)}`;
+  writeFileSync(process.env["ODCISK"]!, JSON.stringify(out, null, 1));
+}, 120000);

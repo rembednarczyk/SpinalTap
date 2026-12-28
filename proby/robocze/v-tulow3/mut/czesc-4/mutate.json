@@ -1,0 +1,144 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "c6bd5ead3a837f7103535adb7723810596125fe5",
+ "baseline": {
+  "files": 4,
+  "tests": 154,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "arms-free celowanie z bronią wolne",
+   "file": "packages/engine/src/renderer/clips/arms-free.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 154,
+    "failedFiles": [
+     "packages/engine/test/upper-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-clips.test.ts > arms free for the clip are those with nothing in them and nothing on: AssertionError: aiming: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "c9e25cb5f20abdee"
+  },
+  {
+   "name": "upper-clips tułów bez płci chodu",
+   "file": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 154,
+    "failedFiles": [
+     "packages/engine/test/arm-clip.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-clip.test.ts > the cast by the gait's clip genzo: no hand is in the body, and the clothes give way to it: AssertionError: 1.4 m/s, frame 0, into e1-m-Body_primitive0: expected 0.004033921988134711 to be less than 0.001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "d4fd5a8f987916d9"
+  },
+  {
+   "name": "upper-fit ubranie zostaje wgniecione po zatrzymaniu",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 154,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 69,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "8012c7cf3c92186d"
+  },
+  {
+   "name": "model-dress plecak dwa razy",
+   "file": "packages/engine/src/renderer/model-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 154,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 69,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "b066f7686fb071bc"
+  },
+  {
+   "name": "character-rig droga głowy: pochylenie tak szybkie jak ręce",
+   "file": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 154,
+    "failedFiles": [
+     "packages/engine/test/arm-clip.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-clip.test.ts > the cast by the gait's clip genzo: no wrist goes 15 cm in a sixtieth of a second and no head 8 between any two gaits: AssertionError: head, 3.5 to 0 m/s, frame 0: expected 0.08071992223258752 to be less than 0.08"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 65,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "c0398a8cad460094"
+  }
+ ],
+ "stopped": null
+}
