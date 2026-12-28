@@ -9,7 +9,7 @@ import { toonSourceOf } from "./model-library";
  * draws the list up to them, by its own sub-mesh. Skirt off (seated, falling), it draws the whole list again.
  */
 
-/** So far under the long skirt's waist what is there is still drawn, and so far over its hem the short one ends at least (the file's metres). */
+/** Only what comes so far under the long skirt's waist is left out: the belt over it stays under the top. The short skirt ends so far over the long one's hem at least (the file's metres). */
 const WAIST = 0.02;
 const HEM = 0.05;
 /** More weight than this on an arm, and it is the hand, which may hang as low as the hips. */
@@ -28,18 +28,21 @@ const headIn = (skeleton: Skeleton): number | null =>
 /** How many of its indices each file's geometry draws under a long skirt: one number for all, a long skirt is as high as its figure. */
 const known = new WeakMap<object, number>();
 
-/** Puts the triangles of `mesh` whose corners are all lower than `from` and higher than `to` last in its geometry's list; gives how many indices are before them. */
+/** Puts the triangles of `mesh` that come under `from` and not under `to` last in its geometry's list; gives how many indices are before them. */
 const putLast = (mesh: Mesh, skeleton: Skeleton, from: number, to: number): number => {
   const list = mesh.getIndices()!;
   const [at, bones, weights] = [VertexBuffer.PositionKind, VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind].map((k) => mesh.getVerticesData(k));
   if (!at || !bones || !weights) return list.length;
   const arm = skeleton.bones.map((b) => armBoneOf(b.name) !== null);
   const onArm = (v: number): boolean => [0, 1, 2, 3].reduce((sum, k) => sum + (arm[bones[v * 4 + k]!] ? weights[v * 4 + k]! : 0), 0) > ARM;
-  const under = (v: number): boolean => at[v * 3 + 1]! < from && at[v * 3 + 1]! >= to && !onArm(v);
+  const under = (t: readonly number[]): boolean => {
+    const low = Math.min(...t.map((v) => at[v * 3 + 1]!));
+    return low < from && low >= to && !t.some(onArm);
+  };
   const [drawn, covered]: [number[], number[]] = [[], []];
   for (let i = 0; i < list.length; i += 3) {
     const t = [list[i]!, list[i + 1]!, list[i + 2]!];
-    (t.every(under) ? covered : drawn).push(...t);
+    (under(t) ? covered : drawn).push(...t);
   }
   if (covered.length > 0) mesh.setIndices([...drawn, ...covered], mesh.getTotalVertices());
   return drawn.length;

@@ -67,7 +67,9 @@ describe("the file's short skirt under a long one", () => {
     // The belt stays, under the top's hem: the long skirt begins there.
     expect(left.length).toBeGreaterThan(0);
     expect(left.length).toBeLessThan(allOf(legs).length / 2);
-    for (const t of left) expect(Math.max(...heights(legs, t))).toBeGreaterThan(belt - 0.08);
+    // ... and nothing of it comes down to the top's hem, where it would show.
+    const top = meshes.filter((m) => partOf(m) === "torso").flatMap((m) => allOf(m).flatMap((t) => heights(m, t))).reduce((a, b) => Math.min(a, b));
+    for (const t of left) expect(Math.min(...heights(legs, t))).toBeGreaterThan(top + 0.015);
     const skin = meshes.find((m) => partOf(m) === "skin" && drawn(m).length < m.getTotalIndices() / 3)!;
     const on = new Set(drawn(skin));
     const gone = allOf(skin).filter((t) => !on.has(t));
@@ -75,7 +77,7 @@ describe("the file's short skirt under a long one", () => {
     // None that goes on under the hem of the short skirt, none over the long one's waist.
     for (const t of gone) {
       expect(Math.min(...heights(skin, t))).toBeGreaterThanOrEqual(hem);
-      expect(Math.max(...heights(skin, t))).toBeLessThan(belt - 0.05);
+      expect(Math.min(...heights(skin, t))).toBeLessThan(belt - 0.05);
     }
     expect(meshes.filter((m) => !["legs", "skin"].includes(partOf(m))).every((m) => drawn(m).length === m.getTotalIndices() / 3)).toBe(true);
   });
