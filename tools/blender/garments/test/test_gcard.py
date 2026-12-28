@@ -72,6 +72,12 @@ class Cards(unittest.TestCase):
         self.assertTrue(GARMENTS['koszula']['warstwa'] < boots['warstwa'] < GARMENTS['spodnie']['warstwa'])  # a trouser leg falls over the shaft
         self.assertEqual({e['id'][:-2] for e in boots['elementy']}, set(('podeszwa', 'przyszwa', 'cholewka', 'gumka')))
 
+    def test_the_boots_have_the_colours_they_were_looked_at_in(self):
+        """E4: dark leather, a brown sole and an elastic lighter than the leather; stitches on the leather alone, 3 mm from its edge."""
+        self.assertEqual(GARMENTS['buty']['kolory'], {'skora_buta': '#484a52', 'guma_podeszwy': '#6e675f', 'gumka': '#5c5f69'})
+        self.assertEqual({k: (ELEMENTS[k]['rola'], ELEMENTS[k]['material'], ELEMENTS[k]['szew'].get('sciegi_mm')) for k in ('podeszwa', 'przyszwa', 'cholewka', 'gumka')}, {
+            'podeszwa': ('guma_podeszwy', 'Shoes', None), 'przyszwa': ('skora_buta', 'Shoes', 3), 'cholewka': ('skora_buta', 'Shoes', 3), 'gumka': ('gumka', 'Shoes', None)})
+
     def test_a_thickness_and_a_room_are_taken_to_their_ends_and_no_further(self):
         for name, (low, high) in (('grubosc_mm', gcard.THICK_MM), ('luz_mm', gcard.LOOSE_MM)):
             for value, good in ((low, True), (high, True), (low - .01, False), (high + .01, False)):

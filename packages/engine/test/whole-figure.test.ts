@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import type { AppearanceDescriptor, EntityId, Transform } from "@seki/core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { type AbstractMesh, type TransformNode, VertexBuffer } from "../src/babylon";
+import { type AbstractMesh, type TransformNode, Vector3, VertexBuffer } from "../src/babylon";
 import { normaliseBoneName } from "../src/renderer/bone-names";
 import { startSwing } from "../src/renderer/characters";
 import { findHumanoidBones, skeletonProblem } from "../src/renderer/model-rig";
@@ -18,13 +18,8 @@ import { STAND, fingerStage } from "./finger-measure";
 const FILE = (readFileSync as (u: URL) => Uint8Array<ArrayBuffer>)(new URL("./whole-figure.glb", import.meta.url));
 /** ADR-0132, "Wartości": the whole figure, the body in its clothes and the hands (2126 there, parted at the wrist a little elsewhere). */
 const [WHOLE, CLOTHED, HANDS] = [20_000, 9500, 2134];
-/** A hand or a forearm in the body or the clothes (m); measured 0 standing, walking, running and in a straight. */
+/** A hand or a forearm in the body or the clothes (m), ADR-0132; measured 0 but for 1.5 mm as he starts to fall from a run (28.12). */
 const DEEP = 0.01;
-/**
- * The same of one who ran before he falls and lies dead: over ADR-0132's 1 cm, his left hand in the apron's sheet. 11.9 mm here, where he stands a while
- * in between; shot within 5 s of a run it is 21-25 mm, and on the donor's body it was 16-21 (28.12). From standing and walking it is 0.
- */
-const DEAD = 0.0125;
 /** How far from the floor the lower boot's sole may be (m), ADR-0132. */
 const FLOOR = 0.02;
 
@@ -77,17 +72,15 @@ const deepest = (id: Id, doing: Partial<Transform>, frames: number, every: numbe
   });
   return seen;
 };
-/** How high the lowest point of the boots is over the floor now (m). */
-const sole = (): number => {
-  const boots = part("Ubranie_15_buty");
-  boots.computeWorldMatrix(true);
-  boots.skeleton!.prepare(true);
-  const at = boots.getPositionData(true, true)!;
-  const world = boots.getWorldMatrix().m;
-  let low = Infinity;
-  for (let i = 0; i < at.length; i += 3) low = Math.min(low, at[i]! * world[1]! + at[i + 1]! * world[5]! + at[i + 2]! * world[9]! + world[13]!);
-  return low;
+/** Where the engine draws the points of a mesh now. */
+const drawn = (m: AbstractMesh): Vector3[] => {
+  m.computeWorldMatrix(true);
+  m.skeleton!.prepare(true);
+  const at = m.getPositionData(true, true)!;
+  return Array.from({ length: at.length / 3 }, (_, v) => Vector3.TransformCoordinates(new Vector3(at[v * 3]!, at[v * 3 + 1]!, at[v * 3 + 2]!), m.getWorldMatrix()));
 };
+/** How high the lowest point of the boots is over the floor now (m). */
+const sole = (): number => Math.min(...drawn(part("Ubranie_15_buty")).map((p) => p.y));
 
 /** Each corner's bones and weights, eight at most. */
 const weightsOf = (m: AbstractMesh): [string, number][][] => {
@@ -161,6 +154,16 @@ describe("a whole figure of the generator, its file", () => {
 });
 
 describe("a whole figure of the generator in the game's clips", () => {
+  it("the arms are measured against the clothes the engine draws, the apron's sheet by all its eight bones", () => {
+    play(HE, { speed: 5.5 }, 20);
+    arms.get(HE)!.read();
+    for (const m of meshes.filter((m) => m.name.includes("Ubranie_"))) {
+      const [seen, there] = [arms.get(HE)!.pointsOf(m.name), drawn(m)];
+      expect(seen.size, m.name).toBeGreaterThan(500);
+      expect(Math.max(...[...seen].map(([v, p]) => Vector3.Distance(p, there[v]!))), m.name).toBeLessThan(1e-4);
+    }
+  });
+
   it.each([["standing", 0], ["walking", 1.4], ["running", 5.5]] as const)("%s: the hands out of the body and the clothes, the boots not in the floor", (_, speed) => {
     play(HE, { speed }, 30);
     const seen = deepest(HE, { speed }, 30, 3);
@@ -194,8 +197,9 @@ describe("a whole figure of the generator in the game's clips", () => {
     expect(seen.depth, seen.where).toBeLessThan(DEEP);
   });
 
-  it("falls dead after a run: a hand in the apron no deeper than it is known to be", () => {
+  it("falls dead straight from a run: the hands out of the body and the clothes", () => {
+    play(HE, { speed: 5.5 }, 60);
     const seen = deepest(HE, { unconscious: true, dead: true } as Partial<Transform>, 90, 3);
-    expect(seen.depth, seen.where).toBeLessThan(DEAD);
+    expect(seen.depth, seen.where).toBeLessThan(DEEP);
   });
 });

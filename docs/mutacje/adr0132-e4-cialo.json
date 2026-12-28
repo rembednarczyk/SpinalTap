@@ -383,6 +383,76 @@
    "testy": [
     "packages/engine/test/whole-figure.test.ts"
    ]
+  },
+  {
+   "nazwa": "skora buta biala",
+   "plik": "tools/blender/garments/garments/buty.json",
+   "tekst": "\"#484a52\"",
+   "zamiana": "\"#ffffff\"",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "podeszwa w kolorze gumki",
+   "plik": "tools/blender/garments/garments/buty.json",
+   "tekst": "\"guma_podeszwy\": \"#6e675f\"",
+   "zamiana": "\"guma_podeszwy\": \"#5c5f69\"",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "gumka w kolorze skory",
+   "plik": "tools/blender/garments/garments/buty.json",
+   "tekst": "\"gumka\": \"#5c5f69\"",
+   "zamiana": "\"gumka\": \"#484a52\"",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "sciegi buta 3 -> 1.5 mm",
+   "plik": "tools/blender/garments/elements/przyszwa.json",
+   "tekst": "\"sciegi_mm\": 3",
+   "zamiana": "\"sciegi_mm\": 1.5",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "sciegi buta 3 -> 9 mm",
+   "plik": "tools/blender/garments/elements/przyszwa.json",
+   "tekst": "\"sciegi_mm\": 3",
+   "zamiana": "\"sciegi_mm\": 9",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "miernik rak czyta tylko cztery wagi",
+   "plik": "packages/engine/test/arm-clearance.ts",
+   "tekst": "fours.flatMap(([ix, ws]) =>",
+   "zamiana": "fours.slice(0, 1).flatMap(([ix, ws]) =>",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/whole-figure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "miernik rak bierze druga czworke kosci z pierwszej",
+   "plik": "packages/engine/test/arm-clearance.ts",
+   "tekst": "[VertexBuffer.MatricesIndicesExtraKind,",
+   "zamiana": "[VertexBuffer.MatricesIndicesKind,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/whole-figure.test.ts"
+   ]
   }
  ]
 }
