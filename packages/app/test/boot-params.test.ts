@@ -80,8 +80,8 @@ describe("bootParams", () => {
     expect(bootParams("?tlum=probka").textures).toBeNull();
   });
 
-  it("compiles in the parts of the trial look the address names, all but the paint, the fronts and the light on the people with full (ADR-0143)", () => {
-    const today = { ink: false, rooms: false, towers: false, facades: false, dusk: false, paint: false, neons: false, wet: false, figures: false };
+  it("compiles in the parts of the trial look the address names, all but the paint and the fronts with full (ADR-0143)", () => {
+    const today = { ink: false, rooms: false, towers: false, facades: false, dusk: false, paint: false, neons: false, wet: false };
     expect(bootParams("?look=kreska").look).toEqual({ ...today, ink: true });
     expect(bootParams("?look=okna").look).toEqual({ ...today, rooms: true });
     expect(bootParams("?look=wieze").look).toEqual({ ...today, towers: true });
@@ -91,21 +91,18 @@ describe("bootParams", () => {
     expect(bootParams("?look=neony").look).toEqual({ ...today, neons: true });
     expect(bootParams("?look=mokro").look).toEqual({ ...today, wet: true });
     // The fronts of 2077 join `full` once P3a is accepted, the paint if the user takes it once the whole look is there (26.12).
-    const full = { ink: true, rooms: true, towers: true, facades: false, dusk: true, paint: false, neons: true, wet: true, figures: false };
+    const full = { ink: true, rooms: true, towers: true, facades: false, dusk: true, paint: false, neons: true, wet: true };
     expect(bootParams("?look=full").look).toEqual(full);
     expect(bootParams("?look=full,elewacje").look).toEqual({ ...full, facades: true });
     expect(bootParams("?look=full,farba").look).toEqual({ ...full, paint: true });
     expect(bootParams("?look=full,farba,elewacje").look).toEqual({ ...full, paint: true, facades: true });
     expect(bootParams("?reference&look=full").look).toEqual(full);
     // Nothing it knows is the player's look, with no trial program at all.
-    // The neons' light on the people is the user's to turn on, once seen (28.12).
-    expect(bootParams("?look=postacie").look).toEqual({ ...today, figures: true });
-    expect(bootParams("?look=full,postacie").look).toEqual({ ...full, figures: true });
     for (const none of ["?look=", "?look=off", "?look=FULL", "?look=kreskaokna"]) expect(bootParams(none).look).toBeNull();
   });
 
   it("hands the renderer what the address tries out, and not so much as a key where it tries nothing (ADR-0143)", () => {
-    expect(tryOuts(bootParams("?look=kreska&cover=low"))).toEqual({ look: { ink: true, rooms: false, towers: false, facades: false, dusk: false, paint: false, neons: false, wet: false, figures: false }, coverPreview: "low" });
+    expect(tryOuts(bootParams("?look=kreska&cover=low"))).toEqual({ look: { ink: true, rooms: false, towers: false, facades: false, dusk: false, paint: false, neons: false, wet: false }, coverPreview: "low" });
     expect(Object.keys(tryOuts(bootParams("?look=full")))).toEqual(["look"]);
     expect(Object.keys(tryOuts(bootParams("")))).toEqual([]);
   });

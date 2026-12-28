@@ -88,7 +88,7 @@ export class ToonMaterials {
     this.look = new ToonSceneUniforms(rig);
     this.dusk = new ToonDusk(this.cityLook.dusk);
     // A phone, which has no line art, has the coarser grid.
-    this.neon = new ToonNeon(scene, this.cityLook.neons, !lineArt, this.cityLook.wet, this.cityLook.figures);
+    this.neon = new ToonNeon(scene, this.cityLook.neons, !lineArt, this.cityLook.wet);
     this.detail = new DetailTextures(scene);
     this.detail.setSwap((sampler, tex) => {
       for (const m of this.detailed) m.setTexture(sampler, tex);

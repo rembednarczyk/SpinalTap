@@ -123,8 +123,6 @@ export class CrowdViews {
     this.min.set(Infinity, Infinity, Infinity);
     this.max.set(-Infinity, -Infinity, -Infinity);
     let any = false;
-    const lights = this.deps.materials.neon.figures;
-    lights?.crowd.begin();
     for (const m of this.members.values()) {
       const p = m.transform.position;
       const near = (p.x - eye.x) ** 2 + (p.z - eye.z) ** 2 <= limit;
@@ -141,11 +139,9 @@ export class CrowdViews {
       const pose = puppetPose(m.state, t.speed, m.template.dims, m.umbrella);
       poseParts(this.parts, m.template.dims, pose, p.x, p.y + m.lift, p.z, t.yaw);
       this.write(m);
-      if (lights) lights.crowd.add((p.x - eye.x) ** 2 + (p.z - eye.z) ** 2, p, lights.follow(m, p, dt));
       this.min.set(Math.min(this.min.x, p.x - PAD), Math.min(this.min.y, p.y - 0.2), Math.min(this.min.z, p.z - PAD));
       this.max.set(Math.max(this.max.x, p.x + PAD), Math.max(this.max.y, p.y + TOP), Math.max(this.max.z, p.z + PAD));
     }
-    lights?.crowd.end();
     if (mesh.isEnabled(false) !== any) mesh.setEnabled(any);
     if (!any) return;
     mesh.updateVerticesData(VertexBuffer.PositionKind, this.positions, false, false);

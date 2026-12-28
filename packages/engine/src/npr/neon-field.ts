@@ -105,8 +105,7 @@ export const mistDensity = (x: number, z: number): number => {
 
 /** The corners of a metre from its middle, a little within it. */
 const CORNERS = [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]] as const;
-/** Whether a place lies in an outline. */
-export const within = (ring: NeonSolid["ring"], x: number, z: number): boolean => {
+const within = (ring: NeonSolid["ring"], x: number, z: number): boolean => {
   let inside = false;
   for (let a = 0, b = ring.length - 1; a < ring.length; b = a++) {
     const [p, q] = [ring[a]!, ring[b]!];
@@ -463,18 +462,5 @@ export class NeonField {
     const o = 4 * ((cell(z, this.cells) * this.high + cell(y, this.high)) * this.cells + cell(x, this.cells));
     const at = (c: number): number => (this.data[o + c]! / 255) ** 2 * F.most;
     return [at(0), at(1), at(2), at(3)];
-  }
-  /** The colour of the light at a place by its sources, linear, the strongest sign's over the fronts' and the lamps' as on the street: the grid only knows their mix. */
-  signAt(x: number, y: number, z: number): [number, number, number] {
-    const out: [number, number, number] = [0, 0, 0];
-    const [bx, bz] = [Math.floor(x / F.block), Math.floor(z / F.block)];
-    for (let i = bx - 1; i <= bx + 1; i++) for (let k = bz - 1; k <= bz + 1; k++) {
-      for (const { list } of this.given.get(blockKey(i, k))?.values() ?? []) for (const s of list) {
-        const [dx, dz] = [s.x - x, s.z - z];
-        const f = this.through(s, dx, s.y - y, dz, Math.hypot(dx, dz), []) ** 3 * F.wet.tell[s.by ?? "neon"];
-        if (f > 0) for (const c of [0, 1, 2] as const) out[c] += s.color[c] * f;
-      }
-    }
-    return out;
   }
 }
