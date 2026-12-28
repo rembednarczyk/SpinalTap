@@ -58,7 +58,9 @@ export class SkirtCloth implements GivingCloth {
       over.toModel(p.set(at[i * 3]!, at[i * 3 + 1]!, at[i * 3 + 2]!).scaleInPlace(over.size), p);
       const under = Math.max(0, over.hips - p.y);
       // Pressed in to the legs at rest, it let the one that steps through.
-      const room = Math.min(roomToTop(over, p, waist), ...STRIDE.map((s) => over.skin.roomAt(p.x, p.y, p.z + s * under, over.middle, true)));
+      // In front the top hangs over the skirt, and they go in together: held out there, the skirt cut the hem to steps.
+      const behind = at[i * 3 + 2]! < 0 ? roomToTop(over, p, waist) : Infinity;
+      const room = Math.min(behind, ...STRIDE.map((s) => over.skin.roomAt(p.x, p.y, p.z + s * under, over.middle, true)));
       weights[i * 4] = DENT_FLAG + (DENT_SCALE * room) / over.size;
     }
     skirt.setVerticesData(VertexBuffer.MatricesIndicesKind, new Float32Array(n * 4), false, 4);

@@ -136,13 +136,13 @@ describe("the file's short skirt under a long one", () => {
     const middle = middleOf(top[0]!.skeleton!);
     const [at, weights] = [VertexBuffer.PositionKind, VertexBuffer.MatricesWeightsKind].map((k) => skirt.getVerticesData(k)!) as [Float32Array, Float32Array];
     const [rest, pressed] = [new Float32Array(at.length), new Float32Array(at.length)];
-    const rooms: [height: number, room: number][] = [];
+    const rooms: [height: number, room: number, ahead: number][] = [];
     const p = new Vector3();
     for (let i = 0; i < at.length / 3; i++) {
       retarget.toModel(p.set(at[i * 3]!, at[i * 3 + 1]!, at[i * 3 + 2]!).scaleInPlace(size), p);
       p.toArray(rest, i * 3);
       const room = ((weights[i * 4]! - DENT_FLAG) / DENT_SCALE) * size;
-      rooms.push([p.y, room]);
+      rooms.push([p.y, room, middle[1] - p.z]);
       const long = Math.hypot(p.x - middle[0], p.z - middle[1]);
       p.x -= ((p.x - middle[0]) / long) * room;
       p.z -= ((p.z - middle[1]) / long) * room;
@@ -160,16 +160,18 @@ describe("the file's short skirt under a long one", () => {
       for (const v of new Set(m.getIndices()!)) {
         const [x, y, z] = [points[v * 3]!, points[v * 3 + 1]!, points[v * 3 + 2]!];
         const long = Math.hypot(x - middle[0], z - middle[1]);
-        // A shell's inner side goes in to the middle.
-        if (y >= waist || long < 0.05) continue;
+        // A shell's inner side goes in to the middle, and in front the top hangs over the skirt.
+        if (y >= waist || long < 0.05 || z < middle[1]) continue;
         const [dx, dz] = [(x - middle[0]) / long, (z - middle[1]) / long];
-        // In front the top hangs over the skirt; `from` still takes 5 mm so for under it.
+        // Some of it at the sides too: `from` still takes 5 mm out through the skirt for under it.
         if (still.from(x + dx * 0.005, y, z + dz * 0.005, dx, dz, 1) > 0.5) continue;
         under++;
         expect(dented.from(x, y, z, dx, dz, 1)).toBeLessThan(0.5);
       }
     }
     expect(under).toBeGreaterThan(10);
+    // In front it goes in with the top that hangs over it: kept out there, it cut the hem to steps.
+    expect(Math.min(...rooms.filter(([y, , ahead]) => y > waist - 0.07 && ahead > 0.1).map(([, room]) => room))).toBeGreaterThan(0.01);
     // Under the top's end the skirt gives way to the hands as before.
     expect(Math.max(...rooms.filter(([y]) => y < waist - 0.12).map(([, room]) => room))).toBeGreaterThan(0.03);
   });
