@@ -267,6 +267,18 @@ describe("IndexedDbSaveStore when the database does not answer (G-2003)", () => 
     expect(opens).toHaveBeenCalledTimes(1);
   });
 
+  it("a page held longer than the whole limit still takes the answer that waited behind it", async () => {
+    const s = store();
+    const gate = hold();
+    const saved = s.put("quick", "a");
+    // The page is free again: the timer whose time went by meanwhile comes first, the database's answer right after.
+    await vi.advanceTimersToNextTimerAsync();
+    gate.release();
+    await saved;
+    expect(await s.get("quick")).toBe("a");
+    expect(opens).toHaveBeenCalledTimes(1);
+  });
+
   it("the open that comes late writes nothing over the newer save, and is closed", async () => {
     const s = store();
     const gate = hold();

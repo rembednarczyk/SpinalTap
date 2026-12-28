@@ -406,8 +406,18 @@
     {
       "nazwa": "G-2003: spóźniony błąd otwarcia bez obsługi",
       "plik": "packages/persistence/src/indexed-db-store.ts",
-      "tekst": "opening.then((db) => db.close()).catch(() => {});\n    }, OPEN",
-      "zamiana": "void opening.then((db) => db.close());\n    }, OPEN",
+      "tekst": "opening.then((db) => db.close()).catch(() => {});\n    };",
+      "zamiana": "void opening.then((db) => db.close());\n    };",
+      "testy": [
+        "packages/persistence/test/indexed-db-recovery.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2003: limit jednym zegarem, zajęta strona gubi gotową odpowiedź",
+      "plik": "packages/persistence/src/indexed-db-store.ts",
+      "tekst": "OPEN_TURNS = 10",
+      "zamiana": "OPEN_TURNS = 1",
       "testy": [
         "packages/persistence/test/indexed-db-recovery.test.ts"
       ],

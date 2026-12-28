@@ -18,19 +18,29 @@ const read = <T>(db: IDBPDatabase, ask: (saves: IDBPObjectStore<unknown, [typeof
   return ask(tx.store);
 };
 
-/**
- * How long an open may go without an answer, neither the database nor an error (another tab in its way), ms. Well over a
- * slow phone's open and the longest task of the page's start; the player waits this long for word of a save.
- */
+/** How long an open may go without an answer, neither the database nor an error (another tab in its way), ms; the player waits this long for word of a save. */
 export const OPEN_LIMIT_MS = 10_000;
+
+/**
+ * The limit runs out in this many turns of the page. One timer would give up on a database that answered long ago: a
+ * start that holds the page longer than the whole limit (shaders on a slow phone) leaves the answer waiting behind it.
+ */
+const OPEN_TURNS = 10;
 
 /** `opening`, or a TimeoutError once its time is out (G-2003). It may still come through: nobody waits for it then, so it is closed. */
 const inTime = (opening: Promise<IDBPDatabase>): Promise<IDBPDatabase> =>
   new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
+    let turns = 0;
+    const wait = () => setTimeout(turn, OPEN_LIMIT_MS / OPEN_TURNS);
+    const turn = (): void => {
+      if (++turns < OPEN_TURNS) {
+        timer = wait();
+        return;
+      }
       reject(new DOMException("the database did not open in time", "TimeoutError"));
       opening.then((db) => db.close()).catch(() => {});
-    }, OPEN_LIMIT_MS);
+    };
+    let timer = wait();
     opening.then(resolve, reject).finally(() => clearTimeout(timer));
   });
 
