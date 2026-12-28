@@ -1,5 +1,6 @@
 import type { Vec3 } from "@seki/core";
 import { Quaternion, Vector3 } from "../../babylon";
+import { clearFallingArms } from "../arm-clear";
 import { deathLift } from "../character-animation";
 import type { CharacterRig } from "../character-rig";
 import { putOnToes } from "../toes-up";
@@ -158,6 +159,9 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
   poseArms(rig, f, 1, 1);
   putOnToes(rig, 0);
   const cut = from.get(rig)?.cut;
-  if (cut && cut.w > 0) stepCut(rig, cut, dt);
+  if (cut && cut.w > 0) {
+    stepCut(rig, cut, dt);
+    clearFallingArms(rig);
+  }
   legsOnGround(rig);
 };
