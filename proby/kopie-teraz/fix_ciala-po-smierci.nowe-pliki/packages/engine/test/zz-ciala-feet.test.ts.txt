@@ -1,0 +1,64 @@
+import { it } from "vitest";
+import { appendFileSync } from "node:fs";
+import { Vector3 } from "../src/babylon";
+import { CharacterDeaths } from "../src/renderer/character-deaths";
+import type { BodyClip } from "../src/renderer/clips/body-clip";
+import { deathClipEnd, deathClipOf, noteHit } from "../src/renderer/clips/death-clips";
+import { ankleOf, legOver } from "../src/renderer/clips/ground";
+import { type Figure, figure, toes, went } from "./stance-rig";
+const HITS = { front: [new Vector3(0, 1.2, 0.3), false], back: [new Vector3(0, 1.2, -0.3), false], head: [new Vector3(0, 1.6, 0.2), true] } as const;
+type Hit = keyof typeof HITS;
+const E = process.env;
+const standsIn = (clip: BodyClip, t: number, side: 0 | 1): boolean => {
+  const f = Math.max(1, Math.min(clip.frames - 1, Math.round((t / clip.cycle) * clip.frames)));
+  const at = (g: number, j: number, i: number): number => (clip.hips[g * 3 + i]! + clip.legs[g * 24 + j * 3 + i]!) * 0.86;
+  return [side * 4 + 2, side * 4 + 3].some((j) => at(f, j, 1) - at(0, j, 1) < 0.043 && (Math.hypot(at(f, j, 0) - at(f - 1, j, 0), at(f, j, 2) - at(f - 1, j, 2)) * clip.frames) / clip.cycle < 0.25);
+};
+const slide = (f: Figure, hit: Hit, dt: number, log?: string[]) => {
+  noteHit(f.rig, HITS[hit][0], HITS[hit][1]);
+  const deaths = new CharacterDeaths(() => undefined);
+  deaths.keep(f.rig, false);
+  const clip = deathClipOf(f.rig);
+  const end = deathClipEnd(f.rig);
+  const feet = () => ([0, 1] as const).map((s) => [ankleOf(f.rig, s).clone(), toes(f.rig)[s].clone()]);
+  let [was, t, most, when, legs] = [feet(), clip.cycle - end, 0, "", 0];
+  const gone = [0, 1].map(() => [Vector3.Zero(), Vector3.Zero()]);
+  let wj = ([0, 1] as const).flatMap((s) => [ankleOf(f.rig, s).clone()]);
+  for (let k = 0; k < Math.ceil(end / dt); k++) {
+    deaths.update(dt);
+    t += dt;
+    const now = feet();
+    const j = ([0, 1] as const).flatMap((s) => [ankleOf(f.rig, s).clone()]);
+    legs = Math.max(legs, ...j.map((p, i) => Vector3.Distance(p, wj[i]!) / dt / 60));
+    wj = j;
+    const row = [k, t.toFixed(3)] as unknown[];
+    for (const s of [0, 1] as const) {
+      const st = standsIn(clip, t, s), boot = legOver(f.rig, s).boot;
+      row.push(st ? "S" : "-", (boot * 100).toFixed(1), `${(now[s]![0]!.x * 100).toFixed(1)},${(now[s]![0]!.z * 100).toFixed(1)}`);
+      if (!st || boot > 0.03) { for (const g of gone[s]!) g.setAll(0); continue; }
+      gone[s]!.forEach((g, i) => g.addInPlaceFromFloats(now[s]![i]!.x - was[s]![i]!.x, 0, now[s]![i]!.z - was[s]![i]!.z));
+      const m = Math.min(...gone[s]!.map((g) => g.length()));
+      if (m > most) { most = m; when = `${s}@${t.toFixed(2)}`; }
+    }
+    log?.push(row.join(" "));
+    was = now;
+  }
+  return { most, when, legs };
+};
+it("feet", () => {
+  for (const c of E.CASES!.split(",")) {
+    const [speed, hit, fps, n, who] = c.split(":") as [string, Hit, string, string, string];
+    const one = n.startsWith("@");
+    const out: number[] = [], ws: string[] = [], ls: number[] = [];
+    for (let i = 0; i < (one ? 1 : Number(n)); i++) {
+      const f = figure((who ?? "man") as "man", 0, "pistol", 0.5);
+      const more = one ? Number(n.slice(1)) : i * 3;
+      for (let k = 0; k < 40 + more && Number(speed) > 0; k++) f.frame(Number(speed));
+      const log: string[] = [];
+      const r = slide(f, hit, 1 / Number(fps), one ? log : undefined);
+      out.push(r.most); ws.push(r.when); ls.push(r.legs);
+      if (one) appendFileSync(E.OUT!, log.join("\n") + "\n");
+    }
+    appendFileSync(E.OUT!, `${c} max ${Math.max(...out).toFixed(3)} >0.12: ${out.filter((x) => x > 0.12).length}/${out.length} legs ${Math.max(...ls).toFixed(3)} | ${out.map((x, i) => `${(x * 100).toFixed(0)}(${ws[i]})`).join(" ")}\n`);
+  }
+});
