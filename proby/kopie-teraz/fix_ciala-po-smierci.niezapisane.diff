@@ -1,0 +1,440 @@
+diff --git a/packages/engine/src/renderer/body-lay.ts b/packages/engine/src/renderer/body-lay.ts
+index ed63708f2..4050cdc0f 100644
+--- a/packages/engine/src/renderer/body-lay.ts
++++ b/packages/engine/src/renderer/body-lay.ts
+@@ -186,6 +186,11 @@ export const layBody = (rig: CharacterRig, dt: number, t: Transform, carried: bo
+   return s;
+ };
+ 
++/** The body lies turned and moved by `lay` already (`layBody` did not see it go down): it comes round from there when it is picked up. */
++export const laidAt = (rig: CharacterRig, lay: LayOffset): void => {
++  lays.set(rig, { turn: lay.turn, x: lay.x, z: lay.z, target: lay, lying: true });
++};
++
+ /** Puts the root of a lying body where `lay` has it, over the simulation's place (`t`, lifted `lift`). */
+ export const placeLaid = (rig: CharacterRig, t: Transform, lift: number, lay: LayOffset): void => {
+   rig.root.position.set(t.position.x + lay.x, t.position.y + lift, t.position.z + lay.z);
+diff --git a/packages/engine/src/renderer/character-deaths.ts b/packages/engine/src/renderer/character-deaths.ts
+index 6d9ec44f0..1c3654481 100644
+--- a/packages/engine/src/renderer/character-deaths.ts
++++ b/packages/engine/src/renderer/character-deaths.ts
+@@ -1,9 +1,10 @@
+ import { deathSink } from "./character-animation";
+ import type { Transform } from "@seki/core";
+-import { type WallProbe, layBody } from "./body-lay";
++import { type WallProbe, laidAt, layBody } from "./body-lay";
+ import { type CharacterRig, animateRig, deathFinished, startDeath } from "./characters";
++import { type Corpse, layCorpse } from "./corpse-memory";
+ import { slackHands } from "./finger-pose";
+-import { deathPosed, dieFromHere, poseDeathFromClip } from "./clips/death-clips";
++import { deathClipEnd, deathPosed, dieFromHere, poseDeathFromClip } from "./clips/death-clips";
+ import { deathReach } from "./clips/death-reach";
+ import { endKnockdown, poseKnockdown } from "./clips/knockdown-clips";
+ 
+@@ -22,8 +23,21 @@ const SINK_SPEED = 0.5;
+ 
+ /** Seconds after the death over which the hands go slack: they let go of what the death clip's figure holds. */
+ const SLACK_SECONDS = 0.6;
++/** The ground is looked for no further down than this (m). */
++const GROUND_WITHIN = 60;
++/** Feet this high over the ground are on a step of it (m): one that was not in the air falls from no lower. */
++const ON_STEP = 0.2;
++const GRAVITY = 9.81;
++
+ const slackOf = (dying: number): number => Math.min(1, dying / SLACK_SECONDS);
+ 
++/** Where one fell: on the ground under it, off whose walls it is laid (G-1152), and how far that is under the feet it died on. */
++interface Place {
++  readonly at: Transform;
++  readonly from: number;
++  readonly drop: number;
++}
++
+ /**
+  * Characters playing their death fall, a part behind `CharacterViews`. After the simulation
+  * removed one, a rig whose fall ended, or every one on `clear`, goes to `dispose`. One killed on a
+@@ -33,7 +47,9 @@ const slackOf = (dying: number): number => Math.min(1, dying / SLACK_SECONDS);
+  * A body the simulation keeps (`Transform.dead`, ADR-0119 E0) stays in its view: the fall or the
+  * ragdoll plays to its end and the rig then holds that last pose, unanimated, for as long as the
+  * view is there (hold last frame); nothing sinks and nothing is disposed here. A view made dead
+- * (a load, a chunk back) is not one of these: it lies in the knockout's pose off the walls (G-458).
++ * (a load, a chunk back) lies in that last pose from the start (`lay`, G-1169).
++ *
++ * One killed in the air or on a ladder falls to the ground under it as it goes down (G-481).
+  * Once the simulation clears a corpse away (E2), its rig sinks into the ground and then goes.
+  */
+ export class CharacterDeaths {
+@@ -45,15 +61,16 @@ export class CharacterDeaths {
+   /** Corpses cleared away, sinking, and for how long yet (s). */
+   private readonly sinking = new Map<CharacterRig, number>();
+ 
+-  /** Where each fell with the clip: it is laid off the walls from there (G-1152). */
+-  private readonly places = new WeakMap<CharacterRig, Transform>();
++  /** Where each fell with the clip. */
++  private readonly places = new WeakMap<CharacterRig, Place>();
+ 
+-  /** `hold` runs a dead one's ragdoll on and lays the rig on it (false: it has none); `asleep`: its ragdoll lies still; `wall`: the walls round a fall. */
++  /** `hold` runs a dead one's ragdoll on and lays the rig on it (false: it has none); `asleep`: its ragdoll lies still; `wall`: the walls round a fall and the ground under it; `lift`: how far the picture lifts feet there. */
+   constructor(
+     private readonly dispose: (rig: CharacterRig) => void,
+     private readonly hold: (rig: CharacterRig, dt: number) => boolean = () => false,
+     private readonly asleep: (rig: CharacterRig) => boolean = () => true,
+     private readonly wall?: WallProbe,
++    private readonly lift: (x: number, y: number, z: number) => number = () => 0,
+   ) {}
+ 
+   /** The rigs still falling after their removal, oldest first. */
+@@ -79,11 +96,49 @@ export class CharacterDeaths {
+     this.kept.set(rig, false);
+   }
+ 
++  /** A corpse's view made (a load, a chunk back; `t` its transform): it lies still in the pose it `was` left in, not known, in the death clip's last, off the walls and on the ground. */
++  lay(rig: CharacterRig, t: Transform, was: Corpse | null): void {
++    startDeath(rig);
++    this.fallTo(rig, false);
++    if (was) {
++      layCorpse(rig, was);
++      laidAt(rig, { turn: rig.root.rotation.y - t.yaw, x: rig.root.position.x - t.position.x, z: rig.root.position.z - t.position.z });
++    } else this.play(rig, this.restOf(rig), false);
++    this.kept.set(rig, true);
++  }
++
++  /** A kept body still falling with the clip is down at once. */
++  settle(rig: CharacterRig): void {
++    if (this.kept.get(rig) !== false || this.lying.has(rig)) return;
++    this.play(rig, Math.max(0, this.restOf(rig) - (rig.dying ?? 0)), false);
++    this.kept.set(rig, true);
++  }
++
++  /** Seconds after the death the figure lies still: the clip has played and it is down on the ground. */
++  private restOf(rig: CharacterRig): number {
++    return Math.max(deathClipEnd(rig), this.downAfter(rig));
++  }
++
++  /** Seconds after the death it has come down to the ground under it. */
++  private downAfter(rig: CharacterRig): number {
++    return Math.sqrt((2 * (this.places.get(rig)?.drop ?? 0)) / GRAVITY);
++  }
++
+   private die(rig: CharacterRig): void {
+     dieFromHere(rig);
+     startDeath(rig);
++    this.fallTo(rig, rig.lastAir !== null || rig.climbBlend > 0);
++  }
++
++  /** Finds the ground the figure falls to: the first under its feet; `loose` when they stood on nothing. */
++  private fallTo(rig: CharacterRig, loose: boolean): void {
+     const { x, y, z } = rig.root.position;
+-    this.places.set(rig, { position: { x, y, z }, yaw: rig.root.rotation.y, pitch: 0, speed: 0, unconscious: true, dead: true });
++    const over = 0.3;
++    const down = this.wall?.({ x, y: y + over, z }, { x: 0, y: -1, z: 0 }, GROUND_WITHIN) ?? over;
++    const ground = y + over - down;
++    const drop = y - ground - this.lift(x, ground, z);
++    const falls = drop > (loose ? 0 : ON_STEP);
++    this.places.set(rig, { at: { position: { x, y: falls ? ground : y, z }, yaw: rig.root.rotation.y, pitch: 0, speed: 0, unconscious: true, dead: true }, from: y, drop: falls ? drop : 0 });
+   }
+ 
+   /** The ragdoll has the body from now on: a knockdown it was in does not come back when she picks it up (G-1366). */
+@@ -120,7 +175,7 @@ export class CharacterDeaths {
+     for (const [rig, still] of this.kept) {
+       if (still) continue;
+       const ragdoll = this.play(rig, dt, false);
+-      if (ragdoll ? this.asleep(rig) || (rig.dying ?? 0) > RAGDOLL_HOLD : deathPosed(rig)) this.kept.set(rig, true);
++      if (ragdoll ? this.asleep(rig) || (rig.dying ?? 0) > RAGDOLL_HOLD : deathPosed(rig) && (rig.dying ?? 0) >= this.downAfter(rig)) this.kept.set(rig, true);
+     }
+     for (let i = this.dying.length - 1; i >= 0; i--) {
+       const rig = this.dying[i];
+@@ -152,6 +207,8 @@ export class CharacterDeaths {
+       slackHands(rig, slackOf(rig.dying));
+       return true;
+     }
++    const place = this.places.get(rig);
++    if (place && place.drop > 0) rig.deathGround = place.from - Math.min(place.drop, (GRAVITY * ((rig.dying ?? 0) + dt) ** 2) / 2);
+     animateRig(rig, 0, dt);
+     // Killed while knocked down (ADR-0125 etap 3b): it lies on from the knockdown's pose, the death clip only straightens the root.
+     poseKnockdown(rig);
+@@ -162,7 +219,7 @@ export class CharacterDeaths {
+   }
+   /** Turns the falling body and moves it off the walls as it goes down, so that it lies clear of them (`layBody`, G-1152). */
+   private layFall(rig: CharacterRig, dt: number): void {
+-    const place = this.places.get(rig);
++    const place = this.places.get(rig)?.at;
+     const reach = place && this.wall && deathReach(rig);
+     if (!reach) return;
+     const lay = layBody(rig, dt, place, false, this.wall, false, () => reach);
+diff --git a/packages/engine/src/renderer/character-views.ts b/packages/engine/src/renderer/character-views.ts
+index 48d96c56a..934b5569d 100644
+--- a/packages/engine/src/renderer/character-views.ts
++++ b/packages/engine/src/renderer/character-views.ts
+@@ -22,9 +22,11 @@ import { modelBytesOf } from "./model-bytes";
+ import { type CharacterModelManifest, ModelLibrary, toonSourceOf } from "./model-library";
+ import { type CharacterDescriptor, type ModelChoice, modelChoiceOf } from "./model-cast";
+ import { type WallProbe, layBody, placeLaid } from "./body-lay";
+-import { DroppedWeapons, pushOf } from "./dropped-weapons";
++import { dieInView, disposeRig, layWeapon, letFall, placeBody } from "./body-views";
++import { CorpseMemory } from "./corpse-memory";
++import { DroppedWeapons } from "./dropped-weapons";
+ import { FallenWeapons, type FallenWeaponView, isFallenWeapon } from "./fallen-weapons";
+-import { animateGrab, inGrab, placeHeld, reachForNeck } from "./grab-clip";
++import { animateGrab, inGrab, reachForNeck } from "./grab-clip";
+ import { leaveCar, poseAtCar } from "./clips/car-clips";
+ import { carriedShoulder } from "./knockout-carry";
+ import { animateKnockout, settleKnockout } from "./knockout-pose";
+@@ -70,14 +72,6 @@ const applyTransform = (rig: CharacterRig, t: Transform, lift: number): void =>
+   rig.root.rotation.y = t.yaw;
+ };
+ 
+-/** First off the model's bones (gun, add-ons) and its own colours back, then into the pool; the weapon it let fall goes too. */
+-const disposeRig = (rig: CharacterRig, kit: CharacterKit, models: CharacterModels, dropped: DroppedWeapons): void => {
+-  dropped.forget(rig);
+-  kit.loadouts.dispose(rig);
+-  models.release(rig);
+-  rig.root.dispose(false, false);
+-};
+-
+ export interface CharacterViewsDeps {
+   /** Where the followed figure's footfalls go, for the footsteps' sound (user notes of 18.11). */
+   readonly footfalls?: FootfallCount;
+@@ -132,29 +126,6 @@ const carrying = (views: ReadonlyMap<EntityId, CharacterView>, followed: EntityI
+   return false;
+ };
+ 
+-/**
+- * Dead now and kept in the simulation (ADR-0119 E0, `Transform.dead`), the view standing a moment
+- * ago (`was`): the fall of the death clips, or on a car's throw the ragdoll to its rest (ADR-0118),
+- * then the pose held. Down already (shot while knocked out, killed in a grab): the knockout's way.
+- */
+-const dieInView = (rig: CharacterRig, was: Transform, deaths: CharacterDeaths, ragdolls: Ragdolls): void => {
+-  if (was.unconscious || was.grab !== undefined || inGrab(rig) || rig.knockout > 0) return;
+-  deaths.keep(rig, ragdolls.keep(rig, was));
+-};
+-
+-/** Dying (`t`: its transform at the death): the weapon in its hand falls from it (the user 13.12), let go or thrown the way it was hit. */
+-const letFall = (rig: CharacterRig, t: Transform, kit: CharacterKit, dropped: DroppedWeapons): void => {
+-  const loose = kit.loadouts.letGo(rig);
+-  if (loose) dropped.drop(rig, loose, pushOf(rig, t));
+-};
+-
+-/** The root of a body lying turned away from a wall (G-458) or held in a grab (ADR-0075), over the simulation's place. */
+-const placeBody = (v: CharacterView, dt: number, carried: boolean, holder: CharacterRig | null, wall: WallProbe | undefined): void => {
+-  const t = v.transform;
+-  const lay = layBody(v.rig, dt, t, carried, wall);
+-  if (!placeHeld(v.rig, t, v.lift, holder, lay) && lay) placeLaid(v.rig, t, v.lift, lay);
+-};
+-
+ /**
+  * Views of the characters: procedural rigs, their transforms, draw distance and animation. A
+  * facade (ADR-0031) over `CharacterModels` (imported models dressed over the rigs, pooled for
+@@ -183,7 +154,10 @@ export class CharacterViews implements FxActors {
+     (rig, dt) => this.ragdolls.hold(rig, dt),
+     (rig) => this.ragdolls.modeOf(rig) !== "live",
+     (from, way, most) => this.deps.wall?.(from, way, most) ?? null,
++    (x, y, z) => (this.deps.lift ?? groundLift)(x, y, z),
+   );
++  /** How the corpses whose views went lay, for when they are back (G-1169). */
++  private readonly corpses = new CorpseMemory();
+   /** The character the followed one holds in a takedown grab, kept while her clip eases out. */
+   private held: EntityId | null = null;
+   /** Seconds of the cover preview's loop (`CharacterViewsDeps.coverPreview`). */
+@@ -205,7 +179,9 @@ export class CharacterViews implements FxActors {
+     this.fallen = new FallenWeapons({
+       release: (holder) => {
+         const rig = this.views.get(holder)?.rig;
+-        return rig ? (this.dropped.take(rig) ?? this.kit.loadouts.letGo(rig, true)) : null;
++        const loose = rig && (this.dropped.take(rig) ?? this.kit.loadouts.letGo(rig, true));
++        if (rig && loose) this.corpses.disarmed(rig);
++        return loose ?? null;
+       },
+       build: (look, name) => this.kit.looseWeapon(look, name),
+       ...(deps.ragdolls?.ground ? { ground: deps.ragdolls.ground } : {}),
+@@ -280,11 +256,13 @@ export class CharacterViews implements FxActors {
+     this.views.set(id, { rig, transform: t, model, name, scan: scanClassOfView(view), lift });
+     applyTransform(rig, t, lift);
+     const shoulder = carriedShoulder(id, t, this.deps.cameraTarget(), this.views);
+-    // Made dead too (a load, a chunk back): today only the corpses of a grab or of one shot knocked
+-    // out, lying in the knockout's pose turned off the walls as in play (ADR-0119 §4, G-458).
+-    settleKnockout(rig, !!t.unconscious, shoulder);
+-    const lay = layBody(rig, 0, t, shoulder !== null, this.deps.wall, true);
+-    if (lay) placeLaid(rig, t, lift, lay);
++    // Made dead (a load, a chunk back): it lies as it lay when its view went, else as the death leaves one (G-1169).
++    if (t.dead && !shoulder) this.deaths.lay(rig, t, this.corpses.recall(rig, t));
++    else {
++      settleKnockout(rig, !!t.unconscious, shoulder);
++      const lay = layBody(rig, 0, t, shoulder !== null, this.deps.wall, true);
++      if (lay) placeLaid(rig, t, lift, lay);
++    }
+     this.models.dress(rig, model, name);
+   }
+ 
+@@ -318,8 +296,13 @@ export class CharacterViews implements FxActors {
+     this.kit.forget(id);
+     // A pooled model must not come back faded on someone else.
+     fadeFigure(v.rig.root, 0);
++    const lies = !!v.transform.dead && carriedShoulder(id, v.transform, this.deps.cameraTarget(), this.views) === null;
++    if (lies && !fall) {
++      this.deaths.settle(v.rig);
++      this.corpses.keep(v.rig, v.transform, this.dropped.of(v.rig));
++    }
+     this.deaths.release(v.rig);
+-    if (fall && v.transform.dead && carriedShoulder(id, v.transform, this.deps.cameraTarget(), this.views) === null) {
++    if (fall && lies) {
+       this.ragdolls.drop(v.rig);
+       this.deaths.sink(v.rig);
+       return;
+@@ -469,8 +452,7 @@ export class CharacterViews implements FxActors {
+     if (!v || !v.rig.aiming) return;
+     this.kit.arm(id, v.rig, v.name, appearance);
+     // Made dead (a load, a chunk back): no weapon in the dead hand, it lies beside the body.
+-    const loose = v.transform.dead ? this.kit.loadouts.letGo(v.rig, true) : null;
+-    if (loose) this.dropped.lay(v.rig, loose);
++    if (v.transform.dead) layWeapon(v.rig, this.corpses.of(v.rig), this.kit, this.dropped);
+   }
+ 
+   /** Imported character models (models/manifest.json); characters on screen are dressed too. */
+diff --git a/packages/engine/src/renderer/dropped-weapons.ts b/packages/engine/src/renderer/dropped-weapons.ts
+index 394a7c19f..0d54f8cb3 100644
+--- a/packages/engine/src/renderer/dropped-weapons.ts
++++ b/packages/engine/src/renderer/dropped-weapons.ts
+@@ -2,6 +2,7 @@ import type { Transform, WeaponLook } from "@seki/core";
+ import { Quaternion, type TransformNode, Vector3 } from "../babylon";
+ import type { WallProbe } from "./body-lay";
+ import type { CharacterRig } from "./character-rig";
++import type { Lying } from "./corpse-memory";
+ import { withinDrawDistance } from "./character-lod";
+ import { lastHitOf } from "./clips/death-clips";
+ 
+@@ -128,8 +129,8 @@ export class DroppedWeapons {
+     this.weapons.set(rig, { node, look, half, feet, from: { x: root.x, z: root.z }, vel, turn: { from: rot, to, over }, t: 0, landed: false });
+   }
+ 
+-  /** A body made dead (a load, a chunk back): its weapon lies beside it, flat, with no flight. */
+-  lay(rig: CharacterRig, loose: LooseWeapon): void {
++  /** A body made dead (a load, a chunk back): its weapon lies where it lay (`was`), else beside it, flat, with no flight. */
++  lay(rig: CharacterRig, loose: LooseWeapon, was: Lying | null = null): void {
+     const { node, look } = loose;
+     const root = rig.root.position;
+     const yaw = rig.root.rotation.y;
+@@ -141,7 +142,7 @@ export class DroppedWeapons {
+     const at = root.add(right.scale(side)).addInPlace(ahead.scale(BESIDE.ahead));
+     at.y = this.groundAt(at.x, at.z, root.y) + HALF_THICK[look];
+     const barrel = ahead.applyRotationQuaternion(Quaternion.RotationAxis(Vector3.Up(), BESIDE.turn));
+-    this.unhook(node, at, lying(barrel, 1), Vector3.One());
++    this.unhook(node, was?.at ?? at, was?.turn ?? lying(barrel, 1), Vector3.One());
+     this.weapons.set(rig, { node, look, half: HALF_THICK[look], feet: root.y, from: { x: root.x, z: root.z }, vel: Vector3.Zero(), turn: { from: node.rotationQuaternion!, to: node.rotationQuaternion!, over: 1 }, t: 0, landed: true });
+   }
+ 
+diff --git a/packages/engine/test/corpse-hold.test.ts b/packages/engine/test/corpse-hold.test.ts
+index b4580736d..1505618db 100644
+--- a/packages/engine/test/corpse-hold.test.ts
++++ b/packages/engine/test/corpse-hold.test.ts
+@@ -18,9 +18,9 @@ import { planThrow, struckTransform } from "./struck-plan";
+  * 7.35 s after which the renderer used to sink and dispose a removed one. The hips lie within
+  * 0.6 m of the entity, as picking it up (1.6 m from the entity) and finding it need. Picked up it
+  * is a body on the shoulder, and despawned off it (into a hiding place) it goes at once. Cleared
+- * away by the simulation (E2) it sinks into the ground for 1.2 s and goes. Made dead (today only
+- * the corpses of a grab or of one shot knocked out) it lies as before, in the knockout's pose off
+- * the walls.
++ * away by the simulation (E2) it sinks into the ground for 1.2 s and goes. Made dead (a load, a
++ * chunk back) it lies as it lay when its view went, else in the death clip's last pose off the
++ * walls (G-1169).
+  */
+ 
+ const DT = 1 / 30;
+@@ -168,31 +168,82 @@ const wallTo =
+     return t >= 0 && t <= max ? t : null;
+   };
+ 
+-describe("today's corpses made dead (a load, a chunk back; ADR-0119 §4, verifier of #1461)", () => {
+-  it("lie in the knockout's pose turned off a wall 0.6 m away on any side, as before E0 (G-458)", () => {
++describe("corpses made dead (a load, a chunk back; G-1169)", () => {
++  it("lie in the death clip's last pose, turned off a wall 0.6 m away on any side (G-458)", () => {
+     for (const n of [{ x: 1, z: 0 }, { x: -1, z: 0 }, { x: 0, z: 1 }, { x: 0, z: -1 }]) {
+-      const scene = new Scene(new NullEngine());
+-      const views = new CharacterViews({
+-        scene,
+-        materials: new ToonMaterials(scene),
+-        shadow: { addCaster: () => undefined } as unknown as MoonShadow,
+-        camera: { camera: { position: new Vector3(0, 4, -6) } } as unknown as CameraRig,
+-        cameraTarget: () => 1,
+-        lift: () => 0,
+-        wall: wallTo(n, 0.6),
+-      });
++      const views = viewsOn(new Scene(new NullEngine()), wallTo(n, 0.6));
+       const body = deadOf({ position: { x: 0, y: 0, z: 0 }, yaw: 0.3, pitch: 0, speed: 0 });
+       views.spawn(7, { kind: "enemy", preset: "ganger" }, body);
+-      watch(views, 7, body, 2);
+       const rig = views.rigOf(7)!;
+       const side = `wall ${n.x},${n.z}`;
+-      expect(rig.knockout, side).toBe(1);
+-      expect(rig.dying, side).toBeNull();
++      expect(rig.knockout, side).toBe(0);
++      const head = worldAt(rig, rig.head);
++      watch(views, 7, body, 2);
++      expect(Vector3.Distance(worldAt(rig, rig.head), head), `${side}: still`).toBeLessThan(1e-6);
++      expect(head.y, `${side}: on the ground`).toBeLessThan(0.3);
++      expect(rig.root.position.y, side).toBeCloseTo(0, 5);
+       const joints = [rig.head, rig.kneeL, rig.kneeR, rig.elbowL, rig.elbowR, rig.wristL, rig.wristR];
+       const deepest = Math.max(...joints.map((j) => worldAt(rig, j)).map((p) => p.x * n.x + p.z * n.z - 0.6));
+       expect(deepest, `${side}: into the wall`).toBeLessThan(0);
+     }
+   });
++
++  const AT = { x: 0.3, y: 0, z: -1.2 };
++  const ALIVE: Transform = { position: AT, yaw: 0.4, pitch: 0, speed: 0 };
++  const jointsOf = (rig: CharacterRig): Vector3[] => [rig.body, rig.head, rig.kneeL, rig.kneeR, rig.elbowL, rig.elbowR, rig.wristL, rig.wristR].map((n) => worldAt(rig, n, new Vector3(0, -0.1, 0)));
++  const apartMost = (a: readonly Vector3[], b: readonly Vector3[]): number => Math.max(...a.map((p, i) => Vector3.Distance(p, b[i]!)));
++  /** Shot from behind with a wall ahead, watched for `seconds`. */
++  const shot = (seconds: number) => {
++    const views = viewsOn(new Scene(new NullEngine()), wallTo({ x: 0, z: 1 }, -0.6));
++    views.spawn(7, { kind: "enemy", preset: "ganger" }, ALIVE);
++    watch(views, 7, ALIVE, 0.2);
++    noteHit(views.rigOf(7)!, { x: AT.x - Math.sin(0.4) * 0.3, y: 1.2, z: AT.z - Math.cos(0.4) * 0.3 }, false);
++    watch(views, 7, deadOf(ALIVE), seconds);
++    return views;
++  };
++
++  it("lie as they lay when the view went, under another id too, and are picked up from there", () => {
++    const views = shot(4);
++    const lay = jointsOf(views.rigOf(7)!);
++    views.despawn(7, false);
++    views.spawn(7, { kind: "enemy", preset: "ganger" }, deadOf(ALIVE));
++    expect(apartMost(jointsOf(views.rigOf(7)!), lay)).toBeLessThan(1e-3);
++    views.clear();
++    views.spawn(12, { kind: "enemy", preset: "ganger" }, deadOf(ALIVE));
++    watch(views, 12, deadOf(ALIVE), 1);
++    const rig = views.rigOf(12)!;
++    expect(apartMost(jointsOf(rig), lay)).toBeLessThan(1e-3);
++    // Picked up it comes round to the carrier from the way it lay: no turn in a frame.
++    const turned = rig.root.rotation.y;
++    expect(Math.abs(turned - ALIVE.yaw)).toBeGreaterThan(0.2);
++    views.spawn(1, { kind: "heroine" }, { ...ALIVE });
++    watch(views, 12, deadOf(ALIVE), DT);
++    expect(rig.carried).toBeGreaterThan(0);
++    expect(Math.abs(rig.root.rotation.y - turned)).toBeLessThan(0.4);
++  });
++
++  it("gone in the middle of the fall, they are back at its end", () => {
++    const whole = shot(4);
++    const views = shot(1);
++    views.despawn(7, false);
++    views.spawn(7, { kind: "enemy", preset: "ganger" }, deadOf(ALIVE));
++    expect(views.rigOf(7)!.root.position.y).toBeCloseTo(0, 5);
++    // The feet of a fall stepped through in one frame stand a little elsewhere.
++    expect(apartMost(jointsOf(views.rigOf(7)!), jointsOf(whole.rigOf(7)!))).toBeLessThan(0.15);
++  });
++
++  it("killed in a grab or knocked out, they are back in the knockout's pose they lay in", () => {
++    const views = viewsOn(new Scene(new NullEngine()));
++    const out: Transform = { ...ALIVE, unconscious: true };
++    views.spawn(7, { kind: "enemy", preset: "ganger" }, ALIVE);
++    watch(views, 7, out, 3);
++    watch(views, 7, deadOf(ALIVE), 1);
++    const lay = jointsOf(views.rigOf(7)!);
++    views.despawn(7, false);
++    views.spawn(7, { kind: "enemy", preset: "ganger" }, deadOf(ALIVE));
++    watch(views, 7, deadOf(ALIVE), 1);
++    expect(apartMost(jointsOf(views.rigOf(7)!), lay)).toBeLessThan(1e-3);
++  });
+ });
+ 
+ describe("killed on a car's throw and kept (ADR-0119 E0, ADR-0118)", () => {
