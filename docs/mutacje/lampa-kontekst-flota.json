@@ -26,7 +26,7 @@
   {"nazwa": "plama: stromizna po przekątnej jak wzdłuż osi", "plik": "packages/engine/src/renderer/mapcity/lamp-pool.ts", "tekst": "way: Math.hypot(i - a, k - b)", "zamiana": "way: 1"},
   {"nazwa": "poświaty: zostają mimo nowego gruntu", "plik": "packages/engine/src/renderer/mapcity/halo-parts.ts", "tekst": "&& !had.missing.some(([x, z, foot]) => this.ground(x, z, foot) !== null))", "zamiana": ")"},
   {"nazwa": "poświaty: liczone od nowa, aż jest cały grunt", "plik": "packages/engine/src/renderer/mapcity/halo-parts.ts", "tekst": "&& !had.missing.some(([x, z, foot]) => this.ground(x, z, foot) !== null))", "zamiana": "&& had.missing.length === 0)"},
-  {"nazwa": "poświaty: liczone od nowa przy każdej budowie", "plik": "packages/engine/src/renderer/mapcity/halo-parts.ts", "tekst": "    this.held.set(lamp, { part, missing });\n", "zamiana": ""},
+  {"nazwa": "poświaty: liczone od nowa przy każdej budowie", "plik": "packages/engine/src/renderer/mapcity/halo-parts.ts", "tekst": "    this.held.set(lamp, { part, model, missing });\n", "zamiana": ""},
   {"nazwa": "poświaty: trójkąty bez przesunięcia", "plik": "packages/engine/src/renderer/mapcity/halo-parts.ts", "tekst": "base + p.indices[i]!", "zamiana": "p.indices[i]!"},
   {"nazwa": "poświaty: nowe słupy, stare poświaty", "plik": "packages/engine/src/renderer/mapcity/halo-parts.ts", "tekst": "had.model === model && ", "zamiana": ""},
   {"nazwa": "poświaty: lampy scen bez gruntu", "plik": "packages/engine/src/renderer/mapcity/lamp-halos.ts", "tekst": "planSceneHalo(sink, l, sheetOf)", "zamiana": "planSceneHalo(sink, l)"},
