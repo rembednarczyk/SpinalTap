@@ -1,5 +1,4 @@
 import { type AbstractMesh, Color3, Matrix, type Mesh, MeshClass, type Scene, type TransformNode, Vector3, VertexBuffer, VertexData } from "../babylon";
-import { DENT_FLAG, plainWeights } from "../npr/cloth-dent";
 import { roomToMove } from "./pose-room";
 import { toonSourceOf } from "./model-library";
 import { type Blend, type Plane, blendSkin, clipPolygon } from "./model-shell-clip";
@@ -30,8 +29,6 @@ interface Cut {
   readonly legs: boolean;
   /** How far it stands off the cloth, in the mesh's units (metres in VRoid files). */
   readonly lift: number;
-  /** It gives way under an arm. */
-  readonly gives: boolean;
   /**
    * Straps from the bib over the shoulders up to `top`: their inner and outer edge off the centre
    * line, against the model's height. The panel takes the cloth facing any way (a fold or an inner
@@ -43,16 +40,16 @@ interface Cut {
 }
 
 /** Hem just under the crotch (clear of a seated keeper's thighs), bib at the chest, about 15 cm half-width on a 1.7 m figure. */
-const APRON: Cut = { hem: 0.48, bib: 0.74, halfWidth: 0.09, front: true, legs: true, lift: 0.012, gives: true };
+const APRON: Cut = { hem: 0.48, bib: 0.74, halfWidth: 0.09, front: true, legs: true, lift: 0.012 };
 /** From the waist to the armpits, round the body, narrower than the arms hanging at its sides. */
-const VEST: Cut = { hem: 0.53, bib: 0.79, halfWidth: 0.09, front: false, legs: false, lift: 0.012, gives: true };
+const VEST: Cut = { hem: 0.53, bib: 0.79, halfWidth: 0.09, front: false, legs: false, lift: 0.012 };
 /**
  * The plate carrier: from above the hem of a shirt to the breastbone, about 8.5 cm half-width on a
  * 1.7 m figure (open sides, inside the arms when they come forward to aim), straps 5.5 to 8.5 cm off
  * the centre line over the shoulders, clear of the collar's points with the arms leant out (G-2011). Two and a half centimetres off the cloth:
  * the skin under a VRoid top comes up close to it at the bust.
  */
-const PLATE: Cut = { hem: 0.6, bib: 0.775, halfWidth: 0.05, front: false, legs: false, lift: 0.025, gives: false, straps: { inner: 0.032, outer: 0.051, top: 0.82 } };
+const PLATE: Cut = { hem: 0.6, bib: 0.775, halfWidth: 0.05, front: false, legs: false, lift: 0.025, straps: { inner: 0.032, outer: 0.051, top: 0.82 } };
 /** The straps take the cloth facing at least this much up, over the shoulders. */
 const OVER = 0.4;
 
@@ -106,14 +103,10 @@ interface Shell {
 }
 
 /** Writes vertices of `src` into the shell, lifted off the cloth, in the space of the first cloth mesh (`toInto`). */
-const writerOf = (src: Mesh, toInto: Matrix, { lift, gives }: Cut, out: Shell) => {
+const writerOf = (src: Mesh, toInto: Matrix, lift: number, out: Shell) => {
   const pos = src.getVerticesData(VertexBuffer.PositionKind)!;
   const nor = src.getVerticesData(VertexBuffer.NormalKind)!;
-  // An apron and a vest give way under an arm as the cloth they are cut of (`npr/cloth-dent.ts`); a plate does not.
-  const skins = SKIN_KINDS.map((k) => {
-    const data = src.getVerticesData(k);
-    return [k, data && !gives && k === VertexBuffer.MatricesWeightsKind ? plainWeights(data) : data] as const;
-  });
+  const skins = SKIN_KINDS.map((k) => [k, src.getVerticesData(k)] as const);
   const push = (p: Vector3, n: Vector3, skin: (kind: string, data: ArrayLike<number>) => readonly number[]): number => {
     const pi = Vector3.TransformCoordinates(p.addInPlace(n.scale(lift)), toInto);
     const ni = Vector3.TransformNormal(n, toInto).normalize();
@@ -148,12 +141,9 @@ const writerOf = (src: Mesh, toInto: Matrix, { lift, gives }: Cut, out: Shell) =
       n.addInPlace(new Vector3(nor[i * 3]!, nor[i * 3 + 1]!, nor[i * 3 + 2]!).scaleInPlace(s));
     }
     const mixed = indices && weights ? blendSkin(b, indices, weights, extra, extra ? 8 : 4) : null;
-    // Mixed, they sum up to one.
-    const sum = weights ? b.reduce((s, [i, share]) => s + share * (weights[i * 4]! + weights[i * 4 + 1]! + weights[i * 4 + 2]! + weights[i * 4 + 3]!), 0) : 1;
-    const flagged = mixed && sum >= DENT_FLAG - 0.5 ? mixed.weights.map((w) => w * Math.max(DENT_FLAG, sum)) : mixed?.weights;
     const slot = (kind: string): readonly number[] => {
       const at = kind === VertexBuffer.MatricesIndicesExtraKind || kind === VertexBuffer.MatricesWeightsExtraKind ? 4 : 0;
-      const list = kind === VertexBuffer.MatricesIndicesKind || kind === VertexBuffer.MatricesIndicesExtraKind ? mixed?.bones : flagged;
+      const list = kind === VertexBuffer.MatricesIndicesKind || kind === VertexBuffer.MatricesIndicesExtraKind ? mixed?.bones : mixed?.weights;
       return [0, 1, 2, 3].map((k) => list?.[at + k] ?? 0);
     };
     return push(p, n.normalize(), slot);
@@ -180,7 +170,7 @@ const copyCut = (src: Mesh, into: Mesh, f: Frame, cut: Cut, out: Shell): void =>
   const idx = src.getIndices();
   if (!src.getVerticesData(VertexBuffer.PositionKind) || !nor || !idx) return;
   const world = src.computeWorldMatrix(true);
-  const write = writerOf(src, world.multiply(Matrix.Invert(into.computeWorldMatrix(true))), cut, out);
+  const write = writerOf(src, world.multiply(Matrix.Invert(into.computeWorldMatrix(true))), cut.lift, out);
   const pos = src.getVerticesData(VertexBuffer.PositionKind)!;
   const points = new Map<number, Vector3>();
   const wp = (i: number): Vector3 => {

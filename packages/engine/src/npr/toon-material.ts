@@ -1,6 +1,5 @@
 import type { BaseTexture, Matrix, Scene, ShaderMaterial, Texture } from "../babylon";
 import { type CityLook, shownLook } from "./city-look";
-import { letClothGive } from "./cloth-dent";
 import { mayCut } from "./cut-outs";
 import { DetailTextures } from "./detail-textures";
 import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
@@ -13,6 +12,7 @@ import { ToonDusk } from "./toon-dusk";
 import { ToonNeon } from "./toon-neon";
 import { ToonWetGround } from "./toon-wet-ground";
 import { PAINT_SAMPLER, paintTexture } from "./wall-paint";
+import { WEAR_SAMPLER, wearTexture } from "./wall-wear";
 
 export type { CityLook } from "./city-look";
 export type { ShadowBinding } from "./toon-scene-uniforms";
@@ -84,7 +84,6 @@ export class ToonMaterials {
     /** The line-art pass draws over the materials, so the look's ink has who draws it. */
     lineArt = true,
   ) {
-    letClothGive();
     this.mirrorsItself = !lineArt;
     this.cityLook = shownLook(look, lineArt);
     this.look = new ToonSceneUniforms(rig);
@@ -107,8 +106,10 @@ export class ToonMaterials {
     return this.cached(preset, () => {
       const p: ToonPreset = PRESETS[preset];
       const city = p.city !== undefined;
-      const paint = this.cityLook.paint && city ? [[PAINT_SAMPLER, (this.patterns ??= paintTexture(this.scene))] as const] : [];
-      const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? [...this.detail.binding, ...paint] : null, look: this.cityLook, mirrorsItself: this.mirrorsItself });
+      const paint = city && (this.cityLook.paint || (this.cityLook.facades && p.city === "facade")) ? [[PAINT_SAMPLER, (this.patterns ??= paintTexture(this.scene))] as const] : [];
+      // The wear of the fronts of 2077 (P3a-3): one material has it, so its texture is made with it.
+      const wear = this.cityLook.facades && p.city === "facade" ? [[WEAR_SAMPLER, wearTexture(this.scene, this.mirrorsItself)] as const] : [];
+      const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? [...this.detail.binding, ...paint, ...wear] : null, look: this.cityLook, mirrorsItself: this.mirrorsItself });
       if (city) this.detailed.add(m);
       return m;
     });

@@ -13,9 +13,6 @@ import { activityJoints } from "../src/renderer/activity-poses";
 import { applyActivityPose } from "../src/renderer/activity-rig";
 import { Loadouts } from "../src/renderer/loadout";
 import { ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
-import { DentRows, clothSkeletons } from "../src/renderer/cloth-room";
-import { readFigure } from "../src/renderer/upper-fit";
-import { plainWeights } from "../src/npr/cloth-dent";
 import { HumanoidRetarget } from "../src/renderer/model-rig";
 import { WeaponMounts } from "../src/renderer/weapon-mount";
 
@@ -45,14 +42,13 @@ const PLAIN: AppearanceDescriptor = { ...HEBI, garments: { legs: GARMENT_CATALOG
 const tops = (meshes: readonly AbstractMesh[]) => meshes.filter((m) => toonSourceOf(m)?.source.garment === "torso");
 
 /** A cast file dressed over a rig as the game does it, wearing a look. */
-const dress = async (file: string, look: AppearanceDescriptor, ready: (meshes: readonly AbstractMesh[]) => void = () => {}) => {
+const dress = async (file: string, look: AppearanceDescriptor) => {
   serve();
   const scene = new Scene(new NullEngine());
   const materials = new ToonMaterials(scene);
   const library = new ModelLibrary(scene, materials);
   const loadouts = new Loadouts(scene, materials, new WeaponMounts(library), () => {});
   const model = await library.instantiate({ url: file }, "c");
-  ready(model.meshes);
   const rig = file === "seki.vrm" ? buildHeroine(scene, materials, "r") : buildCivilian(scene, materials, "r", false);
   const retarget = HumanoidRetarget.create(rig, model.root, model.prefix)!;
   loadouts.set(rig, look, "c");
@@ -258,21 +254,6 @@ describe("garment assets (ADR-0086)", () => {
     expect([fit.joints[0], fit.weights[0]]).toEqual([1, 1]);
     expect([fit.joints[4], fit.weights[4]]).toEqual([3, 1]);
     expect([fit.joints[8], fit.weights[8]]).toEqual([3, 1]);
-  });
-
-  it.each(["seki.vrm", "ganger.vrm"])("%s: the jacket is as it would be on the file as it came, though its clothes were made ready to give way before (G-2110)", async (file) => {
-    const kinds = [VertexBuffer.PositionKind, VertexBuffer.NormalKind, VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind] as const;
-    const shape = (jacket: Mesh) => kinds.map((k) => jacket.getVerticesData(k)!);
-    const own = shape((await dress(file, HEBI)).jacket!);
-    // Its weights the file's too: this skeleton has no arms to give way to.
-    expect(shape((await dress(file, HEBI, readFigure)).jacket!).map((now, k) => now.every((v, i) => v === own[k]![i]))).toEqual([true, true, true, true]);
-    const giving = shape((await dress(file, HEBI, (meshes) => { readFigure(meshes); new DentRows(clothSkeletons(meshes), [0, 0]); })).jacket!);
-    for (const k of [0, 1, 2]) expect(giving[k]!.every((v, i) => v === own[k]![i])).toBe(true);
-    const marked = Array.from({ length: giving[3]!.length / 4 }, (_, v) => [0, 1, 2, 3].reduce((sum, k) => sum + giving[3]![v * 4 + k]!, 0));
-    expect(Math.min(...marked)).toBeGreaterThan(1.999);
-    expect(marked.filter((s) => s > 2.3).length).toBeGreaterThan(100);
-    const plain = plainWeights(giving[3]!);
-    expect(plain.every((w, i) => Math.abs(w - own[3]![i]!) < 1e-6)).toBe(true);
   });
 
   it("takes the jacket off with the look or the model, and the top shows again", async () => {
