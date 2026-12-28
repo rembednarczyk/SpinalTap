@@ -9,7 +9,6 @@ import { planVenueSigns } from "./venue-plan";
 import { designOf } from "./facade2077/assigned";
 import { planFarFacade2077 } from "./facade2077/plan-far";
 import { type Fronts2077, behind } from "./facade2077/plan-near";
-import { wornWalls } from "./facade2077/worn";
 import { planFarSuper, planNearSuper } from "./superstructure";
 import { planFarVertical, planNearVertical } from "./vertical-plan";
 import { planWallClutter } from "./wall-clutter";
@@ -27,15 +26,9 @@ export const planFarSolids = (far: MeshSink, frames: readonly FacadeFrame[], fac
       monumentLit(far, f, () => planFarLandmark(far, f));
       continue;
     }
-    const from = far.vertexCount;
     planFarBuilding(far, f, (facades && designOf(f) !== null) || (runOn && "upper"));
     if (!facades || !planFarSuper(far, f)) planFarVertical(far, f);
-    if (facades && designOf(f)) {
-      wornWalls(far, from, f);
-      const crown = far.vertexCount;
-      planFarFacade2077(far, f);
-      wornWalls(far, crown, f);
-    }
+    if (facades) planFarFacade2077(far, f);
   }
 };
 
@@ -69,10 +62,8 @@ export const planNearFrames = (sink: MeshSink, frames: readonly FacadeFrame[], l
       continue;
     }
     const front = fronts?.get(f);
-    const from = sink.vertexCount;
     planNearBuilding(sink, f, front !== undefined || (runOn && "upper"));
     doorwayFrames(sink, f);
-    if (front) wornWalls(sink, from, f);
     // With a front of 2077 comes its superstructure of 2077 (P3b), on the houses of that table.
     if (!front || !planNearSuper(sink, f, lite, place)) planNearVertical(sink, f, place);
     // The clutter on the walls keeps off what is built there; its draws are the same either way.
