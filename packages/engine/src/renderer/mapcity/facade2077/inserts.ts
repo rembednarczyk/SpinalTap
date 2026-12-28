@@ -63,7 +63,9 @@ const ROOM = { left: 0.22, right: 0.32 } as const;
  * for the shader draws a field under a panel a motif lower there. The middle track is lit.
  */
 const tracks = (fr: Front, u: number, f: Field, field: number, panel: number, wall: Rgba, glow: Rgba): void => {
-  const { out, line, at, from, to } = INSERT.tracks;
+  const { out, at, from, to } = INSERT.tracks;
+  // The light lies two millimetres inside its track: with its whole width the darkest fronts were over their fiftieth of light.
+  const line = INSERT.tracks.line - 0.002;
   const s = panel > field ? 1 : -1;
   const half = f.motif / 2 + NET_FIELD.frame + NET_FIELD.gap + 0.04;
   const [y0, y1] = s > 0 ? [f.y0 - 0.05, panel + 0.03] : [panel - 0.03, f.y0];
