@@ -1,0 +1,17 @@
+diff --git a/packages/engine/test/arm-scene.ts b/packages/engine/test/arm-scene.ts
+index 4d577aa02..71952b6db 100644
+--- a/packages/engine/test/arm-scene.ts
++++ b/packages/engine/test/arm-scene.ts
+@@ -11,9 +11,10 @@ import { serveModels } from "./game-models";
+  */
+ 
+ export const DT = 1 / 30;
++/** Those the manifest has under a role of their own, beside the cast: the enemies' file and two of the first passers-by. */
++export const ROLES = ["ganger", "fixer", "ripperdoc"] as const;
+ const viewOf = (cast: string): CharacterDescriptor =>
+-  (cast === "seki" ? { kind: "heroine" } : cast === "ganger" ? { kind: "enemy" } : { kind: "npc", preset: "civilian", cast }) as CharacterDescriptor;
+-
++  (cast === "seki" ? { kind: "heroine" } : cast === "ganger" ? { kind: "enemy" } : (ROLES as readonly string[]).includes(cast) ? { kind: "npc", preset: cast } : { kind: "npc", preset: "civilian", cast }) as CharacterDescriptor;
+ 
+ /** A figure of each file, a child and an old one in a long skirt. */
+ export const CAST = ["seki", "mei", "hina", "hana", "ume", "tetsu", "kaito", "kurosawa"] as const;
