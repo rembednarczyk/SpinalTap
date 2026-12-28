@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0d0249aaef2229cd7fb26ed7c72926fd04419a09",
+ "baseline": {
+  "files": 1,
+  "tests": 11,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2180: pętla silnika idzie po zatrzymaniu",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame stops the game with its window, silent, the pointer free, and tries no more: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "c38e761c61ab36fb"
+  },
+  {
+   "name": "G-2180: gałka dalej do koła rozmowy",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame stops the game with its window, silent, the pointer free, and tries no more: AssertionError: expected [ 'release', 'silence' ] to deeply equal [ 'stick true', 'release', 'silence' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "cdb55fc5f1d5d380"
+  },
+  {
+   "name": "G-2180: pad głuchy w oknie",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame the pad: an arrow comes to the button and A presses it, what was pressed in play does not: AssertionError: expected <body><div>…(1)</div></body> to be <button type=\"button\" …(1)></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "dacdbc6cd8a697be"
+  },
+  {
+   "name": "G-2180: gra pod oknem zatrzymania",
+   "file": "packages/ui/src/game-ui.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame stops the game with its window, silent, the pointer free, and tries no more: TestingLibraryElementError: Found multiple elements with the role \"button\""
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "89d9d636550b57e5"
+  }
+ ],
+ "stopped": null
+}

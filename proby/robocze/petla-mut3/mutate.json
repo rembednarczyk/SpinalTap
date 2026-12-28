@@ -1,0 +1,1372 @@
+{
+ "spec": "docs/mutacje/petla-klatki.json",
+ "ref": "HEAD",
+ "sha": "87a124126a9f557f91d7a313ebd66893c5a3625c",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "G-2180: czas do zatrzymania ×0,5",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > guardFrames stops once no frame got through for two seconds, says so once and tries no more: AssertionError: expected [ Error: boom ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "0591e1eb414ea71c",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: czas do zatrzymania ×3",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > guardFrames bounds what a player waits by: over a second at any screen, a few seconds at most even at 5 frames a second: AssertionError: 240 Hz: expected 6.008333333333334 to be less than 2.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "8416fc57944879f2",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: klatek do zatrzymania 2",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > guardFrames does not take a few errors far apart, a hidden tab between them, for a stopped game: AssertionError: expected [] to deeply equal [ Error: boom ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "ad4f3d63f624ccd7",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: klatek do zatrzymania 15",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > guardFrames bounds what a player waits by: over a second at any screen, a few seconds at most even at 5 frames a second: AssertionError: 5 Hz: expected 3 to be less than 2.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "d3aa027e27f0a758",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: sam czas, bez liczby klatek",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > guardFrames does not take a few errors far apart, a hidden tab between them, for a stopped game: AssertionError: expected [ Error: boom ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "1a019b0721a82f41",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: sama liczba klatek, bez czasu",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > guardFrames stops once no frame got through for two seconds, says so once and tries no more: AssertionError: expected [ Error: boom ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "3f9f2d7983315514",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: dobra klatka nie zeruje licznika",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > guardFrames goes on when a frame gets through just before the time is up, and counts anew after it: AssertionError: expected { at: 1005796, error: null, …(5) } to match object { drawn: 3, stops: [] }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "8cc24c05fbb94c56",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: błąd wychodzi z klatki",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in one frame in the step: that frame is lost, the steps and the picture go on, the game may be started anew: Error: boom"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "c7e285786b2a5495"
+  },
+  {
+   "name": "G-2180: próby po zatrzymaniu",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > guardFrames stops once no frame got through for two seconds, says so once and tries no more: AssertionError: expected 5 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "398e1db73768d972",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: ten sam błąd co klatkę do konsoli",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > guardFrames mends the picture after a frame that threw, and after no other; one that will not be mended is told of too: AssertionError: expected { at: 1000112, error: null, …(5) } to match object { mended: 2, drawn: 5, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "dbf08768e3167a2d",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: błąd z inną liczbą to inny błąd",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > guardFrames tells each kind of error once per notice window, whatever its numbers, and another one at once: AssertionError: expected [ Error: no chunk 0_0, …(99) ] to have a length of 1 but got 100"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "211946c81ac6dbf0",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: drugi rodzaj błędu przepada",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > guardFrames mends the picture after a frame that threw, and after no other; one that will not be mended is told of too: AssertionError: expected { at: 1000112, error: null, …(5) } to match object { mended: 2, drawn: 5, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "4f033b19578b49ab",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: okno komunikatu ×0,5",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > guardFrames tells each kind of error once per notice window, whatever its numbers, and another one at once: AssertionError: expected [ Error: boom, [Circular] ] to have a length of 1 but got 2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "4027c910a5fbae52",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: okno komunikatu ×3",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > guardFrames tells each kind of error once per notice window, whatever its numbers, and another one at once: AssertionError: expected [ Error: boom ] to have a length of 2 but got 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "67b10d14191aaaa4",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: błąd naprawy obrazu wychodzi",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > guardFrames mends the picture after a frame that threw, and after no other; one that will not be mended is told of too: Error: no mending"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "d03d5edcd9e56d25",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: kamera nie wraca",
+   "file": "packages/app/src/frame-mend.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "failedFiles": [
+     "packages/app/test/frame-mend.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-mend.test.ts > the picture after an error in the middle of it is drawn from her camera again, with the scene's own uniforms, tone, pass and target: AssertionError: expected { camera: 'lamp', …(4) } to deeply equal { camera: 'eye', …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/frame-mend.test.ts"
+   ],
+   "key": "b5d636d49a4367e0",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: uniformy nie wracają",
+   "file": "packages/app/src/frame-mend.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "failedFiles": [
+     "packages/app/test/frame-mend.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-mend.test.ts > the picture after an error in the middle of it is drawn from her camera again, with the scene's own uniforms, tone, pass and target: AssertionError: expected { camera: 'eye', …(4) } to deeply equal { camera: 'eye', …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/frame-mend.test.ts"
+   ],
+   "key": "bf74f0d5e4624e5b",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: mapowanie tonów nie wraca",
+   "file": "packages/app/src/frame-mend.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "failedFiles": [
+     "packages/app/test/frame-mend.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-mend.test.ts > the picture after an error in the middle of it is drawn from her camera again, with the scene's own uniforms, tone, pass and target: AssertionError: expected { camera: 'eye', …(4) } to deeply equal { camera: 'eye', …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/frame-mend.test.ts"
+   ],
+   "key": "e9f559aba3b1da82",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: numer przebiegu nie wraca",
+   "file": "packages/app/src/frame-mend.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "failedFiles": [
+     "packages/app/test/frame-mend.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-mend.test.ts > the picture after an error in the middle of it is drawn from her camera again, with the scene's own uniforms, tone, pass and target: AssertionError: expected { camera: 'eye', …(4) } to deeply equal { camera: 'eye', …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/frame-mend.test.ts"
+   ],
+   "key": "7fd730bfe8e6735e",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: cel rysowania nie wraca",
+   "file": "packages/app/src/frame-mend.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "failedFiles": [
+     "packages/app/test/frame-mend.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-mend.test.ts > the picture after an error in the middle of it is drawn from her camera again, with the scene's own uniforms, tone, pass and target: AssertionError: expected { camera: 'eye', …(4) } to deeply equal { camera: 'eye', …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/frame-mend.test.ts"
+   ],
+   "key": "7c3b73150b1a833f",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: obraz bez naprawy",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "failedFiles": [
+     "packages/app/test/frame-mend.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-mend.test.ts > the picture after an error in the middle of it is drawn from her camera again, with the scene's own uniforms, tone, pass and target: AssertionError: expected { camera: 'lamp', …(4) } to deeply equal { camera: 'eye', …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/frame-mend.test.ts"
+   ],
+   "key": "0c7c970df29832d7",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: stan obrazu nie zapamiętany",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "failedFiles": [
+     "packages/app/test/frame-mend.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-mend.test.ts > the picture after an error in the middle of it is drawn from her camera again, with the scene's own uniforms, tone, pass and target: AssertionError: expected { camera: 'lamp', …(4) } to deeply equal { camera: 'eye', …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/frame-mend.test.ts"
+   ],
+   "key": "d8e0a4d4e8c929f9",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: pętla silnika idzie po zatrzymaniu",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame stops the game with its window, silent, the pointer free, and tries no more: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "c38e761c61ab36fb"
+  },
+  {
+   "name": "G-2180: bez okna",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame stops the game with its window, silent, the pointer free, and tries no more: TypeError: Cannot read properties of null (reading 'textContent')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "4f70a9704e078c89"
+  },
+  {
+   "name": "G-2180: sterowanie zostaje w grze",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame stops the game with its window, silent, the pointer free, and tries no more: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "afda52376dcb2b7a"
+  },
+  {
+   "name": "G-2180: gałka dalej do koła rozmowy",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame stops the game with its window, silent, the pointer free, and tries no more: AssertionError: expected [ 'release', 'silence' ] to deeply equal [ 'stick true', 'release', 'silence' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "cdb55fc5f1d5d380"
+  },
+  {
+   "name": "G-2180: wskaźnik uwięziony",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame stops the game with its window, silent, the pointer free, and tries no more: AssertionError: expected [ 'stick true', 'silence' ] to deeply equal [ 'stick true', 'release', 'silence' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "708fd16b2f2df27e"
+  },
+  {
+   "name": "G-2180: klawisz pada z gry trafia do okna",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame the pad: an arrow comes to the button and A presses it, what was pressed in play does not: AssertionError: expected <button type=\"button\" …(1)></button> to be <body><div>…(1)</div></body> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "00bc0776427aa05a"
+  },
+  {
+   "name": "G-2180: pad głuchy w oknie",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame the pad: an arrow comes to the button and A presses it, what was pressed in play does not: AssertionError: expected <body><div>…(1)</div></body> to be <button type=\"button\" …(1)></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "dacdbc6cd8a697be"
+  },
+  {
+   "name": "G-2180: dźwięk gra dalej",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame stops the game with its window, silent, the pointer free, and tries no more: AssertionError: expected [ 'stick true', 'release' ] to deeply equal [ 'stick true', 'release', 'silence' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "ad980ece18121132"
+  },
+  {
+   "name": "G-2180: skróty gry w oknie",
+   "file": "packages/app/src/hotkeys.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/hotkeys.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/hotkeys.test.ts > bindHotkeys leaves every key, the click and the pointer to the browser once the game has stopped (G-2180): AssertionError: F5: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/hotkeys.test.ts"
+   ],
+   "key": "d9d4a5e77c8f2d02",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: klik łapie wskaźnik w oknie",
+   "file": "packages/app/src/hotkeys.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/hotkeys.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/hotkeys.test.ts > bindHotkeys leaves every key, the click and the pointer to the browser once the game has stopped (G-2180): AssertionError: expected [ 'unlock', 'ambience', 'lock' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/hotkeys.test.ts"
+   ],
+   "key": "ecf3d292cce11a8a",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: puszczony wskaźnik pauzuje",
+   "file": "packages/app/src/hotkeys.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/hotkeys.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/hotkeys.test.ts > bindHotkeys leaves every key, the click and the pointer to the browser once the game has stopped (G-2180): AssertionError: expected [ 'pause' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/hotkeys.test.ts"
+   ],
+   "key": "93111645739b37a9",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: komunikat na zatrzymanej grze",
+   "file": "packages/app/src/crash-watch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/app/test/crash-watch.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/crash-watch.test.ts > the notices say that the game goes on, or what became of the graphics, and nothing more once it has stopped (G-2180): AssertionError: expected [ 'Something went wrong', …(1) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/crash-watch.test.ts"
+   ],
+   "key": "bc2eef8dd387e71b",
+   "from": "0d0249aaef2229cd7fb26ed7c72926fd04419a09"
+  },
+  {
+   "name": "G-2180: przerwany krok bez śladu",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/app/test/broken-step-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/broken-step-session.test.ts > the autosave after a step cut short writes nothing over the last whole game, by the interval nor as the page hides, and says so once per interval: AssertionError: expected [] to have a length of 1 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/broken-step-session.test.ts"
+   ],
+   "key": "a97ecc54722ac322",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: przerwany krok wstrzymuje każdą grę",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/app/test/broken-step-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/broken-step-session.test.ts > the autosave after a step cut short goes on in a new game and in a loaded one: AssertionError: expected 1 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/broken-step-session.test.ts"
+   ],
+   "key": "58174f328dbaf0e4",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: autozapis po przerwanym kroku",
+   "file": "packages/app/src/controllers/autosave-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/app/test/broken-step-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/broken-step-session.test.ts > the autosave after a step cut short writes nothing over the last whole game, by the interval nor as the page hides, and says so once per interval: AssertionError: expected [] to have a length of 1 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/broken-step-session.test.ts"
+   ],
+   "key": "9546caf49c5dad92",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: autozapis przy ukryciu strony po przerwanym kroku",
+   "file": "packages/app/src/controllers/autosave-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/app/test/broken-step-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/broken-step-session.test.ts > the autosave after a step cut short writes nothing over the last whole game, by the interval nor as the page hides, and says so once per interval: AssertionError: expected 2 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/broken-step-session.test.ts"
+   ],
+   "key": "d71c421df19378d2",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: wstrzymanie mówione co krok",
+   "file": "packages/app/src/controllers/autosave-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/app/test/broken-step-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/broken-step-session.test.ts > the autosave after a step cut short writes nothing over the last whole game, by the interval nor as the page hides, and says so once per interval: AssertionError: expected 293 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/broken-step-session.test.ts"
+   ],
+   "key": "34f8d3b8471a2372",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: wstrzymanie powiedziane tylko raz",
+   "file": "packages/app/src/controllers/autosave-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/app/test/broken-step-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/broken-step-session.test.ts > the autosave after a step cut short writes nothing over the last whole game, by the interval nor as the page hides, and says so once per interval: AssertionError: expected 1 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/broken-step-session.test.ts"
+   ],
+   "key": "8f4585dfac9c36b0",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: strona bez strażnika",
+   "file": "packages/app/src/main.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > the page runs its frames through the guard, the reference still's alone without it, and stops the hotkeys with the game: AssertionError: expected 'import \"./fonts\";\\nimport { degToRad …' to contain 'if (reference) stage.engine.runRender…'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "4629add4c535f153",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: gra pod oknem zatrzymania",
+   "file": "packages/ui/src/game-ui.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame stops the game with its window, silent, the pointer free, and tries no more: TestingLibraryElementError: Found multiple elements with the role \"button\""
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "89d9d636550b57e5"
+  },
+  {
+   "name": "G-2182: strzałki nie idą do komunikatu",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/app/test/panel-keys-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/panel-keys-ui.test.tsx > the arrows and the pad come to what stands beside the windows (G-2182) the notice of a new map: from every window the arrows walk, back into it, and A reloads: AssertionError: expected { metro: false, ride: false, …(8) } to deeply equal { metro: false, ride: false, …(8) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ],
+   "key": "40426b6516ad745c",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2182: A nie naciska w komunikacie",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/app/test/panel-keys-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/panel-keys-ui.test.tsx > the arrows and the pad come to what stands beside the windows (G-2182) the notice on every screen, the one with nothing else to press too: AssertionError: expected [] to deeply equal [ Array(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ],
+   "key": "0d288152cc1ceace",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2182: karta bez strzałek",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/app/test/panel-keys-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/panel-keys-ui.test.tsx > the arrows and the pad come to what stands beside the windows (G-2182) the card of a paid job: over a talk and on the metro, where A closes it; under a window the arrows are the window's: AssertionError: expected { metro: false, ride: false, …(8) } to deeply equal { metro: false, ride: true, …(8) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ],
+   "key": "23de19a47e0b89a1",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2182: karta zabiera strzałki, gdy gracz steruje",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/app/test/panel-keys-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/panel-keys-ui.test.tsx > the arrows and the pad come to what stands beside the windows (G-2182) with the controls hers the arrows walk her: neither the card nor the notice takes the focus: AssertionError: expected <button type=\"button\" …(1)></button> to be <body><div>…(4)</div></body> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ],
+   "key": "89da552f28f2d513",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2182: karta pod oknem zabiera strzałki",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/app/test/panel-keys-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/panel-keys-ui.test.tsx > the arrows and the pad come to what stands beside the windows (G-2182) the card of a paid job: over a talk and on the metro, where A closes it; under a window the arrows are the window's: AssertionError: expected { metro: true, ride: true, …(8) } to deeply equal { metro: false, ride: true, …(8) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ],
+   "key": "0cb2efe985824ee3",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2181: postawiona w aucie, liczy się tylko koniec drogi",
+   "file": "packages/sim/src/world/vehicle/push-player.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/sim/test/push-thin-wall.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/push-thin-wall.test.ts > out of a car with physics, something thin across the way (G-2181) set down deep in it, she is out over an edge with the whole way free, not past the thin wall along the nearest: AssertionError: 0.05 m: expected -1.2900000000000067 to be close to 1.29, received difference is 2.5800000000000067, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/push-thin-wall.test.ts"
+   ],
+   "key": "2d7977b661635272",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2181: postawiona w aucie, bez miejsca na całe ciało",
+   "file": "packages/sim/src/world/vehicle/push-player.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/sim/test/push-thin-wall.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/push-thin-wall.test.ts > out of a car with physics, something thin across the way (G-2181) where she is let out she has room for her whole body, however near something she was in the car: AssertionError: expected 0.0002587170324625243 to be close to -2.63, received difference is 2.6302587170324623, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/push-thin-wall.test.ts"
+   ],
+   "key": "6d7a3b603b439fb8",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2181: przy boku liczy się tylko koniec drogi",
+   "file": "packages/sim/src/world/vehicle/push-player.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/sim/test/push-thin-wall.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/push-thin-wall.test.ts > out of a car with physics, something thin across the way (G-2181) by its side already, a thin wall a hand's breadth from her stops her on her side of it: AssertionError: 0.05 m: expected -1.289999999999975 to be close to -0.99, received difference is 0.29999999999997495, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/push-thin-wall.test.ts"
+   ],
+   "key": "6356243b5f33e249",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-1941: rzadki krok odkłada tylko ćwierć sekundy",
+   "file": "packages/engine/src/audio/soundscape-clock.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/engine/test/world-sounds-stand.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/world-sounds-stand.test.ts > the world's sounds while it stands (G-1941) is put off by the whole hold also where a tab in the background steps the clock once a second: AssertionError: expected [ 4, 12 ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/world-sounds-stand.test.ts"
+   ],
+   "key": "c9a650a4ef9e0282",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-1941: rzadki krok nadrabia kroki Seki",
+   "file": "packages/engine/src/audio/soundscape-clock.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/engine/test/world-sounds-stand.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/world-sounds-stand.test.ts > the clock of a tab in the background, a step a second or rarer (G-1941) makes up no footsteps for the time between two steps, and gives lost files all of it: AssertionError: 1 s: expected 2 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/world-sounds-stand.test.ts"
+   ],
+   "key": "ad835010044bc93b",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2130: rzadki krok skraca czas do ponowienia pliku",
+   "file": "packages/engine/src/audio/soundscape-clock.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/engine/test/world-sounds-stand.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/world-sounds-stand.test.ts > the clock of a tab in the background, a step a second or rarer (G-1941) makes up no footsteps for the time between two steps, and gives lost files all of it: AssertionError: 1 s: expected 0.25 to be close to 1, received difference is 0.75, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/world-sounds-stand.test.ts"
+   ],
+   "key": "6ae0074d3b40a1cd",
+   "from": "3de2e271439577aca90e11ebded04048529df8ed"
+  },
+  {
+   "name": "G-2180: komunikat co 10 s ×0,5",
+   "file": "packages/app/src/crash-watch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/app/test/crash-watch.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/crash-watch.test.ts > crash watch (gap audit: errors shown to the player) tells of an error every ten seconds, neither sooner nor much later: AssertionError: 9900 ms: expected [ …(2) ] to have a length of 1 but got 2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/crash-watch.test.ts"
+   ],
+   "key": "899a6b862c1d095a"
+  },
+  {
+   "name": "G-2180: komunikat co 10 s ×3",
+   "file": "packages/app/src/crash-watch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/app/test/crash-watch.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/crash-watch.test.ts > crash watch (gap audit: errors shown to the player) tells of an error every ten seconds, neither sooner nor much later: AssertionError: 10100 ms: expected [ { kind: 'error', message: 'boom' } ] to have a length of 2 but got 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/crash-watch.test.ts"
+   ],
+   "key": "ab80df1b9763ab72"
+  }
+ ],
+ "stopped": null
+}

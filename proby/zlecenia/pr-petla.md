@@ -1,0 +1,46 @@
+Naprawia: G-2180, G-2182, G-2181
+
+Pojedynczy błąd w klatce nie zatrzymuje już obrazu. Gdy błąd wraca bez przerwy, okno mówi, że gra się zatrzymała, i daje przeładowanie strony. Do tego strzałki i pad w komunikacie o nowej mapie i na karcie rozliczenia, auto z fizyką, które nie wypycha Seki przez cienką ścianę, i brakujący test zegara dźwięku.
+
+## Błąd w klatce (G-2180)
+**Przyczyna.** Babylon prosi o następną klatkę dopiero po udanym powrocie z bieżącej. Wyjątek był więc ostatnią klatką: obraz stał, ekran ładowania się nie kończył, a komunikat mówił, że gra działa dalej.
+
+**Jeden błąd.** Klatka przepada, następna idzie, gracz widzi dzisiejszy komunikat (najwyżej raz na 10 s), a konsola ma błąd z pełnym śladem. Ten sam błąd, także z inną liczbą w treści, trafia do niej raz na 10 s.
+
+**Błąd bez przerwy.** Gra staje po 2 s bez dobrej klatki i co najmniej 5 błędach z rzędu. Sam licznik klatek to przy 240 Hz ułamek sekundy, a sam czas zatrzymałby grę po dwóch błędach rozdzielonych kartą w tle.
+- Pętla stoi, dźwięk milknie, wskaźnik myszy jest wolny. Okno po polsku i angielsku działa na klawiaturze, padzie i dotyku.
+- Okno jest na stronie samo, więc klawisze gry nie działają pod nim, a F5 znów odświeża stronę.
+
+**Obraz po błędzie.** Próba w Chromium pokazała drugą usterkę: po błędzie w środku rysowania mapy cieni gra szła dalej, ale rysowała się z miejsca lampy. Kamera, uniformy, mapowanie tonów i cel wracają teraz po każdej nieudanej klatce.
+
+**Zapis.** Wyjątek w środku kroku symulacji zostawia krok zrobiony w połowie, a następny dobry krok tego nie naprawia. Autozapis nie pisze wtedy do nowej gry albo wczytania, więc ostatni dobry zapis zostaje, i mówi o tym graczowi, gdy zapis by wypadał. Błąd w samym rysowaniu autozapisu nie wstrzymuje. Okno zatrzymania nie proponuje zapisu. Zapis ręczny z menu pauzy po pojedynczym błędzie działa jak dotąd.
+
+**Bez zmian:** tryb reference, `restPeriod`, utrata kontekstu WebGL i arena (jej pętla to inna funkcja, tylko na czas przygotowania).
+
+## Strzałki i pad (G-2182)
+- **Komunikat o nowej mapie:** strzałki idą do niego z okna na wierzchu i z powrotem, a A naciska „Przeładuj”.
+- **Karta rozliczenia:** nad rozmową i w metrze strzałki ją czytają i dochodzą do przycisku.
+- **Zostaje:** gdy gracz steruje Seki, strzałki to chód, więc karta znika po 15 s albo na Enter. Rozmowa, kiosk metra, okno czekania i ekran końca mają własne strzałki; z nich do komunikatu prowadzą Tab, mysz i palec.
+
+## Auto i cienka ściana (G-2181)
+`partFrom` sprawdzał tylko koniec odsunięcia, a za cienką ścianą miejsce znów jest. Liczy się teraz cała droga, tą samą funkcją co w #2163 (`fitsAlong`). Przy ścianie 1 i 5 cm wzdłuż boku Seki lądowała po drugiej stronie, teraz wychodzi innym bokiem.
+
+`slides` zostaje bez zmian: obejście końca ściany o 2,5 cm to ta sama reguła, która przepuszcza Seki obok słupka, gdy ciało tylko się o niego ociera. Zmiana wymagałaby nowego progu w regułach ruchu.
+
+## Testy
+- **Chromium (SwiftShader):** błąd w jednej klatce, w kroku i na ekranie ładowania: gra idzie dalej, Nowa gra się wczytuje. Błąd w każdej klatce: okno po 2,3 s i 0 prób po nim, pad dochodzi do przycisku i przeładowuje stronę.
+- **Obraz po błędzie w 10 miejscach klatki:** różnica 0,17 do 0,34 przy szumie 0,19 bez błędu.
+- **Mutacje** (`docs/mutacje/petla-klatki.json`): @MUT@
+- **`pnpm gates`:** 7 z 7 zielone. Po nich doszły tylko testy i plik mutacji.
+- **Wszystkie testy `packages/app` i `packages/ui`:** @APPUI@
+- **Zegar dźwięku w karcie w tle:** sam test, kod bez zmian.
+- Złoty hash i schemat zapisu bez zmian. Zapadka `code-health` dla `main.tsx` spadła ze 144 na 133.
+
+## Nie sprawdzono
+- Prawdziwego telefonu, prawdziwego pada (próba szła na podstawionym) i dźwięku.
+- Strzałek do komunikatu o nowej mapie w prawdziwym układzie strony: testy idą w jsdom, który nie liczy położeń.
+- Testów e2e; puści je CI.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01McRze6DNdAXwfbhXHmUAQM

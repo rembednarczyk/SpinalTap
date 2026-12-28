@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0d0249aaef2229cd7fb26ed7c72926fd04419a09",
+ "baseline": {
+  "files": 2,
+  "tests": 20,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2180: bez okna",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame stops the game with its window, silent, the pointer free, and tries no more: TypeError: Cannot read properties of null (reading 'textContent')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "4f70a9704e078c89"
+  },
+  {
+   "name": "G-2180: wskaźnik uwięziony",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame stops the game with its window, silent, the pointer free, and tries no more: AssertionError: expected [ 'stick true', 'silence' ] to deeply equal [ 'stick true', 'release', 'silence' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "708fd16b2f2df27e"
+  },
+  {
+   "name": "G-2180: dźwięk gra dalej",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame stops the game with its window, silent, the pointer free, and tries no more: AssertionError: expected [ 'stick true', 'release' ] to deeply equal [ 'stick true', 'release', 'silence' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "ad980ece18121132"
+  },
+  {
+   "name": "CRASH_NOTICE_MS ×0,5",
+   "file": "packages/app/src/crash-watch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "5d5db277c42af270",
+   "auto": {
+    "constant": "CRASH_NOTICE_MS",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}

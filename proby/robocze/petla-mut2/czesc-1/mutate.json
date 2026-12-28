@@ -1,0 +1,133 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0d0249aaef2229cd7fb26ed7c72926fd04419a09",
+ "baseline": {
+  "files": 3,
+  "tests": 25,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2180: błąd wychodzi z klatki",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in one frame in the step: that frame is lost, the steps and the picture go on, the game may be started anew: Error: boom"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "c7e285786b2a5495"
+  },
+  {
+   "name": "G-2180: sterowanie zostaje w grze",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame stops the game with its window, silent, the pointer free, and tries no more: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "afda52376dcb2b7a"
+  },
+  {
+   "name": "G-2180: klawisz pada z gry trafia do okna",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "00bc0776427aa05a"
+  },
+  {
+   "name": "G-2180: komunikat na zatrzymanej grze",
+   "file": "packages/app/src/crash-watch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/app/test/crash-watch.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/crash-watch.test.ts > the notices say that the game goes on, or what became of the graphics, and nothing more once it has stopped (G-2180): AssertionError: expected [ 'Something went wrong', …(1) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/crash-watch.test.ts"
+   ],
+   "key": "bc2eef8dd387e71b"
+  },
+  {
+   "name": "CRASH_NOTICE_MS ×3",
+   "file": "packages/app/src/crash-watch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "c30b186b0abd3d0a",
+   "auto": {
+    "constant": "CRASH_NOTICE_MS",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

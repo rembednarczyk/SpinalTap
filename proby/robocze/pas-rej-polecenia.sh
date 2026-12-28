@@ -1,0 +1,3 @@
+# Dwa znaleziska kontroli do rejestru; uruchamia orkiestrator w worktree rejestru.
+python3 -I tools/rejestry/rej.py g-new "Radiowóz na wezwaniu na Cichej uderza w bryłę przy zakręcie" --waznosc S4 --zasieg "Cicha, trasa 27, wezwanie S 185-192, bryły przy (-108,5; 147,5) i (-110,3; 146,3)" --opis "Kontrola G-2163 (28.12), ziarna 941 i 957: 1,5-3,2 kJ przed zmianą i 1,5-8,8 kJ po niej." --status "zgłoszone" --pakiet "packages/sim"
+python3 -I tools/rejestry/rej.py g-new "Zwykły ruch na Dolnej Panny Marii zahacza nadwoziem o bryły" --waznosc S4 --zasieg "Dolna Panny Marii, bryły przy (327,0; -171,2) i (329,0; -171,7)" --opis "Nadwozie wchodzi w bryłę na 0,08-0,15 m, tak samo przed G-2163 i po nim (kontrola 28.12)." --status "zgłoszone" --pakiet "packages/sim"

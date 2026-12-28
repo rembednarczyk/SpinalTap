@@ -35,10 +35,10 @@ Shader policzony na procesorze, bez mgły i korekcji koloru, daje w trzech oknac
 - Akwarium nie dokłada brył, tekstur ani przebiegów. Dokłada pracę shadera tylko na pikselach tych trzech okien, na `low` tak samo. **Czasu klatki nie mierzyłem.**
 
 ## Testy
-- Nowe: `koi-pond.test.ts` (12) i `koi-sign.test.ts` (19). Na plikach z main padają, ze zmianą przechodzą (`pnpm dowod`).
-- Mutacje `docs/mutacje/koi-witryna.json` z `--auto-progi`: 87 z 87 zgodnych, na maszynach GitHuba. Pierwszy przebieg pokazał siedem niepilnowanych miejsc, zamknięte testami.
+- Nowe: `koi-pond.test.ts` (14) i `koi-sign.test.ts` (20). Na plikach z main padają, ze zmianą przechodzą (`pnpm dowod`).
+- Mutacje `docs/mutacje/koi-witryna.json` z `--auto-progi`: 87 z 87 zgodnych, na maszynach GitHuba. Po weryfikacji doszło 14 (okna pięter, ruch karpi, materiały szyldu), puszczone osobno: 14 z 14. Pierwszy przebieg pokazał siedem niepilnowanych miejsc, a weryfikator trzy kolejne; wszystkie zamknięte testami.
 - `pnpm gates`: siedem z siedmiu zielonych. Pierwszy bieg wykrył cykl importów `facade-frame` ↔ `koi-wall`, usunięty.
-- Kształty rysunku (sylwetka karpia, gęstość bąbli i zielska, falowanie światła) nie mają własnych testów. Pilnuje ich tylko średnia jasność, barwa i to, że widać koralowe ryby.
+- Kształty rysunku (sylwetka karpia, gęstość bąbli i zielska, falowanie światła) nie mają własnych testów. Pilnuje ich tylko średnia jasność, barwa i to, że widać koralowe ryby. Kierunek i prędkość karpi (0,18-0,38 m/s, nosem do przodu) mają test.
 
 Przy domykaniu wypadły z planu szyldu trzy strażniki, które nigdy nie działały. Siatka obu wersji jest ta sama co do 1e-15 m, a tekst shadera wody co do znaku, więc przyjęty obraz się nie zmienił. Nowych zdjęć nie robiłem.
 

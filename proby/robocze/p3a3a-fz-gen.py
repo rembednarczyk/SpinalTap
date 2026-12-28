@@ -2,8 +2,8 @@ import re,json
 R='/home/user/SpinalTap/.claude/worktrees/malunek/'
 E='packages/engine/'
 T=lambda *n:[E+'test/'+x+'.test.ts' for x in n]
-SH=T('wall-wear','wall-stucco','wall-coat','wall-net','wall-inserts')
-PL=T('facade2077-inserts','facade2077-room','wall-inserts','wall-net')
+SH=T('wall-wear','wall-stucco','wall-coat','wall-net','wall-inserts','wall-spots')
+PL=T('facade2077-inserts','facade2077-room','wall-inserts','wall-net','wall-spots')
 NAMES={}
 muts=[]
 def fmt(x):
