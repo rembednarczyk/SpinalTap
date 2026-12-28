@@ -201,7 +201,7 @@ const capsuleSpot = (k: Work): CapsuleSpot | null => {
 
 /** The capsule: a metal bay off the axis, conduits up to it; the rest of the wall plain. */
 const capsuleFront = (k: Work): void => {
-  const { fr, d, colors } = k;
+  const { fr, colors } = k;
   const spot = capsuleSpot(k);
   if (spot) {
     capsule(fr, spot, colors, k.lite);
