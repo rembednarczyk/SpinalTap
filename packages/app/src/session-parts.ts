@@ -1,5 +1,6 @@
 import type { Simulation } from "@seki/sim";
 import type { Controllers } from "./controllers/compose";
+import type { PanelControllers } from "./panels";
 
 /** A controller that takes something off the game being left: before the change, the old game still the running one. */
 export interface LeavesGame {
@@ -36,7 +37,9 @@ export type SessionVerdict<T> = T extends LeavesGame
       ? "panel"
       : Keeps;
 
-export type SessionParts = { readonly [K in keyof Controllers]: SessionVerdict<Controllers[K]> };
+/** No verdict fits a panel the registry does not know (`PANEL_TRAITS`, `panels.ts`): nobody would close it with its game (G-2009). */
+export type PartsOf<C> = { readonly [K in keyof C]: C[K] extends { closeSilently(): void } ? (K extends keyof PanelControllers ? SessionVerdict<C[K]> : never) : SessionVerdict<C[K]> };
+export type SessionParts = PartsOf<Controllers>;
 
 /**
  * Every controller of the session and what it does when the game changes (H1): a new controller without an answer, or

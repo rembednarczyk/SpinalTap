@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { Simulation } from "@seki/sim";
 import type { Controllers } from "../src/controllers/compose";
 import type { GameSession } from "../src/game-session";
-import { type Keeps, type LeavesGame, SESSION_PARTS, type SessionParts, type SessionVerdict, type TakesGame } from "../src/session-parts";
+import { type Keeps, type LeavesGame, type PartsOf, SESSION_PARTS, type SessionParts, type SessionVerdict, type TakesGame } from "../src/session-parts";
 import { CITY_BUILD_MS, buildCity, setup, steps } from "./story-helpers";
 
 /*
@@ -87,6 +87,10 @@ describe("SESSION_PARTS: every controller's answer to a change of games (H1)", (
  * What does not compile. Each `@ts-expect-error` is an error of the typecheck gate once the line below it compiles.
  */
 const keeps = { keeps: "nothing", why: "a test" } as const satisfies Keeps;
+interface NewPanel {
+  readonly isOpen: boolean;
+  closeSilently(): void;
+}
 const without: Omit<typeof SESSION_PARTS, "wake"> = SESSION_PARTS;
 export const REJECTED = [
   // @ts-expect-error A controller without an entry.
@@ -107,6 +111,12 @@ export const REJECTED = [
   { ...SESSION_PARTS, gone: keeps } satisfies SessionParts,
   // @ts-expect-error One with both methods answers with both.
   "reset" satisfies SessionVerdict<LeavesGame & TakesGame>,
+  // @ts-expect-error A new panel the registry (`PANEL_TRAITS`) does not know: no load would close it (G-2009).
+  { ...SESSION_PARTS, map: "panel" } satisfies PartsOf<Controllers & { map: NewPanel }>,
+  // @ts-expect-error Nor one that starts over with the game too, as the kiosk does.
+  { ...SESSION_PARTS, map: "reset" } satisfies PartsOf<Controllers & { map: NewPanel & TakesGame }>,
 ];
+/** The same new controller without a panel compiles: what fails above is the registry's missing entry alone. */
+export const ACCEPTED_NEW = { ...SESSION_PARTS, map: "reset" } satisfies PartsOf<Controllers & { map: TakesGame }>;
 /** The same table with every answer right compiles. */
 export const ACCEPTED: Record<keyof Controllers, unknown> = { ...SESSION_PARTS, carry: keeps } satisfies SessionParts;
