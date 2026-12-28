@@ -146,6 +146,19 @@ describe("a shot body kept in the simulation (ADR-0119 E0)", () => {
     views.despawn(7, true);
     expect(rig.root.isDisposed()).toBe(true);
   });
+
+  it("made dead on her shoulder (a load while she carries it), it hangs there from the start", () => {
+    const views = viewsOn(new Scene(new NullEngine()));
+    const at: Transform = { position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, speed: 0 };
+    views.spawn(1, { kind: "heroine" }, at);
+    views.spawn(7, { kind: "enemy", preset: "ganger" }, deadOf(at));
+    const rig = views.rigOf(7)!;
+    expect(rig.dying).toBeNull();
+    expect(rig.carried).toBe(1);
+    // One made dead beside her lies.
+    views.spawn(8, { kind: "enemy", preset: "ganger" }, deadOf({ ...at, position: { x: 3, y: 0, z: 0 } }));
+    expect(views.rigOf(8)!.dying).not.toBeNull();
+  });
 });
 
 describe("a corpse the simulation cleared away (ADR-0119 E2)", () => {
@@ -247,6 +260,37 @@ describe("corpses made dead (a load, a chunk back; G-1169)", () => {
     watch(views, 12, deadOf(ALIVE), DT);
     expect(rig.carried).toBeGreaterThan(0);
     expect(Math.abs(rig.root.rotation.y - turned)).toBeLessThan(0.4);
+  });
+
+  it.each([3, 5.9, -3.4, 9, 0.4 + 6 * Math.PI])("facing %f, up to half a turn and past it, they come round to the carrier the way they would have gone at once", (yaw) => {
+    const alive: Transform = { ...ALIVE, yaw };
+    /** How far it turns round to the carrier, back from its chunk or never away. */
+    const turns = (back: boolean, wall?: WallProbe): number => {
+      const views = viewsOn(new Scene(new NullEngine()), wall);
+      views.spawn(7, { kind: "enemy", preset: "ganger" }, alive);
+      watch(views, 7, alive, 0.2);
+      watch(views, 7, deadOf(alive), 4);
+      if (back) {
+        views.despawn(7, false);
+        views.spawn(7, { kind: "enemy", preset: "ganger" }, deadOf(alive));
+      }
+      const rig = views.rigOf(7)!;
+      views.spawn(1, { kind: "heroine" }, { ...alive });
+      let [was, sum] = [rig.root.rotation.y, 0];
+      watch(views, 7, deadOf(alive), 1.5, () => {
+        const by = rig.root.rotation.y - was;
+        sum += Math.abs(Math.atan2(Math.sin(by), Math.cos(by)));
+        was = rig.root.rotation.y;
+      });
+      expect(rig.carried).toBeGreaterThan(0.99);
+      return sum;
+    };
+    expect(turns(true)).toBeLessThan(0.01);
+    // A wall behind it, for the clip that falls on its back.
+    const wall = wallTo({ x: -Math.sin(yaw), z: -Math.cos(yaw) }, 0.6 - ALIVE.position.x * Math.sin(yaw) - ALIVE.position.z * Math.cos(yaw));
+    const [back, stayed] = [turns(true, wall), turns(false, wall)];
+    expect(stayed).toBeGreaterThan(1);
+    expect(back).toBeCloseTo(stayed, 2);
   });
 
   it("gone in the middle of the fall, they are back at its end", () => {

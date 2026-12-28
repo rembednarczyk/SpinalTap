@@ -7,6 +7,7 @@ import { slackHands } from "./finger-pose";
 import { deathClipEnd, deathPosed, dieFromHere, poseDeathFromClip } from "./clips/death-clips";
 import { deathReach } from "./clips/death-reach";
 import { endKnockdown, poseKnockdown } from "./clips/knockdown-clips";
+import { wrap } from "./clips/lay-frame";
 
 /**
  * Seconds at most a kept body lies on its ragdoll before it holds the pose though the ragdoll has
@@ -113,7 +114,8 @@ export class CharacterDeaths {
     this.looks = 1;
     if (was) {
       layCorpse(rig, was);
-      laidAt(rig, { turn: rig.root.rotation.y - t.yaw, x: rig.root.position.x - t.position.x, z: rig.root.position.z - t.position.z });
+      // The nearest way round: the simulation's yaw runs on past half a turn, the one kept does not.
+      laidAt(rig, { turn: wrap(rig.root.rotation.y - t.yaw), x: rig.root.position.x - t.position.x, z: rig.root.position.z - t.position.z });
     } else this.play(rig, this.restOf(rig), false);
     this.kept.set(rig, true);
   }
