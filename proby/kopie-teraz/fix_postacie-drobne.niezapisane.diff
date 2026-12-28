@@ -1,3 +1,68 @@
+diff --git a/packages/engine/test/finger-pose.test.ts b/packages/engine/test/finger-pose.test.ts
+index 930faa2fc..6dfdfd4ae 100644
+--- a/packages/engine/test/finger-pose.test.ts
++++ b/packages/engine/test/finger-pose.test.ts
+@@ -8,7 +8,7 @@ import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
+ import { mirrorFrame, sampleBody } from "../src/renderer/clips/body-sample";
+ import { FIST_DEGREES } from "../src/renderer/clips/finger-table";
+ import { FingerCurl } from "../src/renderer/finger-curl";
+-import { AT_EASE, FingersShown, LIMP, RUNNING, closeHand, easeHands, fingerTarget, layFingers, mixFingers, slackHands } from "../src/renderer/finger-pose";
++import { AT_EASE, FingersShown, LIMP, RUNNING, closeHand, easeHands, fingerShown, fingerTarget, gripFlat, layFingers, mixFingers, slackHands } from "../src/renderer/finger-pose";
+ 
+ /* The rules of a figure's fingers, apart from the models (G-2017): 0 straight .. 1 a fist, thumb to little finger, left then right. */
+ 
+@@ -86,6 +86,29 @@ describe("a clip's fingers and a grip", () => {
+     expect([rig.hands.fist[1], rig.hands.hold[1]]).toEqual([0.8, 0.5]);
+   });
+ 
++  it("goes round a flat thing as drawn alone, the thumb's movement kept between two bends, under a hold", () => {
++    const rig = hands();
++    layFingers(rig, CLIP, 1, 1);
++    const drawn = () => rig.hands.fingers.map((_, i) => fingerShown(rig, i));
++    near(drawn(), CLIP);
++    const round = (thumb: readonly [number, number], w = 1) => gripFlat(rig, { fingers: [0.7, 0.1, 0.8, 0.2], thumb: [thumb, [0, 1]] }, w);
++    round([0, 0.1]);
++    near(drawn(), [...CLIP.slice(0, 6), 0.1, 0.2, 0.7, 0.1, 0.8, 0.2]);
++    round([0.5, 0.9]);
++    expect(drawn()[6]).toBeCloseTo(0.5, 9);
++    round([0.1, 0.9]);
++    expect(drawn()[6]).toBeCloseTo(CLIP[6]!, 9);
++    round([0, 0.05], 0.25);
++    near(drawn().slice(6), [0.2, 0.2, 0.4, 0.325, 0.575, 0.5]);
++    // What the arm goes by, and what the hand closes on.
++    near(shown(rig), CLIP);
++    round([0, 0.1]);
++    closeHand(rig, 1, 0.6, 1);
++    near(drawn().slice(6), [0.6, 0.6, 0.6, 0.6, 0.6, 0.6]);
++    easeHands(rig);
++    near(drawn(), AT_EASE);
++  });
++
+   it("mixes two clips' fingers as far as the clips are mixed, one without its own at ease", () => {
+     const other = CLIP.map((v) => 1 - v);
+     near(mixFingers(CLIP, other, 0)!, CLIP);
+diff --git a/packages/engine/test/hats-in-view.test.ts b/packages/engine/test/hats-in-view.test.ts
+index a8dbeb627..f75854e6a 100644
+--- a/packages/engine/test/hats-in-view.test.ts
++++ b/packages/engine/test/hats-in-view.test.ts
+@@ -169,6 +169,17 @@ describe("the scanner on what is worn on the head (G-2033)", () => {
+     }
+   });
+ 
++  it("adds the hat alone of what hangs on a figure", async () => {
++    const { views } = stage(wearer("cap"));
++    await spawn(views, WHO, { kind: "enemy", preset: "ganger" });
++    const bare = scan(views, new ScanHighlight()).filter((m) => !HEAD.test(m.name)).length;
++    const attachments = [{ point: "head", mesh: "helmet" }, { point: "eyes", mesh: "visor" }] as const;
++    views.setAppearance(WHO, { ...wearing(), garments: { head: { attachments }, torso: { attachments: [{ point: "chest", mesh: "vest-plate" }] } } });
++    const lights = scan(views, new ScanHighlight()).map((m) => m.name);
++    expect(lights.filter((n) => /-(helmet|visor|vest-plate)$/.test(n))).toEqual([expect.stringMatching(/-helmet$/)]);
++    expect(lights).toHaveLength(bare + 1);
++  });
++
+   it("lights the helmet on the rig of one without a model", () => {
+     const { views } = stage({});
+     views.spawn(WHO, { kind: "enemy", preset: "ganger" }, STAND);
 diff --git a/packages/engine/test/phone-hold.test.ts b/packages/engine/test/phone-hold.test.ts
 index 7b10fb937..3cceae957 100644
 --- a/packages/engine/test/phone-hold.test.ts

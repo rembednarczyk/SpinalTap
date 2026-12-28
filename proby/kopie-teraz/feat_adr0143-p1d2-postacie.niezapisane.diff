@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/npr/figure-neon.ts b/packages/engine/src/npr/figure-neon.ts
-index 1901f1fda..fd12aadb8 100644
+index 1901f1fda..ca44b8e1b 100644
 --- a/packages/engine/src/npr/figure-neon.ts
 +++ b/packages/engine/src/npr/figure-neon.ts
 @@ -14,7 +14,7 @@ import type { NeonField } from "./neon-field";
@@ -37,7 +37,7 @@ index 1901f1fda..fd12aadb8 100644
 +   * `gain`: how much brighter than a light paint; its share, and that on skin and on a light cloth (`pale`).
     */
 -  rim: { light: [0.7, 1], toward: [-0.8, -0.1], far: [0.46, 0.56], line: [2.5, 7], turn: [0.1, 0.25], inner: 0.2, skin: 0.14, gain: 1.12, share: 0.95 },
-+  rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.34, 0.4], over: [2.5, 5], behind: [-0.03, 0.05], bend: [5, 11], side: { share: 0.25, bend: 1 }, gain: 1.12, share: 0.95, pale: 0.3 },
++  rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.34, 0.4], over: [2.5, 5], broad: [0.7, 0.73], behind: [-0.07, -0.05], bend: [6, 12], side: { share: 0.25, bend: 1 }, gain: 1.12, share: 0.95, pale: 0.3 },
    /** What is painted this clear (its chroma, its brightness: from, to) keeps its own colour but for `share`: a bow, not cloth. */
 -  clear: { chroma: [0.5, 0.7], bright: [0.45, 0.6], share: 0.25 },
 +  clear: { chroma: [0.5, 0.7], bright: [0.3, 0.42], share: 0 },
@@ -75,7 +75,7 @@ index 1901f1fda..fd12aadb8 100644
 +  whole *= mix(${f(L.rim.side.share)}, 1.0, step(${f(L.rim.side.bend)}, bend));
 +#else
 +  float behind = dot(figureNeonAt - vWorldPos.xz, normalize(cameraPosition.xz - vWorldPos.xz));
-+  edge = mix(mix(vec2(1.0), edge, smoothstep(${pair(L.rim.behind)}, behind)), edge, smoothstep(${pair(L.rim.bend)}, bend));
++  edge = mix(mix(vec2(1.0), vec2(${pair(L.rim.broad)}), smoothstep(${pair(L.rim.behind)}, behind)), edge, smoothstep(${pair(L.rim.bend)}, bend));
 +#endif
    // A pixel soft from afar, or a rim a pixel wide would flicker with the hair.
 -  float rim = smoothstep(edge.x - px * away, edge.y + px * away, 1.0 - toEye) * step(${f(DUSK_LOOK.rim.back)}, toEye);
