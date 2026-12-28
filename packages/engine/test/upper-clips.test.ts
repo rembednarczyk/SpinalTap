@@ -196,6 +196,11 @@ describe("the back", () => {
     expect(b.nodes.map((n, i) => angle(world(n), before[i]!) / DEG)).toEqual([14, 28, 40, 20].map((a) => expect.closeTo(a, 2) as number));
     spine.bend(Quaternion.Identity());
     b.nodes.forEach((n, i) => expect(n.rotationQuaternion!.equalsWithEpsilon(own[i]!, 1e-9)).toBe(true));
+    // Straight again it is no longer its: what else turns a bone stays.
+    b.nodes[0]!.rotationQuaternion!.copyFrom(own[1]!);
+    spine.bend(Quaternion.Identity());
+    expect(b.nodes[0]!.rotationQuaternion!.equals(own[1]!)).toBe(true);
+    expect(own[1]!.equalsWithEpsilon(own[0]!, 1e-3)).toBe(false);
   });
 
   it("carries a shoulder where the bones do", () => {

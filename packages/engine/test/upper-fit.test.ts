@@ -155,6 +155,8 @@ describe("the arms of a figure", () => {
     seen.length = 0;
     scene.go(d, {}, 60);
     expect(upperShown(rig)).toBe(0);
+    // The last it was told: no dent is left.
+    expect(seen.at(-1)!.strength).toBe(0);
     seen.length = 0;
     pressCloth(rig, retarget, 1);
     expect(seen).toEqual([]);
@@ -289,9 +291,12 @@ describe("the clothes of a look", () => {
     scene.leave(d);
   });
 
-  it("a child's pack has no light on its edges, and rests on the back as it bends", async () => {
+  it("a child has one pack, with no light on its edges, which rests on the back as it bends", async () => {
     const d = await scene.dressed("hina");
-    const pack = modelsOf().of(d.rig)!.worn.meshes.find((m) => /-pack/.test(m.name))!;
+    // One pack, not another on the chest with what else hangs there: she has nothing else.
+    const onChest = modelsOf().of(d.rig)!.worn.meshes.filter((m) => /-chest$/.test(m.name));
+    expect(onChest).toHaveLength(1);
+    const pack = onChest[0]!;
     expect(pack.material!.name).toBe("toon-charStiff");
     expect(PRESETS.charStiff.rimStrength).toBe(0);
     scene.go(d, {}, 30);
