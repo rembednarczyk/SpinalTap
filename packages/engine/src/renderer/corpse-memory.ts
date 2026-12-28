@@ -1,5 +1,5 @@
 import type { Transform } from "@seki/core";
-import type { Quaternion, type TransformNode, Vector3 } from "../babylon";
+import type { Quaternion, TransformNode, Vector3 } from "../babylon";
 import type { CharacterRig } from "./character-rig";
 import { slackHands } from "./finger-pose";
 import { type Shown, blankShown, keep, layShown, skeletonOf } from "./clips/shown-pose";
