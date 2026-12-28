@@ -1,6 +1,6 @@
 Naprawia: G-2012, G-2014, G-2032, G-2033, G-2034
 
-Pięć drobnych usterek postaci. Każda najpierw odtworzona pomiarem albo testem na main, każda ma osobny commit.
+Pięć drobnych usterek postaci. Każda najpierw odtworzona pomiarem albo testem na main, każda ma osobne commity.
 
 ## Zmiana
 - **Reszta skóry i stroju pod kurtką Hebi (G-2014).** Część zostawiona pod kurtką nie dostawała strony trójkątów (`sideOrientation`) z modelu, więc rysowała się odwrotną stroną: szary kark, białe podkolanówki, jasny tułów. Teraz ją kopiuje. Obejście z podwójną skórą w modelu zostaje.
