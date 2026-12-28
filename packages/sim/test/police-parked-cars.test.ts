@@ -176,6 +176,9 @@ describe("a unit on its call by a street of parked cars (G-2150)", () => {
     const [free, by] = [steps(() => {}), steps((sim) => void parkBy(sim, 78, 1.08))];
     expect([by.throttle, by.brake]).toEqual([free.throttle, free.brake]);
     expect(Math.abs(by.steer - free.steer)).toBeGreaterThan(0.005);
+    // Over already, by it at the same pace too.
+    const pace = (put: (sim: Simulation) => void): number[] => [steps(put, -0.1)].flatMap((i) => [i.throttle, i.brake]);
+    expect(pace((sim) => void parkBy(sim, 70, 1.08))).toEqual(pace(() => {}));
   });
 
   it("on Tessen's hunt, or on its way round something, it drives as ever", () => {

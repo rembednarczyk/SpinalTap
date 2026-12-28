@@ -42,23 +42,25 @@ export const parkedAhead = (ctx: SimContext, car: CarState): Obstacle[] => {
 const OVER_MOST = 0.3;
 const OVER_STEP = 0.1;
 
-/**
- * How far aside of its way (m, negative to its left) `car` keeps to leave the `parked` ones within its reach `PARKED_ROOM`: 0 with
- * none that near its line, or where moving over in its lane does not do (it stops short of that one, `gapAhead`). The one 1.08 m
- * off its line on Plac Zamkowy stands 4 cm into a unit's car there: it stopped behind it for as long as she was near.
- */
-export const overForParked = (car: CarState, path: LanePath, along: number, parked: readonly Obstacle[]): number => {
+/** Does `car` leave each of the `parked` ones within its reach `PARKED_ROOM`, `over` m aside of its way: from its tail on, as far as it reads? */
+export const clearOfThem = (car: CarState, path: LanePath, along: number, parked: readonly Obstacle[], over = 0): boolean => {
   const { x, z } = bodySpec(car.model).half;
   const v = forwardSpeed(car);
   const to = z + LOOK_ON + (v * v) / (2 * BRAKE);
-  const clear = (over: number): boolean => {
-    for (let d = -z; d <= to; d += 0.5) {
-      const p = offWay(path, along + d, over);
-      if (parked.some((o) => meets(o, p, 0, x + PARKED_ROOM))) return false;
-    }
-    return true;
-  };
-  if (parked.length === 0 || clear(0)) return 0;
-  for (let k = 1; k <= Math.round(OVER_MOST / OVER_STEP); k++) for (const over of [-k * OVER_STEP, k * OVER_STEP]) if (clear(over)) return over;
+  for (let d = -z; d <= to && parked.length > 0; d += 0.5) {
+    const p = offWay(path, along + d, over);
+    if (parked.some((o) => meets(o, p, 0, x + PARKED_ROOM))) return false;
+  }
+  return true;
+};
+
+/**
+ * How far aside of its way (m, negative to its left) `car` keeps to be clear of the `parked` ones (`clearOfThem`): 0 with none that
+ * near its line, or where moving over in its lane does not do (it stops short of that one, `gapAhead`). The one 1.08 m off its
+ * line on Plac Zamkowy stands 4 cm into a unit's car there: it stopped behind it for as long as she was near.
+ */
+export const overForParked = (car: CarState, path: LanePath, along: number, parked: readonly Obstacle[]): number => {
+  if (clearOfThem(car, path, along, parked)) return 0;
+  for (let k = 1; k <= Math.round(OVER_MOST / OVER_STEP); k++) for (const over of [-k * OVER_STEP, k * OVER_STEP]) if (clearOfThem(car, path, along, parked, over)) return over;
   return 0;
 };
