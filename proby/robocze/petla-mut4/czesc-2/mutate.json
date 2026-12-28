@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0e17765d72e125f2988e64dd2cc69f51245d0790",
+ "baseline": {
+  "files": 1,
+  "tests": 17,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2182: karta zabiera strzałki, gdy gracz steruje",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/app/test/panel-keys-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/panel-keys-ui.test.tsx > the arrows and the pad come to what stands beside the windows (G-2182) with the controls hers the arrows walk her: neither the card nor the notice takes the focus: AssertionError: expected <button type=\"button\" …(1)>…(1)</button> to be <body><div>…(4)</div></body> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ],
+   "key": "89da552f28f2d513"
+  },
+  {
+   "name": "G-2182: strzałki nie idą do komunikatu",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/app/test/panel-keys-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/panel-keys-ui.test.tsx > the arrows and the pad come to what stands beside the windows (G-2182) the notice of a new map: from every window the arrows walk, back into it, and A reloads: AssertionError: expected { metro: false, ride: false, …(8) } to deeply equal { metro: false, ride: false, …(8) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ],
+   "key": "ad735ac88ae2a302"
+  },
+  {
+   "name": "G-2182: A nie naciska w komunikacie",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/app/test/panel-keys-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/panel-keys-ui.test.tsx > the arrows and the pad come to what stands beside the windows (G-2182) the notice of a new map: from every window the arrows walk, back into it, and A reloads: AssertionError: expected <button type=\"button\" …(5)>…(2)</button> to be <button type=\"button\" …(1)></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ],
+   "key": "bec0e98a83d88987"
+  },
+  {
+   "name": "G-2182: okno bez przycisków nie oddaje strzałki komunikatowi",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/app/test/panel-keys-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/panel-keys-ui.test.tsx > the arrows and the pad come to what stands beside the windows (G-2182) the notice on every screen, the one with nothing else to press too: AssertionError: loading: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ],
+   "key": "b1164457d6346412"
+  }
+ ],
+ "stopped": null
+}
