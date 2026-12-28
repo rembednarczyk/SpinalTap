@@ -93,6 +93,22 @@ describe("the weapon of a dead one (G-1301)", () => {
     expect(back.rotationQuaternion!.equalsWithEpsilon(turn, 1e-4)).toBe(true);
   });
 
+  it.each([true, false])("(a) its weapon the simulation's own by now (drawn: %s), the body is back without one", (drawn) => {
+    const { scene, views } = viewsIn();
+    const t = at(2, 1, 0.6);
+    killed(views, t, drawn);
+    const shown = (): TransformNode[] => scene.transformNodes.filter((n) => /-pistol$/.test(n.name) && !n.isDisposed() && n.isEnabled());
+    expect(shown()).toHaveLength(1);
+    views.spawn(40, { kind: "loot", style: "weapon", look: "pistol", holder: 7 } as never, at(2.5, 1));
+    const [taken] = shown();
+    watch(views, dead(t), 1);
+    views.despawn(7, false);
+    spawn(views, dead(t));
+    watch(views, dead(t), 0.5);
+    expect(shown()).toEqual([taken]);
+    expect(taken!.isDescendantOf(views.rigOf(7)!.root)).toBe(false);
+  });
+
   it.each([["pistol", "legR", "legL"], ["baton", "legL", "legR"]] as const)("(a) loaded, a %s lies on the ground by the hip it is carried on", (look, own, other) => {
     const { scene, views } = viewsIn();
     spawn(views, dead(at(0, 0, 0.6)), look);
