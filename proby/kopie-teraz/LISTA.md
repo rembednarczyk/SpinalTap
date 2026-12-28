@@ -1,4 +1,5 @@
 - feat/adr0143-p4-koi-witryna: 60d845cc88c8ec15246a946fdd2b171bad900c9c, worktree koi, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-witryna:feat/adr0143-p4-koi-witryna
 - feat/adr0143-p3a3-malunek: 025d194cc78f903c0695ca9406d67f5c4e468047, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
-- fix/pas-ruchu: e9743a6d8edd0bbbc9f2d3c2f9b95a471e57aedb, worktree pas, odtworzenie: git fetch <plik> fix/pas-ruchu:fix/pas-ruchu
-- fix/petla-klatki: 87a124126a9f557f91d7a313ebd66893c5a3625c, worktree petla, odtworzenie: git fetch <plik> fix/petla-klatki:fix/petla-klatki
+- fix/pas-ruchu: 3f77dc04e03b65d1b586b17418889f2bbc7d3b6a, worktree pas, odtworzenie: git fetch <plik> fix/pas-ruchu:fix/pas-ruchu
+- fix/petla-klatki: 0e17765d72e125f2988e64dd2cc69f51245d0790, worktree petla, odtworzenie: git fetch <plik> fix/petla-klatki:fix/petla-klatki
+- feat/plecak-z-generatora: c42107716a4a638ed1cfc23a74f14d417cfd610a, worktree plecak, odtworzenie: git fetch <plik> feat/plecak-z-generatora:feat/plecak-z-generatora

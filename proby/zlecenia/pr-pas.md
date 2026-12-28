@@ -17,7 +17,7 @@ Odległość osi pasa od przeszkody, pomiar całej mapy: pasy co 1 m, łączniki
 ## Reguła
 - **Pas (G-2163).** Gdy oś ma do przeszkody mniej niż 1,20 m, odsuwa się ku osi ulicy i mija ją o 1,35 m. Przy końcu ulicy, gdzie auta zawracają, wystarcza 1,20 m. Drzewa, słupki, budynki i szerokości jezdni zostają bez zmian. Na Dolnej Panny Marii i Cichej jezdnia gry jest szersza niż w Lublinie, więc słupki i ściana stoją w asfalcie; to stan zastany, do poprawy w G-2184 (T-447). Osie czterech tras przesunęły się o 0,45-0,75 m (wpis T-446 w `docs/topografia.md`).
 - **Zaparkowane auta.** Na placu nie staje auto, którego róg ma mniej niż 1,20 m do pasa. Ubyło jedno z 712. Przez to numery 1600 obiektów w czterech chunkach Podzamcza (podzamcze-1-0, 1-1, 2-0, 2-1) przesunęły się o 1; inne kafelki są bez zmian. Zapisy trzymają klucze i miejsca, nie numery, więc im to nie szkodzi.
-- **Łączniki (G-2168).** Skręt bierze najkrótszy łuk, który omija przeszkody i zaparkowane auta. Łączników jest 403 zamiast 405: ubyły 81 na 77 i drugi z 77 na 79 na Podzamczu. Każda trasa dojeżdża do tylu tras co przedtem.
+- **Łączniki (G-2168).** Skręt bierze najkrótszy łuk, który omija przeszkody i zaparkowane auta. Łączników jest 403 zamiast 405: ubyły 81 na 77 i drugi z 77 na 79 na Podzamczu. Każda trasa dojeżdża do tylu tras co przedtem. Oś każdego łuku ma teraz co najmniej 1,12 m do przeszkody, ale wóz zjeżdża z niej na ciasnym skręcie o 0,9-1,0 m, więc w dwóch miejscach nadal ociera się o latarnię: 51 na 104 przy (522,3; 390,9), 1,1 i 2,1 kJ (przed zmianą 3,1 i 3,3), oraz 81 na 84 przy (583,0; 645,8), 2,2 i 0,9 kJ (tyle samo co przed). Oba idą do rejestru.
 
 ## Radiowóz na wezwaniu
 | Miejsce i ziarna | Przed | Po |
@@ -39,7 +39,7 @@ Na Cichej radiowóz zawraca w ślepym końcu o rozstawie pasów 2,4 m zamiast 3,
 `tools/glitch-scan/test/lane-clear.test.ts` pada, gdy oś pasa albo łącznika ma mniej niż 1,12 m do przeszkody. Zostawione celowo są w tabeli `LEFT` z liczbą i powodem: 27 przeszkód na sześciu trasach dostawczych deptaków (Krakowskie Przedmieście, Karmelicka, Jezuicka, Szambelańska, Archidiakońska, Grodzka) i dwie kabiny na P-1 Alchemii.
 
 ## Sprawdzone
-- `pnpm gates`: 7 z 7 zielone na 0a8213709. Po nim doszły tylko dwa testy i mutacje; ich pliki, typy, lint i `code-health` puszczone osobno, zielone.
+- `pnpm gates`: 7 z 7 zielone na 0a8213709. Po nim doszły tylko dwa testy, mutacje i dokumenty; ich pliki, typy, lint i `code-health` puszczone osobno, zielone.
 - Oba testy reguł padają bez poprawki (`pnpm dowod`), strażnik pada na main.
 - Skan glitchy na f9686ba5a: 358 z 358, bez nowych wpisów w bazie; jeden wpis ubył (drzewo na Szkolnej).
 - Złoty hash determinizmu stoi. Zmieniły się złote ślady ruchu (10 scen) i radiowozu (1 scena), bo przesunęły się cztery trasy i ubyło jedno auto; kod ruchu i kierowcy jest bez zmian.
