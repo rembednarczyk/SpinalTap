@@ -5,6 +5,7 @@ import { WINDOW_RECT } from "../src/renderer/mapcity/door-slots";
 import { seedBin } from "../src/renderer/mapcity/facade-frame";
 import { isFront } from "../src/renderer/mapcity/facade2077/assigned";
 import { fieldPlan, fieldsOn } from "../src/renderer/mapcity/facade2077/fields";
+import { planFronts2077 } from "../src/renderer/mapcity/facade2077/plan-near";
 import { wornSpots } from "../src/renderer/mapcity/facade2077/spots";
 import { wallState } from "../src/renderer/mapcity/facade2077/state";
 import { type WallGrid, wallGrid } from "../src/renderer/mapcity/facade2077/window-grid";
@@ -268,5 +269,31 @@ describe("the panel a phone paints for the box it does not build", () => {
       expect(off, id).toBeLessThan(1e-6);
       expect(fields.some((f) => f.at === Math.round(p[0]! / g.bay)), id).toBe(true);
     });
+  });
+});
+
+describe("the light of the electronics", () => {
+  it("is under a ten-thousandth of the front, beside the fiftieth its mesh may light (facade2077-crown.test.ts)", () => {
+    // What shines on a panel upright and laid across and on a sensor, m2: the diodes and the lines of the displays, not their dark glass.
+    const area = (kind: "panel" | "sensor", [w, h]: readonly [number, number], wide = false): number => {
+      let n = 0;
+      for (let y = -h + 0.0025; y < h; y += 0.005) for (let x = -w + 0.0025; x < w; x += 0.005) {
+        const g = read(kind, x, y, { wide }).glow;
+        if (g[3]! > 0.5 && Math.max(...g.slice(0, 3)) > 0.5) n++;
+      }
+      return n * 0.005 ** 2;
+    };
+    const { panel, sensor } = INSERT;
+    const [upright, across, eye] = [area("panel", [panel.half, panel.high]), area("panel", [panel.high, panel.half], true), area("sensor", [sensor.half, sensor.high])];
+    for (const a of [upright, across, eye]) expect(a).toBeGreaterThan(0);
+    const { fronts, over } = clinicCell();
+    for (const { d, f } of fronts) {
+      const { built } = planFronts2077([f], false, over);
+      const blocks = [...built.get(f)!.values()].flat();
+      const size = f.walls.filter((w) => isFront(f, w)).reduce((sum, w) => sum + w.length * (f.eave - f.b.base), 0);
+      const shown = blocks.reduce((sum, b) => sum + (b.part === "service" ? (b.u1 - b.u0 > b.y1 - b.y0 ? across : upright) : b.part === "sensor" ? eye : 0), 0);
+      expect(shown, d.id).toBeGreaterThan(0);
+      expect(shown / size, d.id).toBeLessThan(0.0001);
+    }
   });
 });
