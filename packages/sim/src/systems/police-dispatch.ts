@@ -8,7 +8,8 @@ import { forgetBlock } from "../world/police-block";
 import { CHASE_SECONDS, type StopReason, chaseGoal, joinedFlag, joinedUnits, keptOnHunt, seenAway, stopFlag, stopsOf, tessenHunts } from "../world/police-chase";
 import { deliveryWayIn, isDeliveryRoute } from "../world/police-deliveries";
 import { poseOn } from "../world/police-driver";
-import { pullOver } from "../world/police-kerb";
+import { parkedNear } from "../world/police-parked";
+import { PULL_REACH, pullOver } from "../world/police-kerb";
 import { type LanePath, type LanePoint, lanePath, nearestLanePoint } from "../world/police-lanes";
 import { PATROL_RADIUS, patrolBeats, patrolId } from "../world/police-patrol";
 import { forgetPit } from "../world/police-pit";
@@ -54,7 +55,9 @@ export const huntCar = (ctx: SimContext, player: Entity, goal: LanePoint): Polic
 
 /** The patrol of `answer` out on `call` along its way (by the kerb at its end); one on the street becomes the car on the call where it drives, as it drives. */
 const takeCall = (ctx: SimContext, answer: Answer, call: PoliceCall): PoliceUnit => {
-  const path = pullOver(answer.path, bodySpec("tessen-hover").half.x);
+  // Clear of the cars parked by the kerb there (G-2150); on Tessen's hunt as ever.
+  const parked = tessenHunts(ctx.state.domain.heat) ? [] : parkedNear(ctx, poseOn(answer.path, answer.path.length), PULL_REACH);
+  const path = pullOver(answer.path, bodySpec("tessen-hover").half.x, parked);
   const u: PoliceUnit = { unit: answer.unit, id: patrolId(answer.unit), call, stage: "respond", path, along: 0, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [] };
   ctx.session.police.units.push(u);
   // Off its way at its timetable's speed if it answers from where that puts it: a loaded game has not got the patrol on
