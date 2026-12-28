@@ -110,7 +110,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (929: ID · ważność · status · pakiet · tytuł)
+## Glitche (931: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1040,6 +1040,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2176 · S4 · później · engine · Światło neonów na postaciach (?look=postacie): do sprawdzenia i poprawy przed w…
 - G-2177 · S4 · zgłoszone · engine · Obrys skanera zalewa wskazaną postać jednym kolorem i pomija dodatki ubrania (k…
 - G-2178 · S4 · później · sim · Radiowóz na Rondzie Mohyły zwalnia do ok. 1,5 m/s na ciasnych łukach
+- G-2184 · S4 · zgłoszone · tools/osm-import, tools/orto (szerokośc… · Jezdnia Cichej i Dolnej Panny Marii szersza niż w Lublinie: ściana i słupki sto…
+- G-2185 · S3 · potwierdzone · packages/sim · Radiowóz zjeżdżający do krawężnika na wezwaniu uderza w drzewo
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -1303,7 +1305,7 @@ Decyzje z 7 dni do 20.12 (76):
 - ? · Wzrok policji (G-1390)
 - ? · Cel paranoid (G-1851)
 
-## Topografia (442: ID · miejsce · status)
+## Topografia (443: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1746,4 +1748,5 @@ Decyzje z 7 dni do 20.12 (76):
 - T-443 · Krakowskie Przedmieście i inne dzielnice, 74 punkty pasa ruchu pieszego · celowe
 - T-444 · Krakowskie Przedmieście (−66,4; 61) · do poprawy, S4 → G-1861
 - T-445 · Stare Miasto, Brama Krakowska r7224409 (472,6; −91,2), w617597406, w617597407,… · do poprawy
-- T-446 · Osie pasów: Niecała (63,5; 313,5), Dolna Panny Marii (333,5; −197,5), Szkolna (… · celowe
+- T-446 · Osie pasów: Niecała przy drzewie (63,5; 313,5), Dolna Panny Marii przy słupkach… · celowe
+- T-447 · Cicha (x −184…−175, z 200…238) i Dolna Panny Marii (330…335; −199…−194) · do poprawy
