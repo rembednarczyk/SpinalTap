@@ -8,6 +8,7 @@ import type { Atmosphere } from "./atmosphere";
 import type { BlockView, CityKitLoader } from "./city-kit-loader";
 import type { DressBlock } from "./dressing-plan";
 import type { WorldDressing } from "./dressing";
+import { buildKoiSign, isKoiSign } from "./koi-sign";
 import { propSources, signPane } from "./mapcity/neon-sources";
 import { type PropView, buildBlock, buildLamp, buildLootBag, buildNeon, buildWater } from "./props";
 import type { ScanVisitor } from "./screen-fx";
@@ -179,7 +180,9 @@ export class PropViews {
       view.kind === "block"
         ? buildBlock(scene, materials, name, view, at)
         : view.kind === "neon"
-          ? buildNeon(scene, name, view, at, marksScene(materials.cityLook))
+          ? materials.cityLook.rooms && isKoiSign(view)
+            ? buildKoiSign(scene, materials, name, view, at)
+            : buildNeon(scene, name, view, at, marksScene(materials.cityLook))
           : buildLamp(scene, materials, name, view.color, at, view.facing);
     const ground = this.deps.groundAt?.(at.x, at.z) ?? null;
     const buried = underStreet(at.y, ground);

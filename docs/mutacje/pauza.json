@@ -1,0 +1,421 @@
+{
+ "opis": "Pauza bez drgania (G-1941), reflektor drona (G-2091), sceny ruchu (G-2036), wybór testów ruchu (G-2037)",
+ "testy": [
+  "packages/app/test/pause-still-session.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "G-1941: obraz w pauzie idzie dalej",
+   "plik": "packages/sim/src/loop/fixed-step-loop.ts",
+   "tekst": "      if (stands) this.stood ??= this.accumulator;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/sim/test/loop-and-render.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: po pauzie dogania czas postoju",
+   "plik": "packages/sim/src/loop/fixed-step-loop.ts",
+   "tekst": "        this.accumulator = this.stood;\n        this.stood = null;\n      } else this.accumulator += elapsed;",
+   "zamiana": "        this.accumulator = this.stood + elapsed;\n        this.stood = null;\n      } else this.accumulator += elapsed;",
+   "testy": [
+    "packages/sim/test/loop-and-render.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: po pauzie od początku kroku",
+   "plik": "packages/sim/src/loop/fixed-step-loop.ts",
+   "tekst": "        this.accumulator = this.stood;\n",
+   "zamiana": "        this.accumulator = 0;\n",
+   "testy": [
+    "packages/sim/test/loop-and-render.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: stop w kroku cofa obraz",
+   "plik": "packages/sim/src/loop/fixed-step-loop.ts",
+   "tekst": "    if (stands) this.stood ??= this.stepMs;",
+   "zamiana": "    if (stands) this.stood ??= 0;",
+   "testy": [
+    "packages/sim/test/loop-and-render.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: start w kroku niczego nie zeruje",
+   "plik": "packages/sim/src/loop/fixed-step-loop.ts",
+   "tekst": "      this.stood = null;\n      this.accumulator = 0;\n",
+   "zamiana": "      this.stood = null;\n",
+   "testy": [
+    "packages/sim/test/loop-and-render.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: pętla gry nie pyta sesji",
+   "plik": "packages/app/src/game-frame.ts",
+   "tekst": "stands: () => !session.running",
+   "zamiana": "stands: () => false",
+   "testy": [
+    "packages/app/test/pause-still-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: zegar świata nie staje",
+   "plik": "packages/app/src/game-frame.ts",
+   "tekst": "const world = session.still ? 0 : dt;",
+   "zamiana": "const world = dt;",
+   "testy": [
+    "packages/app/test/pause-still-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: postacie nie stają",
+   "plik": "packages/app/src/game-frame.ts",
+   "tekst": "stepped ?? world, world",
+   "zamiana": "stepped ?? dt, world",
+   "testy": [
+    "packages/app/test/pause-still-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: dźwięk nie wie o postoju",
+   "plik": "packages/app/src/game-frame.ts",
+   "tekst": "  audio.hold(session.still);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/pause-still-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: krok słychać w pauzie",
+   "plik": "packages/app/src/game-frame.ts",
+   "tekst": "session.running ? her.speed : 0",
+   "zamiana": "her.speed",
+   "testy": [
+    "packages/app/test/pause-still-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: czekanie na kafle to nie postój",
+   "plik": "packages/app/src/session-loop.ts",
+   "tekst": "return this.deps.screen.running && !this.holding();",
+   "zamiana": "return this.deps.screen.running;",
+   "testy": [
+    "packages/app/test/pause-still-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: tytuł też stoi",
+   "plik": "packages/app/src/session-loop.ts",
+   "tekst": "return (screen === \"playing\" || screen === \"paused\") && !this.running;",
+   "zamiana": "return !this.running;",
+   "testy": [
+    "packages/app/test/pause-still-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: okna w grze nie stawiają świata",
+   "plik": "packages/app/src/session-loop.ts",
+   "tekst": "(screen === \"playing\" || screen === \"paused\")",
+   "zamiana": "screen === \"paused\"",
+   "testy": [
+    "packages/app/test/pause-still-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: w pauzie idzie metro",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": "this.metro.update(world);",
+   "zamiana": "this.metro.update(dt);",
+   "testy": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: w pauzie idzie drony",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": "this.drones.update(world,",
+   "zamiana": "this.drones.update(dt,",
+   "testy": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: w pauzie idzie parking Alchemii",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": "this.alchemia.parking.update(world,",
+   "zamiana": "this.alchemia.parking.update(dt,",
+   "testy": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: w pauzie idzie kamera",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": "this.rig.update(target, world);",
+   "zamiana": "this.rig.update(target, dt);",
+   "testy": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: w pauzie idzie efekty ekranu",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": "this.fx.update(dt, world);",
+   "zamiana": "this.fx.update(dt, dt);",
+   "testy": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: w pauzie idą cząstki",
+   "plik": "packages/engine/src/renderer/screen-fx.ts",
+   "tekst": "this.effects.update(world);",
+   "zamiana": "this.effects.update(dt);",
+   "testy": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: w pauzie idą błysk lufy",
+   "plik": "packages/engine/src/renderer/screen-fx.ts",
+   "tekst": "this.updateMuzzles(world);",
+   "zamiana": "this.updateMuzzles(dt);",
+   "testy": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: w pauzie idą lasery",
+   "plik": "packages/engine/src/renderer/screen-fx.ts",
+   "tekst": "this.lasers.update(world,",
+   "zamiana": "this.lasers.update(dt,",
+   "testy": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: w pauzie idą smugi",
+   "plik": "packages/engine/src/renderer/screen-fx.ts",
+   "tekst": "this.trails.update(world,",
+   "zamiana": "this.trails.update(dt,",
+   "testy": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: w pauzie idą błysk",
+   "plik": "packages/engine/src/renderer/screen-fx.ts",
+   "tekst": "this.flash.life -= world;",
+   "zamiana": "this.flash.life -= dt;",
+   "testy": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: w pauzie idą efekty rozgrywki",
+   "plik": "packages/engine/src/renderer/screen-fx.ts",
+   "tekst": "    this.fx.update(world);",
+   "zamiana": "    this.fx.update(dt);",
+   "testy": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: w pauzie idą gradacja",
+   "plik": "packages/engine/src/renderer/screen-fx.ts",
+   "tekst": "this.grading.update(world);",
+   "zamiana": "this.grading.update(dt);",
+   "testy": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: w pauzie idą linie prędkości",
+   "plik": "packages/engine/src/renderer/screen-fx.ts",
+   "tekst": "this.deps.speedLines.update(world);",
+   "zamiana": "this.deps.speedLines.update(dt);",
+   "testy": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: auto w tle przejeżdża w pauzie",
+   "plik": "packages/engine/src/audio/ambience.ts",
+   "tekst": "    this.nextCar += held;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/world-sounds-stand.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: krople w pauzie",
+   "plik": "packages/engine/src/audio/room-scape.ts",
+   "tekst": "    this.nextDrip += held;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/world-sounds-stand.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: ramię W-3 w pauzie",
+   "plik": "packages/engine/src/audio/w3-scape.ts",
+   "tekst": "    this.nextArm += held;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/world-sounds-stand.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: para W-3 w pauzie",
+   "plik": "packages/engine/src/audio/w3-scape.ts",
+   "tekst": "    this.nextSteam += held;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/world-sounds-stand.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1941: dźwięk wstrzymany zawsze",
+   "plik": "packages/engine/src/audio/soundscape-clock.ts",
+   "tekst": "const held = this.held ? since : 0;",
+   "zamiana": "const held = since;",
+   "testy": [
+    "packages/engine/test/world-sounds-stand.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2091: reflektor zostaje bez dronów",
+   "plik": "packages/engine/src/renderer/drones/drone-views.ts",
+   "tekst": "    this.shapes.settle();\n    this.searchlight();\n    this.drawnNear",
+   "zamiana": "    this.shapes.settle();\n    this.drawnNear",
+   "testy": [
+    "packages/engine/test/drone-in-view.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2091: kadr drona ciaśniejszy o 0,3 m",
+   "plik": "packages/engine/src/renderer/drones/drone-slots.ts",
+   "tekst": "    if (boxInView(planes, p.x, p.z, reach, p.y - reach, p.y + reach)) return true;",
+   "zamiana": "    if (boxInView(planes, p.x, p.z, reach - 0.3, p.y - reach + 0.3, p.y + reach - 0.3)) return true;",
+   "testy": [
+    "packages/engine/test/drone-in-view.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2091: plama tylko na wysokości środka",
+   "plik": "packages/engine/src/renderer/drones/drone-slots.ts",
+   "tekst": "    return boxInView(planes, pool.x, pool.z, pool.r, low, high);",
+   "zamiana": "    low = high = laid[1]!;\n    return boxInView(planes, pool.x, pool.z, pool.r, low, high);",
+   "testy": [
+    "packages/engine/test/drone-in-view.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2091: plama bez najwyższego punktu",
+   "plik": "packages/engine/src/renderer/drones/drone-slots.ts",
+   "tekst": "    return boxInView(planes, pool.x, pool.z, pool.r, low, high);",
+   "zamiana": "    return boxInView(planes, pool.x, pool.z, pool.r, low, low);",
+   "testy": [
+    "packages/engine/test/drone-in-view.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2091: plama bez najniższego punktu",
+   "plik": "packages/engine/src/renderer/drones/drone-slots.ts",
+   "tekst": "    return boxInView(planes, pool.x, pool.z, pool.r, low, high);",
+   "zamiana": "    return boxInView(planes, pool.x, pool.z, pool.r, high, high);",
+   "testy": [
+    "packages/engine/test/drone-in-view.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2036: admit bez wreckBefore",
+   "plik": "packages/sim/src/systems/traffic-spawn.ts",
+   "tekst": " || wreckBefore(live, v, pose, WRECK_RULES)",
+   "zamiana": "",
+   "testy": [
+    "packages/sim/test/traffic-appear-stop-way.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2036: strach w czasie świata bez zwolnienia",
+   "plik": "packages/sim/src/systems/traffic-drive.ts",
+   "tekst": "st.panic.left -= dt;",
+   "zamiana": "st.panic.left -= ctx.dt;",
+   "testy": [
+    "packages/sim/test/kairos-traffic.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2037: właściciel tylko przy jednym użytkowniku",
+   "plik": "tools/test-related/src/graph.ts",
+   "tekst": "users.every((v) => v === u || isPartOf(v, u, usersOf, isHub))",
+   "zamiana": "users.every((v) => v === u)",
+   "testy": [
+    "tools/test-related/test/select.test.ts",
+    "tools/test-related/test/graph.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2037: źródło bez zdarzeń milczy",
+   "plik": "tools/test-related/src/select.ts",
+   "tekst": "    const up = emits(f) ? [] : voicesOf(f);\n    if (up.length > 0) return up;",
+   "zamiana": "    const up: string[] = [];",
+   "testy": [
+    "tools/test-related/test/select.test.ts",
+    "tools/test-related/test/graph.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2037: części właściciela milczą",
+   "plik": "tools/test-related/src/select.ts",
+   "tekst": "const voices = voicesOf(owner);",
+   "zamiana": "const voices: string[] = [];",
+   "testy": [
+    "tools/test-related/test/select.test.ts",
+    "tools/test-related/test/graph.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2037: lista systemów ma części",
+   "plik": "tools/test-related/src/select.ts",
+   "tekst": "emits(f) || /\\/index\\.tsx?$/.test(f) || isHub(f)",
+   "zamiana": "emits(f) || isHub(f)",
+   "testy": [
+    "tools/test-related/test/select.test.ts",
+    "tools/test-related/test/graph.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2037: część przechodzi przez hub",
+   "plik": "tools/test-related/src/graph.ts",
+   "tekst": "if (users.length === 0 || isHub(f)) return false;",
+   "zamiana": "if (users.length === 0) return false;",
+   "testy": [
+    "tools/test-related/test/select.test.ts",
+    "tools/test-related/test/graph.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2037: część mimo źródła bez użytkowników",
+   "plik": "tools/test-related/src/graph.ts",
+   "tekst": "if (users.length === 0 || isHub(f)) return false;",
+   "zamiana": "if (isHub(f)) return false;",
+   "testy": [
+    "tools/test-related/test/select.test.ts",
+    "tools/test-related/test/graph.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2037: pętla poza całością jest częścią",
+   "plik": "tools/test-related/src/graph.ts",
+   "tekst": "  return reached;\n};\n\n/** The one source",
+   "zamiana": "  return true;\n};\n\n/** The one source",
+   "testy": [
+    "tools/test-related/test/select.test.ts",
+    "tools/test-related/test/graph.test.ts"
+   ]
+  }
+ ]
+}

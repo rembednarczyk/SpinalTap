@@ -1,3 +1,4 @@
+import { POND, POND_GLSL } from "./koi-pond";
 import { SHOP_LIGHT, shopLine } from "./shop-fronts";
 import { SHOPS_GLSL } from "./toon-shops";
 
@@ -195,13 +196,12 @@ vec3 homeRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
 ${SHOPS_GLSL}
 #endif
 #ifdef ROOMS
-/**
+${POND_GLSL}/**
  * The glass of \`facadeGlass\` with a room behind it. wall = the wall's lit colour here, along = the world direction the
  * wall's first coordinate grows in, v = towards the eye; glow stays that of the pane and goes out on the reveal.
  */
 vec3 facadeRoom(vec4 glass, vec3 wall, vec2 q, vec2 meta, vec3 n, vec3 v, vec3 along, float dist, float night, inout float glow) {
-  float show = 1.0 - smoothstep(${f(L.near)}, ${f(L.far)}, dist);
-  if (show <= 0.0 || glass.a < 0.5) return glass.rgb;
+  if (glass.a < 0.5) return glass.rgb;
   float storey; float bay; float style; float shop; float seed;
   facadeDecode(meta, storey, bay, style, shop, seed);
   float ground = storey * 1.25;
@@ -209,6 +209,9 @@ vec3 facadeRoom(vec4 glass, vec3 wall, vec2 q, vec2 meta, vec3 n, vec3 v, vec3 a
   bool front = q.y < ground && shop > 0.5;
   float wide = front && fract(seed * 3.1) <= 0.5 ? bay * 2.0 : bay;
   float c = floor(q.x / wide);
+  bool pond = front && pondPane(meta, c);
+  float show = pond ? 1.0 - smoothstep(${f(POND.near)}, ${f(POND.far)}, dist) : 1.0 - smoothstep(${f(L.near)}, ${f(L.far)}, dist);
+  if (show <= 0.0 && !pond) return glass.rgb;
   float row = q.y < ground ? 0.0 : floor((q.y - ground) / storey) + 1.0;
   float high = row < 0.5 ? ground : storey;
   vec2 size = vec2(wide, high);
@@ -219,6 +222,11 @@ vec3 facadeRoom(vec4 glass, vec3 wall, vec2 q, vec2 meta, vec3 n, vec3 v, vec3 a
   bool gate = !front && row < 0.5 && style < 1.5 && abs(c - 1.0) < 0.5 && hash(vec2(seed, 3.0)) >= 0.35;
   if (gate) pane = vec4(0.16 * wide, 0.0, 0.84 * wide, 0.8 * ground);
 ${shopLine("  bool closed = gate || (front && step(0.8, hash(vec2(c, seed * 7.0))) * night > 0.5);", "night")}
+  // The aquarium is lit day and night.
+  if (pond) {
+    closed = false;
+    glow = 1.0;
+  }
   float facing = max(dot(v, n), 0.05);
   vec2 s = vec2(-dot(v, along), -v.y) / facing;
   // A pixel on the wall in metres, wider at a slant.
@@ -229,7 +237,7 @@ ${shopLine("  bool closed = gate || (front && step(0.8, hash(vec2(c, seed * 7.0)
   vec3 light = ${HOME_LIGHT};
   if (front) {
 ${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night")}
-    light = ${SHOP_LIGHT};
+    light = pond ? vec3(0.133, 0.878, 0.941) : ${SHOP_LIGHT};
   }
 #ifdef DUSK
   else light *= homeDim(c, row, seed, dist);
@@ -257,7 +265,8 @@ ${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night")}
       if (style < 1.5 || front) frame = max(frame, span(in2.y, bar - 0.03, bar + 0.03, px));
       vec3 mirror = paneSky(in2, reflect(-v, n), floor(seed * 256.0) + c, px, day, 1.0);
       float sheen = pow(1.0 - facing, 3.0);
-      vec3 room = front ? shopRoom(in2, s, size, pane, light, id, shopKind(floor(seed * 256.0)), px, dist) : homeRoom(in2, s, size, pane, light, id, px, dist);
+      if (pond) lit = 1.0;
+      vec3 room = pond ? pondWater(in2 - 0.5 * (pane.xy + pane.zw), s, pane.zw - pane.xy, c, px, dist, show) * mix(${f(POND.day)}, 1.0, night) : front ? shopRoom(in2, s, size, pane, light, id, shopKind(floor(seed * 256.0)), px, dist) : homeRoom(in2, s, size, pane, light, id, px, dist);
       seen = glazed(room, mirror, sheen, cut(pane.w - 0.16, in2.y, px), front ? lit * lit : lit, day);
       seen = mix(seen, mix(vec3(0.03, 0.035, 0.045), wall * 0.32, 0.6 * day), frame);
     }
@@ -269,6 +278,7 @@ ${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night")}
   float brink = min(min(at.x - pane.x, pane.z - at.x), min(gate ? 1.0 : at.y - pane.y, pane.w - at.y));
   float ink = cut(-max(${f(L.edge[0])}, ${f(L.edge[1])} * px), -brink, px);
   col = mix(col, wall * 0.1 + vec3(0.008, 0.008, 0.014), 0.85 * ink);
+  if (pond) show = 1.0;
   glow *= mix(1.0, self * (1.0 - ink), show);
   return mix(glass.rgb, col, show);
 }

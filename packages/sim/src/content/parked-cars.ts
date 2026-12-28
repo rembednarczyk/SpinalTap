@@ -1,4 +1,4 @@
-import { SpatialHash, VEHICLE_SIZE, type VehicleModel, type ViewDescriptor, bodyOf } from "@seki/core";
+import { VEHICLE_SIZE, type VehicleModel, type ViewDescriptor, bodyOf } from "@seki/core";
 import type { StaticProp } from "./builders";
 import { aisleBays, moduleAisles } from "./aisle-bays";
 import { localChainsNear } from "./lublin/chain-pieces";
@@ -7,7 +7,6 @@ import { TileMemo, ownChunk } from "./lublin/tile-memo";
 import { surfacesAt } from "./lublin/roads";
 import { MAP_CHUNKS } from "./lublin/sites";
 import type { LublinCarParkData } from "./lublin/types";
-import { LINE_ROOM } from "./lane-room";
 import { pairSegmentDistance } from "./parked-geometry";
 import { type ParkingLot, PARKING_LOTS, bodyInLot, inLot, lotCarParks, lotOfChunk } from "./parked-lots";
 import { chunkOf } from "./parked-street-rules";
@@ -223,21 +222,3 @@ export const parkedProp = (c: ParkedCar, floor?: number, street = false): Static
     ...(street ? { parked: { place: parkedPlace(c), yaw: c.yaw } } : {}),
   };
 };
-
-/** The city's parked cars by their middles, on first use: the patrol cars' links are laid past them (`lane-graph-make.ts`). */
-const parkedGrid = lazy(() => {
-  const grid = new SpatialHash<ParkedCar>(16);
-  for (const c of PARKED_CARS) {
-    const r = Math.hypot(VEHICLE_SIZE[c.model].length, VEHICLE_SIZE[c.model].width) / 2;
-    grid.insert(c, c.x - r, c.z - r, c.x + r, c.z + r);
-  }
-  return grid;
-});
-
-/** Is (x, z) at least `room` m from the side of every parked car: does a line there let the widest car by (`LINE_ROOM`)? */
-export const clearOfParked = (x: number, z: number, room = LINE_ROOM): boolean =>
-  !parkedGrid().some(x - room, z - room, x + room, z + room, (c) => {
-    const [dx, dz, s, k] = [x - c.x, z - c.z, Math.sin(c.yaw), Math.cos(c.yaw)];
-    const { width, length } = VEHICLE_SIZE[c.model];
-    return Math.hypot(Math.max(0, Math.abs(dx * k - dz * s) - width / 2), Math.max(0, Math.abs(dx * s + dz * k) - length / 2)) < room;
-  });
