@@ -6152,6 +6152,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: ui
 
+### G-2183 Test pościgu pieszego radiowozów na granicy czasu CI
+- Ważność: S4 · Zasięg: packages/sim/test/police-unit-golden.test.ts, the hunt on foot (seed 1)
+- Opis: W CI 8,0 s, 12,6 s i 20,3 s (limit 20 s) na trzech maszynach; trzeci raz padł na #2162, który nie zmienia symulacji. Cały plik 50, 55 i 89 s. Do podziału albo krótszego śladu bez utraty sprawdzeń, razem z G-2002.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
