@@ -28,7 +28,11 @@ Drugi zestaw, 93 sceny z drugim wezwaniem i powrotem: dojechało 96 i 97, median
 - Gdy z porzuconymi jest na ulicy więcej radiowozów niż trzy, następny jedzie tylko z trasy, którą gra i tak trzyma w pamięci. Gdy takiej nie ma, nikt nie jedzie.
 
 ## Testy
-@TESTY@
+`pnpm dowod` dla każdego wpisu: pada bez zmiany, przechodzi z nią. Mutacje `docs/mutacje/radiowoz-zaparkowane.json` z progami automatycznymi: 71 z 71. `pnpm gates`: zielone (lint po poprawce trzech miejsc w testach puszczony drugi raz). Wszystkie testy `police*`, `traffic*` i `determinism*` zielone. Złote hashe i migawki `police-unit-golden` i `traffic-golden` bez zmian.
+
+Dwa starsze testy (`police-block-rules`, `police-kept-on-hunt`) budowały radiowóz bez foteli. Dostały je, bo zasada czyta teraz, czy ktoś go prowadzi; oczekiwania bez zmian.
+
+Wrak zwykłego auta ruchu (bez fizyki) sprawdzony tylko w kodzie: czyta go istniejąca reguła nadwozi (`giveWayToBody`).
 
 Nie sprawdzono: gry w przeglądarce (zmiana tylko w `packages/sim`, bez e2e).
 
