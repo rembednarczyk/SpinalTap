@@ -1,0 +1,186 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "870ee9ccc51341b3c078c9adfca88a242f6adcd1",
+ "baseline": {
+  "files": 2,
+  "tests": 64,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "upper-fit PHASES x0,5",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure seki holds them out by 2.9 degrees in a walk and 5.2 in a run: AssertionError: expected [ 2.3, 5.2 ] to deeply equal [ 2.9, 5.2 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "910aa2d5ed35df54"
+  },
+  {
+   "name": "upper-fit LEAST w dół",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure to the body's side when it is thin, and never by more than 0.45: a build of 0.3, -0.07: AssertionError: expected -0.06 to be close to -0.07, received difference is 0.010000000000000009, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "b439ade1b8f2ff7a"
+  },
+  {
+   "name": "upper-fit PALM w dół w dół",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure press the clothes from the elbow to the palm, its middle 1.2 cm in and 3 cm on along the fingers: AssertionError: expected 0.08470897755186145 to be close to 0.13823124762740913, received difference is 0.053522270075547676, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "85584e69dd217850"
+  },
+  {
+   "name": "upper-fit bez hideSkinOfBack(meshes);",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the skin under a file's clothes mei has 61 triangles of it left round the shoulders, 0 on the back, 50 at the waist, and 557 of what is worn under the top: AssertionError: expected [ 200, 649, 107, 557 ] to deeply equal [ 61, +0, 50, 557 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "b5c15983d05720e6"
+  },
+  {
+   "name": "babylon-renderer ?ubranie=sztywne nie działa",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the clothes give way near the camera as the renderer was made: by its quality, and not at all when told so (`?ubranie=sztywne`): AssertionError: expected [ 16, 16, 16, +0 ] to deeply equal [ 16, 16, +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "f87b410a6e87d1f0"
+  },
+  {
+   "name": "model-apron płyta ustępuje",
+   "file": "packages/engine/src/renderer/model-apron.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the clothes of a look a plate does not: it keeps its shape: AssertionError: expected [ Array(2) ] to deeply equal [ NumberCloseTo 1 (4 digits), …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "401764e25a3bde61"
+  },
+  {
+   "name": "upper-fit ręce w biegu w kurtce nie dalej",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 64,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure are held further out in a jacket as thick as its sleeve, and as before when it is off (G-2098): AssertionError: expected 0 to be greater than 0.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/arm-load.test.ts"
+   ],
+   "key": "508d4b1902705207"
+  }
+ ],
+ "stopped": null
+}

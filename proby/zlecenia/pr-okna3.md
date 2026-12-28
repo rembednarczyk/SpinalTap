@@ -20,3 +20,21 @@ Część G-2008: uszkodzony stan rozmów w zapisie mówi graczowi „Gra nie umi
 - Bez strzałek: karta rozliczenia zlecenia (jeden przycisk, zamyka go Enter) i komunikat o nowej mapie (przycisk „Przeładuj” tylko myszą, palcem albo Tabem).
 - Mapa nie przesuwała się strzałkami ani gałką i nadal się nie przesuwa; kursor i znacznik z pada to G-1954.
 
+## Do wiadomości
+- `partFrom` w `push-player.ts` (auta z fizyką) też sprawdza tylko koniec drogi. To wniosek z kodu, bez próby w grze, poza tą zmianą.
+- Komunikat o nowej mapie nie jest osiągalny strzałkami ani padem.
+- Kiosk metra zostaje przy własnych klawiszach, więc jako jedyne okno z G-2170 nie idzie wspólną drogą.
+
+## Testy
+- Nowe: `push-thin-wall` (sim), `prompt-refusal-ui` (app), `pad-scroll` i `pad-windows` (ui). Dopisane: `save-refused-session`, `import-over-ring` (app).
+- Mutacje `docs/mutacje/okna-strzalki.json`: 43 z 43 padają, każda poprawka cofnięta osobno, progi w obie strony.
+- W Chromium na podglądzie samego interfejsu (bez sceny 3D), 806 × 347 i 1280 × 720: przed zmianą strzałka nie dawała fokusu w telefonie ani na czterech kartach, po niej dochodzi do każdego przycisku. Zrzuty z widocznym fokusem i odmową bez klawisza obejrzane przy 806 × 347.
+- Złoty hash stoi, `hashes:check` zielone.
+- `pnpm gates`: zielone, 7 z 7.
+@PELNE@
+
+Nie sprawdzono: całej gry w przeglądarce, prawdziwego pada ani telefonu. e2e nie było puszczane lokalnie, liczy je CI.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01McRze6DNdAXwfbhXHmUAQM
