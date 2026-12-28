@@ -1,0 +1,143 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "219cccb6f563d516b1b815db09150f37ddf62070",
+ "baseline": {
+  "files": 3,
+  "tests": 60,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "bind: kierunek bez wyrównania długości",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 60,
+    "failedFiles": [
+     "packages/engine/test/figure-neon.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon.test.ts > the light given to the characters' program is that of the figure the mesh hangs on, however deep, with where it stands: AssertionError: expected { …(3) } to deeply equal { figureNeonFrom: [ …(4) ], …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/figure-neon.test.ts",
+    "packages/engine/test/figure-neon-pixel.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ],
+   "key": "08bd7847a680ff75"
+  },
+  {
+   "name": "tłum shader: osie zamienione",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 60,
+    "failedFiles": [
+     "packages/engine/test/figure-neon-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon-pixel.test.ts > the crowd's boxes take the light of the resident they are of: the nearest within a metre: AssertionError: expected { from: [ 0.8, 0.3, 0.6, 0.5 ], …(1) } to deeply equal { from: [ 0.6, 0.3, 0.8, 0.5 ], …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/figure-neon.test.ts",
+    "packages/engine/test/figure-neon-pixel.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ],
+   "key": "4f658fff4bdd7ddc"
+  },
+  {
+   "name": "tłum: światło o wysokość chodnika zerową",
+   "file": "packages/engine/src/renderer/crowd-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 60,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/figure-neon.test.ts",
+    "packages/engine/test/figure-neon-pixel.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ],
+   "key": "00365dd4e7ef14a8"
+  },
+  {
+   "name": "za środkiem: odwrotna strona",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 60,
+    "failedFiles": [
+     "packages/engine/test/figure-neon-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon-pixel.test.ts > the rim on a chest or a back seen from aside begins at 0.63 and is whole at 0.66 on its far end, close by, and at 0.6 and 0.66 from afar: AssertionError: expected 0 to be greater than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/figure-neon.test.ts",
+    "packages/engine/test/figure-neon-pixel.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ],
+   "key": "6fa75ad49fc18dd1"
+  },
+  {
+   "name": "dom: światło gaśnie z kierunkiem na zero",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 60,
+    "failedFiles": [
+     "packages/engine/test/figure-neon.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon.test.ts > the light that follows a figure is none by day nor under a roof, where nothing is read for it, and is by half at half the night: AssertionError: expected { x: 0.0984606750425942, …(6) } to match object { s: NumberCloseTo{…}, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/figure-neon.test.ts",
+    "packages/engine/test/figure-neon-pixel.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ],
+   "key": "eae28fbc1dcb3f28"
+  }
+ ],
+ "stopped": null
+}
