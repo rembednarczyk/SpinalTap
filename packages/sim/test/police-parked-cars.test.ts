@@ -10,7 +10,7 @@ import { driveHeightAt } from "../src/world/drive-surface";
 import { type Obstacle, gapAhead, meets, offWay, poseOn } from "../src/world/police-driver";
 import { pullOver } from "../src/world/police-kerb";
 import type { LanePath } from "../src/world/police-lanes";
-import { parkedAhead, parkedNear } from "../src/world/police-parked";
+import { overForParked, parkedAhead, parkedNear } from "../src/world/police-parked";
 import { propEntity } from "../src/world/factory";
 import { crewSeats } from "../src/world/police-seats";
 import { PARKED_INPUT, type PoliceUnit } from "../src/world/police-unit";
@@ -79,6 +79,27 @@ describe("the cars parked by the street as a unit's driver reads them (G-2150)",
     // One not parked by the street it keeps `SIDE_ROOM` from, as ever.
     expect(gap({ ...boxAt(HALF_W + 0.3, 18), beside: undefined })).toBeLessThan(Infinity);
     expect(gap({ ...boxAt(HALF_W + 0.5, 18), beside: undefined })).toBe(Infinity);
+  });
+
+  it("it keeps over in its lane to leave one 5 cm, 0.3 m at most, on the side away from it", () => {
+    const path = corner(5);
+    /** One whose side is `edge` m right of its line, left of it with `edge` < 0. */
+    const by = (edge: number): Obstacle => (edge < 0 ? { ...boxAt(-edge, 12), x: edge - CAR.w } : boxAt(edge, 12));
+    const over = (...parked: readonly Obstacle[]): number => overForParked(carOn(path, 10, 0), path, 10, parked);
+    expect([over(), over(by(HALF_W + 0.07)), over(by(HALF_W + 0.03)), over(by(-HALF_W - 0.03))]).toEqual([0, 0, -0.1, 0.1]);
+    expect(over(by(HALF_W - 0.07))).toBeCloseTo(-0.2, 6);
+    expect(over(by(HALF_W - 0.24))).toBeCloseTo(-0.3, 6);
+    // Farther into its way than that, or with one on the other side, it stops short of it (`gapAhead`).
+    expect(over(by(HALF_W - 0.26))).toBe(0);
+    expect(over(by(HALF_W + 0.03), by(-HALF_W - 0.03))).toBe(0);
+  });
+
+  it("it keeps over from its braking way short of one till its tail is past it", () => {
+    const path = corner(5);
+    const over = (from: number, v = 0): number => overForParked(carOn(path, 10, v), path, 10, [boxAt(HALF_W - 0.04, from)]);
+    const [nose, tail] = [10 + HALF_L, 10 - HALF_L - 2 * CAR.l];
+    expect([over(nose + 5.5), over(nose + 6.6), over(nose + 13.8, 8), over(nose + 15, 8)].map((o) => o < 0)).toEqual([true, false, true, false]);
+    expect([over(tail + 0.1), over(tail - 1.2)].map((o) => o < 0)).toEqual([true, false]);
   });
 
   it("off its line it slows down for one its car would touch within 5 cm, on it for none", () => {
@@ -151,6 +172,12 @@ describe("a unit on its call by a street of parked cars (G-2150)", () => {
     expect(steps((sim) => [66, 72, 78].forEach((at) => void parkBy(sim, at, 1.4)))).toEqual(free);
   });
 
+  it("steers over for one 4 cm into its car on its line, at the pace it had", () => {
+    const [free, by] = [steps(() => {}), steps((sim) => void parkBy(sim, 78, 1.08))];
+    expect([by.throttle, by.brake]).toEqual([free.throttle, free.brake]);
+    expect(Math.abs(by.steer - free.steer)).toBeGreaterThan(0.005);
+  });
+
   it("on Tessen's hunt, or on its way round something, it drives as ever", () => {
     const put = (sim: Simulation): void => void parkBy(sim, 70, 0.6);
     expect(steps(put, 0, {}, true)).toEqual(steps(() => {}, 0, {}, true));
@@ -175,7 +202,7 @@ describe("a unit on its call by a street of parked cars (G-2150)", () => {
   });
 
   it("a row by the kerb on both sides of its lane all along its way: it gets there in the same time", () => {
-    // As the map parks them: past the junction, 1.4 m off the lane's line at the least, in its bends too.
+    // As the map parks nearly all of them: past the junction, 1.4 m off the lane's line at the least, in its bends too.
     const clear = (at: number, side: number): boolean => {
       const [on, p] = [poseOn(PATH, at), offWay(PATH, at, side + Math.sign(side) * CAR.w)];
       const o: Obstacle = { x: p.x, z: p.z, vx: 0, vz: 0, ...CAR, yaw: Math.atan2(on.tx, on.tz) };

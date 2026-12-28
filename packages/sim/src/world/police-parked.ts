@@ -1,6 +1,7 @@
-import { VEHICLE_SIZE } from "@seki/core";
+import { VEHICLE_SIZE, bodySpec } from "@seki/core";
 import type { SimContext } from "./context";
-import { BRAKE, LOOK_ON, type Obstacle } from "./police-driver";
+import { BRAKE, LOOK_ON, type Obstacle, meets, offWay } from "./police-driver";
+import type { LanePath } from "./police-lanes";
 import { solidIndexOf } from "./solid-index";
 import { type CarState, forwardSpeed } from "./vehicle/state";
 
@@ -11,8 +12,9 @@ import { type CarState, forwardSpeed } from "./vehicle/state";
  */
 
 /**
- * The room it keeps from a parked car on its way (m), where `SIDE_ROOM` is kept from the others: one stands 1.4 m off the
- * lane's middle line at the least (`LANE_CLEAR`), 0.28 m beside a unit in it. With `SIDE_ROOM` it stood behind every row by the kerb.
+ * The room it keeps from a parked car on its way (m), where `SIDE_ROOM` is kept from the others: with that much it stood behind
+ * every row by the kerb. Of the map's 712 all but three stand 1.4 m or more off the lines of the lanes (`LANE_CLEAR`), 0.28 m beside
+ * a unit in its lane; nearer are one on 3 Maja (1.26 m) and two on Plac Zamkowy (1.36 and 1.08 m, 1.05 m off a way out of it).
  */
 export const PARKED_ROOM = 0.05;
 /** On another level than this (m) it is not on the unit's street. */
@@ -34,4 +36,29 @@ export const parkedNear = (ctx: SimContext, at: { readonly x: number; readonly y
 export const parkedAhead = (ctx: SimContext, car: CarState): Obstacle[] => {
   const v = forwardSpeed(car);
   return parkedNear(ctx, car.pos, 2 * LOOK_ON + (v * v) / (2 * BRAKE));
+};
+
+/** It moves over in its lane for one at most this far (m), tried every `OVER_STEP`: less than `SIDE_ROOM`, which it keeps from those in the lane beside. */
+const OVER_MOST = 0.3;
+const OVER_STEP = 0.1;
+
+/**
+ * How far aside of its way (m, negative to its left) `car` keeps to leave the `parked` ones within its reach `PARKED_ROOM`: 0 with
+ * none that near its line, or where moving over in its lane does not do (it stops short of that one, `gapAhead`). The one 1.08 m
+ * off its line on Plac Zamkowy stands 4 cm into a unit's car there: it stopped behind it for as long as she was near.
+ */
+export const overForParked = (car: CarState, path: LanePath, along: number, parked: readonly Obstacle[]): number => {
+  const { x, z } = bodySpec(car.model).half;
+  const v = forwardSpeed(car);
+  const to = z + LOOK_ON + (v * v) / (2 * BRAKE);
+  const clear = (over: number): boolean => {
+    for (let d = -z; d <= to; d += 0.5) {
+      const p = offWay(path, along + d, over);
+      if (parked.some((o) => meets(o, p, 0, x + PARKED_ROOM))) return false;
+    }
+    return true;
+  };
+  if (parked.length === 0 || clear(0)) return 0;
+  for (let k = 1; k <= Math.round(OVER_MOST / OVER_STEP); k++) for (const over of [-k * OVER_STEP, k * OVER_STEP]) if (clear(over)) return over;
+  return 0;
 };
