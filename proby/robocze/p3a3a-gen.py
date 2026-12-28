@@ -3,7 +3,7 @@ R='/home/user/SpinalTap/.claude/worktrees/malunek/'
 E='packages/engine/'
 T=lambda *n:[E+'test/'+x+'.test.ts' for x in n]
 SH=T('wall-wear','wall-stucco','wall-coat','wall-net','wall-inserts')
-PL=T('facade2077-inserts','wall-inserts','wall-net')
+PL=T('facade2077-inserts','facade2077-room','wall-inserts','wall-net')
 NAMES={}
 muts=[]
 def fmt(x):
@@ -62,8 +62,6 @@ for m in muts:
     if m['nazwa'] in seen: m['nazwa']+=' (2)'
     assert m['nazwa'] not in seen,m['nazwa']
     seen.add(m['nazwa']); out.append(m)
-for m in out:
-    if m['testy']==SH: del m['testy']
-json.dump(dict(opis='ADR-0143 P3a-3 porcja a: ściany centrum (zużycie, pędzel, sieć w polach, bonie, wstawki elektroniczne), progi z obu stron i miejsca podłączenia',testy=SH,mutacje=out),open(R+'docs/mutacje/adr0143-p3a3a.json','w'),ensure_ascii=False,indent=1)
+json.dump(dict(opis='ADR-0143 P3a-3 porcja a: ściany centrum (zużycie, pędzel, sieć w polach, bonie, wstawki elektroniczne), progi z obu stron i miejsca podłączenia',testy=SH+T('facade2077-inserts','facade2077-room','facade2077','city-look-wiring','wall-worn-pixel'),mutacje=out),open(R+'docs/mutacje/adr0143-p3a3a.json','w'),ensure_ascii=False,indent=1)
 open(R+'docs/mutacje/adr0143-p3a3a.json','a').write('\n')
 print(len(out))

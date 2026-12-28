@@ -25,7 +25,7 @@ const licznik = () => {
 };
 const start = chromium.launch.bind(chromium);
 chromium.launch = async (...a) => { const b = await start(...a), nowa = b.newPage.bind(b); b.newPage = async (...x) => { const p = await nowa(...x); await p.addInitScript(licznik); return p; }; return b; };
-const K = { pla: { oko: { x: 334, y: 1.7, z: -84 }, cel: { x: 331, y: 5, z: -73 }, fov: 60 }, koi: { oko: { x: 318, y: 1.7, z: -85 }, cel: { x: 316.4, y: 6, z: -97 }, fov: 60 } };
+const K = { pla: { eye: { x: 334, y: 1.7, z: -84 }, at: { x: 331, y: 5, z: -73 }, fov: 60, shift: 0 }, koi: { eye: { x: 318, y: 1.7, z: -85 }, at: { x: 316.4, y: 6, z: -97 }, fov: 60, shift: 0 } };
 const W = { przed: {}, po: {} };
 for (const co of ['przed', 'po', 'po', 'przed']) {
   const g = await openGame(co === 'po' ? process.env.DIST_PO : process.env.DIST_PRZED, `quality=${q}&weather=rain&crowd=off&traffic=off&look=full,elewacje`, 22, [1280, 720]);
