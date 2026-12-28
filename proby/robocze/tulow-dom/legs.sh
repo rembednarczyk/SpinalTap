@@ -1,0 +1,1 @@
+T=600 /tmp/claude-0/s/999399459739/scratchpad/tulow-dom/vt.sh packages/engine/test/{gait-changes,blow-changes,stop-steps,stop-cast,stance-changes}.test.ts packages/app/test/stick-let-go-session.test.ts packages/app/test/boot-params.test.ts packages/app/test/game-renderer.test.ts
