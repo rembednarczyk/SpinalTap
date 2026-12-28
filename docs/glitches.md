@@ -5695,23 +5695,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/app (controllers)
 - 22.12, weryfikator H1 P1: to samo przy uszkodzonym zapisie z dociąganymi kaflami: ekran błędu daje ponowienie i tytuł, bez powrotu do trwającej gry.
 
-### G-2012 Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
-- Ważność: S3 · Zasięg: zmiana ubrania w ekwipunku, strona podglądu postaci
-- Opis: Na części klatek po zmianie ubrania tors, kurtka Hebi albo skarpety są prawie białe. Widziane na stronie podglądu z dzisiejszą Seki i trzema nowymi strojami (arkusz_ekwipunek_po.png), przyczyna nieustalona. W pełnej grze niesprawdzone.
-- Status: w naprawie (28.12, fix/postacie-drobne); wcześniej: zgłoszone
-- Pakiet właściciela: engine
-
 ### G-2013 Miernik pól klas nie liczy pól odziedziczonych
 - Ważność: S4 · Zasięg: strażnik kodu tools/code-health, bez wpływu na gracza
 - Opis: Interfejs, który przenosi pola do typu bazowego (extends), mieści się w limicie bez zmniejszenia. Znalezione w PR #2028: Transform ma w mierniku 26 pól, a naprawdę 28. Naprawa: licz pola razem z odziedziczonymi z tego samego repozytorium, z testem i nową linią bazową tam, gdzie liczby wzrosną.
 - Status: zgłoszone
 - Pakiet właściciela: tools
-
-### G-2014 Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
-- Ważność: S3 · Zasięg: Seki w kurtce Hebi, widok z tyłu; kołnierz zwykle zasłania
-- Opis: clothRemainder w garment-cover.ts nie kopiuje sideOrientation, więc kark znika albo jest szary. Jedna linia na kopii zbudowanej gry przywróciła kark i porty. Prześwietlenie torsu pod kurtką zostaje także z nią, przyczyna nieustalona (por. G-2012). Naprawić przed E8s ADR-0132 i wtedy zdjąć z modelu obejście z dwustronną skórą. Źródło: proby/generator-22-12, gen22/stroj/ostatni-kurs/raport.md.
-- Status: w naprawie (28.12, fix/postacie-drobne); wcześniej: potwierdzone
-- Pakiet właściciela: engine
 
 ### G-2020 Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
 - Ważność: S3 · Zasięg: postacie na kaito.vrm przy kopnięciu, dziś głównie napastnicy
@@ -5725,24 +5713,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: ui
 
-### G-2032 Telefon leży na krawędzi dłoni, a kciuk przebija ekran
-- Ważność: S3 · Zasięg: wszystkie postacie przy czynności telefonu
-- Opis: Przy pisaniu telefon leży po stronie kciuka zamkniętej dłoni zamiast w jej środku, a kciuk i czubki palców przechodzą przez bryłę. Tak było też przed G-2017 (oceny obrazu z 23.12). Kierunek: przesunąć telefon w dłoń albo dać mu osobny chwyt z kciukiem nad ekranem (activity-props.ts).
-- Status: w naprawie (28.12, fix/postacie-drobne); wcześniej: zgłoszone
-- Pakiet właściciela: engine
-
-### G-2033 Skaner nie podświetla hełmu, czapki ani chusty
-- Ważność: S4 · Zasięg: mały
-- Opis: scanTargets w packages/engine/src/renderer/character-views.ts oddaje tylko siatki modelu; u wroga w hełmie świecą włosy, a hełm nie. Potwierdzone sondą przy paczce nakryć głowy (23.12), tak samo na main.
-- Status: w naprawie (28.12, fix/postacie-drobne); wcześniej: potwierdzone
-- Pakiet właściciela: packages/engine
-
-### G-2034 Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
-- Ważność: S4 · Zasięg: mały
-- Opis: model-dress.ts skaluje czapkę wariantu wysokością głowy; hełm i chusta mają od paczki G-2027 do G-2031 rozmiar z czaszki (hat-shell.ts). Naprawa: ta sama miara dla czapki.
-- Status: w naprawie (28.12, fix/postacie-drobne); wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine
-
 ### G-2036 Testy ruchu nie pilnują dwóch miejsc: pojawiania auta przed wrakiem i czasu paniki w zwolnionym świecie
 - Ważność: S4 · Zasięg: testy packages/sim, ruch uliczny
 - Opis: Weryfikacja H5: usunięcie wreckBefore z admit (traffic-spawn.ts) oraz st.panic.left liczone ctx.dt zamiast dt (traffic-drive.ts) przechodzą przez siatkę ruchu, traffic-wreck, vehicle-traffic-struck, kairos-traffic, traffic-own-speed i traffic.test. Kod działa dobrze, brakuje dwóch scen: wrak przy miejscu pojawiania i strzał w zwolnionym świecie.
@@ -5754,12 +5724,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Z raportu H5, pokrewne G-1650: zmiana w traffic-system, traffic-yield, traffic-spawn i traffic-clock nie uruchamia lokalnie traffic.test ani vehicle-traffic-struck. Zostają siatka ruchu i pełne testy w CI.
 - Status: zgłoszone
 - Pakiet właściciela: tools
-
-### G-2038 Test pamięci kafli pada na wolnym serwerze CI: ani jednej klatki w oknie ustalania miasta
-- Ważność: S4 · Zasięg: e2e/tiles-memory.spec.ts, CI
-- Opis: PR #2043, sha 5382f7cf, E2E (4): „frames drawn while the city settled” dało 0 na serwerze ok. 1,35 raza wolniejszym (fpp-hands 6,2 zamiast 4,6 min); powtórka w tym samym biegu przeszła, ale 5,5 + 4,5 min dobiło zadanie do limitu 25 min. Pomysł: czekać na pierwszą narysowaną klatkę zamiast liczyć klatki w stałym oknie; progów nie luzować.
-- Status: zgłoszone
-- Pakiet właściciela: e2e
 
 ### G-2039 Tekstury postaci migoczą z 10 m, bo modele nie mają mipmap
 - Ważność: S3 · Zasięg: wszystkie postacie z plików VRoid
@@ -6083,6 +6047,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Na czystym main 164f458eb: skóra przez ubranie 1,07 cm (tlum-tega) i 1,34 cm (najtęższe ciało kobiece) przy progu 0,9; ręka Nobu 3,28 cm w ciele przy progu 0,1. Ustalić, od której zmiany padają (podejrzenie: poprawki rąk #2114), i czy widać to w grze. Pokrewne: G-2111.
 - Status: potwierdzone
 - Pakiet właściciela: tools/blender
+- 28.12 (kontrola E3d): w tych samych testach są jeszcze dwie porażki, 0,92 i 1,05 cm przy progu 0,9; liczby takie same na main i na gałęzi E3d.
 
 ### G-2158 Skan vehicle-skin-remnant bierze skórkę auta z pamięci po samej nazwie
 - Ważność: S4 · Zasięg: tools/glitch-scan/test/vehicle-pieces.ts, gałąź fix/szybsze-testy
@@ -6117,13 +6082,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2163 Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
 - Ważność: S3 · Zasięg: Niecała, trasa 28, S 372 (62; 315,3), wezwanie S 300, 7 z 8 ziaren
 - Opis: Radiowóz jadący po swojej linii uderza w przeszkodę mapy z energią 12,6 do 20,4 kJ. Tak samo na main przed poprawką G-2150. Sonda niezależnej kontroli paczki radiowozów (28.12), ziarna 731-738.
-- Status: potwierdzone
+- Status: w naprawie (28.12, fix/radiowoz-zakrety); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
 
 ### G-2164 Radiowóz wychodzi za szeroko z zakrętu Biernackiego i uderza w ścianę
 - Ważność: S3 · Zasięg: powrót z Biernackiego, S 562; wezwania S 480 i S 500, drugie wezwanie
 - Opis: Radiowóz wychodzi z zakrętu ok. 3,8 m szeroko i uderza w ścianę, do 22,8 kJ. Na main w tym miejscu 17,3 do 17,8 kJ (wezwanie S 480, 3 z 3 powrotów). Znalazł autor paczki radiowozów, potwierdziła kontrola (28.12). Podobne: Plac Zamkowy, trasa 60, S 172, ziarno 736, 18,9 kJ, też na main.
-- Status: potwierdzone
+- Status: w naprawie (28.12, fix/radiowoz-zakrety); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
 
 ### G-2166 Wyjście do tytułu z ekranu brakujących kafli może zostawić tło tytułu bez miasta
@@ -6135,7 +6100,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2167 Hipoteczna: radiowóz na wezwaniu uderza w ścianę przy S 3 w każdym przejeździe
 - Ważność: S3 · Zasięg: Hipoteczna, trasa 119, radiowóz na wezwaniu
 - Opis: Kontrola #2149 (28.12): 9,9-34,3 kJ w każdym przejeździe, tak samo na bazie. Ta sama rodzina co G-2163 i G-2164 (radiowóz szeroko w zakręcie): Peowiaków, trasa 0, S 17-20, 3,3-9,1 kJ w 12 z 12 przejazdów.
-- Status: potwierdzone
+- Status: w naprawie (28.12, fix/radiowoz-zakrety); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
 
 ### G-2168 Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
@@ -6167,6 +6132,36 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: pushPlayerOut (packages/sim/src/systems/traffic-push.ts) sprawdza tylko koniec odsunięcia: przy 0,7 m w obrysie auta Seki przeszła przez ścianę 5 cm (sonda przy G-2050, PR #2151).
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (traffic)
+
+### G-2173 Ruch tkanek dorosłych ciał z generatora szarpie przy przestawieniu postaci o mniej niż 0,4 m
+- Ważność: S4 · Zasięg: postacie z generatora, jeszcze nie w grze
+- Opis: isCut w packages/engine/src/renderer/tissue-bones.ts (JUMP 25 m/s na klatkę) nie łapie małych przestawień: jednorazowo 10,9 mm na brzuchu zamiast 6,3, także po powrocie z ukrycia (character-models.ts pomija update). Potrzebny nowy start po ukryciu. Luki testów: obrót kości modelu oddanego do puli w biegu (model-library.ts resetPose), zerowanie pictures, zasięg wag w tkanka.py. Z kontroli kodu E3d.
+- Status: później
+- Pakiet właściciela: packages/engine, tools/blender (ADR-0132 E7)
+
+### G-2174 W rozmowie telefonicznej telefon wchodzi w głowę postaci
+- Ważność: S3 · Zasięg: wszystkie postacie rozmawiające przez telefon, najgorzej Hana, Hina i Kurosawa
+- Opis: W klipach phoneTalk i phonePace dłoń podchodzi do policzka bliżej, niż gruby jest telefon: skóra głowy jest w telefonie w 902 z 3360 chwil (35 postaci), u Hiny do 47 mm. Próba z 28.12 (chwyt za przedni brzeg, commit f6727859e w fix/postacie-drobne) wyjmuje telefon z głowy, ale wkłada go w bark i ubranie w 611 z 910 chwil (main 28), więc została odrzucona. Potrzebna drobna zmiana pozy ręki albo inny klip; test musi mierzyć głowę, szyję, bark, klatkę i ubranie. Sondy: v-pd3-sonda-bark w plikach roboczych sesji. Zmiana ruchu ręki wymaga zgody użytkownika (decyzja 27.12).
+- Status: potwierdzone
+- Pakiet właściciela: engine
+
+### G-2175 Okulary z wariantu wyglądu stoją daleko przed twarzą, a zauszniki wystają poza głowę
+- Ważność: S4 · Zasięg: Sachiko, Mika, Kurosawa
+- Opis: Widać z bliska na zdjęciach z kontroli G-2032 (28.12), tak samo na main. Pokrewne: G-2034 (rozmiar dodatku z czaszki zamiast ze wzrostu).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2176 Światło neonów na postaciach (?look=postacie): do sprawdzenia i poprawy przed włączeniem dla gracza
+- Ważność: S4 · Zasięg: wszystkie postacie nocą przy szyldach, tylko z przełącznikiem postacie
+- Opis: Z kontroli #2156: (1) po zgaszeniu szyldu barwa blednie do bieli przy sile 0,15 i mniejszej; (2) ludzie siedzący w siatce mebli nie dostają światła; (3) z 30 m kontrast sylwetki z tłem spadł o 5% (0,170 na 0,162, jedno zdjęcie na wersję), do powtórzenia z szumem kadru; (4) brak filmu 60 kl./s i miary migotania kropek na spódnicy i linii na włosach; (5) dłonie w widoku z pierwszej osoby najpewniej bez światła (z kodu).
+- Status: później
+- Pakiet właściciela: engine
+
+### G-2177 Obrys skanera zalewa wskazaną postać jednym kolorem i pomija dodatki ubrania (kamizelka)
+- Ważność: S4 · Zasięg: postać wskazana skanerem
+- Opis: Zauważone przy pracy nad światłem na postaciach, na zdjęciu z gry; tak samo na main.
+- Status: zgłoszone
+- Pakiet właściciela: engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

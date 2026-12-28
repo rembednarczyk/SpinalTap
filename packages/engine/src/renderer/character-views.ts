@@ -13,11 +13,10 @@ import { aimLook, updateAimTurn } from "./aim-point";
 import { CharacterDeaths } from "./character-deaths";
 import { CharacterKit } from "./character-kit";
 import { withinDrawDistance } from "./character-lod";
-import { CharacterModels, roomFor } from "./character-models";
+import { CharacterModels, roomFor, scannedMeshes } from "./character-models";
 import { type CharacterRig, animateRig, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, hangBag } from "./characters";
 import { markEnforcer } from "./enforcer-mark";
 import { easeLift, groundLift } from "./ground-lift";
-import { drawnMeshes } from "./hair-under";
 import type { LadderRungs } from "./ladder-hands";
 import { modelBytesOf } from "./model-bytes";
 import { type CharacterModelManifest, ModelLibrary, toonSourceOf } from "./model-library";
@@ -377,6 +376,7 @@ export class CharacterViews implements FxActors {
         if (!near && !kept) settleKnockout(v.rig, !!t.unconscious, null);
         if (!shown) continue;
       }
+      this.deps.materials.neon.figures?.follow(v.rig.root, v.rig.root.position, dt);
       // Dead and held (ADR-0119 E0): the deaths pose it below.
       if (kept) roomFor(this.models, v.rig, null, dt);
       if (kept) continue;
@@ -448,10 +448,7 @@ export class CharacterViews implements FxActors {
 
   /** Every character with its scan class; the meshes of the dressed model, as drawn, when there is one. */
   scanTargets(visit: ScanVisitor): void {
-    for (const [id, v] of this.views) visit(id, v.scan, () => {
-        const model = this.models.of(v.rig)?.model;
-        return model ? drawnMeshes(model.meshes) : v.rig.meshes;
-      });
+    for (const [id, v] of this.views) visit(id, v.scan, () => scannedMeshes(v.rig, this.models.of(v.rig), this.kit.loadouts.dress.hats(v.rig)));
   }
 
   /**

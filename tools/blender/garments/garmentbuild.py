@@ -1,12 +1,13 @@
 """Garments sewn on a card's body, as a file (ADR-0132 E3e).
 
     python3 -I tools/blender/garments/garmentbuild.py --card chars/<id>/karta.json --ubrania koszula,spodnie[,fartuch] --out FILE.vrm
-        [--baza HEAD.vrm] [--cale] [--polaczone] [--bez-wyciec] [--plachta lancuszki-rzad|stala]
+        [--baza HEAD.vrm] [--cale] [--polaczone] [--bez-wyciec] [--plachta lancuszki-rzad|stala] [--tkanki]
 
 Every garment is a mesh of its own, in the order of the layers from the skin; `--polaczone` writes them as one, for a crowd, with the same look.
 What nobody sees under a higher layer is left out, unless `--bez-wyciec`. `--plachta`: how the apron's loose sheet moves: on chains of bones the engine moves as
 cloth (`chains.py`), or with the legs as it has learnt (`stala`: to compare with, and in one mesh, where it is the only one). `--cale` (E4): a whole figure, its
-head sewn to the skin (`neckseam.py`), its hands the body's (`hands.py`), and only what is used in the file. Beside the file: `<name>.json` with the triangles a layer.
+head sewn to the skin (`neckseam.py`), its hands the body's (`hands.py`), and only what is used in the file. `--tkanki` (E3d): the soft
+tissue of a grown body gets bones that lag behind it a little (`tkanki.py`). Beside the file: `<name>.json` with the triangles a layer.
 The game takes nothing from here yet: the file is for the preview and the tests.
 """
 import argparse
@@ -33,6 +34,7 @@ def asked(argv):
     args.add_argument('--polaczone', action='store_true')
     args.add_argument('--bez-wyciec', action='store_true')
     args.add_argument('--plachta', choices=PLACHTY)
+    args.add_argument('--tkanki', action='store_true')
     a = args.parse_args(argv)
     card, elements, garments, a.materials = karta.wczytaj(a.card), gcard.read('elements'), gcard.read('garments'), gcard.read('materials')
     faults = gcard.faults(elements, garments, a.materials) + (karta.sprawdz(card) if card.get('cialo') else ['karta nie ma sekcji `cialo`'])
@@ -72,6 +74,7 @@ import layers  # noqa: E402
 import neckseam  # noqa: E402
 import pieces  # noqa: E402
 import tailor  # noqa: E402
+import tkanki  # noqa: E402
 from bodywarp import Uklad  # noqa: E402
 from glb import Glb, pack  # noqa: E402
 from sculpt import Sculpt  # noqa: E402
@@ -232,7 +235,7 @@ def accessor(blob, glb, x, width):
     return len(glb.json['accessors']) - 1
 
 
-def dressed(card, garments, elements, materials, base=None, whole=False, one=False, cloth=STILL, entire=False):
+def dressed(card, garments, elements, materials, base=None, whole=False, one=False, cloth=STILL, entire=False, tissue=False):
     """(the file's bytes, the report) of the body in the garments, from the skin outwards."""
     glb, body, who = figure(card, base)
     own_hands = hands.fitted(glb, body) if entire else None
@@ -297,6 +300,8 @@ def dressed(card, garments, elements, materials, base=None, whole=False, one=Fal
         tree['meshes'].append({'name': name, 'primitives': prims})
         tree['nodes'].append({'name': name, 'mesh': len(tree['meshes']) - 1, 'skin': bodymeasure.BODY})
         tree['scenes'][tree.get('scene', 0)]['nodes'].append(len(tree['nodes']) - 1)
+    if tissue:
+        said['tkanki'] = tkanki.dolozone(tree, blob, lambda i: glb_reader(tree, blob)(i), lambda x, width: accessor(blob, glb, x, width), bodymeasure.BODY, card, garments, Uklad(body.joints), body.points)
     tree['buffers'] = [{'byteLength': len(blob) + -len(blob) % 4}]
     said['warstwy'] = {g['klucz']: {'warstwa': g['warstwa'], 'bylo': sum(count[g['klucz']].values()), 'zostalo': sum(len(e.t) for e in made.values()), 'limit': g['limit_trojkatow'],
                                     'elementy': {n: [count[g['klucz']][n], len(e.t)] for n, e in made.items()}} for g, made in sewn}
@@ -312,7 +317,7 @@ def dressed(card, garments, elements, materials, base=None, whole=False, one=Fal
 
 def main(a, card, elements):
     try:
-        data, said = dressed(card, a.garments, elements, a.materials, a.baza, a.bez_wyciec, a.polaczone, a.plachta, a.cale)
+        data, said = dressed(card, a.garments, elements, a.materials, a.baza, a.bez_wyciec, a.polaczone, a.plachta, a.cale, a.tkanki)
     except ValueError as fault:
         print(f'{a.card}: {fault}')
         return 1

@@ -2,6 +2,42 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2038 Test pamięci kafli pada na wolnym serwerze CI: ani jednej klatki w oknie ustalania miasta
+- Ważność: S4 · Zasięg: e2e/tiles-memory.spec.ts, CI
+- Opis: PR #2043, sha 5382f7cf, E2E (4): „frames drawn while the city settled” dało 0 na serwerze ok. 1,35 raza wolniejszym (fpp-hands 6,2 zamiast 4,6 min); powtórka w tym samym biegu przeszła, ale 5,5 + 4,5 min dobiło zadanie do limitu 25 min. Pomysł: czekać na pierwszą narysowaną klatkę zamiast liczyć klatki w stałym oknie; progów nie luzować.
+- Status: naprawione (28.12, 2153 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: e2e
+
+### G-2034 Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
+- Ważność: S4 · Zasięg: mały
+- Opis: model-dress.ts skaluje czapkę wariantu wysokością głowy; hełm i chusta mają od paczki G-2027 do G-2031 rozmiar z czaszki (hat-shell.ts). Naprawa: ta sama miara dla czapki.
+- Status: naprawione (28.12, 2154 scalony); wcześniej: w PR (#2154, fix/postacie-drobne, przyjęte 28.12); wcześniej: w naprawie (28.12, fix/postacie-drobne); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2033 Skaner nie podświetla hełmu, czapki ani chusty
+- Ważność: S4 · Zasięg: mały
+- Opis: scanTargets w packages/engine/src/renderer/character-views.ts oddaje tylko siatki modelu; u wroga w hełmie świecą włosy, a hełm nie. Potwierdzone sondą przy paczce nakryć głowy (23.12), tak samo na main.
+- Status: naprawione (28.12, 2154 scalony); wcześniej: w PR (#2154, fix/postacie-drobne, przyjęte 28.12); wcześniej: w naprawie (28.12, fix/postacie-drobne); wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2032 Telefon leży na krawędzi dłoni, a kciuk przebija ekran
+- Ważność: S3 · Zasięg: wszystkie postacie przy czynności telefonu
+- Opis: Przy pisaniu telefon leży po stronie kciuka zamkniętej dłoni zamiast w jej środku, a kciuk i czubki palców przechodzą przez bryłę. Tak było też przed G-2017 (oceny obrazu z 23.12). Kierunek: przesunąć telefon w dłoń albo dać mu osobny chwyt z kciukiem nad ekranem (activity-props.ts).
+- Status: naprawione (28.12, 2154 scalony); wcześniej: w PR (#2154, fix/postacie-drobne, przyjęte 28.12); wcześniej: w naprawie (28.12, fix/postacie-drobne); wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2014 Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
+- Ważność: S3 · Zasięg: Seki w kurtce Hebi, widok z tyłu; kołnierz zwykle zasłania
+- Opis: clothRemainder w garment-cover.ts nie kopiuje sideOrientation, więc kark znika albo jest szary. Jedna linia na kopii zbudowanej gry przywróciła kark i porty. Prześwietlenie torsu pod kurtką zostaje także z nią, przyczyna nieustalona (por. G-2012). Naprawić przed E8s ADR-0132 i wtedy zdjąć z modelu obejście z dwustronną skórą. Źródło: proby/generator-22-12, gen22/stroj/ostatni-kurs/raport.md.
+- Status: naprawione (28.12, 2154 scalony); wcześniej: w PR (#2154, fix/postacie-drobne, przyjęte 28.12); wcześniej: w naprawie (28.12, fix/postacie-drobne); wcześniej: potwierdzone
+- Pakiet właściciela: engine
+
+### G-2012 Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
+- Ważność: S3 · Zasięg: zmiana ubrania w ekwipunku, strona podglądu postaci
+- Opis: Na części klatek po zmianie ubrania tors, kurtka Hebi albo skarpety są prawie białe. Widziane na stronie podglądu z dzisiejszą Seki i trzema nowymi strojami (arkusz_ekwipunek_po.png), przyczyna nieustalona. W pełnej grze niesprawdzone.
+- Status: naprawione (28.12, 2154 scalony); wcześniej: w PR (#2154, fix/postacie-drobne, przyjęte 28.12); wcześniej: w naprawie (28.12, fix/postacie-drobne); wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
 ### G-2050 Trzy mutacje dosuwania Seki do ściany przechodzą testy
 - Ważność: S4 · Zasięg: testy packages/sim, vehicle-push-player i vehicle-wedge
 - Opis: Weryfikacja #2052: ześlizg zawsze włączony (slides = true w traffic-push.ts), zasięg szukania ścian bez głębokości odsunięcia (BODY zamiast BODY + depth) i powrót na start, gdy środek ciała był w aucie już na początku kroku (koniec wedged w beside-car.ts). Dopisać testy przy następnej zmianie w tym miejscu.
