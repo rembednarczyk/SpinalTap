@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/npr/figure-neon.ts b/packages/engine/src/npr/figure-neon.ts
-index 1901f1fda..ca44b8e1b 100644
+index 1901f1fda..663172ef0 100644
 --- a/packages/engine/src/npr/figure-neon.ts
 +++ b/packages/engine/src/npr/figure-neon.ts
 @@ -14,7 +14,7 @@ import type { NeonField } from "./neon-field";
@@ -37,7 +37,7 @@ index 1901f1fda..ca44b8e1b 100644
 +   * `gain`: how much brighter than a light paint; its share, and that on skin and on a light cloth (`pale`).
     */
 -  rim: { light: [0.7, 1], toward: [-0.8, -0.1], far: [0.46, 0.56], line: [2.5, 7], turn: [0.1, 0.25], inner: 0.2, skin: 0.14, gain: 1.12, share: 0.95 },
-+  rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.34, 0.4], over: [2.5, 5], broad: [0.7, 0.73], behind: [-0.07, -0.05], bend: [6, 12], side: { share: 0.25, bend: 1 }, gain: 1.12, share: 0.95, pale: 0.3 },
++  rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.34, 0.4], over: [2.5, 5], broad: [0.63, 0.66], behind: [-0.05, -0.035], bend: [8, 13], side: { share: 0.25, bend: 1 }, gain: 1.12, share: 0.95, pale: 0.3 },
    /** What is painted this clear (its chroma, its brightness: from, to) keeps its own colour but for `share`: a bow, not cloth. */
 -  clear: { chroma: [0.5, 0.7], bright: [0.45, 0.6], share: 0.25 },
 +  clear: { chroma: [0.5, 0.7], bright: [0.3, 0.42], share: 0 },

@@ -35,7 +35,7 @@ Koszt pytania o miejsce: 6–48 µs na krok w mieście, 0,13 ms w aucie zamurowa
 
 `e2e/settings-nav` sprawdza dodatkowo, że z każdej zakładki ustawień strzałka w dół nie mija wiersza i że strzałki sięgają wszystkiego (dwa rozmiary, dwa języki); lokalnie zielony. Tej rozszerzonej wersji nie uruchomiono na kodzie sprzed zmiany. Pełne e2e robi CI.
 
-Jedna zmiana w starszym teście: `car-boarding-limits` pyta o `exitPrompt` zamiast usuniętego `canGetOut`, z tymi samymi progami 2,9 i 3,1 m/s.
+Dwie zmiany w starszych testach. `panel-keys-ui` zakładał, że Tab nie wchodzi w okno czekania; teraz sprawdza, że staje na pierwszym przycisku, że Enter wciska właśnie ten przycisk i że bez fokusu Enter czeka (reguła z G-1956 bez zmian). `car-boarding-limits` pyta o `exitPrompt` zamiast usuniętego `canGetOut`, z tymi samymi progami 2,9 i 3,1 m/s.
 
 ## Do wiadomości
 - Na klawiaturze podpowiedź o braku miejsca ma przed sobą klawisz („[E] Brak miejsca, by wysiąść”), bo HUD dokłada go do każdej podpowiedzi. Bez poprawki tutaj.

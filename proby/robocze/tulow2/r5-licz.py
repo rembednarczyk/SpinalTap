@@ -25,7 +25,7 @@ def f(p):
 def g(p): r=jed(p+'.a.png'); return int(p[-4:]),r[0],r[1]
 if __name__=='__main__':
     from multiprocessing import Pool
-    P=Pool(4); R,D=sys.argv[1:3]
+    P=Pool(3); R,D=sys.argv[1:3]
     for u in sys.argv[3:] or sorted('/'.join(d.split('/')[-2:]) for d in glob.glob(R+'/*/*')):
         r=P.map(f,sorted(x[:-4] for x in glob.glob(f'{R}/{u}/*.jpg'))); d=P.map(g,sorted(x[:-4] for x in glob.glob(f'{D}/{u}/*.jpg')))
         k=lambda x,i:f"{sum(q[i]>0 for q in x)}/{max((q[i] for q in x),default=0)}"

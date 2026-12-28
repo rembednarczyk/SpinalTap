@@ -1,5 +1,5 @@
 - feat/adr0143-p3a3-malunek: 63fea594a0af64b861ca2ee38be34b21546417c1, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
-- fix/okna-pad-klawiatura: 41dbdc328b0e63e90c1be5e135298422d722fcf9, worktree okna2, odtworzenie: git fetch <plik> fix/okna-pad-klawiatura:fix/okna-pad-klawiatura
+- fix/okna-pad-klawiatura: b5db0952ad64d732cc29fa822ac4a8c2b3349ad6, worktree okna2, odtworzenie: git fetch <plik> fix/okna-pad-klawiatura:fix/okna-pad-klawiatura
 - fix/postacie-drobne: 6a2cf01a8740fe92340a6c55fd26c80e108dd14c, worktree postacie-drobne, odtworzenie: git fetch <plik> fix/postacie-drobne:fix/postacie-drobne
 - feat/adr0143-p1d2-postacie: bbaf37a554151d0b7d6e3cbea5dee0175084f3fc, worktree swiatlo-postaci, odtworzenie: git fetch <plik> feat/adr0143-p1d2-postacie:feat/adr0143-p1d2-postacie
 - feat/adr0132-e3d-tkanki: 0a6509ea147bd3a4f33fcf78d73970f2cb7d27fe, worktree tkanki, odtworzenie: git fetch <plik> feat/adr0132-e3d-tkanki:feat/adr0132-e3d-tkanki

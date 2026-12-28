@@ -1,3 +1,16 @@
+diff --git a/packages/engine/src/renderer/activity-props.ts b/packages/engine/src/renderer/activity-props.ts
+index 2e40a8f36..e3e2ed7c1 100644
+--- a/packages/engine/src/renderer/activity-props.ts
++++ b/packages/engine/src/renderer/activity-props.ts
+@@ -32,7 +32,7 @@ const HAND = 0.0553;
+  */
+ export const PHONE_HOLD = {
+   typing: { hand: [-0.027, -0.108, 0], phone: [0, 0, -0.0054], wide: [0.29, 0.96, -0.06], screen: [-0.89, 0.29, 0.36], fingers: [0.14, 0.2, 0.3, 0.32], thumb: [[0, 0.5], [0, 1]] },
+-  call: { hand: [-0.031, -0.0398, -0.0064], phone: [-0.0349, 0.0748, -0.0044], wide: [0.017, 0.937, 0.348], screen: [-0.996, -0.014, 0.087], fingers: [0.8, 0.8, 0.8, 0.8], thumb: [[0.55, 0.55], [0.64, 0.64]] },
++  call: { hand: [-0.0164, -0.0696, 0.0115], phone: [-0.0441, -0.0436, -0.0061], wide: [-0.032, 0.223, 0.974], screen: [-0.976, -0.215, 0.018], fingers: [0.21, 0.14, 0.14, 0.04], thumb: [[0.03, 0.03], [0, 0]] },
+ } as const satisfies Readonly<Record<string, PhoneHold>>;
+ /** The hold of the clip a figure has on the phone. */
+ export const phoneHoldOf = (rig: CharacterRig): PhoneHold => PHONE_HOLD[typesOnPhone(rig) ? "typing" : "call"];
 diff --git a/packages/engine/test/finger-pose.test.ts b/packages/engine/test/finger-pose.test.ts
 index 930faa2fc..6dfdfd4ae 100644
 --- a/packages/engine/test/finger-pose.test.ts
