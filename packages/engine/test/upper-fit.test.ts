@@ -120,6 +120,10 @@ describe("the arms of a figure", () => {
     expect(turned(INTO, 1 / 160) / whole).toBeCloseTo(0.1, 4);
     turned(INTO, 10);
     expect(turned(0, 1 / 160) / whole).toBeCloseTo(0.975, 4);
+    // One who dies has his arms laid by the death.
+    rig.dying = 0;
+    expect(turned(INTO, 10) / whole).toBeCloseTo(0.975, 4);
+    rig.dying = null;
     scene.leave(d);
   });
 

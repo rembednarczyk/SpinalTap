@@ -511,8 +511,8 @@
     {
       "nazwa": "cloth-room przedramię najmniej 3 cm w dół",
       "plik": "packages/engine/src/renderer/cloth-room.ts",
-      "tekst": "Math.max(0.03, Math.min(MOST_THICK",
-      "zamiana": "Math.max(0.015, Math.min(MOST_THICK",
+      "tekst": "Math.max(0.03, Math.min(worn ? MOST_WORN : MOST_THICK",
+      "zamiana": "Math.max(0.015, Math.min(worn ? MOST_WORN : MOST_THICK",
       "oczekiwanie": "pada",
       "testy": [
         "packages/engine/test/cloth-room.test.ts"
@@ -521,8 +521,8 @@
     {
       "nazwa": "cloth-room przedramię najmniej 3 cm w górę",
       "plik": "packages/engine/src/renderer/cloth-room.ts",
-      "tekst": "Math.max(0.03, Math.min(MOST_THICK",
-      "zamiana": "Math.max(0.09, Math.min(MOST_THICK",
+      "tekst": "Math.max(0.03, Math.min(worn ? MOST_WORN : MOST_THICK",
+      "zamiana": "Math.max(0.09, Math.min(worn ? MOST_WORN : MOST_THICK",
       "oczekiwanie": "pada",
       "testy": [
         "packages/engine/test/cloth-room.test.ts"
@@ -2039,6 +2039,339 @@
       "oczekiwanie": "pada",
       "testy": [
         "packages/engine/test/cloth-under.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cloth-room OFF_CLOTHES x0,5",
+      "plik": "packages/engine/src/renderer/cloth-room.ts",
+      "tekst": "const OFF_CLOTHES = 0.016;",
+      "zamiana": "const OFF_CLOTHES = 0.008;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/cloth-room.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cloth-room OFF_CLOTHES x3",
+      "plik": "packages/engine/src/renderer/cloth-room.ts",
+      "tekst": "const OFF_CLOTHES = 0.016;",
+      "zamiana": "const OFF_CLOTHES = 0.048;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/cloth-room.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cloth-room MOST_WORN w dół",
+      "plik": "packages/engine/src/renderer/cloth-room.ts",
+      "tekst": "const MOST_WORN = 0.065;",
+      "zamiana": "const MOST_WORN = 0.0325;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/cloth-room.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cloth-room MOST_WORN w górę",
+      "plik": "packages/engine/src/renderer/cloth-room.ts",
+      "tekst": "const MOST_WORN = 0.065;",
+      "zamiana": "const MOST_WORN = 0.195;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/cloth-room.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cloth-room rąbek kurtki jak nogawka",
+      "plik": "packages/engine/src/renderer/cloth-room.ts",
+      "tekst": "giving(garment, skeleton, Infinity,",
+      "zamiana": "giving(garment, skeleton, LOOSE[0],",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/cloth-room.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cloth-room rękaw kurtki z zapasem w wagach",
+      "plik": "packages/engine/src/renderer/cloth-room.ts",
+      "tekst": "    const weights = plainWeights(s.weights);\n    const { bones }",
+      "zamiana": "    const weights = s.weights;\n    const { bones }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/cloth-room.test.ts"
+      ]
+    },
+    {
+      "nazwa": "garment-assets dopasowanie do ciała już zmienionego",
+      "plik": "packages/engine/src/renderer/garment-assets.ts",
+      "tekst": "weights, triangles } = filedOf(m);",
+      "zamiana": "weights, triangles } = { at: m.getVerticesData(VertexBuffer.PositionKind), bones: m.getVerticesData(VertexBuffer.MatricesIndicesKind), weights: m.getVerticesData(VertexBuffer.MatricesWeightsKind), triangles: m.getIndices() };",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/garment-assets.test.ts"
+      ]
+    },
+    {
+      "nazwa": "garment-assets kurtka sztywna",
+      "plik": "packages/engine/src/renderer/garment-assets.ts",
+      "tekst": "(hasDents(anchor.skeleton) ? fit.giving : null) ?? fitted.weights",
+      "zamiana": "fitted.weights",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/garment-assets.test.ts",
+        "packages/engine/test/arm-load.test.ts"
+      ]
+    },
+    {
+      "nazwa": "garment-assets zapas bez rzędów rąk",
+      "plik": "packages/engine/src/renderer/garment-assets.ts",
+      "tekst": "hasDents(anchor.skeleton) ? fit.giving : null",
+      "zamiana": "fit.giving",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/garment-assets.test.ts"
+      ]
+    },
+    {
+      "nazwa": "upper-fit plik zapamiętany bez spodni",
+      "plik": "packages/engine/src/renderer/upper-fit.ts",
+      "tekst": "[\"skin\", \"torso\", \"legs\"].includes",
+      "zamiana": "[\"skin\", \"torso\"].includes",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/garment-assets.test.ts"
+      ]
+    },
+    {
+      "nazwa": "upper-fit kurtka bez miejsca dla rękawa",
+      "plik": "packages/engine/src/renderer/upper-fit.ts",
+      "tekst": "if (pad <= 0) return",
+      "zamiana": "if (pad <= 9) return",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-fit.test.ts",
+        "packages/engine/test/arm-load.test.ts"
+      ]
+    },
+    {
+      "nazwa": "upper-fit cieńszy rękaw liczony",
+      "plik": "packages/engine/src/renderer/upper-fit.ts",
+      "tekst": "if (pad <= 0) return",
+      "zamiana": "if (pad <= -9) return",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-fit.test.ts"
+      ]
+    },
+    {
+      "nazwa": "upper-fit dłoń w mankiecie jak goła",
+      "plik": "packages/engine/src/renderer/upper-fit.ts",
+      "tekst": "hand: Math.max(own.cloth.hand, fore)",
+      "zamiana": "hand: own.cloth.hand",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-fit.test.ts"
+      ]
+    },
+    {
+      "nazwa": "upper-fit ręce w kurtce nie dalej",
+      "plik": "packages/engine/src/renderer/upper-fit.ts",
+      "tekst": "wide.walk - bare.walk",
+      "zamiana": "0 * (wide.walk - bare.walk)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-fit.test.ts"
+      ]
+    },
+    {
+      "nazwa": "upper-fit ręce w biegu w kurtce nie dalej",
+      "plik": "packages/engine/src/renderer/upper-fit.ts",
+      "tekst": "wide.run - bare.run",
+      "zamiana": "0 * (wide.run - bare.run)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-fit.test.ts",
+        "packages/engine/test/arm-load.test.ts"
+      ]
+    },
+    {
+      "nazwa": "upper-fit druga kurtka na pierwszą",
+      "plik": "packages/engine/src/renderer/upper-fit.ts",
+      "tekst": "const own = rig.upper?.under ?? rig.upper;",
+      "zamiana": "const own = rig.upper;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-fit.test.ts"
+      ]
+    },
+    {
+      "nazwa": "upper-fit długa spódnica nie ustępuje",
+      "plik": "packages/engine/src/renderer/upper-fit.ts",
+      "tekst": "  cloth.skirt?.set(arm(own, 1 / size), w, turned);",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-fit.test.ts"
+      ]
+    },
+    {
+      "nazwa": "upper-fit umierający odsuwany od ciała",
+      "plik": "packages/engine/src/renderer/upper-fit.ts",
+      "tekst": "w <= 0 || !rig.reach || rig.dying !== null",
+      "zamiana": "w <= 0 || !rig.reach",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-fit.test.ts"
+      ]
+    },
+    {
+      "nazwa": "garment-dress kurtka nie zgłoszona rękom",
+      "plik": "packages/engine/src/renderer/garment-dress.ts",
+      "tekst": "    wearOver(rig, skinned.map((s) => s.mesh));\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-load.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cloth-dent rząd rąk w mBones",
+      "plik": "packages/engine/src/npr/cloth-dent.ts",
+      "tekst": "mBones[BonesPerMesh - 3 + i]",
+      "zamiana": "mBones[BonesPerMesh - 2 + i]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/cloth-wiring.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cloth-dent rząd rąk w teksturze",
+      "plik": "packages/engine/src/npr/cloth-dent.ts",
+      "tekst": "boneTextureInfo.x * 0.25 - 3.0",
+      "zamiana": "boneTextureInfo.x * 0.25 - 2.0",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/cloth-wiring.test.ts"
+      ]
+    },
+    {
+      "nazwa": "toon-material bez wpisu ugięcia",
+      "plik": "packages/engine/src/npr/toon-material.ts",
+      "tekst": "    letClothGive();\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/cloth-wiring.test.ts"
+      ]
+    },
+    {
+      "nazwa": "toon-material-factory bez światła ugięcia",
+      "plik": "packages/engine/src/npr/toon-material-factory.ts",
+      "tekst": "dentedFragment(TOON_FRAGMENT)",
+      "zamiana": "TOON_FRAGMENT",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/cloth-wiring.test.ts"
+      ]
+    },
+    {
+      "nazwa": "spódnica bez rzędów punktów",
+      "plik": "packages/engine/src/renderer/model-accessories.ts",
+      "tekst": "subdivisions: 12, cap",
+      "zamiana": "subdivisions: 1, cap",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/cloth-wiring.test.ts"
+      ]
+    },
+    {
+      "nazwa": "spódnica z rzędami trzy razy gęściej",
+      "plik": "packages/engine/src/renderer/model-accessories.ts",
+      "tekst": "subdivisions: 12, cap",
+      "zamiana": "subdivisions: 36, cap",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/cloth-wiring.test.ts"
+      ]
+    },
+    {
+      "nazwa": "arm-mesh wagi z zapasem",
+      "plik": "packages/engine/src/renderer/arm-mesh.ts",
+      "tekst": "kind === VertexBuffer.MatricesWeightsKind ? plainWeights(out) : out",
+      "zamiana": "out",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/cloth-wiring.test.ts"
+      ]
+    },
+    {
+      "nazwa": "arm-mesh udział ręki z zapasem",
+      "plik": "packages/engine/src/renderer/arm-mesh.ts",
+      "tekst": "wk === VertexBuffer.MatricesWeightsKind ? plainWeights(own) : own",
+      "zamiana": "own",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/cloth-wiring.test.ts"
+      ]
+    },
+    {
+      "nazwa": "upper-clips walkM z cudzym tułowiem",
+      "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+      "tekst": "[LEG_CLIPS.walkM, BODY_CLIPS.walkMUpper]",
+      "zamiana": "[LEG_CLIPS.walkM, BODY_CLIPS.walkUpper]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-clips.test.ts"
+      ]
+    },
+    {
+      "nazwa": "upper-clips walkLeft z cudzym tułowiem",
+      "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+      "tekst": "[LEG_CLIPS.walkLeft, BODY_CLIPS.walkLeftUpper]",
+      "zamiana": "[LEG_CLIPS.walkLeft, BODY_CLIPS.walkRightUpper]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-clips.test.ts"
+      ]
+    },
+    {
+      "nazwa": "upper-clips walkRight z cudzym tułowiem",
+      "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+      "tekst": "[LEG_CLIPS.walkRight, BODY_CLIPS.walkRightUpper]",
+      "zamiana": "[LEG_CLIPS.walkRight, BODY_CLIPS.walkLeftUpper]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-clips.test.ts"
+      ]
+    },
+    {
+      "nazwa": "upper-clips runM z cudzym tułowiem",
+      "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+      "tekst": "[LEG_CLIPS.runM, BODY_CLIPS.runMUpper]",
+      "zamiana": "[LEG_CLIPS.runM, BODY_CLIPS.runUpper]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-clips.test.ts"
+      ]
+    },
+    {
+      "nazwa": "upper-clips runLeft z cudzym tułowiem",
+      "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+      "tekst": "[LEG_CLIPS.runLeft, BODY_CLIPS.runLeftUpper]",
+      "zamiana": "[LEG_CLIPS.runLeft, BODY_CLIPS.runRightUpper]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-clips.test.ts"
+      ]
+    },
+    {
+      "nazwa": "upper-clips runRight z cudzym tułowiem",
+      "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+      "tekst": "[LEG_CLIPS.runRight, BODY_CLIPS.runRightUpper]",
+      "zamiana": "[LEG_CLIPS.runRight, BODY_CLIPS.runLeftUpper]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-clips.test.ts"
       ]
     }
   ]

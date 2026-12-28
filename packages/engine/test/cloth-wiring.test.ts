@@ -1,7 +1,9 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { afterAll, describe, expect, it } from "vitest";
 import { Scene, ShaderStore, VertexBuffer } from "../src/babylon";
+import { letClothGive } from "../src/npr/cloth-dent";
 import { ToonMaterials } from "../src/npr/toon-material";
+import { armMesh } from "../src/renderer/arm-mesh";
 import { buildSkirt } from "../src/renderer/model-accessories";
 import { DentRows, clothSkeletons } from "../src/renderer/cloth-room";
 import { clothBones, tube } from "./cloth-figure";
@@ -22,6 +24,7 @@ describe("the dent in the engine", () => {
     const materials = new ToonMaterials(scene);
     const now = { ...parts };
     Object.assign(parts, was);
+    letClothGive();
     expect(now["bonesDeclaration"]).toContain("mat4 dentRows(");
     expect(now["bonesVertex"]).toContain("dentOf(");
     const { fragmentSource } = (materials.get("charVertexColor") as unknown as { _shaderPath: { fragmentSource: string } })._shaderPath;
@@ -53,5 +56,19 @@ describe("the long skirt", () => {
     const gaps = rows.slice(1).map((y, i) => y - rows[i]!);
     expect(Math.max(...gaps)).toBeLessThan(0.065);
     expect(Math.min(...gaps)).toBeGreaterThan(0.05);
+  });
+});
+
+describe("the arms drawn alone in the first person", () => {
+  it("have their bones' weights as the file has them: nothing gives way there", () => {
+    const skeleton = clothBones(scene);
+    const sleeve = tube(skeleton, "torso", { from: 1, to: 1.2, radius: 0.1, on: () => ({ J_Bip_L_LowerArm: 1.5, J_Bip_C_Hips: 0.7 }) });
+    const arm = armMesh(sleeve, new Set([skeleton.bones.findIndex((b) => b.name === "J_Bip_L_LowerArm")]), "arm")!;
+    expect(arm.getTotalVertices()).toBe(sleeve.getTotalVertices());
+    const w = arm.getVerticesData(VertexBuffer.MatricesWeightsKind)!;
+    expect([w[0]! + w[1]! + w[2]! + w[3]!, w[0]]).toEqual([expect.closeTo(1, 5), expect.closeTo(1.5 / 2.2, 5)]);
+    // By the same shares it is an arm's: with less than half of its weight there, it is not.
+    const top = tube(skeleton, "torso", { from: 1, to: 1.2, radius: 0.1, on: () => ({ J_Bip_L_LowerArm: 0.9, J_Bip_C_Hips: 1.4 }) });
+    expect(armMesh(top, new Set([skeleton.bones.findIndex((b) => b.name === "J_Bip_L_LowerArm")]), "top")).toBeNull();
   });
 });
