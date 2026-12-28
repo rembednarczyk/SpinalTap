@@ -1546,6 +1546,46 @@
    "testy": [
     "packages/app/test/boot-params.test.ts"
    ]
+  },
+  {
+   "nazwa": "barwa: nowa niezapamiętana między pytaniami",
+   "plik": "packages/engine/src/npr/figure-neon.ts",
+   "tekst": "if (was) was.hue = hue;",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tłum: światło bez wygładzania",
+   "plik": "packages/engine/src/renderer/crowd-views.ts",
+   "tekst": "lights.follow(m, p, dt)",
+   "zamiana": "lights.follow(m, p, 0)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tłum: światło czytane na wysokości zero",
+   "plik": "packages/engine/src/renderer/crowd-views.ts",
+   "tekst": "lights.follow(m, p, dt)",
+   "zamiana": "lights.follow(m, { x: p.x, y: 0, z: p.z }, dt)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "postać: światło czytane na wysokości zero",
+   "plik": "packages/engine/src/renderer/character-views.ts",
+   "tekst": "follow(v.rig.root, v.rig.root.position, dt)",
+   "zamiana": "follow(v.rig.root, { x: v.rig.root.position.x, y: 0, z: v.rig.root.position.z }, dt)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
   }
  ]
 }

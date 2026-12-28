@@ -117,7 +117,7 @@ describe("the rim of the neons' light on a figure", () => {
     expect(edge).toEqual(skin.map((c, i) => near(c + (Math.min(1, HUE[i]! * light) - c) * 0.285)));
   });
 
-  it("is never darker than the cloth it is on: 1.12 of it, up to white, and no more than a dim light can", () => {
+  it("is made up to 1.12 of the brightness of the cloth it is on, each channel up to white, and no more than a dim light can", () => {
     const eye = (c: Rgb) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
     // Pure blue light: its own brightness is 0.07 and counts as 0.35.
     const blue: Rgb = [0, 0, 1];
