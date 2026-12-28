@@ -4,7 +4,7 @@ import { keptOnHunt } from "../src/world/police-chase";
 import { crewSeats } from "../src/world/police-seats";
 import type { PoliceDispatch, PoliceUnit } from "../src/world/police-unit";
 
-// G-1619: the contract of `keptOnHunt` alone; only the stage and id of a unit count in it.
+// G-1619: the contract of `keptOnHunt` alone; only the stage, id and crew of a unit count in it.
 const unit = (id: number, stage: PoliceUnit["stage"]): PoliceUnit => ({ id, stage, seats: crewSeats() }) as PoliceUnit;
 const heat = (level: HeatLevel): HeatState => ({ ...NO_HEAT, level });
 const kept = (d: PoliceDispatch, level: HeatLevel, joined: readonly number[] = []): number[] =>
