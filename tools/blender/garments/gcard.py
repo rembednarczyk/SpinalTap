@@ -20,7 +20,7 @@ SPAN = {'grubosc_mm': (.1, 4), 'ciezar_g_m2': (30, 2500), 'zgiecie_uNm': (.5, 20
 EDGES = ('wszyty', 'cięty', 'złożony', 'podwinięty', 'podwinięty dwa razy')  # how an edge of cloth is finished; `metal` is no cloth and has a thickness of its own
 MATERIAL = ('klucz', 'opis', *SPAN, 'brzeg_mm', 'zrodlo')
 ELEMENT = ('klucz', 'opis', 'czesc', 'rodzaj', 'kroj', 'brzeg', 'szew', 'rola', 'material')
-GARMENT = ('klucz', 'nazwa', 'miejsce', 'warstwa', 'tkanina', 'kroj', 'elementy', 'polaczenia', 'kolory', 'limit_trojkatow', 'zrodlo')
+GARMENT = ('klucz', 'nazwa', 'miejsce', 'warstwa', 'tkanina', 'kroj', 'elementy', 'polaczenia', 'kolory', 'podtrzymanie', 'limit_trojkatow', 'zrodlo')
 
 
 def read(folder):
@@ -86,6 +86,8 @@ def garment_faults(key, g, elements, materials):
         return out
     if g['klucz'] != key:
         out.append(f"{key}: klucz {g['klucz']} inny niż nazwa pliku")
+    if not 0 <= g['podtrzymanie'] < 1:  # what share of the soft tissue's movement under it a garment takes away (E3d)
+        out.append(f"{key}: podtrzymanie {g['podtrzymanie']} poza 0 do 1")
     if g['miejsce'] not in SLOTS:
         out.append(f"{key}: miejsce {g['miejsce']} nieznane")
     strange = sorted({k for k in (g['tkanina'], *(e.get('tkanina', g['tkanina']) for e in g['elementy'])) if k not in materials})

@@ -131,6 +131,12 @@ export interface CharacterRig {
   ladder: LadderRungs | null;
 }
 
+/** How the right hand goes round a flat thing: its fingers' bends, index to little, and the most the thumb's root bends. */
+export interface Grip {
+  readonly fingers: readonly number[];
+  readonly thumb: number;
+}
+
 /** What the two hands do (G-2017), the left first; the rules are `finger-pose.ts`'s. */
 export interface RigHands {
   /** How far each hand closes on what it holds, 0 open .. 1 a fist. */
@@ -139,6 +145,8 @@ export interface RigHands {
   readonly hold: [number, number];
   /** The free hands' fingers, 0 straight .. 1 a fist: the left's `BENDS_OF_HAND`, then the right's. */
   readonly fingers: number[];
+  /** What the right hand goes round, as drawn only, and how far it does. */
+  flat: { readonly grip: Grip; readonly w: number } | null;
 }
 
 /** A melee swing in progress: strike `strike` of the combo, timed like the simulation's. */

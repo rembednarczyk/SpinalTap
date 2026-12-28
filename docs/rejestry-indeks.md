@@ -5,16 +5,14 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (9):
+Glitche w naprawie i w PR (7):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
-- G-2012 · S3 · w naprawie · engine · Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
-- G-2014 · S3 · w naprawie · engine · Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
-- G-2032 · S3 · w naprawie · engine · Telefon leży na krawędzi dłoni, a kciuk przebija ekran
-- G-2033 · S4 · w naprawie · packages/engine · Skaner nie podświetla hełmu, czapki ani chusty
-- G-2034 · S4 · w naprawie · packages/engine · Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
 - G-2110 · S3 · w naprawie · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
+- G-2163 · S3 · w naprawie · packages/sim · Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
+- G-2164 · S3 · w naprawie · packages/sim · Radiowóz wychodzi za szeroko z zakrętu Biernackiego i uderza w ścianę
+- G-2167 · S3 · w naprawie · packages/sim · Hipoteczna: radiowóz na wezwaniu uderza w ścianę przy S 3 w każdym przejeździe
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
@@ -107,7 +105,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (932: ID · ważność · status · pakiet · tytuł)
+## Glitche (929: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -965,17 +963,11 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2002 · S3 · częściowo · tools, .github · CI: Unit tests (2) dobija do 20 minut limitu zadania
 - G-2004 · S4 · potwierdzone · ui, app · „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak ś…
 - G-2008 · S4 · zgłoszone · packages/app (controllers) · Po braku kafli ekran ładowania ma tylko Przeładuj
-- G-2012 · S3 · w naprawie · engine · Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
 - G-2013 · S4 · zgłoszone · tools · Miernik pól klas nie liczy pól odziedziczonych
-- G-2014 · S3 · w naprawie · engine · Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
 - G-2020 · S3 · zgłoszone · engine · Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
 - G-2021 · S4 · zgłoszone · ui · Drobiazgi po zmianie klawisza radia i Entera w oknach
-- G-2032 · S3 · w naprawie · engine · Telefon leży na krawędzi dłoni, a kciuk przebija ekran
-- G-2033 · S4 · w naprawie · packages/engine · Skaner nie podświetla hełmu, czapki ani chusty
-- G-2034 · S4 · w naprawie · packages/engine · Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
 - G-2036 · S4 · zgłoszone · packages/sim · Testy ruchu nie pilnują dwóch miejsc: pojawiania auta przed wrakiem i czasu pan…
 - G-2037 · S4 · zgłoszone · tools · test:related nie wybiera traffic.test ani vehicle-traffic-struck przy zmianie m…
-- G-2038 · S4 · zgłoszone · e2e · Test pamięci kafli pada na wolnym serwerze CI: ani jednej klatki w oknie ustala…
 - G-2039 · S3 · zgłoszone · packages/engine · Tekstury postaci migoczą z 10 m, bo modele nie mają mipmap
 - G-2040 · S4 · zgłoszone · packages/engine · Test pamięci tekstur i limity ADR-0076 liczą mipmapy, których gra nie tworzy
 - G-2041 · S4 · zgłoszone · packages/engine · Podgląd postaci w menu trzyma drugą kopię tekstur Seki (33,3 MiB)
@@ -1031,15 +1023,18 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2160 · S4 · zgłoszone · packages/engine (renderer/arm-clear, bo… · Pierwsza klatka upadku z biegu lub chodu wkłada prawą dłoń w spodnie
 - G-2161 · S4 · potwierdzone · packages/engine · Lampa, pod którą później pojawi się pomost mostu, zostawia plamę światła na ter…
 - G-2162 · S4 · zgłoszone · packages/engine · Stok może ucinać plamy reflektorów aut prostą linią
-- G-2163 · S3 · potwierdzone · packages/sim · Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
-- G-2164 · S3 · potwierdzone · packages/sim · Radiowóz wychodzi za szeroko z zakrętu Biernackiego i uderza w ścianę
+- G-2163 · S3 · w naprawie · packages/sim · Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
+- G-2164 · S3 · w naprawie · packages/sim · Radiowóz wychodzi za szeroko z zakrętu Biernackiego i uderza w ścianę
 - G-2166 · S4 · zgłoszone · packages/app · Wyjście do tytułu z ekranu brakujących kafli może zostawić tło tytułu bez miasta
-- G-2167 · S3 · potwierdzone · packages/sim · Hipoteczna: radiowóz na wezwaniu uderza w ścianę przy S 3 w każdym przejeździe
+- G-2167 · S3 · w naprawie · packages/sim · Hipoteczna: radiowóz na wezwaniu uderza w ścianę przy S 3 w każdym przejeździe
 - G-2168 · S4 · zgłoszone · dane mapy · Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
 - G-2169 · S4 · zgłoszone · packages/sim · Drugi radiowóz pojawia się tuż przy autobusie trasy 13 i w niego uderza
 - G-2170 · S3 · zgłoszone · packages/ui (phone, metro, menus) · Telefon, kiosk metra oraz mapa, dziennik, karta i postępy nie mają nawigacji st…
 - G-2171 · S4 · zgłoszone · packages/ui (hud) · Podpowiedź o braku miejsca do wysiadania ma przed sobą klawisz: „[E] Brak miejs…
 - G-2172 · S3 · zgłoszone · packages/sim (traffic) · Dosunięcie Seki spod auta może przenieść ją przez cienką ścianę
+- G-2173 · S4 · później · packages/engine, tools/blender (ADR-013… · Ruch tkanek dorosłych ciał z generatora szarpie przy przestawieniu postaci o mn…
+- G-2174 · S3 · potwierdzone · engine · W rozmowie telefonicznej telefon wchodzi w głowę postaci
+- G-2175 · S4 · zgłoszone · engine · Okulary z wariantu wyglądu stoją daleko przed twarzą, a zauszniki wystają poza…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

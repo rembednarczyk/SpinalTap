@@ -88,6 +88,7 @@
     "guma_podeszwy": "#6e675f",
     "gumka": "#5c5f69"
   },
+  "podtrzymanie": 0,
   "limit_trojkatow": 1400,
   "zrodlo": "propozycja E4: skóra w pliku jest tak jasna, że gra pokazuje ją w ciemnym tonie #1b1d24 z karty Moriego (paint.film); warstwa między koszulą a spodniami, bo nogawka leży na cholewce"
 }

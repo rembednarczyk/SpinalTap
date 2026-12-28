@@ -66,13 +66,17 @@ const sizeFor = (shell: HatShell, back: number, head: readonly Vector3[]): numbe
   const rim = rimOf(shell);
   const [a, b, c] = [shell.half[0] - SPARE, shell.half[1] - SPARE, shell.half[2]];
   const mid = inAxes(rim, ...shell.at);
-  /** The size at which a point lies on the shell with `depth` ahead of (or behind) its middle: |q / size - mid| = 1, in halves of the ellipsoid. */
+  /**
+   * The smallest size at which a point lies on the shell with `depth` ahead of (or behind) its middle: |q / size - mid| = 1, in
+   * halves of the ellipsoid. None for a point beside a shell that sits wholly over the head bone (a cap's), which only rises as it grows.
+   */
   const held = (x: number, y: number, z: number, depth: number): number => {
     const d = depth - SPARE;
     const [mx, my, mz] = [mid[0] / a, mid[1] / b, mid[2] / d];
     const along = (x / a) * mx + (y / b) * my + (z / d) * mz;
-    const free = 1 - mx * mx - my * my - mz * mz;
-    return (Math.sqrt(along * along + ((x / a) ** 2 + (y / b) ** 2 + (z / d) ** 2) * free) - along) / free;
+    const far = (x / a) ** 2 + (y / b) ** 2 + (z / d) ** 2;
+    const near = along + Math.sqrt(along * along + far * (1 - mx * mx - my * my - mz * mz));
+    return near > 0 ? far / near : Infinity;
   };
   let size = 0;
   for (const p of head) {
