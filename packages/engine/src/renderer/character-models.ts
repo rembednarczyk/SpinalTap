@@ -1,13 +1,16 @@
-import { type AbstractMesh, type Scene, Vector3 } from "../babylon";
+import type { Transform } from "@seki/core";
+import { type AbstractMesh, type Scene, type Skeleton, Vector3 } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
 import { handsInSight, handsViewOf } from "./character-lod";
 import type { CharacterRig } from "./characters";
+import { stepRoom } from "./figure-room";
 import { drawnMeshes } from "./hair-under";
 import type { Loadouts } from "./loadout";
 import { type ModelChoice, donorFiles, hasStillBody, isBackgroundLook, isChild, manifestFiles, modelPoolKey, resolveModel, startFiles } from "./model-cast";
 import { type Donors, type WornVariant, dressVariant, lends } from "./model-dress";
 import type { CharacterModelManifest, CharacterModelSpec, ModelInstance, ModelLibrary } from "./model-library";
 import { type ModelFilesNow, ModelMemory } from "./model-memory";
+import { skeletonsOf } from "./pose-room";
 import { HumanoidRetarget, skeletonProblem } from "./model-rig";
 import { type ModelVariant, VariantBudget, backgroundLookOf, backgroundVariantOf, childLookOf, variantOf } from "./model-variant";
 import { wearSoles } from "./soles";
@@ -23,6 +26,8 @@ export interface Dressed {
   /** The files its variant may borrow from, in memory as long as it wears them (G-591). */
   readonly lenders: readonly string[];
   readonly retarget: HumanoidRetarget;
+  /** Its meshes' and those of all it wears. */
+  readonly skeletons: readonly Skeleton[];
   /** Hair and cloth secondary motion, if the model has such bones. */
   readonly springs: SpringBones | null;
   readonly skirt: SkirtSides | null;
@@ -363,7 +368,7 @@ export class CharacterModels {
     const springs = SpringBones.create(model.root, { vrm: model.springs, prefix: model.prefix, stillBody: at.stillBody, colliders: humanoidColliders(model.root, model.prefix) });
     const skirt = SkirtSides.create(rig, model.root, model.prefix);
     const sheets = SheetChains.allOf(model.root, model.sheets, model.prefix);
-    this.dressed.set(rig, { model, url: at.url, lenders: at.lenders, retarget, springs, skirt, sheets, poolKey: at.poolKey, worn, variant: at.wearing.id, budget: at.wearing.budget });
+    this.dressed.set(rig, { model, url: at.url, lenders: at.lenders, retarget, skeletons: skeletonsOf(model.meshes), springs, skirt, sheets, poolKey: at.poolKey, worn, variant: at.wearing.id, budget: at.wearing.budget });
     // The rig solves a two-handed hold for the model's arms, which it no longer shows itself.
     rig.reach = retarget.reach;
     // Its hips sit where its own legs put them (seated at a car's wheel, `poseAtCar`).
@@ -418,3 +423,6 @@ export class CharacterModels {
     }
   }
 }
+
+/** Gives a posed figure's own meshes and those of the model it wears the room its pose takes (`stepRoom`); `t` is null for a dead one. */
+export const roomFor = (models: CharacterModels, rig: CharacterRig, t: Transform | null, dt: number): void => stepRoom(rig, t, models.of(rig)?.skeletons, dt);

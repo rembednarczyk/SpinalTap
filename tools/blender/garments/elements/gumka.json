@@ -1,0 +1,17 @@
+{
+  "klucz": "gumka",
+  "opis": "Guma w boku cholewki, od kostki do krawędzi: but wciąga się bez sznurowania.",
+  "czesc": "stopa",
+  "rodzaj": "gumka",
+  "kroj": {
+    "od_rzedu": 3,
+    "kolumn": 2
+  },
+  "luz_mm": 0,
+  "brzeg": "cięty",
+  "szew": {
+    "rodzaj": "brak"
+  },
+  "rola": "gumka",
+  "material": "Shoes"
+}

@@ -13,8 +13,7 @@ export interface PanelTraits {
   readonly blocksMenus: boolean;
   /**
    * Neither the metro's kiosk nor a street encounter opens over it. The world starts those and the simulation waits
-   * for them to end, so a panel that lets the world go on without holding a talk (the phone, a breach) lets them in;
-   * in play the simulation starts no encounter with any panel up (`StreetScenes.panelUp`, G-2018).
+   * for them to end, so a panel that lets the world go on without holding a talk (the phone, a breach) lets them in.
    */
   readonly blocksScenes: boolean;
   /** The phone does not open over it. */

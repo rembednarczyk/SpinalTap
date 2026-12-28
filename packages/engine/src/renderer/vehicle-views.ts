@@ -5,6 +5,7 @@ import { CarSmoke, SmokingCars } from "./car-smoke";
 import { VehicleIndicators } from "./vehicle-indicators";
 import { CloseUpFiles, type FetchBytes } from "./vehicle-closeup-files";
 import { Fleet, type FleetDeps, type FleetStats, VEHICLE_LOD, type VehicleDescriptor } from "./vehicle-fleet";
+import { FleetTemplates } from "./vehicle-fleet-templates";
 import { type LightingRig, NIGHT_RIG, type PointLightDef } from "../npr/lighting";
 import { VehicleGlass } from "./vehicle-glass";
 import { HEADLIGHT_CARS } from "./vehicle-headlight-plan";
@@ -71,7 +72,7 @@ export class VehicleViews {
     const lod = VEHICLE_LOD[deps.quality];
     this.glass = lod.high + lod.driving > 0 ? new VehicleGlass(deps.scene, lod.highReach) : null;
     this.glass?.setRig(deps.rig?.() ?? NIGHT_RIG);
-    const fleet: FleetDeps = { ...deps, closeUps: this.closeUpFiles, glass: this.glass?.material ?? null };
+    const fleet: FleetDeps = { ...deps, closeUps: this.closeUpFiles, glass: this.glass?.material ?? null, templates: new FleetTemplates(deps.quality === "low") };
     this.driving = new Fleet(fleet, "vehicles", "driving");
     this.parked = new Fleet(fleet, "parked", "high");
     this.smoke = new CarSmoke(deps.scene);

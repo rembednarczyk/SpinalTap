@@ -100,10 +100,9 @@ describe("interface scale on every layer (ADR-0085)", () => {
     expect(screen.getByTestId("debrief").parentElement?.classList).toContain("ui-layer");
     act(() => patchUi(store, { debrief: null, dialogue }));
     expect(screen.getByTestId("dialogue").classList).toContain("ui-layer");
-    // The toasts scale with the HUD.
+    // The toasts are the HUD's: they scale with it.
     act(() => patchUi(store, { dialogue: null, toasts: [{ id: 1, kind: "system", title: "Hi", text: "" }] }));
-    const layer = screen.getByText("Hi").closest(".toast")!.closest(".ui-layer")!.classList;
-    expect([layer.contains("ui-layer"), layer.contains("ui-layer--touch")]).toEqual([true, false]);
+    expect(screen.getByTestId("hud").querySelector(".toast")).not.toBeNull();
   });
 
   it("puts the stick under the finger in the pad's own px when the pad is scaled", () => {

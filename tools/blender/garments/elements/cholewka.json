@@ -1,0 +1,15 @@
+{
+  "klucz": "cholewka",
+  "opis": "Tył buta: pięta i cholewka za kostkę.",
+  "czesc": "stopa",
+  "rodzaj": "cholewka",
+  "kroj": {},
+  "luz_mm": 0,
+  "brzeg": "cięty",
+  "szew": {
+    "rodzaj": "stebnowany",
+    "sciegi_mm": 3
+  },
+  "rola": "skora_buta",
+  "material": "Shoes"
+}

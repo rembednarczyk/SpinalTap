@@ -1,0 +1,388 @@
+{
+ "opis": "ADR-0132 E4, całe ciało Moriego: karty butów, karty przyjmowane przez generator i kości znajdowane przez silnik. Krój szyi, dłoni i butów (Python z scipy) jest w adr0132-e4-kroje.json",
+ "testy": [
+  "tools/blender/test/character-card.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "podeszwa nad_podloga_mm 20 -> 10",
+   "plik": "tools/blender/garments/elements/podeszwa.json",
+   "tekst": "    \"nad_podloga_mm\": 20,",
+   "zamiana": "    \"nad_podloga_mm\": 10,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "podeszwa nad_podloga_mm 20 -> 60",
+   "plik": "tools/blender/garments/elements/podeszwa.json",
+   "tekst": "    \"nad_podloga_mm\": 20,",
+   "zamiana": "    \"nad_podloga_mm\": 60,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "podeszwa rant_mm 4 -> 2",
+   "plik": "tools/blender/garments/elements/podeszwa.json",
+   "tekst": "    \"rant_mm\": 4,",
+   "zamiana": "    \"rant_mm\": 2,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "podeszwa rant_mm 4 -> 12",
+   "plik": "tools/blender/garments/elements/podeszwa.json",
+   "tekst": "    \"rant_mm\": 4,",
+   "zamiana": "    \"rant_mm\": 12,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "podeszwa grubosc_mm 20 -> 10",
+   "plik": "tools/blender/garments/elements/podeszwa.json",
+   "tekst": "    \"grubosc_mm\": 20,",
+   "zamiana": "    \"grubosc_mm\": 10,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "podeszwa grubosc_mm 20 -> 60",
+   "plik": "tools/blender/garments/elements/podeszwa.json",
+   "tekst": "    \"grubosc_mm\": 20,",
+   "zamiana": "    \"grubosc_mm\": 60,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "podeszwa obcas_mm 25 -> 12.5",
+   "plik": "tools/blender/garments/elements/podeszwa.json",
+   "tekst": "    \"obcas_mm\": 25,",
+   "zamiana": "    \"obcas_mm\": 12.5,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "podeszwa obcas_mm 25 -> 75",
+   "plik": "tools/blender/garments/elements/podeszwa.json",
+   "tekst": "    \"obcas_mm\": 25,",
+   "zamiana": "    \"obcas_mm\": 75,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "podeszwa nad_obcasem_mm 9 -> 4.5",
+   "plik": "tools/blender/garments/elements/podeszwa.json",
+   "tekst": "    \"nad_obcasem_mm\": 9,",
+   "zamiana": "    \"nad_obcasem_mm\": 4.5,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "podeszwa nad_obcasem_mm 9 -> 27",
+   "plik": "tools/blender/garments/elements/podeszwa.json",
+   "tekst": "    \"nad_obcasem_mm\": 9,",
+   "zamiana": "    \"nad_obcasem_mm\": 27,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "podeszwa obcas_od_piety 0.32 -> 0.16",
+   "plik": "tools/blender/garments/elements/podeszwa.json",
+   "tekst": "    \"obcas_od_piety\": 0.32",
+   "zamiana": "    \"obcas_od_piety\": 0.16",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "podeszwa obcas_od_piety 0.32 -> 0.96",
+   "plik": "tools/blender/garments/elements/podeszwa.json",
+   "tekst": "    \"obcas_od_piety\": 0.32",
+   "zamiana": "    \"obcas_od_piety\": 0.96",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przyszwa dlugosc_mm 285 -> 142.5",
+   "plik": "tools/blender/garments/elements/przyszwa.json",
+   "tekst": "    \"dlugosc_mm\": 285,",
+   "zamiana": "    \"dlugosc_mm\": 142.5,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przyszwa dlugosc_mm 285 -> 855",
+   "plik": "tools/blender/garments/elements/przyszwa.json",
+   "tekst": "    \"dlugosc_mm\": 285,",
+   "zamiana": "    \"dlugosc_mm\": 855,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przyszwa pieta_za_kostka_mm 48 -> 24",
+   "plik": "tools/blender/garments/elements/przyszwa.json",
+   "tekst": "    \"pieta_za_kostka_mm\": 48,",
+   "zamiana": "    \"pieta_za_kostka_mm\": 24,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przyszwa pieta_za_kostka_mm 48 -> 144",
+   "plik": "tools/blender/garments/elements/przyszwa.json",
+   "tekst": "    \"pieta_za_kostka_mm\": 48,",
+   "zamiana": "    \"pieta_za_kostka_mm\": 144,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przyszwa kolumny 22 -> 12",
+   "plik": "tools/blender/garments/elements/przyszwa.json",
+   "tekst": "    \"kolumny\": 22,",
+   "zamiana": "    \"kolumny\": 12,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przyszwa kolumny 22 -> 66",
+   "plik": "tools/blender/garments/elements/przyszwa.json",
+   "tekst": "    \"kolumny\": 22,",
+   "zamiana": "    \"kolumny\": 66,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przyszwa kolumn_od_nosa 6 -> 3",
+   "plik": "tools/blender/garments/elements/przyszwa.json",
+   "tekst": "    \"kolumn_od_nosa\": 6,",
+   "zamiana": "    \"kolumn_od_nosa\": 3,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przyszwa kolumn_od_nosa 6 -> 18",
+   "plik": "tools/blender/garments/elements/przyszwa.json",
+   "tekst": "    \"kolumn_od_nosa\": 6,",
+   "zamiana": "    \"kolumn_od_nosa\": 18,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przyszwa nosek_rzad 4 -> 2",
+   "plik": "tools/blender/garments/elements/przyszwa.json",
+   "tekst": "    \"nosek_rzad\": 4",
+   "zamiana": "    \"nosek_rzad\": 2",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przyszwa nosek_rzad 4 -> 12",
+   "plik": "tools/blender/garments/elements/przyszwa.json",
+   "tekst": "    \"nosek_rzad\": 4",
+   "zamiana": "    \"nosek_rzad\": 12",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "gumka od_rzedu 3 -> 2",
+   "plik": "tools/blender/garments/elements/gumka.json",
+   "tekst": "    \"od_rzedu\": 3,",
+   "zamiana": "    \"od_rzedu\": 2,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "gumka od_rzedu 3 -> 9",
+   "plik": "tools/blender/garments/elements/gumka.json",
+   "tekst": "    \"od_rzedu\": 3,",
+   "zamiana": "    \"od_rzedu\": 9,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "gumka kolumn 2 -> 1",
+   "plik": "tools/blender/garments/elements/gumka.json",
+   "tekst": "    \"kolumn\": 2",
+   "zamiana": "    \"kolumn\": 1",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "gumka kolumn 2 -> 6",
+   "plik": "tools/blender/garments/elements/gumka.json",
+   "tekst": "    \"kolumn\": 2",
+   "zamiana": "    \"kolumn\": 6",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "buty limit_trojkatow 1400 -> 700",
+   "plik": "tools/blender/garments/garments/buty.json",
+   "tekst": "  \"limit_trojkatow\": 1400,",
+   "zamiana": "  \"limit_trojkatow\": 700,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "buty limit_trojkatow 1400 -> 4200",
+   "plik": "tools/blender/garments/garments/buty.json",
+   "tekst": "  \"limit_trojkatow\": 1400,",
+   "zamiana": "  \"limit_trojkatow\": 4200,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "buty warstwa 15 -> 8",
+   "plik": "tools/blender/garments/garments/buty.json",
+   "tekst": "  \"warstwa\": 15,",
+   "zamiana": "  \"warstwa\": 8,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "buty warstwa 15 -> 45",
+   "plik": "tools/blender/garments/garments/buty.json",
+   "tekst": "  \"warstwa\": 15,",
+   "zamiana": "  \"warstwa\": 45,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "KINDS bez przyszwy",
+   "plik": "tools/blender/garments/gcard.py",
+   "tekst": "KINDS = ('panel', 'mankiet', 'kolnierz', 'kieszen', 'listwa', 'pasek', 'klamra', 'nogawki', 'fartuch', 'podeszwa', 'przyszwa', 'cholewka', 'gumka')",
+   "zamiana": "KINDS = ('panel', 'mankiet', 'kolnierz', 'kieszen', 'listwa', 'pasek', 'klamra', 'nogawki', 'fartuch', 'podeszwa', 'cholewka', 'gumka')",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "BODY bez stopy",
+   "plik": "tools/blender/garments/gcard.py",
+   "tekst": "BODY = ('tulow', 'reka', 'szyja', 'nogi', 'stopa')",
+   "zamiana": "BODY = ('tulow', 'reka', 'szyja', 'nogi')",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "MATERIALS bez butow",
+   "plik": "tools/blender/garments/gcard.py",
+   "tekst": "MATERIALS = ('Tops', 'Bottoms', 'Shoes')",
+   "zamiana": "MATERIALS = ('Tops', 'Bottoms')",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rodzaj dowolny",
+   "plik": "tools/blender/garments/gcard.py",
+   "tekst": "    for name, own, known in (('rodzaj', e['rodzaj'], KINDS), ('material', e['material'], MATERIALS), ('czesc', e['czesc'], BODY)):",
+   "zamiana": "    for name, own, known in (('rodzaj', e['rodzaj'], (e['rodzaj'],)), ('material', e['material'], MATERIALS), ('czesc', e['czesc'], BODY)):",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "czesc dowolny",
+   "plik": "tools/blender/garments/gcard.py",
+   "tekst": "    for name, own, known in (('rodzaj', e['rodzaj'], KINDS), ('material', e['material'], MATERIALS), ('czesc', e['czesc'], BODY)):",
+   "zamiana": "    for name, own, known in (('rodzaj', e['rodzaj'], KINDS), ('material', e['material'], MATERIALS), ('czesc', e['czesc'], (e['czesc'],))):",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "material dowolny",
+   "plik": "tools/blender/garments/gcard.py",
+   "tekst": "    for name, own, known in (('rodzaj', e['rodzaj'], KINDS), ('material', e['material'], MATERIALS), ('czesc', e['czesc'], BODY)):",
+   "zamiana": "    for name, own, known in (('rodzaj', e['rodzaj'], KINDS), ('material', e['material'], (e['material'],)), ('czesc', e['czesc'], BODY)):",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "silnik: przedramie bez nazwy VRM",
+   "plik": "packages/engine/src/renderer/model-rig.ts",
+   "tekst": "  lowerArmR: [\"rlowerarm\", \"rightforearm\", \"rightlowerarm\", \"forearmr\", \"lowerarmr\"],",
+   "zamiana": "  lowerArmR: [\"rightforearm\", \"rightlowerarm\", \"forearmr\", \"lowerarmr\"],",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/whole-figure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "silnik: nazwy J_Bip nieobciete",
+   "plik": "packages/engine/src/renderer/bone-names.ts",
+   "tekst": "    .replace(/^(jbip|mixamorig\\d*|def|bip0?1|armature)/, \"\");",
+   "zamiana": "    .replace(/^(mixamorig\\d*|def|bip0?1|armature)/, \"\");",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/whole-figure.test.ts"
+   ]
+  }
+ ]
+}

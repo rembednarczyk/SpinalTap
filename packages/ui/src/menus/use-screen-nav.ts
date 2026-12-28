@@ -8,10 +8,7 @@ import { useEffect } from "react";
  * A screen that reads the arrows itself (the wait window, the end screen) is marked
  * `data-own-keys` and left alone. With no screen up, a panel marked `data-pad-nav` (the shop, the
  * loot, the inventory tab and its sheets, ADR-0107 stage 3) takes the arrows the same way; the
- * last one in the document wins, so a sheet over its tab takes them first. A button alone in a row
- * as wide as the list, marked `data-pad-row`, stands in every column of it: up and down stop there
- * whatever side it is on (G-2047). A list that scrolls inside the screen, marked `data-pad-list`, is
- * entered at what it shows: its other items have places too, over whatever stands around it.
+ * last one in the document wins, so a sheet over its tab takes them first.
  */
 
 const FOCUSABLE = 'button:not([disabled]), [role="tab"], select, input:not([type="hidden"]):not([disabled]), a[href]';
@@ -22,22 +19,11 @@ const DIRECTIONS: Readonly<Record<string, Direction>> = { ArrowUp: "up", ArrowDo
 interface Box {
   readonly x: number;
   readonly y: number;
-  /** Left and right end of the row it has to itself (`data-pad-row`): up and down, it is anywhere on it. */
-  readonly row?: readonly [number, number];
 }
 
 const centre = (el: Element): Box => {
   const r = el.getBoundingClientRect();
-  const at = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-  const row = el.closest("[data-pad-row]")?.getBoundingClientRect();
-  return row ? { ...at, row: [row.left, row.right] } : at;
-};
-
-/** How far apart two boxes stand sideways: their centres, a row of its own counted from its nearest end. */
-const sideways = (a: Box, b: Box): number => {
-  const [aLeft, aRight] = a.row ?? [a.x, a.x];
-  const [bLeft, bRight] = b.row ?? [b.x, b.x];
-  return Math.max(0, bLeft - aRight, aLeft - bRight);
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 };
 
 /**
@@ -52,7 +38,7 @@ export const nearestInDirection = (from: Box, candidates: readonly Box[], dir: D
     const dx = c.x - from.x;
     const dy = c.y - from.y;
     const along = dir === "right" ? dx : dir === "left" ? -dx : dir === "down" ? dy : -dy;
-    const across = dir === "left" || dir === "right" ? Math.abs(dy) : sideways(from, c);
+    const across = Math.abs(dir === "left" || dir === "right" ? dy : dx);
     if (along <= 0.5 || across > along) return;
     const score = along + 2 * across;
     if (score < bestScore) {
@@ -75,15 +61,6 @@ const activeRegion = (): HTMLElement | null => {
   return panels[panels.length - 1] ?? null;
 };
 
-/** Is `el` scrolled out of a list (`data-pad-list`) that `focused` is outside of? Inside it the focus brings it in. */
-const scrolledAway = (el: Element, focused: Element): boolean => {
-  const list = el.closest("[data-pad-list]");
-  if (!list || list.contains(focused)) return false;
-  const { top, bottom } = list.getBoundingClientRect();
-  const { y } = centre(el);
-  return y < top || y > bottom;
-};
-
 /** The region's buttons and fields the arrows go over. */
 const focusables = (region: HTMLElement): HTMLElement[] => [...region.querySelectorAll<HTMLElement>(FOCUSABLE)];
 
@@ -100,7 +77,7 @@ export const moveFocus = (region: HTMLElement, focused: HTMLElement | null, dir:
     return;
   }
   const from = centre(focused);
-  const others = items.filter((el) => el !== focused && !focused.contains(el) && !scrolledAway(el, focused));
+  const others = items.filter((el) => el !== focused && !focused.contains(el));
   const boxes = others.map(centre);
   // A page laid out without boxes (every centre the same): the next or previous in order.
   if (boxes.every((b) => b.x === from.x && b.y === from.y)) {

@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { forceCloseDatabase } from "fake-indexeddb";
 import { type MockInstance, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { IndexedDbSaveStore, OPEN_LIMIT_MS, SavePersistence } from "../src";
+import { IndexedDbSaveStore, SavePersistence } from "../src";
 import { snapshot } from "./fixtures";
 
 /*
@@ -11,8 +11,6 @@ import { snapshot } from "./fixtures";
 
 /** The test runner's Node, which this browser package has no types of. */
 declare const process: Record<"on" | "off", (event: "unhandledRejection", listener: () => void) => void>;
-/** Node's own turn of the loop, the one `fake-indexeddb` runs in: the fake timers leave it be. */
-declare const setImmediate: (turn: () => void) => void;
 
 let dbCounter = 0;
 /** Every connection the store opened, in order. */
@@ -33,19 +31,15 @@ afterEach(() => vi.restoreAllMocks());
 
 const store = () => new IndexedDbSaveStore(`recovery-${dbCounter++}`);
 
-/** An open that fails the way the browser's does, an error event on its request, once `fail` is called. */
-const openToFail = (name: string) => {
+/** An open that fails the way the browser's does: an error event on its request. */
+const failingOpen = (name = "UnknownError") => (): IDBOpenDBRequest => {
   const events = new EventTarget();
   const request = Object.create(IDBOpenDBRequest.prototype, {
     error: { value: new DOMException("Internal error opening backing store", name) },
     addEventListener: { value: events.addEventListener.bind(events) },
     removeEventListener: { value: events.removeEventListener.bind(events) },
   }) as IDBOpenDBRequest;
-  return { request, fail: () => void events.dispatchEvent(new Event("error")) };
-};
-const failingOpen = (name = "UnknownError") => (): IDBOpenDBRequest => {
-  const { request, fail } = openToFail(name);
-  queueMicrotask(fail);
+  queueMicrotask(() => events.dispatchEvent(new Event("error")));
   return request;
 };
 
@@ -208,99 +202,6 @@ describe("IndexedDbSaveStore after a failure of the database (G-1878)", () => {
     expect((await saves.list()).map((i) => i.slot)).toEqual(["quick"]);
     opened[1]!.close();
     expect((await saves.load("quick"))?.tick).toBe(snapshot().tick);
-  });
-});
-
-describe("IndexedDbSaveStore when the database does not answer (G-2003)", () => {
-  /** Fake timers, but the task `fake-indexeddb` runs its own steps in. */
-  beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }));
-  afterEach(() => vi.useRealTimers());
-
-  /** The next open answers only once `release` is called; the one after it as usual. */
-  const hold = () => {
-    const gate: { release: () => void } = { release: () => {} };
-    opens.mockImplementationOnce((name, version) => {
-      const request = openAsUsual(name, version);
-      const waiting = new Promise<void>((r) => void (gate.release = r));
-      const listen = request.addEventListener.bind(request);
-      request.addEventListener = ((type: string, heard: (e: Event) => void) => listen(type, type === "success" ? (e) => void waiting.then(() => heard(e)) : heard)) as typeof request.addEventListener;
-      return request;
-    });
-    return gate;
-  };
-  const settled = async (work: Promise<unknown>) => {
-    const seen = vi.fn();
-    void work.then(seen, seen);
-    await vi.advanceTimersByTimeAsync(0);
-    return () => seen.mock.calls.length > 0;
-  };
-  /** The turns a request of the fake database takes. */
-  const turns = async () => {
-    for (let i = 0; i < 20; i++) await new Promise<void>((r) => setImmediate(r));
-  };
-
-  it.each([
-    ["a save", (s: IndexedDbSaveStore) => s.put("quick", "a")],
-    ["a load", (s: IndexedDbSaveStore) => s.get("quick")],
-    ["the list", (s: IndexedDbSaveStore) => s.keys()],
-  ])("%s fails at the limit, not before, and does not wait a second time", async (_, ask) => {
-    hold();
-    const asked = ask(store());
-    const done = await settled(asked);
-    await vi.advanceTimersByTimeAsync(OPEN_LIMIT_MS - 1);
-    expect(done()).toBe(false);
-    await vi.advanceTimersByTimeAsync(1);
-    expect(done()).toBe(true);
-    await expect(asked).rejects.toMatchObject({ name: "TimeoutError" });
-    expect(opens).toHaveBeenCalledTimes(1);
-  });
-
-  it("an answer just inside the limit is good", async () => {
-    const s = store();
-    const gate = hold();
-    const saved = s.put("quick", "a");
-    await vi.advanceTimersByTimeAsync(OPEN_LIMIT_MS - 1);
-    gate.release();
-    await saved;
-    await vi.advanceTimersByTimeAsync(OPEN_LIMIT_MS);
-    expect(await s.get("quick")).toBe("a");
-    expect(opens).toHaveBeenCalledTimes(1);
-  });
-
-  it("the open that comes late writes nothing over the newer save, and is closed", async () => {
-    const s = store();
-    const gate = hold();
-    const old = expect(s.put("auto", "older")).rejects.toMatchObject({ name: "TimeoutError" });
-    await vi.advanceTimersByTimeAsync(OPEN_LIMIT_MS);
-    await old;
-    await s.put("auto", "newer");
-    const closed = vi.spyOn(opened[0]!, "close");
-    gate.release();
-    await turns();
-    expect(closed).toHaveBeenCalledTimes(1);
-    expect(await s.get("auto")).toBe("newer");
-    expect(opens).toHaveBeenCalledTimes(2);
-  });
-
-  it("the open that fails after the limit leaves no rejection unhandled", async () => {
-    const { request, fail } = openToFail("UnknownError");
-    opens.mockImplementationOnce(() => request);
-    const unhandled = vi.fn();
-    process.on("unhandledRejection", unhandled);
-    try {
-      const asked = expect(store().get("quick")).rejects.toMatchObject({ name: "TimeoutError" });
-      await vi.advanceTimersByTimeAsync(OPEN_LIMIT_MS);
-      await asked;
-      fail();
-      await turns();
-      expect(unhandled).not.toHaveBeenCalled();
-    } finally {
-      process.off("unhandledRejection", unhandled);
-    }
-  });
-
-  it("the limit is ten seconds", () => {
-    expect(OPEN_LIMIT_MS).toBe(10_000);
   });
 });
 

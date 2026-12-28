@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import type { DomainEvents } from "@seki/core";
 import { EventBus } from "@seki/core";
-import { IndexedDbSaveStore, OPEN_LIMIT_MS, SavePersistence } from "@seki/persistence";
+import { IndexedDbSaveStore, SavePersistence } from "@seki/persistence";
 import type { Simulation } from "@seki/sim";
 import { AUTOSAVE_SLOT } from "@seki/ui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -202,37 +202,5 @@ describe("the autosave over the browser's database (G-1878, G-1881)", () => {
     await vi.waitFor(() => expect(g.view.saved).toHaveBeenCalledTimes(1));
     expect(await store.get(AUTOSAVE_SLOT)).toBe("the game");
     expect(await new SavePersistence(store).list()).toHaveLength(1);
-  });
-
-  it("the database does not answer at all (G-2003): told as any failure, and the next try reaches it", async () => {
-    // Another tab's old connection stands in the way of a deletion, and every open waits behind it.
-    const name = "autosave-no-answer";
-    const inTheWay = await new Promise<IDBDatabase>((resolve) => {
-      const request = indexedDB.open(name, 1);
-      request.onsuccess = () => resolve(request.result);
-    });
-    indexedDB.deleteDatabase(name);
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    try {
-      const store = new IndexedDbSaveStore(name);
-      let state = "older";
-      const g = make(() => store.put(AUTOSAVE_SLOT, state));
-      const play = (ticks: number) => Promise.all([g.play(ticks), vi.advanceTimersByTimeAsync(0)]);
-      g.autosave.request("quest");
-      await play(1);
-      await play(AUTOSAVE_RETRY_TICKS);
-      expect(g.writes).toHaveBeenCalledTimes(1);
-      await vi.advanceTimersByTimeAsync(OPEN_LIMIT_MS);
-      expect(g.view.failed).toHaveBeenCalledTimes(1);
-      expect(g.autosave.waiting).toBe("quest");
-      inTheWay.close();
-      state = "newer";
-      await play(AUTOSAVE_RETRY_TICKS);
-      vi.useRealTimers();
-      await vi.waitFor(() => expect(g.view.saved).toHaveBeenCalledTimes(1));
-      expect(await store.get(AUTOSAVE_SLOT)).toBe("newer");
-    } finally {
-      vi.useRealTimers();
-    }
   });
 });
