@@ -1,4 +1,3 @@
-import type { UpperRig } from "./upper-rig";
 import type { ActivityId, MeleeMove } from "@seki/core";
 import type { Mesh, Quaternion, TransformNode } from "../babylon";
 import type { ArmsOut } from "./arm-room";
@@ -6,7 +5,7 @@ import type { LadderRungs } from "./ladder-rungs";
 import type { ArmReach, TwoHandGrip } from "./two-hand-grip";
 
 /** A procedurally built character with a jointed skeleton for procedural animation. */
-export interface CharacterRig extends UpperRig {
+export interface CharacterRig {
   readonly root: TransformNode;
   /** Everything above the feet; bobs while walking and tips over on death. */
   readonly body: TransformNode;
