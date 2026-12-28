@@ -1,4 +1,5 @@
 import { type AbstractMesh, type Mesh, type Skeleton, VertexBuffer } from "../babylon";
+import { drawsMoonShadow } from "../npr/moon-shadow";
 import { armBoneOf } from "./model-rig";
 import { toonSourceOf } from "./model-library";
 
@@ -6,7 +7,8 @@ import { toonSourceOf } from "./model-library";
  * The file's own short skirt under the long one of an older figure (`buildSkirt`) is not drawn, nor the skin it covers
  * (G-2110): it came out through the long skirt at every step. The files' geometry is shared, also with those who wear no
  * long skirt, so nothing is cut of it: the triangles under the skirt go last in its list, and a figure in a long skirt
- * draws the list up to them, by its own sub-mesh. Skirt off (seated, falling), it draws the whole list again.
+ * draws the list up to them, by its own sub-mesh. Skirt off (seated, falling), it draws the whole list again, and
+ * always into its shadow: the long skirt casts none, and between the top and the legs the shadow came apart.
  */
 
 /** Only what comes so far under the long skirt's waist is left out: the belt over it stays under the top. The short skirt ends so far over the long one's hem at least (the file's metres). */
@@ -55,9 +57,18 @@ const lowestOf = (mesh: Mesh): number => {
   return low;
 };
 
+const draw = (mesh: Mesh, count: number): void => {
+  const sub = mesh.subMeshes?.[0];
+  if (!sub || sub.indexCount === count) return;
+  sub.indexCount = count;
+  // Not all of the mesh, it has bounds of its own: the whole mesh's.
+  sub.setBoundingInfo(mesh.getBoundingInfo());
+};
+
 /** The meshes of one figure in a long skirt that have something under it. */
 export class UnderSkirt {
-  private readonly parts: readonly (readonly [Mesh, number])[];
+  private readonly parts: readonly { readonly mesh: Mesh; readonly drawn: number; forget(): void }[];
+  private on = false;
 
   constructor(meshes: readonly AbstractMesh[], { waist, hem, head }: SkirtHeights) {
     const worn = (part: string): Mesh[] => (meshes as readonly Mesh[]).filter((m) => toonSourceOf(m)?.source.part === part && m.skeleton && m.geometry && m.getTotalIndices() > 0);
@@ -67,22 +78,33 @@ export class UnderSkirt {
     // Trousers go on under the hem as the legs do: they are not under the skirt whole.
     const short = Math.min(...legs.map(lowestOf));
     const under = top !== null && short > hem * size + HEM ? [...legs, ...worn("skin")] : [];
-    this.parts = under.flatMap((m) => {
-      const drawn = known.get(m.geometry!) ?? putLast(m, m.skeleton!, waist * size - WAIST, short);
-      known.set(m.geometry!, drawn);
-      return drawn < m.getTotalIndices() ? [[m, drawn] as const] : [];
+    this.parts = under.flatMap((mesh) => {
+      const drawn = known.get(mesh.geometry!) ?? putLast(mesh, mesh.skeleton!, waist * size - WAIST, short);
+      known.set(mesh.geometry!, drawn);
+      if (drawn >= mesh.getTotalIndices()) return [];
+      const before = mesh.onBeforeRenderObservable.add(() => {
+        if (this.on && drawsMoonShadow(mesh.getScene())) draw(mesh, mesh.getTotalIndices());
+      });
+      const after = mesh.onAfterRenderObservable.add(() => {
+        if (this.on) draw(mesh, drawn);
+      });
+      const forget = (): void => {
+        mesh.onBeforeRenderObservable.remove(before);
+        mesh.onAfterRenderObservable.remove(after);
+      };
+      return [{ mesh, drawn, forget }];
     });
   }
 
   /** Whether the long skirt is on now: what is under it is left out, or drawn. */
   sync(on: boolean): void {
-    for (const [mesh, drawn] of this.parts) {
-      const sub = mesh.subMeshes?.[0];
-      const count = on ? drawn : mesh.getTotalIndices();
-      if (!sub || sub.indexCount === count) continue;
-      sub.indexCount = count;
-      // Not all of the mesh, it has bounds of its own: the whole mesh's.
-      sub.setBoundingInfo(mesh.getBoundingInfo());
-    }
+    this.on = on;
+    for (const { mesh, drawn } of this.parts) draw(mesh, on ? drawn : mesh.getTotalIndices());
+  }
+
+  /** The look is taken off: the meshes draw all they have again. */
+  undo(): void {
+    this.sync(false);
+    for (const p of this.parts) p.forget();
   }
 }

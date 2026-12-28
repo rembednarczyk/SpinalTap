@@ -225,7 +225,7 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
       for (const [mesh, material] of own) mesh.material = material;
       for (const m of worn) hair.drop(m);
       if (observer) ctx.scene.onBeforeRenderObservable.remove(observer);
-      under?.sync(false);
+      under?.undo();
       for (const m of worn) m.dispose();
       for (const a of anchors) a.dispose();
       figure?.undo();

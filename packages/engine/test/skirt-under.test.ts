@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { type Mesh, VertexBuffer } from "../src/babylon";
+import { type Camera, FreeCamera, type Mesh, Vector3, VertexBuffer } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CharacterModels } from "../src/renderer/character-models";
 import type { CharacterRig } from "../src/renderer/character-rig";
@@ -103,6 +103,28 @@ describe("the file's short skirt under a long one", () => {
     expect(seen()).toBe(false);
   });
 
+  it("goes whole into her shadow, which the long skirt does not cast, and not into the picture after it", () => {
+    s.frame();
+    const under = s.meshes(old.get("sachiko")!).filter((m) => !whole([m]));
+    expect(under.length).toBe(2);
+    const moon = new FreeCamera("moon-camera", Vector3.Zero(), s.scene, false);
+    const picture = s.scene.activeCamera;
+    const drawnAt = (camera: Camera | null): boolean[] => {
+      s.scene.activeCamera = camera;
+      return under.map((m) => {
+        m.onBeforeRenderObservable.notifyObservers(m);
+        const is = whole([m]);
+        m.onAfterRenderObservable.notifyObservers(m);
+        return is;
+      });
+    };
+    expect(drawnAt(moon)).toEqual([true, true]);
+    expect(under.some((m) => whole([m]))).toBe(false);
+    expect(drawnAt(picture)).toEqual([false, false]);
+    moon.dispose();
+    s.scene.activeCamera = picture;
+  });
+
   it("is drawn again when the look is taken off", () => {
     const rig = old.get("setsuko")!;
     const meshes = s.meshes(rig);
@@ -121,7 +143,7 @@ describe("the file's short skirt under a long one", () => {
       const u = new UnderSkirt(meshes, { waist: 0.936, hem: hem - over, head });
       u.sync(true);
       const cut = !whole(meshes);
-      u.sync(false);
+      u.undo();
       return cut;
     };
     expect(under(0.055)).toBe(true);
