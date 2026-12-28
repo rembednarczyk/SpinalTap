@@ -1,0 +1,115 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "112f975b4e6710307d25bfa090e06314726b904a",
+ "baseline": {
+  "files": 4,
+  "tests": 62,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2034: punkt obok czaszy bez strażnika",
+   "file": "packages/engine/src/renderer/hat-shell.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 39,
+    "failedFiles": [
+     "packages/engine/test/hats-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hats-in-view.test.ts > brings a cap's rim down no further than over a head too wide for its crown at any size (G-2034): AssertionError: expected 1 to be close to 1.219458347744018, received difference is 0.21945834774401796, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/hair-under.test.ts"
+   ],
+   "key": "8f0ac67f63e58d31"
+  },
+  {
+   "name": "G-2032: pisanie, środek bliżej nadgarstka",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 1, akane, who types: goes into neither the hand that holds it nor the head: AssertionError: expected 5.99974310699713 to be less than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "1c2edb6e59455f76"
+  },
+  {
+   "name": "G-2032: pisanie, nasada kciuka 1",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 1, akane, who types: goes into neither the hand that holds it nor the head: AssertionError: expected 1.1614209917494236 to be less than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "13375159d46c023c"
+  },
+  {
+   "name": "G-2032: palce z klipu",
+   "file": "packages/engine/src/renderer/character-activities.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "failedFiles": [
+     "packages/engine/test/phone-arm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-arm.test.ts > a phone in the hand and the arm (G-2032) goes round the phone as the activity comes, gives way to another and ends, never at once: AssertionError: step 0: expected 1 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts",
+    "packages/engine/test/phone-arm.test.ts"
+   ],
+   "key": "e6b5aa36cfd4b5f3"
+  }
+ ],
+ "stopped": null
+}

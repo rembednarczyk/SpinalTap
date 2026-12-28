@@ -1,0 +1,138 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "112f975b4e6710307d25bfa090e06314726b904a",
+ "baseline": {
+  "files": 4,
+  "tests": 76,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2034: rozmiar bez czaszki",
+   "file": "packages/engine/src/renderer/model-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 39,
+    "failedFiles": [
+     "packages/engine/test/hats-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hats-in-view.test.ts > a headscarf over the hair (G-2028) holds the head of kiku, with no hair drawn over its rim: AssertionError: expected 0.9230920240929463 to be greater than 0.96"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/hair-under.test.ts"
+   ],
+   "key": "f7b0718db9c81aed"
+  },
+  {
+   "name": "G-2033: skaner bierze wszystko, co wisi na postaci",
+   "file": "packages/engine/src/renderer/garment-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/hats-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hats-in-view.test.ts > the scanner on what is worn on the head (G-2033) adds the hat alone of what hangs on a figure: AssertionError: expected [ 'e8-helmet', 'e8-visor', …(1) ] to deeply equal [ StringMatching /-helmet$/ ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts"
+   ],
+   "key": "410bd58fabbba3bb"
+  },
+  {
+   "name": "G-2032: pisanie, palce 0,5",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 1, akane, who types: it lies on the fingers, the thumb over its screen: AssertionError: expected 14.146278509691424 to be less than 2.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "3d0461bcdfdb1b45"
+  },
+  {
+   "name": "G-2032: pisanie trzymane jak rozmowa",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 1, akane, who types: goes into neither the hand that holds it nor the head: AssertionError: expected 5.999709027658723 to be less than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "9b43cd6bb95752f4"
+  },
+  {
+   "name": "G-2032: broń w dłoni nie ma pierwszeństwa",
+   "file": "packages/engine/src/renderer/finger-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/finger-pose.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/finger-pose.test.ts > a clip's fingers and a grip goes round a flat thing as drawn alone, the thumb's root bent no further than it allows, under a hold: AssertionError: expected 0.09999999999999998 to be close to 0.6, received difference is 0.5, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/finger-pose.test.ts"
+   ],
+   "key": "60e5fcfd1e72b238"
+  }
+ ],
+ "stopped": null
+}

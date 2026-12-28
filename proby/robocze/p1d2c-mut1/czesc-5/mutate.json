@@ -1,0 +1,473 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "83e6fe0c051a9fbcfff7a02a864002f7dba48d3b",
+ "baseline": {
+  "files": 3,
+  "tests": 60,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "odczyt: nad w dół",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/figure-neon.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon.test.ts > the light read round a figure is read at the chest, a metre and a half round it, 1.6 m over and 0.8 m under it: AssertionError: expected [ [ 10, 3, -5 ], …(6) ] to deeply equal [ [ 10, 2.6, -5 ], …(6) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/figure-neon.test.ts"
+   ],
+   "key": "bb1021b516f48f25"
+  },
+  {
+   "name": "światło z góry: samo z siebie w dół",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/figure-neon.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon.test.ts > the light read round a figure comes from where it is stronger, by half of the way up and a tenth of itself from above: AssertionError: expected [ 1, 0.23333333333333328, -0.5 ] to deeply equal [ 1, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/figure-neon.test.ts"
+   ],
+   "key": "9d25795459ee89b8"
+  },
+  {
+   "name": "barwa: pytana co metry w dół",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/figure-neon.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon.test.ts > the light that follows a figure asks for the colour again after a quarter of a metre or half a second, and at once in a still: AssertionError: expected [ +0, 1, +0 ] to deeply equal [ +0, +0, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/figure-neon.test.ts"
+   ],
+   "key": "5fe2511f7cd15b03"
+  },
+  {
+   "name": "zgaszone światło: odcięcie w dół",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/figure-neon.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon.test.ts > the light that follows a figure goes out over a third of a second when the sign does, and is wholly out in the end: AssertionError: expected 0.0007904903231199589 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/figure-neon.test.ts"
+   ],
+   "key": "0bde952d6a410626"
+  },
+  {
+   "name": "krawędź: strony do w dół",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/figure-neon-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon-pixel.test.ts > the rim of the neons' light on a figure is as bright as the light on the side to it and 0.94 of it on the side turned away, from one to the other between -0.8 and -0.1: AssertionError: expected [ 0.94, 0.94, 1, 1, 1 ] to deeply equal [ NumberCloseTo 0.94 (4 digits), …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ],
+   "key": "9016f959ec43afa3"
+  },
+  {
+   "name": "krawędź: z daleka cała w dół",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/figure-neon-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon-pixel.test.ts > the rim of the neons' light on a figure begins 0.52 turned from the eye and is whole at 0.56, close by, and from 4 m on at 0.36 and 0.42: AssertionError: expected 1 to be less than 0.97"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ],
+   "key": "786f4a6364bb592f"
+  },
+  {
+   "name": "krawędź: pierś z bliska cała w dół",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/figure-neon-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon-pixel.test.ts > the rim on a chest or a back seen from aside begins at 0.63 and is whole at 0.66 on its far end, close by, and at 0.6 and 0.66 from afar: AssertionError: expected 1 to be less than 0.95"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ],
+   "key": "e8f17206a4816d49"
+  },
+  {
+   "name": "krawędź: koniec piersi od w dół",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/figure-neon-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon-pixel.test.ts > the rim on a chest or a back seen from aside is on that end alone, close by: from 6 cm before the figure's middle on, whole 4.6 cm before it: AssertionError: expected [ +0, 1 ] to deeply equal [ +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ],
+   "key": "ed23de08bf7c493a"
+  },
+  {
+   "name": "krawędź: tłum w dół",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/figure-neon-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon-pixel.test.ts > the crowd's boxes have a quarter of the rim on their sides, by the turn of what is round, wherever on the figure: AssertionError: expected 0.125 to be close to 0.25, received difference is 0.125, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ],
+   "key": "d89a6e25a31910df"
+  },
+  {
+   "name": "czysta barwa: od w dół",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/figure-neon-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon-pixel.test.ts > the rim of the neons' light on a figure takes three tenths of that on what is pale: skin, white hair: AssertionError: expected [ 0.8462489711934157, …(2) ] to deeply equal [ Array(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ],
+   "key": "d326437adaf626e3"
+  },
+  {
+   "name": "czysta barwa: udział krawędzi",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/figure-neon-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon-pixel.test.ts > what keeps its own colour under a sign is a clear paint, a bow: from half its chroma on less and less, from 0.7 on wholly: AssertionError: expected 0.9692844146303046 to be less than 0.96"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ],
+   "key": "532a09ece4c6040e"
+  },
+  {
+   "name": "płaszczyzna: farba od w górę",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/figure-neon-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon-pixel.test.ts > what keeps its own colour under a sign is what is pale on its planes: a tint on the dark cloth facing the sign, none from half brightness on: AssertionError: expected 0.15 to be less than 0.147"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ],
+   "key": "944eff7df7f11bca"
+  },
+  {
+   "name": "tłum: ilu w górę",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/figure-neon.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon.test.ts > the residents' lights for the crowd's one program are the sixteen nearest lit ones', the nearest first: AssertionError: expected [ 192, 192 ] to deeply equal [ 64, 64 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/figure-neon.test.ts"
+   ],
+   "key": "d695b591b227b106"
+  },
+  {
+   "name": "noc nie liczy się w sile",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/figure-neon.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon.test.ts > the light that follows a figure is none by day nor under a roof, where nothing is read for it, and is by half at half the night: AssertionError: expected 1 to be close to 0.5, received difference is 0.5, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/figure-neon.test.ts"
+   ],
+   "key": "a1fe40ca138f12e0"
+  },
+  {
+   "name": "tłum: bez kolejności",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/figure-neon.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon.test.ts > the residents' lights for the crowd's one program are the sixteen nearest lit ones', the nearest first: AssertionError: expected [ 20, -20, 0.6, 0.8 ] to deeply equal [ 1, -1, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/figure-neon.test.ts"
+   ],
+   "key": "1dd35d124ff260db"
+  },
+  {
+   "name": "blada skóra traci własną krawędź",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/figure-neon-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon-pixel.test.ts > what keeps its own colour under a sign has the character's own rim taken off the dark cloth and left on the pale: one edge, of one colour: AssertionError: expected [ 0.09999999999999998, 0.1, …(1) ] to deeply equal [ NumberCloseTo 0.6 (4 digits), …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ],
+   "key": "33a3242056c75d43"
+  },
+  {
+   "name": "noc z miasta nie dochodzi",
+   "file": "packages/engine/src/npr/toon-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/figure-neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon-wiring.test.ts > the light on its way to a figure is none in a house and none by day, and on its roof there is: AssertionError: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ],
+   "key": "752228cd591c3ef5"
+  },
+  {
+   "name": "tłum jak postać",
+   "file": "packages/engine/src/npr/toon-material-factory.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/figure-neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon-wiring.test.ts > the programs with the neons' light on the people are those of the figures and of the crowd, on a phone too, and not the eyes, the lips, the city or what is held: AssertionError: expected [ true, false ] to deeply equal [ true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ],
+   "key": "453def51c4b00f11"
+  },
+  {
+   "name": "shader: światło nienakładane",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/figure-neon-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon-pixel.test.ts > a character's whole pixel has the sign's rim for the district's own, and today's where there is no light: AssertionError: expected 0.27151200000000003 to be greater than 0.9"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/figure-neon-pixel.test.ts"
+   ],
+   "key": "16b311a91d4ce3b7"
+  }
+ ],
+ "stopped": null
+}

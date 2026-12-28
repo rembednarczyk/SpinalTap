@@ -1,0 +1,139 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "112f975b4e6710307d25bfa090e06314726b904a",
+ "baseline": {
+  "files": 5,
+  "tests": 78,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2034: włosy nie cięte pod czapką",
+   "file": "packages/engine/src/renderer/model-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 39,
+    "failedFiles": [
+     "packages/engine/test/hats-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hats-in-view.test.ts > a cap of the model's variant on the skull (G-2034) sits on the head of sabu, with no hair drawn through it: AssertionError: expected 0.10536420224908447 to be less than 0.002"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/hair-under.test.ts"
+   ],
+   "key": "a23672bd6147b6c1"
+  },
+  {
+   "name": "G-2032: HAND 0.0277",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 1, akane, who types: it lies on the fingers, the thumb over its screen: AssertionError: expected 72.92083828169451 to be less than 2.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "b7cd2c4440ce7746"
+  },
+  {
+   "name": "G-2032: pisanie, palce x3",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 1, akane, who types: goes into neither the hand that holds it nor the head: AssertionError: expected 5.96845919382471 to be less than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "ebcdbce190ab867a"
+  },
+  {
+   "name": "G-2032: telefon bez skali dłoni",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 5, ume, who types: goes into neither the hand that holds it nor the head: AssertionError: expected 1.2558396907433824 to be less than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "5f3084c470ba1e6c"
+  },
+  {
+   "name": "G-2032: chwyt zostaje na zawsze",
+   "file": "packages/engine/src/renderer/finger-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/finger-pose.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/finger-pose.test.ts > a clip's fingers and a grip goes round a flat thing as drawn alone, the thumb's root bent no further than it allows, under a hold: AssertionError: expected 0.09999999999999998 to be close to 0.66, received difference is 0.56, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/finger-pose.test.ts",
+    "packages/engine/test/phone-arm.test.ts"
+   ],
+   "key": "cbb9d1b3642f0af3"
+  }
+ ],
+ "stopped": null
+}

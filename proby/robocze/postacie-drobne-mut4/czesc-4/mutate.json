@@ -1,0 +1,139 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "112f975b4e6710307d25bfa090e06314726b904a",
+ "baseline": {
+  "files": 4,
+  "tests": 76,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2034: punkt obok czaszy daje 0",
+   "file": "packages/engine/src/renderer/hat-shell.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 39,
+    "failedFiles": [
+     "packages/engine/test/hats-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hats-in-view.test.ts > brings a cap's rim down no further than over a head too wide for its crown at any size (G-2034): AssertionError: expected 1 to be close to 1.219458347744018, received difference is 0.21945834774401796, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/hair-under.test.ts"
+   ],
+   "key": "8eecd7ff8985542f"
+  },
+  {
+   "name": "G-2032: HAND 0.1659",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 1, akane, who types: goes into neither the hand that holds it nor the head: AssertionError: expected 5.996975467728255 to be less than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "ea98c80a6e0e89a9"
+  },
+  {
+   "name": "G-2032: pisanie, nasada kciuka 0,25",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) keeps the thumb's movement as far as the screen while typing: AssertionError: expected 0.2499999999999976 to be close to 0.5, received difference is 0.2500000000000024, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "e3f0238e1d565b05"
+  },
+  {
+   "name": "G-2032: dłoń z pliku, bez budowy",
+   "file": "packages/engine/src/renderer/model-rig.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 8, goro, who types: it lies on the fingers, the thumb over its screen: AssertionError: expected 4.274776938690277 to be less than 2.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "ffefe25605673e73"
+  },
+  {
+   "name": "G-2032: nasada kciuka bez górnej granicy",
+   "file": "packages/engine/src/renderer/finger-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 37,
+    "failedFiles": [
+     "packages/engine/test/finger-pose.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/finger-pose.test.ts > a clip's fingers and a grip goes round a flat thing as drawn alone, the thumb's root bent no further than it allows, under a hold: AssertionError: expected 0.25 to be close to 0.1, received difference is 0.15, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/finger-pose.test.ts",
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "bfe0aaf20532d3ca"
+  }
+ ],
+ "stopped": null
+}
