@@ -52,8 +52,8 @@
     {
       "nazwa": "zasięg bez drogi hamowania",
       "plik": "packages/sim/src/world/police-parked.ts",
-      "tekst": " + (v * v) / (2 * BRAKE)",
-      "zamiana": "",
+      "tekst": "2 * LOOK_ON + (v * v) / (2 * BRAKE)",
+      "zamiana": "2 * LOOK_ON",
       "oczekiwanie": "pada"
     },
     {
