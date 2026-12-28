@@ -543,6 +543,104 @@
    "tekst": "v(0.15, 0.72, 7)",
    "zamiana": "v(0.15, 0.72, 21)",
    "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "woda też w oknach pięter",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "bool pond = front && pondPane(meta, c);",
+   "zamiana": "bool pond = pondPane(meta, c);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "karpie stoją",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "mod(t * (0.18 + 0.2 * roll) * way +",
+   "zamiana": "mod(0.0 * (0.18 + 0.2 * roll) * way +",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "karpie płyną wstecz",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "mod(t * (0.18 + 0.2 * roll) * way +",
+   "zamiana": "mod(-t * (0.18 + 0.2 * roll) * way +",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "karpie zwrócone ogonem do przodu",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "* vec2(way, 1.0) / big",
+   "zamiana": "* vec2(-way, 1.0) / big",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "najwolniejszy karp ×0,5",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "mod(t * (0.18 + 0.2 * roll) * way +",
+   "zamiana": "mod(t * (0.09 + 0.2 * roll) * way +",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "najwolniejszy karp ×3",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "mod(t * (0.18 + 0.2 * roll) * way +",
+   "zamiana": "mod(t * (0.54 + 0.2 * roll) * way +",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rozrzut prędkości karpi ×0,5",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "mod(t * (0.18 + 0.2 * roll) * way +",
+   "zamiana": "mod(t * (0.18 + 0.1 * roll) * way +",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rozrzut prędkości karpi ×3",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "mod(t * (0.18 + 0.2 * roll) * way +",
+   "zamiana": "mod(t * (0.18 + 0.6 * roll) * way +",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "blacha bez materiału fasady",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "  metal.material = materials.get(\"facade\");\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rurki bez barw w świeceniu",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "  mat.emissiveTexture = tex;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rurki bez barw w kolorze",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "  mat.diffuseTexture = tex;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rurki bez świecenia",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "  mat.emissiveColor = Color3.White();\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rurki oświetlane sceną",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "  mat.disableLighting = true;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rurki z odrzucaniem tyłu",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "  mat.backFaceCulling = false;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
   }
  ]
 }
