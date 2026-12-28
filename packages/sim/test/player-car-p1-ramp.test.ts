@@ -1,5 +1,5 @@
 import { type DriveInput, EMPTY_INPUT, type InputFrame } from "@seki/core";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { ALCHEMIA_PIECES, ALCHEMIA_PROPS, type Entity, PASSAGE_COLUMNS, Simulation, frontPieces } from "../src";
 import { P1, P1_RAMP, P1_RAMP_STEP, p1DriveFloor, p1RampCeiling, p1RampY } from "../src/content/alchemia/parking";
 import { groundY } from "../src/content/lublin/terrain";
@@ -71,6 +71,11 @@ const drive = (sim: Simulation, car: Car, steps: number, control: (c: CarState) 
 const still = (c: CarState): boolean => Math.hypot(c.vel.x, c.vel.z) < 0.05;
 
 describe("the player's car on Alchemia's ramp and P-1 (G-1016)", () => {
+  // The city's first build round her is the file's fixture, not the first drive's (ADR-0083, 6.12).
+  beforeAll(() => {
+    atTheWheel();
+  }, 60_000);
+
   it("drives down the ramp at half throttle onto P-1's floor and stops there", () => {
     const { sim, car } = atTheWheel();
     // Down its east lane (keep right); the line between the lanes, x 414, below (G-1017).
@@ -94,7 +99,7 @@ describe("the player's car on Alchemia's ramp and P-1 (G-1016)", () => {
     expect(Math.abs(car.position.y - (onRamp(car.car) ?? F))).toBeLessThan(0.3);
   });
 
-  it("drives up the ramp from P-1 onto the street, and her car left on P-1 stands on its floor", () => {
+  it("drives up the ramp from P-1 onto the street", () => {
     const { sim, car } = atTheWheel();
     // Up the west lane (keep right) from the apron, heading north to south (-z).
     place(sim, car, 412, P1_RAMP.foot + 1, Math.PI, F);
@@ -103,6 +108,10 @@ describe("the player's car on Alchemia's ramp and P-1 (G-1016)", () => {
     expect(car.car.pos.z).toBeLessThan(P1_RAMP.top - 3);
     expect(still(car.car)).toBe(true);
     expect(Math.abs(car.position.y - groundY(car.car.pos.x, car.car.pos.z))).toBeLessThan(0.5);
+  });
+
+  it("stands on P-1's floor where she leaves it", () => {
+    const { sim, car } = atTheWheel();
     // On P-1's deck, west of the ramp, with nobody at the wheel: it settles on the floor and stays there.
     place(sim, car, 404, 20, 0, F);
     for (let i = 0; i < 30; i++) sim.step(pedal(0, 0, true));
