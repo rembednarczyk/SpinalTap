@@ -78,8 +78,6 @@ export interface Obstacle {
    * The way is read this far to either side of the car's middle line, so it waits for it farther back from a merge (G-1597, PR #1880).
    */
   readonly side?: number;
-  /** The room it leaves beside it instead of `SIDE_ROOM` (m): a car parked by the street, `PARKED_ROOM` (G-2150). */
-  readonly beside?: number;
 }
 
 /**
@@ -134,7 +132,7 @@ const ACROSS = Math.PI / 6;
  */
 const besideRoom = (o: Obstacle, path: LanePath, along: number, ahead: number, halfW: number): number => {
   const v = Math.hypot(o.vx, o.vz);
-  if (o.side === undefined || v < MOVING) return halfW + (o.beside ?? SIDE_ROOM);
+  if (o.side === undefined || v < MOVING) return halfW + SIDE_ROOM;
   const at = poseOn(path, progressOn(path, o.x, o.z, along, 0, ahead));
   return Math.abs(o.vx * at.tx + o.vz * at.tz) / v < Math.cos(ACROSS) ? halfW + o.side : halfW + SIDE_ROOM;
 };

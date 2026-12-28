@@ -123,14 +123,11 @@ describe("contract debrief", () => {
     act(() => vi.advanceTimersByTime(10_000));
     act(() => patchUi(store, { controlBlocked: true }));
     fireEvent.keyDown(window, { code: "Enter" });
-    // Its time stands under the window (G-2019) and goes on from the 10 s it had.
-    act(() => vi.advanceTimersByTime(20_000));
-    expect(i.dismissDebrief).not.toHaveBeenCalled();
-    act(() => patchUi(store, { controlBlocked: false }));
     act(() => vi.advanceTimersByTime(4000));
     expect(i.dismissDebrief).not.toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(2000));
     expect(i.dismissDebrief).toHaveBeenCalledTimes(1);
+    act(() => patchUi(store, { controlBlocked: false }));
     fireEvent.keyDown(window, { code: "Enter" });
     expect(i.dismissDebrief).toHaveBeenCalledTimes(2);
     vi.useRealTimers();

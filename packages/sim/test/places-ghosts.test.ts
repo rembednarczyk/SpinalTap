@@ -71,21 +71,14 @@ const MODULES = ["lublin/places", "territory-groups", "kanal-patrols", "encounte
 
 describe("the modules that place people over the tiles not yet in memory (ADR-0115 B3b3b2a, B3b3b2b)", () => {
   for (const path of MODULES) {
-    let whole: string | undefined;
-    const cityOf = async () => (whole ??= valuesOf((await import(/* @vite-ignore */ `../src/content/${path}`)) as Record<string, unknown>));
-
-    it(`loads ${path} over ghosts, and reads its places as the whole city once their tiles come in`, async () => {
-      const city = await cityOf();
+    it(`loads ${path} over ghosts, reads its places as the whole city once their tiles come in, and names a chunk read before`, async () => {
+      const city = valuesOf((await import(/* @vite-ignore */ `../src/content/${path}`)) as Record<string, unknown>);
       const loaded = new Set<string>();
       const m = await fresh(path, tiles(loaded));
       // The tiles come in after the module loaded: its places read as the whole city's.
       for (const c of CITY.chunks) loaded.add(c.id);
       expect(valuesOf(m) === city, path).toBe(true);
-    });
-
-    if (path === "lublin/places") continue;
-    it(`names a chunk of ${path} read before its tile came in, and reads the city's once it does`, async () => {
-      const city = await cityOf();
+      if (path === "lublin/places") return;
       // Read before the tiles come in: an error naming a chunk, not another place; once they come in, the same read is the city's.
       const later = new Set<string>();
       const early = await fresh(path, tiles(later));

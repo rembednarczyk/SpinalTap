@@ -1,58 +1,38 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Page, expect, test } from "@playwright/test";
-import { freeze, gameState, sampleNow, startNewGame, step, waitForPlay } from "./helpers";
+import { freeze, gameState, sampleNow, startNewGame, step, newGame, waitForGame, waitForPlay } from "./helpers";
 
 /** The whole cast dressed (ADR-0046): its budget sits with the scenes' in `tools/perf-budgets.json`. */
 const budgets = (JSON.parse(readFileSync("tools/perf-budgets.json", "utf8")) as { scenes: Record<string, { drawCalls: number; activeMeshes: number }> }).scenes;
 const budget = budgets["models"]!;
 
-/**
- * One game: the start in a hook, then the cast's dressing and the frame's budget, each a test. In one they took up to 138 of
- * its 150 s on a slow runner (G-2016), most of it on the title screen and the start.
- */
-test.describe("the placeholder VRoid cast, one game", () => {
-  test.describe.configure({ mode: "serial" });
-  let page: Page;
+test("placeholder VRoid cast dresses the characters", async ({ page }) => {
+  test.setTimeout(150_000);
   const errors: string[] = [];
-  /** Every character in the scene dressed, not only the first (ADR-0046). */
-  const allDressed = (timeout: number) => page.waitForFunction(() => window.__seki!.dressed() > 0 && window.__seki!.modelsLoading() === 0, null, { timeout });
-
-  test.beforeAll(async ({ browser }, info) => {
-    errors.length = 0;
-    page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: info.project.use.viewport ?? null });
-    page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto("/?seed=11");
-    await startNewGame(page);
-    await waitForPlay(page);
-    await freeze(page);
-  });
-  test.afterAll(async () => {
-    await page?.close();
-  });
-
-  test("dresses the characters", async () => {
-    await step(page, 1, { toggleCamera: true });
-    await allDressed(80_000);
-    expect(errors).toEqual([]);
-  });
-
-  test("stays within the frame's budget once dressed", async () => {
-    await step(page, 10, { moveZ: 1 });
-    await allDressed(30_000);
-    await step(page, 1);
-    // A frame drawn after the steps (G-495): the last one drawn before them may be the start's,
-    // with no active meshes, and read at once it passed any draw-call budget.
-    const perf = await sampleNow(page);
-    const dressed = await page.evaluate(() => window.__seki!.dressed());
-    test.info().annotations.push({ type: "models", description: `${dressed} dressed, ${perf.drawCalls} draw calls, ${perf.activeMeshes} active meshes` });
-    // A new game wakes in the clinic in Lublin (ADR-0045) with Kaito, Mori, the Neon Koi cast and
-    // the passers-by of the deptak in range, every one of them dressed.
-    expect(perf.activeMeshes).toBeGreaterThan(0);
-    expect(perf.drawCalls).toBeLessThanOrEqual(budget.drawCalls);
-    expect(perf.activeMeshes).toBeLessThanOrEqual(budget.activeMeshes);
-    expect(errors).toEqual([]);
-  });
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/?seed=11");
+  await waitForGame(page);
+  await newGame(page, "click", 60_000);
+  await waitForPlay(page);
+  await freeze(page);
+  await step(page, 1, { toggleCamera: true });
+  // Measured once every character in the scene is dressed, not after the first (ADR-0046).
+  await page.waitForFunction(() => window.__seki!.dressed() > 0 && window.__seki!.modelsLoading() === 0, null, { timeout: 90_000 });
+  await step(page, 10, { moveZ: 1 });
+  await page.waitForFunction(() => window.__seki!.modelsLoading() === 0, null, { timeout: 30_000 });
+  await step(page, 1);
+  // A frame drawn after the steps (G-495): the last one drawn before them may be the start's,
+  // with no active meshes, and read at once it passed any draw-call budget.
+  const perf = await sampleNow(page);
+  const dressed = await page.evaluate(() => window.__seki!.dressed());
+  test.info().annotations.push({ type: "models", description: `${dressed} dressed, ${perf.drawCalls} draw calls, ${perf.activeMeshes} active meshes` });
+  // A new game wakes in the clinic in Lublin (ADR-0045) with Kaito, Mori, the Neon Koi cast and
+  // the passers-by of the deptak in range, every one of them dressed.
+  expect(perf.activeMeshes).toBeGreaterThan(0);
+  expect(perf.drawCalls).toBeLessThanOrEqual(budget.drawCalls);
+  expect(perf.activeMeshes).toBeLessThanOrEqual(budget.activeMeshes);
+  expect(errors).toEqual([]);
 });
 
 /**

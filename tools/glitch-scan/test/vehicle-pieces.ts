@@ -115,8 +115,7 @@ export const vehicleChecks = (parked: readonly ParkedCar[]): Record<string, () =
   const props = look.data;
   const has = (k: string) => kit.models.has(k) || props.models.has(k);
   const keyOf = (model: VehicleModel, v: VehicleVariant | null) => `${model}:${v?.key ?? "procedural"}`;
-  const skins: Skins = new Map();
-  const closeUps = closeUpChecks(kit, look, skins);
+  const closeUps = closeUpChecks(kit, look);
   /** The faults of every look of every body, near, far and on the phone. */
   const faults = (): Map<string, Partial<Record<string, string>>> => {
     if (memo) return memo;
@@ -149,12 +148,9 @@ export const vehicleChecks = (parked: readonly ParkedCar[]): Record<string, () =
      * A skin keeping its source's colour or white amid its paint, lit and untinted (#1378: the Merc's yellow round its
      * star, the white specks of its bumper's lip half grown into by the paint).
      */
-    "vehicle-skin-remnant": () => skinRemnants(kit, look, skins),
+    "vehicle-skin-remnant": () => skinRemnants(kit, look),
   };
 };
-
-/** The skins' texels decoded so far, by the skin's name: the close-ups' doors read them first, the remnants' check again. */
-type Skins = Map<string, ReturnType<typeof decodePng>>;
 
 /** The colours of the bakes' own decals (a Porsche's stripe in Hebi's green, Tessen's lights): not remnants. */
 const OWN_DECALS: readonly string[] = [...Object.values(FACTION_COLORS).filter((c): c is string => c !== undefined), ...TESSEN_LIGHTS];
@@ -163,7 +159,7 @@ const OWN_DECALS: readonly string[] = [...Object.values(FACTION_COLORS).filter((
  * The skins of the looks, near and close up, as the renderer finds them (a look's model's `skin` in its file): each
  * once, by name (`skin <name>`), with the count of its source's colour left amid its paint (`sourceRemnants`).
  */
-const skinRemnants = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps, decoded: Skins): Finding[] => {
+const skinRemnants = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps): Finding[] => {
   const skins = new Map<string, CityProps>();
   const add = (data: CityProps, key: string) => {
     const skin = data.models.get(key)?.skin;
@@ -175,7 +171,7 @@ const skinRemnants = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps, 
     else add(look.data, `${variant.key}-hi`);
   }
   return [...skins].flatMap(([skin, data]) => {
-    const { count, at } = sourceRemnants(decoded.get(skin) ?? decodePng(data.skins!.get(skin)!.color, inflateSync), OWN_DECALS);
+    const { count, at } = sourceRemnants(decodePng(data.skins!.get(skin)!.color, inflateSync), OWN_DECALS);
     return count > 0 ? [{ at: `skin ${skin}`, what: `${count} texels of the source's colour or white amid the paint, the first at ${at!.join(",")}` }] : [];
   });
 };
@@ -252,10 +248,11 @@ interface CloseUp {
  * is the same on every car of its look, so it is found once a body and look (`closeup <body>:<close-up>`), not
  * at every parked car.
  */
-const closeUpChecks = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps, skins: Skins): Record<CloseUpKind, () => Finding[]> => {
+const closeUpChecks = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps): Record<CloseUpKind, () => Finding[]> => {
   let fitted: CloseUp[] | null = null;
   const memo = new Map<CloseUpStage, Map<string, Partial<Record<CloseUpKind, string>>>>();
   const files = new Map<string, CityProps>();
+  const skins = new Map<string, ReturnType<typeof decodePng>>();
   /** A close-up's skin's texels, decoded once a skin. */
   const skinOf = (data: CityProps, key: string) => {
     if (!skins.has(key)) skins.set(key, decodePng(data.skins!.get(key)!.color, inflateSync));

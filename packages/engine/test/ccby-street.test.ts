@@ -222,6 +222,18 @@ describe("the street furniture with the CC-BY props (ADR-0063)", () => {
     expect(top()).toBeLessThanOrEqual(pole.size.y + 0.15);
   });
 
+  it("hangs the halos of the lamps that became poles on the poles once the props load (G-2101)", () => {
+    const halo = (s: StreetProps) => [...s.meshes.find((m) => m.name === "props-halo")!.getVerticesData("position")!];
+    const early = new StreetProps({ scene: new Scene(new NullEngine()), materials: new ToonMaterials(new Scene(new NullEngine())), quality: "high", now: () => 0 });
+    early.setProps(props);
+    podzamcze.forEach((id, i) => early.spawn(i + 1, items(id), { x: 0, y: 0, z: 0 }));
+    early.flush();
+    const s = make("high");
+    expect(halo(s)).not.toEqual(halo(early));
+    s.setProps(props);
+    expect(halo(s)).toEqual(halo(early));
+  });
+
   it("leaves the phones' blocks as they were", () => {
     const s = make("low");
     const v0 = vertices(s);
