@@ -13,6 +13,7 @@ export interface HaloPart {
 
 interface Held {
   readonly part: HaloPart;
+  readonly model: unknown;
   /** The places (x, z, the lamp's foot) of its pools where no ground was held yet. */
   readonly missing: readonly (readonly [number, number, number])[];
 }
@@ -31,14 +32,14 @@ const packed = (s: MeshSink): HaloPart => ({
  * the frame has. One whose pool reaches past the ground held is made again when more of that ground has come.
  */
 export class HaloParts {
-  private held = new WeakMap<object, Held>();
+  private readonly held = new WeakMap<object, Held>();
 
   constructor(private readonly ground: PoolGround) {}
 
-  /** The halos of `lamp` (a piece or a scene's light, by identity) as `plan` draws them. */
-  of(lamp: object, plan: (sink: MeshSink, sheetOf: SheetOf) => void): HaloPart {
+  /** The halos of `lamp` (a piece or a scene's light, by identity) as `plan` draws them; made again for another `model` of it. */
+  of(lamp: object, model: unknown, plan: (sink: MeshSink, sheetOf: SheetOf) => void): HaloPart {
     const had = this.held.get(lamp);
-    if (had && !had.missing.some(([x, z, foot]) => this.ground(x, z, foot) !== null)) return had.part;
+    if (had && had.model === model && !had.missing.some(([x, z, foot]) => this.ground(x, z, foot) !== null)) return had.part;
     const missing: [number, number, number][] = [];
     const sink = new MeshSink();
     plan(sink, (x, z, size, foot) =>
@@ -49,13 +50,8 @@ export class HaloParts {
       }),
     );
     const part = packed(sink);
-    this.held.set(lamp, { part, missing });
+    this.held.set(lamp, { part, model, missing });
     return part;
-  }
-
-  /** The lamps' models changed: every one is made again. */
-  forget(): void {
-    this.held = new WeakMap();
   }
 }
 

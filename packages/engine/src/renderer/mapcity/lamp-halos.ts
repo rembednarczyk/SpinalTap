@@ -34,7 +34,7 @@ export class LampHalos {
   private readonly panes: WetPaneFeed | null;
   /** Each lamp's halos, its pool on the ground (G-2101), from one build to the next. */
   private readonly parts: HaloParts;
-  /** The lights of the utility poles the lamps were made with: other ones when the props file comes. */
+  /** The lights of the utility pole in the props file, the same list as long as the pole is the same. */
   private poleLit: readonly PropLight[] = [];
   private pole: PropPoles["pole"] = null;
 
@@ -89,7 +89,6 @@ export class LampHalos {
     if (poles.pole !== this.pole) {
       this.pole = poles.pole;
       this.poleLit = this.pole ? poleLights(this.pole) : [];
-      this.parts.forget();
     }
     const parts: HaloPart[] = [];
     const lamps: StreakLamp[] = [];
@@ -97,11 +96,11 @@ export class LampHalos {
       for (const p of sortedPieces(blocks.get(key)!)) {
         if (!LIT(p.prop)) continue;
         const lights = poles.isPole(p) ? this.poleLit : propModel(p.prop, p.shape).lights;
-        parts.push(this.parts.of(p, (sink, sheetOf) => planHalos(sink, p, lights, sheetOf)));
+        parts.push(this.parts.of(p, lights, (sink, sheetOf) => planHalos(sink, p, lights, sheetOf)));
         for (const l of poolLights(p, lights)) lamps.push({ ...l, seed: lamps.length % 97 });
       }
     }
-    for (const l of glowingLamps((key) => (blocks.get(key)?.pieces.size ?? 0) > 0)) parts.push(this.parts.of(l, (sink, sheetOf) => planSceneHalo(sink, l, sheetOf)));
+    for (const l of glowingLamps((key) => (blocks.get(key)?.pieces.size ?? 0) > 0)) parts.push(this.parts.of(l, null, (sink, sheetOf) => planSceneHalo(sink, l, sheetOf)));
     this.streaks.setLamps(lamps);
     this.materials.neon.field?.give("lamps", lampSources(lamps));
     this.haloMesh = haloMesh(this.scene, "props-halo", parts);

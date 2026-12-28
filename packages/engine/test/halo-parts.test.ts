@@ -20,13 +20,13 @@ const plan = (sink: MeshSink, sheetOf: SheetOf) => planHalo(sink, at, "#ff8000",
 const KINDS = ["position", "color", "uv", "uv2"] as const;
 
 describe("a lamp's halos, made once", () => {
-  it("are planned again only when more of the ground under them has come", () => {
+  it("are planned again only when more of the ground under them has come, or for another model", () => {
     const lamp = {};
     // The ground is held up to here, a gentle rise.
     let east = 1;
     const parts = new HaloParts((x) => (x > east ? null : 0.1 * x));
     let plans = 0;
-    const make = () => parts.of(lamp, (sink, sheetOf) => (plans++, plan(sink, sheetOf)));
+    const make = (model = "lamp") => parts.of(lamp, model, (sink, sheetOf) => (plans++, plan(sink, sheetOf)));
     const top = () => Math.max(...make().positions.filter((_, i) => i % 3 === 1 && i >= 12));
     const first = make();
     expect([make() === first, plans]).toEqual([true, 1]);
@@ -39,13 +39,13 @@ describe("a lamp's halos, made once", () => {
     expect(plans).toBe(3);
     const whole = make();
     expect([make() === whole, plans]).toEqual([true, 3]);
-    parts.forget();
-    expect([make() === whole, plans]).toEqual([false, 4]);
+    const pole = make("pole");
+    expect([pole === whole, make("pole") === pole, plans]).toEqual([false, true, 4]);
   });
 
   it("are one mesh in their order, each part's triangles on its own corners", () => {
     const scene = new Scene(new NullEngine());
-    const [a, b] = [0, 1].map((n) => new HaloParts((x) => n * Math.sin(x)).of({}, plan));
+    const [a, b] = [0, 1].map((n) => new HaloParts((x) => n * Math.sin(x)).of({}, null, plan));
     const mesh = haloMesh(scene, "h", [a!, b!, a!])!;
     KINDS.forEach((kind, k) => {
       const of = (p: typeof a) => [p!.positions, p!.colors, p!.uvs, p!.uvs2][k]!;
