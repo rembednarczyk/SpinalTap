@@ -115,6 +115,15 @@ describe("the wall of the aquarium", () => {
     for (const i of over) expect(((sink.uvs2[i * 2 + 1]! % 1) * 256) % 1).toBeCloseTo(0.5, 6);
   });
 
+  it("leaves the windows over it to the rooms: the upper floors' first three are what they are on any other wall", () => {
+    const ground = (glsl.call("facadeDecode", [[...WATER], 0, 0, 0, 0, 0]).out["storey"] as number) * 1.25;
+    const above = (meta: readonly number[]): Seen[] =>
+      [1, 2].flatMap((row) => [0, 1, 2].flatMap((c) => [0.35, 0.5, 0.65].flatMap((x) => [0.4, 0.55].map((y) => at([(c + x) * wall.bay, ground + (row - 1 + y) * koi.f.storey], { meta })))));
+    const seen = above(WATER);
+    expect(seen.filter((s) => s.mask > 0.5).length).toBeGreaterThan(24);
+    expect(seen).toEqual(above(PLAIN));
+  });
+
   it("sends the bank's board off its windows, over the bank's own", () => {
     const [board, more] = venueBoards(koi.f);
     expect(more).toBeUndefined();
@@ -188,6 +197,33 @@ describe("the water behind the panes", () => {
     expect(POND.past).toBeLessThan(1);
     expect(big).toBeGreaterThan(2);
     expect(big).toBeLessThan(3);
+  });
+
+  it("has its carp swim nose first, both ways, at 0.18 to 0.38 metres a second", () => {
+    // Each carp's outline is asked for the point in the carp's own frame, its nose at +x: read there instead of drawn.
+    let told: number[] = [];
+    const asked = glslProgram(`${facade}${helpers}${ROOMS_GLSL}\nfloat pondCarp(vec2 p, float beat) { return told(p); }`, ["FACADE", "NEON", ROOMS], { told: (p) => told.push((p as number[])[0]!) && 1 });
+    const own = (x: number, time: number, id: number): number[] => {
+      told = [];
+      asked.call("pondWater", [[x, 0], [0, 0], [5, 3], id, 0.01, 6, 1], { [POND_CLOCK]: time });
+      return told;
+    };
+    const ways = new Set<number>();
+    const speeds = [0, 1, 2].flatMap((id) => {
+      const [here, beside, later] = [own(0, 7.3, id), own(0.1, 7.3, id), own(0, 7.4, id)];
+      expect(here).toHaveLength(7);
+      return here.map((x, i) => {
+        // Its own x grows along the pane where its nose points; a still point falls back along it as it swims on.
+        const nose = (beside[i]! - x) / 0.1;
+        ways.add(Math.sign(nose));
+        return (x - later[i]!) / 0.1 / Math.abs(nose);
+      });
+    });
+    expect(ways).toEqual(new Set([-1, 1]));
+    expect(Math.min(...speeds)).toBeGreaterThan(0.18);
+    expect(Math.min(...speeds)).toBeLessThan(0.23);
+    expect(Math.max(...speeds)).toBeGreaterThan(0.33);
+    expect(Math.max(...speeds)).toBeLessThan(0.38);
   });
 });
 

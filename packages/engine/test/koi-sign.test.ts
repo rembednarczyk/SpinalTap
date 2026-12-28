@@ -2,7 +2,8 @@ import type { EntityId, ViewDescriptor } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { KOI_SITE } from "../../sim/src/content/lublin/sites";
 import { GAME_PROPS } from "../../sim/src/content/street-props";
-import { type Mesh, Vector3 } from "../src/babylon";
+import { type Mesh, type StandardMaterial, Vector3 } from "../src/babylon";
+import type { ToonMaterials } from "../src/npr/toon-material";
 import { SUPER_MARK } from "../src/npr/toon-panes";
 import type { RendererOptions } from "../src/renderer/babylon-renderer";
 import { buildKoiSign, isKoiSign } from "../src/renderer/koi-sign";
@@ -167,8 +168,8 @@ describe("the sign in the game", () => {
   const hung = (look: RendererOptions["look"], view: Neon = plate, name = "e7") => {
     const r = nullRenderer(look ? { look } : {});
     r.spawn(7 as EntityId, view, { position: { ...prop.center }, yaw: 0, pitch: 0, speed: 0 });
-    const { scene } = (r as unknown as { stage: Stage }).stage;
-    return { scene, metal: scene.getMeshByName(`${name}-metal`) as Mesh | null, tubes: scene.getMeshByName(`${name}-tubes`) as Mesh | null, board: scene.getMeshByName(`${name}-mesh`) };
+    const { stage: { scene }, materials } = r as unknown as { stage: Stage; materials: ToonMaterials };
+    return { scene, facade: materials.get("facade"), metal: scene.getMeshByName(`${name}-metal`) as Mesh | null, tubes: scene.getMeshByName(`${name}-tubes`) as Mesh | null, board: scene.getMeshByName(`${name}-mesh`) };
   };
 
   it("is built of tubes in the full look alone, a phone's too; the player's game has the plate with the name", () => {
@@ -179,6 +180,16 @@ describe("the sign in the game", () => {
       const plain = hung(look);
       expect([plain.metal, plain.tubes, plain.board !== null]).toEqual([null, null, true]);
     }
+  });
+
+  it("wears the walls' own material on its sheet metal, and on its tubes the colours painted for them, by their own light", () => {
+    const { scene, metal, tubes, facade } = hung(FULL);
+    expect(metal!.material).toBe(facade);
+    const mat = tubes!.material as StandardMaterial;
+    const paint = scene.getTextureByName("e7-tex");
+    expect(paint).not.toBeNull();
+    expect([mat.emissiveTexture, mat.diffuseTexture]).toEqual([paint, paint]);
+    expect([mat.disableLighting, mat.backFaceCulling, mat.emissiveColor.asArray()]).toEqual([true, false, [1, 1, 1]]);
   });
 
   it("is Neon Koi's over the street, not the bar's own neon nor another's sign", () => {
