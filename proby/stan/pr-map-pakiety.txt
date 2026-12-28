@@ -1,0 +1,2 @@
+2148|/home/user/SpinalTap/.claude/worktrees/aplikacja3|/tmp/claude-0/s/999399459739/scratchpad/pr-aplikacja3.md
+2149|/home/user/SpinalTap/.claude/worktrees/radiowoz3|/tmp/claude-0/s/999399459739/scratchpad/pr-radiowoz3.md

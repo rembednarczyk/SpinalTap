@@ -1,0 +1,13 @@
+diff --git a/packages/sim/src/world/vehicle/beside-car.ts b/packages/sim/src/world/vehicle/beside-car.ts
+index ec34d56a8..db3007f53 100644
+--- a/packages/sim/src/world/vehicle/beside-car.ts
++++ b/packages/sim/src/world/vehicle/beside-car.ts
+@@ -121,7 +121,7 @@ export const wedged = (gaps: readonly Gap[], from: P2, start: P2, push: { readon
+   const p = (push.slides ? offThem(gaps, near, at(push.depth)) : null) ?? at(free);
+   const [was, is] = [deep(start), deep(p)];
+   if (was <= TOUCH) return is <= TOUCH ? p : start;
+-  return was < BODY_RADIUS && is >= BODY_RADIUS ? start : p;
++  return p;
+ };
+ 
+ /** How far off the car she steps out (m), and how far along its side ahead of its middle. */

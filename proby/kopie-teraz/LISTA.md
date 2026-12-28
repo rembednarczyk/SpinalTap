@@ -1,4 +1,5 @@
-- fix/drobne-sesja-metro: caeadd3d45e9c3218b94f6562db7c79d1fb84eb5, worktree aplikacja3, odtworzenie: git fetch <plik> fix/drobne-sesja-metro:fix/drobne-sesja-metro
+- fix/drobne-sesja-metro: be3d668aeb9da3a4c69302f40e3d1dc96f8ffda8, worktree aplikacja3, odtworzenie: git fetch <plik> fix/drobne-sesja-metro:fix/drobne-sesja-metro
 - feat/adr0143-p3a3-malunek: 63fea594a0af64b861ca2ee38be34b21546417c1, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
-- fix/radiowoz-zaparkowane: ce18e528dacf33132522cdb1bf72fb13ef409719, worktree radiowoz3, odtworzenie: git fetch <plik> fix/radiowoz-zaparkowane:fix/radiowoz-zaparkowane
+- fix/okna-pad-klawiatura: 605b96f3cd260d0a90fe6a7210b6b18615c81253, worktree okna2, odtworzenie: git fetch <plik> fix/okna-pad-klawiatura:fix/okna-pad-klawiatura
+- fix/radiowoz-zaparkowane: e761def06df8c198d08c77611f62092a0ed52c33, worktree radiowoz3, odtworzenie: git fetch <plik> fix/radiowoz-zaparkowane:fix/radiowoz-zaparkowane
 - feat/tulow-z-klipow: 43a4010d01e5d00bc09a488a5e3ad6cac0330b0f, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow
