@@ -8,13 +8,17 @@ Pod `?look=elewacje` (najlepiej `?look=full,elewacje`) czternaście kamienic Kra
 - **Telefon** ma te same ściany z tańszym rysunkiem. Panel i ścieżki są namalowane, kanału i czujnika nie ma.
 
 ## Do decyzji użytkownika: ile zniszczeń w centrum
-W kodzie jest **wariant 2, ślady wieku** (`CENTER_STATE` = 0,5): kilka ubytków do cegły przy cokole, narożniku i rynnie. **Wariant 1, zadbany**, to 0 w tej samej stałej w `facade2077/state.ts` i zmiana spodziewanych liczb w testach. Oba są obok siebie w `/tmp/claude-0/s/999399459739/scratchpad/pm/p3a3a/warianty.png`. Przełącznik próbny `?sciany` wyleciał.
+W kodzie jest **wariant 2, ślady wieku** (`CENTER_STATE` = 0,5): kilka ubytków do cegły przy cokole, narożniku i rynnie. **Wariant 1, zadbany**, to 0 w tej samej stałej w `facade2077/state.ts` i zmiana spodziewanych liczb w testach.
+
+**Warianty różnią się mało.** Goła cegła zajmuje w wariancie 2 od 0,40 do 1,17% frontu na każdym z 14 domów. Zlecenie zakładało 2–4%, więc śladów jest mniej, niż miało być. W wariancie 1 cegłę mają dwa domy, najwyżej 0,15%. Jeśli wariant 2 ma być wyraźnie inny, ubytki trzeba powiększyć, a to nowa ocena obrazu.
+
+Oba są obok siebie w `/tmp/claude-0/s/999399459739/scratchpad/pm/p3a3a/warianty.png`. Przełącznik próbny `?sciany` wyleciał.
 
 ## Znane wady obrazu
 Z oceny, w której obraz przyjęto (kolor i pędzel 7, wypukłość 7,5, mało zniszczeń 7, wstawki 7,5, dzień 7, ruch 7, zgodność z wizją 7). Zostają, bo przyjęty obraz się nie zmienia. Trzy pierwsze oceniający radził poprawić przy domykaniu:
 - pas sieci na aptece z ok. 19 m gaśnie nierówno: lewa połowa to gładki niebieski prostokąt;
 - pod gzymsem nad parterem apteki, w wariancie 2 i na telefonie, biegnie przerywana pomarańczowa kreska 1–2 px (cegła wystająca spod gzymsu);
-- warianty 1 i 2 z ulicy prawie się nie różnią;
+- warianty 1 i 2 z ulicy prawie się nie różnią (liczby wyżej);
 - ubytek kliniki przy rynnie jest z ulicy gładką ceglastą plamą, w dzień malinową;
 - pociągnięcia pędzla wyglądają z 3 m trochę jak sople, a na Neon Koi powtarzają się jak stempel (rozrzut jasności 0,12–0,13, cel 0,20–0,24);
 - Neon Koi w dzień w cieniu jest ciemny i płaski;
@@ -47,8 +51,8 @@ Z oceny, w której obraz przyjęto (kolor i pędzel 7, wypukłość 7,5, mało z
 ## Testy
 - **Bez `elewacje`** tekst shaderów jest ten sam co na main w 1171 zestawach opcji (poza pustymi wierszami), a siatki bliska, daleka i na telefon mają te same wierzchołki. Sprawdzone jednorazowo.
 - **Przyjęty obraz się nie zmienił:** od c994b9210 tekst shadera i wszystkie siatki są identyczne. Zniknął przełącznik próbny i dwie nieużywane liczby.
-- **Progi z obu stron:** shader ściany liczy się w testach na procesorze (`wall-wear`, `wall-stucco`, `wall-coat`, `wall-net`, `wall-inserts`, `wall-worn-pixel`), miejsca wstawek i znaki w `facade2077-inserts` i `facade2077-room`, podłączenie w `city-look-wiring`.
-- **Mutacje** (`docs/mutacje/adr0143-p3a3a.json`): 694 z 694 zgodnych: 689 w drugiej rundzie na maszynach GitHuba, pięć ostatnich po dopisaniu testów, w osobnym przebiegu. 692 mają paść i padają. Dwie są równoważne przy dzisiejszych danych: granica 20 przęseł (żadna ściana nie jest dłuższa) i ubytek domu w wariancie 1 (centrum ma wariant 2).
+- **Progi z obu stron:** shader ściany liczy się w testach na procesorze (`wall-wear`, `wall-stucco`, `wall-coat`, `wall-net`, `wall-inserts`, `wall-worn-pixel`), miejsca wstawek i znaki w `facade2077-inserts` i `facade2077-room`, podłączenie w `city-look-wiring` (z mipmapami obu tekstur), a bajty tekstury farby z pędzlem w alfie w `wall-paint`.
+@@MUT@@
 - **`pnpm dowod`:** testy padają z plikami z main i przechodzą ze zmianą.
 
 ## Nie sprawdzono

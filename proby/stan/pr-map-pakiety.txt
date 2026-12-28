@@ -1,3 +1,2 @@
-2161|/home/user/SpinalTap/.claude/worktrees/pauza|/tmp/claude-0/s/999399459739/scratchpad/pr-pauza.md
 2162|/home/user/SpinalTap/.claude/worktrees/tulow|/tmp/claude-0/s/999399459739/scratchpad/pr-tulow.md
 2163|/home/user/SpinalTap/.claude/worktrees/okna3|/tmp/claude-0/s/999399459739/scratchpad/pr-okna3.md

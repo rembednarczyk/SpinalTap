@@ -28,6 +28,13 @@ def pekniecie(b,pk,szer=.05,co=.26,r=.014,dl=.17,w=.012):
         q=np.array([np.interp(s_,L,pk[:,0]),np.interp(s_,L,pk[:,1])]); j=np.searchsorted(L,s_)-1; dn=nb[max(j,0)]; dg=g[max(j,0)]*.05
         a=[*(q-dn*dl/2-dg),w]; c=[*(q+dn*dl/2+dg),w]; m=[*q,w+.045]; p_,t_=rura([a,m,c],r,3); b.d(p_,t_,'nic',1.25)
     return
+def reflektor(b,mur,gl,cel_):
+    """Naświetlacz na wysięgniku: podstawa na murze, rura, głowica z małą świecącą szybą."""
+    mur,gl,ax=np.array(mur,float),np.array(gl,float),unit(np.array(cel_,float)-gl); b.pudlo(mur-[.06,.06,0],mur+[.06,.06,.04],'metal')
+    b.d(*rura([mur,mur+(gl-mur)*[.15,.1,.75],gl-ax*.12],.022,3),'ciemny'); x=unit(np.cross(ax,(0,1,0))); y=np.cross(x,ax)
+    p,t=postac.loft([gl-ax*.13,gl],[.07,.13],[.06,.09],x,y,4,2.); b.d(p,t,'ciemny'); q=[gl+ax*.006+x*.115*np.cos(a)+y*.08*np.sin(a) for a in np.radians((0,90,180,270))]; T=[[0,1,2],[0,2,3]]
+    if np.cross(q[1]-q[0],q[2]-q[0])@ax<0: T=[k[::-1] for k in T]
+    b.d(q,T,'lampa',1.3)
 def zapis(n,b,opis):
     p=np.concatenate(b.p); T=p.reshape(-1,3,3); pole=np.linalg.norm(np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]),axis=1)/2; ln=np.concatenate(b.ln); W=np.column_stack([p[:,0],p[:,1],-72.5-p[:,2]]); N=np.concatenate(b.n)*[1,1,-1]
     # uklad gry: zamiana znaku z odwraca nawinięcie, więc kolejność w trójkącie zostaje jak w siatkach miasta (lewoskrętny)
@@ -41,14 +48,14 @@ def zapis(n,b,opis):
         for pi,(y0,y1) in dict(p2=(6.67,8.25),p3=(9.47,11.05)).items():
             q=A[int((12-y1)*K):int((12-y0)*K),max(0,int((x0-322)*K)):int((x1-322)*K)]; ok[nm+pi]=round(float(q.mean())*100,1)
     print(n,'trójkąty',len(T),'wierzchołki',len(np.unique(np.round(np.column_stack([p,np.concatenate(b.n),np.concatenate(b.uv)]),3),axis=0)),'światło m2',round(pole[ln].sum(),3),'przód',round(float(np.abs(np.cross(T[ln][:,1]-T[ln][:,0],T[ln][:,2]-T[ln][:,0])[:,2]).sum()/4),3),'x',p[:,0].min().round(2),p[:,0].max().round(2),'y',p[:,1].min().round(2),p[:,1].max().round(2),'występ',p[:,2].max().round(2),'zasłonięte %',ok)
-    json.dump(opis,open(f'g/{n}-opis.json','w'))
+    opis={k:np.asarray(v).tolist() for k,v in opis.items()}; json.dump(opis,open(f'g/{n}-opis.json','w'))
 # 1. rzeźba
 b=B(); sk=3.2; f,m=z_low(b,'rzezba',sk,323.84,6.24,.02)
 kn=f([-.215,.62,.012]); b.d(*walec([kn[0],kn[1],0],[kn[0],kn[1],.06],.05,.04,6),'metal')
 pekniecie(b,[(323.18,8.30),(323.34,8.02),(323.28,7.72),(323.55,7.42),(323.47,7.05),(323.74,6.74),(323.70,6.35)])
 # kabel zasilania od kołnierza do gzymsu
 b.d(*rura(curve([[324.35,9.95,.04],[324.44,10.5,.07],[324.40,11.1,.05],[324.42,11.55,.05]],3),.028,3),'ciemny')
-zapis('rzezba',b,dict(glowa=f(m['glowa']).tolist(),W=f(m['W']).tolist(),oczko=f(m['oczko']).tolist()))
+reflektor(b,[323.30,8.62,0],[323.22,8.95,1.75],f(m['glowa'])-[0,.5,0]); zapis('rzezba',b,dict(ref=[323.22,8.95,1.75,5.5],glowa=f(m['glowa']).tolist(),W=f(m['W']).tolist(),oczko=f(m['oczko']).tolist()))
 # 2. płaskorzeźba w ramie
 b=B(); sk=2.6; X0,X1,Y0,Y1=323.19,324.58,8.72,11.16; f,m=z_low(b,'plaska',sk,323.77,Y0+.07-1.03*sk,.07,.46)
 b.pudlo([X0,Y0,0],[X1,Y1,.035],'#1e2a33',bez='LPDG')
@@ -64,7 +71,7 @@ L0=np.array([323.62,Y1-.03,gl]); L1=L0+[-.02,.02,.42]; Lc=np.array([323.80,10.86
 ax=unit(np.array([.05,-.86,-.42])); b.d(*walec(Lc-ax*.09,Lc,.13,.25,10),'proteza'); b.d(*walec(Lc,Lc+ax*.012,.205,.205,10),'lampa',1.3)
 nk=f([-.06,1.0,.22]); pz=[(323.40,8.62),(323.34,8.30),(323.52,8.0),(323.42,7.62),(323.68,7.3),(323.6,6.9),(323.78,6.5)]
 b.d(*rura(curve([nk,[nk[0]-.03,Y0-.04,.21],[323.42,8.6,.05],[323.40,8.52,.01]],2),.0052*sk,3),'nic',1.25)
-pekniecie(b,pz); zapis('plaska',b,dict(glowa=f(m['glowa']).tolist(),W=f(m['W']).tolist(),oczko=f(m['oczko']).tolist()))
+pekniecie(b,pz); zapis('plaska',b,dict(ref=[*(Lc+ax*.10+[0,0,.35]),4.5],glowa=f(m['glowa']).tolist(),W=f(m['W']).tolist(),oczko=f(m['oczko']).tolist()))
 # 3. mural
 b=B(); sk=6.; xg,yg=323.9,.99; f=lambda q:np.asarray(q,float)[...,:3]*[sk,sk,1]+[xg,yg,0]; U0,U1,V0,V1=xg-.25*sk,xg+.46*sk,yg+.885*sk,yg+1.755*sk; fu=lambda x,y:((x-U0)/(U1-U0),(y-V0)/(V1-V0))
 XR=[U0,323.17,324.60,326.30,min(U1,326.62)]; YR=[V0,6.55,8.44,9.35,11.24,V1]
@@ -86,4 +93,4 @@ o=g3(-.055,1.075,.0); R=.36; al=np.radians(np.linspace(-150,20,11)); pk=np.array
 e=pk[-1]; nit=curve([e,e+[.10,-.18,.05],e+[-.05,-.5,.06],[323.78,6.95,.03],[323.86,6.62,.012]],4); b.d(*rura(nit,.018,3),'nic',1.25)
 nit2=curve([e,e+[.05,.20,.05],[324.55,8.30,.06],[324.60,8.42,.02]],3); b.d(*rura(nit2,.018,3),'nic',1.25)
 pekniecie(b,[(324.55,8.52),(324.85,8.46),(325.2,8.55),(325.55,8.47),(325.95,8.56),(326.3,8.50)],szer=.04,co=.24)
-zapis('mural',b,dict(glowa=g3(m['glowa'][0],m['glowa'][1],0).tolist(),W=g3(m['W'][0],m['W'][1],0).tolist(),oczko=e.tolist()))
+reflektor(b,[323.9,11.45,0],[323.9,11.25,1.9],[323.95,9.6,0]); zapis('mural',b,dict(ref=[323.9,11.25,1.9,8.5],glowa=g3(m['glowa'][0],m['glowa'][1],0).tolist(),W=g3(m['W'][0],m['W'][1],0).tolist(),oczko=e.tolist()))
