@@ -1,1 +1,0 @@
-Do komunikatu o nowej mapie prowadzi strzałka w górę albo pad z tytułu, pauzy, telefonu, ekwipunku, mapy i dziennika, a kartę rozliczenia nad rozmową i w metrze można czytać i zamknąć strzałkami i padem (G-2182).
