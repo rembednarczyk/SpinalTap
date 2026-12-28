@@ -1,0 +1,305 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-lampa/mut.json",
+ "ref": "HEAD",
+ "sha": "ed73bc0e39d068beed75030cd4c1c1bec1dde516",
+ "baseline": {
+  "files": 16,
+  "tests": 128,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "v1 rebuild nie czysci przybylych",
+   "file": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 16,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-templates.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-templates.test.ts > the street's cars when props files come after them (G-2139) at high: a file without a car in it makes nothing anew, and the cars stay in the buffers as with it from the start: AssertionError: expected [ +0, 2 ] to deeply equal [ +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/own-car-lamps.test.ts",
+    "packages/engine/test/vehicle-tail-lamps.test.ts",
+    "packages/engine/test/vehicle-own-lamps.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/vehicle-lamps.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/parked-smoke.test.ts",
+    "packages/engine/test/lamp-on-wall.test.ts",
+    "packages/engine/test/scene-lamp-halos.test.ts",
+    "packages/engine/test/lamp-fixtures.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/vehicle-fleet-templates.test.ts",
+    "packages/engine/test/vertex-room.test.ts",
+    "packages/engine/test/turn-signal-lamps.test.ts"
+   ],
+   "key": "4d9c03309833eea2"
+  },
+  {
+   "name": "v2 clear nie czysci przybylych",
+   "file": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 16,
+    "tests": 128,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/own-car-lamps.test.ts",
+    "packages/engine/test/vehicle-tail-lamps.test.ts",
+    "packages/engine/test/vehicle-own-lamps.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/vehicle-lamps.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/parked-smoke.test.ts",
+    "packages/engine/test/lamp-on-wall.test.ts",
+    "packages/engine/test/scene-lamp-halos.test.ts",
+    "packages/engine/test/lamp-fixtures.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/vehicle-fleet-templates.test.ts",
+    "packages/engine/test/vertex-room.test.ts",
+    "packages/engine/test/turn-signal-lamps.test.ts"
+   ],
+   "key": "a63aed2bd779be1e"
+  },
+  {
+   "name": "v3 stare wolne miejsca zostaja przy malej flocie",
+   "file": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 16,
+    "tests": 128,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/own-car-lamps.test.ts",
+    "packages/engine/test/vehicle-tail-lamps.test.ts",
+    "packages/engine/test/vehicle-own-lamps.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/vehicle-lamps.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/parked-smoke.test.ts",
+    "packages/engine/test/lamp-on-wall.test.ts",
+    "packages/engine/test/scene-lamp-halos.test.ts",
+    "packages/engine/test/lamp-fixtures.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/vehicle-fleet-templates.test.ts",
+    "packages/engine/test/vertex-room.test.ts",
+    "packages/engine/test/turn-signal-lamps.test.ts"
+   ],
+   "key": "3a1d72ab3a72e47f"
+  },
+  {
+   "name": "v4 lay nie czysci zaleglych UV",
+   "file": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 16,
+    "tests": 128,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/own-car-lamps.test.ts",
+    "packages/engine/test/vehicle-tail-lamps.test.ts",
+    "packages/engine/test/vehicle-own-lamps.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/vehicle-lamps.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/parked-smoke.test.ts",
+    "packages/engine/test/lamp-on-wall.test.ts",
+    "packages/engine/test/scene-lamp-halos.test.ts",
+    "packages/engine/test/lamp-fixtures.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/vehicle-fleet-templates.test.ts",
+    "packages/engine/test/vertex-room.test.ts",
+    "packages/engine/test/turn-signal-lamps.test.ts"
+   ],
+   "key": "6e40e4506e23e128"
+  },
+  {
+   "name": "v5 lampy scen bez gruntu",
+   "file": "packages/engine/src/renderer/mapcity/lamp-halos.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 16,
+    "tests": 128,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/own-car-lamps.test.ts",
+    "packages/engine/test/vehicle-tail-lamps.test.ts",
+    "packages/engine/test/vehicle-own-lamps.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/vehicle-lamps.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/parked-smoke.test.ts",
+    "packages/engine/test/lamp-on-wall.test.ts",
+    "packages/engine/test/scene-lamp-halos.test.ts",
+    "packages/engine/test/lamp-fixtures.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/vehicle-fleet-templates.test.ts",
+    "packages/engine/test/vertex-room.test.ts",
+    "packages/engine/test/turn-signal-lamps.test.ts"
+   ],
+   "key": "2831fafd39925090"
+  },
+  {
+   "name": "v6 stromizna po przekatnej",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 16,
+    "tests": 128,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/own-car-lamps.test.ts",
+    "packages/engine/test/vehicle-tail-lamps.test.ts",
+    "packages/engine/test/vehicle-own-lamps.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/vehicle-lamps.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/parked-smoke.test.ts",
+    "packages/engine/test/lamp-on-wall.test.ts",
+    "packages/engine/test/scene-lamp-halos.test.ts",
+    "packages/engine/test/lamp-fixtures.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/vehicle-fleet-templates.test.ts",
+    "packages/engine/test/vertex-room.test.ts",
+    "packages/engine/test/turn-signal-lamps.test.ts"
+   ],
+   "key": "d705ff353431c156"
+  },
+  {
+   "name": "v7 pamiec arkusza bez stopy",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 16,
+    "tests": 128,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/own-car-lamps.test.ts",
+    "packages/engine/test/vehicle-tail-lamps.test.ts",
+    "packages/engine/test/vehicle-own-lamps.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/vehicle-lamps.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/parked-smoke.test.ts",
+    "packages/engine/test/lamp-on-wall.test.ts",
+    "packages/engine/test/scene-lamp-halos.test.ts",
+    "packages/engine/test/lamp-fixtures.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/vehicle-fleet-templates.test.ts",
+    "packages/engine/test/vertex-room.test.ts",
+    "packages/engine/test/turn-signal-lamps.test.ts"
+   ],
+   "key": "d1516f1b8de205fa"
+  },
+  {
+   "name": "v8 miejsca nie lacza z nastepnym",
+   "file": "packages/engine/src/renderer/vertex-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 16,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) leaves the picture of the same cars laid out at once, whoever came, went and came back in whose place: AssertionError: the buffers that were there: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/own-car-lamps.test.ts",
+    "packages/engine/test/vehicle-tail-lamps.test.ts",
+    "packages/engine/test/vehicle-own-lamps.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/vehicle-lamps.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/parked-smoke.test.ts",
+    "packages/engine/test/lamp-on-wall.test.ts",
+    "packages/engine/test/scene-lamp-halos.test.ts",
+    "packages/engine/test/lamp-fixtures.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/vehicle-fleet-templates.test.ts",
+    "packages/engine/test/vertex-room.test.ts",
+    "packages/engine/test/turn-signal-lamps.test.ts"
+   ],
+   "key": "20eb942e3b0dc76a"
+  }
+ ],
+ "stopped": null
+}

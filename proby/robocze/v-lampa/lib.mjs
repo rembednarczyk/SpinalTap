@@ -40,7 +40,9 @@ export function serwer(dist) {
       if (process.env.FLOTA) { sub('fleet', 'this.dirty&&this.rebuild(e),this.clock', '((globalThis.__floty??={})[this.name]=this,this.dirty&&this.rebuild(e)),this.clock'); sub('fleet', 'this.dirty?this.rebuild(e):this.arrived.size>0&&this.seat(e),this.clock', '((globalThis.__floty??={})[this.name]=this,this.dirty?this.rebuild(e):this.arrived.size>0&&this.seat(e)),this.clock'); }
       console.log('wpiete', has.join()); d = Buffer.from(q);
     }
-    rs.writeHead(200, { 'content-type': TYPY[extname(f)] ?? 'application/octet-stream' }); rs.end(d);
+    const wyslij = () => { rs.writeHead(200, { 'content-type': TYPY[extname(f)] ?? 'application/octet-stream' }); rs.end(d); };
+    if (process.env.OPOZNIJ && /(outline|glowMap\w*)\.(vertex|fragment)-/.test(p)) return void setTimeout(wyslij, +process.env.OPOZNIJ);
+    wyslij();
   });
   return new Promise((ok) => s.listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}/`, wpiete: () => wpiete, stop: () => s.close() })));
 }

@@ -1,3 +1,189 @@
+diff --git a/docs/mutacje/radiowoz-zaparkowane.json b/docs/mutacje/radiowoz-zaparkowane.json
+index 43e40893b..3edff5b8e 100644
+--- a/docs/mutacje/radiowoz-zaparkowane.json
++++ b/docs/mutacje/radiowoz-zaparkowane.json
+@@ -245,13 +245,6 @@
+       "zamiana": ".filter((o) => o.stage !== \"return\" && !joined",
+       "oczekiwanie": "pada"
+     },
+-    {
+-      "nazwa": "blokada: porzucone",
+-      "plik": "packages/sim/src/world/police-block.ts",
+-      "tekst": "|| !isOut(u) ||",
+-      "zamiana": "|| u.stage === \"return\" ||",
+-      "oczekiwanie": "pada"
+-    },
+     {
+       "nazwa": "miejsce za autem graczki z porzuconym",
+       "plik": "packages/sim/src/world/police-pursuit.ts",
+@@ -318,15 +311,15 @@
+     {
+       "nazwa": "w pościgu też",
+       "plik": "packages/sim/src/systems/traffic-player-cars.ts",
+-      "tekst": " || (c.police && hunt)) continue;",
++      "tekst": " || (c.police && tessenHunts(ctx.state.domain.heat))) continue;",
+       "zamiana": ") continue;",
+       "oczekiwanie": "pada"
+     },
+     {
+       "nazwa": "w pościgu żadnego auta",
+       "plik": "packages/sim/src/systems/traffic-player-cars.ts",
+-      "tekst": "(c.police && hunt)",
+-      "zamiana": "hunt",
++      "tekst": "(c.police && tessenHunts(ctx.state.domain.heat))",
++      "zamiana": "tessenHunts(ctx.state.domain.heat)",
+       "oczekiwanie": "pada"
+     },
+     {
+@@ -342,6 +335,148 @@
+       "tekst": "  hold(out, roomBeforeStanding(ctx, self, far, BRAKE));\n",
+       "zamiana": "",
+       "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "ruch BRAKE 3",
++      "plik": "packages/sim/src/systems/traffic-yield.ts",
++      "tekst": "export const BRAKE = 6;",
++      "zamiana": "export const BRAKE = 3;",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/traffic-golden.test.ts",
++        "packages/sim/test/traffic-clock.test.ts",
++        "packages/sim/test/traffic-near.test.ts"
++      ]
++    },
++    {
++      "nazwa": "ruch BRAKE 18",
++      "plik": "packages/sim/src/systems/traffic-yield.ts",
++      "tekst": "export const BRAKE = 6;",
++      "zamiana": "export const BRAKE = 18;",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/traffic-golden.test.ts",
++        "packages/sim/test/traffic-clock.test.ts",
++        "packages/sim/test/traffic-near.test.ts"
++      ]
++    },
++    {
++      "nazwa": "ruch STOP_GAP 0.6",
++      "plik": "packages/sim/src/systems/traffic-yield.ts",
++      "tekst": "export const STOP_GAP = 1.2;",
++      "zamiana": "export const STOP_GAP = 0.6;",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/traffic-golden.test.ts",
++        "packages/sim/test/traffic-clock.test.ts",
++        "packages/sim/test/traffic-near.test.ts"
++      ]
++    },
++    {
++      "nazwa": "ruch STOP_GAP 3.6",
++      "plik": "packages/sim/src/systems/traffic-yield.ts",
++      "tekst": "export const STOP_GAP = 1.2;",
++      "zamiana": "export const STOP_GAP = 3.6;",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/traffic-golden.test.ts",
++        "packages/sim/test/traffic-clock.test.ts",
++        "packages/sim/test/traffic-near.test.ts"
++      ]
++    },
++    {
++      "nazwa": "TOUCH 0.07",
++      "plik": "packages/sim/src/world/police-beside.ts",
++      "tekst": "const TOUCH = 0.15;",
++      "zamiana": "const TOUCH = 0.07;",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/police-keep-line.test.ts",
++        "packages/sim/test/police-corner.test.ts",
++        "packages/sim/test/police-comes-on.test.ts",
++        "packages/sim/test/police-stood.test.ts",
++        "packages/sim/test/police-unit-golden.test.ts"
++      ]
++    },
++    {
++      "nazwa": "TOUCH 0.45",
++      "plik": "packages/sim/src/world/police-beside.ts",
++      "tekst": "const TOUCH = 0.15;",
++      "zamiana": "const TOUCH = 0.45;",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/police-keep-line.test.ts",
++        "packages/sim/test/police-corner.test.ts",
++        "packages/sim/test/police-comes-on.test.ts",
++        "packages/sim/test/police-stood.test.ts",
++        "packages/sim/test/police-unit-golden.test.ts"
++      ]
++    },
++    {
++      "nazwa": "BLOCK_LEVEL 1.5",
++      "plik": "packages/sim/src/world/police-block.ts",
++      "tekst": "BLOCK_LEVEL = 3;",
++      "zamiana": "BLOCK_LEVEL = 1.5;",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/police-block-rules.test.ts",
++        "packages/sim/test/police-block.test.ts"
++      ]
++    },
++    {
++      "nazwa": "BLOCK_LEVEL 9",
++      "plik": "packages/sim/src/world/police-block.ts",
++      "tekst": "BLOCK_LEVEL = 3;",
++      "zamiana": "BLOCK_LEVEL = 9;",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/police-block-rules.test.ts",
++        "packages/sim/test/police-block.test.ts"
++      ]
++    },
++    {
++      "nazwa": "BRAKE_LAG 0.2",
++      "plik": "packages/sim/src/world/police-driver.ts",
++      "tekst": "const BRAKE_LAG = 0.4;",
++      "zamiana": "const BRAKE_LAG = 0.2;",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/police-gap.test.ts",
++        "packages/sim/test/police-stop-short.test.ts"
++      ]
++    },
++    {
++      "nazwa": "BRAKE_LAG 1.2",
++      "plik": "packages/sim/src/world/police-driver.ts",
++      "tekst": "const BRAKE_LAG = 0.4;",
++      "zamiana": "const BRAKE_LAG = 1.2;",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/police-gap.test.ts",
++        "packages/sim/test/police-stop-short.test.ts"
++      ]
++    },
++    {
++      "nazwa": "MOVING 0.5",
++      "plik": "packages/sim/src/world/police-driver.ts",
++      "tekst": "const MOVING = 1;",
++      "zamiana": "const MOVING = 0.5;",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/police-gap.test.ts",
++        "packages/sim/test/police-stop-short.test.ts"
++      ]
++    },
++    {
++      "nazwa": "MOVING 3",
++      "plik": "packages/sim/src/world/police-driver.ts",
++      "tekst": "const MOVING = 1;",
++      "zamiana": "const MOVING = 3;",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/police-gap.test.ts",
++        "packages/sim/test/police-stop-short.test.ts"
++      ]
+     }
+   ]
+ }
 diff --git a/packages/sim/src/systems/traffic-player-cars.ts b/packages/sim/src/systems/traffic-player-cars.ts
 index a254f4aa4..f63ccb0d5 100644
 --- a/packages/sim/src/systems/traffic-player-cars.ts
@@ -13,6 +199,31 @@ index a254f4aa4..f63ccb0d5 100644
      const { x: vx, z: vz } = c.car.vel;
      const v = Math.hypot(vx, vz);
      const h = bodySpec(c.car.model).half;
+diff --git a/packages/sim/src/world/police-block.ts b/packages/sim/src/world/police-block.ts
+index 314220481..3248de9a0 100644
+--- a/packages/sim/src/world/police-block.ts
++++ b/packages/sim/src/world/police-block.ts
+@@ -59,7 +59,7 @@ export const blockOf = (flags: readonly string[], id: EntityId): { flag: string;
+  * level's units out (by id, those that joined on seeing her apart, as `keptOnHunt`)? Its role holds while it is: never the PIT's.
+  */
+ export const blockRank = (d: PoliceDispatch, u: PoliceUnit, heat: HeatState, joined: readonly number[] = []): boolean => {
+-  if (!tessenHunts(heat) || heat.level < BLOCK_LEVEL || !isOut(u) || joined.includes(u.id)) return false;
++  if (!tessenHunts(heat) || heat.level < BLOCK_LEVEL || u.stage === "return" || joined.includes(u.id)) return false;
+   return (
+     d.units
+       .filter((o) => isOut(o) && !joined.includes(o.id))
+diff --git a/packages/sim/test/police-abandoned.test.ts b/packages/sim/test/police-abandoned.test.ts
+index 353295dc3..6129681f6 100644
+--- a/packages/sim/test/police-abandoned.test.ts
++++ b/packages/sim/test/police-abandoned.test.ts
+@@ -37,6 +37,7 @@ describe("a car with its crew dead in the hunt's count (G-2007)", () => {
+     expect(chaseLacks(out(a, unit(5, "manned")), heat(2), 0, 1 / 60)).toBe(0);
+     expect(chaseLacks(out(a, dead), heat(2), 0, 1 / 60)).toBe(1);
+     expect(chaseLacks(out(a, dead), heat(2), 0, 1 / 60, [5])).toBe(1);
++    expect(chaseLacks(out(a, unit(5, "manned", "return")), heat(2), 0, 1 / 60)).toBe(1);
+     // One man of two left drives it on.
+     expect(chaseLacks(out(a, { ...dead, seats: ["in", "gone"] }), heat(2), 0, 1 / 60)).toBe(0);
+   });
 diff --git a/packages/sim/test/police-block-rules.test.ts b/packages/sim/test/police-block-rules.test.ts
 index e305aadde..3e6c951dd 100644
 --- a/packages/sim/test/police-block-rules.test.ts
@@ -34,3 +245,73 @@ index e305aadde..3e6c951dd 100644
  const H = bodySpec("tessen-hover").half;
  
  describe("the road block's rules (ADR-0116 stage 6g)", () => {
+diff --git a/packages/sim/test/police-parked-cars.test.ts b/packages/sim/test/police-parked-cars.test.ts
+index dde8e6fe2..df0b9fcc8 100644
+--- a/packages/sim/test/police-parked-cars.test.ts
++++ b/packages/sim/test/police-parked-cars.test.ts
+@@ -119,12 +119,15 @@ describe("a unit pulling over at its way's end with a car parked there (G-2150)"
+     expect(ahead(0.5)).toBeCloseTo(free, 6);
+     expect(over([by(HALF_W + 0.35, -14 - HALF_W - 0.6 - CAR.l)])).toBeCloseTo(free, 6);
+     expect(over([by(HALF_W + 0.35, -12)])).toBeLessThan(free);
++    // Over by degrees, in 8 m: by one 11 m back it is not all the way over yet.
++    expect(over([by(HALF_W + 0.4 + 0.9 * free, -11)])).toBeCloseTo(free, 6);
++    expect(over([by(HALF_W + 0.4 + 0.9 * free, 0)])).toBeLessThan(free);
+   });
+ });
+ 
+ describe("a unit on its call by a street of parked cars (G-2150)", () => {
+-  /** The unit's step 40 m along Grafa at 8 m/s, `lat` m right of its line: the most throttle and brake it gives. */
+-  const steps = (put: (sim: Simulation) => void, lat = 0, over: Partial<PoliceUnit> = {}, heat = false): { throttle: number; brake: number; steer: number } => {
++  /** The unit's step 60 m along its way at `v` m/s, `lat` m right of its line: the most throttle and brake it gives. */
++  const steps = (put: (sim: Simulation) => void, lat = 0, over: Partial<PoliceUnit> = {}, heat = false, v = 8): { throttle: number; brake: number; steer: number } => {
+     const sim = morningOnGrafa();
+     put(sim);
+     const u: PoliceUnit = { unit: 0, id: 3978000, call: { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, stage: "respond", path: PATH, along: 60, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [], ...over };
+@@ -132,7 +135,7 @@ describe("a unit on its call by a street of parked cars (G-2150)", () => {
+     const ctx = ctxOf(sim);
+     const body = embody(ctx, u, 0);
+     u.aside = over.aside ?? 0;
+-    const { pos, q, vel } = carOn(PATH, 60, 8, lat);
++    const { pos, q, vel } = carOn(PATH, 60, v, lat);
+     Object.assign(body.car, { pos: { ...pos, y: body.car.pos.y }, q, vel });
+     stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
+     return u.input;
+@@ -141,6 +144,8 @@ describe("a unit on its call by a street of parked cars (G-2150)", () => {
+   it("brakes for one on its way, drives as ever by one beside its lane", () => {
+     const free = steps(() => {});
+     expect(steps((sim) => void parkBy(sim, 70, 0.6)).brake).toBeGreaterThan(free.brake + 0.3);
++    // Creeping up to it, it stops short of it.
++    expect([steps(() => {}, 0, {}, false, 1.5), steps((sim) => void parkBy(sim, 66, 0.6), 0, {}, false, 1.5)].map((i) => i.throttle > 0)).toEqual([true, false]);
+     expect(steps((sim) => [66, 72, 78].forEach((at) => void parkBy(sim, at, 1.4)))).toEqual(free);
+   });
+ 
+@@ -150,7 +155,7 @@ describe("a unit on its call by a street of parked cars (G-2150)", () => {
+     expect(steps(put, -1, { aside: -1 })).toEqual(steps(() => {}, -1, { aside: -1 }));
+   });
+ 
+-  it("sent on a call it pulls over clear of one 12 m short of its way's end, on Tessen's hunt as ever", () => {
++  it("sent on a call it pulls over clear of one 13.5 m short of its way's end, on Tessen's hunt as ever", () => {
+     const call = (hunt: boolean, spot?: { x: number; z: number; tx: number; tz: number }): LanePath => {
+       const sim = morningOnGrafa();
+       const p = poseOn(PATH, 100);
+@@ -161,7 +166,7 @@ describe("a unit on its call by a street of parked cars (G-2150)", () => {
+       return dispatch(ctxOf(sim), sim.player()!, { at: { x: p.x, y: 0, z: p.z }, kind: "secure", seconds: 60 })!.path;
+     };
+     const free = call(false);
+-    const spot = offWay(free, free.length - 12, HALF_W + 0.1 + CAR.w);
++    const spot = offWay(free, free.length - 13.5, HALF_W + 0.1 + CAR.w);
+     const [clear, hunt] = [call(false, spot), call(true, spot)];
+     expect(Math.hypot(...(["x", "z"] as const).map((k) => poseOn(clear, clear.length)[k] - poseOn(free, free.length)[k]))).toBeGreaterThan(0.15);
+     expect(poseOn(hunt, hunt.length)).toEqual(poseOn(free, free.length));
+diff --git a/packages/sim/test/traffic-standing-swing.test.ts b/packages/sim/test/traffic-standing-swing.test.ts
+index 35936d682..8143edeb9 100644
+--- a/packages/sim/test/traffic-standing-swing.test.ts
++++ b/packages/sim/test/traffic-standing-swing.test.ts
+@@ -105,6 +105,7 @@ describe("a vehicle's body against a car standing beside its lane (G-2151)", ()
+     // 0.7 m short of its place, rolling on to it: at 2.9 m/s it comes to rest 0.7 m on.
+     expect(most(12, 25, { on: -0.7 })).toBe(Infinity);
+     expect(most(12, 25, { on: -0.7, v: 2.9 })).toBeLessThan(Infinity);
++    expect(most(12, 25, { on: -1.5, v: 2.9 })).toBe(Infinity);
+     expect(most(12, 25, { v: 2.9 })).toBeLessThan(Infinity);
+     expect(most(12, 25, { v: 3.1 })).toBe(Infinity);
+     expect(most(12, 25, { up: 1.9 })).toBeLessThan(Infinity);

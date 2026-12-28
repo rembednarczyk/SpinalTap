@@ -5,6 +5,7 @@ M=[]
 def m(n,f,a,b,exp='pada',t=None):
   s=open(W+P+f).read(); assert s.count(a)==1,(n,s.count(a))
   d=dict(nazwa=n,plik=P+f,tekst=a,zamiana=b,oczekiwanie=exp)
+  if t: d['testy']=['packages/sim/test/'+x+'.test.ts' for x in t]
   M.append(d)
 k='world/police-parked.ts'
 m('PARKED_ROOM 0.02',k,'PARKED_ROOM = 0.05;','PARKED_ROOM = 0.02;')
@@ -48,7 +49,6 @@ m('keptOnHunt: kolejność z porzuconym',k,'d.units.filter((o) => isOut(o) && !j
 m('keptOnHunt: porzucone trzyma miejsce',k,'  if (!isOut(u)) return false;','  if (u.stage === "return") return false;')
 k='world/police-block.ts'
 m('blokada: kolejność z porzuconym',k,'.filter((o) => isOut(o) && !joined','.filter((o) => o.stage !== "return" && !joined')
-m('blokada: porzucone',k,'|| !isOut(u) ||','|| u.stage === "return" ||')
 k='world/police-pursuit.ts'
 m('miejsce za autem graczki z porzuconym',k,'(o) => o === u || isOut(o)','(o) => o.stage !== "return"')
 k='systems/traffic-player-cars.ts'
@@ -66,5 +66,25 @@ k='systems/traffic-bodies.ts'
 m('nadwozie już w aucie też stoi',k,'met && met.at > 0 ? met.at : null','met ? met.at : null')
 k='systems/traffic-yield.ts'
 m('ruch nie czyta wychylenia nadwozia',k,'  hold(out, roomBeforeStanding(ctx, self, far, BRAKE));\n','')
+k='systems/traffic-yield.ts'
+h=['traffic-golden','traffic-clock','traffic-near']
+m('ruch BRAKE 3',k,'export const BRAKE = 6;','export const BRAKE = 3;',t=h)
+m('ruch BRAKE 18',k,'export const BRAKE = 6;','export const BRAKE = 18;',t=h)
+m('ruch STOP_GAP 0.6',k,'export const STOP_GAP = 1.2;','export const STOP_GAP = 0.6;',t=h)
+m('ruch STOP_GAP 3.6',k,'export const STOP_GAP = 1.2;','export const STOP_GAP = 3.6;',t=h)
+k='world/police-beside.ts'
+h=['police-keep-line','police-corner','police-comes-on','police-stood','police-unit-golden']
+m('TOUCH 0.07',k,'const TOUCH = 0.15;','const TOUCH = 0.07;',t=h)
+m('TOUCH 0.45',k,'const TOUCH = 0.15;','const TOUCH = 0.45;',t=h)
+k='world/police-block.ts'
+h=['police-block-rules','police-block']
+m('BLOCK_LEVEL 1.5',k,'BLOCK_LEVEL = 3;','BLOCK_LEVEL = 1.5;',t=h)
+m('BLOCK_LEVEL 9',k,'BLOCK_LEVEL = 3;','BLOCK_LEVEL = 9;',t=h)
+k='world/police-driver.ts'
+h=['police-gap','police-stop-short']
+m('BRAKE_LAG 0.2',k,'const BRAKE_LAG = 0.4;','const BRAKE_LAG = 0.2;',t=h)
+m('BRAKE_LAG 1.2',k,'const BRAKE_LAG = 0.4;','const BRAKE_LAG = 1.2;',t=h)
+m('MOVING 0.5',k,'const MOVING = 1;','const MOVING = 0.5;',t=h)
+m('MOVING 3',k,'const MOVING = 1;','const MOVING = 3;',t=h)
 json.dump(dict(opis='G-2150, G-2151, G-2007: radiowóz na wezwaniu widzi zaparkowane auta z kafli mapy i nie zwalnia przy rzędach obok pasa; ruch hamuje przed stojącym autem, w które wychyliłby się na ostrym zakręcie; radiowóz z martwą załogą nie liczy się do pościgu',testy=['packages/sim/test/police-parked-cars.test.ts','packages/sim/test/police-parked-street.test.ts','packages/sim/test/police-abandoned.test.ts','packages/sim/test/traffic-standing-swing.test.ts'],mutacje=M),open(W+'docs/mutacje/radiowoz-zaparkowane.json','w'),ensure_ascii=False,indent=2)
 open(W+'docs/mutacje/radiowoz-zaparkowane.json','a').write('\n'); print(len(M))
