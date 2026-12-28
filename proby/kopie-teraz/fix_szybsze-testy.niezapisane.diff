@@ -1,0 +1,88 @@
+diff --git a/docs/mutacje/szybsze-testy.json b/docs/mutacje/szybsze-testy.json
+index 43c866545..693ea6791 100644
+--- a/docs/mutacje/szybsze-testy.json
++++ b/docs/mutacje/szybsze-testy.json
+@@ -253,6 +253,15 @@
+     "packages/sim/test/crowd.test.ts"
+    ]
+   },
++  {
++   "nazwa": "przechodnie o 4% za wolni [crowd]",
++   "plik": "packages/sim/src/systems/ai/crowd-walk.ts",
++   "tekst": "const max = w.speed * HURRY;",
++   "zamiana": "const max = w.speed * 0.96;",
++   "testy": [
++    "packages/sim/test/crowd.test.ts"
++   ]
++  },
+   {
+    "nazwa": "Goro z podpisem Sachiko [alchemia-market]",
+    "plik": "packages/sim/src/content/alchemia/market.ts",
+diff --git a/packages/app/test/alchemia-market.test.ts b/packages/app/test/alchemia-market.test.ts
+index 1d5a0a60c..306a466e3 100644
+--- a/packages/app/test/alchemia-market.test.ts
++++ b/packages/app/test/alchemia-market.test.ts
+@@ -90,8 +90,9 @@ describe("the market in Alchemia's food hall (ADR-0074 stage 1)", () => {
+   describe("each keeper answers at his or her counter, walked to from T1; Oyaji's and Fumiko's counters trade", () => {
+     // A new game is in the evening (21:00): Oyaji's shop is open till 22, Fumiko's bar from 16, the hall till midnight.
+     // Up from T1 to P3 once (ADR-0093 O3: the climb takes a game half-hour), then from counter to counter along P3, Oyaji's
+-    // first, one game over the tests (all in one took up to 69% of the limit in CI): each goes on from the counter the last
+-    // one left her at, or climbs itself when it runs alone.
++    // first, one game over the tests (all in one took up to 69% of the limit in CI): each goes on from the counter before
++    // it in the list, and climbs itself when it runs alone or she stands at another one (the ways fit this order only).
++    const counters: readonly [Keeper, RegExp][] = [["oyaji", /Oyaji's stall/], ["sachiko", /Sachiko/], ["kenta", /Kenta/], ["goro", /Goro/], ["fumiko", /Fumiko/]];
+     const climb = () => {
+       const game = setup();
+       game.session.newGame();
+@@ -106,8 +107,9 @@ describe("the market in Alchemia's food hall (ADR-0074 stage 1)", () => {
+       expect(Math.hypot(p.x - beforeKeeper("oyaji").x, p.z - beforeKeeper("oyaji").z)).toBeLessThan(0.5);
+     });
+ 
+-    it.each<[Keeper, RegExp]>([["oyaji", /Oyaji's stall/], ["sachiko", /Sachiko/], ["kenta", /Kenta/], ["goro", /Goro/], ["fumiko", /Fumiko/]])("%s", (key, prompt) => {
+-      hall ??= climb();
++    it.each(counters)("%s", (key, prompt) => {
++      const last = counters[counters.findIndex(([k]) => k === key) - 1]?.[0];
++      if (!hall || (hall.from && hall.from !== last)) hall = climb();
+       const { session, ui, from } = hall;
+       for (const p of onP3To(key, from)) walkAt(session, p, 600);
+       hall.from = key;
+diff --git a/packages/sim/test/crowd.test.ts b/packages/sim/test/crowd.test.ts
+index 29618dcba..d2cba1baa 100644
+--- a/packages/sim/test/crowd.test.ts
++++ b/packages/sim/test/crowd.test.ts
+@@ -315,8 +315,9 @@ describe("the crowd in the simulation", () => {
+   });
+ 
+   describe("a shot", () => {
+-    // One run over three tests, each playing it on from where the last left it, or from the start on its own (the whole
+-    // in one took 93% of 20 s in CI). Measured: all calm within 8 s, all back on their routes within 16 s.
++    // One run over four tests, each playing it on from where the last left it, or from the start on its own or when the
++    // run is already past it (the whole in one took 93% of 20 s in CI). Measured: all calm within 8 s, all back on their
++    // routes within 16 s.
+     const scene = () => {
+       const sim = armedSim({ seed: 8, crowd: "high" });
+       teleportPlayer(sim, DEPTAK, Math.PI / 2);
+@@ -332,7 +333,7 @@ describe("the crowd in the simulation", () => {
+     };
+     let shot: ReturnType<typeof scene> | undefined;
+     const after = (seconds: number) => {
+-      shot ??= scene();
++      if (!shot || shot.played > seconds) shot = scene();
+       run(shot.sim, (seconds - shot.played) * SIM_HZ);
+       shot.played = seconds;
+       return shot;
+@@ -354,8 +355,12 @@ describe("the crowd in the simulation", () => {
+       for (const r of all) expect(r.civilian?.crowd?.state ?? "calm").toBe("calm");
+     });
+ 
+-    it("20 s later they are back on their routes and carry on", () => {
+-      const { sim } = after(20);
++    // On them at 20 s, and still at 40 s: a walker a little too slow falls behind its place only by then.
++    it.each([
++      ["back on their routes", 20],
++      ["carrying on along them", 40],
++    ] as const)("has them %s %i s later", (_, seconds) => {
++      const { sim } = after(seconds);
+       let walking = 0;
+       for (const r of residents(sim, S7)) {
+         expect(r.civilian?.crowd?.state ?? "calm").toBe("calm");
