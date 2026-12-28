@@ -1,1 +1,2 @@
 2165|/home/user/SpinalTap/.claude/worktrees/pas|/tmp/claude-0/s/999399459739/scratchpad/pr-pas.md
+2166|/home/user/SpinalTap/.claude/worktrees/petla|/tmp/claude-0/s/999399459739/scratchpad/pr-petla.md

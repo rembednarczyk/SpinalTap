@@ -19,7 +19,7 @@ describe("sonda", () => {
       const stands = (t: number, s: number) => { const fr = Math.max(1, Math.min(clip.frames - 1, Math.round((t / clip.cycle) * clip.frames))); return [2, 3].some((n) => j(fr, s * 4 + n, 1) - j(0, s * 4 + n, 1) < 0.05 && Math.hypot(j(fr, s * 4 + n, 0) - j(fr - 1, s * 4 + n, 0), j(fr, s * 4 + n, 2) - j(fr - 1, s * 4 + n, 2)) * 0.86 / (clip.cycle / clip.frames) < 0.25); };
       const pts = () => [0, 1].map((s) => [ankleOf(f.rig, s as 0|1).clone(), toes(f.rig)[s]!.clone()]);
       let was = pts(); const sum = [0, 0], most = [0, 0], run: Vector3[][] = [[Vector3.Zero(), Vector3.Zero()], [Vector3.Zero(), Vector3.Zero()]];
-      let t = 0; let jl = 0, ja = 0, jat = "";
+      let t = 0; let kn = 9, jl = 0, ja = 0, jat = "";
       const J = went(f, Math.ceil(end / DT), () => {
         deaths.update(DT); t += DT;
         const now = pts();
@@ -31,8 +31,8 @@ describe("sonda", () => {
           most[s] = Math.max(most[s]!, Math.min(run[s]![0]!.length(), run[s]![1]!.length()));
         }
         was = now;
-      }, (k, w) => { if (w.legs > 0.2) console.log('WYN k', k, jointsAtHome(f.rig).filter((_, i) => [1,2,3,4,11,12].includes(i)).map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}`).join(' | ')); if (w.legs > jl) { jl = w.legs; jat = `k${k}`; } });
-      if (jl > 0.15 || Math.max(...most) > 0.1 || !mv) console.log("WYN", who, state, hit, "przesuw L/P", most.map((v) => v.toFixed(2)).join("/"), "droga", sum.map((v) => v.toFixed(2)).join("/"), "skok nogi", jl.toFixed(3), jat, "koniec", jointsAtHome(f.rig).slice(11).map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}`).join(" "));
+      }, (k, w) => { kn = Math.min(kn, ...jointsAtHome(f.rig).slice(3,5).map((p) => p.y)); /* kolano */ if (w.legs > 0.2) console.log('WYN k', k, jointsAtHome(f.rig).filter((_, i) => [1,2,3,4,11,12].includes(i)).map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}`).join(' | ')); if (w.legs > jl) { jl = w.legs; jat = `k${k}`; } });
+      if (jl > 0.15 || kn < 0.03 || Math.max(...most) > 0.1 || !mv) console.log("WYN", who, state, hit, "przesuw L/P", most.map((v) => v.toFixed(2)).join("/"), "droga", sum.map((v) => v.toFixed(2)).join("/"), "kolano", kn.toFixed(2), "skok nogi", jl.toFixed(3), jat, "koniec", jointsAtHome(f.rig).slice(11).map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}`).join(" "));
     }
   });
 });

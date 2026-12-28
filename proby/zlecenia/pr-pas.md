@@ -50,6 +50,8 @@ Na Cichej radiowóz zawraca w ślepym końcu o rozstawie pasów 2,4 m zamiast 3,
 - Dolnej Panny Marii w jeździe: na wezwanie w tym miejscu radiowóz nie przyjeżdża ani przed, ani po. Odległość osi jest zmierzona.
 - Wyglądu w przeglądarce i testów e2e; puści je CI.
 
+Przy okazji: test `arm-clip` z #2162 (ubranie ustępuje pod ręką) trwał na wolnej maszynie CI 13,9 s przy progu 10, więc każde z trzech temp ma teraz własny przypadek. Liczba dopuszczonych klatek z rąbkiem Hany się nie zwiększyła: 3 w chodzie, 0 w biegu i sprincie (wcześniej 3 razem).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
 https://claude.ai/code/session_01McRze6DNdAXwfbhXHmUAQM

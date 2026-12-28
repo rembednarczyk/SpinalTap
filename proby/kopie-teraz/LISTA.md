@@ -1,6 +1,7 @@
-- fix/ciala-po-smierci: bf660522607e0af3a996818297f76f06629877a6, worktree ciala, odtworzenie: git fetch <plik> fix/ciala-po-smierci:fix/ciala-po-smierci
+- fix/ciala-po-smierci: 7e2714862f65d3aafd5543f696a86e69e9883318, worktree ciala, odtworzenie: git fetch <plik> fix/ciala-po-smierci:fix/ciala-po-smierci
+- fix/interfejs-po-bledzie: edffceb90a5e4772b47f98dd5cc977dcfd5b6804, worktree interfejs, odtworzenie: git fetch <plik> fix/interfejs-po-bledzie:fix/interfejs-po-bledzie
 - feat/adr0143-p4-koi-witryna: 60d845cc88c8ec15246a946fdd2b171bad900c9c, worktree koi, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-witryna:feat/adr0143-p4-koi-witryna
 - feat/adr0143-p3a3-malunek: 05424c4a5455746c7ff2095e5845c05ea61e18e8, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
-- fix/pas-ruchu: 3f77dc04e03b65d1b586b17418889f2bbc7d3b6a, worktree pas, odtworzenie: git fetch <plik> fix/pas-ruchu:fix/pas-ruchu
-- fix/petla-klatki: 0e17765d72e125f2988e64dd2cc69f51245d0790, worktree petla, odtworzenie: git fetch <plik> fix/petla-klatki:fix/petla-klatki
+- fix/pas-ruchu: 74fa0f6df0cfb0e939e27d7240540a5eeb06a92d, worktree pas, odtworzenie: git fetch <plik> fix/pas-ruchu:fix/pas-ruchu
+- fix/petla-klatki: edffceb90a5e4772b47f98dd5cc977dcfd5b6804, worktree petla, odtworzenie: git fetch <plik> fix/petla-klatki:fix/petla-klatki
 - feat/plecak-z-generatora: 097cfe5d2cc6d1ad7f933bf3e8501ace5cee7392, worktree plecak, odtworzenie: git fetch <plik> feat/plecak-z-generatora:feat/plecak-z-generatora

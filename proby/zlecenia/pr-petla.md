@@ -15,11 +15,13 @@ Pojedynczy błąd w klatce nie zatrzymuje już obrazu. Gdy błąd wraca bez prze
 
 **Zapis.** Wyjątek w środku kroku symulacji zostawia krok zrobiony w połowie, a następny dobry krok tego nie naprawia. Autozapis nie pisze wtedy do nowej gry albo wczytania, więc ostatni dobry zapis zostaje, i mówi o tym graczowi, gdy zapis by wypadał. Błąd w samym rysowaniu autozapisu nie wstrzymuje. Okno zatrzymania nie proponuje zapisu. Zapis ręczny z menu pauzy po pojedynczym błędzie działa jak dotąd.
 
+**Zostaje:** gdy grę zatrzyma stały błąd samego rysowania, ukrycie albo przeładowanie strony nadal zapisuje autozapis z tej chwili, tak jak przedtem. Następna paczka to zamyka.
+
 **Bez zmian:** tryb reference, `restPeriod`, utrata kontekstu WebGL i arena (jej pętla to inna funkcja, tylko na czas przygotowania).
 
 ## Strzałki i pad (G-2182)
 - **Komunikat o nowej mapie:** strzałka w górę z pierwszego rzędu okna prowadzi do niego, w dół z powrotem, a A naciska „Przeładuj”. Droga nie zależy od tego, gdzie komunikat jest narysowany.
-- **Karta rozliczenia:** nad rozmową i w metrze strzałki ją czytają i dochodzą do przycisku.
+- **Karta rozliczenia:** nad rozmową i w metrze strzałki ją czytają i dochodzą do przycisku. Wyjątek: w układzie z myszą i oknie niższym niż ok. 390 px karta nad rozmową nie ma miejsca na treść, więc strzałki stoją w miejscu; A albo Enter ją zamyka. W układzie dotykowym działa w każdym z 6 sprawdzonych rozmiarów.
 - **Zostaje:** gdy gracz steruje Seki, strzałki to chód, więc karta znika po 15 s albo na Enter. Rozmowa, kiosk metra, okno czekania i ekran końca mają własne strzałki; z nich do komunikatu prowadzą Tab, mysz i palec.
 
 ## Auto i cienka ściana (G-2181)
@@ -39,7 +41,7 @@ Pojedynczy błąd w klatce nie zatrzymuje już obrazu. Gdy błąd wraca bez prze
 
 ## Nie sprawdzono
 - Prawdziwego telefonu, prawdziwego pada (próba szła na podstawionym) i dźwięku.
-- Karty rozliczenia w prawdziwym układzie strony: jej test idzie w jsdom, który nie liczy położeń.
+- Karty rozliczenia w metrze w prawdziwym układzie strony (nad rozmową sprawdziła ją niezależna kontrola).
 - Testów e2e; puści je CI.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
