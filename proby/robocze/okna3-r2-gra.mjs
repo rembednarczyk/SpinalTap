@@ -14,7 +14,7 @@ for (const droga of drogi) {
   await p.evaluate(async () => { for (const n of ["New Game", "Start"]) { let x; while (!(x = [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === n && !b.disabled))) await new Promise((r) => setTimeout(r, 50)); x.click(); await new Promise((r) => setTimeout(r, 100)); } });
   await p.waitForFunction(() => window.__seki.state().screen === "playing", null, { timeout: 200000 });
   off = true;
-  await p.evaluate(() => { window.__seki.session.intents.changeSettings({ quality: "low" }); }); const [X, Z] = droga.split(",").map(Number); await p.mouse.click(400, 220); await p.evaluate(([x, z]) => window.__seki.teleport(x, z), [X, Z]);
+  await p.evaluate(() => { window.__seki.session.intents.changeSettings({ quality: "low" }); }); const [X, Z] = droga.split(",").map(Number); await p.mouse.click(400, 220); await p.evaluate(([x, z]) => window.__seki.teleport(x, z, 0, 0, 2), [X, Z]);
   const info = () => p.evaluate(() => { const s = window.__seki; return [s.state().screen, "sloty", s.session.loop.deps.renderSync.scenerySlots().length, "kafle", s.tiles().content.length, "toasty", s.session.loop.deps.ui.getState().toasts.map((t) => t.text).filter((t) => /chunk/.test(t ?? "")).length, "failed", s.session.loop.deps.ui.getState().loading?.failed]; });
   if (droga === "ladowanie") await p.evaluate(async () => { for (let i = 0; i < 700 && window.__seki.state().screen === "playing"; i++) { try { window.__seki.session.render(0); } catch (e) { window.E1 ??= String(e); } await new Promise((r) => setTimeout(r, 0)); } });
   else await p.waitForTimeout(4000);
