@@ -1,6 +1,7 @@
 import { Constants, RawTexture, RawTexture3D, type Scene, type ShaderMaterial } from "../babylon";
+import { FIGURE_NEON, FIGURE_NEON_CROWD, FigureNeon } from "./figure-neon";
 import { FILM } from "./film-curve";
-import { NEON_FIELD, NeonField, type NeonSolid } from "./neon-field";
+import { NEON_FIELD, NeonField, type NeonSolid, within } from "./neon-field";
 import { NEON_AIR, NEON_AIR_LOOK, NEON_AIR_SAMPLER, NEON_STREET_SAMPLER } from "./neon-air";
 import { NEON, NEON_SAMPLER } from "./neon-look";
 
@@ -40,6 +41,8 @@ const HURRY = 2.5;
  */
 export class ToonNeon {
   readonly field: NeonField | null;
+  /** The light on the people, when the look has it. */
+  readonly figures: FigureNeon | null;
   private readonly at = { x: 0, y: 0, z: 0, w: 0 };
   private readonly air: { x: number; y: number; z: number; w: number };
   private texture: RawTexture3D | null = null;
@@ -57,9 +60,11 @@ export class ToonNeon {
     on: boolean,
     lite: boolean,
     wet = false,
+    figures = false,
   ) {
     this.air = { x: 0, y: lite ? NEON_AIR_LOOK.steps.lite : NEON_AIR_LOOK.steps.full, z: 0, w: 0 };
     this.field = on ? new NeonField(lite, (...box) => this.solids(...box), (x, z) => this.upload(x, z), (x, z) => this.heightAt(x, z), wet) : null;
+    this.figures = this.field && figures ? new FigureNeon(this.field, () => this.night, ({ x, y, z }) => this.solids(x, z, x, z).some(({ ring, top }) => y < top && within(ring, x, z))) : null;
   }
 
   apply(m: ShaderMaterial): void {
@@ -67,6 +72,16 @@ export class ToonNeon {
     // Without a graphics card (tests) there is no texture to write.
     const { field, gl } = this;
     const { defines } = m.options;
+    const { figures } = this;
+    if (figures && defines.includes(FIGURE_NEON)) {
+      const crowd = defines.includes(FIGURE_NEON_CROWD);
+      // Mesh by mesh: the figures share their materials.
+      m.onBindObservable.add((mesh) => {
+        const effect = m.getEffect();
+        if (effect && crowd) figures.crowd.bind(effect);
+        else if (effect) figures.bind(effect, mesh);
+      });
+    }
     if (defines.includes(NEON)) {
       if (gl && m.options.samplers.includes(NEON_SAMPLER)) m.setTexture(NEON_SAMPLER, this.grid!);
       if (gl && m.options.samplers.includes(NEON_STREET_SAMPLER)) m.setTexture(NEON_STREET_SAMPLER, (this.street ??= this.flat("neon-street", field.street, field.cells)));
