@@ -5295,12 +5295,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
-### G-1872 file-times.json: baked-terrain 32 ms w CI wobec 26 s lokalnie, zły podział testów na shardy
-- Ważność: S3 · Zasięg: CI, podział testów na shardy
-- Opis: Według file-times.json baked-terrain.test.ts trwa w CI 32 ms, lokalnie 26 s. Albo pomiar w CI jest błędny (np. test pominięty albo czas modułu zamiast testów), albo test w CI nie robi tego co lokalnie; w obu przypadkach zaburza wyważenie shardów. Znalazł autor G-1862.
-- Status: zgłoszone
-- Pakiet właściciela: tools
-
 ### G-1879 iOS: po rozmowie lub Siri gra zostaje bez dźwięku (AudioContext „interrupted”)
 - Ważność: S3 · Zasięg: iPhone i iPad; do potwierdzenia na telefonie
 - Opis: audio-context-host.ts resume() wznawia tylko stan suspended. Źródło: audyt kodu 22.12 (Z7, docs/plany/audyt-kodu-22-12.md).
@@ -5671,8 +5665,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2000 e2e models.spec: test VRoid blisko limitu 150 s, a shard 2 blisko limitu 25 min
 - Ważność: S3 · Zasięg: CI e2e shard 2, każdy PR z e2e
 - Opis: Na wolnej maszynie w #2014 (22.12, job 157592508087) test przekroczył 150 s w sampleNow (e2e/helpers.ts:93), ponowienie wydłużyło shard ponad 25 min i GitHub przerwał zadanie, choć 10 testów przeszło. Na main ten sam test trwa 84–126 s (do 84% limitu przy zasadzie 75%), shard 810–1181 s (do 79%). Kierunek: krótsza scena i start gry w models.spec albo równiejszy podział shardów, bez wyższych limitów.
-- Status: w naprawie (27.12); wcześniej: potwierdzone
+- Status: częściowo (28.12, #2143); wcześniej: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: e2e (QA)
+- 28.12, #2143: start gry w beforeAll z własnym limitem 90 s, w pierwszym CI kroki 0,05 i 13,1 s. Zostaje drugi test pliku (Rynek, 1,6 min z 5) i najdłuższa część e2e: 17 z 25 min.
 
 ### G-2001 Alchemia, dach pawilonu: torba Hebi obok Rena jest poza zasięgiem gracza
 - Ważność: S3 · Zasięg: jedno miejsce, akt II
@@ -5683,8 +5678,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2002 CI: Unit tests (2) dobija do 20 minut limitu zadania
 - Ważność: S3 · Zasięg: PR-y szeroko dotykające sim
 - Opis: W #2010 zadanie Unit tests (2) trwało 19,1 min, a w #2015 wszystkie 330 plików przeszło (1172 s) i GitHub przerwał je po 20 min 2 s, już po wysłaniu wyników. Pozostałe części trwały 9-17 min, więc podział jest nierówny. Do zrobienia: wyrównać podział według czasów (ADR-0109) i skrócić najdłuższe pliki; limitu zadania nie podnosić. Pokrewne: G-1981, G-2000.
-- Status: w naprawie (27.12); wcześniej: potwierdzone
+- Status: częściowo (28.12, #2143); wcześniej: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: tools, .github
+- 28.12, #2143: pierwszy przebieg z nowym podziałem: części 13, 14, 17, 11, 10 i 10 min z 20. Część 3 nadal sięga 85% limitu; sprawdzić po kilku przebiegach main i odświeżyć file-times.
 
 ### G-2004 „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak śladu po kolejnej porażce
 - Ważność: S4 · Zasięg: telefon; nieodczytana lista zapisów
@@ -5851,8 +5847,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2053 Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
 - Ważność: S4 · Zasięg: bramka „Unit test time”, packages/sim
 - Opis: Ziarna 2, 3, 6 i 1 idą jako pierwsze i trwają ok. 9 s, następne ok. 6 s; na wolnym runnerze 15-18 s z limitu 20 s (#2053, 23.12), a bramka liczy tempo shardu 1,11 zamiast ok. 1,5. Do sprawdzenia: skąd 3 s nadwyżki pierwszych ziaren (profil) i czy tempo shardu ma się liczyć z mediany plików zamiast obecnego odniesienia. Bez podnoszenia limitu.
-- Status: w naprawie (27.12); wcześniej: zgłoszone
+- Status: częściowo (28.12, #2143); wcześniej: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: tools/test-time, packages/sim (testy)
+- 28.12, #2143: test podzielony na dwie części minuty, lokalnie 3,9 s. Nadwyżka pierwszego przypadku w pliku znika na wielu rdzeniach (7,6 wobec 6,9 s), a na jednym wraca (8,1–8,3 wobec 6,4–7,4 s); przyczyna (kompilacja kodu na początku pliku) nieudowodniona.
 
 ### G-2054 Klip postoju idleM3 zgina postać i odwraca głowę
 - Ważność: S3 · Zasięg: co piąty mężczyzna w mieście
