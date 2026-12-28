@@ -1,4 +1,4 @@
-- feat/adr0143-p4-koi-witryna: d796594e82a8c47b1d4eb76ce308d75056c54608, worktree koi, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-witryna:feat/adr0143-p4-koi-witryna
-- feat/adr0143-p3a3-malunek: d723be256e9d0b450132ac3244e42cdb8ea383b7, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
-- fix/pas-ruchu: f9686ba5abdf1c91d6be0261cbcb1adbef24e7a8, worktree pas, odtworzenie: git fetch <plik> fix/pas-ruchu:fix/pas-ruchu
+- feat/adr0143-p4-koi-witryna: ace3d5d34abd2e6898bdc6c238472cdefb920680, worktree koi, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-witryna:feat/adr0143-p4-koi-witryna
+- feat/adr0143-p3a3-malunek: d44ffc219675dc6a5450d9fd448dccf3136a7600, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
+- fix/pas-ruchu: 6b0c355397f3a97e46d87c643b7d8b9f6d0fe9e4, worktree pas, odtworzenie: git fetch <plik> fix/pas-ruchu:fix/pas-ruchu
 - feat/tulow-z-klipow: d49e013a0226aa5511b00ec907d3c2df6a8990be, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow

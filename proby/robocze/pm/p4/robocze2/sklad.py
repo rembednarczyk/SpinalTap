@@ -67,11 +67,11 @@ for x in(X0,X1):
 for i in range(5): b.pudlo([X0+r,9.1+i*.4,.035],[X0+r+(.13 if i%2 else .08),9.12+i*.4,.045],'proteza2',bez='LPDG')
 for k,(x,y) in enumerate(((324.32,10.30),(324.40,10.05),(324.47,9.85))): b.d(*rura(curve([[x,Y1-r,.06],[x+.03,10.75,.08+.02*k],[x-.02-.05*k,y+.15,.07],[x-.18,y-.12,.10]],2),.022,3),('ciemny','miedz','ciemny')[k])
 # lampa zabiegowa na ramieniu
-L0=np.array([323.40,Y1-.03,gl]); L1=L0+[-.02,.10,.55]; Lc=np.array([323.36,10.78,1.15]); ax=unit(np.array([.55,-.52,-.75])); b.d(*walec(L0-[0,0,.05],L0+[0,0,.05],.06,.06,6),'miedz'); b.d(*rura([L0,L1,Lc-ax*.09],.028,4),'metal')
-ax=unit(np.array([.55,-.52,-.75])); b.d(*walec(Lc-ax*.09,Lc,.13,.25,10),'proteza'); b.d(*walec(Lc,Lc+ax*.012,.205,.205,10),'lampa',1.3)
+L0=np.array([323.28,Y1-.03,gl]); L1=L0+[-.10,.02,.75]; Lc=np.array([323.26,10.18,1.25]); ax=unit(np.array([.50,.06,-.86])); b.d(*walec(L0-[0,0,.05],L0+[0,0,.05],.06,.06,6),'miedz'); b.d(*rura([L0,L1,Lc-ax*.09],.028,4),'metal')
+ax=unit(np.array([.50,.06,-.86])); b.d(*walec(Lc-ax*.09,Lc,.13,.25,10),'proteza'); b.d(*walec(Lc,Lc+ax*.012,.205,.205,10),'lampa',1.3)
 nk=f([-.06,1.0,.22]); pz=[(323.40,8.62),(323.34,8.30),(323.52,8.0),(323.42,7.62),(323.68,7.3),(323.6,6.9),(323.78,6.5)]
 b.d(*rura(curve([nk,[nk[0]-.03,Y0-.04,.21],[323.42,8.6,.05],[323.40,8.52,.01]],2),.0052*sk,3),'nic',1.25)
-pekniecie(b,pz); zapis('plaska',b,dict(sila=.7,ref=[*(Lc+[0,-.25,.55]),11],glowa=f(m['glowa']).tolist(),W=f(m['W']).tolist(),oczko=f(m['oczko']).tolist()))
+pekniecie(b,pz); zapis('plaska',b,dict(sila=.7,ref=[*(Lc+[.15,-.35,.35]),11],glowa=f(m['glowa']).tolist(),W=f(m['W']).tolist(),oczko=f(m['oczko']).tolist()))
 # 3. mural
 b=B(); sk=6.; xg,yg=323.9,.99; f=lambda q:np.asarray(q,float)[...,:3]*[sk,sk,1]+[xg,yg,0]; U0,U1,V0,V1=xg-.25*sk,xg+.46*sk,yg+.885*sk,yg+1.755*sk; fu=lambda x,y:((x-U0)/(U1-U0),(y-V0)/(V1-V0))
 XR=[U0,323.17,324.60,326.30,min(U1,326.62)]; YR=[V0,6.55,8.44,9.35,11.24,V1]
