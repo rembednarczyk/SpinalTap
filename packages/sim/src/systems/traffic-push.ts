@@ -1,6 +1,6 @@
 import type { Entity } from "../world/components";
 import type { SimContext } from "../world/context";
-import { type P2, fits, solidGaps, wedged } from "../world/vehicle/beside-car";
+import { type P2, fitsAlong, solidGaps, wedged } from "../world/vehicle/beside-car";
 import { BODY, type Vehicle } from "./traffic-yield";
 
 /** How far a body of radius `r` at `p` is in a vehicle's footprint, lengthways and across (m, 0 or below out of it), and where it is in its frame. */
@@ -29,7 +29,7 @@ export const pushOut = (who: Entity, v: Vehicle): void => {
 
 /**
  * The player's push (`pushOut`), never into a wall (ADR-0136 stage 1): with one behind her she is pushed up to
- * it and walks on between them (`wedged`). Not at the wheel (ADR-0097): her body is in her car, whose own collision keeps them apart.
+ * it and walks on between them (`wedged`), however thin it is (G-2172). Not at the wheel (ADR-0097): her body is in her car, whose own collision keeps them apart.
  */
 export const pushPlayerOut = (ctx: SimContext, player: Entity, v: Vehicle): void => {
   if (ctx.session.driving !== null) return;
@@ -40,7 +40,7 @@ export const pushPlayerOut = (ctx: SimContext, player: Entity, v: Vehicle): void
   const depth = Math.hypot(to.x - from.x, to.z - from.z);
   const { walls, parked } = solidGaps(ctx, to, BODY + depth, to.y);
   const gaps = [...walls, ...parked];
-  if (fits(gaps, to, from)) return;
+  if (fitsAlong(gaps, from, to)) return;
   const at = (p: P2) => depthIn(v, p, player.body?.radius ?? BODY);
   const deep = (p: P2): number => Math.min(at(p).inFwd, at(p).inLat);
   const slides = at(from).inFwd <= at(from).inLat;

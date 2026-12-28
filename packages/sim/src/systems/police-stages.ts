@@ -151,7 +151,7 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
   const chord = far && ctx.session.driving !== null && hunt ? CHASE_CHORD : undefined;
   // It slows down for what stands beside it (G-1803) and keeps to its line where they come the other way there (G-2137) or one is there.
   const beside = call ? besideSpeed(car, u.path, u.along, aside, [...near, ...parked]) : Infinity;
-  u.input = pursue(car, u.path, u.along, Math.min(most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, aside, chord, call && (keepsLine(u.path, u.along) || takenBeside(u.path, u.along, KEEPS_ON, near)), call);
+  u.input = pursue(car, u.path, u.along, Math.min(most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, aside, chord, call && (keepsLine(u.path, u.along) || takenBeside(u.path, u.along, KEEPS_ON, near)));
   if (place < u.path.length && place - u.along <= ARRIVED.gap && Math.abs(forwardSpeed(car)) < ARRIVED.speed) return true;
   const v = forwardSpeed(car);
   // Stuck: standing short of the end of its way (a thing on it it does not get by or round: a car across it, a body where there is no room).

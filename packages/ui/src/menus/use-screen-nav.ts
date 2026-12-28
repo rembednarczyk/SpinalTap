@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { SCROLLER, inSight, pastStep, scrollStep, scrollsOn } from "./pad-scroll";
 
 /**
  * Arrow keys move the focus over the buttons of the screen on top (title, pause, settings, saves,
@@ -7,11 +8,12 @@ import { useEffect } from "react";
  * synthetic, untrusted key, which the browser gives no default action) clicks the focused one.
  * A screen that reads the arrows itself (the wait window, the end screen) is marked
  * `data-own-keys` and left alone. With no screen up, a panel marked `data-pad-nav` (the shop, the
- * loot, the inventory tab and its sheets, ADR-0107 stage 3) takes the arrows the same way; the
+ * loot, the phone, the character screen's tabs and the sheets over them, ADR-0107 stage 3) takes the arrows the same way; the
  * last one in the document wins, so a sheet over its tab takes them first. A button alone in a row
  * as wide as the list, marked `data-pad-row`, stands in every column of it: up and down stop there
  * whatever side it is on (G-2047). A list that scrolls inside the screen, marked `data-pad-list`, is
- * entered at what it shows: its other items have places too, over whatever stands around it.
+ * entered at what it shows: its other items have places too, over whatever stands around it. Text that scrolls
+ * (`data-pad-scroll`, `pad-scroll.ts`) is read by up and down on the way to the next button (G-2170).
  * Up and down miss no row (`nextRow`, G-2048, G-2165).
  */
 
@@ -76,17 +78,19 @@ const activeRegion = (): HTMLElement | null => {
   return panels[panels.length - 1] ?? null;
 };
 
-/** Is `el` scrolled out of a list (`data-pad-list`) that `focused` is outside of? Inside it the focus brings it in. */
+/** Is `el` scrolled out of a list or a text (`data-pad-list`, `data-pad-scroll`) that `focused` is outside of? Inside it the focus brings it in. */
 const scrolledAway = (el: Element, focused: Element): boolean => {
-  const list = el.closest("[data-pad-list]");
-  if (!list || list.contains(focused)) return false;
-  const { top, bottom } = list.getBoundingClientRect();
-  const { y } = centre(el);
-  return y < top || y > bottom;
+  const list = el.parentElement?.closest(`[data-pad-list], ${SCROLLER}`);
+  if (!list || (list !== focused && list.contains(focused))) return false;
+  return !inSight(el, list);
 };
 
-/** The region's buttons and fields the arrows go over. */
-const focusables = (region: HTMLElement): HTMLElement[] => [...region.querySelectorAll<HTMLElement>(FOCUSABLE)];
+/** Text that scrolls is a stop of its own while it shows no button to stop at. */
+const isStop = (el: HTMLElement): boolean =>
+  !el.matches(SCROLLER) || ((scrollsOn(el, "down") || scrollsOn(el, "up")) && ![...el.querySelectorAll(FOCUSABLE)].some((b) => inSight(b, el)));
+
+/** The region's buttons, fields and texts the arrows go over. */
+const focusables = (region: HTMLElement): HTMLElement[] => [...region.querySelectorAll<HTMLElement>(`${FOCUSABLE}, ${SCROLLER}`)].filter(isStop);
 
 const isSlider = (el: Element | null): el is HTMLInputElement => el instanceof HTMLInputElement && el.type === "range";
 
@@ -163,29 +167,70 @@ const besideSlider = (focused: HTMLElement, others: readonly HTMLElement[], dir:
 const nextOne = (focused: HTMLElement, others: readonly HTMLElement[], pick: HTMLElement | undefined, dir: Direction): HTMLElement | undefined =>
   (dir === "left" || dir === "right" ? besideInRow(focused, others, dir) : (besideSlider(focused, others, dir) ?? nextRow(focused, pick, others, dir))) ?? pick;
 
+/** The first arrow of a window: to the one marked `data-pad-first` or the first; a text it comes to moves on at once. */
+const enter = (region: HTMLElement, first: HTMLElement | undefined, dir: Direction): void => {
+  const to = region.querySelector<HTMLElement>("[data-pad-first]") ?? first;
+  to?.focus();
+  if (to?.matches(SCROLLER) && (dir === "up" || dir === "down")) scrollStep(to, dir);
+};
+
 /**
  * Moves the focus from `focused` to the region's nearest focusable in direction `dir`; with
- * nothing focused in it, to the one marked `data-pad-first` or the first. A part of the region
- * that walks its own items (the inventory grid) hands the move here at its edge.
+ * nothing focused in it, to where it starts (`enter`). A part of the region
+ * that walks its own items (the inventory grid) hands the move here at its edge. In a text that scrolls up and down
+ * read on while the next button is farther than a step: `native`, that is left to the browser. False when it is, and
+ * with nothing to go over.
  */
-export const moveFocus = (region: HTMLElement, focused: HTMLElement | null, dir: Direction): void => {
+export const moveFocus = (region: HTMLElement, focused: HTMLElement | null, dir: Direction, native = false): boolean => {
   const items = focusables(region);
-  if (items.length === 0) return;
   if (!focused || !region.contains(focused) || focused === region) {
-    (region.querySelector<HTMLElement>("[data-pad-first]") ?? items[0])?.focus();
-    return;
+    enter(region, items[0], dir);
+    return items.length > 0;
   }
-  const from = centre(focused);
-  const others = items.filter((el) => el !== focused && !focused.contains(el) && !scrolledAway(el, focused));
-  const boxes = others.map(centre);
+  const text = focused.closest<HTMLElement>(SCROLLER);
+  const to = target(items, focused, dir, text);
+  if (text && (dir === "up" || dir === "down") && (!to || !text.contains(to) || pastStep(to, text, dir)) && scrollsOn(text, dir)) {
+    if (!native) scrollStep(text, dir);
+    return !native;
+  }
+  to?.focus();
+  return items.length > 0;
+};
+
+/** Where the arrow goes from `focused` among the region's `items`, `text` the one it stands in; undefined when nothing is that way. */
+const target = (items: readonly HTMLElement[], focused: HTMLElement, dir: Direction, text: HTMLElement | null): HTMLElement | undefined => {
+  const at = centre(focused);
   // A page laid out without boxes (every centre the same): the next or previous in order.
-  if (boxes.every((b) => b.x === from.x && b.y === from.y)) {
-    const step = dir === "down" || dir === "right" ? 1 : -1;
-    const at = items.indexOf(focused);
-    (at < 0 ? undefined : items[at + step])?.focus();
-    return;
+  if (items.every((el) => centre(el).x === at.x && centre(el).y === at.y)) {
+    const i = items.indexOf(focused);
+    return i < 0 ? undefined : items[i + (dir === "down" || dir === "right" ? 1 : -1)];
   }
-  nextOne(focused, others, others[nearestInDirection(from, boxes, dir)], dir)?.focus();
+  const nearest = (from: HTMLElement, among: readonly HTMLElement[]): HTMLElement | undefined => {
+    const others = among.filter((el) => !el.contains(from) && !from.contains(el) && !scrolledAway(el, from));
+    return nextOne(from, others, others[nearestInDirection(centre(from), others.map(centre), dir)], dir);
+  };
+  if (!text) return nearest(focused, items);
+  const inside = items.filter((el) => el !== text && text.contains(el));
+  if (dir === "up" || dir === "down") {
+    // From the text itself to what it shows by now.
+    const shown = inside.filter((el) => inSight(el, text));
+    const next = focused === text ? (dir === "down" ? shown[0] : shown.at(-1)) : nearest(focused, inside);
+    if (next) return next;
+  }
+  // Out of the text: from the button while it is in view, else from the text, as the button's place is under or over what stands round it.
+  return focused !== text && inSight(focused, text) ? nearest(focused, items) : nearest(text, items);
+};
+
+/** Focuses the region's stop whose middle is the nearest to `box`'s. */
+export const focusNearest = (region: HTMLElement, box: DOMRect): void => {
+  const far = (el: HTMLElement) => {
+    const at = centre(el);
+    return Math.hypot(at.x - box.left - box.width / 2, at.y - box.top - box.height / 2);
+  };
+  focusables(region)
+    .map((el) => ({ el, d: far(el) }))
+    .sort((a, b) => a.d - b.d)[0]
+    ?.el.focus();
 };
 
 /** Focuses where the first arrow would: the region on top's `data-pad-first`, else its first button. */
@@ -233,9 +278,7 @@ export const useScreenNav = (): void => {
         }
         return;
       }
-      if (focusables(region).length === 0) return;
-      e.preventDefault();
-      moveFocus(region, inside ? focused : null, dir);
+      if (moveFocus(region, inside ? focused : null, dir, e.isTrusted)) e.preventDefault();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

@@ -55,14 +55,14 @@
     {
       "nazwa": "TURN_SHARE 0.35",
       "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "const TURN_SHARE = 0.9;",
+      "tekst": "const TURN_SHARE = 0.7;",
       "zamiana": "const TURN_SHARE = 0.35;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "TURN_SHARE 2.1",
       "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "const TURN_SHARE = 0.9;",
+      "tekst": "const TURN_SHARE = 0.7;",
       "zamiana": "const TURN_SHARE = 2.1;",
       "oczekiwanie": "pada"
     },

@@ -1,5 +1,4 @@
 import { type AbstractMesh, type TransformNode, Vector3, VertexBuffer } from "../src/babylon";
-import { weightsOf } from "./weights-of";
 
 /**
  * How far points lie inside a weapon's model and whether the eye sees them past it (round 6 of
@@ -75,7 +74,7 @@ export const skinVertices = (mesh: AbstractMesh, frame: TransformNode, bone: (na
   mesh.skeleton!.prepare(true);
   const pos = mesh.getPositionData(true)!;
   const idx = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind)!;
-  const wts = weightsOf(mesh)!;
+  const wts = mesh.getVerticesData(VertexBuffer.MatricesWeightsKind)!;
   const bones = mesh.skeleton!.bones;
   const out: Vector3[] = [];
   for (let v = 0; v < pos.length / 3; v++) {

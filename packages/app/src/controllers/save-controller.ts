@@ -4,7 +4,7 @@ import { decodeSave, encodeSave } from "@seki/persistence";
 import { type MessageKey, type MessageParams, type UiState, type UiStore, patchUi, translate } from "@seki/ui";
 import { describeObjective } from "../objective";
 import { SlotDifficulties } from "../presenters/difficulty";
-import { errorWords, saveErrorText } from "../presenters/save-error";
+import { errorWords, loadErrorText, saveErrorText } from "../presenters/save-error";
 import { type SimRef, pushToastTimed } from "./shared";
 
 export interface SaveControllerDeps {
@@ -182,9 +182,11 @@ export class SaveController {
   async loadAsync(slot: string, play?: () => void): Promise<boolean> {
     const { ui } = this.deps;
     const wanted = this.deps.askStart();
+    let read = false;
     patchUi(ui, { busy: true });
     try {
       const snapshot = await this.deps.persistence.load(slot);
+      read = true;
       if (!wanted()) return false;
       if (!snapshot) {
         pushToastTimed(ui, "system", this.t("save.emptySlot"), slot);
@@ -198,8 +200,7 @@ export class SaveController {
       return true;
     } catch (e) {
       if (!wanted()) return false;
-      const text = e instanceof CorruptSaveError ? this.t("save.corruptFile") : errorWords(e);
-      pushToastTimed(ui, "system", this.t("save.loadFailed"), text, true);
+      pushToastTimed(ui, "system", this.t("save.loadFailed"), loadErrorText(ui.getState().settings.locale, e, read), true);
       return false;
     } finally {
       patchUi(ui, { busy: false });

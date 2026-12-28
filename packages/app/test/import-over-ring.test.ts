@@ -9,6 +9,9 @@ import { lublinTables, setLublinTables } from "../../sim/src/content/lublin/tile
 import { setTrafficSource, trafficSource } from "../../sim/src/content/lublin/traffic-slot";
 import { BRIDGE_DECKS, bridgeDeckAt } from "../../sim/src/content/lublin/decks";
 import { INDEX, NABRZEZE, QUAY, START } from "../../sim/test/fixtures/tile-registry";
+import { chunkSpeakers } from "../../engine/src/audio/radio-speakers";
+import { chunkEmitters } from "../../engine/src/audio/room-emitter-ring";
+import { FakeAudioContext, ManualTimer } from "../../engine/test/fixtures/fake-audio-context";
 import { GameSession } from "../src/game-session";
 import { diskPort, noteBrings, noteGhostReads, shutRing } from "./fixtures/ring-ghosts";
 import { CITY_BUILD_MS, FakeRender, nearKaito } from "./story-helpers";
@@ -228,7 +231,7 @@ describe("the game started over the tiles round its start or a save (ADR-0115 B3
     const d = deps();
     const s = new Over({ ...d, tiles: stream });
     s.newGame();
-    return { s, ui: d.ui, stream, reads };
+    return { s, ui: d.ui, stream, reads, render: d.render, registry: held.registry };
   };
 
   it("holds the game while the tiles round the player come in, and plays on over them", async () => {
@@ -341,5 +344,97 @@ describe("the game started over the tiles round its start or a save (ADR-0115 B3
     expect(reads).toEqual([]);
     s.intents.quitToTitle();
     expect(s.screen).toBe("title");
+  });
+
+  it("draws behind the title the city of the tiles there are, and the rest once its tile comes (G-2166)", async () => {
+    const down = { tile: "9_0" };
+    const { s, ui, reads, render, registry } = await overStart(diskPort(down));
+    s.render(0);
+    const slots = () => (s as unknown as { loop: { deps: { renderSync: { scenerySlots(): readonly string[] } } } }).loop.deps.renderSync.scenerySlots();
+    const chunks = () => [...new Set(slots().map((k) => k.split("|")[0]!))];
+    const onScreen = new Set<number>();
+    const spawn = render.spawn.bind(render);
+    render.spawn = (id, view, at) => (onScreen.add(id), spawn(id, view, at));
+    render.clear = () => onScreen.clear();
+    const frames = async (until: () => boolean) => {
+      for (let i = 0; i < 400 && !until(); i++) {
+        s.render(0);
+        await new Promise((r) => setTimeout(r, 0));
+      }
+    };
+    // On the way from the Old Town to the quay: the city behind her is in, a tile of the quay ahead is not.
+    const at = { x: 1700, z: 0 };
+    const p = s.sim.player()!;
+    p.position = p.prevPosition = { x: at.x, y: 0, z: at.z };
+    // In the game and behind the loading screen the picture holds as it was, whatever tiles there are.
+    const picture = () => [slots().join(), [...onScreen].sort().join(), render.transforms.get(p.id)?.position.x];
+    const held = picture();
+    expect(slots().length).toBeGreaterThan(5);
+    s.render(0);
+    expect([s.screen, ...picture()]).toEqual(["playing", ...held]);
+    await frames(() => s.screen === "loading");
+    expect(ui.getState().loading.failed).toEqual(["9_0"]);
+    s.render(0);
+    expect([s.screen, ...picture()]).toEqual(["loading", ...held]);
+    s.intents.quitToTitle();
+    // The way to the title cleared the game's picture (G-2043).
+    expect(onScreen.size).toBe(0);
+    s.render(0);
+    expect(onScreen.has(p.id)).toBe(true);
+    const behind = chunks();
+    expect(behind.length).toBeGreaterThan(5);
+    expect(behind.filter((c) => !registry.holdsChunk(c))).toEqual([]);
+    // Nothing more comes while the tile does not, and the frames read none of it.
+    s.render(0);
+    expect(chunks()).toEqual(behind);
+    expect(reads).toEqual([]);
+    // The tile in after all (the loading screen's ask): the city whole again behind the title.
+    down.tile = "";
+    await s.tiles!.bring(at);
+    await frames(() => chunks().some((c) => registry.tilesOfChunks([c]).includes("9_0")));
+    expect(chunks().length).toBeGreaterThan(behind.length);
+    expect(s.screen).toBe("title");
+    expect(reads).toEqual([]);
+  });
+
+  it.each([
+    ["on the way to the quay, a tile ahead of her out", { x: 1700, z: 0 }],
+    ["at the quay's east, none of the tiles round her in", QUAY],
+  ])("listens behind the title %s, reading none of the chunks out, and as in the whole city once they come (G-2166)", async (_, at) => {
+    // The page's frame gives the listener the place of the drawn player, behind the title too (`main.tsx`).
+    const ear = { x: at.x, y: 0, z: at.z };
+    const whole = { speakers: chunkSpeakers()(ear), emitters: chunkEmitters()(ear) };
+    const disk = diskPort();
+    const net = { down: false };
+    const { s, reads, stream } = await overStart({ ...disk, load: (id, layer) => (net.down ? Promise.reject(new Error("HTTP 503")) : disk.load(id, layer)) });
+    net.down = true;
+    const { SynthAudio } = await import("../../engine/src/audio/synth-audio");
+    const over = { ...(await import("../../engine/src/audio/radio-speakers")), ...(await import("../../engine/src/audio/room-emitter-ring")) };
+    const timer = new ManualTimer();
+    const ctx = new FakeAudioContext();
+    const audio = new SynthAudio({ createContext: () => ctx.asContext(), setInterval: timer.setInterval, clearInterval: timer.clearInterval, fetchBytes: () => Promise.reject(new Error("no files")) });
+    audio.unlock();
+    audio.startAmbience();
+    const p = s.sim.player()!;
+    p.position = p.prevPosition = ear;
+    s.intents.quitToTitle();
+    const listen = () => {
+      s.render(0);
+      audio.setListener({ position: p.position, yaw: 0, speed: 0 });
+    };
+    listen();
+    listen();
+    expect([s.screen, stream.ready(at), reads]).toEqual(["title", false, []]);
+    const [speakers, emitters] = [over.chunkSpeakers(), over.chunkEmitters()];
+    // The scenes' speakers, of no chunk, are heard all the same.
+    expect(speakers(p.position).length).toBeGreaterThan(0);
+    expect(emitters(p.position).length).toBeLessThan(whole.emitters.length);
+    expect(reads).toEqual([]);
+    net.down = false;
+    await s.tiles!.bring(at);
+    listen();
+    expect(stream.ready(at)).toBe(true);
+    expect({ speakers: speakers(p.position), emitters: emitters(p.position) }).toEqual(whole);
+    expect(reads).toEqual([]);
   });
 });
