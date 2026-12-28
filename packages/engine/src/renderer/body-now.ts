@@ -1,4 +1,4 @@
-import type { TransformNode, Vector3 } from "../babylon";
+import type { TransformNode } from "../babylon";
 import type { BodyRoom, SkirtPanel, SkirtSide } from "./body-room";
 import type { CharacterRig } from "./character-rig";
 
@@ -230,11 +230,4 @@ export const distanceNow = (side: 0 | 1, x: number, y: number, z: number): numbe
   const d = byCloth(side, x, y, z);
   const leg = legs[side];
   return leg.lifted ? byThigh(leg, x, y, z, d) : d;
-};
-
-/** `distanceNow` of a vector, the way out in `out`. */
-export const distanceFrom = (side: 0 | 1, p: Vector3, out: Vector3): number => {
-  const d = distanceNow(side, p.x, p.y, p.z);
-  out.set(away[0]!, away[1]!, away[2]!);
-  return d;
 };
