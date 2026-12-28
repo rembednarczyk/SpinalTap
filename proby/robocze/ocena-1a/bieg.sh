@@ -1,0 +1,9 @@
+N=/home/user/SpinalTap/.claude/worktrees/narzedzie
+cd $N
+for n in pokrywa-ciemienia-odzysk-m pokrywa-ciemienia-seryjny-m pokrywa-ciemienia-sluzbowy-m pokrywa-ciemienia-na-miare-m pokrywa-ciemienia-na-miare-k; do /home/user/bin/seki-heavy timeout 900 pnpm -s podglad:postac /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/ocena-1a/vrm/$n.vrm --out /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/ocena-1a/gra/$n --arkusze glowa,odleglosci --bez-raportu; done
+for n in stelaz-plecowy-odzysk-m stelaz-plecowy-seryjny-m stelaz-plecowy-na-miare-m noga-ploza-odzysk-m noga-ploza-sluzbowy-m; do /home/user/bin/seki-heavy timeout 900 pnpm -s podglad:postac /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/ocena-1a/vrm/$n.vrm --out /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/ocena-1a/gra/$n --arkusze obrot,pozy --bez-raportu; done
+for f in noga-ploza-seryjny-k noga-ploza-seryjny-m; do
+cd $N; /home/user/bin/seki-heavy timeout 900 node /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/ocena-1a/film.ts $N /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/ocena-1a/vrm/$f.vrm /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/ocena-1a/kl/dzis-$f 0,1,2,3
+cd /tmp/claude-0/s/999399459739/scratchpad/gen22/katalog/partia1/tmp/silnik; /home/user/bin/seki-heavy timeout 900 node /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/ocena-1a/film.ts /tmp/claude-0/s/999399459739/scratchpad/gen22/katalog/partia1/tmp/silnik /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/ocena-1a/vrm/$f.vrm /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/ocena-1a/kl/latka-$f 0,1,2,3
+done
+echo KONIEC

@@ -1,26 +1,30 @@
 # Partia 1, część A: K0, noga z płozą, pokrywa ciemienia, stelaż plecowy
 
-## Runda 2: rozliczenie wad z niezależnej oceny
+## Runda 3: rozliczenie wad z drugiej niezależnej oceny (wszystkie dotyczą płozy)
 
-Poprawka ruchu (wady 1 i 2) jest propozycją dla silnika gry: `ruch/dociaganie-do-podlogi.patch`, cztery pliki w `packages/engine/src/renderer`, pasuje do main 294a68a1e. Nie ma jej w repo, więc w dzisiejszej grze płoza dalej wisi nad podłogą. Reszta jest w bryłach tej partii.
+Wejście płozy do gry: najpierw osobny PR z poprawką ruchu `ruch/dociaganie-do-podlogi.patch`, potem płoza. Ten sam warunek jest zapisany w karcie (`wymaga_w_silniku`). Poprawki nie ma w repo, więc w dzisiejszej grze płoza nadal wisi nad podłogą.
 
-| Nr | Wada | Próg | Runda 1 | Teraz | Wynik |
-|---|---|---|---|---|---|
-| 1 | Płoza, chód: guma nad podłogą | do 20 mm | 43 (m), 33 (k) | 13,1 (m), 14,4 (k) z poprawką ruchu; bez niej jak przedtem | zdany tylko z poprawką silnika |
-| 2 | Płoza, bieg: guma nad podłogą | do 20 mm | 107 (m), 84 (k), zdrowy but 58 | 11,2 (m), 14,0 (k), zdrowy but do 11,1 z poprawką ruchu; bez niej jak przedtem | zdany tylko z poprawką silnika |
-| 3 | Kobieta, bieg, zgięcie pod kolanem | do 8 mm ponad zdrową nogę | 11 do 18 | 7,5, w klipie dzisiejszym i poprawionym | zdany |
-| 4 | Mocowanie listwy na dole leja | dwa punkty, bez szpary | jeden klocek, wolny koniec | tył leja to płaska półka, listwa leży na niej, dwie obejmy (służbowy: jedna wysoka obudowa na dwie śruby) | poprawione |
-| 5 | Na miarę wygląda jak kikut | oględziny | lej z uciętym dnem | lej przechodzi łydką w listwę i kończy się złotą skuwką, bez zacisku | poprawione |
-| 6 | Zmiana wersji płozy, 8, 20 i 45 m | do 1 px | 2,7, 1,8 i 0,6 | 1,12, 1,12 i 0,67 px | niezdany o ułamek: z odzysku z 8 m 1,12, służbowy z 8 m 1,12, służbowy z 20 m 1,12 |
-| 7 | Z odzysku, prawy pas w powietrzu | do 1 mm od ramy | 9,7 (m), 3,6 (k) | 0,21 mm, pas kończy się na osi prożka, z klamrą | zdany |
-| 8 | Na miarę, końce obu pasów | do 1 mm | do 10,5 | 0,86 mm; poprzeczki sięgają teraz rurek ramy (przedtem wisiały 2 cm od nich) | zdany |
-| 9 | Seryjny i służbowy, szczelina pas-rama | do 1 mm | 0,4 do 4,5 | 0,45 mm; test na 4 poziomach, 3 wersjach z pasami i 2 ciałach, na bryłach z rundy 1 oblewa | zdany |
-| 10 | Załamanie pasa na barku i odstawanie z przodu | 3 do 4 mm | ostre V, ok. 9 mm | pas napięty po łuku barku, 22 odcinki zamiast 17 (na miarę 13), środek taśmy 3,7 mm nad ubraniem (na miarę 4,2) | poprawione |
-| 11 | Kobieta, ciemna plamka na dolnym pasie | brak | widoczna | dolna poduszka skrócona ze 170 do 110 mm, ciemnej plamki na pasie nie ma; zostało małe nacięcie na dolnej krawędzi pasa (wchodzi w fałdę kamizelki, do 2,8 mm) i ciemny róg poduszki wystający na kamizelce obok pasa | plamka usunięta, dwie drobne resztki |
-| 12 | Służbowy zasłania kark | rama nad barkami | kontener do potylicy | ładunek 50 mm niżej, poprzeczkę i szyny widać z tyłu nad kontenerem | poprawione |
-| 13 | Zmiana wersji stelaża, 8, 20 i 45 m | do 1 px | 4,1, 4,1 i 1,6 | 1,48, 1,62 i 0,99 px | niezdany: na miarę z 8 m 1,48, z odzysku z 20 m 1,12, na miarę z 20 m 1,62 |
+| Nr | Wada | Runda 2 | Teraz | Wynik |
+|---|---|---|---|---|
+| 1 | Styk z podłogą w dzisiejszej grze | chód 43 mm (m) i 33 (k), bieg 107 i 85, próg 20 | bez zmian; z poprawką ruchu chód 13 i 14, bieg 11 i 7 mm | niezdany w dzisiejszej grze, zdany z poprawką |
+| 2 | Poprawka zmienia bieg wszystkich postaci, 2 ze 149 testów padają | dociągane były stopy u każdej postaci | działa tylko u osoby z płozą; ruch postaci z dwoma butami (stanie, chód, bieg, zwrot, siad, kucanie, oba ciała) jest identyczny co do bajtu | naprawione: te same testy silnika przechodzą bez zmian, razem z G-1593 i G-1594 (207 z 207, 12 plików); doszło 5 nowych, które padają bez poprawki albo bez zawężenia; typy silnika czyste |
+| 3 | Film pokazuje ruch, którego gracz nie zobaczy | jedna wersja bez podpisu | dzisiejsza gra i ruch z poprawką obok siebie, podpis na każdej połowie przez cały film | naprawione |
+| 4 | Kobieta, bieg: płoza przebija spódnicę | 4 do 5 klatek z co trzeciej, nie było w raporcie | policzone wszystkie 45 klatek: płoza w 7, zdrowa noga w 1, tak samo dziś i z poprawką; w chodzie 0 | niezdany, opisany; arkusz `9-ploza-spodnica.png` |
+| 5 | Poślizg w biegu, mężczyzna, wobec lewej zdrowej nogi | 124 mm wobec 85 | próg to teraz lewa noga: 102 wobec 107 mm (kobieta 25 wobec 33) | zdany na tej miarce, ale patrz uwaga niżej: przy prawdziwej prędkości biegu 227 wobec 171 mm, niezdany |
+| 6 | Zmiana wersji 1,12 px | z 8 i 20 m | z 9 i 23 m (zapisane w karcie płozy, 45 m bez zmian): najwyżej 0,99 px | zdany |
+| 7 | Na miarę, łydka jak zdeformowana noga | gładka skóra | ciemny pas między dwoma złotymi szwami po obu bokach łydki, od kołnierza do skuwki; w rysunku, bez dodatkowych trójkątów; w najdalszej wersji (od 45 m) pasa nie ma | poprawione, obejrzane na dwóch ciałach, dwóch karnacjach i w rendererze gry |
 
-Co robi poprawka ruchu: silnik czyta spód płozy z siatki (dziś, gdy brakuje jednego buta, porzuca pomiar obu stóp), w chodzie opuszcza płozę tak nisko, jak zszedłby w tej chwili zdrowy but, a w biegu dociąga do podłogi obie stopy, u każdej postaci. Najpierw ustępują biodra (do 8 cm), potem kolano, które zostaje zgięte o co najmniej 20 stopni. Koszt: przy odbiciu w chodzie kolano nogi z płozą obraca się do 22 stopni na klatkę (w klipie gry do 13), czyli żywiej niż zdrowe.
+Uwaga do poślizgu. Ruch płozy w biegu jest praktycznie ten sam co w rundzie 2. Wynik spadł ze 124 do 102 mm, bo prędkość podłoża bierze się ze zdrowej nogi, a ta po zawężeniu poprawki znów biegnie jak w klipie (3,99 zamiast 3,53 m/s). Postać w biegu ma naprawdę 5 m/s i wtedy płoza mężczyzny ślizga się o 56 mm dalej niż zdrowa lewa noga (kobiety o 3 mm mniej). Późniejsze puszczanie podłogi przez płozę sprawdzone w dwóch wariantach nic tu nie dało.
+
+Uwaga do biegu kobiety. Podparcie liczy się z trzech klatek, w których zdrowy but jest najniżej. W szerszym oknie, już przy odrywaniu nogi, płoza jest do 29 mm nad podłogą, a zdrowy but do 72 mm.
+
+Przy okazji: po zawężeniu poprawki zagłębienie w udo kobiety w biegu przekroczyło próg o 0,4 mm (8,4 przy 8), bo zmienił się ruch odniesienia. Śruby obejm przesunięte o 2 mm do środka na poziomach 1 i 2, teraz 6,9 mm.
+
+Co robi poprawka ruchu: silnik czyta spód płozy z siatki (dziś, gdy brakuje jednego buta, porzuca pomiar obu stóp). W chodzie opuszcza płozę tak nisko, jak zszedłby w tej chwili zdrowy but, a w biegu dociąga do podłogi obie stopy tej osoby. Najpierw ustępują biodra (do 8 cm), potem kolano, które zostaje zgięte o co najmniej 20 stopni. Koszt: kolano nogi z płozą rusza się żywiej, w chodzie do 22 stopni na klatkę (w klipie 13), w biegu do 43 (w klipie 29). Osoba z płozą biegnie więc trochę niżej niż reszta przechodniów, których stopy w klipie biegu są 3 do 6 cm nad podłogą. To osobna decyzja.
+
+## Runda 2: wady, które nie wróciły
+
+Opis i liczby rundy 2: `obiegi/runda2-raport/raport.md`. Poprawione i bez zmian w rundzie 3: mocowanie listwy, końce i łuk pasów stelaża, plamka na pasie, wysokość ładunku. Stelaża i pokrywy runda 3 nie dotknęła: 64 pliki siatek są identyczne co do bajtu. Zostaje niezdana zmiana wersji stelaża (do 1,62 px).
 
 ## Niezdane
 
@@ -30,26 +34,30 @@ Co robi poprawka ruchu: silnik czyta spód płozy z siatki (dziś, gdy brakuje j
 | Płoza, bieg, mężczyzna, w dzisiejszej grze: styk nad podłogą | do 20 mm | 105.5 do 106.8 mm, mediana 85.5 do 86.9 | zdrowa stopa w tym samym klipie do 58.0 mm |
 | Płoza, chód, kobieta, w dzisiejszej grze: styk nad podłogą | do 20 mm | 32.0 do 32.7 mm, mediana 15.6 do 16.1 | zdrowa stopa w tym samym klipie do 14.1 mm |
 | Płoza, bieg, kobieta, w dzisiejszej grze: styk nad podłogą | do 20 mm | 82.9 do 84.6 mm, mediana 75.0 do 76.4 | zdrowa stopa w tym samym klipie do 59.4 mm |
-| Zmiana wersji noga-ploza, 8 m | do 1 px | 0.62 do 1.12 px | skok w poprzek konturu, najgorszy z 8 kierunków |
-| Zmiana wersji noga-ploza, 20 m | do 1 px | 0.88 do 1.12 px | skok w poprzek konturu, najgorszy z 8 kierunków |
+| Płoza, bieg, kobieta, w dzisiejszej grze: przebita spódnica | nie więcej klatek niż zdrowa noga (1) | 7 z 45 klatek | łuk listwy przechodzi przez brzeg spódnicy przy największym zgięciu kolana |
+| Płoza, bieg, mężczyzna, w dzisiejszej grze: poślizg przy prędkości postaci 5 m/s | do 170.9 mm (lewa zdrowa noga) | 182.7 do 182.8 mm | zdrowa noga też się ślizga, bo klip biegu jest wolniejszy niż postać |
+| Płoza, bieg, kobieta, w dzisiejszej grze: poślizg przy prędkości postaci 5 m/s | do 89.7 mm (lewa zdrowa noga) | 94.3 do 94.8 mm | zdrowa noga też się ślizga, bo klip biegu jest wolniejszy niż postać |
+| Płoza, bieg, kobieta, z poprawką ruchu: przebita spódnica | nie więcej klatek niż zdrowa noga (1) | 7 z 45 klatek | łuk listwy przechodzi przez brzeg spódnicy przy największym zgięciu kolana |
+| Płoza, bieg, mężczyzna, z poprawką ruchu: poślizg przy prędkości postaci 5 m/s | do 170.9 mm (lewa zdrowa noga) | 227.1 do 227.2 mm | zdrowa noga też się ślizga, bo klip biegu jest wolniejszy niż postać |
 | Zmiana wersji stelaz-plecowy, 8 m | do 1 px | 0.62 do 1.48 px | skok w poprzek konturu, najgorszy z 8 kierunków |
 | Zmiana wersji stelaz-plecowy, 20 m | do 1 px | 0.88 do 1.62 px | skok w poprzek konturu, najgorszy z 8 kierunków |
-| Pole znaku noga-ploza, 3 m, poziomów: 4 | 30% do 200% z 1000 px | trzeci kierunek 8.41 do 9.31×, największy 11.07 do 11.75× | liczone są wszystkie zmienione piksele, także miejsce po łydce i cały ładunek |
-| Pole znaku noga-ploza, 10 m, poziomów: 4 | 30% do 200% z 90 px | trzeci kierunek 10.49 do 11.08×, największy 11.2 do 11.5× | liczone są wszystkie zmienione piksele, także miejsce po łydce i cały ładunek |
+| Pole znaku noga-ploza, 3 m, poziomów: 4 | 30% do 200% z 1000 px | trzeci kierunek 8.3 do 9.31×, największy 10.77 do 11.75× | liczone są wszystkie zmienione piksele, także miejsce po łydce i cały ładunek |
+| Pole znaku noga-ploza, 10 m, poziomów: 4 | 30% do 200% z 90 px | trzeci kierunek 10.38 do 11.08×, największy 11.2 do 11.5× | liczone są wszystkie zmienione piksele, także miejsce po łydce i cały ładunek |
 | Pole znaku pokrywa-ciemienia, 3 m, poziomów: 2 | 30% do 200% z 400 px | trzeci kierunek 0.13 do 0.94×, największy 0.23 do 2.29× | z odzysku za duża (skóra wygolona wokół), na miarę za dyskretna |
 | Pole znaku stelaz-plecowy, 3 m, poziomów: 4 | 30% do 200% z 5650 px | trzeci kierunek 2.16 do 4.06×, największy 2.37 do 4.24× | liczone są wszystkie zmienione piksele, także miejsce po łydce i cały ładunek |
 | Pole znaku stelaz-plecowy, 10 m, poziomów: 4 | 30% do 200% z 505 px | trzeci kierunek 2.26 do 3.96×, największy 2.27 do 4.38× | liczone są wszystkie zmienione piksele, także miejsce po łydce i cały ładunek |
 
 Przyczyna chodu: karta każe styk 60 mm przed kostką, a zdrowy but toczy się przez czubek ok. 175 mm przed nią. Przy odbiciu gra podnosi piętę, więc krótki styk odrywa się od podłogi. W biegu nawet zdrowy but jest w klipie gry 27 do 58 mm nad podłogą. Obie rzeczy naprawia dopiero poprawka ruchu opisana wyżej.
 
-Skoki wersji: największy skok spadł z 4,1 do 1,6 px. Został futerał na miarę, bo jego limity są najniższe (670, 302, 100, 34) i wszystkie są pełne. Równo 1 px dałaby zmiana wersji na miarę z 12 i 33 m zamiast 8 i 20 m albo limit drugiej wersji ok. 360 i trzeciej ok. 130 trójkątów (to szacunek z zaniku skoku z odległością, bez próby). Pozostałe przekroczenia to 1,12 px, czyli jeden stopień siatki pomiaru; zniknęłyby przy progach 9 i 23 m.
+Skoki wersji: płoza mieści się w 1 px od progów 9 i 23 m. Został stelaż: futerał na miarę do 1,62 px, bo jego limity są najniższe (670, 302, 100, 34) i wszystkie są pełne, oraz z odzysku 1,12 px z 20 m. Równo 1 px dałaby zmiana wersji na miarę z 12 i 33 m zamiast 8 i 20 m (szacunek z zaniku skoku z odległością, bez próby).
 
 ## Zdane
 
 - Ubranie i ciało przy stelażu: ręce do 2,5 mm, pasy do 2,8 mm pod ubraniem, 90 klatek na dwóch ciałach.
 - Pokrywa: nic nie wystaje ponad płytę, brak szczelin w 72 kierunkach, skłony i skręty głowy 0 mm w ubraniu.
 - Kołnierz płozy bez szczelin; stopień: styk na stopnicy; pochylnia 20 stopni: 21,9 mm różnicy styku (karta: 2 cm, w rachunku 21,8 mm). Czubek listwy wchodzi pod górę 35 mm, zdrowy but 58 do 76 mm.
-- Przenikanie płozy na mężczyźnie do 4,3 mm przy progu 8 mm.
+- Przenikanie płozy przy progu 8 mm: mężczyzna do 4,3 mm, kobieta do 6,9 mm ponad zdrową nogę (kolano zgięte najmocniej w biegu).
+- Zmiana wersji płozy z 9, 23 i 45 m: do 0,99 px. Pokrywa z 8, 20 i 45 m: do 0,62 px.
 - Poziomy różnią się bryłą o 27,6 do 198 mm (próg 26 mm) i w obrazie 8 do 196 razy bardziej niż dwa egzemplarze tego samego poziomu.
 - K0: piąty poziom z wymieszanych wartości buduje się na trzech kartach, w czterech mieszankach i czterech wersjach (skład części idzie w całości z jednego poziomu, bo część bez nośnika budowa odrzuca), obraz w `arkusze/8-piaty-poziom.png`; dwa procesy dają te same bajty; kolejność kluczy nic nie zmienia; nazwa poziomu tylko w `polacz.py`.
 - Rasteryzator sprawdzony wobec wcześniejszej próby: odchyłka do 9% (granica 10%).
@@ -76,7 +84,7 @@ Skoki wersji: największy skok spadł z 4,1 do 1,6 px. Został futerał na miar�
 
 ## Rozmiar i pamięć
 
-Bajty na trójkąt: noga-ploza 38.6, pokrywa-ciemienia 43.0, stelaz-plecowy 44.9; razem 42.0 (katalog zakłada 40). Pliki partii 604.3 kB, atlas PNG 35.8 kB.
+Bajty na trójkąt: noga-ploza 38.9, pokrywa-ciemienia 43.0, stelaz-plecowy 44.9; razem 42.1 (katalog zakłada 40). Pliki partii 606.0 kB, atlas PNG 36.0 kB.
 Pamięć: siatki 0.45 MiB, atlas 5.33 MiB bez kompresji albo 1.33 MiB w KTX2. Telefon razem z obsadą 512 px (90 MiB) 95.8 MiB, z obsadą KTX2 (75 MiB) 76.8 MiB, próg 100.
 
 ## Czas
@@ -93,6 +101,9 @@ Pamięć: siatki 0.45 MiB, atlas 5.33 MiB bez kompresji albo 1.33 MiB w KTX2. Te
 | 2: poprawki brył, pasów i ruchu płozy, z oglądaniem | 39.2 |
 | 2: pomiary, testy i poprawki po nich | 33.4 |
 | 2: filmy, arkusze, raport (z czekaniem w kolejce) | 4.2 |
+| 3: zawężenie poprawki ruchu, pas na łydce, progi wersji | 14.6 |
+| 3: pomiary, filmy i nowe testy silnika | 6.5 |
+| 3: arkusze, renderer gry, testy, raport | 4.2 |
 
 Wniosek: sama bryła jednej pozycji z czterema poziomami to 2 do 5 minut, K0 12 minut. Reszta to oglądanie, poprawki, pomiary i kolejka. Skoro K0 już jest, realne są 4 pozycje na partię (jedna trudna z ruchem i trzy proste).
 
@@ -108,7 +119,7 @@ Wniosek: sama bryła jednej pozycji z czterema poziomami to 2 do 5 minut, K0 12 
 
 ## Co wygląda źle, arkusz po arkuszu
 
-- Poziomy, płoza: koniec listwy wystaje kilka milimetrów nad górną obejmę; na miarę cień na jasnej łydce ma schodkowaną krawędź (rasteryzator).
+- Poziomy, płoza: koniec listwy wystaje kilka milimetrów nad górną obejmę; na miarę od tyłu i od przodu pasa prawie nie widać, więc z tych stron łydka jest gładka.
 - Poziomy, pokrywa: na miarę prawie znika, widać tylko złotą zapinkę i drobne rowki włosów.
 - Poziomy, stelaż: skrzynka i kontener są bardzo proste; kontener służbowy schodzi teraz poniżej ramy, na wysokość bioder.
 - Styk, płoza: na poziomie z odzysku blizna ma postrzępiony brzeg, a cień leja jest poszarpany (tak cieniuje rasteryzator).
@@ -122,7 +133,9 @@ Wniosek: sama bryła jednej pozycji z czterema poziomami to 2 do 5 minut, K0 12 
 - Wersje: najprostsza wersja pokrywy z bliska prześwituje skórą (z 45 m niewidoczne), najprostsza płoza jest kanciasta.
 - Renderer gry, płoza: kreska obrysu wokół cienkiej listwy jest gruba i ją przyciemnia.
 - Renderer gry, stelaż: białe pole z numerem w słońcu się prześwietla, a boki kontenera i pasy są prawie czarne.
-- Filmy: płoza nagrana z poprawką ruchu, stelaż w dzisiejszej grze; w chodzie obie nogi bywają nad podłogą, listwa płozy nie ugina się pod ciężarem, a ładunek na stelażu jest sztywny i nie drga.
+- Filmy: płoza w dwóch wersjach obok siebie, stelaż w dzisiejszej grze; w chodzie różnica między połowami jest mała, w biegu wyraźna; listwa płozy nie ugina się pod ciężarem, a ładunek na stelażu jest sztywny i nie drga.
+- Spódnica: przy największym zgięciu kolana łuk listwy przechodzi przez jej brzeg; z 3 m od tyłu widać listwę wychodzącą spod brzegu, bez wyraźnej dziury.
+- Wersje, płoza na miarę: w trzeciej wersji (od 23 m) pas jest szerszy i bliżej przodu niż w pierwszej, bo lej ma tylko pięć ścian.
 
 ## Czego nie sprawdzono
 
@@ -130,6 +143,7 @@ Wniosek: sama bryła jednej pozycji z czterema poziomami to 2 do 5 minut, K0 12 
 - Prawdziwy telefon; pamięć jest policzona, bez pomiaru na urządzeniu.
 - Wejście po schodach i po pochylni w ruchu: gra nie ma takich klipów, więc to przymiarka stojącej postaci.
 - Osoby z włosami długimi albo spiętymi pod pokrywą.
-- Wskutek poprawki ruchu zmienia się też bieg postaci bez modyfikacji (stopy schodzą na podłogę). Testy silnika z poprawką: 147 ze 149 zielonych. Dwa padają (bieg z gardą, G-1593, i chód rannego, G-1594), bo wymagają nóg dokładnie jak w klipach; trzeba by zmienić te testy albo zawęzić poprawkę. Pełnych bramek ani e2e nie uruchamiano.
+- Poprawka ruchu: uruchomione 12 plików testów silnika dotyczących nóg i ciała oraz jeden nowy, bez pełnych bramek, mutacji i e2e. Skręcanie w biegu, walka i rany z płozą nie były oglądane.
+- Płozę kobiety w ruchu widać tylko na arkuszach, film pokazuje mężczyznę.
 - Ślepa ocena: zestaw 10 obrazów po zmianach czeka w `slepa/`, klucz w `slepa-klucz.json`; ocenia ktoś inny, próg 7 z 10.
 - `plecak-szkolny` i `lokiec-krazkowy` to część B, nieruszane.

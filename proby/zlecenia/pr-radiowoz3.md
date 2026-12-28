@@ -20,15 +20,19 @@ Trzy usterki radiowozów i ruchu przy stojących autach. Każda ma osobny commit
 | uderzenia z ruchem | 3 (do 18,3 kJ) | 2 (do 0,8 kJ) |
 | uderzenia w ścianę | 3 (do 13,1 kJ) | 3 (do 13,1 kJ) |
 
-Drugi zestaw, 93 sceny z drugim wezwaniem i powrotem: dojechało 96 i 97, mediana 25,8 s bez zmian, uderzenia w zaparkowane 9 i 0. Na ulicach bez takich aut przebieg jest identyczny co do kroku (Grafa i 3 Maja: 32 z 32 scen).
+Drugi zestaw, 93 sceny z drugim wezwaniem i powrotem: dojechało 96 i 97, mediana 25,8 s bez zmian, uderzenia w zaparkowane 9 i 0. W pierwszym zestawie przebieg jest identyczny co do kroku na Grafa i 3 Maja, trasa 25 (32 z 32 scen), a na Turystycznej w 12 z 16. W drugim zestawie na Grafa zmieniła się jedna scena (wezwanie S 240, ziarno 17: dojazd 43,2 i 34,9 s).
+
+Plac Zamkowy, trasa 60, 36 scen (wezwania S 90, S 110 i S 135, także z graczką blisko zaparkowanego auta): mediana dojazdu 25,1 i 25,5 s, najdłuższy postój 6 s w obu wersjach, uderzenia w zaparkowane tylko na bazie (w każdej scenie z wezwaniem S 135).
 
 ## Do wiadomości
-- **Powrót z Biernackiego:** w drugim zestawie doszły 4 uderzenia w ścianę (S 562, 12-19 kJ), a znikło 6 słabszych. Radiowóz wychodzi tam z ostrego zakrętu 3-4 m szeroko. Baza robi to samo: przy wezwaniu z S 480 uderza w to miejsce z 17,5 i 21,8 kJ. Wcześniej zasłaniał to start z pozycji zaczepionej o zaparkowane auto. Do osobnego wpisu, bo wymaga zmiany jazdy w zakręcie.
+- **Powrót z Biernackiego:** w drugim zestawie doszły 4 uderzenia w ścianę (S 562), a znikło 6 słabszych. Po wezwaniu z S 500 i drugim wezwaniu radiowóz uderza tam w 4 z 4 dodatkowych ziaren, do 22,8 kJ; na bazie w tych scenach najwyżej 0,6 kJ. Wychodzi z ostrego zakrętu 3-4 m szeroko. Baza robi to samo przy wezwaniu z S 480 (17,3-21,8 kJ). Wcześniej zasłaniał to start z pozycji zaczepionej o zaparkowane auto. Do osobnego wpisu, bo wymaga zmiany jazdy w zakręcie.
+- **Uderzenie w autobus, którego nie ma na bazie:** drugi radiowóz pojawia się tuż przy autobusie trasy 13 (S 1627, 13,2 kJ, wezwanie na trasie 70, ziarno 11, mały ruch). Jedna scena z 93.
+- **Łącznik przy Kalinowszczyźnie** (z trasy 101 na 96) przechodzi przez zaparkowanego hatchbacka (2381, 422). Żaden patrol nie dojeżdża tamtędy na te dwie trasy, gdy droga ma do 400 m. Gdyby jechał, stanąłby. Do poprawy w danych mapy.
 - Małe auto ruchu, które wcześniej przeciskało się na tym załamaniu o 10 cm od porzuconego auta, teraz też staje.
 - Gdy z porzuconymi jest na ulicy więcej radiowozów niż trzy, następny jedzie tylko z trasy, którą gra i tak trzyma w pamięci. Gdy takiej nie ma, nikt nie jedzie.
 
 ## Testy
-`pnpm dowod` dla każdego wpisu: pada bez zmiany, przechodzi z nią. Mutacje `docs/mutacje/radiowoz-zaparkowane.json` z progami automatycznymi: 71 z 71. `pnpm gates`: zielone (lint po poprawce trzech miejsc w testach puszczony drugi raz). Wszystkie testy `police*`, `traffic*` i `determinism*` zielone. Złote hashe i migawki `police-unit-golden` i `traffic-golden` bez zmian.
+`pnpm dowod` dla każdego wpisu: pada bez zmiany, przechodzi z nią. Mutacje `docs/mutacje/radiowoz-zaparkowane.json` z progami automatycznymi: 94 z 94. `pnpm gates`: zielone. Wszystkie testy `police*`, `traffic*` i `determinism*` zielone. Złote hashe i migawki `police-unit-golden` i `traffic-golden` bez zmian.
 
 Dwa starsze testy (`police-block-rules`, `police-kept-on-hunt`) budowały radiowóz bez foteli. Dostały je, bo zasada czyta teraz, czy ktoś go prowadzi; oczekiwania bez zmian.
 
