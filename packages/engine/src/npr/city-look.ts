@@ -21,8 +21,6 @@ export interface CityLook {
   readonly wet: boolean;
   /** The light of the neons on the people (P1d-2, `figure-neon.ts`): a rim towards the sign; only on top of `neons`, and no part of the full look until the user has seen it. */
   readonly figures: boolean;
-  /** TRIAL (P3a-3): how worn the fronts of 2077 are (`facade2077/state.ts`). */
-  readonly walls?: number;
 }
 
 /** The player's game. */

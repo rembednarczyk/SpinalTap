@@ -50,7 +50,7 @@ export interface BootParams {
    * the ink, the rooms behind the windows, the skyline's towers, the dusk, the neons' light on the walls, the paint and the fronts of 2077. `full` leaves out the
    * paint until it is decided on with the whole look in place, the fronts until P3a is accepted, and the neons' light on the people until the user has seen it. Null: the player's look.
    */
-  readonly look: { readonly ink: boolean; readonly rooms: boolean; readonly towers: boolean; readonly dusk: boolean; readonly paint: boolean; readonly facades: boolean; readonly neons: boolean; readonly wet: boolean; readonly figures: boolean; /** `?sciany=0|0.5`: how worn the fronts of 2077 are, two trials side by side until the user picks one. */ readonly walls?: number } | null;
+  readonly look: { readonly ink: boolean; readonly rooms: boolean; readonly towers: boolean; readonly dusk: boolean; readonly paint: boolean; readonly facades: boolean; readonly neons: boolean; readonly wet: boolean; readonly figures: boolean } | null;
   /**
    * `?tekstury=ktx2|zwykle`: the characters' textures, compressed in the graphics card or as they are (ADR-0076); wins over
    * the saved setting. The crowd trial without it takes them as they are, so its measurements compare whatever is saved.
@@ -103,11 +103,11 @@ const MODELS_MANIFEST = "./models/manifest.json";
 const texturesOf = (value: string | null): CharacterTextures | null => (value === "ktx2" ? "light" : value === "zwykle" ? "standard" : null);
 
 /** The trial look's parts in `?look=`, or null when it names none. */
-const lookOf = (value: string | null, walls: string | null): BootParams["look"] => {
+const lookOf = (value: string | null): BootParams["look"] => {
   const parts = value?.split(",") ?? [];
   const on = (part: string) => parts.includes(part) || parts.includes("full");
   const look = { ink: on("kreska"), rooms: on("okna"), towers: on("wieze"), dusk: on("mrok"), paint: parts.includes("farba"), facades: parts.includes("elewacje"), neons: on("neony"), wet: on("mokro"), figures: parts.includes("postacie") };
-  return look.ink || look.rooms || look.towers || look.dusk || look.paint || look.facades || look.neons || look.wet || look.figures ? { ...look, ...(walls === "0" || walls === "0.5" ? { walls: Number(walls) } : {}) } : null;
+  return look.ink || look.rooms || look.towers || look.dusk || look.paint || look.facades || look.neons || look.wet || look.figures ? look : null;
 };
 
 /**
@@ -164,7 +164,7 @@ export const bootParams = (search: string): BootParams => {
     cover: oneOf(["low", "high"], params.get("cover")),
     telemetry: params.get("telemetry") === "1",
     models: models !== "off" && (models || !reference) ? (models ?? MODELS_MANIFEST) : null,
-    look: lookOf(params.get("look"), params.get("sciany")),
+    look: lookOf(params.get("look")),
     textures: texturesOf(params.get("tekstury")) ?? (crowdTrial ? "standard" : null),
     crowdTrial,
     cost,

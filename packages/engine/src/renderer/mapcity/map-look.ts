@@ -1,5 +1,4 @@
 import type { Vec3 } from "@seki/core";
-import { setCenterState } from "./facade2077/state";
 import type { BaseTexture, Scene } from "../../babylon";
 import { marksScene } from "../../npr/city-look";
 import type { LightingRig } from "../../npr/lighting";
@@ -32,7 +31,6 @@ export class MapLook {
   private daylight = 0;
 
   constructor(private readonly deps: MapLookDeps) {
-    setCenterState(deps.materials.cityLook.walls ?? 0.5);
     this.signs = new MapSignMaterial(deps.scene, deps.signAtlas, deps.quality === "low" ? 512 : 1024, marksScene(deps.materials.cityLook), deps.materials.cityLook.dusk, deps.materials.cityLook.wet);
     this.water = new MapWaterMaterial(deps.scene);
     this.skyline = new MapSkyline(deps.scene, deps.quality !== "low", skylineLayoutFor(deps.quality), deps.materials.cityLook.towers, deps.materials.dusk, deps.materials.cityLook.paint);
