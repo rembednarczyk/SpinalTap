@@ -5701,18 +5701,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/app (controllers)
 - 22.12, weryfikator H1 P1: to samo przy uszkodzonym zapisie z dociąganymi kaflami: ekran błędu daje ponowienie i tytuł, bez powrotu do trwającej gry.
 
-### G-2009 Panel bez wpisu w PANEL_TRAITS nie zamyka się przy nowej grze
-- Ważność: S4 · Zasięg: dopiero przy dodaniu nowego panelu; dziś żaden
-- Opis: Kontroler z closeSilently pominięty w PANEL_TRAITS kompiluje się jako zwykły panel, więc nikt go nie zamknie przy podmianie gry. Naprawa: typ albo test, który wymaga wpisu. Weryfikator H1 P1 (22.12).
-- Status: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone (22.12, weryfikator H1 P1)
-- Pakiet właściciela: packages/app (session-parts, panels)
-
-### G-2010 Stan rozmów bez visitCounts albo turnIdx wczytuje się bez błędu
-- Ważność: S4 · Zasięg: uszkodzony zapis; w zwykłej grze nie widziane
-- Opis: NarrativeRuntime.loadState przyjmuje stan ink bez pól visitCounts albo turnIdx i zostawia uszkodzoną historię zamiast odrzucić zapis. Weryfikator H1 P1 (22.12).
-- Status: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone (22.12, weryfikator H1 P1)
-- Pakiet właściciela: packages/narrative
-
 ### G-2012 Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
 - Ważność: S3 · Zasięg: zmiana ubrania w ekwipunku, strona podglądu postaci
 - Opis: Na części klatek po zmianie ubrania tors, kurtka Hebi albo skarpety są prawie białe. Widziane na stronie podglądu z dzisiejszą Seki i trzema nowymi strojami (arkusz_ekwipunek_po.png), przyczyna nieustalona. W pełnej grze niesprawdzone.
@@ -5806,24 +5794,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pomiar 23.12 ze 128 osobami próby: klatka 468 ms przy nieruchomej kamerze (użytkownik potwierdza), więc sam obrót nie tłumaczy wszystkich zacięć. W wariantach bez tłumu, z 46 osobami i z KTX2 najdłuższa klatka w oknie to 52, 65 i 54 ms, z dzisiejszym tłumem 141 ms.
 - Telefon 24.12: trzy klatki 144-219 ms bez nowych programów, buforów i tekstur; w dwóch dłuższych ponad 120 ms leży poza krokiem i rysowaniem (ADR-0079).
 - Analiza 24.12: na maszynie pełne odśmiecanie sterty (1,2-1,8 GB) daje parę długich klatek bez obiektów GL; kierunek: mniej alokacji (sprężyny) i mniejsza sterta (geometria miasta w zwykłych tablicach). Zacięcia przy pierwszym obrocie to nie wyjaśnia.
-
-### G-2043 Poświata pościgu zostaje na ekranie tytułowym po wyjściu w trakcie pościgu
-- Ważność: S4 · Zasięg: wyjście do tytułu w trakcie pościgu, także po wczytaniu takiego zapisu
-- Opis: quitToTitle (packages/app/src/session-flow.ts) nie czyści renderera, a tło tytułu jest półprzezroczyste (0,72), więc czerwona poświata zostaje. Znalezisko weryfikatora H1 P3+P4, sonda zdarzeń, bez zrzutu. Pokrewne: G-1995.
-- Status: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone
-- Pakiet właściciela: packages/app
-
-### G-2044 Ręczny zapis starej gry melduje „zapisano” w nowej grze
-- Ważność: S4 · Zasięg: ręczny zapis, który kończy się po starcie nowej gry
-- Opis: saveAsync (packages/app/src/controllers/save-controller.ts) po podmianie sesji pokazuje komunikat i gra dźwięk zapisu w nowej grze. Pokrewne: G-1994 (to samo naprawione w autozapisie). Potwierdzone sondą weryfikatora H1 P3+P4.
-- Status: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: potwierdzone
-- Pakiet właściciela: packages/app
-
-### G-2045 Drugi bilet kupiony przed dojściem kafli pokazuje odmowę kiosku w trakcie jazdy
-- Ważność: S4 · Zasięg: dwa szybkie zakupy biletu przy kiosku metra
-- Opis: Gracz płaci i jedzie raz, ale drugi bilet pokazuje odmowę i przez letGoOfStop puszcza kafle trzymane dla trwającej jazdy (packages/app/src/controllers/metro-controller.ts). Z kodu, weryfikator H1 P3+P4.
-- Status: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone
-- Pakiet właściciela: packages/app
 
 ### G-2048 Padem w dół z lewej zakładki ustawień fokus przeskakuje język i jakość
 - Ważność: S4 · Zasięg: panel ustawień, pad, 667 × 375
@@ -6130,12 +6100,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Różnice wobec wizji po przyjętym P1c (27.12): próg NEON KOI L 0,12 h286 zamiast h325-335; cztery turkusowe szyby zlewają się w jedną taflę; p90 bruku przed kliniką 0,62 wobec 0,36 we wzorze; Rynek nas. 0,14 (cel 0,25); środek deptaka od strony KOI L 0,20 (cel 0,16); lila plama przed OBRĄCZKAMI; zielonkawy ślad przed SIECIĄ PLASTER; czarna kropkowana linia 1 px przez odbicia; mgła na low L 0,37 (cel 0,30). Zmierzyć ponownie w ocenie wzorcowego fragmentu klinika-Neon Koi.
 - Status: później
 - Pakiet właściciela: engine (npr/wet-*, neon-field, neon-air)
-
-### G-2154 Rozmowa z liderem gangu otwarta w chwili końca przestępstwa zostaje, a przyjęcie roboty nic nie robi
-- Ważność: S4 · Zasięg: przestępstwa uliczne z propozycją gangu
-- Opis: Kradzież drona, rozmowa z liderem otwarta, dron odlatuje, wynik failed: rozmowa zostaje otwarta, przyjęcie roboty nic nie robi (0 zł), a odpowiedź lidera brzmi „Minuta i już go nie ma”. Znalezione w kontroli G-1891 (#2142). Przy okazji: warunek g.ai.turf w sparesUnarmed (packages/sim/src/systems/ai/ganger-restraint.ts) nie ma testu; dopisać przypadek albo usunąć warunek.
-- Status: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
 
 ### G-2155 Po upadku z biegu nogawka zwęża się w szpic, a but wygląda na oderwany od nogi
 - Ważność: S3 · Zasięg: Mori, ok. 110 klatek po upadku z biegu; inne postacie niesprawdzone

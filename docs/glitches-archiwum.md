@@ -2,6 +2,42 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2154 Rozmowa z liderem gangu otwarta w chwili końca przestępstwa zostaje, a przyjęcie roboty nic nie robi
+- Ważność: S4 · Zasięg: przestępstwa uliczne z propozycją gangu
+- Opis: Kradzież drona, rozmowa z liderem otwarta, dron odlatuje, wynik failed: rozmowa zostaje otwarta, przyjęcie roboty nic nie robi (0 zł), a odpowiedź lidera brzmi „Minuta i już go nie ma”. Znalezione w kontroli G-1891 (#2142). Przy okazji: warunek g.ai.turf w sparesUnarmed (packages/sim/src/systems/ai/ganger-restraint.ts) nie ma testu; dopisać przypadek albo usunąć warunek.
+- Status: naprawione (28.12, 2148 scalony); wcześniej: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2045 Drugi bilet kupiony przed dojściem kafli pokazuje odmowę kiosku w trakcie jazdy
+- Ważność: S4 · Zasięg: dwa szybkie zakupy biletu przy kiosku metra
+- Opis: Gracz płaci i jedzie raz, ale drugi bilet pokazuje odmowę i przez letGoOfStop puszcza kafle trzymane dla trwającej jazdy (packages/app/src/controllers/metro-controller.ts). Z kodu, weryfikator H1 P3+P4.
+- Status: naprawione (28.12, 2148 scalony); wcześniej: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone
+- Pakiet właściciela: packages/app
+
+### G-2044 Ręczny zapis starej gry melduje „zapisano” w nowej grze
+- Ważność: S4 · Zasięg: ręczny zapis, który kończy się po starcie nowej gry
+- Opis: saveAsync (packages/app/src/controllers/save-controller.ts) po podmianie sesji pokazuje komunikat i gra dźwięk zapisu w nowej grze. Pokrewne: G-1994 (to samo naprawione w autozapisie). Potwierdzone sondą weryfikatora H1 P3+P4.
+- Status: naprawione (28.12, 2148 scalony); wcześniej: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: potwierdzone
+- Pakiet właściciela: packages/app
+
+### G-2043 Poświata pościgu zostaje na ekranie tytułowym po wyjściu w trakcie pościgu
+- Ważność: S4 · Zasięg: wyjście do tytułu w trakcie pościgu, także po wczytaniu takiego zapisu
+- Opis: quitToTitle (packages/app/src/session-flow.ts) nie czyści renderera, a tło tytułu jest półprzezroczyste (0,72), więc czerwona poświata zostaje. Znalezisko weryfikatora H1 P3+P4, sonda zdarzeń, bez zrzutu. Pokrewne: G-1995.
+- Status: naprawione (28.12, 2148 scalony); wcześniej: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone
+- Pakiet właściciela: packages/app
+
+### G-2010 Stan rozmów bez visitCounts albo turnIdx wczytuje się bez błędu
+- Ważność: S4 · Zasięg: uszkodzony zapis; w zwykłej grze nie widziane
+- Opis: NarrativeRuntime.loadState przyjmuje stan ink bez pól visitCounts albo turnIdx i zostawia uszkodzoną historię zamiast odrzucić zapis. Weryfikator H1 P1 (22.12).
+- Status: naprawione (28.12, 2148 scalony); wcześniej: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone (22.12, weryfikator H1 P1)
+- Pakiet właściciela: packages/narrative
+
+### G-2009 Panel bez wpisu w PANEL_TRAITS nie zamyka się przy nowej grze
+- Ważność: S4 · Zasięg: dopiero przy dodaniu nowego panelu; dziś żaden
+- Opis: Kontroler z closeSilently pominięty w PANEL_TRAITS kompiluje się jako zwykły panel, więc nikt go nie zamknie przy podmianie gry. Naprawa: typ albo test, który wymaga wpisu. Weryfikator H1 P1 (22.12).
+- Status: naprawione (28.12, 2148 scalony); wcześniej: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone (22.12, weryfikator H1 P1)
+- Pakiet właściciela: packages/app (session-parts, panels)
+
 ### G-2148 Każdy zaparkowany samochód, który przybywa albo odjeżdża, układa całą flotę aut od nowa
 - Ważność: S4 · Zasięg: ulice z parkingami, chwilowe zacięcie
 - Opis: Zgłosił autor paczki G-2139: przybycie i odjazd zaparkowanego auta budują bufory całej floty od nowa, 130-300 ms w Node (bez karty graficznej); w przeglądarce niezmierzone. Miejsce: packages/engine/src/renderer/vehicle-fleet.ts.
