@@ -6083,6 +6083,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Na czystym main 164f458eb: skóra przez ubranie 1,07 cm (tlum-tega) i 1,34 cm (najtęższe ciało kobiece) przy progu 0,9; ręka Nobu 3,28 cm w ciele przy progu 0,1. Ustalić, od której zmiany padają (podejrzenie: poprawki rąk #2114), i czy widać to w grze. Pokrewne: G-2111.
 - Status: potwierdzone
 - Pakiet właściciela: tools/blender
+- 28.12 (kontrola E3d): w tych samych testach są jeszcze dwie porażki, 0,92 i 1,05 cm przy progu 0,9; liczby takie same na main i na gałęzi E3d.
 
 ### G-2158 Skan vehicle-skin-remnant bierze skórkę auta z pamięci po samej nazwie
 - Ważność: S4 · Zasięg: tools/glitch-scan/test/vehicle-pieces.ts, gałąź fix/szybsze-testy
@@ -6167,6 +6168,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: pushPlayerOut (packages/sim/src/systems/traffic-push.ts) sprawdza tylko koniec odsunięcia: przy 0,7 m w obrysie auta Seki przeszła przez ścianę 5 cm (sonda przy G-2050, PR #2151).
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (traffic)
+
+### G-2173 Ruch tkanek dorosłych ciał z generatora szarpie przy przestawieniu postaci o mniej niż 0,4 m
+- Ważność: S4 · Zasięg: postacie z generatora, jeszcze nie w grze
+- Opis: isCut w packages/engine/src/renderer/tissue-bones.ts (JUMP 25 m/s na klatkę) nie łapie małych przestawień: jednorazowo 10,9 mm na brzuchu zamiast 6,3, także po powrocie z ukrycia (character-models.ts pomija update). Potrzebny nowy start po ukryciu. Luki testów: obrót kości modelu oddanego do puli w biegu (model-library.ts resetPose), zerowanie pictures, zasięg wag w tkanka.py. Z kontroli kodu E3d.
+- Status: później
+- Pakiet właściciela: packages/engine, tools/blender (ADR-0132 E7)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

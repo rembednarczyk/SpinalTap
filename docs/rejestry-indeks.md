@@ -107,7 +107,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (932: ID · ważność · status · pakiet · tytuł)
+## Glitche (933: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1040,6 +1040,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2170 · S3 · zgłoszone · packages/ui (phone, metro, menus) · Telefon, kiosk metra oraz mapa, dziennik, karta i postępy nie mają nawigacji st…
 - G-2171 · S4 · zgłoszone · packages/ui (hud) · Podpowiedź o braku miejsca do wysiadania ma przed sobą klawisz: „[E] Brak miejs…
 - G-2172 · S3 · zgłoszone · packages/sim (traffic) · Dosunięcie Seki spod auta może przenieść ją przez cienką ścianę
+- G-2173 · S4 · później · packages/engine, tools/blender (ADR-013… · Ruch tkanek dorosłych ciał z generatora szarpie przy przestawieniu postaci o mn…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
