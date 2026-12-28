@@ -82,6 +82,18 @@ describe("the brick under a wall as worn as the vision's (state 1)", () => {
     brick(0.13, 0.0005, 0.07).forEach((c, i) => expect(c).toBeCloseTo((dim[i]! + pale[i]!) / 2, 5));
   });
 
+  it("has joints no thinner than 0.8 of a pixel, by two from a fifth of a course to a pixel on, and none from under a half", () => {
+    // On a joint far wider than its own 6 mm: half of it where it ends.
+    const bond = (y: number, px: number) => (wear("wearBond", [[0.5, y], [1, 1], px]).value as number[])[0]!;
+    expect(bond(0.016, 0.04)).toBeCloseTo(0.5, 3);
+    const step = (from: number, to: number, x: number) => { const t = Math.min(Math.max((x - from) / (to - from), 0), 1); return t * t * (3 - 2 * t); };
+    const joint = (y: number, high: number, px: number) => (wear("wearBond", [[0.13, y], [3.5 * high, high], px]).value as number[])[0]!;
+    const seam = (y: number, px: number) => wear("wearBricks", [[0.13, y], [px, px]]).out["wearSeam"] as number;
+    // A joint of the bricks that the bond twice as big has not, by how many courses a pixel is.
+    for (const many of [0.19, 0.23, 0.29, 0.33]) expect(seam(0.075, 0.075 * many) / joint(0.075, 0.075, 0.075 * many), String(many)).toBeCloseTo(1 - step(0.2, 0.32, many), 3);
+    for (const many of [0.29, 0.34, 0.41, 0.46]) expect(seam(0, 0.15 * many) / joint(0, 0.15, 0.15 * many), `by two ${many}`).toBeCloseTo(1 - step(0.3, 0.45, many), 3);
+  });
+
   it("lies in the shade of the plaster's edge, 4.5 cm down from it; a phone spares the look", () => {
     // Bare up to 7.1 m: the coarse noise is read at 11 m to a tile, 102 steps of 0.137 off for this house.
     const share = (y: number, lite = false): number => {

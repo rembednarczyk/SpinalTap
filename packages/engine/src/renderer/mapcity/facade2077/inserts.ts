@@ -115,7 +115,7 @@ const servicePanel = (fr: Front, g: WallGrid, d: FacadeDesign, fields: readonly 
     const most = Math.min(t.most, head - 2 * h - edge);
     // Short of the cornice it stood on the head of its own field: up off it, where there is the room.
     const lifted = f.y1 + LIFT.field - edge;
-    const lift = !over && most < lifted && edge + lifted + 2 * h <= eaves - LIFT.cornice ? [lifted] : [];
+    const lift = !over && most < lifted ? [lifted] : [];
     for (const long of hung ? [t.most, PANEL_ROOM.long, 0.8, t.least] : [...lift, most]) {
       const [y0, y1] = hung ? [edge - long - 2 * h, edge - long] : [edge + long, edge + long + 2 * h];
       if (long < t.least - 0.12 || y0 < ledge || y1 > eaves - (long === lifted ? LIFT.cornice : PANEL_ROOM.cornice) + 0.001) continue;

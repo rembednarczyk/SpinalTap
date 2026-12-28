@@ -17,7 +17,7 @@ interface Broad { readonly mid: Pair; readonly half: Pair; readonly lean: number
 /** A point of it in its own halves; one that leans back is the mirror of the rest. */
 const of = ({ mid, half, lean }: Broad, [x, y]: Pair): Pair => [mid[0] + lean * y * half[1] + (lean < 0 ? -x : x) * half[0], mid[1] + y * half[1]];
 /** Where its edge is the oval's own, by no bay and no flake. */
-const EDGE: readonly Pair[] = [[1, 0], [0.989, -0.15], [-0.989, -0.15], [0.31, -0.951], [-0.3, 0.954]];
+const EDGE: readonly Pair[] = [[1, 0], [0.989, -0.15], [-0.989, -0.15], [0.31, -0.951], [-0.3, 0.954], [-0.7, 0.714]];
 const expectEdge = (b: Broad, o: Partial<At> = {}, edge = EDGE, name = ""): void => {
   for (const [x, y] of edge) {
     expect(inside(of(b, [0.96 * x, 0.96 * y]), o), `${name} in ${x}, ${y}`).toBeGreaterThan(0);
@@ -42,7 +42,7 @@ describe("the broad places of a bare house", () => {
     expectEdge({ mid: [3.1, (2.6 + 3.03) / 2], half: [0.78, (3.03 - 2.6) / 2], lean: 0.55 }, one, EDGE, "high");
     const foot = { y: (0.31 + 1.01) / 2, half: (1.01 - 0.31) / 2 };
     expectEdge({ mid: [5.75, foot.y], half: [0.42, foot.half], lean: -0.8 }, one, [[1, 0], [0.989, -0.15], [-0.989, -0.15], [-0.3, 0.954]], "low");
-    expectEdge({ mid: [1, foot.y - 0.3 * foot.half], half: [0.8, 1.5 * foot.half], lean: 0.5 }, one, [[1, 0], [0.989, -0.15], [-0.3, 0.954]], "run");
+    expectEdge({ mid: [1, foot.y - 0.3 * foot.half], half: [0.8, 1.5 * foot.half], lean: 0.5 }, one, [[1, 0], [0.989, -0.15], [-0.3, 0.954], [0.848, 0.53]], "run");
     expect(inside([1.6, 0.555], { ...one, floors: 2 })).toBeLessThan(0);
     // None is lower than the ledge.
     expect([inside([1, 0.3], one), inside([1, 0.32], one)].map((d) => d > 0)).toEqual([false, true]);
@@ -140,6 +140,8 @@ describe("what a kept wall reads", () => {
       expect(looks([3, 5.31], { lite, code: { state: 0.5, rows: 1 }, px: 0.003 }), "a field").toBe(lite ? 2 : 4);
       expect(looks([3, 5.31], { lite, code: { state: 0.5, rows: 1 }, px: 0.11 }), "a field from afar").toBe(0);
     }
+    // Beside a field the coat is as anywhere.
+    expect(looks([3.7, 5.31], { code: { state: 0.5, rows: 1 } })).toBe(3);
     expect(looks([0.6, 4.67])).toBeGreaterThan(5);
   });
 

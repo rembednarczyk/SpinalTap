@@ -115,6 +115,10 @@ describe("the coat", () => {
     expect(k({})).toBeCloseTo(dark, 4);
     expect(k({ night: 0 })).toBeCloseTo(dark ** 1.12, 4);
     expect(k({ hue: [0.5, 0.49, 0.2] })).toBeCloseTo(dark ** 0.9, 4);
+    // The light ones lie in the greater tile, read farther on.
+    const light = (hue: readonly number[]) => wall({ q: [3, 7], hue, drawn: (u) => (u > 20 ? { coat: inside(0) } : {}) }).k[0]! / PLAIN;
+    expect(light([0.5, 0.4, 0.5])).toBeCloseTo(2.12 / PLAIN, 4);
+    expect(light([0.5, 0.49, 0.2]) / (wall({ q: [3, 7], hue: [0.5, 0.49, 0.2] }).k[0]! / PLAIN)).toBeCloseTo((2.12 / PLAIN) ** 1.2, 4);
     expect(wall({ q: [3, 7], night: 0 }).k[0]).toBeCloseTo(PLAIN * 0.62, 4);
   });
 

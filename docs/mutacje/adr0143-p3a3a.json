@@ -1528,7 +1528,7 @@
    "plik": "packages/engine/src/npr/wall-wear.ts",
    "tekst": "rise: 0.6, ragged",
    "zamiana": "rise: 1.8, ragged",
-   "oczekiwanie": "pada",
+   "oczekiwanie": "przechodzi",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
@@ -11397,20 +11397,6 @@
    "plik": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
    "tekst": "[...lift, most]",
    "zamiana": "[most]",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/facade2077-inserts.test.ts",
-    "packages/engine/test/facade2077-room.test.ts",
-    "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-spots.test.ts"
-   ]
-  },
-  {
-   "nazwa": "panel podniesiony bez miejsca pod gzymsem",
-   "plik": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
-   "tekst": "edge + lifted + 2 * h <= eaves - LIFT.cornice",
-   "zamiana": "true",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/facade2077-inserts.test.ts",

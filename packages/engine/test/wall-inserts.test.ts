@@ -160,6 +160,14 @@ describe("the places without plaster", () => {
     expect(n).toBeGreaterThan(30);
   });
 
+  it("are three broad ones in the plan of a bare house, and a fourth along the ledge where it has one storey", () => {
+    const { f } = clinicCell().fronts.find((c) => c.d.id === "w67499277")!;
+    const w = f.walls.filter((x) => isFront(f, x)).reduce((a, b) => (b.length > a.length ? b : a));
+    // A sill high enough for one along the ledge.
+    const count = (rows: number) => wornSpots(f, w, { ...wallGrid(f, w)!, rows }, [0.3, 0.7, 0.4, 0.8]).length;
+    expect([count(3), count(2), count(1)]).toEqual([3, 3, 4]);
+  });
+
   /** How far each way a place goes from its middle: left, right, down, up. */
   const reach = (u: number, y: number, state: number, a: At = A): number[] => [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([dx, dy]) => {
     let d = 0;
