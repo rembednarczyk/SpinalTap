@@ -154,6 +154,7 @@ export class CharacterViews implements FxActors {
     (rig, dt) => this.ragdolls.hold(rig, dt),
     (rig) => this.ragdolls.modeOf(rig) !== "live",
     (from, way, most) => this.deps.wall?.(from, way, most) ?? null,
+    (x, y, z) => (this.deps.lift ?? groundLift)(x, y, z),
   );
   /** How the corpses whose views went lay, for when they are back (G-1169). */
   private readonly corpses = new CorpseMemory();

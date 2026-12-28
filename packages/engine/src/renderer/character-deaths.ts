@@ -23,7 +23,20 @@ const SINK_SPEED = 0.5;
 
 /** Seconds after the death over which the hands go slack: they let go of what the death clip's figure holds. */
 const SLACK_SECONDS = 0.6;
+/** The ground is looked for no further down than this (m). */
+const GROUND_WITHIN = 60;
+/** Feet this high over the ground are on a step of it (m): one that was not in the air falls from no lower. */
+const ON_STEP = 0.2;
+const GRAVITY = 9.81;
+
 const slackOf = (dying: number): number => Math.min(1, dying / SLACK_SECONDS);
+
+/** Where one fell: on the ground under it, off whose walls it is laid (G-1152), and how far that is under the feet it died on. */
+interface Place {
+  readonly at: Transform;
+  readonly from: number;
+  readonly drop: number;
+}
 
 /**
  * Characters playing their death fall, a part behind `CharacterViews`. After the simulation
@@ -35,6 +48,8 @@ const slackOf = (dying: number): number => Math.min(1, dying / SLACK_SECONDS);
  * ragdoll plays to its end and the rig then holds that last pose, unanimated, for as long as the
  * view is there (hold last frame); nothing sinks and nothing is disposed here. A view made dead
  * (a load, a chunk back) lies in that last pose from the start (`lay`, G-1169).
+ *
+ * One killed in the air or on a ladder falls to the ground under it as it goes down (G-481).
  * Once the simulation clears a corpse away (E2), its rig sinks into the ground and then goes.
  */
 export class CharacterDeaths {
@@ -47,14 +62,15 @@ export class CharacterDeaths {
   private readonly sinking = new Map<CharacterRig, number>();
 
   /** Where each fell with the clip. */
-  private readonly places = new WeakMap<CharacterRig, Transform>();
+  private readonly places = new WeakMap<CharacterRig, Place>();
 
-  /** `hold` runs a dead one's ragdoll on and lays the rig on it (false: it has none); `asleep`: its ragdoll lies still; `wall`: the walls round a fall. */
+  /** `hold` runs a dead one's ragdoll on and lays the rig on it (false: it has none); `asleep`: its ragdoll lies still; `wall`: the walls round a fall and the ground under it; `lift`: how far the picture lifts feet there. */
   constructor(
     private readonly dispose: (rig: CharacterRig) => void,
     private readonly hold: (rig: CharacterRig, dt: number) => boolean = () => false,
     private readonly asleep: (rig: CharacterRig) => boolean = () => true,
     private readonly wall?: WallProbe,
+    private readonly lift: (x: number, y: number, z: number) => number = () => 0,
   ) {}
 
   /** The rigs still falling after their removal, oldest first. */
@@ -83,30 +99,46 @@ export class CharacterDeaths {
   /** A corpse's view made (a load, a chunk back; `t` its transform): it lies still in the pose it `was` left in, not known, in the death clip's last, off the walls and on the ground. */
   lay(rig: CharacterRig, t: Transform, was: Corpse | null): void {
     startDeath(rig);
-    this.fellAt(rig);
+    this.fallTo(rig, false);
     if (was) {
       layCorpse(rig, was);
       laidAt(rig, { turn: rig.root.rotation.y - t.yaw, x: rig.root.position.x - t.position.x, z: rig.root.position.z - t.position.z });
-    } else this.play(rig, deathClipEnd(rig), false);
+    } else this.play(rig, this.restOf(rig), false);
     this.kept.set(rig, true);
   }
 
   /** A kept body still falling with the clip is down at once. */
   settle(rig: CharacterRig): void {
     if (this.kept.get(rig) !== false || this.lying.has(rig)) return;
-    this.play(rig, Math.max(0, deathClipEnd(rig) - (rig.dying ?? 0)), false);
+    this.play(rig, Math.max(0, this.restOf(rig) - (rig.dying ?? 0)), false);
     this.kept.set(rig, true);
+  }
+
+  /** Seconds after the death the figure lies still: the clip has played and it is down on the ground. */
+  private restOf(rig: CharacterRig): number {
+    return Math.max(deathClipEnd(rig), this.downAfter(rig));
+  }
+
+  /** Seconds after the death it has come down to the ground under it. */
+  private downAfter(rig: CharacterRig): number {
+    return Math.sqrt((2 * (this.places.get(rig)?.drop ?? 0)) / GRAVITY);
   }
 
   private die(rig: CharacterRig): void {
     dieFromHere(rig);
     startDeath(rig);
-    this.fellAt(rig);
+    this.fallTo(rig, rig.lastAir !== null || rig.climbBlend > 0);
   }
 
-  private fellAt(rig: CharacterRig): void {
+  /** Finds the ground the figure falls to: the first under its feet; `loose` when they stood on nothing. */
+  private fallTo(rig: CharacterRig, loose: boolean): void {
     const { x, y, z } = rig.root.position;
-    this.places.set(rig, { position: { x, y, z }, yaw: rig.root.rotation.y, pitch: 0, speed: 0, unconscious: true, dead: true });
+    const over = 0.3;
+    const down = this.wall?.({ x, y: y + over, z }, { x: 0, y: -1, z: 0 }, GROUND_WITHIN) ?? over;
+    const ground = y + over - down;
+    const drop = y - ground - this.lift(x, ground, z);
+    const falls = drop > (loose ? 0 : ON_STEP);
+    this.places.set(rig, { at: { position: { x, y: falls ? ground : y, z }, yaw: rig.root.rotation.y, pitch: 0, speed: 0, unconscious: true, dead: true }, from: y, drop: falls ? drop : 0 });
   }
 
   /** The ragdoll has the body from now on: a knockdown it was in does not come back when she picks it up (G-1366). */
@@ -143,7 +175,7 @@ export class CharacterDeaths {
     for (const [rig, still] of this.kept) {
       if (still) continue;
       const ragdoll = this.play(rig, dt, false);
-      if (ragdoll ? this.asleep(rig) || (rig.dying ?? 0) > RAGDOLL_HOLD : deathPosed(rig)) this.kept.set(rig, true);
+      if (ragdoll ? this.asleep(rig) || (rig.dying ?? 0) > RAGDOLL_HOLD : deathPosed(rig) && (rig.dying ?? 0) >= this.downAfter(rig)) this.kept.set(rig, true);
     }
     for (let i = this.dying.length - 1; i >= 0; i--) {
       const rig = this.dying[i];
@@ -175,6 +207,8 @@ export class CharacterDeaths {
       slackHands(rig, slackOf(rig.dying));
       return true;
     }
+    const place = this.places.get(rig);
+    if (place && place.drop > 0) rig.deathGround = place.from - Math.min(place.drop, (GRAVITY * ((rig.dying ?? 0) + dt) ** 2) / 2);
     animateRig(rig, 0, dt);
     // Killed while knocked down (ADR-0125 etap 3b): it lies on from the knockdown's pose, the death clip only straightens the root.
     poseKnockdown(rig);
@@ -185,7 +219,7 @@ export class CharacterDeaths {
   }
   /** Turns the falling body and moves it off the walls as it goes down, so that it lies clear of them (`layBody`, G-1152). */
   private layFall(rig: CharacterRig, dt: number): void {
-    const place = this.places.get(rig);
+    const place = this.places.get(rig)?.at;
     const reach = place && this.wall && deathReach(rig);
     if (!reach) return;
     const lay = layBody(rig, dt, place, false, this.wall, false, () => reach);
