@@ -1,0 +1,45 @@
+import { beforeAll, it } from "vitest";
+import { appendFileSync } from "node:fs";
+import { Vector3 } from "../src/babylon";
+import { noteHit } from "../src/renderer/clips/death-clips";
+import { armScene, worldOf } from "./arm-scene";
+const s = armScene();
+beforeAll(s.warm, 100_000);
+const E = process.env;
+const list = (v: string | undefined, d: string) => (v ?? d).split(",");
+const HITS = { front: [1.2, 0.3, false], back: [1.2, -0.3, false], head: [1.6, 0.2, true] } as const;
+it("probe", async () => {
+  for (const cast of list(E.CASTS, "kaito,mori,tetsu,hana,seki"))
+    for (const speed of list(E.SPEEDS, "0,1.4").map(Number))
+      for (const hit of list(E.HITS, "back,front,head") as (keyof typeof HITS)[])
+        for (const fps of list(E.FPS, "60").map(Number)) {
+          const out: string[] = [];
+          let over = 0, worst = 0, jump = 0, frames = 0;
+          for (let m = 0; m < Number(E.N ?? 8); m++) {
+            const d = await s.dressed(cast, speed ? 1 : m + 1);
+            s.go(d, { speed }, 30);
+            s.go(d, { speed, dt: 1 / 60 }, speed ? m * 7 : 0);
+            s.go(d, { speed, dt: 1 / fps }, 2);
+            const { x, z } = d.rig.root.position;
+            const [y, dz, head] = HITS[hit];
+            noteHit(d.rig, { x, y, z: z + dz }, head);
+            let was = d.bones.map((b) => worldOf(b.wrist).clone());
+            let [depth, at, bad] = [0, "", 0];
+            for (let k = 0; k < fps * Number(E.SECS ?? 0.5); k++) {
+              s.go(d, { dt: 1 / fps, speed: 0, with: { unconscious: true, dead: true } }, 1);
+              const { hand } = d.arms.read();
+              for (const h of hand) if (h.depth > depth) { depth = h.depth; at = `${k}:${h.of}>${h.into}`; }
+              if (Math.max(hand[0].depth, hand[1].depth) > 0.01) bad++;
+              const now = d.bones.map((b) => worldOf(b.wrist).clone());
+              jump = Math.max(jump, ...now.map((p, i) => Vector3.Distance(p, was[i]!) * fps));
+              was = now;
+            }
+            if (depth > 0.01) over++;
+            frames = Math.max(frames, bad);
+            worst = Math.max(worst, depth);
+            if (depth > 0.01) out.push(`${m}:${(depth * 1000).toFixed(1)}@${at}`);
+            s.leave(d);
+          }
+          appendFileSync(E.OUT!, `${cast} v${speed} ${hit} ${fps}fps max ${(worst * 1000).toFixed(1)}mm over ${over} frames ${frames} wrist ${jump.toFixed(1)}m/s ${out.join(" ")}\n`);
+        }
+}, 3_000_000);

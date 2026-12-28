@@ -1,0 +1,147 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "2de99ca4294538e55db29b7b72cbb7fc499bdef5",
+ "baseline": {
+  "files": 7,
+  "tests": 91,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2191: strzałki pod komunikatem idą do okna",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/app/test/panel-keys-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/panel-keys-ui.test.tsx > the arrows and the pad come to what stands beside the windows (G-2182) over a window with keys of its own the notice takes the press, and down gives the window its keys back (G-2191): AssertionError: expected { screen: 'playing', …(112) } to be { screen: 'playing', …(112) } // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ],
+   "key": "c3dd98afc9c9db83"
+  },
+  {
+   "name": "G-2191: ekran końca nie oddaje strzałki",
+   "file": "packages/ui/src/ending/end-screen.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/app/test/panel-keys-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/panel-keys-ui.test.tsx > the arrows and the pad come to what stands beside the windows (G-2182) the notice of a new map: from every window the arrows walk, back into it, and A reloads: AssertionError: expected { metro: true, ride: true, …(8) } to deeply equal { metro: true, ride: true, …(8) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ],
+   "key": "f6d865e9c66b6fe8"
+  },
+  {
+   "name": "G-2191: przejazd bez strzałek",
+   "file": "packages/ui/src/metro/metro-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/app/test/panel-keys-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/panel-keys-ui.test.tsx > the arrows and the pad come to what stands beside the windows (G-2182) the notice of a new map: from every window the arrows walk, back into it, and A reloads: AssertionError: expected { metro: true, ride: false, …(8) } to deeply equal { metro: true, ride: true, …(8) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ],
+   "key": "e5c6397cfff3c1f6"
+  },
+  {
+   "name": "G-2191: rozmowa oddaje górę",
+   "file": "packages/ui/src/dialogue/dialogue-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/app/test/panel-keys-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/panel-keys-ui.test.tsx > the arrows and the pad come to what stands beside the windows (G-2182) the answers keep up and down, round both ends, with the notice up (G-2191): AssertionError: expected <button type=\"button\" …(1)></button> to be <body><div>…(5)</div></body> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ],
+   "key": "447c02dee70658a3"
+  },
+  {
+   "name": "CRASH_NOTICE_MS ×3",
+   "file": "packages/app/src/crash-watch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 63,
+    "failedFiles": [
+     "packages/app/test/ui-part-session.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/ui-part-session.test.tsx > the error of a part, told one entry in the console per ten seconds, whatever part it is from: AssertionError: expected [ 'a' ] to deeply equal [ 'a', 'c' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/app/test/ui-part-session.test.tsx",
+    "packages/app/test/panel-keys-ui.test.tsx",
+    "packages/app/test/broken-command-session.test.ts",
+    "packages/app/test/broken-step-session.test.ts",
+    "packages/app/test/autosave-retry.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/ui/test/debrief-over-dialogue.test.tsx"
+   ],
+   "key": "5c5d1cece369151c",
+   "auto": {
+    "constant": "CRASH_NOTICE_MS",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

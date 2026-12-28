@@ -1,6 +1,6 @@
 Naprawia: G-2190, G-2191
 
-Błąd w rysowaniu jednej części interfejsu zdejmuje tylko tę część. Do tego autozapis, który po błędzie nie nadpisuje dobrego zapisu, karta rozliczenia w niskim oknie z myszą i strzałki do komunikatu o nowej mapie. Gałąź wyrasta z #2166 i czeka na niego.
+Błąd w rysowaniu jednej części interfejsu zdejmuje tylko tę część. Do tego autozapis, który po błędzie nie nadpisuje dobrego zapisu, karta rozliczenia w niskim oknie z myszą i strzałki do komunikatu o nowej mapie. Gałąź wyrasta z #2166 i ma już scalony main po nim.
 
 ## Interfejs po własnym błędzie (G-2190)
 **Przyczyna.** W `packages/ui` i `packages/app` nie było żadnej granicy błędu Reacta. Wyjątek w rysowaniu dowolnej części opróżniał `#ui-root`: znikał HUD, menu pauzy, komunikaty i okno zatrzymanej gry.
@@ -29,22 +29,23 @@ Zapis ręczny działa jak dotąd.
 
 - Przycisk jest cały w każdym z nich, a strzałki nad rozmową i w metrze przewijają treść i dochodzą do niego. W grze i w metrze karta stoi z lewej i na czas do 15 s zasłania minimapę. Zmiana dotyczy okien do 500 px wysokości; wyższe i dotyk bez zmian.
 - **Komunikat o nowej mapie:** strzałka w górę prowadzi do niego także z czekania, ekranu końca, przejazdu i z góry listy w kiosku. W rozmowie w lewo albo w prawo, bo góra i dół zostają odpowiedziom.
-- Enter i A na komunikacie naciskają jego przycisk, a nie to, co jest pod nim.
+- Enter i A na komunikacie naciskają jego przycisk, a nie to, co jest pod nim. Próba w Chromium pokazała, że A robiło jedno i drugie: przeładowanie i jeszcze godzinę czekania albo zamknięcie ekranu końca. Pad wysyłał klawisz wprost na `window`, gdzie Chromium nie daje pierwszeństwa fazie capture. Teraz idzie do `document`.
 - W czekaniu góra przestaje dodawać godzinę, gdy komunikat jest na ekranie; lewo i prawo działają dalej.
 
 **Zostaje:** w swobodnej grze pad nie zamyka karty. Wszystkie 16 przycisków ma tam swoją czynność. Karta znika po 15 s albo na Enter.
 
 ## Testy
 - **Chromium (SwiftShader):** błąd w komunikatach, HUD-zie, otwartym ekwipunku i sklepie. Reszta interfejsu stoi, HUD wraca przed upływem 1,8 s, oba okna otwierają się znowu. Po nich działa pauza, zapis i nowa gra, a stały błąd obrazu pokazuje okno zatrzymania; autozapis przed ukryciem strony i po nim jest ten sam.
-- **`e2e/ui-scale.spec.ts`:** 5 z 5, w tym nowy test karty w trzech niskich oknach.
-- **Mutacje** (`docs/mutacje/interfejs-po-bledzie.json`): @MUT@
+- **Chromium, komunikat o nowej mapie:** z rozmowy, kiosku, przejazdu, czekania i ekranu końca strzałki do niego dochodzą, Enter i A z podstawionego pada dają po jednym naciśnięciu, okno zostaje otwarte, a strzałka w dół do niego wraca.
+- **`e2e/ui-scale.spec.ts`:** 5 z 5, w tym nowy test karty w trzech niskich oknach (przed scaleniem main i przed zmianą klawisza pada).
+- **Mutacje** (`docs/mutacje/interfejs-po-bledzie.json`): 46 z 46 zgodnych, razem z progami zmiany w obie strony (przed scaleniem main).
 - **`pnpm gates`:** @GATES@
 - **Wszystkie testy `packages/app` i `packages/ui`:** @TESTY@
 - Złoty hash i schemat zapisu bez zmian.
 
 ## Nie sprawdzono
 - Prawdziwego telefonu i prawdziwego pada.
-- Strzałek do komunikatu z rozmowy, metra, czekania i ekranu końca w przeglądarce; sprawdza je test na prawdziwym interfejsie i sesji, bez układu strony.
+- Strzałek pada w przeglądarce: w próbie z podstawionym padem sam przycisk A szedł z pada, a strzałki z klawiatury.
 - Pozostałych testów e2e; puści je CI.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

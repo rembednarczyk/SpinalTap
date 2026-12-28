@@ -1,0 +1,189 @@
+diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
+index 5a3e8853b..cd71a973b 100644
+--- a/packages/engine/src/renderer/arm-clear.ts
++++ b/packages/engine/src/renderer/arm-clear.ts
+@@ -105,6 +105,8 @@ interface Side {
+   readonly folds: number;
+   /** The room its hand has to the clothes, hanging (m). */
+   readonly off: number;
++  /** It comes out of the body to its own side, not the nearest way. */
++  readonly aside?: boolean;
+   /** The room a forearm that does not hang has to the clothes (m). */
+   readonly pad: number;
+   /** How far it is hurt (0..1). */
+@@ -141,9 +143,11 @@ const lackAt = ({ room, hipY, side, sign, build, down, ahead }: Side, x: number,
+   const bent = Math.min(1, Math.max(0, -y / hipY));
+   return thick - distanceNow(side, room.arm.shoulder * sign + x / build, down * bent - y, ahead * bent + z / build) * build;
+ };
++/** Turned aside only, a spot goes out of the body by no less than this share of its way. */
++const LEAST_ACROSS = 0.35;
+ /** The turn that moves a spot so far out that lacks `lack`, held `lever` under the joint. Aside only: past the edge of the body before it or behind it, by more. */
+ const turnFor = (lack: number, sign: number, lever: number): number => {
+-  const across = Math.max(0.35, (sign * away[0]!) / (Math.sqrt(away[0]! ** 2 + away[1]! ** 2 + away[2]! ** 2) || 1));
++  const across = Math.max(LEAST_ACROSS, (sign * away[0]!) / (Math.sqrt(away[0]! ** 2 + away[1]! ** 2 + away[2]! ** 2) || 1));
+   return lack / (across * Math.max(0.1, lever));
+ };
+ 
+@@ -279,8 +283,14 @@ const turnOut = (s: Side, to: number, pivot: Vector3, sweeps: number, hung: numb
+       if (lacks <= 0) continue;
+       clear = false;
+       // The least turn that moves the spot that far that way.
+-      Vector3.CrossToRef(p.subtractToRef(pivot, way), outward.set(away[0]!, away[1]!, away[2]!).normalize(), axis);
+-      const lever = axis.length();
++      outward.set(away[0]!, away[1]!, away[2]!).normalize();
++      let lies = 1;
++      if (s.aside) {
++        lies = Math.max(LEAST_ACROSS, s.sign * outward.x);
++        outward.set(s.sign, 0, 0);
++      }
++      Vector3.CrossToRef(p.subtractToRef(pivot, way), outward, axis);
++      const lever = axis.length() * lies;
+       if (lever < 0.05) continue;
+       Quaternion.RotationAxisToRef(axis, Math.min(MOST_TURN, lacks / lever), turn);
+       for (const q of points) q.subtractInPlace(pivot).rotateByQuaternionToRef(turn, q).addInPlace(pivot);
+@@ -385,17 +395,20 @@ const readFigure = (rig: CharacterRig, room: BodyRoom, reach: NonNullable<Charac
+   return { size, hipY, build: figure?.build ?? 1, down: (figure?.down ?? 0) * size, ahead: (figure?.ahead ?? 0) * size };
+ };
+ 
++/** So much more room has a hand of one falling (m): beside a thigh in mid stride the table has the cloth up to 3 cm too thin. */
++const FALLS = 0.02;
+ const NO_DRAG: DragOf = { out: 0, opens: 0, closes: 0 };
+ /**
+  * Turns the arms of one falling dead out of its body and clothes, all of the way and at once: between the pose it
+  * died in and its fall a hand swinging back went through the thigh coming ahead, up to 8 cm for a frame or three (G-2160).
++ * Aside only: out the nearest way it stayed before the thigh and was behind it a frame later, 13 cm on.
+  */
+ export const clearFallingArms = (rig: CharacterRig): void => {
+   const { room } = rig.armsOut;
+   if (!room || !rig.reach) return;
+   const { hipY, build, down, ahead } = readFigure(rig, room, rig.reach);
+   for (const side of [0, 1] as const) {
+-    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), off: 0, pad: TOUCH.fore * room.arm.loose, hurt: 0, limp: 0, drags: NO_DRAG, bag: false, hand: handSpots(rig, side, room.arm.hand, spots) };
++    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side) + FALLS, off: 0, aside: true, pad: TOUCH.fore * room.arm.loose, hurt: 0, limp: 0, drags: NO_DRAG, bag: false, hand: handSpots(rig, side, room.arm.hand, spots) };
+     readTurns(s, 1, 0);
+     layTurns(s, whole, folded);
+   }
+diff --git a/packages/engine/src/renderer/character-deaths.ts b/packages/engine/src/renderer/character-deaths.ts
+index 4bbc7198e..1413ba21e 100644
+--- a/packages/engine/src/renderer/character-deaths.ts
++++ b/packages/engine/src/renderer/character-deaths.ts
+@@ -7,6 +7,7 @@ import { slackHands } from "./finger-pose";
+ import { deathClipEnd, deathPosed, dieFromHere, poseDeathFromClip } from "./clips/death-clips";
+ import { deathReach } from "./clips/death-reach";
+ import { endKnockdown, poseKnockdown } from "./clips/knockdown-clips";
++import { wrap } from "./clips/lay-frame";
+ 
+ /**
+  * Seconds at most a kept body lies on its ragdoll before it holds the pose though the ragdoll has
+@@ -113,7 +114,8 @@ export class CharacterDeaths {
+     this.looks = 1;
+     if (was) {
+       layCorpse(rig, was);
+-      laidAt(rig, { turn: rig.root.rotation.y - t.yaw, x: rig.root.position.x - t.position.x, z: rig.root.position.z - t.position.z });
++      // The nearest way round: the simulation's yaw runs on past half a turn, the one kept does not.
++      laidAt(rig, { turn: wrap(rig.root.rotation.y - t.yaw), x: rig.root.position.x - t.position.x, z: rig.root.position.z - t.position.z });
+     } else this.play(rig, this.restOf(rig), false);
+     this.kept.set(rig, true);
+   }
+diff --git a/packages/engine/src/renderer/clips/death-clips.ts b/packages/engine/src/renderer/clips/death-clips.ts
+index 5b490e172..ee04141bf 100644
+--- a/packages/engine/src/renderer/clips/death-clips.ts
++++ b/packages/engine/src/renderer/clips/death-clips.ts
+@@ -172,10 +172,10 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
+   const own = ankles(rig);
+   const died = from.get(rig);
+   const cut = died?.cut;
+-  if (cut && cut.w > 0) {
+-    stepCut(rig, cut, dt);
+-    clearFallingArms(rig);
+-  }
++  const falls = !!cut && cut.w > 0;
++  if (falls) stepCut(rig, cut, dt);
+   plantDying(rig, { clip, leg: legOf(stand), share: carryShare(clip, stand) }, feet, ((rig.dying + skip) / clip.cycle) * clip.frames, own, died?.feet ?? NOWHERE, cut?.w ?? 0);
+   legsOnGround(rig);
++  // Last: put where the feet stand, a thigh comes into a hand turned out of it before (G-2160).
++  if (falls) clearFallingArms(rig);
+ };
+diff --git a/packages/engine/src/renderer/wall-probe.ts b/packages/engine/src/renderer/wall-probe.ts
+index 757a71e10..a0177e0e9 100644
+--- a/packages/engine/src/renderer/wall-probe.ts
++++ b/packages/engine/src/renderer/wall-probe.ts
+@@ -24,7 +24,8 @@ export const wallProbe = (scene: Scene, isBlocker: (mesh: AbstractMesh) => boole
+       const { centerWorld, radiusWorld } = m.getBoundingInfo().boundingSphere;
+       return Vector3.Distance(centerWorld, at) <= radiusWorld + within;
+     });
+-    [about, frame, near] = [at, scene.getFrameId(), met];
++    // The ray down to the ground under a fall meets half a street: its own, or every short one after it went over all of them.
++    if (max <= ABOUT) [about, frame, near] = [at, scene.getFrameId(), met];
+     return met;
+   };
+   return (origin, dir, max) => {
+diff --git a/packages/engine/test/corpse-hold.test.ts b/packages/engine/test/corpse-hold.test.ts
+index 4f1fc91e6..1b740a92d 100644
+--- a/packages/engine/test/corpse-hold.test.ts
++++ b/packages/engine/test/corpse-hold.test.ts
+@@ -249,6 +249,37 @@ describe("corpses made dead (a load, a chunk back; G-1169)", () => {
+     expect(Math.abs(rig.root.rotation.y - turned)).toBeLessThan(0.4);
+   });
+ 
++  it.each([3, 5.9, -3.4, 9, 0.4 + 6 * Math.PI])("facing %f, up to half a turn and past it, they come round to the carrier the way they would have gone at once", (yaw) => {
++    const alive: Transform = { ...ALIVE, yaw };
++    /** How far it turns round to the carrier, back from its chunk or never away. */
++    const turns = (back: boolean, wall?: WallProbe): number => {
++      const views = viewsOn(new Scene(new NullEngine()), wall);
++      views.spawn(7, { kind: "enemy", preset: "ganger" }, alive);
++      watch(views, 7, alive, 0.2);
++      watch(views, 7, deadOf(alive), 4);
++      if (back) {
++        views.despawn(7, false);
++        views.spawn(7, { kind: "enemy", preset: "ganger" }, deadOf(alive));
++      }
++      const rig = views.rigOf(7)!;
++      views.spawn(1, { kind: "heroine" }, { ...alive });
++      let [was, sum] = [rig.root.rotation.y, 0];
++      watch(views, 7, deadOf(alive), 1.5, () => {
++        const by = rig.root.rotation.y - was;
++        sum += Math.abs(Math.atan2(Math.sin(by), Math.cos(by)));
++        was = rig.root.rotation.y;
++      });
++      expect(rig.carried).toBeGreaterThan(0.99);
++      return sum;
++    };
++    expect(turns(true)).toBeLessThan(0.01);
++    // A wall behind it, for the clip that falls on its back.
++    const wall = wallTo({ x: -Math.sin(yaw), z: -Math.cos(yaw) }, 0.6 - ALIVE.position.x * Math.sin(yaw) - ALIVE.position.z * Math.cos(yaw));
++    const [back, stayed] = [turns(true, wall), turns(false, wall)];
++    expect(stayed).toBeGreaterThan(1);
++    expect(back).toBeCloseTo(stayed, 2);
++  });
++
+   it("gone in the middle of the fall, they are back at its end", () => {
+     const whole = shot(4);
+     const views = shot(1);
+diff --git a/packages/engine/test/wall-probe.test.ts b/packages/engine/test/wall-probe.test.ts
+index 749393d83..311f1034c 100644
+--- a/packages/engine/test/wall-probe.test.ts
++++ b/packages/engine/test/wall-probe.test.ts
+@@ -55,6 +55,22 @@ describe("wall probe (G-458)", () => {
+     expect(both(O, AHEAD, 1.8)).toBeNull();
+     expect(both({ x: 28, y: 0.3, z: 0 }, { x: 1, y: 0, z: 0 }, 1.8)).toBeCloseTo(1.5, 3);
+     expect(both(O, { x: 1, y: 0, z: 0 }, 60)).toBeCloseTo(29.5, 3);
++    // A ray longer than 4 m keeps nothing for the rest, one of 4 m does.
++    let tried = 0;
++    const counted = wallProbe(scene, (m) => (tried++, isBlocker(m)), () => null);
++    const all = scene.meshes.length;
++    const DOWN = { x: 0, y: -1, z: 0 };
++    counted(O, DOWN, 4.1);
++    counted(O, AHEAD, 1.8);
++    expect(tried).toBe(2 * all);
++    counted(O, DOWN, 60);
++    counted(O, AHEAD, 1.8);
++    expect(tried).toBe(3 * all);
++    const fresh = wallProbe(scene, (m) => (tried++, isBlocker(m)), () => null);
++    tried = 0;
++    fresh(O, DOWN, 4);
++    fresh(O, AHEAD, 1.8);
++    expect(tried).toBe(all);
+     // Moved since: the frame's own list goes with the frame.
+     far.position.z = 5;
+     far.computeWorldMatrix(true);

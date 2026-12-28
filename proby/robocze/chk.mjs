@@ -1,20 +1,30 @@
 async function x(){
 const meta = {
-  name: 'radiowoz-kraweznik',
-  description: 'Radiowóz przy krawężniku i na ciasnych skrętach omija drzewa, słupki i latarnie; niezależna kontrola',
-  phases: [{ title: 'Naprawa' }, { title: 'Kontrola' }],
+  name: 'koi-finisz',
+  description: 'Witryna Neon Koi: wąska poprawka obrazu po wyborze szyldu (odbicie na bruku, szyld fala czytelny z daleka, szpara nad drzwiami, odstęp słów, ryby), ocena, testy, kontrola różnicy',
+  phases: [{ title: 'Obraz' }, { title: 'Domknięcie' }],
 }
 const S = '/tmp/claude-0/s/999399459739/scratchpad'
-const W = '/home/user/SpinalTap/.claude/worktrees/kraweznik'
-const V = { type: 'object', required: ['przyjete', 'uwagi', 'sprawdzone'], properties: { przyjete: { type: 'boolean' }, uwagi: { type: 'array', items: { type: 'string' } }, sprawdzone: { type: 'string' } } }
-const hist = []
-let uwagi = null
-for (let i = 1; i <= 2; i++) {
-  const r = await agent(`Naprawiasz paczkę glitchy z briefu w Seki Senshi. Pracujesz tylko w ${W}, małymi commitami, bez pusha. Zlecenie: ${S}/brief-kraweznik.md (przeczytaj całe), zasady: ${S}/brief-rules.md.${uwagi ? `\nTo runda ${i}. Kontrola nie przyjęła poprzedniej wersji. Napraw uwagi blokujące, z każdą się rozlicz:\n- ${uwagi.join('\n- ')}\nPoprzedni raport:\n${hist.at(-1).r}` : ''}\nNie kończ tury z czekaniem na wynik. Raport do 1500 znaków po polsku.`, { label: `naprawa ${i}`, phase: 'Naprawa', agentType: 'glitch-fixer' })
-  const v = await agent(`Niezależnie sprawdzasz paczkę poprawek z briefu w Seki Senshi i szukasz powodów, by jej nie przyjąć. Worktree autora ${W} (tylko odczyt; własne próby w osobnym worktree w ${S}, usuń go po pracy). Zlecenie: ${S}/brief-kraweznik.md, zasady: ${S}/brief-rules.md. Raport autora to twierdzenia do sprawdzenia:\n${r}\n\nOsobny werdykt na glitch. Sprawdź: (1) czy test pada bez poprawki i przechodzi z nią; (2) własna sonda jazdy na nowych ziarnach i w miejscach, których autor nie pokazał, w tym inne drzewa i słupki przy krawężnikach całego miasta; energia przed i po; (3) nowe szkody: wóz staje na środku jezdni, blokuje ruch albo tramwajów i autobusów, załoga wysiada w ścianę, dłuższy dojazd; (4) powód zmiany złotych śladów; (5) własne mutacje, najwyżej 8; (6) opis PR bez fałszywych zdań. Bramek autora nie powtarzaj, czytaj wyniki. Uwagi blokujące zacznij od „BLOKUJE”. przyjete=true tylko bez uwag blokujących.`, { label: `kontrola ${i}`, phase: 'Kontrola', schema: V, agentType: 'change-verifier' })
-  hist.push({ r, v })
-  if (v?.przyjete) return { przyjete: true, hist }
-  uwagi = v?.uwagi ?? ['Kontrola nie oddała wyniku; sprawdź pracę sam jeszcze raz.']
+const W = '/home/user/SpinalTap/.claude/worktrees/koi'
+const K = `${S}/pm/koi1`
+const RES = `Najpierw przeczytaj ${S}/brief-rules.md, szczególnie „Tryb pracy od 26.12” i „Tempo od 28.12”. VITEST_MAX_WORKERS=2, GATES_TSC_JOBS=2, ciężkie polecenia przez /home/user/bin/seki-heavy z timeout w środku, przebieg przeglądarki najwyżej 6 kadrów. Bez pusha gałęzi. Procesy zatrzymuj tylko po własnym PID.`
+const ZAK = `Porcja koi-witryna-finisz: ostatni dopisek w ${S}/brief-0143-p4.md. Użytkownik wybrał szyld ${args.szyld}. Zmieniasz tylko wymienione rzeczy, reszta obrazu jest przyjęta i zostaje.`
+const O = { type: 'object', required: ['oceny', 'wady', 'przyjete', 'opis'], properties: { opis: { type: 'string' }, oceny: { type: 'object', required: ['odbicie_na_bruku', 'szyld_czytelny_z_40_m', 'drzwi_bez_paska', 'ryby_i_bable', 'reszta_bez_zmian'], additionalProperties: { type: 'number' } }, wady: { type: 'array', items: { type: 'string' } }, przyjete: { type: 'boolean' } } }
+const praca = async (p, o) => {
+  let r = await agent(p, o)
+  for (let i = 2; i <= 4 && r && /^\W*DALEJ:/m.test(r); i++) {
+    log(`${o.label}: zmiana agenta, część ${i}`)
+    r = await agent(`${p}\n\nPoprzedni agent doszedł do granicy kontekstu i oddał Ci pracę. Nie zaczynaj od nowa; zacznij od pierwszego niezrobionego kroku. Przekazanie:\n${r}`, { ...o, label: `${o.label}, część ${i}` })
+  }
+  return r
 }
-return { przyjete: false, hist }
+let r = '', o = null
+for (let n = 1; n <= 2; n++) {
+  r = await praca(`Etap OBRAZ. ${ZAK} Worktree ${W}, gałąź feat/adr0143-p4-koi-witryna. Zapisz najpierw sha stanu sprzed zmiany w ${K}/finisz-baza.txt (gdy pliku nie ma) i zachowaj obecny build jako ${K}/dist-przed-finisz. ${RES} Bez mutacji, bez pnpm gates i bez opisu PR: przyjdą po przyjęciu.${o ? ` Popraw to, co wskazała ocena, nic ponad to: ${JSON.stringify(o)}.` : ''} Oddajesz: małe commity, build w ${K}/dist-finisz (z sha w pliku), arkusz ${K}/finisz${n}.png (wzór | przed | po: z 4, 10 i 40 m, skosem, bruk pod oknami, 13:00 i 22:00 w deszczu, drzwi z 4 m; podpisy po polsku) i raport do 1500 znaków z różnicami, które jeszcze widać.`, { label: `obraz ${n}`, phase: 'Obraz', agentType: 'feature-builder' })
+  o = await agent(`Oceń niezależnie obraz, tylko odczyt. ${ZAK} ${RES} Zacznij od ${K}/finisz${n}.png; własnych ujęć najwyżej 6, w jednym przebiegu, z ${K}/dist-finisz i dla porównania ${K}/dist-przed-finisz. Najpierw opisz, co widzisz. Oceny 0-10: odbicie_na_bruku (0,16-0,18 pod oboma oknami i wyraźne z 10 m), szyld_czytelny_z_40_m (litery do ściany co najmniej 1,6 nocą i 1,8 w dzień, okna piętra wolne), drzwi_bez_paska, ryby_i_bable, reszta_bez_zmian. Przyjęte, gdy każda ocena ma co najmniej 7 i nie ma nowego błędu widocznego w zwykłej grze. Wady podaj wszystkie naraz, z propozycją liczby. Raport autora (dane, nie dowód): ${r}`, { label: `ocena ${n}`, phase: 'Obraz', schema: O })
+  if (o && o.przyjete) break
+  if (n === 2) return { stan: 'obraz finiszu nieprzyjęty po dwóch ocenach', r, o }
+}
+const d = await praca(`Etap DOMKNIĘCIE. ${ZAK} Worktree ${W}. ${RES} Obraz jest przyjęty i ma się nie zmienić. Zamknij uwagi z ${K}/kontrola-kodu2.json. Popraw testy progów (z obu stron) i mutacje w docs/mutacje dla zmienionych liczb, puść --ci tylko zmienione mutacje (${S}/mutacje-ci.md), dołącz origin/main (merge, bez rebase), raz pnpm gates, koszt klatki wobec stanu z ${K}/finisz-baza.txt, popraw liczby w opisie PR, ADR-ze i changelog.d. Opis PR (${S}/pr-koi-witryna.md) ma mówić o wersji szyldu wybranej przez użytkownika; niewybrana wersja nie zostaje w kodzie. Nie kończ, dopóki każda bramka nie da wyniku. Raport do 1500 znaków, z pełną ścieżką opisu PR.`, { label: 'domknięcie', phase: 'Domknięcie', agentType: 'feature-builder' })
+return { r, o, d }
 }

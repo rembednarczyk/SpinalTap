@@ -9,11 +9,12 @@ const s = await serwer(dist);
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-watchdog'] });
 const page = await b.newPage({ viewport: { width: 1280, height: 720 } });
 page.on('pageerror', (e) => console.log('[błąd]', e.message));
+await page.addInitScript((p) => { window.PAD = p; window.padB = Array(17).fill(false); const g = () => ({ id: 'x', index: 0, connected: true, mapping: 'standard', timestamp: performance.now(), axes: [0, 0, 0, 0], buttons: window.padB.map((b) => ({ pressed: b, touched: b, value: b ? 1 : 0 })) }); navigator.getGamepads = () => [g(), null, null, null]; }, !!process.env.PAD);
 await page.goto(`${s.url}?seed=3&crowd=off&traffic=off&quality=low&models=off&audio=off`);
 await page.waitForSelector('[data-testid="title-screen"] button', { timeout: 200000 });
 await page.evaluate(() => window.__seki.session.newGame());
 await page.waitForFunction(() => window.__seki.state().screen === 'playing', null, { timeout: 200000, polling: 500 });
-await page.evaluate(() => { const k = window.__seki; k.setPaused(true); k.step(30); window.ui = k.session.loop.deps.ui; window.kliki = 0; window.ui.setState({ mapUpdated: true }); });
+await page.evaluate(() => { const k = window.__seki; if (!window.PAD) k.setPaused(true); k.step(30); window.ui = k.session.loop.deps.ui; window.kliki = 0; window.ui.setState({ mapUpdated: true }); });
 await page.waitForTimeout(300);
 await page.evaluate(() => document.querySelector('.map-updated button').addEventListener('click', (e) => { e.stopImmediatePropagation(); window.kliki++; }, true));
 const c = 'window.__seki.session.c';
@@ -30,7 +31,8 @@ for (const [n, [otworz, w]] of Object.entries(okna)) {
   console.log(await migawka('na komunikacie'));
   await page.keyboard.press('Enter'); await page.waitForTimeout(100);
   console.log(await migawka('po Enter'));
-  await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true })));
+  if (process.env.PAD) { await page.evaluate(() => { window.padB[0] = true; }); await page.waitForTimeout(700); await page.evaluate(() => { window.padB[0] = false; }); await page.waitForTimeout(500); }
+  else await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true })));
   console.log(await migawka('po Enter pada'));
   const kliki = (await page.evaluate(() => window.kliki)) - przed;
   const otwarte = await page.evaluate(() => { const u = ui.getState(); return !!(u.dialogue || u.metroMap || u.metroRide || u.wait || u.endScreen); });
