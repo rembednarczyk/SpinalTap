@@ -102,16 +102,6 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "G-2171: „Użyj” po odmowie gaśnie z opóźnieniem",
-      "plik": "packages/ui/src/touch/action-arc.tsx",
-      "tekst": "return refusal ? null : (prompt ?? held);",
-      "zamiana": "return prompt ?? held;",
-      "testy": [
-        "packages/app/test/prompt-refusal-ui.test.tsx"
-      ],
-      "oczekiwanie": "pada"
-    },
-    {
       "nazwa": "G-2171: stare „Użyj” wraca po odmowie",
       "plik": "packages/ui/src/touch/action-arc.tsx",
       "tekst": "    if (refusal) {\n      setHeld(null);\n      return;\n    }\n",

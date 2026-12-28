@@ -59,9 +59,12 @@ describe.each(["en", "pl"] as const)("the prompt's key (G-2171, %s)", (locale) =
       expect(screen.queryByTestId("touch-use"), `${key}, gone`).toBeNull();
       expect(screen.queryByTestId("prompt")).toBeNull();
     }
-    // An action's button still stays a moment past its target.
+    // An action's button still stays 0.6 s past its target.
     focus(EXIT_CAR_PROMPT);
     focus(null);
+    act(() => vi.advanceTimersByTime(599));
     expect(screen.getByTestId("touch-use").textContent).toContain(contentText(locale, EXIT_CAR_PROMPT));
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.queryByTestId("touch-use")).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pushPlayerOut } from "../src/systems/traffic-push";
-import { wedged } from "../src/world/vehicle/beside-car";
+import { fitsAlong, wedged } from "../src/world/vehicle/beside-car";
 import { ctxOf } from "./police-crew-scene";
 import { type CarScene, R, besideCar } from "./push-player-scene";
 import { press } from "./strike-helpers";
@@ -120,6 +120,16 @@ describe("a vehicle driving into her, something thin across its way (G-2172)", (
     // 1 cm thick, 0.5 m ahead of her: 1 m on there is room again.
     const p = slid((q) => Math.max(0, 0.5 - q.z, q.z - 0.51), 1);
     expect(p.z).toBeCloseTo(0.5 - R, 4);
+  });
+
+  it("nor does a push that only goes straight, however far past it there is room", () => {
+    const wall = (q: { x: number; z: number }) => Math.max(0, 0.5 - q.z, q.z - 0.51);
+    expect(wedged([wall], from, from, { out: { x: 0, z: 1 }, depth: 3 }, () => -1).z).toBeCloseTo(0.5 - R, 4);
+  });
+
+  it("a way that ends against something is free up to a micrometre of rounding, no more", () => {
+    const upTo = (short: number) => fitsAlong([(q) => 1 - q.z], from, { x: 0, z: 1 - R + short });
+    expect([upTo(0), upTo(0.8e-6), upTo(1.5e-6)]).toEqual([true, true, false]);
   });
 
   it("takes her on by a post beside her way that her body only brushes", () => {
