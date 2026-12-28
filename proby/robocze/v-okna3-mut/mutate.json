@@ -1,0 +1,174 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-okna3-mut.json",
+ "ref": "HEAD",
+ "sha": "f97846111ef19084c7a188fb27e5f6a5528e7a65",
+ "baseline": {
+  "files": 8,
+  "tests": 78,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "near bez startu",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 27,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/push-thin-wall.test.ts",
+    "packages/sim/test/push-beside-wall.test.ts",
+    "packages/sim/test/vehicle-push-player.test.ts"
+   ],
+   "key": "d486020f8a86466e"
+  },
+  {
+   "name": "fitsAlong bez rezerwy bliżej stojącej",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 27,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/push-thin-wall.test.ts",
+    "packages/sim/test/push-beside-wall.test.ts",
+    "packages/sim/test/vehicle-push-player.test.ts"
+   ],
+   "key": "952beec9a1950dd1"
+  },
+  {
+   "name": "miasto z kafli także poza tytułem",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 62,
+   "tests": [
+    "packages/app/test/import-over-ring.test.ts"
+   ],
+   "key": "a3a246e3fbce3308"
+  },
+  {
+   "name": "odmowa nie zeruje się",
+   "file": "packages/app/src/presenters/prompt.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not before a refusal, and is before every action, also right after one: AssertionError: prompt.car.exit: expected undefined to be 'E' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "2624720f3f7185c4"
+  },
+  {
+   "name": "odmowa ukryta na dotyku (css)",
+   "file": "packages/ui/src/wave2.css",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "21447e57fceeac85"
+  },
+  {
+   "name": "notRestored pokazuje corruptFile",
+   "file": "packages/app/src/presenters/save-error.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/app/test/save-refused-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/save-refused-session.test.ts > a save read whole that no game comes of (G-2008) ink of no known version: told in the player's language, the reason only in the console, the game on: AssertionError: en: expected [ 'The save file is corrupted.' ] to deeply equal [ Array(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/app/test/save-refused-session.test.ts"
+   ],
+   "key": "38dcd7ee0349dbec"
+  },
+  {
+   "name": "scrolledAway nie pomija",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 13,
+    "failedFiles": [
+     "packages/ui/test/pad-menu-nav.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-menu-nav.test.tsx > the pad over the menus (ADR-0107) enters a list that scrolls at what it shows, and goes on past its edge inside it: AssertionError: expected [ 'a', 'd', 'e', 'e' ] to deeply equal [ 'b', 'c', 'back', 'reset' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-scroll.test.ts",
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "key": "ca4714ccd73c8372"
+  }
+ ],
+ "stopped": null
+}
