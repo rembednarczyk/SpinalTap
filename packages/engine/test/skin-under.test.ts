@@ -32,10 +32,12 @@ describe("the skin of the shoulders under the top", () => {
     expect(inward).toBeLessThan(0.0801);
   });
 
-  it("is covered by a wide sleeve too, and by cloth up to 12 mm under it", () => {
-    expect(goneUnder(sheet(bones, "torso", 0.3, [-0.6, 0.6, 0.8, 1.8])).length).toBeGreaterThan(0);
-    expect(goneUnder(sheet(bones, "torso", -0.011, [-0.6, 0.6, 0.8, 1.8])).length).toBeGreaterThan(0);
-    expect(goneUnder(sheet(bones, "torso", -0.013, [-0.6, 0.6, 0.8, 1.8]))).toEqual([]);
+  it.each([
+    ["is covered by a wide sleeve too", 0.3, true],
+    ["is covered by cloth up to 12 mm under it", -0.011, true],
+    ["stays over cloth deeper under it", -0.013, false],
+  ])("%s", (_, off, covered) => {
+    expect(goneUnder(sheet(bones, "torso", off, [-0.6, 0.6, 0.8, 1.8])).length > 0).toBe(covered);
   });
 
   it("stays to 5 cm inside a sleeve's mouth", () => {
