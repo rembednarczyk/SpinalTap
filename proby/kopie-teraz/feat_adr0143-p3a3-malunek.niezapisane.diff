@@ -287,7 +287,7 @@ index 83ff1e2e0..97648ba3a 100644
  }
  `;
 diff --git a/packages/engine/src/npr/wall-wear.ts b/packages/engine/src/npr/wall-wear.ts
-index b421a9182..cef0ab396 100644
+index b421a9182..56bbf9c4b 100644
 --- a/packages/engine/src/npr/wall-wear.ts
 +++ b/packages/engine/src/npr/wall-wear.ts
 @@ -27,21 +27,21 @@ export const WEAR_SAMPLER = "wearSampler";
@@ -295,7 +295,7 @@ index b421a9182..cef0ab396 100644
  export const WALL_WEAR = {
    /** The bare brick: metres of a tile of the two noises, their weights, how much more there is at the foot (to so high), and the edge; before it the plaster darkens from. Under the neons how much of their hue a brick takes, and how much lighter it is than they leave it, how much of its hue is its own; a red house, whose brick is near its plaster, loses more of it by `red`. The mist of an amber lantern over a dark red is olive: a bare brick keeps so much of its own hue through it, up to so far (m); and over the first storey's windows, under their hoods, none is bare so high (m). */
 -  brick: { size: [11, 2.7], weight: [0.66, 0.28], foot: 0.13, footTo: 2.6, less: 0.05, red: 0.045, redFrom: [1.1, 1.2], edge: [0.735, 0.741], from: 0.71, dark: 0.5, dim: "#5a2a30", pale: "#8a3c3c", joint: "#70606c", tile: [0.26, 0.075], gap: [0.003, 0.009], lit: 0.04, night: 1.24, hue: 0.9, air: 0.9, airFar: [70, 130], hood: 0.22 },
-+  brick: { size: [11, 2.7], weight: [0.66, 0.28], foot: 0.13, footTo: 2.6, less: 0.05, red: 0.045, redFrom: [1.1, 1.2], edge: [0.735, 0.741], from: 0.71, dark: 0.5, dim: "#59332c", pale: "#8a4e43", joint: "#a8978c", tile: [0.26, 0.075], gap: 0.006, thin: 0.4, far: [0.2, 0.32], gone: [0.3, 0.45], noon: [1.12, 1.02, 0.78], warm: [1.25, 0.86, 0.95], lit: 0.04, night: 1.24, hue: 0.9, air: 0.9, airFar: [70, 130], hood: 0.22 },
++  brick: { size: [11, 2.7], weight: [0.66, 0.28], foot: 0.13, footTo: 2.6, less: 0.05, red: 0.045, redFrom: [1.1, 1.2], edge: [0.735, 0.741], from: 0.71, dark: 0.5, dim: "#59332c", pale: "#8a4e43", joint: "#a8978c", tile: [0.26, 0.075], gap: 0.006, thin: 0.4, far: [0.2, 0.32], gone: [0.3, 0.45], noon: [1.01, 0.89, 0.8], warm: [1.25, 0.86, 0.95], lit: 0.04, night: 1.24, hue: 0.9, air: 0.9, airFar: [70, 130], hood: 0.22 },
    /** The plaster's thickness: the shadow of its upper edge on the brick, metres and how dark. */
    lip: { high: 0.045, dark: 0.45 },
    /** Metres of a tile of the cracks, how dark they are, and from which sum of the brick's noise they open. */
@@ -318,7 +318,7 @@ index b421a9182..cef0ab396 100644
    /** The damp: how much of the light it takes and in which colours; at the foot its ragged edge (m, and how ragged) and how high its haze goes; down the pipe the same from its middle; and from the ends of the sills: past the jamb, how far its edge wanders, the width it fades over, its length (m). */
    damp: { tint: [0.98, 1.04, 0.86], foot: 0.6, edge: [0.85, 1.2], ragged: 0.9, haze: 2.2, pipe: 0.65, pipeEdge: [0.2, 0.3], pipeHaze: 0.75, pipeOff: 0.25, sill: 0.42, sillOff: 0.12, sillWander: 0.3, sillWide: 0.22, sillLong: [0.6, 1.2] },
    /** The streaks of the stucco: metres of a tile along and up, from, whole, paint, and how much of them a trim has: whole, a front of pilasters was all icicles. */
-@@ -49,9 +49,13 @@ export const WALL_WEAR = {
+@@ -49,13 +49,17 @@ export const WALL_WEAR = {
    /** By night a drawing on the wall has this power: the light of the neons and the dusk flatten it to half. */
    night: 1.9,
    /** The blocks of the ground floor and of the corners over it: a course and a block (m), the joint's half width and how far it wanders, its shade, the light of a block's upper edge and the shade of its lower one, how far apart the blocks' own tones are, how big a corner is knocked off (m), the tone of all, from how far they show, and to which height a jamb has them (m); how much of them is left where the shops' boards hang; and the corner's long and short stones (m), and how much lighter they are than the wall. */
@@ -332,7 +332,13 @@ index b421a9182..cef0ab396 100644
 +  beltAt: 3.8,
    /** The stucco: how much of a grey as bright as the house is in it, how much of the noise, and how much lighter it is by night; the plinth band by `band`. On a phone a frame is only painted round a window, by the neons: the wear keeps so far off the pane (m), and by night the frame has this light in place of the coat (`phone`). */
    stucco: { grey: 0.35, from: 0.82, more: 0.36, size: 6, night: 1.55, phone: 1.65, band: 1.2, keep: 0.19 },
-   /** By day the sun burns plaster and stucco to one white: the plaster a tone down, the stucco less; and what brings a stucco darker than its wall back over it. In the shade the plaster keeps its tone, and the stucco and the brick are lighter: a brick so much of the plaster at the least. */
+-  /** By day the sun burns plaster and stucco to one white: the plaster a tone down, the stucco less; and what brings a stucco darker than its wall back over it. In the shade the plaster keeps its tone, and the stucco and the brick are lighter: a brick so much of the plaster at the least. */
+-  day: { plaster: 0.8, stucco: 1, overlit: 3, shade: { plaster: 1, stucco: 1.9, brick: 1.05 } },
++  /** By day the sun burns plaster and stucco to one white: the plaster a tone down, the stucco less; and what brings a stucco darker than its wall back over it. In the shade the plaster keeps its tone, and the stucco and the brick are lighter: a brick so much of the plaster at the least, `warm` of a warm one. */
++  day: { plaster: 0.8, stucco: 1, overlit: 3, shade: { plaster: 1, stucco: 1.9, brick: 0.92, warm: 0.76 } },
+ } as const;
+ 
+ const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));
 @@ -83,6 +87,8 @@ vec3 wearTone = vec3(1.0);
  /** How deep in the wall's own colour it is, 0 its light tone .. 1 its dark one, on a wall alone. */
  float wearDeep = 0.0;
@@ -427,7 +433,7 @@ index b421a9182..cef0ab396 100644
    float off = bare * smoothstep(edge - soft, edge + soft, loss);
    float plaster = dot(albedo, ${EYE});
    vec3 worn = albedo * wearLight(k, power, night);
-@@ -414,12 +436,15 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+@@ -414,15 +436,18 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
  #ifndef ${WORN_LITE}
    // The upper edge of the plaster throws its shade on the brick.
    vec2 lip = q + lamp * ${f(W.lip.high)};
@@ -444,8 +450,13 @@ index b421a9182..cef0ab396 100644
 -  wearKiln = mix(1.0, ${f(W.calm.brick)}, calm);
 +  wearKiln = mix(mix(1.0, ${f(W.warm.brick)}, wearWarm), ${f(W.calm.brick)}, calm);
    wearTone = mix(wearTone, vec3(1.0), off);
-   // In the shade by day the brick is no darker than its plaster, or it was a smear of dirt.
-   wearDay = mix(wearDay, vec2(mix(max(1.0, ${f(W.day.shade.brick)} * plaster / max(dot(brick, ${EYE}), 0.001)), 1.0, night), 1.0), off);
+-  // In the shade by day the brick is no darker than its plaster, or it was a smear of dirt.
+-  wearDay = mix(wearDay, vec2(mix(max(1.0, ${f(W.day.shade.brick)} * plaster / max(dot(brick, ${EYE}), 0.001)), 1.0, night), 1.0), off);
++  // In the shade by day the brick is little darker than its plaster, or it was a smear of dirt; on a warm house, near it in hue, more so.
++  wearDay = mix(wearDay, vec2(mix(max(1.0, mix(${f(W.day.shade.brick)}, ${f(W.day.shade.warm)}, wearWarm) * plaster / max(dot(brick, ${EYE}), 0.001)), 1.0, night), 1.0), off);
+   dim = mix(dim, 1.0, off);
+   return mix(worn, brick, off);
+ }
 @@ -440,6 +465,12 @@ export const WALL_WORN_GLSL = /* glsl */ `#ifdef ${WORN}
  #endif
  `;
@@ -510,7 +521,7 @@ index f6d32b86f..39df34ce7 100644
    readonly herbs?: true;
    /** The doors on its fronts by the front's index among them (in the outline's order). */
 diff --git a/packages/engine/src/renderer/mapcity/facade2077/spots.ts b/packages/engine/src/renderer/mapcity/facade2077/spots.ts
-index 97a798753..289c2da58 100644
+index 97a798753..873f84313 100644
 --- a/packages/engine/src/renderer/mapcity/facade2077/spots.ts
 +++ b/packages/engine/src/renderer/mapcity/facade2077/spots.ts
 @@ -1,4 +1,4 @@
@@ -519,7 +530,7 @@ index 97a798753..289c2da58 100644
  import type { FacadeFrame, Wall } from "../facade-frame";
  import { drainpipes } from "../wall-clutter";
  import { wallState } from "./state";
-@@ -12,6 +12,22 @@ export interface Spot {
+@@ -12,6 +12,24 @@ export interface Spot {
    readonly y1: number;
  }
  
@@ -534,7 +545,9 @@ index 97a798753..289c2da58 100644
 +  const spot = (u: number, half: number, [y0, y1]: readonly [number, number]): Spot => ({ u0: Math.max(0, u - half), u1: Math.min(w.length, u + half), y0: g.ground + y0, y1: g.ground + y1 });
 +  const out = [spot(at(S.side.u), S.side.half[0], [Math.max(S.off.ledge, S.side.y - S.side.half[1]), S.side.y + S.side.half[1]])];
 +  const line = floors - (floors < 2 ? 0 : 1);
-+  const bands: readonly (readonly [number, number, readonly [number, number]])[] = [[at(S.run.u), S.run.half, band(0)], [g.bay, S.high, band(line)], [2 * g.bay, S.low, band(line - 1)]];
++  // The one along the ledge goes a fifth of its half over its band.
++  const foot = [S.off.ledge, band(0)[1] + 0.1 * (band(0)[1] - S.off.ledge)] as const;
++  const bands: readonly (readonly [number, number, readonly [number, number]])[] = [[at(S.run.u), S.run.half, foot], [g.bay, S.high, band(line)], [2 * g.bay, S.low, band(line - 1)]];
 +  for (const [i, [u, half, b]] of bands.entries()) if (b[1] - b[0] > S.least && (i > 0 || floors < 2)) out.push(spot(u, half, b));
 +  return out;
 +};
@@ -542,7 +555,7 @@ index 97a798753..289c2da58 100644
  /** The places `wearSpots` in the shader leaves bare (`npr/wall-spots.ts`), for the plan to keep off; pane = the window's share of its bay and storey. */
  export const wornSpots = (f: FacadeFrame, w: Wall, g: WallGrid, pane: readonly [number, number, number, number]): Spot[] => {
    const S = WORN_SPOTS;
-@@ -19,8 +35,10 @@ export const wornSpots = (f: FacadeFrame, w: Wall, g: WallGrid, pane: readonly [
+@@ -19,8 +37,10 @@ export const wornSpots = (f: FacadeFrame, w: Wall, g: WallGrid, pane: readonly [
    const pipe = drainpipes(f).find((p) => p.wall === w);
    if (state < S.kept || w.length < S.short) return [];
    const last = pipe ? pipe.u >= w.length / 2 : Math.floor(f.style.seed * 256) % 2 > 0.5;
@@ -577,6 +590,433 @@ index b5719994a..ea29be414 100644
 +  if (center > 0 && designOf(f)?.bare) return BARE_STATE;
    return center === 0 ? 0.25 * turn : center + (turn ? 0 : 0.125);
  };
+diff --git a/packages/engine/test/facade2077-inserts.test.ts b/packages/engine/test/facade2077-inserts.test.ts
+index 3044826c8..3d949e046 100644
+--- a/packages/engine/test/facade2077-inserts.test.ts
++++ b/packages/engine/test/facade2077-inserts.test.ts
+@@ -10,7 +10,7 @@ import { type Block, Front, shaded } from "../src/renderer/mapcity/facade2077/fr
+ import { TRACKS, inserts } from "../src/renderer/mapcity/facade2077/inserts";
+ import { planFronts2077 } from "../src/renderer/mapcity/facade2077/plan-near";
+ import { wornSpots } from "../src/renderer/mapcity/facade2077/spots";
+-import { CENTER_STATE, wallState } from "../src/renderer/mapcity/facade2077/state";
++import { BARE_STATE, CENTER_STATE, wallState } from "../src/renderer/mapcity/facade2077/state";
+ import { Taken } from "../src/renderer/mapcity/facade2077/taken";
+ import { LEDGE } from "../src/renderer/mapcity/facade2077/trim";
+ import { wallGrid } from "../src/renderer/mapcity/facade2077/window-grid";
+@@ -219,7 +219,9 @@ describe("how worn a house is", () => {
+     expect([wallState(at(0)), wallState(at(32)), wallState(at(31)), wallState(at(64))]).toEqual([0.625, 0.5, 0.625, 0.625]);
+     // A kept street: every second house whole, the others with a flaw.
+     expect([wallState(at(0), 0), wallState(at(32), 0)]).toEqual([0, 0.25]);
+-    expect(new Set(clinicCell().fronts.map(({ f }) => wallState(f)))).toEqual(new Set([0.5, 0.625]));
++    expect(new Set(clinicCell().fronts.map(({ f }) => wallState(f)))).toEqual(new Set([0.5, 0.625, 0.75]));
++    // The three that are to be read from the street: the ramen's, the clinic and the pharmacy beside it.
++    expect(clinicCell().fronts.filter(({ f }) => wallState(f) === BARE_STATE).map(({ d }) => d.id).sort()).toEqual(["w67499276", "w67499277", "w67499278"]);
+   });
+ 
+   it("goes into the colour's alpha with the storeys of the net, clear of the characters' and of the superstructures'", () => {
+diff --git a/packages/engine/test/wall-coat.test.ts b/packages/engine/test/wall-coat.test.ts
+index 3f7e42288..d19845aeb 100644
+--- a/packages/engine/test/wall-coat.test.ts
++++ b/packages/engine/test/wall-coat.test.ts
+@@ -14,15 +14,19 @@ describe("the coat", () => {
+   const coat = (o: { v?: number; pale?: number; places?: readonly number[]; gather?: number; px?: number; steep?: number }): number[] =>
+     wear("wallCoat", [[0.5, 0], [...(o.places ?? [0, 0])], 0, o.gather ?? 0.5, o.px ?? 0.001, 1], { steep: o.steep ?? 0, drawn: (u) => ({ coat: inside(u > 0.3 ? (o.pale ?? -1.1) : (o.v ?? -1.1)) }) }).value as number[];
+ 
+-  it("has four flat tones, each under a quarter lighter than the one before it on the screen", () => {
++  it("has four flat tones, each under a third lighter than the one before it on the screen, and thin strokes between them", () => {
+     expect(coat({})).toEqual([PLAIN, 0.45]);
+-    expect(coat({ pale: 0 })[0]).toBeCloseTo(1.98, 6);
+-    expect(coat({ v: 0 })[0]).toBeCloseTo(1.2, 6);
+-    expect(coat({ v: 0, places: [1, 0] })[0]).toBeCloseTo(0.94, 6);
++    expect(coat({ pale: 0 })[0]).toBeCloseTo(2.12, 6);
++    expect(coat({ v: 0 })[0]).toBeCloseTo(1.12, 6);
++    expect(coat({ v: 0, places: [1, 0] })[0]).toBeCloseTo(0.84, 6);
+     // The dark ones lie over the pale.
+-    expect(coat({ v: 0, pale: 0 })[0]).toBeCloseTo(1.2, 6);
+-    const screen = [0.94, 1.2, PLAIN, 1.98].map((x) => x ** (1.9 / 2.2));
+-    for (let i = 1; i < 4; i++) expect(screen[i]! / screen[i - 1]!).toBeLessThan(1.25);
++    expect(coat({ v: 0, pale: 0 })[0]).toBeCloseTo(1.12, 6);
++    const screen = [0.84, 1.12, PLAIN, 2.12].map((x) => x ** (1.9 / 2.2));
++    for (let i = 1; i < 4; i++) expect(screen[i]! / screen[i - 1]!).toBeLessThan(1.33);
++    // The later half of the strokes there is thin: 0.45 of its tone.
++    expect(coat({ v: -0.15 })[0]).toBeCloseTo(PLAIN - 0.45 * (PLAIN - 1.12), 6);
++    expect(coat({ pale: -0.2 })[0]).toBeCloseTo(PLAIN + 0.45 * (2.12 - PLAIN), 6);
++    expect([-0.09, -0.11].map((v) => coat({ v })[0]! < 1.13)).toEqual([true, false]);
+     // How deep in the wall's own colour: the pale none of it, the darkest all.
+     expect([coat({ pale: 0 }), coat({ v: 0 }), coat({ v: 0, places: [1, 0] })].map((c) => Number(c[1]!.toFixed(3)))).toEqual([0, 0.8, 1]);
+   });
+@@ -33,41 +37,41 @@ describe("the coat", () => {
+     for (let i = 0; i < 14; i++) {
+       const s = (lo + hi) / 2;
+       const c = coat({ ...o, ...(o.pale ? { pale: -s, v: -1.1 } : { v: -s, pale: -1.1 }) } as never)[0]!;
+-      if (Math.abs(c - PLAIN) > Math.abs(tone - PLAIN) / 2) lo = s;
++      if (Math.abs(c - PLAIN) > Math.abs(tone - PLAIN) / 5) lo = s;
+       else hi = s;
+     }
+     return lo;
+   };
+ 
+-  it("has an eighth of the dark strokes on the open wall, half more where they hang, gathered by the coarse noise", () => {
+-    expect(share(1.2, {})).toBeCloseTo(0.13, 2);
+-    expect(share(1.2, { places: [0.4, 0] })).toBeCloseTo(0.33, 2);
+-    expect(share(1.2, { gather: 0.7 })).toBeCloseTo(0.3, 2);
+-    expect(share(1.2, { gather: 0.3 })).toBeCloseTo(0, 2);
+-    expect(share(1.2, { places: [1, 0], gather: 1 })).toBeCloseTo(0.95, 2);
++  it("has a fifth of the dark strokes on the open wall, two fifths more where they hang, gathered by the coarse noise", () => {
++    expect(share(1.12, {})).toBeCloseTo(0.2, 2);
++    expect(share(1.12, { places: [0.4, 0] })).toBeCloseTo(0.368, 2);
++    expect(share(1.12, { gather: 0.7 })).toBeCloseTo(0.34, 2);
++    expect(share(1.12, { gather: 0.3 })).toBeCloseTo(0.06, 2);
++    expect(share(1.12, { places: [1, 0], gather: 1.2 })).toBeCloseTo(0.95, 2);
+   });
+ 
+-  it("has a third of the deepest ones there, from a third of a place on, and a fifth of the pale ones, where the dark are not", () => {
++  it("has a third of the deepest ones there, from a third of a place on, and a quarter of the pale ones, where the dark are not", () => {
+     const deep = (places: number) => {
+       let s = 0;
+-      while (s < 1 && Math.abs(coat({ v: -s, places: [places, 0] })[0]! - 0.94) < 0.13) s += 0.005;
++      while (s < 1 && Math.abs(coat({ v: -s, places: [places, 0] })[0]! - 0.84) < 0.14) s += 0.005;
+       return s;
+     };
+     expect(deep(1)).toBeCloseTo(0.34, 1);
+     expect(deep(1)).toBeGreaterThan(0.32);
+     expect(deep(0.675)).toBeCloseTo(0.17, 1);
+     expect(deep(0.34)).toBe(0);
+-    expect(share(1.98, { pale: true })).toBeCloseTo(0.2, 2);
+-    expect(share(1.98, { pale: true, places: [0, 1] })).toBeCloseTo(0.56, 2);
+-    expect(share(1.98, { pale: true, gather: 0.8 })).toBeCloseTo(0.11, 2);
++    expect(share(2.12, { pale: true })).toBeCloseTo(0.26, 2);
++    expect(share(2.12, { pale: true, places: [0, 1] })).toBeCloseTo(0.56, 2);
++    expect(share(2.12, { pale: true, gather: 0.8 })).toBeCloseTo(0.17, 2);
+   });
+ 
+   it("has an edge of a pixel and a half, and goes into its mean from 3 to 7.5 cm to a pixel", () => {
+     // Under it no harder than two thousandths of the pattern.
+-    expect(coat({ v: -0.13 + 0.074, steep: 0.1 })[0]).toBeCloseTo(1.2, 2);
+-    expect(coat({ v: -0.13 + 0.05, steep: 0.1 })[0]).toBeGreaterThan(1.21);
+-    expect(coat({ v: -0.13 + 0.0025 })[0]).toBeCloseTo(1.2, 6);
+-    const left = (px: number) => (PLAIN - coat({ v: 0, px })[0]!) / (PLAIN - 1.2);
++    expect(coat({ v: -0.1 + 0.074, steep: 0.1 })[0]).toBeCloseTo(1.12, 2);
++    expect(coat({ v: -0.1 + 0.05, steep: 0.1 })[0]).toBeGreaterThan(1.13);
++    expect(coat({ v: -0.1 + 0.0025 })[0]).toBeCloseTo(1.12, 6);
++    const left = (px: number) => (PLAIN - coat({ v: 0, px })[0]!) / (PLAIN - 1.12);
+     expect([0.029, 0.0525, 0.076].map((x) => Number(left(x).toFixed(3)))).toEqual([1, 0.5, 0]);
+     expect(coat({ v: 0, px: 0.08 })[1]).toBeCloseTo(0.45, 6);
+   });
+@@ -91,8 +95,8 @@ describe("the coat", () => {
+   });
+ 
+   it("finds those places on the wall itself: 10 cm over the last storey, at a sill, a jamb and both ends", () => {
+-    // A stroke that shows where 0.35 of them are there: past 0.44 of a place.
+-    const dark = (x: number, y: number, o: Partial<WallAt> = {}) => (wall({ q: [x, y], drawn: { coat: inside(-0.35) }, ...o }).out["wearDeep"] as number) > 0.6;
++    // A stroke that is thick where 0.4 of them are there: past 0.48 of a place.
++    const dark = (x: number, y: number, o: Partial<WallAt> = {}) => (wall({ q: [x, y], drawn: { coat: inside(-0.2) }, ...o }).out["wearDeep"] as number) > 0.7;
+     // Storeys of 3 m over 3.75: the cornice is at 12.85, its place ends half way down to 1.5 m under it.
+     expect([dark(3, 12.1), dark(3, 11.9)]).toEqual([true, false]);
+     expect([dark(3, 9.1, { code: { floors: 2 } }), dark(3, 8.9, { code: { floors: 2 } })]).toEqual([true, false]);
+@@ -105,12 +109,12 @@ describe("the coat", () => {
+     expect([dark(0.05, 7, calm), dark(8.95, 7, calm), dark(0.42, 7, calm)]).toEqual([true, true, false]);
+   });
+ 
+-  it("is a little stronger by day and three fifths as light, and a little weaker on an ochre house", () => {
++  it("is a little stronger by day and three fifths as light, and a fifth stronger on an ochre house", () => {
+     const k = (o: Partial<WallAt>) => wall({ q: [3, 7], ...o, drawn: { coat: inside(0) } }).k[0]! / wall({ q: [3, 7], ...o }).k[0]!;
+-    const dark = 1.2 / PLAIN;
++    const dark = 1.12 / PLAIN;
+     expect(k({})).toBeCloseTo(dark, 4);
+     expect(k({ night: 0 })).toBeCloseTo(dark ** 1.12, 4);
+-    expect(k({ hue: [0.5, 0.49, 0.2] })).toBeCloseTo(dark ** 0.95, 4);
++    expect(k({ hue: [0.5, 0.49, 0.2] })).toBeCloseTo(dark ** 1.2, 4);
+     expect(wall({ q: [3, 7], night: 0 }).k[0]).toBeCloseTo(PLAIN * 0.62, 4);
+   });
+ 
+@@ -148,12 +152,12 @@ describe("the strokes", () => {
+   };
+ 
+   it("cover what they are asked to, by their number and their size", () => {
+-    expect([0.13, 0.35, 0.63, 0.95].map((s) => Number(covered(s).toFixed(2)))).toEqual([0.14, 0.27, 0.5, 0.67]);
++    expect([0.13, 0.35, 0.63, 0.95].map((s) => Number(covered(s).toFixed(2)))).toEqual([0.36, 0.5, 0.7, 0.84]);
+   });
+ 
+-  it("are 0.28 to 0.72 m long and 10 to 27 cm wide, most of them upright", () => {
+-    expect([run(0.13, false), run(0.13, true)].map((x) => Number(x.toFixed(2)))).toEqual([0.38, 0.12]);
+-    expect(run(0.13, false)).toBeGreaterThan(2 * run(0.13, true));
++  it("are 0.3 to 0.9 m long and 9 to 35 cm wide, three in ten of them laid across, most of those one way", () => {
++    expect([run(0.13, false), run(0.13, true)].map((x) => Number(x.toFixed(2)))).toEqual([0.43, 0.27]);
++    expect(run(0.13, false)).toBeGreaterThan(1.4 * run(0.13, true));
+     // Leaning a little: how much of a stroke is still there a hand's breadth up, straight and aslant.
+     const is = on(0.13);
+     const kept = (dx: number, dy: number) => {
+@@ -165,7 +169,7 @@ describe("the strokes", () => {
+       }
+       return n / all;
+     };
+-    expect([kept(0, 16), kept(5, 16), kept(-5, 16), kept(10, 0)].map((x) => Number(x.toFixed(2)))).toEqual([0.56, 0.39, 0.39, 0.27]);
++    expect([kept(0, 16), kept(5, 16), kept(-5, 16), kept(10, 0)].map((x) => Number(x.toFixed(2)))).toEqual([0.63, 0.58, 0.6, 0.66]);
+   });
+ 
+   it("tile without a seam, and are the same on every run", () => {
+diff --git a/packages/engine/test/wall-inserts.test.ts b/packages/engine/test/wall-inserts.test.ts
+index 5628165dd..e16fb03c7 100644
+--- a/packages/engine/test/wall-inserts.test.ts
++++ b/packages/engine/test/wall-inserts.test.ts
+@@ -136,15 +136,15 @@ const walls = (visit: (at: { id: string; g: WallGrid; pane: readonly [number, nu
+ };
+ 
+ describe("the places without plaster", () => {
+-  type At = { bays: number; bay: number; ground: number; storey: number; floors: number; pipe: number; seed: number; x0: number; sill: number };
+-  const spots = (q: readonly number[], state: number, a: At, ragged = 0.5) => wear("wearSpots", [[...q], ragged, state, a.bays, a.bay, a.ground, a.storey, a.floors, a.pipe, a.seed, a.x0, a.sill]).value as number;
+-  const A: At = { bays: 3, bay: 3, ground: 3.75, storey: 3, floors: 3, pipe: 1, seed: 102, x0: 0.9, sill: 0.72 };
++  type At = { bays: number; bay: number; ground: number; storey: number; floors: number; pipe: number; seed: number; x0: number; sill: number; head: number };
++  const spots = (q: readonly number[], state: number, a: At, ragged = 0.5) => wear("wearSpots", [[...q], ragged, state, a.bays, a.bay, a.ground, a.storey, a.floors, a.pipe, a.seed, a.x0, a.sill, a.head]).value as number;
++  const A: At = { bays: 3, bay: 3, ground: 3.75, storey: 3, floors: 3, pipe: 1, seed: 102, x0: 0.9, sill: 0.72, head: 2.4 };
+ 
+   it("are where the plan keeps the electronics off them, on every wall of the fourteen", () => {
+     let n = 0;
+     walls(({ id, g, pane, pipe, seed, state, length }, c, w) => {
+       const told = wornSpots(c.f, w, g, pane);
+-      const a: At = { ...g, floors: Math.min(3, g.rows), pipe, seed, x0: pane[0] * g.bay, sill: pane[2] * g.storey };
++      const a: At = { ...g, floors: Math.min(3, g.rows), pipe, seed, x0: pane[0] * g.bay, sill: pane[2] * g.storey, head: pane[3] * g.storey };
+       // The shader counts a wall in whole bays, a centimetre a bay off the plan's.
+       const slack = Math.abs(length - g.bays * g.bay) + 0.011;
+       for (const s of told) {
+@@ -168,45 +168,47 @@ describe("the places without plaster", () => {
+   });
+ 
+   it("are three on a house half worn: by the pipe over the ledge, at that end under the cornice, under a sill at the other", () => {
+-    expect(reach(0.4, 4.67, 0.5)).toEqual([0.3, 0.3, 0.42, 0.42]);
+-    expect(reach(0.42, 12.25, 0.5)).toEqual([0.36, 0.36, 0.3, 0.3]);
++    expect(reach(0.6, 4.67, 0.5)).toEqual([0.3, 0.3, 0.42, 0.42]);
++    expect(reach(0.62, 12.25, 0.5)).toEqual([0.36, 0.36, 0.3, 0.3]);
+     expect(reach(6.92, 10.14, 0.5)).toEqual([0.4, 0.4, 0.2, 0.2]);
+     // With the pipe at the end the other way round; with none by the house's seed.
+-    for (const a of [{ ...A, pipe: 2 }, { ...A, pipe: 0, seed: 103 }]) expect([reach(8.6, 4.67, 0.5, a)[0], reach(2.08, 10.14, 0.5, a)[0]]).toEqual([0.3, 0.4]);
++    for (const [a, u] of [[{ ...A, pipe: 2 }, 8.4], [{ ...A, pipe: 0, seed: 103 }, 8.6]] as const) expect([reach(u, 4.67, 0.5, a)[0], reach(2.08, 10.14, 0.5, a)[0]]).toEqual([0.3, 0.4]);
+     expect(reach(0.4, 4.67, 0.5, { ...A, pipe: 0 })[0]).toBe(0.3);
+     // None under the cornice of a house of one storey, whose sill has its own.
+-    expect(spots([0.42, 6.25], 0.5, { ...A, floors: 1 })).toBeLessThan(0);
++    expect(spots([0.62, 6.25], 0.5, { ...A, floors: 1 })).toBeLessThan(0);
+     expect(reach(6.92, 4.14, 0.5, { ...A, floors: 1 })[0]).toBe(0.4);
+   });
+ 
+   it("are one small one by the pipe on a kept house, none on a whole one, on a wall under 4 m or on the ground floor", () => {
+-    expect(reach(0.4, 4.67, 0.25)).toEqual([0.2, 0.2, 0.27, 0.27]);
+-    expect([0.39, 0.41].map((s) => spots([0.4, 5.05], s, A) > 0)).toEqual([false, true]);
+-    expect([0.05, 0.07].map((s) => spots([0.4, 4.67], s, A) > 0)).toEqual([false, true]);
+-    expect(spots([0.4, 4.67], 0.25, { ...A, pipe: 0 })).toBeLessThan(0);
+-    expect([{ bays: 1, bay: 3.95 }, { bays: 1, bay: 4.05 }].map((o) => spots([0.4, 4.67], 0.5, { ...A, ...o }) > 0)).toEqual([false, true]);
++    expect(reach(0.6, 4.67, 0.25)).toEqual([0.2, 0.2, 0.27, 0.27]);
++    expect([0.39, 0.41].map((s) => spots([0.6, 5.05], s, A) > 0)).toEqual([false, true]);
++    expect([0.05, 0.07].map((s) => spots([0.6, 4.67], s, A) > 0)).toEqual([false, true]);
++    expect(spots([0.6, 4.67], 0.25, { ...A, pipe: 0 })).toBeLessThan(0);
++    expect([{ bays: 1, bay: 3.95 }, { bays: 1, bay: 4.05 }].map((o) => spots([0.6, 4.67], 0.5, { ...A, ...o }) > 0)).toEqual([false, true]);
+     expect(spots([0.4, 3.5], 0.5, A)).toBe(-9);
+   });
+ 
+-  it("have an edge that is ragged by 8.5 cm each way, on the small ones by 5", () => {
+-    expect(spots([0.4, 4.67], 0.5, A, 1) - spots([0.4, 4.67], 0.5, A, 0.5)).toBeCloseTo(0.085, 6);
+-    expect(spots([0.4, 4.67], 0.25, A, 0) - spots([0.4, 4.67], 0.25, A, 0.5)).toBeCloseTo(-0.051, 6);
++  it("have an edge that is ragged by 21 cm each way at the most, on the small ones by 13", () => {
++    expect(spots([0.6, 4.67], 0.5, A, 1) - spots([0.6, 4.67], 0.5, A, 0.5)).toBeCloseTo(0.21, 6);
++    expect(spots([0.6, 4.67], 0.25, A, 0) - spots([0.6, 4.67], 0.25, A, 0.5)).toBeCloseTo(-0.126, 6);
+   });
+ 
+   it("show brick on a kept wall, and nowhere else, however the noises run; from the vision's state on they lead", () => {
+     const bare = (q: readonly [number, number], state: number, coarse = 0.5) => wall({ q, pipe: 1, code: { state }, drawn: { coarse } }).bare;
+-    expect([bare([0.4, 4.67], 0.5), bare([3, 7], 0.5, 1.2)]).toEqual([1, 0]);
+-    expect([bare([0.4, 4.67], 1), bare([3, 7], 1, 1.2)]).toEqual([0, 1]);
++    expect([bare([0.6, 4.67], 0.5), bare([3, 7], 0.5, 1.2)]).toEqual([1, 0]);
++    expect([bare([0.6, 4.67], 1), bare([3, 7], 1, 1.2)]).toEqual([0, 1]);
+     expect(bare([3, 7], 0.875, 1.2)).toBe(0);
+-    // Their share of a front: 0.40 to 1.17 hundredths of each of the fourteen, none on a wall under 4 m.
+-    const shares: number[] = [];
++    // Their share of a front: 0.40 to 1.17 hundredths of each of the fourteen, 1.9 to 2.7 of the three bare ones, none on a wall under 4 m.
++    const [shares, bare3]: [number[], number[]] = [[], []];
+     walls(({ id, state, length }, c, w) => {
+       const area = wornSpots(c.f, w, wallGrid(c.f, w)!, WINDOW_RECT[c.f.style.window]!).reduce((s, x) => s + (Math.PI / 4) * (x.u1 - x.u0) * (x.y1 - x.y0), 0);
+       if (length < WORN_SPOTS.short) expect(area, id).toBe(0);
+-      else shares.push((100 * area) / (length * (c.f.eave - c.f.b.base)));
++      else (state > WORN_SPOTS.open ? bare3 : shares).push((100 * area) / (length * (c.f.eave - c.f.b.base)));
+       expect(state).toBeGreaterThanOrEqual(0.5);
+     });
+-    expect(shares).toHaveLength(15);
++    expect(shares).toHaveLength(12);
++    expect(bare3).toHaveLength(3);
++    console.log(bare3, shares);
+     expect(Math.min(...shares)).toBeCloseTo(0.4, 1);
+     expect(Math.max(...shares)).toBeCloseTo(1.17, 1);
+   });
+@@ -215,13 +217,13 @@ describe("the places without plaster", () => {
+     const [far, near] = [0.004, 0.0005].map((steep) => {
+       let [first, last] = [1, 0];
+       for (let y = 5; y < 5.2; y += 0.0005) {
+-        const b = wall({ q: [0.4, y], pipe: 1, code: { state: 0.5 }, steep }).bare;
++        const b = wall({ q: [0.6, y], pipe: 1, code: { state: 0.5 }, steep }).bare;
+         if (b > 0.01 && b < 0.99) [first, last] = [Math.min(first, y - 5), Math.max(last, y - 5)];
+       }
+       return last - first;
+     }) as [number, number];
+-    // By a loss that turns 0.004 to a pixel: 4 thousandths over 0.6 a metre, in the ellipse's measure.
+-    expect(far).toBeCloseTo((0.004 / 0.6) * (0.42 / 0.3), 2);
++    // By the pixel, never by the loss: that leaps where the places begin.
++    expect(far).toBe(near);
+     expect(near).toBeLessThan(0.004);
+     expect(WORN_SPOTS.whole).toBe(0.99);
+   });
+diff --git a/packages/engine/test/wall-net.test.ts b/packages/engine/test/wall-net.test.ts
+index bcf18c829..db5f540ca 100644
+--- a/packages/engine/test/wall-net.test.ts
++++ b/packages/engine/test/wall-net.test.ts
+@@ -216,12 +216,14 @@ describe("the tracks", () => {
+   it("begin at rings of 32 mm with a hole of 12, and have one node on a branch", () => {
+     // The outer two at 5 cm, the middle one at 13.
+     for (const [o, t] of [[-apart, 0.05], [0, 0.13], [apart, 0.05]] as const) {
+-      expect(on(from + o, t)).toBe(0);
+       expect(on(from + o + 0.0105, t)).toBeLessThan(0.05);
+       expect(on(from + o + 0.0135, t)).toBeGreaterThan(0.95);
+       expect(on(from + o + 0.031, t)).toBeGreaterThan(0.95);
+       expect(on(from + o + 0.033, t)).toBeLessThan(0.05);
+-      expect(on(from + o, t - 0.034)).toBeLessThan(0.05);
++      // The line comes out of the frame, to the ring.
++      expect(on(from + o, t - 0.034)).toBe(1);
++      expect(on(from + o, -0.015)).toBe(1);
++      expect(on(from + o + 0.0105, -0.025)).toBeLessThan(0.05);
+     }
+     const [bx, bt] = [to + apart + 0.11, at + from - to + 0.06 + 0.11];
+     expect([on(bx, bt), on(bx + 0.02, bt), on(bx - 0.05, bt - 0.05), on(bx + 0.034, bt)].map(Math.round)).toEqual([0, 1, 1, 0]);
+@@ -238,7 +240,7 @@ describe("the tracks", () => {
+     expect(steel.out["wearBrick"]).toEqual([0.72, 0.8, 0.9]);
+     expect(at2(to, 5.376 + 0.75, { night: 0 }).k[0]).toBeCloseTo(2.4 * 0.62, 2);
+     // Its shade 14 mm under a node.
+-    expect(at2(from, 5.376 + 0.13 - 0.04).k[0]! / 1.55).toBeCloseTo(0.45, 2);
++    expect(at2(from + 0.02, 5.376 + 0.13 - 0.034).k[0]! / 1.55).toBeCloseTo(0.45, 2);
+     const hung = { code: { rows: 2, tracks: true } };
+     // The field of the second storey from 8.31 - 0.906 = 7.404 down.
+     expect(at2(to, 7.404 - 0.75, hung).k[0]).toBeCloseTo(2.4, 2);
+@@ -260,7 +262,7 @@ describe("the belt over the shop fronts", () => {
+     expect(face(0, 0.13 + 0.066 - 0.025)).toBeCloseTo(1.24, 2);
+     expect(face(0, 0)).toBeCloseTo(0.7, 2);
+     expect(belt(1, 0, 0).paint[0]! / 0.4).toBeCloseTo((1.4 * 1.55 * 0.62) ** (1 / 2.2), 3);
+-    expect(belt(0, 0).out["wearDeep"]).toBeCloseTo(0.45, 6);
++    expect(belt(0, 0).out["wearDeep"]).toBeCloseTo(0.3, 6);
+   });
+ });
+ 
+diff --git a/packages/engine/test/wall-stucco.test.ts b/packages/engine/test/wall-stucco.test.ts
+index d6df8dcad..2afc1ebbe 100644
+--- a/packages/engine/test/wall-stucco.test.ts
++++ b/packages/engine/test/wall-stucco.test.ts
+@@ -124,11 +124,11 @@ describe("the blocks", () => {
+     expect(depth(0.19 / 5) / depth(0.19 / 3.5)).toBeCloseTo(2, 0);
+   });
+ 
+-  it("keep 0.7 of their drawing where a shop's board hangs, 65 cm each way of its middle", () => {
++  it("keep 0.4 of their drawing where a shop's board hangs, 65 cm each way of its middle", () => {
+     const flat = 1.55 * 0.62 * 0.98;
+     const dark = (y: number, style: number) => 1 - at([1.26, y], { style }).k[0]! / flat;
+     // The shop's bit is 8; an upright joint up the course under the first storey.
+-    expect(dark(3.15, 9) / dark(3.15, 1)).toBeCloseTo(0.7, 2);
++    expect(dark(3.15, 9) / dark(3.15, 1)).toBeCloseTo(0.4, 2);
+     expect(dark(3.15, 1)).toBeCloseTo(0.6, 2);
+     const course = at([2.1, 2.52], { style: 9 }).k[0]! / at([2.1, 2.52]).k[0]!;
+     expect(course).toBeCloseTo(1, 3);
+diff --git a/packages/engine/test/wall-wear.test.ts b/packages/engine/test/wall-wear.test.ts
+index 658d18dce..0b7503a99 100644
+--- a/packages/engine/test/wall-wear.test.ts
++++ b/packages/engine/test/wall-wear.test.ts
+@@ -1,5 +1,6 @@
+ import { describe, expect, it } from "vitest";
+ import { hexOf } from "./neon-wall";
++import { WALL_WEAR } from "../src/npr/wall-wear";
+ import { type WallAt, seenOf, tilesOf, wall, wear } from "./worn-wall";
+ 
+ /** The worn walls of ADR-0143 P3a-3: where the plaster is off and what is under it, the cracks, the damp and the plaster's own colour. */
+@@ -33,7 +34,7 @@ describe("the brick under a wall as worn as the vision's (state 1)", () => {
+   });
+ 
+   it("is laid out in tiles that share no beat: the streaks, the two noises, the coat's strokes, the ragged edge and the cracks", () => {
+-    expect(tilesOf((u) => at({ q: [u, 7] })).map((x) => Number(x.toFixed(3)))).toEqual([1.3, 11, 2.7, 3.1, 3.1, 3.689, 0.9, 3]);
++    expect(tilesOf((u) => at({ q: [u, 7] })).map((x) => Number(x.toFixed(3)))).toEqual([1.3, 11, 2.7, 3.1, 3.689, 0.9, 3]);
+     // Up the wall the streaks are long.
+     const up = (y: number) => at({ q: [3, y] }).looks[0]!.at[1]!;
+     expect(1 / (up(8) - up(7))).toBeCloseTo(9, 6);
+@@ -60,25 +61,25 @@ describe("the brick under a wall as worn as the vision's (state 1)", () => {
+     expect(k(0.7349)).toBeCloseTo(0.5, 2);
+   });
+ 
+-  it("is a running bond of two reds with a grey joint", () => {
++  it("is a running bond of two rusty reds with a pale joint, every second one left from afar", () => {
+     const brick = (x: number, y: number, px = 0.0005) => wear("wearBricks", [[x, y], [px, px]]).value as number[];
+     // 26 by 7.5 cm, every second course half a brick on.
+-    const joint = hexOf("#70606c");
++    const joint = hexOf(WALL_WEAR.brick.joint);
+     for (const [x, y] of [[0.0005, 0.03], [0.2605, 0.03], [0.1, 0.0005], [0.1, 0.0755], [0.1305, 0.1], [0.3905, 0.1]] as const) brick(x, y).forEach((c, i) => expect(c, `${x}, ${y}`).toBeCloseTo(joint[i]!, 2));
+-    const [dim, pale] = [hexOf("#5a2a30"), hexOf("#8a3c3c")];
++    const [dim, pale] = [hexOf(WALL_WEAR.brick.dim), hexOf(WALL_WEAR.brick.pale)];
+     const shares = Array.from({ length: 40 }, (_, i) => (brick(0.13 + 0.26 * i, 0.0375)[0]! - dim[0]) / (pale[0] - dim[0]));
+     expect(Math.min(...shares)).toBeGreaterThanOrEqual(0);
+     expect(Math.max(...shares)).toBeLessThanOrEqual(1);
+     expect(Math.max(...shares) - Math.min(...shares)).toBeGreaterThan(0.8);
+-    // The joint: whole to 3 mm off the edge, gone at 9.
+-    const off = (mm: number) => Math.abs(brick(0.13, mm / 1000)[2]! - brick(0.13, 0.0375)[2]!) / Math.abs(joint[2] - brick(0.13, 0.0375)[2]!);
+-    expect(off(2.9)).toBeGreaterThan(0.99);
+-    expect(off(6.1)).toBeCloseTo(0.5, 1);
+-    expect(off(9.4)).toBeLessThan(0.01);
+-    // From afar one red between the two, before the courses would crawl: a course to three pixels.
+-    const far = brick(0.13, 0.0005, 0.075 * 0.36);
+-    far.forEach((c, i) => expect(c).toBeCloseTo((dim[i]! + pale[i]!) / 2, 5));
+-    expect(brick(0.13, 0.0005, 0.075 * 0.11)[2]).toBeCloseTo(joint[2], 1);
++    // The joint: 6 mm each way, and no less than 0.4 of a pixel.
++    const off = (mm: number, px = 0.0005) => Math.abs(brick(0.13, mm / 1000, px)[2]! - brick(0.13, 0.0375, px)[2]!) / Math.abs(joint[2] - brick(0.13, 0.0375, px)[2]!);
++    expect(off(5.7)).toBeGreaterThan(0.99);
++    expect(off(6.3)).toBeLessThan(0.01);
++    expect(off(2, 0.014)).toBeGreaterThan(0.7);
++    // 20 m off (3 cm to a pixel) the courses go by two, and past 7 cm to a pixel there is one red between the two.
++    const seen = (x: number, y: number, px: number) => brick(x, y, px)[2]!;
++    expect(seen(0.13, 0.0005, 0.025)).toBeGreaterThan(seen(0.13, 0.0755, 0.025) + 0.1);
++    brick(0.13, 0.0005, 0.07).forEach((c, i) => expect(c).toBeCloseTo((dim[i]! + pale[i]!) / 2, 5));
+   });
+ 
+   it("lies in the shade of the plaster's edge, 4.5 cm down from it; a phone spares the look", () => {
+@@ -127,8 +128,8 @@ describe("the cracks", () => {
+   });
+ 
+   it("run to a flaw of a kept wall as a clean line, from 30 cm off it", () => {
+-    // The place by the pipe: its middle 0.4 m along and 0.92 over the ledge, its edge 42 cm up from there.
+-    const read = (over: number, crack: number) => at({ q: [0.4, 3.75 + 0.92 + over], pipe: 1, code: { state: 0.5 }, drawn: { crack } }).k[0]!;
++    // The place by the pipe: its middle 0.6 m along and 0.92 over the ledge, its edge 42 cm up from there.
++    const read = (over: number, crack: number) => at({ q: [0.6, 3.75 + 0.92 + over], pipe: 1, code: { state: 0.5 }, drawn: { crack } }).k[0]!;
+     const k = (over: number, crack: number) => read(over, crack) / read(over, 0);
+     /** Up from the middle by so much of the ellipse's half, the way it measures: over its lesser half. */
+     const up = (inside: number) => 0.42 * (1 - inside / 0.3);
+@@ -224,10 +225,12 @@ describe("the light it leaves", () => {
+     near(day({ trim: 2 }), [1.9, 3]);
+     near(day({ trim: 3 }), [1.9, 1]);
+     near(day({ night: 1 }), [1, 1]);
+-    // A brick in the shade is 1.05 of its plaster at the least, and no darker than it is.
++    // A brick in the shade is 0.92 of its plaster at the least, 0.76 on a warm house, and no darker than it is.
+     const [shade, sun] = at({ night: 0, albedo: [0.6, 0.6, 0.6], drawn: { coarse: 1.2 } }).out["wearDay"] as [number, number];
+     const brick = seenOf(at({ night: 0, albedo: [0.6, 0.6, 0.6], drawn: { coarse: 1.2 } }).paint);
+-    expect(shade * brick).toBeCloseTo(0.63, 3);
++    expect(shade * brick).toBeCloseTo(0.552, 3);
++    const warm = at({ night: 0, hue: [0.6, 0.4, 0.3], albedo: [0.6, 0.6, 0.6], drawn: { coarse: 1.2 } });
++    expect((warm.out["wearDay"] as number[])[0]! * seenOf(warm.paint)).toBeCloseTo(0.456, 3);
+     expect(sun).toBeCloseTo(1, 6);
+     expect((at({ night: 0, albedo: [0.1, 0.1, 0.1], drawn: { coarse: 1.2 } }).out["wearDay"] as number[])[0]).toBe(1);
+   });
+diff --git a/packages/engine/test/wall-worn-pixel.test.ts b/packages/engine/test/wall-worn-pixel.test.ts
+index 4fd4b6aa7..3d75966b0 100644
+--- a/packages/engine/test/wall-worn-pixel.test.ts
++++ b/packages/engine/test/wall-worn-pixel.test.ts
+@@ -33,7 +33,7 @@ describe("a worn wall in the picture", () => {
+     // Without the wear's own light the violet plaster would be half as blue, and the brick in the sun a third paler.
+     for (const defines of [[NEON], [DUSK, NEON]]) expect(1 / ratio(pixel([WORN, ...defines])), defines.join(" ")).toBeGreaterThan(3);
+     const [red, green] = pixel([WORN], { wear: BARE, with: { selfLit: 0.5, sunColor: [1, 1, 1], sunDir: [0, 0, 1], duskNow: [0, 0, 0, 0] } }) as [number, number, number];
+-    expect(red / green).toBeGreaterThan(2.9);
++    expect(red / green).toBeGreaterThan(2);
+     expect(red).toBeGreaterThan(0.75);
+   });
+ 
 diff --git a/packages/engine/test/worn-wall.ts b/packages/engine/test/worn-wall.ts
 index 41eae51ff..6169d00a1 100644
 --- a/packages/engine/test/worn-wall.ts
