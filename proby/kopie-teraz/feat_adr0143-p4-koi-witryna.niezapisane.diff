@@ -1,0 +1,151 @@
+diff --git a/packages/engine/src/renderer/koi-sign-plan.ts b/packages/engine/src/renderer/koi-sign-plan.ts
+index 92c9559f0..06c2461bd 100644
+--- a/packages/engine/src/renderer/koi-sign-plan.ts
++++ b/packages/engine/src/renderer/koi-sign-plan.ts
+@@ -5,7 +5,7 @@ import { MeshSink, type Rgba, type Vec, hexColor } from "./mesh-sink";
+  * Neon Koi's sign over its aquarium (ADR-0143 P4), of one family with the carp over the roof: letters bent of neon tubes in
+  * the carp's coral and pink on dark sheet metal cut into scales. Two versions wait for the user's choice: "scales", a board
+  * of scales the whole way with a small carp before the name, and "wave", taller letters over a crest of scales with the
+- * carp leaping at its end. Metres from the plate's middle: u to the reader's right, y up, w out of the wall.
++ * carp leaping at its end. Metres from the plate's middle on the wall: u to the reader's right, y up, w out from the wall.
+  */
+ export type KoiSignLook = "scales" | "wave";
+ 
+@@ -160,16 +160,15 @@ class Bench {
+   }
+ }
+ 
+-/** The plate is 7 m long and 0.82 m high (`interiors.ts`), 0.16 m off the wall. */
++/** The plate is 7 m long (`interiors.ts`); the sheet metal hangs a hand lower and higher than it, under the sills and over the arches of the windows. */
+ const HALF = 3.5;
+-const WALL = -0.16;
+ 
+ const scalesSign = (b: Bench): void => {
+   const top = (): number => 0.41;
+   const low = (): number => -0.3;
+-  b.sheet(-HALF, HALF, top, low, WALL, 0.1);
+-  b.scales(-HALF, HALF, () => 0.37, () => -0.39, 0.1);
+-  const w = 0.2;
++  b.sheet(-HALF, HALF, top, low, 0, 0.26);
++  b.scales(-HALF, HALF, () => 0.37, () => -0.39, 0.26);
++  const w = 0.36;
+   b.carp(-3.3, 0.02, 1.2, 0, w);
+   b.name(-1.82, () => -0.28, 0.61, w, ["coral", "pink"], 0.22);
+ };
+@@ -177,16 +176,16 @@ const scalesSign = (b: Bench): void => {
+ const waveSign = (b: Bench): void => {
+   // One long crest: high at the left end, low under the name, up again under the leaping carp.
+   const crest = (u: number): number => -0.17 + 0.07 * Math.cos(((u + HALF) / (2 * HALF)) * 2 * Math.PI * 1.5);
+-  b.sheet(-HALF, HALF, crest, () => -0.37, WALL, 0.08);
+-  b.scales(-HALF, HALF, (u) => crest(u) - 0.04, () => -0.45, 0.08);
++  b.sheet(-HALF, HALF, crest, () => -0.37, 0, 0.24);
++  b.scales(-HALF, HALF, (u) => crest(u) - 0.04, () => -0.45, 0.24);
+   const line = (dy: number, amp: number): P2[] => Array.from({ length: 43 }, (_, i) => {
+     const u = -HALF + 0.06 + ((2 * HALF - 0.12) * i) / 42;
+     return [u, crest(u) + dy + amp * Math.sin(u * 5.2)];
+   });
+-  b.tube(line(-0.02, 0.015), 0.17, 0.026, "coral");
+-  b.tube(line(-0.13, 0.015), 0.17, 0.014, "coral");
+-  b.name(-3.15, (u) => crest(u) + 0.07, 0.56, 0.2, ["pink", "coral"], 0.24);
+-  b.carp(1.9, 0.02, 1.35, 0.14, 0.2);
++  b.tube(line(-0.02, 0.015), 0.33, 0.026, "coral");
++  b.tube(line(-0.13, 0.015), 0.33, 0.014, "coral");
++  b.name(-3.15, (u) => crest(u) + 0.07, 0.56, 0.36, ["pink", "coral"], 0.24);
++  b.carp(1.9, 0.02, 1.35, 0.14, 0.36);
+ };
+ 
+ export const planKoiSign = (look: KoiSignLook, frame: SignFrame): KoiSignPlan => {
+diff --git a/packages/engine/src/renderer/koi-sign.ts b/packages/engine/src/renderer/koi-sign.ts
+index 4df6741f6..3cc3fb5e4 100644
+--- a/packages/engine/src/renderer/koi-sign.ts
++++ b/packages/engine/src/renderer/koi-sign.ts
+@@ -12,6 +12,9 @@ type Neon = Extract<ViewDescriptor, { kind: "neon" }>;
+ /** Which of the two versions the game hangs until the user has chosen one. */
+ const KOI_SIGN: KoiSignLook = "scales";
+ 
++/** How far off the wall the game's data hang the plate (m, `interiors.ts`); the sign is built from the wall out. */
++const PLATE_OUT = 0.06;
++
+ /** Neon Koi's sign over the street, not the neons in the bar. */
+ export const isKoiSign = (v: Neon): boolean => v.label === "NEON KOI" && v.facing === "z+";
+ 
+@@ -54,6 +57,7 @@ export const buildKoiSign = (scene: Scene, materials: ToonMaterials, name: strin
+   tubes.material = mat;
+   for (const m of [metal, tubes]) {
+     m.parent = root;
++    m.position.z = -PLATE_OUT;
+     m.freezeWorldMatrix();
+   }
+   return {
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/plan-near.ts b/packages/engine/src/renderer/mapcity/facade2077/plan-near.ts
+index c9b541ef5..d89cc358b 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/plan-near.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/plan-near.ts
+@@ -274,7 +274,8 @@ const planFront = (sink: MeshSink, f: FacadeFrame, w: Wall, d: FacadeDesign, ind
+   const story = index === 0 ? STORY[d.id] : undefined;
+   // The balconies and the bay first, then the windows' frames round them: the big pieces choose their place.
+   BUILD[d.family](k);
+-  ledge(fr, colors, lite);
++  // The arches over a wave's shop windows go on under a neon that breaks the ledge: no console through them.
++  ledge(fr, colors, lite, d.family !== "wave");
+   cornice(fr, CORNICES[d.family], colors, lite);
+   if (d.family === "order" && !lite) eaveLine(fr, colors);
+   const cloth: Rgba = hexColor(CLOTHS[d.layout % CLOTHS.length]!);
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/trim.ts b/packages/engine/src/renderer/mapcity/facade2077/trim.ts
+index 85d32e7b7..998286722 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/trim.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/trim.ts
+@@ -66,13 +66,13 @@ export const LEDGE = { out: 0.32, top: COURSE.height + COVER } as const;
+ export const ledgeRuns = (fr: Front): [number, number][] => runs(fr, fr.f.ground - COVER, fr.f.ground + LEDGE.top, LEDGE.out);
+ 
+ /** Over the ground floor: a moulding round the old string course, the slab on it people see from under, and a console where a neon breaks it off. */
+-export const ledge = (fr: Front, colors: FrontColors, lite: boolean): void => {
++export const ledge = (fr: Front, colors: FrontColors, lite: boolean, consoles = true): void => {
+   const y = fr.f.ground;
+   const stretches = ledgeRuns(fr);
+   // Two steps deep enough to be drawn as two: shallower ones broke into dashes.
+   if (!lite) slab(fr, "ledge", stretches, y - COVER, y + 0.1, COURSE.out + 0.03, colors.stucco, "b");
+   slab(fr, "ledge", stretches, lite ? y - COVER : y + 0.1, y + LEDGE.top, LEDGE.out, colors.stone, "tb");
+-  if (lite) return;
++  if (lite || !consoles) return;
+   for (const [a, b] of stretches) {
+     for (const u of [...(a > 0 ? [a + 0.06] : []), ...(b < fr.w.length ? [b - 0.24] : [])]) {
+       if (!fr.open(u, u + 0.18, y - 0.34, y - COVER, 0.3)) continue;
+diff --git a/packages/engine/test/facade2077-crown.test.ts b/packages/engine/test/facade2077-crown.test.ts
+index 368f09bf7..fa3abceb1 100644
+--- a/packages/engine/test/facade2077-crown.test.ts
++++ b/packages/engine/test/facade2077-crown.test.ts
+@@ -599,7 +599,7 @@ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
+     within(at.slice(1).map((u, i) => u - at[i]!), 0.35, 0.8, "the way from baluster to baluster");
+   });
+ 
+-  it("carry Neon Koi's row of arches on over the last window, past the bank's board", () => {
++  it("carry Neon Koi's row of arches over the aquarium's three windows, under the sign, up to the bank's board", () => {
+     const c = find("w66330644");
+     const arches = near(c).blocks.filter((b) => b.part === "arch");
+     expect(arches).toHaveLength(3);
+@@ -607,7 +607,9 @@ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
+     expect(ARCH_SHARE).toBeGreaterThanOrEqual(0.6);
+     expect(ARCH_SHARE).toBeLessThanOrEqual(0.8);
+     const last = arches.reduce((a, b) => (b.u0 > a.u0 ? b : a));
+-    expect(last.u1).toBeGreaterThan(20.5);
+-    expect(last.u1 - last.u0).toBeGreaterThan(3.5);
++    // The bank's board hangs over its own window, the fourth (ADR-0143 P4); the arches are whole ones.
++    expect(last.u1).toBeGreaterThan(15.5);
++    expect(last.u1).toBeLessThan(16);
++    for (const a of arches) expect(a.u1 - a.u0).toBeGreaterThan(4.5);
+   });
+ });
+diff --git a/packages/sim/src/content/interiors.ts b/packages/sim/src/content/interiors.ts
+index 9e79b7845..c65545810 100644
+--- a/packages/sim/src/content/interiors.ts
++++ b/packages/sim/src/content/interiors.ts
+@@ -300,7 +300,7 @@ export const KOI_BACK_ROOM_PROPS: readonly StaticProp[] = [...indoor([...koiBack
+ /** Signs on the street: over the clinic's door, and over the bar's windows between their tops and the first floor's sills, in place of a stretch of the ledge there; facing the deptak. */
+ const signs = (): StaticProp[] => [
+   turnProp(CLINIC, neon(-6.9, 3.4, 2.4, v(0.15, 0.9, 3.4), "#39ffd0", "KLINIKA")),
+-  turnProp(KOI, neon(6.8, 5.47, 1.5, v(0.15, 0.82, 7), "#ff2e88", "NEON KOI")),
++  turnProp(KOI, neon(6.9, 5.52, 1.5, v(0.15, 0.72, 7), "#ff2e88", "NEON KOI")),
+ ];
+ 
+ /** Every door of Krakowskie Przedmieście. */

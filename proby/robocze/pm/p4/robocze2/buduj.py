@@ -20,7 +20,7 @@ def fartuch(z,c):
         for i in range(len(a)): g_=mid[min(i+1,len(a)-1)]-mid[max(i-1,0)]; k=unit(np.cross(b[i]-a[i],g_)); nn.append(k)
         nn=np.array(nn); s0=cKDTree(os_).query(mid)[1]; f=np.sign((nn*(mid-os_[s0])).sum(1)); nn*=np.median(f); p=np.concatenate([a+nn*.001,a+nn*gr_,b+nn*gr_,b+nn*.001]); m=len(a); t=np.concatenate([grid(2,m)+k*m for k in range(3)]); z.dodaj(n,p,naz(p,t,os_),ko,gr='tors',ostre=True); return mid,nn
     lam=lambda e,i:(Q[:,e],Q[:,e]+(Q[:,i]-Q[:,e])*.55)
-    wstega(*lam(0,1),'spod'); wstega(*lam(-1,-2),'spod')
+    wstega(*lam(0,1),'lam'); wstega(*lam(-1,-2),'lam')
     f=lambda i,x:np.array([np.interp(x,kol,Q[i,:,k]) for k in range(3)])
     xs=np.linspace(.50,.30,len(ys)); wstega([f(i,x) for i,x in enumerate(xs)],[f(i,x+.07) for i,x in enumerate(xs)],'fartuchC',.007,'zakladka')
     for i in (4,8,12): 
