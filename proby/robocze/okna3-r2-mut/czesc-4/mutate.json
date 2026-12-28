@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "93176cc5dbdc5c79c8db8d354db60145d36252d7",
+ "baseline": {
+  "files": 3,
+  "tests": 30,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2171: każda podpowiedź odmową",
+   "file": "packages/app/src/presenters/prompt.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not before a refusal, and is before every action, also right after one: AssertionError: prompt.car.exit: expected undefined to be 'E' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "3a02858aa06cd6d1"
+  },
+  {
+   "name": "G-2171: czas „Użyj” po celu × 0,5",
+   "file": "packages/ui/src/touch/action-arc.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not a phone's \"Use\" button: it goes at once, the words stay on the HUD, and nothing of them lingers: TestingLibraryElementError: Unable to find an element by: [data-testid=\"touch-use\"]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "a6e10d2b54243604"
+  },
+  {
+   "name": "G-2166: brakujące kawałki liczone jak obecne",
+   "file": "packages/sim/src/presentation/scenery-sync.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/app/test/import-over-ring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/import-over-ring.test.ts > the game started over the tiles round its start or a save (ADR-0115 B3c6d3, Z5) draws behind the title the city of the tiles there are, and the rest once its tile comes (G-2166): Error: chunk nabrzeze-0-0: its tile is not loaded, passages read (map tile 9_0)"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 48,
+   "tests": [
+    "packages/app/test/import-over-ring.test.ts"
+   ],
+   "key": "80c6866440911107"
+  },
+  {
+   "name": "G-2166: kawałek bez kafla nie wraca, gdy kafel przyjdzie",
+   "file": "packages/engine/src/audio/near-ring.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/engine/test/radio-chunks.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/radio-chunks.test.ts > the radio's speakers per chunk (ADR-0115 C2) hears what the whole city's speakers give, walking and jumping: AssertionError: 580, -90: expected null to deeply equal { station: 'yoru', …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/radio-chunks.test.ts"
+   ],
+   "key": "5f33e33d4ef3b59d"
+  },
+  {
+   "name": "G-2171: zwykła podpowiedź widoczna na dotyku obok przycisku",
+   "file": "packages/ui/src/wave2.css",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not a phone's \"Use\" button: it goes at once, the words stay on the HUD, and nothing of them lingers: AssertionError: expected [ 'hud__prompt', true ] to deeply equal [ 'hud__prompt', false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "6bee3acfecf310e5"
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "93176cc5dbdc5c79c8db8d354db60145d36252d7",
+ "baseline": {
+  "files": 3,
+  "tests": 30,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2171: odmowa bez wpisu: drzwi na kod",
+   "file": "packages/app/src/presenters/prompt.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not before a refusal, and is before every action, also right after one: AssertionError: prompt.door.locked: expected <kbd></kbd> to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "5f57b2500daae86f"
+  },
+  {
+   "name": "G-2171: „Użyj” przy odmowie",
+   "file": "packages/ui/src/touch/action-arc.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not a phone's \"Use\" button: it goes at once, the words stay on the HUD, and nothing of them lingers: AssertionError: prompt.car.no-room: expected <button type=\"button\" …(3)>…(2)</button> to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "53ff52522163a39f"
+  },
+  {
+   "name": "G-2166: miasto także z brakujących kafli",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/app/test/import-over-ring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/import-over-ring.test.ts > the game started over the tiles round its start or a save (ADR-0115 B3c6d3, Z5) draws behind the title the city of the tiles there are, and the rest once its tile comes (G-2166): Error: chunk nabrzeze-0-0: its tile is not loaded, passages read (map tile 9_0)"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 46,
+   "tests": [
+    "packages/app/test/import-over-ring.test.ts"
+   ],
+   "key": "96edcf9a1042af19"
+  },
+  {
+   "name": "G-2166: głośniki czytają kawałek bez kafla",
+   "file": "packages/engine/src/audio/near-ring.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/engine/test/radio-chunks.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/radio-chunks.test.ts > the radio's speakers per chunk (ADR-0115 C2) leaves out a chunk whose map tile is not in, unread, and hears its speakers once the tile comes (G-2166): AssertionError: expected [ { …(3) }, { …(3) }, { …(3) }, …(7) ] to deeply equal [ { …(3) }, { …(3) }, { …(3) }, …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/radio-chunks.test.ts"
+   ],
+   "key": "14e0fa33abb9eae2"
+  },
+  {
+   "name": "G-2171: odmowa ukryta na dotyku",
+   "file": "packages/ui/src/wave2.css",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not a phone's \"Use\" button: it goes at once, the words stay on the HUD, and nothing of them lingers: AssertionError: prompt.car.no-room on the screen: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "705036091b8b6e38"
+  }
+ ],
+ "stopped": null
+}

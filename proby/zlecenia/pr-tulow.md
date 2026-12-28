@@ -23,7 +23,7 @@ Dłoń wobec skóry: Seki, 35 postaci z `cast` oraz trzy pozostałe wpisy manife
 | bieg 3,5 m/s | od 13 mm (Ume) do 46 mm (Sachiko) | 9-20 mm |
 | sprint 5,5 m/s | od 30 mm (Ume) do 79 mm (Goro) | 53-63 mm |
 
-**Znana wada: `ganger`, `fixer` i `ripperdoc` w chodzie wkładają dłoń w skórę**, w 3-10 z 68 klatek kroku. Na main wróg ma w chodzie 0 mm i odstęp 1,9-9,8 mm. Przyczyna sprawdzona próbą: `fitUpper` działa, zanim postać dostanie chód swojej płci, a rig tej trójki jest męski już przy budowie. Ich ręce są więc dopasowane na klipie mężczyzn (odsunięcie w chodzie -2,9 do -3,4 stopnia), a reszty obsady na klipie kobiet (mężczyźni -1,7). Policzone na klipie kobiet dają u trójki 0 mm w ciele i 2,6-3,1 mm odstępu; Tetsu, Kaito i Genzo policzeni na klipie mężczyzn też wchodzą w skórę (4,2-5,7 mm). Miernik ubrania daje u trójki 0 mm, więc pod spodniami raczej tego nie widać; na obrazie tego nie sprawdzałem. Ruch jest przyjęty, więc poprawka pójdzie osobnym wpisem w rejestrze, a test pilnuje dzisiejszych wartości z dokładnością do 1 mm.
+**Znana wada: `ganger`, `fixer` i `ripperdoc` w chodzie wkładają dłoń w skórę**, w 3-10 z 68 klatek kroku. Kontrola zmierzyła to samo u każdego z 12 sprawdzonych wrogów z męskim rigiem (Hebi z puli i Tessen); ci na `kaito.vrm` mają 4,9-5,5 mm. Przechodnie z tych samych plików mają 0. Wpis G-2179. Na main wróg ma w chodzie 0 mm i odstęp 1,9-9,8 mm. Przyczyna sprawdzona próbą: `fitUpper` działa, zanim postać dostanie chód swojej płci, a rig tej trójki jest męski już przy budowie. Ich ręce są więc dopasowane na klipie mężczyzn (odsunięcie w chodzie -2,9 do -3,4 stopnia), a reszty obsady na klipie kobiet (mężczyźni -1,7). Policzone na klipie kobiet dają u trójki 0 mm w ciele i 2,6-3,1 mm odstępu; Tetsu, Kaito i Genzo policzeni na klipie mężczyzn też wchodzą w skórę (4,2-5,7 mm). Miernik ubrania daje u trójki 0 mm, więc pod spodniami raczej tego nie widać; na obrazie tego nie sprawdzałem. Ruch jest przyjęty, więc poprawka pójdzie osobnym wpisem w rejestrze, a test pilnuje dzisiejszych wartości z dokładnością do 1 mm.
 
 Droga na 1/60 s przy zmianie tempa (Seki i `cast`, sześć faz kroku):
 | | main | ten PR |
@@ -89,7 +89,7 @@ Znika częściowo. U zdrowych Hiny i Nao w biegu w przód ręce nie są już ods
 - Pełne e2e puszcza dopiero CI; lokalnie poszły tylko cztery migawki wyżej, przed poprawką śmierci w biegu.
 
 ## Znalezione przy domknięciu i naprawione
-- **Zabity w biegu padał ze skręconym tułowiem.** Klatka zostawała obrócona do końca upadku, a dłoń wchodziła w spodnie. Wykrył to test całej postaci z generatora (33 mm w klatce, na której stanął; próg 10). Teraz tułów i ręce klipu odchodzą w 0,25 s. Nie ma tego na filmie. Drugą zmianą ruchu po przyjęciu obrazu są ręce w kurtce z szafy, też poza filmem.
+- **Zabity w biegu padał ze skręconym tułowiem.** Klatka zostawała obrócona do końca upadku, a dłoń wchodziła w spodnie. Wykrył to test całej postaci z generatora (33 mm w klatce, na której stanął; próg 10). Teraz tułów i ręce klipu odchodzą w 0,25 s. Nie ma tego na filmie. Drugą zmianą ruchu po przyjęciu obrazu są ręce w kurtce z szafy; mają osobny film „dziś | po zmianie”.
 - **Tkanina na ośmiu kościach** (fartuch Moriego z generatora, jeszcze nie w grze) dostawała złe wagi. Zostaje sztywna. Pliki obsady nie mają takich siatek.
 - **Kurtka Hebi była sztywna i leżała inaczej niż na main** (do 41 mm także w postoju i z bronią), bo dopasowanie czytało ciało już przygotowane do uginania. Teraz czyta geometrię z pliku (`filed-mesh.ts`), a kurtka ma własny zapas.
 

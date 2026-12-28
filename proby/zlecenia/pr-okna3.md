@@ -29,11 +29,11 @@ Część G-2008: uszkodzony stan rozmów w zapisie mówi graczowi „Gra nie umi
 
 ## Testy
 - Nowe: `push-thin-wall` (sim), `prompt-refusal-ui` (app), `pad-scroll` i `pad-windows` (ui). Dopisane: `save-refused-session`, `import-over-ring` (app; także z prawdziwym `SynthAudio` za tytułem), `radio-chunks` (engine), `tile-world-memories` (sim).
-- Mutacje `docs/mutacje/okna-strzalki.json`: @@MUT@@, każda poprawka cofnięta osobno, progi w obie strony.
+- Mutacje `docs/mutacje/okna-strzalki.json`: 49 z 49 padają, każda poprawka cofnięta osobno, progi w obie strony.
 - W Chromium na podglądzie samego interfejsu (bez sceny 3D), 806 × 347 i 1280 × 720: przed zmianą strzałka nie dawała fokusu w telefonie ani na czterech kartach, po niej dochodzi do każdego przycisku. Zrzuty z widocznym fokusem i odmową bez klawisza obejrzane przy 806 × 347.
 - G-2166 w Chromium na zbudowanej grze, z teleportem w miejsca bez kafli (1700, 0) i (2800, 400): za tytułem klatki idą dalej (23 → 42 i 44 → 110 w 10 s), zero wyjątków, po powrocie kafla i Nowej grze gra się toczy. Zrzuty obu tytułów obejrzane.
 - Złoty hash stoi, `hashes:check` zielone.
-@@GATES@@
+- `pnpm gates`: zielone, 7 z 7 (po rundzie 2).
 - Wszystkie testy `packages/ui` i `packages/app`: 2177 passed (2177), bez padniętych (przed poprawką dźwięku; po niej testy powiązane w `pnpm gates`).
 
 Nie sprawdzono: okien i dosunięcia w całej grze w przeglądarce, prawdziwego pada ani telefonu. Do miejsc bez kafli w grze prowadził tylko teleport z API debugowania. e2e nie było puszczane lokalnie, liczy je CI.

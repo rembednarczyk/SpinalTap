@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "93176cc5dbdc5c79c8db8d354db60145d36252d7",
+ "baseline": {
+  "files": 3,
+  "tests": 37,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2171: odmowa bez wpisu: ciało",
+   "file": "packages/app/src/presenters/prompt.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not before a refusal, and is before every action, also right after one: AssertionError: prompt.body.no-room: expected <kbd></kbd> to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "be719f6440057e1f"
+  },
+  {
+   "name": "G-2171: stare „Użyj” wraca po odmowie",
+   "file": "packages/ui/src/touch/action-arc.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not a phone's \"Use\" button: it goes at once, the words stay on the HUD, and nothing of them lingers: AssertionError: prompt.car.no-room: expected <button type=\"button\" …(3)>…(2)</button> to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "23cc8a8a95445873"
+  },
+  {
+   "name": "G-2166: tytuł bez miasta",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/app/test/import-over-ring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/import-over-ring.test.ts > the game started over the tiles round its start or a save (ADR-0115 B3c6d3, Z5) draws behind the title the city of the tiles there are, and the rest once its tile comes (G-2166): AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 39,
+   "tests": [
+    "packages/app/test/import-over-ring.test.ts"
+   ],
+   "key": "5d54be38413b4908"
+  },
+  {
+   "name": "G-2166: dźwięk za tytułem czyta kawałki bez kafla",
+   "file": "packages/engine/src/audio/near-ring.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/app/test/import-over-ring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/import-over-ring.test.ts > the game started over the tiles round its start or a save (ADR-0115 B3c6d3, Z5) listens behind the title on the way to the quay, a tile ahead of her out, reading none of the chunks out, and as in the whole city once they come (G-2166): Error: chunk nabrzeze-0-0: its tile is not loaded, passages read (map tile 9_0)"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 41,
+   "tests": [
+    "packages/app/test/import-over-ring.test.ts"
+   ],
+   "key": "3222b057b8eb2f5a"
+  },
+  {
+   "name": "G-2166: kafel, który wyszedł i wrócił, dalej liczony jak brakujący",
+   "file": "packages/sim/src/content/lublin/tile-slot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/sim/test/tile-world-memories.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/tile-world-memories.test.ts > the ground's chunks off the tiles over a tile that left (ADR-0115 B3c8d3b, uwaga v1677) may be read while its row is held, as a map chunk while its own is, and the whole city always (G-2166): AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 49,
+   "tests": [
+    "packages/sim/test/tile-world-memories.test.ts"
+   ],
+   "key": "15630cf2f2b4be55"
+  }
+ ],
+ "stopped": null
+}

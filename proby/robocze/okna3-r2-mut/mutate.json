@@ -1,0 +1,1214 @@
+{
+ "spec": "docs/mutacje/okna-strzalki.json",
+ "ref": "HEAD",
+ "sha": "93176cc5dbdc5c79c8db8d354db60145d36252d7",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "G-2172: tylko koniec drogi",
+   "file": "packages/sim/src/systems/traffic-push.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/sim/test/push-thin-wall.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/push-thin-wall.test.ts > a push out of a vehicle past something thin (G-2172) leaves her on her side of a wall 5 cm thick, up to it: AssertionError: 0.7 m deep: expected -1.290025077132203 to be close to -0.5900000000000001, received difference is 0.700025077132203, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/push-thin-wall.test.ts"
+   ],
+   "key": "6b15290129d63aee",
+   "from": "c7fb24607ce3de44dbd820a818ca5a31548e7c3c"
+  },
+  {
+   "name": "G-2172: szukanie miejsca patrzy na punkt, nie na drogę",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/sim/test/push-thin-wall.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/push-thin-wall.test.ts > a vehicle driving into her, something thin across its way (G-2172) nor does a push that only goes straight, however far past it there is room: AssertionError: expected 2.9999998211860657 to be close to 0.12, received difference is 2.8799998211860656, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/push-thin-wall.test.ts"
+   ],
+   "key": "38c68fbd5a5656d4",
+   "from": "c7fb24607ce3de44dbd820a818ca5a31548e7c3c"
+  },
+  {
+   "name": "G-2172: przeszkoda na drodze liczona na jej końcu",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/sim/test/push-thin-wall.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/push-thin-wall.test.ts > a push out of a vehicle past something thin (G-2172) leaves her on her side of a wall 5 cm thick, up to it: AssertionError: 0.7 m deep: expected -1.2900250354089486 to be close to -0.5900000000000001, received difference is 0.7000250354089486, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/push-thin-wall.test.ts"
+   ],
+   "key": "0568e9fafe282e92",
+   "from": "c7fb24607ce3de44dbd820a818ca5a31548e7c3c"
+  },
+  {
+   "name": "G-2172: ześlizg przez cienką ścianę",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/sim/test/push-thin-wall.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/push-thin-wall.test.ts > a vehicle driving into her, something thin across its way (G-2172) does not put her past it: AssertionError: expected 1 to be close to 0.12, received difference is 0.88, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/push-thin-wall.test.ts"
+   ],
+   "key": "7fb6b16d1c553d1d",
+   "from": "c7fb24607ce3de44dbd820a818ca5a31548e7c3c"
+  },
+  {
+   "name": "G-2172: ześlizg tylko całkiem wolną drogą",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/sim/test/push-thin-wall.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/push-thin-wall.test.ts > a vehicle driving into her, something thin across its way (G-2172) takes her on by a post beside her way that her body only brushes: AssertionError: expected +0 to be close to 0.1, received difference is 0.1, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/push-thin-wall.test.ts"
+   ],
+   "key": "3299be658e53119f",
+   "from": "c7fb24607ce3de44dbd820a818ca5a31548e7c3c"
+  },
+  {
+   "name": "G-2171: odmowa bez wpisu: wysiadanie",
+   "file": "packages/app/src/presenters/prompt.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not before a refusal, and is before every action, also right after one: AssertionError: prompt.car.no-room: expected <kbd></kbd> to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "4fcae7a598becf43"
+  },
+  {
+   "name": "G-2171: odmowa bez wpisu: ciało",
+   "file": "packages/app/src/presenters/prompt.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not before a refusal, and is before every action, also right after one: AssertionError: prompt.body.no-room: expected <kbd></kbd> to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "be719f6440057e1f"
+  },
+  {
+   "name": "G-2171: odmowa bez wpisu: drzwi na kod",
+   "file": "packages/app/src/presenters/prompt.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not before a refusal, and is before every action, also right after one: AssertionError: prompt.door.locked: expected <kbd></kbd> to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "5f57b2500daae86f"
+  },
+  {
+   "name": "G-2171: każda podpowiedź odmową",
+   "file": "packages/app/src/presenters/prompt.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not before a refusal, and is before every action, also right after one: AssertionError: prompt.car.exit: expected undefined to be 'E' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "3a02858aa06cd6d1"
+  },
+  {
+   "name": "G-2171: HUD z klawiszem",
+   "file": "packages/ui/src/hud/hud.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not before a refusal, and is before every action, also right after one: AssertionError: prompt.car.no-room: expected <kbd></kbd> to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "1c0e67f2a48cfd3b"
+  },
+  {
+   "name": "G-2171: stare „Użyj” wraca po odmowie",
+   "file": "packages/ui/src/touch/action-arc.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not a phone's \"Use\" button: it goes at once, the words stay on the HUD, and nothing of them lingers: AssertionError: prompt.car.no-room: expected <button type=\"button\" …(3)>…(2)</button> to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "23cc8a8a95445873"
+  },
+  {
+   "name": "G-2171: „Użyj” przy odmowie",
+   "file": "packages/ui/src/touch/action-arc.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not a phone's \"Use\" button: it goes at once, the words stay on the HUD, and nothing of them lingers: AssertionError: prompt.car.no-room: expected <button type=\"button\" …(3)>…(2)</button> to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "53ff52522163a39f"
+  },
+  {
+   "name": "G-2171: czas „Użyj” po celu × 0,5",
+   "file": "packages/ui/src/touch/action-arc.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not a phone's \"Use\" button: it goes at once, the words stay on the HUD, and nothing of them lingers: TestingLibraryElementError: Unable to find an element by: [data-testid=\"touch-use\"]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "a6e10d2b54243604"
+  },
+  {
+   "name": "G-2171: czas „Użyj” po celu × 3",
+   "file": "packages/ui/src/touch/action-arc.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not a phone's \"Use\" button: it goes at once, the words stay on the HUD, and nothing of them lingers: AssertionError: expected <button type=\"button\" …(3)>…(2)</button> to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "077a248c86554d1e"
+  },
+  {
+   "name": "G-2008: surowy błąd po przeczytaniu zapisu",
+   "file": "packages/app/src/presenters/save-error.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/app/test/save-refused-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/save-refused-session.test.ts > a save read whole that no game comes of (G-2008) ink of no known version: told in the player's language, the reason only in the console, the game on: AssertionError: en: expected [ Array(1) ] to deeply equal [ Array(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/save-refused-session.test.ts"
+   ],
+   "key": "34ee603bed82c9aa",
+   "from": "b4b95beae1d8542b41bb72c1a409cce8ca40b287"
+  },
+  {
+   "name": "G-2008: pamięć bez swoich słów",
+   "file": "packages/app/src/presenters/save-error.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/app/test/save-refused-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/save-refused-session.test.ts > a database that does not answer (G-2003) a load: the plain message, the browser's words only in the console, the menu free again: AssertionError: expected [ Array(1) ] to deeply equal [ '' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/save-refused-session.test.ts"
+   ],
+   "key": "a20a0d9a0446fc87",
+   "from": "b4b95beae1d8542b41bb72c1a409cce8ca40b287"
+  },
+  {
+   "name": "G-2008: powód bez konsoli",
+   "file": "packages/app/src/presenters/save-error.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/app/test/save-refused-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/save-refused-session.test.ts > a save read whole that no game comes of (G-2008) ink of no known version: told in the player's language, the reason only in the console, the game on: AssertionError: en: expected [] to deeply equal [ [ Any<Error> ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/save-refused-session.test.ts"
+   ],
+   "key": "6842d4c07fdce29c",
+   "from": "b4b95beae1d8542b41bb72c1a409cce8ca40b287"
+  },
+  {
+   "name": "G-2008: uszkodzony plik jak każdy inny",
+   "file": "packages/app/src/presenters/save-error.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/app/test/save-refused-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/save-refused-session.test.ts > a save read whole that no game comes of (G-2008) a file damaged itself says so, and a storage that cannot be read keeps its own words: AssertionError: expected 'CorruptSaveError: Save \"quick\" is cor…' to be 'The save file is corrupted.' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/save-refused-session.test.ts"
+   ],
+   "key": "decb6d97bf8cdcb9",
+   "from": "b4b95beae1d8542b41bb72c1a409cce8ca40b287"
+  },
+  {
+   "name": "G-2166: tytuł bez miasta",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/app/test/import-over-ring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/import-over-ring.test.ts > the game started over the tiles round its start or a save (ADR-0115 B3c6d3, Z5) draws behind the title the city of the tiles there are, and the rest once its tile comes (G-2166): AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 39,
+   "tests": [
+    "packages/app/test/import-over-ring.test.ts"
+   ],
+   "key": "5d54be38413b4908"
+  },
+  {
+   "name": "G-2166: miasto także z brakujących kafli",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/app/test/import-over-ring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/import-over-ring.test.ts > the game started over the tiles round its start or a save (ADR-0115 B3c6d3, Z5) draws behind the title the city of the tiles there are, and the rest once its tile comes (G-2166): Error: chunk nabrzeze-0-0: its tile is not loaded, passages read (map tile 9_0)"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 46,
+   "tests": [
+    "packages/app/test/import-over-ring.test.ts"
+   ],
+   "key": "96edcf9a1042af19"
+  },
+  {
+   "name": "G-2166: brakujące kawałki liczone jak obecne",
+   "file": "packages/sim/src/presentation/scenery-sync.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/app/test/import-over-ring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/import-over-ring.test.ts > the game started over the tiles round its start or a save (ADR-0115 B3c6d3, Z5) draws behind the title the city of the tiles there are, and the rest once its tile comes (G-2166): Error: chunk nabrzeze-0-0: its tile is not loaded, passages read (map tile 9_0)"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 48,
+   "tests": [
+    "packages/app/test/import-over-ring.test.ts"
+   ],
+   "key": "80c6866440911107"
+  },
+  {
+   "name": "G-2170: krok przewijania × 0,5",
+   "file": "packages/ui/src/menus/pad-scroll.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/ui/test/pad-scroll.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-scroll.test.ts > text that scrolls, on the way of the arrows (G-2170) with no button in it is a stop of its own: down reads it half a view at a time, then goes on under it, and back: AssertionError: expected [ Array(6) ] to deeply equal [ 'text', 100, 'text', 200, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/ui/test/pad-scroll.test.ts"
+   ],
+   "key": "63821b08bbd1a55c",
+   "from": "b4b95beae1d8542b41bb72c1a409cce8ca40b287"
+  },
+  {
+   "name": "G-2170: krok przewijania × 3",
+   "file": "packages/ui/src/menus/pad-scroll.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/ui/test/pad-scroll.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-scroll.test.ts > text that scrolls, on the way of the arrows (G-2170) with no button in it is a stop of its own: down reads it half a view at a time, then goes on under it, and back: AssertionError: expected [ 'text', 300, 'under', 300, …(2) ] to deeply equal [ 'text', 100, 'text', 200, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-scroll.test.ts"
+   ],
+   "key": "7c9032ee6b082fba",
+   "from": "b4b95beae1d8542b41bb72c1a409cce8ca40b287"
+  },
+  {
+   "name": "G-2170: zaokrąglenie 0",
+   "file": "packages/ui/src/menus/pad-scroll.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/ui/test/pad-scroll.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-scroll.test.ts > text that scrolls, on the way of the arrows (G-2170) that fits is no stop: there is nothing to read on: AssertionError: expected [ 'text', true ] to deeply equal [ 'over', true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-scroll.test.ts"
+   ],
+   "key": "16d08ab747b8d326",
+   "from": "b4b95beae1d8542b41bb72c1a409cce8ca40b287"
+  },
+  {
+   "name": "G-2170: zaokrąglenie × 3",
+   "file": "packages/ui/src/menus/pad-scroll.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/ui/test/pad-scroll.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-scroll.test.ts > text that scrolls, on the way of the arrows (G-2170) that fits is no stop: there is nothing to read on: AssertionError: expected [ 'over', true ] to deeply equal [ 'text', true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/ui/test/pad-scroll.test.ts"
+   ],
+   "key": "89c4ad88b7e673eb",
+   "from": "b4b95beae1d8542b41bb72c1a409cce8ca40b287"
+  },
+  {
+   "name": "G-2170: tekst z przyciskiem w widoku też przystankiem",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/ui/test/pad-scroll.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-scroll.test.ts > text that scrolls, on the way of the arrows (G-2170) entered from beside it at what it shows: a button in view, else the text, whose first arrow comes to one in view: AssertionError: expected [ 'text', true ] to deeply equal [ 'a', true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/ui/test/pad-scroll.test.ts"
+   ],
+   "key": "7ce336f98055c09a",
+   "from": "b4b95beae1d8542b41bb72c1a409cce8ca40b287"
+  },
+  {
+   "name": "G-2170: tekst bez przewijania przystankiem",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/ui/test/pad-scroll.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-scroll.test.ts > text that scrolls, on the way of the arrows (G-2170) that fits is no stop: there is nothing to read on: AssertionError: expected [ 'text', true ] to deeply equal [ 'over', true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-scroll.test.ts"
+   ],
+   "key": "1290525c0e2c9f3a",
+   "from": "b4b95beae1d8542b41bb72c1a409cce8ca40b287"
+  },
+  {
+   "name": "G-2170: strzałki klawiatury przewija gra",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/ui/test/pad-scroll.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-scroll.test.ts > text that scrolls, on the way of the arrows (G-2170) the keyboard's own arrows scroll as the browser does: the key is left to it: AssertionError: expected [ 'a', true ] to deeply equal [ 'a', false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/ui/test/pad-scroll.test.ts"
+   ],
+   "key": "63d5e99cd84955f8",
+   "from": "b4b95beae1d8542b41bb72c1a409cce8ca40b287"
+  },
+  {
+   "name": "G-2170: przycisk daleko w tekście od razu",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/ui/test/pad-scroll.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-scroll.test.ts > text that scrolls, on the way of the arrows (G-2170) a button in it is gone to when it is no farther out of view than a step; before it the text is read: AssertionError: expected [ 'b', true ] to deeply equal [ 'a', true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-scroll.test.ts"
+   ],
+   "key": "51d5fccaca7f823d",
+   "from": "b4b95beae1d8542b41bb72c1a409cce8ca40b287"
+  },
+  {
+   "name": "G-2170: z tekstu od przycisku, który zniknął z widoku",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/ui/test/pad-scroll.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-scroll.test.ts > text that scrolls, on the way of the arrows (G-2170) past its last button is read to the end before the way goes on out of it: AssertionError: expected [ 'over', true ] to deeply equal [ 'under', true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/ui/test/pad-scroll.test.ts"
+   ],
+   "key": "7cbeb834cc0e5acb",
+   "from": "b4b95beae1d8542b41bb72c1a409cce8ca40b287"
+  },
+  {
+   "name": "G-2170: z tekstu nie do przycisku w widoku",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/ui/test/pad-scroll.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-scroll.test.ts > text that scrolls, on the way of the arrows (G-2170) entered from beside it at what it shows: a button in view, else the text, whose first arrow comes to one in view: AssertionError: expected [ 'text', true ] to deeply equal [ 'c', true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-scroll.test.ts"
+   ],
+   "key": "85ae81e34d3dd3ac",
+   "from": "b4b95beae1d8542b41bb72c1a409cce8ca40b287"
+  },
+  {
+   "name": "G-2170: pierwszy klawisz nie przewija",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/ui/test/pad-scroll.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-scroll.test.ts > text that scrolls, on the way of the arrows (G-2170) is where a window of text alone starts, and the first arrow reads on at once: AssertionError: expected +0 to be 100 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-scroll.test.ts"
+   ],
+   "key": "f70751486e996d78",
+   "from": "b4b95beae1d8542b41bb72c1a409cce8ca40b287"
+  },
+  {
+   "name": "G-2170: telefon bez strzałek",
+   "file": "packages/ui/src/phone/phone.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/ui/test/pad-windows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-windows.test.tsx > the arrows and the pad in the phone (G-2170) start in a place that makes sense and reach every button; Escape and B close it: AssertionError: expected <body><div>…(4)</div></body> to be <button type=\"button\" …(4)>…(2)</button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-windows.test.tsx"
+   ],
+   "key": "ad42170a0dff0607",
+   "from": "c7fb24607ce3de44dbd820a818ca5a31548e7c3c"
+  },
+  {
+   "name": "G-2170: ekran postaci bez strzałek",
+   "file": "packages/ui/src/menus/character-screen.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/ui/test/pad-windows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-windows.test.tsx > the arrows and the pad in the sheet with points to spend (G-2170) start in a place that makes sense and reach every button; Escape and B close it: AssertionError: expected <body><div>…(1)</div></body> to be <button type=\"button\" …(1)></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-windows.test.tsx"
+   ],
+   "key": "f6a5f23f896f7323",
+   "from": "c7fb24607ce3de44dbd820a818ca5a31548e7c3c"
+  },
+  {
+   "name": "G-2170: telefon zaczyna od zamknięcia",
+   "file": "packages/ui/src/phone/phone.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/ui/test/pad-windows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-windows.test.tsx > the arrows and the pad in the phone (G-2170) start in a place that makes sense and reach every button; Escape and B close it: AssertionError: expected <button type=\"button\" …(2)></button> to be <button type=\"button\" …(3)>…(2)</button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-windows.test.tsx"
+   ],
+   "key": "9d058730fc3a1abf",
+   "from": "c7fb24607ce3de44dbd820a818ca5a31548e7c3c"
+  },
+  {
+   "name": "G-2170: pusty telefon zaczyna od zamknięcia",
+   "file": "packages/ui/src/phone/phone.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/ui/test/pad-windows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-windows.test.tsx > the arrows and the pad in the phone with no messages (G-2170) start in a place that makes sense and reach every button; Escape and B close it: AssertionError: expected <button type=\"button\" …(2)></button> to be <button type=\"button\" …(4)>…(2)</button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-windows.test.tsx"
+   ],
+   "key": "e159629674b5bde2",
+   "from": "c7fb24607ce3de44dbd820a818ca5a31548e7c3c"
+  },
+  {
+   "name": "G-2170: fokus ginie z przyciskiem",
+   "file": "packages/ui/src/menus/use-kept-focus.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/ui/test/pad-windows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-windows.test.tsx > the focus when its button goes (G-2170) goes to the nearest one left once the last point is spent, and an Enter still held presses nothing there: AssertionError: expected <body><div>…(1)</div></body> to be <button type=\"button\" …(4)>…(2)</button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-windows.test.tsx"
+   ],
+   "key": "772ecba64265ee58",
+   "from": "c7fb24607ce3de44dbd820a818ca5a31548e7c3c"
+  },
+  {
+   "name": "G-2170: trzymany Enter naciska dalej",
+   "file": "packages/ui/src/menus/use-kept-focus.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/ui/test/pad-windows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-windows.test.tsx > the focus when its button goes (G-2170) goes to the nearest one left once the last point is spent, and an Enter still held presses nothing there: AssertionError: expected [ 'true', 'true' ] to deeply equal [ 'false', 'true' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-windows.test.tsx"
+   ],
+   "key": "a3a49e0c6621315e",
+   "from": "c7fb24607ce3de44dbd820a818ca5a31548e7c3c"
+  },
+  {
+   "name": "G-2170: fokus wraca, choć gracz go zdjął",
+   "file": "packages/ui/src/menus/use-kept-focus.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/ui/test/pad-windows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-windows.test.tsx > the focus when its button goes (G-2170) is not taken from where the player put it, nor brought back once she left the button: AssertionError: expected <button type=\"button\" …(2)></button> to be <body><div>…(1)</div></body> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/ui/test/pad-windows.test.tsx"
+   ],
+   "key": "9c74bc4cc0d12ad5",
+   "from": "c7fb24607ce3de44dbd820a818ca5a31548e7c3c"
+  },
+  {
+   "name": "G-2170: fokus zabrany stamtąd, gdzie jest",
+   "file": "packages/ui/src/menus/use-kept-focus.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/ui/test/pad-windows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-windows.test.tsx > the focus when its button goes (G-2170) is left where the player put it as her button went: AssertionError: expected <button type=\"button\" …(2)></button> to be <button type=\"button\" …(2)></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-windows.test.tsx"
+   ],
+   "key": "d84b20d81c3bb2a3",
+   "from": "c7fb24607ce3de44dbd820a818ca5a31548e7c3c"
+  },
+  {
+   "name": "G-2170: kiosk nie przewija za końcem listy",
+   "file": "packages/ui/src/metro/use-metro-kiosk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/ui/test/pad-windows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-windows.test.tsx > the metro kiosk's own arrows (ADR-0071) choose the destination as before, and past the list's ends scroll what is under and over it (G-2170): AssertionError: expected -50 to be 50 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-windows.test.tsx"
+   ],
+   "key": "bf2c8a53fa0d8724",
+   "from": "c7fb24607ce3de44dbd820a818ca5a31548e7c3c"
+  },
+  {
+   "name": "G-2166: miasto z kafli także w grze i na ekranie ładowania",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/app/test/import-over-ring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/import-over-ring.test.ts > the game started over the tiles round its start or a save (ADR-0115 B3c6d3, Z5) draws behind the title the city of the tiles there are, and the rest once its tile comes (G-2166): AssertionError: expected [ 'playing', …(3) ] to deeply equal [ 'playing', …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 41,
+   "tests": [
+    "packages/app/test/import-over-ring.test.ts"
+   ],
+   "key": "a3a246e3fbce3308"
+  },
+  {
+   "name": "G-2166: dźwięk za tytułem czyta kawałki bez kafla",
+   "file": "packages/engine/src/audio/near-ring.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/app/test/import-over-ring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/import-over-ring.test.ts > the game started over the tiles round its start or a save (ADR-0115 B3c6d3, Z5) listens behind the title on the way to the quay, a tile ahead of her out, reading none of the chunks out, and as in the whole city once they come (G-2166): Error: chunk nabrzeze-0-0: its tile is not loaded, passages read (map tile 9_0)"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 41,
+   "tests": [
+    "packages/app/test/import-over-ring.test.ts"
+   ],
+   "key": "3222b057b8eb2f5a"
+  },
+  {
+   "name": "G-2166: głośniki czytają kawałek bez kafla",
+   "file": "packages/engine/src/audio/near-ring.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/engine/test/radio-chunks.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/radio-chunks.test.ts > the radio's speakers per chunk (ADR-0115 C2) leaves out a chunk whose map tile is not in, unread, and hears its speakers once the tile comes (G-2166): AssertionError: expected [ { …(3) }, { …(3) }, { …(3) }, …(7) ] to deeply equal [ { …(3) }, { …(3) }, { …(3) }, …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/radio-chunks.test.ts"
+   ],
+   "key": "14e0fa33abb9eae2"
+  },
+  {
+   "name": "G-2166: kawałek bez kafla nie wraca, gdy kafel przyjdzie",
+   "file": "packages/engine/src/audio/near-ring.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/engine/test/radio-chunks.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/radio-chunks.test.ts > the radio's speakers per chunk (ADR-0115 C2) hears what the whole city's speakers give, walking and jumping: AssertionError: 580, -90: expected null to deeply equal { station: 'yoru', …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/radio-chunks.test.ts"
+   ],
+   "key": "5f33e33d4ef3b59d"
+  },
+  {
+   "name": "G-2166: hala W-3 poza kaflami liczona jak kawałek mapy",
+   "file": "packages/sim/src/content/lublin/tile-slot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/sim/test/tile-world-memories.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/tile-world-memories.test.ts > the ground's chunks off the tiles over a tile that left (ADR-0115 B3c8d3b, uwaga v1677) may be read while its row is held, as a map chunk while its own is, and the whole city always (G-2166): AssertionError: expected [ true, false, false, false ] to deeply equal [ true, false, true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 50,
+   "tests": [
+    "packages/sim/test/tile-world-memories.test.ts"
+   ],
+   "key": "376d291b9fd0c421"
+  },
+  {
+   "name": "G-2166: kafel, który wyszedł i wrócił, dalej liczony jak brakujący",
+   "file": "packages/sim/src/content/lublin/tile-slot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/sim/test/tile-world-memories.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/tile-world-memories.test.ts > the ground's chunks off the tiles over a tile that left (ADR-0115 B3c8d3b, uwaga v1677) may be read while its row is held, as a map chunk while its own is, and the whole city always (G-2166): AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 49,
+   "tests": [
+    "packages/sim/test/tile-world-memories.test.ts"
+   ],
+   "key": "15630cf2f2b4be55"
+  },
+  {
+   "name": "G-2171: odmowa ukryta na dotyku",
+   "file": "packages/ui/src/wave2.css",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not a phone's \"Use\" button: it goes at once, the words stay on the HUD, and nothing of them lingers: AssertionError: prompt.car.no-room on the screen: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "705036091b8b6e38"
+  },
+  {
+   "name": "G-2171: zwykła podpowiedź widoczna na dotyku obok przycisku",
+   "file": "packages/ui/src/wave2.css",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not a phone's \"Use\" button: it goes at once, the words stay on the HUD, and nothing of them lingers: AssertionError: expected [ 'hud__prompt', true ] to deeply equal [ 'hud__prompt', false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "6bee3acfecf310e5"
+  }
+ ],
+ "stopped": null
+}

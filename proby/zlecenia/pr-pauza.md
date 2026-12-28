@@ -9,18 +9,18 @@ W pauzie i w oknach, które zatrzymują grę, postacie, auta, drony i kamera sto
 - Obejmuje menu pauzy, okna zatrzymujące grę, menu postaci, ekran końca i czekanie na kafle mapy.
 - Stoją ludzie, auta, drony, metro, ramiona linii W-3, kamera, cząstki walki, smugi, błyski i ostrzegawcze lasery snajperów.
 - Pojedyncze dźwięki rzeczy (przejeżdżające auto, ramiona i para W-3, krople) czekają i nie są nadrabiane.
-- Po wznowieniu obraz rusza z tego samego miejsca, bez skoku. Pierwsza klatka po wznowieniu nie posuwa jeszcze świata.
+- Po wznowieniu obraz rusza z tego samego miejsca, bez skoku. W pierwszej klatce po wznowieniu położenia z symulacji jeszcze stoją, a zegar renderera (drony, animacje) już rusza.
 
 | 144 Hz, sprint, symulacja stoi | Przed | Po |
 | --- | --- | --- |
 | Ruch postaci na klatkę, średnio | 4,8 cm | 0 |
 | Ruch postaci na klatkę, najwięcej | 5,8 cm | 0 |
 
-**Bez zmian w pauzie:** pogoda, neony, szyldy, światła dalekiego miasta, chmury i grzmoty idą dalej jak dotąd, muzyka i pętle tła też. Dalej idą też para z ulicznych włazów i wyciągów oraz para i iskry spawania W-3: to systemy cząstek Babylona na zegarze silnika, którego ta zmiana nie rusza. W W-3 ramiona stoją więc, a iskry lecą dalej z tych samych dwóch punktów. Kamera w pauzie się nie obraca, a zmiana wielkości okna dalej poprawia kadr. Tytuł i ekran śmierci chodzą jak dotąd.
+**Bez zmian w pauzie:** deszcz, neony, szyldy i światła dalekiego miasta idą dalej jak dotąd, muzyka i pętle tła też. Nowe pioruny i zmiana pogody czekają, jak dotąd, bo liczy je zegar gry; chmury nie mają własnego ruchu. Dalej idą też para z ulicznych włazów i wyciągów oraz para i iskry spawania W-3: to systemy cząstek Babylona na zegarze silnika, którego ta zmiana nie rusza. W W-3 ramiona stoją więc, a iskry lecą dalej z tych samych dwóch punktów. Kamera w pauzie się nie obraca, a zmiana wielkości okna dalej poprawia kadr. Tytuł i ekran śmierci chodzą jak dotąd.
 
 **Dźwięk przy czekaniu na kafle:** czekanie na mapę liczy się teraz jak postój, więc silnik jej auta i szum aut na repulsorach milkną także wtedy, a dotąd grały dalej. Silnik gaśnie w 0,25 s i startuje od nowa. Przy szybkiej jeździe na wolnym łączu może być słychać przerwy; nikt tego nie odsłuchał.
 
-**Do decyzji:** drony stoją teraz w pauzie. G-254 zamknięto 18.11 decyzją, że mogą w niej latać. Zlecenie tej paczki kazało je zatrzymać.
+**Drony** stoją teraz w pauzie razem z resztą świata. G-254 zamknięto 18.11 decyzją, że mogą w niej latać, więc poprawka nie była wtedy potrzebna; teraz wychodzi sama z jednego zegara.
 
 ## Reflektor drona (G-2091)
 `DroneViews.hide()` chował drony, ale światło ostatniego patrolu zostawało w scenie. Teraz gaśnie i wraca z następnym patrolem. Doszły testy kadru co do lampy na skrzydle i plamy na stopniu. Czyszczenie zakresów w `Fleet.rebuild` ma test od G-2148.
@@ -50,7 +50,7 @@ Kod ruchu bez zmian.
 W próbie 199 modułów średnia urosła z 20,21 do 20,34 testu na zmianę i żaden test nie wypadł. Testy bez zdarzenia klaksonu (np. `kairos-traffic`, `traffic-appear-*` z G-1650) dalej nie wchodzą do wyboru przy tych modułach.
 
 ## Testy
-- **Mutacje** (`docs/mutacje/pauza.json`): 45 z 45 padają. W pierwszym przebiegu dwie przeszły (kadr drona, plama na stopniu), testy poprawiono i puszczono je ponownie. Stałych do `--auto-progi` zmiana nie ma. Bez testu jest filtr `owners` w `select.ts`: jego usunięcie przechodzi testy. Wyniku nie zmienia, bo `eventsOf` i tak pomija zdarzenia, które nadaje sam zmieniony plik.
+- **Mutacje** (`docs/mutacje/pauza.json`): 45 z 45 padają. W pierwszym przebiegu dwie przeszły (kadr drona, plama na stopniu), testy poprawiono i puszczono je ponownie. Stałych do `--auto-progi` zmiana nie ma. Bez testu są rzadkie kroki zegara dźwięku (karta w tle, `soundscape-clock.ts`) i filtr `owners` w `select.ts`: usunięcie filtra przechodzi testy, ale wyniku nie zmienia, bo `eventsOf` i tak pomija zdarzenia, które nadaje sam zmieniony plik.
 - **`pnpm dowod`:** testy G-1941, G-2091 i G-2037 padają z plikami z main i przechodzą ze zmianą. G-2036 to same testy, ich dowodem są dwie mutacje z wpisu.
 - **`pnpm gates`:** typy, lint, zależności, testy powiązane, hashe i build zielone. `code-health` w pierwszym przebiegu padł na za długiej pomocy `test:related` (16 linii, limit 15). Pomoc skrócono, a bramkę puszczono drugi raz: zielona.
 - **Wszystkie testy `packages/app`:** 1568 z 1568.
