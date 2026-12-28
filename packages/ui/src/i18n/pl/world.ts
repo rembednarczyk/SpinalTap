@@ -158,7 +158,6 @@ export const plWorld = {
   "save.loaded": "Wczytano grę",
   "save.loadFailed": "Nie udało się wczytać",
   "save.corruptFile": "Plik zapisu jest uszkodzony.",
-  "save.notRestored": "Gra nie umie odtworzyć tego zapisu.",
   "save.corrupt": "Uszkodzony zapis",
   // Character progression (ADR-0059).
   "progress.levelUp": "Awans: poziom {level}",

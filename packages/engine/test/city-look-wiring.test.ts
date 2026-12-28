@@ -15,6 +15,8 @@ import type { BabylonRenderer, RendererOptions } from "../src/renderer/babylon-r
 import { MapLook } from "../src/renderer/mapcity/map-look";
 import { MOONLIT } from "../src/renderer/mapcity/skyline-shader";
 import type { Stage } from "../src/renderer/stage";
+import { PAINT_SAMPLER } from "../src/npr/wall-paint";
+import { WEAR_SAMPLER, WORN, WORN_LITE } from "../src/npr/wall-wear";
 import { nullRenderer } from "./fixtures/null-renderer";
 import { preprocess } from "./glsl-functions";
 
@@ -74,6 +76,26 @@ describe("the trial look on its way to the programs", () => {
     for (const quality of ["low", "medium", "high"] as const) expect(made({ ...TODAY_LOOK, facades: true }, quality).facade, quality).toContain(PANES);
     for (const program of [m.ground, m.dressing, m.figure, m.towers, m.cityKit, m.signs]) expect(program).not.toContain(PANES);
     for (const program of [m.facade, m.ground, m.dressing, m.figure, m.towers]) for (const word of [PAINTED_INK, ROOMS, MOONLIT]) expect(program).not.toContain(word);
+  });
+
+  it("compiles the wear of the fronts of 2077 (P3a-3) into the facades alone, the plain one on a phone, with its patterns", () => {
+    const LOOK = { ...TODAY_LOOK, facades: true };
+    const textures = (m: ShaderMaterial) => (m as unknown as { _textures: Record<string, RawTexture> })._textures;
+    for (const [quality, lite, size] of [["low", true, 256], ["medium", false, 512], ["high", false, 512]] as const) {
+      const m = made(LOOK, quality);
+      expect([m.facade.includes(WORN), m.facade.includes(WORN_LITE)], quality).toEqual([true, lite]);
+      for (const program of [m.ground, m.dressing, m.figure, m.towers, m.cityKit, m.signs]) expect(program).not.toContain(WORN);
+      const own = textures(m.materials.get("facade"));
+      const wear = own[WEAR_SAMPLER]!;
+      expect([wear.getSize().width, wear.wrapU, wear.wrapV, wear.anisotropicFilteringLevel], quality).toEqual([size, 1, 1, 4]);
+      // The strokes are in the paint's texture, which comes along without the paint.
+      expect(own[PAINT_SAMPLER]!.getSize().width, quality).toBe(256);
+      expect(textures(m.materials.get("mapGround"))[WEAR_SAMPLER]).toBeUndefined();
+      expect(textures(m.materials.get("mapGround"))[PAINT_SAMPLER]).toBeUndefined();
+    }
+    const today = made(undefined);
+    expect(today.facade).not.toContain(WORN);
+    expect([textures(today.materials.get("facade"))[WEAR_SAMPLER], textures(today.materials.get("facade"))[PAINT_SAMPLER]]).toEqual([undefined, undefined]);
   });
 
   it("compiles the dusk into all the city is drawn with, on Low too: it is no pass of its own (P1b)", () => {

@@ -15,6 +15,7 @@ import { PAINTED_INK } from "./painted-ink";
 import { PANES } from "./toon-panes";
 import { ROOMS } from "./toon-rooms";
 import { TOON_FRAGMENT, TOON_VERTEX } from "./toon-shader";
+import { WORN, WORN_LITE } from "./wall-wear";
 import { WET_MIRROR, WET_MIRROR_LITE } from "./wet-mirror";
 import { WET_PANE_UNIFORMS } from "./wet-panes";
 
@@ -138,7 +139,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
         ...(figured(p, look) ? [FIGURE_NEON, ...(p.vertexFlags ? [FIGURE_NEON_CROWD] : [])] : []),
         ...(look.wet ? [WET_MIRROR, ...(lite ? [WET_MIRROR_LITE] : [])] : []),
         ...(look.rooms && p.city === "facade" ? [ROOMS] : []),
-        ...(look.facades && p.city === "facade" ? [PANES] : []),
+        ...(look.facades && p.city === "facade" ? [PANES, WORN, ...(mirrorsItself ? [WORN_LITE] : [])] : []),
       ],
       needAlphaBlending: alpha === "ALPHABLEND",
       // Babylon's own passes over the figure cut the same holes (G-493): the ink hull, and the depth

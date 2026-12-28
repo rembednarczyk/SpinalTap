@@ -106,8 +106,6 @@ export interface SessionUiState {
    */
   readonly mapUpdated: boolean;
   readonly prompt: string | null;
-  /** The prompt says why the interact key does nothing (no room to get out): shown with no key and no touch "Use" button (G-2171). */
-  readonly promptRefused: boolean;
   /**
    * What the attack button does with the prompt's target (the grab's kill, ADR-0075), shown with
    * the prompt and on the touch fire button; null for nothing.
@@ -352,7 +350,6 @@ export const initialUiState: UiState = {
   objective: null,
   cameraMode: "FPP",
   prompt: null,
-  promptRefused: false,
   promptHold: null,
   promptLong: null,
   vehicle: null,
