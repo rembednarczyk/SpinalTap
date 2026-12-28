@@ -57,7 +57,7 @@ const callAt = (s: number): PoliceCall => {
   const p = lanePose(lane, s, 7.4);
   return { at: { x: p.x, y: 0, z: p.z }, kind: "secure", seconds: 60 };
 };
-const unitOf = (unit: number, call: PoliceCall, stage: PoliceStage, along: number, path: LanePath): PoliceUnit => ({
+export const unitOf = (unit: number, call: PoliceCall, stage: PoliceStage, along: number, path: LanePath): PoliceUnit => ({
   unit, id: patrolId(unit), call, stage, path, along, left: 600, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [],
 });
 
