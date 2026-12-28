@@ -60,8 +60,8 @@ m('czytane tam, gdzie jest, nie gdzie stanie',k,'const rest = v / (2 * brake);',
 m('dalej niż stanie',k,'const rest = v / (2 * brake);','const rest = v / brake;')
 m('poziom 1 m',k,'self.position.y) > 2 ||','self.position.y) > 1 ||')
 m('poziom 6 m',k,'self.position.y) > 2 ||','self.position.y) > 6 ||')
-m('w pościgu też',k,' || (c.police && hunt)) continue;',') continue;')
-m('w pościgu żadnego auta',k,'(c.police && hunt)','hunt')
+m('w pościgu też',k,' || (c.police && tessenHunts(ctx.state.domain.heat))) continue;',') continue;')
+m('w pościgu żadnego auta',k,'(c.police && tessenHunts(ctx.state.domain.heat))','tessenHunts(ctx.state.domain.heat)')
 k='systems/traffic-bodies.ts'
 m('nadwozie już w aucie też stoi',k,'met && met.at > 0 ? met.at : null','met ? met.at : null')
 k='systems/traffic-yield.ts'

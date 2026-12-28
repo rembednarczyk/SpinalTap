@@ -1,0 +1,9 @@
+{"opis":"v-lampa","testy":["packages/engine/test/lamp-pool.test.ts","packages/engine/test/vehicle-fleet-rooms.test.ts","packages/engine/test/vertex-room.test.ts","packages/engine/test/vehicle-fleet.test.ts","packages/engine/test/map-city.test.ts"],"mutacje":[
+{"nazwa":"v1 rebuild nie czysci przybylych","plik":"packages/engine/src/renderer/vehicle-fleet.ts","tekst":"    this.arrived.clear();\n    this.closeUps.releaseAll();\n    const cars","zamiana":"    this.closeUps.releaseAll();\n    const cars"},
+{"nazwa":"v2 clear nie czysci przybylych","plik":"packages/engine/src/renderer/vehicle-fleet.ts","tekst":"    this.arrived.clear();\n    this.dirty = true;","zamiana":"    this.dirty = true;"},
+{"nazwa":"v3 stare wolne miejsca zostaja przy malej flocie","plik":"packages/engine/src/renderer/vehicle-fleet-buffers.ts","tekst":"    this.room.reset(used, spare);","zamiana":"    if (spare > 0) this.room.reset(used, spare);"},
+{"nazwa":"v4 lay nie czysci zaleglych UV","plik":"packages/engine/src/renderer/vehicle-fleet-buffers.ts","tekst":"    this.owed.uvs.clear();\n","zamiana":""},
+{"nazwa":"v5 lampy scen bez gruntu","plik":"packages/engine/src/renderer/mapcity/lamp-halos.ts","tekst":" > 0, undefined, this.sheets.of);","zamiana":" > 0);"},
+{"nazwa":"v6 stromizna po przekatnej","plik":"packages/engine/src/renderer/mapcity/lamp-pool.ts","tekst":"ARM : way * step)","zamiana":"ARM : 3 * way * step - 2 * step)"},
+{"nazwa":"v7 pamiec arkusza bez stopy","plik":"packages/engine/src/renderer/mapcity/lamp-pool.ts","tekst":"`${x},${z},${size},${foot}`","zamiana":"`${x},${z},${size}`"},
+{"nazwa":"v8 miejsca nie lacza z nastepnym","plik":"packages/engine/src/renderer/vertex-room.ts","tekst":"const to = after?.from === at + count ? after.to : at + count;","zamiana":"const to = at + count;"}]}
