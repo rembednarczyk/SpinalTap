@@ -117,8 +117,10 @@ export class W3Scape {
     if (this.nodes) this.apply(this.nodes, now, force);
   }
 
-  /** One scheduler step: build near the sector, tear down far from it, the one-shots ahead. */
-  tick(g: Graph, now: number): void {
+  /** One scheduler step: build near the sector, tear down far from it, the one-shots ahead; they wait out the `held` seconds. */
+  tick(g: Graph, now: number, held = 0): void {
+    this.nextArm += held;
+    this.nextSteam += held;
     if (!this.nodes && this.last.near) {
       this.nodes = this.build(g);
       this.applied = null;

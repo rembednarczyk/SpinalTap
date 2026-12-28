@@ -39,6 +39,53 @@ describe("FixedStepLoop", () => {
     expect(loop.frame()).toBe(0);
     expect(steps).toBe(7);
   });
+
+  /** A loop of 10 ms steps whose world stands when told; `at` runs a frame at that time and gives the picture's place. */
+  const standing = () => {
+    const world = { now: 0, steps: 0, stands: false, onUpdate: () => {} };
+    let alpha = -1;
+    const update = () => {
+      world.onUpdate();
+      if (!world.stands) world.steps++;
+    };
+    const loop = new FixedStepLoop({ now: () => world.now }, { update, render: (a) => (alpha = a), stands: () => world.stands }, 10, 5);
+    loop.frame();
+    const at = (now: number): number => {
+      world.now = now;
+      loop.frame();
+      return alpha;
+    };
+    return { world, at };
+  };
+
+  it("holds the picture where it was while the world stands, and goes on from there with nothing made up (G-1941)", () => {
+    const { world, at } = standing();
+    expect(at(27)).toBeCloseTo(0.7);
+    world.stands = true;
+    for (const t of [31, 38, 45, 200, 203]) expect(at(t)).toBeCloseTo(0.7);
+    expect(world.steps).toBe(2);
+    world.stands = false;
+    // The frame that finds it going again: the time since the last one, long as it was, was the pause's.
+    expect(at(280)).toBeCloseTo(0.7);
+    expect(world.steps).toBe(2);
+    expect(at(282)).toBeCloseTo(0.9);
+    expect(at(284)).toBeCloseTo(0.1);
+    expect(world.steps).toBe(3);
+  });
+
+  it("ends the step it was in when the world stops within an update, and starts the next when it goes on within one", () => {
+    const { world, at } = standing();
+    expect(at(19)).toBeCloseTo(0.9);
+    // The pad's Start, read by the update: that update steps nothing, so the picture must not fall back to 0.3.
+    world.onUpdate = () => (world.stands = true);
+    expect(at(23)).toBe(1);
+    for (const t of [27, 34, 90]) expect(at(t)).toBe(1);
+    expect(world.steps).toBe(1);
+    world.onUpdate = () => (world.stands = false);
+    expect(at(101)).toBe(0);
+    expect(world.steps).toBe(2);
+    expect(at(105)).toBeCloseTo(0.4);
+  });
 });
 
 describe("RenderSync", () => {

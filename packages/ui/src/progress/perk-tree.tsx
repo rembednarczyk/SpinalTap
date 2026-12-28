@@ -54,7 +54,7 @@ export const PerkTree = ({ tree }: { readonly tree: AttributeId }) => {
   const points = useUi((s) => s.perkPoints);
   const attribute = t(`attribute.${tree}.name`);
   return (
-    <section className="progress__tree" data-testid="perks" aria-label={t("progress.tree", { attribute })}>
+    <section className="progress__tree" data-testid="perks" aria-label={t("progress.tree", { attribute })} data-pad-scroll tabIndex={0}>
       <h3 className="sheet__h">
         {t("perk.section")} · {attribute}
       </h3>
