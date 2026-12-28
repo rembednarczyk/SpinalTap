@@ -7,6 +7,7 @@ import { stepRoom } from "./figure-room";
 import { drawnMeshes } from "./hair-under";
 import type { Loadouts } from "./loadout";
 import { type ModelChoice, donorFiles, hasStillBody, isBackgroundLook, isChild, manifestFiles, modelPoolKey, resolveModel, startFiles } from "./model-cast";
+import { packShelfOf } from "./backpack";
 import { type Donors, type WornVariant, dressVariant, lends } from "./model-dress";
 import type { CharacterModelManifest, CharacterModelSpec, ModelInstance, ModelLibrary } from "./model-library";
 import { type ModelFilesNow, ModelMemory } from "./model-memory";
@@ -88,10 +89,11 @@ export interface CharacterModelsDeps {
   readonly dentReach?: number;
 }
 
-/** What the scanner lights of a character: its model as drawn, or the rig without one, and the `hats` of its look and its variant's (G-2033). */
+/** What the scanner lights of a character: its model as drawn, or the rig without one, the `hats` of its look and its variant's (G-2033), and its backpack. */
 export const scannedMeshes = (rig: CharacterRig, dressed: Dressed | undefined, hats: readonly AbstractMesh[]): AbstractMesh[] => {
   const cap = dressed?.worn.hat?.mesh;
-  return [...(dressed ? drawnMeshes(dressed.model.meshes) : rig.meshes), ...hats, ...(cap?.isEnabled(false) ? [cap] : [])];
+  const pack = dressed?.worn.pack?.mesh;
+  return [...(dressed ? drawnMeshes(dressed.model.meshes) : rig.meshes), ...hats, ...(cap?.isEnabled(false) ? [cap] : []), ...(pack ? [pack] : [])];
 };
 
 /**
@@ -229,7 +231,8 @@ export class CharacterModels {
     }
     // A model released by a cleared scene (new game, load, streaming) is reused at once.
     const pooled = this.pool.get(poolKey)?.pop();
-    if (pooled && ready) {
+    const packs = wearing.look.accessories.some((a) => a.id === "bag") ? packShelfOf(this.deps.scene) : null;
+    if (pooled && ready && packs?.ready !== false) {
       this.attach(rig, pooled, { url: spec.url, lenders, poolKey, who, name, wearing, donors: ready, stillBody });
       return;
     }
@@ -245,7 +248,7 @@ export class CharacterModels {
       this.giveBack(wearing);
       this.again(rig, choice, name, manifest === this.manifest ? files : []);
     };
-    Promise.all([own, needs ? this.donorsOf(spec) : NO_DONORS])
+    Promise.all([own, needs ? this.donorsOf(spec) : NO_DONORS, packs?.load()])
       .then(([model, donors]) => {
         this.loading.delete(rig);
         // Gone, or a new manifest came meanwhile (G-576): the model is for the next one, a rig still here is dressed anew.
@@ -333,7 +336,7 @@ export class CharacterModels {
       return { id, look: worn(variantOf(id, spec.dress)), budget: null };
     }
     const id = this.budget.take(spec.url, backgroundVariantOf(choice.look));
-    return { id, look: worn(backgroundLookOf(id, choice.pool, armed)), budget: spec.url };
+    return { id, look: worn(backgroundLookOf(id, choice.pool, armed, spec.url)), budget: spec.url };
   }
 
   private giveBack(w: { readonly id: number; readonly budget: string | null }): void {
@@ -385,7 +388,7 @@ export class CharacterModels {
     // A smaller or taller model gets smaller or bigger accessories, within reason (as the loadouts' add-ons).
     const ratio = retarget.headHeight / (rig.head.position.y || 1);
     const fit = Number.isFinite(ratio) && ratio > 0 ? Math.min(1.25, Math.max(0.8, ratio)) : 1;
-    const worn = dressVariant(this.deps, `${at.name}-v`, model.meshes, { retarget, body: rig.root, fit, rig, model }, at.wearing.look, at.donors);
+    const worn = dressVariant(this.deps, `${at.name}-v`, model.meshes, { retarget, body: rig.root, fit, rig, model, url: at.url }, at.wearing.look, at.donors);
     for (const m of drawnMeshes(model.meshes)) if (m.getTotalVertices() > 0) this.deps.addCaster(m);
     const springs = SpringBones.create(model.root, { vrm: model.springs, prefix: model.prefix, stillBody: at.stillBody, colliders: humanoidColliders(model.root, model.prefix) });
     const skirt = SkirtSides.create(rig, model.root, model.prefix);

@@ -291,19 +291,20 @@ describe("the clothes of a look", () => {
     scene.leave(d);
   });
 
-  it("a child has one pack, with no light on its edges, which rests on the back as it bends", async () => {
+  it("a child has one pack, on its own bones, little lit on its edges, which leans with the back", async () => {
     const d = await scene.dressed("hina");
-    // One pack, not another on the chest with what else hangs there: she has nothing else.
-    const onChest = modelsOf().of(d.rig)!.worn.meshes.filter((m) => /-chest$/.test(m.name));
-    expect(onChest).toHaveLength(1);
-    const pack = onChest[0]!;
-    expect(pack.material!.name).toBe("toon-charStiff");
-    expect(PRESETS.charStiff.rimStrength).toBe(0);
+    const { worn } = modelsOf().of(d.rig)!;
+    const pack = worn.pack!.mesh!;
+    expect(worn.meshes.filter((m) => /-chest$/.test(m.name))).toHaveLength(0);
+    expect(d.meshes.some((m) => m.skeleton === pack.skeleton)).toBe(true);
+    expect(PRESETS.pack.rimStrength).toBeLessThan(PRESETS.importedCharacter.rimStrength / 2);
+    const chest = pack.skeleton!.bones.find((b) => b.name.endsWith("C_UpperChest"))!.getTransformNode()!;
+    const lean = (): Quaternion => chest.computeWorldMatrix(true) && chest.absoluteRotationQuaternion.clone();
     scene.go(d, {}, 30);
-    const still = pack.rotationQuaternion?.clone() ?? Quaternion.Identity();
+    const still = lean();
     scene.go(d, { speed: 5.5 }, 60);
-    scene.stage.scene.onBeforeRenderObservable.notifyObservers(scene.stage.scene);
-    expect(Math.abs(Quaternion.Dot(still, pack.rotationQuaternion!))).toBeLessThan(0.9995);
+    expect(Math.abs(Quaternion.Dot(still, lean()))).toBeLessThan(0.9995);
     scene.leave(d);
+    expect(worn.pack!.mesh).toBeNull();
   });
 });
