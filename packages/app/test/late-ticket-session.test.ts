@@ -202,6 +202,16 @@ describe("a second ticket bought before the first one's ride (G-2045)", () => {
     rideOut();
   });
 
+  it.each(CHANGES.slice(0, 2))("sent to the game that %s replaced, leaves the kiosk open to the new game's ticket", async (_, change) => {
+    await g.arrive(0);
+    change();
+    const orders = g.orders();
+    g.buy();
+    expect(g.asked()).toBe(2);
+    await g.arrive(1);
+    expect(orders).toEqual(["travel-metro"]);
+  });
+
   it("after a refusal, or a ride, is a ticket like any other", async () => {
     const told = atKiosk();
     const at = { ...g.session.sim.player()!.position };

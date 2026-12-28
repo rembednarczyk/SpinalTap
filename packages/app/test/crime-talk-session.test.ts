@@ -12,7 +12,9 @@ import { CITY_BUILD_MS, buildCity, frame, setup, steps, teleport } from "./story
 
 /** A game with the offer of a crime of `kind` on screen, asked for with the key. */
 const offered = (kind: MicroEventKind) => {
-  const t = setup();
+  /** What the pointer was told last: true once the player holds the camera again. */
+  const pointer = { locked: null as boolean | null };
+  const t = setup(undefined, undefined, undefined, (wants) => void (pointer.locked = wants));
   const { session, ui } = t;
   session.newGame();
   session.sim.enqueue({ type: "set-flag", flag: "met_fixer" });
@@ -39,7 +41,7 @@ const offered = (kind: MicroEventKind) => {
     const { street2 } = session.sim.session;
     street2.micro = { ...street2.micro!, since: session.sim.tick - (CRIME_GETAWAY_SECONDS.droneTheft + GETAWAY_LEAVE_SECONDS) * SIM_HZ };
   };
-  return { ...t, ink, gone, titles: () => ui.getState().toasts.map((x) => x.title) };
+  return { ...t, ink, gone, pointer, titles: () => ui.getState().toasts.map((x) => x.title) };
 };
 let g: ReturnType<typeof offered>;
 
@@ -51,10 +53,12 @@ describe("the gang's offer on screen when its crime ends (G-2154)", () => {
     const { session, ui } = g;
     const { eddies } = session.sim.domain.wallet;
     expect(session.inControl).toBe(false);
+    expect(g.pointer.locked).toBe(false);
     g.gone();
     steps(session, 1);
     expect(ui.getState().dialogue).toBeNull();
     expect(session.inControl).toBe(true);
+    expect(g.pointer.locked).toBe(true);
     expect(g.titles()).toContain("Too late");
     expect(JSON.parse(session.narrative.saveState())).toEqual(JSON.parse(g.ink));
     // A pick that was on its way is of no talk any more.
