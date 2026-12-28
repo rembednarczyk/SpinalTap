@@ -1,6 +1,7 @@
 import { bodySpec } from "@seki/core";
 import type { SimContext } from "../world/context";
 import { tessenHunts } from "../world/police-chase";
+import { type Vehicle, bodyMeetsCar } from "./traffic-bodies";
 import { CIVIL_REACTION, safeSpeed, stopWay } from "./traffic-headway";
 
 type Pose = { readonly x: number; readonly z: number; readonly tx: number; readonly tz: number };
@@ -62,6 +63,35 @@ export const roomBeforePlayerCars = (ctx: SimContext, y: number, pose: Pose, hal
     if (!way || !c.police || tessenHunts(ctx.state.domain.heat) || Math.hypot(dx, dz) > reach + 6) continue;
     const bend = onBend(c.position.x, c.position.z, pose, way.points(), way.step);
     if (bend) hold(bend);
+  }
+  return allowed;
+};
+
+/** Slower than this (m/s) a car with physics is about to stand: a vehicle's body is read against where it comes to rest. */
+const COMING_TO_REST = 3;
+/** Short of where its body would meet the car it stops this much (m), as before another's body (`giveWayToBody`). */
+const SHORT = 1;
+
+/**
+ * The most the vehicle `self` may drive to stop short of where its body would meet a car with physics standing beside its lane,
+ * or coming to rest there (m/s; Infinity with none), within `reach` m (G-2151). `roomBeforePlayerCars` reads its lane's line and
+ * width; round a sharp corner its nose swings out by its half length, as `bodiesMeet` reads it for the traffic's own: into
+ * Turystyczna one ran its nose into a unit standing 4.7 m off its lane's line to let it by (18 kJ). Hers left there, one
+ * abandoned and a unit parked alike; Tessen's on its hunt as ever.
+ */
+export const roomBeforeStanding = (ctx: SimContext, self: Vehicle, reach: number, brake: number): number => {
+  let allowed = Infinity;
+  const hunt = tessenHunts(ctx.state.domain.heat);
+  for (const c of ctx.world.with("car")) {
+    if (Math.abs(c.position.y - self.position.y) > 2 || (c.police && hunt)) continue;
+    const { x: vx, z: vz } = c.car.vel;
+    const v = Math.hypot(vx, vz);
+    const h = bodySpec(c.car.model).half;
+    const far = reach + self.vehicle.half.l + h.z + 2;
+    if (v >= COMING_TO_REST || Math.abs(c.position.x - self.position.x) > far || Math.abs(c.position.z - self.position.z) > far) continue;
+    const rest = v / (2 * brake);
+    const at = bodyMeetsCar(self, reach, { x: c.position.x + vx * rest, z: c.position.z + vz * rest, yaw: c.yaw, half: { l: h.z, w: h.x } });
+    if (at !== null) allowed = Math.min(allowed, Math.sqrt(2 * brake * Math.max(0, at - SHORT)));
   }
   return allowed;
 };
