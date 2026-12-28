@@ -3,17 +3,20 @@ import { it } from "vitest";
 import { GARMENT_CATALOG } from "@seki/core";
 import { setWeaponDrawn } from "../src/renderer/character-animation";
 import { ArmClearance } from "./arm-clearance";
+import { wearOver } from "../src/renderer/upper-fit";
 import { armScene } from "./arm-scene";
 import { pressedIn } from "./dented";
 it("siatka", async () => {
   const s = armScene(); await s.warm(); const L: string[] = [];
-  for (const who of ["seki", "ganger"]) for (const garment of [null, "hebi_jacket"]) {
+  for (const who of ["seki", "ganger"]) for (const garment of ["hebi_jacket"]) {
     let d = await s.dressed(who);
     s.stage.views.setAppearance(d.id, { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: garment ? { torso: GARMENT_CATALOG.hebi_jacket.look } : {}, implants: [] } as never);
     const find = () => s.stage.scene.meshes.find((m) => /jacket-techwear$/.test(m.name) && m.isDescendantOf(d.rig.root));
     if (garment) for (let i = 0; i < 400 && !find(); i++) await new Promise((ok) => setTimeout(ok, 2));
+    { const t = performance.now(); for (let i = 0; i < 10; i++) wearOver(d.rig, [find()!]); L.push(`wearOver ${((performance.now() - t) / 10).toFixed(1)} ms`); }
     s.go(d, {}, 10); d = s.look(d); setWeaponDrawn(d.rig, false, true);
-    const arms = ArmClearance.of(d.meshes, d.bones[0].wrist.name.replace("J_Bip_L_Hand", ""), undefined, pressedIn);
+    L.push(`${who} out ${JSON.stringify(d.rig.upper!.out)} bez ${JSON.stringify(d.rig.upper!.under?.out)} fore ${d.rig.upper!.cloth.fore} main ${d.rig.armsOut.walk} ${d.rig.armsOut.run} bez ${d.rig.armsOut.bare?.walk}`);
+    const arms = ArmClearance.of(d.meshes, d.bones[0].wrist.name.replace("J_Bip_L_Hand", ""), undefined, process.env.STIFF ? undefined : pressedIn);
     for (const v of [1.4, 3.5, 5.5]) {
       s.go(d, { speed: v }, 45); const t = performance.now();
       const m = { hand: [0, ""], fore: [0, ""] } as Record<string, [number, string]>; let over = 0; const n = 24;

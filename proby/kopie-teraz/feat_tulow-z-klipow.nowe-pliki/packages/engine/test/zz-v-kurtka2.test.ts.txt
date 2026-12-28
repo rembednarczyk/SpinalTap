@@ -17,7 +17,7 @@ it("kurtka z bronia", async () => {
     const [P, B, W] = [VertexBuffer.PositionKind, VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind].map((k) => j.getVerticesData(k)!) as any;
     const inv = d.rig.root.computeWorldMatrix(true).clone().invert();
     const poses = j.skeleton!.bones.map((b) => { const n = b.getTransformNode(); if (!n) return null; worldOf(n); return b.getAbsoluteInverseBindMatrix().multiply(n.getWorldMatrix()).multiply(inv); });
-    for (let v = 0; v < P.length / 3; v++) { const at = Vector3.Zero(); let t = 0; for (let k = 0; k < 4; k++) { const w = W[v * 4 + k]; t += w; const m = poses[B[v * 4 + k]]; if (w > 0 && m) at.addInPlace(Vector3.TransformCoordinates(new Vector3(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]), m).scaleInPlace(w)); } sum = Math.max(sum, t); all.push(at.x, at.y, at.z); }
+    for (let v = 0; v < P.length / 3; v++) { const at = Vector3.Zero(); let t = 0; for (let k = 0; k < 4; k++) { const w = W[v * 4 + k]; t += w; const m = poses[B[v * 4 + k]]; if (w > 0 && m) at.addInPlace(Vector3.TransformCoordinates(new Vector3(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]), m).scaleInPlace(w)); } sum = Math.max(sum, t); all.push(at.x / t, at.y / t, at.z / t); }
     out[`${who} ${name}`] = all; s.leave(d);
   }
   writeFileSync(process.env.OUT!, JSON.stringify({ out, sum }));
