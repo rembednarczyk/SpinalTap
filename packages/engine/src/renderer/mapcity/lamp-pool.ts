@@ -3,8 +3,8 @@
  * square, so on a street that climbs the ground came up through it and cut the light off in a straight line across the road.
  */
 
-/** The drawn ground under (x, z) for a pool at the height `under`: the terrain, or a bridge's deck it lies on; null where none is held. */
-export type PoolGround = (x: number, z: number, under: number) => number | null;
+/** The drawn ground under (x, z) for the pool of a lamp whose foot is at `foot`: the terrain, or a bridge's deck it lies on; null where none is held. */
+export type PoolGround = (x: number, z: number, foot: number) => number | null;
 
 /** How high a pool lies over the ground (m): over the highest pavement (`SURFACE_LIFT`) and its kerb. */
 export const POOL_LIFT = 0.24;
