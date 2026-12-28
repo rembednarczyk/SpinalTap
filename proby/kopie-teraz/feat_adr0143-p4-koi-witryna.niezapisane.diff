@@ -1,16 +1,42 @@
-diff --git a/docs/adr/0143-pelna-moc-kierunek-obrazu-miasta.md b/docs/adr/0143-pelna-moc-kierunek-obrazu-miasta.md
-index 91a103374..a0390d603 100644
---- a/docs/adr/0143-pelna-moc-kierunek-obrazu-miasta.md
-+++ b/docs/adr/0143-pelna-moc-kierunek-obrazu-miasta.md
-@@ -158,6 +158,11 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
-   - **Gdzie go nie ma**: w dzień, pod dachem domu i przy zgaszonym szyldzie.
-   - **Nieruchomi ludzie z siatki mebli** (`bakeFigure`) go nie mają: leżą w jednej siatce z meblami i programem mebli, bez własnego środka, a krawędzi w barwie dzielnicy też nie dostają.
-   - Pomiary i testy są w opisie PR. Telefon i prawdziwa karta graficzna nie były mierzone.
-+- **Stan P4, porcja koi-witryna (28.12), akwarium i szyld Neon Koi, za `?look=okna` i w `?look=full`; obraz przyjęty 28.12.** Rzeźba karpia, hologram i patronka idą w następnych porcjach.
-+  - **Akwarium** (`npr/koi-pond.ts`, gałąź w `facadeRoom`): trzy pierwsze okna ściany pokazują wodę z siedmioma karpiami zamiast wnętrza baru, bez nowych brył i tekstur. Ścianę poznaje `mapcity/koi-wall.ts`, a shader czyta ją ze środka przedziału ziarna w `uv2.y` (0,25 zamiast 0,5), więc ziarno, światło i roleta innych okien się nie zmieniają. Jasność szyb na procesorze ok. 0,61 w nocy i 0,65 tego w dzień. Ruch cały do 70 m, od 120 m płaska woda. Zegar postaci: w pauzie i w zatrzymanej grze ryby stoją.
-+  - **Szyld** (`renderer/koi-sign-plan.ts`): litery i mały karp z rurek w koralu i różu na blasze z łuską. Dwie wersje, `scales` (w grze) i `wave`, za stałą `KOI_SIGN` do wyboru użytkownika. Rurki 1,45 i 1,73 m², z karpiem A (3,6 m²) 1,9 i 2,0% ściany.
-+  - **Miejsce szyldu jest w danych gry** (`interiors.ts`): między łukami nad oknami a parapetami piętra, więc zwykły wygląd też ma go wyżej, ze starą tablicą. Tablica banku (`venue-plan.ts`) wisi nad oknem banku.
-+  - Pomiary i testy są w opisie PR. Telefon i prawdziwa karta graficzna nie były mierzone.
- - `?look=elewacje` zostaje po P2, dopóki P3a nie wejdzie dla gracza.
+diff --git a/packages/engine/src/renderer/mapcity/koi-wall.ts b/packages/engine/src/renderer/mapcity/koi-wall.ts
+index 2d832fb10..4618dad42 100644
+--- a/packages/engine/src/renderer/mapcity/koi-wall.ts
++++ b/packages/engine/src/renderer/mapcity/koi-wall.ts
+@@ -1,13 +1,21 @@
+ import { POND } from "../../npr/koi-pond";
+-import type { FacadeFrame, Wall } from "./facade-frame";
  
- **Nadbudowy 2077 (użytkownik, 22.12):** „Obecne nadbudowy nie do końca mi się podobają więc masz tam swobodę twórczą aby dopasować to klimatem - niektóre z nich kończyły się jako nieforemne nakładki brył - klimat z wizji znacznie bardziej mi odpowiada i ma wpasowane nadbudowy, również te "przytłaczające"”.
+ /** Neon Koi's front on Krakowskie (w66330644, ADR-0143 P4): the wall whose first shop windows are its aquarium. */
+ 
+ /** The building's `look`, the hash of its OSM id (`lookOfId`); no two buildings of the city share one. */
+ const KOI_LOOK = 3862174978;
+ 
++/** What it reads of a building's frame and of a wall (`facade-frame.ts` asks it, so it imports nothing from there). */
++interface Framed {
++  readonly b: { readonly look: number };
++}
++interface Faced {
++  readonly nz: number;
++  readonly length: number;
++}
++
+ /** Is this the wall with the aquarium? The building's long front, looking north over the deptak. */
+-export const pondWall = (f: Pick<FacadeFrame, "b">, w: Pick<Wall, "nz" | "length">): boolean => f.b.look >>> 0 === KOI_LOOK && w.nz > 0.9 && w.length > 20;
++export const pondWall = (f: Framed, w: Faced): boolean => f.b.look >>> 0 === KOI_LOOK && w.nz > 0.9 && w.length > 20;
+ 
+ /** How far along the wall the aquarium's panes reach (m) with shop fronts so \`wide\`, or null on a wall without one: no other venue's board hangs over them. */
+-export const pondReach = (f: Pick<FacadeFrame, "b">, w: Pick<Wall, "nz" | "length">, wide: number): number | null => (pondWall(f, w) ? (POND.panes - 0.1) * wide : null);
++export const pondReach = (f: Framed, w: Faced, wide: number): number | null => (pondWall(f, w) ? (POND.panes - 0.1) * wide : null);
+diff --git a/packages/engine/test/koi-pond.test.ts b/packages/engine/test/koi-pond.test.ts
+index b4abc48c2..4ae92dded 100644
+--- a/packages/engine/test/koi-pond.test.ts
++++ b/packages/engine/test/koi-pond.test.ts
+@@ -72,7 +72,7 @@ describe("the wall of the aquarium", () => {
+       return view.kind === "building" ? [view.look >>> 0] : [];
+     });
+     expect(looks.length).toBeGreaterThan(1000);
+-    expect(looks.filter((look) => pondWall({ b: { look } } as never, wall))).toHaveLength(1);
++    expect(looks.filter((look) => pondWall({ b: { look } }, wall))).toHaveLength(1);
+   });
+ 
+   it("looks north, straight at the deptak, and is over twenty metres long", () => {
