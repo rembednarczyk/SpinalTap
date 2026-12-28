@@ -82,6 +82,12 @@ export interface CharacterModelsDeps {
   readonly sheetReach?: number;
 }
 
+/** What the scanner lights of a character: its model as drawn, or the rig without one, and the `hats` of its look and its variant's (G-2033). */
+export const scannedMeshes = (rig: CharacterRig, dressed: Dressed | undefined, hats: readonly AbstractMesh[]): AbstractMesh[] => {
+  const cap = dressed?.worn.hat?.mesh;
+  return [...(dressed ? drawnMeshes(dressed.model.meshes) : rig.meshes), ...hats, ...(cap?.isEnabled(false) ? [cap] : [])];
+};
+
 /**
  * Imported models over the characters' procedural rigs (ADR-0031 part behind `CharacterViews`):
  * the manifest, loading in the background, the dressed rigs, their variants (ADR-0076) and a
@@ -154,13 +160,6 @@ export class CharacterModels {
   /** The model a rig wears, if it has one. */
   of(rig: CharacterRig): Dressed | undefined {
     return this.dressed.get(rig);
-  }
-
-  /** What the scanner lights of a character: its model as drawn, or the rig without one, and what it wears on its head (G-2033). */
-  scanned(rig: CharacterRig): AbstractMesh[] {
-    const d = this.dressed.get(rig);
-    const cap = d?.worn.hat?.mesh;
-    return [...(d ? drawnMeshes(d.model.meshes) : rig.meshes), ...this.deps.loadouts.dress.hats(rig), ...(cap?.isEnabled(false) ? [cap] : [])];
   }
 
   /** Different background variants of a file dressed now. */

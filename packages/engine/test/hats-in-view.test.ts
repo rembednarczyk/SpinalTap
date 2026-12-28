@@ -1,11 +1,12 @@
 import type { AppearanceDescriptor, EntityId, GarmentMeshId } from "@seki/core";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { type AbstractMesh, Matrix, type TransformNode, Vector3 } from "../src/babylon";
+import { type AbstractMesh, Bone, Matrix, MeshClass, Quaternion, Skeleton, TransformNode, Vector3, VertexData } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import { ditherOf, fadeFigure } from "../src/npr/body-dither";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CharacterViews } from "../src/renderer/character-views";
+import { fitHat } from "../src/renderer/hat-shell";
 import { type CharacterModelManifest, type CharacterModelSpec, toonSourceOf } from "../src/renderer/model-library";
 import { CAP, SCARF } from "../src/renderer/model-accessories";
 import { backgroundLookOf, backgroundVariantOf } from "../src/renderer/model-variant";
@@ -93,6 +94,25 @@ describe("the scanner on an enemy in a helmet (G-2030)", () => {
     expect(lit.marked).toBe(0);
     expect(drawnLit()).toEqual([]);
   });
+});
+
+it("brings a cap's rim down no further than over a head too wide for its crown at any size (G-2034)", () => {
+  const scene = modelScene();
+  const node = new TransformNode("head", scene);
+  const anchor = new TransformNode("anchor", scene);
+  anchor.parent = node;
+  anchor.rotationQuaternion = Quaternion.Identity();
+  const skin = new MeshClass("skin", scene);
+  skin.skeleton = new Skeleton("s", "s", scene);
+  new Bone("head", skin.skeleton, null, Matrix.Identity()).linkTransformNode(node);
+  skin.metadata = { toonSource: { source: { part: "skin" } } };
+  // One point, wide beside the head at the height of the ears' tops: the crown rises as it grows and never reaches it.
+  const [y, height] = [0.16, CAP.at[1] * Math.cos(CAP.tilt) + CAP.at[2] * Math.sin(CAP.tilt)];
+  const at = new VertexData();
+  at.positions = [0.4, y, 0, 0.4, y, 0, 0.4, y, 0];
+  at.indices = [0, 1, 2];
+  at.applyToMesh(skin);
+  expect(fitHat(anchor, CAP, [skin], 1).size).toBeCloseTo((y * Math.cos(CAP.tilt)) / height, 3);
 });
 
 describe("the scanner on what is worn on the head (G-2033)", () => {

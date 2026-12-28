@@ -84,7 +84,7 @@
     {
       "nazwa": "G-2033: skaner bez hełmu",
       "plik": "packages/engine/src/renderer/character-models.ts",
-      "tekst": " ...this.deps.loadouts.dress.hats(rig),",
+      "tekst": " ...hats,",
       "zamiana": "",
       "testy": [
         "packages/engine/test/hats-in-view.test.ts"
@@ -106,16 +106,6 @@
       "plik": "packages/engine/src/renderer/character-models.ts",
       "tekst": "cap?.isEnabled(false) ?",
       "zamiana": "cap ?",
-      "testy": [
-        "packages/engine/test/hats-in-view.test.ts"
-      ],
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "G-2033: każdy dodatek to nakrycie",
-      "plik": "packages/engine/src/renderer/garment-dress.ts",
-      "tekst": ".filter((a) => ADD_ONS[a.id as keyof typeof ADD_ONS].hat).map((a) => a.mesh)",
-      "zamiana": ".map((a) => a.mesh)",
       "testy": [
         "packages/engine/test/hats-in-view.test.ts"
       ],

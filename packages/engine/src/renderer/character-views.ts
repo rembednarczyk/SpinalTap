@@ -13,7 +13,7 @@ import { aimLook, updateAimTurn } from "./aim-point";
 import { CharacterDeaths } from "./character-deaths";
 import { CharacterKit } from "./character-kit";
 import { withinDrawDistance } from "./character-lod";
-import { CharacterModels, roomFor } from "./character-models";
+import { CharacterModels, roomFor, scannedMeshes } from "./character-models";
 import { type CharacterRig, animateRig, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, hangBag } from "./characters";
 import { markEnforcer } from "./enforcer-mark";
 import { easeLift, groundLift } from "./ground-lift";
@@ -447,7 +447,7 @@ export class CharacterViews implements FxActors {
 
   /** Every character with its scan class; the meshes of the dressed model, as drawn, when there is one. */
   scanTargets(visit: ScanVisitor): void {
-    for (const [id, v] of this.views) visit(id, v.scan, () => this.models.scanned(v.rig));
+    for (const [id, v] of this.views) visit(id, v.scan, () => scannedMeshes(v.rig, this.models.of(v.rig), this.kit.loadouts.dress.hats(v.rig)));
   }
 
   /**
