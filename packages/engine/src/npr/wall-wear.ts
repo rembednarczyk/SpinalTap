@@ -27,7 +27,7 @@ export const WALL_WEAR = {
   /** Metres of a tile of the cracks, how dark they are, and from which sum of the brick's noise they open. */
   crack: { size: 3, dark: 0.8, from: [0.5, 0.62] },
   /** The coat of the plaster, laid on with a trowel: metres of a tile of the strokes (0.4 m wide, 1 m long) and how soft they are read, the weights of the strokes, of the two noises and of the runs in it, from, whole, its dark and its light, and how much of it there is by day and on a trim. */
-  coat: { size: 3.4, soft: 1.7, weight: [0.5, 0.25, 0.15, 0.1], from: 0.26, to: 0.72, dark: 0.77, light: 1.46, day: 1.2, trim: 0.5 },
+  coat: { size: 3.4, soft: 1, weight: [0.66, 0.18, 0.08, 0.08], from: 0.2, to: 0.8, dark: 0.76, light: 1.56, day: 1.2, trim: 0.5 },
   /** The ochre of the deepest houses (blue over red in their paint, from and from which on not), which the neons turn to a dark red: a calm wall, with so much of the net and of the coat, and by night so much darker, so much less of its brick bare, and that brick so dark. */
   calm: { from: [0.5, 0.55], net: 0.25, coat: 0.65, tone: 0.72, less: 0.045, brick: 0.65 },
   /** The damp: how much of the light it takes and in which colours; at the foot its ragged edge (m, and how ragged) and how high its haze goes; down the pipe the same from its middle; and from the ends of the sills: past the jamb, how far its edge wanders, the width it fades over, its length (m). */
