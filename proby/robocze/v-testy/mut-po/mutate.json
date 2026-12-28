@@ -1,0 +1,197 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-testy/mut.json",
+ "ref": "9281e828c",
+ "sha": "9281e828c71894a7c4205fb5e467b626f1b1f535",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "v1 wypiek czyta wlasna tabele [baked-terrain]",
+   "file": "packages/sim/src/content/world-barriers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 68,
+    "failedFiles": [
+     "packages/sim/test/baked-terrain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/baked-terrain.test.ts > where the game cuts the map's barriers, baked (ADR-0115 B3c6d1e step 4) bakes from the content alone, not from the table it writes every other chunk of the map from chunk 0: AssertionError: expected [ [ [ 2 ], [ 43 ], …(9) ], …(21) ] to deeply equal [ [ [ 2 ], [ 43 ], …(9) ], …(21) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/baked-terrain.test.ts"
+   ],
+   "key": "cc88f42ccd6df846"
+  },
+  {
+   "name": "v2 przesuniecie drog tylko od pierwszego parkingu [street-content-tiles]",
+   "file": "packages/sim/src/content/traffic-parking.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/sim/test/street-content-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-content-tiles.test.ts > the street's content by map tile (ADR-0115 B3b2) answers from the cells near a place as from the whole map's lists the kerb strips round their corners, and the roads' shift by the parking: AssertionError: Kowalska: expected -0.46484375 to be -0.45703125 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/street-content-tiles.test.ts"
+   ],
+   "key": "93fbed88fe06969a"
+  },
+  {
+   "name": "v3 spychanie z pasa z komorki 2 m obok [street-content-tiles]",
+   "file": "packages/sim/src/content/crowd-kerb-parks.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/sim/test/street-content-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-content-tiles.test.ts > the street's content by map tile (ADR-0115 B3b2) answers from the cells near a place as from the whole map's lists the kerb strips round their corners, and the roads' shift by the parking: AssertionError: 382.1,630.6: expected [ [ 382.1, 630.6 ], …(2) ] to deeply equal [ [ 382.6, 630.6 ], …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/street-content-tiles.test.ts"
+   ],
+   "key": "c800c377605140b0"
+  },
+  {
+   "name": "v4 chod o 4% za wolny, odstaje z czasem [crowd]",
+   "file": "packages/sim/src/systems/ai/crowd-walk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/crowd.test.ts"
+   ],
+   "key": "5eab9f37070af4b0"
+  },
+  {
+   "name": "v5 stan modulu przecieka miedzy grami [determinism-cars]",
+   "file": "packages/sim/src/simulation.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "packages/sim/test/determinism-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/determinism-cars.test.ts > determinism of cars with physics on the road (G-1826) ends the same twice: AssertionError: expected '6d4fd832' to be '82bcf976' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/determinism-cars.test.ts"
+   ],
+   "key": "3616aff92d2eaef0"
+  },
+  {
+   "name": "v6 ruch nie widzi auta gracza [traffic-player-car]",
+   "file": "packages/sim/src/systems/traffic-player-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "packages/sim/test/traffic-player-car.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-player-car.test.ts > the traffic and the player's car stops behind her car left standing in its lane, without driving into it: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/traffic-player-car.test.ts"
+   ],
+   "key": "4a3c90b856f83807"
+  },
+  {
+   "name": "v7 wczytana gra 1 s do przodu [w3-sabotage]",
+   "file": "packages/sim/src/simulation.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/sim/test/w3-sabotage.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/w3-sabotage.test.ts > W-3's sabotage (ADR-0082 stage 3) a save during the upload loads to the same state, and the upload goes on from there: AssertionError: expected '9ecbbe72' to be '8ffd1d58' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/w3-sabotage.test.ts"
+   ],
+   "key": "f3784e15d609ccff"
+  },
+  {
+   "name": "v8 paranoik rozglada sie co 6 s [contract-variation]",
+   "file": "packages/sim/src/world/contract-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 26,
+    "failedFiles": [
+     "packages/sim/test/contract-variation.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/contract-variation.test.ts > contract variations in the world (ADR-0034) the mark's trait: a paranoid look-around: AssertionError: expected 6 to be 3 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/contract-variation.test.ts"
+   ],
+   "key": "d01b9b14d48857d0"
+  }
+ ],
+ "stopped": null
+}

@@ -24,6 +24,7 @@ const stan = () => page.evaluate(() => {
     m: m.slice(0, 6).map((m) => [m.name, m.outlineWidth, m.outlineColor?.toHexString(), !!m.skeleton, ...id.map((i) => { const w = m.subMeshes[0]._getDrawWrapper(i); return w?.effect ? `${w.effect.isReady()}:${w.effect._isDisposed}:${w.effect.getCompilationError()?.slice(0, 80)}` : 'brak'; })]) };
 });
 await ustaw();
+console.log('EFEKTY', JSON.stringify(await page.evaluate(() => { const c = globalThis.__scena.getEngine()._compiledEffects; const puste = Object.values(c).filter((e) => !e._vertexSourceCode); return { razem: Object.keys(c).length, puste: puste.map((e) => [e._key.slice(0, 160), e.isReady()]), zGotowym: (globalThis.__ef ?? []).filter((x) => x.ctx), usuniete: (globalThis.__ed ?? []).filter((x) => !x.src || !x.pc) }; }), null, 1));
 zapis(await page.evaluate(() => window.__seki.capture()), 'przed'); console.log('PRZED', JSON.stringify(await stan()));
 await page.evaluate(() => new Promise((ok) => {
   const c = document.getElementById('game-canvas'), lose = c.getContext('webgl2').getExtension('WEBGL_lose_context');

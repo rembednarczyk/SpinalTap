@@ -8,7 +8,7 @@ def ile(v,k,u):
     for t in('skora','spodnie'):
         for kl,l in w.get(t,{}).items():
             for s,x,y in l:
-                d=b if y>=322 else p
+                d=b if y>=308 else p
                 d[kl]=max(d.get(kl,0),s)
     return n,p,b
 def t(q): return 'brak' if q is None else f'{len(q)} / {max(q.values())} px' if q else '0'

@@ -1,0 +1,77 @@
+{
+ "opis": "Weryfikacja szybszych testow",
+ "mutacje": [
+  {
+   "nazwa": "v1 wypiek czyta wlasna tabele [baked-terrain]",
+   "plik": "packages/sim/src/content/world-barriers.ts",
+   "tekst": "  const blocked = blockedOf(b);\n",
+   "zamiana": "  for (const c of MAP_CHUNKS) {\n    const at = (c.barriers ?? []).indexOf(b);\n    if (at >= 0 && BARRIER_CUTS[c.id]?.[at]) return [...BARRIER_CUTS[c.id]![at]!];\n  }\n  const blocked = blockedOf(b);\n",
+   "testy": [
+    "packages/sim/test/baked-terrain.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v2 przesuniecie drog tylko od pierwszego parkingu [street-content-tiles]",
+   "plik": "packages/sim/src/content/traffic-parking.ts",
+   "tekst": "KERB_PARKS_LISTED.near(box, REACH).map(kerbRingOf)",
+   "zamiana": "KERB_PARKS_LISTED.near(box, REACH).slice(0, 1).map(kerbRingOf)",
+   "testy": [
+    "packages/sim/test/street-content-tiles.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v3 spychanie z pasa z komorki 2 m obok [street-content-tiles]",
+   "plik": "packages/sim/src/content/crowd-kerb-parks.ts",
+   "tekst": "const s = stripsAt(x, z).find((t) => t.place > last",
+   "zamiana": "const s = stripsAt(x + 2, z).find((t) => t.place > last",
+   "testy": [
+    "packages/sim/test/street-content-tiles.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v4 chod o 4% za wolny, odstaje z czasem [crowd]",
+   "plik": "packages/sim/src/systems/ai/crowd-walk.ts",
+   "tekst": "const max = w.speed * HURRY;",
+   "zamiana": "const max = w.speed * (HURRY > 0 ? 0.96 : 1);",
+   "testy": [
+    "packages/sim/test/crowd.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v5 stan modulu przecieka miedzy grami [determinism-cars]",
+   "plik": "packages/sim/src/simulation.ts",
+   "tekst": "    this.tickCount += 1;\n",
+   "zamiana": "    this.tickCount += 1;\n    const leak = globalThis as { vLeak?: number };\n    leak.vLeak = (leak.vLeak ?? 0) + 1;\n    if (leak.vLeak === 1800) for (const e of this.world.with(\"car\")) (e.car.vel as { x: number }).x += 0.05;\n",
+   "testy": [
+    "packages/sim/test/determinism-cars.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v6 ruch nie widzi auta gracza [traffic-player-car]",
+   "plik": "packages/sim/src/systems/traffic-player-cars.ts",
+   "tekst": "    if (fwd <= 0 || fwd > reach + 6) continue;\n    const { ext, side }",
+   "zamiana": "    if (fwd !== Infinity || fwd > reach + 6) continue;\n    const { ext, side }",
+   "testy": [
+    "packages/sim/test/traffic-player-car.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v7 wczytana gra 1 s do przodu [w3-sabotage]",
+   "plik": "packages/sim/src/simulation.ts",
+   "tekst": "sim.tickCount = snapshot.tick;",
+   "zamiana": "sim.tickCount = snapshot.tick + 60;",
+   "testy": [
+    "packages/sim/test/w3-sabotage.test.ts"
+   ]
+  },
+  {
+   "nazwa": "v8 paranoik rozglada sie co 6 s [contract-variation]",
+   "plik": "packages/sim/src/world/contract-plan.ts",
+   "tekst": "const PARANOID_WATCH_PERIOD = 3;",
+   "zamiana": "const PARANOID_WATCH_PERIOD = 6;",
+   "testy": [
+    "packages/sim/test/contract-variation.test.ts"
+   ]
+  }
+ ]
+}
