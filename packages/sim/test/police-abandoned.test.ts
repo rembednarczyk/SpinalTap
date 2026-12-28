@@ -11,7 +11,7 @@ import { nextCarId } from "../src/world/vehicle/saved-cars";
 import { v3 } from "../src/world/vehicle/frame";
 import { type Entity, ground } from "../src";
 import { unitRoutes } from "../src/content/police-reach";
-import { dispatch } from "../src/systems/police-dispatch";
+import { dispatch, joinHunt, pullUp } from "../src/systems/police-dispatch";
 import { poseOn, progressOn } from "../src/world/police-driver";
 import { nearestLanePoint } from "../src/world/police-lanes";
 import { afterHerCar } from "../src/world/police-pursuit";
@@ -55,11 +55,11 @@ describe("a car with its crew dead in the hunt's count (G-2007)", () => {
   });
 });
 
-describe("a car with its crew dead beside those that go on (G-2007)", () => {
-  /** A unit on its way along Grafa's 170 m from 190 m along it. */
-  const PATH = way(190);
-  const on = (id: number, dead = false): PoliceUnit => ({ ...unit(id, dead ? "dead" : "manned", dead ? "engage" : "respond"), path: PATH, along: 20, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, acts: [] });
+/** A unit on its way along Grafa's 170 m from 190 m along it. */
+const PATH = way(190);
+const on = (id: number, dead = false): PoliceUnit => ({ ...unit(id, dead ? "dead" : "manned", dead ? "engage" : "respond"), path: PATH, along: 20, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, acts: [] });
 
+describe("a car with its crew dead beside those that go on (G-2007)", () => {
   it("the next one drives up behind her car itself, not a place further back for the dead", () => {
     /** How far along Grafa the way after her car ends for the unit 9, `others` out with it. */
     const ends = (...others: PoliceUnit[]): number => {
@@ -98,6 +98,29 @@ describe("a car with its crew dead beside those that go on (G-2007)", () => {
     };
     expect(held.has(patrolBeats()[next(inRing.slice(0, 3))!.unit]!.route)).toBe(true);
     expect(next(inRing)).toBeNull();
+  });
+});
+
+describe("a patrol on its beat with three out, one of them with its crew dead (G-2007)", () => {
+  /** Grafa's patrol on the street, she 50 m on beside its lane, `others` out: is it out too after `take`? */
+  const goes = (take: typeof pullUp | typeof joinHunt, ...others: readonly PoliceUnit[]): boolean => {
+    const sim = morningOnGrafa();
+    const beat = patrolBeats().find((b) => TRAFFIC_ROUTES[b.route]!.street === "Emanuela Grafa")!;
+    const lane = TRAFFIC_ROUTES[beat.route]!;
+    const p = lanePose(lane, 200);
+    const at = ground(p.x, p.z, 0);
+    const patrol = sim.world.add({ id: patrolId(beat.unit), position: at, prevPosition: at, yaw: p.yaw, prevYaw: p.yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "tessen-hover", tint: 0 }, vehicle: { route: beat.route, index: 0, guest: false, half: { l: 2.3, w: 1.12 }, s: 200, v: 8, aside: 0, blocked: 0, horn: 0, panic: null, patrol: { unit: beat.unit }, damage: 0 } } as unknown as Entity);
+    const h = lanePose(lane, 250, 7);
+    teleportPlayer(sim, ground(h.x, h.z, 0.05), 0);
+    sim.session.police.units.push(...others);
+    if (take === pullUp) pullUp(ctxOf(sim), patrol, sim.player()!.position);
+    else joinHunt(ctxOf(sim), patrol, sim.player()!);
+    return sim.session.police.units.some((u) => u.id === patrolId(beat.unit));
+  };
+
+  it.each([["heard her shot, it pulls up", pullUp], ["sees her, it goes after her", joinHunt]] as const)("%s: with two others driven, not with three", (_, take) => {
+    expect(goes(take, on(103), on(105, true), on(107))).toBe(true);
+    expect(goes(take, on(103), on(105), on(107))).toBe(false);
   });
 });
 
