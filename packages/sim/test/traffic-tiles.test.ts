@@ -3,7 +3,6 @@ import { MAP_TRAFFIC_ROUTES_FILE } from "@seki/core";
 import { chainIdsOf, pointAt, trafficRoutes } from "../src/content/traffic";
 import { pointOn } from "../src/content/traffic-lane";
 import { makeLaneGraph } from "../src/content/lane-graph-make";
-import { clearOfParked } from "../src/content/parked-cars";
 import { routeDistrict } from "../src/content/traffic-rows";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
 import { TrafficTiles } from "../src/content/lublin/traffic-tiles";
@@ -74,7 +73,7 @@ describe("the traffic's net read from the map tiles (ADR-0115 B3c5c)", () => {
   it("holds the patrol cars' graph of the whole city: its nodes and the edges out of each, in their order", () => {
     const reader = over(TILES);
     // The graph the whole city's routes make, as main made it on the first call.
-    const g = makeLaneGraph(TRAFFIC_ROUTES, clearOfParked);
+    const g = makeLaneGraph(TRAFFIC_ROUTES);
     expect(reader.nodes.map((n) => ({ route: n!.route, s: n!.s }))).toEqual(g.nodes);
     expect(Array.from({ length: g.nodes.length }, (_, n) => reader.out[n] ?? [])).toEqual(g.out);
     // A node lies on its route, to the centimetre it is written to.

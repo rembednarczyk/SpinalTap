@@ -1,7 +1,6 @@
-import { type Pt, polylineLength } from "./lublin/roads";
+import type { Pt } from "./lublin/roads";
 import { type TrafficRoute, pointAt, routeLoops } from "./traffic-lane";
 import { bezier, onCarriageway, tightest } from "./traffic-junctions";
-import { HALF_CAR, LINE_ROOM, lineClear } from "./lane-room";
 import { LINK_SPEED, type LaneEdge, type LanePoint, drivable } from "./lane-graph";
 
 /*
@@ -106,14 +105,8 @@ const meetings = (a: TrafficRoute, b: TrafficRoute, as: Samples, bs: Samples): {
   return out;
 };
 
-/** Is (x, z) clear of the parked cars (`clearOfParked`)? Told, not imported: the cars are laid off the lanes of the net this is made for. */
-export type OffParked = (x: number, z: number, room: number) => boolean;
-
-/**
- * The arc from route `a` at `s` back into route `b` at `t` on: the least cut back that drives forwards, no tighter than `MIN_RADIUS`,
- * on the carriageway, and `room` m at least from the map's solids and the parked cars (G-2163, G-2168).
- */
-const linkArc = (a: TrafficRoute, s: number, b: TrafficRoute, t: number, offParked: OffParked, pairs: typeof CUT_PAIRS, room: number): { s: number; t: number; arc: Pt[] } | null => {
+/** The arc from route `a` at `s` back into route `b` at `t` on: the least cut back that drives forwards, no tighter than `MIN_RADIUS`, on the carriageway. */
+const linkArc = (a: TrafficRoute, s: number, b: TrafficRoute, t: number, pairs = CUT_PAIRS): { s: number; t: number; arc: Pt[] } | null => {
   for (const [back, on] of pairs) {
     const [sa, tb] = [s - back, t + on];
     if (sa < 0 || tb > b.length) continue;
@@ -122,7 +115,7 @@ const linkArc = (a: TrafficRoute, s: number, b: TrafficRoute, t: number, offPark
     const [dx, dz] = [q.x - p.x, q.z - p.z];
     if (Math.hypot(dx, dz) < 1 || dx * p.tx + dz * p.tz <= 0 || dx * q.tx + dz * q.tz <= 0) continue;
     const arc = bezier([p.x, p.z], p, [q.x, q.z], q);
-    if (tightest(arc) >= MIN_RADIUS && onCarriageway(arc) && lineClear((d) => pointAt(arc, d), polylineLength(arc), room, offParked)) return { s: sa, t: tb, arc };
+    if (tightest(arc) >= MIN_RADIUS && onCarriageway(arc)) return { s: sa, t: tb, arc };
   }
   return null;
 };
@@ -130,7 +123,7 @@ const linkArc = (a: TrafficRoute, s: number, b: TrafficRoute, t: number, offPark
 type Link = { readonly from: LanePoint; readonly to: LanePoint; readonly arc: Pt[] };
 
 /** The links from route `ia` into route `ib` where they meet: turning (not side by side, not back), or a lane's end into a start. */
-const linksBetween = (routes: readonly TrafficRoute[], ia: number, ib: number, samples: (i: number) => Samples, offParked: OffParked): Link[] => {
+const linksBetween = (routes: readonly TrafficRoute[], ia: number, ib: number, samples: (i: number) => Samples): Link[] => {
   const [a, b] = [routes[ia]!, routes[ib]!];
   const out: Link[] = [];
   for (const m of meetings(a, b, samples(ia), samples(ib))) {
@@ -138,23 +131,20 @@ const linksBetween = (routes: readonly TrafficRoute[], ia: number, ib: number, s
     const dot = ta.tx * tb.tx + ta.tz * tb.tz;
     const ends = m.s >= a.length - SAMPLE || m.t <= SAMPLE;
     if (dot < OPPOSITE_COS || (dot > STRAIGHT_COS && !ends)) continue;
-    const arcOf = (pairs: typeof CUT_PAIRS, room: number) => linkArc(a, m.s, b, m.t, offParked, pairs, room);
-    const by = (pairs: typeof CUT_PAIRS) => arcOf(pairs, LINE_ROOM) ?? arcOf(pairs, HALF_CAR);
-    // Across a median, or where a solid stands in every short arc's way: further back, past it. One with none by the solids is no link.
-    const arc = by(CUT_PAIRS) ?? ((m.d > MEET && m.t <= SAMPLE) || arcOf(CUT_PAIRS, 0) ? by(ACROSS_PAIRS) : null);
+    const arc = linkArc(a, m.s, b, m.t) ?? (m.d > MEET && m.t <= SAMPLE ? linkArc(a, m.s, b, m.t, ACROSS_PAIRS) : null);
     if (arc) out.push({ from: { route: ia, s: arc.s }, to: { route: ib, s: arc.t }, arc: arc.arc });
   }
   return out;
 };
 
 /** The lane graph (ADR-0116 §4) of the whole city's routes, as main made it on the first call before ADR-0115 B3c6b. */
-export const makeLaneGraph = (all: readonly TrafficRoute[], offParked: OffParked): LaneGraphData => {
+export const makeLaneGraph = (all: readonly TrafficRoute[]): LaneGraphData => {
   const routes = all.flatMap((r, i) => (drivable(r) ? [i] : []));
   const boxes = new Map(routes.map((i) => [i, boxOf(all[i]!)] as const));
   const made = new Map<number, Samples>();
   const samples = (i: number): Samples => made.get(i) ?? made.set(i, samplesOf(all[i]!)).get(i)!;
   const links: Link[] = [];
-  for (const ia of routes) for (const ib of routes) if (ia !== ib && near(boxes.get(ia)!, boxes.get(ib)!, END_REACH)) links.push(...linksBetween(all, ia, ib, samples, offParked));
+  for (const ia of routes) for (const ib of routes) if (ia !== ib && near(boxes.get(ia)!, boxes.get(ib)!, END_REACH)) links.push(...linksBetween(all, ia, ib, samples));
   // The points of each route: its ends, where links leave and join it, where it runs on into another (`then`).
   const at = new Map<number, Set<number>>(routes.map((i) => [i, new Set([0, all[i]!.length])]));
   for (const l of links) {

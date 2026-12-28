@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { TRACKS } from "../src/renderer/mapcity/facade2077/inserts";
 import { planFarSolids } from "../src/renderer/mapcity/cell-plan";
 import { type FacadeFrame, frameWallMeta } from "../src/renderer/mapcity/facade-frame";
 import { isFront } from "../src/renderer/mapcity/facade2077/assigned";
@@ -487,7 +486,7 @@ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
       expect(pane.to).toBeLessThan(0.05);
       // Its corners in the mesh, and the paint at them.
       const { sink } = plan;
-      const own = Array.from({ length: sink.vertexCount }, (_, i) => i).filter((i) => sink.colors[4 * i + 3] !== TRACKS && (sink.uvs2[i * 2] === Math.fround(meta[0]) || Math.abs(sink.uvs2[i * 2]! - meta[0]) < 1e-6));
+      const own = Array.from({ length: sink.vertexCount }, (_, i) => i).filter((i) => sink.uvs2[i * 2] === Math.fround(meta[0]) || Math.abs(sink.uvs2[i * 2]! - meta[0]) < 1e-6);
       expect(own).toHaveLength(4);
       const us = own.map((i) => sink.uvs[i * 2]!);
       const ys = own.map((i) => sink.uvs[i * 2 + 1]!);

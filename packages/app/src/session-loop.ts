@@ -29,17 +29,43 @@ export interface SessionLoopDeps {
 export class SessionLoop {
   /** Frames the picture held for tiles round the player not in yet (`holding`): the browser's check of the hysteresis band, v1657 (ADR-0115 B3c8d3). */
   heldFrames = 0;
+  /** The last game a step or a command of which was cut short by an error (`broken`). */
+  private failed: Simulation | null = null;
 
   constructor(private readonly deps: SessionLoopDeps) {}
 
   step(input: InputFrame): void {
-    const { screen, ui } = this.deps;
+    const { screen } = this.deps;
     // A hold of the interact key on a body (ADR-0119 E3) ends without effect when a panel takes the
     // controls (the phone, the character menu): the empty frame below is no letting go of the key.
     const { session } = this.deps.sim();
     if (!screen.inControl) session.bodyHold = null;
     session.street2.panelUp = !screen.inControl;
     if (!this.running) return;
+    this.command(() => this.play(input));
+  }
+
+  /** Runs `work` on the running game: a step, or a command of the UI between two (G-2190). Cut short by an error, it leaves that game `broken`. */
+  command<T>(work: () => T): T {
+    const simulation = this.deps.sim();
+    try {
+      return work();
+    } catch (e) {
+      this.failed = simulation;
+      throw e;
+    }
+  }
+
+  /**
+   * An error cut a step of the running game or a command to it short (G-2180, G-2190): its systems, the conversation or the controllers may have
+   * done half of it, and the steps after it go on from there. It holds until another game takes this one's place.
+   */
+  get broken(): boolean {
+    return this.failed === this.deps.sim();
+  }
+
+  private play(input: InputFrame): void {
+    const { screen, ui } = this.deps;
     const c = this.deps.controllers();
     // While she wakes (a new game's first seconds) the player waits for her to stand.
     const frame = screen.inControl && !c.wake.holding ? c.hack.withTouchScan(input) : EMPTY_INPUT;
@@ -132,7 +158,7 @@ export class SessionLoop {
     if (!this.deps.screen.inControl || simulation.session.gameOver) return;
     const scene = pendingScene(simulation.domain);
     const player = simulation.player();
-    if (!scene || !player || !isCalm(simulation) || !freeHands(simulation, player)) return;
+    if (!scene || !player || this.deps.controllers().dialogue.isUndrawn(scene) || !isCalm(simulation) || !freeHands(simulation, player)) return;
     // A talk with nobody: whoever is in focus does not play it, nor does their prompt come back after it (G-2128).
     openTalk(simulation.session);
     simulation.bus.emit("InteractionFocusChanged", { targetId: null, prompt: null });
