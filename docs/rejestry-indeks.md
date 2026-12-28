@@ -5,10 +5,9 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (16):
+Glitche w naprawie i w PR (14):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
-- G-2007 · S4 · w PR · packages/sim (systems/ai: policja) · Radiowóz z martwą załogą zajmuje miejsce w pościgu
 - G-2012 · S3 · w naprawie · engine · Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
 - G-2014 · S3 · w naprawie · engine · Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
 - G-2032 · S3 · w naprawie · engine · Telefon leży na krawędzi dłoni, a kciuk przebija ekran
@@ -20,7 +19,6 @@ Glitche w naprawie i w PR (16):
 - G-2064 · S4 · w naprawie · ui · Klawisz Tab wychodzi z okna czekania na elementy HUD pod spodem
 - G-2110 · S3 · w naprawie · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2151 · S3 · w PR · sim (systems/traffic-drive, police-unit… · Auto ruchu wjeżdża z pełną prędkością w stojący radiowóz przy włączaniu się na…
 - G-2165 · S4 · w naprawie · packages/ui · Strzałka w dół z pierwszych dwóch pól górnego rzędu Breacha nic nie robi
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
@@ -114,7 +112,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (936: ID · ważność · status · pakiet · tytuł)
+## Glitche (934: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -971,7 +969,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2001 · S3 · zgłoszone · sim (content) · Alchemia, dach pawilonu: torba Hebi obok Rena jest poza zasięgiem gracza
 - G-2002 · S3 · częściowo · tools, .github · CI: Unit tests (2) dobija do 20 minut limitu zadania
 - G-2004 · S4 · potwierdzone · ui, app · „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak ś…
-- G-2007 · S4 · w PR · packages/sim (systems/ai: policja) · Radiowóz z martwą załogą zajmuje miejsce w pościgu
 - G-2008 · S4 · zgłoszone · packages/app (controllers) · Po braku kafli ekran ładowania ma tylko Przeładuj
 - G-2012 · S3 · w naprawie · engine · Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
 - G-2013 · S4 · zgłoszone · tools · Miernik pól klas nie liczy pól odziedziczonych
@@ -1033,7 +1030,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2147 · S4 · zgłoszone · packages/engine/src/renderer/clips · Ślizg buta i resztki przeskoków przy puszczaniu gałki i ciosie w klatce zatrzym…
 - G-2149 · S4 · później · tools/blender, engine (renderer/model-a… · Plecak dzieci i przechodniów to sztywne pudełko: odstaje dołem w biegu, szelki…
 - G-2150 · S3 · częściowo · sim (systems/police-stages) · Radiowóz na wezwaniu nie widzi aut zaparkowanych z kafli mapy i w nie wjeżdża
-- G-2151 · S3 · w PR · sim (systems/traffic-drive, police-unit… · Auto ruchu wjeżdża z pełną prędkością w stojący radiowóz przy włączaniu się na…
 - G-2152 · S3 · zgłoszone · engine (npr/wet-mirror) · Odbicia lampionów i kurtyn w mokrym bruku gasną przy kamerze pochylonej o 14-22…
 - G-2153 · S4 · później · engine (npr/wet-*, neon-field, neon-air) · Mokra ulica w pełnej mocy: brak różu przed NEON KOI, mało odbić na Rynku, odbic…
 - G-2155 · S3 · zgłoszone · packages/engine/src/renderer · Po upadku z biegu nogawka zwęża się w szpic, a but wygląda na oderwany od nogi

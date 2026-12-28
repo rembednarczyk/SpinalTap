@@ -6069,11 +6069,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Dodatek bag z packages/engine/src/renderer/model-accessories.ts to proste bryły na kości klatki, bez dopasowania do ciała. Przy tułowiu z klipu (G-2110) plecak odchylał się w biegu Hiny ok. 25 stopni (przed zmianą ok. 3) i błyskał jasną ścianką; G-2110 poprawia to doraźnie. Decyzja użytkownika 27.12: zrobić lepszy model generatorem.
 - Status: później (nowy model plecak-szkolny w pierwszej partii katalogu generatora, ADR-0132 K1)
 - Pakiet właściciela: tools/blender, engine (renderer/model-accessories)
+- 28.12: nowy plecak z generatora (S/gen22/katalog/partia1, kopia w proby/generator-22-12, proby/gen22-katalog/partia1.tgz) przyjęty przez niezależną ocenę obrazu, 8/10. Do gry po zgodzie użytkownika; przed wejściem: włosy Hiny a klapa, kolor i kadr Nao, dolny róg w pasie do 7,6 mm.
 
 ### G-2150 Radiowóz na wezwaniu nie widzi aut zaparkowanych z kafli mapy i w nie wjeżdża
 - Ważność: S3 · Zasięg: Biernackiego S 499, Narutowicza S 134; każda ulica z zaparkowanymi autami przy linii radiowozu
 - Opis: obstacles() w packages/sim/src/systems/police-stages.ts czyta tylko vehicle, car i body, bez encji parkedCar. Biernackiego, trasa 70, wezwanie S 500, ziarno 11, mały ruch: radiowóz 0,1 m od swojej linii, 1 m przed końcem drogi, uderza przodem w hatchbacka, 3,1 kJ (8 uderzeń w tym punkcie przed zmianą z paczki G-1803 i po niej). Narutowicza S 134: otarcie 1,7-2,3 kJ po zakręcie. Znalezione w kontroli 27.12.
-- Status: częściowo (#2149); wcześniej: potwierdzone; wcześniej: w naprawie (28.12, fix/radiowoz-zaparkowane); wcześniej: zgłoszone
+- Status: częściowo (#2149 scalony 28.12, zostaje Hipoteczna); wcześniej: potwierdzone; wcześniej: częściowo (#2149); wcześniej: potwierdzone; wcześniej: w naprawie (28.12, fix/radiowoz-zaparkowane); wcześniej: zgłoszone
 - Pakiet właściciela: sim (systems/police-stages)
 - 28.12, dwie rundy (#2149): na sprawdzonych ulicach poza Hipoteczną 0 uderzeń w zaparkowane. Zostaje Hipoteczna, trasa 119, S 115-116: 15 z 16 przejazdów z wezwań S 125, S 140, S 160, do 5,4 kJ (przed zmianą do 20 kJ). Prawdopodobna przyczyna: besideSpeed w packages/sim/src/world/police-beside.ts zakłada prosty powrót na linię i nie widzi obrotu przodu. Naprawiać u źródła razem z G-2163, G-2164 i G-2167: radiowóz szeroko wychodzi z zakrętu.
 
