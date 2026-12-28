@@ -5,7 +5,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (12):
+Glitche w naprawie i w PR (14):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-1941 · S3 · w naprawie · app, engine · W pauzie obraz drży, a kroki dalej są odmierzane
@@ -14,7 +14,9 @@ Glitche w naprawie i w PR (12):
 - G-2091 · S4 · w naprawie · Rendering / NPR · Światło reflektora drona zostaje w scenie po ukryciu dronów
 - G-2110 · S3 · w naprawie · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
+- G-2163 · S3 · w naprawie · packages/sim · Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
 - G-2166 · S4 · w naprawie · packages/app · Wyjście do tytułu z ekranu brakujących kafli może zostawić tło tytułu bez miasta
+- G-2168 · S4 · w naprawie · dane mapy · Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
 - G-2170 · S3 · w naprawie · packages/ui (phone, metro, menus) · Telefon, kiosk metra oraz mapa, dziennik, karta i postępy nie mają nawigacji st…
 - G-2171 · S4 · w naprawie · packages/ui (hud) · Podpowiedź o braku miejsca do wysiadania ma przed sobą klawisz: „[E] Brak miejs…
 - G-2172 · S3 · w naprawie · packages/sim (traffic) · Dosunięcie Seki spod auta może przenieść ją przez cienką ścianę
@@ -1028,9 +1030,9 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2160 · S4 · zgłoszone · packages/engine (renderer/arm-clear, bo… · Pierwsza klatka upadku z biegu lub chodu wkłada prawą dłoń w spodnie
 - G-2161 · S4 · potwierdzone · packages/engine · Lampa, pod którą później pojawi się pomost mostu, zostawia plamę światła na ter…
 - G-2162 · S4 · zgłoszone · packages/engine · Stok może ucinać plamy reflektorów aut prostą linią
-- G-2163 · S3 · potwierdzone · packages/sim · Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
+- G-2163 · S3 · w naprawie · packages/sim · Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
 - G-2166 · S4 · w naprawie · packages/app · Wyjście do tytułu z ekranu brakujących kafli może zostawić tło tytułu bez miasta
-- G-2168 · S4 · zgłoszone · dane mapy · Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
+- G-2168 · S4 · w naprawie · dane mapy · Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
 - G-2169 · S4 · zgłoszone · packages/sim · Drugi radiowóz pojawia się tuż przy autobusie trasy 13 i w niego uderza
 - G-2170 · S3 · w naprawie · packages/ui (phone, metro, menus) · Telefon, kiosk metra oraz mapa, dziennik, karta i postępy nie mają nawigacji st…
 - G-2171 · S4 · w naprawie · packages/ui (hud) · Podpowiedź o braku miejsca do wysiadania ma przed sobą klawisz: „[E] Brak miejs…

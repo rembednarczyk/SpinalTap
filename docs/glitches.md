@@ -6076,7 +6076,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2163 Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
 - Ważność: S3 · Zasięg: Niecała, trasa 28, S 372 (62; 315,3), wezwanie S 300, 7 z 8 ziaren
 - Opis: Radiowóz jadący po swojej linii uderza w przeszkodę mapy z energią 12,6 do 20,4 kJ. Tak samo na main przed poprawką G-2150. Sonda niezależnej kontroli paczki radiowozów (28.12), ziarna 731-738.
-- Status: potwierdzone (28.12, wymaga poprawki mapy z kuratorem); wcześniej: w naprawie (28.12, fix/radiowoz-zakrety); wcześniej: potwierdzone
+- Status: w naprawie (28.12, fix/pas-ruchu); wcześniej: potwierdzone (28.12, wymaga poprawki mapy z kuratorem); wcześniej: w naprawie (28.12, fix/radiowoz-zakrety); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
 - 28.12, kontrole #2158: właściwe miejsce to trasa 29 (Niecała), S ok. 111. Oś pasa mija środek pnia drzewa (63,5; 313,5) o 1,26 m, zostaje 0,94 m przy połowie wozu 1,12 m. Tak samo za blisko osi pasa: Dolna Panny Marii S 70-76, Bajkowskiego S 0-3, Szkolna S 138.
 
@@ -6089,7 +6089,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2168 Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
 - Ważność: S4 · Zasięg: łącznik z trasy 101 na 96, hatchback w (2381, 422)
 - Opis: Znalezione przy G-2150 (28.12). Żaden patrol z dojazdem do 400 m tamtędy nie jechał; gdyby jechał, stanąłby przed autem. Do poprawy w danych mapy.
-- Status: zgłoszone
+- Status: w naprawie (28.12, fix/pas-ruchu); wcześniej: zgłoszone
 - Pakiet właściciela: dane mapy
 
 ### G-2169 Drugi radiowóz pojawia się tuż przy autobusie trasy 13 i w niego uderza
