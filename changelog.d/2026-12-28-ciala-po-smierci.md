@@ -1,0 +1,1 @@
+Zabici padają wiarygodniej: stopy nie jadą po ziemi, ciało nie wchodzi w ścianę ani nie wisi za krawędzią dachu, a zabity w skoku opada na ziemię. Po powrocie w to samo miejsce ciało i broń leżą tak, jak je zostawiono (G-1152, G-1153, G-1169, G-481, G-1301, G-2155, G-2160).

@@ -67,7 +67,9 @@ describe("killed, he falls from the pose he was in (G-2071)", () => {
     const f = about(state, hit);
     const deaths = new CharacterDeaths(() => undefined);
     deaths.fall(f.rig);
-    const off = (t: number): number => Math.max(...jointsAtHome(f.rig).map((p, i) => Math.abs(p.z - own(state, hit, t)[i]!.z)));
+    // All but the knees and the ankles: he stands where he stood, the feet do not go over to the clip's (G-1153, `death-feet.test.ts`).
+    const over = (joints: readonly Vector3[]): Vector3[] => joints.filter((_, i) => ![3, 4, 11, 12].includes(i));
+    const off = (t: number): number => Math.max(...over(jointsAtHome(f.rig)).map((p, i) => Math.abs(p.z - over(own(state, hit, t))[i]!.z)));
     const far = off(0);
     const seen: number[] = [];
     for (let k = 1; k <= 14; k++) {

@@ -2,7 +2,6 @@ import { type MouseEvent, useEffect, useState } from "react";
 import { useT } from "../i18n/use-t";
 import type { WaitIntents } from "../intents";
 import { TrapWindow } from "../menus/focus-trap";
-import { toNotice } from "../menus/use-screen-nav";
 import type { WaitVm } from "../store/wait-vm";
 import { useUi, useWaitIntents } from "../use-ui";
 import { Forecast } from "./forecast";
@@ -41,11 +40,6 @@ const useWindowKeys = (open: boolean, hours: number, setHours: (h: number) => vo
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      // Left and right pick the hours too, and are the ones the window names.
-      if (e.code === "ArrowUp" && toNotice()) {
-        e.preventDefault();
-        return;
-      }
       const step = e.code === "ArrowRight" || e.code === "ArrowUp" ? 1 : e.code === "ArrowLeft" || e.code === "ArrowDown" ? -1 : 0;
       if (step !== 0) {
         // The slider under focus would move by itself as well: one step per press.

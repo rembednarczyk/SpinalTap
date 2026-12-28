@@ -13,13 +13,12 @@
 import { TRAFFIC_ROUTES } from "../../../packages/sim/src/content/traffic";
 import { pointAt, trafficLanes, trafficRoutes } from "../../../packages/sim/src/content/traffic-net";
 import { makeLaneGraph } from "../../../packages/sim/src/content/lane-graph-make";
-import { clearOfParked } from "../../../packages/sim/src/content/parked-cars";
 import { routeDistrict, routeLoops } from "../../../packages/sim/src/content/traffic-rows";
 import type { TrafficNet } from "./traffic-layer.ts";
 
 /** The whole city's net, made by the game's own code. */
 export const trafficNet = (): TrafficNet => {
-  const g = makeLaneGraph(TRAFFIC_ROUTES, clearOfParked);
+  const g = makeLaneGraph(TRAFFIC_ROUTES);
   const routes = trafficRoutes();
   return {
     routes,

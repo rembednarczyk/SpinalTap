@@ -9,12 +9,13 @@ Glitche w naprawie i w PR (5):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2190 · S2 · w naprawie · packages/ui, packages/app · Błąd w rysowaniu interfejsu usuwa cały HUD, menu i komunikaty, a gra idzie dalej
-- G-2191 · S4 · w naprawie · packages/ui · Strzałki i pad nie dochodzą do komunikatu o nowej mapie z rozmowy, metra, czeka…
+- G-2163 · S3 · w naprawie · packages/sim · Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
+- G-2168 · S4 · w naprawie · dane mapy · Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
 
-Glitche S1–S2 zgłoszone i potwierdzone (2):
+Glitche S1–S2 zgłoszone i potwierdzone (3):
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
+- G-2180 · S2 · potwierdzone · app · Wyjątek w jednej klatce zatrzymuje rysowanie na stałe, a komunikat mówi, że gra…
 
 Backlog „Następne”:
 - 1. [1.12] Trasa „pierwsze 2 godziny gry”.
@@ -103,7 +104,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (928: ID · ważność · status · pakiet · tytuł)
+## Glitche (924: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1015,6 +1016,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2160 · S4 · zgłoszone · packages/engine (renderer/arm-clear, bo… · Pierwsza klatka upadku z biegu lub chodu wkłada prawą dłoń w spodnie
 - G-2161 · S4 · potwierdzone · packages/engine · Lampa, pod którą później pojawi się pomost mostu, zostawia plamę światła na ter…
 - G-2162 · S4 · zgłoszone · packages/engine · Stok może ucinać plamy reflektorów aut prostą linią
+- G-2163 · S3 · w naprawie · packages/sim · Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
+- G-2168 · S4 · w naprawie · dane mapy · Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
 - G-2169 · S4 · zgłoszone · packages/sim · Drugi radiowóz pojawia się tuż przy autobusie trasy 13 i w niego uderza
 - G-2173 · S4 · później · packages/engine, tools/blender (ADR-013… · Ruch tkanek dorosłych ciał z generatora szarpie przy przestawieniu postaci o mn…
 - G-2174 · S3 · potwierdzone · engine · W rozmowie telefonicznej telefon wchodzi w głowę postaci
@@ -1023,15 +1026,9 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2177 · S4 · zgłoszone · engine · Obrys skanera zalewa wskazaną postać jednym kolorem i pomija dodatki ubrania (k…
 - G-2178 · S4 · później · sim · Radiowóz na Rondzie Mohyły zwalnia do ok. 1,5 m/s na ciasnych łukach
 - G-2179 · S4 · zgłoszone · engine · Dłoń wroga Hebi, fixera i felczera wchodzi w chodzie do 6 mm w udo
-- G-2184 · S4 · zgłoszone · tools/osm-import, tools/orto (szerokośc… · Jezdnia Cichej i Dolnej Panny Marii szersza niż w Lublinie: ściana i słupki sto…
-- G-2185 · S3 · potwierdzone · packages/sim · Radiowóz zjeżdżający do krawężnika na wezwaniu uderza w drzewo
-- G-2186 · S4 · zgłoszone · packages/sim · Radiowóz na wezwaniu na Cichej uderza w bryłę przy zakręcie
-- G-2187 · S4 · zgłoszone · packages/sim · Zwykły ruch zahacza nadwoziem o bryły na Dolnej Panny Marii i Cichej
-- G-2188 · S4 · zgłoszone · packages/sim · Radiowóz na trzech ciasnych skrętach zjeżdża z osi łuku i ociera się o latarnię
-- G-2189 · S4 · zgłoszone · packages/engine · Figury z oplotem ubrań wczytują się dłużej: pomiar ubrania przy każdym pliku
-- G-2190 · S2 · w naprawie · packages/ui, packages/app · Błąd w rysowaniu interfejsu usuwa cały HUD, menu i komunikaty, a gra idzie dalej
-- G-2191 · S4 · w naprawie · packages/ui · Strzałki i pad nie dochodzą do komunikatu o nowej mapie z rozmowy, metra, czeka…
-- G-2192 · S4 · zgłoszone · packages/sim · Seki przesunięta obok końca cienkiej ściany, gdy środek mija go o 2,5 cm
+- G-2180 · S2 · potwierdzone · app · Wyjątek w jednej klatce zatrzymuje rysowanie na stałe, a komunikat mówi, że gra…
+- G-2181 · S4 · zgłoszone · sim · Auto z fizyką przepycha Seki przez cienką ścianę: partFrom sprawdza tylko konie…
+- G-2182 · S4 · zgłoszone · ui · Komunikat o nowej mapie i karta rozliczenia bez strzałek i pada
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -1295,7 +1292,7 @@ Decyzje z 7 dni do 20.12 (76):
 - ? · Wzrok policji (G-1390)
 - ? · Cel paranoid (G-1851)
 
-## Topografia (443: ID · miejsce · status)
+## Topografia (441: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1738,5 +1735,3 @@ Decyzje z 7 dni do 20.12 (76):
 - T-443 · Krakowskie Przedmieście i inne dzielnice, 74 punkty pasa ruchu pieszego · celowe
 - T-444 · Krakowskie Przedmieście (−66,4; 61) · do poprawy, S4 → G-1861
 - T-445 · Stare Miasto, Brama Krakowska r7224409 (472,6; −91,2), w617597406, w617597407,… · do poprawy
-- T-446 · Osie pasów: Niecała przy drzewie (63,5; 313,5), Dolna Panny Marii przy słupkach… · celowe
-- T-447 · Cicha (x −184…−175, z 203…230) i Dolna Panny Marii (330…335; −199…−194) · do poprawy

@@ -25,16 +25,9 @@ export interface PadMenuTarget {
   paused(): boolean;
   pause(): void;
   resume(): void;
-  /** Sends one key press to the page (`pressPadKey`). */
+  /** Sends one key press to the page (`keydown` on the window). */
   press(key: string, code: string): void;
 }
-
-/**
- * One press as a `keydown` on its way down through the window. Sent to the window itself, Chromium runs its listeners
- * in the order they were added, not the capturing ones first: A on a notice over the wait window waited an hour as
- * well (G-2191), for that window hears its keys before the notice can keep them.
- */
-export const pressPadKey = (key: string, code: string): void => void document.dispatchEvent(new KeyboardEvent("keydown", { key, code, bubbles: true, cancelable: true }));
 
 /** A turn of the stick smaller than this (degrees) is no new aim: the wheel hears steady pushes once. */
 const AIM_STEP = 3;
