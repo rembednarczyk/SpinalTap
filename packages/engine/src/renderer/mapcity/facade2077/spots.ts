@@ -32,7 +32,7 @@ const broadSpots = (w: Wall, g: WallGrid, [sill, head]: readonly [number, number
   return out;
 };
 
-/** The places `wearPlace` in the shader leaves bare (`npr/wall-spots.ts`), for the plan to keep off; pane = the window's share of its bay and storey. */
+/** The places `wearSpots` in the shader leaves bare (`npr/wall-spots.ts`), for the plan to keep off; pane = the window's share of its bay and storey. */
 export const wornSpots = (f: FacadeFrame, w: Wall, g: WallGrid, pane: readonly [number, number, number, number]): Spot[] => {
   const S = WORN_SPOTS;
   const state = wallState(f);

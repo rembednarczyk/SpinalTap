@@ -73,9 +73,6 @@ export const wear = (name: string, args: readonly Value[], o: How = {}) => {
   return { value, out, looks };
 };
 
-/** The wall at q as `wearPlace` has it, its edge ragged by a noise about 0.5: how far inside a place without plaster it is (m). */
-export const spotAt = (args: readonly Value[], ragged: number): number => wear("wearRagged", [wear("wearPlace", args).value, ragged]).value as number;
-
 /** A neutral plaster: no warm house, no silver, no calm and no red one. */
 export const PLASTER: Vec = [0.5, 0.4, 0.5];
 /** A tenement of three bays of 3 m and storeys of 3 m over a ground floor of 3.75, its fields left out, no pipe. */

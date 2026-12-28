@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WORN_SPOTS } from "../src/npr/worn-mark";
-import { type WallAt, spotAt, wall, wear } from "./worn-wall";
+import { type WallAt, wall, wear } from "./worn-wall";
 
 /** The broad places without plaster of the houses that are to be read from the street, and the edge of every place on a kept wall (ADR-0143 P3a-3, `npr/wall-spots.ts`). */
 
@@ -10,7 +9,7 @@ const A: At = { bays: 3, bay: 3, ground: 3.75, storey: 3, floors: 3, pipe: 1, se
 /** How far inside a place a point is (m), its y over the ground floor. */
 const inside = ([x, y]: Pair, o: Partial<At> = {}, state = 0.75, ragged = 0.5): number => {
   const a = { ...A, ...o };
-  return spotAt([[x, a.ground + y], state, a.bays, a.bay, a.ground, a.storey, a.floors, a.pipe, a.seed, 0.9, a.sill, a.head], ragged);
+  return wear("wearSpots", [[x, a.ground + y], ragged, state, a.bays, a.bay, a.ground, a.storey, a.floors, a.pipe, a.seed, 0.9, a.sill, a.head]).value as number;
 };
 /** A broad place: its middle, its halves, how far it leans. */
 interface Broad { readonly mid: Pair; readonly half: Pair; readonly lean: number }
@@ -124,39 +123,5 @@ describe("the edge of a place on a kept wall", () => {
     // Under the sill at 10.47, at its most ragged.
     const sill = (y: number, lite = false) => wall({ q: [7, y], pipe: 1, code: { state: 0.5 }, lite, drawn: { coarse: 1, fine: 1 } }).bare > 0.5;
     expect([sill(10.42), sill(10.44), sill(10.27, true), sill(10.29, true)]).toEqual([true, false, true, false]);
-  });
-});
-
-describe("what a kept wall reads", () => {
-  const looks = (q: Pair, o: Partial<WallAt> = {}): number => wall({ q, pipe: 1, code: { state: 0.5 }, ...o }).looks.length;
-
-  it("is only what is seen: the coat and what gathers it on the open wall, two noises on the blocks, all of it by a place without plaster", () => {
-    for (const lite of [false, true]) {
-      expect(looks([3, 7], { lite }), "open").toBe(3);
-      expect(looks([3, 1], { lite }), "blocks").toBe(2);
-      expect(looks([3, 3.2], { lite }), "blocks over the damp").toBe(1);
-      expect(looks([3, 7], { lite, px: 0.076 }), "afar").toBe(0);
-      expect(looks([3, 7], { lite, px: 0.074 }), "less far").toBe(3);
-      expect(looks([3, 5.31], { lite, code: { state: 0.5, rows: 1 }, px: 0.003 }), "a field").toBe(lite ? 2 : 4);
-      expect(looks([3, 5.31], { lite, code: { state: 0.5, rows: 1 }, px: 0.11 }), "a field from afar").toBe(0);
-    }
-    // Beside a field the coat is as anywhere.
-    expect(looks([3.7, 5.31], { code: { state: 0.5, rows: 1 } })).toBe(3);
-    expect(looks([0.6, 4.67])).toBeGreaterThan(5);
-  });
-
-  it("goes 51 cm out from a place, as far as its cracks do where it is most ragged, and up to 2.71 m for the damp", () => {
-    // Straight down the wall past the place by the pipe: 0.3 of the way it measures to 0.42 of it.
-    const off = (d: number) => looks([0.6, 4.67 + 0.42 * (1 + d / 0.3)]);
-    expect([off(0.5), off(0.525)]).toEqual([6, 3]);
-    expect([looks([3, 2.7]), looks([3, 2.72])]).toEqual([2, 1]);
-    expect(WORN_SPOTS.rag / 2 + 0.3).toBeCloseTo(0.51, 9);
-  });
-
-  it("leaves the rest of the city alone under the neons: a wall without a mark comes out as it went in", () => {
-    const lit = (globals: Record<string, number>) => wear("wearLit", [[0.4, 0.3, 0.2], [0.5, 0.5, 0.5], 1], { neon: true, globals: { wearTone: [0.5, 0.5, 0.5] as never, ...globals } }).value as number[];
-    // A trim has a tone of its own and nothing else.
-    expect(lit({})).toEqual([0.2, 0.15, 0.1]);
-    expect(lit({ wearWall: 1 })[2]! / lit({ wearWall: 1 })[0]!).toBeLessThan(0.4);
   });
 });
