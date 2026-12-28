@@ -1,3 +1,124 @@
+diff --git a/docs/mutacje/okna-i-zapis.json b/docs/mutacje/okna-i-zapis.json
+index 26becd42d..1ca02d51d 100644
+--- a/docs/mutacje/okna-i-zapis.json
++++ b/docs/mutacje/okna-i-zapis.json
+@@ -302,6 +302,116 @@
+         "packages/sim/test/street-crime-assist.test.ts"
+       ],
+       "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "G-2047: strzałki liczą środek przycisku, nie wiersz",
++      "plik": "packages/ui/src/menus/use-screen-nav.ts",
++      "tekst": " : sideways(from, c);",
++      "zamiana": " : Math.abs(dx);",
++      "testy": [
++        "packages/ui/test/pad-menu-nav.test.tsx"
++      ],
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "G-2047: lewy koniec wiersza bez miary",
++      "plik": "packages/ui/src/menus/use-screen-nav.ts",
++      "tekst": "Math.max(0, bLeft - aRight, aLeft - bRight)",
++      "zamiana": "Math.max(0, aLeft - bRight)",
++      "testy": [
++        "packages/ui/test/pad-menu-nav.test.tsx"
++      ],
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "G-2047: prawy koniec wiersza bez miary",
++      "plik": "packages/ui/src/menus/use-screen-nav.ts",
++      "tekst": "Math.max(0, bLeft - aRight, aLeft - bRight)",
++      "zamiana": "Math.max(0, bLeft - aRight)",
++      "testy": [
++        "packages/ui/test/pad-menu-nav.test.tsx"
++      ],
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "G-2047: przycisk bez znacznika wiersza",
++      "plik": "packages/ui/src/menus/settings-panel.tsx",
++      "tekst": " data-pad-row ref={ref}",
++      "zamiana": " ref={ref}",
++      "testy": [
++        "packages/ui/test/reload-note.test.tsx"
++      ],
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "G-2047: lista klawiszy bez znacznika",
++      "plik": "packages/ui/src/menus/settings-panel.tsx",
++      "tekst": " data-pad-list>",
++      "zamiana": ">",
++      "testy": [
++        "packages/ui/test/reload-note.test.tsx"
++      ],
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "G-2047: wiersz nie dochodzi do miejsca przycisku",
++      "plik": "packages/ui/src/menus/use-screen-nav.ts",
++      "tekst": "return row ? { ...at, row: [row.left, row.right] } : at;",
++      "zamiana": "return at;",
++      "testy": [
++        "packages/ui/test/reload-note.test.tsx"
++      ],
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "G-2047: klawisze przewinięte nad listą",
++      "plik": "packages/ui/src/menus/use-screen-nav.ts",
++      "tekst": "return y < top || y > bottom;",
++      "zamiana": "return y > bottom;",
++      "testy": [
++        "packages/ui/test/pad-menu-nav.test.tsx"
++      ],
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "G-2047: klawisze przewinięte pod listą",
++      "plik": "packages/ui/src/menus/use-screen-nav.ts",
++      "tekst": "return y < top || y > bottom;",
++      "zamiana": "return y < top;",
++      "testy": [
++        "packages/ui/test/pad-menu-nav.test.tsx"
++      ],
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "G-2047: w liście nie wychodzi za brzeg",
++      "plik": "packages/ui/src/menus/use-screen-nav.ts",
++      "tekst": "if (!list || list.contains(focused)) return false;",
++      "zamiana": "if (!list) return false;",
++      "testy": [
++        "packages/ui/test/pad-menu-nav.test.tsx"
++      ],
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "G-2019: biegnie przy ukrytej stronie",
++      "plik": "packages/ui/src/hud/contract-card.tsx",
++      "tekst": "const seen = uncovered && pageSeen;",
++      "zamiana": "const seen = uncovered;",
++      "testy": [
++        "packages/ui/test/debrief-time.test.tsx"
++      ],
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "G-2003: spóźniony błąd otwarcia bez obsługi",
++      "plik": "packages/persistence/src/indexed-db-store.ts",
++      "tekst": "opening.then((db) => db.close()).catch(() => {});\n    }, OPEN",
++      "zamiana": "void opening.then((db) => db.close());\n    }, OPEN",
++      "testy": [
++        "packages/persistence/test/indexed-db-recovery.test.ts"
++      ],
++      "oczekiwanie": "pada"
+     }
+   ]
+ }
 diff --git a/packages/persistence/test/indexed-db-recovery.test.ts b/packages/persistence/test/indexed-db-recovery.test.ts
 index 668f826e3..166c305e2 100644
 --- a/packages/persistence/test/indexed-db-recovery.test.ts
@@ -277,3 +398,55 @@ index fb3945035..da1659294 100644
    it("walks the pause menu with the arrows and confirms with the pad's Enter", () => {
      const { fns } = mount({ screen: "paused" });
      press("ArrowDown");
+diff --git a/packages/ui/test/reload-note.test.tsx b/packages/ui/test/reload-note.test.tsx
+index 348ba0b92..aa93688fb 100644
+--- a/packages/ui/test/reload-note.test.tsx
++++ b/packages/ui/test/reload-note.test.tsx
+@@ -24,7 +24,7 @@ const openSettings = (reloadNeeded = false) => {
+   fireEvent.click(screen.getByText("Settings"));
+   /** The app's answer to a change: the setting, and whether it waits for a reload. */
+   const change = (patch: Partial<SettingsVm>, needed = true) => act(() => store.setState((s) => ({ settings: { ...s.settings, ...patch }, reloadNeeded: needed })));
+-  return { change };
++  return { store, change };
+ };
+ const note = () => screen.queryByTestId("settings-reload");
+ const IN_SIGHT = ["settings-reload", { block: "nearest" }];
+@@ -61,6 +61,38 @@ describe("the note of a setting that waits for a reload (G-2047)", () => {
+     expect(scrolled).toHaveBeenCalledTimes(1);
+   });
+ 
++  /** Puts elements where Chromium has them (jsdom lays nothing out): centre x, y and width. */
++  const put = (places: readonly (readonly [Element, number, number, number])[]) => {
++    for (const [el, x, y, width] of places) el.getBoundingClientRect = () => ({ left: x - width / 2, right: x + width / 2, width, top: y - 14, bottom: y + 14, height: 28 }) as DOMRect;
++  };
++  const arrow = (from: HTMLElement, code: string) => {
++    from.focus();
++    act(() => void window.dispatchEvent(new KeyboardEvent("keydown", { key: code, code, bubbles: true, cancelable: true })));
++    return document.activeElement;
++  };
++
++  it("the arrows come to its button from the textures above and the slider below, though it stands at the list's edge", () => {
++    openSettings(true);
++    const [standard, lighter] = [screen.getByRole("radio", { name: "Standard" }), screen.getByRole("radio", { name: "Lighter" })];
++    const slider = document.getElementById("setting-renderResolution")!;
++    const button = note()!.querySelector("button")!;
++    put([[standard, 304, -151, 83], [lighter, 386, -151, 68], [note()!, 334, -52, 390], [button, 210, -30, 144], [slider, 365, 22, 205]]);
++    expect([arrow(standard, "ArrowDown"), arrow(lighter, "ArrowDown"), arrow(slider, "ArrowUp")]).toEqual([button, button, button]);
++    expect(arrow(button, "ArrowUp")).toBe(standard);
++    expect(arrow(button, "ArrowDown")).toBe(slider);
++  });
++
++  it("on the keys' tab the arrow goes up from it to the reset, not to a key scrolled away under it", () => {
++    const { store } = openSettings(true);
++    act(() => store.setState({ controls: ["forward", "back"].map((action) => ({ action, label: action, codes: ["KeyW"] })) }));
++    fireEvent.click(screen.getByRole("tab", { name: "Controls" }));
++    const [shown, away] = screen.getAllByText("Change");
++    const reset = screen.getByText("Restore default controls");
++    const button = note()!.querySelector("button")!;
++    put([[shown!.closest("ul")!, 334, 100, 390], [shown!, 490, 100, 70], [away!, 490, 170, 70], [reset, 260, 150, 240], [note()!, 334, 210, 390], [button, 210, 230, 144]]);
++    expect(arrow(button, "ArrowUp")).toBe(reset);
++  });
++
+   it("opened with a change still waiting, the list starts at its top; the other tabs have the note too, once", () => {
+     openSettings(true);
+     expect(note()).not.toBeNull();
