@@ -156,6 +156,13 @@ export class CharacterModels {
     return this.dressed.get(rig);
   }
 
+  /** What the scanner lights of a character: its model as drawn, or the rig without one, and what it wears on its head (G-2033). */
+  scanned(rig: CharacterRig): AbstractMesh[] {
+    const d = this.dressed.get(rig);
+    const cap = d?.worn.hat?.mesh;
+    return [...(d ? drawnMeshes(d.model.meshes) : rig.meshes), ...this.deps.loadouts.dress.hats(rig), ...(cap?.isEnabled(false) ? [cap] : [])];
+  }
+
   /** Different background variants of a file dressed now. */
   variantsOf(url: string): number {
     return this.budget.countOf(url);

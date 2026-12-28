@@ -2,13 +2,13 @@ import type { ActivityId, ActivityOptions, EntityId } from "@seki/core";
 import type { Mesh, Scene, TransformNode } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
 import { ACTIVITY_BLEND_SECONDS, type ActivityBlend, type ActivityProp, activityJoints, blendJoints, blendWeight, freshBlend, isCarry, isSeated, propsOf, setBlendTarget, stepBlend } from "./activity-poses";
-import { ActivityProps, PROP_DRAW_DISTANCE, PROP_FIST, isLoad } from "./activity-props";
+import { ActivityProps, PHONE_HOLD, PROP_DRAW_DISTANCE, PROP_FIST, isLoad } from "./activity-props";
 import { applyActivityPose } from "./activity-rig";
 import { handAtLips, layActivityClip, layCarryClip } from "./clips/activity-clips";
 import { poseWake } from "./clips/wake-clip";
 import { leaveBag } from "./carried-load";
 import type { CharacterRig } from "./character-rig";
-import { closeHand } from "./finger-pose";
+import { bendFingers, closeHand } from "./finger-pose";
 import { seatHands } from "./hands-on-thighs";
 import type { HumanoidRetarget } from "./model-rig";
 
@@ -192,7 +192,7 @@ export class CharacterActivities {
     for (const h of d.props) {
       if (h.node.isEnabled() !== near) h.node.setEnabled(near);
       if (!near) leaveBag(rig, h.node);
-      if (retarget && h.hand === "right" && h.onModel !== retarget && this.props.holdOnModel(h.node, retarget)) h.onModel = retarget;
+      if (retarget && h.hand === "right" && h.onModel !== retarget && this.props.holdOnModel(h.node, h.kind, h.meshes, retarget)) h.onModel = retarget;
       // A load is placed between the hands only where it is drawn (G-1401: three world matrices a frame).
       if (near && isLoad(h.kind)) this.props.holdLoad(rig, h.node, h.kind);
       // The cigarette glows as the hand brings it to the lips (the smoking clip's drags).
@@ -241,11 +241,12 @@ const seatedShare = (b: ActivityBlend): number => {
   return (b.current !== null && isSeated(b.current) ? cross : 0) + (b.from !== null && isSeated(b.from) ? 1 - cross : 0);
 };
 
-/** The hands close on the things of the blend's activities (`PROP_FIST`); one on a weapon or its fore-end keeps that. */
+/** The hands close on the things of the blend's activities (`PROP_FIST`, `PHONE_HOLD`); one on a weapon or its fore-end keeps that. */
 const holdThings = (rig: CharacterRig, b: ActivityBlend, w: number): void => {
   const cross = smoothstep(b.cross);
   const armed = rig.hands.hold.map((h) => h > 0);
   for (const [activity, share] of [[b.from, 1 - cross], [b.current, cross]] as const) {
+    if (activity === "phone") bendFingers(rig, 1, PHONE_HOLD.FINGERS, PHONE_HOLD.THUMB, w * share);
     const fist = activity && PROP_FIST[activity];
     if (!fist) continue;
     for (const side of [0, 1] as const) if (fist[side] > 0 && !armed[side]) closeHand(rig, side, fist[side], w * share);

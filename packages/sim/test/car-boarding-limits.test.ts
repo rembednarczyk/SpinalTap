@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { type Entity, SIM_DT, type SimContext, Simulation } from "../src";
 import { BREAK_IN_PROMPT } from "../src/world/vehicle/break-in";
 import { TAKE_CAR_PROMPT, carToTake, ownCarToEnter, useCar } from "../src/world/vehicle/car-boarding";
-import { type Car, EXIT_CAR_PROMPT, exitPrompt, freshWheel, stepWheel } from "../src/world/vehicle/car-seat";
+import { type Car, canGetOut, freshWheel, stepWheel } from "../src/world/vehicle/car-seat";
 import { POLICE_CAR_ID, TAKE_POLICE_PROMPT } from "../src/world/vehicle/police-car";
 import { STREET_START, carAt, sedanBeside, teleportPlayer } from "./helpers";
 
@@ -72,7 +72,7 @@ describe("at the wheel", () => {
     for (const [v, out] of [[2.9, true], [3.1, false]] as const) {
       const { sim } = square();
       sim.session.driving = own(sim, 900_001, 10, v).id;
-      expect(exitPrompt(ctxOf(sim)), `${v} m/s`).toBe(out ? EXIT_CAR_PROMPT : null);
+      expect(canGetOut(ctxOf(sim)), `${v} m/s`).toBe(out);
     }
   });
 

@@ -1,0 +1,265 @@
+{
+  "opis": "Paczka postacie-drobne (G-2012, G-2014, G-2032, G-2033, G-2034): strona trójkątów ubrania, czapka z czaszki, nakrycia głowy w skanerze, telefon w dłoni",
+  "testy": [
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/phone-hold.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "G-2014: reszta bez strony",
+      "plik": "packages/engine/src/renderer/garment-cover.ts",
+      "tekst": "  mesh.sideOrientation = (cloth as Mesh).sideOrientation;\n",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/garment-assets.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2012: kurtka bez strony",
+      "plik": "packages/engine/src/renderer/garment-assets.ts",
+      "tekst": "mesh.sideOrientation = (anchor as Mesh).sideOrientation;",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/garment-assets.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2034: czapka mierzona jak chusta",
+      "plik": "packages/engine/src/renderer/model-dress.ts",
+      "tekst": "? SCARF : CAP,",
+      "zamiana": "? SCARF : SCARF,",
+      "testy": [
+        "packages/engine/test/hats-in-view.test.ts",
+        "packages/engine/test/hair-under.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2034: rozmiar bez czaszki",
+      "plik": "packages/engine/src/renderer/model-dress.ts",
+      "tekst": "mesh.scaling.setAll(head.size);",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/hats-in-view.test.ts",
+        "packages/engine/test/hair-under.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2034: włosy nie cięte pod czapką",
+      "plik": "packages/engine/src/renderer/model-dress.ts",
+      "tekst": "on ? head : null",
+      "zamiana": "on && hats.some((a) => a.id === \"headscarf\") ? head : null",
+      "testy": [
+        "packages/engine/test/hats-in-view.test.ts",
+        "packages/engine/test/hair-under.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2034: punkt obok czaszy daje 0",
+      "plik": "packages/engine/src/renderer/hat-shell.ts",
+      "tekst": "far / near : Infinity;",
+      "zamiana": "far / near : 0;",
+      "testy": [
+        "packages/engine/test/hats-in-view.test.ts",
+        "packages/engine/test/hair-under.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2034: punkt obok czaszy bez strażnika",
+      "plik": "packages/engine/src/renderer/hat-shell.ts",
+      "tekst": "return near > 0 ? far / near : Infinity;",
+      "zamiana": "return far / near;",
+      "testy": [
+        "packages/engine/test/hats-in-view.test.ts",
+        "packages/engine/test/hair-under.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2033: skaner bez hełmu",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": " ...this.deps.loadouts.dress.hats(rig),",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/hats-in-view.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2033: skaner bez czapki",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "...(cap?.isEnabled(false) ? [cap] : [])",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/hats-in-view.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2033: czapka schowana pod hełmem też świeci",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "cap?.isEnabled(false) ?",
+      "zamiana": "cap ?",
+      "testy": [
+        "packages/engine/test/hats-in-view.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2033: każdy dodatek to nakrycie",
+      "plik": "packages/engine/src/renderer/garment-dress.ts",
+      "tekst": ".filter((a) => ADD_ONS[a.id as keyof typeof ADD_ONS].hat).map((a) => a.mesh)",
+      "zamiana": ".map((a) => a.mesh)",
+      "testy": [
+        "packages/engine/test/hats-in-view.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: HAND 0.0277",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "HAND: 0.0553",
+      "zamiana": "HAND: 0.0277",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: HAND 0.1659",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "HAND: 0.0553",
+      "zamiana": "HAND: 0.1659",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: LIFT 0.0027",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "LIFT: 0.0054",
+      "zamiana": "LIFT: 0.0027",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: LIFT 0.0162",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "LIFT: 0.0054",
+      "zamiana": "LIFT: 0.0162",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: THUMB 0.25",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "THUMB: 0.5",
+      "zamiana": "THUMB: 0.25",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: THUMB 1",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "THUMB: 0.5",
+      "zamiana": "THUMB: 1",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: palce 0,5",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "FINGERS: [0.14, 0.2, 0.3, 0.32]",
+      "zamiana": "FINGERS: [0.07, 0.1, 0.15, 0.16]",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: palce ×3",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "FINGERS: [0.14, 0.2, 0.3, 0.32]",
+      "zamiana": "FINGERS: [0.42, 0.6, 0.9, 0.96]",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: środek bliżej nadgarstka",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "MIDDLE: [-0.027, -0.108, 0]",
+      "zamiana": "MIDDLE: [-0.027, -0.054, 0]",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: środek dalej od dłoni",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "MIDDLE: [-0.027, -0.108, 0]",
+      "zamiana": "MIDDLE: [-0.054, -0.108, 0]",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: ekran wprost od dłoni",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "SCREEN: [-0.89, 0.29, 0.36]",
+      "zamiana": "SCREEN: [-1, 0, 0]",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: telefon bez skali dłoni",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "retarget.reach.palm.length() / PHONE_HOLD.HAND",
+      "zamiana": "1",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: palce z klipu",
+      "plik": "packages/engine/src/renderer/character-activities.ts",
+      "tekst": "    if (activity === \"phone\") bendFingers(rig, 1, PHONE_HOLD.FINGERS, PHONE_HOLD.THUMB, w * share);\n",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: palce lewej dłoni",
+      "plik": "packages/engine/src/renderer/character-activities.ts",
+      "tekst": "bendFingers(rig, 1, PHONE",
+      "zamiana": "bendFingers(rig, 0, PHONE",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    }
+  ]
+}

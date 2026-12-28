@@ -1,5 +1,5 @@
 import type { ActivityId } from "@seki/core";
-import { Color3, type Mesh, MeshBuilder, type Scene, StandardMaterial, TransformNode, Vector3 } from "../babylon";
+import { Color3, type Mesh, MeshBuilder, Quaternion, type Scene, StandardMaterial, TransformNode, Vector3 } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { ActivityProp } from "./activity-poses";
 import { BAG, CRATE, placeCrate, takeBag } from "./carried-load";
@@ -11,6 +11,22 @@ const HAND_REACH = 0.305 / 0.28;
 
 /** How far each hand closes on the thing of an activity whose clip does not show it (the procedural poses'; G-2017), left then right. */
 export const PROP_FIST: Partial<Readonly<Record<ActivityId, readonly [number, number]>>> = { drink: [0, 0.5], eat: [0.35, 0], sweep: [0.85, 0.85], carry_bag: [0, 0.8], carry_box: [0.12, 0.12] };
+
+/**
+ * How a model's right hand holds its phone (G-2032), in the forearm's axes from the wrist (-Y to the fingers, -X out of the palm, +Z to the
+ * thumb), in metres. The phone's middle is for a hand whose `reach.palm` is `HAND` and goes with its size; the phone does not. Its back lies,
+ * `LIFT` off, across the fingers bent as `FINGERS` (index to little); its screen looks at the eyes of one who types and at the ear of one who
+ * talks. The thumb keeps the clip's movement over the screen, its root folded no further than `THUMB`: past that it goes into the screen.
+ */
+export const PHONE_HOLD = {
+  HAND: 0.0553,
+  MIDDLE: [-0.027, -0.108, 0],
+  LIFT: 0.0054,
+  WIDE: [0.29, 0.96, -0.06],
+  SCREEN: [-0.89, 0.29, 0.36],
+  FINGERS: [0.14, 0.2, 0.3, 0.32],
+  THUMB: 0.5,
+} as const;
 
 /** Beyond this distance from the camera the held things are not drawn (a few pixels each). */
 export const PROP_DRAW_DISTANCE = 16;
@@ -95,8 +111,14 @@ export class ActivityProps {
   }
 
   /** Moves a right-hand prop into an imported model's hand (it follows the rig forearm's turn). */
-  holdOnModel(node: TransformNode, retarget: HumanoidRetarget): boolean {
-    return retarget.holdInRightHand(node, new Vector3(0, -0.05, 0));
+  holdOnModel(node: TransformNode, kind: ActivityProp, meshes: readonly Mesh[], retarget: HumanoidRetarget): boolean {
+    if (kind !== "phone") return retarget.holdInRightHand(node, new Vector3(0, -0.05, 0));
+    const screen = new Vector3(...PHONE_HOLD.SCREEN).normalize();
+    const long = Vector3.Cross(screen, new Vector3(...PHONE_HOLD.WIDE)).normalize();
+    const [phone] = meshes;
+    phone!.rotationQuaternion = Quaternion.RotationQuaternionFromAxis(Vector3.Cross(long, screen), long, screen);
+    phone!.position.set(...PHONE_HOLD.MIDDLE).scaleInPlace(retarget.reach.palm.length() / PHONE_HOLD.HAND).addInPlace(screen.scale(PHONE_HOLD.LIFT));
+    return retarget.holdInRightHand(node, Vector3.Zero());
   }
 
   /** Each frame: a crate before the belly, level (G-1399); a bag waits on the rig until its arm hangs (`hangBag`). */
