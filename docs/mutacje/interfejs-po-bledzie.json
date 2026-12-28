@@ -396,6 +396,15 @@
    "testy": [
     "packages/app/test/panel-keys-ui.test.tsx"
    ]
+  },
+  {
+   "nazwa": "G-2191: klawisz pada wprost na window",
+   "plik": "packages/app/src/pad-menu-feed.ts",
+   "tekst": "void document.dispatchEvent(",
+   "zamiana": "void window.dispatchEvent(",
+   "testy": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ]
   }
  ]
 }
