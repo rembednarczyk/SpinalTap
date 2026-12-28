@@ -11,7 +11,7 @@ export const WALL_COAT = {
   /** The light of the tones in linear light: the darkest, the dark, the wall's own, the pale one. Each is under 1.25 times the one before it on the screen. */
   tone: [0.94, 1.2, 1.55, 1.98],
   /** The share of the strokes that are there: on the open wall, how much more at the places they hang by, how much the coarse noise gathers them; and at which places the darkest are. */
-  dark: [0.15, 0.55, 0.5],
+  dark: [0.13, 0.5, 0.85],
   deep: 0.34,
   light: [0.2, 0.36, 0.3],
   /** How far the places reach (m): down from the cornice, down from a sill, off a frame, off a corner; and how much each counts. */
@@ -78,7 +78,7 @@ export const coatPattern = (size: number, hash: (x: number, y: number) => number
     const slant = h(17.7) > 0.88;
     const lean = slant ? (h(19.1) > 0.5 ? 1 : -1) * (0.5 + 0.4 * h(23.3)) : (h(19.1) - 0.5) * 2 * F.lean;
     const half = [wide / 2, (slant ? 0.6 : 1) * (long / 2)] as const;
-    const [mx, my] = [((col + 0.5 + (h(29.9) - 0.5) * 0.9) / F.cols) * WALL_COAT.size, ((row + 0.5 * (col % 2) + 0.5 + (h(31.7) - 0.5) * 0.8) / F.rows) * WALL_COAT.size];
+    const [mx, my] = [((col + 0.5 + (h(29.9) - 0.5) * 1.3) / F.cols) * WALL_COAT.size, ((row + 0.5 * (col % 2) + 0.5 + (h(31.7) - 0.5) * 1.5) / F.rows) * WALL_COAT.size];
     const [cos, sin] = [Math.cos(lean), Math.sin(lean)];
     const reach = Math.ceil((half[1] + 0.12) / texel);
     const [x0, y0] = [Math.round(mx / texel), Math.round(my / texel)];

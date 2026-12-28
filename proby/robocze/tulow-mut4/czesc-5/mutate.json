@@ -1,0 +1,617 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "ee0c3cadae8484bbd21701b2740a5a66e42d0b94",
+ "baseline": {
+  "files": 8,
+  "tests": 160,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "cloth-dent SOFT x0,5",
+   "file": "packages/engine/src/npr/cloth-dent.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/cloth-dent.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-dent.test.ts > cloth under an arm goes in to the arm's edge, and a little on before the arm is there: AssertionError: expected 4.9999999999999964 to be close to 10, received difference is 5.0000000000000036, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/cloth-dent.test.ts"
+   ],
+   "key": "49e865cbbe4483d4"
+  },
+  {
+   "name": "cloth-dent LOW x0,5",
+   "file": "packages/engine/src/npr/cloth-dent.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/cloth-dent.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-dent.test.ts > cloth beside an arm goes along further under it, for cloth hangs: AssertionError: expected [ 42.9, 40.8, 31.9, 33.7, 24.1, 39.3 ] to deeply equal [ 33.1, 37.3, 31.9, 31.2, 24.1, 35.9 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/cloth-dent.test.ts"
+   ],
+   "key": "4a3b225dbd55faf3"
+  },
+  {
+   "name": "cloth-dent UNDER x0,5",
+   "file": "packages/engine/src/npr/cloth-dent.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/cloth-dent.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-dent.test.ts > cloth under an arm goes in no further than it has room, the layer next to the skin by 4 mm more than one with 7 cm: AssertionError: expected 40.4 to be close to 40.8, received difference is 0.3999999999999986, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/cloth-dent.test.ts"
+   ],
+   "key": "dc011b86f250e1d4"
+  },
+  {
+   "name": "cloth-dent HEM odległość w dół",
+   "file": "packages/engine/src/npr/cloth-dent.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/cloth-dent.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-dent.test.ts > cloth beside an arm goes along less and less, to nothing some 25 cm ahead of it: AssertionError: expected [ Array(8) ] to deeply equal [ Array(8) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/cloth-dent.test.ts"
+   ],
+   "key": "eb8947a0e79d7d71"
+  },
+  {
+   "name": "cloth-dent wpis w skórowanie bez warunku na drugi raz",
+   "file": "packages/engine/src/npr/cloth-dent.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/cloth-dent.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-dent.test.ts > the engine's skinning has the dent written into it once, for a cloth whose weights sum up to 2 and 10 for each metre: AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/cloth-dent.test.ts"
+   ],
+   "key": "6f6a9a0f6434bff1"
+  },
+  {
+   "name": "cloth-room TROUSERS x0,5",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > the room of the clothes is none on a sleeve, a third of it on the arm, and little on a trouser leg, more than half of it on the leg: AssertionError: expected 0.025 to be close to 0.048, received difference is 0.023, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "218da1ed8d9ca39c"
+  },
+  {
+   "name": "cloth-room przedramię większość punktów w dół",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > how thick a forearm is with its sleeve is most of it, 3 cm at least and 5.5 at most: AssertionError: expected 0.03500000014901161 to be close to 0.05, received difference is 0.01499999985098839, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "39316db37fca1647"
+  },
+  {
+   "name": "cloth-under BELOW x0,5",
+   "file": "packages/engine/src/renderer/cloth-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/cloth-under.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-under.test.ts > what is worn under the top goes with it less and less under the hem, down to 5 cm: AssertionError: expected 0.20000000298023224 to be close to 0.6, received difference is 0.39999999701976774, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/cloth-under.test.ts"
+   ],
+   "key": "39508c67aad9d174"
+  },
+  {
+   "name": "cloth-under CLOSE w dół",
+   "file": "packages/engine/src/renderer/cloth-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/cloth-under.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-under.test.ts > what is worn under the top goes with it whole nearer than 2 cm, half at 3 cm and not at all from 4 cm on: AssertionError: expected 0.09999987483024597 to be close to 1, received difference is 0.900000125169754, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/cloth-under.test.ts"
+   ],
+   "key": "7423fbdcb70ec2e3"
+  },
+  {
+   "name": "skin-under MOUTH x0,5",
+   "file": "packages/engine/src/renderer/skin-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/skin-under.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/skin-under.test.ts > the skin of the shoulders under the top stays to 5 cm inside a sleeve's mouth: AssertionError: expected 0.28999999165534973 to be less than 0.275"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/skin-under.test.ts"
+   ],
+   "key": "9220609f09cbc415"
+  },
+  {
+   "name": "skin-under LIES x0,5",
+   "file": "packages/engine/src/renderer/skin-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/skin-under.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/skin-under.test.ts > the skin of the back under the top is gone where cloth lies within 4 cm on it, on from 3.5 cm off the bare: TypeError: gone is not a function or its return value is not iterable"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/skin-under.test.ts"
+   ],
+   "key": "8eeb2a72cf9a9537"
+  },
+  {
+   "name": "skirt-cloth ROW x0,5",
+   "file": "packages/engine/src/renderer/skirt-cloth.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > the room of a long skirt over it ends behind where the top hangs on under it, looked for 6 cm up and down: AssertionError: expected 0.020000004768371583 to be close to +0, received difference is 0.020000004768371583, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "b4caa252d314f3fb"
+  },
+  {
+   "name": "skirt-cloth góra nad pasem",
+   "file": "packages/engine/src/renderer/skirt-cloth.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > the room of a long skirt over it ends behind where the top hangs on under it, looked for 6 cm up and down: AssertionError: expected +0 to be close to 0.02, received difference is 0.02, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "3d168043efd18397"
+  },
+  {
+   "name": "skirt-under po cieniu zostaje całość",
+   "file": "packages/engine/src/renderer/skirt-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/skirt-under.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/skirt-under.test.ts > the file's short skirt under a long one goes whole into her shadow, which the long skirt does not cast, and not into the picture after it: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/skirt-under.test.ts"
+   ],
+   "key": "4556c9ce08574591"
+  },
+  {
+   "name": "upper-clips LEANT x0,5",
+   "file": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/upper-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-clips.test.ts > the clip's torso and arms have two fifths of the way of an arm with a walking stick, seven tenths of the other's: AssertionError: expected 0.1999999999999755 to be close to 0.4, received difference is 0.20000000000002452, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "622c9b389882a33f"
+  },
+  {
+   "name": "upper-clips SPRINT_LEAN x0,5",
+   "file": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/upper-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-clips.test.ts > the clip's torso and arms take back half of the body's own lean: AssertionError: expected 0.049999999999987964 to be close to 0.1, received difference is 0.05000000000001204, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "b2a203c7746605b1"
+  },
+  {
+   "name": "upper-clips tyłem klip",
+   "file": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 75,
+    "failedFiles": [
+     "packages/engine/test/arm-clip.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-clip.test.ts > the clip's arms, by what the figure does are there ahead and aside, and not backwards, standing, crouched, hurt or with a gun out: those keep the arms they had: AssertionError: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 41,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts"
+   ],
+   "key": "b1e9fcea87934f3d"
+  },
+  {
+   "name": "arms-free bez rig.cover",
+   "file": "packages/engine/src/renderer/clips/arms-free.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/upper-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-clips.test.ts > arms free for the clip are those with nothing in them and nothing on: AssertionError: cover: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "cb464c51926dec58"
+  },
+  {
+   "name": "upper-fit GAP x0,5",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure seki holds them out by 2.9 degrees in a walk and 5.2 in a run: AssertionError: expected [ 2.3, 4.6 ] to deeply equal [ 2.9, 5.2 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "4fcef5178d09bef4"
+  },
+  {
+   "name": "upper-fit BACK w dół",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure are kept out of the body: sixteen times faster out than a second, four times back: AssertionError: expected 0.9875 to be close to 0.975, received difference is 0.012500000000000067, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "475dce3f8f8244a3"
+  },
+  {
+   "name": "upper-fit PALM grubość w dół",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure press the clothes from the elbow to the palm, its middle 1.2 cm in and 3 cm on along the fingers: AssertionError: expected 0.02 to be 0.04 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "c3b6d1df44674369"
+  },
+  {
+   "name": "upper-fit bez hideSkinUnderTucked(meshes);",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the skin under a file's clothes mei has 61 triangles of it left round the shoulders, 0 on the back, 50 at the waist, and 557 of what is worn under the top: AssertionError: expected [ 61, +0, 429, 557 ] to deeply equal [ 61, +0, 50, 557 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "d5a3b4b1bc38968f"
+  },
+  {
+   "name": "character-views bez odsuwania dłoni",
+   "file": "packages/engine/src/renderer/character-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure are looked after in every frame of a gait, and no more once it stands: TypeError: Cannot read properties of undefined (reading 'gap')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "b107e474d10ab862"
+  },
+  {
+   "name": "quality high x0,5",
+   "file": "packages/engine/src/npr/quality.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the clothes give way near the camera on a computer 16 m round, on a phone nowhere: AssertionError: expected [ +0, 16, 8 ] to deeply equal [ +0, 16, 16 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "e97c75ad6a83bffa"
+  },
+  {
+   "name": "presets charStiff ze światłem",
+   "file": "packages/engine/src/npr/presets.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the clothes of a look a child's pack has no light on its edges, and rests on the back as it bends: AssertionError: expected 0.55 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "ad9eba113ac45cec"
+  }
+ ],
+ "stopped": null
+}

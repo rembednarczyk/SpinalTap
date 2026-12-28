@@ -1,3 +1,23 @@
+diff --git a/packages/engine/src/npr/neon-look.ts b/packages/engine/src/npr/neon-look.ts
+index 2abaa52ac..976230488 100644
+--- a/packages/engine/src/npr/neon-look.ts
++++ b/packages/engine/src/npr/neon-look.ts
+@@ -1,3 +1,4 @@
++import { WORN_MARK } from "./worn-mark";
+ import { FILM, SEEN } from "./film-curve";
+ import { NEON_FIELD } from "./neon-field";
+ 
+@@ -110,6 +111,10 @@ float neonStucco(vec2 q, vec2 meta, vec3 n, float dist) {
+   float fy = fract((q.y - ground) / storey);
+   float wide = ${f(L.frame)};
+   float framed = facadeWindow(style, 0.5 + sign(u - 0.5) * max(abs(u - 0.5) - wide / bay, 0.0), clamp(fy + sign(0.52 - fy) * min(wide / storey, abs(0.52 - fy)), 0.0, 1.0));
++#if defined(WORN) && !defined(WORN_LITE)
++  // Near a front of 2077 has frames built round its windows: a painted one looked out from under them.
++  if (meta.y > ${f(WORN_MARK - 0.5)}) framed *= smoothstep(18.0, 40.0, dist);
++#endif
+   return framed * (1.0 - facadeWindow(style, u, fy)) * (1.0 - smoothstep(50.0, 130.0, dist));
+ }
+ 
 diff --git a/packages/engine/src/npr/wall-inserts.ts b/packages/engine/src/npr/wall-inserts.ts
 index 6bf25f0cd..e4d1b5160 100644
 --- a/packages/engine/src/npr/wall-inserts.ts
@@ -69,7 +89,7 @@ index 6bf25f0cd..e4d1b5160 100644
        float pane = insertIn(w, vec2(0.0), vec2(0.056, 0.275), s);
        tone = mix(tone, insertPlate(w, vec2(${f(C.half)}, 0.3), 0.014, s) * 1.3, frame);
 diff --git a/packages/engine/src/npr/wall-net.ts b/packages/engine/src/npr/wall-net.ts
-index f6bb7bbc9..5a1e8555f 100644
+index f6bb7bbc9..4ae7b17b6 100644
 --- a/packages/engine/src/npr/wall-net.ts
 +++ b/packages/engine/src/npr/wall-net.ts
 @@ -1,4 +1,4 @@
@@ -96,7 +116,7 @@ index f6bb7bbc9..5a1e8555f 100644
    mean: 1.0,
    /** How much of all of it the calm houses have. */
 -  calm: 0.7,
-+  calm: 0.92,
++  calm: 1.2,
    /** The tracks: their steel, how bright, a node's ring (m). */
    steel: [0.72, 0.8, 0.9],
    track: 2.4,
@@ -222,7 +242,7 @@ index bad813f9f..d199f730b 100644
    t.name = "wall-paint";
    t.wrapU = Constants.TEXTURE_WRAP_ADDRESSMODE;
 diff --git a/packages/engine/src/npr/wall-wear.ts b/packages/engine/src/npr/wall-wear.ts
-index 5c8e78c5b..3661ce4aa 100644
+index 5c8e78c5b..c3c9287bf 100644
 --- a/packages/engine/src/npr/wall-wear.ts
 +++ b/packages/engine/src/npr/wall-wear.ts
 @@ -4,8 +4,11 @@ import { NEON_LOOK } from "./neon-look";
@@ -442,7 +462,7 @@ index 5c8e78c5b..3661ce4aa 100644
      wearDeep = mix(wearDeep, 0.0, wire);
      wearWall = 1.0 - 0.8 * wire;
      wearBare = wire * ${f(WALL_INSERTS.own)};
-@@ -307,13 +347,31 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+@@ -307,39 +347,63 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
      if (shop > 0.5) drawn *= mix(${f(W.block.board)}, 1.0, smoothstep(${f(WALL_PAINT.board.half)}, ${f(WALL_PAINT.board.half + WALL_PAINT.board.edge)}, abs(q.y - ground + ${f(WALL_PAINT.board.under)})));
      k *= ${f(W.block.tone)} * wearBlock(vec2((fract(b.x + 0.5) - 0.5) * ${f(W.block.long)}, jy), floor(b), s2.g, max(px.x, px.y), drawn, lamp);
      albedo = wearStucco(albedo);
@@ -477,7 +497,10 @@ index 5c8e78c5b..3661ce4aa 100644
    // The damp down the drainpipe and from the ends of the sills.
    float pipe = ends < 0.5 ? -99.0 : ends < 1.5 ? ${f(W.damp.pipeOff)} : bays * bay - ${f(W.damp.pipeOff)};
    float beside = abs(q.x - pipe) + (s2.g - 0.5) * 0.35;
-@@ -323,23 +381,29 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+-  damp = max(damp, ${f(W.damp.pipe)} * (0.4 * (1.0 - smoothstep(0.1, ${f(W.damp.pipeHaze)}, beside)) + 0.6 * (1.0 - smoothstep(${two(W.damp.pipeEdge)}, beside))));
++  damp = max(damp, step(${f(WORN_SPOTS.whole)}, state) * ${f(W.damp.pipe)} * (0.4 * (1.0 - smoothstep(0.1, ${f(W.damp.pipeHaze)}, beside)) + 0.6 * (1.0 - smoothstep(${two(W.damp.pipeEdge)}, beside))));
+   if (windows) {
+     float under = (pane.y - fract(cell.y)) * storey;
      float side = fract(cell.x) - 0.5;
      float past = (abs(side) - pane.x) * bay - ${f(W.damp.sillOff)} + (0.6 * s2.g + 0.4 * runs - 0.5) * ${f(2 * W.damp.sillWander)};
      float run = mix(${two(W.damp.sillLong)}, hash(floor(cell) + vec2(step(0.0, side) * 7.0, house)));

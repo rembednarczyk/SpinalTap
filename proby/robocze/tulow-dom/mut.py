@@ -120,5 +120,5 @@ c=r+'clips/upper-clips.ts'
 para(c,'puszczenie przy śmierci','follow(s.chest, 0, dt * EASE)]',['follow(s.chest, 0, dt * EASE * 0.5)]','follow(s.chest, 0, dt * EASE * 3)]'],'cast')
 m('upper-clips ręce zostają klipem po śmierci',c,'[follow(s.w, 0, dt * EASE), ','[s.w, ','cast')
 m('cloth-room fartuch na ośmiu kościach ustępuje',r+'cloth-room.ts',' || isStiff(mesh)) continue;',') continue;','whole')
-m('cloth-under fartuch na ośmiu kościach idzie z górą',r+'cloth-under.ts',' && !isStiff(m)','','whole')
+m('cloth-under fartuch na ośmiu kościach idzie z górą',r+'cloth-under.ts',' && !isStiff(m)','','under')
 json.dump(dict(opis='Tułów i ręce z klipu, ustępujące ubranie i ukryta skóra (G-2110): progi w obie strony i miejsca podłączenia.',testy=T['fit'],mutacje=M),open(R+'docs/mutacje/tulow-z-klipow.json','w'),ensure_ascii=False,indent=2); print(len(M))
