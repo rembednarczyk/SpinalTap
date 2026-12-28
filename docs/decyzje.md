@@ -802,6 +802,10 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 
 **Tułów po poprawce spódnic (użytkownik, 28.12):** „Tułów: scalamy po małej poprawce spódnic”, po czwartej ocenie obrazu, którą zatrzymała krótka spódnica z pliku wychodząca przez długą spódnicę Sachiko i Ume. Pod długą spódnicą nie rysujemy tego, co leży w całości pod nią. Ruch bez zmian; scalenie po czystej ocenie obrazu, kontroli kodu i zielonym CI.
 
+**Ściany domów 2077 (użytkownik, 28.12):** „Ściany do wąskiej poprawki tak jak pisałeś - w centrum mniej zniszczeń i dodatkowe cybernetyczne/elektroniczne wstawki, obecne uszkodzenia w innych rejonach/mniej zadbanych dzielnicach. Tekstury na ścianach/wzorki bardziej wypukłe?”. Stan ściany zależy od dzielnicy i domu: Krakowskie zadbane (sieć w wypukłych polach między oknami, wstawki elektroniczne w limicie 2% światła ściany), ubytki do cegły, spękania i wilgoć w dzielnicach mniej zadbanych, zabytki bez zniszczeń. Najpierw centrum, potem reszta, obie części za `?look=elewacje` (ADR-0143 P3a-3).
+
+**Ruch ciała dorosłych postaci (użytkownik, 28.12):** po filmie: „Niech wróci jak zwolni się slot”. Etap E3d ADR-0132 kończymy z wielkością ruchu jak na filmie.
+
 **Plecaki z generatora (użytkownik, 27.12):** „Zostaw słabszy zamach Ume, co do plecaków to trzeba będzie po prostu zrobić lepszy model generatorem”. Doraźna poprawka plecaka w G-2110 zostaje bez dalszych rund; nowy model `plecak-szkolny` powstaje w pierwszej partii katalogu (ADR-0132 K1, razem ze `stelaz-plecowy`) i zastępuje dodatek `bag` (G-2149).
 
 **Światło neonów na bruku i w mgle (użytkownik, 27.12):** „domknąć światło na bruku w obecnej wersji i scalić je za ?look=full, a braki poprawić razem z mokrą ulicą”, po trzech ocenach obrazu (ostatnia: bruk 6, zgodność z wizją 6, pozostałe 7–9). Etap P1d-2b wchodzi po testach i niezależnej kontroli kodu, bez kolejnej rundy obrazu. Etap P1c (mokra ulica) przejmuje braki: róż witryn OBRĄCZKI na bruku, szare plamy, najsłabszy róż przy drzwiach KOI, oliwkowy ton przed RAMEN, za jasny dół kadru kliniki, piaskowa mgła na telefonie.
