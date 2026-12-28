@@ -5688,12 +5688,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: ui, app
 
-### G-2007 Radiowóz z martwą załogą zajmuje miejsce w pościgu
-- Ważność: S4 · Zasięg: pościg z wymuszonym heat, do 192 s w sondzie; widoczne na main
-- Opis: Auto, którego cała załoga nie żyje, stoi w etapie engage i liczy się do puli jednostek, dopóki trwa kontakt z graczką, więc nowe wsparcie przyjeżdża później. Znalezione sondą weryfikatora paczki G-1391 (22.12), zachowanie sprzed paczki.
-- Status: w PR (#2149); wcześniej: w naprawie (28.12, fix/radiowoz-zaparkowane); wcześniej: zgłoszone (22.12, weryfikator G-1391)
-- Pakiet właściciela: packages/sim (systems/ai: policja)
-
 ### G-2008 Po braku kafli ekran ładowania ma tylko Przeładuj
 - Ważność: S4 · Zasięg: wczytanie po aktualizacji mapy, gdy kafle nie przyjdą
 - Opis: Ekran ładowania nie daje wtedy powrotu do tytułu; pilnuje tego test do decyzji B3c8d4. Druga część: uszkodzony stan ink przy gotowych kaflach pokazuje toast z surowym angielskim błędem (loadAsync w save-controller.ts). Znalezione przy H1 P1 (22.12).
@@ -6082,12 +6076,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: częściowo (#2149); wcześniej: potwierdzone; wcześniej: w naprawie (28.12, fix/radiowoz-zaparkowane); wcześniej: zgłoszone
 - Pakiet właściciela: sim (systems/police-stages)
 - 28.12, dwie rundy (#2149): na sprawdzonych ulicach poza Hipoteczną 0 uderzeń w zaparkowane. Zostaje Hipoteczna, trasa 119, S 115-116: 15 z 16 przejazdów z wezwań S 125, S 140, S 160, do 5,4 kJ (przed zmianą do 20 kJ). Prawdopodobna przyczyna: besideSpeed w packages/sim/src/world/police-beside.ts zakłada prosty powrót na linię i nie widzi obrotu przodu. Naprawiać u źródła razem z G-2163, G-2164 i G-2167: radiowóz szeroko wychodzi z zakrętu.
-
-### G-2151 Auto ruchu wjeżdża z pełną prędkością w stojący radiowóz przy włączaniu się na Turystycznej
-- Ważność: S3 · Zasięg: Turystyczna, trasy 94 i 95, S 330
-- Opis: Wezwanie na trasie 94, ziarno 608, mały ruch: radiowóz stoi i przepuszcza, a auto trasy 95 uderza w niego z 10,6 m/s, 18,3 kJ. Na bazie ta scena nie ma zderzenia. Znalezione w kontroli paczki G-1803 27.12.
-- Status: w PR (#2149); wcześniej: w naprawie (28.12, fix/radiowoz-zaparkowane); wcześniej: zgłoszone
-- Pakiet właściciela: sim (systems/traffic-drive, police-unit-body)
 
 ### G-2152 Odbicia lampionów i kurtyn w mokrym bruku gasną przy kamerze pochylonej o 14-22°, a z lewej strony widać jasne strzępy
 - Ważność: S3 · Zasięg: ?look=full, noc, deszcz, deptak; high i medium
