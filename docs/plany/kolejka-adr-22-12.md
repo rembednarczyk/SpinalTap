@@ -181,7 +181,7 @@ Jedna lista etapów, które zostały w `docs/adr` (195 na starcie 22.12; wiersz 
 | 156 | luźne | 0089 7b | punkty osłon w miejscach zleceń | M na dzielnicę | gra użytkownika, 0110 3b2 i 3b3 | sim |
 | 157 | luźne | 0089 7c | strażnik Tessen obchodzi graczkę | M | 7b | sim |
 | 158 | luźne | 0132 E3 | karta i rysunek Moriego w nowym stylu, z modyfikacją | M | nic | engine/ui/tools |
-| 159 | luźne | 0132 E4 | ciało, dłonie, ubranie, szkielet z wagami, eksport | L | E3b przyjęte przez użytkownika | engine/ui/tools |
+| 159 | luźne | 0132 E4 | **zrobione 28.12 (#2144)**: ciało, dłonie, ubranie, szkielet z wagami, eksport | L | E3b przyjęte przez użytkownika | engine/ui/tools |
 | 160 | luźne | 0132 E6 | jeden atlas, kolor ubrania, samogłoski | M | E4 | engine/ui/tools |
 | 161 | luźne | 0132 E7 | Mori w grze, ocena na zrzutach | S | E6, użytkownik | engine/ui/tools |
 | 162 | luźne | 0132 E5 | stały krok sprężystych kości | M | nic, nie blokuje E7 | engine/ui/tools |

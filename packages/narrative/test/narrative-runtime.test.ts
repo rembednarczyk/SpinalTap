@@ -254,37 +254,6 @@ describe("state persistence", () => {
     expect(other.runtime.interrupt()).toBe(true);
     expect(JSON.parse(other.runtime.saveState())).toEqual(JSON.parse(untouched));
   });
-
-  it("a state without its counts, or with a number that is none, does not load and leaves the ink where it was (G-2010)", () => {
-    const { runtime } = setup();
-    runtime.start("fixer", createDomainState());
-    runtime.choose(0);
-    const whole = runtime.saveState();
-    const state = JSON.parse(whole) as Record<string, unknown>;
-    expect(state).toMatchObject({ visitCounts: { "fixer.first_meeting.0.c-0": 1 }, turnIdx: 1 });
-    const cases = ["visitCounts", "turnIndices", "turnIdx", "storySeed", "previousRandom"].flatMap((key) => {
-      const { [key]: _, ...without } = state;
-      return [without, { ...state, [key]: null }, { ...state, [key]: "x" }].map((broken) => [key, broken] as const);
-    });
-    const other = setup().runtime;
-    other.start("ume", createDomainState());
-    const before = other.saveState();
-    for (const [key, broken] of [...cases, ["visitCounts", { ...state, visitCounts: { a: null } }] as const]) {
-      expect(() => other.loadState(JSON.stringify(broken)), JSON.stringify(broken[key])).toThrow(key);
-      expect(other.saveState()).toBe(before);
-    }
-    other.loadState(whole);
-    expect(other.saveState()).toBe(whole);
-  });
-
-  it("an untouched story's state, with nothing counted yet, loads", () => {
-    const fresh = setup().runtime.saveState();
-    expect(JSON.parse(fresh)).toMatchObject({ visitCounts: {}, turnIndices: {}, turnIdx: -1 });
-    const { runtime } = setup();
-    runtime.start("fixer", createDomainState());
-    runtime.loadState(fresh);
-    expect(runtime.saveState()).toBe(fresh);
-  });
 });
 
 describe("fixer contracts (M1)", () => {

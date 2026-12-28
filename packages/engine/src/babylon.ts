@@ -11,6 +11,7 @@ export type { LinesMesh } from "@babylonjs/core/Meshes/linesMesh";
 export { Matrix, Vector2, Vector3, Vector4 } from "@babylonjs/core/Maths/math.vector";
 export type { Plane } from "@babylonjs/core/Maths/math.plane";
 export { GlowLayer } from "@babylonjs/core/Layers/glowLayer";
+export { Effect } from "@babylonjs/core/Materials/effect";
 export { ShaderMaterial } from "@babylonjs/core/Materials/shaderMaterial";
 export { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 export { DynamicTexture } from "@babylonjs/core/Materials/Textures/dynamicTexture";

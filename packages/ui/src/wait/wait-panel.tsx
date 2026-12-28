@@ -1,6 +1,7 @@
 import { type MouseEvent, useEffect, useState } from "react";
 import { useT } from "../i18n/use-t";
 import type { WaitIntents } from "../intents";
+import { TrapWindow } from "../menus/focus-trap";
 import type { WaitVm } from "../store/wait-vm";
 import { useUi, useWaitIntents } from "../use-ui";
 import { Forecast } from "./forecast";
@@ -69,7 +70,7 @@ const WaitWindow = ({ wait, hours, setHours, intents }: { wait: WaitVm; hours: n
   const now = clockAt(wait.clockSeconds);
   const end = waitEnd(wait.clockSeconds, hours);
   return (
-    <div className="screen screen--wait" data-own-keys data-testid="wait-window" role="dialog" aria-modal="true" aria-labelledby="wait-heading" onMouseDown={keepFocus}>
+    <TrapWindow className="screen screen--wait" data-own-keys data-testid="wait-window" role="dialog" aria-modal="true" aria-labelledby="wait-heading" onMouseDown={keepFocus}>
       <div className="wait">
         <div className="wait__head">
           <h2 id="wait-heading" className="wait__heading">
@@ -104,7 +105,7 @@ const WaitWindow = ({ wait, hours, setHours, intents }: { wait: WaitVm; hours: n
         </div>
         <p className="wait__keys">{t("wait.keys")}</p>
       </div>
-    </div>
+    </TrapWindow>
   );
 };
 
