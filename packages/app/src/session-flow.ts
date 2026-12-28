@@ -33,9 +33,6 @@ const startOf = (snapshot: SaveSnapshot): TilesAt => {
   return { x: at.x, z: at.z, chunks: savedChunks(snapshot.entities) };
 };
 
-/** What the game left keeps in the HUD's store: its messages, the scanner on, the hits whose red would flash again with the next HUD. */
-const NOTHING_LEFT = { prompt: null, toasts: [], scanning: false, hurtFlash: 0 } as const;
-
 /**
  * The course of a game (ADR-0031, a part of `GameSession`): it owns the running simulation and
  * replaces it on a new game or a load, pauses and resumes, and goes back to the title. A start
@@ -123,11 +120,8 @@ export class SessionFlow implements FlowIntents {
     this.game++;
     this.deps.loading.cancel();
     leaveGame(this.deps.controllers());
-    // The city goes on behind the title, without the game's effects on the screen (G-2043): they go as with a change of
-    // games, and the views come back with the next frame.
-    this.deps.renderSync.reset();
     // The game's messages stay with it: the title shows its own (G-1989).
-    patchUi(this.deps.session.ui, NOTHING_LEFT);
+    patchUi(this.deps.session.ui, { toasts: [] });
     this.deps.screen.set("title");
     void this.deps.controllers().saves.refreshSlots();
   }
@@ -187,7 +181,7 @@ export class SessionFlow implements FlowIntents {
     this.simulation = next;
     takeGame(c, next);
     this.deps.session.render.setCameraMode(next.domain.preferences.cameraMode);
-    patchUi(this.deps.session.ui, NOTHING_LEFT);
+    patchUi(this.deps.session.ui, { prompt: null, toasts: [] });
     this.deps.render(0);
   }
 }

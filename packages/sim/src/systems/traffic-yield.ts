@@ -7,7 +7,7 @@ import { reactionOf } from "../world/driver-profile";
 import { lanePose } from "../world/traffic";
 import { bodiesMeet, bodySpan, goesFirst } from "./traffic-bodies";
 import { creepBy, safeSpeed } from "./traffic-headway";
-import { roomBeforePlayerCars, roomBeforeStanding } from "./traffic-player-cars";
+import { roomBeforePlayerCars } from "./traffic-player-cars";
 import { apart, clearOfAll, waysMeet } from "./traffic-ways";
 import { type WreckRules, isWreck, roundWreck, wreckAllowed, wreckInWay, wreckSide } from "./traffic-wrecks";
 
@@ -317,6 +317,5 @@ export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<Enti
   }
   // The cars with physics, the player's left standing or driven and Tessen's on a call: as the vehicle ahead.
   hold(out, roomBeforePlayerCars(ctx, self.position.y, pose, st.half, far, BRAKE, FOLLOW_GAP, SIDE_MARGIN, t, { points: mine, step: WAY_STEP }));
-  hold(out, roomBeforeStanding(ctx, self, far, BRAKE));
   return out;
 };

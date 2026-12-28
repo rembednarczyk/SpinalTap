@@ -4,7 +4,7 @@ import { onRoad } from "../content/lublin/roads";
 import { inBuilding } from "../content/lublin/places";
 import type { Entity } from "./components";
 import type { SimContext } from "./context";
-import { CHASE_LANE, CHASE_SECONDS, isOut, joinedUnits, tessenHunts } from "./police-chase";
+import { CHASE_LANE, CHASE_SECONDS, joinedUnits, tessenHunts } from "./police-chase";
 import { lanePointsNear } from "./police-lanes";
 import { REPLAN, runs, wayFrom } from "./police-pursuit";
 import { SIREN_SPEED } from "./police-siren";
@@ -62,7 +62,7 @@ export const blockRank = (d: PoliceDispatch, u: PoliceUnit, heat: HeatState, joi
   if (!tessenHunts(heat) || heat.level < BLOCK_LEVEL || u.stage === "return" || joined.includes(u.id)) return false;
   return (
     d.units
-      .filter((o) => isOut(o) && !joined.includes(o.id))
+      .filter((o) => o.stage !== "return" && !joined.includes(o.id))
       .sort((a, b) => a.id - b.id)
       .indexOf(u) === BLOCK_RANK
   );

@@ -17,7 +17,6 @@ import {
   laneAt,
   wayToBlock,
 } from "../src/world/police-block";
-import { crewSeats } from "../src/world/police-seats";
 import { roomBeforePlayerCars } from "../src/systems/traffic-player-cars";
 import type { SimContext } from "../src/world/context";
 import { approachScene } from "./police-pit-approach-scene";
@@ -38,7 +37,7 @@ const heat = (level: HeatState["level"]): HeatState => ({
   cooldown: 0,
 });
 const unit = (id: number, stage: PoliceUnit["stage"] = "respond"): PoliceUnit =>
-  ({ unit: id, id, stage, seats: crewSeats(), call: { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 10 } }) as unknown as PoliceUnit;
+  ({ unit: id, id, stage, call: { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 10 } }) as unknown as PoliceUnit;
 const H = bodySpec("tessen-hover").half;
 
 describe("the road block's rules (ADR-0116 stage 6g)", () => {

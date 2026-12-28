@@ -3,7 +3,6 @@ import { FreeCamera, Vector3 } from "../src/babylon";
 import { QUALITY_TIERS } from "../src/npr/quality";
 import { STAND, fingerStage } from "./finger-measure";
 import { readModelFile } from "./game-models";
-import { glbWith } from "./glb-with";
 import { FLAPS } from "./coat-figure";
 import { SheetChains } from "../src/renderer/sheet-chains";
 import type { SheetSpec } from "../src/renderer/sheet-file";
@@ -15,13 +14,27 @@ type Stage = ReturnType<typeof fingerStage>;
 type Id = Parameters<Stage["views"]["move"]>[0];
 const ID = 1 as Id;
 
-const withSheets = (sheets: readonly SheetSpec[]): Uint8Array<ArrayBuffer> =>
-  glbWith(readModelFile("ganger.vrm"), (json) => {
-    const names = sheets.flatMap((s) => [...s.joints.flat(), ...s.copies.map(([n]) => n)]);
-    json.scenes[json.scene ?? 0]!.nodes.push(...names.map((_, i) => json.nodes.length + i));
-    json.nodes.push(...names.map((name) => ({ name })));
-    json.extras = { ...json.extras, sheets };
-  });
+const withSheets = (sheets: readonly SheetSpec[]): Uint8Array<ArrayBuffer> => {
+  const bytes = new Uint8Array(readModelFile("ganger.vrm"));
+  const view = new DataView(bytes.buffer);
+  const long = view.getUint32(12, true);
+  const json = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + long)));
+  const names = sheets.flatMap((s) => [...s.joints.flat(), ...s.copies.map(([n]) => n)]);
+  json.scenes[json.scene ?? 0].nodes.push(...names.map((_, i) => json.nodes.length + i));
+  json.nodes.push(...names.map((name) => ({ name })));
+  json.extras = { ...json.extras, sheets };
+  const text = new TextEncoder().encode(JSON.stringify(json));
+  const padded = Math.ceil(text.length / 4) * 4;
+  const rest = bytes.subarray(20 + long);
+  const out = new Uint8Array(20 + padded + rest.length).fill(0x20);
+  out.set(bytes.subarray(0, 20));
+  out.set(text, 20);
+  out.set(rest, 20 + padded);
+  const head = new DataView(out.buffer);
+  head.setUint32(8, out.length, true);
+  head.setUint32(12, padded, true);
+  return out;
+};
 
 /** 4 m from the camera: how large the first joint and the first copy are drawn, the most a chain's end goes in a frame of a run, mm, and
  * how large the joint is still drawn a tenth of a second after the camera went out of reach. */

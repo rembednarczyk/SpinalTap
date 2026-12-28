@@ -30,15 +30,15 @@ const restrained = (d: DomainState, faction: FactionId): boolean => {
 /**
  * Whether `g` spares the player for now: its gang is in its restraint (`restrained`) and does not
  * hold her a threat (ADR-0070: a hostile stance spares nobody), it is off its gang's ground (a
- * territory's member or a street crime's man has its own tolerance, ADR-0091; one whose crime is over, `turf`,
- * needs no word here, as the street has no crimes before the flag) and not sent after anyone, she carries no gun and the district's security is not hunting her for its gang (`hunted`).
+ * territory's member or a street crime's man has its own tolerance, ADR-0091) and not sent after
+ * anyone, she carries no gun and the district's security is not hunting her for its gang (`hunted`).
  * Once alerted (by her blow, her noise, a gang mate's shot) it fights anyway: the caller only asks
  * this of one not fighting.
  */
 export const sparesUnarmed = (d: DomainState, g: Entity, hunted: boolean): boolean => {
   const faction = g.faction ?? "hebi";
   if (hunted || !restrained(d, faction) || factionStance(d.reputation, faction) === "hostile") return false;
-  if (!g.ai || g.ai.territory || g.ai.crime || g.ai.victim) return false;
+  if (!g.ai || g.ai.territory || g.ai.crime || g.ai.turf || g.ai.victim) return false;
   return !carriesGun(d);
 };
 

@@ -72,7 +72,6 @@ const standing = (stance: Stance) => {
     pitch: 0,
     speed: stance.speed ?? 0,
     ...(stance.crouch ? { crouch: stance.crouch } : {}),
-    ...(stance.air !== undefined ? { air: stance.air } : {}),
     ...(stance.hurt ? { hurt: stance.hurt } : {}),
   };
 };

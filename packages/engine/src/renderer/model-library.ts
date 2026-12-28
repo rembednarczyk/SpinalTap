@@ -29,10 +29,8 @@ import { wearShorts } from "./model-shorts";
 import type { VariantDress } from "./model-variant";
 import { type ArmsOut, readArmsOut } from "./arm-room";
 import { type FileSoles, readSoles } from "./soles";
-import { type FileParts, NO_PARTS, readFileParts } from "./file-parts";
-import type { SheetSpec } from "./sheet-file";
-import type { TissueSpec } from "./tissue-file";
-import type { VrmSprings } from "./vrm-meta";
+import { type SheetSpec, readSheets } from "./sheet-file";
+import { type VrmExpressions, type VrmSprings, isVrm, readGlbJson, readVrmExpressions, readVrmSprings } from "./vrm-meta";
 
 /** Which character views can be replaced by imported models. */
 export type CharacterModelKey = "heroine" | "fixer" | "civilian" | "ripperdoc" | "ganger";
@@ -105,8 +103,11 @@ export interface ModelCloth {
   readonly cuts: { readonly torso: string | null; readonly legs: string | null };
 }
 
-interface Loaded extends FileParts {
+interface Loaded {
   readonly container: AssetContainer;
+  readonly springs: VrmSprings | null;
+  readonly sheets: readonly SheetSpec[];
+  readonly expressions: VrmExpressions | null;
   /** The boots its figures stand on, read once per file (G-2061). */
   readonly soles: FileSoles | null;
   /** How far its figures hold their arms out, read once per file (G-2011). */
@@ -121,8 +122,6 @@ export interface ModelInstance {
   readonly springs: VrmSprings | null;
   /** The loose sheets of the file's clothes, if any (ADR-0132 E3f). */
   readonly sheets: readonly SheetSpec[];
-  /** Soft tissue of a grown figure of the generator's (ADR-0132 E3d). */
-  readonly tissue: TissueSpec | null;
   /** Blink and mouth shapes, when the file has VRM expressions with morph targets. */
   readonly face: FaceRig | null;
   /** The file's boots, if it is a figure's (`readSoles`). */
@@ -344,7 +343,7 @@ export class ModelLibrary {
   }
 
   async instantiate(spec: CharacterModelSpec, name: string): Promise<ModelInstance> {
-    const { container, springs, sheets, tissue, expressions, soles, armsOut } = await this.load(spec);
+    const { container, springs, sheets, expressions, soles, armsOut } = await this.load(spec);
     const entries = cloneBoxed(container, (n) => `${name}-${n}`);
     const root = entries.rootNodes[0] as TransformNode | undefined;
     if (!root) throw new Error(`Model ${spec.url} has no root node`);
@@ -374,7 +373,6 @@ export class ModelLibrary {
       animations: entries.animationGroups,
       springs,
       sheets,
-      tissue,
       soles,
       armsOut,
       face: FaceRig.create(meshes, expressions, `${name}-`),
@@ -457,22 +455,26 @@ export class ModelLibrary {
         const extension = pluginExtensionFor(spec.url);
         // Binary files are fetched here so the VRM spring data can be read from the JSON
         // chunk; a .gltf with external buffers loads by URL so its relative paths resolve.
-        let parts = NO_PARTS;
+        let springs: VrmSprings | null = null;
+        let sheets: readonly SheetSpec[] = [];
+        let expressions: VrmExpressions | null = null;
+        let vrm = false;
         const read = (source: string | Uint8Array) => loadUnboxed(source, this.scene, extension ?? (typeof source === "string" ? undefined : ".glb"));
         let container: AssetContainer;
         if (extension === ".glb" || /\.glb(\?|#|$)/i.test(spec.url)) {
           const bytes = await this.bytes.get(spec.url);
-          parts = readFileParts(bytes);
+          const json = readGlbJson(bytes);
+          if (json) [springs, sheets, expressions, vrm] = [readVrmSprings(json), readSheets(json), readVrmExpressions(json), isVrm(json)];
           container = await readOrToday(spec.url, bytes, (b) => read(new Uint8Array(b)));
         } else container = await read(spec.url);
         for (const m of container.materials) {
           const { texture } = readSourceMaterial(m);
           if (texture && !mayHaveHoles(spec.url, m.name)) markSolid(texture);
         }
-        convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !parts.vrm, new Set(parts.sheets.flatMap((s) => s.loose?.mesh ?? [])));
+        convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !vrm, new Set(sheets.flatMap((s) => s.loose?.mesh ?? [])));
         boxSkinnedMeshes(container.meshes);
         reportTextures(spec.url, container.textures);
-        const loaded = { container, ...parts, soles: readSoles(container.meshes, isFootBone), armsOut: readArmsOut(container.meshes, { armBoneOf, isHeadBone }) };
+        const loaded = { container, springs, sheets, expressions, soles: readSoles(container.meshes, isFootBone), armsOut: readArmsOut(container.meshes, { armBoneOf, isHeadBone }) };
         this.ready.set(spec.url, loaded);
         this.retries.loaded(spec.url);
         return loaded;
