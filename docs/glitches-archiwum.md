@@ -2,6 +2,37 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2050 Trzy mutacje dosuwania Seki do ściany przechodzą testy
+- Ważność: S4 · Zasięg: testy packages/sim, vehicle-push-player i vehicle-wedge
+- Opis: Weryfikacja #2052: ześlizg zawsze włączony (slides = true w traffic-push.ts), zasięg szukania ścian bez głębokości odsunięcia (BODY zamiast BODY + depth) i powrót na start, gdy środek ciała był w aucie już na początku kroku (koniec wedged w beside-car.ts). Dopisać testy przy następnej zmianie w tym miejscu.
+- Status: naprawione (28.12, 2151 scalony); wcześniej: w PR (#2151); wcześniej: w naprawie (28.12, fix/okna-pad-klawiatura); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2049 Podpowiedź wysiadania pokazuje się, gdy obok auta nie ma miejsca
+- Ważność: S4 · Zasięg: auto zastawione z obu stron
+- Opis: canGetOut nie pyta o wolne miejsce, więc podpowiedź obiecuje wysiadanie, którego sim odmawia. Znalezisko autora i weryfikatora ADR-0136 E1 (#2052).
+- Status: naprawione (28.12, 2151 scalony); wcześniej: w PR (#2151); wcześniej: w naprawie (28.12, fix/okna-pad-klawiatura); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2064 Klawisz Tab wychodzi z okna czekania na elementy HUD pod spodem
+- Ważność: S4 · Zasięg: okno czekania, komputer
+- Opis: Okno ma aria-modal, a Tab przenosi zaznaczenie na zegar gry i dziennik pod oknem. Zauważone przy ocenie #2058; nie sprawdzono, czy było tak wcześniej ani czy dotyczy innych okien.
+- Status: naprawione (28.12, 2151 scalony); wcześniej: w PR (#2151); wcześniej: w naprawie (28.12, fix/okna-pad-klawiatura); wcześniej: zgłoszone
+- Pakiet właściciela: ui
+
+### G-2165 Strzałka w dół z pierwszych dwóch pól górnego rzędu Breacha nic nie robi
+- Ważność: S4 · Zasięg: okno Breach, pad i klawiatura
+- Opis: Zauważone przy pracy nad Breachem na padzie, z zachowania w teście; ponownie nieodtworzone. packages/ui/src/breach/breach-panel.tsx, use-screen-nav.ts. Pokrewne: G-2048.
+- Status: naprawione (28.12, 2151 scalony); wcześniej: w PR (#2151); wcześniej: w naprawie (28.12, fix/okna-pad-klawiatura)
+- Pakiet właściciela: packages/ui
+
+### G-2048 Padem w dół z lewej zakładki ustawień fokus przeskakuje język i jakość
+- Ważność: S4 · Zasięg: panel ustawień, pad, 667 × 375
+- Opis: Stożek 45° w packages/ui/src/menus/use-screen-nav.ts pomija wiersze języka i jakości i staje na „Tekstury postaci”. Do jakości da się wrócić w górę. Znalazł weryfikator #2051.
+- Status: naprawione (28.12, 2151 scalony); wcześniej: w PR (#2151); wcześniej: w naprawie (28.12, fix/okna-pad-klawiatura); wcześniej: potwierdzone
+- Pakiet właściciela: packages/ui
+- 28.12, kontrola #2142: gdy ustawienie czeka na przeładowanie, strzałka w dół z części zakładek („Dostępność” po polsku, „Controls” po angielsku, karta „Dotyk i pad”) trafia od razu na „Przeładuj teraz” i mija wiersze pod zakładką; są osiągalne innymi strzałkami.
+
 ### G-2007 Radiowóz z martwą załogą zajmuje miejsce w pościgu
 - Ważność: S4 · Zasięg: pościg z wymuszonym heat, do 192 s w sondzie; widoczne na main
 - Opis: Auto, którego cała załoga nie żyje, stoi w etapie engage i liczy się do puli jednostek, dopóki trwa kontakt z graczką, więc nowe wsparcie przyjeżdża później. Znalezione sondą weryfikatora paczki G-1391 (22.12), zachowanie sprzed paczki.
