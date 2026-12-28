@@ -1,0 +1,518 @@
+{
+  "opis": "G-1803, G-2137, G-2136 i G-2143: radiowóz na wezwaniu trzyma się pasa, bierze ostry zakręt w tempie swojego skrętu i pojawia się poza ruchem; ruch widzi go za łukiem i nie czeka na stojącego; progi z obu stron i strażnicy",
+  "testy": [
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-comes-on.test.ts",
+    "packages/sim/test/traffic-parked-bend.test.ts",
+    "packages/sim/test/traffic-parked-bend-street.test.ts",
+    "packages/sim/test/police-stood.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "CUT 0.25",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const CUT = 0.5;",
+      "zamiana": "const CUT = 0.25;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CUT 1.5",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const CUT = 0.5;",
+      "zamiana": "const CUT = 1.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LOOK_BACK 0.25",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const LOOK_BACK = 0.5;",
+      "zamiana": "const LOOK_BACK = 0.25;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LOOK_BACK 1.5",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const LOOK_BACK = 0.5;",
+      "zamiana": "const LOOK_BACK = 1.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "STRAIGHT 0.025",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const STRAIGHT = 0.05;",
+      "zamiana": "const STRAIGHT = 0.025;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "STRAIGHT 0.15",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const STRAIGHT = 0.05;",
+      "zamiana": "const STRAIGHT = 0.15;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "TURN_SHARE 0.35",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const TURN_SHARE = 0.7;",
+      "zamiana": "const TURN_SHARE = 0.35;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "TURN_SHARE 2.1",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const TURN_SHARE = 0.7;",
+      "zamiana": "const TURN_SHARE = 2.1;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BACK_ON 5",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "const BACK_ON = 10;",
+      "zamiana": "const BACK_ON = 5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BACK_ON 30",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "const BACK_ON = 10;",
+      "zamiana": "const BACK_ON = 30;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "TOUCH 0.07",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "const TOUCH = 0.15;",
+      "zamiana": "const TOUCH = 0.07;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "TOUCH 0.45",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "const TOUCH = 0.15;",
+      "zamiana": "const TOUCH = 0.45;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BENT 0.05",
+      "plik": "packages/sim/src/systems/traffic-player-cars.ts",
+      "tekst": "const BENT = 0.1;",
+      "zamiana": "const BENT = 0.05;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BENT 0.3",
+      "plik": "packages/sim/src/systems/traffic-player-cars.ts",
+      "tekst": "const BENT = 0.1;",
+      "zamiana": "const BENT = 0.3;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "STOOD 1.5",
+      "plik": "packages/sim/src/systems/traffic-siren.ts",
+      "tekst": "const STOOD = 3;",
+      "zamiana": "const STOOD = 1.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "STOOD 9",
+      "plik": "packages/sim/src/systems/traffic-siren.ts",
+      "tekst": "const STOOD = 3;",
+      "zamiana": "const STOOD = 9;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "COMING_UP [0]",
+      "plik": "packages/sim/src/systems/police-unit-body.ts",
+      "tekst": "const COMING_UP = [0, 0.5, 1] as const;",
+      "zamiana": "const COMING_UP = [0] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "COMING_UP [0, 0.5, 1, 2]",
+      "plik": "packages/sim/src/systems/police-unit-body.ts",
+      "tekst": "const COMING_UP = [0, 0.5, 1] as const;",
+      "zamiana": "const COMING_UP = [0, 0.5, 1, 2] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "COMING_UP [0.5, 1]",
+      "plik": "packages/sim/src/systems/police-unit-body.ts",
+      "tekst": "const COMING_UP = [0, 0.5, 1] as const;",
+      "zamiana": "const COMING_UP = [0.5, 1] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SOON [0]",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "const SOON = [0, 0.5, 1] as const;",
+      "zamiana": "const SOON = [0] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SOON [0, 0.5, 1, 2]",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "const SOON = [0, 0.5, 1] as const;",
+      "zamiana": "const SOON = [0, 0.5, 1, 2] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SOON [0.5, 1]",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "const SOON = [0, 0.5, 1] as const;",
+      "zamiana": "const SOON = [0.5, 1] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "least look bez wzrostu",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const least = PASS_LOOK + LOOK.per * Math.max(0, speed - PASS_SPEED);",
+      "zamiana": "const least = PASS_LOOK;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "least look x3",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const least = PASS_LOOK + LOOK.per * Math.max(0, speed - PASS_SPEED);",
+      "zamiana": "const least = PASS_LOOK * 3;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez lookOn",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "call ? lookOn(car, path, along) : lookAhead(speed)",
+      "zamiana": "lookAhead(speed)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez STRAIGHT",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "  if (turnedOff(car, from) > STRAIGHT) return least;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez granicy skrętu w zakręcie",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const corner = call ? turnSpeed(turn / chord) : Infinity;",
+      "zamiana": "const corner = Infinity;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "hamowanie bez BRAKE_LAG",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "d - BEND_STEP - BRAKE_LAG * v",
+      "zamiana": "d - BEND_STEP",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "hamowanie BRAKE_LAG x3",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "d - BEND_STEP - BRAKE_LAG * v",
+      "zamiana": "d - BEND_STEP - 3 * BRAKE_LAG * v",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez łuku powrotu",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "goal = Math.min(goal, Math.sqrt(LATERAL / Math.max(1e-9, curve)), turnSpeed(curve));",
+      "zamiana": "goal = Math.min(goal, Infinity);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "łuk powrotu bez obrotu",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "Math.max(2 * Math.abs(Math.sin(alpha)), turnedOff(car, to))",
+      "zamiana": "(2 * Math.abs(Math.sin(alpha)))",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "beside bez podłogi PASS_SPEED",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "Math.max(PASS_SPEED, Math.sqrt(",
+      "zamiana": "Math.max(0, Math.sqrt(",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "beside bez obrotu nosa",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "side + turned * half.z - aside",
+      "zamiana": "side - aside",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "beside niepodpięte",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "Math.min(most, beside, ",
+      "zamiana": "Math.min(most, ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "comeOn bez ruchu z tyłu",
+      "plik": "packages/sim/src/systems/police-unit-body.ts",
+      "tekst": "if (traffic.some((o) => meets(o, p, t, half.x + SIDE_ROOM))) return null;",
+      "zamiana": "if (traffic.length < 0) return null;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "comeOn bez hamowania",
+      "plik": "packages/sim/src/systems/police-unit-body.ts",
+      "tekst": "bendSpeed(u.path, u.along, speed, BEND_STEP, true), Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));",
+      "zamiana": "bendSpeed(u.path, u.along, speed, BEND_STEP, true));",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "comeOn w aucie",
+      "plik": "packages/sim/src/systems/police-unit-body.ts",
+      "tekst": "  if (gap <= 0) return null;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "stepBody embody",
+      "plik": "packages/sim/src/systems/police-unit-body.ts",
+      "tekst": "!watched(ctx, player, here)) comeOn(ctx, u, speed);",
+      "zamiana": "!watched(ctx, player, here)) embody(ctx, u, speed);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "łuk także dla aut Seki",
+      "plik": "packages/sim/src/systems/traffic-player-cars.ts",
+      "tekst": "if (!way || !c.police || ",
+      "zamiana": "if (!way || ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "łuk niepodpięty",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
+      "tekst": "t, { points: mine, step: WAY_STEP })",
+      "zamiana": "t)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "KEEPS_ON 10",
+      "plik": "packages/sim/src/world/police-one-way.ts",
+      "tekst": "export const KEEPS_ON = 20;",
+      "zamiana": "export const KEEPS_ON = 10;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "KEEPS_ON 60",
+      "plik": "packages/sim/src/world/police-one-way.ts",
+      "tekst": "export const KEEPS_ON = 20;",
+      "zamiana": "export const KEEPS_ON = 60;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LANE_BESIDE { from: 0.75, to: 5 }",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "{ from: 1.5, to: 5 }",
+      "zamiana": "{ from: 0.75, to: 5 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LANE_BESIDE { from: 4.5, to: 5 }",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "{ from: 1.5, to: 5 }",
+      "zamiana": "{ from: 4.5, to: 5 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LANE_BESIDE { from: 1.5, to: 2.5 }",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "{ from: 1.5, to: 5 }",
+      "zamiana": "{ from: 1.5, to: 2.5 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LANE_BESIDE { from: 1.5, to: 15 }",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "{ from: 1.5, to: 5 }",
+      "zamiana": "{ from: 1.5, to: 15 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pas obok niepodpięty",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": " || takenBeside(u.path, u.along, KEEPS_ON, near)",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pas trzymany niepodpięty",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "call && (keepsLine",
+      "zamiana": "false && (keepsLine",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "koniec drogi bez przedłużenia",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const past = call ? Math.max(0, along + look - path.length) : 0;",
+      "zamiana": "const past = 0;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "obie strony ulicy",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "const call = !hunt && ",
+      "zamiana": "const call = ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "comeOn bez granicy z zakrętu",
+      "plik": "packages/sim/src/systems/police-unit-body.ts",
+      "tekst": "Math.min(speed, bendSpeed(u.path, u.along, speed, BEND_STEP, true), ",
+      "zamiana": "Math.min(speed, ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "comeOn granica z zakrętu ×0,5",
+      "plik": "packages/sim/src/systems/police-unit-body.ts",
+      "tekst": "Math.min(speed, bendSpeed(u.path, u.along, speed, BEND_STEP, true), ",
+      "zamiana": "Math.min(speed, 0.5 * bendSpeed(u.path, u.along, speed, BEND_STEP, true), ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "comeOn granica z zakrętu ×3",
+      "plik": "packages/sim/src/systems/police-unit-body.ts",
+      "tekst": "Math.min(speed, bendSpeed(u.path, u.along, speed, BEND_STEP, true), ",
+      "zamiana": "Math.min(speed, 3 * bendSpeed(u.path, u.along, speed, BEND_STEP, true), ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "comeOn zakręt jak w pościgu",
+      "plik": "packages/sim/src/systems/police-unit-body.ts",
+      "tekst": "bendSpeed(u.path, u.along, speed, BEND_STEP, true)",
+      "zamiana": "bendSpeed(u.path, u.along, speed, BEND_STEP, false)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "comeOn też w pościgu",
+      "plik": "packages/sim/src/systems/police-unit-body.ts",
+      "tekst": "tessenHunts(ctx.state.domain.heat) ? speed : comesOnAt(ctx, u, speed)",
+      "zamiana": "comesOnAt(ctx, u, speed)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wejście prędkością zadaną",
+      "plik": "packages/sim/src/systems/police-unit-body.ts",
+      "tekst": "(d + at * t), z: here.z + here.tz * (d + at * t)",
+      "zamiana": "(d + speed * t), z: here.z + here.tz * (d + speed * t)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wezwanie z centrali embody",
+      "plik": "packages/sim/src/systems/police-dispatch.ts",
+      "tekst": "!watched(ctx, player, here)) comeOn(ctx, u, answer.due);",
+      "zamiana": "!watched(ctx, player, here)) embody(ctx, u, answer.due);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CREEP 0,2",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const CREEP = 1;",
+      "zamiana": "const CREEP = 0.2;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CREEP 0,5",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const CREEP = 1;",
+      "zamiana": "const CREEP = 0.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CREEP 3",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const CREEP = 1;",
+      "zamiana": "const CREEP = 3;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "call bez aside",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "const call = !hunt && u.aside === 0;",
+      "zamiana": "const call = !hunt;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "stojący także w pościgu",
+      "plik": "packages/sim/src/systems/traffic-siren.ts",
+      "tekst": "tessenHunts(ctx.state.domain.heat) ? cars : cars.filter(({ u }) => u.stuck <= STOOD)",
+      "zamiana": "cars.filter(({ u }) => u.stuck <= STOOD)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "jeden stojący, nikt nie jedzie",
+      "plik": "packages/sim/src/systems/traffic-siren.ts",
+      "tekst": "cars.filter(({ u }) => u.stuck <= STOOD)",
+      "zamiana": "(cars.some(({ u }) => u.stuck > STOOD) ? [] : cars)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "łuk bez rzutu na styczną",
+      "plik": "packages/sim/src/systems/traffic-player-cars.ts",
+      "tekst": "fwd: near * step + (x - p.x) * at.tx + (z - p.z) * at.tz, at",
+      "zamiana": "fwd: near * step, at",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "jadący na łuku jak stojący",
+      "plik": "packages/sim/src/systems/traffic-player-cars.ts",
+      "tekst": "Math.max(0, c.car.vel.x * at.tx + c.car.vel.z * at.tz)",
+      "zamiana": "0",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "margines boku ×3",
+      "plik": "packages/sim/src/systems/traffic-player-cars.ts",
+      "tekst": "(c.position.z - at.z) * at.tx) > half.w + side + margin",
+      "zamiana": "(c.position.z - at.z) * at.tx) > half.w + side + 3 * margin",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "auto obok kadłuba pominięte",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "half.x + TOUCH)) gap = 0;",
+      "zamiana": "half.x + TOUCH)) gap = Infinity;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "auto obok kadłuba, bez obrotu",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "side + turned * d), 0",
+      "zamiana": "side), 0",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "auto obok kadłuba, od środka",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "for (let d = -half.z; d < half.z",
+      "zamiana": "for (let d = 0; d < half.z",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "łuk także w pościgu",
+      "plik": "packages/sim/src/systems/traffic-player-cars.ts",
+      "tekst": "!c.police || tessenHunts(ctx.state.domain.heat) || ",
+      "zamiana": "!c.police || ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "beside bez drogi hamowania w zasięgu",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "const reach = half.z + LOOK_ON + (v * v) / (2 * BRAKE);",
+      "zamiana": "const reach = half.z + LOOK_ON;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wejście: tylko tył auta",
+      "plik": "packages/sim/src/systems/police-unit-body.ts",
+      "tekst": "d <= 0; d += 0.5",
+      "zamiana": "d <= -half.z; d += 0.5",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

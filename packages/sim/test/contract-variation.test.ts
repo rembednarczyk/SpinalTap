@@ -86,39 +86,16 @@ describe("contract variations in the world (ADR-0034)", () => {
     expect(byKey(light, "c3-g1")!.ai!.aggroRange).toBeLessThan(byKey(sim, "c3-g1")!.ai!.aggroRange);
   });
 
-  it("the mark's trait: armour", () => {
+  it("the mark's trait: armour, a paranoid look-around, a night at the bar", () => {
     expect(withJob(job({ modifiers: [], security: "standard", trait: "armored" }), lot).world.entities.find((e) => e.key === "c3-g0")?.enemy?.type).toBe("hebi_enforcer");
-  });
-
-  it("the mark's trait: a paranoid look-around", () => {
     const paranoid = byKey(withJob(job({ modifiers: [], security: "standard", trait: "paranoid" }), lot), "c3-g0")!;
     expect(paranoid.ai?.watch?.period).toBe(3);
-  });
-
-  describe("the mark's trait: a night at the bar", () => {
-    // Along the deptak from Plac Litewski (ADR-0045): a walk of three minutes, in two tests over one game (in one they took
-    // up to 72% of the limit in CI); the second plays the first half itself when it runs alone.
-    const setOff = () => {
-      const sim = withJob(job({ modifiers: [], security: "standard", trait: "drinker" }), far, 23);
-      const mark = byKey(sim, "c3-g0")!;
-      const left = () => Math.hypot(mark.position.x - BAR_SPOT.x, mark.position.z - BAR_SPOT.z);
-      const start = left();
-      run(sim, 90 * SIM_HZ);
-      return { sim, mark, start, left };
-    };
-    let walk: ReturnType<typeof setOff> | undefined;
-
-    it("sets off for it", () => {
-      walk = setOff();
-      expect(walk.mark.schedule?.def.stops.map((s) => s.label)).toEqual(["posterunek", "bar"]);
-      expect(walk.left()).toBeLessThan(walk.start - 30);
-    });
-
-    it("stands there after three minutes", () => {
-      const { sim, left } = walk ?? setOff();
-      run(sim, 90 * SIM_HZ);
-      expect(left()).toBeLessThan(1.5);
-    });
+    const drinker = withJob(job({ modifiers: [], security: "standard", trait: "drinker" }), far, 23);
+    const mark = byKey(drinker, "c3-g0")!;
+    expect(mark.schedule?.def.stops.map((s) => s.label)).toEqual(["posterunek", "bar"]);
+    // Along the deptak from Plac Litewski (ADR-0045): a walk of three minutes.
+    run(drinker, 180 * SIM_HZ);
+    expect(Math.hypot(mark.position.x - BAR_SPOT.x, mark.position.z - BAR_SPOT.z)).toBeLessThan(1.5);
   });
 
   it("a night-only target is away by day and back at night", () => {

@@ -6,6 +6,8 @@ import { sinkToMesh } from "../dressing";
 import { MeshSink } from "../mesh-sink";
 import { LampStreakFeed, type StreakLamp } from "./lamp-streak-feed";
 import { lampSources } from "./neon-sources";
+import { WetPaneFeed } from "./wet-pane-feed";
+import { type PoolGround, PoolSheets } from "./lamp-pool";
 import { planHalos, poolLights } from "./prop-batch";
 import { type PropBlock, sortedPieces } from "./prop-block";
 import { PropHaloMaterial } from "./prop-halo";
@@ -28,14 +30,22 @@ export class LampHalos {
   private fog = -1;
   /** Their streaks on the wet street, drawn by the ground (ADR-0084). */
   private readonly streaks: LampStreakFeed;
+  /** The lit panes a phone's wet street mirrors (ADR-0143 P1c); null where a pass does. */
+  private readonly panes: WetPaneFeed | null;
+  /** How the lamps' pools lie on the ground (G-2101). */
+  private readonly sheets: PoolSheets;
 
   constructor(
     private readonly scene: Scene,
     private readonly materials: ToonMaterials,
     quality: RenderQuality,
+    /** The drawn ground; without it every pool is level. */
+    ground: PoolGround = () => null,
   ) {
     this.halo = new PropHaloMaterial(scene, materials.cityLook.neons);
+    this.sheets = new PoolSheets(ground);
     this.streaks = new LampStreakFeed(materials.wet, quality);
+    this.panes = materials.cityLook.wet && materials.mirrorsItself ? new WetPaneFeed(materials.wet) : null;
   }
 
   /** The halo mesh, or null while no lamp stands. */
@@ -56,6 +66,7 @@ export class LampHalos {
     const cam = this.scene.activeCamera;
     const f = cam ? cam.getDirection(Vector3.Forward()) : null;
     this.streaks.aim(eye, f ? { x: f.x, z: f.z } : null);
+    this.panes?.aim(eye, f ? { x: f.x, z: f.z } : null);
   }
 
   /** Day 0 .. 1, clamped (ADR-0017): the halos go out by day. */
@@ -77,11 +88,12 @@ export class LampHalos {
       for (const p of sortedPieces(blocks.get(key)!)) {
         if (!LIT(p.prop)) continue;
         const lights = poles.isPole(p) ? poleLit : propModel(p.prop, p.shape).lights;
-        planHalos(sink, p, lights);
+        planHalos(sink, p, lights, this.sheets.of);
         for (const l of poolLights(p, lights)) lamps.push({ ...l, seed: lamps.length % 97 });
       }
     }
-    planSceneHalos(sink, (key) => (blocks.get(key)?.pieces.size ?? 0) > 0);
+    planSceneHalos(sink, (key) => (blocks.get(key)?.pieces.size ?? 0) > 0, undefined, this.sheets.of);
+    this.sheets.built();
     this.streaks.setLamps(lamps);
     this.materials.neon.field?.give("lamps", lampSources(lamps));
     if (sink.empty) return;

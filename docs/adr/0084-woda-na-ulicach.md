@@ -47,7 +47,7 @@ Woda zachowuje się jak prawdziwa (miejsce, ciemnienie, odbicie, deszcz), a jest
 - **Część etapu 2 już działa:** sonda odbija się tylko w stojącej wodzie i mocniej pod małym kątem (`graze = 0,25 + 0,75 × (1 − n·v)³`). Lampy mają osobne pasy odbić (`lampStreaks`).
 - **Brak:** korekcji paralaksy, więc neon odbija się w złym miejscu; kręgów od kropli; rozbryzgu pod stopą. Krople deszczu na ziemi są tylko na `high` (`atmosphere.ts:453`, 900 cząstek, zasięg 9 m).
 - **SSR znów dopuszczone (użytkownik, 22.12, późniejsza decyzja):** „Możemy odkreślić decyzję jeśli ułatwi wdrożenie wizji”. Wcześniej tego dnia było skreślone, bo nie miało budżetu i jest drogie na telefonie. SSR Babylona nadal odpada (nie czyta materiałów toon), ale kreska na `medium` i `high` liczy już głębię i normalne (`packages/engine/src/npr/line-art.ts`), z których może korzystać własny przebieg. Na `low` tych danych nie ma, więc telefon zostaje przy smugach.
-- Etapy 2a, 2b i 2c realizuje P1c ADR-0143.
+- **Etapy 2a, 2b i 2c zastąpiło P1c z ADR-0143 (27.12):** pod `?look=full` (albo `kreska,mrok,neony,mokro`) ulica odbija własny marsz po głębi zamiast sondy, więc paralaksa sondy (2b) i jej Fresnel (2c) nie powstaną. Położenie odbicia pilnuje `wet-trace.test.ts` (do 5° od kierunku lustrzanego, sześć źródeł, kamień i woda). Bez parametru zostaje dotychczasowa sonda.
 
 ### Etapy, które zostały
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |

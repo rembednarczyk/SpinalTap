@@ -368,8 +368,7 @@ describe("protection (Hebi come for Oyaji)", () => {
     expect(sim.domain.reputation.civilians).toBe(civilians - 25 - 5);
   });
 
-  // The original in the first test, the game loaded beside it in the second (both in one took up to 69% of the limit in CI).
-  const savedRaid = () => {
+  it("a save during the raid continues exactly like the original", () => {
     const sim = friendlyHebi(Simulation.create({ seed: 5 }));
     toMarket(sim);
     raidUpTheCore(sim, accept(sim, "protect"));
@@ -379,11 +378,6 @@ describe("protection (Hebi come for Oyaji)", () => {
     expect(shots).toHaveLength(0);
     const restored = reload(sim);
     expect(hash(restored)).toBe(hash(sim));
-    return { sim, restored };
-  };
-  /** The original played on past the first blow to Oyaji, and the steps it took. */
-  const raided = () => {
-    const { sim, restored } = savedRaid();
     // Until the wave has hurt Oyaji (the game's state, not a clock): with seed 5 some 520 steps
     // from the north-east core on P2, a hang guard well past that.
     let n = 0;
@@ -392,18 +386,8 @@ describe("protection (Hebi come for Oyaji)", () => {
       n++;
     }
     run(sim, 60);
-    return { sim, restored, steps: n + 60 };
-  };
-  let raid: ReturnType<typeof raided> | undefined;
-
-  it("a save during the raid loads as the original, whose wave goes on to hurt Oyaji", () => {
-    raid = raided();
-    expect(byKey(raid.sim, "oyaji")?.health?.current ?? 0).toBeLessThan(OYAJI_MAX_HP);
-  });
-
-  it("a save during the raid continues exactly like the original", () => {
-    const { sim, restored, steps } = raid ?? raided();
-    run(restored, steps);
+    run(restored, n + 60);
+    expect(byKey(sim, "oyaji")?.health?.current ?? 0).toBeLessThan(OYAJI_MAX_HP);
     expect(byKey(restored, "oyaji")?.health).toEqual(byKey(sim, "oyaji")?.health);
     expect(hash(restored)).toBe(hash(sim));
   });

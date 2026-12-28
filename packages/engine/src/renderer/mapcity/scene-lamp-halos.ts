@@ -1,6 +1,7 @@
 import { SCENE_LAMP_GROUPS, type SceneLamp, type SceneLampGroup, groundY } from "@seki/sim";
 import type { MeshSink } from "../mesh-sink";
 import { cellKey, cellsOf } from "./map-index";
+import { type SheetOf, levelAt } from "./lamp-pool";
 import type { Box2 } from "./polygon";
 import { planHalo, poolSize } from "./prop-batch";
 import { PROP_BLOCK } from "./prop-shapes";
@@ -45,7 +46,7 @@ export const sceneLampGlow = (key: string): SceneGlow | null => GLOWS.find(([pre
  * says stand; a group none of whose blocks within `SCENE_LAMP_SPREAD` of its centre stands is skipped with its lights
  * unread (ADR-0115 B3c3: a scene off the furniture held round the player is not worked out).
  */
-export const planSceneHalos = (sink: MeshSink, held: (block: string) => boolean, groups: readonly SceneLampGroup[] = SCENE_LAMP_GROUPS): SceneLamp[] => {
+export const planSceneHalos = (sink: MeshSink, held: (block: string) => boolean, groups: readonly SceneLampGroup[] = SCENE_LAMP_GROUPS, sheetOf: SheetOf = levelAt): SceneLamp[] => {
   const planned: SceneLamp[] = [];
   for (const g of groups) {
     const spread: Box2 = { minX: g.centre.x - SCENE_LAMP_SPREAD, maxX: g.centre.x + SCENE_LAMP_SPREAD, minZ: g.centre.z - SCENE_LAMP_SPREAD, maxZ: g.centre.z + SCENE_LAMP_SPREAD };
@@ -53,7 +54,7 @@ export const planSceneHalos = (sink: MeshSink, held: (block: string) => boolean,
     for (const l of g.lamps) {
       const glow = sceneLampGlow(l.key);
       if (!glow || !held(cellKey(l.at.x, l.at.z, PROP_BLOCK))) continue;
-      planHalo(sink, l.at, l.color, glow.size, glow.pool === null ? null : { y: groundY(l.at.x, l.at.z) + 0.24, size: glow.pool });
+      planHalo(sink, l.at, l.color, glow.size, glow.pool === null ? null : { size: glow.pool, sheet: sheetOf(l.at.x, l.at.z, glow.pool, groundY(l.at.x, l.at.z)) });
       planned.push(l);
     }
   }

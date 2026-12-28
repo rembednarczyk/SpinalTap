@@ -7,7 +7,7 @@ import { lookAhead } from "../src/systems/traffic-yield";
 import { halfSize, lanePose } from "../src/world/traffic";
 import type { Entity } from "../src/world/components";
 import type { SimContext } from "../src/world/context";
-import { halvesOf, minutes } from "./traffic-drive";
+import { drive } from "./traffic-drive";
 
 /**
  * Bodies of a street's two lanes coming round a sharp bend at right angles (G-1578). Karłowicza
@@ -22,10 +22,8 @@ import { halvesOf, minutes } from "./traffic-drive";
 describe("bodies of a street's two lanes at a sharp bend, at right angles (G-1578)", () => {
   // Seed 12 met there, 1 and 3 never did. Since G-1458 reads crossing traffic's bodies as far ahead as the crossing
   // rule looks, seed 12 meets again only without both readings (19.12); seed 15 no longer meets without either.
-  // Each seed's minute in two tests (`minutes`, G-2053).
-  const minute = minutes(-298, -195);
-  it.each(halvesOf([12, 1, 3]))("by Karłowicza's bend, seed %i, %s: no two vehicles meet", (seed, _, seconds) => {
-    expect(minute(seed, seconds).collisions).toBe(0);
+  it.each([12, 1, 3])("by Karłowicza's bend, seed %i: no two vehicles meet", (seed) => {
+    expect(drive(seed, -298, -195).collisions).toBe(0);
   });
 });
 

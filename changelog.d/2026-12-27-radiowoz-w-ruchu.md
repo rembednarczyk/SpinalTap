@@ -1,0 +1,1 @@
+Radiowóz na wezwaniu trzyma się swojego pasa i zwalnia przed ciasnym zakrętem: rzadziej i słabiej uderza w barierki i auta. Ruch na łuku hamuje przed zaparkowanym radiowozem i nie czeka na skrzyżowaniu, gdy radiowóz sam stoi (G-1803, G-2136, G-2137, G-2143).

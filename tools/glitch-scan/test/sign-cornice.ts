@@ -98,12 +98,6 @@ export const platesInTrim = (plates: readonly Plate[], shells: readonly TrimShel
   shells.forEach((s, i) => index.add(i, boundsOf(outer[i]!.flatMap((o) => o.ring ?? s.ring).concat(s.ring))));
   const out: PlateInTrim[] = [];
   for (const p of plates) {
-    // A plate no band near it reaches in height has no sample in one: most of the city's signs, not sampled.
-    const corners = [p.a, p.b, p.d, [p.b[0] + p.d[0] - p.a[0], p.b[1] + p.d[1] - p.a[1], p.b[2] + p.d[2] - p.a[2]]] as const;
-    const ys = corners.map((c) => c[1]);
-    const [bottom, top] = [Math.min(...ys), Math.max(...ys)];
-    const reached = [...index.within(boundsOf(corners.map(([x, , z]) => ({ x, z }))))].some((i) => outer[i]!.some(({ band, ring }) => ring !== null && top > band.bottom && bottom < band.top));
-    if (!reached) continue;
     let building: string | null = null;
     let points = 0;
     let low = Infinity;

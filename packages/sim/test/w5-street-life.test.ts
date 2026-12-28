@@ -136,49 +136,32 @@ describe("new places stand clear of every walk (ADR-0026)", () => {
 });
 
 describe("daily plans on the street (ADR-0026)", () => {
-  describe("Hideo walks down Grodzka under the footbridge to the bus stop in the morning", () => {
-    // His five minutes' walk in three tests over one game, each playing it on from where the last left it, or from the
-    // start on its own (the whole in one took 91% of 20 s in CI).
-    const setOff = () => {
-      const sim = armedSim({ seed: 1 });
-      skipTo(sim, hm(7, 29));
-      teleportPlayer(sim, spotNear(KANAL_SPOTS.hideoHome.x + 3, KANAL_SPOTS.hideoHome.z));
-      // She follows him as a passer-by, the weapon put away: a drawn one in the Rynek's territory
-      // starts the gang's warning and then a shoot-out (ADR-0091), which is not this test's street.
-      sim.step(input({ toggleWeapon: true }));
-      expect([...sim.world.with("player")][0]?.combatant?.holstered).toBe(true);
-      const hideo = byKey(sim, "hideo")!;
-      expect(Math.hypot(hideo.position.x - KANAL_SPOTS.hideoHome.x, hideo.position.z - KANAL_SPOTS.hideoHome.z)).toBeLessThan(0.1);
-      return { sim, hideo, closest: Infinity, worst: 0, trail: [] as Vec3[] };
-    };
-    let walk: ReturnType<typeof setOff> | undefined;
-    /** The walk played on to `seconds` from its start. */
-    const walked = (seconds: number) => {
-      const w = (walk ??= setOff());
-      const { sim, hideo, trail } = w;
-      // The player follows twenty seconds behind, so the chunks on his way stream in.
-      for (let i = trail.length; i < 60 * seconds; i++) {
-        trail.push({ ...hideo.position });
-        if (i % 30 === 0 && trail.length > 1200) teleportPlayer(sim, trail[trail.length - 1200]!);
-        sim.step();
-        w.closest = Math.min(w.closest, Math.hypot(hideo.position.x - FOOTBRIDGE.x, hideo.position.z - FOOTBRIDGE.z));
-        const pose = hideo.schedule!.pose!.position;
-        w.worst = Math.max(w.worst, Math.hypot(hideo.position.x - pose.x, hideo.position.z - pose.z));
-      }
-      return w;
-    };
-
-    it.each([100, 200])("keeps to his plan's place on the way, %i s", (seconds) => {
-      expect(walked(seconds).worst).toBeLessThan(1.5);
-    });
-
-    it("passes under the footbridge and stands at the stop after 300 s", () => {
-      const { closest, worst, hideo } = walked(300);
-      expect(closest).toBeLessThan(1.5);
-      expect(worst).toBeLessThan(1.5);
-      expect(Math.hypot(hideo.position.x - HIDEO_BUS_STOP.x, hideo.position.z - HIDEO_BUS_STOP.z)).toBeLessThan(0.2);
-    });
-  });
+  it("Hideo walks down Grodzka under the footbridge to the bus stop in the morning", () => {
+    const sim = armedSim({ seed: 1 });
+    skipTo(sim, hm(7, 29));
+    teleportPlayer(sim, spotNear(KANAL_SPOTS.hideoHome.x + 3, KANAL_SPOTS.hideoHome.z));
+    // She follows him as a passer-by, the weapon put away: a drawn one in the Rynek's territory
+    // starts the gang's warning and then a shoot-out (ADR-0091), which is not this test's street.
+    sim.step(input({ toggleWeapon: true }));
+    expect([...sim.world.with("player")][0]?.combatant?.holstered).toBe(true);
+    const hideo = byKey(sim, "hideo")!;
+    expect(Math.hypot(hideo.position.x - KANAL_SPOTS.hideoHome.x, hideo.position.z - KANAL_SPOTS.hideoHome.z)).toBeLessThan(0.1);
+    let closest = Infinity;
+    let worst = 0;
+    // The player follows twenty seconds behind, so the chunks on his way stream in.
+    const trail: Vec3[] = [];
+    for (let i = 0; i < 60 * 300; i++) {
+      trail.push({ ...hideo.position });
+      if (i % 30 === 0 && trail.length > 1200) teleportPlayer(sim, trail[trail.length - 1200]!);
+      sim.step();
+      closest = Math.min(closest, Math.hypot(hideo.position.x - FOOTBRIDGE.x, hideo.position.z - FOOTBRIDGE.z));
+      const pose = hideo.schedule!.pose!.position;
+      worst = Math.max(worst, Math.hypot(hideo.position.x - pose.x, hideo.position.z - pose.z));
+    }
+    expect(closest).toBeLessThan(1.5);
+    expect(worst).toBeLessThan(1.5);
+    expect(Math.hypot(hideo.position.x - HIDEO_BUS_STOP.x, hideo.position.z - HIDEO_BUS_STOP.z)).toBeLessThan(0.2);
+  }, 60_000);
 
   it("Mei sings under KARAOKE at night and waits by the bend by day", () => {
     const night = armedSim({ seed: 1 });
