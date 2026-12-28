@@ -5,14 +5,9 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (12):
+Glitche w naprawie i w PR (7):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
-- G-2012 · S3 · w PR · engine · Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
-- G-2014 · S3 · w PR · engine · Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
-- G-2032 · S3 · w PR · engine · Telefon leży na krawędzi dłoni, a kciuk przebija ekran
-- G-2033 · S4 · w PR · packages/engine · Skaner nie podświetla hełmu, czapki ani chusty
-- G-2034 · S4 · w PR · packages/engine · Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
 - G-2110 · S3 · w naprawie · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - G-2163 · S3 · w naprawie · packages/sim · Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
@@ -110,7 +105,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (935: ID · ważność · status · pakiet · tytuł)
+## Glitche (930: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -968,14 +963,9 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2002 · S3 · częściowo · tools, .github · CI: Unit tests (2) dobija do 20 minut limitu zadania
 - G-2004 · S4 · potwierdzone · ui, app · „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak ś…
 - G-2008 · S4 · zgłoszone · packages/app (controllers) · Po braku kafli ekran ładowania ma tylko Przeładuj
-- G-2012 · S3 · w PR · engine · Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
 - G-2013 · S4 · zgłoszone · tools · Miernik pól klas nie liczy pól odziedziczonych
-- G-2014 · S3 · w PR · engine · Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
 - G-2020 · S3 · zgłoszone · engine · Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
 - G-2021 · S4 · zgłoszone · ui · Drobiazgi po zmianie klawisza radia i Entera w oknach
-- G-2032 · S3 · w PR · engine · Telefon leży na krawędzi dłoni, a kciuk przebija ekran
-- G-2033 · S4 · w PR · packages/engine · Skaner nie podświetla hełmu, czapki ani chusty
-- G-2034 · S4 · w PR · packages/engine · Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
 - G-2036 · S4 · zgłoszone · packages/sim · Testy ruchu nie pilnują dwóch miejsc: pojawiania auta przed wrakiem i czasu pan…
 - G-2037 · S4 · zgłoszone · tools · test:related nie wybiera traffic.test ani vehicle-traffic-struck przy zmianie m…
 - G-2038 · S4 · zgłoszone · e2e · Test pamięci kafli pada na wolnym serwerze CI: ani jednej klatki w oknie ustala…
