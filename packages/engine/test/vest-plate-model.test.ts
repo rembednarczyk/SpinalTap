@@ -106,7 +106,8 @@ const piercing = (scene: Scene, id: EntityId, views: CharacterViews): { count: n
     const bones = m.skeleton!.bones;
     const mi = m.getVerticesData(VertexBuffer.MatricesIndicesKind)!;
     const mw = weightsOf(m)!;
-    for (const i of new Set(m.getIndices() ?? [])) {
+    // The skin not drawn under the clothes too (`skin-under.ts`).
+    for (let i = 0; i < pos.length; i++) {
       let top = 0;
       for (let k = 1; k < 4; k++) if (mw[i * 4 + k]! > mw[i * 4 + top]!) top = k;
       if (!TRUNK.test(bones[mi[i * 4 + top]!]?.name ?? "")) continue;

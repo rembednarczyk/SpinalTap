@@ -1,5 +1,5 @@
 import { type AbstractMesh, type Mesh, VertexBuffer } from "../babylon";
-import { type Tucked, middleOf } from "./cloth-room";
+import { type Tucked, isStiff, middleOf } from "./cloth-room";
 import { toonSourceOf } from "./model-library";
 
 /*
@@ -109,7 +109,7 @@ const done = new WeakSet<object>();
 export const tuckUnderTop = (meshes: readonly AbstractMesh[]): Tucked => {
   const tucked = new Map<AbstractMesh, Float32Array>();
   const partOf = (m: AbstractMesh) => toonSourceOf(m)?.source.part;
-  const legs = meshes.filter((m) => partOf(m) === "legs" && m.skeleton && (m as Mesh).geometry && !done.has((m as Mesh).geometry!));
+  const legs = meshes.filter((m) => partOf(m) === "legs" && m.skeleton && !isStiff(m) && (m as Mesh).geometry && !done.has((m as Mesh).geometry!));
   for (const m of legs) {
     done.add((m as Mesh).geometry!);
     const own = read(m);

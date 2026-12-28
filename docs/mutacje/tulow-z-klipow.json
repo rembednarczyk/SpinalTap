@@ -1980,6 +1980,66 @@
       "testy": [
         "packages/engine/test/upper-fit.test.ts"
       ]
+    },
+    {
+      "nazwa": "death-clips tułów zostaje skręcony po śmierci w biegu",
+      "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+      "tekst": "  dropUpper(rig, dt);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-clip.test.ts"
+      ]
+    },
+    {
+      "nazwa": "upper-clips puszczenie przy śmierci w dół",
+      "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+      "tekst": "follow(s.chest, 0, dt * EASE)]",
+      "zamiana": "follow(s.chest, 0, dt * EASE * 0.5)]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-clip.test.ts"
+      ]
+    },
+    {
+      "nazwa": "upper-clips puszczenie przy śmierci w górę",
+      "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+      "tekst": "follow(s.chest, 0, dt * EASE)]",
+      "zamiana": "follow(s.chest, 0, dt * EASE * 3)]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-clip.test.ts"
+      ]
+    },
+    {
+      "nazwa": "upper-clips ręce zostają klipem po śmierci",
+      "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+      "tekst": "[follow(s.w, 0, dt * EASE), ",
+      "zamiana": "[s.w, ",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-clip.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cloth-room fartuch na ośmiu kościach ustępuje",
+      "plik": "packages/engine/src/renderer/cloth-room.ts",
+      "tekst": " || isStiff(mesh)) continue;",
+      "zamiana": ") continue;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/whole-figure.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cloth-under fartuch na ośmiu kościach idzie z górą",
+      "plik": "packages/engine/src/renderer/cloth-under.ts",
+      "tekst": " && !isStiff(m)",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/whole-figure.test.ts"
+      ]
     }
   ]
 }
