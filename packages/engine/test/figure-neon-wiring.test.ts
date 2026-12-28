@@ -143,11 +143,13 @@ describe("the light on its way to a figure", () => {
     const { scene, materials } = city();
     const map = new MapCity({ scene, materials, shadow: null, quality: "high", signAtlas: RawTexture.CreateRGBATexture(new Uint8Array(4), 1, 1, scene) });
     map.pace = "whole";
-    map.spawn(1, { kind: "building", outline: [{ x: 5, z: -6 }, { x: 25, z: -6 }, { x: 25, z: 6 }, { x: 5, z: 6 }], height: 8, levels: 2, use: "residential", look: 3 }, { x: 0, y: 0, z: 0 });
+    map.spawn(1, { kind: "building", outline: [{ x: 5, z: -6 }, { x: 25, z: -6 }, { x: 25, z: 0 }, { x: 15.5, z: 0 }, { x: 15.5, z: 6 }, { x: 5, z: 6 }], height: 8, levels: 2, use: "residential", look: 3 }, { x: 0, y: 0, z: 0 });
     map.flush();
     // A field with light everywhere: the house alone says who has it.
     materials.neon.field!.lightAt = () => [0, 0, 0, 1];
     const s = (x: number, y: number, z: number) => materials.neon.figures!.follow({}, { x, y, z }, 0.016).s;
+    // Its walls, not the box round them: the yard in its corner is the street.
+    expect([s(20, 0, 3), s(20, 0, -3)]).toEqual([1, 0]);
     expect([s(0, 0, 0), s(15, 0, 0), s(5.2, 0, 0), s(4.8, 0, 0), s(15, 0, 6.2)]).toEqual([1, 0, 0, 1, 1]);
     // A house is as high as 60 cm over its eaves here.
     expect([s(15, 8.5, 0), s(15, 8.7, 0)]).toEqual([0, 1]);
