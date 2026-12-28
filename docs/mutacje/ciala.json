@@ -245,8 +245,8 @@
   {
    "nazwa": "G-1301c w skoku zostaje w górze",
    "plik": "packages/engine/src/renderer/dropped-weapons.ts",
-   "tekst": "root.y - under > ON_STEP ? under : root.y",
-   "zamiana": "root.y - under > ON_STEP ? root.y : root.y",
+   "tekst": "root.y - under > GROUND_TRUST ? under : root.y",
+   "zamiana": "root.y - under > GROUND_TRUST ? root.y : root.y",
    "testy": [
     "packages/engine/test/dropped-weapons-place.test.ts"
    ]
