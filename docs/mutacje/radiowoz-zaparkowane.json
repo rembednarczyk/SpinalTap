@@ -171,7 +171,7 @@
     {
       "nazwa": "nie staje przed zaparkowanym",
       "plik": "packages/sim/src/systems/police-stages.ts",
-      "tekst": ", gapAhead(car, u.path, u.along, parked, 0, BRAKE_LAG));",
+      "tekst": ", gapAhead(car, u.path, u.along, parked, aside, BRAKE_LAG));",
       "zamiana": ", Infinity);",
       "oczekiwanie": "pada"
     },
@@ -477,6 +477,160 @@
         "packages/sim/test/police-gap.test.ts",
         "packages/sim/test/police-stop-short.test.ts"
       ]
+    },
+    {
+      "nazwa": "OVER_MOST 0.2",
+      "plik": "packages/sim/src/world/police-parked.ts",
+      "tekst": "const OVER_MOST = 0.3;",
+      "zamiana": "const OVER_MOST = 0.2;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "OVER_MOST 0.4",
+      "plik": "packages/sim/src/world/police-parked.ts",
+      "tekst": "const OVER_MOST = 0.3;",
+      "zamiana": "const OVER_MOST = 0.4;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "OVER_MOST 0.9",
+      "plik": "packages/sim/src/world/police-parked.ts",
+      "tekst": "const OVER_MOST = 0.3;",
+      "zamiana": "const OVER_MOST = 0.9;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "OVER_STEP 0.05",
+      "plik": "packages/sim/src/world/police-parked.ts",
+      "tekst": "const OVER_STEP = 0.1;",
+      "zamiana": "const OVER_STEP = 0.05;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "OVER_STEP 0.3",
+      "plik": "packages/sim/src/world/police-parked.ts",
+      "tekst": "const OVER_STEP = 0.1;",
+      "zamiana": "const OVER_STEP = 0.3;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "odsuwa się tylko w lewo",
+      "plik": "packages/sim/src/world/police-parked.ts",
+      "tekst": "for (const over of [-k * OVER_STEP, k * OVER_STEP])",
+      "zamiana": "for (const over of [-k * OVER_STEP])",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "odsuwa się dopiero przy aucie",
+      "plik": "packages/sim/src/world/police-parked.ts",
+      "tekst": "const to = z + LOOK_ON + (v * v) / (2 * BRAKE);",
+      "zamiana": "const to = z + LOOK_ON;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "odsuwa się dwa razy wcześniej",
+      "plik": "packages/sim/src/world/police-parked.ts",
+      "tekst": "const to = z + LOOK_ON + (v * v) / (2 * BRAKE);",
+      "zamiana": "const to = z + 2 * LOOK_ON + (v * v) / (2 * BRAKE);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wraca na linię, zanim minie tyłem",
+      "plik": "packages/sim/src/world/police-parked.ts",
+      "tekst": "for (let d = -z; d <= to; d += 0.5)",
+      "zamiana": "for (let d = 0; d <= to; d += 0.5)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wraca na linię długo po minięciu",
+      "plik": "packages/sim/src/world/police-parked.ts",
+      "tekst": "for (let d = -z; d <= to; d += 0.5)",
+      "zamiana": "for (let d = -3 * z; d <= to; d += 0.5)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "odsunięcie: odstęp jak od innych",
+      "plik": "packages/sim/src/world/police-parked.ts",
+      "tekst": "x + PARKED_ROOM)",
+      "zamiana": "x + 0.4)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "odsunięcie: bez odstępu",
+      "plik": "packages/sim/src/world/police-parked.ts",
+      "tekst": "x + PARKED_ROOM)",
+      "zamiana": "x)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "nie odsuwa się",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "const aside = u.aside + overForParked(car, u.path, u.along, parked);",
+      "zamiana": "const aside = u.aside;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "staje mimo odsunięcia",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "u.along, parked, aside, BRAKE_LAG)",
+      "zamiana": "u.along, parked, 0, BRAKE_LAG)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zwalnia mimo odsunięcia",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "besideSpeed(car, u.path, u.along, aside,",
+      "zamiana": "besideSpeed(car, u.path, u.along, u.aside,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kierownica bez odsunięcia",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "gap, aside, chord",
+      "zamiana": "gap, u.aside, chord",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pullUp: porzucone w trzech",
+      "plik": "packages/sim/src/systems/police-dispatch.ts",
+      "tekst": "if (!st?.patrol || allOut(d) || onCall(d, st.patrol.unit)) return;",
+      "zamiana": "if (!st?.patrol || d.units.length >= MAX_UNITS || onCall(d, st.patrol.unit)) return;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pullUp: bez limitu",
+      "plik": "packages/sim/src/systems/police-dispatch.ts",
+      "tekst": "if (!st?.patrol || allOut(d) || onCall(d, st.patrol.unit)) return;",
+      "zamiana": "if (!st?.patrol || onCall(d, st.patrol.unit)) return;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "afterHer: porzucone w trzech",
+      "plik": "packages/sim/src/systems/police-dispatch.ts",
+      "tekst": "if (!st?.patrol || allOut(d) || onCall(d, st.patrol.unit)) return null;",
+      "zamiana": "if (!st?.patrol || d.units.length >= MAX_UNITS || onCall(d, st.patrol.unit)) return null;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "afterHer: bez limitu",
+      "plik": "packages/sim/src/systems/police-dispatch.ts",
+      "tekst": "if (!st?.patrol || allOut(d) || onCall(d, st.patrol.unit)) return null;",
+      "zamiana": "if (!st?.patrol || onCall(d, st.patrol.unit)) return null;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "stojące: zasięg do połowy",
+      "plik": "packages/sim/src/systems/traffic-player-cars.ts",
+      "tekst": "const far = reach + self",
+      "zamiana": "const far = reach / 2 + self",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "stojące: ostatnie, nie najbliższe",
+      "plik": "packages/sim/src/systems/traffic-player-cars.ts",
+      "tekst": "allowed = Math.min(allowed, Math.sqrt(2 * brake * Math.max(0, at - SHORT)));",
+      "zamiana": "allowed = Math.sqrt(2 * brake * Math.max(0, at - SHORT));",
+      "oczekiwanie": "pada"
     }
   ]
 }
