@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "ddde4ffa3d4f4e634ef01cd18573cc970522099c",
+ "baseline": {
+  "files": 1,
+  "tests": 18,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "podeszwa rant_mm 4 -> 12",
+   "file": "tools/blender/garments/elements/podeszwa.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the garments' cards: every element, layer and join of the library holds, a spoilt one is refused (E3e): AssertionError: .......F......"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "64897ca1d62b802a"
+  },
+  {
+   "name": "podeszwa obcas_od_piety 0.32 -> 0.96",
+   "file": "tools/blender/garments/elements/podeszwa.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the garments' cards: every element, layer and join of the library holds, a spoilt one is refused (E3e): AssertionError: .......F......"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "4fee242e624ad078"
+  },
+  {
+   "name": "przyszwa kolumn_od_nosa 6 -> 18",
+   "file": "tools/blender/garments/elements/przyszwa.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the garments' cards: every element, layer and join of the library holds, a spoilt one is refused (E3e): AssertionError: .......F......"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "4e5ccc3b3a0919a0"
+  },
+  {
+   "name": "buty limit_trojkatow 1400 -> 4200",
+   "file": "tools/blender/garments/garments/buty.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the garments' cards: every element, layer and join of the library holds, a spoilt one is refused (E3e): AssertionError: .......F......"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "80f0da9d3a63f1ee"
+  },
+  {
+   "name": "material dowolny",
+   "file": "tools/blender/garments/gcard.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the garments' cards: every element, layer and join of the library holds, a spoilt one is refused (E3e): AssertionError: .....FF........"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "5bb11b16e9e18bcf"
+  }
+ ],
+ "stopped": null
+}

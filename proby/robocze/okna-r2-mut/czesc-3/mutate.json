@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "12dfdd99d2d73d9025eba3b1b1cf9704abd3e433",
+ "baseline": {
+  "files": 3,
+  "tests": 40,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2003: druga próba po limicie",
+   "file": "packages/persistence/src/indexed-db-store.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/persistence/test/indexed-db-recovery.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/persistence/test/indexed-db-recovery.test.ts > IndexedDbSaveStore when the database does not answer (G-2003) a save fails at the limit, not before, and does not wait a second time: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/persistence/test/indexed-db-recovery.test.ts"
+   ],
+   "key": "a7d5f47caecbb713"
+  },
+  {
+   "name": "G-2019: po oknie od nowa",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/ui/test/debrief-time.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/debrief-time.test.tsx > the time of the job's card (G-2019) a window (the wait, the phone, a shop) stops it, and it goes on from there: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "63a41e8b17331a02"
+  },
+  {
+   "name": "G-2047: brak w innych kartach",
+   "file": "packages/ui/src/menus/settings-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/ui/test/reload-note.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/reload-note.test.tsx > the note of a setting that waits for a reload (G-2047) on the keys' tab the arrow goes up from it to the reset, not to a key scrolled away under it: TypeError: Cannot read properties of null (reading 'querySelector')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/reload-note.test.tsx"
+   ],
+   "key": "6c2f726132c1e6ed"
+  },
+  {
+   "name": "G-2047: wiersz nie dochodzi do miejsca przycisku",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/ui/test/reload-note.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/reload-note.test.tsx > the note of a setting that waits for a reload (G-2047) the arrows come to its button from the textures above and the slider below, though it stands at the list's edge: AssertionError: expected [ <input …(7)></input>, …(2) ] to deeply equal [ <button …(2)></button>, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/reload-note.test.tsx"
+   ],
+   "key": "35fa13d9ddbc1158"
+  }
+ ],
+ "stopped": null
+}

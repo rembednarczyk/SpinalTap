@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0b477c921793796d00cf5c90424f3792fc314bca",
+ "baseline": {
+  "files": 3,
+  "tests": 31,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "schody do P-2 na opak [alchemia-p2]",
+   "file": "packages/sim/src/content/alchemia/p2.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/alchemia-p2.test.ts"
+   ],
+   "key": "55848e170cee5506"
+  },
+  {
+   "name": "adr0133-p2b1: beside do far (G-1850 przed)",
+   "file": "packages/sim/src/systems/traffic-yield.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/sim/test/traffic-wreck.test.ts"
+   ],
+   "key": "d16c1ac951bad874"
+  },
+  {
+   "name": "adr0133-p2b2: MAX_ASIDE ×3",
+   "file": "packages/sim/src/systems/traffic-drive.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/sim/test/traffic-wreck.test.ts"
+   ],
+   "key": "5a7c61463136b06e"
+  },
+  {
+   "name": "adr0136-e1: G-1088: bok, promień ×0,5",
+   "file": "packages/sim/src/world/vehicle/push-player.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/sim/test/vehicle-carjack.test.ts"
+   ],
+   "key": "993fefc6043edce4"
+  },
+  {
+   "name": "adr0136-e1: G-1088: miejsce bez aut z fizyką",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/sim/test/vehicle-carjack.test.ts"
+   ],
+   "key": "e5c346a7f1339955"
+  },
+  {
+   "name": "adr0136-e1: G-1085: drzwi bez pytania o miejsce",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/sim/test/vehicle-carjack.test.ts"
+   ],
+   "key": "2ae7f28ba18694f4"
+  }
+ ],
+ "stopped": null
+}

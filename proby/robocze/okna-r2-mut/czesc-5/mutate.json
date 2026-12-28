@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "12dfdd99d2d73d9025eba3b1b1cf9704abd3e433",
+ "baseline": {
+  "files": 2,
+  "tests": 15,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2019: czas x0,5",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/ui/test/debrief-time.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/debrief-time.test.tsx > the time of the job's card (G-2019) in sight all along it closes after 15 s, not before: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "90ffb8cc19604c79"
+  },
+  {
+   "name": "G-2019: metro zatrzymuje czas",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/ui/test/debrief-time.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/debrief-time.test.tsx > the time of the job's card (G-2019) the metro ride leaves the card in sight, and its time runs: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "330cf69467771472"
+  },
+  {
+   "name": "G-2047: lewy koniec wiersza bez miary",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/ui/test/pad-menu-nav.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-menu-nav.test.tsx > the pad over the menus (ADR-0107) picks the nearest button ahead, down a column before one beside it: AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "key": "19d2f1b336d667fc"
+  },
+  {
+   "name": "G-2047: klawisze przewinięte pod listą",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/ui/test/pad-menu-nav.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-menu-nav.test.tsx > the pad over the menus (ADR-0107) enters a list that scrolls at what it shows, and goes on past its edge inside it: AssertionError: expected [ 'b', 'd', 'e', 'e' ] to deeply equal [ 'b', 'c', 'back', 'reset' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "key": "739edb2f8cf89412"
+  }
+ ],
+ "stopped": null
+}

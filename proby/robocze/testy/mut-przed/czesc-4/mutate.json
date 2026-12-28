@@ -1,0 +1,158 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0b477c921793796d00cf5c90424f3792fc314bca",
+ "baseline": {
+  "files": 5,
+  "tests": 45,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "Hideo wychodzi dwie minuty później [w5-street-life]",
+   "file": "packages/sim/src/content/schedules.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/sim/test/w5-street-life.test.ts"
+   ],
+   "key": "185360a0d794c554"
+  },
+  {
+   "name": "adr0133-p2a: poprzednik stoi (bez v_l w onItsWay)",
+   "file": "packages/sim/src/systems/traffic-yield.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/traffic-player-car.test.ts"
+   ],
+   "key": "b8f2caf2cb60561b"
+  },
+  {
+   "name": "adr0133-p2b2: PASS_AFTER ×0,5",
+   "file": "packages/sim/src/systems/traffic-yield.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 13,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/sim/test/traffic-wreck.test.ts",
+    "packages/sim/test/traffic-player-car.test.ts"
+   ],
+   "key": "7ce32010f54310bc"
+  },
+  {
+   "name": "adr0136-e1: G-1088: odsunięcie bez pytania o miejsce",
+   "file": "packages/sim/src/world/vehicle/push-player.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 42,
+   "tests": [
+    "packages/sim/test/vehicle-carjack.test.ts"
+   ],
+   "key": "cd6347f3ce4714c4"
+  },
+  {
+   "name": "adr0136-e1: G-1088: ruch, piętro ×3",
+   "file": "packages/sim/src/systems/traffic-push.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 41,
+   "tests": [
+    "packages/sim/test/vehicle-carjack.test.ts"
+   ],
+   "key": "355ee06b56784565"
+  },
+  {
+   "name": "adr0136-e1: G-1972: krawędź ×0,5",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 40,
+   "tests": [
+    "packages/sim/test/vehicle-carjack.test.ts"
+   ],
+   "key": "776037bfc67f163e"
+  },
+  {
+   "name": "g1829: limit przebiegów ×3 (3 (n - 1))",
+   "file": "packages/sim/src/world/vehicle/car-pair.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/determinism-cars.test.ts"
+   ],
+   "key": "94601edf9f749777"
+  }
+ ],
+ "stopped": null
+}

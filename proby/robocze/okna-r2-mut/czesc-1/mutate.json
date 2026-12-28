@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "12dfdd99d2d73d9025eba3b1b1cf9704abd3e433",
+ "baseline": {
+  "files": 3,
+  "tests": 40,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2003: limit x0,5",
+   "file": "packages/persistence/src/indexed-db-store.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/persistence/test/indexed-db-recovery.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/persistence/test/indexed-db-recovery.test.ts > IndexedDbSaveStore when the database does not answer (G-2003) the limit is ten seconds: AssertionError: expected 5000 to be 10000 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/persistence/test/indexed-db-recovery.test.ts"
+   ],
+   "key": "1026ae79dd992ed5"
+  },
+  {
+   "name": "G-2019: biegnie pod oknem",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/ui/test/debrief-time.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/debrief-time.test.tsx > the time of the job's card (G-2019) a window (the wait, the phone, a shop) stops it, and it goes on from there: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "9c6a3a7ad57f39dc"
+  },
+  {
+   "name": "G-2047: przewija przy otwarciu",
+   "file": "packages/ui/src/menus/settings-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/ui/test/reload-note.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/reload-note.test.tsx > the note of a setting that waits for a reload (G-2047) opened with a change still waiting, the list starts at its top; the other tabs have the note too, once: AssertionError: expected \"vi.fn()\" to not be called at all, but actually been called 1 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/reload-note.test.tsx"
+   ],
+   "key": "db5a336ac1b67683"
+  },
+  {
+   "name": "G-2047: przycisk bez znacznika wiersza",
+   "file": "packages/ui/src/menus/settings-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/ui/test/reload-note.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/reload-note.test.tsx > the note of a setting that waits for a reload (G-2047) the arrows come to its button from the textures above and the slider below, though it stands at the list's edge: AssertionError: expected [ <input …(7)></input>, …(2) ] to deeply equal [ <button …(2)></button>, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/reload-note.test.tsx"
+   ],
+   "key": "ecd92fdb48f8a511"
+  },
+  {
+   "name": "G-2019: biegnie przy ukrytej stronie",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/ui/test/debrief-time.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/debrief-time.test.tsx > the time of the job's card (G-2019) a page in the background (a phone that switched apps) stops it, and it goes on from there: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "3480c5f601ee3184"
+  }
+ ],
+ "stopped": null
+}

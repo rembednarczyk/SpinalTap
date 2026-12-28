@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "12dfdd99d2d73d9025eba3b1b1cf9704abd3e433",
+ "baseline": {
+  "files": 3,
+  "tests": 39,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2003: spóźnione otwarcie zostaje",
+   "file": "packages/persistence/src/indexed-db-store.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/persistence/test/indexed-db-recovery.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/persistence/test/indexed-db-recovery.test.ts > IndexedDbSaveStore when the database does not answer (G-2003) the open that comes late writes nothing over the newer save, and is closed: AssertionError: expected \"close\" to be called 1 times, but got 0 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/persistence/test/indexed-db-recovery.test.ts"
+   ],
+   "key": "bedd224ea5b5a972"
+  },
+  {
+   "name": "G-2019: nowa karta z resztą czasu starej",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/ui/test/debrief-time.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/debrief-time.test.tsx > the time of the job's card (G-2019) another job's card has its own 15 s: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "b632db5b38ea3d9b"
+  },
+  {
+   "name": "G-2047: strzałki liczą środek przycisku, nie wiersz",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/ui/test/pad-menu-nav.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-menu-nav.test.tsx > the pad over the menus (ADR-0107) stops at a button with a row of its own, whatever side it is on, both ways: AssertionError: expected { x: 688, y: 205 } to be { x: 535, y: 156, row: [ 445, 835 ] } // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "key": "25e6add19cc90cee"
+  },
+  {
+   "name": "G-2047: klawisze przewinięte nad listą",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/ui/test/pad-menu-nav.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-menu-nav.test.tsx > the pad over the menus (ADR-0107) enters a list that scrolls at what it shows, and goes on past its edge inside it: AssertionError: expected [ 'a', 'c', 'back', 'reset' ] to deeply equal [ 'b', 'c', 'back', 'reset' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "key": "36bd866ff832231f"
+  }
+ ],
+ "stopped": null
+}
