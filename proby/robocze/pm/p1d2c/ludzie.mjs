@@ -2,7 +2,7 @@
 import { gra, kadr } from '../lib.mjs'; import { writeFileSync, mkdirSync } from 'node:fs';
 const D = '/tmp/claude-0/s/999399459739/scratchpad/pm/p1d2c/', [look, kat, co, dod = ''] = process.argv.slice(2);
 const O = D + kat + '/'; mkdirSync(O, { recursive: true });
-const g = await gra(D + 'dist-prob', `weather=rain&look=${look}&traffic=off${co === 'film' ? '&crowd=off' : ''}${dod}`, co === 'film' ? { w: 640, h: 360 } : {});
+const g = await gra(D + 'dist-po', `weather=rain&look=${look}&traffic=off${co === 'film' ? '&crowd=off' : ''}${dod}`, co === 'film' ? { w: 640, h: 360 } : {});
 const zap = (n, png) => writeFileSync(`${O}${n}.png`, Buffer.from(png.slice(png.indexOf(',') + 1), 'base64'));
 try {
   if (co === 'ludzie') {

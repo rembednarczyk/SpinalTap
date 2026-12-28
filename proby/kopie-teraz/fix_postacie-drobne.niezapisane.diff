@@ -1,5 +1,119 @@
+diff --git a/packages/engine/src/renderer/activity-props.ts b/packages/engine/src/renderer/activity-props.ts
+index 05a9bbe04..da2e472c1 100644
+--- a/packages/engine/src/renderer/activity-props.ts
++++ b/packages/engine/src/renderer/activity-props.ts
+@@ -1,5 +1,5 @@
+ import type { ActivityId } from "@seki/core";
+-import { Color3, type Mesh, MeshBuilder, type Scene, StandardMaterial, TransformNode, Vector3 } from "../babylon";
++import { Color3, type Mesh, MeshBuilder, Quaternion, type Scene, StandardMaterial, TransformNode, Vector3 } from "../babylon";
+ import type { ToonMaterials } from "../npr/toon-material";
+ import type { ActivityProp } from "./activity-poses";
+ import { BAG, CRATE, placeCrate, takeBag } from "./carried-load";
+@@ -12,6 +12,23 @@ const HAND_REACH = 0.305 / 0.28;
+ /** How far each hand closes on the thing of an activity whose clip does not show it (the procedural poses'; G-2017), left then right. */
+ export const PROP_FIST: Partial<Readonly<Record<ActivityId, readonly [number, number]>>> = { drink: [0, 0.5], eat: [0.35, 0], sweep: [0.85, 0.85], carry_bag: [0, 0.8], carry_box: [0.12, 0.12] };
+ 
++/**
++ * How a model's right hand holds its phone (G-2032), in the forearm's axes from the wrist (-Y to the fingers, -X out of the palm, +Z to the thumb)
++ * and in metres for a hand whose `reach.palm` is `HAND`: the phone's middle goes with the size of the hand, the phone does not. Its back lies
++ * across the fingers, bent as far as `FINGERS` (the index to the little one), and its screen, `LIFT` up, faces the eyes of one who types and the
++ * ear of one who talks. The thumb keeps the clip's movement
++ * over the screen, its root folded no further than `THUMB`, where it would go into it.
++ */
++export const PHONE_HOLD = {
++  HAND: 0.0553,
++  MIDDLE: [-0.03, -0.097, -0.006],
++  LIFT: 0.0075,
++  WIDE: [0.49, 0.82, 0.31],
++  SCREEN: [-0.81, 0.29, 0.51],
++  FINGERS: [0.13, 0.21, 0.35, 0.41],
++  THUMB: 0.55,
++} as const;
++
+ /** Beyond this distance from the camera the held things are not drawn (a few pixels each). */
+ export const PROP_DRAW_DISTANCE = 16;
+ 
+@@ -95,8 +112,14 @@ export class ActivityProps {
+   }
+ 
+   /** Moves a right-hand prop into an imported model's hand (it follows the rig forearm's turn). */
+-  holdOnModel(node: TransformNode, retarget: HumanoidRetarget): boolean {
+-    return retarget.holdInRightHand(node, new Vector3(0, -0.05, 0));
++  holdOnModel(node: TransformNode, kind: ActivityProp, meshes: readonly Mesh[], retarget: HumanoidRetarget): boolean {
++    if (kind !== "phone") return retarget.holdInRightHand(node, new Vector3(0, -0.05, 0));
++    const screen = new Vector3(...PHONE_HOLD.SCREEN).normalize();
++    const long = Vector3.Cross(screen, new Vector3(...PHONE_HOLD.WIDE)).normalize();
++    const [phone] = meshes;
++    phone!.rotationQuaternion = Quaternion.RotationQuaternionFromAxis(Vector3.Cross(long, screen), long, screen);
++    phone!.position.set(...PHONE_HOLD.MIDDLE).scaleInPlace(retarget.reach.palm.length() / PHONE_HOLD.HAND).addInPlace(screen.scale(PHONE_HOLD.LIFT));
++    return retarget.holdInRightHand(node, Vector3.Zero());
+   }
+ 
+   /** Each frame: a crate before the belly, level (G-1399); a bag waits on the rig until its arm hangs (`hangBag`). */
+diff --git a/packages/engine/src/renderer/character-activities.ts b/packages/engine/src/renderer/character-activities.ts
+index be7fc4acb..aad27ee64 100644
+--- a/packages/engine/src/renderer/character-activities.ts
++++ b/packages/engine/src/renderer/character-activities.ts
+@@ -2,13 +2,13 @@ import type { ActivityId, ActivityOptions, EntityId } from "@seki/core";
+ import type { Mesh, Scene, TransformNode } from "../babylon";
+ import type { ToonMaterials } from "../npr/toon-material";
+ import { ACTIVITY_BLEND_SECONDS, type ActivityBlend, type ActivityProp, activityJoints, blendJoints, blendWeight, freshBlend, isCarry, isSeated, propsOf, setBlendTarget, stepBlend } from "./activity-poses";
+-import { ActivityProps, PROP_DRAW_DISTANCE, PROP_FIST, isLoad } from "./activity-props";
++import { ActivityProps, PHONE_HOLD, PROP_DRAW_DISTANCE, PROP_FIST, isLoad } from "./activity-props";
+ import { applyActivityPose } from "./activity-rig";
+ import { handAtLips, layActivityClip, layCarryClip } from "./clips/activity-clips";
+ import { poseWake } from "./clips/wake-clip";
+ import { leaveBag } from "./carried-load";
+ import type { CharacterRig } from "./character-rig";
+-import { closeHand } from "./finger-pose";
++import { bendFingers, closeHand } from "./finger-pose";
+ import { seatHands } from "./hands-on-thighs";
+ import type { HumanoidRetarget } from "./model-rig";
+ 
+@@ -192,7 +192,7 @@ export class CharacterActivities {
+     for (const h of d.props) {
+       if (h.node.isEnabled() !== near) h.node.setEnabled(near);
+       if (!near) leaveBag(rig, h.node);
+-      if (retarget && h.hand === "right" && h.onModel !== retarget && this.props.holdOnModel(h.node, retarget)) h.onModel = retarget;
++      if (retarget && h.hand === "right" && h.onModel !== retarget && this.props.holdOnModel(h.node, h.kind, h.meshes, retarget)) h.onModel = retarget;
+       // A load is placed between the hands only where it is drawn (G-1401: three world matrices a frame).
+       if (near && isLoad(h.kind)) this.props.holdLoad(rig, h.node, h.kind);
+       // The cigarette glows as the hand brings it to the lips (the smoking clip's drags).
+@@ -241,11 +241,12 @@ const seatedShare = (b: ActivityBlend): number => {
+   return (b.current !== null && isSeated(b.current) ? cross : 0) + (b.from !== null && isSeated(b.from) ? 1 - cross : 0);
+ };
+ 
+-/** The hands close on the things of the blend's activities (`PROP_FIST`); one on a weapon or its fore-end keeps that. */
++/** The hands close on the things of the blend's activities (`PROP_FIST`, `PHONE_HOLD`); one on a weapon or its fore-end keeps that. */
+ const holdThings = (rig: CharacterRig, b: ActivityBlend, w: number): void => {
+   const cross = smoothstep(b.cross);
+   const armed = rig.hands.hold.map((h) => h > 0);
+   for (const [activity, share] of [[b.from, 1 - cross], [b.current, cross]] as const) {
++    if (activity === "phone" && !armed[1]) bendFingers(rig, 1, PHONE_HOLD.FINGERS, PHONE_HOLD.THUMB, w * share);
+     const fist = activity && PROP_FIST[activity];
+     if (!fist) continue;
+     for (const side of [0, 1] as const) if (fist[side] > 0 && !armed[side]) closeHand(rig, side, fist[side], w * share);
+diff --git a/packages/engine/src/renderer/finger-pose.ts b/packages/engine/src/renderer/finger-pose.ts
+index 358940fc2..f9cae42e3 100644
+--- a/packages/engine/src/renderer/finger-pose.ts
++++ b/packages/engine/src/renderer/finger-pose.ts
+@@ -44,6 +44,14 @@ export const closeHand = (rig: CharacterRig, side: 0 | 1, fist: number, w: numbe
+   rig.hands.hold[side] = hold;
+ };
+ 
++/** The free fingers of one hand, index to little, go `w` of the way to `bends`; the thumb keeps its movement, its root folded no further than `root`. */
++export const bendFingers = (rig: CharacterRig, side: 0 | 1, bends: readonly number[], root: number, w: number): void => {
++  const thumb = side * HAND;
++  const free = rig.hands.fingers.slice(thumb, thumb + HAND);
++  const to = [Math.min(root, free[0]!), free[1]!, ...bends];
++  to.forEach((b, i) => (rig.hands.fingers[thumb + i] = free[i]! + (b - free[i]!) * w));
++};
++
+ /** Both hands go slack, `w` of the way, and let go of what they held. */
+ export const slackHands = (rig: CharacterRig, w: number): void => {
+   for (const side of [0, 1] as const) {
 diff --git a/tools/character-preview/src/page/main.ts b/tools/character-preview/src/page/main.ts
-index 01dbd2d94..e24dd825b 100644
+index 01dbd2d94..d5ed091a9 100644
 --- a/tools/character-preview/src/page/main.ts
 +++ b/tools/character-preview/src/page/main.ts
 @@ -79,7 +79,7 @@ const standing = (stance: Stance) => {
@@ -48,7 +162,7 @@ index 01dbd2d94..e24dd825b 100644
 +  const fx = (renderer as unknown as { fx: { setScanning(on: boolean): void; setScanFocus(id: number | null, kind?: "person"): void } }).fx;
 +  fx.setScanning(cell.scan !== undefined);
 +  fx.setScanFocus(cell.scan ? ids.get(cell.scan)! : null, "person");
-+  if (cell.scan) { walk(15); aim(cell.camera); }
++  if (cell.scan) { walk(15); aim(cell.camera); for (let i = 0; i < 12; i++) { stage.scene.render(); await nap(60); } }
    if (!stage.scene.isReady()) {
      stage.scene.render(); // asks for the shaders this picture needs
      await patiently("shadery", () => stage.scene.isReady());
@@ -61,7 +175,7 @@ index 01dbd2d94..e24dd825b 100644
      };
      renderer.loading.setCharacterModels(manifest);
 diff --git a/tools/character-preview/src/sheets.ts b/tools/character-preview/src/sheets.ts
-index 9fc0d1bb7..a4a1a3730 100644
+index 9fc0d1bb7..b0f91bbac 100644
 --- a/tools/character-preview/src/sheets.ts
 +++ b/tools/character-preview/src/sheets.ts
 @@ -18,6 +18,9 @@ export interface Stance {
@@ -90,7 +204,7 @@ index 9fc0d1bb7..a4a1a3730 100644
  }
  
  export interface Sheet {
-@@ -241,7 +246,28 @@ export const bodiesSheet = (count: number): Sheet => {
+@@ -241,7 +246,31 @@ export const bodiesSheet = (count: number): Sheet => {
    };
  };
  
@@ -104,11 +218,14 @@ index 9fc0d1bb7..a4a1a3730 100644
 +const neck: Sheet = { width: 500, height: 500, columns: 4, daylight: 1, cells: [150, 180, 210, 0].map((a, i) => ({ label: `kurtka, kark ${a}`, camera: { headOf: "seki", distance: 1, angle: a, fov: 0.5 }, who: { seki: J }, steps: i ? 0 : 20, keep: i > 0 })) };
 +const capHeads = (who: Actor, name: string): Cell[] => [0, 90, 215].map((a, i) => ({ label: `${name} ${a}`, camera: { headOf: who, distance: 1.1, angle: a, fov: 0.46 }, who: { [who]: TALK }, steps: i ? 0 : 20, keep: i > 0 }));
 +const caps: Sheet = { width: 340, height: 380, columns: 6, daylight: 1, cells: [...capHeads("cialo-1", "sabu"), ...capHeads("cialo-2", "genzo"), ...capHeads("cialo-3", "tomo"), ...capHeads("cialo-4", "gull-guard")] };
-+const phoneHands = (who: Actor, name: string): Cell[] => ([[0, 0.1], [60, 0.15], [-60, 0.15], [180, 0.3], [0, 0.45]] as const).map(([a, up], i) => ({ label: `${name} ${a}`, camera: { handOf: who, distance: 0.62, angle: a, up, fov: 0.4 }, who: { [who]: { activity: "phone" } }, steps: i ? 0 : 60, keep: i > 0 }));
++const phoneHands = (who: Actor, name: string): Cell[] => ([[0, 0.1], [60, 0.15], [-60, 0.15], [-120, 0.5], [0, 0.45]] as const).map(([a, up], i) => ({ label: `${name} ${a}`, camera: { handOf: who, distance: 0.62, angle: a, up, fov: 0.4 }, who: { [who]: { activity: "phone" } }, steps: i ? 0 : 60, keep: i > 0 }));
++const ear: Cell[] = ([-60, 20] as const).map((a, i) => ({ label: `rozmowa przy uchu ${a}`, camera: { headOf: "cialo-9" as never, distance: 1, angle: a, fov: 0.5 }, who: { "cialo-9": { activity: "phone" } } as never, steps: i ? 0 : 60, keep: i > 0 }));
++void ear;
 +const phones: Sheet = { width: 380, height: 380, columns: 5, daylight: 1, cells: [...phoneHands("cialo-5", "kobieta"), ...phoneHands("cialo-6", "mezczyzna"), ...phoneHands("cialo-7", "dziecko")] };
 +const H = { enemy: true, wear: ["helmet"] };
++const S2 = (label: string, who: Actor, angle: number): Cell => ({ label, camera: { headOf: who, distance: 1.4, angle, fov: 0.5 }, who: { [who]: {} }, steps: 20, scan: who });
 +const scanCell = (label: string, stance: Stance, angle: number): Cell => ({ label, camera: { headOf: "badany", distance: 1.4, angle, fov: 0.5 }, who: { badany: stance }, steps: 20, scan: "badany" });
-+const scans: Sheet = { width: 420, height: 460, columns: 4, daylight: 0, cells: [scanCell("skaner: helm 20", H, 20), scanCell("skaner: helm 150", H, 150), { ...scanCell("skaner: czapka", {}, 20), camera: { headOf: "cialo-3", distance: 1.4, angle: 20, fov: 0.5 }, who: { "cialo-3": {} }, scan: "cialo-3" }, { ...scanCell("bez skanera", H, 20), scan: undefined as never }] };
++const scans: Sheet = { width: 420, height: 460, columns: 5, daylight: 0, cells: [scanCell("skaner: helm 20", H, 20), scanCell("skaner: helm 150", H, 150), { ...scanCell("skaner: czapka", {}, 20), camera: { headOf: "cialo-3", distance: 1.4, angle: 20, fov: 0.5 }, who: { "cialo-3": {} }, scan: "cialo-3" }, S2("skaner: chusta", "cialo-8", 20), { ...scanCell("bez skanera", H, 20), scan: undefined as never }] };
 +
  export const SHEETS = {
 +  pdubranie: [wearSheet],
