@@ -58,6 +58,8 @@ export interface SessionHooks {
   thisGame(): () => boolean;
   /** An error cut a step of the running game short (`SessionLoop.broken`, G-2180). */
   broken(): boolean;
+  /** The last frame threw (`GameSession.pictureLost`). */
+  pictureLost(): boolean;
 }
 
 /** The controllers of one game session (ADR-0031). */
@@ -244,8 +246,9 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
     thisGame: s.thisGame,
     enabled: () => ui.getState().settings.autosave,
     // In control (no panel, menu, breach or kiosk) or paused from there, out of combat, alive,
-    // the story not over. A phone player often pauses before switching apps.
-    safe: () => (s.inControl() || s.screen() === "paused") && canSave() && !hud.inCombat && !sim().session.gameOver && (sim().player()?.health?.current ?? 0) > 0,
+    // the story not over. A phone player often pauses before switching apps. Nor over the last good save while no
+    // picture gets through, or once that stopped the game: a load of what cannot be drawn would end the same (G-2190).
+    safe: () => ui.getState().stopped === null && !s.pictureLost() && (s.inControl() || s.screen() === "paused") && canSave() && !hud.inCombat && !sim().session.gameOver && (sim().player()?.health?.current ?? 0) > 0,
     airborne,
     broken: s.broken,
     write: (slot) => saves.write(slot),

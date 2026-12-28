@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { SIM_HZ } from "@seki/sim";
-import { createUiStore, translate } from "@seki/ui";
+import { createUiStore, patchUi, translate } from "@seki/ui";
 import { AUTOSAVE_SLOT } from "../src/controllers/autosave-controller";
 import { GameSession } from "../src/game-session";
 import { CITY_BUILD_MS, FakeRender, buildCity, frame, steps } from "./story-helpers";
@@ -101,6 +101,32 @@ describe("the autosave after a step cut short", () => {
     expect(() => g.session.render(0)).toThrow("boom");
     g.session.pageHidden();
     await flush();
+    expect(g.store.autos).toBe(2);
+  });
+});
+
+describe("the autosave once no picture gets through (G-2190)", () => {
+  it("the stopped game leaves the last good save as it is, as the page hides or is loaded anew", async () => {
+    const g = await playing();
+    const good = await g.store.get(AUTOSAVE_SLOT);
+    await g.play(1);
+    patchUi(g.ui, { stopped: "no picture" });
+    g.session.pageHidden();
+    await flush();
+    expect(g.store.autos).toBe(1);
+    expect(await g.store.get(AUTOSAVE_SLOT)).toBe(good);
+  });
+
+  it("before it stops too: while the frames throw nothing is written, and what was due goes out after the first whole one", async () => {
+    const g = await playing();
+    g.session.pictureLost = true;
+    await g.play(INTERVAL + 1);
+    g.session.pageHidden();
+    await flush();
+    expect(g.store.autos).toBe(1);
+    expect(g.held()).toHaveLength(0);
+    g.session.pictureLost = false;
+    await g.play(1);
     expect(g.store.autos).toBe(2);
   });
 });

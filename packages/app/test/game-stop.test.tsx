@@ -86,7 +86,7 @@ const page = (touch = false) => {
   const saves = vi.spyOn(session.saves, "saveAsync");
   bindHotkeys({ window: heardOn(window) as Window, document: heardOn(document) as Document }, session, { locked: false, requestPointerLock: () => void calls.push("lock"), releasePointerLock: () => {} }, { unlock: () => {}, startAmbience: () => void calls.push("sound on") }, { touch, reference: false, stopped: () => ui.getState().stopped !== null });
   runFrames(() => void loop.frame(), {
-    engine, ui, input, now: () => now, next: (turn) => void turns.push(turn), report: (e) => void reports.push(e),
+    engine, ui, input, session, now: () => now, next: (turn) => void turns.push(turn), report: (e) => void reports.push(e),
     audio: { stopAll: () => void calls.push("silence") },
     press: (key, code) => window.dispatchEvent(new KeyboardEvent("keydown", { key, code, bubbles: true, cancelable: true })),
   });
@@ -124,8 +124,11 @@ describe("an error in one frame", () => {
     p.faults[where] = new Error("boom");
     p.turn(1);
     expect(p.pictures()).toBe(drawn);
+    expect(p.session.pictureLost).toBe(true);
     p.faults[where] = null;
-    p.turn(30);
+    p.turn(1);
+    expect(p.session.pictureLost).toBe(false);
+    p.turn(29);
     expect(p.engine.alive).toBe(true);
     expect(p.pictures()).toBe(drawn + 30);
     expect(p.session.sim.tick).toBeGreaterThanOrEqual(tick + 30);

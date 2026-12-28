@@ -44,7 +44,7 @@ const drawing = () => {
     target: engine._currentRenderTarget,
   });
   const parts = {
-    engine, now: () => 0, report: (e: unknown) => void page.reports.push(e), next: () => {}, press: () => {}, ui: null as never, input: null as never, audio: null as never,
+    engine, session: { pictureLost: false }, now: () => 0, report: (e: unknown) => void page.reports.push(e), next: () => {}, press: () => {}, ui: null as never, input: null as never, audio: null as never,
   };
   runFrames(() => scene.render(), parts);
   return { page, state, turn: () => loops.forEach((f) => f()) };

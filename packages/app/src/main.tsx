@@ -290,7 +290,7 @@ const pageFrame = () => {
 };
 // The still ends with its first error, as the snapshot must; the game goes on past one (G-2180).
 if (reference) stage.engine.runRenderLoop(pageFrame);
-else runFrames(pageFrame, { engine: stage.engine, ui, input, audio, press: padMenu.press, now: () => performance.now(), next: requestAnimationFrame });
+else runFrames(pageFrame, { engine: stage.engine, ui, input, audio, session, press: padMenu.press, now: () => performance.now(), next: requestAnimationFrame });
 // The title's Lublin loaded and compiled; on a slow machine that may take minutes (G-1595).
 whenSceneReady(stage.scene, () => {
   debug.ready = true;
