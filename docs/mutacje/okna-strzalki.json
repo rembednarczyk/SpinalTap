@@ -122,6 +122,26 @@
       "oczekiwanie": "pada"
     },
     {
+      "nazwa": "G-2171: czas „Użyj” po celu × 0,5",
+      "plik": "packages/ui/src/touch/action-arc.tsx",
+      "tekst": "USE_LINGER_MS = 600;",
+      "zamiana": "USE_LINGER_MS = 300;",
+      "testy": [
+        "packages/app/test/prompt-refusal-ui.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2171: czas „Użyj” po celu × 3",
+      "plik": "packages/ui/src/touch/action-arc.tsx",
+      "tekst": "USE_LINGER_MS = 600;",
+      "zamiana": "USE_LINGER_MS = 1800;",
+      "testy": [
+        "packages/app/test/prompt-refusal-ui.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
       "nazwa": "G-2008: surowy błąd po przeczytaniu zapisu",
       "plik": "packages/app/src/presenters/save-error.ts",
       "tekst": "if (!read) return errorWords(error);",
