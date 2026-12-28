@@ -446,16 +446,16 @@ export class ScreenFx {
     this.limiter.advance(dt);
   }
 
-  /** After the camera has moved: VFX, muzzle light, atmosphere, palette, post-process, grade, rain. */
-  update(dt: number): void {
+  /** After the camera has moved: VFX, muzzle light, atmosphere, palette, post-process, grade, rain. The fight's effects go by `world`, 0 in a pause. */
+  update(dt: number, world = dt): void {
     const { stage, camera, materials } = this.deps;
     const reference = stage.options.reference;
-    this.effects.update(dt);
-    this.updateMuzzles(dt);
-    this.lasers.update(dt, (id) => this.deps.actors.transformOf(id));
-    this.trails.update(dt, (id) => this.deps.actors.transformOf(id)?.position ?? null);
+    this.effects.update(world);
+    this.updateMuzzles(world);
+    this.lasers.update(world, (id) => this.deps.actors.transformOf(id));
+    this.trails.update(world, (id) => this.deps.actors.transformOf(id)?.position ?? null);
     this.trailMeshes.update(this.trails.trails);
-    if (this.flash) this.flash.life -= dt;
+    if (this.flash) this.flash.life -= world;
     this.blastLit = lightFlash(materials, this.blasts.state.flash(), this.flash, this.blastLit);
     if (this.flash && this.flash.life <= 0) this.flash = null;
     if (!reference && materials.dusk.update(dt, camera.camera.position)) this.applyLook();
@@ -464,11 +464,11 @@ export class ScreenFx {
     this.deps.signage.update(dt, reference);
     this.updatePalette(dt);
     if (this.indoorFade.update(this.deps.stage.options.reference ? 1 : dt)) this.applyLook();
-    this.fx.update(dt);
+    this.fx.update(world);
     this.fxPost.update(this.fx.uniforms, this.fx.active);
     this.updateScanHighlight();
-    this.grading.update(dt);
-    this.deps.speedLines.update(dt);
+    this.grading.update(world);
+    this.deps.speedLines.update(world);
     this.rain?.follow(camera.camera.position);
     const target = this.deps.cameraTarget();
     const feet = (target === null ? null : this.deps.actors.transformOf(target)?.position.y) ?? camera.camera.position.y - 1.6;
