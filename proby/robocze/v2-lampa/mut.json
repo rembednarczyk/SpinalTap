@@ -1,0 +1,66 @@
+{
+ "opis": "v2-lampa",
+ "testy": [
+  "packages/engine/test/halo-parts.test.ts",
+  "packages/engine/test/lamp-pool.test.ts",
+  "packages/engine/test/ccby-street.test.ts",
+  "packages/engine/test/scene-lamp-halos.test.ts",
+  "packages/engine/test/map-city.test.ts",
+  "packages/engine/test/vehicle-fleet-rooms.test.ts",
+  "packages/engine/test/vertex-room.test.ts",
+  "packages/engine/test/vehicle-fleet-templates.test.ts",
+  "packages/engine/test/parked-smoke.test.ts",
+  "packages/engine/test/vehicle-lamps.test.ts",
+  "packages/engine/test/effect-sources.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "w1 grunt: czeka na komplet brakujących",
+   "plik": "packages/engine/src/renderer/mapcity/halo-parts.ts",
+   "tekst": "had.missing.some(",
+   "zamiana": "had.missing.length > 0 && had.missing.every("
+  },
+  {
+   "nazwa": "w2 lampy słupa ze starego pliku",
+   "plik": "packages/engine/src/renderer/mapcity/lamp-halos.ts",
+   "tekst": "this.poleLit = this.pole ? poleLights(this.pole) : [];",
+   "zamiana": "this.poleLit = [];"
+  },
+  {
+   "nazwa": "w3 poświaty scen bez sprawdzania bloku",
+   "plik": "packages/engine/src/renderer/mapcity/scene-lamp-halos.ts",
+   "tekst": "sceneLampGlow(l.key) && held(",
+   "zamiana": "sceneLampGlow(l.key) && !!("
+  },
+  {
+   "nazwa": "w4 druga spawn tego samego id",
+   "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "tekst": "    this.despawn(id);\n    const m: Member",
+   "zamiana": "    const m: Member"
+  },
+  {
+   "nazwa": "w5 looksSame liczy przybyłe",
+   "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "tekst": "!this.arrived.has(m) && ",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "w6 bez wyglądu układa całą",
+   "plik": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "tekst": "if (!m.pair) return true;",
+   "zamiana": "if (!m.pair) return false;"
+  },
+  {
+   "nazwa": "w7 odjazd: fold przed miejscem",
+   "plik": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "tekst": "      m.shown = \"none\";\n      if (!m.pair) continue;",
+   "zamiana": "      if (!m.pair) continue;"
+  },
+  {
+   "nazwa": "w8 siatka: uv2 z uv",
+   "plik": "packages/engine/src/renderer/mapcity/halo-parts.ts",
+   "tekst": "uvs2.set(p.uvs2, base * 2)",
+   "zamiana": "uvs2.set(p.uvs, base * 2)"
+  }
+ ]
+}
