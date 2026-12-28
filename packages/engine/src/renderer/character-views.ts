@@ -376,6 +376,7 @@ export class CharacterViews implements FxActors {
         if (!near && !kept) settleKnockout(v.rig, !!t.unconscious, null);
         if (!shown) continue;
       }
+      this.deps.materials.neon.figures?.follow(v.rig.root, v.rig.root.position, dt);
       // Dead and held (ADR-0119 E0): the deaths pose it below.
       if (kept) roomFor(this.models, v.rig, null, dt);
       if (kept) continue;
