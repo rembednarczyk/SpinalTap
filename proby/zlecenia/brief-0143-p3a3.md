@@ -46,3 +46,9 @@ Użytkownik 27.12: „Tak, zacznij od ścian, światło na postaciach potem”. 
 - **Światło i mokro są już gotowe:** P1d-2 (światło na ścianach, własny ciemny kolor domu) w main, P1c (mokra ulica) wchodzi w PR #2138. Faktura ma być widoczna nocą w świetle neonów, nie tylko w dzień; światła, gruntu i odbić nie zmieniasz. Odbicie w bruku bierze gotowy obraz, więc sprawdź jeden kadr mokrej ulicy po zmianie.
 - Karta: docs/plany/karta-wizji.md w repo ma pierwszeństwo przed kopią w S. Kadry i podgląd na żywo: S/podglad-zywo.md, zdjęcia przed i po na GitHubie: S/zdjecia-ci.md.
 - Dopiski i pomiary z P1d-1, P1d-2 i P3b-2 w ADR-0143 przeczytaj przed pracą: wspólny shader ściany (`toon-city.ts`, `neon-field.ts`, `wall-paint.ts`) ma już limity i strażników.
+
+## Dopisek 28.12: stan main
+- P1c (#2138) jest w main, worktree stoi na 164f458eb. Światło, mokra ulica i odbicia są gotowe do użycia, nic nie „wchodzi”.
+- Równolegle trwa lekka paczka G-2126/G-2101/G-2148 (worktree lampa): krawędź światła latarni na jezdni, obrys po utracie kontekstu, flota aut. Nie ruszaj tych plików; gdy w `mapcity/*` spotkasz tę samą funkcję, zmień jak najmniej i podaj to w raporcie.
+- Tułów (worktree tulow) ma zmiany w `npr/{presets,quality,toon-material,toon-material-factory}.ts`: nie przebudowuj ich, dopisuj najwyżej kilka linii.
+- Miejsca na dysku jest ok. 16 GB: trzymaj najwyżej dwa katalogi dist i usuwaj własne klatki po złożeniu arkusza.
