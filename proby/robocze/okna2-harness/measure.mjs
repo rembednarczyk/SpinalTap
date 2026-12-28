@@ -75,7 +75,7 @@ for (const [w, h] of [[667, 375], [854, 480], [1280, 720]]) {
         await 0;
       }
       const dead = edges.filter(([a, d, b]) => d === "ArrowDown" && b === null).map((e) => e[0]);
-      return { n: items().length, missing: items().map(label).filter((l) => !seen.has(l)), skips, dead, edges };
+      return { boxes: items().map((e) => { const b = e.getBoundingClientRect(); return [label(e), Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; }), n: items().length, missing: items().map(label).filter((l) => !seen.has(l)), skips, dead, edges };
     }, { win, locale, touch: w < 1000 });
     if (process.env.T) console.log(w, locale, win.name, Date.now() - t0, r.n, r.error ?? ""); res.push({ size: `${w}x${h}`, locale, name: win.name, ...r });
   }

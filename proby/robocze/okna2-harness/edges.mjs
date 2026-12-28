@@ -1,0 +1,2 @@
+import { readFileSync } from "node:fs"; const [f, s, l, n, re] = process.argv.slice(2); const x = JSON.parse(readFileSync(f)).find((x) => x.size === s && x.locale === l && x.name === n); const R = new RegExp(re);
+console.log(x.boxes.filter((b) => R.test(b[0])).map((b) => b.join(" ")).join("\n")); console.log(x.edges.filter((e) => R.test(e[0]) || R.test(e[2] ?? "")).map((e) => `${e[0].slice(0, 22)} ${e[1].slice(5)} ${(e[2] ?? "·").slice(0, 22)}`).join("\n"));

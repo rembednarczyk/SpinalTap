@@ -1,3 +1,61 @@
+diff --git a/packages/engine/src/renderer/character-models.ts b/packages/engine/src/renderer/character-models.ts
+index 986b0a5fb..407b5afca 100644
+--- a/packages/engine/src/renderer/character-models.ts
++++ b/packages/engine/src/renderer/character-models.ts
+@@ -156,6 +156,13 @@ export class CharacterModels {
+     return this.dressed.get(rig);
+   }
+ 
++  /** What the scanner lights of a character: its model as drawn, or the rig without one, and what it wears on its head (G-2033). */
++  scanned(rig: CharacterRig): AbstractMesh[] {
++    const d = this.dressed.get(rig);
++    const cap = d?.worn.hat?.mesh;
++    return [...(d ? drawnMeshes(d.model.meshes) : rig.meshes), ...this.deps.loadouts.dress.hats(rig), ...(cap?.isEnabled(false) ? [cap] : [])];
++  }
++
+   /** Different background variants of a file dressed now. */
+   variantsOf(url: string): number {
+     return this.budget.countOf(url);
+diff --git a/packages/engine/src/renderer/character-views.ts b/packages/engine/src/renderer/character-views.ts
+index 8e5eca6fd..db2608c99 100644
+--- a/packages/engine/src/renderer/character-views.ts
++++ b/packages/engine/src/renderer/character-views.ts
+@@ -17,7 +17,6 @@ import { CharacterModels, roomFor } from "./character-models";
+ import { type CharacterRig, animateRig, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, hangBag } from "./characters";
+ import { markEnforcer } from "./enforcer-mark";
+ import { easeLift, groundLift } from "./ground-lift";
+-import { drawnMeshes } from "./hair-under";
+ import type { LadderRungs } from "./ladder-hands";
+ import { modelBytesOf } from "./model-bytes";
+ import { type CharacterModelManifest, ModelLibrary, toonSourceOf } from "./model-library";
+@@ -448,10 +447,7 @@ export class CharacterViews implements FxActors {
+ 
+   /** Every character with its scan class; the meshes of the dressed model, as drawn, when there is one. */
+   scanTargets(visit: ScanVisitor): void {
+-    for (const [id, v] of this.views) visit(id, v.scan, () => {
+-        const model = this.models.of(v.rig)?.model;
+-        return model ? drawnMeshes(model.meshes) : v.rig.meshes;
+-      });
++    for (const [id, v] of this.views) visit(id, v.scan, () => this.models.scanned(v.rig));
+   }
+ 
+   /**
+diff --git a/packages/engine/src/renderer/garment-dress.ts b/packages/engine/src/renderer/garment-dress.ts
+index c5436182e..1b7cf82df 100644
+--- a/packages/engine/src/renderer/garment-dress.ts
++++ b/packages/engine/src/renderer/garment-dress.ts
+@@ -95,6 +95,11 @@ export class GarmentDresser {
+     this.wear.drop(rig);
+   }
+ 
++  /** The hats a character wears of its look: a helmet. */
++  hats(rig: CharacterRig): Mesh[] {
++    return (this.attached.get(rig) ?? []).filter((a) => ADD_ONS[a.id as keyof typeof ADD_ONS].hat).map((a) => a.mesh);
++  }
++
+   /** Garment add-ons on a character, and whether they hang on the imported model's bones. */
+   attachments(rig: CharacterRig): { id: GarmentMeshId; onModel: boolean }[] {
+     return (this.attached.get(rig) ?? []).map(({ id, onModel }) => ({ id, onModel }));
 diff --git a/packages/engine/src/renderer/hat-shell.ts b/packages/engine/src/renderer/hat-shell.ts
 index 76f384ee8..8ee90485c 100644
 --- a/packages/engine/src/renderer/hat-shell.ts
@@ -45,7 +103,7 @@ index 72e76422f..976252d9f 100644
    return MeshClass.MergeMeshes([crown, brim], true, true)!;
  };
 diff --git a/packages/engine/src/renderer/model-dress.ts b/packages/engine/src/renderer/model-dress.ts
-index 34e3ee2b3..a58b54418 100644
+index 34e3ee2b3..6835852ab 100644
 --- a/packages/engine/src/renderer/model-dress.ts
 +++ b/packages/engine/src/renderer/model-dress.ts
 @@ -2,7 +2,7 @@ import { type AbstractMesh, Color3, Matrix, type Mesh, type Scene, type Texture,
@@ -57,7 +115,15 @@ index 34e3ee2b3..a58b54418 100644
  import { HairUnderHats } from "./hair-under";
  import { fitHat } from "./hat-shell";
  import { buildApron, buildVest } from "./model-apron";
-@@ -157,12 +157,12 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
+@@ -37,6 +37,7 @@ export interface Donors {
+ 
+ /** A variant's own cap or headscarf, which makes room for a helmet (G-2027). */
+ export interface VariantHat {
++  readonly mesh: Mesh;
+   /** Puts it on or takes it off; gives the meshes that draw the hair cut to it. */
+   show(on: boolean): readonly Mesh[];
+ }
+@@ -157,12 +158,13 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
      mesh.material = ctx.materials.get("charVertexColor");
      worn.push(mesh);
      if (items === hats) {
@@ -66,6 +132,7 @@ index 34e3ee2b3..a58b54418 100644
 +      const head = fitHat(anchor, hats.some((a) => a.id === "headscarf") ? SCARF : CAP, meshes, fit);
 +      mesh.scaling.setAll(head.size);
        hat = {
++        mesh,
          show: (on) => {
            mesh.setEnabled(on);
 -          return hair.sync(mesh, on ? scarf : null, meshes);
