@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { ContractBadge } from "@seki/core";
 import { money, moneyDelta, useLocale } from "../i18n/number";
 import { useT, useText } from "../i18n/use-t";
@@ -91,14 +91,23 @@ const MODAL_CLOSE_KEYS = new Set(["Enter", "NumpadEnter", "Space", "Escape"]);
 /** A window over the game that takes the controls; the metro ride does too but is none: a strip with no keys, beside the card. */
 const isCovered = (s: UiState): boolean => s.controlBlocked && s.metroRide === null;
 
+const onPageSeen = (changed: () => void) => {
+  document.addEventListener("visibilitychange", changed);
+  return () => document.removeEventListener("visibilitychange", changed);
+};
+/** Is the page itself in sight? A phone that switched apps pauses nothing: the game has no mouse to lose there. */
+const isPageSeen = () => document.visibilityState !== "hidden";
+
 /**
- * Closes the card once it was in sight for its time. A window over it, a conversation, the character menu and the pause
- * stop the time, and it goes on from there (G-2019): the last two take the card down, so the time is kept apart from it,
- * in a component that is always there.
+ * Closes the card once it was in sight for its time. A window over it, a conversation, the character menu, the pause and
+ * a page in the background stop the time, and it goes on from there (G-2019): the menu and the pause take the card down,
+ * so the time is kept apart from it, in a component that is always there.
  */
 export const DebriefTimer = () => {
   const debrief = useUi((s) => s.debrief);
-  const seen = useUi((s) => s.debrief !== null && s.screen === "playing" && s.characterTab === null && s.dialogue === null && !isCovered(s));
+  const pageSeen = useSyncExternalStore(onPageSeen, isPageSeen);
+  const uncovered = useUi((s) => s.debrief !== null && s.screen === "playing" && s.characterTab === null && s.dialogue === null && !isCovered(s));
+  const seen = uncovered && pageSeen;
   const intents = useContractIntents();
   const left = useRef(CARD_MS);
   useEffect(() => {

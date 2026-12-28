@@ -65,6 +65,27 @@ describe("the time of the job's card (G-2019)", () => {
     expect(up()).toBe(false);
   });
 
+  it("a page in the background (a phone that switched apps) stops it, and it goes on from there", () => {
+    const seen = vi.spyOn(document, "visibilityState", "get");
+    const page = (state: DocumentVisibilityState) => {
+      seen.mockReturnValue(state);
+      act(() => void document.dispatchEvent(new Event("visibilitychange")));
+    };
+    try {
+      pass(10_000);
+      page("hidden");
+      pass(60_000);
+      expect(up()).toBe(true);
+      page("visible");
+      pass(SHOWN - 10_000 - 1);
+      expect(up()).toBe(true);
+      pass(1);
+      expect(up()).toBe(false);
+    } finally {
+      seen.mockRestore();
+    }
+  });
+
   it("the metro ride leaves the card in sight, and its time runs", () => {
     set({ controlBlocked: true, metroRide: { line: "M1", fromName: "Brama Krakowska", toName: "Doki", progress: 0.5, caption: null } });
     pass(SHOWN);
