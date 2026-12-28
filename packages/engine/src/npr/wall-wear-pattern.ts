@@ -1,3 +1,4 @@
+import { Constants, RawTexture, type Scene } from "../babylon";
 import { octaves, patternHash } from "./wall-paint";
 
 /**
@@ -128,4 +129,15 @@ export const wearPattern = (size: number): Uint8Array => {
   const out = new Uint8Array(4 * size * size);
   for (let i = 0; i < size * size; i++) out.set([level((coarse[i]! - 0.22) * 1.75), level((fine[i]! - 0.22) * 1.75), level(crack[i]!), level(net[i]!)], 4 * i);
   return out;
+};
+
+/** The patterns on the graphics card, made once for a scene: 1.4 MB with its mipmaps at 512 texels to a side, 0.35 MB at a phone's 256. */
+export const wearTexture = (scene: Scene, lite: boolean): RawTexture => {
+  const size = lite ? 256 : 512;
+  const t = new RawTexture(wearPattern(size), size, size, Constants.TEXTUREFORMAT_RGBA, scene, true, false, Constants.TEXTURE_TRILINEAR_SAMPLINGMODE);
+  t.name = "wall-wear";
+  t.wrapU = Constants.TEXTURE_WRAP_ADDRESSMODE;
+  t.wrapV = Constants.TEXTURE_WRAP_ADDRESSMODE;
+  t.anisotropicFilteringLevel = 4;
+  return t;
 };

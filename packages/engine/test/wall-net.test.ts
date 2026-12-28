@@ -266,6 +266,50 @@ describe("the belt over the shop fronts", () => {
   });
 });
 
+describe("the belt from afar", () => {
+  /** Its light at p, all of it drawn as from px0 metres to a pixel: five motifs, 0.716 by 0.196. */
+  const belt = (p: readonly number[], px0: number, net = 0) => (wear("netBelt", [[...p], 5, UP, [0.001, 0.001], [0.001, 0], [0, 0.001], px0], { drawn: { net } }).value as number[])[0]!;
+  const ss = (from: number, to: number, x: number) => { const t = Math.min(Math.max((x - from) / (to - from), 0), 1); return t * t * (3 - 2 * t); };
+
+  it("loses its ribs all at once, from 6.2 to 8.5 cm to a pixel, and its frame after them, from 7 to 10", () => {
+    for (const px0 of [0.05, 0.0615, 0.066, 0.08, 0.0855]) expect(belt([0, 0], px0), `ribs ${px0}`).toBeCloseTo(1 - 0.3 * (1 - ss(0.062, 0.085, px0)), 6);
+    // On its left side as on its right.
+    expect(belt([-0.4, 0], 0.07)).toBeCloseTo(belt([0.4, 0], 0.07), 9);
+    const frame = (px0: number) => (belt([0, 0.196 - 0.025], px0) - 1) / 0.24;
+    for (const px0 of [0.0855, 0.092, 0.0985, 0.1005]) expect(frame(px0), `frame ${px0}`).toBeCloseTo(1 - ss(0.07, 0.1, px0), 5);
+    expect(frame(0.0695)).toBeCloseTo(1, 5);
+  });
+
+  it("has a frame no thinner than 1.3 of a pixel, and no edges on its face from 3.2 cm to a pixel on", () => {
+    const wide = (off: number) => belt([0, 0.196 - off], 0.09) > 1.01;
+    expect([wide(0.115), wide(0.119)]).toEqual([true, false]);
+    // Its upper edge to the light: 1.6 near, the face's 1.24 from afar.
+    const edge = (px0: number) => (belt([0, 0.196 - 0.006], px0) - 1.24) / 0.36;
+    for (const px0 of [0.018, 0.022, 0.029, 0.033]) expect(edge(px0), String(px0)).toBeCloseTo(1 - ss(0.019, 0.032, px0), 5);
+  });
+
+  it("is drawn bolder from 3 to 5 cm to a pixel, for the pixels wash it out, and by the pixel of its middle", () => {
+    const tone = (px: number, more: Partial<WallAt> = {}) => wall({ q: [16 * 3 + 8, 40], meta: [0.125, 0.4 + 0.5 / 256 + 64 * 8], px, ...more }).k[0]! / 1.55 / 1.4;
+    const power = (px: number) => Math.log(tone(px)) / Math.log(0.7) / (2.2 / 1.9);
+    for (const px of [0.029, 0.034, 0.046, 0.051]) expect(power(px), String(px)).toBeCloseTo(1 + 0.6 * ss(0.03, 0.05, px), 4);
+    // Twice as far from the eye as its middle is, a point has twice the pixel; the belt fades by its middle's.
+    expect(tone(0.04, { globals: { cameraPosition: [0, 0, 5], vWorldPos: [0, 0, -5] } })).toBeCloseTo(tone(0.04), 6);
+  });
+
+  it("stands 3.8 m over the street for the shop fronts' light, and is turned to the hue those spill, but on the silver house", () => {
+    const seen = wall({ q: [16 * 3 + 8, 40], meta: [0.125, 0.4 + 0.5 / 256 + 64 * 8] });
+    expect(seen.out["wearLift"]).toBeCloseTo(36.2, 6);
+    expect(wall({ q: [3, 7] }).out["wearLift"]).toBe(0);
+    const lit = (o: Record<string, number>) => wear("wearLit", [[0.3, 0.3, 0.3], [0.5, 0.5, 0.5], 1], { neon: true, globals: { wearLift: 36.2, wearWall: 1, ...o } }).value as number[];
+    const c = lit({});
+    expect([c[0]! / c[2]!, c[1]! / c[2]!].map((x) => Number(x.toFixed(4)))).toEqual([1.2, 0.95]);
+    const plain = lit({ wearLift: 0 });
+    expect(plain[0]! / plain[2]!).toBeCloseTo(1, 6);
+    const [silver, wallToo] = [lit({ wearSilver: 1 }), lit({ wearSilver: 1, wearLift: 0 })];
+    silver.forEach((x, i) => expect(x).toBeCloseTo(wallToo[i]!, 6));
+  });
+});
+
 describe("the patterns", () => {
   const SIZE = 256;
   const net = netDepths(SIZE);

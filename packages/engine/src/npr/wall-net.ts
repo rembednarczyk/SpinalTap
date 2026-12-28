@@ -70,6 +70,11 @@ vec2 netSeen(vec2 p, vec2 hs, float motif, vec2 way, vec2 lamp, vec2 px2, vec2 q
   vec2 dy = qy / (2.0 * motif);
   float s = 0.6 * px;
   float inside = smoothstep(-s, s, -max(out2.x, out2.y));
+  // The frame outlives the ribs.
+  float band = max(${f(F.frame)}, ${f(N.belt.least)} * px0);
+  float rim = inside * (1.0 - smoothstep(-s, s, -max(out2.x, out2.y) - band));
+  float plain = mix(mix(1.0, ${f(N.mean)}, inside), ${f(N.face)}, rim * framed);
+  if (seen <= 0.0) return vec2(plain, inside);
   float here = netRaised(p, hs, motif, way, px, dx, dy);
   float over = netRaised(p + lamp * max(${f(N.fall)}, 1.2 * px), hs, motif, way, px, dx, dy);
   float tone = mix(mix(${f(N.ground)}, 1.0, 1.0 - inside), ${f(N.cast)}, over);
@@ -86,10 +91,6 @@ vec2 netSeen(vec2 p, vec2 hs, float motif, vec2 way, vec2 lamp, vec2 px2, vec2 q
   }
   tone = mix(tone, face, here);
 #endif
-  // The frame outlives the ribs.
-  float band = max(${f(F.frame)}, ${f(N.belt.least)} * px0);
-  float rim = inside * (1.0 - smoothstep(-s, s, -max(out2.x, out2.y) - band));
-  float plain = mix(mix(1.0, ${f(N.mean)}, inside), ${f(N.face)}, rim * framed);
   return vec2(mix(plain, tone, seen), max(inside, over * seen));
 }
 

@@ -34,7 +34,7 @@ describe("the brick under a wall as worn as the vision's (state 1)", () => {
   });
 
   it("is laid out in tiles that share no beat: the streaks, the two noises, the coat's strokes, the ragged edge and the cracks", () => {
-    expect(tilesOf((u) => at({ q: [u, 7] })).map((x) => Number(x.toFixed(3)))).toEqual([1.3, 11, 2.7, 3.1, 3.689, 0.9, 3]);
+    expect(tilesOf((u) => at({ q: [u, 7] })).map((x) => Number(x.toFixed(3)))).toEqual([1.3, 2.7, 11, 3.1, 3.689, 0.9, 3]);
     // Up the wall the streaks are long.
     const up = (y: number) => at({ q: [3, y] }).looks[0]!.at[1]!;
     expect(1 / (up(8) - up(7))).toBeCloseTo(9, 6);
@@ -117,6 +117,46 @@ const ss = (from: number, to: number, x: number): number => {
   const t = Math.min(Math.max((x - from) / (to - from), 0), 1);
   return t * t * (3 - 2 * t);
 };
+
+describe("the light of the brick", () => {
+  const brick = (o: Partial<WallAt>) => at({ drawn: { coarse: 1.2 }, ...o }).out["wearBrick"] as number[];
+  const plain = () => wear("wearBricks", [[...OPEN], [0.001, 0.001]]).value as number[];
+  /** What a house's hue and the hour turn it by. */
+  const turned = (o: Partial<WallAt>) => {
+    const [c, b] = [brick(o), plain()];
+    // The noise at its most lightens it too: by the same on each channel.
+    const by = c.map((x, i) => x / b[i]!);
+    return by.map((x) => x / by[2]!);
+  };
+  const near = (got: readonly number[], want: readonly number[]) => got.forEach((x, i) => expect(x).toBeCloseTo(want[i]!, 4));
+
+  it("is turned from crimson by day, and on a warm house from olive by night", () => {
+    near(turned({}), [1, 1, 1]);
+    near(turned({ night: 0 }), [1 / 1.01, 1.05 / 1.01, 1]);
+    near(turned({ hue: [0.6, 0.45, 0.36] }), [1.05, 1.01, 1]);
+    near(turned({ hue: [0.6, 0.45, 0.36], night: 0 }), [1 / 1.01, 1.05 / 1.01, 1]);
+    // And as dark as it is itself.
+    const share = (o: Partial<WallAt>) => brick(o)[2]! / plain()[2]!;
+    expect(share({ night: 0 }) / share({})).toBeCloseTo(1.01, 4);
+  });
+
+  it("is darker on a warm house, and its joints are lighter by night, most on a warm one", () => {
+    const kiln = (hue: readonly number[]) => at({ hue, drawn: { coarse: 1.2 } }).out["wearKiln"];
+    expect(kiln([0.6, 0.45, 0.36])).toBeCloseTo(0.57, 6);
+    // On a joint: a course begins at every 7.5 cm.
+    const tone = (hue: readonly number[], y: number) => (at({ q: [3.02, y], hue, drawn: { coarse: 1.2 }, neon: true }).out["wearTone"] as number[])[0]!;
+    expect([tone([0.5, 0.4, 0.5], 6.975), tone([0.6, 0.45, 0.36], 6.975)].map((x) => Number(x.toFixed(3)))).toEqual([1.3, 2.2]);
+    expect(tone([0.6, 0.45, 0.36], 7.01)).toBeCloseTo(1, 6);
+  });
+
+  it("keeps its hue in the picture by day, 0.92 of it, brick alone and not steel", () => {
+    const air = (o: Record<string, unknown>) => wear("airOf", [[0.3, 0.3, 0.1], 10], { globals: { wearBare: 1, wearClay: 1, wearBrick: [0.5, 0.2, 0.2], selfLit: 0.5, glass: [0, 0, 0, 0], ...o } as never }).value as number[];
+    const hue = 0.2 + 0.8 * (0.5 / seenOf([0.5, 0.2, 0.2]));
+    expect(air({})[0]).toBeCloseTo(0.3 + 0.92 * (hue * seenOf([0.3, 0.3, 0.1]) - 0.3), 4);
+    expect(air({ wearClay: 0 })[0]).toBeCloseTo(0.3, 6);
+    expect(air({ selfLit: 1 })[0]).toBeCloseTo(0.3, 6);
+  });
+});
 
 describe("the cracks", () => {
   it("open round what is bare in the vision's state, from a loss of a half on, four fifths dark", () => {

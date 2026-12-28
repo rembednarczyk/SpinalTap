@@ -13,7 +13,8 @@ import { ToonDusk } from "./toon-dusk";
 import { ToonNeon } from "./toon-neon";
 import { ToonWetGround } from "./toon-wet-ground";
 import { PAINT_SAMPLER, paintTexture } from "./wall-paint";
-import { WEAR_SAMPLER, wearTexture } from "./wall-wear";
+import { WEAR_SAMPLER } from "./wall-wear";
+import { wearTexture } from "./wall-wear-pattern";
 
 export type { CityLook } from "./city-look";
 export type { ShadowBinding } from "./toon-scene-uniforms";

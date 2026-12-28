@@ -1,8 +1,7 @@
-import { Constants, RawTexture, type Scene } from "../babylon";
 import { FILM, SEEN } from "./film-curve";
 import { NEON_LOOK } from "./neon-look";
 import { PAINT_SAMPLER, WALL_PAINT } from "./wall-paint";
-import { wearPattern } from "./wall-wear-pattern";
+import { wallBlockGlsl } from "./wall-block";
 import { wallBrickGlsl } from "./wall-brick";
 import { WALL_INSERTS, WALL_INSERTS_GLSL } from "./wall-inserts";
 import { WALL_COAT, wallCoatGlsl } from "./wall-coat";
@@ -73,6 +72,10 @@ const GAMMA = f(1 / FILM.gamma);
 /** How light the bare brick is on the screen, without its joints: by them too its shade by day was one flat red. */
 const BRICK_LIGHT = [W.brick.dim, W.brick.pale].reduce((s, hex) => s + SEEN.reduce((t, k, i) => t + (k * parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16)) / 255, 0) / 2, 0);
 const EYE = `vec3(${SEEN.map(f).join(", ")})`;
+/** Over which height (m) no damp stands, however ragged its edge. */
+const DAMP_TOP = W.damp.haze + 0.5 * W.damp.ragged + 0.06;
+/** How far off a place without plaster nothing of it is left (m): its cracks, and its edge at its most ragged. */
+const SPOT_REACH = 0.5 * WORN_SPOTS.rag - W.kept.crack[0];
 const tex = (at: string, soft = 0): string => `texture2D(${WEAR_SAMPLER}, ${at}${soft ? `, ${f(soft)}` : ""})`;
 
 export const WALL_WEAR_GLSL = /* glsl */ `
@@ -133,10 +136,12 @@ vec3 wearTinted(vec3 c, vec3 hue, float k) {
 #ifdef NEON
 /** The bare brick under the neons: they paint a house in the one hue of its plaster (\`neonHouse\`), in which a brick by a yellow lantern was olive as mould; it keeps its own, with a share of the light's. By day no neon paints it. */
 vec3 wearLit(vec3 house, vec3 lit, float night) {
+  // The rest of the city, and by day all of it, is as it was.
+  if (wearLift + wearWall + wearBare <= 0.0 || night <= 0.0) return mix(house, house * wearTone, night);
   house = mix(house, wearRich(house, mix(mix(${f(W.hue.light)}, ${f(W.hue.dark)}, wearDeep), mix(${two(W.warm.hue)}, wearDeep), wearWarm)), wearWall * night);
   // A warm plaster by a green sign goes back to its own hue, and a grey one is silver.
   float olive = wearWarm * wearWall * night * smoothstep(${two(W.warm.olive)}, house.g / max(house.r, 0.0001));
-  house = mix(house, dot(house, ${EYE}) * wearRich(wearOwn * vec3(${two(W.warm.red)}), mix(${two(W.warm.own)}, wearDeep)), ${f(W.warm.back)} * olive);
+  if (olive > 0.0) house = mix(house, dot(house, ${EYE}) * wearRich(wearOwn * vec3(${two(W.warm.red)}), mix(${two(W.warm.own)}, wearDeep)), ${f(W.warm.back)} * olive);
   house = wearTinted(house, vec3(${two(W.silver.night)}), wearSilver * wearWall * night);
   vec3 silver = mix(${screen(W.silver.light)}, ${screen(W.silver.dark)}, wearDeep);
   house = mix(house, silver * dot(house, ${EYE}) / dot(silver, ${EYE}), ${f(W.silver.back)} * wearSilver * wearWall * night * (1.0 - smoothstep(${two(W.silver.cold)}, house.g / max(house.r, 0.0001))));
@@ -154,26 +159,7 @@ vec3 wearStucco(vec3 c) {
 }
 
 ${wallNetGlsl(WEAR_SAMPLER, WORN_LITE)}${WALL_INSERTS_GLSL}${WALL_PHONE_GLSL}${wallCoatGlsl(PAINT_SAMPLER)}${WALL_SPOTS_GLSL}
-/** The light on an edge that faces \`way\` along the wall: bright to the lamp, dark from it. */
-float wearEdge(vec2 way, vec2 lamp) {
-  float k = dot(way, lamp);
-  return k > 0.0 ? mix(1.0, ${f(W.block.light)}, k) : mix(1.0, ${f(W.block.shade)}, -k);
-}
-
-/** A block that stands out of its joints: at.y metres over the nearest level joint, at.x right of the nearest upright one, id = which block, rough = a noise, seen = how much of its drawing is left from here, lamp = the way to the light. A thin joint that wanders, corners knocked off, its edges in the light and the shade, and a tone of its own. */
-float wearBlock(vec2 at, vec2 id, float rough, float px, float seen, vec2 lamp) {
-  float wander = (rough - 0.5) * ${f(2 * W.block.wander)};
-  float s = 0.6 * px;
-  vec2 d = abs(at) + wander;
-  float joint = 1.0 - smoothstep(${f(W.block.joint)} - s, ${f(W.block.joint)} + s, min(d.x, d.y));
-  joint = max(joint, 0.6 * step(0.56, rough) * (1.0 - smoothstep(${f(W.block.chip)} - s, ${f(W.block.chip)} + s, length(at) + 3.0 * wander)));
-  vec2 bevel = 1.0 - smoothstep(vec2(${f(W.block.joint + W.block.edge)} - s), vec2(${f(W.block.joint + W.block.edge)} + s), d);
-  float edge = mix(1.0, wearEdge(vec2(-sign(at.x), 0.0), lamp), bevel.x);
-  edge = mix(edge, wearEdge(vec2(0.0, -sign(at.y)), lamp), bevel.y);
-  return mix(1.0, mix(edge * (1.0 + ${f(W.block.own)} * (hash(id + 11.0) - 0.5)), 1.0 - ${f(W.block.dark)}, joint), seen);
-}
-
-/** The tones of a wall by day, in the shade and in the sun, linear; by night 1. */
+${wallBlockGlsl(W.block)}/** The tones of a wall by day, in the shade and in the sun, linear; by night 1. */
 vec2 wearSunned(float shade, float sun, float night) {
   return mix(pow(vec2(shade, sun), vec2(${GAMMA})), vec2(1.0), night);
 }
@@ -202,14 +188,16 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   vec2 qx = dFdx(q);
   vec2 qy = dFdy(q);
   float power = mix(1.0, ${f(W.night)}, night);
-  float runs = ${tex(`q / vec2(${two(W.streak.size)}) + house`)}.g;
-  float streak = smoothstep(${f(W.streak.from)}, ${f(W.streak.to)}, runs);
-  vec4 s1 = ${tex(`q / ${f(W.brick.size[0])} + house`)};
-  vec4 s2 = ${tex(`q / ${f(W.brick.size[1])} + house`)};
-  vec2 lamp = wearLamp(n, night);
   // The wall's code: how worn it is, and where its fields of the net are.
   float told = floor((${f(WALL_CODE.from)} - alpha) * ${f(WALL_CODE.steps)} + 0.5);
   float state = told < -0.5 ? 0.5 : mod(told, ${f(WALL_CODE.states)}) / ${f(WALL_CODE.state)};
+  bool few = state < ${f(WORN_SPOTS.whole)};
+  // Each noise is read only where something of it is left: on a kept wall no damp gets over ${f(DAMP_TOP)} m.
+  bool wet = storey < 0.05 || !few || q.y < ${f(DAMP_TOP)};
+  float runs = wet ? ${tex(`q / vec2(${two(W.streak.size)}) + house`)}.g : 0.5;
+  float streak = smoothstep(${f(W.streak.from)}, ${f(W.streak.to)}, runs);
+  vec4 s2 = wet ? ${tex(`q / ${f(W.brick.size[1])} + house`)} : vec4(0.5);
+  vec2 lamp = wearLamp(n, night);
   float places = max(floor(told / ${f(WALL_CODE.states)}), 0.0);
   float rows = mod(places, ${f(WALL_CODE.rows)});
   bool under2 = mod(floor(places / ${f(WALL_CODE.rows)}), 2.0) > 0.5;
@@ -290,8 +278,6 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
 #else
   float free = smoothstep(0.03, 0.05, open);
 #endif
-  float red = ${f(W.brick.red)} * smoothstep(${two(W.brick.redFrom)}, hue.r / max(hue.g, 0.001)) * (1.0 - smoothstep(0.8, 0.88, hue.b / max(hue.r, 0.001))) - ${f(W.calm.less)} * calm;
-  float loss = ${f(W.brick.weight[0])} * s1.r + ${f(W.brick.weight[1])} * s2.g + ${f(W.brick.foot)} * (1.0 - smoothstep(0.0, ${f(W.brick.footTo)}, q.y)) - ${f(W.brick.less)} + red;
   float blocks = storey > 0.05 && style < 3.5 && q.y < ground - 0.05 ? 1.0 : 0.0;
   wearDay = wearSunned(${f(W.day.shade.plaster)}, ${f(W.day.plaster)}, night);
 
@@ -303,12 +289,6 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   // The coat: strokes under the cornice, the sills, by the frames and the corners, few between.
   float below = windows && abs(fract(cell.x) - 0.5) < pane.x + 0.12 / bay ? (pane.y - fract(cell.y)) * storey : 9.0;
   vec2 hang = coatPlaces(windows ? ground + max(floors, 1.0) * storey + ${f(EAVES)} - q.y : 9.0, below < 0.0 ? 9.0 : below, max(open, 0.0), windows ? fromEnd : 9.0);
-  vec2 laid = wallCoat(q, hang, house, s1.r, max(px.x, px.y), night);
-  float coat = plain * mix(1.0, pow(laid.x / ${f(WALL_COAT.tone[2])}, mix(${f(WALL_COAT.day)}, 1.0, night) * mix(1.0, laid.x > ${f(WALL_COAT.tone[2])} ? ${f(W.calm.coat[0])} : ${f(W.calm.coat[1])}, calm)), 1.0 - blocks);
-#ifdef ${WORN_LITE}
-  coat = mix(coat, ${f(W.stucco.phone)}, (1.0 - step(${f(NEON_LOOK.frame)}, open)) * night);
-#endif
-  vec3 k = vec3(coat * dusky);
 
   // The stones of the house's corners, long and short by turns.
   float course = floor(q.y / ${f(W.block.high)});
@@ -330,6 +310,16 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   float motif = windows && bays > 0.5 && rows > 0.5 ? wearField(q, pane, bay, bays, storey, ground, rows, under2, tracks, fp, fs, way) : 0.0;
   vec2 field = motif > 0.0 ? netField(fp, fs, motif, way, lamp, px, qx, qy) : vec2(1.0, 0.0);
   float off2 = motif > 0.0 ? max(abs(fp.x) - fs.x, abs(fp.y) - fs.y) : 9.0;
+  // Under the blocks, under a field and from afar there is none of it to see.
+  float fine0 = max(px.x, px.y);
+  bool hidden = blocks > 0.5 && q.y < ground - 0.05 - 2.0 * fine0 || off2 < -2.0 * fine0 || fine0 > ${f(WALL_COAT.far[1])};
+  float gather = hidden && few ? 0.5 : ${tex(`q / ${f(W.brick.size[0])} + house`)}.r;
+  vec2 laid = hidden ? vec2(${f(WALL_COAT.tone[2])}, 0.45) : wallCoat(q, hang, house, gather, fine0, night);
+  float coat = plain * mix(1.0, pow(laid.x / ${f(WALL_COAT.tone[2])}, mix(${f(WALL_COAT.day)}, 1.0, night) * mix(1.0, laid.x > ${f(WALL_COAT.tone[2])} ? ${f(W.calm.coat[0])} : ${f(W.calm.coat[1])}, calm)), 1.0 - blocks);
+#ifdef ${WORN_LITE}
+  coat = mix(coat, ${f(W.stucco.phone)}, (1.0 - step(${f(NEON_LOOK.frame)}, open)) * night);
+#endif
+  vec3 k = vec3(coat * dusky);
   wearWall = 1.0;
   wearDeep = laid.y;
   if (field.y > 0.0) {
@@ -352,6 +342,7 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
     wearBrick = vec3(${two(WALL_NET.steel)});
   }
 
+  if (!wet && (blocks > 0.5 || quoin > 0.0)) s2 = ${tex(`q / ${f(W.brick.size[1])} + house`)};
   // The blocks of the ground floor.
   if (blocks > 0.5) {
     vec2 b = vec2(q.x / ${f(W.block.long)} + 0.5 * mod(course, 2.0), course);
@@ -384,23 +375,33 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   }
 #endif
 
-  // The damp down the drainpipe and from the ends of the sills.
-  float pipe = ends < 0.5 ? -99.0 : ends < 1.5 ? ${f(W.damp.pipeOff)} : bays * bay - ${f(W.damp.pipeOff)};
-  float beside = abs(q.x - pipe) + (s2.g - 0.5) * 0.35;
-  damp = max(damp, step(${f(WORN_SPOTS.whole)}, state) * ${f(W.damp.pipe)} * (0.4 * (1.0 - smoothstep(0.1, ${f(W.damp.pipeHaze)}, beside)) + 0.6 * (1.0 - smoothstep(${two(W.damp.pipeEdge)}, beside))));
-  if (windows) {
-    float under = (pane.y - fract(cell.y)) * storey;
-    float side = fract(cell.x) - 0.5;
-    float past = (abs(side) - pane.x) * bay - ${f(W.damp.sillOff)} + (0.6 * s2.g + 0.4 * runs - 0.5) * ${f(2 * W.damp.sillWander)};
-    float run = mix(${two(W.damp.sillLong)}, hash(floor(cell) + vec2(step(0.0, side) * 7.0, house)));
-    damp = max(damp, ${f(W.damp.sill)} * step(${f(WORN_SPOTS.whole)}, state) * smoothstep(0.0, 0.1, under) * (1.0 - smoothstep(0.2 * run, run, under + 0.5 * (s2.r - 0.5))) * (1.0 - smoothstep(0.03, ${f(W.damp.sillWide)}, abs(past))));
+  // On a wall as worn as the vision's, the damp down the drainpipe and from the ends of the sills.
+  if (!few) {
+    float pipe = ends < 0.5 ? -99.0 : ends < 1.5 ? ${f(W.damp.pipeOff)} : bays * bay - ${f(W.damp.pipeOff)};
+    float beside = abs(q.x - pipe) + (s2.g - 0.5) * 0.35;
+    damp = max(damp, ${f(W.damp.pipe)} * (0.4 * (1.0 - smoothstep(0.1, ${f(W.damp.pipeHaze)}, beside)) + 0.6 * (1.0 - smoothstep(${two(W.damp.pipeEdge)}, beside))));
+    if (windows) {
+      float under = (pane.y - fract(cell.y)) * storey;
+      float side = fract(cell.x) - 0.5;
+      float past = (abs(side) - pane.x) * bay - ${f(W.damp.sillOff)} + (0.6 * s2.g + 0.4 * runs - 0.5) * ${f(2 * W.damp.sillWander)};
+      float run = mix(${two(W.damp.sillLong)}, hash(floor(cell) + vec2(step(0.0, side) * 7.0, house)));
+      damp = max(damp, ${f(W.damp.sill)} * smoothstep(0.0, 0.1, under) * (1.0 - smoothstep(0.2 * run, run, under + 0.5 * (s2.r - 0.5))) * (1.0 - smoothstep(0.03, ${f(W.damp.sillWide)}, abs(past))));
+    }
   }
   k *= 1.0 - damp * vec3(${two(W.damp.tint)});
 
-  // The cracks, and the plaster off its brick.
+  // The cracks, and the plaster off its brick: none on the blocks and among the tracks.
+  if (blocks > 0.5 || tracks) return albedo * wearLight(k, power, night);
   float x0 = (0.5 - pane.x) * bay;
-  bool few = state < ${f(WORN_SPOTS.whole)};
   float edge = ${f((W.brick.edge[0] + W.brick.edge[1]) / 2)};
+  if (few) {
+    // Off its places a kept wall has nothing more to read.
+    float near = windows ? wearSpots(q, 0.5, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey) : -9.0;
+    if (near < -${f(SPOT_REACH)} - 1.3 * max(px.x, px.y)) return albedo * wearLight(k, power, night);
+    if (!wet) s2 = ${tex(`q / ${f(W.brick.size[1])} + house`)};
+  }
+  float red = ${f(W.brick.red)} * smoothstep(${two(W.brick.redFrom)}, hue.r / max(hue.g, 0.001)) * (1.0 - smoothstep(0.8, 0.88, hue.b / max(hue.r, 0.001))) - ${f(W.calm.less)} * calm;
+  float loss = few ? 0.0 : ${f(W.brick.weight[0])} * gather + ${f(W.brick.weight[1])} * s2.g + ${f(W.brick.foot)} * (1.0 - smoothstep(0.0, ${f(W.brick.footTo)}, q.y)) - ${f(W.brick.less)} + red;
   float ragged = ${f(W.kept.ragged[0])} * s2.r + ${f(W.kept.ragged[1])} * s2.g + ${f(W.kept.ragged[2])} * ${tex("q / 0.9 + house")}.g;
   float inside = few && windows ? wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey) : -9.0;
   // It ends off a field and off a frame with the same broken edge, not in a haze.
@@ -410,8 +411,8 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   if (few) inside = min(inside, min(off2 - ${f(W.kept.off)}, open - 0.04));
 #endif
   if (few) loss = edge + ${f(W.kept.rise)} * inside;
-  float bare = (1.0 - blocks) * free * smoothstep(0.1, 0.16, off2) * (tracks ? 0.0 : 1.0);
-  float whole = few ? (1.0 - blocks) * (tracks ? 0.0 : 1.0) : bare;
+  float bare = free * smoothstep(0.1, 0.16, off2);
+  float whole = few ? 1.0 : bare;
   float crack = ${tex(`q / ${f(W.crack.size)} + house`)}.b;
   float s = clamp(0.7 * fwidth(crack), 0.02, 0.45);
   if (few) {
@@ -474,7 +475,7 @@ export const WALL_WORN_LOW_GLSL = /* glsl */ `#if defined(${WORN}) && defined(FA
 export const WALL_WORN_DAY_GLSL = /* glsl */ `#if defined(${WORN}) && defined(FACADE)
   albedo *= mix(wearDay.x, wearDay.y, clamp(moon, 0.0, 1.0));
   float noon = wearWall * (1.0 - clamp(selfLit * 2.0 - 1.0, 0.0, 1.0));
-  albedo = mix(albedo, wearRich(wearTinted(albedo, vec3(${two(W.silver.noon)}), wearSilver), ${f(W.hue.day)}), noon);
+  if (noon > 0.0) albedo = mix(albedo, wearRich(wearTinted(albedo, vec3(${two(W.silver.noon)}), wearSilver), ${f(W.hue.day)}), noon);
 #endif
 `;
 
@@ -487,14 +488,3 @@ export const WALL_WORN_AIR_GLSL = /* glsl */ `#if defined(${WORN}) && defined(FA
   color = mix(color, wearGlow.rgb, wearGlow.a);
 #endif
 `;
-
-/** The patterns on the graphics card, made once for a scene: 1.4 MB with its mipmaps at 512 texels to a side, 0.35 MB at a phone's 256. */
-export const wearTexture = (scene: Scene, lite: boolean): RawTexture => {
-  const size = lite ? 256 : 512;
-  const t = new RawTexture(wearPattern(size), size, size, Constants.TEXTUREFORMAT_RGBA, scene, true, false, Constants.TEXTURE_TRILINEAR_SAMPLINGMODE);
-  t.name = "wall-wear";
-  t.wrapU = Constants.TEXTURE_WRAP_ADDRESSMODE;
-  t.wrapV = Constants.TEXTURE_WRAP_ADDRESSMODE;
-  t.anisotropicFilteringLevel = 4;
-  return t;
-};

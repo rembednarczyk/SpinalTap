@@ -56,6 +56,13 @@ describe("a worn wall in the picture", () => {
     expect([r, g, b].map((x) => Number(x.toFixed(2)))).toEqual([0.22, 1, 0.54]);
   });
 
+  it("takes the light of the shop fronts on its belt by the height it is at, not by its own metres", () => {
+    const [m0, m1] = trimMeta(0.41);
+    const belt = (tint: number) => pixel([WORN, DUSK], { with: { vUV: [8, 40], vUV2: [m0 + 0.125, m1 + WORN_MARK * 8], rimTint: [tint, 0, 0, 1], duskNow: [0, 0, 0, 0] } })[0]!;
+    // At 40 m, as its own metres say, there would be none.
+    expect(belt(1) - belt(0)).toBeGreaterThan(0.03);
+  });
+
   it("keeps the city's streaks, sills and patches off a worn wall, for it has its own", () => {
     const paint = glslProgram([/* the noise it reads */ "float vnoise(vec2 p) {\n  return 1.0;\n}\nfloat hash(vec2 p) {\n  return 0.5;\n}\n", ...["float facadeMaterial(", "void facadeDecode(", "float facadeWindow(", "vec3 facadePaint("].map((s) => functionText(FACADE_GLSL, s))].join("\n"), ["FACADE", WORN]);
     const at = (meta: readonly number[], y: number) => (paint.call("facadePaint", [[0.5, 0.5, 0.5], [3, y], [...meta], [0, 0, 1], [3, y, 0], 5]).value as number[])[0]!;
