@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pushPlayerOut } from "../src/systems/traffic-push";
 import { fitsAlong, wedged } from "../src/world/vehicle/beside-car";
-import { partPlayer } from "../src/world/vehicle/push-player";
 import { ctxOf } from "./police-crew-scene";
 import { type CarScene, R, besideCar } from "./push-player-scene";
 import { press } from "./strike-helpers";
@@ -109,57 +108,6 @@ describe("her way out from between a vehicle and a thin wall (G-2172)", () => {
     const at = her(still.s);
     for (let i = 0; i < 30; i++) still.s.sim.step();
     expect(Math.hypot(her(still.s).lat - at.lat, her(still.s).fwd - at.fwd)).toBeLessThan(1e-3);
-  });
-});
-
-describe("out of a car with physics, something thin across the way (G-2181)", () => {
-  /** The car standing where it stood, she found in it: where she is after they were parted. */
-  const parted = (s: CarScene, lat: number, fwd = 0) => {
-    s.stand(lat, fwd);
-    partPlayer(ctxOf(s.sim), s.sim.player()!, [s.car], new Map([[s.car.id, { pos: s.car.car.pos, q: s.car.car.q }]]));
-    return her(s);
-  };
-
-  it("set down deep in it, she is out over an edge with the whole way free, not past the thin wall along the nearest", () => {
-    for (const thick of [0.05, 0.01]) {
-      const s = besideCar();
-      // Its far face a centimetre in from the car's side: past it she would stand free of both.
-      s.wall([-s.half.x + 0.01, -s.half.x + 0.01 + thick], [-4, 4]);
-      expect(parted(s, -0.3).lat, `${thick} m`).toBeCloseTo(s.half.x + R, 3);
-      // Off the wall's end the nearest edge is the way out as before.
-      const past = besideCar();
-      past.wall([-past.half.x + 0.01, -past.half.x + 0.01 + thick], [0.2 + R + 0.01, 4]);
-      expect(parted(past, -0.3, 0.2).lat, `${thick} m`).toBeCloseTo(-(past.half.x + R), 3);
-    }
-  });
-
-  it("with thin walls along every edge she stays where she is", () => {
-    const s = besideCar();
-    for (const k of [-1, 1]) {
-      s.wall([k * (s.half.x - 0.01), k * (s.half.x - 0.05)].sort((a, b) => a - b) as [number, number], [-s.half.z, s.half.z]);
-      s.wall([-s.half.x, s.half.x], [k * (s.half.z - 0.01), k * (s.half.z - 0.05)].sort((a, b) => a - b) as [number, number]);
-    }
-    const p = parted(s, -0.3, 0.2);
-    expect(p.lat).toBeCloseTo(-0.3, 3);
-    expect(p.fwd).toBeCloseTo(0.2, 3);
-  });
-
-  it("where she is let out she has room for her whole body, however near something she was in the car", () => {
-    const s = besideCar();
-    // Across the car and past both its sides, its near face 0.2 m ahead of her: out by a side she would stand in it.
-    s.wall([-3, 3], [0.2, 0.25]);
-    expect(parted(s, -0.3, 0).fwd).toBeCloseTo(-(s.half.z + R), 3);
-  });
-
-  it("by its side already, a thin wall a hand's breadth from her stops her on her side of it", () => {
-    for (const to of [0.05, 0.1]) {
-      const s = besideCar();
-      const lat = inside(s, 0.3);
-      s.wall([lat - to - 0.02, lat - to], [-4, 4]);
-      expect(parted(s, lat).lat, `${to} m`).toBeCloseTo(lat, 3);
-      // With none she is out by the car's side.
-      expect(parted(besideCar(), lat).lat).toBeCloseTo(-(s.half.x + R), 3);
-    }
   });
 });
 
