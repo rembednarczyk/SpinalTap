@@ -125,3 +125,25 @@ describe("a save that would not load (G-1874)", () => {
     await expect(new SavePersistence(new Full()).save("a", game.session.saves.snapshot())).rejects.toThrow("quota exceeded");
   });
 });
+
+describe("a database that does not answer (G-2003)", () => {
+  const SILENT = new DOMException("the database did not open in time", "TimeoutError");
+
+  it.each([
+    ["a save by hand", "Save failed", (g: Game) => (vi.spyOn(g.store, "put").mockRejectedValue(SILENT), g.session.saves.saveAsync("quick"))],
+    ["a load", "Couldn't load the game", (g: Game) => (vi.spyOn(g.store, "get").mockRejectedValue(SILENT), g.session.saves.loadAsync("quick"))],
+  ])("%s: the plain message, the browser's words only in the console, the menu free again", async (_, title, ask) => {
+    const game = playing();
+    expect(await ask(game)).toBe(false);
+    expect(toasts(game, title)).toEqual([""]);
+    expect(errors).toHaveBeenCalledWith(SILENT);
+    expect(game.ui.getState().busy).toBe(false);
+  });
+
+  it("any other error keeps its own words", async () => {
+    const game = playing();
+    vi.spyOn(game.store, "put").mockRejectedValue(new DOMException("full", "QuotaExceededError"));
+    expect(await game.session.saves.saveAsync("quick")).toBe(false);
+    expect(toasts(game, "Save failed")).toEqual(["QuotaExceededError: full"]);
+  });
+});
