@@ -3,7 +3,8 @@ import { Color3, type Mesh, MeshBuilder, Quaternion, type Scene, StandardMateria
 import type { ToonMaterials } from "../npr/toon-material";
 import type { ActivityProp } from "./activity-poses";
 import { BAG, CRATE, placeCrate, takeBag } from "./carried-load";
-import type { CharacterRig } from "./character-rig";
+import type { CharacterRig, Grip } from "./character-rig";
+import { typesOnPhone } from "./clips/activity-clips";
 import type { HumanoidRetarget } from "./model-rig";
 
 /** Forearm plus hand over upper arm, from the humanoid build (0.305 s over 0.28 s). */
@@ -12,21 +13,29 @@ const HAND_REACH = 0.305 / 0.28;
 /** How far each hand closes on the thing of an activity whose clip does not show it (the procedural poses'; G-2017), left then right. */
 export const PROP_FIST: Partial<Readonly<Record<ActivityId, readonly [number, number]>>> = { drink: [0, 0.5], eat: [0.35, 0], sweep: [0.85, 0.85], carry_bag: [0, 0.8], carry_box: [0.12, 0.12] };
 
+/** Where a phone lies in a model's right hand, and how the hand goes round it. */
+export interface PhoneHold extends Grip {
+  /** A spot of a hand whose `palmLength` is `HAND`, going with the hand's size, and the spot of the phone there, from its middle: across it, along it and out of its screen. */
+  readonly hand: readonly [number, number, number];
+  readonly phone: readonly [number, number, number];
+  /** The ways across the phone and out of its screen. */
+  readonly wide: readonly [number, number, number];
+  readonly screen: readonly [number, number, number];
+}
+
+const HAND = 0.0553;
 /**
  * How a model's right hand holds its phone (G-2032), in the forearm's axes from the wrist (-Y to the fingers, -X out of the palm, +Z to the
- * thumb), in metres. The phone's middle is for a hand whose `reach.palm` is `HAND` and goes with its size; the phone does not. Its back lies,
- * `LIFT` off, across the fingers bent as `FINGERS` (index to little); its screen looks at the eyes of one who types and at the ear of one who
- * talks. The thumb keeps the clip's movement over the screen, its root folded no further than `THUMB`: past that it goes into the screen.
+ * thumb), in metres: through neither the hand nor the head. One who types has it across the fingers, the screen before the eyes and the
+ * thumb over it as the clip moves it. In a call the hand comes to the cheek nearer than a phone on open fingers is thick, so it holds it
+ * by its edge, between the thumb and the closed fingers, down along the jaw.
  */
 export const PHONE_HOLD = {
-  HAND: 0.0553,
-  MIDDLE: [-0.027, -0.108, 0],
-  LIFT: 0.0054,
-  WIDE: [0.29, 0.96, -0.06],
-  SCREEN: [-0.89, 0.29, 0.36],
-  FINGERS: [0.14, 0.2, 0.3, 0.32],
-  THUMB: 0.5,
-} as const;
+  typing: { hand: [-0.027, -0.108, 0], phone: [0, 0, -0.0054], wide: [0.29, 0.96, -0.06], screen: [-0.89, 0.29, 0.36], fingers: [0.14, 0.2, 0.3, 0.32], thumb: [[0, 0.5], [0, 1]] },
+  call: { hand: [-0.031, -0.0398, -0.0064], phone: [-0.0349, 0.0748, -0.0044], wide: [0.017, 0.937, 0.348], screen: [-0.996, -0.014, 0.087], fingers: [0.8, 0.8, 0.8, 0.8], thumb: [[0.55, 0.55], [0.64, 0.64]] },
+} as const satisfies Readonly<Record<string, PhoneHold>>;
+/** The hold of the clip a figure has on the phone. */
+export const phoneHoldOf = (rig: CharacterRig): PhoneHold => PHONE_HOLD[typesOnPhone(rig) ? "typing" : "call"];
 
 /** Beyond this distance from the camera the held things are not drawn (a few pixels each). */
 export const PROP_DRAW_DISTANCE = 16;
@@ -111,13 +120,17 @@ export class ActivityProps {
   }
 
   /** Moves a right-hand prop into an imported model's hand (it follows the rig forearm's turn). */
-  holdOnModel(node: TransformNode, kind: ActivityProp, meshes: readonly Mesh[], retarget: HumanoidRetarget): boolean {
+  holdOnModel(rig: CharacterRig, node: TransformNode, kind: ActivityProp, meshes: readonly Mesh[], retarget: HumanoidRetarget): boolean {
     if (kind !== "phone") return retarget.holdInRightHand(node, new Vector3(0, -0.05, 0));
-    const screen = new Vector3(...PHONE_HOLD.SCREEN).normalize();
-    const long = Vector3.Cross(screen, new Vector3(...PHONE_HOLD.WIDE)).normalize();
+    const hold = phoneHoldOf(rig);
+    const screen = new Vector3(...hold.screen).normalize();
+    const long = Vector3.Cross(screen, new Vector3(...hold.wide)).normalize();
+    const wide = Vector3.Cross(long, screen);
+    const [x, y, z] = hold.phone;
     const [phone] = meshes;
-    phone!.rotationQuaternion = Quaternion.RotationQuaternionFromAxis(Vector3.Cross(long, screen), long, screen);
-    phone!.position.set(...PHONE_HOLD.MIDDLE).scaleInPlace(retarget.reach.palm.length() / PHONE_HOLD.HAND).addInPlace(screen.scale(PHONE_HOLD.LIFT));
+    phone!.rotationQuaternion = Quaternion.RotationQuaternionFromAxis(wide, long, screen);
+    phone!.position.set(...hold.hand).scaleInPlace(retarget.palmLength / HAND);
+    phone!.position.subtractInPlace(wide.scale(x)).subtractInPlace(long.scale(y)).subtractInPlace(screen.scale(z));
     return retarget.holdInRightHand(node, Vector3.Zero());
   }
 
