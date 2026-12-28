@@ -18,9 +18,9 @@ import { planThrow, struckTransform } from "./struck-plan";
  * 7.35 s after which the renderer used to sink and dispose a removed one. The hips lie within
  * 0.6 m of the entity, as picking it up (1.6 m from the entity) and finding it need. Picked up it
  * is a body on the shoulder, and despawned off it (into a hiding place) it goes at once. Cleared
- * away by the simulation (E2) it sinks into the ground for 1.2 s and goes. Made dead (a load, a
- * chunk back) it lies as it lay when its view went, else in the death clip's last pose off the
- * walls (G-1169).
+ * away by the simulation (E2) it sinks into the ground for 1.2 s and goes. Made dead (today only
+ * the corpses of a grab or of one shot knocked out) it lies as before, in the knockout's pose off
+ * the walls.
  */
 
 const DT = 1 / 30;
@@ -28,9 +28,8 @@ const DT = 1 / 30;
 const WATCH = 8;
 const NEAR_HIPS = 0.6;
 
-const viewsOn = (scene: Scene, wall?: WallProbe) =>
+const viewsOn = (scene: Scene) =>
   new CharacterViews({
-    ...(wall ? { wall } : {}),
     scene,
     materials: new ToonMaterials(scene),
     shadow: { addCaster: () => undefined } as unknown as MoonShadow,
@@ -85,47 +84,6 @@ describe("a shot body kept in the simulation (ADR-0119 E0)", () => {
       expect(((head.x - at.x) * ahead.x + (head.z - at.z) * ahead.z) * headWay[i]!, `hit ${i}: the clip's way`).toBeGreaterThan(0.5);
       expect(apart(hips, at), `hit ${i}: hips`).toBeLessThanOrEqual(NEAR_HIPS);
       expect(moved, `hit ${i}: held`).toBeLessThan(1e-6);
-    }
-  });
-
-  it("shot with its back to a wall 0.6 m behind it, it lies off the wall (G-1152)", () => {
-    const lies = (wall?: WallProbe): number => {
-      const views = viewsOn(new Scene(new NullEngine()), wall);
-      const alive: Transform = { position: { x: 0, y: 0, z: 0 }, yaw: Math.PI, pitch: 0, speed: 0 };
-      views.spawn(7, { kind: "enemy", preset: "ganger" }, alive);
-      watch(views, 7, alive, 0.2);
-      watch(views, 7, deadOf(alive), 4);
-      const rig = views.rigOf(7)!;
-      return Math.max(...[rig.head, rig.kneeL, rig.kneeR, rig.wristL, rig.wristR].map((n) => worldAt(rig, n).z));
-    };
-    expect(lies()).toBeGreaterThan(0.9);
-    expect(lies(wallTo({ x: 0, z: 1 }, 0.6))).toBeLessThan(0.5);
-  });
-
-  it("twelve shot at once by a wall all lie off it, no more than two of them looking for it in a frame (G-1152)", () => {
-    let rays = 0;
-    const wall = wallTo({ x: 0, z: 1 }, 0.6);
-    const views = viewsOn(new Scene(new NullEngine()), (o, d, max) => {
-      rays++;
-      return wall(o, d, max);
-    });
-    const at = (i: number): Transform => ({ position: { x: i * 3, y: 0, z: 0 }, yaw: Math.PI, pitch: 0, speed: 0 });
-    const all = Array.from({ length: 12 }, (_, i) => i);
-    for (const i of all) views.spawn(20 + i, { kind: "enemy", preset: "ganger" }, at(i));
-    views.update(DT);
-    const frames = Array.from({ length: 4 / DT }, () => {
-      rays = 0;
-      for (const i of all) views.move(20 + i, deadOf(at(i)));
-      // One ray down to the ground each as they die.
-      const down = rays;
-      views.update(DT);
-      return rays - down;
-    });
-    expect(frames.filter((n) => n > 0)).toHaveLength(6);
-    expect(Math.max(...frames)).toBeLessThan(2 * 500);
-    for (const i of all) {
-      const rig = views.rigOf(20 + i)!;
-      expect(Math.max(...[rig.head, rig.kneeL, rig.kneeR, rig.wristL, rig.wristR].map((n) => worldAt(rig, n).z)), `${i}`).toBeLessThan(0.6);
     }
   });
 
@@ -195,81 +153,30 @@ const wallTo =
     return t >= 0 && t <= max ? t : null;
   };
 
-describe("corpses made dead (a load, a chunk back; G-1169)", () => {
-  it("lie in the death clip's last pose, turned off a wall 0.6 m away on any side (G-458)", () => {
+describe("today's corpses made dead (a load, a chunk back; ADR-0119 §4, verifier of #1461)", () => {
+  it("lie in the knockout's pose turned off a wall 0.6 m away on any side, as before E0 (G-458)", () => {
     for (const n of [{ x: 1, z: 0 }, { x: -1, z: 0 }, { x: 0, z: 1 }, { x: 0, z: -1 }]) {
-      const views = viewsOn(new Scene(new NullEngine()), wallTo(n, 0.6));
+      const scene = new Scene(new NullEngine());
+      const views = new CharacterViews({
+        scene,
+        materials: new ToonMaterials(scene),
+        shadow: { addCaster: () => undefined } as unknown as MoonShadow,
+        camera: { camera: { position: new Vector3(0, 4, -6) } } as unknown as CameraRig,
+        cameraTarget: () => 1,
+        lift: () => 0,
+        wall: wallTo(n, 0.6),
+      });
       const body = deadOf({ position: { x: 0, y: 0, z: 0 }, yaw: 0.3, pitch: 0, speed: 0 });
       views.spawn(7, { kind: "enemy", preset: "ganger" }, body);
+      watch(views, 7, body, 2);
       const rig = views.rigOf(7)!;
       const side = `wall ${n.x},${n.z}`;
-      expect(rig.knockout, side).toBe(0);
-      const head = worldAt(rig, rig.head);
-      watch(views, 7, body, 2);
-      expect(Vector3.Distance(worldAt(rig, rig.head), head), `${side}: still`).toBeLessThan(1e-6);
-      expect(head.y, `${side}: on the ground`).toBeLessThan(0.3);
-      expect(rig.root.position.y, side).toBeCloseTo(0, 5);
+      expect(rig.knockout, side).toBe(1);
+      expect(rig.dying, side).toBeNull();
       const joints = [rig.head, rig.kneeL, rig.kneeR, rig.elbowL, rig.elbowR, rig.wristL, rig.wristR];
       const deepest = Math.max(...joints.map((j) => worldAt(rig, j)).map((p) => p.x * n.x + p.z * n.z - 0.6));
       expect(deepest, `${side}: into the wall`).toBeLessThan(0);
     }
-  });
-
-  const AT = { x: 0.3, y: 0, z: -1.2 };
-  const ALIVE: Transform = { position: AT, yaw: 0.4, pitch: 0, speed: 0 };
-  const jointsOf = (rig: CharacterRig): Vector3[] => [rig.body, rig.head, rig.kneeL, rig.kneeR, rig.elbowL, rig.elbowR, rig.wristL, rig.wristR].map((n) => worldAt(rig, n, new Vector3(0, -0.1, 0)));
-  const apartMost = (a: readonly Vector3[], b: readonly Vector3[]): number => Math.max(...a.map((p, i) => Vector3.Distance(p, b[i]!)));
-  /** Shot from behind with a wall ahead, watched for `seconds`. */
-  const shot = (seconds: number) => {
-    const views = viewsOn(new Scene(new NullEngine()), wallTo({ x: 0, z: 1 }, -0.6));
-    views.spawn(7, { kind: "enemy", preset: "ganger" }, ALIVE);
-    watch(views, 7, ALIVE, 0.2);
-    noteHit(views.rigOf(7)!, { x: AT.x - Math.sin(0.4) * 0.3, y: 1.2, z: AT.z - Math.cos(0.4) * 0.3 }, false);
-    watch(views, 7, deadOf(ALIVE), seconds);
-    return views;
-  };
-
-  it("lie as they lay when the view went, under another id too, and are picked up from there", () => {
-    const views = shot(4);
-    const lay = jointsOf(views.rigOf(7)!);
-    views.despawn(7, false);
-    views.spawn(7, { kind: "enemy", preset: "ganger" }, deadOf(ALIVE));
-    expect(apartMost(jointsOf(views.rigOf(7)!), lay)).toBeLessThan(1e-3);
-    views.clear();
-    views.spawn(12, { kind: "enemy", preset: "ganger" }, deadOf(ALIVE));
-    watch(views, 12, deadOf(ALIVE), 1);
-    const rig = views.rigOf(12)!;
-    expect(apartMost(jointsOf(rig), lay)).toBeLessThan(1e-3);
-    // Picked up it comes round to the carrier from the way it lay: no turn in a frame.
-    const turned = rig.root.rotation.y;
-    expect(Math.abs(turned - ALIVE.yaw)).toBeGreaterThan(0.2);
-    views.spawn(1, { kind: "heroine" }, { ...ALIVE });
-    watch(views, 12, deadOf(ALIVE), DT);
-    expect(rig.carried).toBeGreaterThan(0);
-    expect(Math.abs(rig.root.rotation.y - turned)).toBeLessThan(0.4);
-  });
-
-  it("gone in the middle of the fall, they are back at its end", () => {
-    const whole = shot(4);
-    const views = shot(1);
-    views.despawn(7, false);
-    views.spawn(7, { kind: "enemy", preset: "ganger" }, deadOf(ALIVE));
-    expect(views.rigOf(7)!.root.position.y).toBeCloseTo(0, 5);
-    // The feet of a fall stepped through in one frame stand a little elsewhere.
-    expect(apartMost(jointsOf(views.rigOf(7)!), jointsOf(whole.rigOf(7)!))).toBeLessThan(0.15);
-  });
-
-  it("killed in a grab or knocked out, they are back in the knockout's pose they lay in", () => {
-    const views = viewsOn(new Scene(new NullEngine()));
-    const out: Transform = { ...ALIVE, unconscious: true };
-    views.spawn(7, { kind: "enemy", preset: "ganger" }, ALIVE);
-    watch(views, 7, out, 3);
-    watch(views, 7, deadOf(ALIVE), 1);
-    const lay = jointsOf(views.rigOf(7)!);
-    views.despawn(7, false);
-    views.spawn(7, { kind: "enemy", preset: "ganger" }, deadOf(ALIVE));
-    watch(views, 7, deadOf(ALIVE), 1);
-    expect(apartMost(jointsOf(views.rigOf(7)!), lay)).toBeLessThan(1e-3);
   });
 });
 

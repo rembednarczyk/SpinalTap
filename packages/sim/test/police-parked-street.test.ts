@@ -9,8 +9,8 @@ import { teleportPlayer } from "./helpers";
 /*
  * A unit on a call to two streets with cars parked by them (G-2150), its way the game's: at Biernackiego its way's end is
  * pulled over to the kerb where one is parked (3.1 kJ), on Narutowicza it comes out of a corner 1.1 m off its line beside one (2.1 kJ).
- * On Plac Zamkowy one stands 1.08 m off its line, nearer than its half width: it gets by that one, at S 55, neither touching it nor
- * standing behind it, she near enough for it to keep its body.
+ * On Plac Zamkowy one stood 1.08 m off its line, nearer than its half width, at S 55; since G-2163 none is laid that near a lane
+ * (`lane-room.test.ts`), and the case of one is `police-parked-cars.test.ts`'s, parked by the test. The drive over the square stays.
  */
 
 /** The street's lane, the call along it (m) and she `back` m short of it, right of the lane (m), off the carriageway; how long the drive is watched (s). */
