@@ -163,6 +163,12 @@ describe("garment assets (ADR-0086)", () => {
     for (const m of [...rests, ...tops(model.meshes)] as Mesh[]) expect(facesOut(m), m.name).toBeGreaterThan(0.99);
   });
 
+  it.each(["seki.vrm", "ganger.vrm"])("%s: the jacket is lit from its outer side, as what is worn beside it (G-2012)", async (file) => {
+    const { jacket } = await dress(file, HEBI);
+    // The rest is the lining at its edges, whose normals the file turns the other way.
+    expect(facesOut(jacket!)).toBeGreaterThan(0.95);
+  });
+
   it("ganger.vrm: hides the skin of the arms and the torso under the jacket, draws the hands, the neck and the legs", async () => {
     const { scene, model, jacket } = await dress("ganger.vrm", HEBI);
     const body = model.meshes.find((m) => m.name === "c-Body_primitive0")!;
