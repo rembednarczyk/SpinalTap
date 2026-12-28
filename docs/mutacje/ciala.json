@@ -356,19 +356,19 @@
    ]
   },
   {
-   "nazwa": "G-2160 ręka wraca w jednej klatce",
+   "nazwa": "G-2160 ręka wraca ×3",
    "plik": "packages/engine/src/renderer/arm-clear.ts",
    "tekst": "const LETS_BACK = 6;",
-   "zamiana": "const LETS_BACK = 600;",
+   "zamiana": "const LETS_BACK = 18;",
    "testy": [
     "packages/engine/test/death-hands-model.test.ts"
    ]
   },
   {
-   "nazwa": "G-2160 zapas dłoni 0",
+   "nazwa": "G-2160 zapas dłoni ×0,5",
    "plik": "packages/engine/src/renderer/arm-clear.ts",
    "tekst": "const FALLS = 0.03;",
-   "zamiana": "const FALLS = 0;",
+   "zamiana": "const FALLS = 0.015;",
    "testy": [
     "packages/engine/test/death-hands-model.test.ts"
    ]
@@ -470,6 +470,24 @@
    "zamiana": "    if (max < ABOUT) [about",
    "testy": [
     "packages/engine/test/wall-probe.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2160 zapas dłoni ×3",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "const FALLS = 0.03;",
+   "zamiana": "const FALLS = 0.09;",
+   "testy": [
+    "packages/engine/test/death-hands-model.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2160 ręka wraca ×0,5",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "const LETS_BACK = 6;",
+   "zamiana": "const LETS_BACK = 3;",
+   "testy": [
+    "packages/engine/test/death-hands-model.test.ts"
    ]
   }
  ]

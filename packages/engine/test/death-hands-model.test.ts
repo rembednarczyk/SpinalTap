@@ -21,7 +21,7 @@ interface Shot {
   readonly moment?: number;
   readonly seed?: number;
 }
-/** Shot dead and watched for `seconds` at `fps`: how deep a hand was in the clothes at the most, and how fast a wrist went (m/s). */
+/** Shot dead and watched for `seconds` at `fps`: how deep a hand was in the clothes at the most, how fast a wrist went, and went after the first frame (m/s), and how far aside each came. */
 const shoot = async ({ cast, hit, speed, moment = 0, seed = 1 }: Shot, fps: number, seconds: number) => {
   const dt = 1 / fps;
   const d = await s.dressed(cast, seed);
@@ -31,17 +31,19 @@ const shoot = async ({ cast, hit, speed, moment = 0, seed = 1 }: Shot, fps: numb
   const { x, z } = d.rig.root.position;
   const [y, ahead, head] = HITS[hit];
   noteHit(d.rig, { x, y, z: z + ahead }, head);
-  let [was, deep, fast] = [d.bones.map((b) => worldOf(b.wrist).clone()), 0, 0];
+  let [was, deep, fast, later] = [d.bones.map((b) => worldOf(b.wrist).clone()), 0, 0, 0];
   for (let k = 0; k < fps * seconds; k++) {
     s.go(d, { dt, with: { unconscious: true, dead: true } }, 1);
     const { hand } = d.arms.read();
     deep = Math.max(deep, hand[0].depth, hand[1].depth);
     const now = d.bones.map((b) => worldOf(b.wrist).clone());
-    fast = Math.max(fast, ...now.map((p, i) => Vector3.Distance(p, was[i]!) * fps));
+    const went = Math.max(...now.map((p, i) => Vector3.Distance(p, was[i]!) * fps));
+    fast = Math.max(fast, went);
+    if (k > 0) later = Math.max(later, went);
     was = now;
   }
   s.leave(d);
-  return { deep, fast };
+  return { deep, fast, later, aside: was.map((p) => p.x) };
 };
 
 /** Moments of a walk when the right hand comes ahead past the thigh. */
@@ -67,11 +69,19 @@ describe("the hands of one shot dead (G-2160)", () => {
     expect((await shoot({ cast, hit, speed: 1.4, moment }, 60, 1 / 10)).deep).toBeLessThan(0.01);
   });
 
+  it("a wide skirt's own fall leaves a hand room over it", async () => {
+    // At 30 frames a second it was 1 cm in it with 2 cm of room more than one alive has.
+    expect((await shoot({ cast: "hana", hit: "head", speed: 0, seed: 7 }, 30, 0.2)).deep).toBeLessThan(0.0065);
+  });
+
   it("past the skirt they come back to the fall by themselves, not in a frame", async () => {
     // One 19 cm of it, as the hand was over the edge of the skirt; one 13, as the pose she died in was gone.
-    const walks = await shoot({ cast: "hana", hit: "head", speed: 1.4, moment: 7 }, 120, 0.12);
+    const walks = await shoot({ cast: "hana", hit: "head", speed: 1.4, moment: 7 }, 120, 0.15);
     const stands = await shoot({ cast: "hana", hit: "head", speed: 0, seed: 7 }, 120, 0.3);
     expect(walks.fast).toBeLessThan(11);
+    expect(walks.later).toBeLessThan(8);
+    // Nor do they lag: 27 cm out to the left at first, it is over on the right by now, where the fall has it.
+    expect(walks.aside[0]).toBeGreaterThan(0.07);
     expect(stands.fast).toBeLessThan(8.5);
     expect(Math.max(walks.deep, stands.deep)).toBeLessThan(0.01);
   });
