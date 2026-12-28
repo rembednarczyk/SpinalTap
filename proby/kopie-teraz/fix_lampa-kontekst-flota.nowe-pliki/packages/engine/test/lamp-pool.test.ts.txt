@@ -16,6 +16,9 @@ const over = (rise: (x: number, z: number) => number): PoolSheet => poolSheet(0,
 const row = (s: PoolSheet): number[] => s.heights.slice(0, s.cells + 1).map((y) => y - FOOT);
 const near = (ys: readonly number[]) => ys.map((y) => expect.closeTo(y, 6));
 
+/** Places within a triangle, as the shares of its corners. */
+const PLACES = Array.from({ length: 81 }, (_, n) => [Math.floor(n / 9) / 8, (n % 9) / 8]).filter(([a, b]) => a! + b! <= 1).map(([a, b]) => [a!, b!, 1 - a! - b!] as const);
+
 /** The pools' triangles of a sink as drawn: their corners' place on the ground and height, and how far off the pool's middle each is (1 its rim). */
 const poolTriangles = (sink: MeshSink) => {
   const at = (v: number) => {
@@ -97,8 +100,8 @@ describe("a lamp's pool on the ground (G-2101)", () => {
     const sink = new MeshSink();
     planHalo(sink, { x: 3, y: 18, z: -5 }, "#ffffff", 2, { size: SIZE, sheet: over((x) => (x > 1.5 ? 0.3 : 0)) });
     const drawn = poolTriangles(sink);
-    // Of 64 cells the three at each corner lie wholly past the rim.
-    expect(drawn).toHaveLength(2 * (64 - 12));
+    // Of 64 cells the one at each corner lies wholly past the rim.
+    expect(drawn).toHaveLength(2 * (64 - 4));
     for (const t of drawn) for (const c of t) expect(c.y).toBeCloseTo(FOOT + POOL_LIFT + (c.x - 3 > 1.5 ? 0.3 : 0), 6);
   });
 
@@ -116,14 +119,11 @@ describe("a lamp's pool on the ground (G-2101)", () => {
       lamps.filter((p) => {
         const sink = new MeshSink();
         planHalos(sink, p, propModel(p.prop, p.shape).lights, sheetOf);
-        // Its light seen (over 3% of it) where the drawn ground lies over the middle of a triangle or of its sides.
-        return poolTriangles(sink).some((t) =>
-          t.some((c, i) => {
-            const d = t[(i + 1) % 3]!;
-            const [x, y, z] = [(c.x + d.x) / 2, (c.y + d.y) / 2, (c.z + d.z) / 2];
-            return Math.hypot((c.u + d.u) / 2, (c.w + d.w) / 2) < 0.8 && surfaceY(x, z) > y;
-          }),
-        );
+        // Its light seen where the drawn ground lies over it, looked for at 45 places of each triangle.
+        return poolTriangles(sink).some(([a, b, c]) => PLACES.some(([p, q, r]) => {
+          const mix = (k: "x" | "y" | "z" | "u" | "w") => a![k] * p + b![k] * q + c![k] * r;
+          return Math.hypot(mix("u"), mix("w")) < 0.8 && surfaceY(mix("x"), mix("z")) > mix("y");
+        }));
       }).length;
     expect(lamps.length).toBeGreaterThan(5);
     expect(cut(levelAt)).toBeGreaterThan(3);
