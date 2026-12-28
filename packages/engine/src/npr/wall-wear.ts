@@ -191,7 +191,8 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   float more = floor(code / ${f(WORN_MARK)});
   float storey; float bay; float style; float shop; float seed;
   facadeDecode(meta, storey, bay, style, shop, seed);
-  float house = floor(fract(meta.y) * 256.0) * 0.137;
+  float seed0 = floor(fract(meta.y) * 256.0);
+  float house = seed0 * 0.137;
   vec2 px = max(fwidth(q), vec2(0.00001));
   vec2 qx = dFdx(q);
   vec2 qy = dFdy(q);
@@ -360,13 +361,13 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   if (box.y > 0.0) {
     vec2 at = q - box;
     float on = insertIn(at, vec2(0.0), vec2(${f(INSERT.panel.half)}, ${f(INSERT.panel.high)}), 0.6 * max(px.x, px.y));
-    float cast = insertIn(at, vec2(0.0, -0.03), vec2(${f(INSERT.panel.half + 0.012)}, ${f(INSERT.panel.high)}), 0.6 * max(px.x, px.y));
-    k *= 1.0 - 0.5 * cast * (1.0 - on);
+    float under3 = insertIn(at, vec2(0.0, -0.03), vec2(${f(INSERT.panel.half + 0.012)}, ${f(INSERT.panel.high)}), 0.6 * max(px.x, px.y));
+    k *= 1.0 - 0.5 * under3 * (1.0 - on);
     if (on > 0.0) {
       float tone; vec4 own;
       wearInsert(vec2(${f(INSERT_UV.step / 2)}, ${f(INSERT_UV.high)}) + at, ${f(INSERT_MARK.panel)}, storey, night, max(px.x, px.y), tone, own);
       wearGlow.a *= on;
-      k = mix(k, vec3(1.5 * tone * plain), on);
+      k = mix(k, vec3(1.2 * tone * plain), on);
       wearWall = 1.0 - on;
       wearBare = on * ${f(WALL_INSERTS.own)};
       wearBrick = vec3(${two(WALL_NET.steel)});
@@ -389,7 +390,6 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
 
   // The cracks, and the plaster off its brick.
   float x0 = (0.5 - pane.x) * bay;
-  float seed0 = floor(fract(meta.y) * 256.0);
   bool few = state < ${f(WORN_SPOTS.whole)};
   float edge = ${f((W.brick.edge[0] + W.brick.edge[1]) / 2)};
   float ragged = 0.6 * s2.g + 0.4 * ${tex("q / 0.9 + house")}.g;
