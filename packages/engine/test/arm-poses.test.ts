@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { type Doing, armScene } from "./arm-scene";
+import { ownArms } from "./own-arms";
 
 /*
  * G-2097: hurt, crouched, going aside, turning, seated, smoking, at a tablet, drinking and carrying the free arms
@@ -44,7 +45,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe.each(Object.entries(POSES))("%s (G-2097)", (_, { doing, warm, frames, every, cast, but, off }) => {
   it.each(cast)("%s: no hand and no forearm in the body or the clothes", async (who) => {
-    const d = await scene.dressed(who);
+    const d = ownArms(await scene.dressed(who));
     scene.go(d, doing, warm);
     const seen = scene.watch(d, doing, frames, every);
     const [hand, fore] = but?.[who] ?? [HAND, FORE];

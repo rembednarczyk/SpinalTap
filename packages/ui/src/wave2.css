@@ -174,7 +174,7 @@
 .touch-mode .weapon-strip__key { display: none; }
 
 /* Fewer things at once, and no keys to name on a touch screen. */
-.touch-mode .gear, .touch-mode .dash, .touch-mode .hud__prompt:not(.hud__prompt--refused) { display: none; }
+.touch-mode .gear, .touch-mode .dash, .touch-mode .hud__prompt { display: none; }
 .touch-mode .hud kbd { display: none; }
 .touch-mode .buffs { flex-direction: row; }
 .touch-mode .buff { grid-template-columns: auto; padding: 2px 6px 4px; }

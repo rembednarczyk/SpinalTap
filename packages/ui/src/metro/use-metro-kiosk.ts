@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import type { MetroStationId } from "@seki/core";
 import type { MetroMapVm } from "../store/metro-vm";
-import { scrollStep } from "../menus/pad-scroll";
 import { useMetroIntents } from "../use-ui";
 
 /** The next destination along the list from `selected` (skipping the platform the player is on), or null at the end. */
@@ -39,8 +38,7 @@ const onEnter = (e: KeyboardEvent, map: MetroMapVm): void => {
 /**
  * The kiosk's keys (ADR-0071): the arrows choose the destination (the first step), Esc and E
  * leave as before. The ticket is the button's: Enter brings the focus to it and a second Enter
- * presses it, so a key never buys one by accident. Past either end of the list they scroll what is over or under it
- * (on a phone the possible stations do not fit, G-2170).
+ * presses it, so a key never buys one by accident.
  */
 export const useMetroKioskKeys = (map: MetroMapVm | null): void => {
   const intents = useMetroIntents();
@@ -60,7 +58,6 @@ export const useMetroKioskKeys = (map: MetroMapVm | null): void => {
       e.preventDefault();
       const next = stepStop(map, dir);
       if (next) intents.selectMetroStop(next);
-      else document.querySelectorAll(".metro--map .metro__scroll").forEach((el) => scrollStep(el, dir === 1 ? "down" : "up"));
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

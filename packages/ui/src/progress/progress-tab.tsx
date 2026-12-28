@@ -1,5 +1,4 @@
 import { useT } from "../i18n/use-t";
-import { useKeptFocus } from "../menus/use-kept-focus";
 import { useUi } from "../use-ui";
 import { AttributeList } from "./attribute-list";
 import { PerkTree } from "./perk-tree";
@@ -16,9 +15,8 @@ export const ProgressTab = () => {
   const t = useT();
   const level = useUi((s) => s.level);
   const [tree, setTree] = useProgressTree();
-  const panel = useKeptFocus();
   return (
-    <div ref={panel} className="progress" data-testid="progress-tab">
+    <div className="progress" data-testid="progress-tab">
       <header className="progress__head">
         <div className="progress__level" data-testid="progress-level">
           {t("attribute.level", { level })}
@@ -26,7 +24,7 @@ export const ProgressTab = () => {
         <XpMeter className="progress__xp" testId="progress-xp" />
       </header>
       <div className="progress__body">
-        <div className="progress__left" data-pad-scroll>
+        <div className="progress__left">
           <AttributeList tree={tree} onTree={setTree} />
           <RespecNote />
         </div>

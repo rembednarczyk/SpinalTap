@@ -69,9 +69,6 @@ export const placeLeaf = (e: Leaf): void => {
   e.position = { x: (closed.min.x + closed.max.x) / 2 + dx, y: (closed.min.y + closed.max.y) / 2, z: (closed.min.z + closed.max.z) / 2 + dz };
 };
 
-/** The panel's prompt with nothing to force the door for: the key does nothing (`forceDoor`). */
-export const DOOR_LOCKED_PROMPT = "prompt.door.locked";
-
 /** What the panel of a coded door offers now, or null (the door lets the player through). */
 const panelOffer = (ctx: SimContext, panel: Entity & { doorPanel: string }, lock: DoorLock | undefined): Interactable | null => {
   if (lock?.kind !== "code" || playerPass(ctx, panel.doorPanel, lock)) return null;
@@ -79,7 +76,7 @@ const panelOffer = (ctx: SimContext, panel: Entity & { doorPanel: string }, lock
   return {
     kind: "door",
     dialogueId: panel.doorPanel,
-    prompt: forcing ? "prompt.door.force" : DOOR_LOCKED_PROMPT,
+    prompt: forcing ? "prompt.door.force" : "prompt.door.locked",
     radius: 1.4,
   };
 };

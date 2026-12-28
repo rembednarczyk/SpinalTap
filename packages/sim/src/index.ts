@@ -90,8 +90,7 @@ export { DODGE_COOLDOWN, DODGE_DISTANCE, DODGE_IFRAMES, DODGE_SIDE, DODGE_STICK,
 export { gearName as carGear, kmh as carKmh, revs as carRevs } from "./world/vehicle/step";
 export { assists as carAssists, skid as carSkid } from "./world/vehicle/tyre";
 export { TAKE_CAR_PROMPT } from "./world/vehicle/car-boarding";
-export { DOOR_LOCKED_PROMPT } from "./systems/door-system";
-export { EXIT_CAR_PROMPT, EXIT_SHUT_PROMPT, drivenCar } from "./world/vehicle/car-seat";
+export { EXIT_CAR_PROMPT, drivenCar } from "./world/vehicle/car-seat";
 export { SENSOR_RANGE, rearGap } from "./world/vehicle/rear-gap";
 export { BREAK_IN_PROMPT } from "./world/vehicle/break-in";
 export { POLICE_CAR_PLACE, POLICE_CAR_TAKEN_FLAG, TAKE_POLICE_PROMPT } from "./world/vehicle/police-car";

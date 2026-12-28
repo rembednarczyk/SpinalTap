@@ -160,7 +160,6 @@ export const enWorld = {
   "save.loaded": "Game loaded",
   "save.loadFailed": "Couldn't load the game",
   "save.corruptFile": "The save file is corrupted.",
-  "save.notRestored": "The game can't restore this save.",
   "save.corrupt": "Corrupted save",
   // Character progression (ADR-0059).
   "progress.levelUp": "Level up: {level}",
