@@ -1,0 +1,109 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "806181d6aa7faa0b4330da3ca72197bff606712f",
+ "baseline": {
+  "files": 1,
+  "tests": 10,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "cloth-under MOUTH x3",
+   "file": "packages/engine/src/renderer/cloth-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/cloth-under.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-under.test.ts > what is worn under the top is not drawn from 3.5 cm over the hem up, and all of it is under that: AssertionError: expected Infinity to be close to 1.04, received difference is Infinity, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/cloth-under.test.ts"
+   ],
+   "key": "74c391f55438a422"
+  },
+  {
+   "name": "cloth-under APART x3",
+   "file": "packages/engine/src/renderer/cloth-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/cloth-under.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-under.test.ts > what is worn under the top is taken in until the top is 12 mm over it, and no further: AssertionError: expected 0.0729999989271164 to be close to 0.097, received difference is 0.02400000107288361, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/cloth-under.test.ts"
+   ],
+   "key": "d469a5a8a36fc129"
+  },
+  {
+   "name": "cloth-under SLICE x3",
+   "file": "packages/engine/src/renderer/cloth-under.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/cloth-under.test.ts"
+   ],
+   "key": "2d65169a5b14d1d0"
+  },
+  {
+   "name": "cloth-under pudełka zostają",
+   "file": "packages/engine/src/renderer/cloth-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/cloth-under.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-under.test.ts > what is worn under the top tells how far each vertex goes with the top, keeps the boxes, and does it once for a file's geometry: AssertionError: expected [ 0.10000000149011612, …(2) ] to deeply equal [ 1, 2, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/cloth-under.test.ts"
+   ],
+   "key": "3cbb9b52e101a872"
+  }
+ ],
+ "stopped": null
+}

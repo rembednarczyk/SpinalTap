@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "806181d6aa7faa0b4330da3ca72197bff606712f",
+ "baseline": {
+  "files": 1,
+  "tests": 10,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "cloth-under BELOW x0,5",
+   "file": "packages/engine/src/renderer/cloth-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/cloth-under.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-under.test.ts > what is worn under the top goes with it less and less under the hem, down to 5 cm: AssertionError: expected 0.20000000298023224 to be close to 0.6, received difference is 0.39999999701976774, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/cloth-under.test.ts"
+   ],
+   "key": "39508c67aad9d174"
+  },
+  {
+   "name": "cloth-under THROUGH x0,5",
+   "file": "packages/engine/src/renderer/cloth-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/cloth-under.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-under.test.ts > what is worn under the top counts a top up to 12 mm under it as over it, where the two go through each other: AssertionError: expected { withTop: +0, …(1) } to match object { withTop: NumberCloseTo{…}, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/cloth-under.test.ts"
+   ],
+   "key": "d42fc0d0ba8073de"
+  },
+  {
+   "name": "cloth-under CLOSE w dół",
+   "file": "packages/engine/src/renderer/cloth-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/cloth-under.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-under.test.ts > what is worn under the top goes with it whole nearer than 2 cm, half at 3 cm and not at all from 4 cm on: AssertionError: expected 0.09999987483024597 to be close to 1, received difference is 0.900000125169754, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/cloth-under.test.ts"
+   ],
+   "key": "7423fbdcb70ec2e3"
+  },
+  {
+   "name": "cloth-under raz na geometrię",
+   "file": "packages/engine/src/renderer/cloth-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/cloth-under.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-under.test.ts > what is worn under the top tells how far each vertex goes with the top, keeps the boxes, and does it once for a file's geometry: AssertionError: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/cloth-under.test.ts"
+   ],
+   "key": "05203b4ab250b94c"
+  }
+ ],
+ "stopped": null
+}

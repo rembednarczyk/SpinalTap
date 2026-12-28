@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/999399459739/scratchpad/v-tulow/$1; OUT=/tmp/claude-0/s/999399459739/scratchpad/v-tulow/stany-$1.json VITEST_MAX_WORKERS=2 timeout 800 pnpm exec vitest run packages/engine/test/zz-v-stany.test.ts 2>&1 | grep -v "^BJS\|^$" | tail -25

@@ -32,10 +32,12 @@ Razem na tych pięciu ulicach: dojazdy 39 z 40 przed i po, postoje ponad 60 s 1 
 
 ## Do wiadomości
 - **Plac Zamkowy jest wolniejszy** o 7,7 s w medianie, a czas poza jezdnią rośnie ze 136 do 181 s w sumie ośmiu przejazdów. Uderzeń w ściany już tam nie ma.
-- **Przejazdy z wrakiem na drodze** (jedno wezwanie, po 4 ziarna na trasach 90, 57 i 25): na Grafa (trasa 90, wrak na S 290, wezwanie S 350) mediana rośnie z 38,1 do 40,3 s, czyli o 6 %, więcej niż założone 3 %. Podnosi ją jeden z czterech przejazdów (ziarno 731: 34,1 → 38,1 s, przyczyny nie ustalono), pozostałe są wolniejsze najwyżej o 0,4 s. W żadnym z tych czterech radiowóz nie zjeżdżał w bok, ani przed, ani po, więc nie sprawdzają one samego objazdu. Trasa 57 bez zmian (60,2 s), trasa 25 szybsza (23,7 → 22,9 s). Suma dwunastu przejazdów: 500,0 → 501,4 s, wszystkie dojeżdżają. Na czterech innych ziarnach kontroli Grafa z wrakiem: 19,4 → 19,6 s.
+- **Przejazdy z wrakiem na drodze** (jedno wezwanie, po 4 ziarna na trasach 90, 57 i 25): na Grafa (trasa 90, wrak na S 290, wezwanie S 350) mediana rośnie z 38,1 do 40,3 s, czyli o 6 %, więcej niż założone 3 %. Podnosi ją jeden z czterech przejazdów (ziarno 731: 34,1 → 38,1 s; z drogi S 170 trafia pół sekundy później na dwa auta jadące w poprzek i czeka na nie ok. 4 s), pozostałe są wolniejsze najwyżej o 0,4 s. W żadnym z tych czterech radiowóz nie zjeżdżał w bok, ani przed, ani po, więc nie sprawdzają one samego objazdu. Trasa 57 bez zmian (60,2 s), trasa 25 szybsza (23,7 → 22,9 s). Suma dwunastu przejazdów: 500,0 → 501,4 s, wszystkie dojeżdżają. Na czterech innych ziarnach kontroli Grafa z wrakiem: 19,4 → 19,6 s.
 - Drugie wezwania (pięć punktów po 4 ziarna): mediana 106,8 → 107,2 s, dojazdy 16 i 17.
 - Turystyczna S 400 jest trochę wolniejsza: na 15 przejazdach (ziarna autora i kontroli) mediana 24,6 → 24,9 s, suma o 6 % większa. W prześledzonym przejeździe (ziarno 813, 10,8 → 13,2 s) radiowóz trzyma pas na nawrocie, a wcześniej schodził 4,5 m w bok. Na ziarnach kontroli dojeżdża 8 z 8, przedtem 7 z 8. Pięć zwykłych ulic na tych ziarnach razem: 27,8 → 28,0 s.
 - Warunek `!inBuilding` w `roomBeside` nie ma testu: na dzisiejszej mapie niczego nie zmienia (0 z 19 978 m jednokierunkowych leży naraz na jezdni i w budynku).
+
+- Niecała: dojazd 41,0 → 42,9 s. Puste Rondo Mohyły (trasy 79 i 80): kierowca przejeżdża je o 2,7-3,7 s wolniej, bez uderzeń przed i po.
 
 Część G-2163: Niecała zostaje otwarta. Drzewo przy (63,5; 313,5) stoi pniem 0,94 m od osi pasa, a radiowóz ma 1,12 m od osi do boku, więc zahacza o nie nawet na swojej linii: 8 uderzeń do 13,9 kJ przed, 8 do 11,8 kJ po (na ziarnach kontroli 8 do 68,4 i 8 do 12 kJ). To wymaga poprawki mapy (kurator).
 

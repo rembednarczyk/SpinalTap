@@ -52,10 +52,20 @@ Testy `arm-{flung,limp,jog,room,close,poses,load}` mierzą nadal stary kod. Klip
 Znika częściowo. U zdrowych Hiny i Nao w biegu w przód ręce nie są już odsuwane od ubrania, a materiał pod nimi ustępuje. Bieg tyłem i ranna Hana idąca bokiem dalej używają starego kodu, więc ta część zostaje.
 
 ## Sprawdzenie
-- Mutacje `docs/mutacje/tulow-z-klipow.json`: 197 z 197 zgodnych z oczekiwaniem, w tym 8 opisanych jako równoważne, które mają przechodzić (progi w obie strony i miejsca podłączenia). Pierwsza runda 188, brakujące testy dopisane.
+- Mutacje `docs/mutacje/tulow-z-klipow.json`: 203 z 203 zgodnych z oczekiwaniem, w tym 8 opisanych jako równoważne, które mają przechodzić (progi w obie strony i miejsca podłączenia). Pierwsza runda: 188 ze 197, brakujące testy dopisane.
 - Migawki: `rynek-marsz` zmieniona i obejrzana (Seki w truchcie zgina łokcie, 2537 px, tylko jej postać). `rynek-twarz`, `rynek-brzeg-cienia` i `market-shopper-bag` bez zmian.
 - Pozy kości po scaleniu z main są identyczne z przyjętą wersją u 45 z 49 postaci. Pozostałe cztery (Genzo, Sabu, Tomo, strażnik Gull) noszą czapki, które main zmienił w #2154, i mają o 1 do 3 węzłów więcej. Przypisuję różnicę temu; samych wspólnych kości nie porównywałem osobno. Trójkąty różnią się u tej czwórki i u jednego przechodnia.
-@@BRAMKI@@
+- `pnpm gates`: typecheck, lint, depcheck, code-health, test:related, hashes:check i build zielone. Po nich doszedł tylko test z listą mutacji (`806181d6a`). Złote hashe bez zmian.
+- Wszystkie `{arm,body,character,model,clip,cloth,skirt,skin,upper}-*` w `packages/engine/test`: 790 z 790 (plików `pose-*` nie ma).
+- Pełne e2e puszcza dopiero CI; lokalnie poszły tylko cztery migawki wyżej, przed poprawką śmierci w biegu.
+
+## Znalezione przy domknięciu i naprawione
+- **Zabity w biegu padał ze skręconym tułowiem.** Klatka zostawała obrócona o 31 stopni do końca upadku, a dłoń wchodziła w spodnie do 66 mm (na main 0). Wykrył to test całej postaci z generatora. Teraz tułów i ręce klipu odchodzą w 0,25 s. To jedyna zmiana ruchu po przyjęciu obrazu; nie ma jej na filmie.
+- **Tkanina na ośmiu kościach** (fartuch Moriego z generatora, jeszcze nie w grze) dostawała złe wagi. Zostaje sztywna. Pliki obsady nie mają takich siatek.
+
+## Zmienione testy z main
+- `whole-figure.test.ts`: wagi czytane bez zapisanego zapasu. Próg 500 punktów na ubranie jest teraz 400, bo ze spodni rysuje się 439 (reszta jest pod koszulą); w zamian test wymaga dokładnie wszystkich rysowanych punktów.
+- `vest-plate-model.test.ts`: sprawdza całą skórę, także nierysowaną. Próg bez zmian.
 
 ## Znane
 - Noga przez długą spódnicę: nie przybyło. W klatkach, które mój licznik pokazał tylko w nowej wersji od tyłu (Sachiko chód 9, bieg 3, Ume sprint 2, Kiku chód 1), skóra leży tam, gdzie dziś, z dokładnością do 1 px: 0 nowych px. Różnicę dało samo wykrywanie rąbka. U Ume w chodzie z boku licznik wskazał 16 klatek do 39 px; przypisuję to nowemu położeniu dłoni, klatek nie powiększałem.

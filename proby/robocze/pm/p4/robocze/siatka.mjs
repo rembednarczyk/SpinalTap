@@ -4,12 +4,12 @@ export const v={add:(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],sub:(a,b)=>
  len:(a)=>Math.hypot(...a),n:(a)=>{const l=Math.hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l]},mix:(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t)};
 export const hex=(h)=>[1,3,5].map((i)=>parseInt(h.slice(i,i+2),16)/255);
 export const FRONT={
- koi:{a:[325.8,-94.4],al:[-21.3,.8],roof:12.2},
- klinika:{a:[317.7,-72.7],al:[9.3,.5],roof:13.3}};
+ koi:{a:[325.8,-94],al:[-1,0],roof:12.2},
+ klinika:{a:[317.7,-72.5],al:[1,0],roof:13.3}};
 export class Siatka{
  constructor(front){const f=FRONT[front],l=Math.hypot(...f.al);this.f=f;this.al=f.al.map((x)=>x/l);
   // out: prostopadle do frontu, ku ulicy
-  const o=front==='koi'?[-this.al[1],this.al[0]].map((x)=>-x):[this.al[1],-this.al[0]];this.out=o;
+  const o=front==='koi'?[0,1]:[0,-1];this.out=o;
   this.d={p:[],n:[],c:[],i:[]};this.t=0;this.swiatlo=0;this.czesci={};this.cz='';this.pudlo=[[1e9,1e9,1e9],[-1e9,-1e9,-1e9]];}
  czesc(n){this.cz=n;return this}
  swiat([u,y,w]){const{f,al,out}=this;return[f.a[0]+al[0]*u+out[0]*w,y,f.a[1]+al[1]*u+out[1]*w]}
@@ -21,7 +21,7 @@ export class Siatka{
   const raz=(n)=>{const b=this.d.p.length/3,N=this.kier(n);const W=pts.map((p)=>this.swiat(p));W.forEach((p,i)=>{this.d.p.push(...p);this.d.n.push(...N);const c=typeof kol==='function'?kol(pts[i],i):kol;const k=lit||1;this.d.c.push(c[0]*k,c[1]*k,c[2]*k,alfa??(lit?0:.83));for(let j=0;j<3;j++){this.pudlo[0][j]=Math.min(this.pudlo[0][j],pts[i][j]);this.pudlo[1][j]=Math.max(this.pudlo[1][j],pts[i][j]);}});
    const cr=v.cross(v.sub(W[1],W[0]),v.sub(W[2],W[0]));for(let i=1;i+1<pts.length;i++){const e=v.cross(v.sub(W[i],W[0]),v.sub(W[i+1],W[0]));v.dot(e,N)>0?this.d.i.push(b,b+i+1,b+i):this.d.i.push(b,b+i,b+i+1);this.t++;this.czesci[this.cz]=(this.czesci[this.cz]??0)+1;}};
   raz(n);if(dwie)raz(n.map((x)=>-x));
-  if(lit&&licz)this.swiatlo+=pole*Math.max(...(typeof kol==='function'?kol(pts[0],0):kol))*lit*(dwie?1:.5)*0+ (this._rura?0:pole);}
+  if(lit&&licz)this.swiatlo+=this._rura?0:pole;}
  rura(os,r,kol,{b=3,lit=0,licz=true}={}){ // os: punkty; r liczba albo funkcja; bez równoległego przeniesienia skoków
   const R=typeof r==='function'?r:()=>r,n=os.length;let up=[0,0,1];const pier=os.map((p,i)=>{const t=v.n(v.sub(os[Math.min(n-1,i+1)],os[Math.max(0,i-1)]));let s=v.cross(t,up);if(v.len(s)<.1)s=v.cross(t,[1,0,0]);s=v.n(s);const q=v.n(v.cross(s,t));return Array.from({length:b},(_,k)=>{const a=k/b*Math.PI*2+Math.PI/2;return v.add(v.add(p,s,Math.cos(a)*R(i/(n-1))),q,Math.sin(a)*R(i/(n-1)))})});
   this._rura=true;for(let i=0;i+1<n;i++){const c=v.mix(os[i],os[i+1],.5);for(let k=0;k<b;k++){const q=[pier[i][k],pier[i][(k+1)%b],pier[i+1][(k+1)%b],pier[i+1][k]];const m=q.reduce((a,p)=>v.add(a,p,.25),[0,0,0]);this.wiel(q,kol,{hint:v.sub(m,c),lit});}
