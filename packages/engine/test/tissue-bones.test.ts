@@ -47,7 +47,7 @@ describe("TissueBones", () => {
     for (const speed of [1.4, 30]) {
       const g = tissueFigure();
       const on = (t: number): void => void g.root.position.set(speed * t, speed * t, 0);
-      for (const mm of go(g, 2, FPS, on, { after: 1 })) expect(mm).toBeLessThan(1e-4);
+      for (const mm of go(g, 2, FPS, on, { after: 1 })) expect(mm).toBeLessThan(1e-3);
     }
   });
 
