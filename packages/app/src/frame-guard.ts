@@ -21,6 +21,8 @@ export const STOP_AFTER_FRAMES = 5;
 export interface FrameGuardDeps {
   /** The page's clock (ms). */
   readonly now: () => number;
+  /** Puts back what the frame that threw left half done, before the next one. */
+  readonly mend: () => void;
   /** An error for the console and the notice, each kind once per `CRASH_NOTICE_MS`. */
   readonly report: (error: unknown) => void;
   /** No frame gets through: called once, and `frame` no more. */
@@ -31,7 +33,7 @@ export interface FrameGuardDeps {
 const kindOf = (error: unknown): string => String(error).replace(/\d+/g, "#");
 
 /** `frame` for the engine's loop: it never throws. */
-export const guardFrames = (frame: () => void, { now, report, stop }: FrameGuardDeps): (() => void) => {
+export const guardFrames = (frame: () => void, { now, mend, report, stop }: FrameGuardDeps): (() => void) => {
   let failed = 0;
   let since = 0;
   let stopped = false;
@@ -56,6 +58,11 @@ export const guardFrames = (frame: () => void, { now, report, stop }: FrameGuard
       const at = now();
       if (failed++ === 0) since = at;
       tell(error, at);
+      try {
+        mend();
+      } catch (e) {
+        tell(e, at);
+      }
       if (failed < STOP_AFTER_FRAMES || at - since < STOP_AFTER_MS) return;
       stopped = true;
       stop(error);

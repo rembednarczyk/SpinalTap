@@ -5,13 +5,20 @@ import { STOP_AFTER_FRAMES, STOP_AFTER_MS, guardFrames, throwLater } from "../sr
 
 /** The page's frames past an error (G-2180): the clock and what each frame does by hand. */
 const guarded = () => {
-  const page = { at: 1_000_000, error: null as unknown, drawn: 0, reports: [] as unknown[], stops: [] as unknown[] };
+  const page = { at: 1_000_000, error: null as unknown, drawn: 0, reports: [] as unknown[], stops: [] as unknown[], mended: 0, mend: null as unknown };
   const frame = guardFrames(
     () => {
       if (page.error !== null) throw page.error;
       page.drawn++;
     },
-    { now: () => page.at, report: (e) => void page.reports.push(e), stop: (e) => void page.stops.push(e) },
+    {
+      now: () => page.at,
+      mend: () => {
+        page.mended++;
+        if (page.mend !== null) throw page.mend;
+      },
+      report: (e) => void page.reports.push(e), stop: (e) => void page.stops.push(e),
+    },
   );
   /** `n` frames `ms` apart, each with `error` or whole. */
   const run = (n: number, ms: number, error: unknown = null) => {
@@ -33,6 +40,18 @@ describe("guardFrames", () => {
     run(1, 16, boom);
     run(3, 16);
     expect(page).toMatchObject({ drawn: 6, reports: [boom], stops: [] });
+  });
+
+  it("mends the picture after a frame that threw, and after no other; one that will not be mended is told of too", () => {
+    const { page, run } = guarded();
+    run(3, 16);
+    expect(page.mended).toBe(0);
+    run(1, 16, boom);
+    expect(page.mended).toBe(1);
+    page.mend = new Error("no mending");
+    run(1, 16, boom);
+    run(2, 16);
+    expect(page).toMatchObject({ mended: 2, drawn: 5, reports: [boom, page.mend] });
   });
 
   it("stops once no frame got through for two seconds, says so once and tries no more", () => {

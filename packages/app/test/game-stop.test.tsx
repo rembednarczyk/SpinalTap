@@ -20,6 +20,9 @@ const babylonLoop = () => {
   const loops: (() => void)[] = [];
   let queued = false;
   return {
+    scenes: [],
+    currentRenderPassId: 0,
+    restoreDefaultFramebuffer: () => {},
     get alive() {
       return queued;
     },

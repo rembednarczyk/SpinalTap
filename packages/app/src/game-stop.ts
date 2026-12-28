@@ -1,12 +1,13 @@
 import type { BrowserInput, MenuKey, Stage, SynthAudio } from "@seki/engine";
 import { type UiStore, patchUi } from "@seki/ui";
 import { guardFrames, throwLater } from "./frame-guard";
+import { pictureKeeper } from "./frame-mend";
 import { type PadMenuTarget, feedPadMenu } from "./pad-menu-feed";
 import { errorWords } from "./presenters/save-error";
 
 /** What the page's frames run on, and what stops with them; tests pass fakes. */
 export interface FrameParts {
-  readonly engine: Pick<Stage["engine"], "runRenderLoop" | "stopRenderLoop">;
+  readonly engine: Pick<Stage["engine"], "runRenderLoop" | "stopRenderLoop"> & Parameters<typeof pictureKeeper>[0];
   readonly ui: UiStore;
   readonly input: Pick<BrowserInput, "enabled" | "releasePointerLock" | "poll" | "stickAsMenuKeys"> & { takeMenuKeys(): MenuKey[] };
   readonly audio: Pick<SynthAudio, "stopAll">;
@@ -37,8 +38,14 @@ const padOnWindow = ({ input, press, next }: FrameParts): void => {
  */
 export const runFrames = (frame: () => void, parts: FrameParts): void => {
   const { engine, ui, input, audio, now, report = throwLater } = parts;
-  const guarded = guardFrames(frame, {
+  const picture = pictureKeeper(engine);
+  const whole = (): void => {
+    picture.keep();
+    frame();
+  };
+  const guarded = guardFrames(whole, {
     now,
+    mend: picture.mend,
     report,
     stop: (error) => {
       engine.stopRenderLoop(guarded);
