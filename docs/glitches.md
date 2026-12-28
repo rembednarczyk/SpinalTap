@@ -6120,6 +6120,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: ui
 
+### G-2184 Jezdnia Cichej i Dolnej Panny Marii szersza niż w Lublinie: ściana i słupki stoją w asfalcie
+- Ważność: S4 · Zasięg: Cicha (x −184…−175, z 203…230), Dolna Panny Marii (z −199…−194); T-447
+- Opis: Cicha: gra rysuje 6,0 m (po 3,0 m od osi OSM), a ściana w55897112 stoi 2,1-2,2 m od osi, więc budynek zachodzi na jezdnię o ok. 0,8 m. BDOT10k ma tu 3 m z osią ok. 0,5-0,9 m na zachód od osi OSM, a asfalt w klasach ortofoto przy z 211-227 kończy się ok. 0,2-1,2 m na wschód od osi. OSM ma lanes=2 bez szerokości, a pomiar w300663409 jest wstrzymany (HELD w tools/orto/src/widths-city.ts, G-802), więc 6 m nie pochodzi z pomiaru. Dolna Panny Marii: gra rysuje 7,2 m jak BDOT10k, do 3,6 m od osi, a słupki OSM n12997741709 i n12997741710 stoją 2,6 i 2,5 m od osi, ok. 1 m w asfalcie. Na ortofoto 2025-04 asfalt kończy się ok. 2,3 m na wschód od osi, zgodnie ze słupkami. Tak było przed G-2163; pasy ruchu omijają te bryły od G-2163 (T-446).
+- Status: zgłoszone (28.12, kontrola G-2163)
+- Pakiet właściciela: tools/osm-import, tools/orto (szerokości ulic), z kuratorem
+- Test przyjęcia: przekrój jezdni gry przy z 205, 217 i 226 (Cicha) nie wchodzi w obrys w55897112, a przy z −197,5 i −194,6 (Dolna Panny Marii) oba słupki stoją poza jezdnią
+
+### G-2185 Radiowóz zjeżdżający do krawężnika na wezwaniu uderza w drzewo
+- Ważność: S3 · Zasięg: wezwanie do ok. 10 m od drzewa przy krawężniku: Szkolna, trasa 74, S 138-147, pień (859,5; 602,5); Niecała, trasa 29, S 112-116, pień (63,5; 313,5)
+- Opis: pullOver w packages/sim/src/world/police-kerb.ts zsuwa ostatnie 14 m drogi do krawężnika i sprawdza tylko jezdnię, ściany budynków i zaparkowane auta, nie drzewa ani słupki. Po G-2163: Szkolna S 140, ziarna 911-913: 16,0, 13,7 i 16,1 kJ; S 142, ziarna 941 i 957: 23,3 i 33,1 kJ (przed G-2163 19,3 i 26,8); S 145, ziarno 921: 9,0 kJ; S 147, ziarno 957: 3,9 kJ. Niecała S 112: 2,4 i 2,3 kJ, S 116: 5,9 i 5,9 kJ (ziarna 941 i 957). Bez zjazdu (MOST = 0) uderzenia w oba pnie znikają we wszystkich 18 przejazdach sondy.
+- Status: potwierdzone (28.12, kontrola G-2163)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: radiowóz na wezwaniu na Szkolnej S 142 i Niecałej S 116 (ziarna 941 i 957) staje przy krawężniku bez uderzenia w pień; pullOver z pniem przy końcu drogi zsuwa się tylko tyle, ile pień zostawia miejsca
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
