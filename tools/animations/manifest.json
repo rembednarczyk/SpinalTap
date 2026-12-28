@@ -687,6 +687,54 @@
         0.35,
         2.45
       ]
+    },
+    "walkUpper": {
+      "file": "Female Locomotion Pack/walking.fbx",
+      "mode": "pose",
+      "fps": 30,
+      "upper": true
+    },
+    "walkLeftUpper": {
+      "file": "Female Locomotion Pack/left strafe walk.fbx",
+      "mode": "pose",
+      "fps": 30,
+      "upper": true
+    },
+    "walkRightUpper": {
+      "file": "Female Locomotion Pack/right strafe walk.fbx",
+      "mode": "pose",
+      "fps": 30,
+      "upper": true
+    },
+    "runUpper": {
+      "file": "Female Locomotion Pack/running.fbx",
+      "mode": "pose",
+      "fps": 30,
+      "upper": true
+    },
+    "runLeftUpper": {
+      "file": "Female Locomotion Pack/left strafe.fbx",
+      "mode": "pose",
+      "fps": 30,
+      "upper": true
+    },
+    "runRightUpper": {
+      "file": "Female Locomotion Pack/right strafe.fbx",
+      "mode": "pose",
+      "fps": 30,
+      "upper": true
+    },
+    "walkMUpper": {
+      "file": "Action Adventure Pack/walking.fbx",
+      "mode": "pose",
+      "fps": 30,
+      "upper": true
+    },
+    "runMUpper": {
+      "file": "Action Adventure Pack/running.fbx",
+      "mode": "pose",
+      "fps": 30,
+      "upper": true
     }
   }
 }

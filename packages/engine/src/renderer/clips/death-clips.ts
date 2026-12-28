@@ -11,6 +11,7 @@ import { hipsAt } from "./ground";
 import { diedDown } from "./knockdown-clips";
 import { RIG_LEG, poseLeg } from "./leg-pose";
 import { poseArms } from "./pose-lay";
+import { dropUpper } from "./upper-clips";
 
 /*
  * Deaths from Mixamo clips (ADR-0090, the user's clips of 18.11) in place of the procedural fall
@@ -115,6 +116,7 @@ export const deathPosed = (rig: CharacterRig): boolean => rig.dying !== null && 
 /** Lays the death clip on a dying rig, after `animateRig` (which played the procedural fall). */
 export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
   if (rig.dying === null) return;
+  dropUpper(rig, dt);
   // Killed while knocked down (ADR-0125 etap 3b): it lies as the knockdown laid it (`poseKnockdown`), upright root and no lift.
   if (diedDown(rig)) {
     rig.root.rotation.x = 0;

@@ -1,5 +1,6 @@
 import { type AbstractMesh, type Matrix, type TransformNode, Vector3, VertexBuffer } from "../src/babylon";
 import type { ModelInstance } from "../src/renderer/model-library";
+import { weightsOf } from "./weights-of";
 
 /**
  * Where an imported model's legs go through its skirt (feat/seki-ruch). The meshes are skinned on
@@ -49,7 +50,7 @@ const skinnedOf = (mesh: AbstractMesh): Skinned | null => {
   const skeleton = mesh.skeleton;
   const pos = mesh.getVerticesData(VertexBuffer.PositionKind);
   const joints = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind);
-  const weights = mesh.getVerticesData(VertexBuffer.MatricesWeightsKind);
+  const weights = weightsOf(mesh);
   if (!skeleton || !pos || !joints || !weights) return null;
   const world = mesh.computeWorldMatrix(true);
   const bind: Vector3[] = [];
