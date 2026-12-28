@@ -18,7 +18,7 @@ import { STAND, fingerStage } from "./finger-measure";
 const FILE = (readFileSync as (u: URL) => Uint8Array<ArrayBuffer>)(new URL("./whole-figure.glb", import.meta.url));
 /** ADR-0132, "Wartości": the whole figure, the body in its clothes and the hands (2126 there, parted at the wrist a little elsewhere). */
 const [WHOLE, CLOTHED, HANDS] = [20_000, 9500, 2134];
-/** A hand or a forearm in the body or the clothes (m), ADR-0132; measured 0 but for 1.5 mm as he starts to fall from a run (28.12). */
+/** A hand or a forearm in the body or the clothes (m), ADR-0132; measured 0 at 30 frames a second but for 1.5 mm as he starts to fall from a run; at 60 that one frame puts the right hand up to 23 mm in the trousers, on the donor's body too (28.12). */
 const DEEP = 0.01;
 /** How far from the floor the lower boot's sole may be (m), ADR-0132. */
 const FLOOR = 0.02;
