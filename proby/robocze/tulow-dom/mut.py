@@ -1,7 +1,7 @@
 import json,re,sys
 R='/home/user/SpinalTap/.claude/worktrees/tulow/'
 r='packages/engine/src/renderer/'; n='packages/engine/src/npr/'; t='packages/engine/test/'
-T={'dent':[t+'cloth-dent.test.ts'],'room':[t+'cloth-room.test.ts'],'under':[t+'cloth-under.test.ts'],'skin':[t+'skin-under.test.ts'],'clips':[t+'upper-clips.test.ts'],'fit':[t+'upper-fit.test.ts'],'skirt':[t+'skirt-under.test.ts'],'cast':[t+'arm-clip.test.ts'],'thru':[t+'skin-through.test.ts']}
+T={'dent':[t+'cloth-dent.test.ts'],'room':[t+'cloth-room.test.ts'],'under':[t+'cloth-under.test.ts'],'skin':[t+'skin-under.test.ts'],'clips':[t+'upper-clips.test.ts'],'fit':[t+'upper-fit.test.ts'],'skirt':[t+'skirt-under.test.ts'],'cast':[t+'arm-clip.test.ts'],'whole':[t+'whole-figure.test.ts'],'thru':[t+'skin-through.test.ts']}
 M=[]
 def m(name,f,a,b,tests,exp='pada'):
     s=open(R+f).read(); c=s.count(a)
@@ -115,4 +115,10 @@ m('model-dress krótka spódnica zostaje',c,'    under?.sync(skirtShows(rig));\n
 m('model-dress zdjęcie wyglądu bez krótkiej spódnicy',c,'      under?.undo();\n','','skirt')
 c=n+'presets.ts'
 m('presets charStiff ze światłem',c,'{ base: "#ffffff", ...CHAR, rimStrength: 0 }','{ base: "#ffffff", ...CHAR }','fit')
+m('death-clips tułów zostaje skręcony po śmierci w biegu',r+'clips/death-clips.ts','  dropUpper(rig, dt);\n','','cast')
+c=r+'clips/upper-clips.ts'
+para(c,'puszczenie przy śmierci','follow(s.chest, 0, dt * EASE)]',['follow(s.chest, 0, dt * EASE * 0.5)]','follow(s.chest, 0, dt * EASE * 3)]'],'cast')
+m('upper-clips ręce zostają klipem po śmierci',c,'[follow(s.w, 0, dt * EASE), ','[s.w, ','cast')
+m('cloth-room fartuch na ośmiu kościach ustępuje',r+'cloth-room.ts',' || isStiff(mesh)) continue;',') continue;','whole')
+m('cloth-under fartuch na ośmiu kościach idzie z górą',r+'cloth-under.ts',' && !isStiff(m)','','whole')
 json.dump(dict(opis='Tułów i ręce z klipu, ustępujące ubranie i ukryta skóra (G-2110): progi w obie strony i miejsca podłączenia.',testy=T['fit'],mutacje=M),open(R+'docs/mutacje/tulow-z-klipow.json','w'),ensure_ascii=False,indent=2); print(len(M))
