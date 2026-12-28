@@ -5,10 +5,10 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (18):
+Glitche w naprawie i w PR (17):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
-- G-2007 · S4 · w naprawie · packages/sim (systems/ai: policja) · Radiowóz z martwą załogą zajmuje miejsce w pościgu
+- G-2007 · S4 · w PR · packages/sim (systems/ai: policja) · Radiowóz z martwą załogą zajmuje miejsce w pościgu
 - G-2009 · S4 · w PR · packages/app (session-parts, panels) · Panel bez wpisu w PANEL_TRAITS nie zamyka się przy nowej grze
 - G-2010 · S4 · w PR · packages/narrative · Stan rozmów bez visitCounts albo turnIdx wczytuje się bez błędu
 - G-2043 · S4 · w PR · packages/app · Poświata pościgu zostaje na ekranie tytułowym po wyjściu w trakcie pościgu
@@ -20,8 +20,7 @@ Glitche w naprawie i w PR (18):
 - G-2064 · S4 · w naprawie · ui · Klawisz Tab wychodzi z okna czekania na elementy HUD pod spodem
 - G-2110 · S3 · w naprawie · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2150 · S3 · w naprawie · sim (systems/police-stages) · Radiowóz na wezwaniu nie widzi aut zaparkowanych z kafli mapy i w nie wjeżdża
-- G-2151 · S3 · w naprawie · sim (systems/traffic-drive, police-unit… · Auto ruchu wjeżdża z pełną prędkością w stojący radiowóz przy włączaniu się na…
+- G-2151 · S3 · w PR · sim (systems/traffic-drive, police-unit… · Auto ruchu wjeżdża z pełną prędkością w stojący radiowóz przy włączaniu się na…
 - G-2154 · S4 · w PR · packages/sim · Rozmowa z liderem gangu otwarta w chwili końca przestępstwa zostaje, a przyjęci…
 - G-2165 · S4 · w naprawie · packages/ui · Strzałka w dół z pierwszych dwóch pól górnego rzędu Breacha nic nie robi
 
@@ -116,7 +115,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (939: ID · ważność · status · pakiet · tytuł)
+## Glitche (942: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -973,7 +972,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2001 · S3 · zgłoszone · sim (content) · Alchemia, dach pawilonu: torba Hebi obok Rena jest poza zasięgiem gracza
 - G-2002 · S3 · częściowo · tools, .github · CI: Unit tests (2) dobija do 20 minut limitu zadania
 - G-2004 · S4 · potwierdzone · ui, app · „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak ś…
-- G-2007 · S4 · w naprawie · packages/sim (systems/ai: policja) · Radiowóz z martwą załogą zajmuje miejsce w pościgu
+- G-2007 · S4 · w PR · packages/sim (systems/ai: policja) · Radiowóz z martwą załogą zajmuje miejsce w pościgu
 - G-2008 · S4 · zgłoszone · packages/app (controllers) · Po braku kafli ekran ładowania ma tylko Przeładuj
 - G-2009 · S4 · w PR · packages/app (session-parts, panels) · Panel bez wpisu w PANEL_TRAITS nie zamyka się przy nowej grze
 - G-2010 · S4 · w PR · packages/narrative · Stan rozmów bez visitCounts albo turnIdx wczytuje się bez błędu
@@ -1039,8 +1038,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2143 · S4 · częściowo · sim · Radiowóz na wezwaniu stoi za przeszkodą na Grafa przy dużym ruchu, choć objazd…
 - G-2147 · S4 · zgłoszone · packages/engine/src/renderer/clips · Ślizg buta i resztki przeskoków przy puszczaniu gałki i ciosie w klatce zatrzym…
 - G-2149 · S4 · później · tools/blender, engine (renderer/model-a… · Plecak dzieci i przechodniów to sztywne pudełko: odstaje dołem w biegu, szelki…
-- G-2150 · S3 · w naprawie · sim (systems/police-stages) · Radiowóz na wezwaniu nie widzi aut zaparkowanych z kafli mapy i w nie wjeżdża
-- G-2151 · S3 · w naprawie · sim (systems/traffic-drive, police-unit… · Auto ruchu wjeżdża z pełną prędkością w stojący radiowóz przy włączaniu się na…
+- G-2150 · S3 · częściowo · sim (systems/police-stages) · Radiowóz na wezwaniu nie widzi aut zaparkowanych z kafli mapy i w nie wjeżdża
+- G-2151 · S3 · w PR · sim (systems/traffic-drive, police-unit… · Auto ruchu wjeżdża z pełną prędkością w stojący radiowóz przy włączaniu się na…
 - G-2152 · S3 · zgłoszone · engine (npr/wet-mirror) · Odbicia lampionów i kurtyn w mokrym bruku gasną przy kamerze pochylonej o 14-22…
 - G-2153 · S4 · później · engine (npr/wet-*, neon-field, neon-air) · Mokra ulica w pełnej mocy: brak różu przed NEON KOI, mało odbić na Rynku, odbic…
 - G-2154 · S4 · w PR · packages/sim · Rozmowa z liderem gangu otwarta w chwili końca przestępstwa zostaje, a przyjęci…
@@ -1056,6 +1055,9 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2164 · S3 · potwierdzone · packages/sim · Radiowóz wychodzi za szeroko z zakrętu Biernackiego i uderza w ścianę
 - G-2165 · S4 · w naprawie · packages/ui · Strzałka w dół z pierwszych dwóch pól górnego rzędu Breacha nic nie robi
 - G-2166 · S4 · zgłoszone · packages/app · Wyjście do tytułu z ekranu brakujących kafli może zostawić tło tytułu bez miasta
+- G-2167 · S3 · potwierdzone · packages/sim · Hipoteczna: radiowóz na wezwaniu uderza w ścianę przy S 3 w każdym przejeździe
+- G-2168 · S4 · zgłoszone · dane mapy · Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
+- G-2169 · S4 · zgłoszone · packages/sim · Drugi radiowóz pojawia się tuż przy autobusie trasy 13 i w niego uderza
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

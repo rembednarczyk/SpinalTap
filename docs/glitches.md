@@ -5691,7 +5691,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2007 Radiowóz z martwą załogą zajmuje miejsce w pościgu
 - Ważność: S4 · Zasięg: pościg z wymuszonym heat, do 192 s w sondzie; widoczne na main
 - Opis: Auto, którego cała załoga nie żyje, stoi w etapie engage i liczy się do puli jednostek, dopóki trwa kontakt z graczką, więc nowe wsparcie przyjeżdża później. Znalezione sondą weryfikatora paczki G-1391 (22.12), zachowanie sprzed paczki.
-- Status: w naprawie (28.12, fix/radiowoz-zaparkowane); wcześniej: zgłoszone (22.12, weryfikator G-1391)
+- Status: w PR (#2149); wcześniej: w naprawie (28.12, fix/radiowoz-zaparkowane); wcześniej: zgłoszone (22.12, weryfikator G-1391)
 - Pakiet właściciela: packages/sim (systems/ai: policja)
 
 ### G-2008 Po braku kafli ekran ładowania ma tylko Przeładuj
@@ -6109,13 +6109,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2150 Radiowóz na wezwaniu nie widzi aut zaparkowanych z kafli mapy i w nie wjeżdża
 - Ważność: S3 · Zasięg: Biernackiego S 499, Narutowicza S 134; każda ulica z zaparkowanymi autami przy linii radiowozu
 - Opis: obstacles() w packages/sim/src/systems/police-stages.ts czyta tylko vehicle, car i body, bez encji parkedCar. Biernackiego, trasa 70, wezwanie S 500, ziarno 11, mały ruch: radiowóz 0,1 m od swojej linii, 1 m przed końcem drogi, uderza przodem w hatchbacka, 3,1 kJ (8 uderzeń w tym punkcie przed zmianą z paczki G-1803 i po niej). Narutowicza S 134: otarcie 1,7-2,3 kJ po zakręcie. Znalezione w kontroli 27.12.
-- Status: w naprawie (28.12, fix/radiowoz-zaparkowane); wcześniej: zgłoszone
+- Status: częściowo (#2149); wcześniej: potwierdzone; wcześniej: w naprawie (28.12, fix/radiowoz-zaparkowane); wcześniej: zgłoszone
 - Pakiet właściciela: sim (systems/police-stages)
+- 28.12, dwie rundy (#2149): na sprawdzonych ulicach poza Hipoteczną 0 uderzeń w zaparkowane. Zostaje Hipoteczna, trasa 119, S 115-116: 15 z 16 przejazdów z wezwań S 125, S 140, S 160, do 5,4 kJ (przed zmianą do 20 kJ). Prawdopodobna przyczyna: besideSpeed w packages/sim/src/world/police-beside.ts zakłada prosty powrót na linię i nie widzi obrotu przodu. Naprawiać u źródła razem z G-2163, G-2164 i G-2167: radiowóz szeroko wychodzi z zakrętu.
 
 ### G-2151 Auto ruchu wjeżdża z pełną prędkością w stojący radiowóz przy włączaniu się na Turystycznej
 - Ważność: S3 · Zasięg: Turystyczna, trasy 94 i 95, S 330
 - Opis: Wezwanie na trasie 94, ziarno 608, mały ruch: radiowóz stoi i przepuszcza, a auto trasy 95 uderza w niego z 10,6 m/s, 18,3 kJ. Na bazie ta scena nie ma zderzenia. Znalezione w kontroli paczki G-1803 27.12.
-- Status: w naprawie (28.12, fix/radiowoz-zaparkowane); wcześniej: zgłoszone
+- Status: w PR (#2149); wcześniej: w naprawie (28.12, fix/radiowoz-zaparkowane); wcześniej: zgłoszone
 - Pakiet właściciela: sim (systems/traffic-drive, police-unit-body)
 
 ### G-2152 Odbicia lampionów i kurtyn w mokrym bruku gasną przy kamerze pochylonej o 14-22°, a z lewej strony widać jasne strzępy
@@ -6207,6 +6208,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Z kodu, nieuruchomione (kontrola #2148, 28.12): od G-2043 droga do tytułu czyści renderer, a dopóki brakuje kafla, SessionLoop.render nie woła drawWorld, więc widoki miasta nie wracają. Wcześniej zostawał stary obraz.
 - Status: zgłoszone
 - Pakiet właściciela: packages/app
+
+### G-2167 Hipoteczna: radiowóz na wezwaniu uderza w ścianę przy S 3 w każdym przejeździe
+- Ważność: S3 · Zasięg: Hipoteczna, trasa 119, radiowóz na wezwaniu
+- Opis: Kontrola #2149 (28.12): 9,9-34,3 kJ w każdym przejeździe, tak samo na bazie. Ta sama rodzina co G-2163 i G-2164 (radiowóz szeroko w zakręcie): Peowiaków, trasa 0, S 17-20, 3,3-9,1 kJ w 12 z 12 przejazdów.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2168 Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
+- Ważność: S4 · Zasięg: łącznik z trasy 101 na 96, hatchback w (2381, 422)
+- Opis: Znalezione przy G-2150 (28.12). Żaden patrol z dojazdem do 400 m tamtędy nie jechał; gdyby jechał, stanąłby przed autem. Do poprawy w danych mapy.
+- Status: zgłoszone
+- Pakiet właściciela: dane mapy
+
+### G-2169 Drugi radiowóz pojawia się tuż przy autobusie trasy 13 i w niego uderza
+- Ważność: S4 · Zasięg: wezwanie na trasie 70, ziarno 11, mały ruch; S 1627
+- Opis: Kontrola #2149 (28.12): jedna scena z 93, 13,2 kJ, na bazie jej nie ma.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
