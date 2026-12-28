@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { setWeaponDrawn } from "../src/renderer/characters";
 import { CAST, armScene, worldOf } from "./arm-scene";
+import { ownArms } from "./own-arms";
 
 /*
  * G-2104 (the user, 25.12: "the hands are too far from the body"): a free arm hangs by the body as far out as it
@@ -31,7 +32,7 @@ afterEach(() => vi.unstubAllGlobals());
 const figure = async (cast: string) => {
   const d = await scene.dressed(cast);
   if (cast === "seki") setWeaponDrawn(d.rig, false, true);
-  return d;
+  return ownArms(d);
 };
 
 describe("a free arm hangs by the body (G-2104)", () => {

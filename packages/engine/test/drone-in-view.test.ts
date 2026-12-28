@@ -11,6 +11,7 @@ import { parseCityKit } from "../src/renderer/city-kit-data";
 import { mergeCityProps, parseCityProps } from "../src/renderer/city-props";
 import type { DroneLane, DroneWorld } from "../src/renderer/drones/drone-lanes";
 import { DroneViews, type DroneViewsDeps } from "../src/renderer/drones/drone-views";
+import { reachOf } from "../src/renderer/drones/drone-slots";
 import { PatrolAir } from "../src/renderer/drones/patrol-air";
 import { PATROL_CEILING, type PatrolLane } from "../src/renderer/drones/patrol-flight";
 import type { PatrolWorld } from "../src/renderer/drones/patrol-lanes";
@@ -31,6 +32,7 @@ const kitData = parseCityKit(file("city-kit.glb"));
 const props = mergeCityProps(parseCityProps(file("city-props.glb")), parseCityProps(file("drone-props.glb")));
 /** The patrol's near model, its pool's vertices after its body's. */
 const PATROL = patrolTemplates(kitData, props).near;
+const REACH = reachOf(PATROL);
 
 /** Paving at 0, and 3 m lower past x = 1: a pool over the edge lies on both. */
 const surfaceAt = (x: number): number => (x > 1 ? -3 : 0);
@@ -97,6 +99,8 @@ const picture = (s: ReturnType<typeof setup>, planes: readonly Plane[]): Map<num
 
 const lane = (z: number, seed: number): DroneLane => ({ points: Array.from({ length: 51 }, (_, i) => ({ x: -100 + i * 4, z })), levels: Array.from({ length: 51 }, () => 14), length: 200, seed });
 const LANES = [lane(30, 7), lane(-25, 3), lane(60, 11)];
+/** A low patrol's beat beside the eye, over the paving at 0. */
+const PATROL_LANE: PatrolLane = { points: [0, 1, 2, 3, 4, 5].map((i) => ({ x: i * 4 - 30, z: 0 })), grounds: [0, 0, 0, 0, 0, 0], length: 20, seed: 7, quiet: false, square: 0, ceilings: [PATROL_CEILING, PATROL_CEILING], roofs: [PATROL_CEILING, PATROL_CEILING] };
 const city: Partial<DroneViewsDeps> = {
   world: (() => {
     const world: DroneWorld = { axes: [], roads: [], buildings: [], groundAt: () => 0 };
@@ -251,6 +255,50 @@ describe("the drones in the view (ADR-0079, stage 4)", () => {
     expect(last).toBeLessThan(69);
   });
 
+  it("keeps a drone whose outermost lamp alone is in, however it is turned", () => {
+    // Turned by half its width, the frame's left side runs straight ahead of the eye: in are only the vertices right of
+    // it. Far off the lamps are drawn at their largest: those at the tips end within 0.3 m of the drone's reach. Its pool
+    // lies far under the frame.
+    const [seen, every] = [setup(), setup({ camera: false })];
+    for (const s of [seen, every]) s.eye.set(0, 100, 0);
+    const half = Math.atan(2 * Math.tan(0.4));
+    let edges = 0;
+    for (let yaw = 0; yaw < Math.PI; yaw += Math.PI / 16) {
+      for (let out = REACH - 0.35; out < REACH; out += out < REACH - 0.25 ? 0.005 : 0.05) {
+        for (const s of [seen, every]) {
+          s.views.scout(1, at(-out, 100, 150, yaw), true);
+          s.views.update(1 / 60, false);
+        }
+        seen.look(half, 0);
+        seen.draw();
+        const all = picture(every, seen.planes()).size;
+        expect(picture(seen, seen.planes()).size, `${out.toFixed(3)} m out, turned ${yaw.toFixed(2)}`).toBe(all);
+        if (all > 0) edges = Math.max(edges, out);
+      }
+    }
+    expect(edges, "a lamp's side in the frame").toBeGreaterThan(REACH - 0.3);
+    expect(edges).toBeLessThan(REACH);
+  });
+
+  it("shows the pool on a step when the paving below it is under the frame and the drone over it", () => {
+    const step = (x: number): number => (x > 1 ? 1.2 : 0);
+    const raised: Partial<DroneViewsDeps> = { patrolWorld: () => world };
+    const world: PatrolWorld = { ...patrolWorld, surfaceAt: step };
+    const [seen, every] = [setup({ deps: raised }), setup({ deps: raised, camera: false })];
+    for (const s of [seen, every]) {
+      s.eye.set(0, 0.6, 0);
+      s.views.scout(1, at(0.6, 6, 2), true);
+      s.views.update(1 / 60, false);
+    }
+    // Up by half its height, the frame's lower side lies level at the eye: over the street, under the step's top.
+    seen.look(0, -0.4);
+    expect(seen.draw()).toBe(true);
+    const all = picture(every, seen.planes()).size;
+    expect(all).toBeGreaterThan(0);
+    expect(all).toBeLessThan(POOL_SEGMENTS * 4);
+    expect(picture(seen, seen.planes()).size).toBe(all);
+  });
+
   it("has room for the two scouts the hunt flies", () => {
     const s = setup();
     for (const id of [1, 2, 3]) s.views.scout(id, at(id * 5 - 10, 30, 30), true);
@@ -318,9 +366,8 @@ describe("a patrol's pool (ADR-0058 stage 7b)", () => {
   });
 
   it("goes with the drone, in the view or not, and its light of the scene with it", () => {
-    const patrol: PatrolLane = { points: [0, 1, 2, 3, 4, 5].map((i) => ({ x: i * 4 - 30, z: 0 })), grounds: [0, 0, 0, 0, 0, 0], length: 20, seed: 7, quiet: false, square: 0, ceilings: [PATROL_CEILING, PATROL_CEILING], roofs: [PATROL_CEILING, PATROL_CEILING] };
     const lights: [(PointLightDef | null)[], (PointLightDef | null)[]] = [[], []];
-    const deps = (k: 0 | 1): Partial<DroneViewsDeps> => ({ patrolPlan: () => [patrol], light: (_, l) => void lights[k].push(l) });
+    const deps = (k: 0 | 1): Partial<DroneViewsDeps> => ({ patrolPlan: () => [PATROL_LANE], light: (_, l) => void lights[k].push(l) });
     const [seen, every] = [setup({ deps: deps(0) }), setup({ deps: deps(1), camera: false })];
     for (let f = 0; f < 700; f++) {
       for (const s of [seen, every]) s.views.update(0.25, false);
@@ -330,5 +377,46 @@ describe("a patrol's pool (ADR-0058 stage 7b)", () => {
     }
     expect(lights[1].filter((l) => l !== null).length).toBeGreaterThan(5);
     expect(lights[0]).toEqual(lights[1]);
+  });
+});
+
+describe("the searchlight's light in the scene (G-2091)", () => {
+  /** A patrol hanging low over the paving in front of the eye, and the light the scene was given last. */
+  const lit = () => {
+    let lanes: readonly PatrolLane[] = [];
+    let world: PatrolWorld = { ...patrolWorld };
+    const lamp: { is: PointLightDef | null; asked: number } = { is: null, asked: 0 };
+    const deps: Partial<DroneViewsDeps> = {
+      light: (_, def) => {
+        lamp.is = def;
+        lamp.asked++;
+      },
+      patrolWorld: () => world,
+      patrolPlan: () => lanes,
+    };
+    const s = setup({ deps, camera: false });
+    /** The chunks round her are other ones: the lanes are planned again. */
+    const fly = (next: readonly PatrolLane[]) => {
+      lanes = next;
+      world = { ...patrolWorld };
+      s.views.update(1 / 60, false);
+    };
+    return { ...s, lamp, fly };
+  };
+  it("goes out with the last drone, indoors or after a jump to streets without any, and comes back with the next", () => {
+    const { views, lamp, fly } = lit();
+    fly([PATROL_LANE]);
+    for (let i = 0; i < 4000 && !lamp.is; i++) views.update(0.25, false);
+    expect(lamp.is).not.toBeNull();
+    fly([]);
+    expect(views.stats).toMatchObject({ patrols: 0, patrolsDrawn: 0, meshes: 0 });
+    expect(lamp.is).toBeNull();
+    // Told once, not every frame without drones.
+    const { asked } = lamp;
+    for (let i = 0; i < 5; i++) views.update(1 / 60, false);
+    expect(lamp.asked).toBe(asked);
+    fly([PATROL_LANE]);
+    for (let i = 0; i < 4000 && !lamp.is; i++) views.update(0.25, false);
+    expect(lamp.is).not.toBeNull();
   });
 });

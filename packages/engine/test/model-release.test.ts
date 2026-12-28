@@ -164,10 +164,8 @@ describe("letting go of character model files (ADR-0076 stage 4b)", () => {
     expect(sorted(views.modelLoading.loaded())).toEqual(DONORS);
   });
 
-  it("keeps no more files than a phone's limit: the longest unused goes first, at once", async () => {
-    // Which file goes hangs on the names and the order they went unused, not on what they hold:
-    // the lightest file under seven names, fourteen loads of the real ones overran CI's 20 s (G-620).
-    serve({ as: "ganger.vrm" });
+  // A device a case, seven loads each: both in one overran CI's 20 s once a file's clothes are measured as it loads.
+  describe("seven named characters' files, three of them unused", () => {
     // Named characters only, no donors but Seki's: six files a phone may let go of.
     const cast: CharacterModelManifest = {
       heroine: { url: "seki.vrm" },
@@ -183,6 +181,9 @@ describe("letting go of character model files (ADR-0076 stage 4b)", () => {
       { kind: "npc", preset: "civilian", cast: "mei" },
     ];
     const at = async (modelFiles: number) => {
+      // Which file goes hangs on the names and the order they went unused, not on what they hold:
+      // the lightest file under seven names (G-620).
+      serve({ as: "ganger.vrm" });
       const views = viewsOn(modelScene(), modelFiles);
       views.setCharacterModels(cast);
       spawnAll(views, people);
@@ -195,15 +196,21 @@ describe("letting go of character model files (ADR-0076 stage 4b)", () => {
       }
       return views;
     };
-    const phone = await at(QUALITY_TIERS.low.modelFiles);
-    // Seven files over a limit of five: the two unused longest went, Ume's waits out the linger.
-    expect(sorted(phone.modelLoading.loaded())).toEqual(["base-female.vrm", "civilian.vrm", "ganger.vrm", "kaito.vrm", "seki.vrm"]);
-    seconds(phone, MODEL_LINGER_S);
-    expect(sorted(phone.modelLoading.loaded())).toEqual(["civilian.vrm", "ganger.vrm", "kaito.vrm", "seki.vrm"]);
-    // Characters in the scene keep their files over the limit: nothing to let go of.
-    expect(phone.modelCounts.dressed).toBe(4);
-    const computer = await at(QUALITY_TIERS.high.modelFiles);
-    expect(computer.modelLoading.loaded()).toHaveLength(7);
+
+    it("keeps no more than a phone's limit: the longest unused goes first, at once", async () => {
+      const phone = await at(QUALITY_TIERS.low.modelFiles);
+      // Seven files over a limit of five: the two unused longest went, Ume's waits out the linger.
+      expect(sorted(phone.modelLoading.loaded())).toEqual(["base-female.vrm", "civilian.vrm", "ganger.vrm", "kaito.vrm", "seki.vrm"]);
+      seconds(phone, MODEL_LINGER_S);
+      expect(sorted(phone.modelLoading.loaded())).toEqual(["civilian.vrm", "ganger.vrm", "kaito.vrm", "seki.vrm"]);
+      // Characters in the scene keep their files over the limit: nothing to let go of.
+      expect(phone.modelCounts.dressed).toBe(4);
+    });
+
+    it("keeps them all on a computer, under its limit", async () => {
+      const computer = await at(QUALITY_TIERS.high.modelFiles);
+      expect(computer.modelLoading.loaded()).toHaveLength(7);
+    });
   });
 
   it("dresses a look the same after its file was let go of and loaded again", async () => {

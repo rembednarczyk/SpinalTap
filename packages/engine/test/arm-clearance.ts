@@ -1,6 +1,8 @@
 import { Surface } from "../../../tools/character-preview/src/measure/surface";
 import { type AbstractMesh, type Matrix, type TransformNode, Vector3, VertexBuffer } from "../src/babylon";
+import { DENT_FLAG, DENT_SCALE } from "../src/npr/cloth-dent";
 import { normaliseBoneName } from "../src/renderer/model-rig";
+import { weightsOf } from "./weights-of";
 
 /*
  * Where a dressed figure's hands and forearms are against its body and clothes (G-2011), measured on the meshes
@@ -18,9 +20,12 @@ export interface Reading {
   readonly gap: number;
 }
 
-interface Corner { readonly bones: readonly TransformNode[]; readonly inv: readonly Matrix[]; readonly weights: readonly number[]; readonly at: Vector3 }
+interface Corner { readonly bones: readonly TransformNode[]; readonly inv: readonly Matrix[]; readonly weights: readonly number[]; readonly at: Vector3; /** How far it may give way under an arm (m), written into its weights. */ readonly room: number }
 interface Piece { readonly mesh: AbstractMesh; readonly name: string; readonly corners: readonly Corner[]; readonly indices: Uint32Array; /** Its triangles go round the front (b - a) x (c - a) as the file has them, 1, or the other way, -1. */ readonly turn: number }
 interface Arm { readonly side: 0 | 1; readonly part: ArmPart; readonly points: readonly (readonly [Piece, number])[]; /** Pairs of `points`, the arm's edges. */ readonly edges: readonly (readonly [number, number])[] }
+
+/** Moves a point of the mesh with so much room (m) as the clothes give way to the arms. */
+export type Pressed = (mesh: AbstractMesh, at: Vector3, room: number) => Vector3;
 
 /** A shell over the clothes (an apron, a vest, a shawl, a long skirt) has no inside: an arm is through it where one of its edges crosses it. */
 const SHELL = /-v-/;
@@ -53,16 +58,18 @@ const cornersOf = (mesh: AbstractMesh, used: readonly number[]): Corner[] => {
   const pos = mesh.getVerticesData(VertexBuffer.PositionKind)!;
   // A sheet on chains has eight bones a point, its second four in buffers of their own.
   const fours = ([[VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind], [VertexBuffer.MatricesIndicesExtraKind, VertexBuffer.MatricesWeightsExtraKind]] as const).flatMap(([j, w]) => {
-    const [ix, ws] = [mesh.getVerticesData(j), mesh.getVerticesData(w)];
+    const [ix, ws] = [mesh.getVerticesData(j), w === VertexBuffer.MatricesWeightsKind ? weightsOf(mesh) : mesh.getVerticesData(w)];
     return ix && ws ? [[ix, ws] as const] : [];
   });
   const own = mesh.skeleton?.bones;
+  const raw = mesh.getVerticesData(VertexBuffer.MatricesWeightsKind);
   return used.map((v) => {
+    const room = raw ? Math.max(0, (raw[v * 4]! + raw[v * 4 + 1]! + raw[v * 4 + 2]! + raw[v * 4 + 3]! - DENT_FLAG) / DENT_SCALE) : 0;
     const at = new Vector3(pos[v * 3]!, pos[v * 3 + 1]!, pos[v * 3 + 2]!);
-    if (!own || fours.length === 0) return { bones: [], inv: [], weights: [], at };
+    if (!own || fours.length === 0) return { bones: [], inv: [], weights: [], at, room: 0 };
     const by = fours.flatMap(([ix, ws]) => [0, 1, 2, 3].map((k) => [ix[v * 4 + k]!, ws[v * 4 + k]!] as const)).filter(([, w]) => w > 0).sort((a, b) => b[1] - a[1]);
     const bones = by.map(([j]) => own[j]!);
-    return { bones: bones.map((b) => b.getTransformNode()!), inv: bones.map((b) => b.getAbsoluteInverseBindMatrix()), weights: by.map(([, w]) => w), at };
+    return { bones: bones.map((b) => b.getTransformNode()!), inv: bones.map((b) => b.getAbsoluteInverseBindMatrix()), weights: by.map(([, w]) => w), at, room };
   });
 };
 
@@ -91,10 +98,12 @@ export class ArmClearance {
     private readonly nodes: ReadonlySet<TransformNode>,
     /** Each side's elbow and wrist. */
     private readonly joints: readonly [readonly [TransformNode, TransformNode], readonly [TransformNode, TransformNode]],
+    /** Where cloth with so much room is once it has given way, from where its bones have it in the scene; unset: it is stiff. */
+    private readonly pressed?: Pressed,
   ) {}
 
-  /** `meshes`: what is drawn of the figure; `skip`: what of it is not looked at (a gun in the hand). */
-  static of(meshes: readonly AbstractMesh[], prefix: string, skip: (mesh: AbstractMesh) => boolean = () => false): ArmClearance {
+  /** `meshes`: what is drawn of the figure; `skip`: what of it is not looked at (a gun in the hand); `pressed`: the clothes give way to the arms (`dented.ts`). */
+  static of(meshes: readonly AbstractMesh[], prefix: string, skip: (mesh: AbstractMesh) => boolean = () => false, pressed?: Pressed): ArmClearance {
     const body: Piece[] = [];
     const arms = ([0, 1] as const).flatMap((side) => (["hand", "fore"] as const).map((part) => ({ side, part, points: [] as [Piece, number][], edges: [] as [number, number][] })));
     const nodes = new Set<TransformNode>();
@@ -130,7 +139,7 @@ export class ArmClearance {
       nodes.add(mesh);
     }
     const joint = (name: RegExp): TransformNode => [...nodes].find((n) => name.test(normaliseBoneName(n.name, prefix)))!;
-    return new ArmClearance(body, arms, nodes, [[joint(/^llowerarm$/), joint(/^lhand$/)], [joint(/^rlowerarm$/), joint(/^rhand$/)]]);
+    return new ArmClearance(body, arms, nodes, [[joint(/^llowerarm$/), joint(/^lhand$/)], [joint(/^rlowerarm$/), joint(/^rhand$/)]], pressed);
   }
 
   get parts(): readonly string[] {
@@ -169,7 +178,7 @@ export class ArmClearance {
       out.y += (x * m[1]! + y * m[4]! + z * m[7]! + m[10]!) * w;
       out.z += (x * m[2]! + y * m[5]! + z * m[8]! + m[11]!) * w;
     }
-    return out;
+    return this.pressed && c.room > 0 ? this.pressed(piece.mesh, out, c.room) : out;
   }
 
   /** The figure as posed now; each side's hand and forearm. */

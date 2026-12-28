@@ -134,7 +134,7 @@ if (!dir) throw new Error("usage: node tools/animations/src/import.ts <dir with 
 const onlyAt = process.argv.indexOf("--only");
 const only = onlyAt > 0 ? new Set((process.argv[onlyAt + 1] ?? "").split(",").filter(Boolean)) : null;
 type Source = string | { readonly file: string; readonly mirror?: boolean; readonly turn?: boolean };
-type BodySource = { readonly file: string; readonly mode: BodyMode; readonly fps?: number; readonly turn?: boolean; readonly hipsFrom?: HipsFrom; readonly inPlace?: boolean; readonly window?: Window; readonly grip?: boolean };
+type BodySource = { readonly file: string; readonly mode: BodyMode; readonly fps?: number; readonly turn?: boolean; readonly hipsFrom?: HipsFrom; readonly inPlace?: boolean; readonly window?: Window; readonly grip?: boolean; readonly upper?: boolean };
 const manifest = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8")) as { clips: Record<string, Source>; body: Record<string, BodySource> };
 
 const legs: Record<string, LegClip> = {};
@@ -191,6 +191,8 @@ for (const [name, src] of Object.entries(manifest.body)) {
     const { raw: still, turn } = withoutTurn(raw);
     body[name] = { ...toBodyClip(still, src.mode, src.hipsFrom), turn: Math.round(turn * 1000) / 1000 };
   } else body[name] = toBodyClip(raw, src.mode, src.hipsFrom);
+  // The torso and the arms over a gait: the legs are its leg clip's.
+  if (src.upper) body[name] = { ...body[name]!, legs: [] };
   // A clip laid as a movement (a hit, a shot's kick) has no arms, and no hands with them; the torso of a
   // walk or a run (the injured ones') goes with that walk's legs, which have its hands.
   if (src.mode === "pose" && !Object.values(legSources).includes(src.file)) takeFingers("body", name, src.file, s.fingers);

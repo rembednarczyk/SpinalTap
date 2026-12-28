@@ -31,6 +31,7 @@ export const AttributeList = ({ tree, onTree }: { readonly tree: AttributeId; re
                 type="button"
                 className="progress__attr-pick"
                 aria-pressed={tree === id}
+                data-pad-first={tree === id ? "" : undefined}
                 aria-label={t("progress.showTree", { attribute: name })}
                 data-testid={`attribute-tree-${id}`}
                 onClick={() => onTree(id)}
