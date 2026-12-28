@@ -2,6 +2,42 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1891 Gang dalej proponuje robotę przy przestępstwie ulicznym, które się skończyło
+- Ważność: S3 · Zasięg: zdarzenia uliczne z propozycją dołączenia, po wyniku failed i assisted
+- Opis: close() w micro-events.ts zdejmuje klucz i ai.victim, zostawia interactable i ai.crime; przyjęcie nic nie robi, lidera nie da się obezwładnić, a zranienie go nie jest napaścią. Źródło: audyt kodu 22.12 (A3, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: naprawione (28.12, 2142 scalony); wcześniej: w PR (#2142); wcześniej: w naprawie (27.12); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
+### G-2047 Komunikat o przeładowaniu w ustawieniach leży pod ekranem telefonu
+- Ważność: S3 · Zasięg: ustawienia ogólne na 667 × 375, po zmianie jakości grafiki albo tekstur postaci
+- Opis: Komunikat i przycisk „Przeładuj teraz” są na samym dole długiej listy, więc po wyborze gracz ich nie widzi, dopóki nie przewinie. Zachowanie sprzed #2051, znalazł weryfikator tej zmiany. Propozycja: komunikat pod zmienionym wierszem albo przyklejony do dołu panelu.
+- Status: naprawione (28.12, 2142 scalony); wcześniej: w PR (#2142); wcześniej: w naprawie (27.12); wcześniej: potwierdzone
+- Pakiet właściciela: packages/ui
+
+### G-2019 Licznik 15 s karty kontraktu biegnie pod oknem czekania
+- Ważność: S3 · Zasięg: oferta kontraktu przyjęta w czasie czekania
+- Opis: Znalezisko autora paczki G-1982 (22.12): karta oferty odlicza 15 s także wtedy, gdy zasłania ją okno czekania, więc oferta może przepaść niezauważona. Z odczytu kodu, nieodtworzone w grze.
+- Status: naprawione (28.12, 2142 scalony); wcześniej: w PR (#2142); wcześniej: w naprawie (27.12); wcześniej: zgłoszone
+- Pakiet właściciela: ui
+
+### G-2018 Spotkanie uliczne otwiera rozmowę nad otwartym telefonem
+- Ważność: S3 · Zasięg: spotkania uliczne w czasie, gdy gracz ma otwarty telefon
+- Opis: Znalezisko autora paczki G-1982 (22.12, packages/app/src, compose.ts, onEncounter): spotkanie nie sprawdza otwartych okien, więc rozmowa pojawia się nad telefonem. Z odczytu kodu, nieodtworzone w grze.
+- Status: naprawione (28.12, 2142 scalony); wcześniej: w PR (#2142); wcześniej: w naprawie (27.12); wcześniej: zgłoszone
+- Pakiet właściciela: app
+
+### G-2003 Zapis gry: otwarcie bazy bez odpowiedzi blokuje autozapis do przeładowania strony
+- Ważność: S3 · Zasięg: przeglądarki, w których openDB nie kończy się wcale (np. druga karta ze starą wersją)
+- Opis: Z czytania kodu przy G-1878, nieodtworzone: gdy openDB nie odpowie ani błędem, ani sukcesem (blocked), flaga inFlight w autosave-controller.ts zostaje i kolejne autozapisy nie ruszają. Naprawa zaczyna od testu z otwarciem, które nie kończy się nigdy; możliwe rozwiązanie: limit czasu próby. Pokrewne: G-1878, G-1881, G-1994.
+- Status: naprawione (28.12, 2142 scalony); wcześniej: w PR (#2142); wcześniej: w naprawie (27.12); wcześniej: zgłoszone
+- Pakiet właściciela: persistence, app
+
+### G-1989 Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
+- Ważność: S3 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
+- Opis: Toasty rysuje tylko HUD (packages/ui/src/hud/hud.tsx:236), a HUD nie jest montowany na ekranach title i loading (packages/ui/src/game-ui.tsx:62). loadAsync i importAsync zgłaszają wynik wyłącznie toastem (packages/app/src/controllers/save-controller.ts:90-95, 181-184). Dotyczy też komunikatu o udanym imporcie. Nieodtworzone. Osobne zlecenie obok H1 (plan, tabela C).
+- Status: naprawione (28.12, 2142 scalony); wcześniej: w PR (#2142); wcześniej: w naprawie (27.12); wcześniej: zgłoszone
+- Pakiet właściciela: ui, app
+
 ### G-2137 Radiowóz bez przeszkody zahacza o mury na 3 Maja i zjeżdża z jezdni na końcu Prusa
 - Ważność: S3 · Zasięg: trasa 25 (S 130-250), trasa 106 (S 590)
 - Opis: Sonda kontroli G-1802: uderzenia do 77 kJ na 3 Maja i 2 s środkiem poza jezdnią na Prusa. Droga sondy szła po pasie ruchu co 2 m, więc najpierw potwierdzić na drogach wyznaczanych przez grę.
