@@ -421,6 +421,11 @@ kbd {
 }
 .screen--pause { background: rgba(4, 7, 12, 0.7); backdrop-filter: blur(3px); }
 .screen--dead { background: radial-gradient(ellipse at center, rgba(80, 0, 10, 0.5), rgba(0, 0, 0, 0.88)); }
+/* The game stopped by an error (G-2180). */
+.screen--stopped { background: rgba(4, 7, 12, 0.88); }
+.screen--stopped .screen__heading { letter-spacing: 0.12em; text-align: center; }
+.screen--stopped .screen__sub { max-width: min(560px, 90vw); }
+.screen__error { font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; }
 /* Loading screen (ADR-0057): opaque, the scene under it is not drawn until the game starts.
    The bar is as wide as a phone in landscape allows, never wider than on a desktop. */
 .screen--loading {

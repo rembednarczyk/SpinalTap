@@ -23,14 +23,17 @@ export interface HotkeyOptions {
   readonly touch: boolean;
   /** The reference frame has no pointer to lose. */
   readonly reference: boolean;
+  /** The game has stopped for good (G-2180): the keys, F5 with them, are the browser's and its window's. */
+  readonly stopped?: () => boolean;
 }
 
 /**
  * System keys (quick save and load, pause) and the pointer lock that drives the pause. The keys of play are the input
  * adapter's, bound in the settings.
  */
-export const bindHotkeys = (on: HotkeyTargets, session: HotkeySession, input: HotkeyInput, audio: HotkeyAudio, { touch, reference }: HotkeyOptions): void => {
+export const bindHotkeys = (on: HotkeyTargets, session: HotkeySession, input: HotkeyInput, audio: HotkeyAudio, { touch, reference, stopped = () => false }: HotkeyOptions): void => {
   on.window.addEventListener("keydown", (e) => {
+    if (stopped()) return;
     audio.unlock();
     if (e.code === "F5") {
       e.preventDefault();
@@ -55,11 +58,12 @@ export const bindHotkeys = (on: HotkeyTargets, session: HotkeySession, input: Ho
     }
   });
   on.window.addEventListener("pointerdown", () => {
+    if (stopped()) return;
     audio.unlock();
     audio.startAmbience();
     if (session.inControl && !touch) input.requestPointerLock();
   });
   on.document.addEventListener("pointerlockchange", () => {
-    if (!input.locked && session.inControl && !reference) session.pause();
+    if (!input.locked && session.inControl && !reference && !stopped()) session.pause();
   });
 };
