@@ -1,0 +1,241 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "2d0325b83ea914fa2d9a028afa613591458b7fa4",
+ "baseline": {
+  "files": 4,
+  "tests": 26,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "LEVEL 1.5",
+   "file": "packages/sim/src/world/police-parked.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 26,
+    "failedFiles": [
+     "packages/sim/test/police-parked-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-parked-cars.test.ts > the cars parked by the street as a unit's driver reads them (G-2150) is one of the map's within reach on its level, a standing box to keep 5 cm from, not to go round: AssertionError: expected [] to have a length of 1 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/traffic-standing-swing.test.ts"
+   ],
+   "key": "815856295e20e533"
+  },
+  {
+   "name": "zjazd bez patrzenia na zaparkowane",
+   "file": "packages/sim/src/world/police-kerb.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 24,
+    "failedFiles": [
+     "packages/sim/test/police-parked-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-parked-cars.test.ts > a unit pulling over at its way's end with a car parked there (G-2150) moves over as ever with none there, and beside one as far as leaves it 0.4 m: AssertionError: expected 2.3999999999999986 to be close to 2.1999999999999984, received difference is 0.20000000000000018, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/traffic-standing-swing.test.ts"
+   ],
+   "key": "45f3978fc351dfed"
+  },
+  {
+   "name": "zjazd w pościgu też",
+   "file": "packages/sim/src/systems/police-dispatch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 24,
+    "failedFiles": [
+     "packages/sim/test/police-parked-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-parked-cars.test.ts > a unit on its call by a street of parked cars (G-2150) sent on a call it pulls over clear of one 13.5 m short of its way's end, on Tessen's hunt as ever: AssertionError: expected { x: 2483.62402323634, …(3) } to deeply equal { x: 2484.3912682400314, …(3) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/traffic-standing-swing.test.ts"
+   ],
+   "key": "d5885e0af088ddf8"
+  },
+  {
+   "name": "isOut: wracające na służbie",
+   "file": "packages/sim/src/world/police-chase.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 24,
+    "failedFiles": [
+     "packages/sim/test/police-abandoned.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-abandoned.test.ts > a car with its crew dead in the hunt's count (G-2007) the level lacks a car for it, one that joined on seeing her too; with its crew in it, none: AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/traffic-standing-swing.test.ts"
+   ],
+   "key": "f2535600269baa97"
+  },
+  {
+   "name": "miejsce za autem graczki z porzuconym",
+   "file": "packages/sim/src/world/police-pursuit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 24,
+    "failedFiles": [
+     "packages/sim/test/police-abandoned.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-abandoned.test.ts > a car with its crew dead beside those that go on (G-2007) the next one drives up behind her car itself, not a place further back for the dead: AssertionError: expected 122.99999999999997 to be close to 133.93441957487028, received difference is 10.934419574870304, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/traffic-standing-swing.test.ts"
+   ],
+   "key": "54974e4443195014"
+  },
+  {
+   "name": "poziom 6 m",
+   "file": "packages/sim/src/systems/traffic-player-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 26,
+    "failedFiles": [
+     "packages/sim/test/traffic-standing-swing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-standing-swing.test.ts > a vehicle's body against a car standing beside its lane (G-2151) reads one coming to rest, under 3 m/s, where it will stand; one driving, on another level or clear of its nose, not: AssertionError: expected 11.505665731098597 to be Infinity // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/traffic-standing-swing.test.ts"
+   ],
+   "key": "b6ba9e9559b1f915"
+  },
+  {
+   "name": "LOOK_ON ×3",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 24,
+    "failedFiles": [
+     "packages/sim/test/police-parked-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-parked-cars.test.ts > the cars parked by the street as a unit's driver reads them (G-2150) asks the index for those near it alone: 12 m standing, its braking way more driving: AssertionError: expected [ true, true, true, true ] to deeply equal [ true, false, true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/traffic-standing-swing.test.ts"
+   ],
+   "key": "161f3c84335589ab",
+   "auto": {
+    "constant": "LOOK_ON",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "RAMP ×3",
+   "file": "packages/sim/src/world/police-kerb.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 24,
+    "failedFiles": [
+     "packages/sim/test/police-parked-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-parked-cars.test.ts > a unit pulling over at its way's end with a car parked there (G-2150) moves over as ever with none there, and beside one as far as leaves it 0.4 m: AssertionError: expected 1.2833333333332888 to be close to 1.4000000000000439, received difference is 0.11666666666675507, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/traffic-standing-swing.test.ts"
+   ],
+   "key": "c6ea3ac01386d89b",
+   "auto": {
+    "constant": "RAMP",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}
