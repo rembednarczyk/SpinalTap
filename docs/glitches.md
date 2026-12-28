@@ -6154,7 +6154,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 
 ### G-2179 Dłoń wroga Hebi, fixera i felczera wchodzi w chodzie do 6 mm w udo
 - Ważność: S4 · Zasięg: ganger, fixer i ripperdoc w chodzie po wejściu tułowia z klipów; w biegu 0
-- Opis: Kontrola G-2110 (28.12): 3,3-5,8 mm w 2-7 klatkach na 60-70. Prawdopodobnie fitUpper liczy odstęp przed ustawieniem płci chodu, więc na klipie kobiet. Pod spodniami raczej niewidoczne. Poprawka zmienia kąty rąk o ok. 1,5 stopnia, więc potrzebuje zgody użytkownika na ruch.
+- Opis: Kontrola G-2110 (28.12): 3,3-5,8 mm w 2-7 klatkach na 60-70. To samo u wszystkich 12 zmierzonych wrogów z męskim rigiem (Hebi z puli, Tessen), do 5,9 mm; przechodnie 0. Przyczyna sprawdzona próbą: rig tej grupy jest męski już przy budowie, więc fitUpper dopasowuje ręce na klipie mężczyzn, a resztę obsady na klipie kobiet, gdzie wychodzi 0 mm. Pod spodniami raczej niewidoczne. Poprawka zmienia kąty rąk o ok. 1,5 stopnia, więc potrzebuje zgody użytkownika na ruch.
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
