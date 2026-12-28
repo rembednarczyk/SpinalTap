@@ -6105,19 +6105,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2180 Wyjątek w jednej klatce zatrzymuje rysowanie na stałe, a komunikat mówi, że gra działa dalej
 - Ważność: S2 · Zasięg: każdy nieobsłużony wyjątek w pętli klatki; zwykłej drogi gracza dziś nie znamy
 - Opis: Kontrola G-2166 (28.12): w Chromium po wyjątku licznik klatek stoi, powrót danych nic nie daje, Nowa gra zostaje na ekranie ładowania, a toast mówi „Coś poszło nie tak. Gra działa dalej”. Do ustalenia: pętla idzie dalej po pojedynczym wyjątku, a gdy powtarza się klatka po klatce, okno mówi prawdę i proponuje zapis oraz przeładowanie.
-- Status: potwierdzone
+- Status: w naprawie (28.12, fix/petla-klatki); wcześniej: potwierdzone
 - Pakiet właściciela: app
 
 ### G-2181 Auto z fizyką przepycha Seki przez cienką ścianę: partFrom sprawdza tylko koniec drogi
 - Ważność: S4 · Zasięg: push-player.ts, auta z fizyką
 - Opis: Z kodu, przy G-2172 (28.12), bez próby w grze. Pokrewne: slides w beside-car.ts przesuwa Seki obok końca cienkiej ściany, gdy środek mija go o 2,5 cm (1 z 238 układów).
-- Status: zgłoszone
+- Status: w naprawie (28.12, fix/petla-klatki); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-2182 Komunikat o nowej mapie i karta rozliczenia bez strzałek i pada
 - Ważność: S4 · Zasięg: okno Przeładuj po zmianie mapy: tylko mysz, palec, Tab; karta rozliczenia: tylko Enter
 - Opis: Znalezione przy G-2170 (28.12).
-- Status: zgłoszone
+- Status: w naprawie (28.12, fix/petla-klatki); wcześniej: zgłoszone
 - Pakiet właściciela: ui
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)

@@ -5,17 +5,19 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (5):
+Glitche w naprawie i w PR (8):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - G-2163 · S3 · w naprawie · packages/sim · Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
 - G-2168 · S4 · w naprawie · dane mapy · Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
+- G-2180 · S2 · w naprawie · app · Wyjątek w jednej klatce zatrzymuje rysowanie na stałe, a komunikat mówi, że gra…
+- G-2181 · S4 · w naprawie · sim · Auto z fizyką przepycha Seki przez cienką ścianę: partFrom sprawdza tylko konie…
+- G-2182 · S4 · w naprawie · ui · Komunikat o nowej mapie i karta rozliczenia bez strzałek i pada
 
-Glitche S1–S2 zgłoszone i potwierdzone (3):
+Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
-- G-2180 · S2 · potwierdzone · app · Wyjątek w jednej klatce zatrzymuje rysowanie na stałe, a komunikat mówi, że gra…
 
 Backlog „Następne”:
 - 1. [1.12] Trasa „pierwsze 2 godziny gry”.
@@ -1026,9 +1028,9 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2177 · S4 · zgłoszone · engine · Obrys skanera zalewa wskazaną postać jednym kolorem i pomija dodatki ubrania (k…
 - G-2178 · S4 · później · sim · Radiowóz na Rondzie Mohyły zwalnia do ok. 1,5 m/s na ciasnych łukach
 - G-2179 · S4 · zgłoszone · engine · Dłoń wroga Hebi, fixera i felczera wchodzi w chodzie do 6 mm w udo
-- G-2180 · S2 · potwierdzone · app · Wyjątek w jednej klatce zatrzymuje rysowanie na stałe, a komunikat mówi, że gra…
-- G-2181 · S4 · zgłoszone · sim · Auto z fizyką przepycha Seki przez cienką ścianę: partFrom sprawdza tylko konie…
-- G-2182 · S4 · zgłoszone · ui · Komunikat o nowej mapie i karta rozliczenia bez strzałek i pada
+- G-2180 · S2 · w naprawie · app · Wyjątek w jednej klatce zatrzymuje rysowanie na stałe, a komunikat mówi, że gra…
+- G-2181 · S4 · w naprawie · sim · Auto z fizyką przepycha Seki przez cienką ścianę: partFrom sprawdza tylko konie…
+- G-2182 · S4 · w naprawie · ui · Komunikat o nowej mapie i karta rozliczenia bez strzałek i pada
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
