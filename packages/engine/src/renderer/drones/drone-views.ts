@@ -203,11 +203,10 @@ export class DroneViews {
     }
   }
 
-  /** No drones to draw: the slots are free, the mesh goes off and the searchlight of the last patrol out (G-2091). */
+  /** No drones to draw: the slots are free and the mesh goes off. */
   private hide(): void {
     this.shapes.free();
     this.shapes.settle();
-    this.searchlight();
     this.drawnNear = 0;
     this.drawnFar = 0;
     this.drawnPatrols = 0;

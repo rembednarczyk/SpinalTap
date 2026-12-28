@@ -16,9 +16,6 @@ const RINGS: Readonly<Record<SceneryTier, { readonly load: number; readonly unlo
 /** Horizontal distance from a point to a rectangle; 0 inside (an unbounded one: everywhere). */
 const distanceTo = (x: number, z: number, r: Rect): number => Math.hypot(Math.max(r.minX - x, 0, x - r.maxX), Math.max(r.minZ - z, 0, z - r.maxZ));
 
-/** Whether the content round a place is in; everywhere without one. */
-export type ContentIn = (at: { readonly x: number; readonly z: number }) => boolean;
-
 /** A view of the scenery and its id. */
 interface View {
   readonly item: SceneryItem;
@@ -71,10 +68,9 @@ export class ScenerySync {
 
   /**
    * Brings the port's scenery to the rings round `focus` (the player; none: no change) and the flags' parked cars;
-   * `damage`: the session's damage of the parked cars by place (ADR-0130 §4), for their smoke; `contentIn`: with map tiles
-   * missing, the chunks there are, the others left for when theirs come (G-2166).
+   * `damage`: the session's damage of the parked cars by place (ADR-0130 §4), for their smoke.
    */
-  sync(focus: { readonly x: number; readonly z: number } | null, flags: readonly string[] | undefined, damage?: ReadonlyMap<string, number>, contentIn?: ContentIn): void {
+  sync(focus: { readonly x: number; readonly z: number } | null, flags: readonly string[] | undefined, damage?: ReadonlyMap<string, number>): void {
     this.readFlags(flags);
     if (damage) this.damage = damage;
     if (this.damage.size > 0) this.damage.forEach(this.sendDamage);
@@ -84,12 +80,11 @@ export class ScenerySync {
     this.catalog.chunks().forEach((chunk, order) => {
       const d = distanceTo(focus.x, focus.z, chunk.bounds);
       const out: Slot[] = [];
-      const lacks = contentIn && !contentIn({ x: (chunk.bounds.minX + chunk.bounds.maxX) / 2, z: (chunk.bounds.minZ + chunk.bounds.maxZ) / 2 });
       for (const tier of SCENERY_TIERS) {
         const key = `${chunk.id}|${tier}`;
         const isIn = this.inRing.has(key);
         const want = d <= (isIn ? RINGS[tier].unload : RINGS[tier].load);
-        if (isIn !== want && (isIn || !lacks)) (isIn ? out : enters).push({ chunk, tier, key, order, d });
+        if (isIn !== want) (isIn ? out : enters).push({ chunk, tier, key, order, d });
       }
       exits.push(...out.reverse());
     });

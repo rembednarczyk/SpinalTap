@@ -82,10 +82,6 @@ export const gapsNear = (ctx: SimContext, at: P2, reach: number, y: number, self
 export const fits = (gaps: readonly Gap[], p: P2, now?: P2): boolean =>
   gaps.every((g) => g(p) >= (now ? Math.min(BODY_RADIUS, g(now)) : BODY_RADIUS) - TOUCH);
 
-/** Her body fits all the way `from` -> `to`, as at its end (`fits`): room past something thin is no way there (G-2172). */
-export const fitsAlong = (gaps: readonly Gap[], from: P2, to: P2): boolean =>
-  gaps.every((g) => leastAlong(g, from, to) >= Math.min(BODY_RADIUS, g(from)) - TOUCH);
-
 /** The step a gap's slope is read over (m). */
 const SLOPE = 1e-4;
 
@@ -111,22 +107,18 @@ const HALVINGS = 24;
  * is wide or than she already was, there or at `start`, where the step found her. So her own way along the
  * car's side stands and she walks out of the wedge, also where it narrows a little (a car stands askew of the
  * wall), till her middle would be in the car (`deep`, how far she is in it). From out of the car she gets into no wedge.
- * A push that `slides` (a vehicle driving into her) goes on along what stands in its way askew. Neither takes her
- * through anything on the way, however thin (G-2172).
+ * A push that `slides` (a vehicle driving into her) goes on along what stands in its way askew.
  */
 export const wedged = (gaps: readonly Gap[], from: P2, start: P2, push: { readonly out: P2; readonly depth: number; readonly slides?: boolean }, deep: (p: P2) => number): P2 => {
   const near = gaps.map((g) => Math.min(BODY_RADIUS, g(from), g(start)));
   const at = (d: number): P2 => ({ x: from.x + push.out.x * d, z: from.z + push.out.z * d });
-  // Only what the push meets on its way counts, up to the first of it: past a thin wall there is room again.
-  const inWay = gaps.flatMap((g, k) => (leastAlong(g, from, at(push.depth)) < near[k]! ? [{ g, near: near[k]! }] : []));
   let [free, shut] = [0, Math.max(0, push.depth)];
   for (let i = 0; i < HALVINGS; i++) {
     const mid = (free + shut) / 2;
-    if (inWay.every((w) => leastAlong(w.g, from, at(mid)) >= w.near)) free = mid;
+    if (gaps.every((g, k) => g(at(mid)) >= near[k]!)) free = mid;
     else shut = mid;
   }
-  const aside = push.slides ? offThem(gaps, near, at(push.depth)) : null;
-  const p = aside && !gaps.some((g) => goesThrough(g, from, aside)) ? aside : at(free);
+  const p = (push.slides ? offThem(gaps, near, at(push.depth)) : null) ?? at(free);
   const [was, is] = [deep(start), deep(p)];
   if (was <= TOUCH) return is <= TOUCH ? p : start;
   return was < BODY_RADIUS && is >= BODY_RADIUS ? start : p;

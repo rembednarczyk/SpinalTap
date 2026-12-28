@@ -4,6 +4,7 @@ import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { routeLoops } from "../src/content/traffic-rows";
 import { type LaneEdge, LaneGraph } from "../src/content/lane-graph";
 import { makeLaneGraph } from "../src/content/lane-graph-make";
+import { clearOfParked } from "../src/content/parked-cars";
 import type { Pt } from "../src/content/lublin/road-chains";
 import * as cityLanes from "../src/world/police-lanes";
 import type * as Calls from "../src/systems/police-dispatch";
@@ -23,7 +24,7 @@ afterEach(() => {
 
 describe("the way back to a unit's beat (G-1429)", () => {
   it("reaches the start of every beat driven round and round: a turn round at a dead end goes on from its end into its start", () => {
-    const g = makeLaneGraph(TRAFFIC_ROUTES);
+    const g = makeLaneGraph(TRAFFIC_ROUTES, clearOfParked);
     const into = new Set(g.out.flatMap((es) => es.map((e) => e.to)));
     const loops = patrolBeats().filter((b) => routeLoops(TRAFFIC_ROUTES[b.route]!));
     const shut = loops.flatMap((b) => (into.has(g.nodes.findIndex((n) => n.route === b.route && n.s === 0)) ? [] : [TRAFFIC_ROUTES[b.route]!.id]));
