@@ -1,0 +1,2 @@
+import {rolldown} from '/home/user/SpinalTap/.claude/worktrees/okna/node_modules/.pnpm/vite@8.3.5_@types+node@22.20.5/node_modules/rolldown/dist/index.mjs';
+for (const [f,n,o] of [['v-old.ts','OLD','old.js'],['indexed-db-store.ts','NEW','new.js']]){const b=await rolldown({input:'/tmp/claude-0/s/999399459739/scratchpad/v-okna-wt/packages/persistence/src/'+f});await b.write({file:'/tmp/claude-0/s/999399459739/scratchpad/v-okna-p/'+o,format:'iife',name:n});}

@@ -2,7 +2,7 @@ Naprawia: G-1981, G-2016, G-2118
 
 Część G-2053, G-2000 i G-2002. G-1872 jest nieaktualne: `baked-terrain` ma w zapisanych czasach 90 s, nie 32 ms.
 
-Testy, które na wolnej maszynie GitHuba zbliżały się do 20 s, czyli domyślnego limitu, są podzielone na krótsze przypadki albo liczą wspólną scenę raz. W 27 plikach testów jednostkowych najdłuższy podzielony test trwa lokalnie 5,9 s, co daje szacunkowo 44% limitu w CI. Przed zmianą mediany w CI sięgały 93%. Procenty liczone są od domyślnych 20 s. Trzy najwolniejsze testy miały własne, wyższe limity (tłum 30 s, Hideo 60 s, mosty 120 s), więc swojego limitu sięgały najwyżej w 77, 43 i 20%. Teraz te limity znikają i obowiązuje je domyślne 20 s. Pozostałe limity testów jednostkowych, progi i kod gry bez zmian; cztery wyjątki od bramki czasu znikają.
+Testy, które na wolnej maszynie GitHuba zbliżały się do 20 s, czyli domyślnego limitu, są podzielone na krótsze przypadki albo liczą wspólną scenę raz. W 27 plikach testów jednostkowych najdłuższy podzielony test trwa lokalnie 5,9 s, co daje szacunkowo 44% limitu w CI. Przed zmianą mediany w CI sięgały 93%. Procenty liczone są od domyślnych 20 s. Trzy najwolniejsze testy miały własne, wyższe limity (tłum 30 s, Hideo 60 s, mosty 120 s), więc swojego limitu sięgały najwyżej w 77, 43 i 20%. Teraz te limity znikają i obowiązuje je domyślne 20 s. Pozostałe limity testów jednostkowych, progi i kod gry bez zmian; cztery wyjątki od bramki czasu znikają. Wspólne sceny liczone w `beforeAll` dostały za to własne limity: 60 s (`baked-terrain`, `model-kurosawa`, `player-car-p1-ramp`, `vehicle-look-session`) i 20 s w skanie glitchy; bramka czasu ich nie widzi.
 
 ## Zmiana
 - **Jedna gra na kilka testów.** Testy grają ją dalej od miejsca, w którym skończył poprzedni; uruchomiony sam zaczyna od początku. Tak działają ruch za wrakiem, bryły na sąsiednich pasach, tłum po strzale, targ Alchemii, droga Hideo i patrol hali. Tłum i targ zaczynają od nowa także wtedy, gdy kolejność testów jest inna niż w pliku.
@@ -29,7 +29,7 @@ Testy, które na wolnej maszynie GitHuba zbliżały się do 20 s, czyli domyśln
 | w3-sabotage: the hall's patrol walks its loop | 11,2 (14,3) | 56% (72%) | 4,0 | 30% | trzy testy jednej gry |
 | traffic-wreck: on a narrow street of one lane (seed 2) | 11,1 (15,7) | 55% (79%) | 4,4 | 33% | dwa testy jednej gry na ziarno |
 | traffic-player-car: stops behind her car | 11,0 (14,2) | 55% (71%) | 5,7 | 43% | wejście do auta i kolejka osobno |
-| look-on-the-spot: sent in the middle of its sweep | 10,8 (13,8) | 54% (69%) | 3,2 | 24% | osobny test na przypadek |
+| look-on-the-spot: sent in the middle of its sweep | 10,8 (13,8) | 54% (69%) | 1,4 | 11% | osobny test na przypadek |
 | vehicle-carjack: hurts someone it strikes | 10,5 (16,6) | 52% (83%) | 4,0 | 30% | wolno i szybko osobno |
 | scene-models-parts: stands every part | 10,5 (14,6) | 52% (73%) | 3,0 | 22% | co drugi model w osobnym teście |
 | alchemia-p2: takes her from P-1's floor | 10,4 (13,6) | 52% (68%) | 3,4 | 25% | dwa testy jednej drogi |
@@ -68,7 +68,7 @@ Podział na sześć części, najdłuższa część w pięciu przebiegach main (
 - `models.spec` nie był puszczony po zmianie. W pierwszym przebiegu CI trzeba obejrzeć jego start gry z modelami: ma teraz własne 90 s w `beforeAll`. Drugi test tego pliku (Rynek, 126 s z 300) jest bez zmian.
 - G-2053: nadwyżka pierwszych przypadków lokalnie prawie znika (7,6 wobec 6,9 s), a na jednym rdzeniu wraca (8,1-8,3 wobec 6,4-7,4 s). To wskazuje na kompilację kodu na początku pliku, ale nie jest dowiedzione. Liczenie tempa części bez zmian.
 - G-2002: czy zadania zeszły z 93% limitu, pokaże dopiero CI.
-- Nadal ponad połową limitu: `traffic-junction-drive`, `props-build`, `route-act-one` (własne limity), testy `police-*` (ruszane na innej gałęzi), a w E2E m.in. `fpp-hands`, `npr-perf`, `smoke` i `hud-layout`.
+- Nadal ponad połową limitu: `traffic-junction-drive`, `props-build`, `route-act-one` (własne limity), testy `police-*` (zmieniane równolegle w #2139), a w E2E m.in. `fpp-hands`, `npr-perf`, `smoke` i `hud-layout`.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

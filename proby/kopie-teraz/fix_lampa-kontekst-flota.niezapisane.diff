@@ -1,0 +1,41 @@
+diff --git a/packages/engine/test/vehicle-fleet-rooms.test.ts b/packages/engine/test/vehicle-fleet-rooms.test.ts
+index 96f0ee22a..b133019fc 100644
+--- a/packages/engine/test/vehicle-fleet-rooms.test.ts
++++ b/packages/engine/test/vehicle-fleet-rooms.test.ts
+@@ -7,7 +7,7 @@ import { type Mesh, Scene } from "../src/babylon";
+ import { ToonMaterials } from "../src/npr/toon-material";
+ import { CityKit } from "../src/renderer/city-kit";
+ import { parseCityKit } from "../src/renderer/city-kit-data";
+-import { parseCityProps } from "../src/renderer/city-props";
++import { mergeCityProps, parseCityProps } from "../src/renderer/city-props";
+ import { Fleet, VEHICLE_LOD } from "../src/renderer/vehicle-fleet";
+ import { SPARE } from "../src/renderer/vehicle-fleet-buffers";
+ import { mirrorCard } from "./fixtures/card-mirror";
+@@ -22,7 +22,7 @@ const file = (name: string): ArrayBuffer => {
+   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+ };
+ const data = parseCityKit(file("city-kit.glb"));
+-const props = parseCityProps(file("city-props.glb"));
++const props = mergeCityProps(parseCityProps(file("city-props.glb")), parseCityProps(file("vehicle-props.glb")));
+ const at = (x: number, z: number): Transform => ({ position: { x, y: 0, z }, yaw: x, pitch: 0, speed: 0 });
+ const MODELS: readonly VehicleModel[] = ["sedan", "van", "delivery"];
+ interface Car {
+@@ -109,6 +109,18 @@ describe("a car that comes to a fleet or goes from it (G-2148)", () => {
+     expect(drawn()).toEqual(before);
+   });
+ 
++  it("gone before it was ever drawn, takes no place from those that come", () => {
++    const { fleet, spawn, frame, mesh } = fleetOf(row(SPARE.from));
++    const buffer = mesh().getVertexBuffer("position");
++    for (let i = 0; i < 3 * SPARE.cars; i++) {
++      spawn(carOf(100));
++      fleet.despawn(100);
++    }
++    spawn(carOf(100));
++    frame();
++    expect(mesh().getVertexBuffer("position")).toBe(buffer);
++  });
++
+   it("the last to go leaves no picture, and the next to come has one", () => {
+     const { fleet, spawn, frame, drawn } = fleetOf([carOf(1)]);
+     const one = drawn();

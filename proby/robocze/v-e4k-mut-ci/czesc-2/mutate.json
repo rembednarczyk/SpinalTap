@@ -1,0 +1,109 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0820e205811aff0fad2963a4e1d8f7870b32f8d9",
+ "baseline": {
+  "files": 2,
+  "tests": 31,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "miernik: gubi wagi ponizej 0,3",
+   "file": "packages/engine/test/arm-clearance.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/whole-figure.test.ts > a whole figure of the generator in the game's clips the arms are measured against the clothes the engine draws, the apron's sheet by all its eight bones: AssertionError: e1-m-Ubranie_10_koszula: expected 2.6528729017579096 to be less than 0.0001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/whole-figure.test.ts"
+   ],
+   "key": "19ccddcb5f867829"
+  },
+  {
+   "name": "miernik: dlon nie jest reka",
+   "file": "packages/engine/test/arm-clearance.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/whole-figure.test.ts > a whole figure of the generator in the game's clips a straight: the hands out of the body and the clothes: AssertionError: e2-m-Body_primitive0 in e2-m-Body_primitive0, frame 22: expected 0.01130422032757339 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/whole-figure.test.ts"
+   ],
+   "key": "0d04e3ed7f9ce56b"
+  },
+  {
+   "name": "cholewka w kolorze gumki",
+   "file": "tools/blender/garments/elements/cholewka.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the garments' cards: every element, layer and join of the library holds, a spoilt one is refused (E3e): AssertionError: ........F......"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "21760c1618c71e35"
+  },
+  {
+   "name": "przyszwa z brzegiem podwinietym",
+   "file": "tools/blender/garments/elements/przyszwa.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "b6706fc32b3efbd5"
+  }
+ ],
+ "stopped": null
+}

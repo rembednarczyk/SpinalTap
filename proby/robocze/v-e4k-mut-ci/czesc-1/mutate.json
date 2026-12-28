@@ -1,0 +1,109 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0820e205811aff0fad2963a4e1d8f7870b32f8d9",
+ "baseline": {
+  "files": 2,
+  "tests": 31,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "miernik: najslabsza kosc pierwsza",
+   "file": "packages/engine/test/arm-clearance.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/whole-figure.test.ts > a whole figure of the generator in the game's clips running: the hands out of the body and the clothes, the boots not in the floor: AssertionError: e1-m-Ubranie_10_koszula in e1-m-Ubranie_10_koszula, frame 3: expected 0.02277074662782476 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/whole-figure.test.ts"
+   ],
+   "key": "3754d65b96ee116e"
+  },
+  {
+   "name": "miernik: poza z poprzedniej klatki",
+   "file": "packages/engine/test/arm-clearance.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/whole-figure.test.ts > a whole figure of the generator in the game's clips a straight: the hands out of the body and the clothes: AssertionError: e2-m-Ubranie_10_koszula in e2-m-Ubranie_30_fartuch, frame 12: expected 0.018048798122846915 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/whole-figure.test.ts"
+   ],
+   "key": "d37c54cfa99e4f6c"
+  },
+  {
+   "name": "buty na tors",
+   "file": "tools/blender/garments/garments/buty.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "be77ce35b3791ce0"
+  },
+  {
+   "name": "cholewka sciegi 9 mm",
+   "file": "tools/blender/garments/elements/cholewka.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the garments' cards: every element, layer and join of the library holds, a spoilt one is refused (E3e): AssertionError: ........F......"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "0bc5ed86b0fc111f"
+  }
+ ],
+ "stopped": null
+}
