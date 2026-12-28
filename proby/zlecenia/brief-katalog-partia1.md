@@ -138,3 +138,15 @@ Do partii dochodzi czwarta, zwykła rzecz bez poziomów: `plecak-szkolny`, zamia
 
 ## Dopisek 27.12: brakujące wejście
 `K/katalog.json` nie wrócił po wymianie kontenera (jest `katalog.md` i dane w `K/scalenie/`). Zacznij od odtworzenia go przez `K/scalenie/buduj.py` i porównaj z `katalog.md`. Skrypty prób działają: odtworzone 27.12 arkusze ręki, głowy i kręgosłupa leżą w S/pokaz-mod/.
+
+## Dopisek 28.12, start partii (ma pierwszeństwo przed resztą)
+- **Wejście jest odtworzone:** `K/katalog.json` zbudowany 28.12 przez `K/scalenie/buduj.py`, a `katalog.md` wyszedł identyczny jak zachowany. Karty są w kluczu `pozycje`. Nie budujesz go ponownie.
+- **Nie wróciły:** `K/technika-pomiar/gb.c` (rasteryzator) i `P/poziomy/tmp/p1..p4.glb` (ręce kontrolne). Rasteryzator weź z repo: `tools/blender/garments/raster.py` (raczej wystarczy) albo napisz prosty z buforem głębi. Ręce kontrolne odtwórz skryptami z `P/poziomy/`; gdy to trwa dłużej niż jeden obieg, sprawdź rasteryzator na bryle o znanym polu i napisz to w raporcie.
+- **Blokada:** zamiast `S/blender.lock` używaj `/home/user/bin/seki-heavy timeout 900 nice -n 10 blender -b --factory-startup -P …` (limit czasu w środku). Podgląd w rendererze gry tak samo: `/home/user/bin/seki-heavy timeout 900 pnpm -s podglad:postac …`.
+- **Repo do odczytu i do podglądu:** `/home/user/SpinalTap/.claude/worktrees/narzedzie` (świeży main). Nic tam nie zmieniasz. Generator, z którego warto brać gotowe rzeczy (wagi, szycie, zapis VRM, materiały): `tools/blender/{characters,garments}`; miernik rąk i ciała czyta dopiero w PR #2144 osiem wag, więc pomiarów na płachtach z łańcuszkami nie opieraj na starej wersji `arm-clearance.ts`.
+- **Podział na dwie części.** Część A: minimalne K0 i trzy pozycje. Część B (osobny agent, po ocenie części A): `plecak-szkolny` i `lokiec-krazkowy` w jednym poziomie. Rób tylko swoją część.
+- **Zdjęcia w ruchu:** ruch oceniamy na filmie (`tools/character-preview/src/film.ts`), ze zdjęć wyciągaliśmy błędne wnioski. Płoza, stelaż i plecak: chód, bieg, zatrzymanie, z boku i z tyłu, do 20 s.
+- **Najpierw obraz.** Kolejność: bryła, arkusz, własne obejrzenie, pomiary. Testy (`testy/`) krótkie i na końcu.
+- Arkusze dla użytkownika mają polskie podpisy z prawdziwymi znakami, bez nazw plików i skrótów. Użytkownik ogląda je na telefonie: największy bok do 2000 px, najwyżej osiem pól na arkusz.
+- Dysk: zostaw co najmniej 10 GB wolnego; klatki filmów kasuj po złożeniu filmu (tylko własne, pełną ścieżką).
+- Raport agenta do 1500 znaków (zamiast 2500), pełny opis w `K/partia1/raport.md`.

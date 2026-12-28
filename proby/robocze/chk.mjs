@@ -1,9 +1,28 @@
 async function x(){
 const meta = {
-  name: 'kontrola-limitu-bazy',
-  description: 'Niezależna kontrola dwóch ostatnich commitów #2142: limit otwarcia bazy zapisów przy zajętej stronie i dwa zmienione testy',
-  phases: [{ title: 'Kontrola' }],
+  name: 'katalog-partia1',
+  description: 'Pierwsza partia modyfikacji ciała: płoza, pokrywa ciemienia, stelaż, plecak i łokieć; niezależna ocena obrazu po każdej części',
+  phases: [{ title: 'Część A' }, { title: 'Ocena A' }, { title: 'Część B' }, { title: 'Ocena B' }],
 }
-const V = { type: 'object', required: ['przyjete', 'uwagi', 'sprawdzone'], properties: { przyjete: { type: 'boolean' }, uwagi: { type: 'array', items: { type: 'string' } }, sprawdzone: { type: 'string' } } }
-return await agent(`Niezależnie sprawdź dwa commity w Seki Senshi i szukaj powodów, by ich nie przyjąć: 4bd2cfb50 (packages/persistence/src/indexed-db-store.ts, inTime: limit otwarcia bazy w dziesięciu obrotach strony po 1 s zamiast jednego zegara 10 s; test w indexed-db-recovery.test.ts; session-order.test.ts) i 240aec200 (packages/ui/test/wave1-hud.test.tsx). Worktree autora /home/user/SpinalTap/.claude/worktrees/okna tylko do odczytu; własne próby w osobnym worktree w /tmp/claude-0/s/999399459739/scratchpad, usuń go po pracy. Reszta PR #2142 jest już przyjęta przez inną kontrolę, a CI na 240aec200 zielone 15/15: tego nie powtarzaj. Sprawdź: (1) czy powód jest prawdziwy: strona zajęta dłużej niż 10 s w czasie otwierania bazy, w prawdziwym Chromium (Playwright, mała strona testowa ze złożonym indexed-db-store, blokada wątku 12 s przed i po zdarzeniu upgradeneeded) na wersji sprzed i po poprawce; (2) baza, która naprawdę nie odpowiada (drugie okno trzyma starszą wersję albo versionchange), nadal kończy się błędem po ok. 10 s, a spóźnione otwarcie jest zamykane i nie nadpisuje nowszego zapisu; (3) karta przeglądarki w tle, gdzie zegary są dławione: czy zapis nie wisi bez końca; (4) czy zmienione testy nie zgubiły tego, czego pilnowały (G-1984: Enter pod oknem, 15 s nie od nowa; H1: kolejność wyjścia do tytułu); (5) najwyżej 5 własnych mutacji. Najwyżej jedna przeglądarka, przez /home/user/bin/seki-heavy z timeout w środku. Uwagi blokujące zacznij od „BLOKUJE”. przyjete=true tylko bez uwag blokujących. Zmieść się w 15 minutach.`, { label: 'kontrola limitu', phase: 'Kontrola', schema: V, agentType: 'change-verifier' })
+const S = '/tmp/claude-0/s/999399459739/scratchpad'
+const K = `${S}/gen22/katalog/partia1`
+const O = { type: 'object', required: ['pozycje', 'przyjete', 'opis'], properties: {
+  pozycje: { type: 'array', items: { type: 'object', required: ['id', 'ocena', 'przyjeta', 'wady'], properties: { id: { type: 'string' }, ocena: { type: 'number' }, przyjeta: { type: 'boolean' }, wady: { type: 'array', items: { type: 'string' } } } } },
+  przyjete: { type: 'boolean' }, opis: { type: 'string' } } }
+const CZESCI = [
+  { lit: 'A', co: 'część A: minimalne K0 i trzy pozycje (noga-ploza, pokrywa-ciemienia, stelaz-plecowy), po cztery poziomy', pyt: 'Zanim przeczytasz opis i klucz, zapisz dla zestawu bez podpisów: co to jest i który to z czterech poziomów (zalicza 7 z 10). Potem oceń: czy poziomy różnią się bryłą, czy rzecz trzyma się ciała, czy biedny poziom wygląda na prowizorkę, a drogi na część ciała, i czy na płozie da się chodzić (film).' },
+  { lit: 'B', co: 'część B: plecak-szkolny (dziecko i dorosły, obok dzisiejszego dodatku bag) i lokiec-krazkowy w poziomie seryjnym', pyt: 'Oceń, czy plecak jest lepszy od dzisiejszego dodatku, leży na plecach w chodzie, biegu i po zatrzymaniu (film z boku i z tyłu), a szelki nie wchodzą w ciało ani ubranie. Dziecko ma zwykły noszony przedmiot, żadnych zmian ciała. Łokieć: zgięcie 0, 60 i 120 stopni, z 0,5, 3 i 10 m.' },
+]
+const wynik = []
+for (const c of CZESCI) {
+  let wady = null, r = null, o = null
+  for (let i = 1; i <= 3; i++) {
+    r = await agent(`Budujesz pierwszą partię katalogu modyfikacji ciała do gry Seki Senshi: ${c.co}. Zlecenie: ${S}/brief-katalog-partia1.md (przeczytaj całe, dopisek z 28.12 na końcu ma pierwszeństwo), zasady ogólne ${S}/brief-rules.md. Pracujesz tylko w ${K}, bez commitów w repo i bez pusha.${wynik.length ? `\nRaport poprzedniej części:\n${wynik.at(-1).r}` : ''}${wady ? `\nTo runda ${i} z 3. Popraw wady z niezależnej oceny, z każdą się rozlicz, resztę zostaw:\n- ${wady.join('\n- ')}\nTwój poprzedni raport:\n${r}` : ''}\nNie kończ tury z czekaniem na wynik. Raport do 1500 znaków po polsku, z pełnymi ścieżkami arkuszy i filmów.`, { label: `budowa ${c.lit}${i}`, phase: `Część ${c.lit}` })
+    o = await agent(`Oceniasz obraz niezależnie od autora: ${c.co}, do gry Seki Senshi (miasto przyszłości, cieniowanie rysunkowe). Zlecenie: ${S}/brief-katalog-partia1.md z dopiskiem 28.12, wyniki w ${K}. ${c.pyt} Obejrzyj arkusze i klatki filmów, zrób też własny kadr w rendererze gry (przez /home/user/bin/seki-heavy). Raport autora to twierdzenia do sprawdzenia:\n${r}\n\nOcena każdej pozycji od 1 do 10; przyjeta=true od 7 i bez wady rzucającej się w oczy z 3 m (oderwana część, przebicie ciała lub ubrania, część wisząca w powietrzu). Wada: miejsce, liczba, propozycja. Pracy autora nie zmieniasz. przyjete=true, gdy przyjęte są wszystkie pozycje.`, { label: `ocena ${c.lit}${i}`, phase: `Ocena ${c.lit}`, schema: O })
+    if (o?.przyjete) break
+    wady = o ? o.pozycje.filter(p => !p.przyjeta).flatMap(p => p.wady.map(w => `${p.id}: ${w}`)) : ['Ocena nie oddała wyniku; obejrzyj arkusze i film sam jeszcze raz.']
+  }
+  wynik.push({ czesc: c.lit, r, o })
+}
+return wynik
 }
