@@ -7,6 +7,7 @@ import type { CharacterRig } from "./character-rig";
 import { legWeights, poseLeg, runOf, sampleLegs } from "./clips/leg-pose";
 import { armTurns, rotationOf } from "./clips/pose-lay";
 import { leanOf, sampleUpper, upperShown } from "./clips/upper-clips";
+import { keepFiled } from "./filed-mesh";
 import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
 import { type HumanoidRetarget, armBoneOf, isHeadBone } from "./model-rig";
 import { toonSourceOf } from "./model-library";
@@ -28,6 +29,11 @@ import type { DentArm, UpperFit } from "./upper-rig";
 const GAP = 0.008;
 /** The arms are held in by no more than the first and out by no more than the second (radians). */
 const [LEAST, MOST, STEP] = [-0.12, 0.45, 0.01];
+/**
+ * Half as thick as the palm is wide and a centimetre over it, or a pleat's edge lay over the fingers; and how far down
+ * the hand and off its line to the palm's side its middle ends (its lengths, m), and on along the fingers (m).
+ */
+const PALM = { thick: 0.04, down: 0.75, fingers: 0.03, in: 0.012 } as const;
 /** Phases of a gait looked at. */
 const PHASES = 16;
 /** The pace the game runs at most, between the two clips. */
@@ -78,7 +84,7 @@ const placeArm = ({ rig, room, spine, size }: Now, side: 0 | 1, chest: Quaternio
 };
 
 /** The turn out the arm lacks to have `gap` to the body, the chest turned by `chest`. */
-const lackOf = (now: Now, side: 0 | 1, chest: Quaternion, own: Quaternion, bent: Quaternion, wristTurn: Quaternion, gap: number): Lack => {
+const lackOf = (now: Now, side: 0 | 1, chest: Quaternion, own: Quaternion, bent: Quaternion, wristTurn: Quaternion, gap: number, pad = 0): Lack => {
   const { rig, room, hipY, look: { build, down, ahead } } = now;
   const sign = side === 0 ? -1 : 1;
   placeArm(now, side, chest, own, bent, wristTurn);
@@ -98,7 +104,7 @@ const lackOf = (now: Now, side: 0 | 1, chest: Quaternion, own: Quaternion, bent:
     // What the look made of the body: the arms are as the file's, further apart on a heavier one, and hang from a bent back.
     const bend = Math.max(0, Math.min(1, -p.y / hipY));
     const wide = room.arm.shoulder * sign;
-    const off = distanceNow(side, wide + (p.x - wide) / build, down * bend - p.y, ahead * bend + p.z / build) * build - thick;
+    const off = distanceNow(side, wide + (p.x - wide) / build, down * bend - p.y, ahead * bend + p.z / build) * build - thick - pad;
     if (ofHand) lack.gap = Math.min(lack.gap, off);
     const across = Math.max(0.35, (sign * away[0]!) / (Math.hypot(away[0]!, away[1]!, away[2]!) || 1));
     lack.turn = Math.max(lack.turn, ((ofHand ? gap : 0) - off) / (across * under));
@@ -108,8 +114,8 @@ const lackOf = (now: Now, side: 0 | 1, chest: Quaternion, own: Quaternion, bent:
   return lack;
 };
 
-/** The one turn out for a gait, `run` of the way from the walk to the run: the least that keeps both arms off the body at every phase of it. */
-const fitOf = (rig: CharacterRig, body: Body, run: number): number => {
+/** The one turn out for a gait, `run` of the way from the walk to the run: the least that keeps both arms, thicker by `pad` (m), off the body at every phase of it. */
+const fitOf = (rig: CharacterRig, body: Body, run: number, pad: number): number => {
   const mix = legWeights(0, run, 0, rig.masculine ?? false);
   const joints = [rig.legL, rig.kneeL, rig.legR, rig.kneeR];
   const was = joints.map((n) => rotationOf(n).clone());
@@ -124,12 +130,13 @@ const fitOf = (rig: CharacterRig, body: Body, run: number): number => {
     for (const side of [0, 1] as const) {
       const t = armTurns(f.arms, side * 9);
       const heldOut = (): Quaternion => Quaternion.RotationAxis(Vector3.Forward(), outBy(side, out)).multiply(t.upper);
-      while (out < MOST && lackOf(now, side, chest, heldOut(), t.lower, t.hand, GAP).turn > 0) out += STEP;
+      while (out < MOST && lackOf(now, side, chest, heldOut(), t.lower, t.hand, GAP, pad).turn > 0) out += STEP;
     }
   }
   joints.forEach((n, i) => (n.rotationQuaternion ? n.rotationQuaternion.copyFrom(was[i]!) : n.rotation.copyFrom(was[i]!.toEulerAngles())));
   return out;
 };
+const outOf = (rig: CharacterRig, body: Body, pad = 0): UpperFit["out"] => ({ walk: fitOf(rig, body, 0, pad), run: Math.max(fitOf(rig, body, JOG, pad), fitOf(rig, body, 1, pad)) });
 
 /** Gives the rig a chest to bend the model's back by; before `HumanoidRetarget.create`. */
 export const giveChest = (rig: CharacterRig): void => {
@@ -148,6 +155,9 @@ export interface BareFigure {
 /** The bodies read, by their file's own skin. */
 const bodies = new WeakMap<object, BareFigure>();
 
+/** The body of a model whose clothes are ready to give way already (`readFigure`); null for any other. */
+export const knownFigure = (meshes: readonly AbstractMesh[]): BareFigure | null => bodies.get((meshes.find((m) => toonSourceOf(m)?.source.part === "skin") as Mesh | undefined)?.geometry ?? {}) ?? null;
+
 /** Reads the file's body once and makes its clothes ready to give way to the arms; null where it has no body to read. */
 export const readFigure = (meshes: readonly AbstractMesh[]): BareFigure | null => {
   const own = meshes.filter((m) => toonSourceOf(m)?.source.part === "skin");
@@ -157,6 +167,7 @@ export const readFigure = (meshes: readonly AbstractMesh[]): BareFigure | null =
   if (known) return known;
   const room = readArmsOut(own, { armBoneOf, isHeadBone }, true)?.room;
   if (!room) return null;
+  keepFiled(meshes.filter((m) => ["skin", "torso", "legs"].includes(toonSourceOf(m)?.source.part ?? "")));
   const read: BareFigure = { room, skin: skinOf(meshes), fore: foreThick(meshes) };
   bodies.set(file, read);
   readClothRoom(meshes, read.skin, tuckUnderTop(meshes));
@@ -192,9 +203,22 @@ export const fitUpper = (rig: CharacterRig, { bare, meshes, retarget, look, skir
   rig.upper = {
     ...body,
     cane: look.accessories.some((a) => a.id === "cane"),
-    out: { walk: fitOf(rig, body, 0), run: Math.max(fitOf(rig, body, JOG), fitOf(rig, body, 1)) },
-    cloth: { rows: new DentRows(skeletons, middle), skirt: skirt ? new SkirtCloth(rig.root.getScene(), skirt, { ...over, top: topOf(meshes, shells) }) : null, fore: bare.fore },
+    out: outOf(rig, body),
+    cloth: { rows: new DentRows(skeletons, middle), skirt: skirt ? new SkirtCloth(rig.root.getScene(), skirt, { ...over, top: topOf(meshes, shells) }) : null, fore: bare.fore, hand: PALM.thick },
   };
+};
+
+/** A garment put on over the file's clothes, or taken off (G-2098): its sleeves are thicker, the clothes give way to them, and the arms are held out for as much more. */
+export const wearOver = (rig: CharacterRig, garments: readonly AbstractMesh[]): void => {
+  const own = rig.upper?.under ?? rig.upper;
+  if (!own) return;
+  const fore = garments.length > 0 ? foreThick(garments, true) : 0;
+  const pad = fore - own.cloth.fore;
+  if (pad <= 0) return void (rig.upper = own);
+  // Told from the turns it has: they may have been worked out by another gait's clip than the figure goes by now (`rig.masculine`).
+  const [bare, wide] = [outOf(rig, own), outOf(rig, own, pad)];
+  const out = { walk: own.out.walk + wide.walk - bare.walk, run: own.out.run + wide.run - bare.run };
+  rig.upper = { ...own, out, cloth: { ...own.cloth, fore, hand: Math.max(own.cloth.hand, fore) }, under: own };
 };
 
 /** What the hands were kept from: how far each arm is turned out more than its one turn (radians), and how far the hand is off the body (m). */
@@ -227,11 +251,6 @@ export const keepOffBody = (rig: CharacterRig, dt: number): void => {
   }
 };
 
-/**
- * Half as thick as the palm is wide and a centimetre over it, or a pleat's edge lay over the fingers; and how far down
- * the hand and off its line to the palm's side its middle ends (its lengths, m), and on along the fingers (m).
- */
-const PALM = { thick: 0.04, down: 0.75, fingers: 0.03, in: 0.012 } as const;
 const [arms, own] = [
   [new Float32Array(9), new Float32Array(9)],
   [new Float32Array(9), new Float32Array(9)],
@@ -250,8 +269,8 @@ export const pressCloth = (rig: CharacterRig, retarget: HumanoidRetarget, gives:
   const { bare: room, spine, look, cloth } = rig.upper;
   const w = turned * gives;
   const arm = (points: readonly [Float32Array, Float32Array], size: number): [DentArm, DentArm] => [
-    { points: points[0], fore: cloth.fore * size, hand: PALM.thick * size },
-    { points: points[1], fore: cloth.fore * size, hand: PALM.thick * size },
+    { points: points[0], fore: cloth.fore * size, hand: cloth.hand * size },
+    { points: points[1], fore: cloth.fore * size, hand: cloth.hand * size },
   ];
   // Still and written so already.
   if (turned <= 0 && pressed.get(rig) === 0) return;

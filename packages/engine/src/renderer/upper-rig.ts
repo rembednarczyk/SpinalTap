@@ -25,8 +25,10 @@ export interface UpperFit {
   readonly look: { readonly stoop: number; readonly build: number; readonly down: number; readonly ahead: number };
   /** A walking stick is in the right hand. */
   readonly cane: boolean;
-  /** The clothes that give way to the arms, a long skirt over them, and how thick the forearm is. */
-  readonly cloth: { readonly rows: GivingCloth; readonly skirt: GivingCloth | null; readonly fore: number };
+  /** The clothes that give way to the arms, a long skirt over them, and how thick the forearm and the hand are for them (m). */
+  readonly cloth: { readonly rows: GivingCloth; readonly skirt: GivingCloth | null; readonly fore: number; readonly hand: number };
+  /** The same without what is put on over the file's clothes (`wearOver`); unset: nothing is. */
+  readonly under?: UpperFit;
 }
 
 /** The part of a rig the clips' upper body adds: a back that bends, and what the model asks of the arms. */

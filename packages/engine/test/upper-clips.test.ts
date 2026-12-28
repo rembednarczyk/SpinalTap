@@ -5,6 +5,9 @@ import { ToonMaterials } from "../src/npr/toon-material";
 import { restPack } from "../src/renderer/back-pack";
 import { type CharacterRig, buildCivilian } from "../src/renderer/characters";
 import { armsFree } from "../src/renderer/clips/arms-free";
+import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
+import { sampleBody } from "../src/renderer/clips/body-sample";
+import { LEG_CLIPS } from "../src/renderer/clips/leg-clips.generated";
 import { leanOf, poseUpper, sampleUpper, upperShown } from "../src/renderer/clips/upper-clips";
 import { legWeights } from "../src/renderer/clips/leg-pose";
 import { SpineBend } from "../src/renderer/spine-bend";
@@ -107,6 +110,16 @@ describe("the clip's torso and arms", () => {
     expect(leanOf(woman, 12 * DEG, 1)).toBe(0);
     expect([0, 0.5].map((run) => leanOf(man, 0, run) / DEG)).toEqual([expect.closeTo(-3, 6), expect.closeTo(-1.5, 6)]);
     expect(leanOf(man, 0.1, 0)).toBe(0);
+  });
+
+  it("are each those of the clip the legs step by", () => {
+    const pairs = [["walk", "walkUpper"], ["walkLeft", "walkLeftUpper"], ["walkRight", "walkRightUpper"], ["run", "runUpper"], ["runLeft", "runLeftUpper"], ["runRight", "runRightUpper"], ["walkM", "walkMUpper"], ["runM", "runMUpper"]] as const;
+    for (const [legs, body] of pairs) {
+      const [is, own] = [sampleUpper([[LEG_CLIPS[legs], 1]], 0.3), sampleBody(BODY_CLIPS[body], 0.3 * BODY_CLIPS[body].cycle, true)];
+      expect(is.share, legs).toBe(1);
+      expect(angle(is.chest, own.chest), legs).toBeLessThan(1e-3);
+      is.arms.forEach((v, i) => expect(v, `${legs}, ${i}`).toBeCloseTo(own.arms[i]!, 9));
+    }
   });
 
   it("are not there backwards, and mixed ahead and aside", () => {

@@ -12,6 +12,8 @@ import type { DentArm, GivingCloth } from "./upper-rig";
 /** Cloth is kept this far off the skin (m); a skirt and trousers further: a thigh and a hip stepping out come nearer to them. */
 const OFF_SKIN = 0.005;
 const OFF_LEGS = 0.012;
+/** ... and what is worn over them all further than either. */
+const OFF_CLOTHES = 0.016;
 /** A vertex with more of its weight than this on an arm is a sleeve's and does not give way. */
 const SLEEVE = 0.3;
 /** ... and with more than this on a leg it is a trouser leg's, not a skirt's. */
@@ -19,7 +21,7 @@ const TROUSERS = 0.5;
 /** The skin is told in slices this high (m). */
 const SLICE = 0.02;
 
-interface Skinned {
+export interface Skinned {
   readonly at: ArrayLike<number>;
   readonly bones: ArrayLike<number>;
   readonly weights: ArrayLike<number>;
@@ -98,6 +100,8 @@ const onLeg = (skeleton: Skeleton): boolean[] => skeleton.bones.map((bone) => /_
 
 /** A wide sleeve is pressed to the arm this far at least (m). */
 const MOST_THICK = 0.055;
+/** ... and that of a jacket put on over it this far (m): its cuff stands off the hand. */
+const MOST_WORN = 0.065;
 
 const done = new WeakSet<object>();
 
@@ -127,6 +131,25 @@ export const isStiff = (mesh: AbstractMesh): boolean => mesh.isVerticesDataPrese
 /** How much of the way each vertex of a mesh goes with the top over it (0..1). */
 export type Tucked = ReadonlyMap<AbstractMesh, Float32Array>;
 
+/** The weights of cloth on `skeleton` with the room of each vertex it draws in them: `roomOf` tells it (m), a sleeve's is none and a trouser leg's no more than `onLegs`. */
+const giving = (s: Skinned, skeleton: Skeleton, onLegs: number, roomOf: (x: number, y: number, z: number, v: number) => number): Float32Array => {
+  const [arm, leg] = [onArm(skeleton), onLeg(skeleton)];
+  const weights = plainWeights(s.weights);
+  for (const v of new Set(Array.from(s.triangles))) {
+    let [sleeve, trousers, sum] = [0, 0, 0];
+    for (let k = v * 4; k < v * 4 + 4; k++) {
+      sum += weights[k]!;
+      if (arm[s.bones[k]!]) sleeve += weights[k]!;
+      if (leg[s.bones[k]!]) trousers += weights[k]!;
+    }
+    if (sum <= 0) continue;
+    const room = sleeve > SLEEVE ? 0 : Math.max(0, roomOf(s.at[v * 3]!, s.at[v * 3 + 1]!, s.at[v * 3 + 2]!, v));
+    const by = (DENT_FLAG + DENT_SCALE * (trousers > TROUSERS ? Math.min(room, onLegs) : room)) / sum;
+    for (let k = v * 4; k < v * 4 + 4; k++) weights[k]! *= by;
+  }
+  return weights;
+};
+
 /** Writes the room of every vertex of the clothes into its weights, once for the file's own geometry; what is `tucked` under the top may go right to the skin, or a hand pressed the top through it. */
 export const readClothRoom = (meshes: readonly AbstractMesh[], skin: Skin, tucked: Tucked): void => {
   for (const mesh of meshes) {
@@ -136,34 +159,30 @@ export const readClothRoom = (meshes: readonly AbstractMesh[], skin: Skin, tucke
     const s = read(mesh);
     if (!s) continue;
     done.add(geometry);
-    const [arm, leg] = [onArm(mesh.skeleton), onLeg(mesh.skeleton)];
     const middle = middleOf(mesh.skeleton);
     const under = tucked.get(mesh);
-    const weights = plainWeights(s.weights);
-    for (const v of new Set(Array.from(s.triangles))) {
-      const [x, y, z] = [s.at[v * 3]!, s.at[v * 3 + 1]!, s.at[v * 3 + 2]!];
-      let [sleeve, trousers, sum] = [0, 0, 0];
-      for (let k = v * 4; k < v * 4 + 4; k++) {
-        sum += weights[k]!;
-        if (arm[s.bones[k]!]) sleeve += weights[k]!;
-        if (leg[s.bones[k]!]) trousers += weights[k]!;
-      }
-      if (sum <= 0) continue;
-      const room = sleeve > SLEEVE ? 0 : Math.max(0, skin.roomAt(x, y, z, middle) + OFF_SKIN - (part === "legs" ? OFF_LEGS * (1 - (under?.[v] ?? 0)) : OFF_SKIN));
-      const by = (DENT_FLAG + DENT_SCALE * (trousers > TROUSERS ? Math.min(room, LOOSE[0]) : room)) / sum;
-      for (let k = v * 4; k < v * 4 + 4; k++) weights[k]! *= by;
-    }
+    const weights = giving(s, mesh.skeleton, LOOSE[0], (x, y, z, v) => skin.roomAt(x, y, z, middle) + OFF_SKIN - (part === "legs" ? OFF_LEGS * (1 - (under?.[v] ?? 0)) : OFF_SKIN));
     mesh.setVerticesData(VertexBuffer.MatricesWeightsKind, weights, false, 4);
   }
 };
 
-/** How thick the file's forearm is with its sleeve, from the line of the elbow and the wrist (m): most of its points are within it. */
-export const foreThick = (meshes: readonly AbstractMesh[]): number => {
+/** Whether what is worn on the skeleton may give way: it has the arms' rows after its bones (`DentRows`). */
+export const hasDents = (skeleton: Skeleton): boolean => skeleton.bones.some((b) => b.name === DENTS[0]);
+
+/** The weights of a garment put on over a file's clothes (a jacket), with its room over them (G-2098): pressed in, it stays off what the clothes under it are pressed in to. Its hem goes by the legs and is no trouser leg for that. */
+export const garmentRoom = (garment: Skinned, skeleton: Skeleton, skin: Skin): Float32Array => {
+  const middle = middleOf(skeleton);
+  return giving(garment, skeleton, Infinity, (x, y, z) => skin.roomAt(x, y, z, middle) + OFF_SKIN - OFF_CLOTHES);
+};
+
+/** How thick the forearm is with its sleeve, from the line of the elbow and the wrist (m): most of its points are within it. `meshes`: the file's, or a garment's put on over them (`worn`). */
+export const foreThick = (meshes: readonly AbstractMesh[], worn = false): number => {
   const off: number[] = [];
   for (const mesh of meshes) {
     const part = toonSourceOf(mesh)?.source.part;
-    const s = mesh.skeleton && (part === "torso" || part === "skin") ? read(mesh) : null;
+    const s = mesh.skeleton && (worn || part === "torso" || part === "skin") ? read(mesh) : null;
     if (!s) continue;
+    const weights = plainWeights(s.weights);
     const { bones } = mesh.skeleton!;
     const joint = (name: "lower" | "hand") => bones.findIndex((b) => armBoneOf(b.name)?.side === 0 && armBoneOf(b.name)?.joint === name);
     const [low, hand] = [joint("lower"), joint("hand")];
@@ -172,16 +191,17 @@ export const foreThick = (meshes: readonly AbstractMesh[]): number => {
     const along = to.subtract(from).normalize();
     for (const v of new Set(Array.from(s.triangles))) {
       let own = 0;
-      for (let k = v * 4; k < v * 4 + 4; k++) if (s.bones[k] === low) own += s.weights[k]!;
+      for (let k = v * 4; k < v * 4 + 4; k++) if (s.bones[k] === low) own += weights[k]!;
       if (own < 0.6) continue;
       const p = new Vector3(s.at[v * 3]!, s.at[v * 3 + 1]!, s.at[v * 3 + 2]!).subtractInPlace(from);
       off.push(p.subtract(along.scale(Vector3.Dot(p, along))).length());
     }
   }
   off.sort((a, b) => a - b);
-  return Math.max(0.03, Math.min(MOST_THICK, off[Math.floor(off.length * 0.8)] ?? 0));
+  return Math.max(0.03, Math.min(worn ? MOST_WORN : MOST_THICK, off[Math.floor(off.length * 0.8)] ?? 0));
 };
 
+const DENTS = ["dent-left", "dent-right"] as const;
 const row = new Matrix();
 const wornPart = (mesh: AbstractMesh): boolean => ["torso", "legs"].includes(toonSourceOf(mesh)?.source.part ?? "");
 
@@ -197,7 +217,7 @@ export class DentRows implements GivingCloth {
     private readonly middle: readonly [number, number],
   ) {
     const rowOf = (skeleton: Skeleton, name: string): Bone => skeleton.bones.find((b) => b.name === name) ?? new Bone(name, skeleton);
-    this.rows = skeletons.map((s) => [rowOf(s, "dent-left"), rowOf(s, "dent-right")]);
+    this.rows = skeletons.map((s) => [rowOf(s, DENTS[0]), rowOf(s, DENTS[1])]);
   }
 
   set(arms: readonly [DentArm, DentArm], strength: number, turned: number): void {

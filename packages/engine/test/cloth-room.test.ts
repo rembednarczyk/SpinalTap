@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { Matrix, type Mesh, type Scene, type Skeleton, type Vector3, VertexBuffer } from "../src/babylon";
 import { plainWeights } from "../src/npr/cloth-dent";
-import { DentRows, Skin, clothSkeletons, foreThick, middleOf, readClothRoom, skinOf, topOf } from "../src/renderer/cloth-room";
+import { DentRows, Skin, clothSkeletons, foreThick, garmentRoom, hasDents, middleOf, readClothRoom, skinOf, topOf } from "../src/renderer/cloth-room";
 import { SkirtCloth } from "../src/renderer/skirt-cloth";
 import { type On, clothBones, clothMesh, clothScene, tube, vertexAt, weightsAt } from "./cloth-figure";
 
@@ -62,12 +62,44 @@ describe("the room of the clothes", () => {
   });
 });
 
+describe("the room of a jacket put on over the clothes (G-2098)", () => {
+  const kinds = [VertexBuffer.PositionKind, VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind] as const;
+  const roomOver = (off: number, on: On = { J_Bip_C_Hips: 1 }): number => {
+    const jacket = tube(bones, "torso", { from: 0.8, to: 1.1, radius: 0.1 + off, on: () => on });
+    const [at, joints, weights] = kinds.map((k) => jacket.getVerticesData(k)!) as unknown as [ArrayLike<number>, ArrayLike<number>, ArrayLike<number>];
+    const giving = garmentRoom({ at, bones: joints, weights, triangles: jacket.getIndices()! }, bones, skinOf([skinTube()]));
+    const v = vertexAt(jacket, [0, 0.95, 1]);
+    return (giving.slice(v * 4, v * 4 + 4).reduce((a, b) => a + b, 0) - 2) / 10;
+  };
+  it("is what there is to the skin but for 16 mm: the clothes under it have to go in as well", () => {
+    expect(roomOver(0.03)).toBeCloseTo(0.014, 3);
+    expect(roomOver(0.06)).toBeCloseTo(0.044, 3);
+    expect(roomOver(0.015)).toBe(0);
+  });
+  it("is as much on the hem, which goes by the legs, and none on its sleeves", () => {
+    expect(roomOver(0.06, { J_Bip_C_Hips: 0.1, J_Bip_L_UpperLeg: 0.9 })).toBeCloseTo(0.044, 3);
+    expect(roomOver(0.06, { J_Bip_C_Hips: 0.6, J_Bip_L_UpperArm: 0.4 })).toBeCloseTo(0, 6);
+  });
+  it("is asked for only on a skeleton with the arms after its bones", () => {
+    expect(hasDents(bones)).toBe(false);
+    new DentRows([bones], [0, 0]);
+    expect(hasDents(bones)).toBe(true);
+  });
+});
+
 describe("how thick a forearm is with its sleeve", () => {
   /** A forearm of rings of these radii, so much of its weight on the forearm's bone. */
-  const thick = (radii: readonly number[], own = 1): number => {
+  const thick = (radii: readonly number[], own = 1, worn = false, marked = 1): number => {
     const points = radii.flatMap((r, i) => Array.from({ length: 12 }, (_, k): [number, number, number] => [-0.42 - (0.2 * i) / radii.length, 1.3 + r * Math.sin((k * Math.PI) / 6), r * Math.cos((k * Math.PI) / 6)]));
-    return foreThick([clothMesh(bones, "torso", points, points.map((_, i) => i), () => [0, 0, 1], () => ({ J_Bip_L_LowerArm: own, J_Bip_C_Hips: 1 - own }))]);
+    return foreThick([clothMesh(bones, "torso", points, points.map((_, i) => i), () => [0, 0, 1], () => ({ J_Bip_L_LowerArm: own * marked, J_Bip_C_Hips: (1 - own) * marked }))], worn);
   };
+  it("is up to 6.5 cm in a jacket's, whose cuff stands off the hand, the room in its weights or not", () => {
+    expect(thick([0.06], 1, true)).toBeCloseTo(0.06, 4);
+    expect(thick([0.064], 1, true, 2)).toBeCloseTo(0.064, 4);
+    expect(thick([0.068], 1, true)).toBe(0.065);
+    // Half of its weight on the forearm is an elbow's.
+    expect(thick([0.06], 0.5, true, 2)).toBe(0.03);
+  });
   it("is most of it, 3 cm at least and 5.5 at most", () => {
     expect(thick([0.04])).toBeCloseTo(0.04, 4);
     expect(thick([0.01])).toBe(0.03);

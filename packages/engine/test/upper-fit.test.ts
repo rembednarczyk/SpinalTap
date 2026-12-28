@@ -1,13 +1,13 @@
 import type { EntityId } from "@seki/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { FreeCamera, type Mesh, Quaternion, Vector3, VertexBuffer } from "../src/babylon";
+import { FreeCamera, type Mesh, MeshClass, Quaternion, Vector3, VertexBuffer } from "../src/babylon";
 import { PRESETS } from "../src/npr/presets";
 import { QUALITY_TIERS } from "../src/npr/quality";
 import type { CharacterModels } from "../src/renderer/character-models";
 import { buildPlate, buildVest } from "../src/renderer/model-apron";
 import type { ModelVariant } from "../src/renderer/model-variant";
 import { toonSourceOf } from "../src/renderer/model-library";
-import { fitUpper, givesAt, keepOffBody, keptOff, pressCloth, readFigure } from "../src/renderer/upper-fit";
+import { fitUpper, givesAt, keepOffBody, keptOff, pressCloth, readFigure, wearOver } from "../src/renderer/upper-fit";
 import type { DentArm } from "../src/renderer/upper-rig";
 import { upperShown } from "../src/renderer/clips/upper-clips";
 import { armScene } from "./arm-scene";
@@ -129,7 +129,7 @@ describe("the arms of a figure", () => {
     const { rig } = d;
     const seen: { arms: readonly DentArm[]; strength: number; turned: number }[] = [];
     const told = { set: (arms: readonly [DentArm, DentArm], strength: number, turned: number) => void seen.push({ arms: arms.map((a) => ({ ...a, points: a.points.slice() })), strength, turned }) };
-    rig.upper = { ...rig.upper!, cloth: { rows: told, skirt: null, fore: rig.upper!.cloth.fore } };
+    rig.upper = { ...rig.upper!, cloth: { rows: told, skirt: null, fore: rig.upper!.cloth.fore, hand: rig.upper!.cloth.hand } };
     const models = modelsOf();
     const { retarget } = models.of(rig)!;
     pressCloth(rig, retarget, 0.5);
@@ -154,6 +154,60 @@ describe("the arms of a figure", () => {
     seen.length = 0;
     pressCloth(rig, retarget, 1);
     expect(seen).toEqual([]);
+    scene.leave(d);
+  });
+
+  it("are held further out in a jacket as thick as its sleeve, and as before when it is off (G-2098)", async () => {
+    const d = await scene.dressed("kaito");
+    const own = d.rig.upper!;
+    /** A sleeve so thick round the left forearm, on the model's skeleton. */
+    const sleeve = (radius: number): Mesh => {
+      const { skeleton } = d.meshes.find((m) => toonSourceOf(m)?.source.part === "torso")!;
+      const [low, hand] = ["L_LowerArm", "L_Hand"].map((name) => skeleton!.bones.findIndex((b) => b.name.endsWith(name))) as [number, number];
+      const [from, to] = [low, hand].map((i) => skeleton!.bones[i]!.getAbsoluteInverseBindMatrix().clone().invert().getTranslation()) as [Vector3, Vector3];
+      const along = to.subtract(from).normalize();
+      const side = Vector3.Cross(along, Vector3.Forward()).normalize().scaleInPlace(radius);
+      const mesh = new MeshClass("sleeve", scene.stage.scene);
+      mesh.setVerticesData(VertexBuffer.PositionKind, [0.02, 0.1, 0.15].flatMap((t) => from.add(along.scale(t)).add(side).asArray()));
+      mesh.setVerticesData(VertexBuffer.MatricesIndicesKind, [0, 1, 2].flatMap(() => [low, 0, 0, 0]), false, 4);
+      mesh.setVerticesData(VertexBuffer.MatricesWeightsKind, [0, 1, 2].flatMap(() => [1, 0, 0, 0]), false, 4);
+      mesh.setIndices([0, 1, 2]);
+      mesh.skeleton = skeleton;
+      return mesh;
+    };
+    const [thin, thick, thicker] = [own.cloth.fore - 0.002, own.cloth.fore + 0.01, own.cloth.fore + 0.02].map(sleeve) as [Mesh, Mesh, Mesh];
+    wearOver(d.rig, [thin]);
+    expect(d.rig.upper).toBe(own);
+    wearOver(d.rig, [thick]);
+    const once = d.rig.upper!;
+    expect(once.cloth.fore).toBeCloseTo(own.cloth.fore + 0.01, 4);
+    expect(once.cloth.hand).toBeCloseTo(Math.max(0.04, own.cloth.fore + 0.01), 4);
+    // A centimetre at the end of an arm of some 60 is a degree.
+    expect(degrees(once.out.walk - own.out.walk)).toBeGreaterThan(0.5);
+    expect(degrees(once.out.walk - own.out.walk)).toBeLessThan(2.5);
+    // Another one over it is told from the file's own again.
+    wearOver(d.rig, [thicker]);
+    expect(d.rig.upper!.under).toBe(own);
+    expect(d.rig.upper!.out.walk).toBeGreaterThan(once.out.walk);
+    wearOver(d.rig, []);
+    expect(d.rig.upper).toBe(own);
+    for (const m of [thin, thick, thicker]) m.dispose();
+    scene.leave(d);
+  });
+
+  it("press a long skirt too, in its own metres", async () => {
+    const d = await scene.dressed("ume");
+    const skirt = modelsOf().of(d.rig)!.worn.skirt!;
+    const row = (name: string): ArrayLike<number> => skirt.skeleton!.bones.find((b) => b.name === name)!.getLocalMatrix().m;
+    scene.go(d, { speed: 1.4 }, 60);
+    expect([row("dent-left")[15], row("dent-right")[15]]).toEqual([expect.closeTo(1, 5), expect.closeTo(1, 5)]);
+    // The wrists are where the rig's are.
+    const back = d.rig.body.computeWorldMatrix(true).clone().invert();
+    d.bones.forEach((b, i) => {
+      const at = Vector3.TransformCoordinates(b.wrist.computeWorldMatrix(true).getTranslation(), back);
+      const r = row(i === 0 ? "dent-left" : "dent-right");
+      expect(Vector3.Distance(at, new Vector3(r[4], r[5], r[6]))).toBeLessThan(0.03);
+    });
     scene.leave(d);
   });
 
