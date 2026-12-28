@@ -13,12 +13,12 @@ export const WALL_COAT = {
   thin: 0.45,
   thick: 0.5,
   /** The share of the strokes that are there: on the open wall, how much more at the places they hang by, how much the coarse noise gathers them; and at which places the darkest are. */
-  dark: [0.16, 0.38, 0.65],
+  dark: [0.18, 0.32, 0.4],
   deep: 0.34,
   light: [0.26, 0.3, 0.3],
   /** How far the places reach (m): down from the cornice, down from a sill, off a frame, off a corner; and how much each counts. */
   reach: [1.5, 0.75, 0.42, 0.5],
-  weight: [1, 0.85, 0.5, 0.55],
+  weight: [0.8, 0.85, 0.5, 0.55],
   /** The strokes: how many to a tile, how long and wide (m), how far an upright one leans; the share laid across, at which angles (radians) and how many of them the other way, for one hand leans one way; and how deep the tongues of a foot are (m). */
   stroke: { cols: 13, rows: 5, long: [0.3, 0.9], wide: [0.09, 0.35], lean: 0.16, across: 0.3, slant: [0.36, 1.04], other: 0.2, tongue: [0.015, 0.045] },
   /** How soft an edge is in pixels, and at how many metres to a pixel the strokes begin to go into their mean and are gone. */
@@ -86,7 +86,7 @@ export const coatPattern = (size: number, hash: (x: number, y: number) => number
   for (let row = 0; row < F.rows; row++) for (let col = 0; col < F.cols; col++) {
     const h = (k: number): number => hash(col * 3 + k, row * 5 + 2 * k);
     const broad = h(11.9);
-    const [long, wide] = [F.long[0] + (F.long[1] - F.long[0]) * h(7.3), F.wide[0] + (F.wide[1] - F.wide[0]) * broad ** 0.7];
+    const [long, wide] = [F.long[0] + (F.long[1] - F.long[0]) * h(7.3), F.wide[0] + (F.wide[1] - F.wide[0]) * broad];
     // The broad ones first, so the thick paint is broad and what is narrow is mostly thin; as many of each turn as before.
     const mean = (h(3.1) + 1 - broad) / 2;
     const turn = mean < 0.5 ? 2 * mean * mean : 1 - 2 * (1 - mean) ** 2;
