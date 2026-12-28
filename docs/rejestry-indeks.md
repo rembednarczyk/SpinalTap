@@ -116,7 +116,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (940: ID · ważność · status · pakiet · tytuł)
+## Glitche (944: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1057,6 +1057,10 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2152 · S3 · zgłoszone · engine (npr/wet-mirror) · Odbicia lampionów i kurtyn w mokrym bruku gasną przy kamerze pochylonej o 14-22…
 - G-2153 · S4 · później · engine (npr/wet-*, neon-field, neon-air) · Mokra ulica w pełnej mocy: brak różu przed NEON KOI, mało odbić na Rynku, odbic…
 - G-2154 · S4 · zgłoszone · packages/sim · Rozmowa z liderem gangu otwarta w chwili końca przestępstwa zostaje, a przyjęci…
+- G-2155 · S3 · zgłoszone · packages/engine/src/renderer · Po upadku z biegu nogawka zwęża się w szpic, a but wygląda na oderwany od nogi
+- G-2156 · S4 · zgłoszone · packages/engine/src/renderer · Przechodzień po ciosie bez pozycji pięści trzyma dłoń w spodniach
+- G-2157 · S3 · potwierdzone · tools/blender · Testy ciał generatora test_body_poses.py i test_body_end_poses.py są czerwone n…
+- G-2158 · S4 · zgłoszone · tools · Skan vehicle-skin-remnant bierze skórkę auta z pamięci po samej nazwie
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

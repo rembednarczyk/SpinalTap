@@ -6212,6 +6212,30 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
+### G-2155 Po upadku z biegu nogawka zwęża się w szpic, a but wygląda na oderwany od nogi
+- Ważność: S3 · Zasięg: Mori, ok. 110 klatek po upadku z biegu; inne postacie niesprawdzone
+- Opis: Znalezione 28.12 w kontroli E4 na starym i nowym pliku Moriego tak samo, więc to klip albo silnik. Możliwe zanurzenie nogi w podłodze, przyczyna nieustalona. Zrzut v-e4-kadry3.png w katalogu roboczym.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2156 Przechodzień po ciosie bez pozycji pięści trzyma dłoń w spodniach
+- Ważność: S4 · Zasięg: przechodnie po uderzeniu, do 37 mm (ganger 20 mm)
+- Opis: Zgłosił autor E4 28.12, z testu pozycji rąk; w kontroli niepowtórzone. Przed poprawką sprawdzić miernikiem, który czyta wszystkie osiem wag punktu.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2157 Testy ciał generatora test_body_poses.py i test_body_end_poses.py są czerwone na main, a CI ich nie puszcza
+- Ważność: S3 · Zasięg: tools/blender, ciała tlum-tega i najtęższe kobiece, ręka Nobu
+- Opis: Na czystym main 164f458eb: skóra przez ubranie 1,07 cm (tlum-tega) i 1,34 cm (najtęższe ciało kobiece) przy progu 0,9; ręka Nobu 3,28 cm w ciele przy progu 0,1. Ustalić, od której zmiany padają (podejrzenie: poprawki rąk #2114), i czy widać to w grze. Pokrewne: G-2111.
+- Status: potwierdzone
+- Pakiet właściciela: tools/blender
+
+### G-2158 Skan vehicle-skin-remnant bierze skórkę auta z pamięci po samej nazwie
+- Ważność: S4 · Zasięg: tools/glitch-scan/test/vehicle-pieces.ts, gałąź fix/szybsze-testy
+- Opis: Dwa pliki GLB z różną skórką o tej samej nazwie dałyby wynik zależny od kolejności kontroli. Dziś wynik skanu jest bez zmian. Kontrola paczki wolnych testów 28.12.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
