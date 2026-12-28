@@ -132,6 +132,11 @@ export interface GangerAi {
    * side), until she goes for it or one of its own (`alerted`). Transient, as the crime's people.
    */
   readonly crime?: CityDistrictId;
+  /**
+   * The district of the gang's crime it was in, once that is over and its people stay (G-1891): it tolerates the player
+   * there as its territory's members do, and is one of the gang like any other in all else. Not saved: nor is he.
+   */
+  readonly turf?: CityDistrictId;
 }
 
 /** A gunner's fight between two steps (ADR-0089 stage 3), as `TacticSnapshot`. */

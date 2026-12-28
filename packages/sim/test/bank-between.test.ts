@@ -75,14 +75,14 @@ const fan = (): [Vec3, Vec3][] => {
 };
 
 describe("the walk's test for a bank between two points (G-886)", () => {
-  it("gives what the slope at every sample gives, over the city, its bridges, flights, shafts and vaults", () => {
+  // The same fan from above and from below, each its own test (both in one took up to 76% of the limit in CI).
+  let ways: [Vec3, Vec3][] | undefined;
+  it.each([Infinity, -Infinity])("gives what the slope at every sample gives, over the city, its bridges, flights, shafts and vaults, reach %f", (reach) => {
     const results = { bank: 0, free: 0 };
-    for (const [a, b] of fan()) {
-      for (const reach of [Infinity, -Infinity]) {
-        const want = everySample(ground, a, b, reach);
-        expect(bankBetween(ground, a, b, reach), `${a.x}, ${a.z} to ${b.x}, ${b.z}, reach ${reach}`).toBe(want);
-        results[want ? "bank" : "free"]++;
-      }
+    for (const [a, b] of (ways ??= fan())) {
+      const want = everySample(ground, a, b, reach);
+      expect(bankBetween(ground, a, b, reach), `${a.x}, ${a.z} to ${b.x}, ${b.z}, reach ${reach}`).toBe(want);
+      results[want ? "bank" : "free"]++;
     }
     expect(Math.min(results.bank, results.free)).toBeGreaterThan(200);
   });
