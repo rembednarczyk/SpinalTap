@@ -4,7 +4,7 @@ import type { SimContext } from "../context";
 import { BODY } from "../factory";
 import { crewInside } from "../police-seats";
 import { realVelocity } from "./car-pace";
-import { type P2, carGaps, fits, floorOf, solidGaps, wedged } from "./beside-car";
+import { type P2, carGaps, fits, fitsAlong, floorOf, solidGaps, wedged } from "./beside-car";
 import { type Quat, attitude } from "./frame";
 import type { CarState } from "./state";
 import { placeEntity } from "./world-car";
@@ -89,7 +89,7 @@ const goesThrough = (e: Car): boolean => e.police !== undefined && crewInside(e.
 const meets = (e: Car, player: Entity): boolean =>
   Math.abs(floorOf(e) - player.position.y) < BODY.height && inside(e.car, bodySpec(e.car.model).half, player.position) && !goesThrough(e);
 
-/** Out of one car she is in. */
+/** Out of one car she is in, never past anything on the way however thin (`fitsAlong`, G-2181). */
 const partFrom = (ctx: SimContext, player: Entity, e: Car, before: Stance, start: Vec3): void => {
   const half = bodySpec(e.car.model).half;
   const y = player.position.y;
@@ -106,7 +106,7 @@ const partFrom = (ctx: SimContext, player: Entity, e: Car, before: Stance, start
   if (!edge) {
     // Set down in it (a load, a car put on her, one that drove into her at speed): out over the nearest edge with room.
     const near = [...EDGES].sort((a, b) => depthAt(e.car, half, player.position, a).depth - depthAt(e.car, half, player.position, b).depth);
-    const free = near.map(over).find((p) => fits(gaps, p));
+    const free = near.map(over).find((p) => fits(gaps, p) && fitsAlong(gaps, player.position, p));
     if (free) stand(free);
     holdBack(e.car, before, depthAt(e.car, half, player.position, near[0]!).out);
     return;
@@ -115,7 +115,7 @@ const partFrom = (ctx: SimContext, player: Entity, e: Car, before: Stance, start
   if (edge.along) holdBack(e.car, before, depthAt(e.car, half, player.position, edge).out);
   if (!inside(e.car, half, player.position)) return;
   const aside = over(edge);
-  if (fits(gaps, aside, player.position)) return stand(aside);
+  if (fitsAlong(gaps, player.position, aside)) return stand(aside);
   if (inside(e.car, half, start)) holdStill(e.car, before);
   stand(wedged(gaps, player.position, start, depthAt(e.car, half, player.position, edge), (p) => deepIn(e.car, half, p)));
 };
