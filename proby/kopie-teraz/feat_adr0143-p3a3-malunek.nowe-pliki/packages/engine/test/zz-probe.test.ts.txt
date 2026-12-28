@@ -17,6 +17,7 @@ it("p", () => {
     let [lit, area] = [0, 0];
     for (const x of w) { area += x.length * (c.f.eave - c.f.b.base); for (const k of b.get(x)!) if (k.lit) lit += (k.u1 - k.u0) * (k.y1 - k.y0); }
     say(c.d.id, c.d.family, "tri", s.indices.length / 3, "lite", l.indices.length / 3, "lit%", (100 * lit / area).toFixed(3), "area", area.toFixed(0), c.f.style.plaster, "win", c.f.style.window, "storey", c.f.storey, "eave", (c.f.eave - c.f.b.base).toFixed(2), w.map((x) => { const g = wallGrid(c.f, x)!; const p = upperGlass(c.f, x); return `L${x.length.toFixed(1)} bay ${g?.bay} x${g?.bays} rows ${g?.rows} pier ${p.length > 1 ? (p[1]!.u0 - p[0]!.u1).toFixed(2) : "-"} high ${p[0] ? (p[0].y1 - p[0].y0).toFixed(2) : "-"} n ${x.nx.toFixed(2)},${x.nz.toFixed(2)} d ${((x.b.x - x.a.x) / x.length).toFixed(2)},${((x.b.z - x.a.z) / x.length).toFixed(2)}`; }).join(" | "));
+    for (const x of w) for (const k of b.get(x)!) if (["service", "channel", "sensor", "tracks", "lead"].includes(k.part)) { const m = (k.u0 + k.u1) / 2; say("   ", k.part, "u", m.toFixed(2), "y", k.y0.toFixed(2), k.y1.toFixed(2), "world", (x.a.x + (x.b.x - x.a.x) / x.length * m).toFixed(2), (c.f.b.base + (k.y0 + k.y1) / 2).toFixed(2), (x.a.z + (x.b.z - x.a.z) / x.length * m).toFixed(2)); }
   }
   say("T", T, "V", V, "L", L);
 });
