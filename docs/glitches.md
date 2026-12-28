@@ -6151,6 +6151,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
+### G-2176 Światło neonów na postaciach (?look=postacie): do sprawdzenia i poprawy przed włączeniem dla gracza
+- Ważność: S4 · Zasięg: wszystkie postacie nocą przy szyldach, tylko z przełącznikiem postacie
+- Opis: Z kontroli #2156: (1) po zgaszeniu szyldu barwa blednie do bieli przy sile 0,15 i mniejszej; (2) ludzie siedzący w siatce mebli nie dostają światła; (3) z 30 m kontrast sylwetki z tłem spadł o 5% (0,170 na 0,162, jedno zdjęcie na wersję), do powtórzenia z szumem kadru; (4) brak filmu 60 kl./s i miary migotania kropek na spódnicy i linii na włosach; (5) dłonie w widoku z pierwszej osoby najpewniej bez światła (z kodu).
+- Status: później
+- Pakiet właściciela: engine
+
+### G-2177 Obrys skanera zalewa wskazaną postać jednym kolorem i pomija dodatki ubrania (kamizelka)
+- Ważność: S4 · Zasięg: postać wskazana skanerem
+- Opis: Zauważone przy pracy nad światłem na postaciach, na zdjęciu z gry; tak samo na main.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
