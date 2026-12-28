@@ -6070,6 +6070,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: później (nowy model plecak-szkolny w pierwszej partii katalogu generatora, ADR-0132 K1)
 - Pakiet właściciela: tools/blender, engine (renderer/model-accessories)
 - 28.12: nowy plecak z generatora (S/gen22/katalog/partia1, kopia w proby/generator-22-12, proby/gen22-katalog/partia1.tgz) przyjęty przez niezależną ocenę obrazu, 8/10. Do gry po zgodzie użytkownika; przed wejściem: włosy Hiny a klapa, kolor i kadr Nao, dolny róg w pasie do 7,6 mm.
+- 28.12: użytkownik przysłał zdjęcie skórzanego plecaka jako inspirację („kształt i wzory”): worek ściągany sznurkiem, zaokrąglona klapa z ukośną plecionką, jeden pasek ze sprzączką, dwie kieszenie z klapkami w plecionkę. Powstaje druga wersja kształtu na dopasowaniu pierwszej; do gry wchodzi po obejrzeniu przez użytkownika i po scaleniu tułowia (G-2110).
 
 ### G-2150 Radiowóz na wezwaniu nie widzi aut zaparkowanych z kafli mapy i w nie wjeżdża
 - Ważność: S3 · Zasięg: Biernackiego S 499, Narutowicza S 134; każda ulica z zaparkowanymi autami przy linii radiowozu
