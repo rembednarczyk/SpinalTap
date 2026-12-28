@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { pointAt, trafficLanes } from "../src/content/traffic";
 import type { FurniturePiece } from "../src/content/furniture-index";
 import { HALF_CAR, LINE_ROOM, PASS_ROOM, clearOfPieces, clearOfSolids, offsetClear } from "../src/content/lane-room";
+import { nearestWall } from "../src/content/lublin/places";
 import { byLane, cornersOffLanes } from "../src/content/parked-fit";
 import { PARKED_CARS } from "../src/content/parked-cars";
 import { footprint } from "../src/content/parked-geometry";
@@ -78,6 +79,16 @@ describe("the lanes by them, made here from the whole city", () => {
     expect(by.filter((p) => !clearOfSolids(p.x, p.z, HALF_CAR))).toEqual([]);
     // It gave way by less than a metre.
     expect(Math.min(...by.map((p) => Math.hypot(p.x - x, p.z - z)))).toBeLessThan(0.9);
+  });
+
+  it("a wall counts by its nearest point, with no furniture there", () => {
+    // 1.2 m off the house's wall on Cicha and a step either way, by the wall's own index of the map.
+    const from = nearestWall(-182.2, 204.2);
+    const off = (d: number): [number, number] => [from.p.x + from.nx * d, from.p.z + from.nz * d];
+    for (const [d, clear] of [[LINE_ROOM + 0.05, true], [LINE_ROOM - 0.05, false]] as const) {
+      expect(nearestWall(...off(d)).d).toBeCloseTo(d, 3);
+      expect(clearOfSolids(...off(d))).toBe(clear);
+    }
   });
 
   it("goes by Cicha's wall with the room of a car at speed, and at its dead end no nearer than the turn round needs", () => {

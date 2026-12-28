@@ -284,6 +284,46 @@
     "packages/sim/test/police-lanes-clear.test.ts"
    ],
    "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "WIDTH_STEP w dół",
+   "plik": "packages/sim/src/content/traffic-net.ts",
+   "tekst": "const WIDTH_STEP = 5;",
+   "zamiana": "const WIDTH_STEP = 3;",
+   "testy": [
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "WIDTH_STEP x3",
+   "plik": "packages/sim/src/content/traffic-net.ts",
+   "tekst": "const WIDTH_STEP = 5;",
+   "zamiana": "const WIDTH_STEP = 15;",
+   "testy": [
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LANE_REACH x0,5",
+   "plik": "packages/sim/src/content/traffic-net.ts",
+   "tekst": "const LANE_REACH = 1.1;",
+   "zamiana": "const LANE_REACH = 0.55;",
+   "testy": [
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LANE_REACH x3",
+   "plik": "packages/sim/src/content/traffic-net.ts",
+   "tekst": "const LANE_REACH = 1.1;",
+   "zamiana": "const LANE_REACH = 3.3;",
+   "testy": [
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "oczekiwanie": "pada"
   }
  ]
 }
