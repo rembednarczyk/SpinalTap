@@ -33,7 +33,7 @@ import { feedTelemetry } from "./telemetry-feed";
 import { feedLookTuning, viewLook } from "./look-tuning";
 import { type SettingsStorage, applyEffects, applyVolumes, defaultAimMode, defaultRenderResolution, loadHintsSeen, loadSettings, saveHintsSeen, saveSettings, settingsInForce, settingsToSave } from "./settings";
 import { webHaptics } from "./haptics";
-import { type PadMenuTarget, createPadAimFeed, feedPadMenu } from "./pad-menu-feed";
+import { type PadMenuTarget, createPadAimFeed, feedPadMenu, pressPadKey } from "./pad-menu-feed";
 import { bindBackdrop, startReference } from "./reference-mode";
 import { bootParams } from "./boot-params";
 import { bootMapUpdated, bootTiles } from "./boot-tiles";
@@ -178,7 +178,7 @@ const padMenu: PadMenuTarget = {
   paused: () => session.screen === "paused",
   pause: () => session.pause(),
   resume: () => session.resume(),
-  press: (key, code) => window.dispatchEvent(new KeyboardEvent("keydown", { key, code, bubbles: true, cancelable: true })),
+  press: pressPadKey,
 };
 /** The stick's angle for the dialogue wheel (ADR-0107 stage 2), as an event on the window. */
 const padAim = createPadAimFeed((angle) => window.dispatchEvent(new CustomEvent(PAD_AIM_EVENT, { detail: angle })));

@@ -2,6 +2,7 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { patchUi } from "@seki/ui";
+import { pressPadKey } from "../src/pad-menu-feed";
 import { PANEL_TRAITS, type PanelId } from "../src/panels";
 import { type Game, mountGame, run, unmountGame } from "./game-ui";
 import { JOB_CARD, fillBag, openPanel } from "./open-panel";
@@ -197,8 +198,8 @@ describe("the touch pad under every panel (G-1978)", () => {
 });
 
 describe("the arrows and the pad come to what stands beside the windows (G-2182)", () => {
-  /** A key as the app sends the pad's: untrusted, on the window. */
-  const pad = (code: string) => run(() => void window.dispatchEvent(new KeyboardEvent("keydown", { key: code, code, bubbles: true, cancelable: true })));
+  /** A key as the app sends the pad's. */
+  const pad = (code: string) => run(() => pressPadKey(code, code));
   /** Presses `code` till the focus is on `to`, over every button there may be. */
   const comes = (code: string, to: () => Element | null): boolean => {
     (document.activeElement as HTMLElement | null)?.blur();
@@ -207,6 +208,16 @@ describe("the arrows and the pad come to what stands beside the windows (G-2182)
   };
   const reload = () => screen.getByTestId("map-updated").querySelector("button");
   const next = () => screen.queryByTestId("debrief")?.querySelector("button") ?? null;
+
+  it("the pad's press goes down through the window, so what keeps a key for itself hears it first (G-2191)", () => {
+    // Asked by the phase: jsdom runs the capturing listeners first on the window as the target too, Chromium does not.
+    const phases: number[] = [];
+    const hear = (e: KeyboardEvent) => void phases.push(e.eventPhase);
+    for (const capture of [false, true]) window.addEventListener("keydown", hear, capture);
+    pad("Enter");
+    for (const capture of [false, true]) window.removeEventListener("keydown", hear, capture);
+    expect(phases).toEqual([Event.CAPTURING_PHASE, Event.BUBBLING_PHASE]);
+  });
 
   it("the notice of a new map: from every window the arrows walk, back into it, and A reloads", () => {
     const game = start();
