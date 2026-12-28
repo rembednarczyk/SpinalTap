@@ -5632,12 +5632,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1981 traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runnerze CI bramka pada
-- Ważność: S3 · Zasięg: packages/sim/test/traffic-wreck.test.ts (ADR-0130 E4), CI „Unit test time”
-- Opis: PR #2010 (H3, bez zmian w ruchu): ziarna 2 i 3 wąskiej ulicy 18,6 i 18,2 s (79% i 77% limitu w tempie maina) na AMD EPYC 7763. Ten sam procesor w #2006: 17,4 i 15,2 s; na EPYC 9V74 12,3–14,3 s, na 9V45 8,8–9,2 s. Pomiar lokalny: 1500–2100 kroków na ziarno, prawie cały czas w sim.step przy ok. 80 autach; usunięcie 1100 encji bez aut zmienia czas o -17% do +6%, a wynik zostaje ten sam. Kierunek: krótsza scena albo mniej aut w teście, bez podnoszenia limitu i bez wyjątku.
-- Status: w PR (#2143); wcześniej: w naprawie (27.12); wcześniej: potwierdzone
-- Pakiet właściciela: testy
-
 ### G-1986 Odświeżenie mapy kończy się na zielono, choć żadne źródło nie dało świeżych danych
 - Ważność: S3 · Zasięg: .github/workflows/map-refresh.yml, tools/osm-import/src/fetch.ts (cotygodniowy przebieg)
 - Opis: Ręczny przebieg 51044778891 po #2007 (22.12): mapy.geoportal.gov.pl nie przyjmuje połączeń z maszyny GitHuba (ConnectTimeout po 10 s), więc padły osm-fetch, nmpt-fetch i orto-fetch, a zadanie jest zielone z „No change of the map's data”. Raport mówi prawdę, ale nikt go nie czyta przy zieleni. Dwa braki: (1) nieświeże źródło nie daje czerwieni ani zgłoszenia, więc mapa może tygodniami stać w miejscu; (2) dane OSM nie zależą od geoportalu, a przepadają razem z nim, bo osm-fetch pobiera też rzeźbę terenu. Podobne zerwania były 21.12 (50783935623), 14.12 pobranie działało. Czas: 7 min pracy z limitu 60, bez pobrań. Otwieranie PR-a (przełącznik w ustawieniach) dalej niesprawdzone, bo nie było zmian.
@@ -5740,12 +5734,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: clothRemainder w garment-cover.ts nie kopiuje sideOrientation, więc kark znika albo jest szary. Jedna linia na kopii zbudowanej gry przywróciła kark i porty. Prześwietlenie torsu pod kurtką zostaje także z nią, przyczyna nieustalona (por. G-2012). Naprawić przed E8s ADR-0132 i wtedy zdjąć z modelu obejście z dwustronną skórą. Źródło: proby/generator-22-12, gen22/stroj/ostatni-kurs/raport.md.
 - Status: potwierdzone
 - Pakiet właściciela: engine
-
-### G-2016 Test graphics-toggles.spec.ts:29 zajmuje 60 % limitu i na wolnym runnerze zatrzymuje część E2E
-- Ważność: S3 · Zasięg: CI, każdy PR z kodem gry
-- Opis: 2,4 min na main przy limicie 4 min; na runnerze 1,6 raza wolniejszym przekroczył limit, powtórka trwała 3,6 min i część E2E (3) padła na limicie 25 min (#2028, 9e1b9f4a). Test sprawdza dwie rzeczy: przełączniki efektów i rozdzielczość renderu. Propozycja: rozdzielić na dwa testy albo skrócić dojście do kadru, cel do 50 % limitu; bez podnoszenia limitów. Naprawiać razem z G-1981, G-2000, G-2002.
-- Status: w PR (#2143); wcześniej: w naprawie (27.12); wcześniej: potwierdzone
-- Pakiet właściciela: e2e
 
 ### G-2020 Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
 - Ważność: S3 · Zasięg: postacie na kaito.vrm przy kopnięciu, dziś głównie napastnicy
@@ -6062,13 +6050,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Trzecia kontrola paczki rąk (26.12), pomiar na wierzchołkach: Hina i Nao przedramię 5-11 mm w ubraniu (main 0-1); Hana lewa dłoń 12 mm i prawe przedramię 16 mm w spódnicy (main dłoń 45, przedramię 10). Test autora przy 3,5 m/s tego nie zgłasza. Miejsce: packages/engine/src/renderer/arm-clear.ts i arm-room.ts.
 - Status: potwierdzone
 - Pakiet właściciela: Rendering / NPR
-
-### G-2118 Cztery testy trwają w CI 9-11 s i na wolnej maszynie GitHuba przekraczają limit 20 s
-- Ważność: S4 · Zasięg: Unit tests (2): baked-terrain (2 testy), glitch-scan sign-in-cornice, model-background-load
-- Opis: PR #2108, 26.12: grupa trwała 1174 s zamiast 777-819, te cztery testy 21,7-25,4 s i zadanie przerwał limit 20 minut. Na zwykłej maszynie 9,0-10,9 s, czyli wokół 50% limitu. Kierunek: policzyć wspólną scenę albo tabelę raz w beforeAll z własnym limitem albo podzielić przez it.each; limitów nie podnosić.
-- Status: w PR (#2143); wcześniej: częściowo (27.12, #2119); wcześniej: potwierdzone
-- Pakiet właściciela: Infra / Build
-- 27.12: to samo spotkało model-donors w PR #2119 (20,4 s, w #2117 18,7 s). Naprawione w #2119 dla model-donors i model-background-load: skipSkinnedBounds pomija obrys skóry (G-622), 2-4 razy krócej. Zostają baked-terrain (2 testy) i glitch-scan sign-in-cornice.
 
 ### G-2121 Kucający za murkiem wystaje głową nad jego górę
 - Ważność: S4 · Zasięg: strzelcy Hebi i Tessen za niską osłoną 1,2 m; arena oslona 2,30 s, oslona-ranny 1,95 s
