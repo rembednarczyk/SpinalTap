@@ -40,6 +40,16 @@ describe("a worn wall in the picture", () => {
     expect(shade[1]).toBeGreaterThan(shade[2]);
   });
 
+  it("knows in the picture where the sun is: the brick a tone down there, the plaster in more of its own hue", () => {
+    const sun = (o: Partial<ToonPixel> = {}) => pixel([WORN], { ...o, with: { selfLit: 0.5, sunColor: [1, 1, 1], sunDir: [0, 0, 1], duskNow: [0, 0, 0, 0] } }) as [number, number, number];
+    // Without the wear's own day the brick was 0.62, near white, and the plaster 1.40 as blue as green.
+    const [red] = sun({ wear: BARE });
+    expect(red).toBeGreaterThan(0.48);
+    expect(red).toBeLessThan(0.57);
+    const [, green, blue] = sun();
+    expect(blue / green).toBeGreaterThan(1.5);
+  });
+
   it("is the city's own where nothing marks it: the same pixel with the wear and without", () => {
     for (const defines of [[], [NEON], [DUSK, NEON]]) for (const meta of [[X, Y], [...wallMeta(3, 3, 9, 0.41)], [...trimMeta(0.41)], [X, Y + 32]]) for (const y of [2, 7]) {
       const o = { wear: BARE, with: { vUV2: meta, vUV: [3, y] } };

@@ -12059,6 +12059,26 @@
    "testy": [
     "packages/engine/test/wall-spots.test.ts"
    ]
+  },
+  {
+   "nazwa": "w obrazie: cegła i tynk bez tonu dnia",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "  albedo *= mix(wearDay.x, wearDay.y, clamp(moon, 0.0, 1.0));\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-worn-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w obrazie: tynk w słońcu bez własnej barwy",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "  albedo = mix(albedo, wearRich(wearTinted(albedo, vec3(${two(W.silver.noon)}), wearSilver), ${f(W.hue.day)}), noon);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-worn-pixel.test.ts"
+   ]
   }
  ]
 }
