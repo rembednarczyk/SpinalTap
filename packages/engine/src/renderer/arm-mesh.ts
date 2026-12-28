@@ -1,4 +1,5 @@
 import { type Mesh, MeshClass, VertexBuffer } from "../babylon";
+import { plainWeights } from "../npr/cloth-dent";
 
 /** A vertex belongs to the arms when at least this share of its skin weight is on their bones. */
 const ARM_WEIGHT = 0.5;
@@ -13,8 +14,9 @@ const weightOn = (mesh: Mesh, kept: ReadonlySet<number>): Float32Array => {
   ];
   for (const [ik, wk] of sets) {
     const idx = mesh.getVerticesData(ik);
-    const w = mesh.getVerticesData(wk);
-    if (!idx || !w) continue;
+    const own = mesh.getVerticesData(wk);
+    if (!idx || !own) continue;
+    const w = wk === VertexBuffer.MatricesWeightsKind ? plainWeights(own) : own;
     for (let v = 0; v < n; v++) for (let k = 0; k < 4; k++) if (kept.has(idx[v * 4 + k]!)) out[v] = out[v]! + w[v * 4 + k]!;
   }
   return out;
@@ -58,7 +60,7 @@ export const armMesh = (source: Mesh, kept: ReadonlySet<number>, name: string, w
     order.forEach((from, to) => {
       for (let k = 0; k < size; k++) out[to * size + k] = data[from * size + k]!;
     });
-    mesh.setVerticesData(kind, out, false, size);
+    mesh.setVerticesData(kind, kind === VertexBuffer.MatricesWeightsKind ? plainWeights(out) : out, false, size);
   }
   mesh.setIndices(picked, order.length);
   mesh.skeleton = source.skeleton;

@@ -59,8 +59,6 @@ export class SoundscapeClock {
   private pose: AudioListenerPose = DEFAULT_POSE;
   /** In the metro's car (ADR-0036): the player is off the street, her last pose the platform she left. */
   private riding = false;
-  /** The world stands (`hold`). */
-  private held = false;
 
   constructor(private readonly parts: SoundscapeParts) {
     parts.radio.updateListener(this.pose);
@@ -86,14 +84,6 @@ export class SoundscapeClock {
     if (g) this.parts.ambient.setStreetLevel(streetLevelAt(this.pose, this.parts.w3.place, riding), g.ctx.currentTime);
   }
 
-  /**
-   * The world on the screen stands (a pause, G-1941) or goes on: standing, what its things sound one by one (a car
-   * passing, W-3's arms and steam, a room's drips) is put off, not made up for; the rain, the loops and the music play on.
-   */
-  hold(on: boolean): void {
-    this.held = on;
-  }
-
   /** Starts rain, traffic, neon hum, steam and the music loop. Idempotent. */
   start(g: Graph): void {
     const { ambient, music } = this.parts;
@@ -112,10 +102,8 @@ export class SoundscapeClock {
   tick(g: Graph): void {
     const { voices, ambient, music, radio } = this.parts;
     const now = g.ctx.currentTime;
-    const since = Math.max(0, now - this.lastTick);
-    this.parts.files.update(since);
-    const dt = Math.min(0.25, since);
-    const held = this.held ? since : 0;
+    this.parts.files.update(Math.max(0, now - this.lastTick));
+    const dt = Math.min(0.25, Math.max(0, now - this.lastTick));
     this.lastTick = now;
     voices.prune(now);
     music.refresh(g, now);
@@ -124,10 +112,10 @@ export class SoundscapeClock {
     music.schedule(g, now);
     // Like the score, the radio plays once the soundscape runs (autoStart or startAmbience).
     if (music.running) radio.schedule(g, now, mood);
-    ambient.tick(g, now, held);
+    ambient.tick(g, now);
     if (music.running) {
-      this.parts.w3.tick(g, now, held);
-      this.parts.rooms.tick(g, now, held);
+      this.parts.w3.tick(g, now);
+      this.parts.rooms.tick(g, now);
     }
     // Her step as her body makes it (ADR-0013, dopisek 13.12): its gap, loudness, pitch and timbre.
     const step = footstepVoice(this.pose.step, this.pose.speed);

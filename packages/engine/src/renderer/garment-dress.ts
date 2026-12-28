@@ -11,6 +11,7 @@ import { HairUnderHats } from "./hair-under";
 import { type Hat, drawInBack, fitHat } from "./hat-shell";
 import type { VariantHat } from "./model-dress";
 import { type AnchorBone, armBoneOf, isHeadBone } from "./model-rig";
+import { wearOver } from "./upper-fit";
 
 /** What of a dressed model the garments need: its meshes, its bone anchors and its size against the rig's. */
 export interface GarmentModel {
@@ -73,6 +74,7 @@ export class GarmentDresser {
       const mesh = this.wear.meshOf(rig, id);
       return mesh ? [{ id, mesh }] : [];
     });
+    wearOver(rig, skinned.map((s) => s.mesh));
     rig.armsOut = wearArmsOut(rig.armsOut, meshes, [...shells, ...skinned], { armBoneOf: (n) => armBoneOf(bare(n)), isHeadBone: (n) => isHeadBone(bare(n)) });
   }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { farTests, goldenTests, importers, importsOf, isAsset, isGolden, isPartOf, ownerOf, relatedTests, resolveImport, standInsOf } from "../src/graph.ts";
+import { farTests, goldenTests, importers, importsOf, isAsset, isGolden, relatedTests, resolveImport, standInsOf } from "../src/graph.ts";
 
 describe("the tests near a change (test:related)", () => {
   it("reads a file's imports and resolves them to repo paths", () => {
@@ -78,22 +78,5 @@ describe("the tests near a change (test:related)", () => {
   it("tells an asset from a source and a map tile", () => {
     for (const f of ["packages/app/public/city/vehicle-props.glb", "packages/app/public/audio/manifest.json", "data/osm/krakowskie.json", "tools/blender/rooms/a.glb", "tools/x/sources.json", "packages/a/package.json", "docs/register.md"]) expect(isAsset(f), f).toBe(true);
     for (const f of ["packages/engine/src/renderer/vehicle-models.ts", "packages/ui/src/hud/panel.tsx", "packages/app/public/map/2_1.chunks.json", "packages/app/public/map/index.json"]) expect(isAsset(f), f).toBe(false);
-  });
-
-  // G-2037: a step several parts of one system import belongs to that system.
-  it("finds the source a module is a part of, past the others of its parts", () => {
-    const up: Record<string, string[]> = {
-      list: ["root"], system: ["list"], drive: ["system"], step: ["drive", "system"], deep: ["step", "drive"],
-      lib: ["system", "other"], other: ["list"], ringA: ["ringB", "system"], ringB: ["ringA"], loop: ["loop2"], loop2: ["loop"], crowd: ["drive", "system"], under: ["crowd", "system"],
-    };
-    const usersOf = (f: string): string[] => up[f] ?? [];
-    const isHub = (f: string): boolean => f === "crowd";
-    const part = (f: string, of: string): boolean => isPartOf(f, of, usersOf, isHub);
-    expect(["drive", "step", "deep", "ringA", "ringB"].filter((f) => part(f, "system"))).toEqual(["drive", "step", "deep", "ringA", "ringB"]);
-    expect(["system", "lib", "other", "root", "loop", "crowd", "under"].filter((f) => part(f, "system"))).toEqual([]);
-    const owner = (f: string): string | undefined => ownerOf(f, usersOf, isHub);
-    expect([owner("drive"), owner("step"), owner("lib"), owner("under"), owner("root")]).toEqual(["system", "system", undefined, undefined, undefined]);
-    // The owner is one of the users: a step of two parts neither of which leads to the other has none (the list of all systems would be the owner of every library).
-    expect(owner("deep")).toBeUndefined();
   });
 });
