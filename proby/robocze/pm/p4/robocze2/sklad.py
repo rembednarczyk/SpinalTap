@@ -71,7 +71,7 @@ L0=np.array([323.40,Y1-.03,gl]); L1=L0+[-.02,.10,.55]; Lc=np.array([323.36,10.78
 ax=unit(np.array([.55,-.52,-.75])); b.d(*walec(Lc-ax*.09,Lc,.13,.25,10),'proteza'); b.d(*walec(Lc,Lc+ax*.012,.205,.205,10),'lampa',1.3)
 nk=f([-.06,1.0,.22]); pz=[(323.40,8.62),(323.34,8.30),(323.52,8.0),(323.42,7.62),(323.68,7.3),(323.6,6.9),(323.78,6.5)]
 b.d(*rura(curve([nk,[nk[0]-.03,Y0-.04,.21],[323.42,8.6,.05],[323.40,8.52,.01]],2),.0052*sk,3),'nic',1.25)
-pekniecie(b,pz); zapis('plaska',b,dict(ref=[*(Lc+[0,-.25,.55]),11],glowa=f(m['glowa']).tolist(),W=f(m['W']).tolist(),oczko=f(m['oczko']).tolist()))
+pekniecie(b,pz); zapis('plaska',b,dict(sila=.7,ref=[*(Lc+[0,-.25,.55]),11],glowa=f(m['glowa']).tolist(),W=f(m['W']).tolist(),oczko=f(m['oczko']).tolist()))
 # 3. mural
 b=B(); sk=6.; xg,yg=323.9,.99; f=lambda q:np.asarray(q,float)[...,:3]*[sk,sk,1]+[xg,yg,0]; U0,U1,V0,V1=xg-.25*sk,xg+.46*sk,yg+.885*sk,yg+1.755*sk; fu=lambda x,y:((x-U0)/(U1-U0),(y-V0)/(V1-V0))
 XR=[U0,323.17,324.60,326.30,min(U1,326.62)]; YR=[V0,6.55,8.44,9.35,11.24,V1]
@@ -83,14 +83,15 @@ def lej(p,wmin,spl): q=p-[0,0,p[:,2].min()]; return f(np.column_stack([q[:,:2],n
 from scipy.spatial import cKDTree
 while f'{i}_p' in z:
     q=json.loads(str(z[f'{i}_m'])); p,t=z[f'{i}_p'],z[f'{i}_t']
-    if q['n']=='soczewka' or q['gr']=='szwy' or (q['n']=='szpara' and p[:,2].mean()>.2): b.d(lej(p,.02,2.2),t,q['kol'],q['lit'])
+    if q['n']=='soczewka' or (q['n']=='szpara' and p[:,2].mean()>.2): b.d(lej(p,.02,2.2),t,q['kol'],q['lit'])
     if q['n']=='igla':
         p=p+np.array([-.0,.0,0]); 
     i+=1
 g3=lambda u,y,w:np.array([xg+u*sk,yg+y*sk,w])
+for u_,y_ in ((.113,1.394),(.104,1.379),(.100,1.363),(.106,1.347)): b.d(*rura([g3(u_-.014,y_-.003,.015),g3(u_,y_,.06),g3(u_+.014,y_+.004,.015)],.016,3),'nic',1.25)
 # igła przy dłoni: wygięta, wystaje z muru między palcami
 o=g3(-.055,1.075,.0); R=.36; al=np.radians(np.linspace(-150,20,11)); pk=np.array([o+[R*np.cos(a),R*np.sin(a),.10+.10*np.sin((a+2.6)*1.05)] for a in al]); b.d(*rura(pk,np.r_[np.linspace(.004,.034,4),np.full(7,.034)],5),'igla',.75)
 e=pk[-1]; nit=curve([e,e+[.10,-.18,.05],e+[-.05,-.5,.06],[323.78,6.95,.03],[323.86,6.62,.012]],4); b.d(*rura(nit,.018,3),'nic',1.25)
 nit2=curve([e,e+[.05,.20,.05],[324.55,8.30,.06],[324.60,8.42,.02]],3); b.d(*rura(nit2,.018,3),'nic',1.25)
 pekniecie(b,[(324.55,8.52),(324.85,8.46),(325.2,8.55),(325.55,8.47),(325.95,8.56),(326.3,8.50)],szer=.04,co=.24)
-reflektor(b,[323.9,11.45,0],[323.9,11.2,2.0],[323.95,9.6,0]); zapis('mural',b,dict(ref=[323.9,10.9,3.0,12],glowa=g3(m['glowa'][0],m['glowa'][1],0).tolist(),W=g3(m['W'][0],m['W'][1],0).tolist(),oczko=e.tolist()))
+reflektor(b,[323.9,11.45,0],[323.9,11.2,2.0],[323.95,9.6,0]); zapis('mural',b,dict(sila=.7,ref=[323.9,10.9,3.0,12],glowa=g3(m['glowa'][0],m['glowa'][1],0).tolist(),W=g3(m['W'][0],m['W'][1],0).tolist(),oczko=e.tolist()))

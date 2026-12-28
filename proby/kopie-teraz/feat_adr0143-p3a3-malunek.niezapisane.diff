@@ -21,7 +21,7 @@ index 4bb47bc30..aa5992211 100644
    if (abs(n.y) < 0.5) color += albedo * mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, vUV.y)) * 0.22 * night * (1.0 - glass.a);
  #endif
 diff --git a/packages/engine/src/npr/wall-coat.ts b/packages/engine/src/npr/wall-coat.ts
-index fd37f14ee..e62d66c0f 100644
+index fd37f14ee..7a72f562e 100644
 --- a/packages/engine/src/npr/wall-coat.ts
 +++ b/packages/engine/src/npr/wall-coat.ts
 @@ -1,6 +1,6 @@
@@ -42,20 +42,20 @@ index fd37f14ee..e62d66c0f 100644
 +  /** The light of the tones in linear light: the darkest, the dark, the wall's own, the pale one; how much of its tone a thin stroke has, and which share of the strokes is laid thick. */
 +  tone: [0.84, 1.12, 1.55, 2.12],
 +  thin: 0.45,
-+  thick: 0.6,
++  thick: 0.5,
    /** The share of the strokes that are there: on the open wall, how much more at the places they hang by, how much the coarse noise gathers them; and at which places the darkest are. */
 -  dark: [0.13, 0.5, 0.85],
-+  dark: [0.24, 0.42, 0.7],
++  dark: [0.2, 0.42, 0.7],
    deep: 0.34,
 -  light: [0.2, 0.36, 0.3],
-+  light: [0.3, 0.3, 0.3],
++  light: [0.26, 0.3, 0.3],
    /** How far the places reach (m): down from the cornice, down from a sill, off a frame, off a corner; and how much each counts. */
    reach: [1.5, 0.75, 0.42, 0.5],
    weight: [1, 0.85, 0.5, 0.55],
 -  /** The strokes: how many to a tile, how long and wide (m), how far they lean (radians). */
 -  stroke: { cols: 13, rows: 5, long: [0.28, 0.72], wide: [0.1, 0.27], lean: 0.16 },
 +  /** The strokes: how many to a tile, how long and wide (m), how far an upright one leans; the share laid across, at which angles (radians) and how many of them the other way, for one hand leans one way; and how deep the tongues of a foot are (m). */
-+  stroke: { cols: 13, rows: 5, long: [0.3, 0.9], wide: [0.09, 0.35], lean: 0.16, across: 0.32, slant: [0.36, 1.04], other: 0.2, tongue: [0.015, 0.045] },
++  stroke: { cols: 13, rows: 5, long: [0.3, 0.9], wide: [0.09, 0.35], lean: 0.16, across: 0.3, slant: [0.36, 1.04], other: 0.2, tongue: [0.015, 0.045] },
    /** How soft an edge is in pixels, and at how many metres to a pixel the strokes begin to go into their mean and are gone. */
    edge: 0.75,
    far: [0.03, 0.075],
@@ -99,7 +99,7 @@ index fd37f14ee..e62d66c0f 100644
    float k = mix(mix(mix(${f(C.tone[2])}, ${f(C.tone[3])}, pale), ${f(C.tone[1])}, dark), ${f(C.tone[0])}, deep);
    k = mix(${f(C.tone[2])}, k, seen);
    return vec2(k, seen * (0.45 - 0.45 * pale + 0.35 * dark + 0.2 * deep) + 0.45 * (1.0 - seen));
-@@ -73,11 +85,10 @@ export const coatPattern = (size: number, hash: (x: number, y: number) => number
+@@ -73,11 +85,14 @@ export const coatPattern = (size: number, hash: (x: number, y: number) => number
    const texel = WALL_COAT.size / size;
    for (let row = 0; row < F.rows; row++) for (let col = 0; col < F.cols; col++) {
      const h = (k: number): number => hash(col * 3 + k, row * 5 + 2 * k);
@@ -108,14 +108,18 @@ index fd37f14ee..e62d66c0f 100644
 -    const slant = h(17.7) > 0.88;
 -    const lean = slant ? (h(19.1) > 0.5 ? 1 : -1) * (0.5 + 0.4 * h(23.3)) : (h(19.1) - 0.5) * 2 * F.lean;
 -    const half = [wide / 2, (slant ? 0.6 : 1) * (long / 2)] as const;
-+    const [turn, long, wide] = [h(3.1), F.long[0] + (F.long[1] - F.long[0]) * h(7.3), F.wide[0] + (F.wide[1] - F.wide[0]) * h(11.9) ** 0.7];
++    const broad = h(11.9);
++    const [long, wide] = [F.long[0] + (F.long[1] - F.long[0]) * h(7.3), F.wide[0] + (F.wide[1] - F.wide[0]) * broad ** 0.7];
++    // The broad ones first, so the thick paint is broad and what is narrow is mostly thin; as many of each turn as before.
++    const mean = (h(3.1) + 1 - broad) / 2;
++    const turn = mean < 0.5 ? 2 * mean * mean : 1 - 2 * (1 - mean) ** 2;
 +    const slant = h(17.7) < F.across;
 +    const lean = slant ? (h(19.1) > F.other ? 1 : -1) * (F.slant[0] + (F.slant[1] - F.slant[0]) * h(23.3)) : (h(19.1) - 0.5) * 2 * F.lean;
 +    const half = [wide / 2, long / 2] as const;
      const [mx, my] = [((col + 0.5 + (h(29.9) - 0.5) * 1.3) / F.cols) * WALL_COAT.size, ((row + 0.5 * (col % 2) + 0.5 + (h(31.7) - 0.5) * 1.5) / F.rows) * WALL_COAT.size];
      const [cos, sin] = [Math.cos(lean), Math.sin(lean)];
      const reach = Math.ceil((half[1] + 0.12) / texel);
-@@ -85,9 +96,9 @@ export const coatPattern = (size: number, hash: (x: number, y: number) => number
+@@ -85,9 +100,9 @@ export const coatPattern = (size: number, hash: (x: number, y: number) => number
      for (let y = y0 - reach; y <= y0 + reach; y++) for (let x = x0 - reach; x <= x0 + reach; x++) {
        const [dx, dy] = [(x + 0.5) * texel - mx, (y + 0.5) * texel - my];
        const [across, up] = [cos * dx + sin * dy, -sin * dx + cos * dy];
@@ -283,7 +287,7 @@ index 83ff1e2e0..97648ba3a 100644
  }
  `;
 diff --git a/packages/engine/src/npr/wall-wear.ts b/packages/engine/src/npr/wall-wear.ts
-index b421a9182..538acf9ed 100644
+index b421a9182..583f8b103 100644
 --- a/packages/engine/src/npr/wall-wear.ts
 +++ b/packages/engine/src/npr/wall-wear.ts
 @@ -27,21 +27,21 @@ export const WEAR_SAMPLER = "wearSampler";
@@ -291,7 +295,7 @@ index b421a9182..538acf9ed 100644
  export const WALL_WEAR = {
    /** The bare brick: metres of a tile of the two noises, their weights, how much more there is at the foot (to so high), and the edge; before it the plaster darkens from. Under the neons how much of their hue a brick takes, and how much lighter it is than they leave it, how much of its hue is its own; a red house, whose brick is near its plaster, loses more of it by `red`. The mist of an amber lantern over a dark red is olive: a bare brick keeps so much of its own hue through it, up to so far (m); and over the first storey's windows, under their hoods, none is bare so high (m). */
 -  brick: { size: [11, 2.7], weight: [0.66, 0.28], foot: 0.13, footTo: 2.6, less: 0.05, red: 0.045, redFrom: [1.1, 1.2], edge: [0.735, 0.741], from: 0.71, dark: 0.5, dim: "#5a2a30", pale: "#8a3c3c", joint: "#70606c", tile: [0.26, 0.075], gap: [0.003, 0.009], lit: 0.04, night: 1.24, hue: 0.9, air: 0.9, airFar: [70, 130], hood: 0.22 },
-+  brick: { size: [11, 2.7], weight: [0.66, 0.28], foot: 0.13, footTo: 2.6, less: 0.05, red: 0.045, redFrom: [1.1, 1.2], edge: [0.735, 0.741], from: 0.71, dark: 0.5, dim: "#59332c", pale: "#8a4e43", joint: "#988379", tile: [0.26, 0.075], gap: 0.006, thin: 0.4, far: [0.2, 0.32], gone: [0.3, 0.45], noon: [1.12, 1.02, 0.78], warm: [1.12, 0.9, 0.95], lit: 0.04, night: 1.24, hue: 0.9, air: 0.9, airFar: [70, 130], hood: 0.22 },
++  brick: { size: [11, 2.7], weight: [0.66, 0.28], foot: 0.13, footTo: 2.6, less: 0.05, red: 0.045, redFrom: [1.1, 1.2], edge: [0.735, 0.741], from: 0.71, dark: 0.5, dim: "#59332c", pale: "#8a4e43", joint: "#988379", tile: [0.26, 0.075], gap: 0.006, thin: 0.4, far: [0.2, 0.32], gone: [0.3, 0.45], noon: [1.12, 1.02, 0.78], warm: [1.25, 0.86, 0.95], lit: 0.04, night: 1.24, hue: 0.9, air: 0.9, airFar: [70, 130], hood: 0.22 },
    /** The plaster's thickness: the shadow of its upper edge on the brick, metres and how dark. */
    lip: { high: 0.045, dark: 0.45 },
    /** Metres of a tile of the cracks, how dark they are, and from which sum of the brick's noise they open. */
@@ -300,15 +304,17 @@ index b421a9182..538acf9ed 100644
    hue: { light: 1.45, dark: 1.95, cold: [0.86, 0.96, 1.1], blue: [1.02, 1.12], day: 1.5 },
 -  /** A kept wall (state under 1) is bare in few places (`wall-spots.ts`): how fast the loss rises into one (of the noise to a metre), from how far outside a crack runs to it (m) and how wide and dark it is; and how much of the damp is left at state 0. */
 -  kept: { rise: 0.6, crack: [-0.3, -0.12], line: 0.45, ink: 0.5, damp: 0.45 },
+-  /** A warm plaster (blue over red in its paint, from and from which on not): by night so much of the light of the others, and its hue by lower powers, for the light tone and the dark. Under a green or an amber sign it turned to olive: from how much green over red on it goes back to its own hue, how much of it, and the power of that hue. */
+-  warm: { from: [0.66, 0.72], tone: 0.68, hue: [1.1, 1.4], olive: [0.62, 0.86], back: 0.92, own: [1.4, 2.1], red: [1.14, 0.93, 0.84] },
 +  /** A kept wall (state under 1) is bare in few places (`wall-spots.ts`): how fast the loss rises into one (of the noise to a metre), of which noises its edge is ragged (that of 67 cm, that of 19 and that of 6), how wide the broken plaster is pale round it (m) and how light, from how far outside a crack runs to it (m) and how wide and dark it is; and how much of the damp is left at state 0. */
-+  kept: { rise: 0.6, ragged: [0.5, 0.25, 0.25], rim: 0.02, bright: 0.62, own: 0.45, crack: [-0.3, -0.12], line: 0.45, ink: 0.5, damp: 0.45 },
-   /** A warm plaster (blue over red in its paint, from and from which on not): by night so much of the light of the others, and its hue by lower powers, for the light tone and the dark. Under a green or an amber sign it turned to olive: from how much green over red on it goes back to its own hue, how much of it, and the power of that hue. */
-   warm: { from: [0.66, 0.72], tone: 0.68, hue: [1.1, 1.4], olive: [0.62, 0.86], back: 0.92, own: [1.4, 2.1], red: [1.14, 0.93, 0.84] },
++  kept: { rise: 0.6, ragged: [0.5, 0.25, 0.25], rim: 0.02, bright: 1.8, crack: [-0.3, -0.12], line: 0.45, ink: 0.5, damp: 0.45 },
++  /** A warm plaster (blue over red in its paint, from and from which on not): by night so much of the light of the others, and its hue by lower powers, for the light tone and the dark. Under a green or an amber sign it turned to olive: from how much green over red on it goes back to its own hue, how much of it, and the power of that hue; and how dark its brick is, near its plaster in hue. */
++  warm: { from: [0.66, 0.72], tone: 0.68, hue: [1.1, 1.4], olive: [0.62, 0.86], back: 0.92, own: [1.4, 2.1], red: [1.14, 0.93, 0.84], brick: 0.72 },
    /** A grey plaster (green over red in its paint, from and whole, and over which it is a bluish one) is the silver house: its hue by night, light and dark, and by day, or by day it was a grey green. By a violet light it was the violet of its neighbour: under so much green over red it goes back to its own by so much. */
    silver: { from: [0.88, 0.93], until: [1.02, 1.06], night: [0.86, 1.07, 1.0], light: "#6e7ab4", dark: "#2d3464", cold: [1, 1.14], back: 0.8, noon: [0.86, 0.98, 1.16] },
    /** The ochre of the deepest houses (blue over red in their paint, from and from which on not), which the neons turn to a dark red: a calm wall, with so much of the coat, and by night so much darker, so much less of its brick bare, and that brick so dark. */
 -  calm: { from: [0.5, 0.55], coat: 0.95, tone: 0.55, less: 0.045, brick: 0.65 },
-+  calm: { from: [0.5, 0.55], coat: 1.3, tone: 0.55, less: 0.045, brick: 0.65 },
++  calm: { from: [0.5, 0.55], coat: 1.2, tone: 0.55, less: 0.045, brick: 0.65 },
    /** The damp: how much of the light it takes and in which colours; at the foot its ragged edge (m, and how ragged) and how high its haze goes; down the pipe the same from its middle; and from the ends of the sills: past the jamb, how far its edge wanders, the width it fades over, its length (m). */
    damp: { tint: [0.98, 1.04, 0.86], foot: 0.6, edge: [0.85, 1.2], ragged: 0.9, haze: 2.2, pipe: 0.65, pipeEdge: [0.2, 0.3], pipeHaze: 0.75, pipeOff: 0.25, sill: 0.42, sillOff: 0.12, sillWander: 0.3, sillWide: 0.22, sillLong: [0.6, 1.2] },
    /** The streaks of the stucco: metres of a tile along and up, from, whole, paint, and how much of them a trim has: whole, a front of pilasters was all icicles. */
@@ -393,7 +399,7 @@ index b421a9182..538acf9ed 100644
    } else if (quoin > 0.0) {
      k = mix(k, vec3(plain * dusky) * ${f(W.block.proud)} * wearBlock(vec2((q.x < bay ? -1.0 : 1.0) * max(stone - fromEnd, 0.0), jy), vec2(floor(q.x / bay + 0.5), course), s2.g, max(px.x, px.y), drawn, lamp), quoin);
      wearDeep = mix(wearDeep, 0.2, quoin);
-@@ -392,8 +410,8 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+@@ -392,20 +410,24 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
    float x0 = (0.5 - pane.x) * bay;
    bool few = state < ${f(WORN_SPOTS.whole)};
    float edge = ${f((W.brick.edge[0] + W.brick.edge[1]) / 2)};
@@ -404,22 +410,24 @@ index b421a9182..538acf9ed 100644
    if (few) loss = edge + ${f(W.kept.rise)} * inside;
    float bare = (1.0 - blocks) * free * smoothstep(0.1, 0.16, off2) * (tracks ? 0.0 : 1.0);
    float crack = ${tex(`q / ${f(W.crack.size)} + house`)}.b;
-@@ -405,8 +423,12 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+   float s = clamp(0.7 * fwidth(crack), 0.02, 0.45);
+   if (few) {
+     // A crack or two runs to the place, a clean line.
++    // The plaster's broken edge round it is pale.
++    float rim = max(${f(W.kept.rim)}, 0.9 * max(px.x, px.y));
++    k *= mix(1.0, ${f(W.kept.bright)}, bare * smoothstep(-1.4 * rim, -rim, inside));
+     k *= 1.0 - ${f(W.kept.ink)} * smoothstep(${f(W.kept.line)} - s, ${f(W.kept.line)} + s, crack) * bare * smoothstep(${two(W.kept.crack)}, inside);
+   } else {
      k *= 1.0 - ${f(W.crack.dark)} * crack * bare * smoothstep(${two(W.crack.from)}, loss);
      k *= 1.0 - ${f(W.brick.dark)} * bare * smoothstep(${f(W.brick.from)}, ${f(W.brick.edge[0])}, loss);
    }
 -  float soft = max(0.5 * fwidth(loss), few ? 0.001 : ${f((W.brick.edge[1] - W.brick.edge[0]) / 2)});
--  float off = bare * smoothstep(edge - soft, edge + soft, loss);
 +  // By the pixel, not by the loss: that leaps where the places begin, and drew a red line there.
 +  float soft = few ? max(${f(0.6 * W.kept.rise)} * max(px.x, px.y), 0.001) : max(0.5 * fwidth(loss), ${f((W.brick.edge[1] - W.brick.edge[0]) / 2)});
-+  float gone = bare * smoothstep(edge - soft, edge + soft, loss);
-+  // Round a place of a kept wall the plaster's broken edge is pale.
-+  float rim = max(${f(W.kept.rim)}, 0.9 * max(px.x, px.y));
-+  float off = few ? bare * smoothstep(-soft, soft, ${f(W.kept.rise)} * (inside + rim)) : gone;
+   float off = bare * smoothstep(edge - soft, edge + soft, loss);
    float plaster = dot(albedo, ${EYE});
    vec3 worn = albedo * wearLight(k, power, night);
-   if (off <= 0.0) return worn;
-@@ -414,12 +436,16 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+@@ -414,12 +436,15 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
  #ifndef ${WORN_LITE}
    // The upper edge of the plaster throws its shade on the brick.
    vec2 lip = q + lamp * ${f(W.lip.high)};
@@ -430,16 +438,15 @@ index b421a9182..538acf9ed 100644
 +  brick *= 1.0 - ${f(W.lip.dark)} * (1.0 - smoothstep(edge - soft, edge + soft, few ? edge + ${f(W.kept.rise)} * wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey) : wearLoss(lip, house, red)));
  #endif
 +  brick *= mix(vec3(1.0), vec3(${two(W.brick.warm)}), wearWarm * night) * mix(vec3(${two(W.brick.noon)}), vec3(1.0), night);
-+  brick = mix(${f(W.kept.bright)} * mix(vec3(plaster), albedo, ${f(W.kept.own)}), brick, gone / max(off, 0.001));
    wearBare = off;
 +  wearWall *= 1.0 - off;
    wearBrick = brick;
 -  wearKiln = mix(1.0, ${f(W.calm.brick)}, calm);
-+  wearKiln = mix(1.0, ${f(W.calm.brick)}, calm * gone);
++  wearKiln = mix(mix(1.0, ${f(W.warm.brick)}, wearWarm), ${f(W.calm.brick)}, calm);
    wearTone = mix(wearTone, vec3(1.0), off);
    // In the shade by day the brick is no darker than its plaster, or it was a smear of dirt.
    wearDay = mix(wearDay, vec2(mix(max(1.0, ${f(W.day.shade.brick)} * plaster / max(dot(brick, ${EYE}), 0.001)), 1.0, night), 1.0), off);
-@@ -440,6 +466,12 @@ export const WALL_WORN_GLSL = /* glsl */ `#ifdef ${WORN}
+@@ -440,6 +465,12 @@ export const WALL_WORN_GLSL = /* glsl */ `#ifdef ${WORN}
  #endif
  `;
  

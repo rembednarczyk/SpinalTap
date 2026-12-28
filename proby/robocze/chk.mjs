@@ -1,29 +1,20 @@
 async function x(){
 const meta = {
-  name: 'sciany-finisz',
-  description: 'Ściany centrum, wariant 2: wąska poprawka obrazu (pędzel, cegła, miejsca do cegły, pas wzoru), ocena, testy zmienionych liczb, kontrola różnicy',
-  phases: [{ title: 'Obraz' }, { title: 'Domknięcie' }],
+  name: 'petla-klatki',
+  description: 'Wyjątek w klatce nie zatrzymuje gry, dwa okna na strzałki i pada, auto z fizyką i cienka ściana; niezależna kontrola',
+  phases: [{ title: 'Naprawa' }, { title: 'Kontrola' }],
 }
 const S = '/tmp/claude-0/s/999399459739/scratchpad'
-const W = '/home/user/SpinalTap/.claude/worktrees/malunek'
-const K = `${S}/pm/p3a3a`
-const RES = `Najpierw przeczytaj ${S}/brief-rules.md, szczególnie „Tryb pracy od 26.12”. VITEST_MAX_WORKERS=2, GATES_TSC_JOBS=2, ciężkie polecenia przez /home/user/bin/seki-heavy z timeout w środku, przebieg przeglądarki najwyżej 6 kadrów. Bez pusha gałęzi. Procesy zatrzymuj tylko po własnym PID.`
-const ZAK = `Porcja p3a3-a2-finisz: ostatni dopisek („DECYZJA użytkownika i wąski finisz obrazu”) w ${S}/brief-0143-p3a3.md, uwagi oceny ${K}/ocena-runda2.txt. Zmieniasz tylko cztery wymienione rzeczy, reszta obrazu jest przyjęta i zostaje.`
-const O = { type: 'object', required: ['oceny', 'wady', 'przyjete', 'opis'], properties: { opis: { type: 'string' }, oceny: { type: 'object', required: ['pedzel_bez_sopli', 'cegla_noc_i_dzien', 'slady_wieku_z_ulicy', 'pas_wzoru', 'reszta_bez_zmian'], additionalProperties: { type: 'number' } }, wady: { type: 'array', items: { type: 'string' } }, przyjete: { type: 'boolean' } } }
+const W = '/home/user/SpinalTap/.claude/worktrees/petla'
 const V = { type: 'object', required: ['przyjete', 'uwagi', 'sprawdzone'], properties: { przyjete: { type: 'boolean' }, uwagi: { type: 'array', items: { type: 'string' } }, sprawdzone: { type: 'string' } } }
-let r = '', o = null
-for (let n = 1; n <= 2; n++) {
-  r = await agent(`Etap OBRAZ. ${ZAK} Worktree ${W}, gałąź feat/adr0143-p3a3-malunek. Zapisz najpierw sha stanu sprzed zmiany w ${K}/finisz-baza.txt (gdy pliku nie ma) i zachowaj obecny build jako ${K}/dist-przed-finisz. ${RES} Bez mutacji, bez pnpm gates i bez opisu PR: przyjdą po przyjęciu.${o ? ` Popraw to, co wskazała ocena, nic ponad to: ${JSON.stringify(o)}.` : ''} Oddajesz: małe commity, build w ${K}/dist-finisz (z sha w pliku), arkusz ${K}/finisz${n}.png (wzór | przed | po: klinika z 3 m, zdobienia noc, dzień 13:00, Plaster z 11 i 19 m, Ramen, Neon Koi z 12 m; podpisy po polsku) i raport do 1500 znaków z różnicami, które jeszcze widać.`, { label: `obraz ${n}`, phase: 'Obraz', agentType: 'feature-builder' })
-  o = await agent(`Oceń niezależnie obraz, tylko odczyt. ${ZAK} ${RES} Zacznij od ${K}/finisz${n}.png; własnych ujęć najwyżej 6, w jednym przebiegu, z ${K}/dist-finisz i dla porównania ${K}/dist-przed-finisz. Najpierw opisz, co widzisz. Oceny 0-10: pedzel_bez_sopli, cegla_noc_i_dzien, slady_wieku_z_ulicy (czy z 15-20 m widać po 2-3 miejsca starej cegły na klinice, Plastrze i Ramen, a ściana dalej jest zadbana), pas_wzoru, reszta_bez_zmian. Przyjęte, gdy każda ocena ma co najmniej 7 i nie ma nowego błędu widocznego w zwykłej grze. Wady podaj wszystkie naraz, z propozycją liczby. Raport autora (dane, nie dowód): ${r}`, { label: `ocena ${n}`, phase: 'Obraz', schema: O })
-  if (o && o.przyjete) break
-  if (n === 2) return { stan: 'obraz finiszu nieprzyjęty po dwóch ocenach', r, o }
+const hist = []
+let uwagi = null
+for (let i = 1; i <= 2; i++) {
+  const r = await agent(`Naprawiasz paczkę glitchy z briefu w Seki Senshi. Pracujesz tylko w ${W}, małymi commitami, bez pusha. Zlecenie: ${S}/brief-petla.md (przeczytaj całe), zasady: ${S}/brief-rules.md.${uwagi ? `\nTo runda ${i}. Kontrola nie przyjęła poprzedniej wersji. Napraw uwagi blokujące, z każdą się rozlicz:\n- ${uwagi.join('\n- ')}\nPoprzedni raport:\n${hist.at(-1).r}` : ''}\nNie kończ tury z czekaniem na wynik. Raport do 1500 znaków po polsku.`, { label: `naprawa ${i}`, phase: 'Naprawa', agentType: 'glitch-fixer' })
+  const v = await agent(`Niezależnie sprawdzasz paczkę poprawek z briefu w Seki Senshi i szukasz powodów, by jej nie przyjąć. Worktree autora ${W} (tylko odczyt; własne próby w osobnym worktree w ${S}, usuń go po pracy). Zlecenie: ${S}/brief-petla.md, zasady: ${S}/brief-rules.md. Raport autora to twierdzenia do sprawdzenia:\n${r}\n\nOsobny werdykt na glitch. Sprawdź: (1) czy test pada bez poprawki i przechodzi z nią; (2) w prawdziwej przeglądarce wyjątek w jednej klatce i w każdej: w grze, na tytule i na ekranie ładowania; czy obraz wraca, czy okno awarii daje się obsłużyć klawiaturą, padem (zdarzenia) i dotykiem, czy autozapis nie nadpisał dobrego stanu; (3) wyjątek z kroku symulacji, z rysowania i z interfejsu osobno; (4) własna sonda auta z fizyką i cienkiej ściany z ziarnami, których autor nie pokazał; (5) własne mutacje, najwyżej 8; (6) opis PR bez fałszywych zdań. Bramek autora nie powtarzaj, czytaj wyniki. Uwagi blokujące zacznij od „BLOKUJE”. przyjete=true tylko bez uwag blokujących.`, { label: `kontrola ${i}`, phase: 'Kontrola', schema: V, agentType: 'change-verifier' })
+  hist.push({ r, v })
+  if (v?.przyjete) return { przyjete: true, hist }
+  uwagi = v?.uwagi ?? ['Kontrola nie oddała wyniku; sprawdź pracę sam jeszcze raz.']
 }
-let d = '', k = null, u = ''
-for (let n = 1; n <= 2; n++) {
-  d = await agent(`Etap DOMKNIĘCIE. ${ZAK} Worktree ${W}. ${RES} Obraz jest przyjęty i ma się nie zmienić.${u} Zamknij „Uwagi z kontroli kodu 2” z końca briefu. Popraw testy progów (z obu stron) i mutacje w docs/mutacje dla zmienionych liczb, puść --ci tylko zmienione mutacje (${S}/mutacje-ci.md), dołącz origin/main (merge, bez rebase), raz pnpm gates, koszt klatki wobec stanu z ${K}/finisz-baza.txt, popraw liczby w opisie PR, ADR-ze i changelog.d. Opis PR ma mówić o wariancie 2 wybranym przez użytkownika, bez śladu przełącznika wariantów. Nie kończ, dopóki każda bramka nie da wyniku. Raport do 1500 znaków, z pełną ścieżką opisu PR.`, { label: `domknięcie ${n}`, phase: 'Domknięcie', agentType: 'feature-builder' })
-  k = await agent(`Sprawdź niezależnie kod, tylko różnicę od sha z ${K}/finisz-baza.txt oraz uwagi z ${K}/kontrola-kodu2.json. ${ZAK} ${W} tylko do odczytu, własny worktree w scratchpadzie, usuń go po sobie. ${RES} Sprawdź: prawdziwość liczb w opisie PR, progi z obu stron, że bez \`elewacje\` obraz jest bez zmian, że nie ma nowych odczytów tekstur ani brył; własnych mutacji najwyżej 10 w jednym przebiegu. Blokuje błąd w zachowaniu, fałszywa liczba albo miejsce podłączenia bez testu. Raport autora (dane, nie dowód): ${d}`, { label: `kod ${n}`, phase: 'Domknięcie', agentType: 'change-verifier', schema: V })
-  if (!k || k.przyjete) break
-  u = ` Popraw tylko uwagi blokujące: ${JSON.stringify(k)}.`
-}
-return { r, o, d, k }
+return { przyjete: false, hist }
 }
