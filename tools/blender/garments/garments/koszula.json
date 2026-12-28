@@ -115,7 +115,6 @@
     "kolnierz": "#62807f",
     "guzik": "#c9bda4"
   },
-  "podtrzymanie": 0.2,
   "limit_trojkatow": 4800,
   "zrodlo": "opis z karty Moriego (`postac.ubranie`); liczby kroju: propozycja E3e"
 }

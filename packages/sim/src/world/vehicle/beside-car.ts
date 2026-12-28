@@ -7,7 +7,7 @@ import { BODY } from "../factory";
 import { solidIndexOf } from "../solid-index";
 import { closestXZ, collidersOf } from "../solids";
 import { driveModeOf } from "./drive-mode";
-import { approachPath, doorSpot, leastAlong } from "./door-approach";
+import { approachPath, doorSpot, goesThrough, leastAlong } from "./door-approach";
 import { type V3, attitude, toWorld, v3 } from "./frame";
 import type { CarState } from "./state";
 import { worldGround } from "./world-car";
@@ -161,7 +161,7 @@ export const wayOut = (ctx: SimContext, car: Entity & { car: CarState }): WayOut
     const at = toWorld(car.car.q, v3(w.x, 0, w.z));
     const p = { x: mid.x + at.x, z: mid.z + at.z };
     if (!fits(gaps, p)) continue;
-    if (i > 1 && (walls.some((g) => leastAlong(g, mid, p) === 0) || Math.abs(ground.heightAt(p.x, p.z, y) - y) > STEP_HEIGHT)) continue;
+    if (i > 1 && (walls.some((g) => goesThrough(g, mid, p)) || Math.abs(ground.heightAt(p.x, p.z, y) - y) > STEP_HEIGHT)) continue;
     return { left: i === 0, at };
   }
   return null;

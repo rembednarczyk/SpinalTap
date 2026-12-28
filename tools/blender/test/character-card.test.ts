@@ -44,11 +44,6 @@ describe.skipIf(!ready)("a character's card (ADR-0132 E3)", () => {
     expect(run.status, run.stderr).toBe(0);
   });
 
-  it("the soft tissue: what each card gives, how far it goes in a run, and none for a child (E3d)", () => {
-    const run = python([join(DIR, "test", "test_tkanka.py")]);
-    expect(run.status, run.stderr).toBe(0);
-  });
-
   it.each(ids)("%s: quotes on their lines, numbers that fit together", (id) => {
     const run = python([join(DIR, "card.py"), join(DIR, "chars", id, "karta.json")]);
     expect(run.status, run.stdout + run.stderr).toBe(0);

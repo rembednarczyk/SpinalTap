@@ -112,7 +112,6 @@
     "fartuch_pasek": "#c9bda4",
     "metal": "#8f8878"
   },
-  "podtrzymanie": 0.3,
   "limit_trojkatow": 1700,
   "zrodlo": "`fartuch_mm` i `fartuch_luz_mm` z karty Moriego; reszta: propozycja E3e"
 }

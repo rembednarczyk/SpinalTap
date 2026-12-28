@@ -17,7 +17,6 @@ import { wearSoles } from "./soles";
 import { SheetChains } from "./sheet-chains";
 import { SkirtSides } from "./skirt-sides";
 import { SpringBones, humanoidColliders } from "./spring-bones";
-import { TissueBones } from "./tissue-bones";
 
 /** An imported model dressed over a procedural rig, which keeps animating invisibly. */
 export interface Dressed {
@@ -34,8 +33,6 @@ export interface Dressed {
   readonly skirt: SkirtSides | null;
   /** The loose sheets of its clothes (ADR-0132 E3f); no file of the game has one yet. */
   readonly sheets: readonly SheetChains[];
-  /** The soft tissue of a grown figure (ADR-0132 E3d); no file of the game has one yet. */
-  readonly tissue: TissueBones | null;
   /** Pool key: the model file with its scale, turn and variant (`modelPoolKey`). */
   readonly poolKey: string;
   /** The variant it wears (ADR-0076), taken off before the model goes back to the pool. */
@@ -84,6 +81,12 @@ export interface CharacterModelsDeps {
   /** Metres from the camera within which a loose sheet moves as cloth (`QualityTier.sheetReach`); default none. */
   readonly sheetReach?: number;
 }
+
+/** What the scanner lights of a character: its model as drawn, or the rig without one, and the `hats` of its look and its variant's (G-2033). */
+export const scannedMeshes = (rig: CharacterRig, dressed: Dressed | undefined, hats: readonly AbstractMesh[]): AbstractMesh[] => {
+  const cap = dressed?.worn.hat?.mesh;
+  return [...(dressed ? drawnMeshes(dressed.model.meshes) : rig.meshes), ...hats, ...(cap?.isEnabled(false) ? [cap] : [])];
+};
 
 /**
  * Imported models over the characters' procedural rigs (ADR-0031 part behind `CharacterViews`):
@@ -294,10 +297,7 @@ export class CharacterModels {
       else this.handsHidden.add(rig);
       d.springs?.update(dt);
       d.skirt?.update();
-      const away = camera ? Vector3.Distance(camera.globalPosition, rig.root.position) : 0;
-      const reach = this.deps.sheetReach ?? 0;
-      d.tissue?.update(dt, away, reach);
-      for (const s of d.sheets) s.update(dt, away, reach);
+      for (const s of d.sheets) s.update(dt, camera ? Vector3.Distance(camera.globalPosition, rig.root.position) : 0, this.deps.sheetReach ?? 0);
       d.model.face?.update(clock);
     }
   }
@@ -374,8 +374,7 @@ export class CharacterModels {
     const springs = SpringBones.create(model.root, { vrm: model.springs, prefix: model.prefix, stillBody: at.stillBody, colliders: humanoidColliders(model.root, model.prefix) });
     const skirt = SkirtSides.create(rig, model.root, model.prefix);
     const sheets = SheetChains.allOf(model.root, model.sheets, model.prefix);
-    const tissue = TissueBones.create(model.root, model.tissue, { prefix: model.prefix, stillBody: at.stillBody });
-    this.dressed.set(rig, { model, url: at.url, lenders: at.lenders, retarget, skeletons: skeletonsOf(model.meshes), springs, skirt, sheets, tissue, poolKey: at.poolKey, worn, variant: at.wearing.id, budget: at.wearing.budget });
+    this.dressed.set(rig, { model, url: at.url, lenders: at.lenders, retarget, skeletons: skeletonsOf(model.meshes), springs, skirt, sheets, poolKey: at.poolKey, worn, variant: at.wearing.id, budget: at.wearing.budget });
     // The rig solves a two-handed hold for the model's arms, which it no longer shows itself.
     rig.reach = retarget.reach;
     // Its hips sit where its own legs put them (seated at a car's wheel, `poseAtCar`).

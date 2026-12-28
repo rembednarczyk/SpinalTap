@@ -5789,25 +5789,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Telefon 24.12: trzy klatki 144-219 ms bez nowych programów, buforów i tekstur; w dwóch dłuższych ponad 120 ms leży poza krokiem i rysowaniem (ADR-0079).
 - Analiza 24.12: na maszynie pełne odśmiecanie sterty (1,2-1,8 GB) daje parę długich klatek bez obiektów GL; kierunek: mniej alokacji (sprężyny) i mniejsza sterta (geometria miasta w zwykłych tablicach). Zacięcia przy pierwszym obrocie to nie wyjaśnia.
 
-### G-2048 Padem w dół z lewej zakładki ustawień fokus przeskakuje język i jakość
-- Ważność: S4 · Zasięg: panel ustawień, pad, 667 × 375
-- Opis: Stożek 45° w packages/ui/src/menus/use-screen-nav.ts pomija wiersze języka i jakości i staje na „Tekstury postaci”. Do jakości da się wrócić w górę. Znalazł weryfikator #2051.
-- Status: w naprawie (28.12, fix/okna-pad-klawiatura); wcześniej: potwierdzone
-- Pakiet właściciela: packages/ui
-- 28.12, kontrola #2142: gdy ustawienie czeka na przeładowanie, strzałka w dół z części zakładek („Dostępność” po polsku, „Controls” po angielsku, karta „Dotyk i pad”) trafia od razu na „Przeładuj teraz” i mija wiersze pod zakładką; są osiągalne innymi strzałkami.
-
-### G-2049 Podpowiedź wysiadania pokazuje się, gdy obok auta nie ma miejsca
-- Ważność: S4 · Zasięg: auto zastawione z obu stron
-- Opis: canGetOut nie pyta o wolne miejsce, więc podpowiedź obiecuje wysiadanie, którego sim odmawia. Znalezisko autora i weryfikatora ADR-0136 E1 (#2052).
-- Status: w naprawie (28.12, fix/okna-pad-klawiatura); wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-
-### G-2050 Trzy mutacje dosuwania Seki do ściany przechodzą testy
-- Ważność: S4 · Zasięg: testy packages/sim, vehicle-push-player i vehicle-wedge
-- Opis: Weryfikacja #2052: ześlizg zawsze włączony (slides = true w traffic-push.ts), zasięg szukania ścian bez głębokości odsunięcia (BODY zamiast BODY + depth) i powrót na start, gdy środek ciała był w aucie już na początku kroku (koniec wedged w beside-car.ts). Dopisać testy przy następnej zmianie w tym miejscu.
-- Status: w naprawie (28.12, fix/okna-pad-klawiatura); wcześniej: potwierdzone
-- Pakiet właściciela: packages/sim
-
 ### G-2053 Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
 - Ważność: S4 · Zasięg: bramka „Unit test time”, packages/sim
 - Opis: Ziarna 2, 3, 6 i 1 idą jako pierwsze i trwają ok. 9 s, następne ok. 6 s; na wolnym runnerze 15-18 s z limitu 20 s (#2053, 23.12), a bramka liczy tempo shardu 1,11 zamiast ok. 1,5. Do sprawdzenia: skąd 3 s nadwyżki pierwszych ziaren (profil) i czy tempo shardu ma się liczyć z mediany plików zamiast obecnego odniesienia. Bez podnoszenia limitu.
@@ -5832,12 +5813,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Ta sama przyczyna co G-2035 i G-2051 (biodra klipu nie od pozy stojącej), ale dla broni białej. Zmierzone przy naprawie postaw walki 23.12, potwierdzone przez weryfikatora.
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/clips
-
-### G-2064 Klawisz Tab wychodzi z okna czekania na elementy HUD pod spodem
-- Ważność: S4 · Zasięg: okno czekania, komputer
-- Opis: Okno ma aria-modal, a Tab przenosi zaznaczenie na zegar gry i dziennik pod oknem. Zauważone przy ocenie #2058; nie sprawdzono, czy było tak wcześniej ani czy dotyczy innych okien.
-- Status: w naprawie (28.12, fix/okna-pad-klawiatura); wcześniej: zgłoszone
-- Pakiet właściciela: ui
 
 ### G-2067 Strażnik lżejszych tekstur nie widzi zmiany opcji kodowania
 - Ważność: S4 · Zasięg: wszystkie postacie z plikami KTX2
@@ -6070,6 +6045,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: później (nowy model plecak-szkolny w pierwszej partii katalogu generatora, ADR-0132 K1)
 - Pakiet właściciela: tools/blender, engine (renderer/model-accessories)
 - 28.12: nowy plecak z generatora (S/gen22/katalog/partia1, kopia w proby/generator-22-12, proby/gen22-katalog/partia1.tgz) przyjęty przez niezależną ocenę obrazu, 8/10. Do gry po zgodzie użytkownika; przed wejściem: włosy Hiny a klapa, kolor i kadr Nao, dolny róg w pasie do 7,6 mm.
+- 28.12: użytkownik przysłał zdjęcie skórzanego plecaka jako inspirację („kształt i wzory”): worek ściągany sznurkiem, zaokrąglona klapa z ukośną plecionką, jeden pasek ze sprzączką, dwie kieszenie z klapkami w plecionkę. Powstaje druga wersja kształtu na dopasowaniu pierwszej; do gry wchodzi po obejrzeniu przez użytkownika i po scaleniu tułowia (G-2110).
 
 ### G-2150 Radiowóz na wezwaniu nie widzi aut zaparkowanych z kafli mapy i w nie wjeżdża
 - Ważność: S3 · Zasięg: Biernackiego S 499, Narutowicza S 134; każda ulica z zaparkowanymi autami przy linii radiowozu
@@ -6150,12 +6126,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: packages/sim
 
-### G-2165 Strzałka w dół z pierwszych dwóch pól górnego rzędu Breacha nic nie robi
-- Ważność: S4 · Zasięg: okno Breach, pad i klawiatura
-- Opis: Zauważone przy pracy nad Breachem na padzie, z zachowania w teście; ponownie nieodtworzone. packages/ui/src/breach/breach-panel.tsx, use-screen-nav.ts. Pokrewne: G-2048.
-- Status: w naprawie (28.12, fix/okna-pad-klawiatura)
-- Pakiet właściciela: packages/ui
-
 ### G-2166 Wyjście do tytułu z ekranu brakujących kafli może zostawić tło tytułu bez miasta
 - Ważność: S4 · Zasięg: awaria sieci przy wczytywaniu kafli mapy
 - Opis: Z kodu, nieuruchomione (kontrola #2148, 28.12): od G-2043 droga do tytułu czyści renderer, a dopóki brakuje kafla, SessionLoop.render nie woła drawWorld, więc widoki miasta nie wracają. Wcześniej zostawał stary obraz.
@@ -6179,6 +6149,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola #2149 (28.12): jedna scena z 93, 13,2 kJ, na bazie jej nie ma.
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
+
+### G-2170 Telefon, kiosk metra oraz mapa, dziennik, karta i postępy nie mają nawigacji strzałkami ani padem
+- Ważność: S3 · Zasięg: gra na padzie i klawiaturze
+- Opis: W oknach brakuje data-pad-nav i własnej obsługi strzałek (wniosek z kodu dwóch weryfikacji PR #2151, bez próby w przeglądarce). Reszta okien ma wspólną nawigację rzędami (G-2048).
+- Status: zgłoszone
+- Pakiet właściciela: packages/ui (phone, metro, menus)
+
+### G-2171 Podpowiedź o braku miejsca do wysiadania ma przed sobą klawisz: „[E] Brak miejsca, by wysiąść”
+- Ważność: S4 · Zasięg: auto zastawione z każdej strony, klawiatura
+- Opis: hud.tsx dokłada klawisz do każdej podpowiedzi, także do odmowy z G-2049 (PR #2151).
+- Status: zgłoszone
+- Pakiet właściciela: packages/ui (hud)
+
+### G-2172 Dosunięcie Seki spod auta może przenieść ją przez cienką ścianę
+- Ważność: S3 · Zasięg: Seki głęboko w obrysie pojazdu przy ścianie
+- Opis: pushPlayerOut (packages/sim/src/systems/traffic-push.ts) sprawdza tylko koniec odsunięcia: przy 0,7 m w obrysie auta Seki przeszła przez ścianę 5 cm (sonda przy G-2050, PR #2151).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (traffic)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

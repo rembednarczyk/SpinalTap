@@ -85,13 +85,6 @@ class Cards(unittest.TestCase):
                     self.assertEqual(gcard.element_faults('klamra', {**ELEMENTS['klamra'], name: value}) == [], good)
         self.assertEqual((gcard.THICK_MM, gcard.LOOSE_MM), ENDS)
 
-    def test_a_garment_holds_from_nothing_to_less_than_all_of_the_tissue_under_it(self):
-        """E3d: all of it would leave the engine's spring without an end."""
-        for value, good in ((0, True), (.99, True), (1, False), (1.01, False), (-.01, False)):
-            with self.subTest(value=value):
-                self.assertEqual(faults(garments={**GARMENTS, 'koszula': {**GARMENTS['koszula'], 'podtrzymanie': value}}) == [], good)
-        self.assertTrue(faults(garments={**GARMENTS, 'koszula': {k: v for k, v in GARMENTS['koszula'].items() if k != 'podtrzymanie'}}))
-
     def test_the_materials_of_the_first_wardrobe_are_there(self):
         self.assertEqual(set(MATERIALS), {'bawelna', 'dzins', 'plotno', 'skora', 'guma', 'welna'})
         for key, m in MATERIALS.items():
