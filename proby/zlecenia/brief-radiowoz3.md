@@ -18,3 +18,5 @@ Test każdego wpisu pada bez poprawki. Mutacje docs/mutacje/radiowoz-zaparkowane
 
 ## Kolizje
 PR #2143 (wolne testy) zmienia testy `traffic-wreck`, `traffic-bodies-*`, `traffic-player-car`, `crowd`: nie przebudowuj ich, dokładaj nowe przypadki w osobnym pliku. Flota aut w rendererze (worktree lampa): nie ruszaj `packages/engine`. Rejestru nie edytujesz; znaleziska poboczne w raporcie.
+
+- 28.12 02:45: PR #2143 jest w main (6b20fc96d). Zmienił testy traffic-*, crowd, police-pobliskie i file-times.json. Przed ostatnimi bramkami scal origin/main.
