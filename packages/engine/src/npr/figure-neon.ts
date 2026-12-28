@@ -14,32 +14,37 @@ import type { NeonField } from "./neon-field";
 /** The defines of the characters' programs: a figure's own, and the crowd's shared mesh over it. */
 export const FIGURE_NEON = "FIGURE_NEON";
 export const FIGURE_NEON_CROWD = "FIGURE_NEON_CROWD";
-export const FIGURE_NEON_UNIFORMS = ["figureNeonFrom", "figureNeonHue", "crowdNeonAt", "crowdNeonHue"] as const;
+export const FIGURE_NEON_UNIFORMS = ["figureNeonFrom", "figureNeonHue", "figureNeonAt", "crowdNeonAt", "crowdNeonHue"] as const;
 
 export const FIGURE_NEON_LOOK = {
   /** How high over the feet the light is read, how far round there and up from there (m). */
   read: { up: 1.4, round: 1.5, over: 1.6 },
   /** The light in the air from which on a figure has any of it, and all of it: whole three metres off a wall with a sign. */
-  strength: [0.1, 0.5],
+  strength: [0.1, 0.36],
   /** The signs hang high: so much of the way up counts, or the light would lie on the head and the shoulders alone. */
   tall: 0.5,
   /** The weakest channel of the light's colour, over its brightest: the clearer, the less. */
-  weakest: 0.22,
+  weakest: 0.36,
   /** A sign is seen burnt out, its middle channel brighter by this than its paint: the turquoise of a green one. */
   burn: 1.1,
+  /** A yellow one lights as amber: its middle channel by this under its paint. */
+  amber: 0.85,
   /** The colour is asked of the sources again after so many metres or seconds: it costs ten times the rest. */
   again: { way: 0.25, time: 0.5 },
   /** Seconds in which the light follows the figure past the signs; a step longer than `jump` (m) is a teleport: at once. */
   settle: 0.35,
   jump: 4,
   /**
-   * The rim takes the place of the dusk's (`DUSK_LOOK.rim`) on the same edge (from afar a narrower one, `far`), so a figure has one, of one colour all round: `light` its brightest channel on the side
-   * turned from the light and on the side to it, between which turns (`toward`) the one goes over into the other. It is whole `line` pixels from the outline (from, to) and `inner` of
-   * itself further in, where a plane seen aslant (`turn`: its dot with the way to the eye) is cloth again; on skin it begins so much nearer the outline (`skin`), or it would lie on a cheek; how much brighter than a light paint, and its share.
+   * The rim takes the place of the dusk's (`DUSK_LOOK.rim`) on the same edge, so a figure has one, of one colour all round: `light` its brightest channel on the side turned from the light and on the
+   * side to it, between which turns (`toward`) the one goes over into the other. It begins and is whole at a turn from the eye: `near`, and from `over` (m: from, to) on `far`, or a head's falls apart
+   * into dots there; from there on it is softer, too, by so much of a pixel (`soft`).
+   * A chest or a back seen from aside is a plane, all of it turned so far: it has a turn of its own (`broad`), and close by only its far end is the edge, from so far `behind` the middle of the figure (m).
+   * `bend` tells what is broad from what is round as a head or a leg: how far its normal turns in a metre (from, to). The boxes of the crowd have no edge, only sides: so much on them (`side`), up to such
+   * a bend. `gain`: how much brighter than a light paint; its share, and that on skin and on a light cloth (`pale`).
    */
-  rim: { light: [0.7, 1], toward: [-0.8, -0.1], far: [0.46, 0.56], line: [2.5, 7], turn: [0.1, 0.25], inner: 0.2, skin: 0.14, gain: 1.12, share: 0.95 },
+  rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.65, 0.68], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.05, -0.035], bend: [8, 14], side: { share: 0.25, bend: 1 }, gain: 1.12, share: 0.95, pale: 0.3 },
   /** What is painted this clear (its chroma, its brightness: from, to) keeps its own colour but for `share`: a bow, not cloth. */
-  clear: { chroma: [0.5, 0.7], bright: [0.45, 0.6], share: 0.25 },
+  clear: { chroma: [0.5, 0.7], bright: [0.3, 0.42], share: 0 },
   /** The planes facing the light: from which turn to it on, how strong, and between which brightnesses of the paint it goes out (skin, light hair). */
   plane: { from: [0.3, 0.42], gain: 0.15, paint: [0.22, 0.5] },
   /** Residents whose light the crowd's program takes, the nearest to the eye. */
@@ -89,11 +94,15 @@ varying vec3 vNeonHue;
 /** The way to the neons' light round this figure, and how strong it is (0..1); its colour as the screen has it, the brightest channel 1. */
 uniform vec4 figureNeonFrom;
 uniform vec3 figureNeonHue;
+/** Where the figure stands (x, z). */
+uniform vec2 figureNeonAt;
 #endif
 /** A character's colour with the neons' light on it; cloth = without its rim, paint = its own, toEye = dot(normal, to the eye). */
 vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float dist) {
-  // No early return before it: it needs every pixel of the quad.
+  // No early return before them: they need every pixel of the quad.
   float px = fwidth(toEye);
+  vec3 nx = dFdx(n), ny = dFdy(n), wx = dFdx(vWorldPos), wy = dFdy(vWorldPos);
+  float bend = sqrt((dot(nx, nx) + dot(ny, ny)) / max(dot(wx, wx) + dot(wy, wy), 1e-9));
   float s = figureNeonFrom.w;
   if (s <= 0.0) return color;
   float toward = dot(n, figureNeonFrom.xyz);
@@ -103,13 +112,17 @@ vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float d
   float held = 1.0 - ${f(1 - L.clear.share)} * smoothstep(${pair(L.clear.chroma)}, chroma) * smoothstep(${pair(L.clear.bright)}, most);
   float pale = smoothstep(${pair(L.plane.paint)}, dot(paint, eye));
   vec3 lit = mix(cloth, color, pale) + (paint + 0.06) * figureNeonHue * smoothstep(${pair(L.plane.from)}, toward) * (1.0 - pale) * ${f(L.plane.gain)};
-  float away = smoothstep(${pair(DUSK_LOOK.rim.over)}, dist);
-  vec2 edge = mix(vec2(${pair(DUSK_LOOK.rim.near)}), vec2(${pair(L.rim.far)}), away) + pale * ${f(L.rim.skin)} * (1.0 - away);
-  float turn = max(toEye, 0.0);
+  float away = smoothstep(${pair(L.rim.over)}, dist);
+  vec2 edge = mix(vec2(${pair(L.rim.near)}), vec2(${pair(L.rim.far)}), away);
+  float whole = mix(1.0, ${f(L.rim.pale)}, pale);
+#ifdef FIGURE_NEON_CROWD
+  whole *= mix(${f(L.rim.side.share)}, 1.0, step(${f(L.rim.side.bend)}, bend));
+#else
+  float behind = dot(figureNeonAt - vWorldPos.xz, normalize(cameraPosition.xz - vWorldPos.xz));
+  edge = mix(mix(vec2(1.0), mix(vec2(${pair(L.rim.broad.near)}), vec2(${pair(L.rim.broad.far)}), away), max(away, smoothstep(${pair(L.rim.behind)}, behind))), edge, smoothstep(${pair(L.rim.bend)}, bend));
+#endif
   // A pixel soft from afar, or a rim a pixel wide would flicker with the hair.
-  float rim = smoothstep(edge.x - px * away, edge.y + px * away, 1.0 - toEye) * step(${f(DUSK_LOOK.rim.back)}, toEye);
-  // A round thing's turn grows with the root of the way in from its outline: half of it over its slope is that way in pixels.
-  rim *= mix(1.0, ${f(L.rim.inner)}, smoothstep(${pair(L.rim.line)}, 0.5 * turn / max(px, 0.0001)) * smoothstep(${pair(L.rim.turn)}, turn));
+  float rim = smoothstep(edge.x - ${f(L.rim.soft)} * px * away, edge.y + ${f(L.rim.soft)} * px * away + 0.001, 1.0 - toEye) * step(${f(DUSK_LOOK.rim.back)}, toEye) * whole;
   // Never darker than the edge was: the figure stands off the dark by it.
   vec3 light = figureNeonHue * max(mix(${pair(L.rim.light)}, smoothstep(${pair(L.rim.toward)}, toward)), dot(cloth, eye) * ${f(L.rim.gain)} / max(dot(figureNeonHue, eye), 0.35));
   return mix(color, mix(lit, min(light, vec3(1.0)), rim * held * ${f(L.rim.share)}), s);
@@ -156,7 +169,7 @@ export const figureHueAt = (field: Pick<NeonField, "signAt">, at: Place): Hue =>
   // The strongest sign gives the colour, all of its hue: the grid's mix of two signs and a lamp is a grey.
   const c = field.signAt(at.x, at.y + L.read.up, at.z).map((v) => v ** (1 / FILM.gamma));
   const [low, top] = [Math.min(...c), Math.max(...c)];
-  return c.map((v) => (top > low ? L.weakest + (1 - L.weakest) * Math.min(1, (L.burn * (v - low)) / (top - low)) : 1)) as [number, number, number];
+  return c.map((v, i) => (top > low ? L.weakest + (1 - L.weakest) * Math.min(1, ((i === 1 && c[0] === top ? L.amber : L.burn) * (v - low)) / (top - low)) : 1)) as [number, number, number];
 };
 
 /** The light in the air round a figure standing at `at`, off the grid: seven readings of it; `hue` = its colour. */
@@ -233,17 +246,18 @@ export class FigureNeon {
   }
 
   /** The light on the figure a mesh belongs to, given to its program; none on a mesh of nobody's. */
-  bind(effect: Pick<Effect, "setFloat3" | "setFloat4">, mesh: Node): void {
-    let light = NONE;
+  bind(effect: Pick<Effect, "setFloat2" | "setFloat3" | "setFloat4">, mesh: Node): void {
+    let [light, at] = [NONE, { x: 0, z: 0 }];
     for (let n: Node | null = mesh; n; n = n.parent as Node | null) {
       const found = this.lit.get(n);
       if (!found) continue;
-      light = found.now;
+      ({ now: light, at } = found);
       break;
     }
     const len = Math.hypot(light.x, light.y, light.z) || 1;
     effect.setFloat4("figureNeonFrom", light.x / len, light.y / len, light.z / len, light.s);
     effect.setFloat3("figureNeonHue", light.r, light.g, light.b);
+    effect.setFloat2("figureNeonAt", at.x, at.z);
   }
 }
 
