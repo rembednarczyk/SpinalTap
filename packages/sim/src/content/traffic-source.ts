@@ -2,7 +2,7 @@ import { TrafficLayers } from "./lublin/traffic-layers";
 import { type TilePieces, type TrafficNet, type TrafficSource, trafficSource } from "./lublin/traffic-slot";
 import { lazy } from "./lazy";
 import { LaneGraph } from "./lane-graph";
-import { boxOf } from "./lane-graph-make";
+import { boxOf, makeLaneGraph } from "./lane-graph-make";
 import type { TrafficRoute, TrafficRow } from "./traffic-lane";
 import { trafficRoutes } from "./traffic-net";
 import { routeDistrict, routeLoops } from "./traffic-rows";
@@ -34,31 +34,28 @@ const rowsOf = (routes: readonly TrafficRoute[]): TrafficRow[] =>
     };
   });
 
-/** What a tool that makes the net itself has for the patrol cars' graph: the bake makes that with the parked cars, laid off this net (`makeLaneGraph` in `traffic-bake.ts`). */
-const noGraph = (): never => {
-  throw new Error("the patrol cars' graph read off a tool's own net: `traffic-bake.ts` makes it");
-};
-
-/** The rows' graph without its nodes: every read of one is an error. */
-const bareGraph = (rows: readonly TrafficRow[]): LaneGraph =>
-  new LaneGraph({
+/** The patrol cars' graph made from the whole city's routes on first use, every route whole. */
+const wholeGraph = (routes: readonly TrafficRoute[], rows: readonly TrafficRow[]): LaneGraph => {
+  const made = lazy(() => makeLaneGraph(routes));
+  return new LaneGraph({
     get nodes() {
-      return noGraph();
+      return made().nodes;
     },
     get out() {
-      return noGraph();
+      return made().out;
     },
     rows,
     whole: () => true,
     missing: () => "",
     version: 0,
   });
+};
 
 /** The net made from the whole city, as one piece a route. */
 const wholeNet = (routes: readonly TrafficRoute[]): TrafficNet => {
   const all: readonly TilePieces[] = [{ id: "", pieces: routes.map((r, route) => ({ route, points: r.points })) }];
   const rows = rowsOf(routes);
-  const graph = lazy(() => bareGraph(rows));
+  const graph = lazy(() => wholeGraph(routes, rows));
   return {
     routes,
     rows,

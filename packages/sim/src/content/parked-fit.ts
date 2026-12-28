@@ -3,7 +3,6 @@ import { inBuilding, wallWithin } from "./lublin/places";
 import { type Pt, surfacesAt } from "./lublin/roads";
 import { breaklineDistance } from "./lublin/breaklines";
 import { surfaceY } from "./lublin/terrain";
-import { LINE_ROOM } from "./lane-room";
 import { footprint } from "./parked-geometry";
 import { chunkOf, clearOfStops, clearOfZebras, offMultiLaneKerbs, offOtherRoads } from "./parked-street-rules";
 import { type KerbStrip, clearOfFurniture, clearOfKeptWays } from "./parked-room";
@@ -107,29 +106,11 @@ const laneGrid = perTilePieces((t) => {
   return grid;
 });
 
-/** Does a segment of a lane cars drive (not the deliveries'), of those whose box comes within `reach` of (x, z), meet `met`? */
-const someLane = (x: number, z: number, reach: number, met: (s: readonly Pt[]) => boolean): boolean =>
+/** Is (x, z) nearer than `reach` to a lane cars drive (not the deliveries')? */
+export const byLane = (x: number, z: number, reach: number): boolean =>
   trafficNet()
     .tilesNear(x, z, reach)
-    .some((t) => laneGrid(t).some(x - reach, z - reach, x + reach, z + reach, met));
-
-/** Is (x, z) nearer than `reach` to a lane cars drive (not the deliveries')? */
-export const byLane = (x: number, z: number, reach: number): boolean => someLane(x, z, reach, (s) => projectOn(s, x, z).d < reach);
-
-/**
- * Do a parked car's corners leave `LINE_ROOM` to the lanes? `fits` keeps its middle off them, enough for one along a kerb; in a
- * bay across a square one stood with a corner 1.07 m off a lane's line, and a patrol car there drove into it (G-2163). Asked
- * from the middle of each end, once the body is known to stand in its lot.
- */
-export const cornersOffLanes = (x: number, z: number, yaw: number, model: VehicleModel): boolean => {
-  const { width } = VEHICLE_SIZE[model];
-  const body = underBody(x, z, yaw, model);
-  // Left, middle and right of the tail and of the nose (`underBody`: three along the car, at each of three across it).
-  return [0, 2].every((end) => {
-    const [left, middle, right] = [body[end]!, body[3 + end]!, body[6 + end]!];
-    return !someLane(middle.x, middle.z, LINE_ROOM + width / 2, (s) => [left, right].some((p) => projectOn(s, p.x, p.z).d < LINE_ROOM));
-  });
-};
+    .some((t) => laneGrid(t).some(x - reach, z - reach, x + reach, z + reach, (s) => projectOn(s, x, z).d < reach));
 
 /**
  * Is a car's footprint at (x, z), facing yaw, wholly on a carriageway or a square and free of

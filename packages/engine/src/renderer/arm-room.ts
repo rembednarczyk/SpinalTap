@@ -304,22 +304,22 @@ const gather = (meshes: readonly AbstractMesh[], by: ArmBones, { joints: [l, r],
 /** glTF's figures face +Z with their left at +X, VRM 0.x's the other way about. */
 const aheadOf = (l: ArmJoints, r: ArmJoints): number => Math.sign(l.upper.x - r.upper.x);
 
-const armsOutOf = ({ joints, wrist, widths, columns, arms }: Read): ArmsOut => {
+const armsOutOf = ({ joints, wrist, widths, columns, arms }: Read, bare: boolean): ArmsOut => {
   const [l, r] = joints;
   const ahead = aheadOf(l, r);
   const both = [hung(arms[FORE]!, arms[HAND]!, l, ahead, ahead), hung(arms[FORE + 1]!, arms[HAND + 1]!, r, -ahead, ahead)];
   const half = Math.abs(l.upper.x - r.upper.x) / 2;
-  const room = BodyRoom.of(columns, shapeOf(joints, wrist, both, half, ahead));
+  const room = BodyRoom.of(columns, shapeOf(joints, wrist, both, half, ahead), bare);
   return { walk: leanFor(both, half, widths, "walk"), run: leanFor(both, half, widths, "run"), room };
 };
 
-/** Reads how far a loaded file's figures hold their arms out, standing as it is authored (the arms anywhere); null without skinned arms. */
-export const readArmsOut = (meshes: readonly AbstractMesh[], by: ArmBones): ArmsOut | null => {
+/** Reads how far a loaded file's figures hold their arms out, standing as it is authored (the arms anywhere); null without skinned arms. `bare`: the meshes are the body alone. */
+export const readArmsOut = (meshes: readonly AbstractMesh[], by: ArmBones, bare = false): ArmsOut | null => {
   const joints = jointsOf(meshes, by);
   if (!joints) return null;
   const read: Read = { joints, wrist: wristOf(meshes, by), widths: new Widths(), columns: new BodyColumns(), arms: [[], [], [], []] };
   gather(meshes, by, read);
-  return armsOutOf(read);
+  return armsOutOf(read, bare);
 };
 
 /** By the file's own room: what its figures hold their arms out for in the garments of each name. */

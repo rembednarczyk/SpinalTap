@@ -5,26 +5,26 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > a call far from 
   "loaded": {
     "respond@41": {
       "events": "",
-      "hash": "0cf4a5fffa498c15",
+      "hash": "bb04d2e717c4a096",
       "stages": "0:respond!@1",
       "steps": 61,
     },
     "return@2671": {
       "events": "",
-      "hash": "28e852d118f4c24b",
+      "hash": "3c8733fd6e98d78e",
       "stages": "0:return!@1",
       "steps": 61,
     },
     "return@2811": {
       "events": "",
-      "hash": "17d22c69f9ff9809",
+      "hash": "913a5525e3592ed2",
       "stages": "0:return@1",
       "steps": 61,
     },
   },
   "played": {
     "events": "PoliceSiren 3",
-    "hash": "c5e7324dfc7fd084",
+    "hash": "2daccfdcba235488",
     "stages": "0:respond!@1 0:respond@61 0:respond!@121 0:respond@181 0:respond!@601 0:arrive!@2250 0:dismount!@2310 0:engage!@2431 0:remount!@2491 0:return!@2612 0:return@2732 0:return!@2972",
     "steps": 3331,
   },
@@ -282,7 +282,7 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > the PIT (seed 1)
 }
 `;
 
-exports[`the traces of Tessen's units on calls (ADR-0116, H4) > the hunt on foot, sent on and called off (seed 1) 1`] = `
+exports[`the traces of Tessen's units on calls (ADR-0116, H4) > the hunt of seed 1 > goes on where she is seen next, and is called off 1`] = `
 {
   "loaded": {
     "leaving": {
@@ -307,7 +307,7 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > the hunt on foot
 }
 `;
 
-exports[`the traces of Tessen's units on calls (ADR-0116, H4) > the hunt on foot, sent on and called off (seed 2) 1`] = `
+exports[`the traces of Tessen's units on calls (ADR-0116, H4) > the hunt of seed 2 > goes on where she is seen next, and is called off 1`] = `
 {
   "loaded": {
     "leaving": {

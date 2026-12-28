@@ -6,6 +6,7 @@ import { setWeaponDrawn } from "../src/renderer/characters";
 import { ArmClearance, type Reading } from "./arm-clearance";
 import { STAND, fingerStage } from "./finger-measure";
 import { serveModels } from "./game-models";
+import { ownArms } from "./own-arms";
 
 /*
  * G-2011: the hands went through the skirts and the trousers up to 12 cm deep at a walk and a run, the forearms
@@ -111,7 +112,7 @@ const CAST = [
 describe("the free arms clear the body and the clothes (G-2011)", () => {
   for (const [cast, file] of CAST) {
     it.each(cast === "seki" ? [0, 1.4, 3.5, 5.95] : [0, 1.4, 3.5])(`${cast} (${file}) at %s m/s: the hands in nothing over a stride, the forearms in no more than the cloth gives, and not far off`, async (speed) => {
-      const d = await dressed(cast);
+      const d = ownArms(await dressed(cast));
       const w = stride(d, speed);
       expect(w.hand, `a hand: ${w.into}`).toBeLessThan(IN.hand);
       expect(w.fore, `a forearm: ${w.into}`).toBeLessThan(IN.fore);
@@ -148,7 +149,7 @@ describe("the free arms clear the body and the clothes (G-2011)", () => {
   });
 
   it("Seki's right arm too with the weapon holstered; a rig without its model has its own lean again", async () => {
-    const d = await dressed("seki");
+    const d = ownArms(await dressed("seki"));
     setWeaponDrawn(d.rig, false);
     for (const speed of [1.4, 5.95]) {
       const w = stride(d, speed);

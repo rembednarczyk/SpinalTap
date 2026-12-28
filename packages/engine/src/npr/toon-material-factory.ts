@@ -1,6 +1,7 @@
 import { type BaseTexture, BindBonesParameters, Color3, type Scene, ShaderMaterial, type Texture } from "../babylon";
 import type { ToonPreset } from "./presets";
 import { ditherOf } from "./body-dither";
+import { dentedFragment } from "./cloth-dent";
 import { CUT_EDGE } from "./cut-outs";
 import type { DetailBinding } from "./detail-textures";
 import { DUSK } from "./dusk-look";
@@ -15,6 +16,7 @@ import { PAINTED_INK } from "./painted-ink";
 import { PANES } from "./toon-panes";
 import { ROOMS } from "./toon-rooms";
 import { TOON_FRAGMENT, TOON_VERTEX } from "./toon-shader";
+import { WORN, WORN_LITE } from "./wall-wear";
 import { WET_MIRROR, WET_MIRROR_LITE } from "./wet-mirror";
 import { WET_PANE_UNIFORMS } from "./wet-panes";
 
@@ -116,7 +118,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
   const m = new ShaderMaterial(
     `toon-${name}`,
     scene,
-    { vertexSource: TOON_VERTEX, fragmentSource: TOON_FRAGMENT },
+    { vertexSource: TOON_VERTEX, fragmentSource: dentedFragment(TOON_FRAGMENT) },
     {
       attributes: texture ? ["position", "normal", "uv"] : p.city ? ["position", "normal", "uv", "uv2", ...(p.water ? ["uv3"] : [])] : ["position", "normal"],
       uniforms: [...UNIFORMS, ...(figured(p, look) ? FIGURE_NEON_UNIFORMS : [])],
@@ -138,7 +140,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
         ...(figured(p, look) ? [FIGURE_NEON, ...(p.vertexFlags ? [FIGURE_NEON_CROWD] : [])] : []),
         ...(look.wet ? [WET_MIRROR, ...(lite ? [WET_MIRROR_LITE] : [])] : []),
         ...(look.rooms && p.city === "facade" ? [ROOMS] : []),
-        ...(look.facades && p.city === "facade" ? [PANES] : []),
+        ...(look.facades && p.city === "facade" ? [PANES, WORN, ...(mirrorsItself ? [WORN_LITE] : [])] : []),
       ],
       needAlphaBlending: alpha === "ALPHABLEND",
       // Babylon's own passes over the figure cut the same holes (G-493): the ink hull, and the depth

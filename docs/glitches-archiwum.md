@@ -2,6 +2,68 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2183 Test pościgu pieszego radiowozów na granicy czasu CI
+- Ważność: S4 · Zasięg: packages/sim/test/police-unit-golden.test.ts, the hunt on foot (seed 1)
+- Opis: W CI 8,0 s, 12,6 s i 20,3 s (limit 20 s) na trzech maszynach; trzeci raz padł na #2162, który nie zmienia symulacji. Cały plik 50, 55 i 89 s. Do podziału albo krótszego śladu bez utraty sprawdzeń, razem z G-2002.
+- Status: naprawione (28.12, 2162 scalony); wcześniej: w naprawie (28.12, #2162); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
+### G-2110 W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu wyprostowany, ręce jak w chodzie
+- Ważność: S3 · Zasięg: wszystkie zdrowe postacie w chodzie i biegu, Seki przy 3,5 m/s
+- Opis: ADR-0090 pkt 4 (17.11) zostawił górę ciała proceduralną. poseBody nie skręca tułowia, a pochylenie i ręce biegu zaczynają się od 5 m/s (nogi biegną od 2-4 m/s); retarget nie rusza kręgosłupa ani klatki. W klipach biegu pochylenie 5-14 stopni, skręt barków wobec bioder do 29, łokieć 76-121; w chodzie skręt do 22, łokieć 25-66. Uwaga użytkownika 26.12.
+- Status: naprawione (28.12, 2162 scalony); wcześniej: w naprawie (27.12), cała obsada; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (brief gotowy, start po scaleniu paczki rąk G-2104)
+- Pakiet właściciela: engine (renderer/clips, model-rig), tools/animations
+- 27.12, użytkownik: ręce zostają w naturalnym położeniu dla modelu, a ubranie ugina się pod nimi. Próba razem z tułowiem na Seki, Hanie i Kurosawie; zapis w docs/decyzje.md.
+- 28.12: wąska runda ubrań usunęła oba przebicia (Kurosawa bieg, przechodząca chód od tyłu) i klin skóry przy obojczyku Hany; 15 z 17 postaci czystych. Zostaje Sachiko i słabiej Ume od tyłu: krótka spódnica z pliku wychodzi przez długą, u Sachiko w 60 z 63 klatek chodu (dziś 22), do 47 px. Czeka na decyzję użytkownika.
+
+### G-2166 Wyjście do tytułu z ekranu brakujących kafli może zostawić tło tytułu bez miasta
+- Ważność: S4 · Zasięg: awaria sieci przy wczytywaniu kafli mapy
+- Opis: Z kodu, nieuruchomione (kontrola #2148, 28.12): od G-2043 droga do tytułu czyści renderer, a dopóki brakuje kafla, SessionLoop.render nie woła drawWorld, więc widoki miasta nie wracają. Wcześniej zostawał stary obraz.
+- Status: naprawione (28.12, 2163 scalony); wcześniej: w naprawie (28.12, fix/okna-strzalki); wcześniej: zgłoszone
+- Pakiet właściciela: packages/app
+
+### G-2172 Dosunięcie Seki spod auta może przenieść ją przez cienką ścianę
+- Ważność: S3 · Zasięg: Seki głęboko w obrysie pojazdu przy ścianie
+- Opis: pushPlayerOut (packages/sim/src/systems/traffic-push.ts) sprawdza tylko koniec odsunięcia: przy 0,7 m w obrysie auta Seki przeszła przez ścianę 5 cm (sonda przy G-2050, PR #2151).
+- Status: naprawione (28.12, 2163 scalony); wcześniej: w naprawie (28.12, fix/okna-strzalki); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim (traffic)
+
+### G-2171 Podpowiedź o braku miejsca do wysiadania ma przed sobą klawisz: „[E] Brak miejsca, by wysiąść”
+- Ważność: S4 · Zasięg: auto zastawione z każdej strony, klawiatura
+- Opis: hud.tsx dokłada klawisz do każdej podpowiedzi, także do odmowy z G-2049 (PR #2151).
+- Status: naprawione (28.12, 2163 scalony); wcześniej: w naprawie (28.12, fix/okna-strzalki); wcześniej: zgłoszone
+- Pakiet właściciela: packages/ui (hud)
+
+### G-2170 Telefon, kiosk metra oraz mapa, dziennik, karta i postępy nie mają nawigacji strzałkami ani padem
+- Ważność: S3 · Zasięg: gra na padzie i klawiaturze
+- Opis: W oknach brakuje data-pad-nav i własnej obsługi strzałek (wniosek z kodu dwóch weryfikacji PR #2151, bez próby w przeglądarce). Reszta okien ma wspólną nawigację rzędami (G-2048).
+- Status: naprawione (28.12, 2163 scalony); wcześniej: w naprawie (28.12, fix/okna-strzalki); wcześniej: zgłoszone
+- Pakiet właściciela: packages/ui (phone, metro, menus)
+
+### G-2037 test:related nie wybiera traffic.test ani vehicle-traffic-struck przy zmianie modułów ruchu
+- Ważność: S4 · Zasięg: narzędzia, lokalne bramki
+- Opis: Z raportu H5, pokrewne G-1650: zmiana w traffic-system, traffic-yield, traffic-spawn i traffic-clock nie uruchamia lokalnie traffic.test ani vehicle-traffic-struck. Zostają siatka ruchu i pełne testy w CI.
+- Status: naprawione (28.12, 2161 scalony); wcześniej: w naprawie (28.12, fix/pauza); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2036 Testy ruchu nie pilnują dwóch miejsc: pojawiania auta przed wrakiem i czasu paniki w zwolnionym świecie
+- Ważność: S4 · Zasięg: testy packages/sim, ruch uliczny
+- Opis: Weryfikacja H5: usunięcie wreckBefore z admit (traffic-spawn.ts) oraz st.panic.left liczone ctx.dt zamiast dt (traffic-drive.ts) przechodzą przez siatkę ruchu, traffic-wreck, vehicle-traffic-struck, kairos-traffic, traffic-own-speed i traffic.test. Kod działa dobrze, brakuje dwóch scen: wrak przy miejscu pojawiania i strzał w zwolnionym świecie.
+- Status: naprawione (28.12, 2161 scalony); wcześniej: w naprawie (28.12, fix/pauza); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2091 Światło reflektora drona zostaje w scenie po ukryciu dronów
+- Ważność: S4 · Zasięg: DroneViews.hide(), wejście do wnętrza albo teleport przy patrolu z reflektorem
+- Opis: Kontrola etapu 4 odchudzania (#2075): DroneViews.hide() nie gasi światła reflektora sceny, bo searchlight() nie jest wtedy wołane. Znalezione w kodzie, w grze nie obejrzane; wada sprzed #2075. Przy okazji brakujące testy z tej kontroli: kadr drona ciaśniejszy o 0,3 m przechodzi testy, plama na stopniu i czyszczenie zakresów w Fleet.rebuild bez testu.
+- Status: naprawione (28.12, 2161 scalony); wcześniej: w naprawie (28.12, fix/pauza); wcześniej: zgłoszone
+- Pakiet właściciela: Rendering / NPR
+
+### G-1941 W pauzie obraz drży, a kroki dalej są odmierzane
+- Ważność: S3 · Zasięg: pauza w ruchu; sprint 4–5 cm na klatkę przy 90 i 144 Hz, auto do 23 cm z wyliczenia; z kodu: wygasają też ostrzegawcze lasery snajperów
+- Opis: SessionLoop.render miesza pozycje zmienną alpha także bez kroków symulacji. Poprawka: w pauzie stała alpha, dt 0 dla postaci i efektów walki, prędkość słuchacza 0. Źródło: audyt kodu 22.12 (K3, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: naprawione (28.12, 2161 scalony); wcześniej: w naprawie (28.12, fix/pauza); wcześniej: zgłoszone
+- Pakiet właściciela: app, engine
+
 ### G-2150 Radiowóz na wezwaniu nie widzi aut zaparkowanych z kafli mapy i w nie wjeżdża
 - Ważność: S3 · Zasięg: Biernackiego S 499, Narutowicza S 134; każda ulica z zaparkowanymi autami przy linii radiowozu
 - Opis: obstacles() w packages/sim/src/systems/police-stages.ts czyta tylko vehicle, car i body, bez encji parkedCar. Biernackiego, trasa 70, wezwanie S 500, ziarno 11, mały ruch: radiowóz 0,1 m od swojej linii, 1 m przed końcem drogi, uderza przodem w hatchbacka, 3,1 kJ (8 uderzeń w tym punkcie przed zmianą z paczki G-1803 i po niej). Narutowicza S 134: otarcie 1,7-2,3 kJ po zakręcie. Znalezione w kontroli 27.12.

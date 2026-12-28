@@ -20,6 +20,10 @@ import { ShadowSquare } from "./shadow-square";
 /** Layer only the moon camera sees: the merged static shadow proxy lives here. */
 const SHADOW_ONLY_LAYER = 0x10000000;
 
+const MOON_CAMERA = "moon-camera";
+/** Whether what is drawn right now goes to the moon's shadow, not to the picture. */
+export const drawsMoonShadow = (scene: Scene): boolean => scene.activeCamera?.name === MOON_CAMERA;
+
 /**
  * Hard moon shadow. An orthographic camera along the moon direction follows the focus point
  * (the player), snapped to whole shadow texels so edges do not crawl while walking. Static
@@ -51,7 +55,7 @@ export class MoonShadow {
     private readonly size = 2048,
   ) {
     this.dir = new Vector3(rig.sunDir.x, rig.sunDir.y, rig.sunDir.z).normalize();
-    const cam = new FreeCamera("moon-camera", this.dir.scale(90), scene, false);
+    const cam = new FreeCamera(MOON_CAMERA, this.dir.scale(90), scene, false);
     cam.mode = CameraClass.ORTHOGRAPHIC_CAMERA;
     cam.minZ = 1;
     cam.maxZ = 200;
