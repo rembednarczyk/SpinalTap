@@ -28,7 +28,7 @@ export const WEAR_SAMPLER = "wearSampler";
 
 export const WALL_WEAR = {
   /** The bare brick: metres of a tile of the two noises, their weights, how much more there is at the foot (to so high), and the edge; before it the plaster darkens from. Under the neons how much of their hue a brick takes, and how much lighter it is than they leave it, how much of its hue is its own; a red house, whose brick is near its plaster, loses more of it by `red`. The mist of an amber lantern over a dark red is olive: a bare brick keeps so much of its own hue through it, up to so far (m); and over the first storey's windows, under their hoods, none is bare so high (m). A joint is `gap` wide each way (m), no less than `thin` of a pixel; every second one is left from `far` courses to a pixel on, and none is at `gone`; by night it is lighter by `seam`, on a warm house by the second. By day all of it is turned by `noon`, and by night on a warm house by `warm`, or it was olive. */
-  brick: { size: [11, 2.7], weight: [0.66, 0.28], foot: 0.13, footTo: 2.6, less: 0.05, red: 0.045, redFrom: [1.1, 1.2], edge: [0.735, 0.741], from: 0.71, dark: 0.5, dim: "#59332c", pale: "#8a4e43", joint: "#a8978c", tile: [0.26, 0.075], gap: 0.006, thin: 0.4, far: [0.2, 0.32], gone: [0.3, 0.45], noon: [1.01, 0.89, 0.8], warm: [1.25, 0.86, 0.95], lit: 0.04, seam: [0.3, 0.9], night: 1.24, hue: 0.8, air: 0.9, airFar: [70, 130], hood: 0.22 },
+  brick: { size: [11, 2.7], weight: [0.66, 0.28], foot: 0.13, footTo: 2.6, less: 0.05, red: 0.045, redFrom: [1.1, 1.2], edge: [0.735, 0.741], from: 0.71, dark: 0.5, dim: "#59332c", pale: "#8a4e43", joint: "#a8978c", tile: [0.26, 0.075], gap: 0.006, thin: 0.4, far: [0.2, 0.32], gone: [0.3, 0.45], noon: [1.01, 0.89, 0.8], warm: [1.2, 0.93, 0.9], lit: 0.04, seam: [0.3, 0.9], night: 1.24, hue: 0.8, air: 0.9, airFar: [70, 130], hood: 0.22 },
   /** The plaster's thickness: the shadow of its upper edge on the brick, metres and how dark. */
   lip: { high: 0.045, dark: 0.45 },
   /** Metres of a tile of the cracks, how dark they are, and from which sum of the brick's noise they open. */
@@ -57,8 +57,8 @@ export const WALL_WEAR = {
   low: 0.3,
   /** How high over the street the belt is (m), about: the light of the shop fronts goes by it. */
   beltAt: 3.8,
-  /** And its hue by night, turned by what those windows spill on the blocks round it: without it it was bluer than its house. */
-  beltHue: [1.22, 0.95, 1],
+  /** And its hue by night, turned by what those windows spill on the blocks round it: without it it was bluer than its house; the silver one has its own. */
+  beltHue: [1.2, 0.95, 1],
   /** The stucco: how much of a grey as bright as the house is in it, how much of the noise, and how much lighter it is by night; the plinth band by `band`. On a phone a frame is only painted round a window, by the neons: the wear keeps so far off the pane (m), and by night the frame has this light in place of the coat (`phone`). */
   stucco: { grey: 0.35, from: 0.82, more: 0.36, size: 6, night: 1.55, phone: 1.65, band: 1.2, keep: 0.19 },
   /** By day the sun burns plaster and stucco to one white: the plaster a tone down, the stucco less; and what brings a stucco darker than its wall back over it. In the shade the plaster keeps its tone, and the stucco and the brick are lighter: a brick so much of the plaster at the least, `warm` of a warm one. */
@@ -136,7 +136,7 @@ vec3 wearLit(vec3 house, vec3 lit, float night) {
   house = wearTinted(house, vec3(${two(W.silver.night)}), wearSilver * wearWall * night);
   vec3 silver = mix(${screen(W.silver.light)}, ${screen(W.silver.dark)}, wearDeep);
   house = mix(house, silver * dot(house, ${EYE}) / dot(silver, ${EYE}), ${f(W.silver.back)} * wearSilver * wearWall * night * (1.0 - smoothstep(${two(W.silver.cold)}, house.g / max(house.r, 0.0001))));
-  house = wearTinted(house, vec3(${two(W.beltHue)}), step(1.0, wearLift) * night);
+  house = wearTinted(house, vec3(${two(W.beltHue)}), step(1.0, wearLift) * night * (1.0 - wearSilver));
   house *= mix(vec3(1.0), wearTone, night);
   if (wearBare * night <= 0.0) return house;
   vec3 seen = mix(wearHue(), lit / max(dot(lit, ${EYE}), 0.001), ${f(W.brick.lit)});
