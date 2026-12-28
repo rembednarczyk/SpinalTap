@@ -16,26 +16,32 @@ try {
       const oko = pkt(u.oko[0], u.oko[2]), cel = pkt(u.cel[0], u.cel[2]);
       const seki = u.seki ? pkt(u.seki[0], u.seki[1]) : pkt(-14, -6);
       s.teleport(seki.x, seki.z, 0); s.step(2);
-      for (const e of window.__akt ?? []) w.remove(e);
+      const mam = (window.__mam ??= new Map()); let id = (window.__nr ??= 900000);
+      for (const e of mam.values()) { e.position = e.prevPosition = { x: e.position.x, y: e.position.y, z: pkt(0, 0).z + 9 + (e.id % 10) }; e.velocity = { x: 0, y: 0, z: 0 }; delete e.activity; }
       window.__akt = [];
-      let id = (window.__nr = (window.__nr ?? 900000) + 100);
       const start = -(u.predkosc ?? 0) * (u.kroki ?? 40) / 60;
       for (const a of u.kto) {
-        const p = pkt(a.bok, start + (a.wprzod ?? 0)), y = s.session.sim.ctx?.streamer?.ground.heightAt(p.x, p.z) ?? s.state().player.y, yaw = B.yaw + (a.obrot ?? 0);
-        const e = { id: id++, position: { x: p.x, y, z: p.z }, prevPosition: { x: p.x, y, z: p.z }, yaw, prevYaw: yaw, pitch: 0, body: { radius: .38, height: 1.8 }, view: { kind: 'npc', preset: 'civilian', ...(a.look !== undefined ? { look: a.look, body: a.cialo } : { cast: a.cast }) }, faction: 'civilians', velocity: { x: 0, y: 0, z: 0 }, health: { current: a.zycie ?? 50, max: 50 }, ...(a.robi ? { activity: a.robi } : {}) };
-        w.add(e); window.__akt.push(e);
+        const p = pkt(a.bok, start + (a.wprzod ?? 0)), y = s.state().player.y, yaw = B.yaw + (a.obrot ?? 0), q = { x: p.x, y, z: p.z };
+        const kl0 = a.klucz ?? a.cast; let e = mam.get(kl0);
+        if (!e) { e = { id: id++, position: q, prevPosition: q, yaw, prevYaw: yaw, pitch: 0, body: { radius: .38, height: 1.8 }, view: { kind: 'npc', preset: 'civilian', ...(a.look !== undefined ? { look: a.look, body: a.cialo } : { cast: a.cast }) }, faction: 'civilians', velocity: { x: 0, y: 0, z: 0 }, health: { current: 50, max: 50 } }; window.__nr = id; mam.set(kl0, e); w.add(e); }
+        Object.assign(e, { position: q, prevPosition: q, yaw, prevYaw: yaw, ...(a.pola ?? {}) });
+        for (const q of ['posture', 'unconscious', 'downed']) if (!(a.pola && q in a.pola)) delete e[q];
+        e.__robi = a.robi ?? null;
+        window.__akt.push(e);
       }
+      s.step(1); for (const e of window.__akt) s.activity(e.id, e.__robi);
       s.step(1); const od0 = s.frames(); while (!(s.frames() > od0 + 1 && s.modelsLoading() === 0)) await kl();
       const v = u.predkosc ?? 0, kr = u.kroki ?? 40;
       for (let i = 0; i < kr; i++) {
-        for (const e of window.__akt) { e.velocity = { x: przod[0] * v, y: 0, z: przod[1] * v }; e.prevPosition = e.position; e.position = { x: e.position.x + przod[0] * v / 60, y: e.position.y, z: e.position.z + przod[1] * v / 60 }; }
+        for (const e of window.__akt) { e.velocity = { x: przod[0] * v, y: 0, z: przod[1] * v }; }
         s.step(1); if (i % 4 === 3) { const o = s.frames(); while (s.frames() <= o) await kl(); }
       }
       const yy = window.__akt[0].position.y;
       globalThis.__kadr = { fov: u.fov * Math.PI / 180, przes: 0 };
       s.view({ x: oko.x, y: yy + u.oko[1], z: oko.z }, { x: cel.x, y: yy + u.cel[1], z: cel.z });
       const od = s.frames(); while (!(s.frames() > od + 2 && s.citySettled() && s.modelsLoading() === 0)) await kl();
-      return [await s.capture(), s.perf()];
+      const cz = []; for (let i = 0; i < 9; i++) { const o = s.frames(); while (s.frames() <= o) await kl(); cz.push(s.perf().frameTimeMs); }
+      const p = s.perf(); return [await s.capture(), { draws: p.drawCalls, tri: p.activeTriangles, meshes: p.activeMeshes, tex: p.textures, mat: p.materials, ms: cz.sort((a, b) => a - b)[4] }];
     }, u);
     writeFileSync(`${out}/${k}-${godz}.png`, Buffer.from(png.slice(png.indexOf(',') + 1), 'base64'));
     console.log(k, ((Date.now() - t) / 1000).toFixed(0), 's', JSON.stringify(perf));

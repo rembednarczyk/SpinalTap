@@ -1,0 +1,29 @@
+import { it, beforeAll } from "vitest";
+import { Vector3 } from "../src/babylon";
+import { noteHit } from "../src/renderer/clips/death-clips";
+import { armScene, worldOf } from "./arm-scene";
+const s = armScene();
+beforeAll(s.warm, 60_000);
+it("h", async () => {
+  for (const cast of ["mori", "kaito", "ume", "seki", "ganger", "mei"]) for (const speed of [0, 1.4, 5.5]) for (const hit of [0.3, -0.3]) {
+    const dt = 1 / 60; let top = 0, where = "";
+    for (let ph = 0; ph < 6; ph++) {
+      const d = await s.dressed(cast, 1);
+      s.go(d, { speed }, 30);
+      s.go(d, { speed, dt }, ph * (speed > 3 ? 6 : 10));
+      const { x, z } = d.rig.root.position;
+      noteHit(d.rig, { x, y: 1.2, z: z + hit }, false);
+      const at = () => d.bones.map((b) => worldOf(b.wrist).clone());
+      s.go(d, { dt }, 0);
+      let was = at();
+      for (let k = 0; k < 60; k++) {
+        s.go(d, { dt, with: { unconscious: true, dead: true } }, 1);
+        const now = at();
+        now.forEach((p, i) => { const j = Vector3.Distance(p, was[i]!); if (j > top) { top = j; where = `ph${ph} k${k} ${"LR"[i]}`; } });
+        was = now;
+      }
+      s.leave(d);
+    }
+    console.log("WYN", cast, speed, hit, "skok", (top * 100).toFixed(1), where);
+  }
+}, 280_000);
