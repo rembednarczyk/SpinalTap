@@ -95,6 +95,8 @@ Znika częściowo. U zdrowych Hiny i Nao w biegu w przód ręce nie są już ods
 
 ## Zmienione testy z main
 - `phone-hold.test.ts` i `model-release.test.ts`: ubranie postaci jest teraz mierzone przy wczytaniu pliku, więc oba przekroczyły czas w CI (10 s przygotowania i 20 s testu). Pierwszy wczytuje postacie po jednej, drugi ma telefon i komputer w osobnych przypadkach. Sprawdzenia i limity czasu bez zmian.
+- `police-unit-golden.test.ts`: pościg pieszy (oba ziarna) grany w dwóch przypadkach, bo na wolnej maszynie CI przekroczył 20 s. Ślady bez zmian, w migawce zmieniły się tylko dwie nazwy (G-2183).
+- CI: siedem części testów jednostkowych zamiast sześciu i odświeżone czasy plików. Tułów dodaje ok. 500 s czasu testów (12 700 na 13 200 s, na różnych maszynach), a część 1 została przerwana na limicie 20 minut. Limit bez zmian.
 - `arm-load.test.ts` (G-2098): kurtka mierzona teraz na postaci z klipem, z ugięciem: dłoń poniżej 12 mm, przedramię poniżej 5,5 mm, Seki w każdej kurtce i kamizelce oraz gangster w `hebi_jacket`. Dotychczasowy pomiar z progiem 0,5 mm został bez zmian dla rąk bez klipu (chód tyłem, broń). Odkładana skrzynka ma nowy test na postaci z klipem (nadgarstek poniżej 150 mm na 1/60 s); stary próg zostaje dla rąk bez klipu.
 - `whole-figure.test.ts`: wagi czytane bez zapisanego zapasu. Próg 500 punktów na ubranie jest teraz 400, bo ze spodni rysuje się 439 (reszta jest pod koszulą); w zamian test wymaga dokładnie wszystkich rysowanych punktów.
 - `vest-plate-model.test.ts`: sprawdza całą skórę, także nierysowaną. Próg bez zmian.
