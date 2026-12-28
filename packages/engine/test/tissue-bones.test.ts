@@ -64,6 +64,8 @@ describe("TissueBones", () => {
       const f = tissueFigure();
       go(f, 0.5, FPS, () => undefined);
       go(f, 0.05, FPS, (t) => f.root.position.copyFrom(way.scale(t)));
+      // What is told of it is what is seen of it.
+      expect(f.tissue.swings[0]! * 1000).toBeCloseTo(drawn(f).length(), 1);
       return drawn(f);
     };
     expect(pushed(new Vector3(0, 1, 0)).y).toBeLessThan(-1);
@@ -150,6 +152,11 @@ describe("TissueBones", () => {
     go(f, 0.2, FPS, run(f), { from: 1 });
     go(other, 0.2, FPS, run(other), { from: 1 });
     expect(drawn(f).equals(drawn(other))).toBe(true);
+    // Put elsewhere in the first picture after it, he is still there, as without a pause.
+    f.tissue.update(0, 0, 12);
+    f.root.position.y += 2;
+    f.tissue.update(1 / FPS, 0, 12);
+    expect(f.tissue.swings).toEqual([0, 0]);
   });
 
   it("is still to the bit beyond its reach and on a phone, where it is 0", () => {
