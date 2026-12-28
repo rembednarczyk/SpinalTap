@@ -18,7 +18,7 @@ Pojedynczy błąd w klatce nie zatrzymuje już obrazu. Gdy błąd wraca bez prze
 **Bez zmian:** tryb reference, `restPeriod`, utrata kontekstu WebGL i arena (jej pętla to inna funkcja, tylko na czas przygotowania).
 
 ## Strzałki i pad (G-2182)
-- **Komunikat o nowej mapie:** strzałki idą do niego z okna na wierzchu i z powrotem, a A naciska „Przeładuj”.
+- **Komunikat o nowej mapie:** strzałka w górę z pierwszego rzędu okna prowadzi do niego, w dół z powrotem, a A naciska „Przeładuj”. Droga nie zależy od tego, gdzie komunikat jest narysowany.
 - **Karta rozliczenia:** nad rozmową i w metrze strzałki ją czytają i dochodzą do przycisku.
 - **Zostaje:** gdy gracz steruje Seki, strzałki to chód, więc karta znika po 15 s albo na Enter. Rozmowa, kiosk metra, okno czekania i ekran końca mają własne strzałki; z nich do komunikatu prowadzą Tab, mysz i palec.
 
@@ -30,15 +30,16 @@ Pojedynczy błąd w klatce nie zatrzymuje już obrazu. Gdy błąd wraca bez prze
 ## Testy
 - **Chromium (SwiftShader):** błąd w jednej klatce, w kroku i na ekranie ładowania: gra idzie dalej, Nowa gra się wczytuje. Błąd w każdej klatce: okno po 2,3 s i 0 prób po nim, pad dochodzi do przycisku i przeładowuje stronę.
 - **Obraz po błędzie w 10 miejscach klatki:** różnica 0,17 do 0,34 przy szumie 0,19 bez błędu.
-- **Mutacje** (`docs/mutacje/petla-klatki.json`): @MUT@
-- **`pnpm gates`:** 7 z 7 zielone. Po nich doszły tylko testy i plik mutacji.
-- **Wszystkie testy `packages/app` i `packages/ui`:** @APPUI@
+- **Strzałki w Chromium:** tytuł, pauza i telefon w 1280 × 720 i 740 × 360 dochodzą do komunikatu i wracają (6 z 6; komunikat wstawiony do strony ręcznie, bez nowej mapy na serwerze).
+- **Mutacje** (`docs/mutacje/petla-klatki.json`): 58 z 58 padają, z progami z obu stron (`--auto-progi`).
+- **`pnpm gates`:** 7 z 7 zielone na ostatnim commicie.
+- **Wszystkie testy `packages/app` i `packages/ui`:** 2222 z 2222. Po tym przebiegu zmieniła się jeszcze droga strzałek do komunikatu; po niej poszły wszystkie testy `packages/ui`, test okien aplikacji i pełne bramki.
 - **Zegar dźwięku w karcie w tle:** sam test, kod bez zmian.
 - Złoty hash i schemat zapisu bez zmian. Zapadka `code-health` dla `main.tsx` spadła ze 144 na 133.
 
 ## Nie sprawdzono
 - Prawdziwego telefonu, prawdziwego pada (próba szła na podstawionym) i dźwięku.
-- Strzałek do komunikatu o nowej mapie w prawdziwym układzie strony: testy idą w jsdom, który nie liczy położeń.
+- Karty rozliczenia w prawdziwym układzie strony: jej test idzie w jsdom, który nie liczy położeń.
 - Testów e2e; puści je CI.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

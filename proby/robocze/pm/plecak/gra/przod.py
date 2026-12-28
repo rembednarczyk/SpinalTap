@@ -10,7 +10,7 @@ if co=='maska':
     b=open(G,'rb').read(); n=struct.unpack('<I',b[12:16])[0]; j=json.loads(b[20:20+n]); v=j['bufferViews'][j['images'][0]['bufferView']]; o=28+n+v['byteOffset']
     im=np.asarray(Image.open(io.BytesIO(b[o:o+v['byteLength']])).convert('RGB')).copy()
     for i in range(6):
-        for kol,naz in (((0,255,0),('plecionka','plecionka-mala','lamowka','sr-lamowka')),((255,0,0),('worek','kieszen','sr-worek','sr-kieszen','kieszen-bok','worek-cien','tyl','spod'))):
+        for kol,naz in (((0,255,0),('plecionka','plecionka-mala')),((0,0,255),('lamowka','sr-lamowka')),((255,0,0),('worek','kieszen','sr-worek','sr-kieszen','kieszen-bok','worek-cien','tyl','spod'))):
             for q in naz:
                 x,y,a,h=A_.PANELE[q] if q in A_.PANELE else (*A_.ROLE[q],A_.ROLE[q][2]); im[i*80+y:min(i*80+y+h,i*80+80),x:x+a]=kol
     z=io.BytesIO(); Image.fromarray(im).save(z,'PNG',compress_level=0); 
@@ -28,7 +28,7 @@ else:
             for a in KAT:
                 m=r(f'm-{k}-czarny-{a}'); x=L(r(f'{k}-{p}-{a}'))
                 d={}
-                for n,q in (('klapa',(m[...,1]>m[...,0]+50)&(m[...,1]>m[...,2]+50)),('worek',(m[...,0]>m[...,1]+50)&(m[...,0]>m[...,2]+50))): d[n]=(int(q.sum()),x[q].mean() if q.any() else 0)
+                for n,q in (('klapa',(m[...,1]>m[...,0]+50)&(m[...,1]>m[...,2]+50)),('lamowka',(m[...,2]>m[...,0]+110)&(m[...,2]>m[...,1]+110)),('worek',(m[...,0]>m[...,1]+50)&(m[...,0]>m[...,2]+50))): d[n]=(int(q.sum()),x[q].mean() if q.any() else 0)
                 s[a]=d
-            for n in ('klapa','worek'):
+            for n in ('klapa','lamowka','worek'):
                 t=s[180][n][1]; print(k,p,n,' '.join('%d:%.2f(%d px, %.0f)'%(a,s[a][n][1]/t,s[a][n][0],s[a][n][1]) for a in KAT))

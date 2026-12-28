@@ -121,7 +121,9 @@ for k,x in enumerate(['vec2(0.4, 1.0), vec2(0.24, 0.55)','vec2(-0.5, -0.92), vec
 for k,x in enumerate(['  d = max(d, wearOval(p - hs * vec2(1.0, 0.55) - vec2(0.09, 0.0), vec2(0.07, 0.05)));\n','  d = max(d, wearOval(p - hs * vec2(-0.95, 0.75) - vec2(-0.05, 0.0), vec2(0.06, 0.075)));\n']):
     sub(SP,x,'',f'odprysk {k+1} obok',ZS)
 sub(SP,'max(d, wearOval(p - hs * vec2(1.0, -0.6) - vec2(0.05, 0.0), vec2(0.05, 0.04)))','d','odprysk 3 obok',ZS)
-sub(SP,'min(wearBroad(vec2(q.x, q.y - ground), last ? wall - q.x : q.x, in0, bay, storey, floors, sill, head) + rag, over + 0.4 * rag)','wearBroad(vec2(q.x, q.y - ground), last ? wall - q.x : q.x, in0, bay, storey, floors, sill, head) + rag','szeroki ubytek pod półką',ZS)
+sub(SP,'return min(place.x + place.z * rag, place.y + 0.4 * rag);','return place.x + place.z * rag;','ubytek pod półką',ZS)
+sub(SP,', 9.0, 0.6)};' if False else ', 9.0, 0.6);',', 9.0, 1.0);','brzeg małego ubytku jak dużego',SH)
+sub('npr/wall-inserts.ts','  tone = 1.0;\n#endif\n}','  tone = 3.0;\n#endif\n}','telefon: znak kanału i czujnika',SH,'przechodzi')
 sub(Q,'const DAMP_TOP = W.damp.haze + 0.5 * W.damp.ragged + 0.06;','const DAMP_TOP = 1;','szum wilgoci tylko do metra',ZS+SH)
 sub(Q,'const DAMP_TOP = W.damp.haze + 0.5 * W.damp.ragged + 0.06;','const DAMP_TOP = 8;','szum wilgoci do ośmiu metrów',ZS+SH)
 sub(Q,'const SPOT_REACH = 0.5 * WORN_SPOTS.rag - W.kept.crack[0];','const SPOT_REACH = 0.1;','ubytek czytany tylko w środku',ZS+SH)

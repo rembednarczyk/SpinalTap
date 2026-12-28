@@ -1,0 +1,33 @@
+import { describe, it } from "vitest";
+import { Vector3 } from "../src/babylon";
+import { CharacterDeaths } from "../src/renderer/character-deaths";
+import { deathClipEnd, noteHit } from "../src/renderer/clips/death-clips";
+import { hipsAt, ankleOf } from "../src/renderer/clips/ground";
+import { DT, figure, shoes, joints } from "./stance-rig";
+const HITS = { front: [new Vector3(0, 1.2, 0.3), false], back: [new Vector3(0, 1.2, -0.3), false], head: [new Vector3(0, 1.6, 0.2), true] } as const;
+describe("sonda", () => {
+  it("nogi", () => {
+    for (const state of ["stands","runs"]) for (const hit of ["front","back","head"] as const) {
+      const f = figure("man", 0, "pistol", 1, 0);
+      if (state === "runs") for (let k = 0; k < 40; k++) f.frame(5);
+      noteHit(f.rig, HITS[hit][0], HITS[hit][1]);
+      const deaths = new CharacterDeaths(() => undefined);
+      deaths.keep(f.rig, false);
+      const end = deathClipEnd(f.rig);
+      const rows: string[] = [];
+      let was = [0,1].map((s) => ankleOf(f.rig, s as 0|1));
+      const slid = [0, 0];
+      let k = 0;
+      for (let t = 0; t < end + 0.1; t += DT, k++) {
+        deaths.update(DT);
+        const now = [0,1].map((s) => ankleOf(f.rig, s as 0|1));
+        const sh = shoes(f.rig);
+        now.forEach((p, s) => { if (sh[s]! < 0.03) slid[s] += Math.hypot(p.x - was[s]!.x, p.z - was[s]!.z); });
+        was = now;
+        if (k % 12 === 0) rows.push(`${t.toFixed(2)} hips ${hipsAt(f.rig).toFixed(2)} L(${now[0]!.x.toFixed(2)},${now[0]!.y.toFixed(2)},${now[0]!.z.toFixed(2)}) sole ${sh[0].toFixed(2)} R(${now[1]!.x.toFixed(2)},${now[1]!.y.toFixed(2)},${now[1]!.z.toFixed(2)}) sole ${sh[1].toFixed(2)}`);
+      }
+      const j = joints(f.rig);
+      console.log(state, hit, "end", end.toFixed(2), "slid", slid.map((v) => v.toFixed(2)).join(" "), "\n" + rows.join("\n"), "\nfinal", j.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}`).join(" | "));
+    }
+  });
+});
