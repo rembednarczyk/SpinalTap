@@ -1,0 +1,470 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "2c322eba89719a16d33bc00cf8a9ca93762f3f90",
+ "baseline": {
+  "files": 6,
+  "tests": 148,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "cloth-room OFF_LEGS x3",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > the room of the clothes is what there is to the skin but for 5 mm, 12 mm for what the legs step out into, and no more than 7 cm: AssertionError: expected +0 to be close to 0.018, received difference is 0.018, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "37f38197d146ca62"
+  },
+  {
+   "name": "cloth-room SLICE x3",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "cdaa0a908db3805b"
+  },
+  {
+   "name": "cloth-room pas pod górą nie liczy się osobno",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > the room of the clothes is what there is to the skin but for 5 mm, 12 mm for what the legs step out into, and no more than 7 cm: AssertionError: expected 0.017999982833862303 to be close to 0.03, received difference is 0.012000017166137696, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "956dfee7ba297f9f"
+  },
+  {
+   "name": "skirt-cloth góra także z przodu",
+   "file": "packages/engine/src/renderer/skirt-cloth.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 30,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > the room of a long skirt over it is all of 7 cm at the hips, less the further the thighs come out under them: AssertionError: expected 0.02720000743865967 to be close to 0.07, received difference is 0.04279999256134034, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/skirt-under.test.ts"
+   ],
+   "key": "9366b814a5ebb5bd"
+  },
+  {
+   "name": "upper-clips LEANT x0,5",
+   "file": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/upper-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-clips.test.ts > the clip's torso and arms have two fifths of the way of an arm with a walking stick, seven tenths of the other's: AssertionError: expected 0.1999999999999755 to be close to 0.4, received difference is 0.20000000000002452, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "622c9b389882a33f"
+  },
+  {
+   "name": "upper-clips SPRINT_LEAN x0,5",
+   "file": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/upper-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-clips.test.ts > the clip's torso and arms take back half of the body's own lean: AssertionError: expected 0.049999999999987964 to be close to 0.1, received difference is 0.05000000000001204, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "b2a203c7746605b1"
+  },
+  {
+   "name": "upper-clips tyłem klip",
+   "file": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 75,
+    "failedFiles": [
+     "packages/engine/test/arm-clip.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-clip.test.ts > the clip's arms, by what the figure does are there ahead and aside, and not backwards, standing, crouched, hurt or with a gun out: those keep the arms they had: AssertionError: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 59,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts"
+   ],
+   "key": "b1e9fcea87934f3d"
+  },
+  {
+   "name": "arms-free bez rig.cover",
+   "file": "packages/engine/src/renderer/clips/arms-free.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/upper-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-clips.test.ts > arms free for the clip are those with nothing in them and nothing on: AssertionError: cover: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "cb464c51926dec58"
+  },
+  {
+   "name": "upper-fit GAP x0,5",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure seki holds them out by 2.9 degrees in a walk and 5.2 in a run: AssertionError: expected [ 2.3, 4.6 ] to deeply equal [ 2.9, 5.2 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "4fcef5178d09bef4"
+  },
+  {
+   "name": "upper-fit BACK w dół",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure are kept out of the body: sixteen times faster out than a second, four times back: AssertionError: expected 0.9875 to be close to 0.975, received difference is 0.012500000000000067, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "475dce3f8f8244a3"
+  },
+  {
+   "name": "upper-fit PALM grubość w dół",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure press the clothes from the elbow to the palm, its middle 1.2 cm in and 3 cm on along the fingers: AssertionError: expected 0.02 to be 0.04 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "c3b6d1df44674369"
+  },
+  {
+   "name": "upper-fit bez hideSkinUnderTucked(meshes);",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the skin under a file's clothes mei has 61 triangles of it left round the shoulders, 0 on the back, 50 at the waist, and 557 of what is worn under the top: AssertionError: expected [ 61, +0, 429, 557 ] to deeply equal [ 61, +0, 50, 557 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "d5a3b4b1bc38968f"
+  },
+  {
+   "name": "character-views bez odsuwania dłoni",
+   "file": "packages/engine/src/renderer/character-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure are looked after in every frame of a gait, and no more once it stands: TypeError: Cannot read properties of undefined (reading 'gap')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "b107e474d10ab862"
+  },
+  {
+   "name": "quality high x0,5",
+   "file": "packages/engine/src/npr/quality.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the clothes give way near the camera on a computer 16 m round, on a phone nowhere: AssertionError: expected [ +0, 16, 8 ] to deeply equal [ +0, 16, 16 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "e97c75ad6a83bffa"
+  },
+  {
+   "name": "upper-clips puszczenie przy śmierci w dół",
+   "file": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 75,
+    "failedFiles": [
+     "packages/engine/test/arm-clip.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-clip.test.ts > the clip's arms, by what the figure does goes with one killed in a run in a quarter of a second: he falls with a straight back: AssertionError: expected [ false, +0 ] to deeply equal [ true, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 60,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts"
+   ],
+   "key": "e74e5aa602d58ccb"
+  },
+  {
+   "name": "cloth-room rąbek kurtki jak nogawka",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > the room of a jacket put on over the clothes (G-2098) is as much on the hem, which goes by the legs, and none on its sleeves: AssertionError: expected 0.025000010430812836 to be close to 0.044, received difference is 0.01899998956918716, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "9fee292dd43964ee"
+  },
+  {
+   "name": "upper-fit dłoń w mankiecie jak goła",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure are held further out in a jacket as thick as its sleeve, and as before when it is off (G-2098): AssertionError: expected 0.04 to be close to 0.04029746565926212, received difference is 0.0002974656592621208, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "97c693fc98c81366"
+  },
+  {
+   "name": "cloth-dent rząd rąk w teksturze",
+   "file": "packages/engine/src/npr/cloth-dent.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/cloth-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-wiring.test.ts > the dent in the engine reads the arms from the skeleton's last two bones, sent in a texture: AssertionError: expected [ 22, 1 ] to deeply equal [ 11, 22 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/cloth-wiring.test.ts"
+   ],
+   "key": "f140faa7cfce1820"
+  },
+  {
+   "name": "upper-clips walkLeft z cudzym tułowiem",
+   "file": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/upper-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-clips.test.ts > the clip's torso and arms are each those of the clip the legs step by: AssertionError: walkLeft: expected 1.317590351276864 to be less than 0.001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "e88ee2771c8f820b"
+  }
+ ],
+ "stopped": null
+}

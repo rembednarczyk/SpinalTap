@@ -16,3 +16,22 @@ Zdarzenia gry: drony, latarnie, kurtyny neonów i kable nie przecinają karpia; 
 Wynik: S/pm/p4/szkice.png (podpisy po polsku), S/pm/p4/raport.md z rekomendacją. Bez zmian w repo, bez pusha.
 ## Dopisek 28.12 15:00: szkice PRZYJĘTE przez niezależną ocenę, użytkownik wybiera
 Budowa dopiero po jego odpowiedzi. Uwagi do budowy: karp i patronka A mają w szkicu ręcznie ustawioną jasność, zacznij od próby z prawdziwym światłem gry i dolicz reflektorki do limitu; patronka: czepek chirurgiczny w zieleni rękawiczek zamiast czapki, która wygląda jak lotnicza pilotka, lupy mniejsze albo zdjęte; kapliczka 0,15 m niżej, węziej lub w lewo od rynny (x ok. 327), kabel (324,67; 7,83; -73,09) i lampiony przewiesić, wsporniki gzymsu x 325,35 i 325,95; akwarium jaśniejsze, średnio ok. 0,6 (wizja 0,59-0,62, szkic 0,44), turkusowe odbicie na bruku ma zostać (szkic spadł z 0,19 na 0,07); sprawdź wolne miejsce w komórce mapy i widok od środka baru.
+## Decyzja użytkownika 28.12: karp A i wypływający hologram
+„Ryba neon koi: wariant A, a z niego co jakiś czas "wypływa" w stronę deptaku hologramowa ryba”.
+- **Rzeźba A** (szkic robocze/karp.mjs) wisi na stałe: ogon i płetwy ruszają się powoli.
+- **Hologram** (wygląd ze szkicu C, ten sam kształt co rzeźba): neon rzeźby przygasa i przebiega po nim fala, z rzeźby odrywa się półprzezroczysta ryba, płynie łukiem nad deptak, zawraca albo rozprasza się w łuski światła. Punkt wyjścia do obejrzenia: co 45-75 s, przelot 10-14 s, długość ryby ok. 11 m na początku, tempo spokojne. Czas z zegara świata gry, więc w pauzie stoi, a dwóch graczy z tą samą godziną widzi to samo; bez Math.random.
+- **Tor:** w wolnej przestrzeni między kurtynami neonów, lampionami, kablami i latarniami, wysokość taka, by ryba była widoczna z deptaka od kliniki do Koi i z 80 m; bez przecinania ścian, dronów i ludzi. Zmierz tor na siatce miasta jak w robocze/koli.mjs. Gdy nie ma wolnego toru, pokaż najlepszy i co trzeba przewiesić.
+- **Światło:** barwna poświata na mokrym bruku i ścianach idzie z rybą, w granicach istniejącej siatki światła neonów, bez nowej lampy sceny; bez błysków (nic szybszego niż 2 Hz). Limit 2% ściany dotyczy rzeźby; hologram to zjawisko chwilowe nad ulicą, podaj jego jasność osobno.
+- **Dzień:** hologram słabszy i rzadszy albo tylko od zmierzchu: pokaż obie wersje na arkuszu, rekomenduj.
+- **Telefon (`low`):** ten sam lot, prostszy shader, najwyżej jedno rysowanie. Koszt poza przelotem równy zeru.
+- **Tylko obraz:** symulacja, zapis i skaner o nim nie wiedzą. Dźwięk: propozycja w raporcie, bez dodawania.
+- **Dla użytkownika:** film 15-20 s całego przelotu z deptaka i z dachu, przed scaleniem.
+## Decyzja użytkownika 28.12: akwarium i szyld NEON KOI
+„Akwarium jaśniejsze, oraz trzeba podnieść szyld "Neon Koi" i najlepiej dopasować go wizualnie”.
+- **Akwarium wchodzi**: trzy okna, średnia jasność ok. 0,6, turkusowe odbicie na mokrym bruku zostaje (dziś 0,19 pod środkowym oknem, w szkicu spadło do 0,07; cel co najmniej 0,15).
+- **Szyld** (dziś `packages/sim/src/content/interiors.ts`, `neon(6.9, 3.5, 1.5, …, "NEON KOI")`) wisi 1,9-3,1 m nad drzwiami i zasłania górę dwóch okien. Podnieś go całkiem ponad okna, pod gzyms, środkiem nad drzwiami. Zmierz wolny pas ściany między górą okien a gzymsem; gdy jest niższy niż szyld, zrób szyld niższy i dłuższy albo wysuń go przed gzyms na wspornikach. Nie zasłania okien piętra ani innych szyldów.
+- **Sąsiedni szyld „BANK POWSZEDNI”** wisi dziś nad trzecim oknem Koi: sprawdź, czyj jest i czy oba się mieszczą. Gdy się biją, przesuń bank nad jego własny lokal; jeśli to zmiana danych mapy, opisz ją osobno (kurator).
+- **Wygląd szyldu dopasowany do karpia**: ta sama rodzina co rzeźba A, czyli litery z rurek neonu w koralu i różu karpia na ciemnej blasze z łuską, mały zarys ryby albo fala pod napisem. Bez dzisiejszej prostokątnej czarnej tablicy. Pokaż dwie wersje na arkuszu obok dzisiejszej, z karpiem i akwarium w tym samym kadrze (10 m, 40 m, 13:00 i 22:00). Napis czytelny z 40 m.
+- Szyld świeci w limicie 2 % ściany razem z karpiem A (karp ma 1,3 %). Różowe światło ma padać spod nowego miejsca szyldu na ścianę i bruk; źródła w `renderer/mapcity/neon-sources.ts`.
+- Pilnują tego: `tools/glitch-scan/test/{sign-cornice,drawn-walls}.test.ts`, `packages/engine/src/audio/radio-speakers.ts` (głośnik szuka etykiety „NEON KOI”, etykiety nie zmieniaj).
+- Wchodzi za `?look=full` razem z karpiem i akwarium. Jeśli położenie szyldu jest w danych gry, podniesienie działa też w zwykłym wyglądzie; to w porządku, napisz o tym w opisie PR.
