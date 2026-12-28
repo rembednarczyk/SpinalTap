@@ -179,7 +179,8 @@ describe("cards side by side, their quantities on uneven lines (G-2048)", () => 
 
 describe("a list scrolled behind the button under it (the credits)", () => {
   it("goes on down the list, not to the button that lies over its next line", () => {
-    const { go } = layOut(`<div><div>${buttons("line", "next")}</div>${buttons("back")}</div>`, { line: [124, 271, 189, 287], next: [124, 319, 514, 353], back: [160, 296, 480, 312] });
+    const { region, go } = layOut(`<div><div id="list">${buttons("line", "next")}</div>${buttons("back")}</div>`, { line: [124, 271, 189, 287], next: [124, 319, 260, 335], back: [160, 296, 480, 312] });
+    put(region.querySelector("#list")!, [124, 40, 544, 292]);
     expect(go("line", "down")).toBe("next");
   });
 });

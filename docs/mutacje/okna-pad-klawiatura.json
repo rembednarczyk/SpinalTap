@@ -458,23 +458,11 @@
     {
       "nazwa": "G-2048: obok siebie tylko same elementy, nie ich karty",
       "plik": "packages/ui/src/menus/use-screen-nav.ts",
-      "tekst": "return box.width > 0 ? box : el!.getBoundingClientRect();",
-      "zamiana": "return el!.getBoundingClientRect();",
+      "tekst": "[partOf(a, b).getBoundingClientRect(), partOf(b, a).getBoundingClientRect()]",
+      "zamiana": "[a.getBoundingClientRect(), b.getBoundingClientRect()]",
       "testy": [
         "packages/ui/test/pad-rows.test.tsx",
         "packages/ui/test/pad-menu-nav.test.tsx"
-      ],
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "G-2048: część bez własnego miejsca",
-      "plik": "packages/ui/src/menus/use-screen-nav.ts",
-      "tekst": "return box.width > 0 ? box : el!.getBoundingClientRect();",
-      "zamiana": "return box;",
-      "testy": [
-        "packages/ui/test/pad-rows.test.tsx",
-        "packages/ui/test/pad-menu-nav.test.tsx",
-        "packages/ui/test/pad-settings.test.tsx"
       ],
       "oczekiwanie": "pada"
     },

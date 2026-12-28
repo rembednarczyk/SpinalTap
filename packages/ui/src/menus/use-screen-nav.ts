@@ -108,13 +108,10 @@ const partOf = (a: HTMLElement, b: HTMLElement): HTMLElement => {
 
 /**
  * Do `a` and `b` stand in parts side by side (two cards of a shop, the slots and the bag)? What is in one is then no
- * row over or under what is in the other, however their lines lie. A part without a box of its own is its element.
+ * row over or under what is in the other, however their lines lie.
  */
 const sideBySide = (a: HTMLElement, b: HTMLElement): boolean => {
-  const [p, q] = [[a, b], [b, a]].map(([el, other]) => {
-    const box = partOf(el!, other!).getBoundingClientRect();
-    return box.width > 0 ? box : el!.getBoundingClientRect();
-  }) as [DOMRect, DOMRect];
+  const [p, q] = [partOf(a, b).getBoundingClientRect(), partOf(b, a).getBoundingClientRect()];
   return !under(p, q) && !under(q, p);
 };
 
