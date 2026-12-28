@@ -5,13 +5,9 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (14):
+Glitche w naprawie i w PR (10):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
-- G-1941 · S3 · w naprawie · app, engine · W pauzie obraz drży, a kroki dalej są odmierzane
-- G-2036 · S4 · w naprawie · packages/sim · Testy ruchu nie pilnują dwóch miejsc: pojawiania auta przed wrakiem i czasu pan…
-- G-2037 · S4 · w naprawie · tools · test:related nie wybiera traffic.test ani vehicle-traffic-struck przy zmianie m…
-- G-2091 · S4 · w naprawie · Rendering / NPR · Światło reflektora drona zostaje w scenie po ukryciu dronów
 - G-2110 · S3 · w naprawie · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - G-2163 · S3 · w naprawie · packages/sim · Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
@@ -113,7 +109,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (933: ID · ważność · status · pakiet · tytuł)
+## Glitche (929: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -942,7 +938,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1937 · S4 · zgłoszone · sim · Włamanie do auta z ukrytym ciałem daje pusty bagażnik
 - G-1938 · S4 · zgłoszone · sim · Spłoszony kierowca nie zwalnia na zawrotce
 - G-1939 · S4 · zgłoszone · sim · Deszcz nie zmienia przyczepności auta: parametr grip nie jest podawany
-- G-1941 · S3 · w naprawie · app, engine · W pauzie obraz drży, a kroki dalej są odmierzane
 - G-1942 · S4 · zgłoszone · ui · Przycisk „Użyj” na dotyku zostaje wciśnięty, gdy zniknie pod palcem
 - G-1943 · S4 · zgłoszone · ui · Przycisk kucania na dotyku świeci po wysiadce z auta
 - G-1944 · S4 · zgłoszone · engine (audio) · Krople i syk aut słychać z pełną głośnością w metrze i pokojach
@@ -974,8 +969,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2013 · S4 · zgłoszone · tools · Miernik pól klas nie liczy pól odziedziczonych
 - G-2020 · S3 · zgłoszone · engine · Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
 - G-2021 · S4 · zgłoszone · ui · Drobiazgi po zmianie klawisza radia i Entera w oknach
-- G-2036 · S4 · w naprawie · packages/sim · Testy ruchu nie pilnują dwóch miejsc: pojawiania auta przed wrakiem i czasu pan…
-- G-2037 · S4 · w naprawie · tools · test:related nie wybiera traffic.test ani vehicle-traffic-struck przy zmianie m…
 - G-2039 · S3 · zgłoszone · packages/engine · Tekstury postaci migoczą z 10 m, bo modele nie mają mipmap
 - G-2040 · S4 · zgłoszone · packages/engine · Test pamięci tekstur i limity ADR-0076 liczą mipmapy, których gra nie tworzy
 - G-2041 · S4 · zgłoszone · packages/engine · Podgląd postaci w menu trzyma drugą kopię tekstur Seki (33,3 MiB)
@@ -995,7 +988,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
 - G-2085 · S4 · potwierdzone · AI / NPC · Wróg bez warty zostaje obrócony tam, gdzie ostatnio patrzył, po tropie dalej od…
 - G-2087 · S4 · częściowo · Rendering / NPR · Drobne wady nadbudów 2077 przy klinice po drugiej ocenie
-- G-2091 · S4 · w naprawie · Rendering / NPR · Światło reflektora drona zostaje w scenie po ukryciu dronów
 - G-2099 · S4 · później · packages/sim · Blokada policji liczy w zwolnieniu dojazd bez skali czasu
 - G-2100 · S4 · zgłoszone · tools/blender/garments · Opadanie płachty (cel nauki fartucha) wchodzi w spodnie pod paskiem
 - G-2102 · S4 · później · sim · Auto rzucone zderzeniem w zwolnieniu jedzie dalej i mocniej rani leżącego niż b…
