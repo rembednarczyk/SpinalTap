@@ -58,7 +58,7 @@ const withTicket = () => {
     };
     return got;
   };
-  return { session, cues, held, save, buy, orders, arrive: async (i = 0) => (asked[i]!.resolve(), flush()), lose: async (i = 0) => (asked[i]!.reject(new Error("map tile 1_1")), flush()) };
+  return { session, cues, held, save, buy, orders, asked: () => asked.length, arrive: async (i = 0) => (asked[i]!.resolve(), flush()), lose: async (i = 0) => (asked[i]!.reject(new Error("map tile 1_1")), flush()) };
 };
 let g: ReturnType<typeof withTicket>;
 
@@ -196,6 +196,7 @@ describe("a second ticket bought before the first one's ride (G-2045)", () => {
     await g.arrive(0);
     g.buy();
     expect(g.session["c"].metro.isOpen).toBe(false);
+    expect(g.asked()).toBe(1);
     steps(g.session, 2);
     expect(told).toEqual(once);
     rideOut();

@@ -62,7 +62,7 @@ export class MetroController implements MetroIntents {
   /** Lets go of the tiles round the stops of the ride a ticket was bought for (ADR-0115 B3c8d); null with none held. */
   private stopHeld: (() => void) | null = null;
   /**
-   * The ticket bought last, till its ride departs: waiting for its stop's tiles, then `sent` to the simulation, which
+   * The ticket bought last, till its ride arrives: waiting for its stop's tiles, then `sent` to the simulation, which
    * answers with the ride or a refusal. A ticket bought over a waiting one takes its place (G-2045): one fare, one ride.
    */
   private ticket: { sent: boolean } | null = null;
@@ -219,7 +219,6 @@ export class MetroController implements MetroIntents {
 
   private depart(e: DomainEvents["MetroDeparted"]): void {
     if (this.kiosk) this.closeSilently();
-    this.ticket = null;
     this.board(e.from, e.to, e.seconds, 0);
   }
 
