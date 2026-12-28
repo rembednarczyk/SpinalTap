@@ -90,15 +90,17 @@ const page = (touch = false) => {
     audio: { stopAll: () => void calls.push("silence") },
     press: (key, code) => window.dispatchEvent(new KeyboardEvent("keydown", { key, code, bubbles: true, cancelable: true })),
   });
-  /** `n` turns of a 60 Hz screen: the engine's frames and the page's own. */
-  const turn = (n: number) =>
-    run(() => {
-      for (let i = 0; i < n; i++) {
+  /** `n` turns of a 60 Hz screen: the engine's frames and the page's own, the UI drawn after each. */
+  const turn = (n: number) => {
+    for (let i = 0; i < n; i++) {
+      run(() => {
         now += 1000 / 60;
+        const own = turns.splice(0);
         engine.turn();
-        for (const t of turns.splice(0)) t();
-      }
-    });
+        for (const t of own) t();
+      });
+    }
+  };
   return { ...game, engine, calls, pad, input, reports, faults, turn, turns, saves, pictures: () => pictures };
 };
 

@@ -480,6 +480,24 @@
    "testy": [
     "packages/engine/test/world-sounds-stand.test.ts"
    ]
+  },
+  {
+   "nazwa": "G-2180: komunikat co 10 s ×0,5",
+   "plik": "packages/app/src/crash-watch.ts",
+   "tekst": "export const CRASH_NOTICE_MS = 10_000;",
+   "zamiana": "export const CRASH_NOTICE_MS = 5_000;",
+   "testy": [
+    "packages/app/test/crash-watch.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2180: komunikat co 10 s ×3",
+   "plik": "packages/app/src/crash-watch.ts",
+   "tekst": "export const CRASH_NOTICE_MS = 10_000;",
+   "zamiana": "export const CRASH_NOTICE_MS = 30_000;",
+   "testy": [
+    "packages/app/test/crash-watch.test.ts"
+   ]
   }
  ]
 }
