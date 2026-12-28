@@ -265,8 +265,8 @@ ${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night")}
       if (style < 1.5 || front) frame = max(frame, span(in2.y, bar - 0.03, bar + 0.03, px));
       vec3 mirror = paneSky(in2, reflect(-v, n), floor(seed * 256.0) + c, px, day, 1.0);
       float sheen = pow(1.0 - facing, 3.0);
-      if (pond) lit = ${f(POND.lit)};
-      vec3 room = pond ? pondWater(in2 - 0.5 * (pane.xy + pane.zw), s, pane.zw - pane.xy, c, px, dist, show) : front ? shopRoom(in2, s, size, pane, light, id, shopKind(floor(seed * 256.0)), px, dist) : homeRoom(in2, s, size, pane, light, id, px, dist);
+      if (pond) lit = 1.0;
+      vec3 room = pond ? pondWater(in2 - 0.5 * (pane.xy + pane.zw), s, pane.zw - pane.xy, c, px, dist, show) * mix(${f(POND.day)}, 1.0, night) : front ? shopRoom(in2, s, size, pane, light, id, shopKind(floor(seed * 256.0)), px, dist) : homeRoom(in2, s, size, pane, light, id, px, dist);
       seen = glazed(room, mirror, sheen, cut(pane.w - 0.16, in2.y, px), front ? lit * lit : lit, day);
       seen = mix(seen, mix(vec3(0.03, 0.035, 0.045), wall * 0.32, 0.6 * day), frame);
     }

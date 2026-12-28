@@ -13,8 +13,8 @@ export const POND = {
   /** Metres from the eye it fades over into flat water: farther than the rooms, for the fish are what tells it from a lit shop. */
   near: 70,
   far: 120,
-  /** How much of it is its own light and not the street in the pane. */
-  lit: 1,
+  /** How bright it is by day over the night's, as in the sketch: at full light it outshone the street. */
+  day: 0.65,
 } as const;
 
 /** The seconds the fish swim by. */
