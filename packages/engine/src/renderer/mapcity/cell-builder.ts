@@ -75,8 +75,7 @@ export interface CellBuilderDeps {
  * sign, ground and water meshes, and its near mesh with the full facades.
  */
 export class CellBuilder {
-  constructor(private readonly deps: CellBuilderDeps) {
-  }
+  constructor(private readonly deps: CellBuilderDeps) {}
 
   /** A map tile's terrain, its chunks' grids in one mesh (`terrain-tiles.ts`). */
   terrain(tile: string, grids: readonly TerrainEntry[]): Mesh | null {
