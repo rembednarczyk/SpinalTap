@@ -1,0 +1,181 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "b4b95beae1d8542b41bb72c1a409cce8ca40b287",
+ "baseline": {
+  "files": 25,
+  "tests": 245,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2172: tylko koniec drogi",
+   "file": "packages/sim/src/systems/traffic-push.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/sim/test/push-thin-wall.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/push-thin-wall.test.ts > a push out of a vehicle past something thin (G-2172) leaves her on her side of a wall 5 cm thick, up to it: AssertionError: 0.7 m deep: expected -1.290025077132203 to be close to -0.5900000000000001, received difference is 0.700025077132203, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/push-thin-wall.test.ts"
+   ],
+   "key": "6b15290129d63aee"
+  },
+  {
+   "name": "G-2171: każda podpowiedź odmową",
+   "file": "packages/app/src/presenters/prompt.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not before a refusal, and is before every action, also right after one: AssertionError: prompt.car.exit: expected undefined to be 'E' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "3a02858aa06cd6d1"
+  },
+  {
+   "name": "G-2008: uszkodzony plik jak każdy inny",
+   "file": "packages/app/src/presenters/save-error.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/app/test/save-refused-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/save-refused-session.test.ts > a save read whole that no game comes of (G-2008) a file damaged itself says so, and a storage that cannot be read keeps its own words: AssertionError: expected 'CorruptSaveError: Save \"quick\" is cor…' to be 'The save file is corrupted.' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/save-refused-session.test.ts"
+   ],
+   "key": "decb6d97bf8cdcb9"
+  },
+  {
+   "name": "G-2170: tekst z przyciskiem w widoku też przystankiem",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/ui/test/pad-scroll.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-scroll.test.ts > text that scrolls, on the way of the arrows (G-2170) entered from beside it at what it shows: a button in view, else the text, whose first arrow comes to one in view: AssertionError: expected [ 'text', true ] to deeply equal [ 'a', true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/ui/test/pad-scroll.test.ts"
+   ],
+   "key": "7ce336f98055c09a"
+  },
+  {
+   "name": "G-2170: ekran postaci bez strzałek",
+   "file": "packages/ui/src/menus/character-screen.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/ui/test/pad-windows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-windows.test.tsx > the arrows and the pad in the sheet with points to spend (G-2170) start in a place that makes sense and reach every button; Escape and B close it: AssertionError: expected <body><div>…(1)</div></body> to be <button type=\"button\" …(1)></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-windows.test.tsx"
+   ],
+   "key": "f6a5f23f896f7323"
+  },
+  {
+   "name": "TOUCH ×0,5",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 208,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 64,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/push-beside-wall.test.ts",
+    "packages/sim/test/push-thin-wall.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/vehicle-exit-room.test.ts",
+    "packages/sim/test/vehicle-wedge.test.ts",
+    "packages/sim/test/car-boarding-limits.test.ts",
+    "packages/sim/test/cyber-hover.test.ts",
+    "packages/sim/test/focus-state.test.ts",
+    "packages/sim/test/police-call.test.ts",
+    "packages/sim/test/police-patrol.test.ts",
+    "packages/sim/test/police-vandalism.test.ts",
+    "packages/sim/test/traffic-player-car.test.ts",
+    "packages/sim/test/vehicle-carjack.test.ts",
+    "packages/sim/test/vehicle-push-player.test.ts",
+    "packages/sim/test/vehicle-way-in.test.ts"
+   ],
+   "key": "448c9a89f9504f0c",
+   "auto": {
+    "constant": "TOUCH",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}

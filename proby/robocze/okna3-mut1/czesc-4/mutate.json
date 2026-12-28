@@ -1,0 +1,162 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "b4b95beae1d8542b41bb72c1a409cce8ca40b287",
+ "baseline": {
+  "files": 7,
+  "tests": 82,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2172: ześlizg przez cienką ścianę",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/sim/test/push-thin-wall.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/push-thin-wall.test.ts > a vehicle driving into her, something thin across its way (G-2172) does not put her past it: AssertionError: expected 1 to be close to 0.12, received difference is 0.88, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/push-thin-wall.test.ts"
+   ],
+   "key": "7fb6b16d1c553d1d"
+  },
+  {
+   "name": "G-2171: stare „Użyj” wraca po odmowie",
+   "file": "packages/ui/src/touch/action-arc.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not a phone's \"Use\" button: it goes at once, the words stay on the HUD, and nothing of them lingers: AssertionError: prompt.car.no-room, gone: expected <button type=\"button\" …(3)>…(2)</button> to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "23cc8a8a95445873"
+  },
+  {
+   "name": "G-2166: brakujące kawałki liczone jak obecne",
+   "file": "packages/sim/src/presentation/scenery-sync.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/app/test/import-over-ring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/import-over-ring.test.ts > the game started over the tiles round its start or a save (ADR-0115 B3c6d3, Z5) draws behind the title the city of the tiles there are, and the rest once its tile comes (G-2166): Error: chunk nabrzeze-0-0: its tile is not loaded, passages read (map tile 9_0)"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 48,
+   "tests": [
+    "packages/app/test/import-over-ring.test.ts"
+   ],
+   "key": "80c6866440911107"
+  },
+  {
+   "name": "G-2170: przycisk daleko w tekście od razu",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/ui/test/pad-scroll.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-scroll.test.ts > text that scrolls, on the way of the arrows (G-2170) a button in it is gone to when it is no farther out of view than a step; before it the text is read: AssertionError: expected [ 'b', true ] to deeply equal [ 'a', true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-scroll.test.ts"
+   ],
+   "key": "51d5fccaca7f823d"
+  },
+  {
+   "name": "G-2170: fokus ginie z przyciskiem",
+   "file": "packages/ui/src/menus/use-kept-focus.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/ui/test/pad-windows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-windows.test.tsx > the focus when its button goes (G-2170) goes to the nearest one left once the last point is spent, and an Enter still held presses nothing there: AssertionError: expected <body><div>…(1)</div></body> to be <button type=\"button\" …(4)>…(2)</button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-windows.test.tsx"
+   ],
+   "key": "772ecba64265ee58"
+  },
+  {
+   "name": "USE_LINGER_MS ×3",
+   "file": "packages/ui/src/touch/action-arc.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 29,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/ui/test/wave2-hud.test.tsx",
+    "packages/ui/test/i18n-world.test.tsx"
+   ],
+   "key": "fb14eb9004d2aa43",
+   "auto": {
+    "constant": "USE_LINGER_MS",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

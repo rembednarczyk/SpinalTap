@@ -1,0 +1,158 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "b4b95beae1d8542b41bb72c1a409cce8ca40b287",
+ "baseline": {
+  "files": 7,
+  "tests": 82,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2172: przeszkoda na drodze liczona na jej końcu",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/sim/test/push-thin-wall.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/push-thin-wall.test.ts > a push out of a vehicle past something thin (G-2172) leaves her on her side of a wall 5 cm thick, up to it: AssertionError: 0.7 m deep: expected -1.2900250354089486 to be close to -0.5900000000000001, received difference is 0.7000250354089486, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/push-thin-wall.test.ts"
+   ],
+   "key": "0568e9fafe282e92"
+  },
+  {
+   "name": "G-2171: „Użyj” po odmowie gaśnie z opóźnieniem",
+   "file": "packages/ui/src/touch/action-arc.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "5cf52cac684419fc"
+  },
+  {
+   "name": "G-2166: miasto także z brakujących kafli",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/app/test/import-over-ring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/import-over-ring.test.ts > the game started over the tiles round its start or a save (ADR-0115 B3c6d3, Z5) draws behind the title the city of the tiles there are, and the rest once its tile comes (G-2166): Error: chunk nabrzeze-0-0: its tile is not loaded, passages read (map tile 9_0)"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 36,
+   "tests": [
+    "packages/app/test/import-over-ring.test.ts"
+   ],
+   "key": "96edcf9a1042af19"
+  },
+  {
+   "name": "G-2170: strzałki klawiatury przewija gra",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/ui/test/pad-scroll.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-scroll.test.ts > text that scrolls, on the way of the arrows (G-2170) the keyboard's own arrows scroll as the browser does: the key is left to it: AssertionError: expected [ 'a', true ] to deeply equal [ 'a', false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/ui/test/pad-scroll.test.ts"
+   ],
+   "key": "63d5e99cd84955f8"
+  },
+  {
+   "name": "G-2170: pusty telefon zaczyna od zamknięcia",
+   "file": "packages/ui/src/phone/phone.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/ui/test/pad-windows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-windows.test.tsx > the arrows and the pad in the phone with no messages (G-2170) start in a place that makes sense and reach every button; Escape and B close it: AssertionError: expected <button type=\"button\" …(2)></button> to be <button type=\"button\" …(4)>…(2)</button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-windows.test.tsx"
+   ],
+   "key": "e159629674b5bde2"
+  },
+  {
+   "name": "USE_LINGER_MS ×0,5",
+   "file": "packages/ui/src/touch/action-arc.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 29,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/wave2-hud.test.tsx",
+    "packages/ui/test/i18n-world.test.tsx"
+   ],
+   "key": "a11ca25bcdf60083",
+   "auto": {
+    "constant": "USE_LINGER_MS",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}

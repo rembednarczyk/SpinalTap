@@ -1,0 +1,133 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "b4b95beae1d8542b41bb72c1a409cce8ca40b287",
+ "baseline": {
+  "files": 4,
+  "tests": 37,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2171: odmowa bez wpisu: ciało",
+   "file": "packages/app/src/presenters/prompt.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not before a refusal, and is before every action, also right after one: AssertionError: prompt.body.no-room: expected <kbd></kbd> to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "be719f6440057e1f"
+  },
+  {
+   "name": "G-2008: pamięć bez swoich słów",
+   "file": "packages/app/src/presenters/save-error.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/app/test/save-refused-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/save-refused-session.test.ts > a database that does not answer (G-2003) a load: the plain message, the browser's words only in the console, the menu free again: AssertionError: expected [ Array(1) ] to deeply equal [ '' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/save-refused-session.test.ts"
+   ],
+   "key": "a20a0d9a0446fc87"
+  },
+  {
+   "name": "G-2170: zaokrąglenie 0",
+   "file": "packages/ui/src/menus/pad-scroll.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/ui/test/pad-scroll.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-scroll.test.ts > text that scrolls, on the way of the arrows (G-2170) that fits is no stop: there is nothing to read on: AssertionError: expected [ 'text', true ] to deeply equal [ 'over', true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-scroll.test.ts"
+   ],
+   "key": "16d08ab747b8d326"
+  },
+  {
+   "name": "G-2170: pierwszy klawisz nie przewija",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/ui/test/pad-scroll.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-scroll.test.ts > text that scrolls, on the way of the arrows (G-2170) is where a window of text alone starts, and the first arrow reads on at once: AssertionError: expected +0 to be 100 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-scroll.test.ts"
+   ],
+   "key": "f70751486e996d78"
+  },
+  {
+   "name": "G-2170: fokus zabrany stamtąd, gdzie jest",
+   "file": "packages/ui/src/menus/use-kept-focus.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-windows.test.tsx"
+   ],
+   "key": "d84b20d81c3bb2a3"
+  }
+ ],
+ "stopped": null
+}
