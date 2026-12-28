@@ -6118,13 +6118,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2163 Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
 - Ważność: S3 · Zasięg: Niecała, trasa 28, S 372 (62; 315,3), wezwanie S 300, 7 z 8 ziaren
 - Opis: Radiowóz jadący po swojej linii uderza w przeszkodę mapy z energią 12,6 do 20,4 kJ. Tak samo na main przed poprawką G-2150. Sonda niezależnej kontroli paczki radiowozów (28.12), ziarna 731-738.
-- Status: potwierdzone
+- Status: w naprawie (28.12, fix/radiowoz-zakrety); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
 
 ### G-2164 Radiowóz wychodzi za szeroko z zakrętu Biernackiego i uderza w ścianę
 - Ważność: S3 · Zasięg: powrót z Biernackiego, S 562; wezwania S 480 i S 500, drugie wezwanie
 - Opis: Radiowóz wychodzi z zakrętu ok. 3,8 m szeroko i uderza w ścianę, do 22,8 kJ. Na main w tym miejscu 17,3 do 17,8 kJ (wezwanie S 480, 3 z 3 powrotów). Znalazł autor paczki radiowozów, potwierdziła kontrola (28.12). Podobne: Plac Zamkowy, trasa 60, S 172, ziarno 736, 18,9 kJ, też na main.
-- Status: potwierdzone
+- Status: w naprawie (28.12, fix/radiowoz-zakrety); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
 
 ### G-2166 Wyjście do tytułu z ekranu brakujących kafli może zostawić tło tytułu bez miasta
@@ -6136,7 +6136,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2167 Hipoteczna: radiowóz na wezwaniu uderza w ścianę przy S 3 w każdym przejeździe
 - Ważność: S3 · Zasięg: Hipoteczna, trasa 119, radiowóz na wezwaniu
 - Opis: Kontrola #2149 (28.12): 9,9-34,3 kJ w każdym przejeździe, tak samo na bazie. Ta sama rodzina co G-2163 i G-2164 (radiowóz szeroko w zakręcie): Peowiaków, trasa 0, S 17-20, 3,3-9,1 kJ w 12 z 12 przejazdów.
-- Status: potwierdzone
+- Status: w naprawie (28.12, fix/radiowoz-zakrety); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
 
 ### G-2168 Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto

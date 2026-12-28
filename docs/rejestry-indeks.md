@@ -5,7 +5,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (9):
+Glitche w naprawie i w PR (12):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2012 · S3 · w PR · engine · Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
@@ -15,6 +15,9 @@ Glitche w naprawie i w PR (9):
 - G-2034 · S4 · w PR · packages/engine · Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
 - G-2110 · S3 · w naprawie · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
+- G-2163 · S3 · w naprawie · packages/sim · Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
+- G-2164 · S3 · w naprawie · packages/sim · Radiowóz wychodzi za szeroko z zakrętu Biernackiego i uderza w ścianę
+- G-2167 · S3 · w naprawie · packages/sim · Hipoteczna: radiowóz na wezwaniu uderza w ścianę przy S 3 w każdym przejeździe
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
@@ -1031,10 +1034,10 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2160 · S4 · zgłoszone · packages/engine (renderer/arm-clear, bo… · Pierwsza klatka upadku z biegu lub chodu wkłada prawą dłoń w spodnie
 - G-2161 · S4 · potwierdzone · packages/engine · Lampa, pod którą później pojawi się pomost mostu, zostawia plamę światła na ter…
 - G-2162 · S4 · zgłoszone · packages/engine · Stok może ucinać plamy reflektorów aut prostą linią
-- G-2163 · S3 · potwierdzone · packages/sim · Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
-- G-2164 · S3 · potwierdzone · packages/sim · Radiowóz wychodzi za szeroko z zakrętu Biernackiego i uderza w ścianę
+- G-2163 · S3 · w naprawie · packages/sim · Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
+- G-2164 · S3 · w naprawie · packages/sim · Radiowóz wychodzi za szeroko z zakrętu Biernackiego i uderza w ścianę
 - G-2166 · S4 · zgłoszone · packages/app · Wyjście do tytułu z ekranu brakujących kafli może zostawić tło tytułu bez miasta
-- G-2167 · S3 · potwierdzone · packages/sim · Hipoteczna: radiowóz na wezwaniu uderza w ścianę przy S 3 w każdym przejeździe
+- G-2167 · S3 · w naprawie · packages/sim · Hipoteczna: radiowóz na wezwaniu uderza w ścianę przy S 3 w każdym przejeździe
 - G-2168 · S4 · zgłoszone · dane mapy · Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
 - G-2169 · S4 · zgłoszone · packages/sim · Drugi radiowóz pojawia się tuż przy autobusie trasy 13 i w niego uderza
 - G-2170 · S3 · zgłoszone · packages/ui (phone, metro, menus) · Telefon, kiosk metra oraz mapa, dziennik, karta i postępy nie mają nawigacji st…
