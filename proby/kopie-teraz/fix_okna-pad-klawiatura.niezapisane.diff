@@ -1,5 +1,5 @@
 diff --git a/packages/ui/src/menus/use-screen-nav.ts b/packages/ui/src/menus/use-screen-nav.ts
-index 3b50b0cf5..adf61a3f7 100644
+index 3b50b0cf5..c4cd4a783 100644
 --- a/packages/ui/src/menus/use-screen-nav.ts
 +++ b/packages/ui/src/menus/use-screen-nav.ts
 @@ -99,24 +99,41 @@ const under = (a: DOMRect, b: DOMRect): boolean => b.top + b.height / 2 > a.bott
@@ -14,7 +14,7 @@ index 3b50b0cf5..adf61a3f7 100644
 +};
 +
 +/**
-+ * Do `a` and `b` stand in parts side by side (two cards of a shop, two buttons of a line)? What is in one is then no
++ * Do `a` and `b` stand in parts side by side (two cards of a shop, the slots and the bag)? What is in one is then no
 + * row over or under what is in the other, however their lines lie. A part without a box of its own is its element.
 + */
 +const sideBySide = (a: HTMLElement, b: HTMLElement): boolean => {
@@ -30,19 +30,21 @@ index 3b50b0cf5..adf61a3f7 100644
 - * found one (`pick`), rows of another part of the window are no rows of this one: down a column beside another, from
 - * a slot to the next, what the smallest part with both of them does not hold is passed by.
 + * Up and down stop at every row: of the elements that way with no row before them, the one that stands least aside.
-+ * Cards side by side have rows of their own (a quantity a line lower than the next card's is no row under it), so down
-+ * a column of cards stays in it. Where the cone found one (`pick`), rows of another part of the window are no rows of
-+ * this one either: from a slot to the next, what the smallest part with both of them does not hold is passed by.
++ * What stands beside has rows of its own (a card's quantity may lie a line lower than the next card's), so the way
++ * goes down its own column first and over to another only where that has no more.
   */
- const nextRow = (focused: HTMLElement, pick: HTMLElement | undefined, others: readonly HTMLElement[], dir: "up" | "down"): HTMLElement | undefined => {
+-const nextRow = (focused: HTMLElement, pick: HTMLElement | undefined, others: readonly HTMLElement[], dir: "up" | "down"): HTMLElement | undefined => {
 -  let part = pick && focused.parentElement;
 -  while (part && !part.contains(pick!)) part = part.parentElement;
-+  const part = pick && partOf(focused, pick).parentElement;
++const nextRow = (focused: HTMLElement, others: readonly HTMLElement[], dir: "up" | "down"): HTMLElement | undefined => {
    const from = focused.getBoundingClientRect();
    const ahead = (a: DOMRect, b: DOMRect) => (dir === "down" ? under(a, b) : under(b, a));
-   const rows = boxed(others.filter((el) => !part || part.contains(el))).filter(({ box }) => ahead(from, box));
+-  const rows = boxed(others.filter((el) => !part || part.contains(el))).filter(({ box }) => ahead(from, box));
 -  const first = rows.find((a) => rows.every((b) => !ahead(b.box, a.box)))?.box;
 -  if (!first) return undefined;
++  const all = boxed(others).filter(({ box }) => ahead(from, box));
++  const own = all.filter(({ el }) => !sideBySide(focused, el));
++  const rows = own.length > 0 ? own : all;
    const least = (a: DOMRect, b: DOMRect) => {
      const [[gapA, midA], [gapB, midB]] = [aside(from, a), aside(from, b)];
      return gapA - gapB || midA - midB;
@@ -52,3 +54,12 @@ index 3b50b0cf5..adf61a3f7 100644
  };
  
  /** Neighbours in a row may overlap by a pixel's rounding (px). */
+@@ -144,7 +161,7 @@ const besideSlider = (focused: HTMLElement, others: readonly HTMLElement[], dir:
+ 
+ /** Where `dir` goes from `focused` among `others`: along its row, to the next row, else the nearest that way. */
+ const nextOne = (focused: HTMLElement, others: readonly HTMLElement[], pick: HTMLElement | undefined, dir: Direction): HTMLElement | undefined =>
+-  (dir === "left" || dir === "right" ? besideInRow(focused, others, dir) : (besideSlider(focused, others, dir) ?? nextRow(focused, pick, others, dir))) ?? pick;
++  (dir === "left" || dir === "right" ? besideInRow(focused, others, dir) : (besideSlider(focused, others, dir) ?? nextRow(focused, others, dir))) ?? pick;
+ 
+ /**
+  * Moves the focus from `focused` to the region's nearest focusable in direction `dir`; with

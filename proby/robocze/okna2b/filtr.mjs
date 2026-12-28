@@ -1,0 +1,1 @@
+import { readFileSync, writeFileSync } from "node:fs"; const [a,b,o]=process.argv.slice(2); const A=JSON.parse(readFileSync(a)),B=JSON.parse(readFileSync(b)); const k=x=>x.size+x.locale+x.name; const m=new Map(B.map(x=>[k(x),x])); writeFileSync(o,JSON.stringify(A.map(x=>m.get(k(x)))));
