@@ -75,6 +75,9 @@ describe("the traffic round a sharp corner, a car standing beside its lane (G-21
   });
 });
 
+/** A sedan this far on along its heading stands across more of the lane (m): the vehicle meets it sooner. */
+const NEAR = 2;
+
 describe("a vehicle's body against a car standing beside its lane (G-2151)", () => {
   /** A sedan of the traffic `back` m short of the corner, off the traffic's own list. */
   const comes = (sim: Simulation, back: number): Vehicle => {
@@ -99,6 +102,24 @@ describe("a vehicle's body against a car standing beside its lane (G-2151)", () 
     expect(most(0.9, 25)).toBe(0);
     // Its nose in it already, it drives on out of there.
     expect(bodyMeetsCar(comes(Simulation.fromSnapshot(tenOClock(), undefined, "off", "off"), 0.3), 25, { ...STOOD, half: { l: 2.3, w: 0.95 } })).toBeNull();
+  });
+
+  it("reads one near the end of its reach, 40 m on", () => {
+    expect(most(40, 41)).toBeGreaterThan(15);
+    expect(most(40, 41)).toBeLessThan(Infinity);
+    expect(most(40, 38)).toBe(Infinity);
+  });
+
+  it("of two standing there it stops short of the one it would meet first, whichever stood there first", () => {
+    const both = (...on: readonly number[]): number => {
+      const sim = Simulation.fromSnapshot(tenOClock(), undefined, "off", "off");
+      for (const at of on) sedan(sim, { on: at });
+      return roomBeforeStanding(ctxOf(sim), comes(sim, 12), 25, 6);
+    };
+    const [near, far] = [both(NEAR), both(0)];
+    expect(far - near).toBeGreaterThan(0.5);
+    expect(far).toBeLessThan(Infinity);
+    expect([both(NEAR, 0), both(0, NEAR)]).toEqual([near, near]);
   });
 
   it("reads one coming to rest, under 3 m/s, where it will stand; one driving, on another level or clear of its nose, not", () => {
