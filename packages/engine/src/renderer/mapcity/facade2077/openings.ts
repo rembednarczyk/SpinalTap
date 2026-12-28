@@ -1,8 +1,7 @@
-import { type Rgba, hexColor } from "../../mesh-sink";
+import type { Rgba } from "../../mesh-sink";
 import { doorwaysOn } from "../facade-plan";
 import type { FacadeDesign, Family, FrontColors, FrontDoor } from "./family";
 import { type Front, shaded } from "./front";
-import { BELTED } from "./inserts";
 import { FRAME_GAP, HOOD, REACH, hood, hoodTop, ribs } from "./parts";
 import { CLEAR } from "./taken";
 
@@ -100,16 +99,16 @@ const groundFrames = (fr: Front, color: Rgba): void => {
   }
 };
 
-/** The wall under a shop window, from the paving to its glass: what stands nearest to a player's feet. Blocks of the plinth's stone (the shader's) under a lighter edge. */
-const risers = (fr: Front): void => {
+/** The wall under a shop window, from the paving to its glass: what stands nearest to a player's feet. One plate, its fins for the comb. */
+const risers = (fr: Front, family: Family, colors: FrontColors): void => {
   if (!fr.f.style.shopfront) return;
   const y0 = footOf(fr);
-  const [stone, edge] = [hexColor(fr.f.style.plinth), hexColor(fr.f.style.trim)];
+  const metal = family === "comb" || family === "capsule";
   for (const g of fr.ground) {
     const top = g.y0 - 0.01;
     for (const [a, b] of fr.taken.stretches(g.u0, g.u1, 0.05, top, REACH.low, 0.35)) {
-      fr.box("riser", a, b, y0, top - 0.04, 0.085, stone, { faces: "" });
-      fr.box("riser", a, b, top - 0.04, top, 0.1, edge, { faces: "t" });
+      fr.box("riser", a, b, y0, top, 0.085, metal ? colors.metal : colors.stucco, { faces: "lr" });
+      if (family === "comb") ribs(fr, "fin", a + 0.1, b - 0.1, y0, top - 0.04, REACH.low, 0.6, colors.light);
     }
   }
 };
@@ -153,16 +152,16 @@ const awning = (fr: Front, u0: number, u1: number, cloth: Rgba, dark: Rgba): voi
   hold(fr, "awning", u0, u1, low, y1, CLOTH.depth);
 };
 
-/** The board of a shop under a neon that burns the wall white, or of glass over a wall of blocks: a dark plate behind it, to read it on. */
+/** The board of a shop under a neon that burns the wall white: a dark plate behind it, to read it on. */
 const backings = (fr: Front, colors: FrontColors): void => {
-  for (const h of fr.taken.all) if (h.what === "board") fr.box("backing", Math.max(h.u0 - 0.06, 0.02), Math.min(h.u1 + 0.06, fr.w.length - 0.02), Math.max(h.y0 - 0.04, ...fr.ground.map((g) => g.y1 + FRAME_GAP), ...fr.taken.all.flatMap((o) => (o.what === "door" && o.u0 < h.u1 && o.u1 > h.u0 ? [o.y1 + CLEAR + 0.001] : []))), h.y1 + 0.04, DOORWAY.plate, colors.dark, { faces: "" });
+  for (const h of fr.taken.all) if (h.what === "board") fr.box("backing", Math.max(h.u0 - 0.06, 0.02), Math.min(h.u1 + 0.06, fr.w.length - 0.02), Math.max(h.y0 - 0.04, ...fr.ground.map((g) => g.y1 + FRAME_GAP)), h.y1 + 0.04, DOORWAY.plate, colors.dark, { faces: "" });
 };
 
 /** The least width of a plate over a shop window (m): a shorter one read as a piece left over. */
 export const SHEET = 1.5;
 
 /** What fills the strip over the shop windows where no board hangs. */
-const fascia = (fr: Front, family: Family, colors: FrontColors, cloth: Rgba, belted: boolean): void => {
+const fascia = (fr: Front, family: Family, colors: FrontColors, cloth: Rgba): void => {
   const top = fr.f.ground - FASCIA.top;
   const strips = fr.ground.flatMap((g) => {
     if (g.gate) return [];
@@ -175,8 +174,7 @@ const fascia = (fr: Front, family: Family, colors: FrontColors, cloth: Rgba, bel
   const row = strips.filter((s) => s.whole).length > 1;
   for (const { foot, u0, u1, spare, whole } of strips) {
     if (family === "lace") for (const [a, b] of fr.f.style.shopfront ? spare : [[u0 - 0.2, u1 + 0.2] as const]) awning(fr, a + 0.02, b - 0.02, cloth, [cloth[0] * 0.55, cloth[1] * 0.55, cloth[2] * 0.55, 1]);
-    // A belted front has the net there (`belts`).
-    if (family === "comb" && !belted) for (const [a, b] of spare) ribs(fr, "fin", a, b, foot, top, REACH.low, 0.4, colors.metal);
+    if (family === "comb") for (const [a, b] of spare) ribs(fr, "fin", a, b, foot, top, REACH.low, 0.4, colors.metal);
     if (family === "capsule") {
       for (const [a, b] of spare) {
         if (b - a < SHEET) continue;
@@ -212,7 +210,7 @@ export const groundFloor = (fr: Front, d: FacadeDesign, bay: number, colors: Fro
   // The wave's doors wear metal: in stucco they were lost between its plates of stucco under the windows.
   for (const o of openings) portal(fr, o, family === "wave" ? colors.metal : color, color);
   groundFrames(fr, color);
-  risers(fr);
+  risers(fr, family, colors);
   for (const o of openings) {
     if (family === "order" || family === "comb") {
       // A hood over the door instead of the canopy, where it clears people's heads.
@@ -223,7 +221,7 @@ export const groundFloor = (fr: Front, d: FacadeDesign, bay: number, colors: Fro
     }
     canopy(fr, o, colors);
   }
-  if (d.overlit || d.backed) backings(fr, colors);
-  fascia(fr, family, colors, cloth, BELTED.has(d.id));
+  if (d.overlit) backings(fr, colors);
+  fascia(fr, family, colors, cloth);
   if (family === "lace") ironBrackets(fr, bay, colors);
 };

@@ -5521,7 +5521,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1941 W pauzie obraz drży, a kroki dalej są odmierzane
 - Ważność: S3 · Zasięg: pauza w ruchu; sprint 4–5 cm na klatkę przy 90 i 144 Hz, auto do 23 cm z wyliczenia; z kodu: wygasają też ostrzegawcze lasery snajperów
 - Opis: SessionLoop.render miesza pozycje zmienną alpha także bez kroków symulacji. Poprawka: w pauzie stała alpha, dt 0 dla postaci i efektów walki, prędkość słuchacza 0. Źródło: audyt kodu 22.12 (K3, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
-- Status: w naprawie (28.12, fix/pauza); wcześniej: zgłoszone
+- Status: zgłoszone
 - Pakiet właściciela: app, engine
 
 ### G-1942 Przycisk „Użyj” na dotyku zostaje wciśnięty, gdy zniknie pod palcem
@@ -5717,13 +5717,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2036 Testy ruchu nie pilnują dwóch miejsc: pojawiania auta przed wrakiem i czasu paniki w zwolnionym świecie
 - Ważność: S4 · Zasięg: testy packages/sim, ruch uliczny
 - Opis: Weryfikacja H5: usunięcie wreckBefore z admit (traffic-spawn.ts) oraz st.panic.left liczone ctx.dt zamiast dt (traffic-drive.ts) przechodzą przez siatkę ruchu, traffic-wreck, vehicle-traffic-struck, kairos-traffic, traffic-own-speed i traffic.test. Kod działa dobrze, brakuje dwóch scen: wrak przy miejscu pojawiania i strzał w zwolnionym świecie.
-- Status: w naprawie (28.12, fix/pauza); wcześniej: zgłoszone
+- Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2037 test:related nie wybiera traffic.test ani vehicle-traffic-struck przy zmianie modułów ruchu
 - Ważność: S4 · Zasięg: narzędzia, lokalne bramki
 - Opis: Z raportu H5, pokrewne G-1650: zmiana w traffic-system, traffic-yield, traffic-spawn i traffic-clock nie uruchamia lokalnie traffic.test ani vehicle-traffic-struck. Zostają siatka ruchu i pełne testy w CI.
-- Status: w naprawie (28.12, fix/pauza); wcześniej: zgłoszone
+- Status: zgłoszone
 - Pakiet właściciela: tools
 
 ### G-2039 Tekstury postaci migoczą z 10 m, bo modele nie mają mipmap
@@ -5849,7 +5849,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2091 Światło reflektora drona zostaje w scenie po ukryciu dronów
 - Ważność: S4 · Zasięg: DroneViews.hide(), wejście do wnętrza albo teleport przy patrolu z reflektorem
 - Opis: Kontrola etapu 4 odchudzania (#2075): DroneViews.hide() nie gasi światła reflektora sceny, bo searchlight() nie jest wtedy wołane. Znalezione w kodzie, w grze nie obejrzane; wada sprzed #2075. Przy okazji brakujące testy z tej kontroli: kadr drona ciaśniejszy o 0,3 m przechodzi testy, plama na stopniu i czyszczenie zakresów w Fleet.rebuild bez testu.
-- Status: w naprawie (28.12, fix/pauza); wcześniej: zgłoszone
+- Status: zgłoszone
 - Pakiet właściciela: Rendering / NPR
 
 ### G-2099 Blokada policji liczy w zwolnieniu dojazd bez skali czasu

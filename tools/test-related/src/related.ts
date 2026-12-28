@@ -8,7 +8,8 @@
  * (`graph.ts`), the far dependents of `data/far.json` and the packages' golden tests the change reaches
  * through hubs too (G-1532) and the files that name a changed file other than a source (G-1556,
  * G-1566), then the tests that watch for a domain event the change emits or redefines and the tests
- * of its listeners (G-1721), also for the events of the one source that imports a changed module (G-1744), nearest first, at most `--max` and every golden one (G-1533). A value imported through a package's
+ * of its listeners (G-1721), also for the events of the one source that imports a changed module (G-1744),
+ * alone or with its own parts, and of the parts of a source that emits none itself (G-2037), nearest first, at most `--max` and every golden one (G-1533). A value imported through a package's
  * index counts as an import of the module that declares it, and a test of frozen data (a save fixture)
  * that imports a changed module runs past `--max` too (G-1854), and so do the tests of the baked tables
  * (`pnpm map:bake`) whose data the change touches, with a hint to bake them again (G-1862). `--list` only prints them. A
@@ -29,9 +30,9 @@ Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --na
   .glb, .ogg..., w korzeniu i we własnym pakiecie; G-1556, G-1566); dla zdarzenia domeny, które zmieniony plik emituje
   albo którego wpis w DomainEvents różni się od bazy, testy z jego nazwą w napisie i testy słuchaczy, krok za importerami
   (G-1721; zdarzenie w ponad --hub testach pominięte), także zdarzenia jedynego źródła, które importuje zmieniony moduł
-  (G-1744); najbliższe najpierw, do --max, wszystkie złote, testy danych zamrożonych, które importują zmieniony moduł
-  (G-1854), i testy tablic pnpm map:bake (ze skryptu) przy zmianie ich danych: kafla, tablicy .generated.ts lub pliku
-  pomocnika w zasięgu importów testu (G-1862).
+  (G-1744), też wspólnie ze swoimi częściami, a za milczące źródło zdarzenia jego części (G-2037); najbliższe najpierw,
+  do --max, wszystkie złote, testy danych zamrożonych, które importują zmieniony moduł (G-1854), i testy tablic
+  pnpm map:bake (ze skryptu) przy zmianie ich danych: kafla, .generated.ts lub pliku pomocnika testu (G-1862).
 Wyjście: lista wybranych testów (przy testach tablic wskazówka pnpm map:bake), potem vitest run (--list: tylko lista).
 Kody: 0 testy zielone albo nic do uruchomienia, inny kod Vitest przy czerwieni.`;
 if (process.argv.includes("--help")) {

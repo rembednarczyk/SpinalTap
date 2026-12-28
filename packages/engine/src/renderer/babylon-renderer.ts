@@ -464,9 +464,10 @@ export class BabylonRenderer implements RenderPort {
   /**
    * Per-frame presentation update: animation, camera, VFX, rain. Call before scene.render(). `figures` is the
    * characters', the crowd's and the cars' clock, the frame's by default; a test's snapshot gives them the
-   * simulation's (ADR-0128 stage 2), so a frozen game holds their walks while the city and the light settle.
+   * simulation's (ADR-0128 stage 2), so a frozen game holds their walks while the city and the light settle. `world` is
+   * the clock of all else the game moves (the drones, the metro, the camera, the fight's effects): 0 in a pause (G-1941).
    */
-  frame(dt: number, figures = dt): void {
+  frame(dt: number, figures = dt, world = dt): void {
     this.fx.beginFrame(dt);
     this.map.dropParked();
     this.cityKit.flush();
@@ -490,16 +491,16 @@ export class BabylonRenderer implements RenderPort {
     const backdrop = this.metro.view ? null : (this.rig.reference?.position ?? null);
     const build = this.loading.cityBuild(this.stage.options.reference, frameFocus(this.cameraTargetTransform, this.metro.view, this.rig.camera.position).place, dt * 1000, backdrop, this.rig.camera.maxZ);
     if (city?.flush(build.slice, build.from, build.reach)) this.wet?.invalidate();
-    this.metro.update(dt);
+    this.metro.update(world);
     this.characters.update(figures, this.stage.options.reference);
     this.crowd.update(figures, this.stage.options.reference);
     if (this.loading.pace !== "hold") this.vehicles.update(figures, this.stage.options.reference, this.loading.stepped);
     // The drones fly on the frames' clock; in a game stepped by hand (tests that `freeze` and `step`) they hold their time as
     // in the reference still, so the steps decide what is in view, not the seconds a frame takes under SwiftShader (ADR-0046).
-    this.drones.update(dt, this.stage.options.reference || this.loading.stepped, build.slice);
+    this.drones.update(world, this.stage.options.reference || this.loading.stepped, build.slice);
     this.capsule.update();
     this.alchemia.update();
-    this.alchemia.parking.update(dt, this.stage.options.reference);
+    this.alchemia.parking.update(world, this.stage.options.reference);
     this.alchemia.p2.update();
     // W-3's line and welds on the figures' clock: a frozen game holds them as it holds the walks (G-1499).
     this.w3.update(figures, this.stage.options.reference);
@@ -513,7 +514,7 @@ export class BabylonRenderer implements RenderPort {
     const target = this.cameraTargetTransform;
     const id = this.cameraTarget;
     syncWake(id === null ? null : this.activities.wakeOf(id), id === null ? null : this.characters.rigOf(id), this.rig, this.fx.fx);
-    this.rig.update(target, dt);
+    this.rig.update(target, world);
     this.metro.afterCamera();
     // Shadow and light slots follow what the camera looks at (the player, the metro car or the fixed
     // reference view): the shadow shrinks to what it shows, the slots go to the lights most important there.
@@ -527,7 +528,7 @@ export class BabylonRenderer implements RenderPort {
     // The light slots cross-fade on the renderer's clock; the reference frame settles them (G-030).
     this.materials.setLightFocus(focus.x, focus.z, this.w3.lightScope ?? this.alchemia.rooms.lightScope ?? this.smallRooms.lightScope, this.stage.options.reference ? null : dt);
     if (moved) this.materials.setShadowMatrix(moved);
-    this.fx.update(dt);
+    this.fx.update(dt, world);
     // The probe never re-renders in the metro.
     if (!this.metro.active) this.wet?.update(dt, this.cityKit.meshCount, this.fx.paletteDistrict, this.rig.camera.position);
     this.loading.tick();
