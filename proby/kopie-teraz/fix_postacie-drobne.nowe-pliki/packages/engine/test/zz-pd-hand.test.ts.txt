@@ -8,7 +8,7 @@ const fresh = (n: TransformNode): Matrix => { if (n.parent) fresh(n.parent as Tr
 it("dump", async () => {
   const stage = fingerStage(() => 999);
   stage.cam.set(0, 1.5, 2);
-  const cast = ["hana", "takumi", "genzo", "setsuko", "hina", "akane", "kurosawa", "goro"];
+  const cast = ["hana","takumi","genzo","setsuko","hina","sabu","oyaji","sachiko","archivist","tomo","goro","kurosawa"];
   cast.forEach((c, i) => { stage.views.spawn(i + 1, { kind: "npc", preset: "civilian", cast: c } as CharacterDescriptor, STAND); stage.acts.set(i + 1, "phone"); });
   await stage.ready();
   for (let k = 0; k < 60; k++) stage.views.update(1 / 30);

@@ -1,0 +1,94 @@
+{
+ "opis": "weryfikator okna2 runda 2",
+ "mutacje": [
+  {
+   "nazwa": "c1 obok siebie bez drugiego kierunku",
+   "plik": "packages/ui/src/menus/use-screen-nav.ts",
+   "tekst": "return !under(p, q) && !under(q, p);",
+   "zamiana": "return !under(p, q);",
+   "testy": [
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "c2 obok siebie bez pierwszego kierunku",
+   "plik": "packages/ui/src/menus/use-screen-nav.ts",
+   "tekst": "return !under(p, q) && !under(q, p);",
+   "zamiana": "return !under(q, p);",
+   "testy": [
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "c3 wlasna kolumna tylko na wprost",
+   "plik": "packages/ui/src/menus/use-screen-nav.ts",
+   "tekst": "aside(from, box)[0] === 0 || !sideBySide(focused, el)",
+   "zamiana": "aside(from, box)[0] === 0",
+   "testy": [
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "c4 w bok takze rzad nizej",
+   "plik": "packages/ui/src/menus/use-screen-nav.ts",
+   "tekst": "> -TOUCHING && !under(from, box) && !under(box, from)",
+   "zamiana": "> -TOUCHING && !under(box, from)",
+   "testy": [
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "c5 w bok takze rzad wyzej",
+   "plik": "packages/ui/src/menus/use-screen-nav.ts",
+   "tekst": "> -TOUCHING && !under(from, box) && !under(box, from)",
+   "zamiana": "> -TOUCHING && !under(from, box)",
+   "testy": [
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "c6 oddaje odlaczonemu",
+   "plik": "packages/ui/src/menus/focus-trap.tsx",
+   "tekst": " || !opener.isConnected) return false;",
+   "zamiana": ") return false;",
+   "testy": [
+    "packages/ui/test/focus-trap.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx",
+    "packages/ui/test/sheet-focus.test.tsx"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "c7 szukanie w zla strone",
+   "plik": "packages/sim/src/world/vehicle/door-approach.ts",
+   "tekst": "    if (g1 < g2) hi = m2;",
+   "zamiana": "    if (g1 > g2) hi = m2;",
+   "testy": [
+    "packages/sim/test/vehicle-exit-prompt.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "c8 podpowiedz w trakcie wsiadania",
+   "plik": "packages/sim/src/world/vehicle/car-seat.ts",
+   "tekst": "  if (ctx.session.carAct) return null;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/sim/test/vehicle-exit-prompt.test.ts",
+    "packages/sim/test/vehicle-carjack.test.ts",
+    "packages/sim/test/car-boarding-limits.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  }
+ ]
+}

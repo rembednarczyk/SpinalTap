@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/renderer/activity-props.ts b/packages/engine/src/renderer/activity-props.ts
-index 4d333cf2f..7acb40cf4 100644
+index 4d333cf2f..83c6ca291 100644
 --- a/packages/engine/src/renderer/activity-props.ts
 +++ b/packages/engine/src/renderer/activity-props.ts
 @@ -3,7 +3,8 @@ import { Color3, type Mesh, MeshBuilder, Quaternion, type Scene, StandardMateria
@@ -55,7 +55,7 @@ index 4d333cf2f..7acb40cf4 100644
 +/** The hold for the clip a figure has on the phone and for its model's hand. */
 +export const phoneHoldOf = (rig: CharacterRig, model: HumanoidRetarget): PhoneHold => {
 +  if (typesOnPhone(rig)) return PHONE_HOLD.typing;
-+  return model.palmLength() < SMALL ? PHONE_HOLD.smallCall : PHONE_HOLD.call;
++  return model.palmLength < SMALL ? PHONE_HOLD.smallCall : PHONE_HOLD.call;
 +};
  
  /** Beyond this distance from the camera the held things are not drawn (a few pixels each). */
@@ -75,7 +75,7 @@ index 4d333cf2f..7acb40cf4 100644
      const [phone] = meshes;
      phone!.rotationQuaternion = Quaternion.RotationQuaternionFromAxis(Vector3.Cross(long, screen), long, screen);
 -    phone!.position.set(...PHONE_HOLD.MIDDLE).scaleInPlace(retarget.reach.palm.length() / PHONE_HOLD.HAND).addInPlace(screen.scale(PHONE_HOLD.LIFT));
-+    phone!.position.set(...hold.middle).scaleInPlace(retarget.palmLength() / HAND).addInPlace(screen.scale(hold.lift));
++    phone!.position.set(...hold.middle).scaleInPlace(retarget.palmLength / HAND).addInPlace(screen.scale(hold.lift));
      return retarget.holdInRightHand(node, Vector3.Zero());
    }
  
@@ -266,45 +266,36 @@ index f9cae42e3..ef073d2f9 100644
        const most = (FINGER_SPEED / WHOLE_DEGREES[i % HAND]!) * dt;
        this.values[i] = at === undefined || Math.abs(to - at) <= most ? to : at + Math.sign(to - at) * most;
 diff --git a/packages/engine/src/renderer/model-rig.ts b/packages/engine/src/renderer/model-rig.ts
-index d668e68bf..3330ef6d9 100644
+index d668e68bf..813e3e185 100644
 --- a/packages/engine/src/renderer/model-rig.ts
 +++ b/packages/engine/src/renderer/model-rig.ts
-@@ -34,6 +34,8 @@ const HAND = { L: ["lhand", "lefthand", "handl"], R: ["rhand", "righthand", "han
- const FOOT = { L: ["lfoot", "leftfoot", "footl"], R: ["rfoot", "rightfoot", "footr"] } as const;
- /** The right middle finger's knuckle under the hand: where the palm ends. */
- const RIGHT_MIDDLE_KNUCKLE = ["rmiddle1", "righthandmiddle1"];
-+/** How far down the hand its middle is, over the wrist to that knuckle. */
-+const PALM = 0.85;
- 
- /** Upper torso bones, best first: garment add-ons on the chest hang from the first one found. */
- const CHEST = ["cupperchest", "upperchest", "spine2", "cchest", "chest", "spine1"];
-@@ -157,6 +159,7 @@ export class HumanoidRetarget {
-   private readonly memo = new Map<TransformNode, Matrix>();
-   private readonly held: { node: TransformNode; hand: TransformNode; joints: TransformNode[]; offset: Vector3 }[] = [];
-   private rightHand: TransformNode | null = null;
-+  private knuckle: TransformNode | null = null;
-   private rightForearm: TransformNode[] = [];
+@@ -161,6 +161,8 @@ export class HumanoidRetarget {
    private readonly fingers: { side: 0 | 1; curl: FingerCurl }[] = [];
    private readonly shown = new FingersShown();
-@@ -252,8 +255,9 @@ export class HumanoidRetarget {
-     const handRest = hands.R ? self.bones.find((b) => b.node === hands.R)?.rest : undefined;
-     const palm =
+   private armReach: ArmReach | null = null;
++  /** The model's scale the reach was measured at. */
++  private measuredAt = 1;
+   private shoulders: readonly TransformNode[] = [];
+   /** Head and chest bones with their model-space rotation at rest (rig joint at identity). */
+   private readonly anchors = new Map<AnchorBone, { bone: TransformNode; rest: Matrix }>();
+@@ -254,6 +256,7 @@ export class HumanoidRetarget {
        knuckle && handRest
--        ? Vector3.TransformNormal(Vector3.TransformNormal(knuckle.position, handRest), self.toBody).scale(0.85 * scale)
-+        ? Vector3.TransformNormal(Vector3.TransformNormal(knuckle.position, handRest), self.toBody).scale(PALM * scale)
+         ? Vector3.TransformNormal(Vector3.TransformNormal(knuckle.position, handRest), self.toBody).scale(0.85 * scale)
          : new Vector3(0, -0.07 * scale, 0);
-+    self.knuckle = knuckle ?? null;
++    self.measuredAt = scale;
      self.armReach = {
        shoulderL: self.bodyPosition(found.upperArmL!).scale(scale),
        shoulderR: self.bodyPosition(found.upperArmR!).scale(scale),
-@@ -365,6 +369,12 @@ export class HumanoidRetarget {
+@@ -365,6 +368,14 @@ export class HumanoidRetarget {
      return this.armReach!;
    }
  
-+  /** From the right wrist to the hand's middle as the figure wears it, in metres: `reach.palm` is the file's, and a build makes a hand bigger or smaller. */
-+  palmLength(): number {
-+    const { rightHand: hand, knuckle } = this;
-+    return hand && knuckle ? PALM * Vector3.TransformNormal(knuckle.position, hand.computeWorldMatrix(true)).length() : this.reach.palm.length();
++  /**
++   * The length of `reach.palm` on the figure as built: `wearFigure` widens a model after the retarget measured it, and what hangs in the
++   * hand (`held`) is stretched with it, so this one goes with the hand however it is turned.
++   */
++  get palmLength(): number {
++    return (this.reach.palm.length() * Math.abs(this.root.scaling.x)) / this.measuredAt;
 +  }
 +
    /** How far the shoulders have gone down and ahead from where the file has them: a bent back's (`wearFigure`), in the rig body's metres. */

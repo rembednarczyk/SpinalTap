@@ -8,7 +8,7 @@ it("palm", async () => {
   const cast = JSON.parse(process.env.PD_CAST!) as string[];
   const got = new Map<string, number>();
   const old = ActivityProps.prototype.holdOnModel;
-  ActivityProps.prototype.holdOnModel = function (rig, node, kind, meshes, r) { got.set(rig.root.name, r.reach.palm.length()); return old.call(this, rig, node, kind, meshes, r); };
+  ActivityProps.prototype.holdOnModel = function (rig, node, kind, meshes, r) { got.set(rig.root.name, r.palmLength); return old.call(this, rig, node, kind, meshes, r); };
   cast.forEach((c, i) => { stage.views.spawn(i + 1, { kind: "npc", preset: "civilian", cast: c } as CharacterDescriptor, STAND); stage.acts.set(i + 1, "phone"); });
   await stage.ready();
   for (let k = 0; k < 60; k++) stage.views.update(1 / 30);
