@@ -72,7 +72,7 @@ describe("the wall of the aquarium", () => {
       return view.kind === "building" ? [view.look >>> 0] : [];
     });
     expect(looks.length).toBeGreaterThan(1000);
-    expect(looks.filter((look) => pondWall({ b: { look } } as never, wall))).toHaveLength(1);
+    expect(looks.filter((look) => pondWall({ b: { look } }, wall))).toHaveLength(1);
   });
 
   it("looks north, straight at the deptak, and is over twenty metres long", () => {

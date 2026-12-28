@@ -26,7 +26,7 @@ export const POND_CLOCK = "pondClock";
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 
-/** Needs \`cut\`, \`span\`, \`hash\` and \`vnoise\`. */
+/** Needs `cut`, `span`, `hash` and `vnoise`. */
 export const POND_GLSL = /* glsl */ `
 uniform float ${POND_CLOCK};
 /** Is this shop front, the c-th of its wall, a window of the aquarium? */
