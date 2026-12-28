@@ -22,8 +22,6 @@ export interface SaveControllerDeps {
   readonly restore: (snapshot: SaveSnapshot, play?: () => void) => void;
   /** A load is asked for: the answer tells whether nothing was since, a new game or the way to the title (`SessionFlow.askStart`). */
   readonly askStart: () => () => boolean;
-  /** The answer tells whether the game running at the call still runs (`SessionFlow.thisGame`). */
-  readonly thisGame: () => () => boolean;
   /** Hands a file to the player (a download in the browser); without it a slot cannot be exported. */
   readonly download?: (fileName: string, text: string) => void;
 }
@@ -157,12 +155,9 @@ export class SaveController {
       pushToastTimed(ui, "system", this.t("save.airborne"));
       return false;
     }
-    const mine = this.deps.thisGame();
     patchUi(ui, { busy: true });
     try {
       await this.put(slot, this.snapshot());
-      // Another game by now, or the title: not its save to announce (G-2044). A failure is told all the same, as the autosave's.
-      if (!mine()) return true;
       this.deps.audio.play("save");
       pushToastTimed(ui, "system", this.t("save.saved"), slot === "quick" ? this.t("slots.quick") : slot);
       return true;

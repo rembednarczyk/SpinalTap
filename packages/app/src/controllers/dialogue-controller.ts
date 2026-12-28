@@ -53,14 +53,6 @@ export class DialogueController implements DialogueIntents {
     deps.bus.on("EncounterStarted", (e) => {
       if (!this.dialogueOpen && e.knot) this.talkTarget = e.npcId;
     });
-    // The talk the simulation ended with its crime (G-2154): the offer in it is worth nothing any more. A scene over by
-    // its own dialogue has closed it already, and a talk with anybody else goes on.
-    deps.bus.on("EncounterEnded", () => {
-      if (!this.dialogueOpen || deps.sim().session.dialogueActive) return;
-      this.interrupt();
-      this.closeSilently();
-      deps.focus.settle();
-    });
   }
 
   get isOpen(): boolean {

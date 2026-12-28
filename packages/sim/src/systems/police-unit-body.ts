@@ -4,6 +4,7 @@ import type { SimContext } from "../world/context";
 import { driveHeightAt } from "../world/drive-surface";
 import { BEND_STEP, BRAKE, type Obstacle, SIDE_ROOM, STOP_GAP, bendSpeed, gapAhead, meets, poseOn } from "../world/police-driver";
 import { tessenHunts } from "../world/police-chase";
+import { clearOfThem, parkedAhead } from "../world/police-parked";
 import { PATROL_RADIUS } from "../world/police-patrol";
 import { deserted } from "../world/police-seats";
 import type { PoliceStage, PoliceUnit } from "../world/police-unit";
@@ -57,7 +58,8 @@ const COMING_UP = [0, 0.5, 1] as const;
 /**
  * The speed it comes on the board at (m/s), `speed` at most: what it can stop from behind the traffic on its way, and
  * take the bends ahead at: at its siren's pace just short of Grafa's corner it ran 16 m wide of it, into those waiting there (11 kJ). Null
- * where one of the traffic's stands in its place or is about to drive into it (G-1803): it came on in one, up to 42 kJ.
+ * where one of the traffic's stands in its place or is about to drive into it (G-1803): it came on in one, up to 42 kJ. Nor
+ * just short of a car parked a little into its way (G-2150): on its line there, it touched that one before it had moved over.
  */
 const comesOnAt = (ctx: SimContext, u: PoliceUnit, speed: number): number | null => {
   const car = carOn(ctx, u, speed);
@@ -66,7 +68,7 @@ const comesOnAt = (ctx: SimContext, u: PoliceUnit, speed: number): number | null
     return { x: v.position.x, z: v.position.z, vx: Math.sin(v.yaw) * pace, vz: Math.cos(v.yaw) * pace, w: half.w, l: half.l, yaw: v.yaw };
   });
   const gap = gapAhead(car, u.path, u.along, traffic);
-  if (gap <= 0) return null;
+  if (gap <= 0 || !clearOfThem(car, u.path, u.along, parkedAhead(ctx, car))) return null;
   const at = Math.min(speed, bendSpeed(u.path, u.along, speed, BEND_STEP, true), Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
   const half = bodySpec(car.model).half;
   const here = poseOn(u.path, u.along);

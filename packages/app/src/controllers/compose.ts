@@ -234,7 +234,7 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
     const p = sim().player();
     return p !== undefined && (p.fall !== undefined || p.mantle !== undefined);
   };
-  const saves = new SaveController({ persistence: deps.persistence, ui, audio, narrative: s.narrative, sim, now: deps.now, canSave, airborne, restore: s.restore, askStart: s.askStart, thisGame: s.thisGame, ...(deps.download ? { download: deps.download } : {}) });
+  const saves = new SaveController({ persistence: deps.persistence, ui, audio, narrative: s.narrative, sim, now: deps.now, canSave, airborne, restore: s.restore, askStart: s.askStart, ...(deps.download ? { download: deps.download } : {}) });
   const starts = new StartSaveController({ write: (slot, snapshot) => saves.writeSnapshot(slot, snapshot), ui, seed: deps.seed, now: deps.now, askStart: s.askStart, load: (slot, play) => saves.loadAsync(slot, play) });
   const autosave = new AutosaveController({
     bus,
