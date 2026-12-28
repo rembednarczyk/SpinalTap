@@ -1,0 +1,194 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-apl3-mut.json",
+ "ref": "HEAD",
+ "sha": "caeadd3d45e9c3218b94f6562db7c79d1fb84eb5",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "przyjazd nie konczy biletu",
+   "file": "packages/app/src/controllers/metro-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/app/test/late-ticket-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/late-ticket-session.test.ts > a second ticket bought before the first one's ride (G-2045) after a refusal, or a ride, is a ticket like any other: AssertionError: expected [] to include 'travel-metro'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/app/test/late-ticket-session.test.ts"
+   ],
+   "key": "102b198a49709ea4"
+  },
+  {
+   "name": "kiosk zostaje po wyslanym bilecie",
+   "file": "packages/app/src/controllers/metro-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/app/test/late-ticket-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/late-ticket-session.test.ts > a second ticket bought before the first one's ride (G-2045) bought in the step the first one's tiles are in orders nothing more: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/app/test/late-ticket-session.test.ts"
+   ],
+   "key": "bd3f188237da6f1d"
+  },
+  {
+   "name": "nowa gra dziedziczy wyslany bilet",
+   "file": "packages/app/src/controllers/metro-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 19,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/app/test/late-ticket-session.test.ts",
+    "packages/app/test/session-order.test.ts"
+   ],
+   "key": "615658e965eadd27"
+  },
+  {
+   "name": "nieudany zapis starej gry milczy",
+   "file": "packages/app/src/controllers/save-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/app/test/late-save-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/late-save-session.test.ts > a save by hand written late (G-2044) failed after a load it says why: AssertionError: expected [] to deeply equal [ 'Save failed' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/late-save-session.test.ts"
+   ],
+   "key": "d1cd98735c0ad197"
+  },
+  {
+   "name": "koniec rozmowy bez oddania kursora",
+   "file": "packages/app/src/controllers/dialogue-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/crime-talk-session.test.ts"
+   ],
+   "key": "c3aa716490b79f71"
+  },
+  {
+   "name": "rozmowa konczy sie po zdarzeniu",
+   "file": "packages/sim/src/world/micro-events.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/sim/test/street-crime-assist.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-crime-assist.test.ts > a talk with the gang's lead open when the crime ends (G-2154) ends with it when the drone is away, before the app hears of the end, and the job is not to be taken any more: AssertionError: expected [ Array(1) ] to deeply equal [ { outcome: 'failed', …(1) } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/street-crime-assist.test.ts"
+   ],
+   "key": "910c7b23884b6809"
+  },
+  {
+   "name": "ink bez storySeed i previousRandom",
+   "file": "packages/narrative/src/narrative-runtime.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 51,
+    "failedFiles": [
+     "packages/narrative/test/narrative-runtime.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/narrative/test/narrative-runtime.test.ts > state persistence a state without its counts, or with a number that is none, does not load and leaves the ink where it was (G-2010): AssertionError: expected [Function] to throw an error"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/narrative/test/narrative-runtime.test.ts"
+   ],
+   "key": "fc664507b91b897d"
+  },
+  {
+   "name": "podmiana gry zostawia trafienia i skaner",
+   "file": "packages/app/src/session-flow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/app/test/title-effects-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/title-effects-session.test.ts > the screen's effects on the way to the title (G-2043) do not come back with a new game or a calm load, straight from the game or by the title: AssertionError: by the title: false: expected [ 'scanner', 'hurt' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/title-effects-session.test.ts"
+   ],
+   "key": "7708fe5ca01b23bb"
+  }
+ ],
+ "stopped": null
+}

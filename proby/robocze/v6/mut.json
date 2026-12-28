@@ -1,0 +1,61 @@
+{
+ "opis": "weryfikator v6",
+ "testy": [
+  "packages/sim/test/police-parked-cars.test.ts",
+  "packages/sim/test/police-parked-street.test.ts",
+  "packages/sim/test/police-abandoned.test.ts",
+  "packages/sim/test/traffic-standing-swing.test.ts",
+  "packages/sim/test/police-comes-on.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "obok: odstęp jak od innych tylko przy własnym boku",
+   "plik": "packages/sim/src/world/police-beside.ts",
+   "tekst": "0, room)) gap = 0;",
+   "zamiana": "0, half.x + TOUCH)) gap = 0;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "obok: odstęp jak od innych tylko od nosa",
+   "plik": "packages/sim/src/world/police-beside.ts",
+   "tekst": "meets(o, p, t, room)",
+   "zamiana": "meets(o, p, t, half.x + TOUCH)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zjazd: czytany jak od razu odsunięty",
+   "plik": "packages/sim/src/world/police-kerb.ts",
+   "tekst": "const on = offWay(path, s, moved(path, s, aside));",
+   "zamiana": "const on = offWay(path, s, aside);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "stojące: bez kierunku auta",
+   "plik": "packages/sim/src/systems/traffic-bodies.ts",
+   "tekst": "fx: Math.sin(car.yaw), fz: Math.cos(car.yaw), more: 0",
+   "zamiana": "fx: 0, fz: 1, more: 0",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odsunięcie: próbki co 6 m",
+   "plik": "packages/sim/src/world/police-parked.ts",
+   "tekst": "d <= to && parked.length > 0; d += 0.5",
+   "zamiana": "d <= to && parked.length > 0; d += 6",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zaparkowane: bez kierunku",
+   "plik": "packages/sim/src/world/police-parked.ts",
+   "tekst": "yaw: p.yaw, beside",
+   "zamiana": "yaw: 0, beside",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "onTheHunt: porzucone liczone",
+   "plik": "packages/sim/src/world/police-chase.ts",
+   "tekst": "d.units.filter(isOut).length",
+   "zamiana": "d.units.filter((u) => u.stage !== \"return\").length",
+   "oczekiwanie": "pada"
+  }
+ ]
+}

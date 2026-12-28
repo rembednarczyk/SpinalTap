@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "caeadd3d45e9c3218b94f6562db7c79d1fb84eb5",
+ "baseline": {
+  "files": 4,
+  "tests": 40,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "kiosk zostaje po wyslanym bilecie",
+   "file": "packages/app/src/controllers/metro-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/app/test/late-ticket-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/late-ticket-session.test.ts > a second ticket bought before the first one's ride (G-2045) bought in the step the first one's tiles are in orders nothing more: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/app/test/late-ticket-session.test.ts"
+   ],
+   "key": "bd3f188237da6f1d"
+  },
+  {
+   "name": "nieudany zapis starej gry milczy",
+   "file": "packages/app/src/controllers/save-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/app/test/late-save-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/late-save-session.test.ts > a save by hand written late (G-2044) failed after a load it says why: AssertionError: expected [] to deeply equal [ 'Save failed' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/late-save-session.test.ts"
+   ],
+   "key": "d1cd98735c0ad197"
+  },
+  {
+   "name": "rozmowa konczy sie po zdarzeniu",
+   "file": "packages/sim/src/world/micro-events.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/sim/test/street-crime-assist.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-crime-assist.test.ts > a talk with the gang's lead open when the crime ends (G-2154) ends with it when the drone is away, before the app hears of the end, and the job is not to be taken any more: AssertionError: expected [ Array(1) ] to deeply equal [ { outcome: 'failed', …(1) } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/street-crime-assist.test.ts"
+   ],
+   "key": "910c7b23884b6809"
+  },
+  {
+   "name": "podmiana gry zostawia trafienia i skaner",
+   "file": "packages/app/src/session-flow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/app/test/title-effects-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/title-effects-session.test.ts > the screen's effects on the way to the title (G-2043) do not come back with a new game or a calm load, straight from the game or by the title: AssertionError: by the title: false: expected [ 'scanner', 'hurt' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/title-effects-session.test.ts"
+   ],
+   "key": "7708fe5ca01b23bb"
+  }
+ ],
+ "stopped": null
+}

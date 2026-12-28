@@ -1,0 +1,131 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "ce18e528dacf33132522cdb1bf72fb13ef409719",
+ "baseline": {
+  "files": 5,
+  "tests": 44,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "obok: odstęp jak od innych tylko przy własnym boku",
+   "file": "packages/sim/src/world/police-beside.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 34,
+    "failedFiles": [
+     "packages/sim/test/police-parked-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-parked-cars.test.ts > the cars parked by the street as a unit's driver reads them (G-2150) off its line it slows down for one its car would touch within 5 cm, on it for none: AssertionError: expected 2 to be Infinity // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/traffic-standing-swing.test.ts",
+    "packages/sim/test/police-comes-on.test.ts"
+   ],
+   "key": "251d64f092478b2c"
+  },
+  {
+   "name": "zjazd: czytany jak od razu odsunięty",
+   "file": "packages/sim/src/world/police-kerb.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 25,
+    "failedFiles": [
+     "packages/sim/test/police-parked-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-parked-cars.test.ts > a unit pulling over at its way's end with a car parked there (G-2150) one before its nose counts up to 0.4 m of it, one behind the stretch it moves over in does not: AssertionError: expected [ 1.9999999999999094, true ] to deeply equal [ 2.3999999999999986, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/traffic-standing-swing.test.ts",
+    "packages/sim/test/police-comes-on.test.ts"
+   ],
+   "key": "488f4666a4b97ba0"
+  },
+  {
+   "name": "odsunięcie: próbki co 6 m",
+   "file": "packages/sim/src/world/police-parked.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 25,
+    "failedFiles": [
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-parked-street.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-parked-cars.test.ts > the cars parked by the street as a unit's driver reads them (G-2150) it keeps over from its braking way short of one till its tail is past it: AssertionError: expected [ false, false, true, false ] to deeply equal [ true, false, true, false ]",
+     "packages/sim/test/police-parked-street.test.ts > a unit on a call by the parked cars of a street (G-2150) Plac Zamkowy: it touches none, nor stands behind one: AssertionError: expected 5.33333333333332 to be less than 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/traffic-standing-swing.test.ts",
+    "packages/sim/test/police-comes-on.test.ts"
+   ],
+   "key": "530cde6b83e8fe5e"
+  },
+  {
+   "name": "onTheHunt: porzucone liczone",
+   "file": "packages/sim/src/world/police-chase.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 25,
+    "failedFiles": [
+     "packages/sim/test/police-abandoned.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-abandoned.test.ts > a car with its crew dead in the hunt's count (G-2007) the level lacks a car for it, one that joined on seeing her too; with its crew in it, none: AssertionError: expected [ +0, 1, 2 ] to deeply equal [ 1, 2, 3 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/traffic-standing-swing.test.ts",
+    "packages/sim/test/police-comes-on.test.ts"
+   ],
+   "key": "5de011a08ac3877d"
+  }
+ ],
+ "stopped": null
+}

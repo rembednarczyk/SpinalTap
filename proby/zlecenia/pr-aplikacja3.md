@@ -16,9 +16,9 @@ Sześć drobnych usterek sesji, zapisu, metra i rozmowy z gangiem. Każda odtwor
 - G-2010: wzorcowy zapis w `packages/persistence/test/fixtures.ts` ma w polu rozmów skrót `{"inkSaveVersion":10}`, którego ink nie wczytywał także przed zmianą; sprawdza on sam kodek.
 
 ## Testy
-Testy wpisów padają bez zmiany i przechodzą z nią (`pnpm dowod`; dla G-2009 kompilator z panelem dodanym na próbę). Mutacje `docs/mutacje/drobne-sesja-metro.json`: 19 z 19. Tytuł po wyjściu z pościgu obejrzany w przeglądarce (854 × 480). BRAMKI
+Testy wpisów padają bez zmiany i przechodzą z nią (`pnpm dowod`; dla G-2009 kompilator z panelem dodanym na próbę). Mutacje `docs/mutacje/drobne-sesja-metro.json`: 19 z 19. Tytuł po wyjściu z pościgu obejrzany w przeglądarce (854 × 480). `pnpm gates`: zielone. Wszystkie testy `packages/app` i `packages/narrative`: 2383, z tego 3 padły w `late-load-session` i po poprawce oczekiwania przechodzą. Złote hashe i schemat zapisu bez zmian.
 
-Dwa starsze testy są zmienione: `session-order` zna czyszczenie renderera w drodze do tytułu, a w `late-ticket-session` (G-1993) między odpowiedzią na pierwszy bilet a drugim zakupem mija krok gry; oczekiwania tego drugiego bez zmian.
+Trzy starsze testy są zmienione: `session-order` i `late-load-session` (G-1990) znają jedno czyszczenie renderera w drodze do tytułu, a w `late-ticket-session` (G-1993) między odpowiedzią na pierwszy bilet a drugim zakupem mija krok gry; jego oczekiwania bez zmian.
 
 Nie sprawdzono: prawdziwego telefonu.
 
