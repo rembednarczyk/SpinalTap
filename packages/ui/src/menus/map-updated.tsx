@@ -12,7 +12,7 @@ export const MapUpdatedNotice = () => {
   const t = useT();
   if (!updated) return null;
   return (
-    <div className="map-updated" role="alert" data-testid="map-updated">
+    <div className="map-updated" role="alert" data-testid="map-updated" data-over-windows>
       <p>{t("mapUpdated.note")}</p>
       <button type="button" className="menu__item" onClick={() => intents.reload()}>
         {t("mapUpdated.reload")}

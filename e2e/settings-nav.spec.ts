@@ -4,7 +4,8 @@ import { type Page, expect, test } from "@playwright/test";
 /**
  * The arrows and the pad reach the options' "Reload now" (G-2047), on every tab, from the row above it and from the
  * one below, and leave it for them. They go by where things stand on the screen (`use-screen-nav.ts`), so it takes a
- * real layout: jsdom has none. `SHOTS` keeps the first tab for review.
+ * real layout: jsdom has none. `SHOTS` keeps the first tab for review. And from every tab down they stop at the row
+ * right under it, and reach every button of the screen (G-2048).
  */
 
 /**
@@ -22,7 +23,24 @@ const walkTabs = (page: Page) =>
       return name(document.activeElement);
     };
     const drawn = () => new Promise((r) => setTimeout(r, 50));
-    const out: { at: string; onto: string[]; missed: string[]; up: string; above: string[]; down: string; below: string }[] = [];
+    /** Where the arrows get to from `start`, a slider's left and right being its own; and the buttons they do not. */
+    const unreached = (start: HTMLElement, all: readonly HTMLElement[]) => {
+      const seen = new Set<Element>([start]);
+      for (const el of seen) {
+        for (const key of ["ArrowDown", "ArrowUp", ...(el.matches("input") ? [] : ["ArrowLeft", "ArrowRight"])]) {
+          press(el as HTMLElement, key);
+          if (document.activeElement) seen.add(document.activeElement);
+        }
+      }
+      return all.filter((el) => !seen.has(el)).map(name);
+    };
+    /** The rows down from a tab went past: whole under it and whole over where it went, those the key list hides aside. */
+    const passed = (from: HTMLElement, all: readonly HTMLElement[]) => {
+      press(from, "ArrowDown");
+      const [a, b] = [from.getBoundingClientRect(), document.activeElement!.getBoundingClientRect()];
+      return all.filter((el) => !el.closest("[data-pad-list]") && el.getBoundingClientRect().top >= a.bottom && el.getBoundingClientRect().bottom <= b.top).map(name);
+    };
+    const out: { at: string; unreached: string[]; passed: string[]; onto: string[]; missed: string[]; up: string; above: string[]; down: string; below: string }[] = [];
     for (const locale of ["en", "pl"] as const) {
       window.__seki!.session.intents.changeSettings({ locale, quality: "low" });
       await drawn();
@@ -37,6 +55,8 @@ const walkTabs = (page: Page) =>
         const onto = [...above.map((el) => [el, "ArrowDown"] as const), [below, "ArrowUp"] as const];
         out.push({
           at: `${locale}/${tab.textContent}`,
+          unreached: unreached(tab, all),
+          passed: [...document.querySelectorAll<HTMLElement>("[role=tab]")].flatMap((t) => passed(t, all)),
           onto: onto.map(([el, key]) => `${name(el)} ${key}`),
           missed: onto.map(([el, key]) => [`${name(el)} ${key}`, press(el, key)] as const).filter(([, to]) => to !== "RELOAD").map((m) => m.join(" -> ")),
           up: press(button, "ArrowUp"),
@@ -92,6 +112,8 @@ test("the arrows reach \"Reload now\" from the rows around it on every tab, on a
       const at = `${name}, ${t.at}`;
       expect.soft(t.onto.length, at).toBeGreaterThan(1);
       expect.soft(t.missed, at).toEqual([]);
+      expect.soft(t.unreached, `${at}: not reached`).toEqual([]);
+      expect.soft(t.passed, `${at}: passed by, down from the tabs`).toEqual([]);
       expect.soft(t.above, `${at}: up from it`).toContain(t.up);
       expect.soft(t.down, `${at}: down from it`).toBe(t.below);
     }
