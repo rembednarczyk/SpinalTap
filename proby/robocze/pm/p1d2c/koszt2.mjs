@@ -8,7 +8,7 @@ try {
     const out = [], kl = () => new Promise((r) => requestAnimationFrame(() => r()));
     s.teleport(317, -84, 0); s.step(1); s.view({ x: 317, y: 1, z: -84 }, { x: 317, y: 1, z: -90 });
     const od = s.frames(); while (!(s.frames() > od + 1 && s.citySettled())) await kl();
-    const N = mat.neon.figures, F = mat.neon.field, out = [];
+    const N = mat.neon.figures, F = mat.neon.field; out.length = 0;
     for (const [n, x, z] of [['koi', 315, -92], ['klin', 319.4, -74.6], ['srodek', 317, -84]]) { let t = performance.now(); for (let i = 0; i < 3000; i++) F.signAt(x + i * 1e-4, 1, z); const a = (performance.now() - t) / 3000; const o = {}; t = performance.now(); for (let i = 0; i < 3000; i++) N.follow(o, { x: x + i * 1e-4, y: -0.5, z }, 0.016); out.push(n + ' barwa ' + a.toFixed(4) + ' ms, cały odczyt ' + ((performance.now() - t) / 3000).toFixed(4) + ' ms na postać'); }
     return out.join('\n');
   }));

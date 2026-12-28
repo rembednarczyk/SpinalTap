@@ -248,3 +248,132 @@ index f9cae42e3..8e2bc6553 100644
        const at = this.values[i];
        const most = (FINGER_SPEED / WHOLE_DEGREES[i % HAND]!) * dt;
        this.values[i] = at === undefined || Math.abs(to - at) <= most ? to : at + Math.sign(to - at) * most;
+diff --git a/packages/engine/test/phone-hold.test.ts b/packages/engine/test/phone-hold.test.ts
+index 7b10fb937..c02d70f42 100644
+--- a/packages/engine/test/phone-hold.test.ts
++++ b/packages/engine/test/phone-hold.test.ts
+@@ -2,16 +2,21 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+ import { type AbstractMesh, Matrix, type TransformNode, Vector3, VertexBuffer } from "../src/babylon";
+ import type { CharacterDescriptor } from "../src/renderer/character-views";
+ import { toonSourceOf } from "../src/renderer/model-library";
++import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
+ import { STAND, fingerStage } from "./finger-measure";
+ 
+ /*
+  * The phone in the hand of the game's models (G-2032): it lay on the edge of a closed fist, and the thumb went through its screen.
+- * Measured on the skin as drawn, in the frame of the phone's own box, all along the clips: women, men, an old woman and a child.
++ * Measured on the skin as drawn, in the frame of the phone's own box, all along the clips: women, men, an old woman and a child, each
++ * in the three clips. The clip goes with the figure's number.
+  */
+-
+-/** Who, and whether the clip their number gives them types in front of them (the others hold it at the ear). */
+-const WHO = [["akane", true], ["hana", false], ["ren", false], ["genzo", false], ["ume", true], ["hina", true]] as const;
+-const SECONDS = 24;
++const WHO = [
++  [1, "akane", "types"], [5, "ume", "types"], [6, "hina", "types"], [8, "goro", "types"],
++  [2, "hana", "talks"], [3, "takumi", "talks"], [4, "genzo", "talks"], [13, "setsuko", "talks"], [16, "hina", "talks"], [18, "kurosawa", "talks"],
++  [7, "hana", "paces"], [10, "genzo", "paces"], [11, "kurosawa", "paces"], [15, "setsuko", "paces"], [17, "hina", "paces"],
++] as const;
++const CLIPS = { types: BODY_CLIPS.phoneText, talks: BODY_CLIPS.phoneTalk, paces: BODY_CLIPS.phonePace } as const;
++const SECONDS = 40;
+ 
+ const fresh = (n: TransformNode): Matrix => {
+   if (n.parent) fresh(n.parent as TransformNode);
+@@ -23,6 +28,8 @@ interface Hold {
+   /** How deep the skin of the hand that holds it goes into it, and of the other one. */
+   readonly deep: number;
+   readonly left: number;
++  /** How far the skin of the head comes out of the screen's plane inside the phone's outline; under 0: the room between them. */
++  readonly head: number;
+   /** How far off its back the finger farthest from it is. */
+   readonly off: number;
+   /** The thumb's tip bone over the screen, and past its edge. */
+@@ -35,16 +42,16 @@ interface Hold {
+ }
+ 
+ let stage: ReturnType<typeof fingerStage>;
+-/** The right hand's fingers whose touch is measured; the rest of that hand is -1, the left one -2. */
++/** The right hand's fingers whose touch is measured; the rest of that hand is -1, the left one -2, the head -3. */
+ const FINGERS = ["R_Index", "R_Middle", "R_Ring", "R_Little"];
+ type Points = readonly { readonly mesh: AbstractMesh; readonly points: readonly (readonly [a: number, b: number, finger: number])[] }[];
+ const hands = new Map<number, Points>();
+ 
+-/** The vertices of a figure's hands and the middles of the edges between them, by the finger that moves them the most. */
++/** The vertices of a figure's hands and head and the middles of the edges between them, by the finger that moves them the most. */
+ const handsOf = (id: number): Points => {
+   const known = hands.get(id);
+   if (known) return known;
+-  const skin = stage.views.rigOf(id)!.root.getChildMeshes(false).filter((m) => m.isEnabled() && toonSourceOf(m)?.source.part === "skin" && /body/i.test(m.name));
++  const skin = stage.views.rigOf(id)!.root.getChildMeshes(false).filter((m) => m.isEnabled() && toonSourceOf(m)?.source.part === "skin");
+   const out = skin.map((mesh) => {
+     const [j, w, idx] = [mesh.getVerticesData(VertexBuffer.MatricesIndicesKind)!, mesh.getVerticesData(VertexBuffer.MatricesWeightsKind)!, mesh.getIndices()!];
+     const bones = new Map<number, string>();
+@@ -52,12 +59,12 @@ const handsOf = (id: number): Points => {
+       let k = 0;
+       for (let i = 1; i < 4; i++) if (w[v * 4 + i]! > w[v * 4 + k]!) k = i;
+       const bone = mesh.skeleton!.bones[j[v * 4 + k]!]!.name;
+-      if (/[LR]_(Hand|Thumb|Index|Middle|Ring|Little)/.test(bone)) bones.set(v, bone);
++      if (/[LR]_(Hand|Thumb|Index|Middle|Ring|Little)|C_(Head|Neck)/.test(bone)) bones.set(v, bone);
+     }
+     const points: [number, number, number][] = [];
+     idx.forEach((a, t) => {
+       const b = idx[t % 3 === 2 ? t - 2 : t + 1]!;
+-      if (bones.has(a) && bones.has(b)) points.push([a, b, bones.get(a)!.includes("L_") ? -2 : FINGERS.findIndex((f) => bones.get(a)!.includes(f))]);
++      if (bones.has(a) && bones.has(b)) points.push([a, b, bones.get(a)!.includes("C_") ? -3 : bones.get(a)!.includes("L_") ? -2 : FINGERS.findIndex((f) => bones.get(a)!.includes(f))]);
+     });
+     return { mesh, points };
+   });
+@@ -71,7 +78,7 @@ const holdOf = (id: number): Hold => {
+   const half = phone.getBoundingInfo().boundingBox.extendSize.scale(1000);
+   const inPhone = (n: TransformNode, up = 0) => Vector3.TransformCoordinates(fresh(n).getTranslation().addInPlaceFromFloats(0, up, 0), back).scaleInPlace(1000);
+   const nearest = FINGERS.map(() => Infinity);
+-  let [deep, left] = [0, 0];
++  let [deep, left, head] = [0, 0, -Infinity];
+   for (const { mesh, points } of handsOf(id)) {
+     const place = fresh(mesh).multiply(back);
+     mesh.skeleton!.prepare(true);
+@@ -81,23 +88,25 @@ const holdOf = (id: number): Hold => {
+       for (const q of [at(a), Vector3.Center(at(a), at(b))]) {
+         const out = [Math.abs(q.x) - half.x, Math.abs(q.y) - half.y, Math.abs(q.z) - half.z];
+         const most = Math.max(...out);
+-        if (finger === -2) left = Math.max(left, -most);
++        if (finger === -3) {
++          if (Math.max(out[0]!, out[1]!) < 0) head = Math.max(head, half.z - q.z);
++        } else if (finger === -2) left = Math.max(left, -most);
+         else deep = Math.max(deep, -most);
+         if (finger >= 0) nearest[finger] = Math.min(nearest[finger]!, most <= 0 ? 0 : Math.hypot(...out.map((o) => Math.max(0, o))));
+       }
+   }
+   const bone = (name: string) => stage.scene.getTransformNodeByName(`e${id}-m-J_Bip_${name}`)!;
+   const tip = inPhone(bone("R_Thumb3").getChildren((n): n is TransformNode => "position" in n, true)[0]!);
+-  return { root: stage.views.rigOf(id)!.hands.fingers[6]!, deep, left, off: Math.max(...nearest), over: tip.z - half.z, aside: Math.max(Math.abs(tip.x) - half.x, Math.abs(tip.y) - half.y), eyes: inPhone(bone("C_Head"), 0.07).normalize().z };
++  return { root: stage.views.rigOf(id)!.hands.fingers[6]!, deep, left, head, off: Math.max(...nearest), over: tip.z - half.z, aside: Math.max(Math.abs(tip.x) - half.x, Math.abs(tip.y) - half.y), eyes: inPhone(bone("C_Head"), 0.07).normalize().z };
+ };
+ 
+ beforeAll(async () => {
+   stage = fingerStage(() => 999);
+   stage.cam.set(0, 1.5, 2);
+-  WHO.forEach(([cast], i) => {
+-    stage.views.spawn(i + 1, { kind: "npc", preset: "civilian", cast } as CharacterDescriptor, STAND);
+-    stage.acts.set(i + 1, "phone");
+-  });
++  for (const [id, cast] of WHO) {
++    stage.views.spawn(id, { kind: "npc", preset: "civilian", cast } as CharacterDescriptor, STAND);
++    stage.acts.set(id, "phone");
++  }
+   await stage.ready();
+ });
+ afterAll(() => {
+@@ -111,10 +120,11 @@ describe("the phone in the hand (G-2032)", () => {
+   beforeAll(() => {
+     for (let k = 0; k < SECONDS * 30; k++) {
+       stage.views.update(1 / 30);
+-      if (k > 45 && k % 24 === 0) WHO.forEach((_, i) => seen[i]!.push(holdOf(i + 1)));
++      if (k > 45 && k % 24 === 0) WHO.forEach(([id], i) => seen[i]!.push(holdOf(id)));
+     }
+   }, 60_000);
+ 
++  it("RAPORT", () => { process.stderr.write(WHO.map(([id, c, k], i) => { const f = (x: number) => x.toFixed(1); const m = (q: keyof Hold) => f(Math.min(...of(i, q))) + ".." + f(Math.max(...of(i, q))); return `${id} ${c} ${k} n${seen[i]!.length} deep ${m("deep")} left>0 ${of(i, "left").filter((d) => d > 0).length} (${m("left")}) head ${m("head")} >0 ${of(i, "head").filter((d) => d > 0).length} off ${m("off")} over ${m("over")} aside ${m("aside")} root ${m("root")} eyes ${(of(i, "eyes").reduce((a, b) => a + b) / seen[i]!.length).toFixed(2)}`; }).join("\n") + "\n"); });
+   it.each(WHO.map(([cast, types], i) => ({ cast, types, i })))("$cast: lies on the fingers, the thumb over its screen", ({ cast, types, i }) => {
+     // The child's small hand takes the same phone: its palm goes into the edge a little. Before: 6 mm (through half of the phone) for everyone.
+     expect(Math.max(...of(i, "deep"))).toBeLessThan(cast === "hina" ? 2.1 : 0.6);
