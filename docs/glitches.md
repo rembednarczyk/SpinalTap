@@ -6146,6 +6146,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
+### G-2178 Radiowóz na Rondzie Mohyły zwalnia do ok. 1,5 m/s na ciasnych łukach
+- Ważność: S4 · Zasięg: Rondo Mohyły, trasy 79 i 80, wezwanie
+- Opis: Po #2158 kierowca na pustym pasie przejeżdża rondo o 2,7-3,7 s wolniej (11,4 na 14,1 s i 10,9 na 14,6 s), bo trzyma linię na łukach 3-5 m. W grze na trasie 80 mediana 21,0 na 22,3 s, bez uderzeń. Znalazła druga kontrola #2158.
+- Status: później
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
