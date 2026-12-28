@@ -1,0 +1,233 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "4a5251941c49be8d773efcbca35e7e46a2dbee54",
+ "baseline": {
+  "files": 3,
+  "tests": 44,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "STEP w górę",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > TissueBones goes a few millimetres in a run, as it was looked at on the film: AssertionError: expected 6.470437709403992 to be close to 6.305, received difference is 0.16543770940399227, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "c71c229715553ae6"
+  },
+  {
+   "name": "FADE w górę",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > TissueBones never goes over its limit, however hard it is shaken, and less by what the clothes hold: AssertionError: 0.6: expected 3.3055379972309207 to be greater than 3.36"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "c5525155387e9922"
+  },
+  {
+   "name": "ubranie nie ogranicza wychylenia",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > TissueBones goes a few millimetres in a run, as it was looked at on the film: AssertionError: expected 6.699091966277147 to be close to 6.305, received difference is 0.3940919662771476, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "4b752870c66700ea"
+  },
+  {
+   "name": "cięcie nie zeruje",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > TissueBones goes on over a slow picture and starts anew, still, after one longer than a tenth of a second: AssertionError: expected 4.254057602091649 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "260603503c89eb74"
+  },
+  {
+   "name": "silnik nie rusza tkanek",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/tissue-worn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-worn.test.ts > gives no soft tissue to Hina, Nao, a child of the crowd or Seki, and gives it to a grown one: AssertionError: expected 0 to be greater than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/tissue-worn.test.ts"
+   ],
+   "key": "cac5da0b79f275a3"
+  },
+  {
+   "name": "SCINANIE w górę",
+   "file": "tools/blender/characters/tkanka.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the soft tissue: what each card gives, how far it goes in a run, and none for a child (E3d): AssertionError: ..FFFFF......F"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "ab3d31d1293e025c"
+  },
+  {
+   "name": "NAJWIECEJ_MM w górę",
+   "file": "tools/blender/characters/tkanka.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the soft tissue: what each card gives, how far it goes in a run, and none for a child (E3d): AssertionError: ..FFFFFF....F."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "8b41a79f2b1a2803"
+  },
+  {
+   "name": "talia ponad szczupłą w górę",
+   "file": "tools/blender/characters/tkanka.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the soft tissue: what each card gives, how far it goes in a run, and none for a child (E3d): AssertionError: F.FFF..E...."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "916b8c8631d3ac27"
+  },
+  {
+   "name": "kość dla każdej warstwy",
+   "file": "tools/blender/characters/tkanka.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the soft tissue: what each card gives, how far it goes in a run, and none for a child (E3d): AssertionError: ..FFFFFFF..F...."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "c70160db908b90c1"
+  }
+ ],
+ "stopped": null
+}

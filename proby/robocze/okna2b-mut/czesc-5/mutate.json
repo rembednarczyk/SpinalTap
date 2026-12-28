@@ -1,0 +1,139 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "595a4db919af13e20893154be7c922f4f055d834",
+ "baseline": {
+  "files": 4,
+  "tests": 46,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2048: dowolny dalszy rząd",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > the settings on a phone, 667 × 375, a change waiting for a reload (G-2048) goes down from a tab at the left to the first row, not past it: AssertionError: expected 'reload' to be 'en' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx"
+   ],
+   "key": "3a5d636efbe5d094"
+  },
+  {
+   "name": "G-2048: suwak w górę też w prawo",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > a shop's lines, a quantity beside its button (854 × 480) everything is reached: a slider takes left and right, so down goes on to the button on its right: AssertionError: expected [ 'sell2', 'all2', 'sell2' ] to deeply equal [ 'sell2', 'all2', 'all' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx"
+   ],
+   "key": "c74672219c6d5869"
+  },
+  {
+   "name": "G-2049: droga przez ścianę, granica ×0,5",
+   "file": "packages/sim/src/world/vehicle/door-approach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 18,
+    "failedFiles": [
+     "packages/sim/test/vehicle-exit-prompt.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/vehicle-exit-prompt.test.ts > the prompt at the wheel (G-2049) says there is no room behind walls all round, and the key does nothing: AssertionError: expected 'prompt.car.exit' to be 'prompt.car.no-room' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/vehicle-exit-prompt.test.ts",
+    "packages/sim/test/car-boarding-limits.test.ts"
+   ],
+   "key": "a2bcc6cb1ca36c5e"
+  },
+  {
+   "name": "G-2048: leżące na wprost w części obok nie liczy się",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 28,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > a sheet over the end of a list (the inventory, 667 × 375) its button over the list's column is reached from the list, though the two stand side by side: AssertionError: expected [ 'cell', 'drop' ] to deeply equal [ 'close', 'sort' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "key": "16afabd386491f50"
+  },
+  {
+   "name": "G-2049: goesThrough bez końców drogi",
+   "file": "packages/sim/src/world/vehicle/door-approach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/vehicle-exit-prompt.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/vehicle-exit-prompt.test.ts > a way through a footprint touches it with either end alone: slantwise off a side, or up to it: AssertionError: expected [ false, false ] to deeply equal [ true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/vehicle-exit-prompt.test.ts"
+   ],
+   "key": "514887a370440490"
+  }
+ ],
+ "stopped": null
+}

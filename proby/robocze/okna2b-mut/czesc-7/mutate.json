@@ -1,0 +1,112 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "595a4db919af13e20893154be7c922f4f055d834",
+ "baseline": {
+  "files": 5,
+  "tests": 49,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2048: rząd bez warunku własnego środka",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > a tall box beside a low one is in its row from either, though the middle of one is past the other: AssertionError: expected [ 'small', 'long' ] to deeply equal [ 'long', 'small' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx"
+   ],
+   "key": "e666ff5dc4a76ba0"
+  },
+  {
+   "name": "G-2048: TOUCHING ×3",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > left and right take neighbours that overlap by half a pixel, not by two: AssertionError: 2 px: expected 'b' to be 'c' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx"
+   ],
+   "key": "effc8fb57a397cc1"
+  },
+  {
+   "name": "G-2049: droga przez ścianę zawsze wolna",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 18,
+    "failedFiles": [
+     "packages/sim/test/vehicle-exit-prompt.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/vehicle-exit-prompt.test.ts > the prompt at the wheel (G-2049) says there is no room behind walls all round, and the key does nothing: AssertionError: expected 'prompt.car.exit' to be 'prompt.car.no-room' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/vehicle-exit-prompt.test.ts",
+    "packages/sim/test/car-boarding-limits.test.ts"
+   ],
+   "key": "934c1a0a735bec2b"
+  },
+  {
+   "name": "G-2048: część bez własnego miejsca",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 31,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx",
+    "packages/ui/test/pad-settings.test.tsx"
+   ],
+   "key": "4687a7032d5b363f"
+  }
+ ],
+ "stopped": null
+}

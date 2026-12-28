@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "3afc1f024c44843133ae2744a35f03b86e8b58ac",
+ "baseline": {
+  "files": 1,
+  "tests": 20,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "FOLLOW w dół",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > TissueBones goes a few millimetres in a run, as it was looked at on the film: AssertionError: expected 4.440058522902748 to be close to 6.305, received difference is 1.8649414770972514, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "ae0ff6fb8bb5491d"
+  },
+  {
+   "name": "podtrzymanie najwyżej 0,99 w górę",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > TissueBones takes no support under nothing and none over 0.99, where a spring would have no end: AssertionError: expected NaN to be 0.07004965306935766 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "46fecb8fa86e9f00"
+  },
+  {
+   "name": "bez miękkiego limitu",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > TissueBones goes a few millimetres in a run, as it was looked at on the film: AssertionError: expected 7.629215625481117 to be close to 6.305, received difference is 1.3242156254811173, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "7c5f9bec340620dd"
+  },
+  {
+   "name": "długość kości w dół",
+   "file": "packages/engine/src/renderer/tissue-file.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > readTissue wants a bone longer than a centimetre, or a millimetre at its end would turn it over: AssertionError: expected { …(2) } to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "ab866507d825c365"
+  }
+ ],
+ "stopped": null
+}

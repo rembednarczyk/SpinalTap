@@ -1,0 +1,233 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "4a5251941c49be8d773efcbca35e7e46a2dbee54",
+ "baseline": {
+  "files": 4,
+  "tests": 51,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "JUMP w górę",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > TissueBones takes a change of speed over 25 m/s in a picture for a cut, not one under it: AssertionError: expected 11.069768480367497 to be less than 0.000001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "cd6d97611a7ef690"
+  },
+  {
+   "name": "podtrzymanie najwyżej 0,99 w górę",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > TissueBones takes no support under nothing and none over 0.99, where a spring would have no end: AssertionError: expected NaN to be 0.07004965306935766 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "46fecb8fa86e9f00"
+  },
+  {
+   "name": "bez reszty kroku",
+   "file": "packages/engine/src/renderer/tissue-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > TissueBones moves the same at 30, 60 and 100 pictures a second: AssertionError: expected 2.9111392323769274 to be less than 0.18"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "ee0cef1d21541374"
+  },
+  {
+   "name": "podtrzymanie 1 w pliku",
+   "file": "packages/engine/src/renderer/tissue-file.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/tissue-bones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-bones.test.ts > readTissue wants the clothes' share at both places, from nothing to less than all: AssertionError: tors 1: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ],
+   "key": "aa0d2b814d20d616"
+  },
+  {
+   "name": "model bez tkanek",
+   "file": "packages/engine/src/renderer/model-library.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/tissue-worn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tissue-worn.test.ts > gives no soft tissue to Hina, Nao, a child of the crowd or Seki, and gives it to a grown one: AssertionError: 0: expected null to deeply equal { …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/tissue-worn.test.ts"
+   ],
+   "key": "ad6bdce041f91415"
+  },
+  {
+   "name": "BIEG w górę",
+   "file": "tools/blender/characters/tkanka.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the soft tissue: what each card gives, how far it goes in a run, and none for a child (E3d): AssertionError: ..FFFFF.....F."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "a93c53a04b810be2"
+  },
+  {
+   "name": "najcieńsza warstwa w górę",
+   "file": "tools/blender/characters/tkanka.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the soft tissue: what each card gives, how far it goes in a run, and none for a child (E3d): AssertionError: .F........"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "8d6bc7e565b30255"
+  },
+  {
+   "name": "karta bez wieku albo NaN przechodzi",
+   "file": "tools/blender/characters/tkanka.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the soft tissue: what each card gives, how far it goes in a run, and none for a child (E3d): AssertionError: FFFF........."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "b61d9dd1684689d0"
+  },
+  {
+   "name": "film: wybicie w dół",
+   "file": "tools/character-preview/src/film-shots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "tools/character-preview/test/film.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/character-preview/test/film.test.ts > the film of whole figures, for soft tissue (ADR-0132 E3d) jumps as the game does: 7 m/s up, 1.2 m high, down again after 0.7 s: AssertionError: expected 2.220446049250313e-16 to be close to 1.225, received difference is 1.2249999999999999, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/character-preview/test/film.test.ts"
+   ],
+   "key": "58f213a3e41011cb"
+  }
+ ],
+ "stopped": null
+}

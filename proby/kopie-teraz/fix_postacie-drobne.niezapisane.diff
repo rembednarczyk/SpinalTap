@@ -1,8 +1,90 @@
+diff --git a/packages/engine/src/renderer/activity-props.ts b/packages/engine/src/renderer/activity-props.ts
+index 4d333cf2f..fc18e54b3 100644
+--- a/packages/engine/src/renderer/activity-props.ts
++++ b/packages/engine/src/renderer/activity-props.ts
+@@ -3,7 +3,8 @@ import { Color3, type Mesh, MeshBuilder, Quaternion, type Scene, StandardMateria
+ import type { ToonMaterials } from "../npr/toon-material";
+ import type { ActivityProp } from "./activity-poses";
+ import { BAG, CRATE, placeCrate, takeBag } from "./carried-load";
+-import type { CharacterRig } from "./character-rig";
++import type { CharacterRig, Grip } from "./character-rig";
++import { typesOnPhone } from "./clips/activity-clips";
+ import type { HumanoidRetarget } from "./model-rig";
+ 
+ /** Forearm plus hand over upper arm, from the humanoid build (0.305 s over 0.28 s). */
+@@ -12,21 +13,29 @@ const HAND_REACH = 0.305 / 0.28;
+ /** How far each hand closes on the thing of an activity whose clip does not show it (the procedural poses'; G-2017), left then right. */
+ export const PROP_FIST: Partial<Readonly<Record<ActivityId, readonly [number, number]>>> = { drink: [0, 0.5], eat: [0.35, 0], sweep: [0.85, 0.85], carry_bag: [0, 0.8], carry_box: [0.12, 0.12] };
+ 
++/** Where a phone lies in a model's right hand, and how the hand goes round it. */
++export interface PhoneHold extends Grip {
++  /** The phone's middle for a hand whose `reach.palm` is `HAND`: it goes with the hand's size, the phone does not. */
++  readonly middle: readonly [number, number, number];
++  /** So far from there out of its screen, whatever the hand's size: a bigger hand is not as much thicker. */
++  readonly lift: number;
++  /** Ways across the phone and out of its screen. */
++  readonly wide: readonly [number, number, number];
++  readonly screen: readonly [number, number, number];
++}
++
++const HAND = 0.0553;
+ /**
+  * How a model's right hand holds its phone (G-2032), in the forearm's axes from the wrist (-Y to the fingers, -X out of the palm, +Z to the
+- * thumb), in metres. The phone's middle is for a hand whose `reach.palm` is `HAND` and goes with its size; the phone does not. Its back lies,
+- * `LIFT` off, across the fingers bent as `FINGERS` (index to little); its screen looks at the eyes of one who types and at the ear of one who
+- * talks. The thumb keeps the clip's movement over the screen, its root folded no further than `THUMB`: past that it goes into the screen.
++ * thumb), in metres: on the back of the fingers, the thumb over the screen as the clip moves it, not into it. One who types has the screen
++ * before the eyes, the phone across the fingers; in a call it lies along them, between the hand and the ear, clear of the head in both clips.
+  */
+-export const PHONE_HOLD = {
+-  HAND: 0.0553,
+-  MIDDLE: [-0.027, -0.108, 0],
+-  LIFT: 0.0054,
+-  WIDE: [0.29, 0.96, -0.06],
+-  SCREEN: [-0.89, 0.29, 0.36],
+-  FINGERS: [0.14, 0.2, 0.3, 0.32],
+-  THUMB: 0.5,
+-} as const;
++export const PHONE_HOLD: Readonly<Record<"typing" | "call", PhoneHold>> = {
++  typing: { middle: [-0.027, -0.108, 0], lift: 0.0054, wide: [0.29, 0.96, -0.06], screen: [-0.89, 0.29, 0.36], fingers: [0.14, 0.2, 0.3, 0.32], thumb: 0.5 },
++  call: { middle: [-0.0058, -0.1133, 0.0334], lift: -0.0342, wide: [0.27, -0.72, 0.64], screen: [-0.96, -0.27, 0.10], fingers: [0.27, 0.13, 0.05, 0], thumb: 1 },
++};
++/** The hold of the clip a figure has on the phone. */
++export const phoneHoldOf = (rig: CharacterRig): PhoneHold => PHONE_HOLD[typesOnPhone(rig) ? "typing" : "call"];
+ 
+ /** Beyond this distance from the camera the held things are not drawn (a few pixels each). */
+ export const PROP_DRAW_DISTANCE = 16;
+@@ -111,13 +120,14 @@ export class ActivityProps {
+   }
+ 
+   /** Moves a right-hand prop into an imported model's hand (it follows the rig forearm's turn). */
+-  holdOnModel(node: TransformNode, kind: ActivityProp, meshes: readonly Mesh[], retarget: HumanoidRetarget): boolean {
++  holdOnModel(rig: CharacterRig, node: TransformNode, kind: ActivityProp, meshes: readonly Mesh[], retarget: HumanoidRetarget): boolean {
+     if (kind !== "phone") return retarget.holdInRightHand(node, new Vector3(0, -0.05, 0));
+-    const screen = new Vector3(...PHONE_HOLD.SCREEN).normalize();
+-    const long = Vector3.Cross(screen, new Vector3(...PHONE_HOLD.WIDE)).normalize();
++    const hold = phoneHoldOf(rig);
++    const screen = new Vector3(...hold.screen).normalize();
++    const long = Vector3.Cross(screen, new Vector3(...hold.wide)).normalize();
+     const [phone] = meshes;
+     phone!.rotationQuaternion = Quaternion.RotationQuaternionFromAxis(Vector3.Cross(long, screen), long, screen);
+-    phone!.position.set(...PHONE_HOLD.MIDDLE).scaleInPlace(retarget.reach.palm.length() / PHONE_HOLD.HAND).addInPlace(screen.scale(PHONE_HOLD.LIFT));
++    phone!.position.set(...hold.middle).scaleInPlace(retarget.reach.palm.length() / HAND).addInPlace(screen.scale(hold.lift));
+     return retarget.holdInRightHand(node, Vector3.Zero());
+   }
+ 
 diff --git a/packages/engine/src/renderer/character-activities.ts b/packages/engine/src/renderer/character-activities.ts
-index df6b6139b..48512f398 100644
+index df6b6139b..dac0e576e 100644
 --- a/packages/engine/src/renderer/character-activities.ts
 +++ b/packages/engine/src/renderer/character-activities.ts
-@@ -8,7 +8,7 @@ import { handAtLips, layActivityClip, layCarryClip } from "./clips/activity-clip
+@@ -2,13 +2,13 @@ import type { ActivityId, ActivityOptions, EntityId } from "@seki/core";
+ import type { Mesh, Scene, TransformNode } from "../babylon";
+ import type { ToonMaterials } from "../npr/toon-material";
+ import { ACTIVITY_BLEND_SECONDS, type ActivityBlend, type ActivityProp, activityJoints, blendJoints, blendWeight, freshBlend, isCarry, isSeated, propsOf, setBlendTarget, stepBlend } from "./activity-poses";
+-import { ActivityProps, PHONE_HOLD, PROP_DRAW_DISTANCE, PROP_FIST, isLoad } from "./activity-props";
++import { ActivityProps, PROP_DRAW_DISTANCE, PROP_FIST, isLoad, phoneHoldOf } from "./activity-props";
+ import { applyActivityPose } from "./activity-rig";
+ import { handAtLips, layActivityClip, layCarryClip } from "./clips/activity-clips";
  import { poseWake } from "./clips/wake-clip";
  import { leaveBag } from "./carried-load";
  import type { CharacterRig } from "./character-rig";
@@ -11,12 +93,27 @@ index df6b6139b..48512f398 100644
  import { seatHands } from "./hands-on-thighs";
  import type { HumanoidRetarget } from "./model-rig";
  
-@@ -246,7 +246,7 @@ const holdThings = (rig: CharacterRig, b: ActivityBlend, w: number): void => {
+@@ -192,7 +192,7 @@ export class CharacterActivities {
+     for (const h of d.props) {
+       if (h.node.isEnabled() !== near) h.node.setEnabled(near);
+       if (!near) leaveBag(rig, h.node);
+-      if (retarget && h.hand === "right" && h.onModel !== retarget && this.props.holdOnModel(h.node, h.kind, h.meshes, retarget)) h.onModel = retarget;
++      if (retarget && h.hand === "right" && h.onModel !== retarget && this.props.holdOnModel(rig, h.node, h.kind, h.meshes, retarget)) h.onModel = retarget;
+       // A load is placed between the hands only where it is drawn (G-1401: three world matrices a frame).
+       if (near && isLoad(h.kind)) this.props.holdLoad(rig, h.node, h.kind);
+       // The cigarette glows as the hand brings it to the lips (the smoking clip's drags).
+@@ -241,12 +241,12 @@ const seatedShare = (b: ActivityBlend): number => {
+   return (b.current !== null && isSeated(b.current) ? cross : 0) + (b.from !== null && isSeated(b.from) ? 1 - cross : 0);
+ };
+ 
+-/** The hands close on the things of the blend's activities (`PROP_FIST`, `PHONE_HOLD`); one on a weapon or its fore-end keeps that. */
++/** The hands close on the things of the blend's activities (`PROP_FIST`, `phoneHoldOf`); one on a weapon or its fore-end keeps that. */
+ const holdThings = (rig: CharacterRig, b: ActivityBlend, w: number): void => {
    const cross = smoothstep(b.cross);
    const armed = rig.hands.hold.map((h) => h > 0);
    for (const [activity, share] of [[b.from, 1 - cross], [b.current, cross]] as const) {
 -    if (activity === "phone") bendFingers(rig, 1, PHONE_HOLD.FINGERS, PHONE_HOLD.THUMB, w * share);
-+    if (activity === "phone") gripFlat(rig, { fingers: PHONE_HOLD.FINGERS, thumb: PHONE_HOLD.THUMB }, w * share);
++    if (activity === "phone") gripFlat(rig, phoneHoldOf(rig), w * share);
      const fist = activity && PROP_FIST[activity];
      if (!fist) continue;
      for (const side of [0, 1] as const) if (fist[side] > 0 && !armed[side]) closeHand(rig, side, fist[side], w * share);
@@ -34,18 +131,23 @@ index 804040309..ee186537a 100644
      drawTarget: true,
      handsBusy: false,
 diff --git a/packages/engine/src/renderer/character-rig.ts b/packages/engine/src/renderer/character-rig.ts
-index 8f4ae537b..58b76edc8 100644
+index 8f4ae537b..d822a8fa2 100644
 --- a/packages/engine/src/renderer/character-rig.ts
 +++ b/packages/engine/src/renderer/character-rig.ts
-@@ -1,6 +1,7 @@
- import type { ActivityId, MeleeMove } from "@seki/core";
- import type { Mesh, Quaternion, TransformNode } from "../babylon";
- import type { ArmsOut } from "./arm-room";
-+import type { Grip } from "./finger-pose";
- import type { LadderRungs } from "./ladder-rungs";
- import type { ArmReach, TwoHandGrip } from "./two-hand-grip";
+@@ -131,6 +131,12 @@ export interface CharacterRig {
+   ladder: LadderRungs | null;
+ }
  
-@@ -139,6 +140,8 @@ export interface RigHands {
++/** How the right hand goes round a flat thing: its fingers' bends, index to little; the thumb keeps its movement, its root folded no further than `thumb`. */
++export interface Grip {
++  readonly fingers: readonly number[];
++  readonly thumb: number;
++}
++
+ /** What the two hands do (G-2017), the left first; the rules are `finger-pose.ts`'s. */
+ export interface RigHands {
+   /** How far each hand closes on what it holds, 0 open .. 1 a fist. */
+@@ -139,6 +145,8 @@ export interface RigHands {
    readonly hold: [number, number];
    /** The free hands' fingers, 0 straight .. 1 a fist: the left's `BENDS_OF_HAND`, then the right's. */
    readonly fingers: number[];
@@ -54,10 +156,48 @@ index 8f4ae537b..58b76edc8 100644
  }
  
  /** A melee swing in progress: strike `strike` of the combo, timed like the simulation's. */
+diff --git a/packages/engine/src/renderer/clips/activity-clips.ts b/packages/engine/src/renderer/clips/activity-clips.ts
+index 896484451..0562e11b0 100644
+--- a/packages/engine/src/renderer/clips/activity-clips.ts
++++ b/packages/engine/src/renderer/clips/activity-clips.ts
+@@ -34,6 +34,8 @@ const CLIPS: Partial<Readonly<Record<ActivityId, readonly BodyClip[]>>> = {
+   lean: [BODY_CLIPS.idleShift],
+ };
+ 
++const chosen = (clips: readonly BodyClip[], seed: number): BodyClip => clips[Math.floor(seed * clips.length)]!;
++
+ /** A talk's gestures, played one after another in the figure's own order. */
+ const GESTURES: readonly BodyClip[] = [
+   BODY_CLIPS.talkHappy,
+@@ -108,6 +110,9 @@ const smokeFrame = (t: number): BodyFrame => {
+   return k > 0 ? mixFrames(sampleBody(clip, at, false), sampleBody(clip, SMOKE_SEAM.to, false), k * k * (3 - 2 * k)) : sampleBody(clip, down, false);
+ };
+ 
++/** Whether the clip a figure has on the phone types on it before the eyes; the others hold it at the ear. */
++export const typesOnPhone = (rig: CharacterRig): boolean => chosen(CLIPS.phone!, figureSeed(rig)) === BODY_CLIPS.phoneText;
++
+ /** The frame of `activity` for this figure at `t` seconds into it, or null when it has no clip. */
+ export const activityFrame = (rig: CharacterRig, activity: ActivityId, t: number): BodyFrame | null => {
+   const seed = figureSeed(rig);
+@@ -119,7 +124,7 @@ export const activityFrame = (rig: CharacterRig, activity: ActivityId, t: number
+   }
+   const choices = CLIPS[activity];
+   if (!choices) return null;
+-  const clip = choices[Math.floor(seed * choices.length)]!;
++  const clip = chosen(choices, seed);
+   if (clip === BODY_CLIPS.smoke) return smokeFrame(t + seed * clip.cycle);
+   const f = sampleBody(clip, t + seed * clip.cycle, true);
+   if (clip !== BODY_CLIPS.phonePace) return f;
 diff --git a/packages/engine/src/renderer/finger-pose.ts b/packages/engine/src/renderer/finger-pose.ts
-index f9cae42e3..3234a1287 100644
+index f9cae42e3..8e2bc6553 100644
 --- a/packages/engine/src/renderer/finger-pose.ts
 +++ b/packages/engine/src/renderer/finger-pose.ts
+@@ -1,4 +1,4 @@
+-import type { CharacterRig } from "./character-rig";
++import type { CharacterRig, Grip } from "./character-rig";
+ import { BOTH_HANDS, FIST_DEGREES } from "./clips/finger-table";
+ 
+ /*
 @@ -26,6 +26,7 @@ const toward = (rig: CharacterRig, side: 0 | 1, to: readonly number[], w: number
  export const easeHands = (rig: CharacterRig, run = 0): void => {
    rig.hands.fist[0] = rig.hands.fist[1] = 0;
@@ -66,7 +206,7 @@ index f9cae42e3..3234a1287 100644
    for (let i = 0; i < BOTH_HANDS; i++) rig.hands.fingers[i] = AT_EASE[i]! + (RUNNING[i]! - AT_EASE[i]!) * run;
  };
  
-@@ -44,12 +45,15 @@ export const closeHand = (rig: CharacterRig, side: 0 | 1, fist: number, w: numbe
+@@ -44,12 +45,9 @@ export const closeHand = (rig: CharacterRig, side: 0 | 1, fist: number, w: numbe
    rig.hands.hold[side] = hold;
  };
  
@@ -76,19 +216,13 @@ index f9cae42e3..3234a1287 100644
 -  const free = rig.hands.fingers.slice(thumb, thumb + HAND);
 -  const to = [Math.min(root, free[0]!), free[1]!, ...bends];
 -  to.forEach((b, i) => (rig.hands.fingers[thumb + i] = free[i]! + (b - free[i]!) * w));
-+/** How the right hand goes round a flat thing: its fingers' bends, index to little; the thumb keeps its movement, its root folded no further than `thumb`. */
-+export interface Grip {
-+  readonly fingers: readonly number[];
-+  readonly thumb: number;
-+}
-+
 +/** The right hand's free fingers go `w` of the way to `grip`, only as drawn (`fingerShown`): the arm keeps clear of the body by the clip's (`handSpots`), or it would move with them (G-2032). */
 +export const gripFlat = (rig: CharacterRig, grip: Grip, w: number): void => {
 +  rig.hands.flat = w > 0 ? { grip, w } : null;
  };
  
  /** Both hands go slack, `w` of the way, and let go of what they held. */
-@@ -73,6 +77,16 @@ export const fingerTarget = (rig: CharacterRig, i: number): number => {
+@@ -73,6 +71,16 @@ export const fingerTarget = (rig: CharacterRig, i: number): number => {
    return rig.hands.fingers[i]! + (rig.hands.fist[side] - rig.hands.fingers[i]!) * rig.hands.hold[side];
  };
  
@@ -105,7 +239,7 @@ index f9cae42e3..3234a1287 100644
  /** Fastest a finger bends, in degrees a second (its joints summed): 22 a frame at 60 a second (25 is the most, and `FingerCurl` rounds by 2), a hand closes in some 0.17 s. */
  export const FINGER_SPEED = 1320;
  /** Degrees each value's whole finger bends at a full fist: the thumb's root and its outer joints share its speed. */
-@@ -85,7 +99,7 @@ export class FingersShown {
+@@ -85,7 +93,7 @@ export class FingersShown {
    /** `dt` seconds on; Infinity: there at once (a model just dressed, or just come into sight). */
    follow(rig: CharacterRig, dt: number): void {
      for (let i = 0; i < BOTH_HANDS; i++) {

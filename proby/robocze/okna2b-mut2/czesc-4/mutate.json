@@ -1,0 +1,114 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "914cfcb1928fab546387e5a3fa42304b1469a7a8",
+ "baseline": {
+  "files": 2,
+  "tests": 28,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2048: pierwszy z rzędu zamiast najbliższego w bok",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > the settings on a phone, 667 × 375, a change waiting for a reload (G-2048) goes row by row both ways, to what stands least aside in each: AssertionError: expected [ 'usual', 'reload', …(2) ] to deeply equal [ 'lighter', 'reload', …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx"
+   ],
+   "key": "ab12adb8e12df53b"
+  },
+  {
+   "name": "G-2048: w bok bez własnego rzędu",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > left and right go along the row, not to a nearer middle in the next one (the credits, 667 × 375): AssertionError: expected [ Array(4) ] to deeply equal [ 'cc0', 'sirens', 'cc0 b', …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx"
+   ],
+   "key": "4a4ba86cf887dd14"
+  },
+  {
+   "name": "G-2048: TOUCHING ×3",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > left and right take neighbours that overlap by half a pixel, not by two: AssertionError: 2 px: expected 'b' to be 'c' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx"
+   ],
+   "key": "effc8fb57a397cc1"
+  },
+  {
+   "name": "G-2048: leżące na wprost w części obok nie liczy się",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 28,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > a sheet over the end of a list (the inventory, 667 × 375) its button over the list's column is reached from the list, though the two stand side by side: AssertionError: expected [ 'cell', 'drop' ] to deeply equal [ 'close', 'sort' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "key": "16afabd386491f50"
+  }
+ ],
+ "stopped": null
+}

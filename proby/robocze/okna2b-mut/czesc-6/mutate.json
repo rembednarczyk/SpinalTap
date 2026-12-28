@@ -1,0 +1,115 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "595a4db919af13e20893154be7c922f4f055d834",
+ "baseline": {
+  "files": 4,
+  "tests": 46,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2048: rząd bez warunku środka celu",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > a tall box beside a low one is in its row from either, though the middle of one is past the other: AssertionError: expected [ 'low', 'tall', 'low' ] to deeply equal [ 'low', 'tall', 'next' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx"
+   ],
+   "key": "125e2dcca600192d"
+  },
+  {
+   "name": "G-2048: TOUCHING ×0,3",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > left and right take neighbours that overlap by half a pixel, not by two: AssertionError: 0.5 px: expected 'c' to be 'b' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx"
+   ],
+   "key": "8dd1ddc577dc590f"
+  },
+  {
+   "name": "G-2049: droga przez ścianę, granica ×3",
+   "file": "packages/sim/src/world/vehicle/door-approach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 18,
+    "failedFiles": [
+     "packages/sim/test/vehicle-exit-prompt.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/vehicle-exit-prompt.test.ts > a way through a footprint is told as the full search tells it, thin walls and near misses too, in a few looks: AssertionError: expected 10.187 to be less than 7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/vehicle-exit-prompt.test.ts",
+    "packages/sim/test/car-boarding-limits.test.ts"
+   ],
+   "key": "a77936c53f4700cb"
+  },
+  {
+   "name": "G-2048: obok siebie tylko same elementy, nie ich karty",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 28,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > two columns of a window goes on in its own, however far aside, and over to the other only from its end: AssertionError: expected 'legs' to be 'sort' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "key": "f151d1d39013944e"
+  }
+ ],
+ "stopped": null
+}

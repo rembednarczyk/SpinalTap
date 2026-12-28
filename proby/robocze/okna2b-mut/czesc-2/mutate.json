@@ -1,0 +1,140 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "595a4db919af13e20893154be7c922f4f055d834",
+ "baseline": {
+  "files": 4,
+  "tests": 46,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2165: rzędy tylko, gdy stożek coś znalazł",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > two columns of a window goes on in its own, however far aside, and over to the other only from its end: AssertionError: expected 'sort' to be 'side' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx"
+   ],
+   "key": "548392254aef9d68"
+  },
+  {
+   "name": "G-2048: w bok bez własnego rzędu",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > left and right go along the row, not to a nearer middle in the next one (the credits, 667 × 375): AssertionError: expected [ Array(4) ] to deeply equal [ 'cc0', 'sirens', 'cc0 b', …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx"
+   ],
+   "key": "4a4ba86cf887dd14"
+  },
+  {
+   "name": "G-2049: milczy, gdy nie ma miejsca",
+   "file": "packages/sim/src/world/vehicle/car-seat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 18,
+    "failedFiles": [
+     "packages/sim/test/vehicle-exit-prompt.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/vehicle-exit-prompt.test.ts > the prompt at the wheel (G-2049) says there is no room behind walls all round, and the key does nothing: AssertionError: expected null to be 'prompt.car.no-room' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/vehicle-exit-prompt.test.ts",
+    "packages/sim/test/car-boarding-limits.test.ts"
+   ],
+   "key": "ef65bee44bb146da"
+  },
+  {
+   "name": "G-2048: karta obok jest rzędem jak każdy (runda 1)",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 28,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > cards side by side, their quantities on uneven lines (G-2048) down stays in its column, and with none under it goes to the nearest one: AssertionError: expected [ '$30', '$30', '$30', '$90', '$30' ] to deeply equal [ '$30', '$70', '$450', '$90', '$450' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "key": "db25ae1f4b3ff1d4"
+  },
+  {
+   "name": "G-2048: w rzędzie nie najbliższy",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 28,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > left and right take the nearest in the row, whatever comes first in the window: AssertionError: expected [ 'a', 'a', 'b', 'c' ] to deeply equal [ 'b', 'c', 'b', 'c' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "key": "fa2c6edf6263701d"
+  }
+ ],
+ "stopped": null
+}
