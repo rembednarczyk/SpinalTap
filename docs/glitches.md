@@ -5704,13 +5704,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2009 Panel bez wpisu w PANEL_TRAITS nie zamyka się przy nowej grze
 - Ważność: S4 · Zasięg: dopiero przy dodaniu nowego panelu; dziś żaden
 - Opis: Kontroler z closeSilently pominięty w PANEL_TRAITS kompiluje się jako zwykły panel, więc nikt go nie zamknie przy podmianie gry. Naprawa: typ albo test, który wymaga wpisu. Weryfikator H1 P1 (22.12).
-- Status: zgłoszone (22.12, weryfikator H1 P1)
+- Status: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone (22.12, weryfikator H1 P1)
 - Pakiet właściciela: packages/app (session-parts, panels)
 
 ### G-2010 Stan rozmów bez visitCounts albo turnIdx wczytuje się bez błędu
 - Ważność: S4 · Zasięg: uszkodzony zapis; w zwykłej grze nie widziane
 - Opis: NarrativeRuntime.loadState przyjmuje stan ink bez pól visitCounts albo turnIdx i zostawia uszkodzoną historię zamiast odrzucić zapis. Weryfikator H1 P1 (22.12).
-- Status: zgłoszone (22.12, weryfikator H1 P1)
+- Status: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone (22.12, weryfikator H1 P1)
 - Pakiet właściciela: packages/narrative
 
 ### G-2012 Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
@@ -5810,19 +5810,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2043 Poświata pościgu zostaje na ekranie tytułowym po wyjściu w trakcie pościgu
 - Ważność: S4 · Zasięg: wyjście do tytułu w trakcie pościgu, także po wczytaniu takiego zapisu
 - Opis: quitToTitle (packages/app/src/session-flow.ts) nie czyści renderera, a tło tytułu jest półprzezroczyste (0,72), więc czerwona poświata zostaje. Znalezisko weryfikatora H1 P3+P4, sonda zdarzeń, bez zrzutu. Pokrewne: G-1995.
-- Status: zgłoszone
+- Status: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone
 - Pakiet właściciela: packages/app
 
 ### G-2044 Ręczny zapis starej gry melduje „zapisano” w nowej grze
 - Ważność: S4 · Zasięg: ręczny zapis, który kończy się po starcie nowej gry
 - Opis: saveAsync (packages/app/src/controllers/save-controller.ts) po podmianie sesji pokazuje komunikat i gra dźwięk zapisu w nowej grze. Pokrewne: G-1994 (to samo naprawione w autozapisie). Potwierdzone sondą weryfikatora H1 P3+P4.
-- Status: potwierdzone
+- Status: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: potwierdzone
 - Pakiet właściciela: packages/app
 
 ### G-2045 Drugi bilet kupiony przed dojściem kafli pokazuje odmowę kiosku w trakcie jazdy
 - Ważność: S4 · Zasięg: dwa szybkie zakupy biletu przy kiosku metra
 - Opis: Gracz płaci i jedzie raz, ale drugi bilet pokazuje odmowę i przez letGoOfStop puszcza kafle trzymane dla trwającej jazdy (packages/app/src/controllers/metro-controller.ts). Z kodu, weryfikator H1 P3+P4.
-- Status: zgłoszone
+- Status: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone
 - Pakiet właściciela: packages/app
 
 ### G-2048 Padem w dół z lewej zakładki ustawień fokus przeskakuje język i jakość
@@ -5962,12 +5962,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/blender/garments
 - Test przyjęcia: test_wzor.py Kneel
 
-### G-2101 Plama lampy na jezdni Wodopojnej ma prostą, ostrą krawędź przez całą szerokość ulicy
-- Ważność: S3 · Zasięg: ul. Wodopojna (466; 232), noc 22:00 w deszczu, także bez parametrów w adresie
-- Opis: Światło latarni na jezdni urywa się prostą linią w poprzek ulicy zamiast łagodnie gasnąć. Zauważone przy kontroli etapu P1b (ADR-0143); wygląda tak samo na main bez parametru, więc nie jest skutkiem mroku. Podejrzenie do sprawdzenia: granica kawałka jezdni albo limit lamp na kawałek.
-- Status: w naprawie (28.12); wcześniej: zgłoszone
-- Pakiet właściciela: engine
-
 ### G-2102 Auto rzucone zderzeniem w zwolnieniu jedzie dalej i mocniej rani leżącego niż bez zwolnienia
 - Ważność: S4 · Zasięg: radiowóz albo auto uderzone autem Seki w skanerze lub przyspieszeniu (ADR-0136 etap 4b)
 - Opis: Skutek przyjętej reguły: auto trzyma prędkość widoczną, więc wolniej ją traci. Bok 25 m/s, 3 s przyspieszenia: 44 zamiast 10 m drogi. Leżący 1,2 m przed sedanem uderzonym z 10 m/s ginie, bez zwolnienia zostaje mu 46 HP (na main było 19 HP w skanerze i śmierć w przyspieszeniu). Wyrównanie wymagałoby nagłego hamowania na oczach gracza. Do etapu 5, razem z lotem pieszego w czasie gracza. Tam też luki w testach z kontroli: vehicle-system.ts counts w kroku uderzenia pary, world-car.ts contactOf przy pieszym w ruchu, strike.ts carVel.x i uszkodzenie auta, run-over.ts droga koła, saved-cars.ts pionowa składowa vel.
@@ -6067,12 +6061,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools, engine
 - 27.12: arkusz ciala z sześcioma postaciami naraz (Seki, Hana, Kaito, Tetsu, Mei, Hina) ma dobre tekstury przed poprawką #2140 i po niej, więc błędu nie odtwarza; pilnuje go test model-textures. Zamknąć po obejrzeniu kolejnych wczytań w jednej otwartej stronie podglądu.
 
-### G-2126 Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
-- Ważność: S3 · Zasięg: renderer, telefon po powrocie z tła
-- Opis: Zgłoszone przez kontrolę tańszej kreski (#2117): w grze po utracie i przywróceniu kontekstu zniknął gruby obrys Seki (OutlineRenderer), a cień kontaktowy i kreska wróciły. Niesprawdzone, czy na main było tak samo wcześniej; #2117 nie dotyka obrysu. Najpierw odtworzyć na main.
-- Status: w naprawie (28.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: rendering
-
 ### G-2132 Start gry ma zadanie głównego wątku trwające ponad 2 s
 - Ważność: S3 · Zasięg: każde wejście do gry; na telefonie niezmierzone
 - Opis: Profil z G-622 (Chromium bez GPU, start 13,4 s): najdłuższe zadanie 2,1 s, w tym wypiek rekwizytów ulicy 0,76 s i programy karty ok. 0,5 s; dalej klik Start 1,2 s oraz grunt i bufory aut 0,8 s. Kierunek: podzielić wypiek rekwizytów na klatki albo wypiec go wcześniej.
@@ -6112,13 +6100,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: packages/engine/src/renderer/clips
 
-### G-2148 Każdy zaparkowany samochód, który przybywa albo odjeżdża, układa całą flotę aut od nowa
-- Ważność: S4 · Zasięg: ulice z parkingami, chwilowe zacięcie
-- Opis: Zgłosił autor paczki G-2139: przybycie i odjazd zaparkowanego auta budują bufory całej floty od nowa, 130-300 ms w Node (bez karty graficznej); w przeglądarce niezmierzone. Miejsce: packages/engine/src/renderer/vehicle-fleet.ts.
-- Status: w naprawie (28.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: packages/engine/src/renderer
-- 27.12: potwierdzone w kodzie także przez niezależną kontrolę G-2139; ok. 680 aut, czasu w grze i na telefonie nie mierzono.
-
 ### G-2149 Plecak dzieci i przechodniów to sztywne pudełko: odstaje dołem w biegu, szelki i uchwyt sterczą nad barkami
 - Ważność: S4 · Zasięg: Hina, Nao i przechodnie z dodatkiem bag
 - Opis: Dodatek bag z packages/engine/src/renderer/model-accessories.ts to proste bryły na kości klatki, bez dopasowania do ciała. Przy tułowiu z klipu (G-2110) plecak odchylał się w biegu Hiny ok. 25 stopni (przed zmianą ok. 3) i błyskał jasną ścianką; G-2110 poprawia to doraźnie. Decyzja użytkownika 27.12: zrobić lepszy model generatorem.
@@ -6152,7 +6133,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2154 Rozmowa z liderem gangu otwarta w chwili końca przestępstwa zostaje, a przyjęcie roboty nic nie robi
 - Ważność: S4 · Zasięg: przestępstwa uliczne z propozycją gangu
 - Opis: Kradzież drona, rozmowa z liderem otwarta, dron odlatuje, wynik failed: rozmowa zostaje otwarta, przyjęcie roboty nic nie robi (0 zł), a odpowiedź lidera brzmi „Minuta i już go nie ma”. Znalezione w kontroli G-1891 (#2142). Przy okazji: warunek g.ai.turf w sparesUnarmed (packages/sim/src/systems/ai/ganger-restraint.ts) nie ma testu; dopisać przypadek albo usunąć warunek.
-- Status: zgłoszone
+- Status: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2155 Po upadku z biegu nogawka zwęża się w szpic, a but wygląda na oderwany od nogi
@@ -6190,6 +6171,30 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Przy 60 klatkach/s prawa dłoń wchodzi w spodnie do 23 mm z biegu 5,5 m/s (3 z 24 faz ponad 1 cm) i do 15,2 mm z chodu; przy 120 do 28,3 mm przez dwie klatki, przy 30 najwyżej 8,6 mm. Klatkę wcześniej i później jest 0. Tak samo na ciele dawcy (21,6 mm). Zmierzone na Morim w kontroli E4 (28.12). Testy rąk w klipach chodzą tylko przy 30 klatkach/s, więc tego nie widzą; ta sama luka dotyczy każdej wady trwającej jedną klatkę.
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine (renderer/arm-clear, body-now)
+
+### G-2161 Lampa, pod którą później pojawi się pomost mostu, zostawia plamę światła na terenie
+- Ważność: S4 · Zasięg: 3 z 1337 lamp stoją przy pomoście z innego kawałka mapy; dziś bez widocznego skutku
+- Opis: halo-parts.ts (packages/engine/src/renderer/mapcity) liczy lampę od nowa tylko tam, gdzie wcześniej nie było żadnego gruntu. Pomost, który dojdzie po terenie, jej nie odświeży: w sondzie plama została na 1,24 m zamiast na 2,24 m. Sprawdzić przed dodaniem nowych mostów. Niezależna kontrola #2146 (28.12).
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2162 Stok może ucinać plamy reflektorów aut prostą linią
+- Ważność: S4 · Zasięg: auta na ulicach ze spadkiem, noc
+- Opis: Plamy z vehicle-headlight-plan.ts leżą na płaszczyźnie kół, tak jak plamy latarni przed G-2101. Z kodu, bez pomiaru i zrzutu (autor #2146, 28.12). Wzór naprawy: arkusz na gruncie z lamp-pool.ts, ale auto jedzie, więc najpierw zmierzyć, czy to widać.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2163 Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
+- Ważność: S3 · Zasięg: Niecała, trasa 28, S 372 (62; 315,3), wezwanie S 300, 7 z 8 ziaren
+- Opis: Radiowóz jadący po swojej linii uderza w przeszkodę mapy z energią 12,6 do 20,4 kJ. Tak samo na main przed poprawką G-2150. Sonda niezależnej kontroli paczki radiowozów (28.12), ziarna 731-738.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2164 Radiowóz wychodzi za szeroko z zakrętu Biernackiego i uderza w ścianę
+- Ważność: S3 · Zasięg: powrót z Biernackiego, S 562; wezwania S 480 i S 500, drugie wezwanie
+- Opis: Radiowóz wychodzi z zakrętu ok. 3,8 m szeroko i uderza w ścianę, do 22,8 kJ. Na main w tym miejscu 17,3 do 17,8 kJ (wezwanie S 480, 3 z 3 powrotów). Znalazł autor paczki radiowozów, potwierdziła kontrola (28.12). Podobne: Plac Zamkowy, trasa 60, S 172, ziarno 736, 18,9 kJ, też na main.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
