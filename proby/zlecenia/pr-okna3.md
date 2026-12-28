@@ -23,7 +23,8 @@ Część G-2008: uszkodzony stan rozmów w zapisie mówi graczowi „Gra nie umi
 ## Do wiadomości
 - `partFrom` w `push-player.ts` (auta z fizyką) też sprawdza tylko koniec drogi. To wniosek z kodu, bez próby w grze, poza tą zmianą.
 - Komunikat o nowej mapie nie jest osiągalny strzałkami ani padem.
-- W narożniku ze skośną ścianą przy aucie zdarza się (4 z 402 losowych układów z kontroli), że Seki nie wyjdzie, idąc prosto w żadną stronę. Na main te same układy dają to samo.
+- Auto pchające wzdłuż może przesunąć Seki obok końca cienkiej ściany, gdy jej środek mija koniec o 2,5 cm (1 z 238 układów drugiej kontroli, tak samo na main).
+- W narożniku ze skośną ścianą i w zagłębieniach U i V przy aucie zdarza się (4 z 402 i 15 z 238 losowych układów z kontroli), że Seki nie wyjdzie, idąc prosto w żadną stronę. Na main te same układy dają to samo.
 - Wyjątek w jednej klatce zatrzymuje pętlę rysowania na stałe, a komunikat „Coś poszło nie tak” mówi wtedy, że gra działa dalej. Tak jest też na main, poza tą zmianą.
 - Kiosk metra zostaje przy własnych klawiszach, więc jako jedyne okno z G-2170 nie idzie wspólną drogą.
 

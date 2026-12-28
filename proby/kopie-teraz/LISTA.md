@@ -1,4 +1,5 @@
+- feat/adr0143-p4-koi-witryna: bd2bda2f49ea9fc184a8d58b26dbe82c6dfe0e2f, worktree koi, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-witryna:feat/adr0143-p4-koi-witryna
 - feat/adr0143-p3a3-malunek: 609a81bb054b0987ca367a66f1c91649429a95af, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
-- fix/okna-strzalki: 93176cc5dbdc5c79c8db8d354db60145d36252d7, worktree okna3, odtworzenie: git fetch <plik> fix/okna-strzalki:fix/okna-strzalki
+- fix/okna-strzalki: 28c9cfe8398ed0a4ff64ca22dc971886061cae0a, worktree okna3, odtworzenie: git fetch <plik> fix/okna-strzalki:fix/okna-strzalki
 - fix/pauza: e441d79c2ba05a1bb19e2ccb6da727e79c126e04, worktree pauza, odtworzenie: git fetch <plik> fix/pauza:fix/pauza
-- feat/tulow-z-klipow: f5b5506f9e930aa60e5f60d83d391fd5cf36d1cb, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow
+- feat/tulow-z-klipow: afb1919251580ab35dcf23780254c563f094f7f2, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow

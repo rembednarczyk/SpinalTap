@@ -1,4 +1,6 @@
 import sys; sys.path.insert(0,__file__.rsplit('/',1)[0]); from bl import *
+import bl
+_M=bl._M
 # prostokąt malunku w skali człowieka: u -.25...46, y .885...1.755 (skala 6: 4,26 x 5,22 m)
 U0,U1,Y0,Y1=-.25,.46,.885,1.755; W_=1424; H_=int(W_*(Y1-Y0)/(U1-U0))
 def widok():

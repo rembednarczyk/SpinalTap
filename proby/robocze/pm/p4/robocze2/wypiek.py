@@ -1,8 +1,8 @@
 import sys; sys.path.insert(0,__file__.rsplit('/',1)[0]); from bl import *; import bmesh
 from mathutils.bvhtree import BVHTree
 w=sys.argv[sys.argv.index('--')+1]; ROZ=int(sys.argv[sys.argv.index('--')+2])
-CEL={'rzezba':dict(glowa=520,wlosy=330,wszczep=150,cialo=230,koszula=130,tors=120,klamry=72,kolnierz=56,proteza=560,mur=84,igla=40,szwy=36,nic=66,swiatla=56),
-     'plaska':dict(glowa=500,wlosy=300,wszczep=140,cialo=170,koszula=90,tors=110,klamry=72,kolnierz=50,proteza=520,igla=40,szwy=30,nic=36,swiatla=50)}[w]
+CEL={'rzezba':dict(glowa=490,wlosy=310,wszczep=130,cialo=200,koszula=115,tors=110,klamry=66,kolnierz=56,proteza=520,mur=80,igla=36,szwy=36,nic=54,swiatla=56),
+     'plaska':dict(glowa=480,wlosy=290,wszczep=130,cialo=120,koszula=80,tors=100,klamry=72,kolnierz=50,proteza=510,igla=36,szwy=30,nic=36,swiatla=50)}[w]
 WAGA=dict(glowa=2.3,wlosy=1.1,wszczep=1.5,cialo=1.,koszula=.75,tors=.75,kolnierz=1.,klamry=1.,proteza=1.15,mur=.6)
 bpy.ops.wm.read_factory_settings(use_empty=True); s=scena(64,64,1)
 ob,m=wczytaj(f'{H}/g/{w}.npz',emisja=True)

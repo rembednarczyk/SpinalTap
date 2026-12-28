@@ -1,0 +1,224 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "609a81bb054b0987ca367a66f1c91649429a95af",
+ "baseline": {
+  "files": 28,
+  "tests": 318,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wzór zużycia bez mipmap",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 22,
+    "tests": 228,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/alchemia-lights.test.ts",
+    "packages/engine/test/alchemia-p2.test.ts",
+    "packages/engine/test/alchemia-parking.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/capsule-room.test.ts",
+    "packages/engine/test/drone-lenses.test.ts",
+    "packages/engine/test/pavilion-roof.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/toon-light-slots.test.ts",
+    "packages/engine/test/vehicle-glass.test.ts",
+    "packages/engine/test/wet-weather.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/wet-sources.test.ts"
+   ],
+   "key": "68826d190e9fec7f"
+  },
+  {
+   "name": "main: zmierzch zostaje na cegle",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 22,
+    "tests": 135,
+    "failedFiles": [
+     "packages/engine/test/wall-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-wear.test.ts > the light it leaves keeps the dusk off a brick, and a wall without a mark, a pane or a roof as they are: AssertionError: expected 0.5 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/alchemia-lights.test.ts",
+    "packages/engine/test/alchemia-p2.test.ts",
+    "packages/engine/test/alchemia-parking.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/capsule-room.test.ts",
+    "packages/engine/test/drone-lenses.test.ts",
+    "packages/engine/test/pavilion-roof.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/toon-light-slots.test.ts",
+    "packages/engine/test/vehicle-glass.test.ts",
+    "packages/engine/test/wet-weather.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/wet-sources.test.ts"
+   ],
+   "key": "1a638f927df43ce3"
+  },
+  {
+   "name": "telefon: bez ścieżek",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 22,
+    "tests": 80,
+    "failedFiles": [
+     "packages/engine/test/wall-inserts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-inserts.test.ts > the panel a phone paints for the box it does not build is on the wall itself there, its plate, its lights and its shade, and on a computer's wall not: AssertionError: expected 1.5499993207050053 to be close to 2.4, received difference is 0.8500006792949946, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/alchemia-lights.test.ts",
+    "packages/engine/test/alchemia-p2.test.ts",
+    "packages/engine/test/alchemia-parking.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/capsule-room.test.ts",
+    "packages/engine/test/drone-lenses.test.ts",
+    "packages/engine/test/pavilion-roof.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/toon-light-slots.test.ts",
+    "packages/engine/test/vehicle-glass.test.ts",
+    "packages/engine/test/wet-weather.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/wet-sources.test.ts"
+   ],
+   "key": "faf2e44dfd9c6f18"
+  },
+  {
+   "name": "szyba nadbudowy ze zużyciem",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 22,
+    "tests": 54,
+    "failedFiles": [
+     "packages/engine/test/wall-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-wear.test.ts > the light it leaves keeps the dusk off a brick, and a wall without a mark, a pane or a roof as they are: AssertionError: expected [ 0.5840327520366276, …(2) ] to deeply equal [ 0.4, 0.4, 0.4 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/alchemia-lights.test.ts",
+    "packages/engine/test/alchemia-p2.test.ts",
+    "packages/engine/test/alchemia-parking.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/capsule-room.test.ts",
+    "packages/engine/test/drone-lenses.test.ts",
+    "packages/engine/test/pavilion-roof.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/toon-light-slots.test.ts",
+    "packages/engine/test/vehicle-glass.test.ts",
+    "packages/engine/test/wet-weather.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/wet-sources.test.ts"
+   ],
+   "key": "57764a224e7bc77b"
+  },
+  {
+   "name": "plan: strona ubytku bez rury",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/spots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 80,
+    "failedFiles": [
+     "packages/engine/test/wall-inserts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-inserts.test.ts > the places without plaster are where the plan keeps the electronics off them, on every wall of the fourteen: AssertionError: w67499295 8.13: expected -4.2212321235396955 to be greater than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts"
+   ],
+   "key": "2a58888c2251816c"
+  }
+ ],
+ "stopped": null
+}

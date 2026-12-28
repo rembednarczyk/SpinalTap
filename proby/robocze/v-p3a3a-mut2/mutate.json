@@ -1,0 +1,90 @@
+{
+ "spec": "../v-p3a3a-mut2.json",
+ "ref": "HEAD",
+ "sha": "609a81bb054b0987ca367a66f1c91649429a95af",
+ "baseline": {
+  "files": 4,
+  "tests": 66,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "pociągnięcia nie trafiają do tekstury",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 66,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "b6c658a276eeffcf"
+  },
+  {
+   "name": "wzór zużycia bez mipmap",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 66,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "765e6063d3c3435f"
+  },
+  {
+   "name": "zużycie na każdym materiale miasta",
+   "file": "packages/engine/src/npr/toon-material.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 66,
+    "failedFiles": [
+     "packages/engine/test/city-look-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/city-look-wiring.test.ts > the trial look on its way to the programs compiles the wear of the fronts of 2077 (P3a-3) into the facades alone, the plain one on a phone, with its patterns: AssertionError: expected RawTexture{ _wrapU: 1, …(90) } to be undefined"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 36,
+   "tests": [
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "c4556bbf9ec1f986"
+  }
+ ],
+ "stopped": null
+}

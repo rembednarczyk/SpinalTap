@@ -1,0 +1,64 @@
+diff --git a/packages/engine/test/city-look-wiring.test.ts b/packages/engine/test/city-look-wiring.test.ts
+index dd23e68a6..ea4168cd9 100644
+--- a/packages/engine/test/city-look-wiring.test.ts
++++ b/packages/engine/test/city-look-wiring.test.ts
+@@ -90,6 +90,8 @@ describe("the trial look on its way to the programs", () => {
+       expect([wear.getSize().width, wear.wrapU, wear.wrapV, wear.anisotropicFilteringLevel], quality).toEqual([size, 1, 1, 4]);
+       // The strokes are in the paint's texture, which comes along without the paint.
+       expect(own[PAINT_SAMPLER]!.getSize().width, quality).toBe(256);
++      // Both with their mipmaps: without them the patterns flicker from afar.
++      expect([wear, own[PAINT_SAMPLER]!].map((t) => t.getInternalTexture()!.generateMipMaps), quality).toEqual([true, true]);
+       expect(textures(m.materials.get("mapGround"))[WEAR_SAMPLER]).toBeUndefined();
+       expect(textures(m.materials.get("mapGround"))[PAINT_SAMPLER]).toBeUndefined();
+     }
+diff --git a/packages/engine/test/wall-inserts.test.ts b/packages/engine/test/wall-inserts.test.ts
+index 9f0e856b9..5aad774b8 100644
+--- a/packages/engine/test/wall-inserts.test.ts
++++ b/packages/engine/test/wall-inserts.test.ts
+@@ -202,6 +202,7 @@ describe("the places without plaster", () => {
+     walls(({ id, state, length }, c, w) => {
+       const g = wallGrid(c.f, w)!;
+       const area = wornSpots(c.f, w, g, WINDOW_RECT[c.f.style.window]!).reduce((s, x) => s + (Math.PI / 4) * (x.u1 - x.u0) * (x.y1 - x.y0), 0);
++      require("node:fs").appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/p3a3a-udzial.txt", [id, state, length.toFixed(2), area / (length * (c.f.eave - c.f.b.base))].join(" ") + "\n");
+       expect(area / (length * (c.f.eave - c.f.b.base)), id).toBeLessThan(0.04);
+       expect(state).toBeGreaterThanOrEqual(0.5);
+     });
+diff --git a/packages/engine/test/wall-paint.test.ts b/packages/engine/test/wall-paint.test.ts
+index 5c9100837..fe27bd7c2 100644
+--- a/packages/engine/test/wall-paint.test.ts
++++ b/packages/engine/test/wall-paint.test.ts
+@@ -4,7 +4,8 @@ import { TODAY_LOOK } from "../src/npr/city-look";
+ import { DUSK } from "../src/npr/dusk-look";
+ import { PAINT_MARK } from "../src/npr/paint-look";
+ import { PAINTED_INK } from "../src/npr/painted-ink";
+-import { PAINTED, PAINT_SAMPLER, WALL_PAINT, WALL_PAINT_GLSL, paintPattern, paintTexture } from "../src/npr/wall-paint";
++import { coatPattern } from "../src/npr/wall-coat";
++import { PAINTED, PAINT_SAMPLER, WALL_PAINT, WALL_PAINT_GLSL, paintPattern, paintTexture, patternHash } from "../src/npr/wall-paint";
+ import type { BabylonRenderer, RendererOptions } from "../src/renderer/babylon-renderer";
+ import { roofMeta, trimMeta, wallMeta } from "../src/renderer/mapcity/facade-frame";
+ import type { Stage } from "../src/renderer/stage";
+@@ -81,6 +82,24 @@ describe("the patterns", () => {
+     t.dispose();
+     for (const look of [undefined, { ...TODAY_LOOK, ink: true, dusk: true }]) expect(made(look).materials.get("facade").options.defines).not.toContain(PAINTED);
+   });
++
++  it("go to the graphics card a channel each, the strokes of the worn walls' coat in the alpha (P3a-3)", () => {
++    const { stage } = nullRenderer() as unknown as { stage: Stage };
++    const t = paintTexture(stage.scene);
++    const bytes = (t.getInternalTexture() as unknown as { _bufferView: Uint8Array })._bufferView;
++    const { noise: n, strokes: s, body: b } = paintPattern(256);
++    const coat = coatPattern(256, patternHash);
++    expect(bytes).toHaveLength(4 * 256 * 256);
++    [n, s, b, coat].forEach((pattern, channel) => {
++      let off = 0;
++      for (let i = 0; i < pattern.length; i++) off = Math.max(off, Math.abs(bytes[4 * i + channel]! - pattern[i]! * 255));
++      // No further than its rounding to a byte.
++      expect(off, "rgba"[channel]).toBeLessThan(0.501);
++    });
++    // A drawing, neither all stroke nor none.
++    expect([Math.min(...coat) < 0.05, Math.max(...coat) > 0.9]).toEqual([true, true]);
++    t.dispose();
++  });
+ });
+ 
+ describe("a wall's paint", () => {
