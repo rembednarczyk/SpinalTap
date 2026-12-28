@@ -49,7 +49,7 @@ export const WALL_WEAR = {
   /** By night a drawing on the wall has this power: the light of the neons and the dusk flatten it to half. */
   night: 1.9,
   /** The blocks of the ground floor and of the corners over it: a course and a block (m), the joint's half width and how far it wanders, its shade, the light of a block's upper edge and the shade of its lower one, how far apart the blocks' own tones are, how big a corner is knocked off (m), the tone of all, from how far they show, and to which height a jamb has them (m); how much of them is left where the shops' boards hang; and the corner's long and short stones (m), and how much lighter they are than the wall. */
-  block: { high: 0.42, long: 0.84, joint: 0.0125, wander: 0.007, dark: 0.6, edge: 0.024, light: 1.42, shade: 0.6, own: 0.26, chip: [0.03, 0.085], tone: 0.98, seen: [2, 5], sight: 0.19, foot: 2.3, board: 0.7, quoin: [0.34, 0.54], proud: 1.14 },
+  block: { high: 0.42, long: 0.84, joint: 0.0125, wander: 0.007, dark: 0.6, edge: 0.024, light: 1.42, shade: 0.6, own: 0.26, chip: 0.085, tone: 0.98, seen: [2, 5], sight: 0.19, foot: 2.3, board: 0.7, quoin: [0.34, 0.54], proud: 1.14 },
   /** How light the belt of the net over the shop fronts is over the wall: it lies among the lighter stones of the ground floor. */
   belt: 1.4,
   /** The stucco: how much of a grey as bright as the house is in it, how much of the noise, and how much lighter it is by night; the plinth band by `band`. On a phone a frame is only painted round a window, by the neons: the wear keeps so far off the pane (m), and by night the frame has this light in place of the coat (`phone`). */
@@ -161,7 +161,7 @@ float wearBlock(vec2 at, vec2 id, float rough, float px, float seen, vec2 lamp) 
   float s = 0.6 * px;
   vec2 d = abs(at) + wander;
   float joint = 1.0 - smoothstep(${f(W.block.joint)} - s, ${f(W.block.joint)} + s, min(d.x, d.y));
-  joint = max(joint, 0.6 * step(0.56, rough) * (1.0 - smoothstep(${f(W.block.chip[1])} - s, ${f(W.block.chip[1])} + s, length(at) + 3.0 * wander)));
+  joint = max(joint, 0.6 * step(0.56, rough) * (1.0 - smoothstep(${f(W.block.chip)} - s, ${f(W.block.chip)} + s, length(at) + 3.0 * wander)));
   vec2 bevel = 1.0 - smoothstep(vec2(${f(W.block.joint + W.block.edge)} - s), vec2(${f(W.block.joint + W.block.edge)} + s), d);
   float edge = mix(1.0, wearEdge(vec2(-sign(at.x), 0.0), lamp), bevel.x);
   edge = mix(edge, wearEdge(vec2(0.0, -sign(at.y)), lamp), bevel.y);
