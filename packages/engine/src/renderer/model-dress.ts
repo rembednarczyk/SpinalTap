@@ -37,6 +37,7 @@ export interface Donors {
 
 /** A variant's own cap or headscarf, which makes room for a helmet (G-2027). */
 export interface VariantHat {
+  readonly mesh: Mesh;
   /** Puts it on or takes it off; gives the meshes that draw the hair cut to it. */
   show(on: boolean): readonly Mesh[];
 }
@@ -160,6 +161,7 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
       const head = fitHat(anchor, hats.some((a) => a.id === "headscarf") ? SCARF : CAP, meshes, fit);
       mesh.scaling.setAll(head.size);
       hat = {
+        mesh,
         show: (on) => {
           mesh.setEnabled(on);
           return hair.sync(mesh, on ? head : null, meshes);

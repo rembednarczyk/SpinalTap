@@ -95,6 +95,69 @@ describe("the scanner on an enemy in a helmet (G-2030)", () => {
   });
 });
 
+describe("the scanner on what is worn on the head (G-2033)", () => {
+  const WHO = 8;
+  const HEAD = /-(helmet|hat-head)$/;
+  /** One frame of the scanner with `WHO` in focus, as `ScreenFx` runs it. */
+  const scan = (views: CharacterViews, lit: ScanHighlight): AbstractMesh[] => {
+    const keep = new Set<AbstractMesh>();
+    views.scanTargets((id, cls, meshesOf) => {
+      if (id !== WHO) return;
+      const meshes = meshesOf();
+      lit.mark(meshes, cls!, true, 1);
+      for (const m of meshes) keep.add(m);
+    });
+    lit.release(keep);
+    return [...keep];
+  };
+  const hats = (views: CharacterViews) => views.rigOf(WHO)!.root.getChildMeshes(false).filter((m) => HEAD.test(m.name) && m.isEnabled());
+  const wearer = (accessory: string) => ({ ...GAME, pools: {}, ganger: { ...GAME.ganger!, dress: { accessories: [accessory] } } }) as CharacterModelManifest;
+
+  it.each(["cap", "headscarf"])("lights a %s and the helmet over it, each only while it is worn", async (accessory) => {
+    const { scene, views } = stage(wearer(accessory));
+    const lit = new ScanHighlight();
+    const all = () => scene.meshes.filter((m) => HEAD.test(m.name) && m.renderOverlay);
+    for (let round = 0; round < 2; round++) {
+      // The second time on the model given back to the pool, which was lit when it went.
+      await spawn(views, WHO, { kind: "enemy", preset: "ganger" });
+      expect(all()).toEqual([]);
+      for (const mesh of [undefined, "helmet", undefined] as const) {
+        views.setAppearance(WHO, wearing(mesh));
+        const lights = scan(views, lit);
+        expect(hats(views).map((m) => m.name)).toEqual([mesh ? expect.stringMatching(/-helmet$/) : expect.stringMatching(/-hat-head$/)]);
+        expect(all()).toEqual(hats(views));
+        for (const m of lights) expect(m.isEnabled(), m.name).toBe(true);
+      }
+      views.despawn(WHO, false);
+      scan(views, lit);
+      expect(all()).toEqual([]);
+    }
+  });
+
+  it("gives them their own line back: none to a cap, its ink to a helmet", async () => {
+    const { views } = stage(wearer("cap"));
+    await spawn(views, WHO, { kind: "enemy", preset: "ganger" });
+    const lit = new ScanHighlight();
+    for (const [mesh, inked] of [[undefined, false], ["helmet", true]] as const) {
+      views.setAppearance(WHO, wearing(mesh));
+      const [hat] = hats(views);
+      const width = hat!.outlineWidth;
+      scan(views, lit);
+      expect(hat!.renderOutline).toBe(true);
+      lit.release();
+      expect([hat!.renderOutline, hat!.renderOverlay, hat!.outlineWidth]).toEqual([inked, false, width]);
+    }
+  });
+
+  it("lights the helmet on the rig of one without a model", () => {
+    const { views } = stage({});
+    views.spawn(WHO, { kind: "enemy", preset: "ganger" }, STAND);
+    views.setAppearance(WHO, wearing("helmet"));
+    scan(views, new ScanHighlight());
+    expect(hats(views).map((m) => m.renderOverlay)).toEqual([true]);
+  });
+});
+
 describe("what is put on while the player's figure is faded (G-2031)", () => {
   const drawn = (views: CharacterViews): AbstractMesh[] => views.rigOf(PLAYER)!.root.getChildMeshes(false).filter((m) => m.getTotalVertices() > 0);
   /** Every garment add-on, the visible implants and a weapon change: each of them makes new meshes. */
