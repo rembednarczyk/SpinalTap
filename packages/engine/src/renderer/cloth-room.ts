@@ -121,6 +121,9 @@ export const topOf = (meshes: readonly AbstractMesh[], shells: readonly Abstract
   return top;
 };
 
+/** Cloth on more than four bones a point (the generator's apron on chains) stays stiff: the dent is told in the first four's weights. */
+export const isStiff = (mesh: AbstractMesh): boolean => mesh.isVerticesDataPresent(VertexBuffer.MatricesWeightsExtraKind);
+
 /** How much of the way each vertex of a mesh goes with the top over it (0..1). */
 export type Tucked = ReadonlyMap<AbstractMesh, Float32Array>;
 
@@ -129,7 +132,7 @@ export const readClothRoom = (meshes: readonly AbstractMesh[], skin: Skin, tucke
   for (const mesh of meshes) {
     const part = toonSourceOf(mesh)?.source.part;
     const geometry = (mesh as Mesh).geometry;
-    if (!geometry || !mesh.skeleton || done.has(geometry) || (part !== "torso" && part !== "legs")) continue;
+    if (!geometry || !mesh.skeleton || done.has(geometry) || (part !== "torso" && part !== "legs") || isStiff(mesh)) continue;
     const s = read(mesh);
     if (!s) continue;
     done.add(geometry);

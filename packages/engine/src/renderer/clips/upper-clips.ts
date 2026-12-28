@@ -122,3 +122,12 @@ export const poseUpper = (rig: CharacterRig, speed: number, moving: number, dt: 
   const out = upper.out.walk + (upper.out.run - upper.out.walk) * s.run;
   for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, upper.cane ? w * (side === 1 ? LEANT : LEANT_FREE) : w);
 };
+
+/** One killed under way lets the gait's clip go: the death lays its own body and arms, and the back stayed bent and turned as it was in the last step. */
+export const dropUpper = (rig: CharacterRig, dt: number): void => {
+  const s = states.get(rig);
+  if (!s || !rig.chest) return;
+  const was = smooth(s.chest);
+  [s.w, s.chest] = [follow(s.w, 0, dt * EASE), follow(s.chest, 0, dt * EASE)];
+  if (was > 0) Quaternion.SlerpToRef(Quaternion.Identity(), rig.chest.rotationQuaternion!, smooth(s.chest) / was, rig.chest.rotationQuaternion!);
+};

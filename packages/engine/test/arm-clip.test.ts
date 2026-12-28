@@ -108,4 +108,17 @@ describe("the clip's arms, by what the figure does", () => {
       }
     scene.leave(d);
   });
+
+  it("goes with one killed in a run in a quarter of a second: he falls with a straight back", async () => {
+    const d = await scene.dressed("kurosawa");
+    scene.go(d, { speed: RUN }, 60);
+    const turned = (): number => 2 * Math.acos(Math.min(1, Math.abs(d.rig.chest!.rotationQuaternion!.w)));
+    expect([turned() > 0.1, upperShown(d.rig)]).toEqual([true, 1]);
+    const dead = { with: { unconscious: true, dead: true } } as unknown as Doing;
+    scene.go(d, dead, 5);
+    expect(turned()).toBeGreaterThan(0.01);
+    scene.go(d, dead, 4);
+    expect([turned() < 1e-3, upperShown(d.rig)]).toEqual([true, 0]);
+    scene.leave(d);
+  });
 });
