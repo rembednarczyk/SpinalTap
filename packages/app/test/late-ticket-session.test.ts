@@ -1,4 +1,4 @@
-import { type AudioCue, metroFare } from "@seki/core";
+import { type AudioCue, type MetroStationId, metroFare } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { METRO_STATIONS, metroStationSite } from "@seki/sim";
@@ -39,9 +39,9 @@ const withTicket = () => {
   session.newGame();
   steps(session, 1);
   const save = session.saves.snapshot();
-  const buy = (): void => {
-    session.debug.openMetro(FROM);
-    session.intents.selectMetroStop(TO);
+  const buy = (to: MetroStationId = TO, from: MetroStationId = FROM): void => {
+    session.debug.openMetro(from);
+    session.intents.selectMetroStop(to);
     session.intents.buyMetroTicket();
   };
   buy();
@@ -76,6 +76,8 @@ describe("a metro ticket whose tiles come late (G-1993)", () => {
     const orders = g.orders();
     await g.arrive();
     expect(orders).toEqual(["travel-metro"]);
+    // The order is answered (she is at no kiosk here): till then another ticket would order nothing (G-2045).
+    steps(g.session, 1);
     g.buy();
     g.cues.length = 0;
     await g.lose(1);
@@ -128,5 +130,93 @@ describe("a metro ticket whose tiles come late (G-1993)", () => {
     steps(g.session, 2);
     expect(g.session.sim.domain.metro.ride).toBeNull();
     expect(g.session.sim.domain.wallet.eddies).toBe(eddies);
+  });
+});
+
+describe("a second ticket bought before the first one's ride (G-2045)", () => {
+  /** She stands at the kiosk with the first ticket bought; what the game says and takes from now on. */
+  const atKiosk = () => {
+    const { ticket, ticketYaw } = METRO_STATIONS.find((m) => m.id === FROM)!.entrances[0]!;
+    teleport(g.session, ticket.x, ticket.z, ticketYaw, 0, ticket.y);
+    const { bus, sim } = g.session;
+    const told = { refused: [] as string[], rides: [] as string[], paid: 0 };
+    bus.on("MetroRefused", (e) => void told.refused.push(e.reason));
+    bus.on("MetroDeparted", (e) => void told.rides.push(e.to));
+    bus.on("EddiesChanged", (e) => void (told.paid -= e.delta));
+    expect(sim.domain.wallet.eddies).toBeGreaterThanOrEqual(2 * metroFare(FROM, TO, false));
+    return told;
+  };
+  const once = { refused: [], rides: [TO], paid: metroFare(FROM, TO, false) };
+  /** The ride to its end, the tiles of both its stops held till then. */
+  const rideOut = (): void => {
+    expect(g.held.now).toBe(2);
+    while (g.session.sim.domain.metro.ride) {
+      expect(g.held.now).toBe(2);
+      steps(g.session, 1);
+    }
+    expect(g.held.now).toBe(0);
+  };
+
+  it("takes the first one's place: one fare, one ride, no refusal, the tiles held to its end", async () => {
+    const told = atKiosk();
+    g.buy();
+    g.cues.length = 0;
+    await g.arrive(0);
+    await g.arrive(1);
+    steps(g.session, 2);
+    expect(told).toEqual(once);
+    expect(g.cues).not.toContain("denied");
+    rideOut();
+    expect(told).toEqual(once);
+  });
+
+  it("rides on its own tiles, whichever come first, and the first one's failure takes nothing from it", async () => {
+    const told = atKiosk();
+    g.buy();
+    g.cues.length = 0;
+    await g.lose(0);
+    expect(g.held.now).toBe(2);
+    expect(g.cues).toEqual([]);
+    await g.arrive(1);
+    steps(g.session, 2);
+    expect(told).toEqual(once);
+    rideOut();
+  });
+
+  it("to another stop is the one that counts", async () => {
+    const told = atKiosk();
+    g.buy("targ");
+    await g.arrive(0);
+    steps(g.session, 2);
+    expect(told).toEqual({ refused: [], rides: ["targ"], paid: metroFare(FROM, "targ", false) });
+  });
+
+  it("bought in the step the first one's tiles are in orders nothing more", async () => {
+    const told = atKiosk();
+    await g.arrive(0);
+    g.buy();
+    expect(g.session["c"].metro.isOpen).toBe(false);
+    steps(g.session, 2);
+    expect(told).toEqual(once);
+    rideOut();
+  });
+
+  it("after a refusal, or a ride, is a ticket like any other", async () => {
+    const told = atKiosk();
+    const at = { ...g.session.sim.player()!.position };
+    teleport(g.session, at.x + 60, at.z, 0);
+    await g.arrive(0);
+    steps(g.session, 1);
+    expect(told).toEqual({ refused: ["not-at-kiosk"], rides: [], paid: 0 });
+    expect(g.held.now).toBe(0);
+    teleport(g.session, at.x, at.z, 0, 0, at.y);
+    g.buy();
+    await g.arrive(1);
+    steps(g.session, 2);
+    expect(told.rides).toEqual([TO]);
+    rideOut();
+    const orders = g.orders();
+    g.buy(FROM, TO);
+    expect(orders).toContain("travel-metro");
   });
 });
