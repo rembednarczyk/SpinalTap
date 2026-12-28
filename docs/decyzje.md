@@ -831,3 +831,5 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 **Ruch rąk w kurtce Hebi (użytkownik, 28.12):** „2. Scalamy”, po filmie „dziś | po zmianie” (Seki i gangster, chód i bieg). Ręce w kurtce z szafy idą z klipu, trochę dalej od ciała niż bez niej; tułów (#2162, G-2110) scala się po zielonych testach.
 
 **Ściany w centrum (użytkownik, 28.12):** „Ściany wariant 2 z wąską poprawką z Twoimi uwagami”, po arkuszu dwóch wariantów. Wariant 2 to ślady wieku (stan ok. 0,5). Poprawka przed scaleniem: pociągnięcia pędzla bez „sopli”, cegła w dzień ceglasta zamiast różowej, pas wzoru na Plastrze gaśnie równo, po 2-3 wyraźne miejsca do cegły na klinice, Plastrze i Ramen.
+
+**Patronka i szyld Neon Koi (użytkownik, 28.12):** „Patronka 3 mural; szyld Neon Koi fala”, po arkuszach trzech wersji patronki i dwóch szyldu. Patronka „Bronka od szwów” to mural na klinice ze świecącą soczewką, igłą, nicią i szwami. Szyld to wersja B: różowe litery na falującym grzbiecie z łusek, karp na końcu.
