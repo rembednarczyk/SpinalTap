@@ -1,5 +1,4 @@
-import { useEffect, useRef } from "react";
-import { toNotice } from "../menus/use-screen-nav";
+import { useRef } from "react";
 import type { DialogueVm } from "../store/ui-vm";
 import { useDialogueIntents, useUi } from "../use-ui";
 import { DialogueLog } from "./dialogue-log";
@@ -10,18 +9,6 @@ import "./dialogue.css";
 
 const NO_LINES: readonly never[] = [];
 
-/** Up and down go round the answers, so left and right are the way to a notice over the talk (G-2191). */
-const useSideArrows = (held: boolean) => {
-  useEffect(() => {
-    if (held) return;
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.code === "ArrowLeft" || e.code === "ArrowRight") && toNotice()) e.preventDefault();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [held]);
-};
-
 const Conversation = ({ dialogue }: { dialogue: DialogueVm }) => {
   // The job's card paid in this talk lies over it and has the input till it is closed (G-1116).
   const held = useUi((s) => s.debrief !== null);
@@ -30,7 +17,6 @@ const Conversation = ({ dialogue }: { dialogue: DialogueVm }) => {
   // The options wait till the step's lines are said or skipped (ADR-0124).
   const speaking = dialogue.speaking === true;
   const skip = useLineSkip(speaking, intents, held, layer);
-  useSideArrows(held);
   const wheel = useDialogueWheel(dialogue, intents, held || speaking);
   return (
     <div ref={layer} className="dialogue ui-layer" data-testid="dialogue" inert={held}>
