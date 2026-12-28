@@ -23,6 +23,12 @@ const WHO = ["seki", ...Object.keys(GAME.cast!)];
 /** The passers-by come from the same files as the cast. */
 const [WALK, RUN, SPRINT] = [1.4, 3.5, 5.5];
 const FRAME = 1 / 60;
+/** One of each file, the children and the long skirts are looked at in every frame of a stride, who else wears the same in every fourth. */
+const WHOLE: ReadonlySet<string> = new Set(["seki", "kaito", "kurosawa", "mori", "mei", "hina", "hana", "ume", "sachiko", "kiku", "setsuko"]);
+/** How far an arm may still be in clothes that have given way (m): 18 mm in Sachiko's, 17 in Kurosawa's trousers, 11 and less in the others'. */
+const LEFT = 0.02;
+/** Hana's wide skirt is thrown ahead of the hand by its springs, by 65 mm in a frame at most: one to three frames of a stride. */
+const HEM: Readonly<Record<string, number>> = { hana: 0.07 };
 
 const unarmed = async (who: string) => {
   const d = await scene.dressed(who);
@@ -36,19 +42,24 @@ describe("the cast by the gait's clip", () => {
     const { model, worn } = modelsOf().of(d.rig)!;
     const cloth = [...model.meshes, ...worn.meshes].filter((m) => m.isEnabled());
     const skin = ArmClearance.of(d.meshes.filter((m) => toonSourceOf(m)?.source.part === "skin"), d.bones[0].wrist.name.replace("J_Bip_L_Hand", ""));
-    for (const speed of [WALK, RUN, SPRINT]) {
+    let caught = 0;
+    for (const [speed, stride] of [[WALK, 34], [RUN, 22], [SPRINT, 20]] as const) {
       scene.go(d, { speed }, 33);
       expect(upperShown(d.rig), `${speed} m/s`).toBe(1);
-      for (let look = 0; look < 4; look++) {
-        scene.go(d, { speed }, 7);
-        const at = `${speed} m/s, look ${look}`;
-        for (const hand of skin.read().hand) expect(hand.depth, `${at}, into ${hand.into}`).toBeLessThan(0.001);
-        // A skirt's hem thrown far ahead of the hand, and trousers, which give way no more than their legs leave room.
+      // The hem is on the hand's way in one or two frames of a stride.
+      for (let i = 0; i < stride; i++) {
+        scene.go(d, { speed }, 1);
+        const at = `${speed} m/s, frame ${i}`;
+        if (i % 5 === 0) for (const hand of skin.read().hand) expect(hand.depth, `${at}, into ${hand.into}`).toBeLessThan(0.001);
+        if (i % (WHOLE.has(who) ? 1 : 4) > 0) continue;
+        // Trousers and the end of a top give way no more than the legs leave room.
         const { left, points, into } = clothLeft(cloth);
-        expect(left, `${at}, into ${into}`).toBeLessThan(0.045);
+        expect(left, `${at}, into ${into}`).toBeLessThan(HEM[who] ?? LEFT);
         expect(points, `${at}, into ${into}`).toBeLessThanOrEqual(6);
+        if (left > LEFT) caught++;
       }
     }
+    expect(caught).toBeLessThanOrEqual(who in HEM ? 3 : 0);
     scene.leave(d);
   });
 
