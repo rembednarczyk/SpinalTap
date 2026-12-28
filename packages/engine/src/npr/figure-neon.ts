@@ -35,7 +35,7 @@ export const FIGURE_NEON_LOOK = {
    * turned from the light and on the side to it, between which turns (`toward`) the one goes over into the other. It is whole `line` pixels from the outline (from, to) and `inner` of
    * itself further in, where a plane seen aslant (`turn`: its dot with the way to the eye) is cloth again; on skin it begins so much nearer the outline (`skin`), or it would lie on a cheek; how much brighter than a light paint, and its share.
    */
-  rim: { light: [0.7, 1], toward: [-0.8, -0.1], far: [0.46, 0.56], line: [2, 4.5], turn: [0.1, 0.25], inner: 0.2, skin: 0.14, gain: 1.12, share: 0.95 },
+  rim: { light: [0.7, 1], toward: [-0.8, -0.1], far: [0.46, 0.56], line: [2.5, 7], turn: [0.1, 0.25], inner: 0.2, skin: 0.14, gain: 1.12, share: 0.95 },
   /** What is painted this clear (its chroma, its brightness: from, to) keeps its own colour but for `share`: a bow, not cloth. */
   clear: { chroma: [0.5, 0.7], bright: [0.45, 0.6], share: 0.25 },
   /** The planes facing the light: from which turn to it on, how strong, and between which brightnesses of the paint it goes out (skin, light hair). */
