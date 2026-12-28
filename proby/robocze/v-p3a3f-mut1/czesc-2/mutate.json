@@ -1,0 +1,180 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0696a00bec43645ced1cdd254dd561e81446e8e9",
+ "baseline": {
+  "files": 12,
+  "tests": 226,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "zanik spoin tylko po szerokości",
+   "file": "packages/engine/src/npr/wall-brick.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 190,
+    "failedFiles": [
+     "packages/engine/test/wall-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-wear.test.ts > the brick under a wall as worn as the vision's (state 1) is a running bond of two rusty reds with a pale joint, every second one left from afar: AssertionError: expected 0.535882522239207 to be greater than 0.6393492669954967"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "fbb70034fdd99d38"
+  },
+  {
+   "name": "ubytek zadbanego domu na boniach",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 226,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "5fd051845b64158d"
+  },
+  {
+   "name": "ochra: jasne i ciemne pociągnięcia zamienione",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 200,
+    "failedFiles": [
+     "packages/engine/test/wall-coat.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-coat.test.ts > the coat is a little stronger by day and three fifths as light, and on an ochre house a fifth stronger in the light strokes and a tenth weaker in the dark: AssertionError: expected 0.6771170642543027 to be close to 0.746444791604178, received difference is 0.06932772734987525, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "edaba06bf8e313cd"
+  },
+  {
+   "name": "panel podniesiony także pod następnym polem",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 226,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "de4187fd041161df"
+  },
+  {
+   "name": "brzeg ubytku nie po pikselu",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 226,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "c21340f62fbe6514"
+  }
+ ],
+ "stopped": null
+}

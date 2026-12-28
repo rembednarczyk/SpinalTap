@@ -1,0 +1,142 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0696a00bec43645ced1cdd254dd561e81446e8e9",
+ "baseline": {
+  "files": 6,
+  "tests": 104,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "WORN_TOP #0 (4096) ×3",
+   "file": "packages/engine/src/npr/worn-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 88,
+    "failedFiles": [
+     "packages/engine/test/wall-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-wear.test.ts > the light it leaves keeps the dusk off a brick, and a wall without a mark, a pane or a roof as they are: AssertionError: expected [ 0.5840327520366276, …(2) ] to deeply equal [ 0.4, 0.4, 0.4 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-wear.test.ts"
+   ],
+   "key": "dfbf01f5aa1a9694"
+  },
+  {
+   "name": "malowana opaska od odległości #0 (18.0) ×3",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/wall-worn-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-worn-pixel.test.ts > what goes by the marks of a wall has its painted frames from 18 m on alone, whole at 40, for near it has built ones; on a phone always: AssertionError: expected [ 1, 1, 0.9854227405247813 ] to deeply equal [ +0, NumberCloseTo 0.5 (6 digits), 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/wall-worn-pixel.test.ts"
+   ],
+   "key": "a6391fc617901386"
+  },
+  {
+   "name": "neony bez zużycia",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/wall-worn-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-worn-pixel.test.ts > a worn wall in the picture keeps its plaster its own hue under the neons, and has its brick rusty in the sun, neither pink nor crimson: AssertionError: NEON: expected 1.9210419296758945 to be greater than 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/wall-worn-pixel.test.ts"
+   ],
+   "key": "27a4ab792945d6ce"
+  },
+  {
+   "name": "main bez dnia zużycia",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/wall-worn-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-worn-pixel.test.ts > a worn wall in the picture knows in the picture where the sun is: the brick a tone down there, the plaster in more of its own hue: AssertionError: expected 0.6226625899942385 to be less than 0.57"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/wall-worn-pixel.test.ts"
+   ],
+   "key": "6292ad816f63de1a"
+  },
+  {
+   "name": "w obrazie: tynk w słońcu bez własnej barwy",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/wall-worn-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-worn-pixel.test.ts > a worn wall in the picture knows in the picture where the sun is: the brick a tone down there, the plaster in more of its own hue: AssertionError: expected 1.4 to be greater than 1.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/wall-worn-pixel.test.ts"
+   ],
+   "key": "cdab6ea773d9dd0f"
+  }
+ ],
+ "stopped": null
+}

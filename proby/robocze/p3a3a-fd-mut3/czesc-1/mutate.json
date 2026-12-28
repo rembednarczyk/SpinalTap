@@ -1,0 +1,142 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0696a00bec43645ced1cdd254dd561e81446e8e9",
+ "baseline": {
+  "files": 6,
+  "tests": 104,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "WORN_TOP #0 (4096) ×0.5",
+   "file": "packages/engine/src/npr/worn-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 88,
+    "failedFiles": [
+     "packages/engine/test/wall-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-wear.test.ts > the damp runs from the ends of the sills in that state, 0.6 to 1.2 m down, 12 cm past the jamb: AssertionError: expected 0.8620959904699208 to be less than 0.23212384259259244"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-wear.test.ts"
+   ],
+   "key": "908ba69573a5297e"
+  },
+  {
+   "name": "malowana opaska od odległości #0 (18.0) ×0.5",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/wall-worn-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-worn-pixel.test.ts > what goes by the marks of a wall has its painted frames from 18 m on alone, whole at 40, for near it has built ones; on a phone always: AssertionError: expected [ 0.1654190863012319, …(2) ] to deeply equal [ +0, NumberCloseTo 0.5 (6 digits), 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-worn-pixel.test.ts"
+   ],
+   "key": "fd7d1aa157a601f4"
+  },
+  {
+   "name": "telefon bez opasek",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/wall-worn-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-worn-pixel.test.ts > what goes by the marks of a wall has its painted frames from 18 m on alone, whole at 40, for near it has built ones; on a phone always: AssertionError: expected [ 1, +0 ] to deeply equal [ 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-worn-pixel.test.ts"
+   ],
+   "key": "4bc0f166a5169303"
+  },
+  {
+   "name": "main bez zużycia",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/wall-worn-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-worn-pixel.test.ts > a worn wall in the picture shows its brick, by night and by day, under the neons, in the dusk and on a phone: AssertionError:  1: expected 1 to be greater than 1.3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-worn-pixel.test.ts"
+   ],
+   "key": "76a6a8d2d4e622b9"
+  },
+  {
+   "name": "w obrazie: cegła i tynk bez tonu dnia",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/wall-worn-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-worn-pixel.test.ts > a worn wall in the picture knows in the picture where the sun is: the brick a tone down there, the plaster in more of its own hue: AssertionError: expected 0.6226625899942385 to be less than 0.57"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-worn-pixel.test.ts"
+   ],
+   "key": "134bc1ab85a3e7eb"
+  }
+ ],
+ "stopped": null
+}
