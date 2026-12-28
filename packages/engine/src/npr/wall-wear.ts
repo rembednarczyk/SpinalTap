@@ -60,6 +60,7 @@ float wearLoss(vec2 q, float house) {
   return ${f(W.brick.weight[0])} * ${tex(`q / ${f(W.brick.size[0])} + house`)}.r + ${f(W.brick.weight[1])} * ${tex(`q / ${f(W.brick.size[1])} + house`)}.g + ${f(W.brick.foot)} * (1.0 - smoothstep(0.0, ${f(W.brick.footTo)}, q.y)) - ${f(W.brick.less)};
 }
 
+#ifdef NEON
 /** The bare brick under the neons: they paint a house in the one hue of its plaster (\`neonHouse\`), in which a brick by a yellow lantern was olive as mould; it keeps its own, with a share of the light's. */
 vec3 wearLit(vec3 house, vec3 lit) {
   if (wearBare <= 0.0) return house;
@@ -67,6 +68,7 @@ vec3 wearLit(vec3 house, vec3 lit) {
   vec3 seen = mix(own, lit / max(dot(lit, ${EYE}), 0.001), ${f(W.brick.lit)});
   return mix(house, dot(house, ${EYE}) * ${f(W.brick.night)} * seen, wearBare);
 }
+#endif
 
 /** Bricks in a running bond, their joints gone where they are too fine to draw. */
 vec3 wearBricks(vec2 q, vec2 px) {
@@ -84,7 +86,7 @@ vec3 wearStucco(vec3 c) {
   return mix(c, max(c.r, max(c.g, c.b)) * vec3(1.0, 0.95, 1.02), ${f(W.stucco.grey)});
 }
 
-/** The wear of a wall or a trim of a house of 2077 over its paint; q = metres along it and up from the ground floor, night 0..1; dim = how much the dusk took of the plaster's light (\`NEON_PAINT_GLSL\`): of a brick's nothing. */
+/** The wear of a wall or a trim of a house of 2077 over its paint; q = metres along it and up from the ground floor, night 0..1; dim = how much the dusk took of the plaster's light: of a brick's nothing. */
 vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, vec3 n, float night, inout float dim) {
   float code = floor(meta.y + 0.0005);
   if (code < ${f(WORN_MARK - 0.5)} || code > ${f(WORN_TOP)} || abs(n.y) > 0.5) return albedo;
