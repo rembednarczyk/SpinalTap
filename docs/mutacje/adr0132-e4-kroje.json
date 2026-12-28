@@ -787,6 +787,41 @@
    "tekst": "    if a.cale and not (a.baza and card.get('glowa') and 'buty' in names and 'koszula' in names):",
    "zamiana": "    if a.cale and not (a.baza and 'buty' in names and 'koszula' in names):",
    "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odmowa budowy niepodlaczona",
+   "plik": "tools/blender/garments/garmentbuild.py",
+   "tekst": "        if wrong:\n            raise",
+   "zamiana": "        if False:\n            raise",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "buty z obrazkiem ubrania",
+   "plik": "tools/blender/garments/garmentbuild.py",
+   "tekst": "leather if name == 'Shoes' else png",
+   "zamiana": "png",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "buty w jednej kolumnie obrazka",
+   "plik": "tools/blender/garments/garmentbuild.py",
+   "tekst": "own_columns if k == 'Shoes' else columns",
+   "zamiana": "columns if k != 'Shoes' else {r: 0 for r in own_columns}",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "skora buta bez sciegow",
+   "plik": "tools/blender/garments/garmentbuild.py",
+   "tekst": "leather, own_columns = layers.picture(boots['kolory'], stitch)",
+   "zamiana": "leather, own_columns = layers.picture(dict(reversed(boots['kolory'].items())), {})",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "przyszwa bez szwu noska",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "if kind == 'przyszwa' else []",
+   "zamiana": "if False else []",
+   "oczekiwanie": "pada"
   }
  ]
 }

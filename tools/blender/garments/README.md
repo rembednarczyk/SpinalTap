@@ -15,6 +15,7 @@ python3 -I tools/blender/garments/test/test_wzor.py [Settings|Measures|Cloth|Han
 python3 -I tools/blender/garments/test/test_chains.py [Numbers|Files]   # pierwsza klasa w sekundę, druga buduje trzy pliki, ok. minuty
 python3 -I tools/blender/garments/test/test_coat.py [--zapisz]   # próbny płaszcz na dwóch ciałach, pół minuty; --zapisz odnawia dane pół dla testów silnika
 python3 -I tools/blender/garments/test/test_whole.py [Numbers|Steps|Files|Poses] [--zapisz]   # cała postać; pierwsza klasa w sekundę, razem ok. 3 min; --zapisz odnawia plik testu silnika
+python3 -I tools/blender/garments/test/test_built.py   # czego budowa całej postaci odmawia i jaki obrazek mają buty
 python3 -I tools/blender/garments/ruch.py wzor|miara …   # łańcuszki w ruchu gry wobec tkaniny z Blendera, niżej
 ```
 

@@ -4,7 +4,7 @@
 
 `Numbers` in a second; `Steps`, the parts made in this process, in ten or so (four with SEKI_GLOWA=<file>, a head `head.py --hair A` has written);
 `Files`, two whole builds, in a minute; `Poses`, the game's clips, in some three. The engine's own test (`packages/engine/test/whole-figure.test.ts`) takes
-`whole-figure.glb`: `Steps` and `Files` say when it is no longer what is built here, and `--zapisz` writes it anew.
+`whole-figure.glb`: `Steps` and `Files` say when it is no longer what is built here, and `--zapisz` writes it anew. What a build refuses: `test_built.py`.
 """
 import copy
 import json
