@@ -1,8 +1,8 @@
 diff --git a/packages/engine/src/npr/figure-neon.ts b/packages/engine/src/npr/figure-neon.ts
-index 1901f1fda..663172ef0 100644
+index 1901f1fda..7aa2b7d68 100644
 --- a/packages/engine/src/npr/figure-neon.ts
 +++ b/packages/engine/src/npr/figure-neon.ts
-@@ -14,7 +14,7 @@ import type { NeonField } from "./neon-field";
+@@ -14,32 +14,36 @@ import type { NeonField } from "./neon-field";
  /** The defines of the characters' programs: a figure's own, and the crowd's shared mesh over it. */
  export const FIGURE_NEON = "FIGURE_NEON";
  export const FIGURE_NEON_CROWD = "FIGURE_NEON_CROWD";
@@ -11,7 +11,10 @@ index 1901f1fda..663172ef0 100644
  
  export const FIGURE_NEON_LOOK = {
    /** How high over the feet the light is read, how far round there and up from there (m). */
-@@ -24,22 +24,26 @@ export const FIGURE_NEON_LOOK = {
+   read: { up: 1.4, round: 1.5, over: 1.6 },
+   /** The light in the air from which on a figure has any of it, and all of it: whole three metres off a wall with a sign. */
+-  strength: [0.1, 0.5],
++  strength: [0.1, 0.36],
    /** The signs hang high: so much of the way up counts, or the light would lie on the head and the shoulders alone. */
    tall: 0.5,
    /** The weakest channel of the light's colour, over its brightest: the clearer, the less. */
@@ -37,7 +40,7 @@ index 1901f1fda..663172ef0 100644
 +   * `gain`: how much brighter than a light paint; its share, and that on skin and on a light cloth (`pale`).
     */
 -  rim: { light: [0.7, 1], toward: [-0.8, -0.1], far: [0.46, 0.56], line: [2.5, 7], turn: [0.1, 0.25], inner: 0.2, skin: 0.14, gain: 1.12, share: 0.95 },
-+  rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.34, 0.4], over: [2.5, 5], broad: [0.63, 0.66], behind: [-0.05, -0.035], bend: [8, 13], side: { share: 0.25, bend: 1 }, gain: 1.12, share: 0.95, pale: 0.3 },
++  rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.65, 0.68], far: [0.56, 0.62] }, soft: 0.3, behind: [-0.05, -0.035], bend: [7, 12], side: { share: 0.25, bend: 1 }, gain: 1.12, share: 0.95, pale: 0.3 },
    /** What is painted this clear (its chroma, its brightness: from, to) keeps its own colour but for `share`: a bow, not cloth. */
 -  clear: { chroma: [0.5, 0.7], bright: [0.45, 0.6], share: 0.25 },
 +  clear: { chroma: [0.5, 0.7], bright: [0.3, 0.42], share: 0 },
@@ -75,13 +78,13 @@ index 1901f1fda..663172ef0 100644
 +  whole *= mix(${f(L.rim.side.share)}, 1.0, step(${f(L.rim.side.bend)}, bend));
 +#else
 +  float behind = dot(figureNeonAt - vWorldPos.xz, normalize(cameraPosition.xz - vWorldPos.xz));
-+  edge = mix(mix(vec2(1.0), vec2(${pair(L.rim.broad)}), smoothstep(${pair(L.rim.behind)}, behind)), edge, smoothstep(${pair(L.rim.bend)}, bend));
++  edge = mix(mix(vec2(1.0), mix(vec2(${pair(L.rim.broad.near)}), vec2(${pair(L.rim.broad.far)}), away), max(away, smoothstep(${pair(L.rim.behind)}, behind))), edge, smoothstep(${pair(L.rim.bend)}, bend));
 +#endif
    // A pixel soft from afar, or a rim a pixel wide would flicker with the hair.
 -  float rim = smoothstep(edge.x - px * away, edge.y + px * away, 1.0 - toEye) * step(${f(DUSK_LOOK.rim.back)}, toEye);
 -  // A round thing's turn grows with the root of the way in from its outline: half of it over its slope is that way in pixels.
 -  rim *= mix(1.0, ${f(L.rim.inner)}, smoothstep(${pair(L.rim.line)}, 0.5 * turn / max(px, 0.0001)) * smoothstep(${pair(L.rim.turn)}, turn));
-+  float rim = smoothstep(edge.x - 0.5 * px * away, edge.y + 0.5 * px * away + 0.001, 1.0 - toEye) * step(${f(DUSK_LOOK.rim.back)}, toEye) * whole;
++  float rim = smoothstep(edge.x - ${f(L.rim.soft)} * px * away, edge.y + ${f(L.rim.soft)} * px * away + 0.001, 1.0 - toEye) * step(${f(DUSK_LOOK.rim.back)}, toEye) * whole;
    // Never darker than the edge was: the figure stands off the dark by it.
    vec3 light = figureNeonHue * max(mix(${pair(L.rim.light)}, smoothstep(${pair(L.rim.toward)}, toward)), dot(cloth, eye) * ${f(L.rim.gain)} / max(dot(figureNeonHue, eye), 0.35));
    return mix(color, mix(lit, min(light, vec3(1.0)), rim * held * ${f(L.rim.share)}), s);
