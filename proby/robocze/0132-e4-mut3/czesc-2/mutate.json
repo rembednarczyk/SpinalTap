@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0820e205811aff0fad2963a4e1d8f7870b32f8d9",
+ "baseline": {
+  "files": 2,
+  "tests": 31,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "silnik: nazwy J_Bip nieobciete",
+   "file": "packages/engine/src/renderer/bone-names.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/whole-figure.test.ts > a whole figure of the generator, its file has the bones the rig drives and both hands' fingers: TypeError: Cannot read properties of undefined (reading 'parent')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/whole-figure.test.ts"
+   ],
+   "key": "9462681dc640c2ee"
+  },
+  {
+   "name": "podeszwa w kolorze gumki",
+   "file": "tools/blender/garments/garments/buty.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the garments' cards: every element, layer and join of the library holds, a spoilt one is refused (E3e): AssertionError: ........F......"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "e46fe4617d6438a1"
+  },
+  {
+   "name": "sciegi buta 3 -> 1.5 mm",
+   "file": "tools/blender/garments/elements/przyszwa.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the garments' cards: every element, layer and join of the library holds, a spoilt one is refused (E3e): AssertionError: ........F......"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "d8224794572fbe5f"
+  },
+  {
+   "name": "miernik rak czyta tylko cztery wagi",
+   "file": "packages/engine/test/arm-clearance.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/whole-figure.test.ts > a whole figure of the generator in the game's clips the arms are measured against the clothes the engine draws, the apron's sheet by all its eight bones: AssertionError: e1-m-Ubranie_30_fartuch: expected 2.4484299723681064 to be less than 0.0001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/whole-figure.test.ts"
+   ],
+   "key": "dffd6b72ec3552a6"
+  }
+ ],
+ "stopped": null
+}

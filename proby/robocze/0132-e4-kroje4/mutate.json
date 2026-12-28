@@ -1,0 +1,137 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/0132-e4-kroje-nowe.json",
+ "ref": "HEAD",
+ "sha": "0820e205811aff0fad2963a4e1d8f7870b32f8d9",
+ "baseline": {
+  "files": 1,
+  "tests": 3,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "odmowa budowy niepodlaczona",
+   "file": "tools/blender/garments/garmentbuild.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) a build that is refused writes nothing, and the boots have the card's colours in the file: AssertionError: F.."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "ccd1ea5056ffa00e"
+  },
+  {
+   "name": "buty z obrazkiem ubrania",
+   "file": "tools/blender/garments/garmentbuild.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) a build that is refused writes nothing, and the boots have the card's colours in the file: AssertionError: .FFFFFFFFFFFF"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "517a392c4547512c"
+  },
+  {
+   "name": "buty w jednej kolumnie obrazka",
+   "file": "tools/blender/garments/garmentbuild.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) a build that is refused writes nothing, and the boots have the card's colours in the file: AssertionError: .FFFFFFFFFF"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "b53464712eb9ae9d"
+  },
+  {
+   "name": "skora buta bez sciegow",
+   "file": "tools/blender/garments/garmentbuild.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) a build that is refused writes nothing, and the boots have the card's colours in the file: AssertionError: ..FFFF"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "61440ff94b168620"
+  },
+  {
+   "name": "przyszwa bez szwu noska",
+   "file": "tools/blender/garments/shoes.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) a build that is refused writes nothing, and the boots have the card's colours in the file: AssertionError: ..F"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "a85bfe7e55ad6a2f"
+  }
+ ],
+ "stopped": null
+}

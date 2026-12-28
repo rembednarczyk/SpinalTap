@@ -25,6 +25,12 @@ export function serwer(dist) {
     let d = readFileSync(f);
     if (p.endsWith('.js') && d.includes(SZUKAJ)) { d = Buffer.from(d.toString().replace(SZUKAJ, WSTAW)); wpiete = true; }
     if (process.env.SLEDZ && p.includes('abstractEngine.pure')) { let t = d.toString(); const a = 'this._onReleaseEffectsObserver=this._engine.onReleaseEffectsObservable.addOnce('; if (!t.includes(a)) throw new Error('wzorzec'); t = t.replace(a, '((globalThis.__ef??=[]).push({k:this._key.slice(0,160),ctx:!!this._pipelineContext,t:performance.now()|0,s:this._pipelineContext?new Error().stack.split("\\n").slice(1,9).join("<"):"" })),' + a); t = t.replace('this.clearCodeCache(),this._isDisposed=!0', '((globalThis.__ed??=[]).push({k:this._key.slice(0,160),src:this._vertexSourceCode.length,pc:!!this._pipelineContext,t:performance.now()|0})),this.clearCodeCache(),this._isDisposed=!0'); console.log('śledzenie', t.includes('__ed')); d = Buffer.from(t); }
+    if (process.env.FLOTA && p.endsWith('.js') && d.includes('this.rebuild(')) {
+      const t0 = d.toString();
+      const zegar = (co) => `((globalThis.__floty??={})[this.name]=this,(()=>{const t=performance.now(),b=this.dirty||(this.arrived?.size>0);${co};if(b)(globalThis.__reb??=[]).push([this.name,this.members.size,performance.now()-t])})())`;
+      const t1 = t0.replace(/this\.dirty\?this\.rebuild\((\w+)\):this\.arrived\.size>0&&this\.seat\(\1\)/, (m) => zegar(m)).replace(/this\.dirty&&this\.rebuild\((\w+)\)/, (m) => zegar(m));
+      if (t1 !== t0) { d = Buffer.from(t1); console.log('flota wpięta'); }
+    }
     rs.writeHead(200, { 'content-type': TYPY[extname(f)] ?? 'application/octet-stream' }); rs.end(d);
   });
   return new Promise((ok) => s.listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}/`, wpiete: () => wpiete, stop: () => s.close() })));

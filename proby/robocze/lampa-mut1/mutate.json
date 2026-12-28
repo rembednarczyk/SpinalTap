@@ -1,0 +1,657 @@
+{
+ "spec": "docs/mutacje/lampa-kontekst-flota.json",
+ "ref": "HEAD",
+ "sha": "d79b313dd3a45e8f61d05713dcb93e3cb85ea884",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "efekt: porzucony kompiluje się po czasie",
+   "file": "packages/engine/src/renderer/effect-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/effect-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/effect-sources.test.ts > the shaders' sources (G-2126) the next effect of the name of one given up before its file came has its own source: AssertionError: expected '' to contain 'gl_Position'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "dc621fb846226561"
+  },
+  {
+   "name": "efekt: nic się nie kompiluje",
+   "file": "packages/engine/src/renderer/effect-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/effect-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/effect-sources.test.ts > the shaders' sources (G-2126) the next effect of the name of one given up before its file came has its own source: AssertionError: expected '' to contain 'gl_Position'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "9e944badd8b1fc04"
+  },
+  {
+   "name": "plama: wysokość w dół",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) is nowhere cut by the ground on Wodopojna, as the level ones were: AssertionError: expected 16 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "d81c2720fa4dc3e2"
+  },
+  {
+   "name": "plama: wysokość w górę",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) is nowhere cut by the ground on Wodopojna, as the level ones were: AssertionError: expected 0 to be greater than 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "28e83bf3d6729419"
+  },
+  {
+   "name": "plama: luz w dół",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) is cut finer where one square would lie more than POOL_SLACK off the ground: 0.055 m deep, 1 cells: AssertionError: expected 2 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "d24fb33378661e79"
+  },
+  {
+   "name": "plama: luz w górę",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) is cut finer where one square would lie more than POOL_SLACK off the ground: 0.065 m deep, 2 cells: AssertionError: expected 1 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "6e28ca0e1d8a0cae"
+  },
+  {
+   "name": "plama: stromizna w dół",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) goes up a bank and its stairs, but level into a wall steeper than POOL_GRADE: 1.4 m, its far side at 1.4 m: AssertionError: expected 0.2400000000000002 to be close to 1.64, received difference is 1.3999999999999997, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "e1e14305739c5113"
+  },
+  {
+   "name": "plama: stromizna w górę",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) goes up a bank and its stairs, but level into a wall steeper than POOL_GRADE: 1.6 m, its far side at 0 m: AssertionError: expected 1.8399999999999999 to be close to 0.24, received difference is 1.5999999999999999, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "35c3f120e03270e9"
+  },
+  {
+   "name": "plama: ramię w dół",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) starts on the ground under the light where a road lamp's arm reaches at that grade: 3.7 m, at 3.7 m: AssertionError: expected [ 0.2400000000000002, …(1) ] to deeply equal [ NumberCloseTo{…}, NumberCloseTo{…} ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "7e75bb3355dccfa0"
+  },
+  {
+   "name": "plama: ramię w górę",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) starts on the ground under the light where a road lamp's arm reaches at that grade: 3.8 m, at 0 m: AssertionError: expected [ Array(2) ] to deeply equal [ NumberCloseTo 0.24 (6 digits), …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "57df50bc11ba9661"
+  },
+  {
+   "name": "plama: bez podniesienia nad garb",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) is lifted over ground that comes up inside a cell: AssertionError: expected [ 0.2400000000000002, …(3) ] to deeply equal [ NumberCloseTo 0.24 (6 digits), …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "b7da20f8a4299ec3"
+  },
+  {
+   "name": "plama: arkusz nad nieznanym gruntem zostaje",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) keeps a lamp's sheet from one build to the next, but not one over ground still to come: AssertionError: expected [ true, false ] to deeply equal [ true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "08ebae387486b023"
+  },
+  {
+   "name": "plama: arkusz liczony od nowa przy każdej budowie",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) keeps a lamp's sheet from one build to the next, but not one over ground still to come: AssertionError: expected [ true, true, true ] to deeply equal [ true, false, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "c9f35ff29445b65b"
+  },
+  {
+   "name": "plama: komórki poza kołem rysowane",
+   "file": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) draws the sheet's cells that reach into the circle, each where it lies on the ground: AssertionError: expected [ Array(128) ] to have a length of 120 but got 128"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "9fa192b7c9fdbd91"
+  },
+  {
+   "name": "plama: komórki przy brzegu koła pominięte",
+   "file": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) draws the sheet's cells that reach into the circle, each where it lies on the ground: AssertionError: expected [ [ …(3) ], [ …(3) ], …(30) ] to have a length of 120 but got 32"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "14e06ff483b0d20e"
+  },
+  {
+   "name": "plama: miasto nie podaje gruntu",
+   "file": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/map-city.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/map-city.test.ts > map city batches (ADR-0044) lays a lamp's pool of light along the street's slope (G-2101): AssertionError: expected [ +0, +0, +0, +0 ] to deeply equal [ NumberCloseTo{…}, …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "543d2131d3d8f46b"
+  },
+  {
+   "name": "plama: bez pomostów",
+   "file": "packages/engine/src/renderer/mapcity/map-entries.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) lies on a bridge's deck for the lamp on it and on the terrain for the one under it: AssertionError: expected [ 1, 1, 1, null ] to deeply equal [ 7, 1, 1, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "12d0b77125dc4b5e"
+  },
+  {
+   "name": "plama: pomost także nad lampą",
+   "file": "packages/engine/src/renderer/mapcity/map-entries.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) lies on a bridge's deck for the lamp on it and on the terrain for the one under it: AssertionError: expected [ 7, 7, 1, null ] to deeply equal [ 7, 1, 1, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "c4b80aca36f73866"
+  },
+  {
+   "name": "POOL_SLACK ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) is cut finer where one square would lie more than POOL_SLACK off the ground: 0.055 m deep, 1 cells: AssertionError: expected 0.03 to be 0.06 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "8f981b402840bc4b",
+   "auto": {
+    "constant": "POOL_SLACK",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "POOL_SLACK ×3",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) is cut finer where one square would lie more than POOL_SLACK off the ground: 0.055 m deep, 1 cells: AssertionError: expected 0.18 to be 0.06 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "3c729cf5aa61b0d6",
+   "auto": {
+    "constant": "POOL_SLACK",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "POOL_GRADE ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) goes up a bank and its stairs, but level into a wall steeper than POOL_GRADE: 1.4 m, its far side at 1.4 m: AssertionError: expected 0.75 to be 1.5 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "d8fb44bf308f0dd7",
+   "auto": {
+    "constant": "POOL_GRADE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "POOL_GRADE ×3",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) goes up a bank and its stairs, but level into a wall steeper than POOL_GRADE: 1.4 m, its far side at 1.4 m: AssertionError: expected 4.5 to be 1.5 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "8a5f1855f91f5fd8",
+   "auto": {
+    "constant": "POOL_GRADE",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "STEPS ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) goes up a bank and its stairs, but level into a wall steeper than POOL_GRADE: 1.6 m, its far side at 0 m: AssertionError: expected 1.8399999999999999 to be close to 0.24, received difference is 1.5999999999999999, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "335046b586dff9b8",
+   "auto": {
+    "constant": "STEPS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "STEPS ×3",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) goes up a bank and its stairs, but level into a wall steeper than POOL_GRADE: 1.4 m, its far side at 1.4 m: AssertionError: expected 0.2400000000000002 to be close to 1.64, received difference is 1.3999999999999997, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "9f8af31efb91ef20",
+   "auto": {
+    "constant": "STEPS",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

@@ -1,5 +1,5 @@
 - fix/lampa-kontekst-flota: d79b313dd3a45e8f61d05713dcb93e3cb85ea884, worktree lampa, odtworzenie: git fetch <plik> fix/lampa-kontekst-flota:fix/lampa-kontekst-flota
-- feat/adr0132-e4-cialo: ddde4ffa3d4f4e634ef01cd18573cc970522099c, worktree mori-cialo, odtworzenie: git fetch <plik> feat/adr0132-e4-cialo:feat/adr0132-e4-cialo
+- feat/adr0132-e4-cialo: 0820e205811aff0fad2963a4e1d8f7870b32f8d9, worktree mori-cialo, odtworzenie: git fetch <plik> feat/adr0132-e4-cialo:feat/adr0132-e4-cialo
 - fix/okna-i-zapis: 240aec2003585c9b7ed518960a214d74fbd01a46, worktree okna, odtworzenie: git fetch <plik> fix/okna-i-zapis:fix/okna-i-zapis
 - fix/szybsze-testy: 6886c0956db1bfbeb37a6f7d517edaf0663fdf2c, worktree testy, odtworzenie: git fetch <plik> fix/szybsze-testy:fix/szybsze-testy
 - feat/tulow-z-klipow: 43a4010d01e5d00bc09a488a5e3ad6cac0330b0f, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow
