@@ -1,0 +1,138 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8e6783edd8f215208124c8e4c1e855263d8663e9",
+ "baseline": {
+  "files": 4,
+  "tests": 73,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2034: włosy nie cięte pod czapką",
+   "file": "packages/engine/src/renderer/model-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 39,
+    "failedFiles": [
+     "packages/engine/test/hats-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hats-in-view.test.ts > a cap of the model's variant on the skull (G-2034) sits on the head of sabu, with no hair drawn through it: AssertionError: expected 0.10536420224908447 to be less than 0.002"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/hair-under.test.ts"
+   ],
+   "key": "a23672bd6147b6c1"
+  },
+  {
+   "name": "G-2032: HAND 0.1659",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 1, akane, who types: goes into neither the hand that holds it nor the head: AssertionError: expected 5.996975467728255 to be less than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "ea98c80a6e0e89a9"
+  },
+  {
+   "name": "G-2032: pisanie, nasada kciuka 0,25",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) keeps the thumb's movement as far as the screen while typing: AssertionError: expected 0.2499999999999976 to be close to 0.5, received difference is 0.2500000000000024, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "dc02a09453941f8c"
+  },
+  {
+   "name": "G-2032: rozmowa, palec wskazujący 0,5",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 2, hana, who talks: the thumb and the index finger have it, its screen to the head: AssertionError: expected 5.719794391079787 to be less than 5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "a79490dfe2c4a688"
+  },
+  {
+   "name": "G-2032: chwyt od razu cały",
+   "file": "packages/engine/src/renderer/character-activities.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "packages/engine/test/phone-arm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-arm.test.ts > a phone in the hand and the arm (G-2032) goes round the phone as the activity comes, gives way to another and ends, never at once: AssertionError: step 17: expected 1 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/phone-arm.test.ts"
+   ],
+   "key": "b541035d59e91be9"
+  }
+ ],
+ "stopped": null
+}

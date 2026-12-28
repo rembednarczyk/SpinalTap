@@ -1,0 +1,161 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8e6783edd8f215208124c8e4c1e855263d8663e9",
+ "baseline": {
+  "files": 4,
+  "tests": 85,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2014: reszta bez strony",
+   "file": "packages/engine/src/renderer/garment-cover.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/garment-assets.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/garment-assets.test.ts > garment assets (ADR-0086) seki.vrm: the skin and the cloth left under the jacket show their outer side, as the model does (G-2014): AssertionError: c-Body_primitive0-jacket-techwear-rest: expected 0 to be greater than 0.99"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "49a4fcde9bf48666"
+  },
+  {
+   "name": "G-2033: skaner bez czapki",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/hats-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hats-in-view.test.ts > the scanner on what is worn on the head (G-2033) lights a cap and the helmet over it, each only while it is worn: AssertionError: expected [] to deeply equal [ Mesh{ _isDirty: true, …(118) } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts"
+   ],
+   "key": "4988ee45652078e2"
+  },
+  {
+   "name": "G-2032: pisanie, odstęp x3",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 1, akane, who types: goes into neither the hand that holds it nor the head: AssertionError: expected 5.999072849698578 to be less than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "34a7a6b733068eb8"
+  },
+  {
+   "name": "G-2032: rozmowa, telefon bliżej głowy",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 2, hana, who talks: goes into neither the hand that holds it nor the head: AssertionError: expected 5.003937964115241 to be less than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "52290ad17659d767"
+  },
+  {
+   "name": "G-2032: pisanie trzymane jak rozmowa",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 1, akane, who types: it lies on the fingers, the thumb over its screen: AssertionError: expected 39.377901436024125 to be less than 2.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "f05140c00a6fad33"
+  },
+  {
+   "name": "G-2032: broń w dłoni nie ma pierwszeństwa",
+   "file": "packages/engine/src/renderer/finger-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/finger-pose.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/finger-pose.test.ts > a clip's fingers and a grip goes round a flat thing as drawn alone, the thumb's movement kept between two bends, under a hold: AssertionError: expected 0.09999999999999998 to be close to 0.6, received difference is 0.5, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/finger-pose.test.ts"
+   ],
+   "key": "60e5fcfd1e72b238"
+  }
+ ],
+ "stopped": null
+}

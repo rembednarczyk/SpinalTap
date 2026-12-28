@@ -1,0 +1,138 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8e6783edd8f215208124c8e4c1e855263d8663e9",
+ "baseline": {
+  "files": 4,
+  "tests": 73,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2034: punkt obok czaszy daje 0",
+   "file": "packages/engine/src/renderer/hat-shell.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 39,
+    "failedFiles": [
+     "packages/engine/test/hats-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hats-in-view.test.ts > brings a cap's rim down no further than over a head too wide for its crown at any size (G-2034): AssertionError: expected 1 to be close to 1.219458347744018, received difference is 0.21945834774401796, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/hair-under.test.ts"
+   ],
+   "key": "8eecd7ff8985542f"
+  },
+  {
+   "name": "G-2032: pisanie, środek bliżej nadgarstka",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 1, akane, who types: goes into neither the hand that holds it nor the head: AssertionError: expected 5.99974310699713 to be less than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "c14f4dcc1021545f"
+  },
+  {
+   "name": "G-2032: pisanie, nasada kciuka 1",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 1, akane, who types: goes into neither the hand that holds it nor the head: AssertionError: expected 1.1614209917494236 to be less than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "64a9d20a1a19bb91"
+  },
+  {
+   "name": "G-2032: rozmowa, palec wskazujący x3",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 2, hana, who talks: goes into neither the hand that holds it nor the head: AssertionError: expected 3.829386784660155 to be less than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "7fdb96554e6cb40a"
+  },
+  {
+   "name": "G-2032: chwyt nie ustępuje innej czynności",
+   "file": "packages/engine/src/renderer/character-activities.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "packages/engine/test/phone-arm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-arm.test.ts > a phone in the hand and the arm (G-2032) goes round the phone as the activity comes, gives way to another and ends, never at once: AssertionError: step 17: expected 1 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/phone-arm.test.ts"
+   ],
+   "key": "8bbcddd7e627ef60"
+  }
+ ],
+ "stopped": null
+}

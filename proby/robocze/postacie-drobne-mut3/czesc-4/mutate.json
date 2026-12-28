@@ -1,0 +1,164 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8e6783edd8f215208124c8e4c1e855263d8663e9",
+ "baseline": {
+  "files": 5,
+  "tests": 89,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2034: rozmiar bez czaszki",
+   "file": "packages/engine/src/renderer/model-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 39,
+    "failedFiles": [
+     "packages/engine/test/hats-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hats-in-view.test.ts > a headscarf over the hair (G-2028) holds the head of kiku, with no hair drawn over its rim: AssertionError: expected 0.9230920240929463 to be greater than 0.96"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/hair-under.test.ts"
+   ],
+   "key": "f7b0718db9c81aed"
+  },
+  {
+   "name": "G-2032: HAND 0.0277",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 2, hana, who talks: goes into neither the hand that holds it nor the head: AssertionError: expected 34.022518621720394 to be less than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "b7cd2c4440ce7746"
+  },
+  {
+   "name": "G-2032: pisanie, palce x3",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 1, akane, who types: goes into neither the hand that holds it nor the head: AssertionError: expected 5.96845919382471 to be less than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "ebcdbce190ab867a"
+  },
+  {
+   "name": "G-2032: rozmowa, trzymany poza brzegiem",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 2, hana, who talks: the thumb and the index finger have it, its screen to the head: AssertionError: expected 36.90586236279437 to be less than 5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "f456d1a40c746d55"
+  },
+  {
+   "name": "G-2032: palce z klipu",
+   "file": "packages/engine/src/renderer/character-activities.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 34,
+    "failedFiles": [
+     "packages/engine/test/phone-arm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-arm.test.ts > a phone in the hand and the arm (G-2032) goes round the phone as the activity comes, gives way to another and ends, never at once: AssertionError: step 0: expected 1 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts",
+    "packages/engine/test/phone-arm.test.ts"
+   ],
+   "key": "b3a8a6a3fcdc06c9"
+  },
+  {
+   "name": "G-2032: nasada kciuka bez górnej granicy",
+   "file": "packages/engine/src/renderer/finger-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 48,
+    "failedFiles": [
+     "packages/engine/test/finger-pose.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/finger-pose.test.ts > a clip's fingers and a grip goes round a flat thing as drawn alone, the thumb's movement kept between two bends, under a hold: AssertionError: expected 0.25 to be close to 0.1, received difference is 0.15, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/finger-pose.test.ts",
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "df09f9b0b780a7ef"
+  }
+ ],
+ "stopped": null
+}
