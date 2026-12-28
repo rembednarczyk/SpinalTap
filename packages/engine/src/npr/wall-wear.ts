@@ -40,8 +40,8 @@ export const WALL_WEAR = {
   kept: { rise: 0.6, crack: [-0.3, -0.12], line: 0.45, ink: 0.5, damp: 0.45 },
   /** A warm plaster (blue over red in its paint, from and from which on not): by night so much of the light of the others, and its hue by lower powers, for the light tone and the dark. Under a green or an amber sign it turned to olive: from how much green over red on it goes back to its own hue, how much of it, and the power of that hue. */
   warm: { from: [0.66, 0.72], tone: 0.68, hue: [1.1, 1.4], olive: [0.62, 0.86], back: 0.92, own: [1.4, 2.1], red: [1.14, 0.93, 0.84] },
-  /** A grey plaster (green over red in its paint, from and whole, and over which it is a bluish one) is the silver house: its hue by night and by day, or it was the violet of its neighbour, and by day a grey green. */
-  silver: { from: [0.88, 0.93], until: [1.02, 1.06], night: [0.86, 1.07, 1.0], noon: [0.86, 0.98, 1.16] },
+  /** A grey plaster (green over red in its paint, from and whole, and over which it is a bluish one) is the silver house: its hue by night, light and dark, and by day, or by day it was a grey green. By a violet light it was the violet of its neighbour: under so much green over red it goes back to its own by so much. */
+  silver: { from: [0.88, 0.93], until: [1.02, 1.06], night: [0.86, 1.07, 1.0], light: "#6e7ab4", dark: "#2d3464", cold: [1, 1.14], back: 0.8, noon: [0.86, 0.98, 1.16] },
   /** The ochre of the deepest houses (blue over red in their paint, from and from which on not), which the neons turn to a dark red: a calm wall, with so much of the coat, and by night so much darker, so much less of its brick bare, and that brick so dark. */
   calm: { from: [0.5, 0.55], coat: 0.95, tone: 0.55, less: 0.045, brick: 0.65 },
   /** The damp: how much of the light it takes and in which colours; at the foot its ragged edge (m, and how ragged) and how high its haze goes; down the pipe the same from its middle; and from the ends of the sills: past the jamb, how far its edge wanders, the width it fades over, its length (m). */
@@ -125,6 +125,8 @@ vec3 wearLit(vec3 house, vec3 lit, float night) {
   float olive = wearWarm * wearWall * night * smoothstep(${two(W.warm.olive)}, house.g / max(house.r, 0.0001));
   house = mix(house, dot(house, ${EYE}) * wearRich(wearOwn * vec3(${two(W.warm.red)}), mix(${two(W.warm.own)}, wearDeep)), ${f(W.warm.back)} * olive);
   house = wearTinted(house, vec3(${two(W.silver.night)}), wearSilver * wearWall * night);
+  vec3 silver = mix(${screen(W.silver.light)}, ${screen(W.silver.dark)}, wearDeep);
+  house = mix(house, silver * dot(house, ${EYE}) / dot(silver, ${EYE}), ${f(W.silver.back)} * wearSilver * wearWall * night * (1.0 - smoothstep(${two(W.silver.cold)}, house.g / max(house.r, 0.0001))));
   house *= mix(vec3(1.0), wearTone, night);
   if (wearBare * night <= 0.0) return house;
   vec3 seen = mix(wearHue(), lit / max(dot(lit, ${EYE}), 0.001), ${f(W.brick.lit)});

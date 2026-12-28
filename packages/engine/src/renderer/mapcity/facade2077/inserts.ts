@@ -74,7 +74,7 @@ const tracks = (fr: Front, u: number, f: Field, field: number, panel: number, wa
   const m = line * Math.tan(Math.PI / 8);
   const path = [[u + from, field + s * (0.13 + 0.035)], [u + from, field + s * at], [u + to, field + s * (at + from - to)], [u + to, panel]] as const;
   // A turn's ends lie on its bisector.
-  const cut = [0, -s * m, -s * m, 0];
+  const cut = [0, s * m, s * m, 0];
   for (let i = 0; i < 3; i++) {
     const [[x0, a], [x1, b]] = [path[i]!, path[i + 1]!];
     const [c0, c1] = [cut[i]!, cut[i + 1]!];
