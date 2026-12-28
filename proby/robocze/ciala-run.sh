@@ -1,0 +1,1 @@
+cd /home/user/SpinalTap/.claude/worktrees/ciala && timeout 280 pnpm exec vitest run packages/engine/test/tmp-ciala.test.ts --disable-console-intercept --testTimeout 250000 2>&1 | grep -E "WYN|rror" | cut -c1-190

@@ -1,0 +1,199 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-petla-mut.json",
+ "ref": "HEAD",
+ "sha": "0e17765d72e125f2988e64dd2cc69f51245d0790",
+ "baseline": {
+  "files": 5,
+  "tests": 51,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "since z pierwszego błędu w ogóle",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > guardFrames goes on when a frame gets through just before the time is up, and counts anew after it: AssertionError: expected { at: 1005796, error: null, …(5) } to match object { drawn: 3, stops: [] }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts",
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "5ce97d3349ec6d38"
+  },
+  {
+   "name": "failed liczone od gry po kroku",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/broken-step-session.test.ts"
+   ],
+   "key": "80b816a15a5e71db"
+  },
+  {
+   "name": "heldTick nie zerowany w nowej grze",
+   "file": "packages/app/src/controllers/autosave-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 14,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/broken-step-session.test.ts",
+    "packages/app/test/autosave-retry.test.ts"
+   ],
+   "key": "0908c927c5ca6e32"
+  },
+  {
+   "name": "okno po dźwięku, nie najpierw",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame stops the game with its window, silent, the pointer free, and tries no more: AssertionError: expected [ 'silence', 'stick true', …(2) ] to deeply equal [ 'stick true', 'release', 'silence' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "bb30acf371b53ee1"
+  },
+  {
+   "name": "main: skróty nie wiedzą o zatrzymaniu",
+   "file": "packages/app/src/main.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > the page runs its frames through the guard, the reference still's alone without it, and stops the hotkeys with the game: AssertionError: expected 'import \"./fonts\";\\nimport { degToRad …' to contain 'stopped: () => ui.getState().stopped …'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "ec0117cb49fe6832"
+  },
+  {
+   "name": "sesja: broken niepodłączone",
+   "file": "packages/app/src/game-session.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/app/test/broken-step-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/broken-step-session.test.ts > the autosave after a step cut short writes nothing over the last whole game, by the interval nor as the page hides, and says so once per interval: AssertionError: expected [] to have a length of 1 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/broken-step-session.test.ts"
+   ],
+   "key": "cf055696281c4278"
+  },
+  {
+   "name": "karta: treść bez przewijania padem",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ],
+   "key": "c5a856d32e6261d6"
+  },
+  {
+   "name": "main: reference pod strażnikiem",
+   "file": "packages/app/src/main.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > the page runs its frames through the guard, the reference still's alone without it, and stops the hotkeys with the game: AssertionError: expected 'import \"./fonts\";\\nimport { degToRad …' to contain 'if (reference) stage.engine.runRender…'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "fc7fb09ff90967d0"
+  }
+ ],
+ "stopped": null
+}

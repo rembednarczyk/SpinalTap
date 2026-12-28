@@ -1,33 +1,38 @@
 import { describe, it } from "vitest";
 import { Vector3 } from "../src/babylon";
 import { CharacterDeaths } from "../src/renderer/character-deaths";
-import { deathClipEnd, noteHit } from "../src/renderer/clips/death-clips";
-import { hipsAt, ankleOf } from "../src/renderer/clips/ground";
-import { DT, figure, shoes, joints } from "./stance-rig";
+import { deathClipEnd, deathClipOf, noteHit } from "../src/renderer/clips/death-clips";
+import { ankleOf, legOver } from "../src/renderer/clips/ground";
+import { DT, figure, toes, went, jointsAtHome } from "./stance-rig";
 const HITS = { front: [new Vector3(0, 1.2, 0.3), false], back: [new Vector3(0, 1.2, -0.3), false], head: [new Vector3(0, 1.6, 0.2), true] } as const;
 describe("sonda", () => {
   it("nogi", () => {
-    for (const state of ["stands","runs"]) for (const hit of ["front","back","head"] as const) {
-      const f = figure("man", 0, "pistol", 1, 0);
-      if (state === "runs") for (let k = 0; k < 40; k++) f.frame(5);
+    for (const who of ["man", "seki"] as const) for (const state of ["stands","crouched", ...Array.from({length: 9}, (_, i) => `runs${i * 4}`), ...Array.from({length: 5}, (_, i) => `walks${i * 11}`)]) for (const hit of ["front","back","head"] as const) {
+      const f = figure(who, 0, "pistol", 1, state === "crouched" ? 1 : 0);
+      const mv = /(runs|walks)(\d+)/.exec(state); if (mv) for (let k = 0; k < 40 + Number(mv[2]); k++) f.frame(mv[1] === "runs" ? 5 : 1.4);
       noteHit(f.rig, HITS[hit][0], HITS[hit][1]);
+      const clip = deathClipOf(f.rig);
       const deaths = new CharacterDeaths(() => undefined);
       deaths.keep(f.rig, false);
-      const end = deathClipEnd(f.rig);
-      const rows: string[] = [];
-      let was = [0,1].map((s) => ankleOf(f.rig, s as 0|1));
-      const slid = [0, 0];
-      let k = 0;
-      for (let t = 0; t < end + 0.1; t += DT, k++) {
-        deaths.update(DT);
-        const now = [0,1].map((s) => ankleOf(f.rig, s as 0|1));
-        const sh = shoes(f.rig);
-        now.forEach((p, s) => { if (sh[s]! < 0.03) slid[s] += Math.hypot(p.x - was[s]!.x, p.z - was[s]!.z); });
+      const end = deathClipEnd(f.rig); const skip = clip.cycle - end;
+      const h = (fr: number, i: number) => clip.hips[fr * 3 + i]!, j = (fr: number, n: number, i: number) => h(fr, i) + clip.legs[fr * 24 + n * 3 + i]!;
+      const stands = (t: number, s: number) => { const fr = Math.max(1, Math.min(clip.frames - 1, Math.round((t / clip.cycle) * clip.frames))); return [2, 3].some((n) => j(fr, s * 4 + n, 1) - j(0, s * 4 + n, 1) < 0.05 && Math.hypot(j(fr, s * 4 + n, 0) - j(fr - 1, s * 4 + n, 0), j(fr, s * 4 + n, 2) - j(fr - 1, s * 4 + n, 2)) * 0.86 / (clip.cycle / clip.frames) < 0.25); };
+      const pts = () => [0, 1].map((s) => [ankleOf(f.rig, s as 0|1).clone(), toes(f.rig)[s]!.clone()]);
+      let was = pts(); const sum = [0, 0], most = [0, 0], run: Vector3[][] = [[Vector3.Zero(), Vector3.Zero()], [Vector3.Zero(), Vector3.Zero()]];
+      let t = 0; let jl = 0, ja = 0, jat = "";
+      const J = went(f, Math.ceil(end / DT), () => {
+        deaths.update(DT); t += DT;
+        const now = pts();
+        for (const s of [0, 1]) {
+          if (!stands(skip + t, s) || legOver(f.rig, s as 0|1).boot > 0.03) { run[s] = [Vector3.Zero(), Vector3.Zero()]; continue; }
+          const d = now[s]!.map((p, i) => { const v = p.subtract(was[s]![i]!); v.y = 0; return v; });
+          sum[s] += Math.min(d[0]!.length(), d[1]!.length());
+          run[s]!.forEach((r, i) => r.addInPlace(d[i]!));
+          most[s] = Math.max(most[s]!, Math.min(run[s]![0]!.length(), run[s]![1]!.length()));
+        }
         was = now;
-        if (k % 12 === 0) rows.push(`${t.toFixed(2)} hips ${hipsAt(f.rig).toFixed(2)} L(${now[0]!.x.toFixed(2)},${now[0]!.y.toFixed(2)},${now[0]!.z.toFixed(2)}) sole ${sh[0].toFixed(2)} R(${now[1]!.x.toFixed(2)},${now[1]!.y.toFixed(2)},${now[1]!.z.toFixed(2)}) sole ${sh[1].toFixed(2)}`);
-      }
-      const j = joints(f.rig);
-      console.log(state, hit, "end", end.toFixed(2), "slid", slid.map((v) => v.toFixed(2)).join(" "), "\n" + rows.join("\n"), "\nfinal", j.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}`).join(" | "));
+      }, (k, w) => { if (w.legs > 0.2) console.log('WYN k', k, jointsAtHome(f.rig).filter((_, i) => [1,2,3,4,11,12].includes(i)).map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}`).join(' | ')); if (w.legs > jl) { jl = w.legs; jat = `k${k}`; } });
+      if (jl > 0.15 || Math.max(...most) > 0.1 || !mv) console.log("WYN", who, state, hit, "przesuw L/P", most.map((v) => v.toFixed(2)).join("/"), "droga", sum.map((v) => v.toFixed(2)).join("/"), "skok nogi", jl.toFixed(3), jat, "koniec", jointsAtHome(f.rig).slice(11).map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}`).join(" "));
     }
   });
 });
