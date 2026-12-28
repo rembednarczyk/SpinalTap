@@ -7,7 +7,7 @@ import type { SceneryItem } from "../content/lublin/city";
 import { activitySeatOf } from "../world/activity";
 import { StandIns } from "./stand-in";
 import { type SceneryCatalog, sceneryCatalog } from "./scenery-catalog";
-import { ScenerySync } from "./scenery-sync";
+import { type ContentIn, ScenerySync } from "./scenery-sync";
 import { rolling } from "../world/roll";
 import { dodgeSide, dodging } from "../world/sidestep";
 import { inFistFight } from "../world/player-weapon";
@@ -139,9 +139,9 @@ export class RenderSync {
    * rings go there while the ride lasts, so the arrival finds them in (#1349). `parkedDamage`: the session's
    * damage of the parked cars by place (`street.parkedDamage`, ADR-0130 §4), drawn as their smoke (stage 7).
    */
-  sync(world: World<Entity>, alpha: number, streamedOut?: ReadonlySet<EntityId>, domain?: DomainState, takedown?: GrabView | null, rider?: Entity | null, parkedDamage?: ReadonlyMap<string, number>): void {
+  sync(world: World<Entity>, alpha: number, streamedOut?: ReadonlySet<EntityId>, domain?: DomainState, takedown?: GrabView | null, rider?: Entity | null, parkedDamage?: ReadonlyMap<string, number>, contentIn?: ContentIn): void {
     const player = world.with("player").first?.position ?? null;
-    this.scenery.sync(player ?? rider?.position ?? null, domain?.flags, parkedDamage);
+    this.scenery.sync(player ?? rider?.position ?? null, domain?.flags, parkedDamage, contentIn);
     const seen = new Set<EntityId>();
     const phase = takedown ? grabPhaseOf(takedown) : null;
     for (const e of world.with("view")) {
