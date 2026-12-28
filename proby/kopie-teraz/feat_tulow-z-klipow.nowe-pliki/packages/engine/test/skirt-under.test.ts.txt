@@ -14,8 +14,8 @@ import { until } from "./two-hand-cast";
 
 /* The file's own short skirt under an older figure's long one (G-2110): not drawn on her, drawn on all others. */
 
-type Who = keyof typeof GAME.cast & string;
-const LONG = ["ume", "sachiko", "kiku", "setsuko"] as readonly Who[];
+type Who = keyof NonNullable<typeof GAME.cast>;
+const LONG: readonly Who[] = ["ume", "sachiko", "kiku", "setsuko"];
 
 const stage = () => {
   serveModels();
@@ -27,7 +27,7 @@ const stage = () => {
   let count = 0;
   const dress = async (who: Who): Promise<CharacterRig> => {
     const rig = buildCivilian(scene, materials, `${who}-${count++}`);
-    models.dress(rig, { fallback: "civilian", cast: who } as never, rig.root.name);
+    models.dress(rig, { fallback: "civilian", cast: who }, rig.root.name);
     await until(() => models.loadingCount === 0);
     return rig;
   };
@@ -52,7 +52,7 @@ describe("the file's short skirt under a long one", () => {
   const old = new Map<Who, CharacterRig>();
   beforeAll(async () => {
     // The same file without a long skirt, dressed first: what it draws is the file's.
-    plain = await s.dress("archivist" as Who);
+    plain = await s.dress("archivist");
     file = new Map(s.meshes(plain).map((m) => [m.name.replace(/^.*?-m-/, ""), allOf(m)]));
     for (const who of LONG) old.set(who, await s.dress(who));
     s.frame();
@@ -82,13 +82,13 @@ describe("the file's short skirt under a long one", () => {
 
   it("leaves the file's geometry whole, and who shares it draws all of it", () => {
     const own = s.meshes(plain);
-    expect(own.some((m) => m.geometry === s.meshes(old.get("ume" as Who)!).find((o) => partOf(o) === "legs")!.geometry)).toBe(true);
+    expect(own.some((m) => m.geometry === s.meshes(old.get("ume")!).find((o) => partOf(o) === "legs")!.geometry)).toBe(true);
     expect(whole(own)).toBe(true);
     for (const m of own) expect(drawn(m).sort()).toEqual(file.get(m.name.replace(/^.*?-m-/, "")));
   });
 
   it("is drawn while the long skirt is off, seated or falling, and gone when she is up again", () => {
-    const rig = old.get("kiku" as Who)!;
+    const rig = old.get("kiku")!;
     const seen = (): boolean => (s.frame(), whole(s.meshes(rig)));
     expect(seen()).toBe(false);
     rig.doing = ["sit"];
@@ -102,7 +102,7 @@ describe("the file's short skirt under a long one", () => {
   });
 
   it("is drawn again when the look is taken off", () => {
-    const rig = old.get("setsuko" as Who)!;
+    const rig = old.get("setsuko")!;
     const meshes = s.meshes(rig);
     expect(whole(meshes)).toBe(false);
     s.models.release(rig);
