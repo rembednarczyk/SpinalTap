@@ -1,63 +1,62 @@
-Pod `?look=elewacje` (najlepiej `?look=full,elewacje`) czternaście kamienic Krakowskiego dostaje ściany z wizji: tynk malowany pędzlem, wypukłą sieć między oknami, nieliczne ubytki i elektronikę wpuszczoną w mur. Bez `elewacje` gra się nie zmienia. **Z `elewacje` klatka jest droższa, na `low` o 28–34% (niżej, „Koszt”).** To porcja a z P3a-3 (ADR-0143).
+Pod `?look=elewacje` (najlepiej `?look=full,elewacje`) czternaście kamienic Krakowskiego dostaje ściany z wizji: tynk malowany pędzlem, wypukłą sieć między oknami, ubytki do starej cegły i elektronikę wpuszczoną w mur. Bez `elewacje` gra się nie zmienia. **Z `elewacje` klatka jest droższa: na maszynach bez karty graficznej o 11–14% na `high`, 12–13% na `medium` i 33–36% na `low` (niżej, „Koszt”).** To porcja a z P3a-3 (ADR-0143).
 
 ## Co widać
-- **Tynk** ma trzy równe tony w barwie domu, z ostrą krawędzią pociągnięcia. Szare chmury zniknęły.
-- **Sieć lubelska** siedzi w całych polach w ramkach między oknami i w pasie nad parterem kliniki i apteki obok. Żebro ma jasne lico, jasną górną krawędź, ciemną dolną i cień, więc wygląda na wypukłe. W dzień krawędzie idą za słońcem. To rysunek w shaderze, bez brył.
+- **Tynk** ma cztery tony w barwie domu, z ostrą krawędzią pociągnięcia. Pociągnięcia mają 0,3–0,9 m na 9–35 cm, a trzy na dziesięć idą skosem.
+- **Sieć lubelska** siedzi w polach w ramkach między oknami i w pasie nad parterem kliniki i apteki obok. Żebro ma jasną górną krawędź, ciemną dolną i cień, więc wygląda na wypukłe. Pas gaśnie z odległością cały naraz: żebra widać do ok. 27 m, ramkę do ok. 32 m. To rysunek w shaderze, bez brył.
+- **Stara cegła** jest ciemnordzawa, ze spoinami i jasną krawędzią tynku.
 - **Bonie, narożniki i cokół** są z osobnych bloków z jasną krawędzią.
 - **Wstawki elektroniczne**, co najmniej dwa rodzaje na dom: panel serwisowy, kanał z przewodami, czujnik nad oknem, ścieżki obwodu od pola sieci do panelu. Omijają okna, drzwi, szyldy, rynny, kable, hologram kliniki, pola sieci i ubytki.
 - **Telefon** ma te same ściany z tańszym rysunkiem. Panel i ścieżki są namalowane, kanału i czujnika nie ma.
 
-## Do decyzji użytkownika: ile zniszczeń w centrum
-W kodzie jest **wariant 2, ślady wieku** (`CENTER_STATE` = 0,5): kilka ubytków do cegły przy cokole, narożniku i rynnie. **Wariant 1, zadbany**, to 0 w tej samej stałej w `facade2077/state.ts` i zmiana spodziewanych liczb w testach.
+## Zniszczenia: ślady wieku
+Użytkownik wybrał 28.12 wariant 2, ślady wieku, z wąską poprawką obrazu. Goła cegła zajmuje 0,40–1,17% frontu na dwunastu frontach. Klinika, apteka obok i Ramen mają po trzy szerokie miejsca, razem 2,15–2,59% frontu, żeby cegła czytała się z ulicy. Obraz po poprawce: `/tmp/claude-0/s/999399459739/scratchpad/pm/p3a3a/finisz2.png`.
 
-**Warianty różnią się mało.** Goła cegła zajmuje w wariancie 2 od 0,40 do 1,17% frontu na każdym z 14 domów. Zlecenie zakładało 2–4%, więc śladów jest mniej, niż miało być. W wariancie 1 cegłę mają dwa domy, najwyżej 0,15%. Jeśli wariant 2 ma być wyraźnie inny, ubytki trzeba powiększyć, a to nowa ocena obrazu.
-
-Oba są obok siebie w `/tmp/claude-0/s/999399459739/scratchpad/pm/p3a3a/warianty.png`. Przełącznik próbny `?sciany` wyleciał.
+Po przyjęciu obrazu zmieniły się na nim dwie rzeczy:
+- świecąca ścieżka ma 17 mm zamiast 21, bo dom w66330642 świecił na 2,001% frontu. Teraz ma 1,9991%, a limit 2% obejmuje w teście także diody i kreski wyświetlaczy na wszystkich 14 domach;
+- panel serwisowy domu w67498732 nachodził 5,6 cm na pole sieci. Stoi teraz 1 cm nad nim, 7 cm wyżej. Na w67499278 panel podniósł się o 2 cm.
 
 ## Znane wady obrazu
-Z oceny, w której obraz przyjęto (kolor i pędzel 7, wypukłość 7,5, mało zniszczeń 7, wstawki 7,5, dzień 7, ruch 7, zgodność z wizją 7). Zostają, bo przyjęty obraz się nie zmienia. Trzy pierwsze oceniający radził poprawić przy domykaniu:
-- pas sieci na aptece z ok. 19 m gaśnie nierówno: lewa połowa to gładki niebieski prostokąt;
-- pod gzymsem nad parterem apteki, w wariancie 2 i na telefonie, biegnie przerywana pomarańczowa kreska 1–2 px (cegła wystająca spod gzymsu);
-- warianty 1 i 2 z ulicy prawie się nie różnią (liczby wyżej);
-- ubytek kliniki przy rynnie jest z ulicy gładką ceglastą plamą, w dzień malinową;
-- pociągnięcia pędzla wyglądają z 3 m trochę jak sople, a na Neon Koi powtarzają się jak stempel (rozrzut jasności 0,12–0,13, cel 0,20–0,24);
+Zostają na porcję c:
 - Neon Koi w dzień w cieniu jest ciemny i płaski;
-- ścieżki kończą się 3–8 cm nad ramką pola, a okno kanału daje z daleka kolorowe piksele;
-- fugi wchodzą pod prawy koniec szyldu STARY BUKS KAWA.
-
-## Limit światła: jeden dom na granicy
-Świecące bryły frontu mieszczą się w limicie 2% na każdym domu. Diody i kreski wyświetlaczy rysuje shader, więc test limitu ich nie liczy. Razem z nimi dom w66330642 ma **2,001%**, czyli ok. 13 cm² za dużo na 127 m² ściany; pozostałe są poniżej 1,95%. Nie poprawiłem tego, żeby nie ruszać przyjętego obrazu. Test pilnuje, że same wstawki mają mniej niż 0,01% frontu.
+- okno kanału z przewodami daje z daleka kolorowe piksele;
+- telefon nie ma kanału ani czujnika.
 
 ## Jak to działa
 - `npr/worn-mark.ts`: znak ściany. Wielokrotność 64 w `uv2.y` niesie długość ściany (do 20 przęseł) i stronę rynny albo rodzaj detalu, alfa koloru stan ściany i piętra pól sieci.
-- `npr/wall-wear.ts`, `wall-coat.ts`, `wall-net.ts`, `wall-inserts.ts`, `wall-phone.ts`: rysunek. Wzory są w jednej teksturze liczonej przy starcie, pociągnięcia w wolnym kanale tekstury farby.
+- `npr/wall-wear.ts`, `wall-coat.ts`, `wall-net.ts`, `wall-block.ts`, `wall-inserts.ts`, `wall-phone.ts`: rysunek. Wzory są w jednej teksturze liczonej przy starcie, pociągnięcia w wolnym kanale tekstury farby.
 - `facade2077/{state,spots,fields,inserts,worn}.ts`: stan domu, miejsca ubytków, pola, wstawki i znaki.
 
 ## Koszt
-**Klatka jest wyraźnie droższa, najbardziej w wersji na telefon.** Main i gałąź z `?look=full,elewacje`, noc, deszcz, 640×360, maszyny GitHuba bez karty graficznej, kolejność przed, po, po, przed, mediana z 8 klatek na przebieg:
+**Klatka jest wyraźnie droższa, najbardziej w wersji na telefon, i domknięcie tego nie obniżyło.** Main i gałąź z `?look=full,elewacje`, noc, deszcz, 640×360, maszyny GitHuba bez karty graficznej, po dwa przebiegi przed i po, mediana z 5 klatek na przebieg:
 
 | Jakość | Klinika i apteka | Neon Koi | Obrazy na karcie |
 | --- | --- | --- | --- |
-| `high` | +11,3% | +10,5% | +1,75 MB |
-| `medium` | +17,8% | +21,2% | +1,75 MB |
-| `low` | **+28,5%** | **+34,4%** | +0,70 MB |
+| `high` | +12 i +14% | +11 i +12% | +1,75 MB |
+| `medium` | +12,7% | +12,4% | +1,75 MB |
+| `low` | **+33,2%** | **+36,2%** | +0,70 MB |
 
-- Ten sam kod w tych samych przebiegach różnił się o najwyżej 1% na `high`, 13% na `medium` i 7% na `low`. W 1280×720, po jednym przebiegu przed i po, wyszło +22% i +17% na `medium`, +26% i +24% na `low`; `high` nie zmieścił się w limicie 20 minut.
+- `high` to dwie maszyny, każda z parą przed i po. Trzecia, wolniejsza, nie zmieściła się w limicie 20 minut i z jednym przebiegiem „przed” pokazała +19%.
+- Wobec stanu sprzed poprawki obrazu (d723be256) koszt się nie zmienił w granicach rozrzutu: `high` +2,3 i -3,6%, `medium` +0,8 i +1,6%, `low` -3,3 i +0,5%.
+- **Co kosztuje na `low`:** całe zużycie ściany to 16–18% klatki. Po wyłączeniu pojedynczej części (pędzel, sieć, bonie, barwa, ubytki) klatka skracała się najwyżej o 2%, czyli w granicy szumu. Nie ma więc jednej rzeczy, którą dałoby się zdjąć bez zmiany obrazu.
+- **Co próbowano:** czytanie wzorów tylko tam, gdzie coś rysują, dawało ten sam obraz i o 69% mniej odczytów tekstur, ale klatka na `low` wychodziła o 1–2% dłuższa na jednej maszynie i o 8–10% na drugiej. Zmiana jest cofnięta. Na prawdziwej karcie wynik może być inny, więc warto do niej wrócić przy pomiarze na telefonie (commit 9804d3613).
+- **Co zostało:** na `low` shader nie zawiera rysunku kanału i czujnika, których tam nie ma. Kod zużycia ściany jest o 13% krótszy, a mierzalnego zysku w czasie klatki nie ma: -1,0 i -1,5% na jednej maszynie, +4,7 i +8,2% na drugiej.
 - Bez karty graficznej shader liczy procesor, więc na telefonie i prawdziwej karcie procent będzie inny. **Tego nie mierzono, a przed włączeniem `elewacje` dla gracza trzeba.**
-- **Odczyty tekstur na piksel ściany**, policzone z shadera na losowym wzorze: `high` i `medium` średnio 8,4, najwyżej 12; `low` średnio 8,2, najwyżej 10. Telefon oszczędza więc na nich mało i od tego warto zacząć, gdy nie wyrobi.
-- **Start:** wzór liczy się raz, 0,4–0,7 s dla `high` i `medium` i 0,1 s dla `low` (w teście na tej maszynie), tylko z `elewacje`.
 - Wywołania rysowania bez zmian, trójkątów w kadrze o 908 mniej na `high` i `medium` i o 4 więcej na `low`.
 
 ## Testy
-- **Bez `elewacje`** tekst shaderów jest ten sam co na main w 1171 zestawach opcji (poza pustymi wierszami), a siatki bliska, daleka i na telefon mają te same wierzchołki. Sprawdzone jednorazowo.
-- **Przyjęty obraz się nie zmienił:** od c994b9210 tekst shadera i wszystkie siatki są identyczne. Zniknął przełącznik próbny i dwie nieużywane liczby.
-- **Progi z obu stron:** shader ściany liczy się w testach na procesorze (`wall-wear`, `wall-stucco`, `wall-coat`, `wall-net`, `wall-inserts`, `wall-worn-pixel`), miejsca wstawek i znaki w `facade2077-inserts` i `facade2077-room`, podłączenie w `city-look-wiring` (z mipmapami obu tekstur), a bajty tekstury farby z pędzlem w alfie w `wall-paint`.
-- **Mutacje:** 700, wszystkie zgodne: 674 z `docs/mutacje/adr0143-p3a3a.json` i 26, które `--auto-progi` dołożyło do progów zmiany. 698 ma paść i pada. Dwie są równoważne przy dzisiejszych danych: granica 20 przęseł (żadna ściana nie jest dłuższa) i ubytek domu w wariancie 1 (centrum ma wariant 2). Po weryfikacji doszło sześć (pędzel w alfie farby, mipmapy obu tekstur, udział gołej cegły w dół i w górę); w ostatniej rundzie na maszynach GitHuba poszły one i 40 mutacji miejsc bez tynku, 46 z 46 zgodnych. Pozostałych nie powtarzano, bo kod się nie zmienił.
-- **Bez testu, nieszkodliwe dziś:** trzy miejsca, w których zmiana kodu nie daje różnicy na 14 domach: warunek drzwi przy płycie pod szyldem (`openings.ts`), barwa neonu podawana do ściany (`wall-wear.ts`) i zasłanianie światła wstawek na telefonie (`wall-wear.ts`).
-- **`pnpm dowod`:** testy padają z plikami z main i przechodzą ze zmianą.
+- **Bez `elewacje`** tekst shaderów jest ten sam co na main w 1171 zestawach opcji (poza pustymi wierszami), a siatki bliska, daleka i na telefon mają te same wierzchołki. Sprawdzone jednorazowo na obecnym kodzie.
+- **Przyjęty obraz:** osiem par zdjęć (noc, dzień, telefon) sprzed i po domknięciu. Na ścianach widać tylko węższą ścieżkę i podniesiony panel apteki, reszta różnic to szyldy, lampiony, okna, drony i woda. Zdjęcia są sprzed cofnięcia warunków w shaderze; poza `low` tekst rysunku ściany jest po nim co do znaku taki jak w przyjętym obrazie.
+- **Progi z obu stron:** shader ściany liczy się w testach na procesorze (`wall-wear`, `wall-stucco`, `wall-coat`, `wall-net`, `wall-spots`, `wall-inserts`, `wall-worn-pixel`), miejsca wstawek i znaki w `facade2077-inserts` i `facade2077-room`, podłączenie w `city-look-wiring`, tekstura farby w `wall-paint`. Osobny test pilnuje, że każdy pasek ze ścieżkami niesie znak swojej ściany.
+- **Mutacje:** `docs/mutacje/adr0143-p3a3a.json` ma 835 mutacji. 266 zmienionych od d723be256 puszczono na maszynach GitHuba, wszystkie zgodne. 569 pozostałych było zgodnych przed poprawką obrazu i nie były powtarzane; pasują do obecnego kodu. 831 ma paść. Cztery mają przejść, bo dziś nic nie zmieniają: granica 20 przęseł, ubytek domu bez śladów wieku, trzykrotność `WALL_WEAR.kept.rise` i ton kanału i czujnika na telefonie.
+- **Bez testu, nieszkodliwe dziś:** siedem miejsc, w których zmiana kodu nie daje różnicy na 14 domach: warunek drzwi przy płycie pod szyldem (`openings.ts`), barwa neonu podawana do ściany i zasłanianie światła wstawek na telefonie (oba `wall-wear.ts`), warunek `within` (`worn.ts`), zapasowe miejsce panelu za kablem (`veiled`), kanał schodzący do ulicy (`low`) i cięcie pasa sieci bryłami frontu (`cuts`), trzy ostatnie w `inserts.ts`.
+- **`pnpm gates`:** 7 z 7 zielonych.
 
 ## Nie sprawdzono
 Telefonu, prawdziwej karty graficznej, wszystkich 14 domów z bliska i wyglądu razem z `farba`. Pełne testy i e2e puszcza CI.
 
 ## Dalej
-Inne dzielnice (część B), ściany nadbudów (p3a3-b), kartusz i detal (p3a3-c).
+Inne dzielnice (część B), ściany nadbudów (p3a3-b), kartusz, detal i wady wyżej (p3a3-c).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01McRze6DNdAXwfbhXHmUAQM
