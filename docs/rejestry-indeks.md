@@ -5,7 +5,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (14):
+Glitche w naprawie i w PR (9):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2012 · S3 · w naprawie · engine · Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
@@ -13,13 +13,8 @@ Glitche w naprawie i w PR (14):
 - G-2032 · S3 · w naprawie · engine · Telefon leży na krawędzi dłoni, a kciuk przebija ekran
 - G-2033 · S4 · w naprawie · packages/engine · Skaner nie podświetla hełmu, czapki ani chusty
 - G-2034 · S4 · w naprawie · packages/engine · Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
-- G-2048 · S4 · w PR · packages/ui · Padem w dół z lewej zakładki ustawień fokus przeskakuje język i jakość
-- G-2049 · S4 · w PR · packages/sim · Podpowiedź wysiadania pokazuje się, gdy obok auta nie ma miejsca
-- G-2050 · S4 · w PR · packages/sim · Trzy mutacje dosuwania Seki do ściany przechodzą testy
-- G-2064 · S4 · w PR · ui · Klawisz Tab wychodzi z okna czekania na elementy HUD pod spodem
 - G-2110 · S3 · w naprawie · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2165 · S4 · w PR · packages/ui · Strzałka w dół z pierwszych dwóch pól górnego rzędu Breacha nic nie robi
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
@@ -112,7 +107,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (937: ID · ważność · status · pakiet · tytuł)
+## Glitche (932: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -985,14 +980,10 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2040 · S4 · zgłoszone · packages/engine · Test pamięci tekstur i limity ADR-0076 liczą mipmapy, których gra nie tworzy
 - G-2041 · S4 · zgłoszone · packages/engine · Podgląd postaci w menu trzyma drugą kopię tekstur Seki (33,3 MiB)
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
-- G-2048 · S4 · w PR · packages/ui · Padem w dół z lewej zakładki ustawień fokus przeskakuje język i jakość
-- G-2049 · S4 · w PR · packages/sim · Podpowiedź wysiadania pokazuje się, gdy obok auta nie ma miejsca
-- G-2050 · S4 · w PR · packages/sim · Trzy mutacje dosuwania Seki do ściany przechodzą testy
 - G-2053 · S4 · częściowo · tools/test-time, packages/sim (testy) · Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
 - G-2054 · S3 · zgłoszone · packages/engine/src/renderer/clips · Klip postoju idleM3 zgina postać i odwraca głowę
 - G-2055 · S3 · zgłoszone · packages/engine/src/renderer/clips · Ogłuszenie bez ciosu w toku szarpie stawami
 - G-2056 · S3 · zgłoszone · packages/engine/src/renderer/clips · Postawa z pałką i ostrzem wisi 12-14 cm nad ziemią
-- G-2064 · S4 · w PR · ui · Klawisz Tab wychodzi z okna czekania na elementy HUD pod spodem
 - G-2067 · S4 · zgłoszone · Infra / Build · Strażnik lżejszych tekstur nie widzi zmiany opcji kodowania
 - G-2073 · S3 · potwierdzone · Rendering / NPR · Przechodnie w czynnościach mają buty 2-6 cm w podłodze
 - G-2076 · S4 · potwierdzone · Rendering / NPR · W chwycie i w scenie pobudki stopa trzyma skręt ze stania
@@ -1042,7 +1033,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2162 · S4 · zgłoszone · packages/engine · Stok może ucinać plamy reflektorów aut prostą linią
 - G-2163 · S3 · potwierdzone · packages/sim · Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
 - G-2164 · S3 · potwierdzone · packages/sim · Radiowóz wychodzi za szeroko z zakrętu Biernackiego i uderza w ścianę
-- G-2165 · S4 · w PR · packages/ui · Strzałka w dół z pierwszych dwóch pól górnego rzędu Breacha nic nie robi
 - G-2166 · S4 · zgłoszone · packages/app · Wyjście do tytułu z ekranu brakujących kafli może zostawić tło tytułu bez miasta
 - G-2167 · S3 · potwierdzone · packages/sim · Hipoteczna: radiowóz na wezwaniu uderza w ścianę przy S 3 w każdym przejeździe
 - G-2168 · S4 · zgłoszone · dane mapy · Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
