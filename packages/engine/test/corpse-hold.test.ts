@@ -102,6 +102,33 @@ describe("a shot body kept in the simulation (ADR-0119 E0)", () => {
     expect(lies(wallTo({ x: 0, z: 1 }, 0.6))).toBeLessThan(0.5);
   });
 
+  it("twelve shot at once by a wall all lie off it, no more than two of them looking for it in a frame (G-1152)", () => {
+    let rays = 0;
+    const wall = wallTo({ x: 0, z: 1 }, 0.6);
+    const views = viewsOn(new Scene(new NullEngine()), (o, d, max) => {
+      rays++;
+      return wall(o, d, max);
+    });
+    const at = (i: number): Transform => ({ position: { x: i * 3, y: 0, z: 0 }, yaw: Math.PI, pitch: 0, speed: 0 });
+    const all = Array.from({ length: 12 }, (_, i) => i);
+    for (const i of all) views.spawn(20 + i, { kind: "enemy", preset: "ganger" }, at(i));
+    views.update(DT);
+    const frames = Array.from({ length: 4 / DT }, () => {
+      rays = 0;
+      for (const i of all) views.move(20 + i, deadOf(at(i)));
+      // One ray down to the ground each as they die.
+      const down = rays;
+      views.update(DT);
+      return rays - down;
+    });
+    expect(frames.filter((n) => n > 0)).toHaveLength(6);
+    expect(Math.max(...frames)).toBeLessThan(2 * 500);
+    for (const i of all) {
+      const rig = views.rigOf(20 + i)!;
+      expect(Math.max(...[rig.head, rig.kneeL, rig.kneeR, rig.wristL, rig.wristR].map((n) => worldAt(rig, n).z)), `${i}`).toBeLessThan(0.6);
+    }
+  });
+
   it("falling, picked up it is a body on the shoulder; despawned off it (into a hiding place) it goes at once", () => {
     const views = viewsOn(new Scene(new NullEngine()));
     const at = { x: 0, y: 0, z: 2 };

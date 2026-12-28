@@ -75,7 +75,7 @@ const lookRound = (at: Vec3, probe: WallProbe, most: number): ((heading: number,
   // A probe that knows no ground under the body itself knows no edge either.
   const edges = grounded(at.x, at.z);
   return (heading, high) => {
-    const key = (Math.round(((heading / Math.PI) % 2) * 1e4) + 4e4) * 100 + Math.round(high * 10);
+    const key = (Math.round((heading / Math.PI) * 1e4 + 8e4) % 2e4) * 100 + Math.round(high * 10);
     let clear = known.get(key);
     if (clear !== undefined) return clear;
     const [x, z] = [Math.sin(heading), Math.cos(heading)];

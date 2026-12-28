@@ -28,6 +28,8 @@ const GROUND_WITHIN = 60;
 /** Feet this high over the ground are on a step of it (m): one that was not in the air falls from no lower. */
 const ON_STEP = 0.2;
 const GRAVITY = 9.81;
+/** Bodies a frame looks round for walls for: some hundred rays each. Of many felled at once the others wait, on their feet yet. */
+const LOOKS = 2;
 
 const slackOf = (dying: number): number => Math.min(1, dying / SLACK_SECONDS);
 
@@ -36,6 +38,8 @@ interface Place {
   readonly at: Transform;
   readonly from: number;
   readonly drop: number;
+  /** It has looked for the walls round it. */
+  looked: boolean;
 }
 
 /**
@@ -63,6 +67,9 @@ export class CharacterDeaths {
 
   /** Where each fell with the clip. */
   private readonly places = new WeakMap<CharacterRig, Place>();
+
+  /** How many more may look round for walls now. */
+  private looks = LOOKS;
 
   /** `hold` runs a dead one's ragdoll on and lays the rig on it (false: it has none); `asleep`: its ragdoll lies still; `wall`: the walls round a fall and the ground under it; `lift`: how far the picture lifts feet there. */
   constructor(
@@ -100,6 +107,7 @@ export class CharacterDeaths {
   lay(rig: CharacterRig, t: Transform, was: Corpse | null): void {
     startDeath(rig);
     this.fallTo(rig, false);
+    this.looks = 1;
     if (was) {
       layCorpse(rig, was);
       laidAt(rig, { turn: rig.root.rotation.y - t.yaw, x: rig.root.position.x - t.position.x, z: rig.root.position.z - t.position.z });
@@ -110,6 +118,7 @@ export class CharacterDeaths {
   /** A kept body still falling with the clip is down at once. */
   settle(rig: CharacterRig): void {
     if (this.kept.get(rig) !== false || this.lying.has(rig)) return;
+    this.looks = 1;
     this.play(rig, Math.max(0, this.restOf(rig) - (rig.dying ?? 0)), false);
     this.kept.set(rig, true);
   }
@@ -138,7 +147,7 @@ export class CharacterDeaths {
     const ground = y + over - down;
     const drop = y - ground - this.lift(x, ground, z);
     const falls = drop > (loose ? 0 : ON_STEP);
-    this.places.set(rig, { at: { position: { x, y: falls ? ground : y, z }, yaw: rig.root.rotation.y, pitch: 0, speed: 0, unconscious: true, dead: true }, from: y, drop: falls ? drop : 0 });
+    this.places.set(rig, { at: { position: { x, y: falls ? ground : y, z }, yaw: rig.root.rotation.y, pitch: 0, speed: 0, unconscious: true, dead: true }, from: y, drop: falls ? drop : 0, looked: false });
   }
 
   /** The ragdoll has the body from now on: a knockdown it was in does not come back when she picks it up (G-1366). */
@@ -167,6 +176,7 @@ export class CharacterDeaths {
 
   /** Plays the falls; the finished ones of the removed go, the kept ones come to rest. */
   update(dt: number): void {
+    this.looks = LOOKS;
     for (const [rig, left] of this.sinking) {
       rig.root.position.y -= SINK_SPEED * Math.min(dt, left);
       if (left > dt) this.sinking.set(rig, left - dt);
@@ -219,9 +229,13 @@ export class CharacterDeaths {
   }
   /** Turns the falling body and moves it off the walls as it goes down, so that it lies clear of them (`layBody`, G-1152). */
   private layFall(rig: CharacterRig, dt: number): void {
-    const place = this.places.get(rig)?.at;
-    const reach = place && this.wall && deathReach(rig);
+    const fell = this.places.get(rig);
+    if (!fell || !this.wall || (!fell.looked && this.looks <= 0)) return;
+    const reach = deathReach(rig);
     if (!reach) return;
+    if (!fell.looked) this.looks--;
+    fell.looked = true;
+    const place = fell.at;
     const lay = layBody(rig, dt, place, false, this.wall, false, () => reach);
     if (!lay) return;
     rig.root.position.x = place.position.x + lay.x;
