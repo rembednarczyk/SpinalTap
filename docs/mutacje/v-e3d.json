@@ -1,0 +1,221 @@
+{
+ "opis": "weryfikator E3d",
+ "testy": [
+  "packages/engine/test/tissue-bones.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "V1 cięcie liczone już od drugiej klatki",
+   "plik": "packages/engine/src/renderer/tissue-bones.ts",
+   "tekst": "return this.pictures > 1 && Vector3",
+   "zamiana": "return this.pictures > 0 && Vector3",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ]
+  },
+  {
+   "nazwa": "V2 powrót z daleka bez nowego startu",
+   "plik": "packages/engine/src/renderer/tissue-bones.ts",
+   "tekst": "if (this.share === 0) this.pictures = 0;",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ]
+  },
+  {
+   "nazwa": "V3 raz blisko, zawsze blisko",
+   "plik": "packages/engine/src/renderer/tissue-bones.ts",
+   "tekst": "this.near = wanted;",
+   "zamiana": "this.near ||= wanted;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ]
+  },
+  {
+   "nazwa": "V4 zanik liniowy",
+   "plik": "packages/engine/src/renderer/tissue-bones.ts",
+   "tekst": "return this.share * this.share * (3 - 2 * this.share);",
+   "zamiana": "return this.share;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ]
+  },
+  {
+   "nazwa": "V5 podtrzymanie wspólne dla wszystkich z pliku",
+   "plik": "packages/engine/src/renderer/tissue-bones.ts",
+   "tekst": "this.support = { ...spec.support };",
+   "zamiana": "this.support = spec.support;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/tissue-bones.test.ts",
+    "packages/engine/test/tissue-worn.test.ts"
+   ]
+  },
+  {
+   "nazwa": "V6 swings bez zaniku",
+   "plik": "packages/engine/src/renderer/tissue-bones.ts",
+   "tekst": "this.shown(j).length() * this.eased",
+   "zamiana": "this.shown(j).length()",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ]
+  },
+  {
+   "nazwa": "V7 tłumienie nie rośnie z ubraniem",
+   "plik": "packages/engine/src/renderer/tissue-bones.ts",
+   "tekst": "j.spec.damping / j.spec.mass / Math.sqrt(free)",
+   "zamiana": "j.spec.damping / j.spec.mass",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ]
+  },
+  {
+   "nazwa": "V8 sztywność nie rośnie z ubraniem",
+   "plik": "packages/engine/src/renderer/tissue-bones.ts",
+   "tekst": "j.spec.stiffness / j.spec.mass / free",
+   "zamiana": "j.spec.stiffness / j.spec.mass",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ]
+  },
+  {
+   "nazwa": "V9 nowy start nie zeruje wychylenia",
+   "plik": "packages/engine/src/renderer/tissue-bones.ts",
+   "tekst": "for (const v of [j.off, j.drift, j.speed, j.pace]) v.setAll(0);",
+   "zamiana": "for (const v of [j.speed, j.pace]) v.setAll(0);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ]
+  },
+  {
+   "nazwa": "V10 rysowanie bez zaniku",
+   "plik": "packages/engine/src/renderer/tissue-bones.ts",
+   "tekst": "this.shown(j).scaleInPlace(this.eased).addInPlace(j.tip)",
+   "zamiana": "this.shown(j).addInPlace(j.tip)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ]
+  },
+  {
+   "nazwa": "V11 pauza tylko dla ujemnego czasu",
+   "plik": "packages/engine/src/renderer/tissue-bones.ts",
+   "tekst": "if (dt <= 0) return;",
+   "zamiana": "if (dt < 0) return;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ]
+  },
+  {
+   "nazwa": "V12 miejsce z torsu dla wszystkich",
+   "plik": "packages/engine/src/renderer/tissue-bones.ts",
+   "tekst": "const most = j.spec.limit * (1 - this.support[j.spec.at]);",
+   "zamiana": "const most = j.spec.limit * (1 - this.support.tors);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ]
+  },
+  {
+   "nazwa": "V13 model z puli zachowuje obrót kości",
+   "plik": "packages/engine/src/renderer/model-library.ts",
+   "tekst": "if (b.q) b.n.rotationQuaternion = b.q.clone();",
+   "zamiana": "if (b.q) b.n.rotationQuaternion ??= b.q.clone();",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/tissue-worn.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/model-release.test.ts",
+    "packages/engine/test/model-still-body.test.ts"
+   ]
+  },
+  {
+   "nazwa": "V14 silnik szuka kości bez przedrostka",
+   "plik": "packages/engine/src/renderer/character-models.ts",
+   "tekst": "model.tissue, { prefix: model.prefix, stillBody",
+   "zamiana": "model.tissue, { prefix: \"\", stillBody",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/tissue-worn.test.ts"
+   ]
+  },
+  {
+   "nazwa": "V15 nieznane miejsce ubrania przechodzi",
+   "plik": "packages/engine/src/renderer/tissue-file.ts",
+   "tekst": "(b.at === \"tors\" || b.at === \"nogi\")",
+   "zamiana": "typeof b.at === \"string\"",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/tissue-bones.test.ts"
+   ]
+  },
+  {
+   "nazwa": "V16 plik traci włosy i spódnice",
+   "plik": "packages/engine/src/renderer/file-parts.ts",
+   "tekst": "springs: readVrmSprings(json)",
+   "zamiana": "springs: null",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/tissue-worn.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/model-release.test.ts",
+    "packages/engine/test/model-still-body.test.ts"
+   ]
+  },
+  {
+   "nazwa": "V17 plik traci płachty",
+   "plik": "packages/engine/src/renderer/file-parts.ts",
+   "tekst": "sheets: readSheets(json)",
+   "zamiana": "sheets: []",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/tissue-worn.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/model-release.test.ts",
+    "packages/engine/test/model-still-body.test.ts"
+   ]
+  },
+  {
+   "nazwa": "V18 pośladki trzyma koszula, nie spodnie",
+   "plik": "tools/blender/characters/tkanka.py",
+   "tekst": "'przod': False, 'pary': True, 'trzyma': 'nogi'",
+   "zamiana": "'przod': False, 'pary': True, 'trzyma': 'tors'",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "V19 mięśnie nie usztywniają",
+   "plik": "tools/blender/characters/tkanka.py",
+   "tekst": "(.7 + x['umiesnienie'])",
+   "zamiana": "1.0",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  },
+  {
+   "nazwa": "V20 wagi pośladków dwa razy szersze",
+   "plik": "tools/blender/characters/tkanka.py",
+   "tekst": "'zasieg': (1.5, 1.5, 1.5)",
+   "zamiana": "'zasieg': (3, 3, 3)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/blender/test/character-card.test.ts"
+   ]
+  }
+ ]
+}
