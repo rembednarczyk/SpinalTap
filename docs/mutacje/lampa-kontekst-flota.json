@@ -1,0 +1,28 @@
+{
+ "opis": "G-2126 (źródła shaderów po utracie kontekstu), G-2101 (plama latarni na stoku), G-2148 (przybycie i odjazd zaparkowanego auta)",
+ "testy": [
+  "packages/engine/test/effect-sources.test.ts",
+  "packages/engine/test/lamp-pool.test.ts",
+  "packages/engine/test/map-city.test.ts"
+ ],
+ "mutacje": [
+  { "nazwa": "efekt: porzucony kompiluje się po czasie", "plik": "packages/engine/src/renderer/effect-sources.ts", "tekst": "if (!this.isDisposed) prepare", "zamiana": "prepare" },
+  { "nazwa": "efekt: nic się nie kompiluje", "plik": "packages/engine/src/renderer/effect-sources.ts", "tekst": "if (!this.isDisposed) prepare", "zamiana": "if (this.isDisposed) prepare" },
+  { "nazwa": "plama: wysokość w dół", "plik": "packages/engine/src/renderer/mapcity/lamp-pool.ts", "tekst": "POOL_LIFT = 0.24", "zamiana": "POOL_LIFT = 0.12" },
+  { "nazwa": "plama: wysokość w górę", "plik": "packages/engine/src/renderer/mapcity/lamp-pool.ts", "tekst": "POOL_LIFT = 0.24", "zamiana": "POOL_LIFT = 0.72" },
+  { "nazwa": "plama: luz w dół", "plik": "packages/engine/src/renderer/mapcity/lamp-pool.ts", "tekst": "off <= POOL_SLACK", "zamiana": "off <= POOL_SLACK * 0.5" },
+  { "nazwa": "plama: luz w górę", "plik": "packages/engine/src/renderer/mapcity/lamp-pool.ts", "tekst": "off <= POOL_SLACK", "zamiana": "off <= POOL_SLACK * 3" },
+  { "nazwa": "plama: stromizna w dół", "plik": "packages/engine/src/renderer/mapcity/lamp-pool.ts", "tekst": "<= POOL_GRADE * (", "zamiana": "<= 0.5 * POOL_GRADE * (" },
+  { "nazwa": "plama: stromizna w górę", "plik": "packages/engine/src/renderer/mapcity/lamp-pool.ts", "tekst": "<= POOL_GRADE * (", "zamiana": "<= 3 * POOL_GRADE * (" },
+  { "nazwa": "plama: ramię w dół", "plik": "packages/engine/src/renderer/mapcity/lamp-pool.ts", "tekst": "const ARM = 2.5", "zamiana": "const ARM = 1.25" },
+  { "nazwa": "plama: ramię w górę", "plik": "packages/engine/src/renderer/mapcity/lamp-pool.ts", "tekst": "const ARM = 2.5", "zamiana": "const ARM = 7.5" },
+  { "nazwa": "plama: bez podniesienia nad garb", "plik": "packages/engine/src/renderer/mapcity/lamp-pool.ts", "tekst": "corners[n]! + under)", "zamiana": "corners[n]!)" },
+  { "nazwa": "plama: arkusz nad nieznanym gruntem zostaje", "plik": "packages/engine/src/renderer/mapcity/lamp-pool.ts", "tekst": "if (whole) this.used", "zamiana": "this.used" },
+  { "nazwa": "plama: arkusz liczony od nowa przy każdej budowie", "plik": "packages/engine/src/renderer/mapcity/lamp-pool.ts", "tekst": "    this.held = this.used;\n", "zamiana": "" },
+  { "nazwa": "plama: komórki poza kołem rysowane", "plik": "packages/engine/src/renderer/mapcity/prop-batch.ts", "tekst": "if (nearest >= 1) continue;", "zamiana": "" },
+  { "nazwa": "plama: komórki przy brzegu koła pominięte", "plik": "packages/engine/src/renderer/mapcity/prop-batch.ts", "tekst": "if (nearest >= 1) continue;", "zamiana": "if (nearest >= 0.5) continue;" },
+  { "nazwa": "plama: miasto nie podaje gruntu", "plik": "packages/engine/src/renderer/mapcity/map-city.ts", "tekst": ", ground: this.entries.poolGround", "zamiana": "" },
+  { "nazwa": "plama: bez pomostów", "plik": "packages/engine/src/renderer/mapcity/map-entries.ts", "tekst": "this.decks.heightAt(x, z, foot) ?? this.heightAt(x, z);", "zamiana": "this.heightAt(x, z);" },
+  { "nazwa": "plama: pomost także nad lampą", "plik": "packages/engine/src/renderer/mapcity/map-entries.ts", "tekst": "this.decks.heightAt(x, z, foot) ??", "zamiana": "this.decks.heightAt(x, z) ??" }
+ ]
+}
