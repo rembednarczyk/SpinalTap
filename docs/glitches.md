@@ -5725,12 +5725,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
-### G-2038 Test pamięci kafli pada na wolnym serwerze CI: ani jednej klatki w oknie ustalania miasta
-- Ważność: S4 · Zasięg: e2e/tiles-memory.spec.ts, CI
-- Opis: PR #2043, sha 5382f7cf, E2E (4): „frames drawn while the city settled” dało 0 na serwerze ok. 1,35 raza wolniejszym (fpp-hands 6,2 zamiast 4,6 min); powtórka w tym samym biegu przeszła, ale 5,5 + 4,5 min dobiło zadanie do limitu 25 min. Pomysł: czekać na pierwszą narysowaną klatkę zamiast liczyć klatki w stałym oknie; progów nie luzować.
-- Status: zgłoszone
-- Pakiet właściciela: e2e
-
 ### G-2039 Tekstury postaci migoczą z 10 m, bo modele nie mają mipmap
 - Ważność: S3 · Zasięg: wszystkie postacie z plików VRoid
 - Opis: Próba KTX2: próbniki w plikach VRM mają filtr LINEAR, więc gra nie tworzy mipmap. Miara migotania przy ruchu kamery z 10 m: 5,22 w dzień, 3,41 w nocy, tak samo dla PNG, ASTC i BC7. Mipmapy to ok. 1/3 pamięci więcej (z KTX2 ok. 19 MiB na obsadę). Do obejrzenia w grze.

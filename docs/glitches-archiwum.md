@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2038 Test pamięci kafli pada na wolnym serwerze CI: ani jednej klatki w oknie ustalania miasta
+- Ważność: S4 · Zasięg: e2e/tiles-memory.spec.ts, CI
+- Opis: PR #2043, sha 5382f7cf, E2E (4): „frames drawn while the city settled” dało 0 na serwerze ok. 1,35 raza wolniejszym (fpp-hands 6,2 zamiast 4,6 min); powtórka w tym samym biegu przeszła, ale 5,5 + 4,5 min dobiło zadanie do limitu 25 min. Pomysł: czekać na pierwszą narysowaną klatkę zamiast liczyć klatki w stałym oknie; progów nie luzować.
+- Status: naprawione (28.12, 2153 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: e2e
+
 ### G-2034 Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
 - Ważność: S4 · Zasięg: mały
 - Opis: model-dress.ts skaluje czapkę wariantu wysokością głowy; hełm i chusta mają od paczki G-2027 do G-2031 rozmiar z czaszki (hat-shell.ts). Naprawa: ta sama miara dla czapki.
