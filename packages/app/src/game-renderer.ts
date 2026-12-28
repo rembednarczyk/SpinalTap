@@ -8,7 +8,7 @@ type RendererOptions = NonNullable<ConstructorParameters<typeof BabylonRenderer>
  * The renderer's options in the game, for the page at `base` opened with `boot`: the city's files and textures, and
  * what the address tries out. For every page that shows the game's picture (ADR-0144).
  */
-export const gameRendererOptions = (boot: Pick<BootParams, "city" | "cover" | "look" | "crowdTrial">, base: string): RendererOptions => ({
+export const gameRendererOptions = (boot: Pick<BootParams, "city" | "cover" | "look" | "crowdTrial"> & Partial<Pick<BootParams, "clothGives">>, base: string): RendererOptions => ({
   // Buildings and vehicles from the CC0 city kit (public/city/README.md, ADR-0022); ?city=off keeps
   // the plain blocks. The reference frame uses it too: the scene is ready only once it is in.
   cityKit: boot.city ? new URL("city/city-kit.glb", base).href : null,
@@ -21,5 +21,6 @@ export const gameRendererOptions = (boot: Pick<BootParams, "city" | "cover" | "l
   // The grain of the city's plaster, brick, asphalt and roofs (ADR-0092).
   detailTextures: new URL("textures/", base).href,
   ...tryOuts(boot),
+  ...(boot.clothGives === false ? { clothGives: false } : {}),
   ...(boot.crowdTrial?.people ? { crowdDistance: 0 } : {}),
 });

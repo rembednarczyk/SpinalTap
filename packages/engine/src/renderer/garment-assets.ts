@@ -1,10 +1,13 @@
 import type { GarmentMeshId } from "@seki/core";
 import { type AbstractMesh, Matrix, type Mesh, MeshClass, type Scene, type Skeleton, type Texture, VertexBuffer, loadGltfPlugin } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
+import { garmentRoom, hasDents } from "./cloth-room";
+import { filedOf } from "./filed-mesh";
 import { clothRemainder, uncoveredTriangles } from "./garment-cover";
 import { type BodySurface, type FittedGarment, type GarmentGeometry, type TargetSkeleton, fitGarment } from "./garment-fit";
 import { loadUnboxed } from "./model-bounds";
 import { roomToMove } from "./pose-room";
+import { knownFigure } from "./upper-fit";
 import { type SourceMaterial, readSourceMaterial, toonSourceOf } from "./model-library";
 import { type FileRetries, fileRetriesOf } from "../file-retry";
 import { modelBytesOf } from "./model-bytes";
@@ -56,6 +59,8 @@ export interface WornGarment {
 /** A fit to one cast file: the garment's geometry and, per covered cloth (its index buffer), the triangles left. */
 interface Fit {
   readonly garment: FittedGarment;
+  /** Its weights with the room it has to give way under an arm (`cloth-room.ts`); null on a file nobody reads one for. */
+  readonly giving: Float32Array | null;
   readonly uncovered: WeakMap<object, number[]>;
 }
 
@@ -131,19 +136,19 @@ const UNDER: readonly (string | null | undefined)[] = ["skin", "legs", "torso", 
 
 /** The vertices of the model's body and cloth on one skeleton (`UNDER`), which the garment must stay off. */
 export const bodySurfaceOf = (meshes: readonly AbstractMesh[], skeleton: Skeleton): BodySurface | null => {
-  const used = new Map<Float32Array | number[], Set<number>>();
-  const extra = new Map<Float32Array | number[], { n: Float32Array | number[]; j: Float32Array | number[] | null; w: Float32Array | number[] | null }>();
+  const used = new Map<ArrayLike<number>, Set<number>>();
+  const extra = new Map<ArrayLike<number>, { n: ArrayLike<number>; j: ArrayLike<number> | null; w: ArrayLike<number> | null }>();
   for (const m of meshes) {
     const part = toonSourceOf(m)?.source.part;
     if (m.skeleton !== skeleton || !UNDER.includes(part)) continue;
-    const pos = m.getVerticesData(VertexBuffer.PositionKind);
+    // As the file has it: what gives way under an arm has other weights and lies closer (G-2110).
+    const { at: pos, bones, weights, triangles } = filedOf(m);
     const nor = m.getVerticesData(VertexBuffer.NormalKind);
-    const idx = m.getIndices();
-    if (!pos || !nor || !idx) continue;
+    if (!pos || !nor || !triangles) continue;
     const set = used.get(pos) ?? new Set<number>();
     used.set(pos, set);
-    extra.set(pos, { n: nor, j: m.getVerticesData(VertexBuffer.MatricesIndicesKind), w: m.getVerticesData(VertexBuffer.MatricesWeightsKind) });
-    for (const i of idx) set.add(i);
+    extra.set(pos, { n: nor, j: bones, w: weights });
+    for (let i = 0; i < triangles.length; i++) set.add(triangles[i]!);
   }
   const p: number[] = [];
   const n: number[] = [];
@@ -236,7 +241,7 @@ export class GarmentAssets {
     mesh.setVerticesData(VertexBuffer.NormalKind, fitted.normals, false, 3);
     mesh.setVerticesData(VertexBuffer.UVKind, template.geometry.uvs, false, 2);
     mesh.setVerticesData(VertexBuffer.MatricesIndicesKind, fitted.joints, false, 4);
-    mesh.setVerticesData(VertexBuffer.MatricesWeightsKind, fitted.weights, false, 4);
+    mesh.setVerticesData(VertexBuffer.MatricesWeightsKind, (hasDents(anchor.skeleton) ? fit.giving : null) ?? fitted.weights, false, 4);
     mesh.setIndices(template.geometry.indices);
     mesh.skeleton = anchor.skeleton;
     mesh.numBoneInfluencers = 4;
@@ -294,7 +299,10 @@ export class GarmentAssets {
     this.fits.set(key as object, known);
     let fit = known.get(id);
     if (!fit) {
-      fit = { garment: fitGarment(template.geometry, targetSkeletonOf(anchor.skeleton!), bodySurfaceOf(meshes, anchor.skeleton!)), uncovered: new WeakMap() };
+      const garment = fitGarment(template.geometry, targetSkeletonOf(anchor.skeleton!), bodySurfaceOf(meshes, anchor.skeleton!));
+      const body = knownFigure(meshes);
+      const worn = { at: garment.positions, bones: garment.joints, weights: garment.weights, triangles: template.geometry.indices };
+      fit = { garment, giving: body && garmentRoom(worn, anchor.skeleton!, body.skin), uncovered: new WeakMap() };
       known.set(id, fit);
     }
     return fit;
