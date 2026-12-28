@@ -8,7 +8,6 @@ import { barrierBlock } from "./barrier-models";
 import { type FixedFurniture, WORLD_FURNITURE } from "./fixed-furniture";
 import { type DetailPace, bakeSlice } from "./frame-slice";
 import { LampHalos } from "./lamp-halos";
-import type { PoolGround } from "./lamp-pool";
 import { cellKey } from "./map-index";
 import { type WorldProp, toWorld } from "./prop-batch";
 import { type PropBakeDeps, type PropBlock, buildFar, continueNear, newBlock } from "./prop-block";
@@ -29,8 +28,6 @@ export interface StreetPropsDeps {
   readonly now?: () => number;
   /** Which blocks hold furniture for a view, for its barriers (#1349); the city's scenery by default. */
   readonly furniture?: FixedFurniture;
-  /** The drawn ground the lamps' pools lie on (G-2101); without it they are level. */
-  readonly ground?: PoolGround;
 }
 
 export interface StreetPropsStats {
@@ -90,7 +87,7 @@ export class StreetProps {
 
   constructor(private readonly deps: StreetPropsDeps) {
     this.now = deps.now ?? (() => performance.now());
-    this.halos = new LampHalos(deps.scene, deps.materials, deps.quality, deps.ground);
+    this.halos = new LampHalos(deps.scene, deps.materials, deps.quality);
     this.lod = PROP_LOD[deps.quality];
     this.poles = new PropPoles(deps.quality);
     this.bake = { ...deps, poles: this.poles };

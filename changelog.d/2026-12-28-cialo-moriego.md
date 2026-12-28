@@ -1,0 +1,1 @@
+Generator postaci składa całego Moriego jednym poleceniem: szyja zszyta z głową, dłonie w rozmiarze dorosłego mężczyzny i buty z podeszwą, obcasem i gumką; do gry wejdzie w następnych etapach (ADR-0132 E4).
