@@ -2,20 +2,20 @@ Naprawia: G-1981, G-2016, G-2118
 
 Część G-2053, G-2000 i G-2002. G-1872 jest nieaktualne: `baked-terrain` ma w zapisanych czasach 90 s, nie 32 ms.
 
-Testy, które na wolnej maszynie GitHuba dochodziły do limitu czasu, są podzielone na krótsze przypadki albo liczą wspólną scenę raz. W 27 plikach testów jednostkowych najdłuższy podzielony test trwa lokalnie 5,9 s, co daje szacunkowo 44% limitu w CI. Przed zmianą mediany w CI sięgały 93%. Limity, progi i kod gry bez zmian; cztery wyjątki od bramki czasu znikają.
+Testy, które na wolnej maszynie GitHuba zbliżały się do 20 s, czyli domyślnego limitu, są podzielone na krótsze przypadki albo liczą wspólną scenę raz. W 27 plikach testów jednostkowych najdłuższy podzielony test trwa lokalnie 5,9 s, co daje szacunkowo 44% limitu w CI. Przed zmianą mediany w CI sięgały 93%. Procenty liczone są od domyślnych 20 s. Trzy najwolniejsze testy miały własne, wyższe limity (tłum 30 s, Hideo 60 s, mosty 120 s), więc swojego limitu sięgały najwyżej w 77, 43 i 20%. Teraz te limity znikają i obowiązuje je domyślne 20 s. Pozostałe limity testów jednostkowych, progi i kod gry bez zmian; cztery wyjątki od bramki czasu znikają.
 
 ## Zmiana
-- **Jedna gra na kilka testów.** Testy grają ją dalej od miejsca, w którym skończył poprzedni; uruchomiony sam zaczyna od początku. Tak działają ruch za wrakiem, bryły na sąsiednich pasach, targ Alchemii, droga Hideo i patrol hali.
+- **Jedna gra na kilka testów.** Testy grają ją dalej od miejsca, w którym skończył poprzedni; uruchomiony sam zaczyna od początku. Tłum i targ Alchemii zaczynają od nowa także wtedy, gdy kolejność testów jest inna niż w pliku. Tak działają ruch za wrakiem, bryły na sąsiednich pasach, targ Alchemii, droga Hideo i patrol hali.
 - **Osobny test na przypadek** zamiast pętli w jednym (mosty, skarpy, rozglądanie się, pasy przy krawężnikach).
 - **Skan glitchy**: gzymsy sprawdzają tylko bryły na swojej wysokości, a kable, nawierzchnie i skórki aut są liczone raz. Pełny wynik skanu jest identyczny z poprzednim.
-- **Tłum po strzale**: spokój sprawdzany po 10 s, powrót na trasę po 20 s, zamiast obu po 40 s. Wymaganie jest ostrzejsze.
-- **E2E**: `graphics-toggles` (cztery testy) i obsada w `models` (dwa) mają start gry w `beforeAll`, a New Game wciska skrypt w stronie. Zamiast 240 i 150 s każdy krok ma domyślne 90 s.
+- **Tłum po strzale**: spokój sprawdzany po 10 s, a powrót na trasę po 20 s i jeszcze raz po 40 s, zamiast obu tylko po 40 s. Odcinek do 40 s jest potrzebny: przechodnie idący o 4% za wolno odstają od trasy ponad próg dopiero po 20 s.
+- **E2E**: `graphics-toggles` (cztery testy) i obsada w `models` (dwa) mają start gry w `beforeAll`, a New Game wciska skrypt w stronie. Zamiast 240 i 150 s na całość każdy krok ma domyślne 90 s, a start gry osobne 90 s.
 - **Podział na części**: świeże `file-times.json` z pięciu przebiegów main. Workflow bez zmian.
 
 ## Pomiar
 | test | CI przed: mediana (maks), s | % limitu 20 s | lokalnie po, s | szacunek CI po | sposób |
 |---|---|---|---|---|---|
-| crowd: a shot sends them running | 18,6 (23,0) | 93% (115%) | 3,8 | 28% | trzy testy jednej gry; spokój po 10 s, powrót na trasę po 20 s zamiast po 40 s |
+| crowd: a shot sends them running | 18,6 (23,0) | 93% (115%) | 4,8 | 36% | cztery testy jednej gry; spokój po 10 s, trasa po 20 i 40 s |
 | w5-street-life: Hideo walks down Grodzka | 18,2 (25,5) | 91% (128%) | 5,9 | 44% | trzy testy jednej drogi |
 | bridge-edges-ai: gets from the lower bridge | 17,6 (23,8) | 88% (119%) | 4,8 | 36% | osobny test na miejsce |
 | flight-ramps: leaves every chunk's terrain | 13,1 (17,6) | 65% (88%) | 3,0 | 23% | schody wybrane raz na kawałek |
@@ -51,19 +51,21 @@ Testy, które na wolnej maszynie GitHuba dochodziły do limitu czasu, są podzie
 
 „Lokalnie po” to najdłuższy z testów po podziale, jeden przebieg z pokryciem. Szacunek CI to ten czas razy 1,5; prawdziwe liczby da dopiero CI. Czasu `beforeAll` raport CI nie zapisuje, więc tabela go nie zawiera.
 
-`graphics-toggles`: przed 132 s (maks. 180 s) z 240 s w CI, po 26-36 s z 90 s lokalnie.
+`graphics-toggles`: przed 132 s (maks. 180 s) z 240 s w CI, po 26-36 s z 90 s na test lokalnie. Do tego dochodzi start gry w `beforeAll`, lokalnie ok. 51 s z własnych 90 s. Razem to ok. 180 s, więc całość nie trwa krócej; zysk polega na tym, że limit dzieli się na kroki.
 
 Podział na sześć części, najdłuższa część w pięciu przebiegach main (suma czasów plików): 35,8, 46,4, 47,5, 45,3 i 46,4 min przed, 32,4, 33,3, 38,6, 37,8 i 35,2 min z nowymi czasami. To przeliczenie na tych samych przebiegach, z których pochodzą czasy.
 
 ## Testy
-- Mutacje na maszynach GitHuba: 50 własnych (`docs/mutacje/szybsze-testy.json`), wszystkie padają (dwie dopisane na końcu puszczone osobno). Na main przed zmianą pada 49 z nich; pięćdziesiątą („strach nie mija”) łapie dopiero ostrzejszy test tłumu.
+- Mutacje na maszynach GitHuba: na liście `docs/mutacje/szybsze-testy.json` jest 51 własnych i wszystkie padają (dwie dopisane później puszczone osobno, ostatnia, „przechodnie o 4% za wolni”, lokalnie). Na main przed zmianą pada 50 z nich; „strach nie mija” łapie dopiero sprawdzenie po 10 s.
+- Dziewięć innych własnych mutacji nie padło i nie ma ich na liście. Na main też nie padały, więc ta zmiana niczego tu nie traci, ale to luki w testach: dalsze auto z pierwszeństwem na sąsiednich pasach, powrót przechodniów na trasę wolniej, bar Fumiko z towarem Oyajiego, Hideo wychodzący dwie minuty później, wyjście do baru dopiero o 23:30, schody do P-2 na opak, odstęp za autem gracza 40 m za blisko oraz schody do P-2 kończące się metr nad podłogą i trzy razy bardziej strome.
+- Kolejność: dziewięć plików, w których testy dzielą jedną grę, przechodzi w dwóch losowych kolejnościach, a tłum i targ także w odwrotnej.
 - Ze 121 istniejących mutacji dla zmienionych plików 75 daje oczekiwany wynik (68 pada, 7 ma przechodzić). Pozostałych 46 te same testy nie łapały też na main; na swoich listach mają one jeszcze inne testy, których tu nie puszczałem.
 - Skan: pod tymi samymi zmianami kodu sześć skróconych kontroli daje przed i po ten sam komunikat, znak w znak.
 - `pnpm gates` zielone na af4890c09; późniejszy commit zmienia tylko listę mutacji. Pełne testy pakietów (`test:rerun`) zostają dla CI. Złote hashe bez zmian.
 - `graphics-toggles` lokalnie 5 z 5.
 
 ## Czego nie ma
-- `models.spec` nie był puszczony lokalnie po zmianie, sprawdzi go CI. Drugi test tego pliku (Rynek, 126 s z 300) jest bez zmian.
+- `models.spec` nie był puszczony po zmianie. W pierwszym przebiegu CI trzeba obejrzeć jego start gry z modelami: ma teraz własne 90 s w `beforeAll`. Drugi test tego pliku (Rynek, 126 s z 300) jest bez zmian.
 - G-2053: nadwyżka pierwszych przypadków lokalnie prawie znika (7,6 wobec 6,9 s), a na jednym rdzeniu wraca (8,1-8,3 wobec 6,4-7,4 s). To wskazuje na kompilację kodu na początku pliku, ale nie jest dowiedzione. Liczenie tempa części bez zmian.
 - G-2002: czy zadania zeszły z 93% limitu, pokaże dopiero CI.
 - Nadal ponad połową limitu: `traffic-junction-drive`, `props-build`, `route-act-one` (własne limity), testy `police-*` (ruszane na innej gałęzi), a w E2E m.in. `fpp-hands`, `npr-perf`, `smoke` i `hud-layout`.

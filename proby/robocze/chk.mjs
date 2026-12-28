@@ -1,20 +1,9 @@
 async function x(){
 const meta = {
-  name: 'lampa-kontekst-flota',
-  description: 'Obrys po powrocie z tła, prosta krawędź światła lampy, zacięcie przy zaparkowanym aucie; niezależna kontrola',
-  phases: [{ title: 'Naprawa' }, { title: 'Kontrola' }],
+  name: 'kontrola-limitu-bazy',
+  description: 'Niezależna kontrola dwóch ostatnich commitów #2142: limit otwarcia bazy zapisów przy zajętej stronie i dwa zmienione testy',
+  phases: [{ title: 'Kontrola' }],
 }
-const S = '/tmp/claude-0/s/999399459739/scratchpad'
-const W = '/home/user/SpinalTap/.claude/worktrees/lampa'
 const V = { type: 'object', required: ['przyjete', 'uwagi', 'sprawdzone'], properties: { przyjete: { type: 'boolean' }, uwagi: { type: 'array', items: { type: 'string' } }, sprawdzone: { type: 'string' } } }
-const hist = []
-let uwagi = null
-for (let i = 1; i <= 2; i++) {
-  const r = await agent(`Naprawiasz paczkę glitchy z briefu w Seki Senshi. Pracujesz tylko w ${W}, małymi commitami, bez pusha. Zlecenie: ${S}/brief-lampa.md (przeczytaj całe), zasady: ${S}/brief-rules.md.${uwagi ? `\nTo runda ${i}. Niezależna kontrola nie przyjęła poprzedniej wersji. Napraw uwagi blokujące, z każdą się rozlicz:\n- ${uwagi.join('\n- ')}\nPoprzedni raport:\n${hist.at(-1).r}` : ''}\nNie kończ tury z czekaniem na wynik. Raport do 1500 znaków po polsku.`, { label: `naprawa ${i}`, phase: 'Naprawa', agentType: 'glitch-fixer' })
-  const v = await agent(`Niezależnie sprawdzasz paczkę poprawek z briefu w Seki Senshi i szukasz powodów, by jej nie przyjąć. Worktree autora ${W} (tylko odczyt; własne próby w osobnym worktree w ${S}, usuń go po pracy). Zlecenie: ${S}/brief-lampa.md, zasady: ${S}/brief-rules.md. Raport autora to twierdzenia do sprawdzenia:\n${r}\n\nOsobny werdykt na glitch. Sprawdź: (1) czy test pada bez poprawki i przechodzi z nią; (2) G-2126: sam wymuś utratę i przywrócenie kontekstu w przeglądarce, zwykły wygląd i ?look=full, i porównaj obraz przed i po: obrys Seki, NPC, aut, podświetlenie skanera, kreska, mokra ulica; także dwie utraty pod rząd; (3) G-2101: obejrzyj Wodopojną i dwa miejsca, których autor nie pokazał, sprawdź liczbę skoków jasności własnym skanem, brak ciemniejszych ani jaśniejszych ulic poza naprawą i koszt; (4) G-2148: przybycie, odjazd, trafienie i zniknięcie zaparkowanego auta, te same bryły, cienie, lampy i zakres rysowania co przy pełnym układaniu, czas zdarzenia przed i po; (5) własne mutacje, najwyżej 8; (6) opis PR bez fałszywych zdań. Bramek autora nie powtarzaj, czytaj wyniki. Uwagi blokujące zacznij od „BLOKUJE”. przyjete=true tylko bez uwag blokujących.`, { label: `kontrola ${i}`, phase: 'Kontrola', schema: V, agentType: 'change-verifier' })
-  hist.push({ r, v })
-  if (v?.przyjete) return { przyjete: true, hist }
-  uwagi = v?.uwagi ?? ['Kontrola nie oddała wyniku; sprawdź pracę sam jeszcze raz.']
-}
-return { przyjete: false, hist }
+return await agent(`Niezależnie sprawdź dwa commity w Seki Senshi i szukaj powodów, by ich nie przyjąć: 4bd2cfb50 (packages/persistence/src/indexed-db-store.ts, inTime: limit otwarcia bazy w dziesięciu obrotach strony po 1 s zamiast jednego zegara 10 s; test w indexed-db-recovery.test.ts; session-order.test.ts) i 240aec200 (packages/ui/test/wave1-hud.test.tsx). Worktree autora /home/user/SpinalTap/.claude/worktrees/okna tylko do odczytu; własne próby w osobnym worktree w /tmp/claude-0/s/999399459739/scratchpad, usuń go po pracy. Reszta PR #2142 jest już przyjęta przez inną kontrolę, a CI na 240aec200 zielone 15/15: tego nie powtarzaj. Sprawdź: (1) czy powód jest prawdziwy: strona zajęta dłużej niż 10 s w czasie otwierania bazy, w prawdziwym Chromium (Playwright, mała strona testowa ze złożonym indexed-db-store, blokada wątku 12 s przed i po zdarzeniu upgradeneeded) na wersji sprzed i po poprawce; (2) baza, która naprawdę nie odpowiada (drugie okno trzyma starszą wersję albo versionchange), nadal kończy się błędem po ok. 10 s, a spóźnione otwarcie jest zamykane i nie nadpisuje nowszego zapisu; (3) karta przeglądarki w tle, gdzie zegary są dławione: czy zapis nie wisi bez końca; (4) czy zmienione testy nie zgubiły tego, czego pilnowały (G-1984: Enter pod oknem, 15 s nie od nowa; H1: kolejność wyjścia do tytułu); (5) najwyżej 5 własnych mutacji. Najwyżej jedna przeglądarka, przez /home/user/bin/seki-heavy z timeout w środku. Uwagi blokujące zacznij od „BLOKUJE”. przyjete=true tylko bez uwag blokujących. Zmieść się w 15 minutach.`, { label: 'kontrola limitu', phase: 'Kontrola', schema: V, agentType: 'change-verifier' })
 }
