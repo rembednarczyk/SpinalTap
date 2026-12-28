@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { Matrix, type Mesh, type Scene, type Skeleton, Vector3, VertexBuffer } from "../src/babylon";
+import { Matrix, type Mesh, type Scene, type Skeleton, type Vector3, VertexBuffer } from "../src/babylon";
 import { plainWeights } from "../src/npr/cloth-dent";
 import { DentRows, Skin, clothSkeletons, foreThick, middleOf, readClothRoom, skinOf, topOf } from "../src/renderer/cloth-room";
 import { SkirtCloth } from "../src/renderer/skirt-cloth";

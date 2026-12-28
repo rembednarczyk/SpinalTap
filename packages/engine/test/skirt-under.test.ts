@@ -11,6 +11,7 @@ import { ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
 import { UnderSkirt } from "../src/renderer/skirt-under";
 import { WeaponMounts } from "../src/renderer/weapon-mount";
 import { GAME } from "./boots-cast";
+import { type On, clothBones, clothScene, tube } from "./cloth-figure";
 import { modelScene, serveModels } from "./game-models";
 import { until } from "./two-hand-cast";
 
@@ -199,5 +200,32 @@ describe("the file's short skirt under a long one", () => {
     };
     expect(under(0.055)).toBe(true);
     expect(under(0.045)).toBe(false);
+  });
+});
+
+describe("what counts as under the long skirt, on plain tubes", () => {
+  /** A long skirt from 93 cm down to 20, on a figure whose head's bone is at 1.4 m; its short one ends at 60 cm. */
+  const drawnFrom = (on: On = { J_Bip_C_Hips: 1 }): { legs: number; skin: number; gone: number } => {
+    const scene = clothScene();
+    const bones = clothBones(scene);
+    const legs = tube(bones, "legs", { from: 0.6, to: 1.1, radius: 0.12 });
+    const skin = tube(bones, "skin", { from: 0.3, to: 1.2, radius: 0.1, on: () => on });
+    const under = new UnderSkirt([legs, skin], { waist: 0.93, hem: 0.2, head: 1.4 });
+    under.sync(true);
+    const lowest = (m: Mesh): number => Math.min(...drawn(m).map((t) => Math.min(...heights(m, t))));
+    const all = drawn(skin);
+    const out = { legs: lowest(legs), skin: all.filter((t) => Math.min(...heights(skin, t)) >= 0.6).length, gone: skin.getTotalIndices() / 3 - all.length };
+    scene.getEngine().dispose();
+    return out;
+  };
+  it("the short skirt from 2 cm under the long one's waist, and the skin with it, no lower than the short one's hem", () => {
+    const { legs, gone } = drawnFrom();
+    expect(legs).toBeCloseTo(0.91, 5);
+    // From 60 cm to 91, a row of 72 triangles a centimetre.
+    expect(gone).toBe(31 * 72);
+  });
+  it("not a hand beside the hips: more than a twentieth of its weight on an arm", () => {
+    expect(drawnFrom({ J_Bip_C_Hips: 0.96, J_Bip_L_Hand: 0.04 }).gone).toBe(31 * 72);
+    expect(drawnFrom({ J_Bip_C_Hips: 0.94, J_Bip_L_Hand: 0.06 }).gone).toBe(0);
   });
 });

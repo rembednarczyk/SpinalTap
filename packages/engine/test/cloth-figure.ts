@@ -22,7 +22,7 @@ export const clothScene = (): Scene => new Scene(new NullEngine());
 let count = 0;
 export const clothBones = (scene: Scene): Skeleton => {
   const skeleton = new Skeleton(`figure-${count++}`, `figure-${count}`, scene);
-  for (const [name, at] of Object.entries(BONES)) new Bone(name, skeleton, null, Matrix.Translation(...at));
+  for (const [name, [x, y, z]] of Object.entries(BONES)) new Bone(name, skeleton, null, Matrix.Translation(x, y, z));
   return skeleton;
 };
 

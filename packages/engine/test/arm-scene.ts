@@ -27,6 +27,8 @@ export interface Doing {
   readonly spin?: number;
   readonly activity?: ActivityId;
   readonly with?: Partial<Transform>;
+  /** How long the frame is (s); 1/30 when not told. */
+  readonly dt?: number;
 }
 
 export interface Front {
@@ -94,14 +96,14 @@ export const armScene = () => {
   /** Reads the game's cast in, for a file's `beforeAll`: the first figure of the cast has all of it to wait for, about 8 s on CI. */
   const warm = async (): Promise<void> => stage.views.despawn((await dressed("mei")).id, false);
   type Dressed = Awaited<ReturnType<typeof dressed>>;
-  const frame = ({ id }: Dressed, { speed = 0, way = [0, 1], spin = 0, activity, with: more }: Doing): void => {
-    x += way[0] * speed * DT;
-    z += way[1] * speed * DT;
-    yaw += spin * DT;
+  const frame = ({ id }: Dressed, { speed = 0, way = [0, 1], spin = 0, activity, with: more, dt = DT }: Doing): void => {
+    x += way[0] * speed * dt;
+    z += way[1] * speed * dt;
+    yaw += spin * dt;
     stage.cam.set(x, 1.6, z - 4);
     if (stage.acts.activityOf(id) !== (activity ?? null)) stage.acts.set(id, activity ?? null);
     stage.views.move(id, { ...STAND, position: { x, y: 0, z }, yaw, speed, ...more } as Transform);
-    stage.views.update(DT);
+    stage.views.update(dt);
   };
   /** Does it for `frames`, looking at the arms every `every`; `each` runs before a frame. */
   const watch = (d: Dressed, doing: Doing | ((i: number) => Doing), frames: number, every = 1, each?: (i: number) => void): Seen => {
