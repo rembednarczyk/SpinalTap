@@ -1,5 +1,6 @@
 import { Matrix, Quaternion, TransformNode, Vector3 } from "../babylon";
 import type { CharacterRig } from "./character-rig";
+import { HEAD, normaliseBoneName } from "./bone-names";
 import { FingerCurl } from "./finger-curl";
 import { BENDS_OF_HAND } from "./clips/finger-table";
 import { FingersShown } from "./finger-pose";
@@ -19,7 +20,7 @@ type Driven = (typeof DRIVEN)[number];
 
 /** Normalised bone names of VRoid/VRM, Mixamo and Blender (Rigify-like) exports. */
 const ALIASES: Record<Driven, readonly string[]> = {
-  head: ["head", "chead"],
+  head: HEAD,
   upperLegL: ["lupperleg", "leftupleg", "leftupperleg", "thighl", "lthigh", "upperlegl"],
   lowerLegL: ["llowerleg", "leftleg", "leftlowerleg", "shinl", "calfl", "lcalf", "lowerlegl"],
   upperLegR: ["rupperleg", "rightupleg", "rightupperleg", "thighr", "rthigh", "upperlegr"],
@@ -38,15 +39,10 @@ const RIGHT_MIDDLE_KNUCKLE = ["rmiddle1", "righthandmiddle1"];
 /** Upper torso bones, best first: garment add-ons on the chest hang from the first one found. */
 const CHEST = ["cupperchest", "upperchest", "spine2", "cchest", "chest", "spine1"];
 
+export { isHeadBone, normaliseBoneName } from "./bone-names";
+
 /** Bones that carry garment add-ons (ADR-0015 E7): the head and the upper chest. */
 export type AnchorBone = "head" | "chest";
-
-/** Strips the instance prefix, exporter prefixes and separators: "e3-J_Bip_L_UpperLeg" -> "lupperleg". */
-export const normaliseBoneName = (name: string, prefix = ""): string =>
-  (name.startsWith(prefix) ? name.slice(prefix.length) : name)
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, "")
-    .replace(/^(jbip|mixamorig\d*|def|bip0?1|armature)/, "");
 
 export const findHumanoidBones = (nodes: readonly TransformNode[], prefix = ""): Partial<Record<Driven, TransformNode>> => {
   const out: Partial<Record<Driven, TransformNode>> = {};
@@ -151,9 +147,6 @@ export const armBoneOf = (name: string): { readonly side: 0 | 1; readonly joint:
   return null;
 };
 
-/** Whether a bone is the head, by its name in the file. */
-export const isHeadBone = (name: string): boolean => ALIASES.head.includes(normaliseBoneName(name));
-
 /**
  * Poses an imported humanoid from the procedural rig: every frame the rotation of each rig
  * joint (walk, aim, flinch, death fall) is moved into model space and applied on top of the
@@ -172,6 +165,8 @@ export class HumanoidRetarget {
   private readonly fingers: { side: 0 | 1; curl: FingerCurl }[] = [];
   private readonly shown = new FingersShown();
   private armReach: ArmReach | null = null;
+  /** The model's scale the reach was measured at. */
+  private measuredAt = 1;
   private shoulders: readonly TransformNode[] = [];
   /** Head and chest bones with their model-space rotation at rest (rig joint at identity). */
   private readonly anchors = new Map<AnchorBone, { bone: TransformNode; rest: Matrix }>();
@@ -267,6 +262,7 @@ export class HumanoidRetarget {
       knuckle && handRest
         ? Vector3.TransformNormal(Vector3.TransformNormal(knuckle.position, handRest), self.toBody).scale(0.85 * scale)
         : new Vector3(0, -0.07 * scale, 0);
+    self.measuredAt = scale;
     self.armReach = {
       shoulderL: self.bodyPosition(found.upperArmL!).scale(scale),
       shoulderR: self.bodyPosition(found.upperArmR!).scale(scale),
@@ -378,6 +374,14 @@ export class HumanoidRetarget {
   /** The model's shoulders and arm lengths in the rig body's frame, for a hold the rig solves for them (G-282). */
   get reach(): ArmReach {
     return this.armReach!;
+  }
+
+  /**
+   * The length of `reach.palm` on the figure as built: `wearFigure` widens a model after the retarget measured it, and what hangs in the
+   * hand (`held`) is stretched with it, so this one goes with the hand however it is turned.
+   */
+  get palmLength(): number {
+    return (this.reach.palm.length() * Math.abs(this.root.scaling.x)) / this.measuredAt;
   }
 
   /** How far the shoulders have gone down and ahead from where the file has them: a bent back's (`wearFigure`), in the rig body's metres. */

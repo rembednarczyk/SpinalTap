@@ -1,13 +1,16 @@
-import { type AbstractMesh, type Scene, Vector3 } from "../babylon";
+import type { Transform } from "@seki/core";
+import { type AbstractMesh, type Scene, type Skeleton, Vector3 } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
 import { handsInSight, handsViewOf } from "./character-lod";
 import type { CharacterRig } from "./characters";
+import { stepRoom } from "./figure-room";
 import { drawnMeshes } from "./hair-under";
 import type { Loadouts } from "./loadout";
 import { type ModelChoice, donorFiles, hasStillBody, isBackgroundLook, isChild, manifestFiles, modelPoolKey, resolveModel, startFiles } from "./model-cast";
 import { type Donors, type WornVariant, dressVariant, lends } from "./model-dress";
 import type { CharacterModelManifest, CharacterModelSpec, ModelInstance, ModelLibrary } from "./model-library";
 import { type ModelFilesNow, ModelMemory } from "./model-memory";
+import { skeletonsOf } from "./pose-room";
 import { HumanoidRetarget, skeletonProblem } from "./model-rig";
 import { type ModelVariant, VariantBudget, backgroundLookOf, backgroundVariantOf, childLookOf, variantOf } from "./model-variant";
 import { wearSoles } from "./soles";
@@ -15,6 +18,7 @@ import { SheetChains } from "./sheet-chains";
 import { SkirtSides } from "./skirt-sides";
 import { fitUpper, giveChest, givesAt, pressCloth, readFigure } from "./upper-fit";
 import { SpringBones, humanoidColliders } from "./spring-bones";
+import { TissueBones } from "./tissue-bones";
 
 /** An imported model dressed over a procedural rig, which keeps animating invisibly. */
 export interface Dressed {
@@ -24,11 +28,15 @@ export interface Dressed {
   /** The files its variant may borrow from, in memory as long as it wears them (G-591). */
   readonly lenders: readonly string[];
   readonly retarget: HumanoidRetarget;
+  /** Its meshes' and those of all it wears. */
+  readonly skeletons: readonly Skeleton[];
   /** Hair and cloth secondary motion, if the model has such bones. */
   readonly springs: SpringBones | null;
   readonly skirt: SkirtSides | null;
   /** The loose sheets of its clothes (ADR-0132 E3f); no file of the game has one yet. */
   readonly sheets: readonly SheetChains[];
+  /** The soft tissue of a grown figure (ADR-0132 E3d); no file of the game has one yet. */
+  readonly tissue: TissueBones | null;
   /** Pool key: the model file with its scale, turn and variant (`modelPoolKey`). */
   readonly poolKey: string;
   /** The variant it wears (ADR-0076), taken off before the model goes back to the pool. */
@@ -79,6 +87,12 @@ export interface CharacterModelsDeps {
   /** Metres from the camera within which the clothes give way under an arm (`QualityTier.dentReach`); default none. */
   readonly dentReach?: number;
 }
+
+/** What the scanner lights of a character: its model as drawn, or the rig without one, and the `hats` of its look and its variant's (G-2033). */
+export const scannedMeshes = (rig: CharacterRig, dressed: Dressed | undefined, hats: readonly AbstractMesh[]): AbstractMesh[] => {
+  const cap = dressed?.worn.hat?.mesh;
+  return [...(dressed ? drawnMeshes(dressed.model.meshes) : rig.meshes), ...hats, ...(cap?.isEnabled(false) ? [cap] : [])];
+};
 
 /**
  * Imported models over the characters' procedural rigs (ADR-0031 part behind `CharacterViews`):
@@ -294,7 +308,9 @@ export class CharacterModels {
       else this.handsHidden.add(rig);
       d.springs?.update(dt);
       d.skirt?.update();
-      for (const s of d.sheets) s.update(dt, off, this.deps.sheetReach ?? 0);
+      const reach = this.deps.sheetReach ?? 0;
+      d.tissue?.update(dt, off, reach);
+      for (const s of d.sheets) s.update(dt, off, reach);
       d.model.face?.update(clock);
     }
   }
@@ -374,7 +390,8 @@ export class CharacterModels {
     const springs = SpringBones.create(model.root, { vrm: model.springs, prefix: model.prefix, stillBody: at.stillBody, colliders: humanoidColliders(model.root, model.prefix) });
     const skirt = SkirtSides.create(rig, model.root, model.prefix);
     const sheets = SheetChains.allOf(model.root, model.sheets, model.prefix);
-    this.dressed.set(rig, { model, url: at.url, lenders: at.lenders, retarget, springs, skirt, sheets, poolKey: at.poolKey, worn, variant: at.wearing.id, budget: at.wearing.budget });
+    const tissue = TissueBones.create(model.root, model.tissue, { prefix: model.prefix, stillBody: at.stillBody });
+    this.dressed.set(rig, { model, url: at.url, lenders: at.lenders, retarget, skeletons: skeletonsOf(model.meshes), springs, skirt, sheets, tissue, poolKey: at.poolKey, worn, variant: at.wearing.id, budget: at.wearing.budget });
     // The rig solves a two-handed hold for the model's arms, which it no longer shows itself.
     rig.reach = retarget.reach;
     // Its hips sit where its own legs put them (seated at a car's wheel, `poseAtCar`).
@@ -430,3 +447,6 @@ export class CharacterModels {
     }
   }
 }
+
+/** Gives a posed figure's own meshes and those of the model it wears the room its pose takes (`stepRoom`); `t` is null for a dead one. */
+export const roomFor = (models: CharacterModels, rig: CharacterRig, t: Transform | null, dt: number): void => stepRoom(rig, t, models.of(rig)?.skeletons, dt);

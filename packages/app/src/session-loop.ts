@@ -36,7 +36,9 @@ export class SessionLoop {
     const { screen, ui } = this.deps;
     // A hold of the interact key on a body (ADR-0119 E3) ends without effect when a panel takes the
     // controls (the phone, the character menu): the empty frame below is no letting go of the key.
-    if (!screen.inControl) this.deps.sim().session.bodyHold = null;
+    const { session } = this.deps.sim();
+    if (!screen.inControl) session.bodyHold = null;
+    session.street2.panelUp = !screen.inControl;
     if (!screen.running || this.holding()) return;
     const c = this.deps.controllers();
     // While she wakes (a new game's first seconds) the player waits for her to stand.

@@ -1,7 +1,10 @@
 import { type EntityId, PATROL_SIGHT, bodySpec } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext } from "../world/context";
-import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
+import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, gapAhead, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
+import { besideSpeed, takenBeside } from "../world/police-beside";
+import { KEEPS_ON, keepsLine } from "../world/police-one-way";
+import { overForParked, parkedAhead } from "../world/police-parked";
 import { gapRound, goRound, mayRound } from "../world/police-round";
 import { oneCall, rowPlace } from "../world/police-row";
 import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/police-crew";
@@ -132,13 +135,23 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
   const most = goRound(u, car, u.path, u.along, near, dt);
   // In the line it stops at its place: `pursue` stops `STOP_GAP` short of the gap it is given (Gipps).
   const short = PLACE_SHORT + BRAKE_LAG * Math.max(0, forwardSpeed(car));
-  const gap = Math.min(gapRound(u, car, u.path, u.along, near, BRAKE_LAG), line - u.along + STOP_GAP - short);
+  // On a call and in its lane, not on its way round something, it sees the cars parked by the street (G-2150): it keeps over in
+  // its lane for one a little into its way, stops short of one farther in and slows down for one its car, off its line, would touch.
+  // It neither goes round them nor keeps to its line for them: a row stands by most kerbs.
+  const hunt = tessenHunts(ctx.state.domain.heat);
+  const call = !hunt && u.aside === 0;
+  const parked = call ? parkedAhead(ctx, car) : [];
+  const aside = u.aside + overForParked(car, u.path, u.along, parked);
+  const ahead = Math.min(gapRound(u, car, u.path, u.along, near, BRAKE_LAG), gapAhead(car, u.path, u.along, parked, aside, BRAKE_LAG));
+  const gap = Math.min(ahead, line - u.along + STOP_GAP - short);
   // On Tessen's hunt after her at the wheel, out of its crew's range of sight, it cuts the lane's corners as its pursuit
   // steers to close in on her car (G-1588); within it, and on a call, it keeps to them (the column of stage 6c; a call's
   // junctions it takes on the carriageway).
   const far = player !== null && flat(car.pos, player.position) > PATROL_SIGHT;
-  const chord = far && ctx.session.driving !== null && tessenHunts(ctx.state.domain.heat) ? CHASE_CHORD : undefined;
-  u.input = pursue(car, u.path, u.along, Math.min(most, speedOn(u.path, u.along) * paceOf(u)), gap, u.aside, chord);
+  const chord = far && ctx.session.driving !== null && hunt ? CHASE_CHORD : undefined;
+  // It slows down for what stands beside it (G-1803) and keeps to its line where they come the other way there (G-2137) or one is there.
+  const beside = call ? besideSpeed(car, u.path, u.along, aside, [...near, ...parked]) : Infinity;
+  u.input = pursue(car, u.path, u.along, Math.min(most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, aside, chord, call && (keepsLine(u.path, u.along) || takenBeside(u.path, u.along, KEEPS_ON, near)));
   if (place < u.path.length && place - u.along <= ARRIVED.gap && Math.abs(forwardSpeed(car)) < ARRIVED.speed) return true;
   const v = forwardSpeed(car);
   // Stuck: standing short of the end of its way (a thing on it it does not get by or round: a car across it, a body where there is no room).

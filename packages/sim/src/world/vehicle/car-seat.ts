@@ -15,11 +15,18 @@ export const EXIT_SPEED = 3;
 /** The prompt at the wheel while she can get out: the HUD names the key, a phone shows its "Use" button (a catalog key, ADR-0056). */
 export const EXIT_CAR_PROMPT = "prompt.car.exit";
 
-/** She can get out now: at the wheel of her car, not getting in or out, the car slow enough. */
-export const canGetOut = (ctx: SimContext): boolean => {
-  if (ctx.session.carAct) return false;
-  const car = drivenCar(ctx);
-  return car !== null && Math.abs(forwardSpeed(car)) < EXIT_SPEED;
+/** The prompt in its place where the key would do nothing: walls and cars all round hers (`wayOut`, G-2049). */
+export const EXIT_SHUT_PROMPT = "prompt.car.no-room";
+
+/**
+ * What the key does at the wheel now, as the prompt says it: gets her out, or nothing for want of room, by the
+ * rule `getOut` goes by; null while she gets in or out or the car is too fast. The room is asked for last, only in a slow car.
+ */
+export const exitPrompt = (ctx: SimContext): string | null => {
+  if (ctx.session.carAct) return null;
+  const car = drivenEntity(ctx);
+  if (!car || Math.abs(forwardSpeed(car.car)) >= EXIT_SPEED) return null;
+  return wayOut(ctx, car) ? EXIT_CAR_PROMPT : EXIT_SHUT_PROMPT;
 };
 
 /** How fast the free look's turn round the car comes back behind it (1/s). */
@@ -138,6 +145,9 @@ export const stepWheel = (ctx: SimContext, player: Entity, e: Car, wheel: AtWhee
   if (player.seated !== undefined) player.carPose = { act: act ? act.kind : horn ? "horn" : "drive", t: act ? act.t : horn ? wheel.hornTime : wheel.seatTime, yaw: attitude(e.car.q).yaw, seat: seatInWorld(e.car), floor: floorOf(e) };
 };
 
+/** The car she drives with its place in the world, or null. */
+const drivenEntity = (ctx: { session: { driving: EntityId | null }; world: SimContext["world"] }): Car | null =>
+  ctx.session.driving === null ? null : ((ctx.world.with("car").entities.find((c) => c.id === ctx.session.driving) as Car | undefined) ?? null);
+
 /** For the HUD: the car she drives, or null. */
-export const drivenCar = (ctx: { session: { driving: EntityId | null }; world: SimContext["world"] }): CarState | null =>
-  ctx.session.driving === null ? null : ((ctx.world.with("car").entities.find((c) => c.id === ctx.session.driving)?.car as CarState | undefined) ?? null);
+export const drivenCar = (ctx: { session: { driving: EntityId | null }; world: SimContext["world"] }): CarState | null => drivenEntity(ctx)?.car ?? null;

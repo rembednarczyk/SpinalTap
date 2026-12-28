@@ -13,11 +13,10 @@ import { aimLook, updateAimTurn } from "./aim-point";
 import { CharacterDeaths } from "./character-deaths";
 import { CharacterKit } from "./character-kit";
 import { withinDrawDistance } from "./character-lod";
-import { CharacterModels } from "./character-models";
+import { CharacterModels, roomFor, scannedMeshes } from "./character-models";
 import { type CharacterRig, animateRig, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, hangBag, keepOffBody } from "./characters";
 import { markEnforcer } from "./enforcer-mark";
 import { easeLift, groundLift } from "./ground-lift";
-import { drawnMeshes } from "./hair-under";
 import type { LadderRungs } from "./ladder-hands";
 import { modelBytesOf } from "./model-bytes";
 import { type CharacterModelManifest, ModelLibrary, toonSourceOf } from "./model-library";
@@ -380,6 +379,7 @@ export class CharacterViews implements FxActors {
         if (!shown) continue;
       }
       // Dead and held (ADR-0119 E0): the deaths pose it below.
+      if (kept) roomFor(this.models, v.rig, null, dt);
       if (kept) continue;
       // On a sidewalk the figure stands on its top (ADR-0041); the kerb is a short step.
       const lift = easeLift(v.lift, (this.deps.lift ?? groundLift)(t.position.x, t.position.y, t.position.z), dt);
@@ -424,6 +424,7 @@ export class CharacterViews implements FxActors {
       else leaveCar(v.rig);
       // Struck by a car (ADR-0118 stage 2): the ragdoll led by the throw's track, over the clip.
       this.ragdolls.follow(v.rig, t, dt);
+      roomFor(this.models, v.rig, t, dt);
       if (id !== followed && t.grab) this.held = id;
       if (id !== followed) placeBody(v, dt, shoulder !== null, holder?.rig ?? null, this.deps.wall);
     }
@@ -437,6 +438,7 @@ export class CharacterViews implements FxActors {
     this.models.update(dt, clock);
     for (const v of this.views.values()) if (v.rig.root.isEnabled(false)) this.kit.loadouts.update(v.rig);
     for (const rig of this.deaths.rigs) this.kit.loadouts.update(rig);
+    for (const rig of this.deaths.rigs) roomFor(this.models, rig, null, dt);
   }
 
   /** Hides the player's body in first person. */
@@ -448,10 +450,7 @@ export class CharacterViews implements FxActors {
 
   /** Every character with its scan class; the meshes of the dressed model, as drawn, when there is one. */
   scanTargets(visit: ScanVisitor): void {
-    for (const [id, v] of this.views) visit(id, v.scan, () => {
-        const model = this.models.of(v.rig)?.model;
-        return model ? drawnMeshes(model.meshes) : v.rig.meshes;
-      });
+    for (const [id, v] of this.views) visit(id, v.scan, () => scannedMeshes(v.rig, this.models.of(v.rig), this.kit.loadouts.dress.hats(v.rig)));
   }
 
   /**

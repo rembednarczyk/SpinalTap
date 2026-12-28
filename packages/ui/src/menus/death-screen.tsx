@@ -1,5 +1,6 @@
 import { useT } from "../i18n/use-t";
 import { useSessionIntents, useUi } from "../use-ui";
+import { TrapWindow } from "./focus-trap";
 import { SaveSlots } from "./save-slots";
 
 export const DeathScreen = () => {
@@ -9,7 +10,7 @@ export const DeathScreen = () => {
   const difficulty = useUi((s) => s.difficulty.pending ?? s.difficulty.profile);
   const t = useT();
   return (
-    <div className="screen screen--dead" data-testid="death-screen">
+    <TrapWindow className="screen screen--dead" data-testid="death-screen">
       <h2 className="screen__heading screen__heading--flatline">FLATLINE</h2>
       <p className="screen__sub">{t("death.lines")}</p>
       <div className="menu">
@@ -21,6 +22,6 @@ export const DeathScreen = () => {
           {t("death.title")}
         </button>
       </div>
-    </div>
+    </TrapWindow>
   );
 };

@@ -7,7 +7,7 @@ import { reactionOf } from "../world/driver-profile";
 import { lanePose } from "../world/traffic";
 import { bodiesMeet, bodySpan, goesFirst } from "./traffic-bodies";
 import { creepBy, safeSpeed } from "./traffic-headway";
-import { roomBeforePlayerCars } from "./traffic-player-cars";
+import { roomBeforePlayerCars, roomBeforeStanding } from "./traffic-player-cars";
 import { apart, clearOfAll, waysMeet } from "./traffic-ways";
 import { type WreckRules, isWreck, roundWreck, wreckAllowed, wreckInWay, wreckSide } from "./traffic-wrecks";
 
@@ -315,7 +315,8 @@ export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<Enti
     // Behind it as far as it would take to stop should it brake (art. 19 ust. 2 pkt 3 PoRD, Gipps; ADR-0133 point 3).
     hold(out, safeSpeed(fwd - st.half.l - o.vehicle.half.l, Math.max(0, o.vehicle.v * along), FOLLOW_GAP, BRAKE, t));
   }
-  // The player's cars with physics, left standing or driven: as the vehicle ahead.
-  hold(out, roomBeforePlayerCars(ctx, self.position.y, pose, st.half, far, BRAKE, FOLLOW_GAP, SIDE_MARGIN, t));
+  // The cars with physics, the player's left standing or driven and Tessen's on a call: as the vehicle ahead.
+  hold(out, roomBeforePlayerCars(ctx, self.position.y, pose, st.half, far, BRAKE, FOLLOW_GAP, SIDE_MARGIN, t, { points: mine, step: WAY_STEP }));
+  hold(out, roomBeforeStanding(ctx, self, far, BRAKE));
   return out;
 };

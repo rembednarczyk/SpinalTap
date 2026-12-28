@@ -14,6 +14,7 @@ import { PAINT_MARKS_GLSL } from "./paint-look";
 import { INK_MARK_GLSL } from "./painted-ink";
 import { LAMP_STREAK_GLSL } from "./lamp-streaks";
 import { DRY_SHADE, SETT_JOINT_GLSL, STREET_FIELD_GLSL, WATER_GLSL, WET_DARKEN } from "./water-mask";
+import { WET_LITE_GLSL, WET_LITE_MAIN_GLSL, WET_MARK_GLSL, WET_PROBE_GLSL, WET_STREAKS_GLSL } from "./wet-mirror";
 import { WET_REFLECTION_GLSL } from "./wet-reflection";
 
 /** Number of point lights the toon shader evaluates per fragment. */
@@ -222,7 +223,7 @@ ${WATER_GLSL}${WET_REFLECTION_GLSL}
 ${SETT_JOINT_GLSL}
 ${LAMP_STREAK_GLSL}
 #endif
-${SURFACE_GLSL}${MOON_SHADOW_GLSL}
+${WET_LITE_GLSL}${SURFACE_GLSL}${MOON_SHADOW_GLSL}
 void main(void) {
   // Dots of a 4 px grid grow with the fade and are left out (G-275): screen-door, no blending.
   if (dither > 0.0 && length(fract(gl_FragCoord.xy * 0.25) - 0.5) < dither * 0.71) discard;
@@ -396,19 +397,13 @@ ${NEON_GLINT_GLSL}#ifdef ENV_REFLECT
 #endif
 #ifdef WATER_MASK
     // The merely wet street mirrors no probe: its lights without parallax were stray dots of neon.
-    env *= step(0.25, standing);
+${WET_PROBE_GLSL}
 #endif
     float graze = 0.25 + 0.75 * pow(1.0 - max(dot(n, v), 0.0), 3.0);
     spec += env * envStrength * puddle * graze * wetK;
   }
 #endif
-#ifdef WATER_MASK
-#ifdef DUSK
-  spec += lampStreaks(vWorldPos, standing, vWater.y) * wetness * duskStreaks();
-#else
-  spec += lampStreaks(vWorldPos, standing, vWater.y) * wetness;
-#endif
-#endif
+${WET_STREAKS_GLSL}
 
   if (flashLight.w > 0.0) {
     vec3 toF = flashLight.xyz - vWorldPos;
@@ -476,7 +471,7 @@ ${ROOMS_MAIN_GLSL}${PANES_MAIN_GLSL}#ifdef DUSK
   if (abs(n.y) < 0.5) color += albedo * mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, vUV.y)) * 0.22 * night * (1.0 - glass.a);
 #endif
 ${NEON_MAIN_GLSL}${WALL_SHADE_GLSL}#endif
-${NEON_STREET_GLSL}  float fog = 1.0 - exp(-pow(dist * fogDensity, 2.0));
+${NEON_STREET_GLSL}${WET_LITE_MAIN_GLSL}  float fog = 1.0 - exp(-pow(dist * fogDensity, 2.0));
 #ifdef FACADE
   fog *= 1.0 - 0.4 * facadeGlow;
 #endif
@@ -496,5 +491,5 @@ ${WALL_HAZE_GLSL}${NEON_MIST_GLSL}#if defined(ALPHABLEND) && defined(TEXTURE)
 ${INK_MARK_GLSL}#else
   gl_FragColor = vec4(color, 1.0);
 #endif
-${PAINT_MARKS_GLSL}}
+${PAINT_MARKS_GLSL}${WET_MARK_GLSL}}
 `;

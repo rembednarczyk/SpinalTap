@@ -4,6 +4,7 @@ import type { ToonMaterials } from "../npr/toon-material";
 import { clothRemainder, uncoveredTriangles } from "./garment-cover";
 import { type BodySurface, type FittedGarment, type GarmentGeometry, type TargetSkeleton, fitGarment } from "./garment-fit";
 import { loadUnboxed } from "./model-bounds";
+import { roomToMove } from "./pose-room";
 import { type SourceMaterial, readSourceMaterial, toonSourceOf } from "./model-library";
 import { type FileRetries, fileRetriesOf } from "../file-retry";
 import { modelBytesOf } from "./model-bytes";
@@ -239,6 +240,8 @@ export class GarmentAssets {
     mesh.setIndices(template.geometry.indices);
     mesh.skeleton = anchor.skeleton;
     mesh.numBoneInfluencers = 4;
+    // As the body's (G-2012): drawn from both sides, a jacket turned about is lit as if its front were its back.
+    mesh.sideOrientation = (anchor as Mesh).sideOrientation;
     mesh.parent = anchor.parent;
     mesh.position.copyFrom(anchor.position);
     mesh.rotationQuaternion = anchor.rotationQuaternion?.clone() ?? null;
@@ -246,6 +249,7 @@ export class GarmentAssets {
     mesh.scaling.copyFrom(anchor.scaling);
     mesh.isPickable = false;
     mesh.metadata = { garmentAsset: id };
+    roomToMove(mesh);
     this.paint(mesh, template, tint);
     const covers: readonly string[] = GARMENT_ASSETS[id].covers;
     const hidden = meshes.filter((m) => {

@@ -1,5 +1,6 @@
 import { type AbstractMesh, type Mesh, MeshClass, type Scene, VertexBuffer } from "../babylon";
 import { BodyGrid } from "./garment-fit";
+import { roomToMove } from "./pose-room";
 
 /**
  * The model's cloth under a garment (ADR-0086, first layer against clipping): the triangles of its
@@ -93,6 +94,8 @@ export const clothRemainder = (scene: Scene, cloth: AbstractMesh, indices: reado
   mesh.setIndices(local);
   mesh.skeleton = cloth.skeleton;
   mesh.numBoneInfluencers = cloth.numBoneInfluencers;
+  // The model's meshes face the other way about from a new one (G-2014): else the back of the cloth shows, lit from behind.
+  mesh.sideOrientation = (cloth as Mesh).sideOrientation;
   mesh.parent = cloth.parent;
   mesh.position.copyFrom(cloth.position);
   mesh.rotationQuaternion = cloth.rotationQuaternion?.clone() ?? null;
@@ -101,5 +104,6 @@ export const clothRemainder = (scene: Scene, cloth: AbstractMesh, indices: reado
   mesh.material = cloth.material;
   mesh.metadata = cloth.metadata as unknown;
   mesh.isPickable = false;
+  roomToMove(mesh);
   return mesh;
 };

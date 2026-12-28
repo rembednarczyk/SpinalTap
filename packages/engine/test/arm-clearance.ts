@@ -52,15 +52,18 @@ const turnOf = (mesh: AbstractMesh): number => {
 
 const cornersOf = (mesh: AbstractMesh, used: readonly number[]): Corner[] => {
   const pos = mesh.getVerticesData(VertexBuffer.PositionKind)!;
-  const ix = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind);
-  const ws = weightsOf(mesh);
+  // A sheet on chains has eight bones a point, its second four in buffers of their own.
+  const fours = ([[VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind], [VertexBuffer.MatricesIndicesExtraKind, VertexBuffer.MatricesWeightsExtraKind]] as const).flatMap(([j, w]) => {
+    const [ix, ws] = [mesh.getVerticesData(j), w === VertexBuffer.MatricesWeightsKind ? weightsOf(mesh) : mesh.getVerticesData(w)];
+    return ix && ws ? [[ix, ws] as const] : [];
+  });
   const own = mesh.skeleton?.bones;
   return used.map((v) => {
     const at = new Vector3(pos[v * 3]!, pos[v * 3 + 1]!, pos[v * 3 + 2]!);
-    if (!own || !ix || !ws) return { bones: [], inv: [], weights: [], at };
-    const by = [0, 1, 2, 3].filter((k) => ws[v * 4 + k]! > 0).sort((a, b) => ws[v * 4 + b]! - ws[v * 4 + a]!);
-    const bones = by.map((k) => own[ix[v * 4 + k]!]!);
-    return { bones: bones.map((b) => b.getTransformNode()!), inv: bones.map((b) => b.getAbsoluteInverseBindMatrix()), weights: by.map((k) => ws[v * 4 + k]!), at };
+    if (!own || fours.length === 0) return { bones: [], inv: [], weights: [], at };
+    const by = fours.flatMap(([ix, ws]) => [0, 1, 2, 3].map((k) => [ix[v * 4 + k]!, ws[v * 4 + k]!] as const)).filter(([, w]) => w > 0).sort((a, b) => b[1] - a[1]);
+    const bones = by.map(([j]) => own[j]!);
+    return { bones: bones.map((b) => b.getTransformNode()!), inv: bones.map((b) => b.getAbsoluteInverseBindMatrix()), weights: by.map(([, w]) => w), at };
   });
 };
 
@@ -133,6 +136,12 @@ export class ArmClearance {
 
   get parts(): readonly string[] {
     return this.body.map((p) => p.name);
+  }
+
+  /** Where the last `read` had the points of a part of the body, by their numbers in the mesh: to be held against what the engine draws. */
+  pointsOf(name: string): ReadonlyMap<number, Vector3> {
+    const piece = this.body.find((p) => p.name === name)!;
+    return new Map([...new Set(piece.mesh.getIndices()!)].map((v, i) => [v, this.place(piece, i)]));
   }
 
   /** From the bind pose to the scene by each inverse bind matrix of a bone, as posed now. */

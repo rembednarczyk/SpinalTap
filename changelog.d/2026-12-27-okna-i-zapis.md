@@ -1,0 +1,1 @@
+Komunikaty o zapisie widać także na tytule, zawieszona baza nie blokuje autozapisu, spotkanie czeka na zamknięcie telefonu, karta rozliczenia nie znika pod oknem, przeładowanie widać od razu, a gang po skończonym przestępstwie nie proponuje roboty (G-1989, G-2003, G-2018, G-2019, G-2047, G-1891).
