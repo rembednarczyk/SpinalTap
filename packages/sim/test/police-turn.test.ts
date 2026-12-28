@@ -3,7 +3,6 @@ import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { pursue, steerAt } from "../src/world/police-driver";
 import { type LanePath, lanePath } from "../src/world/police-lanes";
 import { keepsLine, roomBeside } from "../src/world/police-one-way";
-import { v3 } from "../src/world/vehicle/frame";
 import { forwardSpeed } from "../src/world/vehicle/state";
 import { driveCar } from "../src/world/vehicle/step";
 import { FLAT, carOn, corner, driveRound } from "./police-corner-scene";
