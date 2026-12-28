@@ -1,0 +1,204 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/p3a3a-reszta.json",
+ "ref": "HEAD",
+ "sha": "a467d849e7f9c8e7e94673dc0c83a105961ba272",
+ "baseline": {
+  "files": 7,
+  "tests": 112,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "WALL_NET.least ×0.5",
+   "file": "packages/engine/src/npr/wall-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 37,
+    "failedFiles": [
+     "packages/engine/test/wall-net.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-net.test.ts > a field of the net has edges no thinner than nine tenths of a pixel and a shade of 1.2, and on a phone one face without them: AssertionError: expected 1.38274112654321 to be greater than 1.4"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts"
+   ],
+   "key": "4c6dca994bbcade5"
+  },
+  {
+   "name": "WALL_NET.least ×3",
+   "file": "packages/engine/src/npr/wall-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 37,
+    "failedFiles": [
+     "packages/engine/test/wall-net.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-net.test.ts > a field of the net has edges no thinner than nine tenths of a pixel and a shade of 1.2, and on a phone one face without them: AssertionError: expected 1.6 to be less than 1.2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts"
+   ],
+   "key": "0be066aba198b804"
+  },
+  {
+   "name": "daleka elewacja bez znaku",
+   "file": "packages/engine/src/renderer/mapcity/cell-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 57,
+    "failedFiles": [
+     "packages/engine/test/facade2077-inserts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-inserts.test.ts > the marks of a worn wall are on the stucco of the built front as on its walls, near and far, and tell a stretch of the wall with tracks: AssertionError: w67499283: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts"
+   ],
+   "key": "a1d79a7018577715"
+  },
+  {
+   "name": "komórki spękań #0 (5) ×0.5",
+   "file": "packages/engine/src/npr/wall-wear-pattern.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 37,
+    "failedFiles": [
+     "packages/engine/test/wall-net.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-net.test.ts > the patterns have the noises and the cracks in their bytes, the same on every run, without a seam: AssertionError: expected 3.86328125 to be greater than 5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts"
+   ],
+   "key": "4f56ecf948c327d0"
+  },
+  {
+   "name": "komórki spękań #0 (5) ×3",
+   "file": "packages/engine/src/npr/wall-wear-pattern.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 37,
+    "failedFiles": [
+     "packages/engine/test/wall-net.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-net.test.ts > the patterns have the noises and the cracks in their bytes, the same on every run, without a seam: AssertionError: expected 11.94140625 to be less than 9"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts"
+   ],
+   "key": "57bdbb201a53922c"
+  },
+  {
+   "name": "TRACKS 0.455",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/facade2077-inserts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-inserts.test.ts > the marks of a worn wall are on the stucco of the built front as on its walls, near and far, and tell a stretch of the wall with tracks: AssertionError: expected 0.455 to be greater than 0.845"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ],
+   "key": "5267d234624d43d9"
+  },
+  {
+   "name": "TRACKS 2.73",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/facade2077-inserts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-inserts.test.ts > the marks of a worn wall are on the stucco of the built front as on its walls, near and far, and tell a stretch of the wall with tracks: AssertionError: expected 2.73 to be less than 0.955"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ],
+   "key": "75167fa8ca735bc1"
+  }
+ ],
+ "stopped": null
+}
