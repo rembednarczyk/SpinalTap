@@ -6,15 +6,15 @@ import { octaves, patternHash } from "./wall-paint";
  */
 
 type Point = readonly [number, number];
-interface Line { readonly p: readonly Point[]; readonly closed: boolean; readonly wide: number; readonly high: number }
+interface Line { readonly p: readonly Point[]; readonly closed: boolean; readonly wide: number }
 /** A boss where ribs meet: its place, its radius and its kind (a rose of eight petals, of five, a bead). */
 interface Boss { readonly x: number; readonly y: number; readonly r: number; readonly kind: 0 | 1 | 2 }
 interface Tile { readonly lines: readonly Line[]; readonly bosses: readonly Boss[] }
 
 const TURN = Math.PI * 2;
-const line = (p: readonly Point[], closed = false, wide = 1, high = 1): Line => ({ p, closed, wide, high });
+const line = (p: readonly Point[], closed = false, wide = 1): Line => ({ p, closed, wide });
 const round = (n: number, at: (a: number, i: number) => Point): readonly Point[] => Array.from({ length: n }, (_, i) => at((i / n) * TURN, i));
-const oval = (x: number, y: number, r: number, ry = r, thin = false): Line => line(round(40, (a) => [x + Math.cos(a) * r, y + Math.sin(a) * ry]), true, thin ? 0.72 : 1, thin ? 0.8 : 1);
+const oval = (x: number, y: number, r: number, ry = r, thin = false): Line => line(round(40, (a) => [x + Math.cos(a) * r, y + Math.sin(a) * ry]), true, thin ? 0.72 : 1);
 const spoke = (a: number, from: number, to: number, wide = 1): Line => line([[Math.cos(a) * from, Math.sin(a) * from], [Math.cos(a) * to, Math.sin(a) * to]], false, wide);
 const four = <T>(make: (a: number) => T): T[] => [0, 1, 2, 3].map((i) => make((i * TURN) / 4));
 /** The ring at a tile's corner, and where the diagonals end on it. */
@@ -34,7 +34,7 @@ const boss = (a: number, d: number, r: number): Boss => ({ x: Math.cos(a) * d, y
 /** The net's tiles on [-1, 1]: a star, four hearts and a ring. */
 const STAR: Tile = { lines: [line(round(16, (a, i) => [Math.cos(a) * (i % 2 ? 0.53 : 0.88), Math.sin(a) * (i % 2 ? 0.53 : 0.88)]), true), oval(0, 0, 0.34, 0.34, true), ...four((a) => spoke(a, 0.88, 1)), ...four((a) => spoke(a + TURN / 8, 0.88, DIAGONAL, 0.8))], bosses: [{ x: 0, y: 0, r: 0.21, kind: 0 }] };
 const HEARTS: Tile = { lines: [...four((a) => heart(0.2, 0.7, 0.74, a)), oval(0, 0, 0.2, 0.2, true), ...four((a) => spoke(a, 0.2 + 0.7 * NOTCH, 1)), ...four((a) => spoke(a + TURN / 8, 0.2, DIAGONAL, 0.72))], bosses: [{ x: 0, y: 0, r: 0.15, kind: 1 }, ...four((a) => boss(a + TURN / 8, 0.8, 0.09))] };
-const RING: Tile = { lines: [oval(0, 0, 0.84), line(round(4, (a) => [Math.cos(a) * 0.84, Math.sin(a) * 0.84]), true, 0.72, 0.8), oval(0, 0, 0.3, 0.3, true), ...four((a) => spoke(a, 0.3, 0.84, 0.6)), ...four((a) => spoke(a, 0.84, 1)), ...four((a) => spoke(a + TURN / 8, 0.84, DIAGONAL, 0.8))], bosses: [{ x: 0, y: 0, r: 0.19, kind: 0 }, ...four((a) => boss(a, 0.84, 0.085))] };
+const RING: Tile = { lines: [oval(0, 0, 0.84), line(round(4, (a) => [Math.cos(a) * 0.84, Math.sin(a) * 0.84]), true, 0.72), oval(0, 0, 0.3, 0.3, true), ...four((a) => spoke(a, 0.3, 0.84, 0.6)), ...four((a) => spoke(a, 0.84, 1)), ...four((a) => spoke(a + TURN / 8, 0.84, DIAGONAL, 0.8))], bosses: [{ x: 0, y: 0, r: 0.19, kind: 0 }, ...four((a) => boss(a, 0.84, 0.085))] };
 /** Two by two tiles to the pattern, as the vision lays them: by the diagonal. */
 const TILES = [STAR, HEARTS, RING] as const;
 
@@ -42,33 +42,23 @@ const smooth = (from: number, to: number, x: number): number => {
   const t = Math.max(0, Math.min(1, (x - from) / (to - from)));
   return t * t * (3 - 2 * t);
 };
-/** A rib across: a roll on a fillet, d = 0 its middle .. 1 its edge. */
-const profile = (d: number): number => {
-  if (d >= 1) return 0;
-  const roll = d < 0.62 ? Math.sqrt(1 - (d / 0.62) ** 2) : 0;
-  return Math.max(roll * 0.95 + 0.05, d > 0.6 ? 0.4 * (1 - smooth(0.9, 1, d)) * smooth(0.6, 0.7, d) : 0);
-};
-/** A boss's height at so much of its radius q and at the angle a, 0 outside it. */
-const bossHigh = (kind: 0 | 1 | 2, q: number, a: number): number => {
-  if (q > 1) return 0;
-  if (kind === 2) return 0.7 + 0.6 * Math.sqrt(1 - q * q);
-  const petals = kind === 1 ? 5 : 8;
-  const c = Math.abs(Math.cos((a * petals) / 2));
-  const edge = 0.72 + 0.28 * c ** 0.45;
-  if (q > edge) return 0;
-  if (q < 0.24) return 0.8 + 0.7 * Math.sqrt(1 - (q / 0.25) ** 2);
-  if (q < 0.58) return 0.8 + 0.6 * Math.sin(((q - 0.24) / 0.34) * Math.PI) * (0.4 + 0.6 * Math.abs(Math.sin((a * petals) / 2)));
-  return 0.8 + 0.55 * Math.sin(Math.min(1, ((edge - q) / (edge - 0.58)) * 0.85 + 0.1) * Math.PI * 0.7) * (0.4 + 0.6 * c);
+/** How far inside a boss a point is, in the net's units: at so far from its middle and at the angle a; a rose is a bead in a gap and petals round it. */
+const bossDeep = (b: Boss, d: number, a: number): number => {
+  if (b.kind === 2) return b.r - d;
+  const petals = b.kind === 1 ? 5 : 8;
+  const edge = b.r * (0.72 + 0.28 * Math.abs(Math.cos((a * petals) / 2)) ** 0.45);
+  return Math.max(0.3 * b.r - d, Math.min(edge - d, d - 0.5 * b.r));
 };
 
-/** A rib's width in tiles of the net. */
-const RIB = 0.085;
+/** Half a rib's width in half tiles of the net. */
+export const RIB = 0.085;
 
-/** How high the net stands, `size` texels to a side, 0..1.5. */
-export const netHeights = (size: number): Float32Array => {
+/** How far inside the net's ribs and bosses each point is, `size` texels to a side: 0.5 on an edge, 1 half a rib in, 0 as far out: cut at a half its edge is sharp at any distance, and a rib is one flat shape. */
+export const netDepths = (size: number): Float32Array => {
   const out = new Float32Array(size * size);
   // In half tiles: the pattern is 4 of them wide.
   const k = size / 4;
+  const deep = (inside: number): number => Math.max(0, Math.min(1, 0.5 + inside / (2 * RIB)));
   const at = (x: number, y: number): number => (((y % size) + size) % size) * size + (((x % size) + size) % size);
   const box = (x0: number, x1: number, y0: number, y1: number, height: (x: number, y: number) => number): void => {
     for (let y = Math.floor(y0 * k); y <= Math.ceil(y1 * k); y++) for (let x = Math.floor(x0 * k); x <= Math.ceil(x1 * k); x++) {
@@ -79,20 +69,21 @@ export const netHeights = (size: number): Float32Array => {
   };
   const draw = (l: Line, cx: number, cy: number): void => {
     const half = RIB * l.wide;
+    const reach = half + RIB;
     const p = l.closed ? [...l.p, l.p[0]!] : l.p;
     for (let i = 0; i + 1 < p.length; i++) {
       const [ax, ay, bx, by] = [p[i]![0] + cx, p[i]![1] + cy, p[i + 1]![0] + cx, p[i + 1]![1] + cy];
       const [dx, dy] = [bx - ax, by - ay];
       const long = dx * dx + dy * dy;
-      box(Math.min(ax, bx) - half, Math.max(ax, bx) + half, Math.min(ay, by) - half, Math.max(ay, by) + half, (x, y) => {
+      box(Math.min(ax, bx) - reach, Math.max(ax, bx) + reach, Math.min(ay, by) - reach, Math.max(ay, by) + reach, (x, y) => {
         const t = long > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / long)) : 0;
-        return profile(Math.hypot(x - ax - dx * t, y - ay - dy * t) / half) * l.high;
+        return deep(half - Math.hypot(x - ax - dx * t, y - ay - dy * t));
       });
     }
   };
   const stud = (b: Boss, cx: number, cy: number): void => {
     const [x0, y0] = [b.x + cx, b.y + cy];
-    box(x0 - b.r, x0 + b.r, y0 - b.r, y0 + b.r, (x, y) => bossHigh(b.kind, Math.hypot(x - x0, y - y0) / b.r, Math.atan2(y - y0, x - x0)));
+    box(x0 - b.r - RIB, x0 + b.r + RIB, y0 - b.r - RIB, y0 + b.r + RIB, (x, y) => deep(bossDeep(b, Math.hypot(x - x0, y - y0), Math.atan2(y - y0, x - x0))));
   };
   for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) {
     const [cx, cy] = [2 * i + 1, 2 * j + 1];
@@ -131,10 +122,10 @@ const cracks = (size: number): Float32Array => {
 
 const level = (x: number): number => Math.round(Math.max(0, Math.min(1, x)) * 255);
 
-/** The bytes of the pattern, `size` texels to a side: r the noise of 4 cells, g that of 14, b the cracks, a the net's height over 1.5. */
+/** The bytes of the pattern, `size` texels to a side: r the noise of 4 cells, g that of 14, b the cracks, a how far inside the net's ribs. */
 export const wearPattern = (size: number): Uint8Array => {
-  const [coarse, fine, crack, net] = [octaves(size, 4, 0, patternHash), octaves(size, 14, 0.5, patternHash), cracks(size), netHeights(size)];
+  const [coarse, fine, crack, net] = [octaves(size, 4, 0, patternHash), octaves(size, 14, 0.5, patternHash), cracks(size), netDepths(size)];
   const out = new Uint8Array(4 * size * size);
-  for (let i = 0; i < size * size; i++) out.set([level((coarse[i]! - 0.22) * 1.75), level((fine[i]! - 0.22) * 1.75), level(crack[i]!), level(net[i]! / 1.5)], 4 * i);
+  for (let i = 0; i < size * size; i++) out.set([level((coarse[i]! - 0.22) * 1.75), level((fine[i]! - 0.22) * 1.75), level(crack[i]!), level(net[i]!)], 4 * i);
   return out;
 };

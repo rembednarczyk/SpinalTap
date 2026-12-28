@@ -19,6 +19,8 @@ export interface CityLook {
   readonly neons: boolean;
   /** The wet street mirrors what stands over it, and takes the light of the neons as the vision has it (P1c); only on top of `ink` (whose marks and depth its passes read), `dusk` and `neons`. */
   readonly wet: boolean;
+  /** TRIAL (P3a-3): how worn the fronts of 2077 are (`facade2077/state.ts`). */
+  readonly walls?: number;
 }
 
 /** The player's game. */

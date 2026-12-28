@@ -24,6 +24,7 @@ import { planFarSolids, planFrameSigns, planNearFrames } from "./cell-plan";
 import { facadeFrame } from "./facade-frame";
 import { planFronts2077 } from "./facade2077/plan-near";
 import { overheadOf } from "./facade2077/taken";
+import { setCenterState } from "./facade2077/state";
 import { cullByBox } from "./frustum-box";
 import { type ObstacleQuery, type PropSlot, bakeSlots } from "./facade-props";
 import { type SiteTextMap, planSiteSigns } from "./construction/site-signs";
@@ -75,7 +76,9 @@ export interface CellBuilderDeps {
  * sign, ground and water meshes, and its near mesh with the full facades.
  */
 export class CellBuilder {
-  constructor(private readonly deps: CellBuilderDeps) {}
+  constructor(private readonly deps: CellBuilderDeps) {
+    setCenterState(deps.materials.cityLook.walls ?? 0.5);
+  }
 
   /** A map tile's terrain, its chunks' grids in one mesh (`terrain-tiles.ts`). */
   terrain(tile: string, grids: readonly TerrainEntry[]): Mesh | null {

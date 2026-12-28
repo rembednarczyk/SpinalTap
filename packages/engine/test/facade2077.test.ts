@@ -8,6 +8,7 @@ import { facade2077Boxes } from "../src/renderer/mapcity/facade2077/boxes";
 import { capsuleSeed, litAtNight } from "../src/renderer/mapcity/facade2077/capsule";
 import { doorwaysOn } from "../src/renderer/mapcity/facade-plan";
 import { groundGlass } from "../src/renderer/mapcity/door-slots";
+import { TRACKS } from "../src/renderer/mapcity/facade2077/inserts";
 import { SHEET, groundFloor } from "../src/renderer/mapcity/facade2077/openings";
 import { frontColors, stuccoOf } from "../src/renderer/mapcity/facade2077/family";
 import { type Block, Front } from "../src/renderer/mapcity/facade2077/front";
@@ -565,7 +566,8 @@ describe("the capsule (ADR-0143, P3a)", () => {
       const metas = new Set<number>();
       for (let i = 0; i < s.vertexCount; i++) {
         const storey = metaStorey(s.uvs2[2 * i]!);
-        if (storey <= 0) continue;
+        // The tracks to a panel are drawn on a stretch of the wall itself.
+        if (storey <= 0 || s.colors[4 * i + 3] === TRACKS) continue;
         least = Math.min(least, s.uvs[2 * i + 1]! - 1.25 * storey);
         metas.add(s.uvs2[2 * i + 1]!);
       }
