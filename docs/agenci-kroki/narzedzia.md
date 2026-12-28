@@ -309,9 +309,9 @@ Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --na
   .glb, .ogg..., w korzeniu i we własnym pakiecie; G-1556, G-1566); dla zdarzenia domeny, które zmieniony plik emituje
   albo którego wpis w DomainEvents różni się od bazy, testy z jego nazwą w napisie i testy słuchaczy, krok za importerami
   (G-1721; zdarzenie w ponad --hub testach pominięte), także zdarzenia jedynego źródła, które importuje zmieniony moduł
-  (G-1744); najbliższe najpierw, do --max, wszystkie złote, testy danych zamrożonych, które importują zmieniony moduł
-  (G-1854), i testy tablic pnpm map:bake (ze skryptu) przy zmianie ich danych: kafla, tablicy .generated.ts lub pliku
-  pomocnika w zasięgu importów testu (G-1862).
+  (G-1744), też wspólnie ze swoimi częściami, a za milczące źródło zdarzenia jego części (G-2037); najbliższe najpierw,
+  do --max, wszystkie złote, testy danych zamrożonych, które importują zmieniony moduł (G-1854), i testy tablic
+  pnpm map:bake (ze skryptu) przy zmianie ich danych: kafla, .generated.ts lub pliku pomocnika testu (G-1862).
 Wyjście: lista wybranych testów (przy testach tablic wskazówka pnpm map:bake), potem vitest run (--list: tylko lista).
 Kody: 0 testy zielone albo nic do uruchomienia, inny kod Vitest przy czerwieni.
 ```

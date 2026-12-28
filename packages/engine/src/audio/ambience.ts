@@ -209,9 +209,10 @@ export class AmbientScape {
     this.ambience = null;
   }
 
-  /** One scheduler step: drops and cars ahead, and the recorded rain once it is decoded. */
-  tick(g: Graph, now: number): void {
+  /** One scheduler step: drops and cars ahead, and the recorded rain once it is decoded; the car to come waits out the `held` seconds. */
+  tick(g: Graph, now: number, held = 0): void {
     if (!this.ambience) return;
+    this.nextCar += held;
     this.schedule(g, now);
     this.startRecordedRain(g, this.ambience, now);
   }
