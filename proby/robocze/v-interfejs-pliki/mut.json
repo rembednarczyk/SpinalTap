@@ -1,0 +1,10 @@
+{"opis":"weryfikator: miejsca poza mutacjami autora","testy":["packages/app/test/ui-part-session.test.tsx","packages/app/test/panel-keys-ui.test.tsx","packages/app/test/broken-command-session.test.ts"],"mutacje":[
+{"nazwa":"V1 czekanie nie zamyka się po błędzie","plik":"packages/app/src/session-screen.ts","tekst":"  wait: (c) => c.wait.closeWait(),","zamiana":"  wait: null,"},
+{"nazwa":"V2 karta rozliczenia nie zamyka się po błędzie","plik":"packages/app/src/session-screen.ts","tekst":"  debrief: (c) => c.hud.dismissDebrief(),","zamiana":"  debrief: null,"},
+{"nazwa":"V3 błąd zamykania leci z granicy","plik":"packages/ui/src/parts/part.tsx","tekst":"      queueMicrotask(() => {\n        throw error;\n      });","zamiana":"      throw error;"},
+{"nazwa":"V4 rozmowa bez przerwania w ink","plik":"packages/app/src/controllers/dialogue-controller.ts","tekst":"    this.interrupt();\n    this.end();","zamiana":"    this.end();"},
+{"nazwa":"V5 śmierć bez okna przeładowania","plik":"packages/ui/src/game-ui.tsx","tekst":"<Part id=\"dead\" instead={stopped}>","zamiana":"<Part id=\"dead\">"},
+{"nazwa":"V6 powrót z komunikatu bez fokusu","plik":"packages/ui/src/menus/use-screen-nav.ts","tekst":"cameFrom !== document.body) cameFrom.focus();","zamiana":"cameFrom !== document.body) void 0;"},
+{"nazwa":"V7 komunikat bierze strzałki tylko w oknach, nie na ekranach","plik":"packages/ui/src/menus/use-screen-nav.ts","tekst":"useUi((s) => s.controlBlocked || s.screen !== \"playing\")","zamiana":"useUi((s) => s.controlBlocked)"},
+{"nazwa":"V8 wczytywanie bez okna przeładowania","plik":"packages/ui/src/game-ui.tsx","tekst":"<Part id=\"loading\" instead={stopped}>","zamiana":"<Part id=\"loading\">"}
+]}

@@ -1,6 +1,6 @@
 Naprawia: G-1152, G-1153, G-481, G-1301, G-2155, G-2160
 
-Zabici nie wiszą w powietrzu i nie leżą w ścianie, golenie i buty mają na ziemi, stopy podparcia nie jadą w upadku, a broń leży tam, gdzie powinna. Zmiana dotyczy tylko `packages/engine`; symulacja, zapis i złote hashe bez zmian. **G-1169 jest naprawiony częściowo**, zob. niżej.
+Zabici nie wiszą w powietrzu i nie leżą w ścianie, golenie i buty mają na ziemi, stopy podparcia prawie nie jadą w upadku, a broń leży tam, gdzie powinna. Zmiana dotyczy tylko `packages/engine`; symulacja, zapis i złote hashe bez zmian. **G-1169 jest naprawiony częściowo**, zob. niżej.
 
 | Wpis | Przed | Po |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ Zabici nie wiszą w powietrzu i nie leżą w ścianie, golenie i buty mają na z
 ## Znane ograniczenia
 - Na ziemi leżą golenie i buty, nie cała skóra. Po upadku na twarz tułów i ręka są w ziemi: stojąc ok. 5 cm, w ruchu do 8,8 cm (Mori, Tetsu) i 10,8 cm (Kurosawa), brzeg spódnicy Hany do 15 cm. Przed zmianą Mori i Tetsu mieli 20 cm.
 - Po strzale w głowę klip sam przesuwa jedną stopę po ziemi o ok. 0,2 m, gdy na niej nie stoi. To zostaje.
-- Dłoń Hany w szerokiej spódnicy: później niż 0,25 s po strzale w głowę do 6 cm w materiale, jak w samym klipie (przed zmianą do 4 cm).
+- Dłoń Hany w szerokiej spódnicy: później niż 0,25 s po strzale w głowę do 6 cm w materiale (przed zmianą do 4 cm).
 - W pierwszej klatce po strzale w chodzie ręka Hany wychodzi ze spódnicy o ok. 12 cm; przy 120 kl./s to jedna klatka.
 - Dłoń wyrzucona przy trafieniu w głowę bywa za ścianą do 0,33 m przez ok. 0,35 s, zanim ciało się obróci.
 - W miejscu węższym niż ciało (róg 0,35 m, wnęka szerokości 0,9 m) zostaje do ok. 0,2 m kończyny w ścianie.
@@ -37,12 +37,12 @@ Zabici nie wiszą w powietrzu i nie leżą w ścianie, golenie i buty mają na z
 Leżące ciało nic nie liczy co klatkę (0,003 ms przed i po). Dwanaście osób zabitych naraz, NullEngine, ta maszyna pod obciążeniem: średnia klatka upadku 0,1 ms przed, 0,3–0,7 ms po. Klatka śmierci przy ścianie po poprawce sondy (promień do ziemi nie zostawia jej brył z 60 m), mediana: 97 brył 8,1 → 1,8 ms, 150 brył 13,1 → 1,2 ms, 400 brył 21,7 → 1,0 ms; w danych mapy najwięcej jest ok. 97 brył w 60 m. Ścian szukają najwyżej dwa ciała na klatkę: ok. 200 promieni na klatkę w otwartym miejscu, do ok. 1000 przy ścianie. Promień symulacji w mieście kosztuje 1,3–8,6 µs.
 
 ## Testy
-- **`pnpm gates`:** typy, lint, zależności, code-health, 318 testów powiązanych, hashe i build zielone. Pierwszy pełny przebieg padł na code-health (41 importów w `character-views.ts`, limit 40); po przeniesieniu pamięci zwłok całość puszczona drugi raz.
-- **42 pliki testów rąk, chodu, śmierci, broni i ragdolla:** 730 z 730.
+- **`pnpm gates`:** typy, lint, zależności, code-health, 344 testy powiązane, hashe i build zielone (po nich zmienił się tylko jeden plik testu, `death-hands-model`).
+- **29 plików testów rąk, chodu, śmierci, broni i ragdolla** na ostatnim commicie: 606 z 606.
 - **`pnpm dowod`:** test każdego wpisu pada na kodzie bez poprawki i przechodzi z nią.
-- **Mutacje** (`docs/mutacje/ciala.json` z `--auto-progi`): 83 z 83 zgodne z oczekiwaniem. Cztery z nich mają przechodzić: dotyczą gęstości próbek zasięgu upadku, nie progu.
+- **Mutacje** (`docs/mutacje/ciala.json` z `--auto-progi`): 102 z 102 zgodne z oczekiwaniem. Trzy z nich mają przechodzić: dotyczą gęstości próbek zasięgu upadku, nie progu.
 - **Zmienione istniejące testy:** `death-from-here` (kolana i kostki wyjęte z miary zaniku pozy) i `corpse-hold` (po wczytaniu poza śmierci zamiast ogłuszenia, część o ścianie została).
-- **Obraz:** paski z areny przed i po: śmierć w otwartym miejscu, śmierć przy murku i Mori. Sceny śmierci były tymczasowe i nie ma ich w zmianie.
+- **Obraz:** paski z areny przed i po: śmierć w otwartym miejscu, śmierć przy murku i Mori. Sceny śmierci były tymczasowe i nie ma ich w zmianie. Paski „po” są sprzed poprawek kontroli (krok stopy, ręka w bok); po nich zdjęć nie robiono.
 
 ## Nie sprawdzono
 - Prawdziwej przeglądarki z kartą graficzną i telefonu.
