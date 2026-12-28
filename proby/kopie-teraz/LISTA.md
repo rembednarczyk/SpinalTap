@@ -1,4 +1,4 @@
-- feat/adr0143-p4-koi-witryna: 15349c4fd352975b655a49a87a8cd77dc5fe4b3f, worktree koi, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-witryna:feat/adr0143-p4-koi-witryna
-- feat/adr0143-p3a3-malunek: 35efd26a521b805ebc61d462fd267891dda2453d, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
+- feat/adr0143-p4-koi-witryna: 60d845cc88c8ec15246a946fdd2b171bad900c9c, worktree koi, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-witryna:feat/adr0143-p4-koi-witryna
+- feat/adr0143-p3a3-malunek: a940b1de2fabe424692583bfac32df832117a43c, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
 - fix/pas-ruchu: 7d120ef42a0bad61aabe087729a45e98876c08c1, worktree pas, odtworzenie: git fetch <plik> fix/pas-ruchu:fix/pas-ruchu
-- fix/petla-klatki: 595a45cea6e2e62f5d56718b3d8c0769e4a4f9e8, worktree petla, odtworzenie: git fetch <plik> fix/petla-klatki:fix/petla-klatki
+- fix/petla-klatki: 3de2e271439577aca90e11ebded04048529df8ed, worktree petla, odtworzenie: git fetch <plik> fix/petla-klatki:fix/petla-klatki

@@ -1,0 +1,185 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "3de2e271439577aca90e11ebded04048529df8ed",
+ "baseline": {
+  "files": 5,
+  "tests": 39,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2180: czas do zatrzymania ×3",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > guardFrames bounds what a player waits by: over a second at any screen, a few seconds at most even at 5 frames a second: AssertionError: 240 Hz: expected 6.008333333333334 to be less than 2.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "8416fc57944879f2"
+  },
+  {
+   "name": "G-2180: ten sam błąd co klatkę do konsoli",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > guardFrames mends the picture after a frame that threw, and after no other; one that will not be mended is told of too: AssertionError: expected { at: 1000112, error: null, …(5) } to match object { mended: 2, drawn: 5, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "dbf08768e3167a2d"
+  },
+  {
+   "name": "G-2180: mapowanie tonów nie wraca",
+   "file": "packages/app/src/frame-mend.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "failedFiles": [
+     "packages/app/test/frame-mend.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-mend.test.ts > the picture after an error in the middle of it is drawn from her camera again, with the scene's own uniforms, tone, pass and target: AssertionError: expected { camera: 'eye', …(4) } to deeply equal { camera: 'eye', …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/frame-mend.test.ts"
+   ],
+   "key": "e9f559aba3b1da82"
+  },
+  {
+   "name": "G-2180: gałka dalej do koła rozmowy",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame stops the game with its window, silent, the pointer free, and tries no more: AssertionError: expected [ 'release', 'silence' ] to deeply equal [ 'stick true', 'release', 'silence' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "cdb55fc5f1d5d380"
+  },
+  {
+   "name": "G-2180: komunikat na zatrzymanej grze",
+   "file": "packages/app/src/crash-watch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/crash-watch.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/crash-watch.test.ts > the notices say that the game goes on, or what became of the graphics, and nothing more once it has stopped (G-2180): AssertionError: expected [ 'Something went wrong', …(1) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/crash-watch.test.ts"
+   ],
+   "key": "bc2eef8dd387e71b"
+  },
+  {
+   "name": "G-2180: gra pod oknem zatrzymania",
+   "file": "packages/ui/src/game-ui.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame stops the game with its window, silent, the pointer free, and tries no more: TestingLibraryElementError: Found multiple elements with the role \"button\""
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "89d9d636550b57e5"
+  },
+  {
+   "name": "G-2181: przy boku liczy się tylko koniec drogi",
+   "file": "packages/sim/src/world/vehicle/push-player.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/sim/test/push-thin-wall.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/push-thin-wall.test.ts > out of a car with physics, something thin across the way (G-2181) by its side already, a thin wall a hand's breadth from her stops her on her side of it: AssertionError: 0.05 m: expected -1.289999999999975 to be close to -0.99, received difference is 0.29999999999997495, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/push-thin-wall.test.ts"
+   ],
+   "key": "6356243b5f33e249"
+  }
+ ],
+ "stopped": null
+}

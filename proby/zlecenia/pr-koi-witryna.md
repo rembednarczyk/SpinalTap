@@ -8,11 +8,12 @@ Pod `?look=full` trzy okna Neon Koi są akwarium z karpiami, a szyld NEON KOI z 
 - **Z daleka** ruch jest pełny do 70 m, a od 120 m okno jest płaską turkusową wodą.
 - **Szyld** ma litery i małego karpia w koralu i różu na blasze z łuską, środkiem nad drzwiami, między łukami nad oknami a parapetami piętra.
 - **Tablica BANK POWSZEDNI** przesunęła się o 3,5 m, znad trzeciego okna baru nad okno banku. To reguła w `venue-plan.ts`, dane mapy są te same. Dotyczy też zwykłej gry.
+- **Głośnik radia baru** wisi pod szyldem, więc podniósł się razem z nim z 2,12 na 4,38 m, także w zwykłej grze. Z 2 m słychać go ciszej (głośność 0,88 zamiast 1,00), z 4 m 0,58 zamiast 0,71, a od 8 m prawie bez zmian.
 - Nad oknami biegną trzy całe łuki, bez wsporników gzymsu w środku.
 
 ## Do decyzji użytkownika: wersja szyldu
 W grze jest **A, łuska** (`scales`). **B, fala** (`wave`), to zmiana jednej stałej, `KOI_SIGN` w `renderer/koi-sign.ts`. Obie są na arkuszu `/tmp/claude-0/s/999399459739/scratchpad/pm/koi1/ark1.png`, z karpiem A wstawionym ze szkicu.
-Litery wersji B sięgają ok. 15 cm ponad parapety pierwszego piętra i zachodzą na sam dół okien. Wersja A kończy się 2 cm pod parapetami.
+Litery wersji B sięgają 5-6 cm ponad parapety pierwszego piętra i zachodzą ok. 5 cm na dół szyb. Wersja A kończy się 2 cm pod parapetami. Podpisy na arkuszu podają starszy pomiar jasności (okna 0,63 w nocy i 0,44 w dzień, bruk 0,14 i 0,16, dziś 0,21 i 0,28); obowiązują liczby z tabeli niżej.
 
 ## Pomiary
 | | dziś | po |

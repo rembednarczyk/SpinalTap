@@ -1,0 +1,359 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/koi-witryna-mut4.json",
+ "ref": "HEAD",
+ "sha": "15349c4fd352975b655a49a87a8cd77dc5fe4b3f",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "woda też w oknach pięter",
+   "file": "packages/engine/src/npr/toon-rooms.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 34,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the wall of the aquarium leaves the windows over it to the rooms: the upper floors' first three are what they are on any other wall: AssertionError: expected [ …(36) ] to deeply equal [ { mask: 1, …(2) }, …(35) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "6afd347d5285e2f6"
+  },
+  {
+   "name": "karpie stoją",
+   "file": "packages/engine/src/npr/koi-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 34,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the water behind the panes has its carp swim nose first, both ways, at 0.18 to 0.38 metres a second: AssertionError: expected 0 to be greater than 0.18"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "712acca9de207210"
+  },
+  {
+   "name": "karpie płyną wstecz",
+   "file": "packages/engine/src/npr/koi-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 34,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the water behind the panes has its carp swim nose first, both ways, at 0.18 to 0.38 metres a second: AssertionError: expected -0.3568524082479429 to be greater than 0.18"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "9572707669443ed3"
+  },
+  {
+   "name": "karpie zwrócone ogonem do przodu",
+   "file": "packages/engine/src/npr/koi-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 34,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the water behind the panes has its carp swim nose first, both ways, at 0.18 to 0.38 metres a second: AssertionError: expected -0.3568524082479394 to be greater than 0.18"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "448adceb9f94be00"
+  },
+  {
+   "name": "najwolniejszy karp ×0,5",
+   "file": "packages/engine/src/npr/koi-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 34,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the water behind the panes has its carp swim nose first, both ways, at 0.18 to 0.38 metres a second: AssertionError: expected -65.77407508677369 to be greater than 0.18"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "3ff3d74cb12cef08"
+  },
+  {
+   "name": "najwolniejszy karp ×3",
+   "file": "packages/engine/src/npr/koi-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 34,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the water behind the panes has its carp swim nose first, both ways, at 0.18 to 0.38 metres a second: AssertionError: expected 0.5401814087765517 to be less than 0.23"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "8aa58c180fb4d4cc"
+  },
+  {
+   "name": "rozrzut prędkości karpi ×0,5",
+   "file": "packages/engine/src/npr/koi-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 34,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the water behind the panes has its carp swim nose first, both ways, at 0.18 to 0.38 metres a second: AssertionError: expected 0.2684262041239724 to be greater than 0.33"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "16fa82211a6ba17d"
+  },
+  {
+   "name": "rozrzut prędkości karpi ×3",
+   "file": "packages/engine/src/npr/koi-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 34,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the water behind the panes has its carp swim nose first, both ways, at 0.18 to 0.38 metres a second: AssertionError: expected 0.7105572247438381 to be less than 0.38"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "76e65213713af6f8"
+  },
+  {
+   "name": "blacha bez materiału fasady",
+   "file": "packages/engine/src/renderer/koi-sign.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 34,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game wears the walls' own material on its sheet metal, and on its tubes the colours painted for them, by their own light: AssertionError: expected null to be ShaderMaterial{ …(108) } // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "5e22872f829c65f1"
+  },
+  {
+   "name": "rurki bez barw w świeceniu",
+   "file": "packages/engine/src/renderer/koi-sign.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 34,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game wears the walls' own material on its sheet metal, and on its tubes the colours painted for them, by their own light: AssertionError: expected [ null, DynamicTexture{ …(93) } ] to deeply equal [ DynamicTexture{ …(93) }, …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "887ff0c59b7d25a4"
+  },
+  {
+   "name": "rurki bez barw w kolorze",
+   "file": "packages/engine/src/renderer/koi-sign.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 34,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game wears the walls' own material on its sheet metal, and on its tubes the colours painted for them, by their own light: AssertionError: expected [ DynamicTexture{ …(93) }, null ] to deeply equal [ DynamicTexture{ …(93) }, …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "de662d8d7500205d"
+  },
+  {
+   "name": "rurki bez świecenia",
+   "file": "packages/engine/src/renderer/koi-sign.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 34,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game wears the walls' own material on its sheet metal, and on its tubes the colours painted for them, by their own light: AssertionError: expected [ true, false, [ +0, +0, +0 ] ] to deeply equal [ true, false, [ 1, 1, 1 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "4c7144e581cc1d92"
+  },
+  {
+   "name": "rurki oświetlane sceną",
+   "file": "packages/engine/src/renderer/koi-sign.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 34,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game wears the walls' own material on its sheet metal, and on its tubes the colours painted for them, by their own light: AssertionError: expected [ false, false, [ 1, 1, 1 ] ] to deeply equal [ true, false, [ 1, 1, 1 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "683a9edb40cbb0e2"
+  },
+  {
+   "name": "rurki z odrzucaniem tyłu",
+   "file": "packages/engine/src/renderer/koi-sign.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 34,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game wears the walls' own material on its sheet metal, and on its tubes the colours painted for them, by their own light: AssertionError: expected [ true, true, [ 1, 1, 1 ] ] to deeply equal [ true, false, [ 1, 1, 1 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "6650eda1cfae9bbf"
+  }
+ ],
+ "stopped": null
+}

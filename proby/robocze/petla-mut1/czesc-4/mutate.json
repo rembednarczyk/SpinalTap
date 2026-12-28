@@ -1,0 +1,181 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "3de2e271439577aca90e11ebded04048529df8ed",
+ "baseline": {
+  "files": 6,
+  "tests": 49,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2180: klatek do zatrzymania 15",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > guardFrames bounds what a player waits by: over a second at any screen, a few seconds at most even at 5 frames a second: AssertionError: 5 Hz: expected 3 to be less than 2.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "d3aa027e27f0a758"
+  },
+  {
+   "name": "G-2180: drugi rodzaj błędu przepada",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > guardFrames mends the picture after a frame that threw, and after no other; one that will not be mended is told of too: AssertionError: expected { at: 1000112, error: null, …(5) } to match object { mended: 2, drawn: 5, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts"
+   ],
+   "key": "4f033b19578b49ab"
+  },
+  {
+   "name": "G-2180: cel rysowania nie wraca",
+   "file": "packages/app/src/frame-mend.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "failedFiles": [
+     "packages/app/test/frame-mend.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-mend.test.ts > the picture after an error in the middle of it is drawn from her camera again, with the scene's own uniforms, tone, pass and target: AssertionError: expected { camera: 'eye', …(4) } to deeply equal { camera: 'eye', …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/frame-mend.test.ts"
+   ],
+   "key": "7c3b73150b1a833f"
+  },
+  {
+   "name": "G-2180: klawisz pada z gry trafia do okna",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "00bc0776427aa05a"
+  },
+  {
+   "name": "G-2180: przerwany krok wstrzymuje każdą grę",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/app/test/broken-step-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/broken-step-session.test.ts > the autosave after a step cut short goes on in a new game and in a loaded one: AssertionError: expected 1 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/broken-step-session.test.ts"
+   ],
+   "key": "58174f328dbaf0e4"
+  },
+  {
+   "name": "G-2182: A nie naciska w komunikacie",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/app/test/panel-keys-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/panel-keys-ui.test.tsx > the arrows and the pad come to what stands beside the windows (G-2182) the notice on every screen, the one with nothing else to press too: AssertionError: expected [] to deeply equal [ Array(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ],
+   "key": "0d288152cc1ceace"
+  },
+  {
+   "name": "G-1941: rzadki krok nadrabia kroki Seki",
+   "file": "packages/engine/src/audio/soundscape-clock.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/engine/test/world-sounds-stand.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/world-sounds-stand.test.ts > the clock of a tab in the background, a step a second or rarer (G-1941) makes up no footsteps for the time between two steps, and gives lost files all of it: AssertionError: 1 s: expected 2 to be less than or equal to 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/world-sounds-stand.test.ts"
+   ],
+   "key": "ad835010044bc93b"
+  }
+ ],
+ "stopped": null
+}
