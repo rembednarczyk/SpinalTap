@@ -246,13 +246,6 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "blokada: porzucone",
-      "plik": "packages/sim/src/world/police-block.ts",
-      "tekst": "|| !isOut(u) ||",
-      "zamiana": "|| u.stage === \"return\" ||",
-      "oczekiwanie": "pada"
-    },
-    {
       "nazwa": "miejsce za autem graczki z porzuconym",
       "plik": "packages/sim/src/world/police-pursuit.ts",
       "tekst": "(o) => o === u || isOut(o)",
@@ -318,15 +311,15 @@
     {
       "nazwa": "w pościgu też",
       "plik": "packages/sim/src/systems/traffic-player-cars.ts",
-      "tekst": " || (c.police && hunt)) continue;",
+      "tekst": " || (c.police && tessenHunts(ctx.state.domain.heat))) continue;",
       "zamiana": ") continue;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "w pościgu żadnego auta",
       "plik": "packages/sim/src/systems/traffic-player-cars.ts",
-      "tekst": "(c.police && hunt)",
-      "zamiana": "hunt",
+      "tekst": "(c.police && tessenHunts(ctx.state.domain.heat))",
+      "zamiana": "tessenHunts(ctx.state.domain.heat)",
       "oczekiwanie": "pada"
     },
     {
@@ -342,6 +335,148 @@
       "tekst": "  hold(out, roomBeforeStanding(ctx, self, far, BRAKE));\n",
       "zamiana": "",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ruch BRAKE 3",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
+      "tekst": "export const BRAKE = 6;",
+      "zamiana": "export const BRAKE = 3;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/traffic-golden.test.ts",
+        "packages/sim/test/traffic-clock.test.ts",
+        "packages/sim/test/traffic-near.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ruch BRAKE 18",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
+      "tekst": "export const BRAKE = 6;",
+      "zamiana": "export const BRAKE = 18;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/traffic-golden.test.ts",
+        "packages/sim/test/traffic-clock.test.ts",
+        "packages/sim/test/traffic-near.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ruch STOP_GAP 0.6",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
+      "tekst": "export const STOP_GAP = 1.2;",
+      "zamiana": "export const STOP_GAP = 0.6;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/traffic-golden.test.ts",
+        "packages/sim/test/traffic-clock.test.ts",
+        "packages/sim/test/traffic-near.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ruch STOP_GAP 3.6",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
+      "tekst": "export const STOP_GAP = 1.2;",
+      "zamiana": "export const STOP_GAP = 3.6;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/traffic-golden.test.ts",
+        "packages/sim/test/traffic-clock.test.ts",
+        "packages/sim/test/traffic-near.test.ts"
+      ]
+    },
+    {
+      "nazwa": "TOUCH 0.07",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "const TOUCH = 0.15;",
+      "zamiana": "const TOUCH = 0.07;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-keep-line.test.ts",
+        "packages/sim/test/police-corner.test.ts",
+        "packages/sim/test/police-comes-on.test.ts",
+        "packages/sim/test/police-stood.test.ts",
+        "packages/sim/test/police-unit-golden.test.ts"
+      ]
+    },
+    {
+      "nazwa": "TOUCH 0.45",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "const TOUCH = 0.15;",
+      "zamiana": "const TOUCH = 0.45;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-keep-line.test.ts",
+        "packages/sim/test/police-corner.test.ts",
+        "packages/sim/test/police-comes-on.test.ts",
+        "packages/sim/test/police-stood.test.ts",
+        "packages/sim/test/police-unit-golden.test.ts"
+      ]
+    },
+    {
+      "nazwa": "BLOCK_LEVEL 1.5",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "BLOCK_LEVEL = 3;",
+      "zamiana": "BLOCK_LEVEL = 1.5;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-block-rules.test.ts",
+        "packages/sim/test/police-block.test.ts"
+      ]
+    },
+    {
+      "nazwa": "BLOCK_LEVEL 9",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "BLOCK_LEVEL = 3;",
+      "zamiana": "BLOCK_LEVEL = 9;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-block-rules.test.ts",
+        "packages/sim/test/police-block.test.ts"
+      ]
+    },
+    {
+      "nazwa": "BRAKE_LAG 0.2",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const BRAKE_LAG = 0.4;",
+      "zamiana": "const BRAKE_LAG = 0.2;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-gap.test.ts",
+        "packages/sim/test/police-stop-short.test.ts"
+      ]
+    },
+    {
+      "nazwa": "BRAKE_LAG 1.2",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const BRAKE_LAG = 0.4;",
+      "zamiana": "const BRAKE_LAG = 1.2;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-gap.test.ts",
+        "packages/sim/test/police-stop-short.test.ts"
+      ]
+    },
+    {
+      "nazwa": "MOVING 0.5",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const MOVING = 1;",
+      "zamiana": "const MOVING = 0.5;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-gap.test.ts",
+        "packages/sim/test/police-stop-short.test.ts"
+      ]
+    },
+    {
+      "nazwa": "MOVING 3",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const MOVING = 1;",
+      "zamiana": "const MOVING = 3;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-gap.test.ts",
+        "packages/sim/test/police-stop-short.test.ts"
+      ]
     }
   ]
 }
