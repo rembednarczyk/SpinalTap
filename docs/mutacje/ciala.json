@@ -1,0 +1,503 @@
+{
+ "opis": "Ciała po śmierci: G-1169, G-1152, G-1153, G-481, G-1301, G-2155, G-2160 (strażnicy; progi liczbowe dokłada --auto-progi)",
+ "testy": [
+  "packages/engine/test/death-feet.test.ts",
+  "packages/engine/test/death-walls.test.ts",
+  "packages/engine/test/death-drop.test.ts",
+  "packages/engine/test/corpse-hold.test.ts",
+  "packages/engine/test/corpse-memory.test.ts",
+  "packages/engine/test/dropped-weapons-place.test.ts",
+  "packages/engine/test/dropped-weapons.test.ts",
+  "packages/engine/test/death-from-here.test.ts",
+  "packages/engine/test/body-lay.test.ts",
+  "packages/engine/test/death-clips.test.ts",
+  "packages/engine/test/wall-probe.test.ts",
+  "packages/engine/test/death-hands-model.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "G-2155 biodra leżą o 14 cm niżej",
+   "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+   "tekst": "const [CLIP_STAND, LYING_HIPS] = [0.92, 0.11];",
+   "zamiana": "const [CLIP_STAND, LYING_HIPS] = [0.92, -0.03];",
+   "testy": [
+    "packages/engine/test/death-feet.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2155 biodra leżą o 14 cm wyżej",
+   "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+   "tekst": "const [CLIP_STAND, LYING_HIPS] = [0.92, 0.11];",
+   "zamiana": "const [CLIP_STAND, LYING_HIPS] = [0.92, 0.25];",
+   "testy": [
+    "packages/engine/test/death-feet.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2155 nogi nie kładą się na ziemi",
+   "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+   "tekst": "  legsOnGround(rig, lifts);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/death-legs-model.test.ts",
+    "packages/engine/test/death-feet.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2160 ręka nie omija uda",
+   "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+   "tekst": "  if (cut && rig.dying < GONE) clearFallingArms(rig, 1 - smooth((rig.dying - FROM_HERE) / (GONE - FROM_HERE)), dt);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/death-hands-model.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1153 stopy bez planu",
+   "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+   "tekst": "  const lifts = plantDying(rig,",
+   "zamiana": "  const lifts = rig.dying >= 0 ? ([0, 0] as const) : plantDying(rig,",
+   "testy": [
+    "packages/engine/test/death-feet.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1152 upadek bez ścian",
+   "plik": "packages/engine/src/renderer/character-deaths.ts",
+   "tekst": "    if (!fell || !this.wall ||",
+   "zamiana": "    if (fell || !this.wall ||",
+   "testy": [
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/corpse-hold.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1152 widoki nie dają ścian",
+   "plik": "packages/engine/src/renderer/character-views.ts",
+   "tekst": "(from, way, most) => this.deps.wall?.(from, way, most) ?? null,",
+   "zamiana": "() => null,",
+   "testy": [
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/death-drop.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1152 krawędź nie liczy się",
+   "plik": "packages/engine/src/renderer/body-lay.ts",
+   "tekst": "if (edges && high",
+   "zamiana": "if (!edges && high",
+   "testy": [
+    "packages/engine/test/death-walls.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1152 biodra bez granicy",
+   "plik": "packages/engine/src/renderer/body-lay.ts",
+   "tekst": "reach.hips ? hipsShare(reach.hips, heading, toX, toZ) : 1",
+   "zamiana": "1",
+   "testy": [
+    "packages/engine/test/death-walls.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1169 pamięć nie wraca",
+   "plik": "packages/engine/src/renderer/corpse-memory.ts",
+   "tekst": "    if (corpse) this.back.set(rig, corpse);\n    if",
+   "zamiana": "    if (corpse) return null;\n    if",
+   "testy": [
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1169 klucz bez kierunku",
+   "plik": "packages/engine/src/renderer/corpse-memory.ts",
+   "tekst": "[p.x, p.y, p.z, yaw]",
+   "zamiana": "[p.x, p.y, p.z]",
+   "testy": [
+    "packages/engine/test/corpse-memory.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1169 upadek w połowie zostaje w połowie",
+   "plik": "packages/engine/src/renderer/character-views.ts",
+   "tekst": "      this.deaths.settle(v.rig);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/corpse-hold.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1169 podniesione ciało skacze",
+   "plik": "packages/engine/src/renderer/character-deaths.ts",
+   "tekst": "      laidAt(rig,",
+   "zamiana": "      if (rig.dying === null) laidAt(rig,",
+   "testy": [
+    "packages/engine/test/corpse-hold.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-481 nie spada",
+   "plik": "packages/engine/src/renderer/character-deaths.ts",
+   "tekst": "const falls = drop > (loose ? 0 : ON_STEP);",
+   "zamiana": "const falls = drop > 1000 && loose;",
+   "testy": [
+    "packages/engine/test/death-drop.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-481 w locie próg jak na stopniu",
+   "plik": "packages/engine/src/renderer/character-deaths.ts",
+   "tekst": "(loose ? 0 : ON_STEP)",
+   "zamiana": "(loose ? ON_STEP : ON_STEP)",
+   "testy": [
+    "packages/engine/test/death-drop.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-481 bez chodnika",
+   "plik": "packages/engine/src/renderer/character-views.ts",
+   "tekst": "    (x, y, z) => (this.deps.lift ?? groundLift)(x, y, z),\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/death-drop.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1301a z kabury na ziemię",
+   "plik": "packages/engine/src/renderer/body-views.ts",
+   "tekst": "if (was?.weapon === \"holstered\") {",
+   "zamiana": "if (was?.weapon === undefined && was) {",
+   "testy": [
+    "packages/engine/test/dropped-weapons-place.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1301a biodro ×0,5",
+   "plik": "packages/engine/src/renderer/dropped-weapons.ts",
+   "tekst": "BESIDE = { out: 0.3,",
+   "zamiana": "BESIDE = { out: 0.15,",
+   "testy": [
+    "packages/engine/test/dropped-weapons-place.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1301a biodro ×3",
+   "plik": "packages/engine/src/renderer/dropped-weapons.ts",
+   "tekst": "BESIDE = { out: 0.3,",
+   "zamiana": "BESIDE = { out: 0.9,",
+   "testy": [
+    "packages/engine/test/dropped-weapons-place.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1301a zawsze prawe biodro",
+   "plik": "packages/engine/src/renderer/dropped-weapons.ts",
+   "tekst": "new Set([\"baton\", \"blade\"])",
+   "zamiana": "new Set<WeaponLook>([])",
+   "testy": [
+    "packages/engine/test/dropped-weapons-place.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1301b kryjówka zabiera broń",
+   "plik": "packages/engine/src/renderer/character-views.ts",
+   "tekst": "    if (v.transform.dead && !lies) this.dropped.leave(v.rig);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/dropped-weapons-place.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1301b clear zostawia broń",
+   "plik": "packages/engine/src/renderer/character-views.ts",
+   "tekst": "    this.dropped.clear();\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/dropped-weapons-place.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1301b nie znika z daleka",
+   "plik": "packages/engine/src/renderer/dropped-weapons.ts",
+   "tekst": "if (!withinDrawDistance(w.node.position, eye)) this.remove(w);",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/dropped-weapons-place.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1301c leci za krawędź",
+   "plik": "packages/engine/src/renderer/dropped-weapons.ts",
+   "tekst": " || this.backOver(next, p, w.feet) !== next",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/dropped-weapons-place.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1301c nie wraca zza krawędzi",
+   "plik": "packages/engine/src/renderer/dropped-weapons.ts",
+   "tekst": "const on = this.backOver(pos, root, feet);",
+   "zamiana": "const on = pos;",
+   "testy": [
+    "packages/engine/test/dropped-weapons-place.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1301c w skoku zostaje w górze",
+   "plik": "packages/engine/src/renderer/dropped-weapons.ts",
+   "tekst": "root.y - under > GROUND_TRUST ? under : root.y",
+   "zamiana": "root.y - under > GROUND_TRUST ? root.y : root.y",
+   "testy": [
+    "packages/engine/test/dropped-weapons-place.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1301d bez podmiany",
+   "plik": "packages/engine/src/renderer/character-views.ts",
+   "tekst": "    for (const lying of [this.dropped, this.fallen]) lying.redress((holder, look) => this.kit.redress(holder, look));\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/dropped-weapons-place.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WAYS 12: grubszy obrót, ten sam wynik przy ścianach",
+   "plik": "packages/engine/src/renderer/clips/death-reach.ts",
+   "tekst": "const WAYS = 24;",
+   "zamiana": "const WAYS = 12;",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/corpse-hold.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WAYS 72: za dużo promieni",
+   "plik": "packages/engine/src/renderer/clips/death-reach.ts",
+   "tekst": "const WAYS = 24;",
+   "zamiana": "const WAYS = 72;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/corpse-hold.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FROM 0: ręce pierwszej klatki",
+   "plik": "packages/engine/src/renderer/clips/death-reach.ts",
+   "tekst": "const FROM = 0.05;",
+   "zamiana": "const FROM = 0;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/corpse-hold.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FROM 0,5: stojąca postać niczego nie dokłada do zasięgu",
+   "plik": "packages/engine/src/renderer/clips/death-reach.ts",
+   "tekst": "const FROM = 0.05;",
+   "zamiana": "const FROM = 0.5;",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/corpse-hold.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FRAMES 6: rzadsze klatki klipu",
+   "plik": "packages/engine/src/renderer/clips/death-reach.ts",
+   "tekst": "const FRAMES = 11;",
+   "zamiana": "const FRAMES = 6;",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/corpse-hold.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FRAMES 33: gęstsze klatki klipu",
+   "plik": "packages/engine/src/renderer/clips/death-reach.ts",
+   "tekst": "const FRAMES = 11;",
+   "zamiana": "const FRAMES = 33;",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/corpse-hold.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2160 ręka omija udo, zanim staną stopy",
+   "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+   "tekst": "  const lifts = plantDying(rig, { clip, leg: legOf(stand), share: carryShare(clip, stand) }, feet, ((rig.dying + skip) / clip.cycle) * clip.frames, own, died?.feet ?? NOWHERE, cut?.w ?? 0);\n  legsOnGround(rig, lifts);\n  // Last: put where the feet stand, a thigh comes into a hand turned out of it before (G-2160).\n  // It has the arms while the pose it died in goes, then lets them go: at once, a hand went 17 cm in a frame.\n  if (cut && rig.dying < GONE) clearFallingArms(rig, 1 - smooth((rig.dying - FROM_HERE) / (GONE - FROM_HERE)), dt);\n",
+   "zamiana": "  if (cut && rig.dying < GONE) clearFallingArms(rig, 1 - smooth((rig.dying - FROM_HERE) / (GONE - FROM_HERE)), dt);\n  const lifts = plantDying(rig, { clip, leg: legOf(stand), share: carryShare(clip, stand) }, feet, ((rig.dying + skip) / clip.cycle) * clip.frames, own, died?.feet ?? NOWHERE, cut?.w ?? 0);\n  legsOnGround(rig, lifts);\n  // Last: put where the feet stand, a thigh comes into a hand turned out of it before (G-2160).\n  // It has the arms while the pose it died in goes, then lets them go: at once, a hand went 17 cm in a frame.\n",
+   "testy": [
+    "packages/engine/test/death-hands-model.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2160 ręka puszczona od razu",
+   "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+   "tekst": "clearFallingArms(rig, 1 - smooth((rig.dying - FROM_HERE) / (GONE - FROM_HERE)), dt)",
+   "zamiana": "clearFallingArms(rig, rig.dying < FROM_HERE ? 1 : 0, 9)",
+   "testy": [
+    "packages/engine/test/death-hands-model.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2160 ręka wychodzi najbliższą drogą",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "off: 0, aside: true,",
+   "zamiana": "off: 0,",
+   "testy": [
+    "packages/engine/test/death-hands-model.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2160 ręka wraca ×3",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "const LETS_BACK = 6;",
+   "zamiana": "const LETS_BACK = 18;",
+   "testy": [
+    "packages/engine/test/death-hands-model.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2160 zapas dłoni ×0,5",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "const FALLS = 0.03;",
+   "zamiana": "const FALLS = 0.015;",
+   "testy": [
+    "packages/engine/test/death-hands-model.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1153 stopa ślizga się zamiast kroku",
+   "plik": "packages/engine/src/renderer/clips/death-feet.ts",
+   "tekst": "lifts[side] - boot)",
+   "zamiana": "-boot)",
+   "testy": [
+    "packages/engine/test/death-feet.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1153 wysokość kroku ×0,5",
+   "plik": "packages/engine/src/renderer/clips/death-feet.ts",
+   "tekst": "from: 0.5, high: 0.08",
+   "zamiana": "from: 0.5, high: 0.04",
+   "testy": [
+    "packages/engine/test/death-feet.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1153 wysokość kroku ×3",
+   "plik": "packages/engine/src/renderer/clips/death-feet.ts",
+   "tekst": "from: 0.5, high: 0.08",
+   "zamiana": "from: 0.5, high: 0.24",
+   "testy": [
+    "packages/engine/test/death-feet.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1153 próg kroku ×0,5",
+   "plik": "packages/engine/src/renderer/clips/death-feet.ts",
+   "tekst": "from: 0.5, high: 0.08",
+   "zamiana": "from: 0.25, high: 0.08",
+   "testy": [
+    "packages/engine/test/death-feet.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1153 próg kroku ×3",
+   "plik": "packages/engine/src/renderer/clips/death-feet.ts",
+   "tekst": "from: 0.5, high: 0.08",
+   "zamiana": "from: 1.5, high: 0.08",
+   "testy": [
+    "packages/engine/test/death-feet.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1169 różnica kąta bez zawinięcia",
+   "plik": "packages/engine/src/renderer/character-deaths.ts",
+   "tekst": "turn: wrap(rig.root.rotation.y - t.yaw)",
+   "zamiana": "turn: rig.root.rotation.y - t.yaw",
+   "testy": [
+    "packages/engine/test/corpse-hold.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1169 martwy na ramieniu leży",
+   "plik": "packages/engine/src/renderer/character-views.ts",
+   "tekst": "if (t.dead && !shoulder) this.deaths.lay",
+   "zamiana": "if (t.dead) this.deaths.lay",
+   "testy": [
+    "packages/engine/test/corpse-hold.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1301 ciało zapomina, że broń ma symulacja",
+   "plik": "packages/engine/src/renderer/character-views.ts",
+   "tekst": "        if (rig && loose) this.deaths.corpses.disarmed(rig);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/dropped-weapons-place.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1152 środkowa wysokość 0,3 m",
+   "plik": "packages/engine/src/renderer/clips/death-reach.ts",
+   "tekst": "[0.9, 1.2]",
+   "zamiana": "[0.3, 1.2]",
+   "testy": [
+    "packages/engine/test/death-walls.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1152 długi promień zapisuje bryły",
+   "plik": "packages/engine/src/renderer/wall-probe.ts",
+   "tekst": "    if (max <= ABOUT) [about",
+   "zamiana": "    [about",
+   "testy": [
+    "packages/engine/test/wall-probe.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1152 promień 4 m nic nie zapisuje",
+   "plik": "packages/engine/src/renderer/wall-probe.ts",
+   "tekst": "    if (max <= ABOUT) [about",
+   "zamiana": "    if (max < ABOUT) [about",
+   "testy": [
+    "packages/engine/test/wall-probe.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2160 zapas dłoni ×3",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "const FALLS = 0.03;",
+   "zamiana": "const FALLS = 0.09;",
+   "testy": [
+    "packages/engine/test/death-hands-model.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2160 ręka wraca ×0,5",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "const LETS_BACK = 6;",
+   "zamiana": "const LETS_BACK = 3;",
+   "testy": [
+    "packages/engine/test/death-hands-model.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1153 krok od razu, w pozie sprzed śmierci",
+   "plik": "packages/engine/src/renderer/clips/death-feet.ts",
+   "tekst": " * (1 - left) ** 2;",
+   "zamiana": ";",
+   "testy": [
+    "packages/engine/test/death-from-here.test.ts"
+   ]
+  }
+ ]
+}
