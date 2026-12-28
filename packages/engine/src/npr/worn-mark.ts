@@ -55,10 +55,10 @@ export const EAVES = 0.1;
  * than `short` none, for round a corner it met the next wall's. The electronics keep `clear` off them.
  * A house of the table's `bare` ones (state from `open` on) has three broad ones instead: `side` along its pipe or its corner, `high` on
  * its first pier between the two upper storeys, `low` on the second one a storey lower. On a house of one storey they are under the
- * cornice and over the ledge, and the one by the pipe goes on along the ledge (`run`). A band is what the sills, the frames, the ledge
+ * cornice and over the ledge, and the one by the pipe goes on along the ledge (`run`). Each leans (`lean`, metres along to a metre up) and has flakes off within 16 cm of it, for which the electronics' `clear` is enough. A band is what the sills, the frames, the ledge
  * and the cornice leave (`off`, m); one lower than `least` stays whole. `pipe` = how far in from a drainpipe's end of the wall they begin.
  */
-export const WORN_SPOTS = { kept: 0.06, aged: 0.4, open: 0.7, whole: 0.99, short: 4, pipe: 0.2, side: { u: 0.22, y: 1.35, half: [0.34, 0.8] }, run: { u: 0.8, half: 0.8 }, high: 0.64, low: 0.6, off: { sill: 0.19, head: 0.2, ledge: 0.31, cornice: 0.07 }, least: 0.25, foot: { u: 0.4, y: 0.92, half: [0.3, 0.42] }, small: [0.2, 0.27], top: { u: 0.42, y: 0.5, half: [0.36, 0.3] }, sill: { u: 0.02, y: 0.33, half: [0.4, 0.2] }, rag: 0.42, clear: 0.4 } as const;
+export const WORN_SPOTS = { kept: 0.06, aged: 0.4, open: 0.7, whole: 0.99, short: 4, pipe: 0.2, side: { u: 0.26, y: 1.45, half: [0.31, 0.75], lean: 0.12 }, run: { u: 0.8, half: 0.8, lean: 0.5 }, high: { u: 0.1, half: 0.78, lean: 0.55 }, low: { u: -0.25, half: 0.42, lean: -0.8 }, off: { sill: 0.19, head: 0.2, ledge: 0.31, cornice: 0.07 }, least: 0.25, foot: { u: 0.4, y: 0.92, half: [0.3, 0.42] }, small: [0.2, 0.27], top: { u: 0.42, y: 0.5, half: [0.36, 0.3] }, sill: { u: 0.02, y: 0.33, half: [0.4, 0.2] }, rag: 0.42, clear: 0.4 } as const;
 
 /** Sizes of the electronics (m), one source for the plan and the shader: a panel's halves and how far it stands out; a channel's half and where its window is over its start; a sensor's halves, how far it stands out and its lead's half; and the tracks: how far before the wall, a line's half, how far apart, how long at least and at the most, where they begin and end beside the pier's middle and at which distance from the field's edge they step over. */
 export const INSERT = {

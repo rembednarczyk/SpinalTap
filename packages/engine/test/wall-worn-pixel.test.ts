@@ -29,12 +29,15 @@ describe("a worn wall in the picture", () => {
     }
   });
 
-  it("keeps its plaster its own hue under the neons, and has its brick in the sun as red as by night", () => {
-    // Without the wear's own light the violet plaster would be half as blue, and the brick in the sun a third paler.
+  it("keeps its plaster its own hue under the neons, and has its brick rusty in the sun, neither pink nor crimson", () => {
+    // Without the wear's own light the violet plaster would be half as blue, and the brick in the sun without a red of its own.
     for (const defines of [[NEON], [DUSK, NEON]]) expect(1 / ratio(pixel([WORN, ...defines])), defines.join(" ")).toBeGreaterThan(3);
     const [red, green] = pixel([WORN], { wear: BARE, with: { selfLit: 0.5, sunColor: [1, 1, 1], sunDir: [0, 0, 1], duskNow: [0, 0, 0, 0] } }) as [number, number, number];
-    expect(red / green).toBeGreaterThan(2);
-    expect(red).toBeGreaterThan(0.6);
+    expect(red / green).toBeGreaterThan(1.5);
+    expect(red).toBeGreaterThan(0.45);
+    // Not by the shade either, under a violet light: from 8 degrees on, and no redder than a rusty red.
+    const shade = pixel([WORN], { wear: BARE, with: { selfLit: 0.5, sunColor: [0, 0, 0], ambientColor: [0.5, 0.4, 0.9], duskNow: [0, 0, 0, 0] } }) as [number, number, number];
+    expect(shade[1]).toBeGreaterThan(shade[2]);
   });
 
   it("is the city's own where nothing marks it: the same pixel with the wear and without", () => {

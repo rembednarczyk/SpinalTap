@@ -15,6 +15,20 @@ float wearOval(vec2 p, vec2 hs) {
   return (1.0 - length(p / hs)) * min(hs.x, hs.y);
 }
 
+/** One of the broad ones: hs its halves, lean = how far it leans, with three bays bitten out of its edge and three flakes off beside it. */
+float wearTorn(vec2 p, vec2 hs, float lean) {
+  p.x = lean < 0.0 ? lean * p.y - p.x : p.x - lean * p.y;
+  vec2 e = p / hs;
+  // By its real distance: the oval's own is short at its ends, and they were smooth and their edge wide.
+  float d = (1.0 - length(e)) * max(length(e), 0.0001) / max(length(e / hs), 0.0001);
+  d = min(d, -wearOval(p - hs * vec2(0.4, 1.0), vec2(0.24, 0.55) * hs));
+  d = min(d, -wearOval(p - hs * vec2(-0.5, -0.92), vec2(0.2, 0.5) * hs));
+  d = min(d, -wearOval(p - hs * vec2(-1.0, 0.3), vec2(0.34, 0.26) * hs));
+  d = max(d, wearOval(p - hs * vec2(1.0, 0.55) - vec2(0.09, 0.0), vec2(0.07, 0.05)));
+  d = max(d, wearOval(p - hs * vec2(-0.95, 0.75) - vec2(-0.05, 0.0), vec2(0.06, 0.075)));
+  return max(d, wearOval(p - hs * vec2(1.0, -0.6) - vec2(0.05, 0.0), vec2(0.05, 0.04)));
+}
+
 /** What the frames leave of a wall between two storeys, over the ledge at line 0 and under the cornice at the last: x its middle over the ground floor, y half of its height (m). */
 vec2 wearBand(float line, float storey, float floors, float sill, float head) {
   float low = line < 0.5 ? ${f(S.off.ledge)} : (line - 1.0) * storey + head + ${f(S.off.head)};
@@ -24,14 +38,14 @@ vec2 wearBand(float line, float storey, float floors, float sill, float head) {
 
 /** The broad ones of a bare house: q from the wall's start and over the ground floor (m), u0 = from its end by the pipe or the corner, in0 = how far in from there they begin. */
 float wearBroad(vec2 q, float u0, float in0, float bay, float storey, float floors, float sill, float head) {
-  float d = wearOval(vec2(u0 - in0 - ${f(S.side.u)}, q.y - ${f(S.side.y)}), vec2(${S.side.half.map(f).join(", ")}));
+  float d = wearTorn(vec2(u0 - in0 - ${f(S.side.u)}, q.y - ${f(S.side.y)}), vec2(${S.side.half.map(f).join(", ")}), ${f(S.side.lean)});
   vec2 foot = wearBand(0.0, storey, floors, sill, head);
-  if (floors < 1.5 && foot.y > ${f(S.least / 2)}) d = max(d, wearOval(vec2(u0 - in0 - ${f(S.run.u)}, q.y - foot.x + 0.3 * foot.y), vec2(${f(S.run.half)}, 1.5 * foot.y)));
+  if (floors < 1.5 && foot.y > ${f(S.least / 2)}) d = max(d, wearTorn(vec2(u0 - in0 - ${f(S.run.u)}, q.y - foot.x + 0.3 * foot.y), vec2(${f(S.run.half)}, 1.5 * foot.y), ${f(S.run.lean)}));
   float line = min(floors, 3.0) - (floors < 1.5 ? 0.0 : 1.0);
   vec2 high = wearBand(line, storey, floors, sill, head);
   vec2 low = wearBand(line - 1.0, storey, floors, sill, head);
-  if (high.y > ${f(S.least / 2)}) d = max(d, wearOval(q - vec2(bay, high.x), vec2(${f(S.high)}, high.y)));
-  if (low.y > ${f(S.least / 2)}) d = max(d, wearOval(q - vec2(2.0 * bay, low.x), vec2(${f(S.low)}, low.y)));
+  if (high.y > ${f(S.least / 2)}) d = max(d, wearTorn(q - vec2(bay + ${f(S.high.u)}, high.x), vec2(${f(S.high.half)}, high.y), ${f(S.high.lean)}));
+  if (low.y > ${f(S.least / 2)}) d = max(d, wearTorn(q - vec2(2.0 * bay + ${f(S.low.u)}, low.x), vec2(${f(S.low.half)}, low.y), ${f(S.low.lean)}));
   return d;
 }
 

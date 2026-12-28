@@ -225,13 +225,14 @@ describe("the light it leaves", () => {
     near(day({ trim: 2 }), [1.9, 3]);
     near(day({ trim: 3 }), [1.9, 1]);
     near(day({ night: 1 }), [1, 1]);
-    // A brick in the shade is 0.92 of its plaster at the least, 0.76 on a warm house, and no darker than it is.
+    // A brick in the shade is 0.82 of its plaster at the least by its own mean, 0.72 on a warm house, and no darker than it is.
     const [shade, sun] = at({ night: 0, albedo: [0.6, 0.6, 0.6], drawn: { coarse: 1.2 } }).out["wearDay"] as [number, number];
-    const brick = seenOf(at({ night: 0, albedo: [0.6, 0.6, 0.6], drawn: { coarse: 1.2 } }).paint);
-    expect(shade * brick).toBeCloseTo(0.552, 3);
+    const mean = (seenOf(hexOf(WALL_WEAR.brick.dim)) + seenOf(hexOf(WALL_WEAR.brick.pale))) / 2;
+    expect(shade * mean).toBeCloseTo(0.82 * 0.6, 3);
     const warm = at({ night: 0, hue: [0.6, 0.4, 0.3], albedo: [0.6, 0.6, 0.6], drawn: { coarse: 1.2 } });
-    expect((warm.out["wearDay"] as number[])[0]! * seenOf(warm.paint)).toBeCloseTo(0.456, 3);
-    expect(sun).toBeCloseTo(1, 6);
+    expect((warm.out["wearDay"] as number[])[0]! * mean).toBeCloseTo(0.72 * 0.6, 3);
+    // In the sun it is a tone down.
+    expect(sun ** 2.2).toBeCloseTo(0.68, 3);
     expect((at({ night: 0, albedo: [0.1, 0.1, 0.1], drawn: { coarse: 1.2 } }).out["wearDay"] as number[])[0]).toBe(1);
   });
 

@@ -22,8 +22,8 @@ export const WALL_NET = {
   /** Over how many pixels a rib is drawn whole, and under how many it is gone into the field's mean; that mean. */
   sight: [0.7, 1.5],
   mean: 1.0,
-  /** The belt over the shop fronts, by metres to a pixel of its middle, all of it at once: until when its ribs are whole and when they are gone, and the same of its frame, which is no thinner than so many pixels. */
-  belt: { sight: [0.044, 0.06], frame: [0.052, 0.075], least: 1.3 },
+  /** The belt over the shop fronts, by metres to a pixel of its middle, all of it at once: until when its ribs are whole and when they are gone, and the same of its frame, which is no thinner than so many pixels; and from where to where its drawing gets how much bolder, for the pixels wash it out. */
+  belt: { sight: [0.062, 0.085], frame: [0.07, 0.1], least: 1.3, from: [0.03, 0.05], bold: 1.6 },
   /** How much of all of it the calm houses have. */
   calm: 1.2,
   /** The tracks: their steel, how bright, a node's ring (m). */

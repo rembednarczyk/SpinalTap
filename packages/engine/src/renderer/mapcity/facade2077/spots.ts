@@ -21,11 +21,13 @@ const broadSpots = (w: Wall, g: WallGrid, [sill, head]: readonly [number, number
     line === floors ? floors * g.storey + EAVES - S.off.cornice : line * g.storey + sill - S.off.sill,
   ];
   const spot = (u: number, half: number, [y0, y1]: readonly [number, number]): Spot => ({ u0: Math.max(0, u - half), u1: Math.min(w.length, u + half), y0: g.ground + y0, y1: g.ground + y1 });
+  // As wide as it leans.
+  const wide = (half: number, lean: number, [y0, y1]: readonly [number, number]): number => Math.hypot(half, (lean * (y1 - y0)) / 2);
   const out = [spot(at(S.side.u), S.side.half[0], [Math.max(S.off.ledge, S.side.y - S.side.half[1]), S.side.y + S.side.half[1]])];
   const line = floors - (floors < 2 ? 0 : 1);
   // The one along the ledge goes a fifth of its half over its band.
   const foot = [S.off.ledge, band(0)[1] + 0.1 * (band(0)[1] - S.off.ledge)] as const;
-  const bands: readonly (readonly [number, number, readonly [number, number]])[] = [[at(S.run.u), S.run.half, foot], [g.bay, S.high, band(line)], [2 * g.bay, S.low, band(line - 1)]];
+  const bands: readonly (readonly [number, number, readonly [number, number]])[] = [[at(S.run.u), wide(S.run.half, S.run.lean, foot), foot], [g.bay + S.high.u, wide(S.high.half, S.high.lean, band(line)), band(line)], [2 * g.bay + S.low.u, wide(S.low.half, S.low.lean, band(line - 1)), band(line - 1)]];
   for (const [i, [u, half, b]] of bands.entries()) if (b[1] - b[0] > S.least && (i > 0 || floors < 2)) out.push(spot(u, half, b));
   return out;
 };

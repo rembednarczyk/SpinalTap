@@ -149,7 +149,7 @@ describe("the places without plaster", () => {
       const slack = Math.abs(length - g.bays * g.bay) + 0.011;
       for (const s of told) {
         const [u, y] = [(s.u0 + s.u1) / 2, (s.y0 + s.y1) / 2];
-        expect(spots([u, y], state, a), `${id} ${u.toFixed(2)}`).toBeGreaterThan(0.1);
+        expect(spots([u, y], state, a), `${id} ${u.toFixed(2)}`).toBeGreaterThan(0.08);
         for (const [x, v] of [[s.u0 - slack, y], [s.u1 + slack, y], [u, s.y0 - 0.01], [u, s.y1 + 0.01]] as const) {
           const others = told.some((o) => o !== s && x > o.u0 && x < o.u1 && v > o.y0 && v < o.y1);
           if (!others) expect(spots([x, v], state, a), `${id} ${x.toFixed(2)}, ${v.toFixed(2)}`).toBeLessThan(0.001);
@@ -198,7 +198,7 @@ describe("the places without plaster", () => {
     expect([bare([0.6, 4.67], 0.5), bare([3, 7], 0.5, 1.2)]).toEqual([1, 0]);
     expect([bare([0.6, 4.67], 1), bare([3, 7], 1, 1.2)]).toEqual([0, 1]);
     expect(bare([3, 7], 0.875, 1.2)).toBe(0);
-    // Their share of a front: 0.40 to 1.17 hundredths of each of the fourteen, 2.1 to 2.6 of the three bare ones, none on a wall under 4 m.
+    // Their share of a front: 0.40 to 1.17 hundredths of each of the fourteen, 2.2 to 2.6 of the three bare ones, none on a wall under 4 m.
     const [shares, bare3]: [number[], number[]] = [[], []];
     walls(({ id, state, length }, c, w) => {
       const area = wornSpots(c.f, w, wallGrid(c.f, w)!, WINDOW_RECT[c.f.style.window]!).reduce((s, x) => s + (Math.PI / 4) * (x.u1 - x.u0) * (x.y1 - x.y0), 0);
@@ -209,7 +209,7 @@ describe("the places without plaster", () => {
     expect(shares).toHaveLength(12);
     expect(bare3).toHaveLength(3);
     expect(Math.min(...bare3)).toBeCloseTo(2.15, 1);
-    expect(Math.max(...bare3)).toBeCloseTo(2.64, 1);
+    expect(Math.max(...bare3)).toBeCloseTo(2.59, 1);
     expect(Math.min(...shares)).toBeCloseTo(0.4, 1);
     expect(Math.max(...shares)).toBeCloseTo(1.17, 1);
   });
