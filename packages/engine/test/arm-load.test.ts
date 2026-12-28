@@ -148,6 +148,17 @@ describe("a crate put down on the way", () => {
   });
 });
 
+describe("a crate put down at a walk", () => {
+  it.each(["hana", "kurosawa"])("%s: the arms go over to the gait's clip, and no wrist goes 15 cm in a sixtieth of a second (G-2110)", async (who) => {
+    const d = await scene.dressed(who);
+    scene.go(d, { activity: "carry_box", speed: 1.3 }, 60);
+    expect(upperShown(d.rig)).toBe(0);
+    for (const jump of scene.watch(d, { speed: 1.3, dt: 1 / 60 }, 40, 40).jump) expect(jump).toBeLessThan(0.15);
+    expect(upperShown(d.rig)).toBe(1);
+    scene.leave(d);
+  });
+});
+
 describe("a jacket put on in the game (G-2098)", () => {
   const JACKETS = Object.entries(GARMENT_CATALOG).filter(([, g]) => g.slot === "torso");
   const wear = async (d: Awaited<ReturnType<typeof scene.dressed>>, torso: AppearanceDescriptor["garments"]["torso"] | undefined): Promise<void> => {
