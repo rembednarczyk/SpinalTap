@@ -55,6 +55,9 @@ const whole = (spots: readonly Spot[], u0: number, u1: number, y0: number, y1: n
 /** The colour's alpha that asks the wall's own paint for tracks on it: `wornWalls` turns it into the wall's code. */
 export const TRACKS = 0.91;
 
+/** How far a panel is over the head of its field and under the cornice where it is lifted off the field (m). */
+const LIFT = { field: 0.01, cornice: 0.18 } as const;
+
 /** The room the tracks take beside the pier's middle (m): from the last line's end on the left to the first one's node and the branch on the right. */
 const ROOM = { left: 0.22, right: 0.32 } as const;
 
@@ -64,8 +67,8 @@ const ROOM = { left: 0.22, right: 0.32 } as const;
  */
 const tracks = (fr: Front, u: number, f: Field, field: number, panel: number, wall: Rgba, glow: Rgba): void => {
   const { out, at, from, to } = INSERT.tracks;
-  // The light lies two millimetres inside its track: with its whole width the darkest fronts were over their fiftieth of light.
-  const line = INSERT.tracks.line - 0.002;
+  // The light lies four millimetres inside its track: wider, the darkest front was over its fiftieth of light with its diodes.
+  const line = INSERT.tracks.line - 0.004;
   const s = panel > field ? 1 : -1;
   const half = f.motif / 2 + NET_FIELD.frame + NET_FIELD.gap + 0.04;
   const [y0, y1] = s > 0 ? [f.y0 - 0.05, panel + 0.03] : [panel - 0.03, f.y0];
@@ -109,9 +112,13 @@ const servicePanel = (fr: Front, g: WallGrid, d: FacadeDesign, fields: readonly 
     const over = fields.find((x) => x.at === f.at && x.row === f.row + 1);
     const edge = hung ? f.y0 : f.y1 - (f.count > 1 ? f.motif : 0);
     const head = hung ? edge : over ? over.y0 - PANEL_ROOM.field : eaves - PANEL_ROOM.cornice;
-    for (const long of hung ? [t.most, PANEL_ROOM.long, 0.8, t.least] : [Math.min(t.most, head - 2 * h - edge)]) {
+    const most = Math.min(t.most, head - 2 * h - edge);
+    // Short of the cornice it stood on the head of its own field: up off it, where there is the room.
+    const lifted = f.y1 + LIFT.field - edge;
+    const lift = !over && most < lifted && edge + lifted + 2 * h <= eaves - LIFT.cornice ? [lifted] : [];
+    for (const long of hung ? [t.most, PANEL_ROOM.long, 0.8, t.least] : [...lift, most]) {
       const [y0, y1] = hung ? [edge - long - 2 * h, edge - long] : [edge + long, edge + long + 2 * h];
-      if (long < t.least - 0.12 || y0 < ledge || y1 > eaves - PANEL_ROOM.cornice + 0.001) continue;
+      if (long < t.least - 0.12 || y0 < ledge || y1 > eaves - (long === lifted ? LIFT.cornice : PANEL_ROOM.cornice) + 0.001) continue;
       const near = hung ? y1 : y0;
       if (!veiled && fr.taken.all.some((x) => x.what === "cable" && x.u0 < u + 0.7 && x.u1 > u - 0.7 && x.y0 < y1 + 0.5 && x.y1 > y0 - 0.5)) continue;
       const [a, b] = [Math.min(edge, near), Math.max(edge, near)];

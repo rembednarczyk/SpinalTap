@@ -51,10 +51,10 @@ describe("the electronics let into the fronts", () => {
       "w67499274 service 1.21:5.6-6.2, sensor 6.05:5.59-5.72",
       "w67499276 service 2.54:5.64-6.04, tracks 2.59:4.49-5.64, sensor 1.27:5.51-5.64",
       "w67499277 belt 6.19:2.95-3.39, service 3.1:6.19-6.79, tracks 3.15:5.02-6.19, channel 0.25:3.76-11.92",
-      "w67499278 belt 4.27:3.9-4.34, service 8.04:7.23-7.83, tracks 8.09:6.59-7.23, channel 0.25:4.71-8.08, sensor 1.34:7.56-7.69",
+      "w67499278 belt 4.27:3.9-4.34, service 8.04:7.25-7.85, tracks 8.09:6.59-7.25, channel 0.25:4.71-8.08, sensor 1.34:7.56-7.69",
       "w67498732 sensor 1.28:6.95-7.08",
-      "w67498732 service 3.59:6.57-6.97, tracks 3.64:6.03-6.57, sensor 1.8:6.95-7.08",
-      "w67498732 service 6.5:6.57-6.97, tracks 6.55:6.03-6.57, sensor 1.63:6.95-7.08",
+      "w67498732 service 3.59:6.64-7.04, tracks 3.64:6.03-6.64, sensor 1.8:6.95-7.08",
+      "w67498732 service 6.5:6.64-7.04, tracks 6.55:6.03-6.64, sensor 1.63:6.95-7.08",
       "w67504364 service 4.04:8.53-9.13, sensor 14.8:8.49-8.62",
       "w66330642 service 2.86:9.87-10.27, tracks 2.91:9.23-9.87, sensor 10.01:6.95-7.08",
       "w66330644 service 13.3:6.7-7.1, tracks 13.35:7.1-8.4, channel 21.05:4.48-11.02, sensor 1.33:7.36-7.49",
@@ -64,7 +64,7 @@ describe("the electronics let into the fronts", () => {
     ]);
   });
 
-  it("give every house two pieces at least, neighbours other ones", () => {
+  it("give every house two kinds of pieces at least", () => {
     const of = new Map<string, string[]>();
     for (const { c, own } of built().all) of.set(c.d.id, [...(of.get(c.d.id) ?? []), ...own.map((b) => b.part).filter((p) => p !== "lead")]);
     expect(of.size).toBe(14);
@@ -81,8 +81,8 @@ describe("the electronics let into the fronts", () => {
       for (const b of own) {
         const at = `${c.d.id} ${b.part}`;
         if (b.part === "service" || b.part === "channel" || b.part === "sensor") {
-          // The clinic's panel lies over the upper motif, which the shader leaves out for it.
-          for (const f of fields) if (b.part !== "service") expect(meet(b, f), at).toBe(false);
+          // A panel's own field loses its upper motif to the tracks, and the panel is over all of it, or the scraps of its frame would show beside it.
+          for (const f of fields) expect(meet(b, f), at).toBe(false);
           for (const s of spots) expect(meet(b, s, 0.4 - 1e-6), at).toBe(false);
           for (const o of blocks) if (o !== b && o.part !== "tracks" && o.part !== "cornice" && !o.lit) expect(meet(b, o, -1e-6), `${at} ${o.part}`).toBe(false);
           n++;
@@ -91,6 +91,24 @@ describe("the electronics let into the fronts", () => {
       }
     }
     expect(n).toBeGreaterThan(24);
+  });
+
+  it("lift a panel a centimetre off the head of its field where 18 cm under the cornice are left, and leave it by its field where they are not", () => {
+    const [f, d] = [clinicCell().fronts.find((c) => c.d.id === "w67498732")!.f, clinicCell().fronts.find((c) => c.d.id === "w67498732")!.d];
+    const w = f.walls.filter((x) => isFront(f, x)).find((x) => fieldsOn(wallGrid(f, x)!, d, WINDOW_RECT[f.style.window]!).length > 1)!;
+    const g = wallGrid(f, w)!;
+    const field = fieldsOn(g, d, WINDOW_RECT[f.style.window]!).find((x) => x.row === 1)!;
+    /** The panel's foot over the field's head with the cornice so much higher than it is (m). */
+    const over = (more: number): number => {
+      const higher = { ...f, eave: f.eave + more };
+      const fr = new Front(new MeshSink(), higher, w, new Taken([]));
+      inserts(fr, g, d, frontColors(f, d));
+      return fr.blocks.find((b) => b.part === "service")!.y0 - field.y1;
+    };
+    expect(over(0)).toBeCloseTo(0.01, 9);
+    // Today the lifted one is 18.4 cm under the cornice.
+    expect(over(-0.003)).toBeCloseTo(0.01, 9);
+    expect(over(-0.01)).toBeLessThan(-0.05);
   });
 
   it("cost a front 60 triangles at the most and stand out 11 cm", () => {
@@ -105,14 +123,14 @@ describe("the electronics let into the fronts", () => {
     }
   });
 
-  it("light their middle track alone, two millimetres narrower than it is, no wider at its turns", () => {
+  it("light their middle track alone, four millimetres narrower than it is each way, no wider at its turns", () => {
     for (const { c, blocks } of built().all) {
       const runs = blocks.filter((b) => b.part === "tracks");
       if (runs.length === 0) continue;
       const lit = blocks.filter((b) => b.lit && b.to < 0.03 && runs.some((r) => b.u0 > r.u0 && b.u1 < r.u1 && b.y0 >= r.y0 - 1e-6 && b.y1 <= r.y1 + 1e-6));
       // Two straight ones and the slant in eight steps.
       expect(lit, c.d.id).toHaveLength(10);
-      const straight = lit.filter((b) => Math.abs(b.u1 - b.u0 - 0.021) < 1e-6);
+      const straight = lit.filter((b) => Math.abs(b.u1 - b.u0 - 0.017) < 1e-6);
       expect(straight, c.d.id).toHaveLength(2);
       const [run] = runs as [Block];
       const pier = (run.u0 + run.u1) / 2 - (0.32 - 0.22) / 2;
@@ -219,6 +237,7 @@ describe("how worn a house is", () => {
     expect([wallState(at(0)), wallState(at(32)), wallState(at(31)), wallState(at(64))]).toEqual([0.625, 0.5, 0.625, 0.625]);
     // A kept street: every second house whole, the others with a flaw.
     expect([wallState(at(0), 0), wallState(at(32), 0)]).toEqual([0, 0.25]);
+    expect(BARE_STATE).toBe(0.75);
     expect(new Set(clinicCell().fronts.map(({ f }) => wallState(f)))).toEqual(new Set([0.5, 0.625, 0.75]));
     // The three that are to be read from the street: the ramen's, the clinic and the pharmacy beside it.
     expect(clinicCell().fronts.filter(({ f }) => wallState(f) === BARE_STATE).map(({ d }) => d.id).sort()).toEqual(["w67499276", "w67499277", "w67499278"]);
@@ -280,6 +299,30 @@ describe("the marks of a worn wall", () => {
       }
       expect(n).toBeGreaterThan(100);
     }
+  });
+
+  it("tell on each stretch with tracks how long its wall is and where its pipe runs, or its field and its tracks were not drawn", () => {
+    const { sink, all } = built();
+    let n = 0;
+    for (const { c: { f, d }, w, blocks } of all) {
+      const g = wallGrid(f, w);
+      if (!g) continue;
+      const pipe = drainpipes(f).find((p) => p.wall === w);
+      const want = 1 + 3 * g.bays + (!pipe ? 0 : pipe.u < w.length / 2 ? 1 : 2);
+      const code = wallAlpha({ state: wallState(f), ...fieldPlan(d), floors: Math.max(0, ...f.walls.map((v) => wallGrid(f, v)?.rows ?? 0)), tracks: true });
+      const runs = blocks.filter((b) => b.part === "tracks").length;
+      const marks: number[] = [];
+      for (let i = 0; i < sink.vertexCount; i++) {
+        const [x, z] = [sink.positions[3 * i]! - w.a.x, sink.positions[3 * i + 2]! - w.a.z];
+        const u = (x * (w.b.x - w.a.x) + z * (w.b.z - w.a.z)) / w.length;
+        // A stretch lies 14 mm before its wall.
+        if (sink.colors[4 * i + 3] !== code || Math.abs(x * w.nx + z * w.nz - INSERT.tracks.out) > 1e-4 || u < 0 || u > w.length) continue;
+        if (sink.normals[3 * i]! * w.nx + sink.normals[3 * i + 2]! * w.nz > 0.999) marks.push(markOf(sink, i));
+      }
+      expect(marks, d.id).toEqual(Array.from({ length: 4 * runs }, () => want));
+      n += runs;
+    }
+    expect(n).toBe(12);
   });
 
   it("are on the stucco of the built front as on its walls, near and far, and tell a stretch of the wall with tracks", () => {

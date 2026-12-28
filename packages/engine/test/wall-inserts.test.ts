@@ -280,7 +280,7 @@ describe("the panel a phone paints for the box it does not build", () => {
 });
 
 describe("the light of the electronics", () => {
-  it("is under a ten-thousandth of the front, beside the fiftieth its mesh may light (facade2077-crown.test.ts)", () => {
+  it("is under a ten-thousandth of the front, and with all its mesh lights under a fiftieth", () => {
     // What shines on a panel upright and laid across and on a sensor, m2: the diodes and the lines of the displays, not their dark glass.
     const area = (kind: "panel" | "sensor", [w, h]: readonly [number, number], wide = false): number => {
       let n = 0;
@@ -295,12 +295,20 @@ describe("the light of the electronics", () => {
     for (const a of [upright, across, eye]) expect(a).toBeGreaterThan(0);
     const { fronts, over } = clinicCell();
     for (const { d, f } of fronts) {
-      const { built } = planFronts2077([f], false, over);
+      const { built, sink: s } = planFronts2077([f], false, over);
+      let mesh = 0;
+      for (let t = 0; t < s.indices.length; t += 3) {
+        const [i, j, k] = [s.indices[t]!, s.indices[t + 1]!, s.indices[t + 2]!];
+        if (s.colors[4 * i + 3] !== 0) continue;
+        const [a, b] = [j, k].map((v) => [0, 1, 2].map((c) => s.positions[3 * v + c]! - s.positions[3 * i + c]!)) as [number[], number[]];
+        mesh += Math.hypot(a[1]! * b[2]! - a[2]! * b[1]!, a[2]! * b[0]! - a[0]! * b[2]!, a[0]! * b[1]! - a[1]! * b[0]!) / 2;
+      }
       const blocks = [...built.get(f)!.values()].flat();
       const size = f.walls.filter((w) => isFront(f, w)).reduce((sum, w) => sum + w.length * (f.eave - f.b.base), 0);
       const shown = blocks.reduce((sum, b) => sum + (b.part === "service" ? (b.u1 - b.u0 > b.y1 - b.y0 ? across : upright) : b.part === "sensor" ? eye : 0), 0);
       expect(shown, d.id).toBeGreaterThan(0);
       expect(shown / size, d.id).toBeLessThan(0.0001);
+      expect((mesh + shown) / size, d.id).toBeLessThan(0.02);
     }
   });
 });
