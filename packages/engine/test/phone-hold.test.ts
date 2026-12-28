@@ -11,14 +11,20 @@ import { GAME, STAND, bentOf, fingerStage } from "./finger-measure";
 
 /*
  * The phone in the hand of the game's models (G-2032): it lay on the edge of a closed fist, and the thumb went through its screen.
- * Measured on the skin as drawn, in the frame of the phone's own box, all along the clips: women, men, an old woman and a child, each
- * in the three clips. The clip goes with the figure's number.
+ * Typing is measured on the skin as drawn, in the frame of the phone's own box, all along the clip: women, a man and a child. A call is as
+ * it was before (G-2174). The clip goes with the figure's number.
  */
-const WHO = [
-  [1, "akane", "types"], [5, "ume", "types"], [6, "hina", "types"], [8, "goro", "types"],
-  [2, "hana", "talks"], [3, "takumi", "talks"], [4, "genzo", "talks"], [13, "setsuko", "talks"], [16, "hina", "talks"], [18, "kurosawa", "talks"],
-  [7, "hana", "paces"], [10, "genzo", "paces"], [11, "kurosawa", "paces"], [15, "setsuko", "paces"], [17, "hina", "paces"],
+const TYPISTS = [[1, "akane"], [5, "ume"], [6, "hina"], [8, "goro"]] as const;
+/** Those in a call, with the middle of the phone in the hand bone's axes, in millimetres, as measured on main before G-2032. */
+const CALLERS = [
+  [2, "hana", "talks", [69.7, -3, -30.6]], [3, "takumi", "talks", [68.4, -3, -29.9]], [4, "genzo", "talks", [60.4, -2.6, -26.4]],
+  [13, "setsuko", "talks", [87.1, -3.8, -38.2]], [16, "hina", "talks", [94.2, -4.1, -41.3]], [18, "kurosawa", "talks", [66.4, -2.9, -29]],
+  [7, "hana", "paces", [69.7, -3, -30.6]], [10, "genzo", "paces", [60.4, -2.6, -26.4]], [11, "kurosawa", "paces", [66.4, -2.9, -29]],
+  [15, "setsuko", "paces", [87.1, -3.8, -38.2]], [17, "hina", "paces", [94.2, -4.1, -41.3]],
 ] as const;
+/** The ways along that phone and out of its screen in the same axes, the same for all of them within half a degree. */
+const CALL_TURN = [[-0.999, 0.047, 0.008], [-0.008, 0.008, -1]] as const;
+const WHO = [...TYPISTS.map(([id, cast]) => [id, cast, "types"] as const), ...CALLERS];
 const CLIPS = { types: BODY_CLIPS.phoneText, talks: BODY_CLIPS.phoneTalk, paces: BODY_CLIPS.phonePace } as const;
 const SECONDS = 40;
 const MODEL = new Map<number, string>(WHO.map(([id, cast]) => [id, GAME.cast![cast]!.url]));
@@ -28,7 +34,7 @@ const fresh = (n: TransformNode): Matrix => {
   return n.computeWorldMatrix(true);
 };
 
-/** What the right hand does with the phone, in millimetres. */
+/** What a typist's right hand does with the phone, in millimetres. */
 interface Hold {
   /** How deep the skin of the hand that holds it goes into it, and of the other one. */
   readonly deep: number;
@@ -107,6 +113,25 @@ const holdOf = (id: number): Hold => {
   return { root: bentOf(stage.scene, id, MODEL.get(id)!)[6]! / FIST_DEGREES[0]!, deep, left, head, off: nearest, knuckle: inPhone(bone("R_Middle1")).z, over: tip.z - half.z, aside: Math.max(Math.abs(tip.x) - half.x, Math.abs(tip.y) - half.y), eyes: inPhone(bone("C_Head"), 0.07).normalize().z };
 };
 
+/** How a caller's phone goes with the hand, and how far the fingers are from the clip's. */
+interface Call {
+  readonly at: Vector3;
+  readonly turn: readonly Vector3[];
+  /** The most of the right hand's bends, 1 a fist. */
+  readonly fingers: number;
+}
+
+const callOf = (id: number, seconds: number): Call => {
+  const phone = stage.scene.meshes.find((m) => m.name.startsWith(`e${id}-phone-`))!;
+  const inHand = fresh(phone).multiply(Matrix.Invert(fresh(stage.scene.getTransformNodeByName(`e${id}-m-J_Bip_R_Hand`)!)));
+  const clip = activityFrame(stage.views.rigOf(id)!, "phone", seconds)!.fingers!;
+  return {
+    at: inHand.getTranslation().scaleInPlace(1000),
+    turn: [Vector3.Up(), Vector3.Forward()].map((v) => Vector3.TransformNormal(v, inHand).normalize()),
+    fingers: Math.max(...bentOf(stage.scene, id, MODEL.get(id)!).slice(6).map((bent, i) => Math.abs(bent / FIST_DEGREES[i]! - clip[6 + i]!))),
+  };
+};
+
 beforeAll(async () => {
   stage = fingerStage(() => 999);
   stage.cam.set(0, 1.5, 2);
@@ -121,41 +146,48 @@ afterAll(() => {
   vi.unstubAllGlobals();
 });
 
-const seen = new Map<number, Hold[]>();
+const seen = new Map<number, Hold[]>(TYPISTS.map(([id]) => [id, []]));
+const calls = new Map<number, Call[]>(CALLERS.map(([id]) => [id, []]));
 beforeAll(() => {
   for (let k = 0; k < SECONDS * 30; k++) {
     stage.views.update(1 / 30);
-    if (k > 45 && k % 24 === 0) for (const [id] of WHO) seen.set(id, [...(seen.get(id) ?? []), holdOf(id)]);
+    if (k <= 45 || k % 24 !== 0) continue;
+    for (const [id, all] of seen) all.push(holdOf(id));
+    for (const [id, all] of calls) all.push(callOf(id, (k + 1) / 30));
   }
 }, 60_000);
 const of = <K extends keyof Hold>(id: number, k: K): Hold[K][] => seen.get(id)!.map((h) => h[k]);
-const farthest = (id: number, fingers: readonly number[]): number => Math.max(...of(id, "off").flatMap((o) => fingers.map((i) => o[i]!)));
 
 describe("the phone in the hand (G-2032)", () => {
   it("has a figure of each clip", () => {
     for (const [id, , does] of WHO) expect(activityFrame(stage.views.rigOf(id)!, "phone", 0)!.head.asArray()).toEqual(sampleBody(CLIPS[does], figureSeed(stage.views.rigOf(id)!) * CLIPS[does].cycle, true).head.asArray());
   });
 
-  it.each(WHO)("%i, %s, who %s: goes into neither the hand that holds it nor the head", (id, cast, does) => {
-    // The child's small hand takes the same phone: typing, its palm goes into the edge a little. Before: 6 mm (through half of the phone) for everyone.
-    expect(Math.max(...of(id, "deep"))).toBeLessThan(does === "types" ? (cast === "hina" ? 2.1 : 1) : 1);
+  it.each(TYPISTS)("%i, %s, who types: goes into neither the hand that holds it nor the head", (id, cast) => {
+    // The child's small hand takes the same phone: its palm goes into the edge a little. Before: 6 mm (through half of the phone) for everyone.
+    expect(Math.max(...of(id, "deep"))).toBeLessThan(cast === "hina" ? 2.1 : 1);
     expect(Math.max(...of(id, "head"))).toBeLessThan(0);
     expect(Math.max(...of(id, "knuckle"))).toBeLessThan(-6);
-    // The other hand comes by in the clip: it may cross the phone now and then while typing, never in a call.
-    expect(of(id, "left").filter((d) => d > 0).length).toBeLessThanOrEqual(does === "types" ? 9 : 0);
+    // The other hand comes by in the clip: it may cross the phone now and then.
+    expect(of(id, "left").filter((d) => d > 0).length).toBeLessThanOrEqual(9);
   });
 
-  it.each(WHO.filter(([, , does]) => does === "types"))("%i, %s, who types: it lies on the fingers, the thumb over its screen", (id) => {
-    expect(farthest(id, [0, 1, 2, 3])).toBeLessThan(2.5);
+  it.each(TYPISTS)("%i, %s, who types: it lies on the fingers, the thumb over its screen", (id) => {
+    expect(Math.max(...of(id, "off").flatMap((o) => o.slice(0, 4)))).toBeLessThan(2.5);
     expect(Math.min(...of(id, "over"))).toBeGreaterThan(1.5);
     expect(Math.max(...of(id, "over"))).toBeLessThan(19);
     expect(Math.max(...of(id, "aside"))).toBeLessThan(4);
     expect(of(id, "eyes").reduce((a, b) => a + b) / seen.get(id)!.length).toBeGreaterThan(0.6);
   });
 
-  it.each(WHO.filter(([, , does]) => does !== "types"))("%i, %s, who %s: the thumb and the index finger have it, its screen to the head", (id) => {
-    expect(farthest(id, [0, 4])).toBeLessThan(5);
-    expect(of(id, "eyes").reduce((a, b) => a + b) / seen.get(id)!.length).toBeGreaterThan(0.15);
+  it.each(CALLERS)("%i, %s, who %s: the phone and the fingers are as before", (id, _, __, spot) => {
+    const all = calls.get(id)!;
+    expect(all.length).toBeGreaterThan(40);
+    for (const { at, turn, fingers } of all) {
+      expect(Vector3.Distance(at, new Vector3(...spot))).toBeLessThan(0.2);
+      turn.forEach((way, i) => expect(Vector3.Distance(way, new Vector3(...CALL_TURN[i]!))).toBeLessThan(0.01));
+      expect(fingers).toBeLessThan(0.02);
+    }
   });
 
   it("keeps the thumb's movement as far as the screen while typing", () => {

@@ -246,7 +246,8 @@ const holdThings = (rig: CharacterRig, b: ActivityBlend, w: number, model: Human
   const cross = smoothstep(b.cross);
   const armed = rig.hands.hold.map((h) => h > 0);
   for (const [activity, share] of [[b.from, 1 - cross], [b.current, cross]] as const) {
-    if (activity === "phone" && model) gripFlat(rig, phoneHoldOf(rig), w * share);
+    const phone = activity === "phone" && model ? phoneHoldOf(rig) : null;
+    if (phone) gripFlat(rig, phone, w * share);
     const fist = activity && PROP_FIST[activity];
     if (!fist) continue;
     for (const side of [0, 1] as const) if (fist[side] > 0 && !armed[side]) closeHand(rig, side, fist[side], w * share);

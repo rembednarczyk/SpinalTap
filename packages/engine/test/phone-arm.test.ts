@@ -7,9 +7,9 @@ import { STAND, fingerStage } from "./finger-measure";
 
 /*
  * Holding a phone moves the fingers alone (G-2032): the arm keeps its hand clear of the body by the fingers of the clip (`handSpots`), and
- * fingers bent round the phone turned it too, a hand by up to 3 cm. The same people twice: as the game has them, and with the clip's fingers.
+ * fingers bent round the phone turned it too, a hand by up to 3 cm. The same typists twice (the clip goes with the figure's number): as the game has them, and with the clip's fingers.
  */
-const WHO = ["tomo", "salaryman", "goro", "mei", "nao", "setsuko", "akane", "takumi"];
+const WHO = [[1, "tomo"], [5, "salaryman"], [6, "goro"], [8, "mei"], [9, "nao"], [12, "setsuko"], [14, "akane"], [22, "takumi"]] as const;
 const SECONDS = 20;
 type Stage = ReturnType<typeof fingerStage>;
 let [game, clip]: Stage[] = [];
@@ -17,9 +17,9 @@ let [game, clip]: Stage[] = [];
 const start = async (): Promise<Stage> => {
   const stage = fingerStage(() => 999);
   stage.cam.set(0, 1.5, 2);
-  WHO.forEach((cast, i) => {
-    stage.views.spawn(i + 1, { kind: "npc", preset: "civilian", cast } as CharacterDescriptor, STAND);
-    stage.acts.set(i + 1, "phone");
+  WHO.forEach(([id, cast]) => {
+    stage.views.spawn(id, { kind: "npc", preset: "civilian", cast } as CharacterDescriptor, STAND);
+    stage.acts.set(id, "phone");
   });
   await stage.ready();
   return stage;
@@ -51,13 +51,13 @@ describe("a phone in the hand and the arm (G-2032)", () => {
     for (let k = 1; k <= SECONDS * 30; k++) {
       game!.views.update(1 / 30);
       clip!.views.update(1 / 30);
-      if (k % 10 === 0) WHO.forEach((_, i) => (most[i] = Math.max(most[i]!, ...["LowerArm", "Hand"].map((b) => Vector3.Distance(bone(game!, i + 1, b), bone(clip!, i + 1, b)) * 1000))));
+      if (k % 10 === 0) WHO.forEach(([id], i) => (most[i] = Math.max(most[i]!, ...["LowerArm", "Hand"].map((b) => Vector3.Distance(bone(game!, id, b), bone(clip!, id, b)) * 1000))));
     }
-    WHO.forEach((cast, i) => expect(most[i], cast).toBeLessThan(0.1));
+    WHO.forEach(([, cast], i) => expect(most[i], cast).toBeLessThan(0.1));
   });
 
   it("goes round the phone as the activity comes, gives way to another and ends, never at once", () => {
-    const [stage, id] = [game!, WHO.indexOf("mei") + 1];
+    const [stage, id] = [game!, 8];
     const steps = (seconds: number): number[] =>
       Array.from({ length: Math.round(seconds * 60) }, () => {
         stage.views.update(1 / 60);

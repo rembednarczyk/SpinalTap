@@ -1,1 +1,1 @@
-Postacie trzymają telefon w dłoni, a w rozmowie telefon nie wchodzi im już w głowę, czapki siedzą na głowie, a kurtka Hebi i ubranie pod nią nie są już prześwietlone; skaner obrysowuje też hełm, czapkę i chustę (G-2032, G-2034, G-2012, G-2014, G-2033).
+Postacie piszące na telefonie trzymają go w dłoni z kciukiem nad ekranem, czapki siedzą na głowie, a kurtka Hebi i ubranie pod nią nie są już prześwietlone; skaner obrysowuje też hełm, czapkę i chustę (G-2032, G-2034, G-2012, G-2014, G-2033).

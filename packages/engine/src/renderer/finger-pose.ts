@@ -77,8 +77,7 @@ export const fingerShown = (rig: CharacterRig, i: number): number => {
   const flat = rig.hands.flat;
   const at = i - HAND;
   if (!flat || at < 0) return to;
-  const kept = flat.grip.thumb[at];
-  const bend = kept ? Math.min(kept[1], Math.max(kept[0], to)) : flat.grip.fingers[at - 2] ?? to;
+  const bend = at === 0 ? Math.min(flat.grip.thumb, to) : (flat.grip.fingers[at - 2] ?? to);
   return to + (bend - to) * flat.w * (1 - rig.hands.hold[1]);
 };
 

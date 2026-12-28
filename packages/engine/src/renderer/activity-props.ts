@@ -15,9 +15,9 @@ export const PROP_FIST: Partial<Readonly<Record<ActivityId, readonly [number, nu
 
 /** Where a phone lies in a model's right hand, and how the hand goes round it. */
 export interface PhoneHold extends Grip {
-  /** A spot of a hand whose `palmLength` is `HAND`, going with the hand's size, and the spot of the phone there, from its middle: across it, along it and out of its screen. */
+  /** The spot under the phone's middle on a hand whose `palmLength` is `HAND`, going with the hand's size, and how far out of it the middle is. */
   readonly hand: readonly [number, number, number];
-  readonly phone: readonly [number, number, number];
+  readonly lift: number;
   /** The ways across the phone and out of its screen. */
   readonly wide: readonly [number, number, number];
   readonly screen: readonly [number, number, number];
@@ -25,17 +25,12 @@ export interface PhoneHold extends Grip {
 
 const HAND = 0.0553;
 /**
- * How a model's right hand holds its phone (G-2032), in the forearm's axes from the wrist (-Y to the fingers, -X out of the palm, +Z to the
- * thumb), in metres: through neither the hand nor the head. One who types has it across the fingers, the screen before the eyes and the
- * thumb over it as the clip moves it. In a call the hand comes to the cheek nearer than a phone in the palm is thick: it holds the phone's
- * front edge between the thumb and the index finger, upright from the ear to the jaw, and the other fingers are the clip's.
+ * How the right hand of a model that types holds its phone (G-2032), in the forearm's axes from the wrist (-Y to the fingers, -X out of the
+ * palm, +Z to the thumb), in metres: across the fingers, the screen before the eyes and the thumb over it as the clip moves it.
  */
-export const PHONE_HOLD = {
-  typing: { hand: [-0.027, -0.108, 0], phone: [0, 0, -0.0054], wide: [0.29, 0.96, -0.06], screen: [-0.89, 0.29, 0.36], fingers: [0.14, 0.2, 0.3, 0.32], thumb: [[0, 0.5], [0, 1]] },
-  call: { hand: [-0.0164, -0.0696, 0.0115], phone: [-0.0441, -0.0436, -0.0057], wide: [-0.032, 0.223, 0.974], screen: [-0.976, -0.215, 0.018], fingers: [0.21, null, null, null], thumb: [[0.03, 0.03], [0, 0]] },
-} as const satisfies Readonly<Record<string, PhoneHold>>;
-/** The hold of the clip a figure has on the phone. */
-export const phoneHoldOf = (rig: CharacterRig): PhoneHold => PHONE_HOLD[typesOnPhone(rig) ? "typing" : "call"];
+const TYPING_HOLD: PhoneHold = { hand: [-0.027, -0.108, 0], lift: 0.0054, wide: [0.29, 0.96, -0.06], screen: [-0.89, 0.29, 0.36], fingers: [0.14, 0.2, 0.3, 0.32], thumb: 0.5 };
+/** The hold of a figure that types on its phone; null for one in a call, whose clip brings the hand too near the cheek for it (G-2174): the clip's fingers, and the phone where the other things are. */
+export const phoneHoldOf = (rig: CharacterRig): PhoneHold | null => (typesOnPhone(rig) ? TYPING_HOLD : null);
 
 /** Beyond this distance from the camera the held things are not drawn (a few pixels each). */
 export const PROP_DRAW_DISTANCE = 16;
@@ -121,16 +116,14 @@ export class ActivityProps {
 
   /** Moves a right-hand prop into an imported model's hand (it follows the rig forearm's turn). */
   holdOnModel(rig: CharacterRig, node: TransformNode, kind: ActivityProp, meshes: readonly Mesh[], retarget: HumanoidRetarget): boolean {
-    if (kind !== "phone") return retarget.holdInRightHand(node, new Vector3(0, -0.05, 0));
-    const hold = phoneHoldOf(rig);
+    const hold = kind === "phone" ? phoneHoldOf(rig) : null;
+    if (!hold) return retarget.holdInRightHand(node, new Vector3(0, -0.05, 0));
     const screen = new Vector3(...hold.screen).normalize();
     const long = Vector3.Cross(screen, new Vector3(...hold.wide)).normalize();
     const wide = Vector3.Cross(long, screen);
-    const [x, y, z] = hold.phone;
     const [phone] = meshes;
     phone!.rotationQuaternion = Quaternion.RotationQuaternionFromAxis(wide, long, screen);
-    phone!.position.set(...hold.hand).scaleInPlace(retarget.palmLength / HAND);
-    phone!.position.subtractInPlace(wide.scale(x)).subtractInPlace(long.scale(y)).subtractInPlace(screen.scale(z));
+    phone!.position.set(...hold.hand).scaleInPlace(retarget.palmLength / HAND).addInPlace(screen.scale(hold.lift));
     return retarget.holdInRightHand(node, Vector3.Zero());
   }
 
