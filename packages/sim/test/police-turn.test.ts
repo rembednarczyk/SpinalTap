@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
-import { pursue, steerAt } from "../src/world/police-driver";
+import { bendSpeed, pursue, steerAt } from "../src/world/police-driver";
 import { type LanePath, lanePath } from "../src/world/police-lanes";
-import { keepsLine, roomBeside } from "../src/world/police-one-way";
+import { keepsLine, oneWayBeside, roomBeside } from "../src/world/police-one-way";
 import { forwardSpeed } from "../src/world/vehicle/state";
 import { driveCar } from "../src/world/vehicle/step";
 import { FLAT, carOn, corner, driveRound } from "./police-corner-scene";
@@ -56,8 +56,10 @@ describe("the turn a unit's driver counts on (G-2167)", () => {
   it("holds the corner's speed to the end of the arc, not to where the 3 m ahead are all but straight", () => {
     const path = corner(4);
     const end = 40 + (Math.PI / 2) * 4;
-    const fast = [-1.2, -0.5, 0.6].map((past) => goalAt(path, end + past, 2) > 3);
-    expect(fast).toEqual([false, false, true]);
+    // Read over the 3 m half behind it and half ahead; from 2.5 m behind it would still hold it 2 m past the arc.
+    const fast = [-1.2, -0.5, 0.6, 2].map((past) => goalAt(path, end + past, 2) > 3);
+    expect(fast).toEqual([false, false, true, true]);
+    expect(bendSpeed(path, end + 1.7, 2, 3, true)).toBeGreaterThan(8);
   });
 
   it.each([3, 4, 5, 6, 8])("round a corner of %d m it runs no more than half a metre off its line", (r) => {
@@ -80,6 +82,13 @@ describe("the room beside its lane to take a corner wide (G-2167)", () => {
     expect(roomBeside(grafa, 145, 170)).toBe(true);
     expect(roomBeside(turystyczna, 240, 390)).toBe(true);
     expect([keepsLine(grafa, 215), keepsLine(turystyczna, 325)]).toEqual([false, false]);
+  });
+
+  it("needs it to both sides: in Turystyczna's lane beside the kerb to its left it keeps to its line", () => {
+    const left = way(95);
+    expect(oneWayBeside(left, 360, 380)).toBe(true);
+    expect(roomBeside(left, 360, 380)).toBe(false);
+    expect(keepsLine(left, 360)).toBe(true);
   });
 
   it("the one lane of Hipoteczna and Peowiaków has none, 2.25 m to its right: there it keeps to its line", () => {
