@@ -183,7 +183,6 @@ const waveSign = (b: Bench): void => {
     return [u, crest(u) + dy + amp * Math.sin(u * 5.2)];
   });
   b.tube(line(-0.02, 0.015), 0.33, 0.026, "coral");
-  b.tube(line(-0.13, 0.015), 0.33, 0.014, "coral");
   b.name(-3.15, (u) => crest(u) + 0.07, 0.56, 0.36, ["pink", "coral"], 0.24);
   b.carp(1.9, 0.02, 1.35, 0.14, 0.36);
 };
