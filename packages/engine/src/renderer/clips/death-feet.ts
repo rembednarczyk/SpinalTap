@@ -21,6 +21,14 @@ const MAKES_UP = 2.5;
 /** A foot the hips come down on slips out from under them: its ankle is at least this far from its hip joint (leg lengths), if the clip's own is. */
 const CLEAR = 0.5;
 
+/** A foot that goes over the ground by itself, by this share of `MAKES_UP` and faster, is this high over it (m). */
+const STEPS = { from: 0.5, high: 0.08 } as const;
+
+/** How far off a foot is to be (x and z) and how high its boot at the least, a frame of the clip after another (m). */
+interface Plan {
+  readonly off: Float32Array;
+  readonly lift: Float32Array;
+}
 /** The share of `off` (x, z) an ankle at `v` from its hip joint can be off, and stay so far (`clear`) from it. */
 const shareClear = (v: readonly [number, number, number], x: number, z: number, clear: number): number => {
   const far = v[0] ** 2 + v[1] ** 2 + v[2] ** 2 - clear ** 2;
@@ -43,7 +51,7 @@ export interface Carried {
  * on the ground goes as the clip's own does under its whole carry, still while it stands on it, and one in the air
  * comes down where the clip has it under the hips.
  */
-export const planFoot = ({ clip, leg, share }: Carried, side: 0 | 1, first: number, off: Vector3): Float32Array => {
+export const planFoot = ({ clip, leg, share }: Carried, side: 0 | 1, first: number, off: Vector3): Plan => {
   const out = new Float32Array(clip.frames * 2);
   /** A coordinate of the hips and of a joint of a leg from them (leg lengths). */
   const hips = (f: number, i: number): number => clip.hips[f * 3 + i]!;
@@ -93,15 +101,20 @@ export const planFoot = ({ clip, leg, share }: Carried, side: 0 | 1, first: numb
     if (over > 0) put(f - 1, out[f * 2 - 2]! + slip[0] * over, out[f * 2 - 1]! + slip[1] * over);
   }
   for (let f = 0; f < first; f++) put(f, out[first * 2]!, out[first * 2 + 1]!);
-  return out;
+  // It goes there off the ground: a step, no slide.
+  const goesOver = Float32Array.from({ length: clip.frames }, (_, f) => (f > first ? Math.min(1, Math.hypot(...[0, 1].map((i) => out[f * 2 + i]! - out[f * 2 - 2 + i]! - goes[f * 2 + i]!)) / (STEPS.from * most)) : 0));
+  const lift = goesOver.map((by, f) => STEPS.high * Math.max(by, (goesOver[f - 1] ?? 0) / 2, (goesOver[f + 1] ?? 0) / 2));
+  return { off: out, lift };
 };
 
 /** A foot of a falling figure, from when it stood on the ground first: its plan, and how much further off it stood as the pose it died in had `of` left. What the hips leave it no time for goes with that pose. */
 interface Planted {
-  readonly plan: Float32Array;
+  readonly plan: Plan;
   readonly rest: Vector3;
   readonly of: number;
 }
+/** How high over the ground each boot goes (m). */
+export type Lifts = readonly [number, number];
 export type Feet = [Planted | null, Planted | null];
 /** The ankles in the root's frame. */
 export const ankles = (rig: CharacterRig): readonly [Vector3, Vector3] => [ankleOf(rig, 0).clone(), ankleOf(rig, 1).clone()];
@@ -115,7 +128,8 @@ export const standsAt = (rig: CharacterRig): Stands => [stands(rig, 0), stands(r
  * that stood as it died (`stood`) stays there, one in the air does from where it comes down in the pose that gives way to the
  * clip (`left` of it), or goes on as that has left it.
  */
-export const plantDying = (rig: CharacterRig, fall: Carried, feet: Feet, x: number, own: readonly [Vector3, Vector3], stood: Stands, left: number): void => {
+export const plantDying = (rig: CharacterRig, fall: Carried, feet: Feet, x: number, own: readonly [Vector3, Vector3], stood: Stands, left: number): Lifts => {
+  const lifts: [number, number] = [0, 0];
   const last = fall.clip.frames - 1;
   const f = Math.min(last, Math.max(0, Math.floor(x)));
   const k = Math.min(1, Math.max(0, x - f));
@@ -126,13 +140,15 @@ export const plantDying = (rig: CharacterRig, fall: Carried, feet: Feet, x: numb
       if (!at) continue;
       const [off, first] = [at.subtract(own[side]), Math.min(last, Math.ceil(x))];
       const plan = planFoot(fall, side, first, off);
-      feet[side] = { plan, rest: off.subtractFromFloats(plan[first * 2]!, 0, plan[first * 2 + 1]!), of: Math.max(1e-6, left) };
+      feet[side] = { plan, rest: off.subtractFromFloats(plan.off[first * 2]!, 0, plan.off[first * 2 + 1]!), of: Math.max(1e-6, left) };
     }
     const { plan, rest, of } = feet[side]!;
-    const off = (i: number): number => plan[f * 2 + i]! * (1 - k) + plan[Math.min(last, f + 1) * 2 + i]! * k;
+    const off = (i: number): number => plan.off[f * 2 + i]! * (1 - k) + plan.off[Math.min(last, f + 1) * 2 + i]! * k;
+    lifts[side] = plan.lift[f]! * (1 - k) + plan.lift[Math.min(last, f + 1)]! * k;
     const w = left / of;
     moveAnkle(rig, side, new Vector3(own[side].x + off(0) + rest.x * w - now.x, 0, own[side].z + off(1) + rest.z * w - now.z), 1);
   }
+  return lifts;
 };
 
 /** A trouser leg over the ankle is this thick from the shin (m): so far over the ground the shin lies. */
@@ -140,14 +156,14 @@ const CALF = 0.07;
 /** The feet are flat to the ground while the hips are over the first share of their standing height, stiff on the shins under the second. */
 const FEET = { flat: 0.75, stiff: 0.45 } as const;
 
-/** Brings each shin and boot up out of the ground, as far as it has to. */
-export const legsOnGround = (rig: CharacterRig): void => {
+/** Brings each shin and boot up out of the ground, as far as it has to, a boot on its way as high as `lifts` has it. */
+export const legsOnGround = (rig: CharacterRig, lifts: Lifts): void => {
   const upright = Math.min(1, Math.max(0, (hipsAt(rig) / rig.legL.position.y - FEET.stiff) / (FEET.flat - FEET.stiff)));
   turnToes(rig, 0, 0);
   levelToes(rig, upright);
   for (const side of [0, 1] as const) {
     const { ankle, boot, lies } = legOver(rig, side);
-    const under = Math.max(CALF * lies - ankle, -boot);
+    const under = Math.max(CALF * lies - ankle, lifts[side] - boot);
     if (under > 0) moveAnkle(rig, side, new Vector3(0, under, 0), 1);
   }
 };

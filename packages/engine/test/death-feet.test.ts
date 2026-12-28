@@ -23,7 +23,7 @@ const standsIn = (clip: BodyClip, t: number, side: 0 | 1): boolean => {
 };
 
 /** Falls dead of `hit`: how far a foot went at the most while it stood in one place in the clip, and how far a leg's joint in a frame (m). */
-const slide = (f: Figure, hit: Hit) => {
+const slide = (f: Figure, hit: Hit, dt = DT) => {
   noteHit(f.rig, HITS[hit][0], HITS[hit][1]);
   const deaths = new CharacterDeaths(() => undefined);
   deaths.keep(f.rig, false);
@@ -32,9 +32,9 @@ const slide = (f: Figure, hit: Hit) => {
   const feet = () => ([0, 1] as const).map((s) => [ankleOf(f.rig, s).clone(), toes(f.rig)[s].clone()]);
   let [was, t, most] = [feet(), clip.cycle - end, 0];
   const gone = [0, 1].map(() => [Vector3.Zero(), Vector3.Zero()]);
-  const legs = went(f, Math.ceil(end / DT), () => {
-    deaths.update(DT);
-    t += DT;
+  const legs = went(f, Math.ceil(end / dt), () => {
+    deaths.update(dt);
+    t += dt;
     const now = feet();
     for (const s of [0, 1] as const) {
       if (!standsIn(clip, t, s) || legOver(f.rig, s).boot > 0.03) {
@@ -49,9 +49,9 @@ const slide = (f: Figure, hit: Hit) => {
   }).map((w) => w.legs);
   return { most, legs: Math.max(...legs) };
 };
-/** A gunner on his way at `speed` for so many frames more, or standing. */
-const moving = (speed: number, frames: number): Figure => {
-  const f = figure("man", 0, "pistol", 0.5);
+/** A gunner, or Seki, on the way at `speed` for so many frames more, or standing. */
+const moving = (speed: number, frames: number, who: "man" | "seki" = "man"): Figure => {
+  const f = figure(who, 0, "pistol", 0.5);
   for (let k = 0; k < 40 + frames && speed > 0; k++) f.frame(speed);
   return f;
 };
@@ -68,6 +68,18 @@ describe("the feet of a figure shot down (G-1153)", () => {
     const { most, legs } = slide(moving(5, frames), hit);
     expect(most).toBeLessThan(0.12);
     expect(legs).toBeLessThan(0.15);
+  });
+
+  /** Told every 9 frames over the two steps of a walk or a run, which take up to 72. */
+  const PHASES = Array.from({ length: 8 }, (_, i) => i * 9);
+  // Held back, the hips come down where a foot of the clip still stands: it slid out up to 0.33 m, now it steps out.
+  it.each([["man", 1.4, 60], ["man", 1.4, 120], ["seki", 1.4, 60], ["man", 5, 120], ["seki", 5, 60]] as const)("%s going %f m/s, whatever the step and the hit, at %i frames a second: no foot slides", (who, speed, fps) => {
+    for (const hit of Object.keys(HITS) as Hit[])
+      for (const frames of PHASES) {
+        const { most, legs } = slide(moving(speed, frames, who), hit, 1 / fps);
+        expect(most, `hit ${hit}, ${frames} frames on`).toBeLessThan(0.12);
+        expect(legs, `hit ${hit}, ${frames} frames on`).toBeLessThan(fps === 120 ? 0.1 : 0.15);
+      }
   });
 
   it("the hips lie as high over the ground on long legs as on short ones (G-2155)", () => {
@@ -115,7 +127,7 @@ const clipOf = (frames: number, up: (f: number) => number, down: (f: number) => 
     legs: all.flatMap((f) => [0, 1].flatMap(() => [0, 0, 0, 0, -0.5, 0, 0, up(f) - 1 - down(f), -back(f), 0, up(f) - 1.05 - down(f), 0.1 - back(f)])),
   };
 };
-const zOf = (plan: Float32Array): number[] => Array.from({ length: plan.length / 2 }, (_, f) => plan[f * 2 + 1]!);
+const zOf = ({ off }: ReturnType<typeof planFoot>): number[] => Array.from({ length: off.length / 2 }, (_, f) => off[f * 2 + 1]!);
 const NONE = Vector3.Zero();
 
 describe("the plan of a foot under hips held back", () => {
@@ -142,7 +154,8 @@ describe("the plan of a foot under hips held back", () => {
 
   it("slips out from under the hips that come down on it, half a leg from their joint, as fast and begun so much sooner", () => {
     // The hips come down to 0.1 over the ground, 1 m behind the feet; a foot 0.9 behind the clip's is right under them.
-    const plan = (off: number): number[] => zOf(planFoot({ clip: clipOf(11, () => 0, (f) => -0.09 * f), leg: 1, share: 1 }, 0, 0, new Vector3(0, 0, off)));
+    const planOf = (off: number) => planFoot({ clip: clipOf(11, () => 0, (f) => -0.09 * f), leg: 1, share: 1 }, 0, 0, new Vector3(0, 0, off));
+    const plan = (off: number): number[] => zOf(planOf(off));
     plan(-0.3).forEach((z) => expect(z).toBeCloseTo(-0.3, 5));
     const out = plan(-0.9);
     const nearest = Math.min(...out.map((z, f) => Math.hypot(1 - 0.09 * f, z + f / 10)));
@@ -150,5 +163,11 @@ describe("the plan of a foot under hips held back", () => {
     expect(nearest).toBeLessThan(0.53);
     out.slice(1).forEach((z, f) => expect(z - out[f]!).toBeLessThan(0.2501));
     expect(out[10]).toBeGreaterThan(-0.6);
+    // It steps there, 8 cm up at half that speed and faster, half as high a frame before and after, and stands else.
+    expect(Math.max(...planOf(-0.3).lift)).toBeCloseTo(0, 5);
+    const { lift } = planOf(-0.9);
+    const goes = out.map((z, f) => (f > 0 ? Math.min(1, (z - out[f - 1]!) / 0.125) : 0));
+    expect(goes.some((g) => g > 0.9)).toBe(true);
+    goes.forEach((g, f) => expect(lift[f]!, `frame ${f}`).toBeCloseTo(0.08 * Math.max(g, (goes[f - 1] ?? 0) / 2, (goes[f + 1] ?? 0) / 2), 5));
   });
 });
