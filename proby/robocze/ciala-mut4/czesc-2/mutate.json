@@ -1,0 +1,166 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "41e0b4c14fdfa0e2175cad948a8c61698f7b7552",
+ "baseline": {
+  "files": 11,
+  "tests": 95,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-1152 widoki nie dają ścian",
+   "file": "packages/engine/src/renderer/character-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/death-drop.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-drop.test.ts > killed off the ground (G-481) in a jump it comes down to the street as a thing falls, and lies there; loaded, it lies there at once: AssertionError: expected 1.9999999999999996 to be close to 0.12, received difference is 1.8799999999999994, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/death-drop.test.ts"
+   ],
+   "key": "591469bc1ae2bbf3"
+  },
+  {
+   "name": "G-481 w locie próg jak na stopniu",
+   "file": "packages/engine/src/renderer/character-deaths.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/engine/test/death-drop.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-drop.test.ts > killed off the ground (G-481) a hand over the ground in a jump it comes down that hand; on a step of 0.17 m it lies on the step: AssertionError: expected 1.1 to be close to 1, received difference is 0.10000000000000009, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/death-drop.test.ts"
+   ],
+   "key": "32b41d0b21fffdfe"
+  },
+  {
+   "name": "G-1301d bez podmiany",
+   "file": "packages/engine/src/renderer/character-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/dropped-weapons-place.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/dropped-weapons-place.test.ts > the weapon of a dead one (G-1301) (d) let fall before the weapon models were known, it takes its model once they are, the simulation's too: AssertionError: expected [ true, true ] to deeply equal [ false, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/dropped-weapons-place.test.ts"
+   ],
+   "key": "c529bde55642370b"
+  },
+  {
+   "name": "ON_STEP ×3",
+   "file": "packages/engine/src/renderer/character-deaths.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 34,
+    "failedFiles": [
+     "packages/engine/test/death-drop.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-drop.test.ts > killed off the ground (G-481) a hand over the ground in a jump it comes down that hand; on a step of 0.17 m it lies on the step: AssertionError: expected 1.2399999999999998 to be close to 1, received difference is 0.23999999999999977, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/wall-probe.test.ts"
+   ],
+   "key": "55279c56f9069df2",
+   "auto": {
+    "constant": "ON_STEP",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "LOOKS ×3",
+   "file": "packages/engine/src/renderer/character-deaths.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 59,
+    "failedFiles": [
+     "packages/engine/test/corpse-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/corpse-hold.test.ts > a shot body kept in the simulation (ADR-0119 E0) twelve shot at once by a wall all lie off it, no more than two of them looking for it in a frame (G-1152): AssertionError: expected [ 2142, 2142 ] to have a length of 6 but got 2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/wall-probe.test.ts"
+   ],
+   "key": "85a221be69ed46fe",
+   "auto": {
+    "constant": "LOOKS",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

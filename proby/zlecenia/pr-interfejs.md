@@ -1,0 +1,52 @@
+Naprawia: G-2190, G-2191
+
+Błąd w rysowaniu jednej części interfejsu zdejmuje tylko tę część. Do tego autozapis, który po błędzie nie nadpisuje dobrego zapisu, karta rozliczenia w niskim oknie z myszą i strzałki do komunikatu o nowej mapie. Gałąź wyrasta z #2166 i czeka na niego.
+
+## Interfejs po własnym błędzie (G-2190)
+**Przyczyna.** W `packages/ui` i `packages/app` nie było żadnej granicy błędu Reacta. Wyjątek w rysowaniu dowolnej części opróżniał `#ui-root`: znikał HUD, menu pauzy, komunikaty i okno zatrzymanej gry.
+
+**Teraz.** Każda część strony stoi w tym samym komponencie `Part`, a wszystkie są w `game-ui.tsx`.
+- **Okno**, które padło, zamyka się swoją zwykłą drogą i oddaje sterowanie, zegar i fokus. Następne otwarcie rysuje je od nowa.
+- **HUD i komunikaty** próbują wrócić 3 razy co 1 s, potem dopiero w nowej grze albo po wczytaniu. HUD jest jedną częścią: stały błąd minimapy zdejmuje go w całości.
+- **Pauza**, która padła, wraca do gry i otwiera się następnym naciśnięciem.
+- **Tytuł, wczytywanie i śmierć** po 3 próbach dają okno z przeładowaniem strony.
+- **Wspomnienie**, które otwiera się samo i nie daje się narysować, nie wraca w tej grze. Inaczej zabierałoby sterowanie przy każdym kroku. Zostaje do odegrania po wczytaniu.
+- Gracz widzi istniejący komunikat o błędzie, konsola dostaje jeden wpis na 10 s.
+
+## Zapis po błędzie (G-2190)
+- **Zatrzymana gra** nie pisze autozapisu przy ukryciu ani przeładowaniu strony. Była też druga droga: przez co najmniej 2 s przed zatrzymaniem kroki idą dalej i autozapis mógł trafić w ten czas. Czeka więc na pierwszą całą klatkę.
+- **Polecenie z interfejsu.** Próba: wyjątek przy zdjęciu kurtki, wyborze kwestii i zamknięciu sklepu zostawiał czynność w połowie, a autozapis ją zapisywał. Teraz czeka tak samo jak po przerwanym kroku.
+- **Autozapis wyłączony:** gracz raz na grę dowiaduje się, że stan po błędzie może być uszkodzony.
+
+Zapis ręczny działa jak dotąd.
+
+## Karta i strzałki (G-2191)
+| Okno z myszą | Treść karty przed | Nad rozmową | W grze i w metrze |
+|---|---|---|---|
+| 667 × 375 | 0 px | 181 z 181 px | 70 px |
+| 740 × 360 | 0 px | 181 z 181 px | 55 px |
+| 844 × 390 | 0 px | 181 z 181 px | 85 px |
+
+- Przycisk jest cały w każdym z nich, a strzałki nad rozmową i w metrze przewijają treść i dochodzą do niego. W grze i w metrze karta stoi z lewej i na czas do 15 s zasłania minimapę. Zmiana dotyczy okien do 500 px wysokości; wyższe i dotyk bez zmian.
+- **Komunikat o nowej mapie:** strzałka w górę prowadzi do niego także z czekania, ekranu końca, przejazdu i z góry listy w kiosku. W rozmowie w lewo albo w prawo, bo góra i dół zostają odpowiedziom.
+- Enter i A na komunikacie naciskają jego przycisk, a nie to, co jest pod nim.
+- W czekaniu góra przestaje dodawać godzinę, gdy komunikat jest na ekranie; lewo i prawo działają dalej.
+
+**Zostaje:** w swobodnej grze pad nie zamyka karty. Wszystkie 16 przycisków ma tam swoją czynność. Karta znika po 15 s albo na Enter.
+
+## Testy
+- **Chromium (SwiftShader):** błąd w komunikatach, HUD-zie, otwartym ekwipunku i sklepie. Reszta interfejsu stoi, HUD wraca przed upływem 1,8 s, oba okna otwierają się znowu. Po nich działa pauza, zapis i nowa gra, a stały błąd obrazu pokazuje okno zatrzymania; autozapis przed ukryciem strony i po nim jest ten sam.
+- **`e2e/ui-scale.spec.ts`:** 5 z 5, w tym nowy test karty w trzech niskich oknach.
+- **Mutacje** (`docs/mutacje/interfejs-po-bledzie.json`): @MUT@
+- **`pnpm gates`:** @GATES@
+- **Wszystkie testy `packages/app` i `packages/ui`:** @TESTY@
+- Złoty hash i schemat zapisu bez zmian.
+
+## Nie sprawdzono
+- Prawdziwego telefonu i prawdziwego pada.
+- Strzałek do komunikatu z rozmowy, metra, czekania i ekranu końca w przeglądarce; sprawdza je test na prawdziwym interfejsie i sesji, bez układu strony.
+- Pozostałych testów e2e; puści je CI.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01McRze6DNdAXwfbhXHmUAQM
