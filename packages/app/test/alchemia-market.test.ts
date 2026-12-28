@@ -90,8 +90,9 @@ describe("the market in Alchemia's food hall (ADR-0074 stage 1)", () => {
   describe("each keeper answers at his or her counter, walked to from T1; Oyaji's and Fumiko's counters trade", () => {
     // A new game is in the evening (21:00): Oyaji's shop is open till 22, Fumiko's bar from 16, the hall till midnight.
     // Up from T1 to P3 once (ADR-0093 O3: the climb takes a game half-hour), then from counter to counter along P3, Oyaji's
-    // first, one game over the tests (all in one took up to 69% of the limit in CI): each goes on from the counter the last
-    // one left her at, or climbs itself when it runs alone.
+    // first, one game over the tests (all in one took up to 69% of the limit in CI): each goes on from the counter before
+    // it in the list, and climbs itself when it runs alone or she stands at another one (the ways fit this order only).
+    const counters: readonly [Keeper, RegExp][] = [["oyaji", /Oyaji's stall/], ["sachiko", /Sachiko/], ["kenta", /Kenta/], ["goro", /Goro/], ["fumiko", /Fumiko/]];
     const climb = () => {
       const game = setup();
       game.session.newGame();
@@ -106,8 +107,9 @@ describe("the market in Alchemia's food hall (ADR-0074 stage 1)", () => {
       expect(Math.hypot(p.x - beforeKeeper("oyaji").x, p.z - beforeKeeper("oyaji").z)).toBeLessThan(0.5);
     });
 
-    it.each<[Keeper, RegExp]>([["oyaji", /Oyaji's stall/], ["sachiko", /Sachiko/], ["kenta", /Kenta/], ["goro", /Goro/], ["fumiko", /Fumiko/]])("%s", (key, prompt) => {
-      hall ??= climb();
+    it.each(counters)("%s", (key, prompt) => {
+      const last = counters[counters.findIndex(([k]) => k === key) - 1]?.[0];
+      if (!hall || (hall.from && hall.from !== last)) hall = climb();
       const { session, ui, from } = hall;
       for (const p of onP3To(key, from)) walkAt(session, p, 600);
       hall.from = key;
