@@ -2,4 +2,4 @@
 - fix/postacie-drobne: 8e6783edd8f215208124c8e4c1e855263d8663e9, worktree postacie-drobne, odtworzenie: git fetch <plik> fix/postacie-drobne:fix/postacie-drobne
 - feat/adr0143-p1d2-postacie: 1c6b2b825a45c0fcb28c2dd59434e566167ea67b, worktree swiatlo-postaci, odtworzenie: git fetch <plik> feat/adr0143-p1d2-postacie:feat/adr0143-p1d2-postacie
 - feat/adr0132-e3d-tkanki: 66301ca6fc47a234c497a19873666da849497b54, worktree tkanki, odtworzenie: git fetch <plik> feat/adr0132-e3d-tkanki:feat/adr0132-e3d-tkanki
-- feat/tulow-z-klipow: adfb280690872f9e3c49a80e41a681a020000e82, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow
+- feat/tulow-z-klipow: 964dc36748daa45a02b330dd2d681f73c90a919a, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow
