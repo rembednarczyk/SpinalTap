@@ -2,6 +2,30 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2166 Wyjście do tytułu z ekranu brakujących kafli może zostawić tło tytułu bez miasta
+- Ważność: S4 · Zasięg: awaria sieci przy wczytywaniu kafli mapy
+- Opis: Z kodu, nieuruchomione (kontrola #2148, 28.12): od G-2043 droga do tytułu czyści renderer, a dopóki brakuje kafla, SessionLoop.render nie woła drawWorld, więc widoki miasta nie wracają. Wcześniej zostawał stary obraz.
+- Status: naprawione (28.12, 2163 scalony); wcześniej: w naprawie (28.12, fix/okna-strzalki); wcześniej: zgłoszone
+- Pakiet właściciela: packages/app
+
+### G-2172 Dosunięcie Seki spod auta może przenieść ją przez cienką ścianę
+- Ważność: S3 · Zasięg: Seki głęboko w obrysie pojazdu przy ścianie
+- Opis: pushPlayerOut (packages/sim/src/systems/traffic-push.ts) sprawdza tylko koniec odsunięcia: przy 0,7 m w obrysie auta Seki przeszła przez ścianę 5 cm (sonda przy G-2050, PR #2151).
+- Status: naprawione (28.12, 2163 scalony); wcześniej: w naprawie (28.12, fix/okna-strzalki); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim (traffic)
+
+### G-2171 Podpowiedź o braku miejsca do wysiadania ma przed sobą klawisz: „[E] Brak miejsca, by wysiąść”
+- Ważność: S4 · Zasięg: auto zastawione z każdej strony, klawiatura
+- Opis: hud.tsx dokłada klawisz do każdej podpowiedzi, także do odmowy z G-2049 (PR #2151).
+- Status: naprawione (28.12, 2163 scalony); wcześniej: w naprawie (28.12, fix/okna-strzalki); wcześniej: zgłoszone
+- Pakiet właściciela: packages/ui (hud)
+
+### G-2170 Telefon, kiosk metra oraz mapa, dziennik, karta i postępy nie mają nawigacji strzałkami ani padem
+- Ważność: S3 · Zasięg: gra na padzie i klawiaturze
+- Opis: W oknach brakuje data-pad-nav i własnej obsługi strzałek (wniosek z kodu dwóch weryfikacji PR #2151, bez próby w przeglądarce). Reszta okien ma wspólną nawigację rzędami (G-2048).
+- Status: naprawione (28.12, 2163 scalony); wcześniej: w naprawie (28.12, fix/okna-strzalki); wcześniej: zgłoszone
+- Pakiet właściciela: packages/ui (phone, metro, menus)
+
 ### G-2037 test:related nie wybiera traffic.test ani vehicle-traffic-struck przy zmianie modułów ruchu
 - Ważność: S4 · Zasięg: narzędzia, lokalne bramki
 - Opis: Z raportu H5, pokrewne G-1650: zmiana w traffic-system, traffic-yield, traffic-spawn i traffic-clock nie uruchamia lokalnie traffic.test ani vehicle-traffic-struck. Zostają siatka ruchu i pełne testy w CI.

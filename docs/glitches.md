@@ -6056,12 +6056,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim
 - 28.12, kontrole #2158: właściwe miejsce to trasa 29 (Niecała), S ok. 111. Oś pasa mija środek pnia drzewa (63,5; 313,5) o 1,26 m, zostaje 0,94 m przy połowie wozu 1,12 m. Tak samo za blisko osi pasa: Dolna Panny Marii S 70-76, Bajkowskiego S 0-3, Szkolna S 138.
 
-### G-2166 Wyjście do tytułu z ekranu brakujących kafli może zostawić tło tytułu bez miasta
-- Ważność: S4 · Zasięg: awaria sieci przy wczytywaniu kafli mapy
-- Opis: Z kodu, nieuruchomione (kontrola #2148, 28.12): od G-2043 droga do tytułu czyści renderer, a dopóki brakuje kafla, SessionLoop.render nie woła drawWorld, więc widoki miasta nie wracają. Wcześniej zostawał stary obraz.
-- Status: w naprawie (28.12, fix/okna-strzalki); wcześniej: zgłoszone
-- Pakiet właściciela: packages/app
-
 ### G-2168 Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
 - Ważność: S4 · Zasięg: łącznik z trasy 101 na 96, hatchback w (2381, 422)
 - Opis: Znalezione przy G-2150 (28.12). Żaden patrol z dojazdem do 400 m tamtędy nie jechał; gdyby jechał, stanąłby przed autem. Do poprawy w danych mapy.
@@ -6073,24 +6067,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola #2149 (28.12): jedna scena z 93, 13,2 kJ, na bazie jej nie ma.
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
-
-### G-2170 Telefon, kiosk metra oraz mapa, dziennik, karta i postępy nie mają nawigacji strzałkami ani padem
-- Ważność: S3 · Zasięg: gra na padzie i klawiaturze
-- Opis: W oknach brakuje data-pad-nav i własnej obsługi strzałek (wniosek z kodu dwóch weryfikacji PR #2151, bez próby w przeglądarce). Reszta okien ma wspólną nawigację rzędami (G-2048).
-- Status: w naprawie (28.12, fix/okna-strzalki); wcześniej: zgłoszone
-- Pakiet właściciela: packages/ui (phone, metro, menus)
-
-### G-2171 Podpowiedź o braku miejsca do wysiadania ma przed sobą klawisz: „[E] Brak miejsca, by wysiąść”
-- Ważność: S4 · Zasięg: auto zastawione z każdej strony, klawiatura
-- Opis: hud.tsx dokłada klawisz do każdej podpowiedzi, także do odmowy z G-2049 (PR #2151).
-- Status: w naprawie (28.12, fix/okna-strzalki); wcześniej: zgłoszone
-- Pakiet właściciela: packages/ui (hud)
-
-### G-2172 Dosunięcie Seki spod auta może przenieść ją przez cienką ścianę
-- Ważność: S3 · Zasięg: Seki głęboko w obrysie pojazdu przy ścianie
-- Opis: pushPlayerOut (packages/sim/src/systems/traffic-push.ts) sprawdza tylko koniec odsunięcia: przy 0,7 m w obrysie auta Seki przeszła przez ścianę 5 cm (sonda przy G-2050, PR #2151).
-- Status: w naprawie (28.12, fix/okna-strzalki); wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim (traffic)
 
 ### G-2173 Ruch tkanek dorosłych ciał z generatora szarpie przy przestawieniu postaci o mniej niż 0,4 m
 - Ważność: S4 · Zasięg: postacie z generatora, jeszcze nie w grze
