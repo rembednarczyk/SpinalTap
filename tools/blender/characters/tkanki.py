@@ -1,7 +1,8 @@
 """Soft tissue of a grown body (ADR-0132 E3d): bones the engine lets lag a little behind the body, with weights that fade out smoothly.
 
 What layers a body has, and that a child has none, is said by `tkanka.py`. The weights are taken from the share of the bone the new one hangs on, so a file
-whose tissue stands still looks as it did without it, in every pose.
+whose tissue stands still looks as it did without it, but for points that had four bones and gave their lightest to the new one: 14 to 60 of some 6800 points,
+all of the clothes, go over 3 mm elsewhere in the engine's clips, 11.5 mm at most in a run, and no skin comes out before them.
 """
 import math
 
