@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "bf2bde0964c8a8ace107251ea7bef1732f035b9d",
+ "baseline": {
+  "files": 4,
+  "tests": 72,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2043 skaner zostaje w HUD-zie",
+   "file": "packages/app/src/session-flow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/app/test/title-effects-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/title-effects-session.test.ts > the screen's effects on the way to the title (G-2043) are all off, and stay off with the city drawn behind it: AssertionError: expected [ 'scanner' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/title-effects-session.test.ts"
+   ],
+   "key": "37c34c05ead122e5"
+  },
+  {
+   "name": "G-2045 poprzedni bilet dalej ważny",
+   "file": "packages/app/src/controllers/metro-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/app/test/late-ticket-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/late-ticket-session.test.ts > a second ticket bought before the first one's ride (G-2045) takes the first one's place: one fare, one ride, no refusal, the tiles held to its end: AssertionError: expected { refused: [ 'riding' ], …(2) } to deeply equal { refused: [], …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/late-ticket-session.test.ts"
+   ],
+   "key": "3a0b1e6450975023"
+  },
+  {
+   "name": "G-2045 odmowa nie kończy biletu",
+   "file": "packages/app/src/controllers/metro-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/app/test/late-ticket-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/late-ticket-session.test.ts > a metro ticket whose tiles come late (G-1993) in the same game takes her on the ride, and says so when they do not come: TypeError: Cannot read properties of undefined (reading 'reject')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/late-ticket-session.test.ts"
+   ],
+   "key": "480683f3291af623"
+  },
+  {
+   "name": "G-2010 bez turnIdx",
+   "file": "packages/narrative/src/narrative-runtime.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 51,
+    "failedFiles": [
+     "packages/narrative/test/narrative-runtime.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/narrative/test/narrative-runtime.test.ts > state persistence a state without its counts, or with a number that is none, does not load and leaves the ink where it was (G-2010): AssertionError: expected [Function] to throw an error"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/narrative/test/narrative-runtime.test.ts"
+   ],
+   "key": "c17469608f02abe1"
+  },
+  {
+   "name": "G-2154 okno zostaje",
+   "file": "packages/app/src/controllers/dialogue-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/app/test/crime-talk-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/crime-talk-session.test.ts > the gang's offer on screen when its crime ends (G-2154) closes, gives the game back and says it is too late; the ink forgets a talk that came to nothing: AssertionError: expected { lines: [ { …(2) } ], …(5) } to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/crime-talk-session.test.ts"
+   ],
+   "key": "c979d6f9cf333b80"
+  }
+ ],
+ "stopped": null
+}

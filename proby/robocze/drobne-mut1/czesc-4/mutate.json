@@ -1,0 +1,133 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "bf2bde0964c8a8ace107251ea7bef1732f035b9d",
+ "baseline": {
+  "files": 5,
+  "tests": 91,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2044 bez pytania o grę",
+   "file": "packages/app/src/controllers/save-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/app/test/late-save-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/late-save-session.test.ts > a save by hand written late (G-2044) after a load it is written without a word, and listed: AssertionError: expected [ 'Game saved' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/late-save-session.test.ts"
+   ],
+   "key": "df87ba852474bf19"
+  },
+  {
+   "name": "G-2045 drugi rozkaz po wysłanym",
+   "file": "packages/app/src/controllers/metro-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/late-ticket-session.test.ts"
+   ],
+   "key": "9b9fc17c24d1f35c"
+  },
+  {
+   "name": "G-2010 bez kontroli",
+   "file": "packages/narrative/src/narrative-runtime.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 51,
+    "failedFiles": [
+     "packages/narrative/test/narrative-runtime.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/narrative/test/narrative-runtime.test.ts > state persistence a state without its counts, or with a number that is none, does not load and leaves the ink where it was (G-2010): AssertionError: expected [Function] to throw an error"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/narrative/test/narrative-runtime.test.ts"
+   ],
+   "key": "66f6694cdbedc984"
+  },
+  {
+   "name": "G-2154 rozmowa zostaje w symulacji",
+   "file": "packages/sim/src/world/micro-events.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/sim/test/street-crime-assist.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-crime-assist.test.ts > a talk with the gang's lead open when the crime ends (G-2154) ends with it when the drone is away, before the app hears of the end, and the job is not to be taken any more: AssertionError: expected [ Array(1) ] to deeply equal [ { outcome: 'failed', …(1) } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/street-crime-assist.test.ts"
+   ],
+   "key": "312902a413729ee6"
+  },
+  {
+   "name": "G-2154 ink pamięta urwaną rozmowę",
+   "file": "packages/app/src/controllers/dialogue-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/app/test/crime-talk-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/crime-talk-session.test.ts > the gang's offer on screen when its crime ends (G-2154) closes, gives the game back and says it is too late; the ink forgets a talk that came to nothing: AssertionError: expected { …(11) } to deeply equal { …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/crime-talk-session.test.ts"
+   ],
+   "key": "909169b67bf96c0e"
+  }
+ ],
+ "stopped": null
+}
