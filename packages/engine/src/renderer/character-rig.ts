@@ -131,9 +131,9 @@ export interface CharacterRig {
   ladder: LadderRungs | null;
 }
 
-/** How the right hand goes round a flat thing: its fingers' bends, index to little, and the thumb's movement kept from .. to: its root's, its own. */
+/** How the right hand goes round a flat thing: its fingers' bends, index to little (null: the finger keeps its own), and the thumb's movement kept from .. to: its root's, its own. */
 export interface Grip {
-  readonly fingers: readonly number[];
+  readonly fingers: readonly (number | null)[];
   readonly thumb: readonly [root: readonly [number, number], thumb: readonly [number, number]];
 }
 

@@ -27,12 +27,12 @@ const HAND = 0.0553;
 /**
  * How a model's right hand holds its phone (G-2032), in the forearm's axes from the wrist (-Y to the fingers, -X out of the palm, +Z to the
  * thumb), in metres: through neither the hand nor the head. One who types has it across the fingers, the screen before the eyes and the
- * thumb over it as the clip moves it. In a call the hand comes to the cheek nearer than a phone on open fingers is thick, so it holds it
- * by its edge, between the thumb and the closed fingers, down along the jaw.
+ * thumb over it as the clip moves it. In a call the hand comes to the cheek nearer than a phone in the palm is thick: it holds the phone's
+ * front edge between the thumb and the index finger, upright from the ear to the jaw, and the other fingers are the clip's.
  */
 export const PHONE_HOLD = {
   typing: { hand: [-0.027, -0.108, 0], phone: [0, 0, -0.0054], wide: [0.29, 0.96, -0.06], screen: [-0.89, 0.29, 0.36], fingers: [0.14, 0.2, 0.3, 0.32], thumb: [[0, 0.5], [0, 1]] },
-  call: { hand: [-0.031, -0.0398, -0.0064], phone: [-0.0349, 0.0748, -0.0044], wide: [0.017, 0.937, 0.348], screen: [-0.996, -0.014, 0.087], fingers: [0.8, 0.8, 0.8, 0.8], thumb: [[0.55, 0.55], [0.64, 0.64]] },
+  call: { hand: [-0.0164, -0.0696, 0.0115], phone: [-0.0441, -0.0436, -0.0057], wide: [-0.032, 0.223, 0.974], screen: [-0.976, -0.215, 0.018], fingers: [0.21, null, null, null], thumb: [[0.03, 0.03], [0, 0]] },
 } as const satisfies Readonly<Record<string, PhoneHold>>;
 /** The hold of the clip a figure has on the phone. */
 export const phoneHoldOf = (rig: CharacterRig): PhoneHold => PHONE_HOLD[typesOnPhone(rig) ? "typing" : "call"];
