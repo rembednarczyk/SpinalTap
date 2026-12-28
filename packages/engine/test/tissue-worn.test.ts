@@ -69,12 +69,15 @@ it("gives no soft tissue to Hina, Nao, a child of the crowd or Seki, and gives i
   stage.scene.getEngine().dispose();
 });
 
-it("moves it near the camera only, and never on a phone", { timeout: 20_000 }, async () => {
-  for (const [reach, moves] of [[4.1, true], [3.9, false], [QUALITY_TIERS.high.sheetReach, true], [QUALITY_TIERS.low.sheetReach, false]] as const) {
-    const { stage, run } = await staged([cast("mei")], reach);
-    expect(run()[0]! > 1, `${reach}`).toBe(moves);
-    stage.scene.getEngine().dispose();
-  }
+it.each([
+  ["4.1 m, past it", 4.1, true],
+  ["3.9 m, short of it", 3.9, false],
+  ["that of high", QUALITY_TIERS.high.sheetReach, true],
+  ["that of low, a phone's", QUALITY_TIERS.low.sheetReach, false],
+] as const)("moves it near the camera only, and never on a phone: 4 m away with a reach of %s", async (_, reach, moves) => {
+  const { stage, run } = await staged([cast("mei")], reach);
+  expect(run()[0]! > 1).toBe(moves);
+  stage.scene.getEngine().dispose();
 });
 
 it("is told the time of each picture, how far the camera is and how far it reaches", async () => {
