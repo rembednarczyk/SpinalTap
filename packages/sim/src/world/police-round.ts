@@ -235,7 +235,7 @@ const roundCar = (car: CarState, path: LanePath, along: number, aside: number, b
 };
 
 /** How far right of its way its car is (m), and how far right of it it is turned (its sine). */
-const offIts = (car: CarState, path: LanePath, along: number): { side: number; turned: number } => {
+export const offIts = (car: CarState, path: LanePath, along: number): { side: number; turned: number } => {
   const p = poseOn(path, along);
   const yaw = attitude(car.q).yaw;
   return { side: (car.pos.x - p.x) * p.tz - (car.pos.z - p.z) * p.tx, turned: Math.sin(yaw) * p.tz - Math.cos(yaw) * p.tx };

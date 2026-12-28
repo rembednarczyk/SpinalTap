@@ -1,5 +1,6 @@
 import { Matrix, Quaternion, TransformNode, Vector3 } from "../babylon";
 import type { CharacterRig } from "./characters";
+import { HEAD, normaliseBoneName } from "./bone-names";
 import { FingerCurl } from "./finger-curl";
 import { BENDS_OF_HAND } from "./clips/finger-table";
 import { FingersShown } from "./finger-pose";
@@ -18,7 +19,7 @@ type Driven = (typeof DRIVEN)[number];
 
 /** Normalised bone names of VRoid/VRM, Mixamo and Blender (Rigify-like) exports. */
 const ALIASES: Record<Driven, readonly string[]> = {
-  head: ["head", "chead"],
+  head: HEAD,
   upperLegL: ["lupperleg", "leftupleg", "leftupperleg", "thighl", "lthigh", "upperlegl"],
   lowerLegL: ["llowerleg", "leftleg", "leftlowerleg", "shinl", "calfl", "lcalf", "lowerlegl"],
   upperLegR: ["rupperleg", "rightupleg", "rightupperleg", "thighr", "rthigh", "upperlegr"],
@@ -37,15 +38,10 @@ const RIGHT_MIDDLE_KNUCKLE = ["rmiddle1", "righthandmiddle1"];
 /** Upper torso bones, best first: garment add-ons on the chest hang from the first one found. */
 const CHEST = ["cupperchest", "upperchest", "spine2", "cchest", "chest", "spine1"];
 
+export { isHeadBone, normaliseBoneName } from "./bone-names";
+
 /** Bones that carry garment add-ons (ADR-0015 E7): the head and the upper chest. */
 export type AnchorBone = "head" | "chest";
-
-/** Strips the instance prefix, exporter prefixes and separators: "e3-J_Bip_L_UpperLeg" -> "lupperleg". */
-export const normaliseBoneName = (name: string, prefix = ""): string =>
-  (name.startsWith(prefix) ? name.slice(prefix.length) : name)
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, "")
-    .replace(/^(jbip|mixamorig\d*|def|bip0?1|armature)/, "");
 
 export const findHumanoidBones = (nodes: readonly TransformNode[], prefix = ""): Partial<Record<Driven, TransformNode>> => {
   const out: Partial<Record<Driven, TransformNode>> = {};
@@ -146,9 +142,6 @@ export const armBoneOf = (name: string): { readonly side: 0 | 1; readonly joint:
   }
   return null;
 };
-
-/** Whether a bone is the head, by its name in the file. */
-export const isHeadBone = (name: string): boolean => ALIASES.head.includes(normaliseBoneName(name));
 
 /**
  * Poses an imported humanoid from the procedural rig: every frame the rotation of each rig
