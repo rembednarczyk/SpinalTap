@@ -163,7 +163,7 @@ describe("an error in every frame", () => {
     p.turn(5);
     before(p);
     p.faults.picture = new Error("no picture");
-    p.pad.push("confirm");
+    p.pad.push("down", "confirm");
     p.turn(60 * 3);
     return p;
   };
@@ -210,6 +210,7 @@ describe("an error in every frame", () => {
     const p = stopped();
     const reloads = vi.spyOn(p.session.intents, "reload");
     expect(p.pad).toEqual([]);
+    expect(document.activeElement).toBe(document.body);
     p.pad.push("start", "back");
     p.turn(1);
     expect(p.session.screen).toBe("playing");

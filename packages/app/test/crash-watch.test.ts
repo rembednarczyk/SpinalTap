@@ -29,6 +29,18 @@ describe("crash watch (gap audit: errors shown to the player)", () => {
     expect(reports.at(-1)).toEqual({ kind: "error", message: "no network" });
   });
 
+  it("tells of an error every ten seconds, neither sooner nor much later", () => {
+    const win = target();
+    let t = 0;
+    const reports: CrashReport[] = [];
+    bindCrashWatch(win, target(), () => t, (r) => reports.push(r));
+    for (const [at, told] of [[0, 1], [9_900, 1], [10_100, 2]] as const) {
+      t = at;
+      win.fire("error", { error: new Error("boom") });
+      expect(reports, `${at} ms`).toHaveLength(told);
+    }
+  });
+
   it("reports the WebGL context lost and restored every time", () => {
     const win = target();
     const canvas = target();
