@@ -10,35 +10,38 @@
   "packages/engine/test/facade2077-room.test.ts",
   "packages/engine/test/facade2077.test.ts",
   "packages/engine/test/city-look-wiring.test.ts",
-  "packages/engine/test/wall-worn-pixel.test.ts"
+  "packages/engine/test/wall-worn-pixel.test.ts",
+  "packages/engine/test/wall-spots.test.ts"
  ],
  "mutacje": [
   {
    "nazwa": "WALL_WEAR.brick.size[0] ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "[11",
-   "zamiana": "[6",
+   "tekst": "11",
+   "zamiana": "6",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_WEAR.brick.size[0] ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "[11",
-   "zamiana": "[33",
+   "tekst": "11",
+   "zamiana": "33",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -462,59 +465,393 @@
    ]
   },
   {
-   "nazwa": "WALL_WEAR.brick.gap[0] ×0.5",
+   "nazwa": "WALL_WEAR.brick.gap ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "0.003",
-   "zamiana": "0.0015",
+   "tekst": "0.006",
+   "zamiana": "0.003",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
-   "nazwa": "WALL_WEAR.brick.gap[0] ×3",
+   "nazwa": "WALL_WEAR.brick.gap ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "0.003",
-   "zamiana": "0.009",
+   "tekst": "0.006",
+   "zamiana": "0.018",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
-   "nazwa": "WALL_WEAR.brick.gap[1] ×0.5",
+   "nazwa": "WALL_WEAR.brick.thin ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "0.009",
-   "zamiana": "0.0045",
+   "tekst": "thin: 0.4, far",
+   "zamiana": "thin: 0.2, far",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
-   "nazwa": "WALL_WEAR.brick.gap[1] ×3",
+   "nazwa": "WALL_WEAR.brick.thin ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "0.009",
-   "zamiana": "0.027",
+   "tekst": "thin: 0.4, far",
+   "zamiana": "thin: 1.2, far",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.far[0] ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "far: [0.2, 0.32",
+   "zamiana": "far: [0.1, 0.32",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.far[0] ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "far: [0.2, 0.32",
+   "zamiana": "far: [0.6, 0.32",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.far[1] ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "0.32",
+   "zamiana": "0.16",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.far[1] ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "0.32",
+   "zamiana": "0.96",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.gone[0] ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "gone: [0.3, 0.45",
+   "zamiana": "gone: [0.15, 0.45",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.gone[0] ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "gone: [0.3, 0.45",
+   "zamiana": "gone: [0.9, 0.45",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.gone[1] ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": " 0.45]",
+   "zamiana": " 0.225]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.gone[1] ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": " 0.45]",
+   "zamiana": " 1.35]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.noon[0] ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "noon: [1, 1.05",
+   "zamiana": "noon: [0, 1.05",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.noon[0] ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "noon: [1, 1.05",
+   "zamiana": "noon: [3, 1.05",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.noon[1] ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": " 1.05",
+   "zamiana": " 0.525",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.noon[1] ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": " 1.05",
+   "zamiana": " 3.15",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.noon[2] ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": " 1.01]",
+   "zamiana": " 0.505]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.noon[2] ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": " 1.01]",
+   "zamiana": " 3.03]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.noonHue ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "noonHue: 0.92, warm",
+   "zamiana": "noonHue: 0.46, warm",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.noonHue ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "noonHue: 0.92, warm",
+   "zamiana": "noonHue: 2.76, warm",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.warm[0] ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "[1.05",
+   "zamiana": "[0.525",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.warm[0] ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "[1.05",
+   "zamiana": "[3.15",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.warm[1] ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": " 1.01,",
+   "zamiana": " 0.505,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.warm[1] ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": " 1.01,",
+   "zamiana": " 3.03,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.warm[2] ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "1.01, 1],",
+   "zamiana": "1.01, 0],",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.warm[2] ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "1.01, 1],",
+   "zamiana": "1.01, 3],",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -543,6 +880,66 @@
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
     "packages/engine/test/wall-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.seam[0] ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "seam: [0.3, 1.2",
+   "zamiana": "seam: [0.15, 1.2",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.seam[0] ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "seam: [0.3, 1.2",
+   "zamiana": "seam: [0.9, 1.2",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.seam[1] ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "0.3, 1.2],",
+   "zamiana": "0.3, 0.6],",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.brick.seam[1] ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "0.3, 1.2],",
+   "zamiana": "0.3, 3.6],",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -576,29 +973,31 @@
   {
    "nazwa": "WALL_WEAR.brick.hue ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "hue: 0.9, air",
-   "zamiana": "hue: 0.45, air",
+   "tekst": "hue: 0.8, air",
+   "zamiana": "hue: 0.4, air",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_WEAR.brick.hue ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "hue: 0.9, air",
-   "zamiana": "hue: 2.7, air",
+   "tekst": "hue: 0.8, air",
+   "zamiana": "hue: 2.4, air",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -632,29 +1031,31 @@
   {
    "nazwa": "WALL_WEAR.brick.airFar[0] ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "[70",
-   "zamiana": "[35",
+   "tekst": "70",
+   "zamiana": "35",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_WEAR.brick.airFar[0] ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "[70",
-   "zamiana": "[210",
+   "tekst": "70",
+   "zamiana": "210",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -744,29 +1145,31 @@
   {
    "nazwa": "WALL_WEAR.lip.dark ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "dark: 0.45 }",
-   "zamiana": "dark: 0.225 }",
+   "tekst": " 0.45 ",
+   "zamiana": " 0.225 ",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_WEAR.lip.dark ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "dark: 0.45 }",
-   "zamiana": "dark: 1.35 }",
+   "tekst": " 0.45 ",
+   "zamiana": " 1.35 ",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -1108,29 +1511,181 @@
   {
    "nazwa": "WALL_WEAR.kept.rise ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "rise: 0.6, crack",
-   "zamiana": "rise: 0.3, crack",
+   "tekst": "rise: 0.6, ragged",
+   "zamiana": "rise: 0.3, ragged",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_WEAR.kept.rise ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "rise: 0.6, crack",
-   "zamiana": "rise: 1.8, crack",
+   "tekst": "rise: 0.6, ragged",
+   "zamiana": "rise: 1.8, ragged",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.kept.ragged[0] ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "ragged: [0.5, 0.25",
+   "zamiana": "ragged: [0.25, 0.25",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.kept.ragged[0] ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "ragged: [0.5, 0.25",
+   "zamiana": "ragged: [1.5, 0.25",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.kept.ragged[1] ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "0.5, 0.25, 0.25",
+   "zamiana": "0.5, 0.125, 0.25",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.kept.ragged[1] ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "0.5, 0.25, 0.25",
+   "zamiana": "0.5, 0.75, 0.25",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.kept.ragged[2] ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": " 0.25]",
+   "zamiana": " 0.125]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.kept.ragged[2] ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": " 0.25]",
+   "zamiana": " 0.75]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.kept.rim ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "rim: 0.02,",
+   "zamiana": "rim: 0.01,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.kept.rim ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "rim: 0.02,",
+   "zamiana": "rim: 0.06,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.kept.bright ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": " 1.6,",
+   "zamiana": " 0.8,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.kept.bright ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": " 1.6,",
+   "zamiana": " 4.8,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -1192,29 +1747,31 @@
   {
    "nazwa": "WALL_WEAR.kept.line ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "line: 0.45,",
-   "zamiana": "line: 0.225,",
+   "tekst": "line: 0.45, ink",
+   "zamiana": "line: 0.225, ink",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_WEAR.kept.line ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "line: 0.45,",
-   "zamiana": "line: 1.35,",
+   "tekst": "line: 0.45, ink",
+   "zamiana": "line: 1.35, ink",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -1248,29 +1805,61 @@
   {
    "nazwa": "WALL_WEAR.kept.damp ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "damp: 0.45 }",
-   "zamiana": "damp: 0.225 }",
+   "tekst": "damp: 0.45, off",
+   "zamiana": "damp: 0.225, off",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_WEAR.kept.damp ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "damp: 0.45 }",
-   "zamiana": "damp: 1.35 }",
+   "tekst": "damp: 0.45, off",
+   "zamiana": "damp: 1.35, off",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.kept.off ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "off: 0.12 ",
+   "zamiana": "off: 0.06 ",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.kept.off ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "off: 0.12 ",
+   "zamiana": "off: 0.36 ",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -1304,57 +1893,61 @@
   {
    "nazwa": "WALL_WEAR.warm.from[1] ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "0.72",
-   "zamiana": "0.36",
+   "tekst": " 0.72]",
+   "zamiana": " 0.36]",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_WEAR.warm.from[1] ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "0.72",
-   "zamiana": "2.16",
+   "tekst": " 0.72]",
+   "zamiana": " 2.16]",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_WEAR.warm.tone ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "0.68",
-   "zamiana": "0.34",
+   "tekst": "tone: 0.68, hue",
+   "zamiana": "tone: 0.34, hue",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_WEAR.warm.tone ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "0.68",
-   "zamiana": "2.04",
+   "tekst": "tone: 0.68, hue",
+   "zamiana": "tone: 2.04, hue",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -1472,29 +2065,31 @@
   {
    "nazwa": "WALL_WEAR.warm.back ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "0.92",
-   "zamiana": "0.46",
+   "tekst": "back: 0.92, own",
+   "zamiana": "back: 0.46, own",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_WEAR.warm.back ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "0.92",
-   "zamiana": "2.76",
+   "tekst": "back: 0.92, own",
+   "zamiana": "back: 2.76, own",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -1635,6 +2230,36 @@
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
     "packages/engine/test/wall-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.warm.brick ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "0.57",
+   "zamiana": "0.285",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.warm.brick ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "0.57",
+   "zamiana": "1.71",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -1836,29 +2461,31 @@
   {
    "nazwa": "WALL_WEAR.silver.cold[0] ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": " [1,",
-   "zamiana": " [0,",
+   "tekst": "cold: [1, 1.14",
+   "zamiana": "cold: [0, 1.14",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_WEAR.silver.cold[0] ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": " [1,",
-   "zamiana": " [3,",
+   "tekst": "cold: [1, 1.14",
+   "zamiana": "cold: [3, 1.14",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -2058,31 +2685,63 @@
    ]
   },
   {
-   "nazwa": "WALL_WEAR.calm.coat ×0.5",
+   "nazwa": "WALL_WEAR.calm.coat[0] ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "coat: 0.95,",
-   "zamiana": "coat: 0.475,",
+   "tekst": "coat: [1.2, 0.9",
+   "zamiana": "coat: [0.6, 0.9",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
-   "nazwa": "WALL_WEAR.calm.coat ×3",
+   "nazwa": "WALL_WEAR.calm.coat[0] ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "coat: 0.95,",
-   "zamiana": "coat: 2.85,",
+   "tekst": "coat: [1.2, 0.9",
+   "zamiana": "coat: [3.6, 0.9",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.calm.coat[1] ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": " 0.9]",
+   "zamiana": " 0.45]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.calm.coat[1] ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": " 0.9]",
+   "zamiana": " 2.7]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -2424,29 +3083,31 @@
   {
    "nazwa": "WALL_WEAR.damp.pipeEdge[0] ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "[0.2,",
-   "zamiana": "[0.1,",
+   "tekst": "pipeEdge: [0.2, 0.3",
+   "zamiana": "pipeEdge: [0.1, 0.3",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_WEAR.damp.pipeEdge[0] ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "[0.2,",
-   "zamiana": "[0.6,",
+   "tekst": "pipeEdge: [0.2, 0.3",
+   "zamiana": "pipeEdge: [0.6, 0.3",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -2592,29 +3253,31 @@
   {
    "nazwa": "WALL_WEAR.damp.sillWander ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": " 0.3,",
-   "zamiana": " 0.15,",
+   "tekst": "sillWander: 0.3, sillWide",
+   "zamiana": "sillWander: 0.15, sillWide",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_WEAR.damp.sillWander ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": " 0.3,",
-   "zamiana": " 0.9,",
+   "tekst": "sillWander: 0.3, sillWide",
+   "zamiana": "sillWander: 0.9, sillWide",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -2844,29 +3507,31 @@
   {
    "nazwa": "WALL_WEAR.streak.tint[1] ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "0.55, 0.5,",
-   "zamiana": "0.55, 0.25,",
+   "tekst": "0.55, 0.5, 0.62",
+   "zamiana": "0.55, 0.25, 0.62",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_WEAR.streak.tint[1] ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "0.55, 0.5,",
-   "zamiana": "0.55, 1.5,",
+   "tekst": "0.55, 0.5, 0.62",
+   "zamiana": "0.55, 1.5, 0.62",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -3376,29 +4041,31 @@
   {
    "nazwa": "WALL_WEAR.block.board ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": " 0.7,",
-   "zamiana": " 0.35,",
+   "tekst": "board: 0.4, quoin",
+   "zamiana": "board: 0.2, quoin",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_WEAR.block.board ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": " 0.7,",
-   "zamiana": " 2.1,",
+   "tekst": "board: 0.4, quoin",
+   "zamiana": "board: 1.2, quoin",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -3514,31 +4181,183 @@
    ]
   },
   {
-   "nazwa": "WALL_WEAR.stucco.grey ×0.5",
+   "nazwa": "WALL_WEAR.low ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "grey: 0.35,",
-   "zamiana": "grey: 0.175,",
+   "tekst": "low: 0.3,\n",
+   "zamiana": "low: 0.15,\n",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.low ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "low: 0.3,\n",
+   "zamiana": "low: 0.9,\n",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.beltAt ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "3.8",
+   "zamiana": "1.9",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.beltAt ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "3.8",
+   "zamiana": "11.4",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.beltHue[0] ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "beltHue: [1.2, 0.95",
+   "zamiana": "beltHue: [0.6, 0.95",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.beltHue[0] ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "beltHue: [1.2, 0.95",
+   "zamiana": "beltHue: [3.6, 0.95",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.beltHue[1] ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "1.2, 0.95, 1",
+   "zamiana": "1.2, 0.475, 1",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.beltHue[1] ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "1.2, 0.95, 1",
+   "zamiana": "1.2, 2.85, 1",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.beltHue[2] ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "0.95, 1],",
+   "zamiana": "0.95, 0],",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.beltHue[2] ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "0.95, 1],",
+   "zamiana": "0.95, 3],",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.stucco.grey ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": " 0.35,",
+   "zamiana": " 0.175,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_WEAR.stucco.grey ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "grey: 0.35,",
-   "zamiana": "grey: 1.05,",
+   "tekst": " 0.35,",
+   "zamiana": " 1.05,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -3600,29 +4419,31 @@
   {
    "nazwa": "WALL_WEAR.stucco.size ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": " 6",
-   "zamiana": " 3",
+   "tekst": " 6,",
+   "zamiana": " 3,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_WEAR.stucco.size ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": " 6",
-   "zamiana": " 18",
+   "tekst": " 6,",
+   "zamiana": " 18,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -3796,29 +4617,61 @@
   {
    "nazwa": "WALL_WEAR.day.overlit ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "overlit: 3, shade",
-   "zamiana": "overlit: 2, shade",
+   "tekst": "overlit: 3, brick",
+   "zamiana": "overlit: 2, brick",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_WEAR.day.overlit ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "overlit: 3, shade",
-   "zamiana": "overlit: 9, shade",
+   "tekst": "overlit: 3, brick",
+   "zamiana": "overlit: 9, brick",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.day.brick ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "brick: 0.68, shade",
+   "zamiana": "brick: 0.34, shade",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.day.brick ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "brick: 0.68, shade",
+   "zamiana": "brick: 2.04, shade",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -3880,29 +4733,61 @@
   {
    "nazwa": "WALL_WEAR.day.shade.brick ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "1.05",
-   "zamiana": "0.525",
+   "tekst": "brick: 0.82, warm",
+   "zamiana": "brick: 0.41, warm",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_WEAR.day.shade.brick ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "1.05",
-   "zamiana": "3.15",
+   "tekst": "brick: 0.82, warm",
+   "zamiana": "brick: 2.46, warm",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.day.shade.warm ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": " 0.72 ",
+   "zamiana": " 0.36 ",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_WEAR.day.shade.warm ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": " 0.72 ",
+   "zamiana": " 2.16 ",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -3964,57 +4849,61 @@
   {
    "nazwa": "WALL_COAT.tone[0] ×0.5",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "0.94",
-   "zamiana": "0.47",
+   "tekst": "0.84",
+   "zamiana": "0.42",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.tone[0] ×3",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "0.94",
-   "zamiana": "2.82",
+   "tekst": "0.84",
+   "zamiana": "2.52",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.tone[1] ×0.5",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": " 1.2,",
-   "zamiana": " 0.6,",
+   "tekst": "0.84, 1.12,",
+   "zamiana": "0.84, 0.56,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.tone[1] ×3",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": " 1.2,",
-   "zamiana": " 3.6,",
+   "tekst": "0.84, 1.12,",
+   "zamiana": "0.84, 3.36,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -4048,113 +4937,181 @@
   {
    "nazwa": "WALL_COAT.tone[3] ×0.5",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "1.98",
-   "zamiana": "0.99",
+   "tekst": "2.12",
+   "zamiana": "1.06",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.tone[3] ×3",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "1.98",
-   "zamiana": "5.94",
+   "tekst": "2.12",
+   "zamiana": "6.36",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_COAT.thin ×0.5",
+   "plik": "packages/engine/src/npr/wall-coat.ts",
+   "tekst": " 0.45,",
+   "zamiana": " 0.225,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_COAT.thin ×3",
+   "plik": "packages/engine/src/npr/wall-coat.ts",
+   "tekst": " 0.45,",
+   "zamiana": " 1.35,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_COAT.thick ×0.5",
+   "plik": "packages/engine/src/npr/wall-coat.ts",
+   "tekst": "thick: 0.5,",
+   "zamiana": "thick: 0.25,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_COAT.thick ×3",
+   "plik": "packages/engine/src/npr/wall-coat.ts",
+   "tekst": "thick: 0.5,",
+   "zamiana": "thick: 1.5,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.dark[0] ×0.5",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "0.13",
-   "zamiana": "0.065",
+   "tekst": "0.18",
+   "zamiana": "0.09",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.dark[0] ×3",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "0.13",
-   "zamiana": "0.39",
+   "tekst": "0.18",
+   "zamiana": "0.54",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.dark[1] ×0.5",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "0.13, 0.5, 0.85",
-   "zamiana": "0.13, 0.25, 0.85",
+   "tekst": "0.32",
+   "zamiana": "0.16",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.dark[1] ×3",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "0.13, 0.5, 0.85",
-   "zamiana": "0.13, 1.5, 0.85",
+   "tekst": "0.32",
+   "zamiana": "0.96",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.dark[2] ×0.5",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": " 0.85]",
-   "zamiana": " 0.425]",
+   "tekst": " 0.4]",
+   "zamiana": " 0.2]",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.dark[2] ×3",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": " 0.85]",
-   "zamiana": " 2.55]",
+   "tekst": " 0.4]",
+   "zamiana": " 1.2]",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -4188,57 +5145,61 @@
   {
    "nazwa": "WALL_COAT.light[0] ×0.5",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "[0.2,",
-   "zamiana": "[0.1,",
+   "tekst": "0.26",
+   "zamiana": "0.13",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.light[0] ×3",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "[0.2,",
-   "zamiana": "[0.6,",
+   "tekst": "0.26",
+   "zamiana": "0.78",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.light[1] ×0.5",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "0.36",
-   "zamiana": "0.18",
+   "tekst": "0.26, 0.3,",
+   "zamiana": "0.26, 0.15,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.light[1] ×3",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "0.36",
-   "zamiana": "1.08",
+   "tekst": "0.26, 0.3,",
+   "zamiana": "0.26, 0.9,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -4384,85 +5345,91 @@
   {
    "nazwa": "WALL_COAT.weight[0] ×0.5",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "[1,",
-   "zamiana": "[0,",
+   "tekst": "[0.8,",
+   "zamiana": "[0.4,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.weight[0] ×3",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "[1,",
-   "zamiana": "[3,",
+   "tekst": "[0.8,",
+   "zamiana": "[2.4,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.weight[1] ×0.5",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": " 0.85,",
-   "zamiana": " 0.425,",
+   "tekst": "0.85",
+   "zamiana": "0.425",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.weight[1] ×3",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": " 0.85,",
-   "zamiana": " 2.55,",
+   "tekst": "0.85",
+   "zamiana": "2.55",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.weight[2] ×0.5",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "0.85, 0.5, 0.55",
-   "zamiana": "0.85, 0.25, 0.55",
+   "tekst": "0.85, 0.5,",
+   "zamiana": "0.85, 0.25,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.weight[2] ×3",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "0.85, 0.5, 0.55",
-   "zamiana": "0.85, 1.5, 0.55",
+   "tekst": "0.85, 0.5,",
+   "zamiana": "0.85, 1.5,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -4496,29 +5463,31 @@
   {
    "nazwa": "WALL_COAT.stroke.cols ×0.5",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": " 13",
-   "zamiana": " 7",
+   "tekst": "13",
+   "zamiana": "7",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.stroke.cols ×3",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": " 13",
-   "zamiana": " 39",
+   "tekst": "13",
+   "zamiana": "39",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -4552,113 +5521,121 @@
   {
    "nazwa": "WALL_COAT.stroke.long[0] ×0.5",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "0.28",
-   "zamiana": "0.14",
+   "tekst": "[0.3,",
+   "zamiana": "[0.15,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.stroke.long[0] ×3",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "0.28",
-   "zamiana": "0.84",
+   "tekst": "[0.3,",
+   "zamiana": "[0.9,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.stroke.long[1] ×0.5",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "0.72",
-   "zamiana": "0.36",
+   "tekst": " 0.9]",
+   "zamiana": " 0.45]",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.stroke.long[1] ×3",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "0.72",
-   "zamiana": "2.16",
+   "tekst": " 0.9]",
+   "zamiana": " 2.7]",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.stroke.wide[0] ×0.5",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "[0.1,",
-   "zamiana": "[0.05,",
+   "tekst": "0.09",
+   "zamiana": "0.045",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.stroke.wide[0] ×3",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "[0.1,",
-   "zamiana": "[0.3,",
+   "tekst": "0.09",
+   "zamiana": "0.27",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.stroke.wide[1] ×0.5",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "0.27",
-   "zamiana": "0.135",
+   "tekst": " 0.35]",
+   "zamiana": " 0.175]",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.stroke.wide[1] ×3",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "0.27",
-   "zamiana": "0.81",
+   "tekst": " 0.35]",
+   "zamiana": " 1.05]",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -4687,6 +5664,186 @@
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
     "packages/engine/test/wall-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_COAT.stroke.across ×0.5",
+   "plik": "packages/engine/src/npr/wall-coat.ts",
+   "tekst": "across: 0.3,",
+   "zamiana": "across: 0.15,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_COAT.stroke.across ×3",
+   "plik": "packages/engine/src/npr/wall-coat.ts",
+   "tekst": "across: 0.3,",
+   "zamiana": "across: 0.9,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_COAT.stroke.slant[0] ×0.5",
+   "plik": "packages/engine/src/npr/wall-coat.ts",
+   "tekst": "0.36",
+   "zamiana": "0.18",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_COAT.stroke.slant[0] ×3",
+   "plik": "packages/engine/src/npr/wall-coat.ts",
+   "tekst": "0.36",
+   "zamiana": "1.08",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_COAT.stroke.slant[1] ×0.5",
+   "plik": "packages/engine/src/npr/wall-coat.ts",
+   "tekst": "1.04",
+   "zamiana": "0.52",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_COAT.stroke.slant[1] ×3",
+   "plik": "packages/engine/src/npr/wall-coat.ts",
+   "tekst": "1.04",
+   "zamiana": "3.12",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_COAT.stroke.other ×0.5",
+   "plik": "packages/engine/src/npr/wall-coat.ts",
+   "tekst": " 0.2,",
+   "zamiana": " 0.1,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_COAT.stroke.other ×3",
+   "plik": "packages/engine/src/npr/wall-coat.ts",
+   "tekst": " 0.2,",
+   "zamiana": " 0.6,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_COAT.stroke.tongue[0] ×0.5",
+   "plik": "packages/engine/src/npr/wall-coat.ts",
+   "tekst": "0.015",
+   "zamiana": "0.0075",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_COAT.stroke.tongue[0] ×3",
+   "plik": "packages/engine/src/npr/wall-coat.ts",
+   "tekst": "0.015",
+   "zamiana": "0.045",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_COAT.stroke.tongue[1] ×0.5",
+   "plik": "packages/engine/src/npr/wall-coat.ts",
+   "tekst": "0.045",
+   "zamiana": "0.0225",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_COAT.stroke.tongue[1] ×3",
+   "plik": "packages/engine/src/npr/wall-coat.ts",
+   "tekst": "0.045",
+   "zamiana": "0.135",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -4720,29 +5877,31 @@
   {
    "nazwa": "WALL_COAT.far[0] ×0.5",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "[0.03",
-   "zamiana": "[0.015",
+   "tekst": "0.03",
+   "zamiana": "0.015",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.far[0] ×3",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "[0.03",
-   "zamiana": "[0.09",
+   "tekst": "0.03",
+   "zamiana": "0.09",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -4776,29 +5935,31 @@
   {
    "nazwa": "WALL_COAT.day ×0.5",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "1.12",
-   "zamiana": "0.56",
+   "tekst": "day: 1.12,",
+   "zamiana": "day: 0.56,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_COAT.day ×3",
    "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "1.12",
-   "zamiana": "3.36",
+   "tekst": "day: 1.12,",
+   "zamiana": "day: 3.36,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -4888,29 +6049,31 @@
   {
    "nazwa": "WALL_NET.bright ×0.5",
    "plik": "packages/engine/src/npr/wall-net.ts",
-   "tekst": "1.6",
-   "zamiana": "0.8",
+   "tekst": " 1.6,",
+   "zamiana": " 0.8,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_NET.bright ×3",
    "plik": "packages/engine/src/npr/wall-net.ts",
-   "tekst": "1.6",
-   "zamiana": "4.8",
+   "tekst": " 1.6,",
+   "zamiana": " 4.8,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -5054,6 +6217,66 @@
    ]
   },
   {
+   "nazwa": "WALL_NET.fine[0] ×0.5",
+   "plik": "packages/engine/src/npr/wall-net.ts",
+   "tekst": "0.019",
+   "zamiana": "0.0095",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_NET.fine[0] ×3",
+   "plik": "packages/engine/src/npr/wall-net.ts",
+   "tekst": "0.019",
+   "zamiana": "0.057",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_NET.fine[1] ×0.5",
+   "plik": "packages/engine/src/npr/wall-net.ts",
+   "tekst": " 0.032]",
+   "zamiana": " 0.016]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_NET.fine[1] ×3",
+   "plik": "packages/engine/src/npr/wall-net.ts",
+   "tekst": " 0.032]",
+   "zamiana": " 0.096]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
    "nazwa": "WALL_NET.sight[0] ×0.5",
    "plik": "packages/engine/src/npr/wall-net.ts",
    "tekst": "[0.7,",
@@ -5135,6 +6358,246 @@
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
     "packages/engine/test/wall-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_NET.belt.sight[0] ×0.5",
+   "plik": "packages/engine/src/npr/wall-net.ts",
+   "tekst": "0.062",
+   "zamiana": "0.031",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_NET.belt.sight[0] ×3",
+   "plik": "packages/engine/src/npr/wall-net.ts",
+   "tekst": "0.062",
+   "zamiana": "0.186",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_NET.belt.sight[1] ×0.5",
+   "plik": "packages/engine/src/npr/wall-net.ts",
+   "tekst": " 0.085]",
+   "zamiana": " 0.0425]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_NET.belt.sight[1] ×3",
+   "plik": "packages/engine/src/npr/wall-net.ts",
+   "tekst": " 0.085]",
+   "zamiana": " 0.255]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_NET.belt.frame[0] ×0.5",
+   "plik": "packages/engine/src/npr/wall-net.ts",
+   "tekst": "0.07",
+   "zamiana": "0.035",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_NET.belt.frame[0] ×3",
+   "plik": "packages/engine/src/npr/wall-net.ts",
+   "tekst": "0.07",
+   "zamiana": "0.21",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_NET.belt.frame[1] ×0.5",
+   "plik": "packages/engine/src/npr/wall-net.ts",
+   "tekst": " 0.1]",
+   "zamiana": " 0.05]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_NET.belt.frame[1] ×3",
+   "plik": "packages/engine/src/npr/wall-net.ts",
+   "tekst": " 0.1]",
+   "zamiana": " 0.3]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_NET.belt.least ×0.5",
+   "plik": "packages/engine/src/npr/wall-net.ts",
+   "tekst": "1.3",
+   "zamiana": "0.65",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_NET.belt.least ×3",
+   "plik": "packages/engine/src/npr/wall-net.ts",
+   "tekst": "1.3",
+   "zamiana": "3.9",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_NET.belt.from[0] ×0.5",
+   "plik": "packages/engine/src/npr/wall-net.ts",
+   "tekst": "[0.03",
+   "zamiana": "[0.015",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_NET.belt.from[0] ×3",
+   "plik": "packages/engine/src/npr/wall-net.ts",
+   "tekst": "[0.03",
+   "zamiana": "[0.09",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_NET.belt.from[1] ×0.5",
+   "plik": "packages/engine/src/npr/wall-net.ts",
+   "tekst": " 0.05]",
+   "zamiana": " 0.025]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_NET.belt.from[1] ×3",
+   "plik": "packages/engine/src/npr/wall-net.ts",
+   "tekst": " 0.05]",
+   "zamiana": " 0.15]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_NET.belt.bold ×0.5",
+   "plik": "packages/engine/src/npr/wall-net.ts",
+   "tekst": " 1.6 ",
+   "zamiana": " 0.8 ",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WALL_NET.belt.bold ×3",
+   "plik": "packages/engine/src/npr/wall-net.ts",
+   "tekst": " 1.6 ",
+   "zamiana": " 4.8 ",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -5280,29 +6743,31 @@
   {
    "nazwa": "WALL_NET.node ×0.5",
    "plik": "packages/engine/src/npr/wall-net.ts",
-   "tekst": "0.032",
-   "zamiana": "0.016",
+   "tekst": " 0.032,",
+   "zamiana": " 0.016,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "WALL_NET.node ×3",
    "plik": "packages/engine/src/npr/wall-net.ts",
-   "tekst": "0.032",
-   "zamiana": "0.096",
+   "tekst": " 0.032,",
+   "zamiana": " 0.096,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -5618,8 +7083,8 @@
   {
    "nazwa": "WORN_SPOTS.aged ×0.5",
    "plik": "packages/engine/src/npr/worn-mark.ts",
-   "tekst": "aged: 0.4, whole",
-   "zamiana": "aged: 0.2, whole",
+   "tekst": "aged: 0.4, open",
+   "zamiana": "aged: 0.2, open",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
@@ -5627,14 +7092,15 @@
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
     "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
     "packages/engine/test/facade2077-inserts.test.ts"
    ]
   },
   {
    "nazwa": "WORN_SPOTS.aged ×3",
    "plik": "packages/engine/src/npr/worn-mark.ts",
-   "tekst": "aged: 0.4, whole",
-   "zamiana": "aged: 1.2, whole",
+   "tekst": "aged: 0.4, open",
+   "zamiana": "aged: 1.2, open",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
@@ -5642,6 +7108,39 @@
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
     "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.open ×0.5",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": " 0.7,",
+   "zamiana": " 0.35,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.open ×3",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": " 0.7,",
+   "zamiana": " 2.1,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
     "packages/engine/test/facade2077-inserts.test.ts"
    ]
   },
@@ -5702,6 +7201,646 @@
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
     "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.pipe ×0.5",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "pipe: 0.2, side",
+   "zamiana": "pipe: 0.1, side",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.pipe ×3",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "pipe: 0.2, side",
+   "zamiana": "pipe: 0.6, side",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.side.u ×0.5",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "u: 0.26, y",
+   "zamiana": "u: 0.13, y",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.side.u ×3",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "u: 0.26, y",
+   "zamiana": "u: 0.78, y",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.side.y ×0.5",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "1.45",
+   "zamiana": "0.725",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.side.y ×3",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "1.45",
+   "zamiana": "4.35",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.side.half[0] ×0.5",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "[0.31",
+   "zamiana": "[0.155",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.side.half[0] ×3",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "[0.31",
+   "zamiana": "[0.93",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.side.half[1] ×0.5",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": " 0.75]",
+   "zamiana": " 0.375]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.side.half[1] ×3",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": " 0.75]",
+   "zamiana": " 2.25]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.side.lean ×0.5",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "0.12",
+   "zamiana": "0.06",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.side.lean ×3",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "0.12",
+   "zamiana": "0.36",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.run.u ×0.5",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "u: 0.8, half",
+   "zamiana": "u: 0.4, half",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.run.u ×3",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "u: 0.8, half",
+   "zamiana": "u: 2.4, half",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.run.half ×0.5",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "half: 0.8, lean",
+   "zamiana": "half: 0.4, lean",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.run.half ×3",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "half: 0.8, lean",
+   "zamiana": "half: 2.4, lean",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.run.lean ×0.5",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": " 0.5 ",
+   "zamiana": " 0.25 ",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.run.lean ×3",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": " 0.5 ",
+   "zamiana": " 1.5 ",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.high.u ×0.5",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": " 0.1,",
+   "zamiana": " 0.05,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.high.u ×3",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": " 0.1,",
+   "zamiana": " 0.3,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.high.half ×0.5",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "0.78",
+   "zamiana": "0.39",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.high.half ×3",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "0.78",
+   "zamiana": "2.34",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.high.lean ×0.5",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "0.55",
+   "zamiana": "0.275",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.high.lean ×3",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "0.55",
+   "zamiana": "1.65",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.low.u ×0.5",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "-0.25",
+   "zamiana": "-0.125",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.low.u ×3",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "-0.25",
+   "zamiana": "-0.75",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.low.half ×0.5",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "half: 0.42, lean",
+   "zamiana": "half: 0.21, lean",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.low.half ×3",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "half: 0.42, lean",
+   "zamiana": "half: 1.26, lean",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.low.lean ×0.5",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "-0.8",
+   "zamiana": "-0.4",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.low.lean ×3",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "-0.8",
+   "zamiana": "-2.4",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.off.sill ×0.5",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "0.19",
+   "zamiana": "0.095",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.off.sill ×3",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "0.19",
+   "zamiana": "0.57",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.off.head ×0.5",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "head: 0.2, ledge",
+   "zamiana": "head: 0.1, ledge",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.off.head ×3",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "head: 0.2, ledge",
+   "zamiana": "head: 0.6, ledge",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.off.ledge ×0.5",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": " 0.31",
+   "zamiana": " 0.155",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.off.ledge ×3",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": " 0.31",
+   "zamiana": " 0.93",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.off.cornice ×0.5",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": " 0.07 ",
+   "zamiana": " 0.035 ",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.off.cornice ×3",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": " 0.07 ",
+   "zamiana": " 0.21 ",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.least ×0.5",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": " 0.25",
+   "zamiana": " 0.125",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_SPOTS.least ×3",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": " 0.25",
+   "zamiana": " 0.75",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
     "packages/engine/test/facade2077-inserts.test.ts"
    ]
   },
@@ -5888,8 +8027,8 @@
   {
    "nazwa": "WORN_SPOTS.top.u ×0.5",
    "plik": "packages/engine/src/npr/worn-mark.ts",
-   "tekst": " 0.42,",
-   "zamiana": " 0.21,",
+   "tekst": "u: 0.42, y",
+   "zamiana": "u: 0.21, y",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
@@ -5897,14 +8036,15 @@
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
     "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
     "packages/engine/test/facade2077-inserts.test.ts"
    ]
   },
   {
    "nazwa": "WORN_SPOTS.top.u ×3",
    "plik": "packages/engine/src/npr/worn-mark.ts",
-   "tekst": " 0.42,",
-   "zamiana": " 1.26,",
+   "tekst": "u: 0.42, y",
+   "zamiana": "u: 1.26, y",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
@@ -5912,6 +8052,7 @@
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
     "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
     "packages/engine/test/facade2077-inserts.test.ts"
    ]
   },
@@ -6128,8 +8269,8 @@
   {
    "nazwa": "WORN_SPOTS.rag ×0.5",
    "plik": "packages/engine/src/npr/worn-mark.ts",
-   "tekst": "rag: 0.17, clear",
-   "zamiana": "rag: 0.085, clear",
+   "tekst": "rag: 0.42, clear",
+   "zamiana": "rag: 0.21, clear",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
@@ -6137,14 +8278,15 @@
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
     "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
     "packages/engine/test/facade2077-inserts.test.ts"
    ]
   },
   {
    "nazwa": "WORN_SPOTS.rag ×3",
    "plik": "packages/engine/src/npr/worn-mark.ts",
-   "tekst": "rag: 0.17, clear",
-   "zamiana": "rag: 0.51, clear",
+   "tekst": "rag: 0.42, clear",
+   "zamiana": "rag: 1.26, clear",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
@@ -6152,6 +8294,7 @@
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
     "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts",
     "packages/engine/test/facade2077-inserts.test.ts"
    ]
   },
@@ -6682,27 +8825,29 @@
   {
    "nazwa": "NET_FIELD.off ×0.5",
    "plik": "packages/engine/src/npr/worn-mark.ts",
-   "tekst": "0.75",
-   "zamiana": "0.375",
+   "tekst": " 0.75,",
+   "zamiana": " 0.375,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/facade2077-inserts.test.ts",
     "packages/engine/test/facade2077-room.test.ts",
     "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-net.test.ts"
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "NET_FIELD.off ×3",
    "plik": "packages/engine/src/npr/worn-mark.ts",
-   "tekst": "0.75",
-   "zamiana": "2.25",
+   "tekst": " 0.75,",
+   "zamiana": " 2.25,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/facade2077-inserts.test.ts",
     "packages/engine/test/facade2077-room.test.ts",
     "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-net.test.ts"
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -6786,27 +8931,29 @@
   {
    "nazwa": "NET_FIELD.sill ×0.5",
    "plik": "packages/engine/src/npr/worn-mark.ts",
-   "tekst": "sill: 0.17, head",
-   "zamiana": "sill: 0.085, head",
+   "tekst": "0.17",
+   "zamiana": "0.085",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/facade2077-inserts.test.ts",
     "packages/engine/test/facade2077-room.test.ts",
     "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-net.test.ts"
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "NET_FIELD.sill ×3",
    "plik": "packages/engine/src/npr/worn-mark.ts",
-   "tekst": "sill: 0.17, head",
-   "zamiana": "sill: 0.51, head",
+   "tekst": "0.17",
+   "zamiana": "0.51",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/facade2077-inserts.test.ts",
     "packages/engine/test/facade2077-room.test.ts",
     "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-net.test.ts"
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -6838,27 +8985,29 @@
   {
    "nazwa": "NET_BELT.motif ×0.5",
    "plik": "packages/engine/src/npr/worn-mark.ts",
-   "tekst": "0.26",
-   "zamiana": "0.13",
+   "tekst": "motif: 0.26, under",
+   "zamiana": "motif: 0.13, under",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/facade2077-inserts.test.ts",
     "packages/engine/test/facade2077-room.test.ts",
     "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-net.test.ts"
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "NET_BELT.motif ×3",
    "plik": "packages/engine/src/npr/worn-mark.ts",
-   "tekst": "0.26",
-   "zamiana": "0.78",
+   "tekst": "motif: 0.26, under",
+   "zamiana": "motif: 0.78, under",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/facade2077-inserts.test.ts",
     "packages/engine/test/facade2077-room.test.ts",
     "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-net.test.ts"
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -6916,27 +9065,29 @@
   {
    "nazwa": "INSERT_UV.step ×0.5",
    "plik": "packages/engine/src/npr/worn-mark.ts",
-   "tekst": " 16",
-   "zamiana": " 8",
+   "tekst": " 16,",
+   "zamiana": " 8,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/facade2077-inserts.test.ts",
     "packages/engine/test/facade2077-room.test.ts",
     "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-net.test.ts"
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "INSERT_UV.step ×3",
    "plik": "packages/engine/src/npr/worn-mark.ts",
-   "tekst": " 16",
-   "zamiana": " 48",
+   "tekst": " 16,",
+   "zamiana": " 48,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/facade2077-inserts.test.ts",
     "packages/engine/test/facade2077-room.test.ts",
     "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-net.test.ts"
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -7489,29 +9640,31 @@
    ]
   },
   {
-   "nazwa": "światło ścieżki węższe #0 (0.002) ×0.5",
+   "nazwa": "światło ścieżki węższe #0 (0.004) ×0.5",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
-   "tekst": "0.002",
-   "zamiana": "0.001",
+   "tekst": "0.004",
+   "zamiana": "0.002",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/facade2077-inserts.test.ts",
     "packages/engine/test/facade2077-room.test.ts",
     "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-net.test.ts"
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
-   "nazwa": "światło ścieżki węższe #0 (0.002) ×3",
+   "nazwa": "światło ścieżki węższe #0 (0.004) ×3",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
-   "tekst": "0.002",
-   "zamiana": "0.006",
+   "tekst": "0.004",
+   "zamiana": "0.012",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/facade2077-inserts.test.ts",
     "packages/engine/test/facade2077-room.test.ts",
     "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-net.test.ts"
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -7933,27 +10086,29 @@
   {
    "nazwa": "czujnik pod następnym piętrem #0 (0.18) ×0.5",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
-   "tekst": "0.18",
-   "zamiana": "0.09",
+   "tekst": " 0.18)",
+   "zamiana": " 0.09)",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/facade2077-inserts.test.ts",
     "packages/engine/test/facade2077-room.test.ts",
     "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-net.test.ts"
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "czujnik pod następnym piętrem #0 (0.18) ×3",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
-   "tekst": "0.18",
-   "zamiana": "0.54",
+   "tekst": " 0.18)",
+   "zamiana": " 0.54)",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/facade2077-inserts.test.ts",
     "packages/engine/test/facade2077-room.test.ts",
     "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-net.test.ts"
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -8704,15 +10859,16 @@
   {
    "nazwa": "cegła między ścieżkami",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "float bare = (1.0 - blocks) * free * smoothstep(0.1, 0.16, off2) * (tracks ? 0.0 : 1.0);",
-   "zamiana": "float bare = (1.0 - blocks) * free * smoothstep(0.1, 0.16, off2);",
+   "tekst": "if (blocks > 0.5 || tracks) return",
+   "zamiana": "if (blocks > 0.5) return",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -8746,15 +10902,16 @@
   {
    "nazwa": "cegła na boniach",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "float bare = (1.0 - blocks) * free",
-   "zamiana": "float bare = free",
+   "tekst": "if (blocks > 0.5 || tracks) return",
+   "zamiana": "if (tracks) return",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -8954,34 +11111,6 @@
    ]
   },
   {
-   "nazwa": "pociągnięcia na skos #1 (0.88) ×0.5",
-   "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "0.88",
-   "zamiana": "0.44",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/wall-wear.test.ts",
-    "packages/engine/test/wall-stucco.test.ts",
-    "packages/engine/test/wall-coat.test.ts",
-    "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
-   ]
-  },
-  {
-   "nazwa": "pociągnięcia na skos #1 (0.88) ×3",
-   "plik": "packages/engine/src/npr/wall-coat.ts",
-   "tekst": "0.88",
-   "zamiana": "2.64",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/wall-wear.test.ts",
-    "packages/engine/test/wall-stucco.test.ts",
-    "packages/engine/test/wall-coat.test.ts",
-    "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
-   ]
-  },
-  {
    "nazwa": "RIB #0 (0.085) ×0.5",
    "plik": "packages/engine/src/npr/wall-wear-pattern.ts",
    "tekst": " 0.085;",
@@ -9152,29 +11281,587 @@
   {
    "nazwa": "węzły ścieżek #2 (0.05) ×0.5",
    "plik": "packages/engine/src/npr/wall-net.ts",
-   "tekst": "0.05",
-   "zamiana": "0.025",
+   "tekst": " 0.05;",
+   "zamiana": " 0.025;",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
    "nazwa": "węzły ścieżek #2 (0.05) ×3",
    "plik": "packages/engine/src/npr/wall-net.ts",
-   "tekst": "0.05",
-   "zamiana": "0.15",
+   "tekst": " 0.05;",
+   "zamiana": " 0.15;",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts"
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stan domu z szerokimi ubytkami #0 (0.75) ×0.5",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/state.ts",
+   "tekst": "0.75",
+   "zamiana": "0.375",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stan domu z szerokimi ubytkami #0 (0.75) ×3",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/state.ts",
+   "tekst": "0.75",
+   "zamiana": "2.25",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "panel nad polem #0 (0.01) ×0.5",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
+   "tekst": " 0.01,",
+   "zamiana": " 0.005,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "panel nad polem #0 (0.01) ×3",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
+   "tekst": " 0.01,",
+   "zamiana": " 0.03,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "panel nad polem #1 (0.18) ×0.5",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
+   "tekst": " 0.18 ",
+   "zamiana": " 0.09 ",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "panel nad polem #1 (0.18) ×3",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
+   "tekst": " 0.18 ",
+   "zamiana": " 0.54 ",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "panel stoi na polu",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
+   "tekst": "[...lift, most]",
+   "zamiana": "[most]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "panel podniesiony bez miejsca pod gzymsem",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
+   "tekst": "edge + lifted + 2 * h <= eaves - LIFT.cornice",
+   "zamiana": "true",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pasek ścieżek nie zna długości ściany",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/worn.ts",
+   "tekst": "sink.uvs2[2 * i + 1]! += WORN_MARK * wallMark(i);",
+   "zamiana": "sink.uvs2[2 * i + 1]! += WORN_MARK;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "żaden dom bez szerokich ubytków",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/state.ts",
+   "tekst": "if (center > 0 && designOf(f)?.bare) return BARE_STATE;",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "plan: ubytek wzdłuż półki na wyższym domu",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/spots.ts",
+   "tekst": "(i > 0 || floors < 2)",
+   "zamiana": "true",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "plan: szeroki ubytek bez pochylenia",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/spots.ts",
+   "tekst": "(lean * (y1 - y0)) / 2",
+   "zamiana": "0",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "plan: ubytek od samego końca ściany",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/spots.ts",
+   "tekst": "const in0 = pipe ? S.pipe : 0;",
+   "zamiana": "const in0 = 0;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ubytek wzdłuż półki na domu o jednym piętrze #0 (1.5) ×0.5",
+   "plik": "packages/engine/src/npr/wall-spots.ts",
+   "tekst": "< 1.5 &",
+   "zamiana": "< 0.75 &",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ubytek wzdłuż półki na domu o jednym piętrze #0 (1.5) ×3",
+   "plik": "packages/engine/src/npr/wall-spots.ts",
+   "tekst": "< 1.5 &",
+   "zamiana": "< 4.5 &",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "piętro wysokiego ubytku #2 (1.0) ×0.5",
+   "plik": "packages/engine/src/npr/wall-spots.ts",
+   "tekst": ": 1.0)",
+   "zamiana": ": 0.5)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "piętro wysokiego ubytku #2 (1.0) ×3",
+   "plik": "packages/engine/src/npr/wall-spots.ts",
+   "tekst": ": 1.0)",
+   "zamiana": ": 3)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ubytki bez pochylenia",
+   "plik": "packages/engine/src/npr/wall-spots.ts",
+   "tekst": "p.x = lean < 0.0 ? lean * p.y - p.x : p.x - lean * p.y;",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odległość owalu zamiast prawdziwej",
+   "plik": "packages/engine/src/npr/wall-spots.ts",
+   "tekst": "float d = (1.0 - length(e)) * max(length(e), 0.0001) / max(length(e / hs), 0.0001);",
+   "zamiana": "float d = (1.0 - length(e)) * min(hs.x, hs.y);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zatoka 1 w brzegu",
+   "plik": "packages/engine/src/npr/wall-spots.ts",
+   "tekst": "  d = min(d, -wearOval(p - hs * vec2(0.4, 1.0), vec2(0.24, 0.55) * hs));\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zatoka 2 w brzegu",
+   "plik": "packages/engine/src/npr/wall-spots.ts",
+   "tekst": "  d = min(d, -wearOval(p - hs * vec2(-0.5, -0.92), vec2(0.2, 0.5) * hs));\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zatoka 3 w brzegu",
+   "plik": "packages/engine/src/npr/wall-spots.ts",
+   "tekst": "  d = min(d, -wearOval(p - hs * vec2(-1.0, 0.3), vec2(0.34, 0.26) * hs));\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odprysk 1 obok",
+   "plik": "packages/engine/src/npr/wall-spots.ts",
+   "tekst": "  d = max(d, wearOval(p - hs * vec2(1.0, 0.55) - vec2(0.09, 0.0), vec2(0.07, 0.05)));\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odprysk 2 obok",
+   "plik": "packages/engine/src/npr/wall-spots.ts",
+   "tekst": "  d = max(d, wearOval(p - hs * vec2(-0.95, 0.75) - vec2(-0.05, 0.0), vec2(0.06, 0.075)));\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odprysk 3 obok",
+   "plik": "packages/engine/src/npr/wall-spots.ts",
+   "tekst": "max(d, wearOval(p - hs * vec2(1.0, -0.6) - vec2(0.05, 0.0), vec2(0.05, 0.04)))",
+   "zamiana": "d",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szeroki ubytek pod półką",
+   "plik": "packages/engine/src/npr/wall-spots.ts",
+   "tekst": "min(wearBroad(vec2(q.x, q.y - ground), last ? wall - q.x : q.x, in0, bay, storey, floors, sill, head) + rag, over + 0.4 * rag)",
+   "zamiana": "wearBroad(vec2(q.x, q.y - ground), last ? wall - q.x : q.x, in0, bay, storey, floors, sill, head) + rag",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szum wilgoci tylko do metra",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "const DAMP_TOP = W.damp.haze + 0.5 * W.damp.ragged + 0.06;",
+   "zamiana": "const DAMP_TOP = 1;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szum wilgoci do ośmiu metrów",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "const DAMP_TOP = W.damp.haze + 0.5 * W.damp.ragged + 0.06;",
+   "zamiana": "const DAMP_TOP = 8;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ubytek czytany tylko w środku",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "const SPOT_REACH = 0.5 * WORN_SPOTS.rag - W.kept.crack[0];",
+   "zamiana": "const SPOT_REACH = 0.1;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ubytek czytany z daleka",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "const SPOT_REACH = 0.5 * WORN_SPOTS.rag - W.kept.crack[0];",
+   "zamiana": "const SPOT_REACH = 1.5;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tynk bez pociągnięć obok pola",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "|| off2 < -2.0 * fine0 ||",
+   "zamiana": "|| off2 < 2.0 ||",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pociągnięcia czytane pod polem",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "|| off2 < -2.0 * fine0 ||",
+   "zamiana": "||",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pociągnięcia czytane pod boniami",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "blocks > 0.5 && q.y < ground - 0.05 - 2.0 * fine0 ||",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pociągnięcia czytane z daleka",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": " || fine0 > ${f(WALL_COAT.far[1])};",
+   "zamiana": ";",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pociągnięcia znikają od razu",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": " || fine0 > ${f(WALL_COAT.far[1])};",
+   "zamiana": " || fine0 > ${f(WALL_COAT.far[0])};",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bonie nad wilgocią bez szumu",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "if (!wet && (blocks > 0.5 || quoin > 0.0)) s2 =",
+   "zamiana": "if (false) s2 =",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ubytek nad wilgocią bez szumu",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "    if (!wet) s2 = ",
+   "zamiana": "    if (false) s2 = ",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neony: zużyta ściana jak reszta miasta",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "if (wearLift + wearWall + wearBare <= 0.0 || night <= 0.0) return",
+   "zamiana": "if (night >= 0.0) return",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "oliwka dopiero w połowie",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "if (olive > 0.0) house",
+   "zamiana": "if (olive > 0.5) house",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pas bez światła witryn",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "  lightAt.y -= wearLift;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-worn-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "sieć czytana z daleka",
+   "plik": "packages/engine/src/npr/wall-net.ts",
+   "tekst": "if (seen <= 0.0) return vec2(plain, inside);",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "sieć znika od razu",
+   "plik": "packages/engine/src/npr/wall-net.ts",
+   "tekst": "if (seen <= 0.0) return vec2(plain, inside);",
+   "zamiana": "if (seen < 0.5) return vec2(plain, inside);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
@@ -9209,7 +11896,7 @@
   },
   {
    "nazwa": "wzór zużycia bez mipmap",
-   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "plik": "packages/engine/src/npr/wall-wear-pattern.ts",
    "tekst": "Constants.TEXTUREFORMAT_RGBA, scene, true, false",
    "zamiana": "Constants.TEXTUREFORMAT_RGBA, scene, false, false",
    "oczekiwanie": "pada",
