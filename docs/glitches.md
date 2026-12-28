@@ -5688,12 +5688,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: ui, app
 
-### G-2007 Radiowóz z martwą załogą zajmuje miejsce w pościgu
-- Ważność: S4 · Zasięg: pościg z wymuszonym heat, do 192 s w sondzie; widoczne na main
-- Opis: Auto, którego cała załoga nie żyje, stoi w etapie engage i liczy się do puli jednostek, dopóki trwa kontakt z graczką, więc nowe wsparcie przyjeżdża później. Znalezione sondą weryfikatora paczki G-1391 (22.12), zachowanie sprzed paczki.
-- Status: w naprawie (28.12, fix/radiowoz-zaparkowane); wcześniej: zgłoszone (22.12, weryfikator G-1391)
-- Pakiet właściciela: packages/sim (systems/ai: policja)
-
 ### G-2008 Po braku kafli ekran ładowania ma tylko Przeładuj
 - Ważność: S4 · Zasięg: wczytanie po aktualizacji mapy, gdy kafle nie przyjdą
 - Opis: Ekran ładowania nie daje wtedy powrotu do tytułu; pilnuje tego test do decyzji B3c8d4. Druga część: uszkodzony stan ink przy gotowych kaflach pokazuje toast z surowym angielskim błędem (loadAsync w save-controller.ts). Znalezione przy H1 P1 (22.12).
@@ -5701,22 +5695,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/app (controllers)
 - 22.12, weryfikator H1 P1: to samo przy uszkodzonym zapisie z dociąganymi kaflami: ekran błędu daje ponowienie i tytuł, bez powrotu do trwającej gry.
 
-### G-2009 Panel bez wpisu w PANEL_TRAITS nie zamyka się przy nowej grze
-- Ważność: S4 · Zasięg: dopiero przy dodaniu nowego panelu; dziś żaden
-- Opis: Kontroler z closeSilently pominięty w PANEL_TRAITS kompiluje się jako zwykły panel, więc nikt go nie zamknie przy podmianie gry. Naprawa: typ albo test, który wymaga wpisu. Weryfikator H1 P1 (22.12).
-- Status: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone (22.12, weryfikator H1 P1)
-- Pakiet właściciela: packages/app (session-parts, panels)
-
-### G-2010 Stan rozmów bez visitCounts albo turnIdx wczytuje się bez błędu
-- Ważność: S4 · Zasięg: uszkodzony zapis; w zwykłej grze nie widziane
-- Opis: NarrativeRuntime.loadState przyjmuje stan ink bez pól visitCounts albo turnIdx i zostawia uszkodzoną historię zamiast odrzucić zapis. Weryfikator H1 P1 (22.12).
-- Status: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone (22.12, weryfikator H1 P1)
-- Pakiet właściciela: packages/narrative
-
 ### G-2012 Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
 - Ważność: S3 · Zasięg: zmiana ubrania w ekwipunku, strona podglądu postaci
 - Opis: Na części klatek po zmianie ubrania tors, kurtka Hebi albo skarpety są prawie białe. Widziane na stronie podglądu z dzisiejszą Seki i trzema nowymi strojami (arkusz_ekwipunek_po.png), przyczyna nieustalona. W pełnej grze niesprawdzone.
-- Status: zgłoszone
+- Status: w naprawie (28.12, fix/postacie-drobne); wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-2013 Miernik pól klas nie liczy pól odziedziczonych
@@ -5728,7 +5710,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2014 Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
 - Ważność: S3 · Zasięg: Seki w kurtce Hebi, widok z tyłu; kołnierz zwykle zasłania
 - Opis: clothRemainder w garment-cover.ts nie kopiuje sideOrientation, więc kark znika albo jest szary. Jedna linia na kopii zbudowanej gry przywróciła kark i porty. Prześwietlenie torsu pod kurtką zostaje także z nią, przyczyna nieustalona (por. G-2012). Naprawić przed E8s ADR-0132 i wtedy zdjąć z modelu obejście z dwustronną skórą. Źródło: proby/generator-22-12, gen22/stroj/ostatni-kurs/raport.md.
-- Status: potwierdzone
+- Status: w naprawie (28.12, fix/postacie-drobne); wcześniej: potwierdzone
 - Pakiet właściciela: engine
 
 ### G-2020 Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
@@ -5746,19 +5728,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2032 Telefon leży na krawędzi dłoni, a kciuk przebija ekran
 - Ważność: S3 · Zasięg: wszystkie postacie przy czynności telefonu
 - Opis: Przy pisaniu telefon leży po stronie kciuka zamkniętej dłoni zamiast w jej środku, a kciuk i czubki palców przechodzą przez bryłę. Tak było też przed G-2017 (oceny obrazu z 23.12). Kierunek: przesunąć telefon w dłoń albo dać mu osobny chwyt z kciukiem nad ekranem (activity-props.ts).
-- Status: zgłoszone
+- Status: w naprawie (28.12, fix/postacie-drobne); wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-2033 Skaner nie podświetla hełmu, czapki ani chusty
 - Ważność: S4 · Zasięg: mały
 - Opis: scanTargets w packages/engine/src/renderer/character-views.ts oddaje tylko siatki modelu; u wroga w hełmie świecą włosy, a hełm nie. Potwierdzone sondą przy paczce nakryć głowy (23.12), tak samo na main.
-- Status: potwierdzone
+- Status: w naprawie (28.12, fix/postacie-drobne); wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
 
 ### G-2034 Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
 - Ważność: S4 · Zasięg: mały
 - Opis: model-dress.ts skaluje czapkę wariantu wysokością głowy; hełm i chusta mają od paczki G-2027 do G-2031 rozmiar z czaszki (hat-shell.ts). Naprawa: ta sama miara dla czapki.
-- Status: zgłoszone
+- Status: w naprawie (28.12, fix/postacie-drobne); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 
 ### G-2036 Testy ruchu nie pilnują dwóch miejsc: pojawiania auta przed wrakiem i czasu paniki w zwolnionym świecie
@@ -5807,41 +5789,23 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Telefon 24.12: trzy klatki 144-219 ms bez nowych programów, buforów i tekstur; w dwóch dłuższych ponad 120 ms leży poza krokiem i rysowaniem (ADR-0079).
 - Analiza 24.12: na maszynie pełne odśmiecanie sterty (1,2-1,8 GB) daje parę długich klatek bez obiektów GL; kierunek: mniej alokacji (sprężyny) i mniejsza sterta (geometria miasta w zwykłych tablicach). Zacięcia przy pierwszym obrocie to nie wyjaśnia.
 
-### G-2043 Poświata pościgu zostaje na ekranie tytułowym po wyjściu w trakcie pościgu
-- Ważność: S4 · Zasięg: wyjście do tytułu w trakcie pościgu, także po wczytaniu takiego zapisu
-- Opis: quitToTitle (packages/app/src/session-flow.ts) nie czyści renderera, a tło tytułu jest półprzezroczyste (0,72), więc czerwona poświata zostaje. Znalezisko weryfikatora H1 P3+P4, sonda zdarzeń, bez zrzutu. Pokrewne: G-1995.
-- Status: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone
-- Pakiet właściciela: packages/app
-
-### G-2044 Ręczny zapis starej gry melduje „zapisano” w nowej grze
-- Ważność: S4 · Zasięg: ręczny zapis, który kończy się po starcie nowej gry
-- Opis: saveAsync (packages/app/src/controllers/save-controller.ts) po podmianie sesji pokazuje komunikat i gra dźwięk zapisu w nowej grze. Pokrewne: G-1994 (to samo naprawione w autozapisie). Potwierdzone sondą weryfikatora H1 P3+P4.
-- Status: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: potwierdzone
-- Pakiet właściciela: packages/app
-
-### G-2045 Drugi bilet kupiony przed dojściem kafli pokazuje odmowę kiosku w trakcie jazdy
-- Ważność: S4 · Zasięg: dwa szybkie zakupy biletu przy kiosku metra
-- Opis: Gracz płaci i jedzie raz, ale drugi bilet pokazuje odmowę i przez letGoOfStop puszcza kafle trzymane dla trwającej jazdy (packages/app/src/controllers/metro-controller.ts). Z kodu, weryfikator H1 P3+P4.
-- Status: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone
-- Pakiet właściciela: packages/app
-
 ### G-2048 Padem w dół z lewej zakładki ustawień fokus przeskakuje język i jakość
 - Ważność: S4 · Zasięg: panel ustawień, pad, 667 × 375
 - Opis: Stożek 45° w packages/ui/src/menus/use-screen-nav.ts pomija wiersze języka i jakości i staje na „Tekstury postaci”. Do jakości da się wrócić w górę. Znalazł weryfikator #2051.
-- Status: potwierdzone
+- Status: w naprawie (28.12, fix/okna-pad-klawiatura); wcześniej: potwierdzone
 - Pakiet właściciela: packages/ui
 - 28.12, kontrola #2142: gdy ustawienie czeka na przeładowanie, strzałka w dół z części zakładek („Dostępność” po polsku, „Controls” po angielsku, karta „Dotyk i pad”) trafia od razu na „Przeładuj teraz” i mija wiersze pod zakładką; są osiągalne innymi strzałkami.
 
 ### G-2049 Podpowiedź wysiadania pokazuje się, gdy obok auta nie ma miejsca
 - Ważność: S4 · Zasięg: auto zastawione z obu stron
 - Opis: canGetOut nie pyta o wolne miejsce, więc podpowiedź obiecuje wysiadanie, którego sim odmawia. Znalezisko autora i weryfikatora ADR-0136 E1 (#2052).
-- Status: zgłoszone
+- Status: w naprawie (28.12, fix/okna-pad-klawiatura); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2050 Trzy mutacje dosuwania Seki do ściany przechodzą testy
 - Ważność: S4 · Zasięg: testy packages/sim, vehicle-push-player i vehicle-wedge
 - Opis: Weryfikacja #2052: ześlizg zawsze włączony (slides = true w traffic-push.ts), zasięg szukania ścian bez głębokości odsunięcia (BODY zamiast BODY + depth) i powrót na start, gdy środek ciała był w aucie już na początku kroku (koniec wedged w beside-car.ts). Dopisać testy przy następnej zmianie w tym miejscu.
-- Status: potwierdzone
+- Status: w naprawie (28.12, fix/okna-pad-klawiatura); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
 
 ### G-2053 Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
@@ -5872,7 +5836,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2064 Klawisz Tab wychodzi z okna czekania na elementy HUD pod spodem
 - Ważność: S4 · Zasięg: okno czekania, komputer
 - Opis: Okno ma aria-modal, a Tab przenosi zaznaczenie na zegar gry i dziennik pod oknem. Zauważone przy ocenie #2058; nie sprawdzono, czy było tak wcześniej ani czy dotyczy innych okien.
-- Status: zgłoszone
+- Status: w naprawie (28.12, fix/okna-pad-klawiatura); wcześniej: zgłoszone
 - Pakiet właściciela: ui
 
 ### G-2067 Strażnik lżejszych tekstur nie widzi zmiany opcji kodowania
@@ -6105,18 +6069,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Dodatek bag z packages/engine/src/renderer/model-accessories.ts to proste bryły na kości klatki, bez dopasowania do ciała. Przy tułowiu z klipu (G-2110) plecak odchylał się w biegu Hiny ok. 25 stopni (przed zmianą ok. 3) i błyskał jasną ścianką; G-2110 poprawia to doraźnie. Decyzja użytkownika 27.12: zrobić lepszy model generatorem.
 - Status: później (nowy model plecak-szkolny w pierwszej partii katalogu generatora, ADR-0132 K1)
 - Pakiet właściciela: tools/blender, engine (renderer/model-accessories)
+- 28.12: nowy plecak z generatora (S/gen22/katalog/partia1, kopia w proby/generator-22-12, proby/gen22-katalog/partia1.tgz) przyjęty przez niezależną ocenę obrazu, 8/10. Do gry po zgodzie użytkownika; przed wejściem: włosy Hiny a klapa, kolor i kadr Nao, dolny róg w pasie do 7,6 mm.
 
 ### G-2150 Radiowóz na wezwaniu nie widzi aut zaparkowanych z kafli mapy i w nie wjeżdża
 - Ważność: S3 · Zasięg: Biernackiego S 499, Narutowicza S 134; każda ulica z zaparkowanymi autami przy linii radiowozu
 - Opis: obstacles() w packages/sim/src/systems/police-stages.ts czyta tylko vehicle, car i body, bez encji parkedCar. Biernackiego, trasa 70, wezwanie S 500, ziarno 11, mały ruch: radiowóz 0,1 m od swojej linii, 1 m przed końcem drogi, uderza przodem w hatchbacka, 3,1 kJ (8 uderzeń w tym punkcie przed zmianą z paczki G-1803 i po niej). Narutowicza S 134: otarcie 1,7-2,3 kJ po zakręcie. Znalezione w kontroli 27.12.
-- Status: w naprawie (28.12, fix/radiowoz-zaparkowane); wcześniej: zgłoszone
+- Status: częściowo (#2149 scalony 28.12, zostaje Hipoteczna); wcześniej: potwierdzone; wcześniej: częściowo (#2149); wcześniej: potwierdzone; wcześniej: w naprawie (28.12, fix/radiowoz-zaparkowane); wcześniej: zgłoszone
 - Pakiet właściciela: sim (systems/police-stages)
-
-### G-2151 Auto ruchu wjeżdża z pełną prędkością w stojący radiowóz przy włączaniu się na Turystycznej
-- Ważność: S3 · Zasięg: Turystyczna, trasy 94 i 95, S 330
-- Opis: Wezwanie na trasie 94, ziarno 608, mały ruch: radiowóz stoi i przepuszcza, a auto trasy 95 uderza w niego z 10,6 m/s, 18,3 kJ. Na bazie ta scena nie ma zderzenia. Znalezione w kontroli paczki G-1803 27.12.
-- Status: w naprawie (28.12, fix/radiowoz-zaparkowane); wcześniej: zgłoszone
-- Pakiet właściciela: sim (systems/traffic-drive, police-unit-body)
+- 28.12, dwie rundy (#2149): na sprawdzonych ulicach poza Hipoteczną 0 uderzeń w zaparkowane. Zostaje Hipoteczna, trasa 119, S 115-116: 15 z 16 przejazdów z wezwań S 125, S 140, S 160, do 5,4 kJ (przed zmianą do 20 kJ). Prawdopodobna przyczyna: besideSpeed w packages/sim/src/world/police-beside.ts zakłada prosty powrót na linię i nie widzi obrotu przodu. Naprawiać u źródła razem z G-2163, G-2164 i G-2167: radiowóz szeroko wychodzi z zakrętu.
 
 ### G-2152 Odbicia lampionów i kurtyn w mokrym bruku gasną przy kamerze pochylonej o 14-22°, a z lewej strony widać jasne strzępy
 - Ważność: S3 · Zasięg: ?look=full, noc, deszcz, deptak; high i medium
@@ -6129,12 +6089,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Różnice wobec wizji po przyjętym P1c (27.12): próg NEON KOI L 0,12 h286 zamiast h325-335; cztery turkusowe szyby zlewają się w jedną taflę; p90 bruku przed kliniką 0,62 wobec 0,36 we wzorze; Rynek nas. 0,14 (cel 0,25); środek deptaka od strony KOI L 0,20 (cel 0,16); lila plama przed OBRĄCZKAMI; zielonkawy ślad przed SIECIĄ PLASTER; czarna kropkowana linia 1 px przez odbicia; mgła na low L 0,37 (cel 0,30). Zmierzyć ponownie w ocenie wzorcowego fragmentu klinika-Neon Koi.
 - Status: później
 - Pakiet właściciela: engine (npr/wet-*, neon-field, neon-air)
-
-### G-2154 Rozmowa z liderem gangu otwarta w chwili końca przestępstwa zostaje, a przyjęcie roboty nic nie robi
-- Ważność: S4 · Zasięg: przestępstwa uliczne z propozycją gangu
-- Opis: Kradzież drona, rozmowa z liderem otwarta, dron odlatuje, wynik failed: rozmowa zostaje otwarta, przyjęcie roboty nic nie robi (0 zł), a odpowiedź lidera brzmi „Minuta i już go nie ma”. Znalezione w kontroli G-1891 (#2142). Przy okazji: warunek g.ai.turf w sparesUnarmed (packages/sim/src/systems/ai/ganger-restraint.ts) nie ma testu; dopisać przypadek albo usunąć warunek.
-- Status: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
 
 ### G-2155 Po upadku z biegu nogawka zwęża się w szpic, a but wygląda na oderwany od nogi
 - Ważność: S3 · Zasięg: Mori, ok. 110 klatek po upadku z biegu; inne postacie niesprawdzone
@@ -6194,6 +6148,36 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S3 · Zasięg: powrót z Biernackiego, S 562; wezwania S 480 i S 500, drugie wezwanie
 - Opis: Radiowóz wychodzi z zakrętu ok. 3,8 m szeroko i uderza w ścianę, do 22,8 kJ. Na main w tym miejscu 17,3 do 17,8 kJ (wezwanie S 480, 3 z 3 powrotów). Znalazł autor paczki radiowozów, potwierdziła kontrola (28.12). Podobne: Plac Zamkowy, trasa 60, S 172, ziarno 736, 18,9 kJ, też na main.
 - Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2165 Strzałka w dół z pierwszych dwóch pól górnego rzędu Breacha nic nie robi
+- Ważność: S4 · Zasięg: okno Breach, pad i klawiatura
+- Opis: Zauważone przy pracy nad Breachem na padzie, z zachowania w teście; ponownie nieodtworzone. packages/ui/src/breach/breach-panel.tsx, use-screen-nav.ts. Pokrewne: G-2048.
+- Status: w naprawie (28.12, fix/okna-pad-klawiatura)
+- Pakiet właściciela: packages/ui
+
+### G-2166 Wyjście do tytułu z ekranu brakujących kafli może zostawić tło tytułu bez miasta
+- Ważność: S4 · Zasięg: awaria sieci przy wczytywaniu kafli mapy
+- Opis: Z kodu, nieuruchomione (kontrola #2148, 28.12): od G-2043 droga do tytułu czyści renderer, a dopóki brakuje kafla, SessionLoop.render nie woła drawWorld, więc widoki miasta nie wracają. Wcześniej zostawał stary obraz.
+- Status: zgłoszone
+- Pakiet właściciela: packages/app
+
+### G-2167 Hipoteczna: radiowóz na wezwaniu uderza w ścianę przy S 3 w każdym przejeździe
+- Ważność: S3 · Zasięg: Hipoteczna, trasa 119, radiowóz na wezwaniu
+- Opis: Kontrola #2149 (28.12): 9,9-34,3 kJ w każdym przejeździe, tak samo na bazie. Ta sama rodzina co G-2163 i G-2164 (radiowóz szeroko w zakręcie): Peowiaków, trasa 0, S 17-20, 3,3-9,1 kJ w 12 z 12 przejazdów.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2168 Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
+- Ważność: S4 · Zasięg: łącznik z trasy 101 na 96, hatchback w (2381, 422)
+- Opis: Znalezione przy G-2150 (28.12). Żaden patrol z dojazdem do 400 m tamtędy nie jechał; gdyby jechał, stanąłby przed autem. Do poprawy w danych mapy.
+- Status: zgłoszone
+- Pakiet właściciela: dane mapy
+
+### G-2169 Drugi radiowóz pojawia się tuż przy autobusie trasy 13 i w niego uderza
+- Ważność: S4 · Zasięg: wezwanie na trasie 70, ziarno 11, mały ruch; S 1627
+- Opis: Kontrola #2149 (28.12): jedna scena z 93, 13,2 kJ, na bazie jej nie ma.
+- Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)

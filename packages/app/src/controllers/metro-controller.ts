@@ -61,6 +61,11 @@ export class MetroController implements MetroIntents {
   private lastRide: MetroRideVm | null = null;
   /** Lets go of the tiles round the stops of the ride a ticket was bought for (ADR-0115 B3c8d); null with none held. */
   private stopHeld: (() => void) | null = null;
+  /**
+   * The ticket bought last, till its ride arrives: waiting for its stop's tiles, then `sent` to the simulation, which
+   * answers with the ride or a refusal. A ticket bought over a waiting one takes its place (G-2045): one fare, one ride.
+   */
+  private ticket: { sent: boolean } | null = null;
 
   constructor(private readonly deps: MetroControllerDeps) {
     deps.bus.on("MetroDeparted", (e) => this.depart(e));
@@ -103,6 +108,11 @@ export class MetroController implements MetroIntents {
     const kiosk = this.kiosk;
     const to = kiosk?.selected ?? null;
     if (!kiosk || to === null) return;
+    // She is off already: another order would only be refused on the ride, and let go of its tiles (G-2045).
+    if (this.ticket?.sent) {
+      this.leave();
+      return;
+    }
     const eddies = this.deps.sim().domain.wallet.eddies;
     if (this.deps.guarded() || eddies < metroFare(kiosk.from, to, this.pass())) {
       this.deps.audio.play("denied");
@@ -113,10 +123,15 @@ export class MetroController implements MetroIntents {
     // till the ride arrives (B3c8d), with those round the stop she leaves: the game at the kiosk lets go of the tiles
     // off its ring, the stop's among them, and on the ride, out of the world, the street she left goes on (the traffic
     // drives there till she is back) while the tiles round her platform are the ones the frames ask for.
-    const ride = (): void => this.deps.sim().enqueue({ type: "travel-metro", to });
+    const ticket = { sent: false };
+    const ride = (): void => {
+      ticket.sent = true;
+      this.deps.sim().enqueue({ type: "travel-metro", to });
+    };
     const tiles = this.deps.tiles;
     const stop = metroStationSite(to).node;
     this.letGoOfStop();
+    this.ticket = ticket;
     if (tiles) {
       const both = [tiles.holdAt(stop), tiles.holdAt(metroStationSite(kiosk.from).node)];
       this.stopHeld = () => both.forEach((release) => release());
@@ -124,7 +139,8 @@ export class MetroController implements MetroIntents {
     if (!tiles || tiles.ready(stop)) ride();
     else {
       // The ticket is the game's it was bought in: another one, which holds tiles of its own, or the title hears nothing of it (G-1993).
-      const mine = this.deps.thisGame();
+      const sameGame = this.deps.thisGame();
+      const mine = (): boolean => this.ticket === ticket && sameGame();
       tiles.bring(stop).then(
         () => {
           if (mine()) ride();
@@ -194,7 +210,9 @@ export class MetroController implements MetroIntents {
     this.deps.focus.settle();
   }
 
+  /** The ticket is over, its ride arrived or never to be: nothing waits for its tiles any more. */
   private letGoOfStop(): void {
+    this.ticket = null;
     this.stopHeld?.();
     this.stopHeld = null;
   }
