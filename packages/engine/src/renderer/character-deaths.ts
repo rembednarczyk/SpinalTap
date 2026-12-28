@@ -2,7 +2,7 @@ import { deathSink } from "./character-animation";
 import type { Transform } from "@seki/core";
 import { type WallProbe, laidAt, layBody } from "./body-lay";
 import { type CharacterRig, animateRig, deathFinished, startDeath } from "./characters";
-import { type Corpse, layCorpse } from "./corpse-memory";
+import { CorpseMemory, layCorpse } from "./corpse-memory";
 import { slackHands } from "./finger-pose";
 import { deathClipEnd, deathPosed, dieFromHere, poseDeathFromClip } from "./clips/death-clips";
 import { deathReach } from "./clips/death-reach";
@@ -68,6 +68,8 @@ export class CharacterDeaths {
   /** Where each fell with the clip. */
   private readonly places = new WeakMap<CharacterRig, Place>();
 
+  /** How the corpses whose views went lay, for when they are back (G-1169). */
+  readonly corpses = new CorpseMemory();
   /** How many more may look round for walls now. */
   private looks = LOOKS;
 
@@ -103,8 +105,9 @@ export class CharacterDeaths {
     this.kept.set(rig, false);
   }
 
-  /** A corpse's view made (a load, a chunk back; `t` its transform): it lies still in the pose it `was` left in, not known, in the death clip's last, off the walls and on the ground. */
-  lay(rig: CharacterRig, t: Transform, was: Corpse | null): void {
+  /** A corpse's view made (a load, a chunk back; `t` its transform): it lies still in the pose it was left in, not known, in the death clip's last, off the walls and on the ground. */
+  lay(rig: CharacterRig, t: Transform): void {
+    const was = this.corpses.recall(rig, t);
     startDeath(rig);
     this.fallTo(rig, false);
     this.looks = 1;

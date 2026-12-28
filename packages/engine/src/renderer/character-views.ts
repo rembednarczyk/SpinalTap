@@ -23,7 +23,6 @@ import { type CharacterModelManifest, ModelLibrary, toonSourceOf } from "./model
 import { type CharacterDescriptor, type ModelChoice, modelChoiceOf } from "./model-cast";
 import { type WallProbe, layBody, placeLaid } from "./body-lay";
 import { dieInView, disposeRig, layWeapon, letFall, placeBody } from "./body-views";
-import { CorpseMemory } from "./corpse-memory";
 import { DroppedWeapons } from "./dropped-weapons";
 import { FallenWeapons, type FallenWeaponView, isFallenWeapon } from "./fallen-weapons";
 import { animateGrab, inGrab, reachForNeck } from "./grab-clip";
@@ -156,8 +155,6 @@ export class CharacterViews implements FxActors {
     (from, way, most) => this.deps.wall?.(from, way, most) ?? null,
     (x, y, z) => (this.deps.lift ?? groundLift)(x, y, z),
   );
-  /** How the corpses whose views went lay, for when they are back (G-1169). */
-  private readonly corpses = new CorpseMemory();
   /** The character the followed one holds in a takedown grab, kept while her clip eases out. */
   private held: EntityId | null = null;
   /** Seconds of the cover preview's loop (`CharacterViewsDeps.coverPreview`). */
@@ -180,7 +177,7 @@ export class CharacterViews implements FxActors {
       release: (holder) => {
         const rig = this.views.get(holder)?.rig;
         const loose = rig && (this.dropped.take(rig) ?? this.kit.loadouts.letGo(rig, true));
-        if (rig && loose) this.corpses.disarmed(rig);
+        if (rig && loose) this.deaths.corpses.disarmed(rig);
         return loose ?? null;
       },
       build: (look, name) => this.kit.looseWeapon(look, name),
@@ -257,7 +254,7 @@ export class CharacterViews implements FxActors {
     applyTransform(rig, t, lift);
     const shoulder = carriedShoulder(id, t, this.deps.cameraTarget(), this.views);
     // Made dead (a load, a chunk back): it lies as it lay when its view went, else as the death leaves one (G-1169).
-    if (t.dead && !shoulder) this.deaths.lay(rig, t, this.corpses.recall(rig, t));
+    if (t.dead && !shoulder) this.deaths.lay(rig, t);
     else {
       settleKnockout(rig, !!t.unconscious, shoulder);
       const lay = layBody(rig, 0, t, shoulder !== null, this.deps.wall, true);
@@ -299,7 +296,7 @@ export class CharacterViews implements FxActors {
     const lies = !!v.transform.dead && carriedShoulder(id, v.transform, this.deps.cameraTarget(), this.views) === null;
     if (lies && !fall) {
       this.deaths.settle(v.rig);
-      this.corpses.keep(v.rig, v.transform, this.dropped.of(v.rig));
+      this.deaths.corpses.keep(v.rig, v.transform, this.dropped.of(v.rig));
     }
     this.deaths.release(v.rig);
     // Carried off into a hiding place, it does not take the weapon that lies where it fell (G-1301).
@@ -456,7 +453,7 @@ export class CharacterViews implements FxActors {
     if (!v || !v.rig.aiming) return;
     this.kit.arm(id, v.rig, v.name, appearance);
     // Made dead (a load, a chunk back): no weapon in the dead hand, it lies beside the body.
-    if (v.transform.dead) layWeapon(v.rig, this.corpses.of(v.rig), this.kit, this.dropped);
+    if (v.transform.dead) layWeapon(v.rig, this.deaths.corpses.of(v.rig), this.kit, this.dropped);
   }
 
   /** Imported character models (models/manifest.json); characters on screen are dressed too. */
