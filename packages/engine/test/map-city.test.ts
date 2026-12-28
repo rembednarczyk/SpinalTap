@@ -246,7 +246,7 @@ describe("map city batches (ADR-0044)", () => {
     // keeps the walls a building of the other part hides along their seam at x 460 (+24); the ground
     // on both sides of that seam comes out the same. Cut between Stare Miasto and Podzamcze, the
     // ground there drew less (-47: its pieces read the other part's roads and surfaces), so that
-    // seam stays inside one part.
+    // seam stays inside one part. 27.12, Czechówka a part of its own: 2 467 158, and 2 467 170 in the three parts before.
     resident.set(part, s.vertices);
     if (resident.size === PARTS) expect([...resident.values()].reduce((a, b) => a + b, 0)).toBeLessThan(2_500_000);
     return city;
