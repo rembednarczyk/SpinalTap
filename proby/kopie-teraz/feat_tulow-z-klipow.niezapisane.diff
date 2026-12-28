@@ -1,8 +1,51 @@
+diff --git a/packages/engine/src/renderer/character-models.ts b/packages/engine/src/renderer/character-models.ts
+index fee19db3a..44f03c5b5 100644
+--- a/packages/engine/src/renderer/character-models.ts
++++ b/packages/engine/src/renderer/character-models.ts
+@@ -380,7 +380,7 @@ export class CharacterModels {
+     // Its hips sit where its own legs put them (seated at a car's wheel, `poseAtCar`).
+     rig.hips = retarget.hipHeight;
+     rig.headY = retarget.headHeight;
+-    if (bare) fitUpper(rig, { bare, meshes: model.meshes, retarget, look: at.wearing.look, skirt: worn.skirt });
++    if (bare) fitUpper(rig, { bare, meshes: model.meshes, retarget, look: at.wearing.look, skirt: worn.skirt, shells: worn.shells });
+     // It stands on the model's boots (G-2061), at the size and the build the look gave it.
+     wearSoles(rig, retarget.soles(model.soles));
+     this.builtArms.set(rig, rig.armsOut);
+diff --git a/packages/engine/src/renderer/cloth-room.ts b/packages/engine/src/renderer/cloth-room.ts
+index 27780c412..005461aa3 100644
+--- a/packages/engine/src/renderer/cloth-room.ts
++++ b/packages/engine/src/renderer/cloth-room.ts
+@@ -111,6 +111,16 @@ export const skinOf = (meshes: readonly AbstractMesh[]): Skin => {
+   return skin;
+ };
+ 
++/** The file's top and what is cut of it and worn over it (`shells`: a vest), told as the skin is. */
++export const topOf = (meshes: readonly AbstractMesh[], shells: readonly AbstractMesh[]): Skin => {
++  const top = new Skin();
++  for (const m of [...meshes.filter((o) => toonSourceOf(o)?.source.part === "torso"), ...shells]) {
++    const s = read(m);
++    if (s) top.add(s);
++  }
++  return top;
++};
++
+ /** How much of the way each vertex of a mesh goes with the top over it (0..1). */
+ export type Tucked = ReadonlyMap<AbstractMesh, Float32Array>;
+ 
 diff --git a/packages/engine/src/renderer/model-dress.ts b/packages/engine/src/renderer/model-dress.ts
-index 12338d600..46f580a2e 100644
+index 12338d600..9129b8b42 100644
 --- a/packages/engine/src/renderer/model-dress.ts
 +++ b/packages/engine/src/renderer/model-dress.ts
-@@ -138,6 +138,7 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
+@@ -50,6 +50,8 @@ export interface WornVariant {
+   readonly meshes: readonly Mesh[];
+   /** The long skirt among them. */
+   readonly skirt: Mesh | null;
++  /** What of them is cut of the file's top and worn over it: an apron, a vest. */
++  readonly shells: readonly Mesh[];
+   undo(): void;
+ }
+ 
+@@ -138,6 +140,7 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
      mesh.material = material;
    }
    const worn: Mesh[] = [];
@@ -10,7 +53,7 @@ index 12338d600..46f580a2e 100644
    const anchors: TransformNode[] = [];
    const hair = new HairUnderHats(ctx.scene);
    let hat: VariantHat | null = null;
-@@ -186,6 +187,7 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
+@@ -186,6 +189,7 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
      if (!shell) continue;
      shell.material = ctx.materials.get("charVertexColor");
      worn.push(shell);
@@ -18,57 +61,98 @@ index 12338d600..46f580a2e 100644
    }
    const cane = holdCane(ctx, name, on, v);
    if (cane) worn.push(cane.mesh);
-@@ -198,7 +200,7 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
-     skirt.parent = on.rig.body;
-     worn.push(skirt);
-     const { minimum, maximum } = skirt.getBoundingInfo();
--    under = new UnderSkirt(meshes, { waist: maximum.y, hem: minimum.y, head: on.retarget.headHeight });
-+    under = new UnderSkirt(meshes, shells, { waist: maximum.y, hem: minimum.y, head: on.retarget.headHeight });
-   }
-   const rig = on.rig;
-   const follow = () => {
-diff --git a/packages/engine/src/renderer/skirt-under.ts b/packages/engine/src/renderer/skirt-under.ts
-index e6d9e1048..1995756bd 100644
---- a/packages/engine/src/renderer/skirt-under.ts
-+++ b/packages/engine/src/renderer/skirt-under.ts
-@@ -5,7 +5,8 @@ import { toonSourceOf } from "./model-library";
+@@ -220,6 +224,7 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
+   return {
+     meshes: worn,
+     skirt,
++    shells,
+     hat,
+     undo: () => {
+       for (const [mesh, material] of own) mesh.material = material;
+diff --git a/packages/engine/src/renderer/skirt-cloth.ts b/packages/engine/src/renderer/skirt-cloth.ts
+index d8bf43112..02197ffbd 100644
+--- a/packages/engine/src/renderer/skirt-cloth.ts
++++ b/packages/engine/src/renderer/skirt-cloth.ts
+@@ -11,6 +11,8 @@ import type { DentArm, GivingCloth } from "./upper-rig";
+ /** The room of the skirt over the legs of the file: `toModel` takes a point of the rig's body to the model's space, both in the file's metres; `size`: the file's metres in one of the rig's. */
+ export interface SkirtOver {
+   readonly skin: Skin;
++  /** The top, which hangs on under the skirt's waist (`topOf`). */
++  readonly top: Skin;
+   readonly middle: readonly [number, number];
+   readonly size: number;
+   /** How high the hips are (the file's metres). */
+@@ -21,6 +23,23 @@ export interface SkirtOver {
+ /** The thighs come this far ahead and behind under it, for each metre under the hips. */
+ const STRIDE = [-0.5, -0.25, 0, 0.25, 0.5] as const;
+ 
++/** The top's end is looked for a row of the skirt's points up and down, at each so many metres: between two rows it is straight. */
++const ROW = 0.06;
++const LEVELS = [-1, -0.8, -0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6, 0.8, 1].map((s) => s * ROW);
++/** The skirt is so much narrower for each metre up (`buildSkirt`). */
++const NARROWS = 0.13;
++
++/** How far the skirt may go in at (x, y, z) before it meets the top under it (m): pressed in to the skin, it let the top's end out right under its waist. */
++const roomToTop = ({ top, middle }: SkirtOver, { x, y, z }: Vector3, waist: number): number => {
++  const long = Math.hypot(x - middle[0], z - middle[1]) || 1;
++  return Math.min(
++    ...LEVELS.filter((up) => y + up <= waist).map((up) => {
++      const by = (NARROWS * up) / long;
++      return top.roomAt(x - (x - middle[0]) * by, y + up, z - (z - middle[1]) * by, middle, true);
++    }),
++  );
++};
++
+ export class SkirtCloth implements GivingCloth {
+   private readonly rows: DentRows;
+   private readonly skeleton: Skeleton;
+@@ -34,11 +53,12 @@ export class SkirtCloth implements GivingCloth {
+     const n = at.length / 3;
+     const weights = new Float32Array(n * 4);
+     const p = new Vector3();
++    const waist = over.toModel(p.set(0, skirt.getBoundingInfo().maximum.y * over.size, 0), p).y + 1e-4;
+     for (let i = 0; i < n; i++) {
+       over.toModel(p.set(at[i * 3]!, at[i * 3 + 1]!, at[i * 3 + 2]!).scaleInPlace(over.size), p);
+       const under = Math.max(0, over.hips - p.y);
+       // Pressed in to the legs at rest, it let the one that steps through.
+-      const room = Math.min(...STRIDE.map((s) => over.skin.roomAt(p.x, p.y, p.z + s * under, over.middle, true)));
++      const room = Math.min(roomToTop(over, p, waist), ...STRIDE.map((s) => over.skin.roomAt(p.x, p.y, p.z + s * under, over.middle, true)));
+       weights[i * 4] = DENT_FLAG + (DENT_SCALE * room) / over.size;
+     }
+     skirt.setVerticesData(VertexBuffer.MatricesIndicesKind, new Float32Array(n * 4), false, 4);
+diff --git a/packages/engine/src/renderer/upper-fit.ts b/packages/engine/src/renderer/upper-fit.ts
+index 50a70e898..f92232662 100644
+--- a/packages/engine/src/renderer/upper-fit.ts
++++ b/packages/engine/src/renderer/upper-fit.ts
+@@ -14,7 +14,7 @@ import type { ModelVariant } from "./model-variant";
+ import { hideSkinOfBack, hideSkinUnder } from "./skin-under";
+ import { SkirtCloth } from "./skirt-cloth";
+ import { hideSkinUnderTucked, tuckUnderTop } from "./cloth-under";
+-import { DentRows, type Skin, clothSkeletons, foreThick, middleOf, readClothRoom, skinOf } from "./cloth-room";
++import { DentRows, type Skin, clothSkeletons, foreThick, middleOf, readClothRoom, skinOf, topOf } from "./cloth-room";
+ import type { DentArm, UpperFit } from "./upper-rig";
  
  /*
-  * The file's own short skirt under the long one of an older figure (`buildSkirt`) is not drawn, nor the skin it covers
-- * (G-2110): it came out through the long skirt at every step. The files' geometry is shared, also with those who wear no
-+ * (G-2110): it came out through the long skirt at every step. Nor is the end of the top, which hangs on under the long
-+ * skirt's waist and came out right under it wherever an arm pressed the skirt in. The files' geometry is shared, also with those who wear no
-  * long skirt, so nothing is cut of it: the triangles under the skirt go last in its list, and a figure in a long skirt
-  * draws the list up to them, by its own sub-mesh. Skirt off (seated, falling), it draws the whole list again, and
-  * always into its shadow: the long skirt casts none, and between the top and the legs the shadow came apart.
-@@ -70,14 +71,15 @@ export class UnderSkirt {
-   private readonly parts: readonly { readonly mesh: Mesh; readonly drawn: number; forget(): void }[];
-   private on = false;
+@@ -175,10 +175,12 @@ interface PutOn {
+   readonly look: ModelVariant;
+   /** The long skirt of the look (`buildSkirt`). */
+   readonly skirt: Mesh | null;
++  /** What of the look is cut of the file's top and worn over it: a vest. */
++  readonly shells: readonly Mesh[];
+ }
  
--  constructor(meshes: readonly AbstractMesh[], { waist, hem, head }: SkirtHeights) {
-+  /** `over`: what is worn over the file's top and hangs on under the skirt's waist with it (a vest). */
-+  constructor(meshes: readonly AbstractMesh[], over: readonly Mesh[], { waist, hem, head }: SkirtHeights) {
-     const worn = (part: string): Mesh[] => (meshes as readonly Mesh[]).filter((m) => toonSourceOf(m)?.source.part === part && m.skeleton && m.geometry && m.getTotalIndices() > 0);
-     const legs = worn("legs");
-     const top = legs[0] ? headIn(legs[0].skeleton!) : null;
-     const size = (top ?? 0) / head;
-     // Trousers go on under the hem as the legs do: they are not under the skirt whole.
-     const short = Math.min(...legs.map(lowestOf));
--    const under = top !== null && short > hem * size + HEM ? [...legs, ...worn("skin")] : [];
-+    const under = top !== null && short > hem * size + HEM ? [...legs, ...worn("skin"), ...worn("torso"), ...over] : [];
-     this.parts = under.flatMap((mesh) => {
-       const drawn = known.get(mesh.geometry!) ?? putLast(mesh, mesh.skeleton!, waist * size - WAIST, short);
-       known.set(mesh.geometry!, drawn);
-diff --git a/packages/engine/test/skirt-under.test.ts b/packages/engine/test/skirt-under.test.ts
-index 7d15e91a0..14044b6bc 100644
---- a/packages/engine/test/skirt-under.test.ts
-+++ b/packages/engine/test/skirt-under.test.ts
-@@ -140,7 +140,7 @@ describe("the file's short skirt under a long one", () => {
-     const head = 1.388;
-     const hem = Math.min(...allOf(meshes.find((m) => partOf(m) === "legs")!).flatMap((t) => heights(meshes.find((m) => partOf(m) === "legs")!, t)));
-     const under = (over: number): boolean => {
--      const u = new UnderSkirt(meshes, { waist: 0.936, hem: hem - over, head });
-+      const u = new UnderSkirt(meshes, [], { waist: 0.936, hem: hem - over, head });
-       u.sync(true);
-       const cut = !whole(meshes);
-       u.undo();
+ /** Holds the arms of the model just put on out for its body, and has its clothes give way to them. */
+-export const fitUpper = (rig: CharacterRig, { bare, meshes, retarget, look, skirt }: PutOn): void => {
++export const fitUpper = (rig: CharacterRig, { bare, meshes, retarget, look, skirt, shells }: PutOn): void => {
+   const { spine } = retarget;
+   if (!spine || !rig.reach) return;
+   const size = bare.room.arm.upper / rig.reach.upper;
+@@ -191,7 +193,7 @@ export const fitUpper = (rig: CharacterRig, { bare, meshes, retarget, look, skir
+     ...body,
+     cane: look.accessories.some((a) => a.id === "cane"),
+     out: { walk: fitOf(rig, body, 0), run: Math.max(fitOf(rig, body, JOG), fitOf(rig, body, 1)) },
+-    cloth: { rows: new DentRows(skeletons, middle), skirt: skirt ? new SkirtCloth(rig.root.getScene(), skirt, over) : null, fore: bare.fore },
++    cloth: { rows: new DentRows(skeletons, middle), skirt: skirt ? new SkirtCloth(rig.root.getScene(), skirt, { ...over, top: topOf(meshes, shells) }) : null, fore: bare.fore },
+   };
+ };
+ 
