@@ -1,0 +1,1 @@
+for i in 1 2 3; do KTO=dzis OUT=/tmp/claude-0/s/999399459739/scratchpad/tulow-dom/koszt.txt T=200 /tmp/claude-0/s/999399459739/scratchpad/tulow-dom/vtm.sh packages/engine/test/zz-koszt.test.ts; KTO=po OUT=/tmp/claude-0/s/999399459739/scratchpad/tulow-dom/koszt.txt T=200 /tmp/claude-0/s/999399459739/scratchpad/tulow-dom/vt.sh packages/engine/test/zz-koszt.test.ts; done

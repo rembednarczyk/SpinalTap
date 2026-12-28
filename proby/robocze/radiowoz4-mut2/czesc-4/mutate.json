@@ -1,0 +1,163 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "9c40b422c79fc29dc9a857505c2b22c785492d86",
+ "baseline": {
+  "files": 5,
+  "tests": 54,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "skręt bez dolnej granicy",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 54,
+    "failedFiles": [
+     "packages/sim/test/police-turn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn.test.ts > the turn a unit's driver counts on (G-2167) its car turns at 2 m/s as fast as its stick was reckoned for: AssertionError: expected 2.095199887978835 to be less than 1.12"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-turn.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-one-way.test.ts"
+   ],
+   "key": "e15585a04dbd5092"
+  },
+  {
+   "name": "łuk tylko za autem",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 32,
+    "failedFiles": [
+     "packages/sim/test/police-turn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn.test.ts > the turn a unit's driver counts on (G-2167) round a corner of 4 m it runs no more than half a metre off its line: AssertionError: expected 0.6209345186295891 to be less than 0.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-turn.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-one-way.test.ts"
+   ],
+   "key": "a9ef2e6d94750888"
+  },
+  {
+   "name": "steruje jak w pościgu",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 54,
+    "failedFiles": [
+     "packages/sim/test/police-corner-streets.test.ts",
+     "packages/sim/test/police-keep-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-corner-streets.test.ts > a unit round the corners it came out of too wide into Hipoteczna (G-2167): it hits nothing and keeps near its line: AssertionError: expected [ { vehicleId: 3978000, …(3) } ] to deeply equal []",
+     "packages/sim/test/police-keep-line.test.ts > a corner with one waiting in the lane beside (G-1803) it keeps to its line there in its lane; `aside` of it, on its way back from round something, it steers as ever (G-1802): AssertionError: expected 0.026949544116138188 to be close to 0.04015482073283657, received difference is 0.013205276616698382, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/police-turn.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-one-way.test.ts"
+   ],
+   "key": "71da65f3d2fd651f"
+  },
+  {
+   "name": "szerokość bez drogi przed nim",
+   "file": "packages/sim/src/world/police-one-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 54,
+    "failedFiles": [
+     "packages/sim/test/police-corner-streets.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-corner-streets.test.ts > a unit round the corners it came out of too wide into Hipoteczna (G-2167): it hits nothing and keeps near its line: AssertionError: expected [ { vehicleId: 3978000, …(3) } ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/police-turn.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-one-way.test.ts"
+   ],
+   "key": "a5a93a9388e3a37f"
+  },
+  {
+   "name": "ROUND_MAX ×3",
+   "file": "packages/sim/src/world/police-one-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 30,
+    "failedFiles": [
+     "packages/sim/test/police-one-way.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-one-way.test.ts > where a unit may go round what stands on its way, by the map (G-1802, G-2135) along one-way Grafa, Aleja Tysiąclecia and Aleja Solidarności, a divided road's carriageway each: AssertionError: Emanuela Grafa, route 90: expected 0 to be greater than 0.85"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-turn.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-one-way.test.ts"
+   ],
+   "key": "9566b1193f0065d4",
+   "auto": {
+    "constant": "ROUND_MAX",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

@@ -1,3 +1,3 @@
 - feat/adr0143-p3a3-malunek: 3f8b289536790d9cebd9a15d850c955f8fb4b3a7, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
 - fix/radiowoz-zakrety: 9c40b422c79fc29dc9a857505c2b22c785492d86, worktree radiowoz4, odtworzenie: git fetch <plik> fix/radiowoz-zakrety:fix/radiowoz-zakrety
-- feat/tulow-z-klipow: e3df46d62c7384f5c0fe62c2844a32368a3f1b38, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow
+- feat/tulow-z-klipow: 6a0eba0513ccdd0337ab9a4009ce72e0674ad89d, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow

@@ -1,0 +1,169 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "9c40b422c79fc29dc9a857505c2b22c785492d86",
+ "baseline": {
+  "files": 5,
+  "tests": 54,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "uślizg 1.6",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 39,
+    "failedFiles": [
+     "packages/sim/test/police-corner.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-corner.test.ts > a unit on a call in a sharp corner (G-2137) turns into it at the speed its car turns at with 0.7 of its stick, there already as it comes to it: AssertionError: expected 1.547056836098193 to be greater than 1.7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-turn.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-one-way.test.ts"
+   ],
+   "key": "27ed47fa3d38330d"
+  },
+  {
+   "name": "przyspiesza, gdy droga przed nim prosta",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 54,
+    "failedFiles": [
+     "packages/sim/test/police-corner-streets.test.ts",
+     "packages/sim/test/police-turn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-corner-streets.test.ts > a unit round the corners it came out of too wide turned round on Plac Zamkowy (G-2164): it hits nothing and keeps near its line: AssertionError: expected 0.8428917291696941 to be less than 0.8",
+     "packages/sim/test/police-turn.test.ts > the turn a unit's driver counts on (G-2167) holds the corner's speed to the end of the arc, not to where the 3 m ahead are all but straight: AssertionError: expected [ true, true, true, true ] to deeply equal [ false, false, true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-turn.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-one-way.test.ts"
+   ],
+   "key": "1ef9f9bb1b4d9fb8"
+  },
+  {
+   "name": "WIDE 0.875",
+   "file": "packages/sim/src/world/police-one-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 36,
+    "failedFiles": [
+     "packages/sim/test/police-turn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn.test.ts > the room beside its lane to take a corner wide (G-2167) needs it to both sides: in Turystyczna's lane beside the kerb to its left it keeps to its line: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/police-turn.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-one-way.test.ts"
+   ],
+   "key": "ea5d25352434bd6e"
+  },
+  {
+   "name": "BEND_STEP ×0,5",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 54,
+    "failedFiles": [
+     "packages/sim/test/police-corner.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-corner.test.ts > a unit on a call in a sharp corner (G-2137) turns into it at the speed its car turns at with 0.7 of its stick, there already as it comes to it: AssertionError: expected 1.6890729842546444 to be greater than 1.7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-turn.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-one-way.test.ts"
+   ],
+   "key": "2798198d3ece5e19",
+   "auto": {
+    "constant": "BEND_STEP",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "KEEPS_ON ×0,5",
+   "file": "packages/sim/src/world/police-one-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 54,
+    "failedFiles": [
+     "packages/sim/test/police-corner.test.ts",
+     "packages/sim/test/police-keep-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-corner.test.ts > a unit on a call in a sharp corner (G-2137) keeps to its line on a two-way street and 20 m before one; not on one all its own way with room beside its lane: AssertionError: expected [ false, false ] to deeply equal [ false, true ]",
+     "packages/sim/test/police-keep-line.test.ts > a corner with one waiting in the lane beside (G-1803) it keeps to its line there in its lane; `aside` of it, on its way back from round something, it steers as ever (G-1802): AssertionError: expected 0.28897846192357524 to be close to 0.04015482073283657, received difference is 0.24882364119073866, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/police-turn.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-one-way.test.ts"
+   ],
+   "key": "9f3c3331748a043d",
+   "auto": {
+    "constant": "KEEPS_ON",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}
