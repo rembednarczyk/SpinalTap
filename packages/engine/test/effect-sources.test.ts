@@ -1,5 +1,5 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import type { Effect } from "../src/babylon";
 import { dropLateCompiles } from "../src/renderer/effect-sources";
 
@@ -54,5 +54,20 @@ describe("the shaders' sources (G-2126)", () => {
     expect(next.isReady()).toBe(true);
     expect(next._vertexSourceCode).toContain("gl_Position");
     expect(programs).toHaveLength(compiled);
+  });
+
+  it("the game's stage guards them before its engine is made", async () => {
+    const guard = vi.fn();
+    vi.resetModules();
+    vi.doMock("../src/renderer/effect-sources", () => ({ dropLateCompiles: guard }));
+    try {
+      const { Stage } = await import("../src/renderer/stage");
+      // No WebGL in Node: the engine is as far as it gets.
+      expect(() => new Stage({ getContext: () => null, addEventListener: () => {} } as unknown as HTMLCanvasElement, { quality: "medium" } as never)).toThrow();
+      expect(guard).toHaveBeenCalledOnce();
+    } finally {
+      vi.doUnmock("../src/renderer/effect-sources");
+      vi.resetModules();
+    }
   });
 });
