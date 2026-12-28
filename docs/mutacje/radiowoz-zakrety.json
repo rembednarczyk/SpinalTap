@@ -4,7 +4,8 @@
     "packages/sim/test/police-turn.test.ts",
     "packages/sim/test/police-corner.test.ts",
     "packages/sim/test/police-corner-streets.test.ts",
-    "packages/sim/test/police-keep-line.test.ts"
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-one-way.test.ts"
   ],
   "mutacje": [
     {
