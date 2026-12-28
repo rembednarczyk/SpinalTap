@@ -35,6 +35,7 @@ export function serwer(dist) {
       let q = d.toString(); const has = [];
       const sub = (n, x, y) => { if (q.includes(x)) { q = q.replace(x, y); has.push(n); } };
       sub('build', 'build(e,t){this.haloMesh?.dispose(!1,!1)', 'build(e,t){const t0=performance.now();try{globalThis.__args=[e,t];return this.__b(e,t)}finally{globalThis.__halo=this;(globalThis.__hb??=[]).push([performance.now()-t0,this.haloMesh?.getTotalVertices()??0,e.size])}}__b(e,t){this.haloMesh?.dispose(!1,!1)');
+      sub('flush','flush(){let e=!1;this.tilesLeft()','flush(){const t0=performance.now(),r=this.__f();if(r)(globalThis.__fl??=[]).push(+(performance.now()-t0).toFixed(1));return r}__f(){let e=!1;this.tilesLeft()');
       sub('entries', 'poolGround=(', '__v=(globalThis.__entries=this);poolGround=(');
       sub('sheets', 'held=new Map;used=new Map;constructor(e){this.ground=e}', 'held=new Map;used=new Map;constructor(e){this.ground=e;globalThis.__sheets??=this}');
       if (process.env.FLOTA) { sub('fleet', 'this.dirty&&this.rebuild(e),this.clock', '((globalThis.__floty??={})[this.name]=this,this.dirty&&this.rebuild(e)),this.clock'); sub('fleet', 'this.dirty?this.rebuild(e):this.arrived.size>0&&this.seat(e),this.clock', '((globalThis.__floty??={})[this.name]=this,this.dirty?this.rebuild(e):this.arrived.size>0&&this.seat(e)),this.clock'); }

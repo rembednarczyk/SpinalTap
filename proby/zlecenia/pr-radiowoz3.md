@@ -1,0 +1,37 @@
+Naprawia: G-2150, G-2151, G-2007
+
+Trzy usterki radiowozów i ruchu przy stojących autach. Każda ma osobny commit i test, który pada bez poprawki.
+
+## Zmiana
+- **Radiowóz na wezwaniu widzi auta zaparkowane przy ulicy (G-2150).** To bryły mapy, nie pojazdy, więc nic ich nie czytało. Na Biernackiego zjazd do krawężnika kończył się w zaparkowanym aucie, a na Narutowicza radiowóz ocierał jedno, wychodząc z zakrętu 1,1 m od swojej linii. Teraz zjazd kończy się 0,4 m od takiego auta, radiowóz staje przed autem na swojej drodze i zwalnia przed takim, które zaczepiłby poza linią. Zostawia im 5 cm, więc rząd przy krawężniku (co najmniej 1,4 m od osi pasa) go nie zatrzymuje i nie zwalnia. Pyta tylko o auta w pobliżu. W pościgu Tessenu bez zmian.
+- **Ruch hamuje przed stojącym autem, w które wychyliłby się na ostrym zakręcie (G-2151).** Auto ruchu czytało auta z fizyką przy linii swojego pasa i na jego szerokość, a na ostrym załamaniu trasy 95 przy Turystycznej jego przód wychyla się w bok. Tak samo uderzało w auto graczki, wrak i zaparkowany radiowóz (18-27 kJ). Teraz przykłada swoje nadwozie na drodze przed sobą do aut, które stoją albo zaraz staną (poniżej 3 m/s), i staje metr przed miejscem zetknięcia.
+- **Radiowóz z martwą załogą nie zajmuje miejsca w pościgu (G-2007).** Zostaje na ulicy jako auto porzucone, a następny wyjeżdża w ciągu sekundy, nie po końcu kontaktu (do 192 s). Liczba radiowozów na poziom (1, 2, 3) i odstępy bez zmian.
+
+## Pomiar przed i po
+80 scen: 8 ziaren, ruch mały i duży, 5 ulic.
+
+| | przed | po |
+|---|---|---|
+| dojechało | 75 | 75 |
+| mediana dojazdu | 28,1 s | 28,1 s |
+| suma czasów dojazdu | 2100 s | 2104 s |
+| postoje ponad 60 s | 5 | 5 |
+| uderzenia w zaparkowane | 28 (do 3,2 kJ) | 0 |
+| uderzenia z ruchem | 3 (do 18,3 kJ) | 2 (do 0,8 kJ) |
+| uderzenia w ścianę | 3 (do 13,1 kJ) | 3 (do 13,1 kJ) |
+
+Drugi zestaw, 93 sceny z drugim wezwaniem i powrotem: dojechało 96 i 97, mediana 25,8 s bez zmian, uderzenia w zaparkowane 9 i 0. Na ulicach bez takich aut przebieg jest identyczny co do kroku (Grafa i 3 Maja: 32 z 32 scen).
+
+## Do wiadomości
+- **Powrót z Biernackiego:** w drugim zestawie doszły 4 uderzenia w ścianę (S 562, 12-19 kJ), a znikło 6 słabszych. Radiowóz wychodzi tam z ostrego zakrętu 3-4 m szeroko. Baza robi to samo: przy wezwaniu z S 480 uderza w to miejsce z 17,5 i 21,8 kJ. Wcześniej zasłaniał to start z pozycji zaczepionej o zaparkowane auto. Do osobnego wpisu, bo wymaga zmiany jazdy w zakręcie.
+- Małe auto ruchu, które wcześniej przeciskało się na tym załamaniu o 10 cm od porzuconego auta, teraz też staje.
+- Gdy z porzuconymi jest na ulicy więcej radiowozów niż trzy, następny jedzie tylko z trasy, którą gra i tak trzyma w pamięci. Gdy takiej nie ma, nikt nie jedzie.
+
+## Testy
+@TESTY@
+
+Nie sprawdzono: gry w przeglądarce (zmiana tylko w `packages/sim`, bez e2e).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01McRze6DNdAXwfbhXHmUAQM
