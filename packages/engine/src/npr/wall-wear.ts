@@ -1,5 +1,6 @@
 import { Constants, RawTexture, type Scene } from "../babylon";
 import { FILM, SEEN } from "./film-curve";
+import { NEON_LOOK } from "./neon-look";
 import { PAINT_SAMPLER, WALL_PAINT } from "./wall-paint";
 import { wearPattern } from "./wall-wear-pattern";
 import { WORN_MARK, WORN_TOP } from "./worn-mark";
@@ -43,8 +44,8 @@ export const WALL_WEAR = {
   net: { size: 2.3, up: [4.4, 4.8], none: 0.2, rib: 1.2, field: 0.91, relief: 0.8, reach: 0.008, soft: 2, patch: [0.55, 0.45], wipe: 0.5, shown: [0.46, 0.56], keep: [0.2, 0.42], hood: 0.4, night: 1.9, seen: [1.2, 3], wide: 0.098 },
   /** The blocks of the ground floor and of the corners over it: a course and a block (m), the joint's half width and how far it wanders, its shade, the light of a block's upper edge and the shade of its lower one, how far apart the blocks' own tones are, how big a corner is knocked off (m), the tone of all, from how far they show, and to which height a jamb has them (m); how much of them is left where the shops' boards hang; and the corner's long and short stones (m), and how much lighter they are than the wall. */
   block: { high: 0.42, long: 0.84, joint: 0.0125, wander: 0.007, dark: 0.55, edge: 0.035, light: 1.18, shade: 0.86, own: 0.2, chip: [0.03, 0.085], tone: 0.98, seen: [2, 5], sight: 0.19, foot: 2.3, board: 0.7, quoin: [0.34, 0.54], proud: 1.14 },
-  /** The stucco: how much of a grey as bright as the house is in it, how much of the noise, and how much lighter it is by night, on a phone, which draws no line round a frame, more; the plinth band by `band`. On a phone a frame is painted round a window: the wear keeps so far off the pane (m). */
-  stucco: { grey: 0.35, from: 0.82, more: 0.36, size: 6, night: 1.55, phone: 2.15, band: 1.2, keep: 0.19 },
+  /** The stucco: how much of a grey as bright as the house is in it, how much of the noise, and how much lighter it is by night; the plinth band by `band`. On a phone a frame is only painted round a window, by the neons: the wear keeps so far off the pane (m), and by night the frame has this light in place of the coat (`phone`). */
+  stucco: { grey: 0.35, from: 0.82, more: 0.36, size: 6, night: 1.55, phone: 1.65, band: 1.2, keep: 0.19 },
   /** By day the sun burns plaster and stucco to one white: the plaster a tone down, the stucco less; and what brings a stucco darker than its wall back over it. In the shade the plaster keeps its tone, and the stucco and the brick are lighter: a brick so much of the plaster at the least. */
   day: { plaster: 0.8, stucco: 1, overlit: 3, shade: { plaster: 1, stucco: 1.9, brick: 1.05 } },
 } as const;
@@ -159,12 +160,7 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, vec3 n, float night, vec3 hue, ino
   vec3 streaked = mix(vec3(1.0), vec3(${W.streak.tint.map(f).join(", ")}), streak);
   if (style + shop < 0.5 && storey < 0.05 && fract(fract(meta.y) * 256.0) < 0.65) {
     // A trim.
-#ifdef ${WORN_LITE}
-    float pale = ${f(W.stucco.phone)};
-#else
-    float pale = ${f(W.stucco.night)};
-#endif
-    vec3 k = vec3(mix(1.0, pale, night) * mix(1.0, coat, ${f(W.coat.trim)}));
+    vec3 k = vec3(mix(1.0, ${f(W.stucco.night)}, night) * mix(1.0, coat, ${f(W.coat.trim)}));
     wearDay = wearSunned(${f(W.day.shade.stucco)}, ${f(W.day.stucco)} * (more > 1.5 && more < 2.5 ? ${f(W.day.overlit)} : 1.0), night);
     // The plinth band: stones of the house, no stucco; the board under a shop window is smooth. No streaks on either.
     bool band = more > 2.5;
@@ -190,13 +186,19 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, vec3 n, float night, vec3 hue, ino
   bool windows = style < 3.5 && q.y > ground && bay > 0.05;
   if (windows) {
     float high = fract(cell.y);
+#ifdef ${WORN_LITE}
+    float hood = 0.0;
+#else
+    float hood = cell.y < 1.0 ? ${f(W.brick.hood)} : 0.0;
+#endif
     float past = (abs(fract(cell.x) - 0.5) - pane.x) * bay;
-    open = max(past, max((pane.y - high) * storey, (high - pane.z) * storey - (cell.y < 1.0 ? ${f(W.brick.hood)} : 0.0)));
+    open = max(past, max((pane.y - high) * storey, (high - pane.z) * storey - hood));
     hooded = max(past, max((pane.y - high) * storey, (high - pane.z) * storey - (cell.y < 1.0 ? ${f(W.net.hood)} : 0.0)));
   }
   // Neither the brick nor the net runs over a frame: on a phone it is only painted.
 #ifdef ${WORN_LITE}
   float free = step(${f(W.stucco.keep)}, open);
+  coat = mix(coat, ${f(W.stucco.phone)}, (1.0 - step(${f(NEON_LOOK.frame)}, open)) * night);
 #else
   float free = smoothstep(0.03, 0.05, open);
 #endif
