@@ -5,9 +5,10 @@ import { nearestWall } from "./lublin/places";
 import { surfaceY } from "./lublin/terrain";
 
 /*
- * The room a lane's line keeps from the map's solids (G-2163). The furniture, the trees and the walls stand where
- * OSM, the orthophoto and the surface model have them; a lane's line is the game's own, so it gives way: it edges
- * towards its street's axis past a trunk at the kerb (`laneLine`). A parked car is the game's too and keeps off the lanes itself (`fits`).
+ * The room a lane's line keeps from the map's solids (G-2163, G-2168). The furniture, the trees and the walls stand where
+ * OSM, the orthophoto and the surface model have them; a lane's line and a link between two lanes are the
+ * game's own, so they give way: a lane edges towards its street's axis past a trunk at the kerb (`laneLine`), a link takes
+ * another of its arcs (`linkArc`). A parked car is the game's too and keeps off the lanes itself (`fits`).
  */
 
 /** Half the widest car that drives a lane's line, Tessen's patrol car (m). */
@@ -60,4 +61,13 @@ export const offsetClear = (
   if (byAt(most, LINE_ROOM)) return most;
   for (const room of slow ? [LINE_ROOM] : [PASS_ROOM, LINE_ROOM]) for (let k = 1; most - k * GIVE >= 0; k++) if (byAt(most - k * GIVE, room)) return most - k * GIVE;
   return most;
+};
+
+/** Is every point of a line at least `room` m from the solids and, by `also`, from what it is told of? */
+export const lineClear = (at: (s: number) => { x: number; z: number }, length: number, room: number, also: (x: number, z: number, room: number) => boolean): boolean => {
+  for (let s = 0; ; s = Math.min(length, s + STEP)) {
+    const p = at(s);
+    if (!clearOfSolids(p.x, p.z, room) || !also(p.x, p.z, room)) return false;
+    if (s >= length) return true;
+  }
 };

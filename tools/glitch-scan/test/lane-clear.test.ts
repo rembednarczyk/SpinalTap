@@ -59,6 +59,11 @@ describe("the city's lanes", () => {
     expect(close.filter((c) => c.axis.startsWith("route") && !(nameOf(c) in LEFT)).map(line)).toEqual([]);
   });
 
+  it("no link the patrol cars turn off by does (G-2168)", () => {
+    expect(axes.filter((a) => a.id.startsWith("link")).length).toBeGreaterThan(350);
+    expect(close.filter((c) => c.axis.startsWith("link")).map(line)).toEqual([]);
+  });
+
   it("the lanes left with solids on them have those and no more", () => {
     const counts: Record<string, number> = {};
     for (const c of close) if (nameOf(c) in LEFT) counts[nameOf(c)] = (counts[nameOf(c)] ?? 0) + 1;
