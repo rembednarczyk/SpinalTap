@@ -1,0 +1,161 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "c7fb24607ce3de44dbd820a818ca5a31548e7c3c",
+ "baseline": {
+  "files": 23,
+  "tests": 228,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2172: przeszkoda na drodze liczona na jej końcu",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/sim/test/push-thin-wall.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/push-thin-wall.test.ts > a push out of a vehicle past something thin (G-2172) leaves her on her side of a wall 5 cm thick, up to it: AssertionError: 0.7 m deep: expected -1.2900250354089486 to be close to -0.5900000000000001, received difference is 0.7000250354089486, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/push-thin-wall.test.ts"
+   ],
+   "key": "0568e9fafe282e92"
+  },
+  {
+   "name": "G-2171: odmowa bez wpisu: drzwi na kod",
+   "file": "packages/app/src/presenters/prompt.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not before a refusal, and is before every action, also right after one: AssertionError: prompt.door.locked: expected <kbd></kbd> to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "5f57b2500daae86f"
+  },
+  {
+   "name": "G-2170: telefon bez strzałek",
+   "file": "packages/ui/src/phone/phone.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/ui/test/pad-windows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-windows.test.tsx > the arrows and the pad in the phone (G-2170) start in a place that makes sense and reach every button; Escape and B close it: AssertionError: expected <body><div>…(4)</div></body> to be <button type=\"button\" …(4)>…(2)</button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-windows.test.tsx"
+   ],
+   "key": "ad42170a0dff0607"
+  },
+  {
+   "name": "G-2170: trzymany Enter naciska dalej",
+   "file": "packages/ui/src/menus/use-kept-focus.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/ui/test/pad-windows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-windows.test.tsx > the focus when its button goes (G-2170) goes to the nearest one left once the last point is spent, and an Enter still held presses nothing there: AssertionError: expected [ 'true', 'true' ] to deeply equal [ 'false', 'true' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/ui/test/pad-windows.test.tsx"
+   ],
+   "key": "a3a49e0c6621315e"
+  },
+  {
+   "name": "TOUCH ×3",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 43,
+    "failedFiles": [
+     "packages/sim/test/push-thin-wall.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/push-thin-wall.test.ts > a vehicle driving into her, something thin across its way (G-2172) a way that ends against something is free up to a micrometre of rounding, no more: AssertionError: expected [ true, true, true ] to deeply equal [ true, true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 35,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/push-beside-wall.test.ts",
+    "packages/sim/test/push-thin-wall.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/vehicle-exit-room.test.ts",
+    "packages/sim/test/vehicle-wedge.test.ts",
+    "packages/sim/test/car-boarding-limits.test.ts",
+    "packages/sim/test/cyber-hover.test.ts",
+    "packages/sim/test/focus-state.test.ts",
+    "packages/sim/test/police-call.test.ts",
+    "packages/sim/test/police-patrol.test.ts",
+    "packages/sim/test/police-vandalism.test.ts",
+    "packages/sim/test/traffic-player-car.test.ts",
+    "packages/sim/test/vehicle-carjack.test.ts",
+    "packages/sim/test/vehicle-push-player.test.ts",
+    "packages/sim/test/vehicle-way-in.test.ts"
+   ],
+   "key": "426c1e8ff8b5085c",
+   "auto": {
+    "constant": "TOUCH",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

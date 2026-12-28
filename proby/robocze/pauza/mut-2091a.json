@@ -1,0 +1,14 @@
+{
+ "opis": "G-2091: czego nie widzą dzisiejsze testy dronów i floty",
+ "testy": ["packages/engine/test/drone-in-view.test.ts","packages/engine/test/vehicle-fleet-rooms.test.ts","packages/engine/test/vehicle-shown-triangles.test.ts","packages/engine/test/patrol-flight.test.ts","packages/engine/test/vertex-ranges.test.ts"],
+ "mutacje": [
+  {"nazwa":"kadr drona ciaśniejszy o 0,3 m","plik":"packages/engine/src/renderer/drones/drone-slots.ts","tekst":"    if (boxInView(planes, p.x, p.z, reach, p.y - reach, p.y + reach)) return true;","zamiana":"    if (boxInView(planes, p.x, p.z, reach - 0.3, p.y - reach + 0.3, p.y + reach - 0.3)) return true;"},
+  {"nazwa":"plama tylko na wysokości środka","plik":"packages/engine/src/renderer/drones/drone-slots.ts","tekst":"    return boxInView(planes, pool.x, pool.z, pool.r, low, high);","zamiana":"    low = high = laid[1]!;\n    return boxInView(planes, pool.x, pool.z, pool.r, low, high);"},
+  {"nazwa":"plama bez najwyższego punktu","plik":"packages/engine/src/renderer/drones/drone-slots.ts","tekst":"    return boxInView(planes, pool.x, pool.z, pool.r, low, high);","zamiana":"    return boxInView(planes, pool.x, pool.z, pool.r, low, low);"},
+  {"nazwa":"plama bez najniższego punktu","plik":"packages/engine/src/renderer/drones/drone-slots.ts","tekst":"    return boxInView(planes, pool.x, pool.z, pool.r, low, high);","zamiana":"    return boxInView(planes, pool.x, pool.z, pool.r, high, high);"},
+  {"nazwa":"lay nie czyści wierzchołków","plik":"packages/engine/src/renderer/vehicle-fleet-buffers.ts","tekst":"    this.owed.vertices.clear();\n","zamiana":"\n"},
+  {"nazwa":"lay nie czyści kolorów","plik":"packages/engine/src/renderer/vehicle-fleet-buffers.ts","tekst":"    this.owed.colors.clear();\n","zamiana":"\n"},
+  {"nazwa":"lay nie czyści UV","plik":"packages/engine/src/renderer/vehicle-fleet-buffers.ts","tekst":"    this.owed.uvs.clear();\n","zamiana":"\n"},
+  {"nazwa":"układ dronów nie czyści zakresów","plik":"packages/engine/src/renderer/drones/drone-slots.ts","tekst":"    this.ranges.clear();\n","zamiana":"\n"}
+ ]
+}

@@ -1,0 +1,229 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/pauza/mut-2091a.json",
+ "ref": "HEAD",
+ "sha": "e0f7fe7722262c2386865fdbdd14127611d40cca",
+ "baseline": {
+  "files": 5,
+  "tests": 41,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "kadr drona ciaśniejszy o 0,3 m",
+   "file": "packages/engine/src/renderer/drones/drone-slots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 41,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/patrol-flight.test.ts",
+    "packages/engine/test/vertex-ranges.test.ts"
+   ],
+   "key": "2d28a425a7bedf5d"
+  },
+  {
+   "name": "plama tylko na wysokości środka",
+   "file": "packages/engine/src/renderer/drones/drone-slots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/drone-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/drone-in-view.test.ts > the drones in the view (ADR-0079, stage 4) shows the pool of a drone over the frame's top, also where it lies lower than the drone's own column: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/patrol-flight.test.ts",
+    "packages/engine/test/vertex-ranges.test.ts"
+   ],
+   "key": "06bd76f70931fe1a"
+  },
+  {
+   "name": "plama bez najwyższego punktu",
+   "file": "packages/engine/src/renderer/drones/drone-slots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 41,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/patrol-flight.test.ts",
+    "packages/engine/test/vertex-ranges.test.ts"
+   ],
+   "key": "82c70c6b5882bd62"
+  },
+  {
+   "name": "plama bez najniższego punktu",
+   "file": "packages/engine/src/renderer/drones/drone-slots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/drone-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/drone-in-view.test.ts > the drones in the view (ADR-0079, stage 4) shows the pool of a drone over the frame's top, also where it lies lower than the drone's own column: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/patrol-flight.test.ts",
+    "packages/engine/test/vertex-ranges.test.ts"
+   ],
+   "key": "8b6e6f812787e86a"
+  },
+  {
+   "name": "lay nie czyści wierzchołków",
+   "file": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) those that came with one too many go to the card once, with all the others: AssertionError: expected 607576 to be 319084 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/patrol-flight.test.ts",
+    "packages/engine/test/vertex-ranges.test.ts"
+   ],
+   "key": "2c182ed8e058fe80"
+  },
+  {
+   "name": "lay nie czyści kolorów",
+   "file": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) those that came with one too many go to the card once, with all the others: AssertionError: expected 450780 to be 319084 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/patrol-flight.test.ts",
+    "packages/engine/test/vertex-ranges.test.ts"
+   ],
+   "key": "b646df33e3752dc4"
+  },
+  {
+   "name": "lay nie czyści UV",
+   "file": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) those that came with one too many go to the card once, with all the others: AssertionError: expected 417808 to be 319084 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/patrol-flight.test.ts",
+    "packages/engine/test/vertex-ranges.test.ts"
+   ],
+   "key": "4ef298cb591d6813"
+  },
+  {
+   "name": "układ dronów nie czyści zakresów",
+   "file": "packages/engine/src/renderer/drones/drone-slots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 41,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/patrol-flight.test.ts",
+    "packages/engine/test/vertex-ranges.test.ts"
+   ],
+   "key": "7d9832fcbad2cbf4"
+  }
+ ],
+ "stopped": null
+}
