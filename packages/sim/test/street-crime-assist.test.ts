@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  EMPTY_INPUT,
+  type InputFrame,
   ASSIST_SECONDS,
   ASSIST_STANDING,
   CRIME_GETAWAY_SECONDS,
@@ -13,8 +15,10 @@ import {
   standingOf,
   streetCrimesAt,
 } from "@seki/core";
-import { type BoardCrime, DISTRICT_BANDS, type Entity, SIM_HZ, Simulation, crimeBoard, ground } from "../src";
+import { type BoardCrime, DISTRICT_BANDS, type Entity, SIM_HZ, type SimContext, Simulation, crimeBoard, ground } from "../src";
+import { takedownDistance } from "../src/systems/takedown-system";
 import { GETAWAY_LEAVE_SECONDS } from "../src/world/crime-scenes";
+import { noteViolence } from "../src/world/street";
 import { run, teleportPlayer } from "./helpers";
 
 /*
@@ -150,5 +154,71 @@ describe("the gang's side of the street's crimes (ADR-0091 stage 5c)", () => {
     sim.enqueue({ type: "assist-street-crime" });
     run(sim, 1);
     expect(sim.session.street2.micro?.side).toBeUndefined();
+  });
+});
+
+describe("a gang's crime that is over, its people still about (G-1891)", () => {
+  const ctxOf = (sim: Simulation): SimContext => (sim as unknown as { context(i: InputFrame): SimContext }).context(EMPTY_INPUT);
+
+  /** Whether she may take `e` down from a step behind it. */
+  const mayTakeDown = (sim: Simulation, e: Entity): boolean => {
+    const at = { x: e.position.x - Math.sin(e.yaw), y: e.position.y, z: e.position.z - Math.cos(e.yaw) };
+    return takedownDistance({ ...sim.player()!, position: at }, e as Parameters<typeof takedownDistance>[1]) !== null;
+  };
+  /** What a blow of hers to `e`, not fighting, is on the street. */
+  const blow = (sim: Simulation, e: Entity): string[] => {
+    const ctx = ctxOf(sim);
+    const before = ctx.session.street.offences.length;
+    noteViolence(ctx, e, false, e.position);
+    return ctx.session.street.offences.slice(before).map((o) => o.crime);
+  };
+  const crew = (sim: Simulation, ids: readonly number[]): Entity[] => ids.map((id) => byId(sim, id)!);
+
+  /** The squeezed one is down before she did a thing: the crime is lost. */
+  const failed = () => {
+    const s = started("extortion");
+    byId(s.sim, s.run.victim!)!.health = { current: 0, max: 60 };
+    run(s.sim, 1);
+    return s;
+  };
+  /** Her watch over the squeeze is over: the job is done. */
+  const assisted = () => {
+    const s = started("extortion");
+    takeJob(s.sim, s.crime);
+    s.sim.session.street2.micro = { ...s.sim.session.street2.micro!, watched: ASSIST_SECONDS.extortion * SIM_HZ - 1 };
+    run(s.sim, 1);
+    return s;
+  };
+
+  it.each([
+    ["failed", failed],
+    ["assisted", assisted],
+  ])("%s: no job is offered, the lead may be taken down and a blow to any of them is an assault", (_, end) => {
+    const { sim, run: r } = end();
+    expect(sim.session.street2.micro).toBeNull();
+    const people = crew(sim, r.attackers);
+    for (const e of people) expect(e.interactable).toBeUndefined();
+    expect(mayTakeDown(sim, people[0]!)).toBe(true);
+    expect(people.map((e) => blow(sim, e))).toEqual(people.map(() => ["assault"]));
+  });
+
+  it.each([
+    ["failed", failed],
+    ["assisted", assisted],
+  ])("%s: they go on letting her be, as the gang does in its territory", (_, end) => {
+    const { sim, crime, run: r } = end();
+    teleportPlayer(sim, ground(crime.at.x, crime.at.z - 5), 0);
+    const hp = sim.player()!.health!.current;
+    run(sim, 6 * SIM_HZ);
+    for (const e of crew(sim, r.attackers)) expect(e.ai!.alerted ?? false).toBe(false);
+    expect(sim.player()!.health!.current).toBe(hp);
+  });
+
+  it("in progress all stands as it was: the lead offers the job and is no target, a blow is no assault", () => {
+    const { sim, run: r } = started("extortion");
+    const people = crew(sim, r.attackers);
+    expect(people[0]!.interactable?.dialogueId).toBe("crime_assist_extortion");
+    expect(mayTakeDown(sim, people[0]!)).toBe(false);
+    expect(people.flatMap((e) => blow(sim, e))).toEqual([]);
   });
 });
