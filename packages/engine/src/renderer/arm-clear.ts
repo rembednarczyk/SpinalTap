@@ -5,6 +5,7 @@ import type { ArmSpot, BodyRoom } from "./body-room";
 import { BAG, hasBag } from "./carried-load";
 import type { CharacterRig } from "./character-rig";
 import { limpOf } from "./clips/leg-pose";
+import { upperShown } from "./clips/upper-clips";
 import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
 import { type OnThigh, onThigh, reachThigh, restingOf, spotOnThigh } from "./hands-on-thighs";
 
@@ -373,6 +374,9 @@ const states = new WeakMap<CharacterRig, Shown>();
 export const clearArms = (rig: CharacterRig, speed: number, dt: number): void => {
   const { room, figure, skirt } = rig.armsOut;
   if (!room || !rig.reach || rig.dying !== null) return;
+  // A gait's own clip has the arms: they are its, and the clothes give way (`upper-clips.ts`).
+  const left = 1 - upperShown(rig);
+  if (left <= 0) return;
   // The model's hips under its shoulders, in the file's metres.
   const size = room.arm.upper / rig.reach.upper;
   const hipY = (rig.reach.shoulderL.y - (rig.hips ?? rig.legL.position.y)) * size;
@@ -397,10 +401,10 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
     const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side) * (1 - bad * Math.max(LIMPS.folds, room.flare)) - bad * LIMPS.skirt * room.flare, off: off + rush * (side === 0 ? room.long : 1), pad, hurt: rig.hurt ?? 0, limp, drags: dragOf(side, room.long, drags, limp), bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
     shown.rests[side] = follow(shown.rests[side], restingOf(rig).hands[side], dt * RESTS, dt * RESTS);
     const rests = shown.rests[side] * shown.free[side];
-    const hung = hangArm(s, shown, shown.free[side] - rests, speed, dt);
-    if (rests > 0) restArm(s, shown, rests, size, dt);
+    const hung = hangArm(s, shown, (shown.free[side] - rests) * left, speed, dt);
+    if (rests > 0) restArm(s, shown, rests * left, size, dt);
     // On its way to the thigh it goes round it, not through.
-    clearArm(s, shown, shown.free[side] * (1 - shown.rests[side] ** 4), hung, dt);
+    clearArm(s, shown, left * shown.free[side] * (1 - shown.rests[side] ** 4), hung, dt);
   }
   shown.fresh = false;
 };

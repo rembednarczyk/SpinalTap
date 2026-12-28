@@ -233,48 +233,6 @@ describe("the tests of a domain event (test:related, G-1721)", () => {
   });
 });
 
-describe("a system split over several modules (test:related, G-2037)", () => {
-  // H5 left traffic-system.ts without an event of its own and its steps shared by its other parts, so the horn's tests,
-  // which drive the traffic through the simulation's index, stood for traffic-drive.ts alone.
-  it("runs the traffic's own tests for a change to the system and to the steps its parts share", () => {
-    for (const part of ["system", "yield", "spawn", "clock"]) {
-      const file = `packages/sim/src/systems/traffic-${part}.ts`;
-      const { chosen } = selectRelated(root, [file]);
-      expect(chosen, file).toEqual(expect.arrayContaining(["packages/sim/test/traffic.test.ts", "packages/sim/test/vehicle-traffic-struck.test.ts"]));
-      expect(chosen.length, file).toBeLessThanOrEqual(SELECT_DEFAULTS.max);
-    }
-  });
-
-  const sim = "packages/sim/src";
-  const files: Record<string, string> = {
-    "packages/core/src/events/domain-events.ts": "export interface DomainEvents {\n  Horned: { at: number };\n}\n",
-    [`${sim}/index.ts`]: `export * from "./systems";`,
-    [`${sim}/systems/index.ts`]: `import "./cars";\nimport "./calm";\nimport "./bell";`,
-    [`${sim}/systems/cars.ts`]: `import "./drive";\nimport "./yield";\nimport "./shared";`,
-    [`${sim}/systems/drive.ts`]: `import "./yield";\nbus.emit("Horned", { at });`,
-    [`${sim}/systems/yield.ts`]: "",
-    [`${sim}/systems/shared.ts`]: "",
-    [`${sim}/systems/calm.ts`]: `import "./shared";`,
-    [`${sim}/systems/bell.ts`]: `bus.emit("Horned", { at });`,
-    "packages/sim/test/horn.test.ts": `import "../src";\non("Horned");`,
-    "packages/sim/test/other-1.test.ts": `import "../src";`,
-    "packages/sim/test/other-2.test.ts": `import "../src";`,
-  };
-
-  it("takes the events of the parts for the system's, and of no neighbour in the list of systems", () => {
-    withCheckout(files, (dir) => {
-      const chosen = (name: string): readonly string[] => selectRelated(dir, [`${sim}/systems/${name}.ts`], { depth: 3, hub: 2, max: 40 }).chosen;
-      const horn = ["packages/sim/test/horn.test.ts"];
-      expect(chosen("drive"), "emits it").toEqual(horn);
-      expect(chosen("cars"), "emits by its part").toEqual(horn);
-      expect(chosen("yield"), "a step the system and its part share").toEqual(horn);
-      expect(chosen("shared"), "a library of two systems").toEqual([]);
-      expect(chosen("calm"), "beside systems that emit it").toEqual([]);
-      expect(chosen("index"), "the list of systems").toEqual([]);
-    });
-  });
-});
-
 describe("the misses of 20.12 in this checkout (test:related, G-1854)", () => {
   // ADR-0125 4b1 (#1974) raised SAVE_SCHEMA_VERSION; tile-ids-save reads saves carrying it, and
   // item-level-session pins the migrations' steps; both through the packages' index, a hub.

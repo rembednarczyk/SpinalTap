@@ -5,14 +5,13 @@ import { audioSampleManifest } from "./audio-manifest";
 import { loadCast } from "./boot-cast";
 import { STORY_SOURCES } from "@seki/narrative";
 import { IndexedDbSaveStore, MemorySaveStore, SavePersistence } from "@seki/persistence";
-import { SIM_DT } from "@seki/sim";
+import { FixedStepLoop, SIM_DT, playerFootstep } from "@seki/sim";
 import { DEFAULT_SETTINGS, GameUi, createUiStore, translate, PAD_AIM_EVENT } from "@seki/ui";
 import { createRoot } from "react-dom/client";
 import { browserClock } from "./browser-clock";
 import type { DebugApi } from "./debug-api";
 import { createFrameLog, wireDebug } from "./debug-wiring";
 import { GameSession } from "./game-session";
-import { gameLoop, hearWorld, moveWorld } from "./game-frame";
 import { CarAudio } from "./presenters/car-audio";
 import { feedOwnCarLamps } from "./presenters/car-lamps";
 import { bindGameplayFx } from "./presenters/gameplay-fx";
@@ -29,6 +28,7 @@ import { feedTouchFire } from "./touch-fire";
 import { connectWorldRays } from "./world-rays";
 import { feedAimAssist } from "./aim-assist-feed";
 import { feedDrivingAssist } from "./driving-assist-feed";
+import { feedCkStage } from "./presenters/ck-stage-feed";
 import { feedTelemetry } from "./telemetry-feed";
 import { feedLookTuning, viewLook } from "./look-tuning";
 import { type SettingsStorage, applyEffects, applyVolumes, defaultAimMode, defaultRenderResolution, loadHintsSeen, loadSettings, saveHintsSeen, saveSettings, settingsInForce, settingsToSave } from "./settings";
@@ -187,7 +187,7 @@ const padAim = createPadAimFeed((angle) => window.dispatchEvent(new CustomEvent(
  * before that frame's update builds the new game's city, which took 1.7 s under SwiftShader.
  */
 let loadingPainted = false;
-const loop = gameLoop(browserClock, session, {
+const loop = new FixedStepLoop(browserClock, {
   update: () => {
     const s = ui.getState().settings;
     applyControls(s);
@@ -219,8 +219,6 @@ const loop = gameLoop(browserClock, session, {
       if (loadingPainted) return;
     }
     session.render(alpha);
-    // Under the menu too, whose way out is next: the footsteps would go on by the last speed heard (G-1941).
-    if (!session.running) hearWorld(audio, session, renderer);
     // The menu covers the game, which stays frozen: draw only the preview (and the menu colour).
     if (session.characterScreenOpen) {
       // The preview waits for the GPU as the game does (G-029, G-031): it redraws every frame.
@@ -232,9 +230,16 @@ const loop = gameLoop(browserClock, session, {
     renderer.effects.setScanning(ui.getState().scanning);
     const dt = stage.engine.getDeltaTime() / 1000;
     const tick = session.sim.tick;
-    moveWorld(renderer, session, dt, frames.simClock === null ? null : Math.max(0, tick - frames.simClock) * SIM_DT);
+    // What is on before Centrum Kultury (ADR-0111 stage 3a): the film's beam and picture, the stage's light.
+    feedCkStage(renderer.ckStage, session.sim);
+    renderer.frame(dt, frames.simClock === null ? dt : Math.max(0, tick - frames.simClock) * SIM_DT);
     if (frames.simClock !== null) frames.simClock = tick;
-    if (session.running) hearWorld(audio, session, renderer);
+    const player = renderer.cameraTargetTransform;
+    // Her footfalls in the picture lead the footsteps' sound (user notes of 18.11); her gait, stats
+    // and clothes make the step itself (user notes of 13.12).
+    const body = player ? session.sim.player() : undefined;
+    const step = body ? playerFootstep(session.sim.domain, body) : undefined;
+    if (player) audio.setListener({ position: player.position, yaw: player.yaw, speed: player.speed, footfalls: renderer.footfalls.take(), ...(step ? { step } : {}) });
     // The driven car's telemetry, a developer's mode (ADR-0097 §3), with the frame drawn.
     if (telemetry) feedTelemetry(telemetry, session.sim);
     // A frame waits for the GPU to catch up (G-029); the reference still is drawn as it comes.

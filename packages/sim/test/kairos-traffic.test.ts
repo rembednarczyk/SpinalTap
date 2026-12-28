@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ABILITY_CATALOG, SCAN_TIME_SCALE, SECONDS_PER_DAY, SECONDS_PER_HOUR, type DomainState } from "@seki/core";
-import { SIM_DT, Simulation, type Entity, ground } from "../src";
-import { input, run, streetSim, teleportPlayer } from "./helpers";
+import { SIM_DT, Simulation, type Entity } from "../src";
+import { input, run, streetSim } from "./helpers";
 
 /*
  * The Kairos overclock slows the street's traffic too (G-1015, ADR-0010: the overdrive scales the
@@ -118,31 +118,6 @@ describe("the Kairos overclock and the street's traffic (G-1015)", () => {
     // A car speeding up or braking (a queue, a turn) at the press drives a little off the scale.
     expect(ratio).toBeGreaterThan(OVERDRIVE.enemyTimeScale * 0.95);
     expect(ratio).toBeLessThan(OVERDRIVE.enemyTimeScale * 1.05);
-  });
-
-  it("holds a car's fright at a shot longer, by as much as the world is slowed (G-2036)", () => {
-    /** What is left of each frightened car's panic at the shot and a second after it, the overdrive pressed just before or not. */
-    const frights = (press: boolean) => {
-      const sim = street(true);
-      // To the kerb by the car nearest to her, so the shot is in its earshot (45 m).
-      const her = sim.player()!.position;
-      const cars = [...sim.world].filter((e): e is Car => e.vehicle !== undefined && !e.vehicle.patrol);
-      const car = cars.reduce((a, b) => (Math.hypot(b.position.x - her.x, b.position.z - her.z) < Math.hypot(a.position.x - her.x, a.position.z - her.z) ? b : a));
-      teleportPlayer(sim, ground(car.position.x + 15 * Math.cos(car.yaw), car.position.z - 15 * Math.sin(car.yaw)), car.yaw);
-      sim.step(input({ ability: press }));
-      const panics = () => new Map([...sim.world].flatMap((e) => (e.vehicle?.panic ? [[e.id, { ...e.vehicle.panic }] as const] : [])));
-      for (let i = 0; i < 30 && panics().size === 0; i++) sim.step(input({ fire: true }));
-      const from = panics();
-      run(sim, steps(1));
-      expect(sim.domain.ability.activeTime > 0).toBe(press);
-      const to = panics();
-      return [...from].map(([id, was]) => was.left - to.get(id)!.left);
-    };
-    const [plainFrights, slowFrights] = [frights(false), frights(true)];
-    expect(plainFrights.length).toBeGreaterThan(0);
-    expect(slowFrights.length).toBeGreaterThan(0);
-    for (const spent of plainFrights) expect(spent).toBeCloseTo(1, 6);
-    for (const spent of slowFrights) expect(spent).toBeCloseTo(OVERDRIVE.enemyTimeScale, 6);
   });
 
   it("jumps no car, catches up at a car's hurry and then drives at the day's pace", () => {

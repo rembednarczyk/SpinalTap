@@ -8,6 +8,7 @@ import { startSwing } from "../src/renderer/characters";
 import { findHumanoidBones, skeletonProblem } from "../src/renderer/model-rig";
 import { ArmClearance, type ArmPart } from "./arm-clearance";
 import { STAND, fingerStage } from "./finger-measure";
+import { weightsOf as plain } from "./weights-of";
 
 /*
  * A whole figure of the generator in the game's renderer (ADR-0132 E4): Mori's skin sewn to his head, his hands, shirt, boots, trousers and apron on chains.
@@ -82,9 +83,9 @@ const drawn = (m: AbstractMesh): Vector3[] => {
 /** How high the lowest point of the boots is over the floor now (m). */
 const sole = (): number => Math.min(...drawn(part("Ubranie_15_buty")).map((p) => p.y));
 
-/** Each corner's bones and weights, eight at most. */
+/** Each corner's bones and weights, eight at most; the room its clothes give way in taken out (`cloth-room.ts`). */
 const weightsOf = (m: AbstractMesh): [string, number][][] => {
-  const rows = ([[VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind], [VertexBuffer.MatricesIndicesExtraKind, VertexBuffer.MatricesWeightsExtraKind]] as const).map(([j, w]) => [m.getVerticesData(j), m.getVerticesData(w)] as const);
+  const rows = ([[VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind], [VertexBuffer.MatricesIndicesExtraKind, VertexBuffer.MatricesWeightsExtraKind]] as const).map(([j, w]) => [m.getVerticesData(j), w === VertexBuffer.MatricesWeightsKind ? plain(m) : m.getVerticesData(w)] as const);
   return Array.from({ length: m.getTotalVertices() }, (_, v) =>
     rows.flatMap(([j, w]) => (j && w ? [0, 1, 2, 3].filter((k) => w[v * 4 + k]! > 0).map((k): [string, number] => [normaliseBoneName(m.skeleton!.bones[j[v * 4 + k]!]!.name), w[v * 4 + k]!]) : [])),
   );
@@ -120,6 +121,11 @@ describe("a whole figure of the generator, its file", () => {
       const sums = rows.map((r) => r.reduce((sum, [, w]) => sum + w, 0));
       expect(Math.max(...sums.map((s) => Math.abs(s - 1))), m.name).toBeLessThan(1e-4);
     }
+    // The dent is told in four weights: the sheet on eight has none written into them and stays stiff.
+    const [sheet, more] = [VertexBuffer.MatricesWeightsKind, VertexBuffer.MatricesWeightsExtraKind].map((k) => part("Ubranie_30_fartuch").getVerticesData(k)!) as unknown as [ArrayLike<number>, ArrayLike<number>];
+    for (let v = 0; v < sheet.length; v += 4) expect([0, 1, 2, 3].reduce((sum, k) => sum + sheet[v + k]! + more[v + k]!, 0)).toBeCloseTo(1, 4);
+    const shirt = part("Ubranie_10_koszula").getVerticesData(VertexBuffer.MatricesWeightsKind)!;
+    expect(shirt[0]! + shirt[1]! + shirt[2]! + shirt[3]!).toBeGreaterThan(1.999);
   });
 
   it("has a boot on each foot, held by its own leg alone", () => {
@@ -159,7 +165,9 @@ describe("a whole figure of the generator in the game's clips", () => {
     arms.get(HE)!.read();
     for (const m of meshes.filter((m) => m.name.includes("Ubranie_"))) {
       const [seen, there] = [arms.get(HE)!.pointsOf(m.name), drawn(m)];
-      expect(seen.size, m.name).toBeGreaterThan(500);
+      // Every point drawn: 439 of the trousers', whose top under the shirt is not (G-2110).
+      expect(seen.size, m.name).toBeGreaterThan(400);
+      expect([...seen.keys()].sort((a, b) => a - b), m.name).toEqual([...new Set(m.getIndices()!)].sort((a, b) => a - b));
       expect(Math.max(...[...seen].map(([v, p]) => Vector3.Distance(p, there[v]!))), m.name).toBeLessThan(1e-4);
     }
   });
