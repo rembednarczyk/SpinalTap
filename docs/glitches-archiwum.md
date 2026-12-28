@@ -2,30 +2,6 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
-### G-2137 Radiowóz bez przeszkody zahacza o mury na 3 Maja i zjeżdża z jezdni na końcu Prusa
-- Ważność: S3 · Zasięg: trasa 25 (S 130-250), trasa 106 (S 590)
-- Opis: Sonda kontroli G-1802: uderzenia do 77 kJ na 3 Maja i 2 s środkiem poza jezdnią na Prusa. Droga sondy szła po pasie ruchu co 2 m, więc najpierw potwierdzić na drogach wyznaczanych przez grę.
-- Status: naprawione (27.12, 2139 scalony); wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: sim
-
-### G-2136 Patrol ruchu uderza na łuku w zaparkowany radiowóz
-- Ważność: S4 · Zasięg: łuk Grafa, radiowóz zaparkowany na wezwaniu
-- Opis: Zderzenie 10,5 kJ: roomBeforePlayerCars czyta pas po stycznej, więc na łuku ruch hamuje za późno. Znalezisko z G-1805.
-- Status: naprawione (27.12, 2139 scalony); wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: sim
-
-### G-2139 vehicle-fleet: rebuild buduje bufory aut drugi raz po wczytaniu plików rekwizytów (ok. 0,75 s przy starcie)
-- Ważność: S4 · Zasięg: start gry
-- Opis: Znalezisko poprawki G-2132 (raport autora, niesprawdzone przez kontrolę): VehicleFleet.rebuild w packages/engine/src/renderer liczy bufory aut od nowa po plikach rekwizytów miasta, choć część aut się nie zmieniła; pomiar w Chromium ze SwiftShaderem.
-- Status: naprawione (27.12, 2140 scalony); wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: packages/engine/src/renderer
-
-### G-2131 Pudełko siatek postaci nie obejmuje pozy, więc część ciała może zniknąć przy brzegu kadru
-- Ważność: S4 · Zasięg: postać przy samym brzegu ekranu w ciosie, trafieniu albo leżąca
-- Opis: Pomiar z naprawy G-622: siatki ciała wystają poza obrys w osi przód-tył do 0,58 m (Kaito, cios), w leżeniu do 0,20 m. Tak samo przed G-622 i po. Kierunek: zapas pudełka z największej pozy, z pomiarem liczby rysowanych siatek.
-- Status: naprawione (27.12, 2140 scalony); wcześniej: w naprawie (27.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: engine
-
 ### G-2075 Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
 - Ważność: S3 · Zasięg: ranni przy niskiej osłonie
 - Opis: Na main 42-48 cm, na gałęzi paczki G-2057 31-35 cm. Pomiar kontroli paczki, 24.12.

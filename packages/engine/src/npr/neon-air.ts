@@ -41,12 +41,6 @@ export const NEON_AIR_LOOK = {
    * `pools`, `glints`: how much of the point lights' pools and of their glints it takes the place of.
    */
   street: { night: "#523a6a", dark: 5.8, knee: 50, full: 0.36, clear: 0.46, strong: 0.055, cold: 0.7, edge: 0.75, stepped: 0.55, drawn: 1.6, joint: 0.1, pools: 0.85, glints: 0.85 },
-  /** The same under the wet look (ADR-0143 P1c): darker between the lights, and none of the point lights' pools and glints, for it mirrors the lamps themselves. */
-  wet: { night: "#48286e", dark: 2.9, full: 0.3, clear: 0.74, strong: 0.026, pools: 1, glints: 1 },
-  /** The mist under the wet look: thicker where there is much light in it and thinner between, so a lamp and a curtain stand in puffs; the middle stays. */
-  puffs: { least: 0.76, more: 3.4, most: 0.26 },
-  /** On a phone, whose four readings meet more of the lamps than of the signs: so much of it, and its colour over that. */
-  phone: { much: 0.36, tint: [1, 0.84, 1.2] },
   /** A dark pane lets the mist before it through: `share` of it, `most` of its light at the most (linear), in the wall's own hue so clear; its bars, darker than these, stay drawn. */
   pane: { share: 0.3, most: 0.0016, clear: 0.55, bars: [0.008, 0.03] },
   /** The vents' steam: the vision's share of the light round it, what holds it back, its own violet, and how much of what is behind it a puff hides. */
@@ -58,13 +52,7 @@ const vec3s = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
 const A = NEON_AIR_LOOK;
 const F = NEON_FIELD;
 
-/** The numbers of the street's light a look changes, by name. */
-const streetNumbers = (by: Readonly<Record<"dark" | "full" | "clear" | "strong", number>>): string => (["dark", "full", "clear", "strong"] as const).map((k) => `#define STREET_${k.toUpperCase()} ${f(by[k])}\n`).join("");
-
 export const NEON_AIR_GLSL = /* glsl */ `
-#ifdef WET_MIRROR
-${streetNumbers(A.wet)}#else
-${streetNumbers(A.street)}#endif
 #if defined(NEON) && defined(MAP_GROUND)
 uniform sampler2D ${NEON_STREET_SAMPLER};
 /** The light on the street at a place of it, linear. */
@@ -80,21 +68,16 @@ float streetDrawn = 1.0;
 vec3 neonStreet(vec3 color, vec4 l, float known) {
   float light = l.a;
   float steps = ${NEON_LOOK.steps.map(([from, more]) => `${f(more)} * smoothstep(${f(from * (1 - A.street.edge))}, ${f(from * (1 + A.street.edge))}, light)`).join(" + ")};
-  float more = mix(light / (1.0 + 0.3 * light) * ${f(NEON_LOOK.even)}, steps, ${f(A.street.stepped)}) * STREET_STRONG;
+  float more = mix(light / (1.0 + 0.3 * light) * ${f(NEON_LOOK.even)}, steps, ${f(A.street.stepped)}) * ${f(A.street.strong)};
   vec3 hue = pow(l.rgb / max(max(l.r, max(l.g, l.b)), 0.0001), vec3(${f(1 / FILM.gamma)}));
   hue.b += ${f(A.street.cold)} * max(hue.g - max(hue.r, hue.b), 0.0);
   float clear = 1.0 - min(hue.r, min(hue.g, hue.b));
-  hue = 1.0 - (1.0 - hue) * STREET_CLEAR * smoothstep(0.0, 0.5, clear) / max(clear, 0.001);
-  float seen = dot(color, ${vec3s(SEEN)}) / max(streetDrawn, 0.2) * STREET_DARK;
-  seen /= 1.0 + ${f(A.street.knee)} / STREET_DARK * seen;
+  hue = 1.0 - (1.0 - hue) * ${f(A.street.clear)} * smoothstep(0.0, 0.5, clear) / max(clear, 0.001);
+  float seen = dot(color, ${vec3s(SEEN)}) / max(streetDrawn, 0.2) * ${f(A.street.dark)};
+  seen /= 1.0 + ${f(A.street.knee / A.street.dark)} * seen;
   float its = dot(hue, ${vec3s(SEEN)});
   seen = pow(pow(seen, ${f(FILM.gamma)}) + more * pow(its, ${f(FILM.gamma)}), ${f(1 / FILM.gamma)});
-#ifdef WET_MIRROR
-  vec3 night = ${hueOf(A.wet.night)};
-#else
-  vec3 night = ${hueOf(A.street.night)};
-#endif
-  vec3 to = mix(night, hue / its, smoothstep(0.0, STREET_FULL, light));
+  vec3 to = mix(${hueOf(A.street.night)}, hue / its, smoothstep(0.0, ${f(A.street.full)}, light));
   return mix(color, to * seen * streetDrawn, known);
 }
 #endif
@@ -122,17 +105,7 @@ vec3 neonHaze(vec3 p, float dist) {
   }
   float top = max(max(sum.r, max(sum.g, sum.b)), 0.0001);
   float light = top * ${f(A.light)};
-#ifdef WET_MIRROR
-  if (neonAir.y < ${f(A.steps.full - 0.5)}) {
-    sum *= ${vec3s(A.phone.tint)};
-    light *= ${f(A.phone.much)};
-  }
-  light *= ${f(A.puffs.least)} + ${f(A.puffs.more)} * light;
-  light /= 1.0 + light / ${f(A.puffs.most)};
-#else
-  light /= 1.0 + light / ${f(A.most)};
-#endif
-  return pow(sum / top, vec3(${f(A.clear)})) * light * neonAir.z;
+  return pow(sum / top, vec3(${f(A.clear)})) * light / (1.0 + light / ${f(A.most)}) * neonAir.z;
 }
 #ifdef FACADE
 /** The house's colour behind a pane (\`neonHouse\`). */
@@ -153,20 +126,12 @@ vec3 neonPane(vec3 haze, float own) {
 /** Before the point lights: the street has their light from the grid. */
 export const NEON_STREET_LAMP_GLSL = `
 #if defined(NEON) && defined(MAP_GROUND)
-#ifdef WET_MIRROR
-    lamp *= 1.0 - ${f(A.wet.pools)} * neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
-#else
     lamp *= 1.0 - ${f(A.street.pools)} * neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
-#endif
 #endif`;
 
 /** After the point lights: their glints on the street are the grid's as well. */
 export const NEON_GLINT_GLSL = /* glsl */ `#if defined(NEON) && defined(MAP_GROUND)
-#ifdef WET_MIRROR
-  spec *= 1.0 - ${f(A.wet.glints)} * neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
-#else
   spec *= 1.0 - ${f(A.street.glints)} * neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
-#endif
 #endif
 `;
 

@@ -118,13 +118,11 @@ let round: ReturnType<typeof drive> | null = null;
 const grafaRound = (): ReturnType<typeof drive> => (round ??= drive(190, 80));
 
 describe("a unit on a call goes round another parked on its way, in her sight (G-1799)", () => {
-  it("alone on Grafa it drives its 90 m without standing", () => {
-    expect(drive(190, null).stood).toBe(0);
-  });
-
-  it("on Grafa's 8.5 m it goes by on its left 2.5 s after it stopped behind it, without touching it", () => {
+  it("on Grafa's 8.5 m it goes by on its left 2.5 s after it stopped behind it, without touching it; out of her sight the same", () => {
+    const free = drive(190, null);
     const held = grafaRound();
     // Alone it drives the 90 m in 8 s; held up, by 22 s (it stood 82 s of 90 behind it before the change).
+    expect(free.stood).toBe(0);
     expect(held.passed).toBeGreaterThan(0);
     expect(held.passed).toBeLessThan(30);
     expect(held.stood).toBeGreaterThan(2.5);
@@ -134,10 +132,7 @@ describe("a unit on a call goes round another parked on its way, in her sight (G
     expect(held.aside).toBeGreaterThanOrEqual(-ROUND_MAX);
     expect(held.offRoad).toBe(false);
     expect(held.moved).toBeLessThan(0.05);
-  });
-
-  it("out of her sight it goes by at the same time", () => {
-    expect(drive(190, 80, false).passed).toBe(grafaRound().passed);
+    expect(drive(190, 80, false).passed).toBe(held.passed);
   });
 
   it("one of its own call parked in its row's places it does not go round: it parks at its place behind it, as before", () => {

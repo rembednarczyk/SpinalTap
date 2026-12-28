@@ -1,6 +1,5 @@
 import { type AbstractMesh, type Mesh, type TransformNode, Vector3, VertexBuffer } from "../babylon";
 import { armMesh } from "./arm-mesh";
-import { roomToMove } from "./pose-room";
 import { normaliseBoneName } from "./model-rig";
 
 /*
@@ -67,7 +66,6 @@ export const wearShorts = (meshes: readonly AbstractMesh[], partOf: (m: Abstract
     shorts.sideOrientation = (m as Mesh).sideOrientation;
     shorts.material = skirt.material;
     shorts.metadata = skirt.metadata as unknown;
-    roomToMove(shorts);
     out.push(shorts);
   }
   return out;

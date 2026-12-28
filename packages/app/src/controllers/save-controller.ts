@@ -4,7 +4,7 @@ import { decodeSave, encodeSave } from "@seki/persistence";
 import { type MessageKey, type MessageParams, type UiState, type UiStore, patchUi, translate } from "@seki/ui";
 import { describeObjective } from "../objective";
 import { SlotDifficulties } from "../presenters/difficulty";
-import { saveErrorText } from "../presenters/save-error";
+import { errorWords, saveErrorText } from "../presenters/save-error";
 import { type SimRef, pushToastTimed } from "./shared";
 
 export interface SaveControllerDeps {
@@ -89,7 +89,7 @@ export class SaveController {
       pushToastTimed(ui, "system", this.t("save.imported"), snapshot.meta.label);
       return true;
     } catch (e) {
-      const why = e instanceof CorruptSaveError ? this.t("save.corruptFile") : String(e);
+      const why = e instanceof CorruptSaveError ? this.t("save.corruptFile") : errorWords(e);
       pushToastTimed(ui, "system", this.t("save.importFailed"), why, true);
       return false;
     } finally {
@@ -117,7 +117,7 @@ export class SaveController {
       pushToastTimed(ui, "system", this.t("save.exported"), snapshot.meta.label);
       return true;
     } catch (e) {
-      const text = e instanceof CorruptSaveError ? this.t("save.corruptFile") : String(e);
+      const text = e instanceof CorruptSaveError ? this.t("save.corruptFile") : errorWords(e);
       pushToastTimed(ui, "system", this.t("save.exportFailed"), text, true);
       return false;
     }
@@ -185,12 +185,15 @@ export class SaveController {
         pushToastTimed(ui, "system", this.t("save.emptySlot"), slot);
         return false;
       }
-      this.deps.restore(snapshot, play);
-      pushToastTimed(ui, "system", this.t("save.loaded"), snapshot.meta.label);
+      // Told once the game is on: behind the loading screen, where messages show too (G-1989), the start may yet fail.
+      this.deps.restore(snapshot, () => {
+        pushToastTimed(ui, "system", this.t("save.loaded"), snapshot.meta.label);
+        play?.();
+      });
       return true;
     } catch (e) {
       if (!wanted()) return false;
-      const text = e instanceof CorruptSaveError ? this.t("save.corruptFile") : String(e);
+      const text = e instanceof CorruptSaveError ? this.t("save.corruptFile") : errorWords(e);
       pushToastTimed(ui, "system", this.t("save.loadFailed"), text, true);
       return false;
     } finally {

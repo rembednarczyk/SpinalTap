@@ -4,7 +4,6 @@ import { inBuilding } from "../content/lublin/places";
 import type { TrafficRoute } from "../content/traffic";
 import type { SimContext } from "../world/context";
 import type { Entity } from "../world/components";
-import { tessenHunts } from "../world/police-chase";
 import { poseOn } from "../world/police-driver";
 import { sirenOn } from "../world/police-siren";
 import type { PoliceUnit } from "../world/police-unit";
@@ -47,12 +46,6 @@ const SIREN_LOOK = 40;
 const LOOK_STEP = 2;
 const CROSS_LOOK = 25;
 const CROSS_NEAR = 70;
-/**
- * A car on a call that has stood on its way this long (s) crosses nobody's way: the traffic goes on over the crossing (G-2143).
- * Else one that stopped for it with its nose on the car's way, or held those the car waits behind, stood with it for good.
- * On Tessen's hunt it waits on as ever.
- */
-const STOOD = 3;
 /** Margin a vehicle stopping for the car keeps beside its body (m), the gap it stops short with, and its braking (m/s²): the traffic's (rules of the game, `traffic-yield.ts`). */
 const CROSS_MARGIN = 0.5;
 const STOP_GAP = 1.2;
@@ -157,8 +150,7 @@ export const giveWayToSirens = (ctx: SimContext, lane: TrafficRoute, s: number, 
     const aside = roomRight(lane, s, half, most);
     return { aside, cap: aside >= wide + half.w + ROOM ? CRAWL : Infinity };
   }
-  const crossing = tessenHunts(ctx.state.domain.heat) ? cars : cars.filter(({ u }) => u.stuck <= STOOD);
-  const gap = crossingAhead(crossing, lane, s, pose, half);
+  const gap = crossingAhead(cars, lane, s, pose, half);
   if (gap === Infinity) return null;
   return { aside: 0, cap: gap <= STOP_GAP ? 0 : Math.sqrt(2 * BRAKE * (gap - STOP_GAP)) };
 };
