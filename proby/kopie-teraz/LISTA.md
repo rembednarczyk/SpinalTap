@@ -1,4 +1,4 @@
-- fix/ciala-po-smierci: 41e0b4c14fdfa0e2175cad948a8c61698f7b7552, worktree ciala, odtworzenie: git fetch <plik> fix/ciala-po-smierci:fix/ciala-po-smierci
+- fix/ciala-po-smierci: fa9d51ef6f8a9ae8afe3d467f41ddd5550309c2d, worktree ciala, odtworzenie: git fetch <plik> fix/ciala-po-smierci:fix/ciala-po-smierci
 - fix/interfejs-po-bledzie: 71c81abd68db334da896dd278b535e70ac70fa04, worktree interfejs, odtworzenie: git fetch <plik> fix/interfejs-po-bledzie:fix/interfejs-po-bledzie
 - feat/adr0143-p4-koi-witryna: 60d845cc88c8ec15246a946fdd2b171bad900c9c, worktree koi, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-witryna:feat/adr0143-p4-koi-witryna
 - feat/adr0143-p3a3-malunek: 37ec5a13503edb8eee3dbde57d7652c661c3fe79, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek

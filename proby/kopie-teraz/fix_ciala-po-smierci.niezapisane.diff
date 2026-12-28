@@ -1,389 +1,110 @@
-diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
-index 5a3e8853b..806bd4892 100644
---- a/packages/engine/src/renderer/arm-clear.ts
-+++ b/packages/engine/src/renderer/arm-clear.ts
-@@ -105,6 +105,8 @@ interface Side {
-   readonly folds: number;
-   /** The room its hand has to the clothes, hanging (m). */
-   readonly off: number;
-+  /** It comes out of the body to its own side, not the nearest way. */
-+  readonly aside?: boolean;
-   /** The room a forearm that does not hang has to the clothes (m). */
-   readonly pad: number;
-   /** How far it is hurt (0..1). */
-@@ -141,9 +143,11 @@ const lackAt = ({ room, hipY, side, sign, build, down, ahead }: Side, x: number,
-   const bent = Math.min(1, Math.max(0, -y / hipY));
-   return thick - distanceNow(side, room.arm.shoulder * sign + x / build, down * bent - y, ahead * bent + z / build) * build;
- };
-+/** Turned aside only, a spot goes out of the body by no less than this share of its way. */
-+const LEAST_ACROSS = 0.35;
- /** The turn that moves a spot so far out that lacks `lack`, held `lever` under the joint. Aside only: past the edge of the body before it or behind it, by more. */
- const turnFor = (lack: number, sign: number, lever: number): number => {
--  const across = Math.max(0.35, (sign * away[0]!) / (Math.sqrt(away[0]! ** 2 + away[1]! ** 2 + away[2]! ** 2) || 1));
-+  const across = Math.max(LEAST_ACROSS, (sign * away[0]!) / (Math.sqrt(away[0]! ** 2 + away[1]! ** 2 + away[2]! ** 2) || 1));
-   return lack / (across * Math.max(0.1, lever));
- };
- 
-@@ -279,8 +283,14 @@ const turnOut = (s: Side, to: number, pivot: Vector3, sweeps: number, hung: numb
-       if (lacks <= 0) continue;
-       clear = false;
-       // The least turn that moves the spot that far that way.
--      Vector3.CrossToRef(p.subtractToRef(pivot, way), outward.set(away[0]!, away[1]!, away[2]!).normalize(), axis);
--      const lever = axis.length();
-+      outward.set(away[0]!, away[1]!, away[2]!).normalize();
-+      let lies = 1;
-+      if (s.aside) {
-+        lies = Math.max(LEAST_ACROSS, s.sign * outward.x);
-+        outward.set(s.sign, 0, 0);
-+      }
-+      Vector3.CrossToRef(p.subtractToRef(pivot, way), outward, axis);
-+      const lever = axis.length() * lies;
-       if (lever < 0.05) continue;
-       Quaternion.RotationAxisToRef(axis, Math.min(MOST_TURN, lacks / lever), turn);
-       for (const q of points) q.subtractInPlace(pivot).rotateByQuaternionToRef(turn, q).addInPlace(pivot);
-@@ -385,18 +395,21 @@ const readFigure = (rig: CharacterRig, room: BodyRoom, reach: NonNullable<Charac
-   return { size, hipY, build: figure?.build ?? 1, down: (figure?.down ?? 0) * size, ahead: (figure?.ahead ?? 0) * size };
- };
- 
-+/** So much more room has a hand of one falling (m): beside a thigh in mid stride the table has the cloth up to 3 cm too thin. */
-+const FALLS = 0.03;
- const NO_DRAG: DragOf = { out: 0, opens: 0, closes: 0 };
- /**
-- * Turns the arms of one falling dead out of its body and clothes, all of the way and at once: between the pose it
-+ * Turns the arms of one falling dead out of its body and clothes, `w` of the way and at once: between the pose it
-  * died in and its fall a hand swinging back went through the thigh coming ahead, up to 8 cm for a frame or three (G-2160).
-+ * Aside only: out the nearest way it stayed before the thigh and was behind it a frame later, 13 cm on.
-  */
--export const clearFallingArms = (rig: CharacterRig): void => {
-+export const clearFallingArms = (rig: CharacterRig, w: number): void => {
-   const { room } = rig.armsOut;
-   if (!room || !rig.reach) return;
-   const { hipY, build, down, ahead } = readFigure(rig, room, rig.reach);
-   for (const side of [0, 1] as const) {
--    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), off: 0, pad: TOUCH.fore * room.arm.loose, hurt: 0, limp: 0, drags: NO_DRAG, bag: false, hand: handSpots(rig, side, room.arm.hand, spots) };
--    readTurns(s, 1, 0);
-+    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side) + FALLS, off: 0, aside: true, pad: TOUCH.fore * room.arm.loose, hurt: 0, limp: 0, drags: NO_DRAG, bag: false, hand: handSpots(rig, side, room.arm.hand, spots) };
-+    readTurns(s, w, 0);
-     layTurns(s, whole, folded);
+diff --git a/docs/mutacje/ciala.json b/docs/mutacje/ciala.json
+index a996f0c98..15e4a963d 100644
+--- a/docs/mutacje/ciala.json
++++ b/docs/mutacje/ciala.json
+@@ -356,19 +356,19 @@
+    ]
+   },
+   {
+-   "nazwa": "G-2160 ręka wraca w jednej klatce",
++   "nazwa": "G-2160 ręka wraca ×3",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+    "tekst": "const LETS_BACK = 6;",
+-   "zamiana": "const LETS_BACK = 600;",
++   "zamiana": "const LETS_BACK = 18;",
+    "testy": [
+     "packages/engine/test/death-hands-model.test.ts"
+    ]
+   },
+   {
+-   "nazwa": "G-2160 zapas dłoni 0",
++   "nazwa": "G-2160 zapas dłoni ×0,5",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+    "tekst": "const FALLS = 0.03;",
+-   "zamiana": "const FALLS = 0;",
++   "zamiana": "const FALLS = 0.015;",
+    "testy": [
+     "packages/engine/test/death-hands-model.test.ts"
+    ]
+@@ -471,6 +471,24 @@
+    "testy": [
+     "packages/engine/test/wall-probe.test.ts"
+    ]
++  },
++  {
++   "nazwa": "G-2160 zapas dłoni ×3",
++   "plik": "packages/engine/src/renderer/arm-clear.ts",
++   "tekst": "const FALLS = 0.03;",
++   "zamiana": "const FALLS = 0.09;",
++   "testy": [
++    "packages/engine/test/death-hands-model.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2160 ręka wraca ×0,5",
++   "plik": "packages/engine/src/renderer/arm-clear.ts",
++   "tekst": "const LETS_BACK = 6;",
++   "zamiana": "const LETS_BACK = 3;",
++   "testy": [
++    "packages/engine/test/death-hands-model.test.ts"
++   ]
    }
- };
-diff --git a/packages/engine/src/renderer/character-deaths.ts b/packages/engine/src/renderer/character-deaths.ts
-index 4bbc7198e..1413ba21e 100644
---- a/packages/engine/src/renderer/character-deaths.ts
-+++ b/packages/engine/src/renderer/character-deaths.ts
-@@ -7,6 +7,7 @@ import { slackHands } from "./finger-pose";
- import { deathClipEnd, deathPosed, dieFromHere, poseDeathFromClip } from "./clips/death-clips";
- import { deathReach } from "./clips/death-reach";
- import { endKnockdown, poseKnockdown } from "./clips/knockdown-clips";
-+import { wrap } from "./clips/lay-frame";
- 
- /**
-  * Seconds at most a kept body lies on its ragdoll before it holds the pose though the ragdoll has
-@@ -113,7 +114,8 @@ export class CharacterDeaths {
-     this.looks = 1;
-     if (was) {
-       layCorpse(rig, was);
--      laidAt(rig, { turn: rig.root.rotation.y - t.yaw, x: rig.root.position.x - t.position.x, z: rig.root.position.z - t.position.z });
-+      // The nearest way round: the simulation's yaw runs on past half a turn, the one kept does not.
-+      laidAt(rig, { turn: wrap(rig.root.rotation.y - t.yaw), x: rig.root.position.x - t.position.x, z: rig.root.position.z - t.position.z });
-     } else this.play(rig, this.restOf(rig), false);
-     this.kept.set(rig, true);
-   }
-diff --git a/packages/engine/src/renderer/clips/death-clips.ts b/packages/engine/src/renderer/clips/death-clips.ts
-index 5b490e172..d2419bcae 100644
---- a/packages/engine/src/renderer/clips/death-clips.ts
-+++ b/packages/engine/src/renderer/clips/death-clips.ts
-@@ -11,6 +11,7 @@ import { type Cut, cutHere, stepCut } from "./cut-blow";
- import { type Feet, type Stands, ankles, legsOnGround, plantDying, standsAt } from "./death-feet";
- import { hipsAt } from "./ground";
- import { diedDown } from "./knockdown-clips";
-+import { smooth } from "./lay-frame";
- import { RIG_LEG, poseLeg } from "./leg-pose";
- import { poseArms } from "./pose-lay";
- import { dropUpper } from "./upper-clips";
-@@ -172,10 +173,10 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
-   const own = ankles(rig);
-   const died = from.get(rig);
-   const cut = died?.cut;
--  if (cut && cut.w > 0) {
--    stepCut(rig, cut, dt);
--    clearFallingArms(rig);
--  }
--  plantDying(rig, { clip, leg: legOf(stand), share: carryShare(clip, stand) }, feet, ((rig.dying + skip) / clip.cycle) * clip.frames, own, died?.feet ?? NOWHERE, cut?.w ?? 0);
--  legsOnGround(rig);
-+  if (cut && cut.w > 0) stepCut(rig, cut, dt);
-+  const lifts = plantDying(rig, { clip, leg: legOf(stand), share: carryShare(clip, stand) }, feet, ((rig.dying + skip) / clip.cycle) * clip.frames, own, died?.feet ?? NOWHERE, cut?.w ?? 0);
-+  legsOnGround(rig, lifts);
-+  // Last: put where the feet stand, a thigh comes into a hand turned out of it before (G-2160).
-+  // It has the arms while the pose it died in goes, then lets them go: at once, a hand went 17 cm in a frame.
-+  if (cut && rig.dying < GONE) clearFallingArms(rig, 1 - smooth((rig.dying - FROM_HERE) / (GONE - FROM_HERE)));
- };
-diff --git a/packages/engine/src/renderer/clips/death-feet.ts b/packages/engine/src/renderer/clips/death-feet.ts
-index 2009a60d3..1a1c4645a 100644
---- a/packages/engine/src/renderer/clips/death-feet.ts
-+++ b/packages/engine/src/renderer/clips/death-feet.ts
-@@ -21,6 +21,14 @@ const MAKES_UP = 2.5;
- /** A foot the hips come down on slips out from under them: its ankle is at least this far from its hip joint (leg lengths), if the clip's own is. */
- const CLEAR = 0.5;
- 
-+/** A foot that goes over the ground by itself, by this share of `MAKES_UP` and faster, is this high over it (m). */
-+const STEPS = { from: 0.5, high: 0.08 } as const;
-+
-+/** How far off a foot is to be (x and z) and how high its boot at the least, a frame of the clip after another (m). */
-+interface Plan {
-+  readonly off: Float32Array;
-+  readonly lift: Float32Array;
-+}
- /** The share of `off` (x, z) an ankle at `v` from its hip joint can be off, and stay so far (`clear`) from it. */
- const shareClear = (v: readonly [number, number, number], x: number, z: number, clear: number): number => {
-   const far = v[0] ** 2 + v[1] ** 2 + v[2] ** 2 - clear ** 2;
-@@ -43,7 +51,7 @@ export interface Carried {
-  * on the ground goes as the clip's own does under its whole carry, still while it stands on it, and one in the air
-  * comes down where the clip has it under the hips.
-  */
--export const planFoot = ({ clip, leg, share }: Carried, side: 0 | 1, first: number, off: Vector3): Float32Array => {
-+export const planFoot = ({ clip, leg, share }: Carried, side: 0 | 1, first: number, off: Vector3): Plan => {
-   const out = new Float32Array(clip.frames * 2);
-   /** A coordinate of the hips and of a joint of a leg from them (leg lengths). */
-   const hips = (f: number, i: number): number => clip.hips[f * 3 + i]!;
-@@ -93,15 +101,20 @@ export const planFoot = ({ clip, leg, share }: Carried, side: 0 | 1, first: numb
-     if (over > 0) put(f - 1, out[f * 2 - 2]! + slip[0] * over, out[f * 2 - 1]! + slip[1] * over);
-   }
-   for (let f = 0; f < first; f++) put(f, out[first * 2]!, out[first * 2 + 1]!);
--  return out;
-+  // It goes there off the ground: a step, no slide.
-+  const goesOver = Float32Array.from({ length: clip.frames }, (_, f) => (f > first ? Math.min(1, Math.hypot(...[0, 1].map((i) => out[f * 2 + i]! - out[f * 2 - 2 + i]! - goes[f * 2 + i]!)) / (STEPS.from * most)) : 0));
-+  const lift = goesOver.map((by, f) => STEPS.high * Math.max(by, (goesOver[f - 1] ?? 0) / 2, (goesOver[f + 1] ?? 0) / 2));
-+  return { off: out, lift };
- };
- 
- /** A foot of a falling figure, from when it stood on the ground first: its plan, and how much further off it stood as the pose it died in had `of` left. What the hips leave it no time for goes with that pose. */
- interface Planted {
--  readonly plan: Float32Array;
-+  readonly plan: Plan;
-   readonly rest: Vector3;
-   readonly of: number;
+  ]
  }
-+/** How high over the ground each boot goes (m). */
-+export type Lifts = readonly [number, number];
- export type Feet = [Planted | null, Planted | null];
- /** The ankles in the root's frame. */
- export const ankles = (rig: CharacterRig): readonly [Vector3, Vector3] => [ankleOf(rig, 0).clone(), ankleOf(rig, 1).clone()];
-@@ -115,7 +128,8 @@ export const standsAt = (rig: CharacterRig): Stands => [stands(rig, 0), stands(r
-  * that stood as it died (`stood`) stays there, one in the air does from where it comes down in the pose that gives way to the
-  * clip (`left` of it), or goes on as that has left it.
-  */
--export const plantDying = (rig: CharacterRig, fall: Carried, feet: Feet, x: number, own: readonly [Vector3, Vector3], stood: Stands, left: number): void => {
-+export const plantDying = (rig: CharacterRig, fall: Carried, feet: Feet, x: number, own: readonly [Vector3, Vector3], stood: Stands, left: number): Lifts => {
-+  const lifts: [number, number] = [0, 0];
-   const last = fall.clip.frames - 1;
-   const f = Math.min(last, Math.max(0, Math.floor(x)));
-   const k = Math.min(1, Math.max(0, x - f));
-@@ -126,13 +140,15 @@ export const plantDying = (rig: CharacterRig, fall: Carried, feet: Feet, x: numb
-       if (!at) continue;
-       const [off, first] = [at.subtract(own[side]), Math.min(last, Math.ceil(x))];
-       const plan = planFoot(fall, side, first, off);
--      feet[side] = { plan, rest: off.subtractFromFloats(plan[first * 2]!, 0, plan[first * 2 + 1]!), of: Math.max(1e-6, left) };
-+      feet[side] = { plan, rest: off.subtractFromFloats(plan.off[first * 2]!, 0, plan.off[first * 2 + 1]!), of: Math.max(1e-6, left) };
-     }
-     const { plan, rest, of } = feet[side]!;
--    const off = (i: number): number => plan[f * 2 + i]! * (1 - k) + plan[Math.min(last, f + 1) * 2 + i]! * k;
-+    const off = (i: number): number => plan.off[f * 2 + i]! * (1 - k) + plan.off[Math.min(last, f + 1) * 2 + i]! * k;
-+    lifts[side] = plan.lift[f]! * (1 - k) + plan.lift[Math.min(last, f + 1)]! * k;
-     const w = left / of;
-     moveAnkle(rig, side, new Vector3(own[side].x + off(0) + rest.x * w - now.x, 0, own[side].z + off(1) + rest.z * w - now.z), 1);
+diff --git a/packages/engine/test/death-hands-model.test.ts b/packages/engine/test/death-hands-model.test.ts
+index d291b1b51..d5c505c68 100644
+--- a/packages/engine/test/death-hands-model.test.ts
++++ b/packages/engine/test/death-hands-model.test.ts
+@@ -21,7 +21,7 @@ interface Shot {
+   readonly moment?: number;
+   readonly seed?: number;
+ }
+-/** Shot dead and watched for `seconds` at `fps`: how deep a hand was in the clothes at the most, and how fast a wrist went (m/s). */
++/** Shot dead and watched for `seconds` at `fps`: how deep a hand was in the clothes at the most, how fast a wrist went, and went after the first frame (m/s), and how far aside each came. */
+ const shoot = async ({ cast, hit, speed, moment = 0, seed = 1 }: Shot, fps: number, seconds: number) => {
+   const dt = 1 / fps;
+   const d = await s.dressed(cast, seed);
+@@ -31,17 +31,19 @@ const shoot = async ({ cast, hit, speed, moment = 0, seed = 1 }: Shot, fps: numb
+   const { x, z } = d.rig.root.position;
+   const [y, ahead, head] = HITS[hit];
+   noteHit(d.rig, { x, y, z: z + ahead }, head);
+-  let [was, deep, fast] = [d.bones.map((b) => worldOf(b.wrist).clone()), 0, 0];
++  let [was, deep, fast, later] = [d.bones.map((b) => worldOf(b.wrist).clone()), 0, 0, 0];
+   for (let k = 0; k < fps * seconds; k++) {
+     s.go(d, { dt, with: { unconscious: true, dead: true } }, 1);
+     const { hand } = d.arms.read();
+     deep = Math.max(deep, hand[0].depth, hand[1].depth);
+     const now = d.bones.map((b) => worldOf(b.wrist).clone());
+-    fast = Math.max(fast, ...now.map((p, i) => Vector3.Distance(p, was[i]!) * fps));
++    const went = Math.max(...now.map((p, i) => Vector3.Distance(p, was[i]!) * fps));
++    fast = Math.max(fast, went);
++    if (k > 0) later = Math.max(later, went);
+     was = now;
    }
-+  return lifts;
+   s.leave(d);
+-  return { deep, fast };
++  return { deep, fast, later, aside: was.map((p) => p.x) };
  };
  
- /** A trouser leg over the ankle is this thick from the shin (m): so far over the ground the shin lies. */
-@@ -140,14 +156,14 @@ const CALF = 0.07;
- /** The feet are flat to the ground while the hips are over the first share of their standing height, stiff on the shins under the second. */
- const FEET = { flat: 0.75, stiff: 0.45 } as const;
- 
--/** Brings each shin and boot up out of the ground, as far as it has to. */
--export const legsOnGround = (rig: CharacterRig): void => {
-+/** Brings each shin and boot up out of the ground, as far as it has to, a boot on its way as high as `lifts` has it. */
-+export const legsOnGround = (rig: CharacterRig, lifts: Lifts): void => {
-   const upright = Math.min(1, Math.max(0, (hipsAt(rig) / rig.legL.position.y - FEET.stiff) / (FEET.flat - FEET.stiff)));
-   turnToes(rig, 0, 0);
-   levelToes(rig, upright);
-   for (const side of [0, 1] as const) {
-     const { ankle, boot, lies } = legOver(rig, side);
--    const under = Math.max(CALF * lies - ankle, -boot);
-+    const under = Math.max(CALF * lies - ankle, lifts[side] - boot);
-     if (under > 0) moveAnkle(rig, side, new Vector3(0, under, 0), 1);
-   }
- };
-diff --git a/packages/engine/src/renderer/wall-probe.ts b/packages/engine/src/renderer/wall-probe.ts
-index 757a71e10..a0177e0e9 100644
---- a/packages/engine/src/renderer/wall-probe.ts
-+++ b/packages/engine/src/renderer/wall-probe.ts
-@@ -24,7 +24,8 @@ export const wallProbe = (scene: Scene, isBlocker: (mesh: AbstractMesh) => boole
-       const { centerWorld, radiusWorld } = m.getBoundingInfo().boundingSphere;
-       return Vector3.Distance(centerWorld, at) <= radiusWorld + within;
-     });
--    [about, frame, near] = [at, scene.getFrameId(), met];
-+    // The ray down to the ground under a fall meets half a street: its own, or every short one after it went over all of them.
-+    if (max <= ABOUT) [about, frame, near] = [at, scene.getFrameId(), met];
-     return met;
-   };
-   return (origin, dir, max) => {
-diff --git a/packages/engine/test/corpse-hold.test.ts b/packages/engine/test/corpse-hold.test.ts
-index 4f1fc91e6..1b740a92d 100644
---- a/packages/engine/test/corpse-hold.test.ts
-+++ b/packages/engine/test/corpse-hold.test.ts
-@@ -249,6 +249,37 @@ describe("corpses made dead (a load, a chunk back; G-1169)", () => {
-     expect(Math.abs(rig.root.rotation.y - turned)).toBeLessThan(0.4);
+ /** Moments of a walk when the right hand comes ahead past the thigh. */
+@@ -67,11 +69,19 @@ describe("the hands of one shot dead (G-2160)", () => {
+     expect((await shoot({ cast, hit, speed: 1.4, moment }, 60, 1 / 10)).deep).toBeLessThan(0.01);
    });
  
-+  it.each([3, 5.9, -3.4, 9, 0.4 + 6 * Math.PI])("facing %f, up to half a turn and past it, they come round to the carrier the way they would have gone at once", (yaw) => {
-+    const alive: Transform = { ...ALIVE, yaw };
-+    /** How far it turns round to the carrier, back from its chunk or never away. */
-+    const turns = (back: boolean, wall?: WallProbe): number => {
-+      const views = viewsOn(new Scene(new NullEngine()), wall);
-+      views.spawn(7, { kind: "enemy", preset: "ganger" }, alive);
-+      watch(views, 7, alive, 0.2);
-+      watch(views, 7, deadOf(alive), 4);
-+      if (back) {
-+        views.despawn(7, false);
-+        views.spawn(7, { kind: "enemy", preset: "ganger" }, deadOf(alive));
-+      }
-+      const rig = views.rigOf(7)!;
-+      views.spawn(1, { kind: "heroine" }, { ...alive });
-+      let [was, sum] = [rig.root.rotation.y, 0];
-+      watch(views, 7, deadOf(alive), 1.5, () => {
-+        const by = rig.root.rotation.y - was;
-+        sum += Math.abs(Math.atan2(Math.sin(by), Math.cos(by)));
-+        was = rig.root.rotation.y;
-+      });
-+      expect(rig.carried).toBeGreaterThan(0.99);
-+      return sum;
-+    };
-+    expect(turns(true)).toBeLessThan(0.01);
-+    // A wall behind it, for the clip that falls on its back.
-+    const wall = wallTo({ x: -Math.sin(yaw), z: -Math.cos(yaw) }, 0.6 - ALIVE.position.x * Math.sin(yaw) - ALIVE.position.z * Math.cos(yaw));
-+    const [back, stayed] = [turns(true, wall), turns(false, wall)];
-+    expect(stayed).toBeGreaterThan(1);
-+    expect(back).toBeCloseTo(stayed, 2);
++  it("a wide skirt's own fall leaves a hand room over it", async () => {
++    // At 30 frames a second it was 1 cm in it with 2 cm of room more than one alive has.
++    expect((await shoot({ cast: "hana", hit: "head", speed: 0, seed: 7 }, 30, 0.2)).deep).toBeLessThan(0.0065);
 +  });
 +
-   it("gone in the middle of the fall, they are back at its end", () => {
-     const whole = shot(4);
-     const views = shot(1);
-diff --git a/packages/engine/test/death-feet.test.ts b/packages/engine/test/death-feet.test.ts
-index 92e5ff8e0..91ac03564 100644
---- a/packages/engine/test/death-feet.test.ts
-+++ b/packages/engine/test/death-feet.test.ts
-@@ -23,7 +23,7 @@ const standsIn = (clip: BodyClip, t: number, side: 0 | 1): boolean => {
- };
- 
- /** Falls dead of `hit`: how far a foot went at the most while it stood in one place in the clip, and how far a leg's joint in a frame (m). */
--const slide = (f: Figure, hit: Hit) => {
-+const slide = (f: Figure, hit: Hit, dt = DT) => {
-   noteHit(f.rig, HITS[hit][0], HITS[hit][1]);
-   const deaths = new CharacterDeaths(() => undefined);
-   deaths.keep(f.rig, false);
-@@ -32,9 +32,9 @@ const slide = (f: Figure, hit: Hit) => {
-   const feet = () => ([0, 1] as const).map((s) => [ankleOf(f.rig, s).clone(), toes(f.rig)[s].clone()]);
-   let [was, t, most] = [feet(), clip.cycle - end, 0];
-   const gone = [0, 1].map(() => [Vector3.Zero(), Vector3.Zero()]);
--  const legs = went(f, Math.ceil(end / DT), () => {
--    deaths.update(DT);
--    t += DT;
-+  const legs = went(f, Math.ceil(end / dt), () => {
-+    deaths.update(dt);
-+    t += dt;
-     const now = feet();
-     for (const s of [0, 1] as const) {
-       if (!standsIn(clip, t, s) || legOver(f.rig, s).boot > 0.03) {
-@@ -49,9 +49,9 @@ const slide = (f: Figure, hit: Hit) => {
-   }).map((w) => w.legs);
-   return { most, legs: Math.max(...legs) };
- };
--/** A gunner on his way at `speed` for so many frames more, or standing. */
--const moving = (speed: number, frames: number): Figure => {
--  const f = figure("man", 0, "pistol", 0.5);
-+/** A gunner, or Seki, on the way at `speed` for so many frames more, or standing. */
-+const moving = (speed: number, frames: number, who: "man" | "seki" = "man"): Figure => {
-+  const f = figure(who, 0, "pistol", 0.5);
-   for (let k = 0; k < 40 + frames && speed > 0; k++) f.frame(speed);
-   return f;
- };
-@@ -70,6 +70,18 @@ describe("the feet of a figure shot down (G-1153)", () => {
-     expect(legs).toBeLessThan(0.15);
+   it("past the skirt they come back to the fall by themselves, not in a frame", async () => {
+     // One 19 cm of it, as the hand was over the edge of the skirt; one 13, as the pose she died in was gone.
+-    const walks = await shoot({ cast: "hana", hit: "head", speed: 1.4, moment: 7 }, 120, 0.12);
++    const walks = await shoot({ cast: "hana", hit: "head", speed: 1.4, moment: 7 }, 120, 0.15);
+     const stands = await shoot({ cast: "hana", hit: "head", speed: 0, seed: 7 }, 120, 0.3);
+     expect(walks.fast).toBeLessThan(11);
++    expect(walks.later).toBeLessThan(8);
++    // Nor do they lag: 27 cm out to the left at first, it is over on the right by now, where the fall has it.
++    expect(walks.aside[0]).toBeGreaterThan(0.07);
+     expect(stands.fast).toBeLessThan(8.5);
+     expect(Math.max(walks.deep, stands.deep)).toBeLessThan(0.01);
    });
- 
-+  /** Told every 9 frames over the two steps of a walk or a run, which take up to 72. */
-+  const PHASES = Array.from({ length: 8 }, (_, i) => i * 9);
-+  // Held back, the hips come down where a foot of the clip still stands: it slid out up to 0.33 m, now it steps out.
-+  it.each([["man", 1.4, 60], ["man", 1.4, 120], ["seki", 1.4, 60], ["man", 5, 120], ["seki", 5, 60]] as const)("%s going %f m/s, whatever the step and the hit, at %i frames a second: no foot slides", (who, speed, fps) => {
-+    for (const hit of Object.keys(HITS) as Hit[])
-+      for (const frames of PHASES) {
-+        const { most, legs } = slide(moving(speed, frames, who), hit, 1 / fps);
-+        expect(most, `hit ${hit}, ${frames} frames on`).toBeLessThan(0.12);
-+        expect(legs, `hit ${hit}, ${frames} frames on`).toBeLessThan(9 / fps);
-+      }
-+  });
-+
-   it("the hips lie as high over the ground on long legs as on short ones (G-2155)", () => {
-     for (const hit of Object.keys(HITS) as Hit[]) {
-       const [long, short] = [0.952, 0.793].map((stand) => {
-@@ -115,7 +127,7 @@ const clipOf = (frames: number, up: (f: number) => number, down: (f: number) =>
-     legs: all.flatMap((f) => [0, 1].flatMap(() => [0, 0, 0, 0, -0.5, 0, 0, up(f) - 1 - down(f), -back(f), 0, up(f) - 1.05 - down(f), 0.1 - back(f)])),
-   };
- };
--const zOf = (plan: Float32Array): number[] => Array.from({ length: plan.length / 2 }, (_, f) => plan[f * 2 + 1]!);
-+const zOf = ({ off }: ReturnType<typeof planFoot>): number[] => Array.from({ length: off.length / 2 }, (_, f) => off[f * 2 + 1]!);
- const NONE = Vector3.Zero();
- 
- describe("the plan of a foot under hips held back", () => {
-@@ -142,7 +154,8 @@ describe("the plan of a foot under hips held back", () => {
- 
-   it("slips out from under the hips that come down on it, half a leg from their joint, as fast and begun so much sooner", () => {
-     // The hips come down to 0.1 over the ground, 1 m behind the feet; a foot 0.9 behind the clip's is right under them.
--    const plan = (off: number): number[] => zOf(planFoot({ clip: clipOf(11, () => 0, (f) => -0.09 * f), leg: 1, share: 1 }, 0, 0, new Vector3(0, 0, off)));
-+    const planOf = (off: number) => planFoot({ clip: clipOf(11, () => 0, (f) => -0.09 * f), leg: 1, share: 1 }, 0, 0, new Vector3(0, 0, off));
-+    const plan = (off: number): number[] => zOf(planOf(off));
-     plan(-0.3).forEach((z) => expect(z).toBeCloseTo(-0.3, 5));
-     const out = plan(-0.9);
-     const nearest = Math.min(...out.map((z, f) => Math.hypot(1 - 0.09 * f, z + f / 10)));
-@@ -150,5 +163,11 @@ describe("the plan of a foot under hips held back", () => {
-     expect(nearest).toBeLessThan(0.53);
-     out.slice(1).forEach((z, f) => expect(z - out[f]!).toBeLessThan(0.2501));
-     expect(out[10]).toBeGreaterThan(-0.6);
-+    // It steps there, 8 cm up at half that speed and faster, half as high a frame before and after, and stands else.
-+    expect(Math.max(...planOf(-0.3).lift)).toBeCloseTo(0, 5);
-+    const { lift } = planOf(-0.9);
-+    const goes = out.map((z, f) => (f > 0 ? Math.min(1, (z - out[f - 1]!) / 0.125) : 0));
-+    expect(goes.some((g) => g > 0.9)).toBe(true);
-+    goes.forEach((g, f) => expect(lift[f]!, `frame ${f}`).toBeCloseTo(0.08 * Math.max(g, (goes[f - 1] ?? 0) / 2, (goes[f + 1] ?? 0) / 2), 5));
-   });
- });
-diff --git a/packages/engine/test/wall-probe.test.ts b/packages/engine/test/wall-probe.test.ts
-index 749393d83..311f1034c 100644
---- a/packages/engine/test/wall-probe.test.ts
-+++ b/packages/engine/test/wall-probe.test.ts
-@@ -55,6 +55,22 @@ describe("wall probe (G-458)", () => {
-     expect(both(O, AHEAD, 1.8)).toBeNull();
-     expect(both({ x: 28, y: 0.3, z: 0 }, { x: 1, y: 0, z: 0 }, 1.8)).toBeCloseTo(1.5, 3);
-     expect(both(O, { x: 1, y: 0, z: 0 }, 60)).toBeCloseTo(29.5, 3);
-+    // A ray longer than 4 m keeps nothing for the rest, one of 4 m does.
-+    let tried = 0;
-+    const counted = wallProbe(scene, (m) => (tried++, isBlocker(m)), () => null);
-+    const all = scene.meshes.length;
-+    const DOWN = { x: 0, y: -1, z: 0 };
-+    counted(O, DOWN, 4.1);
-+    counted(O, AHEAD, 1.8);
-+    expect(tried).toBe(2 * all);
-+    counted(O, DOWN, 60);
-+    counted(O, AHEAD, 1.8);
-+    expect(tried).toBe(3 * all);
-+    const fresh = wallProbe(scene, (m) => (tried++, isBlocker(m)), () => null);
-+    tried = 0;
-+    fresh(O, DOWN, 4);
-+    fresh(O, AHEAD, 1.8);
-+    expect(tried).toBe(all);
-     // Moved since: the frame's own list goes with the frame.
-     far.position.z = 5;
-     far.computeWorldMatrix(true);
