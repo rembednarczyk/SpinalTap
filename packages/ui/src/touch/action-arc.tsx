@@ -131,18 +131,23 @@ export const MoreActions = ({ pad, crouchOn, setCrouchOn }: { pad: TouchPadSink;
 /** How long "Use" stays after the prompt goes, so a target at the edge of reach does not make it blink. */
 export const USE_LINGER_MS = 600;
 
-/** The prompt, held for `USE_LINGER_MS` after it goes away; a new prompt shows at once. */
+/** The prompt, held for `USE_LINGER_MS` after it goes away; a new prompt shows at once. None at once for a refusal: the HUD says it (G-2171). */
 const useLingeringPrompt = (): string | null => {
-  const prompt = useUi((s) => s.prompt);
+  const prompt = useUi((s) => (s.promptRefused ? null : s.prompt));
+  const refusal = useUi((s) => s.promptRefused && s.prompt !== null);
   const [held, setHeld] = useState<string | null>(prompt);
   useEffect(() => {
     if (prompt) {
       setHeld(prompt);
       return;
     }
+    if (refusal) {
+      setHeld(null);
+      return;
+    }
     const t = setTimeout(() => setHeld(null), USE_LINGER_MS);
     return () => clearTimeout(t);
-  }, [prompt]);
+  }, [prompt, refusal]);
   return prompt ?? held;
 };
 

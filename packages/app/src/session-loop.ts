@@ -66,6 +66,8 @@ export class SessionLoop {
     const holding = this.holding();
     if (holding) this.heldFrames++;
     if (!holding) drawWorld(this.deps.renderSync, this.deps.sim(), alpha);
+    // Behind the title there is no picture to hold, the way there cleared it (G-2043): the city of the tiles there are (G-2166).
+    else if (this.deps.screen.screen === "title") drawWorld(this.deps.renderSync, this.deps.sim(), alpha, (at) => this.deps.tiles!.holds(at));
     // After the rings moved, and not while the picture holds (ADR-0115 B3c8d): the renderer's rings are still round
     // where she was then, and the tiles there are its to read (the drones' planner, the scenery) till they move.
     if (at) this.pump(at, !holding);
