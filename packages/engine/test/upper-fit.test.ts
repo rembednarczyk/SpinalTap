@@ -189,6 +189,8 @@ describe("the arms of a figure", () => {
     // A centimetre at the end of an arm of some 60 is a degree.
     expect(degrees(once.out.walk - own.out.walk)).toBeGreaterThan(0.5);
     expect(degrees(once.out.walk - own.out.walk)).toBeLessThan(2.5);
+    expect(degrees(once.out.run - own.out.run)).toBeGreaterThan(0.5);
+    expect(degrees(once.out.run - own.out.run)).toBeLessThan(5);
     // Another one over it is told from the file's own again.
     wearOver(d.rig, [thicker]);
     expect(d.rig.upper!.under).toBe(own);
