@@ -1,0 +1,39 @@
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import { GARMENT_CATALOG } from "@seki/core";
+import { Vector3, VertexBuffer } from "../src/babylon";
+import { setWeaponDrawn } from "../src/renderer/character-animation";
+import { knownFigure } from "../src/renderer/upper-fit";
+import { armScene } from "./arm-scene";
+import { posesOf } from "./cloth-left";
+it("diag", async () => {
+  const s = armScene(); await s.warm(); const L: string[] = [];
+  for (const who of ["seki", "ganger"]) {
+    let d = await s.dressed(who);
+    s.stage.views.setAppearance(d.id, { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: { torso: GARMENT_CATALOG.hebi_jacket.look }, implants: [] } as never);
+    const find = () => s.stage.scene.meshes.find((m) => /jacket-techwear$/.test(m.name) && m.isDescendantOf(d.rig.root));
+    for (let i = 0; i < 400 && !find(); i++) await new Promise((ok) => setTimeout(ok, 2));
+    s.go(d, {}, 10); d = s.look(d); setWeaponDrawn(d.rig, false, true);
+    const m = find()!; const skin = knownFigure(d.meshes)!.skin;
+    const W = m.getVerticesData(VertexBuffer.MatricesWeightsKind)!, P = m.getVerticesData(VertexBuffer.PositionKind)!, B = m.getVerticesData(VertexBuffer.MatricesIndicesKind)!;
+    s.go(d, { speed: 1.4 }, 45);
+    const worst = new Map<number, string>(); const deepest = new Map<number, number>();
+    for (let f = 0; f < 48; f++) { s.go(d, { speed: 1.4 }, 1);
+      const rows = ["dent-left", "dent-right"].map((n) => m.skeleton!.bones.find((b) => b.name === n)!.getLocalMatrix().m); const poses = posesOf(m, m.skeleton!);
+      const mid = [rows[0]![11]!, rows[1]![11]!];
+      for (let v = 0; v < P.length / 3; v++) { const sum = W[v*4]!+W[v*4+1]!+W[v*4+2]!+W[v*4+3]!; const room = (sum - 2) / 10; 
+        let arm = 0; for (let k = 0; k < 4; k++) if (/Arm|Hand|Shoulder/.test(m.skeleton!.bones[B[v*4+k]!]!.name)) arm += W[v*4+k]! / sum;
+        if (arm > 0.3) continue;
+        const at = Vector3.Zero(); const p = new Vector3(P[v*3]!, P[v*3+1]!, P[v*3+2]!);
+        for (let k = 0; k < 4; k++) if (W[v*4+k]! > 0 && poses[B[v*4+k]!]) at.addInPlace(Vector3.TransformCoordinates(p, poses[B[v*4+k]!]!).scaleInPlace(W[v*4+k]! / sum));
+        const inward = new Vector3(mid[0]! - at.x, 0, mid[1]! - at.z).normalize();
+        rows.forEach((r, side) => { ([[0,4,r[3]!],[4,8,r[7]! - 0.01]] as const).forEach(([a, b, thick], limb) => { const from = new Vector3(r[a], r[a+1], r[a+2]); const al = new Vector3(r[b]!-r[a]!, r[b+1]!-r[a+1]!, r[b+2]!-r[a+2]!);
+          const w = at.subtract(from); const t = Math.max(0, Math.min(1, Vector3.Dot(w, al) / al.lengthSquared())); w.subtractInPlace(al.scale(t)); const thr = Vector3.Dot(w, inward); const as = w.lengthSquared() - thr*thr; if (as >= thick*thick || thr < -thick - .11) return;
+          const deep = Math.sqrt(thick*thick-as) - thr; if (deep - room > (deepest.get(v) ?? 0.008)) { deepest.set(v, deep - room);
+            const raw = skin.roomAt(p.x, p.y, p.z, mid as never); const names = [0,1,2,3].filter((k) => W[v*4+k]! > 0).map((k) => m.skeleton!.bones[B[v*4+k]!]!.name.slice(-12) + ":" + (W[v*4+k]!/sum).toFixed(2)).join(" ");
+            worst.set(v, `v${v} zostaje ${(1000*(deep-room)).toFixed(0)} deep ${(1000*deep).toFixed(0)} room ${(1000*room).toFixed(0)} doskory ${(1000*raw+5).toFixed(0)} reka${side} ${limb?"dlon":"przedr"} t${t.toFixed(2)} p ${[p.x,p.y,p.z].map((q)=>q.toFixed(3))} klatka ${f} ${names}`); } }); }); } }
+    L.push(who, ...[...worst].sort((a, b) => deepest.get(b[0])! - deepest.get(a[0])!).slice(0, 14).map((x) => x[1]), `razem ${worst.size}`);
+    s.leave(d);
+  }
+  writeFileSync(process.env.OUT!, L.join("\n") + "\n");
+}, 600000);

@@ -1,0 +1,24 @@
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import { GARMENT_CATALOG } from "@seki/core";
+import { Vector3, VertexBuffer } from "../src/babylon";
+import { armBoneOf } from "../src/renderer/model-rig";
+import { armScene } from "./arm-scene";
+it("rekaw", async () => {
+  const s = armScene(); await s.warm(); const L: string[] = [];
+  for (const who of ["seki", "ganger"]) {
+    let d = await s.dressed(who);
+    s.stage.views.setAppearance(d.id, { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: { torso: GARMENT_CATALOG.hebi_jacket.look }, implants: [] } as never);
+    const find = () => s.stage.scene.meshes.find((m) => /jacket-techwear$/.test(m.name) && m.isDescendantOf(d.rig.root));
+    for (let i = 0; i < 400 && !find(); i++) await new Promise((ok) => setTimeout(ok, 2));
+    const m = find()!; const P = m.getVerticesData(VertexBuffer.PositionKind)!, B = m.getVerticesData(VertexBuffer.MatricesIndicesKind)!, W = m.getVerticesData(VertexBuffer.MatricesWeightsKind)!;
+    const bones = m.skeleton!.bones; const at = (j: string) => bones.find((b) => armBoneOf(b.name)?.side === 0 && armBoneOf(b.name)?.joint === j)!.getAbsoluteInverseBindMatrix().clone().invert().getTranslation();
+    const [low, hand] = [at("lower"), at("hand")]; const al = hand.subtract(low); const len = al.length(); al.normalize();
+    const by = new Map<number, number[]>();
+    for (let v = 0; v < P.length / 3; v++) { let w = 0; for (let k = 0; k < 4; k++) if (/_L_(LowerArm|Hand)/.test(bones[B[v*4+k]!]!.name)) w += W[v*4+k]!; if (w < 1.2) continue; const p = new Vector3(P[v*3]!, P[v*3+1]!, P[v*3+2]!).subtract(low); const t = Vector3.Dot(p, al); const o = p.subtract(al.scale(t)).length(); const b = Math.round(t / len * 10); by.set(b, [...(by.get(b) ?? []), o]); }
+    for (const [b, o] of [...by].sort((a, c) => a[0] - c[0])) { o.sort((a, c) => a - c); L.push(`${who} ${b / 10}: ${o.length} pkt mediana ${(o[o.length >> 1]! * 1000).toFixed(0)} p80 ${(o[Math.floor(o.length * .8)]! * 1000).toFixed(0)} max ${(o.at(-1)! * 1000).toFixed(0)}`); }
+    L.push(`fore pliku ${(d.rig.upper!.cloth.fore * 1000).toFixed(0)} dlugosc ${(len * 1000).toFixed(0)}`);
+    s.leave(d);
+  }
+  writeFileSync(process.env.OUT!, L.join("\n") + "\n");
+}, 60000);

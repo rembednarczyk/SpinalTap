@@ -74,11 +74,11 @@ export const relief=(noc=true,J=noc?1:1.4)=>{const s=new Siatka('klinika'),CU=8.
  s.rura(splajn([[CU-.9,yS+.65*k,.55],[CU-1.2,yS+.2,.40],[CU-1.3,yS-.5,.06],[CU-1.05,yS-.85,.05]],3),.016,NIC,{lit:1.25});
  return s;};
 const pole=(p)=>{let A=0;for(let i=0;i<p.length;i++){const[a,b]=[p[i],p[(i+1)%p.length]];A+=a[0]*b[1]-b[0]*a[1];}return Math.abs(A)/2};
-export const holo=()=>{const s=new Siatka('klinika'),r=new Siatka('klinika'),CU=8.0,Y=7.3,k=1.24;const{w,oczko}=rysunek();let pol=0;
+export const holo=()=>{const s=new Siatka('klinika'),r=new Siatka('klinika'),CU=8.0,Y=6.95,k=1.2;const{w,oczko}=rysunek();let pol=0;
  s.czesc('obraz');const M={plaszcz:[.10,.55,.62],plaszczC:[.05,.32,.45],podsz:[.95,.18,.42],podszC:[.5,.08,.25],kitel:[.62,1.0,.92],kitelC:[.22,.55,.62],spodnie:[.06,.20,.30],buty:[.08,.3,.4],skora:[1.0,.80,.66],skoraC:[.88,.58,.50],wlos:[1.0,.42,.18],wlosC:[.5,.2,.12],golf:[.08,.24,.36],rek:[.35,1.0,.78],rekC:[.2,.5,.4],met:[.6,.75,.9],usta:[1,.25,.35],pas:[.15,.25,.35],zlo:[1,.7,.3],igla:[1,1,1],tusz:[.05,.14,.2]};
  // jak na ekranie: każda warstwa zakrywa poprzednią, więc liczy się tylko górna; robi to shader (kolejność w siatce)
  for(const q of w){const p=q.pts.map(([x,y])=>[CU+x*k,Y+y*k]),z=.55+q.z*.9;const c=M[q.n]??q.kol;s.plaski(p,z,c,{});if(q.obrys>.013)s.d.kont??=[];
-  if(q.obrys>.013){const n=p.length;for(let i=0;i<n;i++)s.wiel(kresk([p[i],p[(i+1)%n]],.024).map((a)=>[a[0],a[1],z+.01]),[.30,1.35,1.1],{hint:[0,0,1]});}}
+  if(q.obrys>.013&&!['skora','skoraC','golf','spodnie'].includes(q.n)){const n=p.length;for(let i=0;i<n;i++)s.wiel(kresk([p[i],p[(i+1)%n]],.024).map((a)=>[a[0],a[1],z+.01]),[.30,1.35,1.1],{hint:[0,0,1]});}}
  s.czesc('nić');s.rura(nicOs(oczko,CU,Y,k).map((p,i)=>[p[0],p[1],1.12]),.018,[1.9,.35,.65]);
  r.czesc('projektor');r.pud(CU-.55,CU+.55,Y-.46,Y-.30,0,1.15,STAL.map((x)=>x*2),{sc:'flrtd'});r.pud(CU-.42,CU+.42,Y-.30,Y-.27,.55,1.05,MIETA,{sc:'tf',lit:1.3});r.rura([[CU-.4,Y-.95,.02],[CU-.4,Y-.46,.9]],.03,STAL,{b:4});r.rura([[CU+.4,Y-.95,.02],[CU+.4,Y-.46,.9]],.03,STAL,{b:4});
  return{s,r};};

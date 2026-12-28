@@ -1,53 +1,42 @@
 import sys; sys.path.insert(0,'/tmp/claude-0/s/999399459739/scratchpad'); rep=__import__('importlib').import_module('okna3-lib').rep
-rep('packages/app/test/import-over-ring.test.ts',[
-('    return { s, ui: d.ui, stream, reads };\n','    return { s, ui: d.ui, stream, reads, render: d.render, registry: held.registry };\n'),
-('''    s.intents.quitToTitle();
-    expect(s.screen).toBe("title");
-  });
-});
-''','''    s.intents.quitToTitle();
-    expect(s.screen).toBe("title");
-  });
+f='packages/ui/src/menus/use-screen-nav.ts'
+s=open(f).read()
+i=s.index('/** Where the arrow goes from `focused` among the region')
+j=s.index('/** Focuses the region\'s stop whose middle')
+s=s[:i]+'''/** Where the arrow goes from `focused` among the region's `items`, `text` the one it stands in; undefined when nothing is that way. */
+const target = (items: readonly HTMLElement[], focused: HTMLElement, dir: Direction, text: HTMLElement | null): HTMLElement | undefined => {
+  const at = centre(focused);
+  // A page laid out without boxes (every centre the same): the next or previous in order.
+  if (items.every((el) => centre(el).x === at.x && centre(el).y === at.y)) {
+    const i = items.indexOf(focused);
+    return i < 0 ? undefined : items[i + (dir === "down" || dir === "right" ? 1 : -1)];
+  }
+  const nearest = (from: HTMLElement, among: readonly HTMLElement[]): HTMLElement | undefined => {
+    const others = among.filter((el) => !el.contains(from) && !from.contains(el) && !scrolledAway(el, from));
+    return nextOne(from, others, others[nearestInDirection(centre(from), others.map(centre), dir)], dir);
+  };
+  if (!text) return nearest(focused, items);
+  const inside = items.filter((el) => el !== text && text.contains(el));
+  if (dir === "up" || dir === "down") {
+    // From the text itself to what it shows by now.
+    const shown = inside.filter((el) => inSight(el, text));
+    const next = focused === text ? (dir === "down" ? shown[0] : shown.at(-1)) : nearest(focused, inside);
+    if (next) return next;
+  }
+  // Out of the text: from the button while it is in view, else from the text, as the button's place is under or over what stands round it.
+  return focused !== text && inSight(focused, text) ? nearest(focused, items) : nearest(text, items);
+};
 
-  it("draws behind the title the city of the tiles there are, and the rest once its tile comes (G-2166)", async () => {
-    const down = { tile: "9_0" };
-    const { s, ui, reads, render, registry } = await overStart(diskPort(down));
-    const slots = () => (s as unknown as { loop: { deps: { renderSync: { scenerySlots(): readonly string[] } } } }).loop.deps.renderSync.scenerySlots();
-    const chunks = () => [...new Set(slots().map((k) => k.split("|")[0]!))];
-    const onScreen = new Set<number>();
-    const spawn = render.spawn.bind(render);
-    render.spawn = (id, view, at) => (onScreen.add(id), spawn(id, view, at));
-    render.clear = () => onScreen.clear();
-    const frames = async (until: () => boolean) => {
-      for (let i = 0; i < 400 && !until(); i++) {
-        s.render(0);
-        await new Promise((r) => setTimeout(r, 0));
-      }
-    };
-    const p = s.sim.player()!;
-    p.position = p.prevPosition = { x: QUAY.x, y: 0, z: QUAY.z };
-    await frames(() => s.screen === "loading");
-    expect(ui.getState().loading.failed).toEqual(["9_0"]);
-    s.intents.quitToTitle();
-    // The way to the title cleared the game's picture (G-2043).
-    expect(onScreen.size).toBe(0);
-    s.render(0);
-    expect(onScreen.has(p.id)).toBe(true);
-    const behind = chunks();
-    expect(behind.length).toBeGreaterThan(5);
-    expect(behind.filter((c) => !registry.holdsChunk(c))).toEqual([]);
-    // Nothing more comes while the tile does not, and the frames read none of it.
-    s.render(0);
-    expect(chunks()).toEqual(behind);
-    expect(reads).toEqual([]);
-    // The tile in after all (the loading screen's ask): the city whole again behind the title.
-    down.tile = "";
-    await s.tiles!.bring(QUAY);
-    await frames(() => chunks().some((c) => registry.tilesOfChunks([c]).includes("9_0")));
-    expect(chunks().length).toBeGreaterThan(behind.length);
-    expect(s.screen).toBe("title");
-    expect(reads).toEqual([]);
-  });
-});
-'''),
+'''+s[j:]
+open(f,'w').write(s)
+rep(f,[
+('  const text = focused.closest(SCROLLER);\n  const to = target(items, focused, dir);\n  if (text && region.contains(text) && (dir','  const text = focused.closest<HTMLElement>(SCROLLER);\n  const to = target(items, focused, dir, text);\n  if (text && (dir'),
 ])
+t='packages/ui/test/pad-scroll.test.ts'
+rep(t,[
+('expect(win(VIEW, {}).go("over", "down")).toEqual(["under", true]);\n    // A pixel of rounding is no more of it either; two are.\n    expect(win(VIEW + 1, {}).go("over", "down")).toEqual(["under", true]);\n    expect(win(VIEW + 2, {}).go("over", "down")).toEqual(["text", true]);',
+ 'expect(win(VIEW, {}).go("left", "right")).toEqual(["left", true]);\n    // A pixel of rounding is no more of it either; two are.\n    expect(win(VIEW + 1, {}).go("left", "right")).toEqual(["left", true]);\n    expect(win(VIEW + 2, {}).go("left", "right")).toEqual(["text", true]);'),
+('const w = win(900, { a: 20, b: 85, c: 400 });\n    expect(w.go("left", "right")).toEqual(["b", true]);','const w = win(900, { a: 20, b: 85, c: 400 });\n    expect(w.go("left", "right")).toEqual(["a", true]);'),
+])
+w='packages/ui/test/pad-windows.test.tsx'
+rep(w,[('attribute-tree-body','attribute-tree-might'),('"Close the menu"','"Close the character menu"')])

@@ -55,7 +55,7 @@ export const rzezba=(noc=true)=>{const J=noc?.62:1.5,lit=noc?1:0;const s=new Sia
  for(const w of wasy(c))s.rura(w,(q)=>.05-.03*q,NEON,{lit:1.2});
  wspornik(s,c);return s;};
 
-export const neon=()=>{const s=new Siatka('koi'),c=cialo(0),{pt,O}=c;const L=.044;const pl=(p)=>{const q=[p[0],p[1]-R-V0,p[2]-W0];const h=q[1]*cL+q[2]*sL;return PL(p[0],h,0)};const tyl=(p,e)=>v.add(pl(p),S,e);
+export const neon=()=>{const s=new Siatka('koi'),c=cialo(0),{pt,O}=c;const L=.039;const pl=(p)=>{const q=[p[0],p[1]-R-V0,p[2]-W0];const h=q[1]*cL+q[2]*sL;return PL(p[0],h,0)};const tyl=(p,e)=>v.add(pl(p),S,e);
  const l=(p,kol,r=L,lit=1.3)=>s.rura(p.map((x)=>pl(x)),r,kol,{lit});
  s.czesc('rurki');l(Array.from({length:22},(_,i)=>pt(i/21,90)),NEON);l(Array.from({length:18},(_,i)=>pt(i/17,-90)),NEON);
  l([pt(0,90),pt(0,30),pt(0,-30),pt(0,-90)],NEON);
@@ -74,5 +74,7 @@ export const holo=()=>{const s=new Siatka('koi'),c=cialo(),{pt}=c;s.czesc('ciał
  const A=hex('#ff5a2a'),Bi=hex('#8fe8ff');const q=(i,k)=>pt(i/n,k/m*360,0);const kolo=(t,f)=>plama(t,f>180?f-360:f)||(f>90&&f<270&&plama(t,180-f))?A:Bi;
  for(let i=0;i<n;i++)for(let k=0;k<m;k++){const t=(i+.5)/n,f=(k+.5)/m*360;const nn=(a,b)=>v.n(v.sub(pt(a/n,b/m*360,.2),pt(a/n,b/m*360,0)));s.wiel([q(i,k),q(i,k+1),q(i+1,k+1),q(i+1,k)],kolo(t,f),{hint:v.sub(q(i,k),c.O.at(t)),alfa:1,lit:0});}
  const p=pletwy(c);s.czesc('płetwy');for(const k in p)pletwa(s,{...p[k],kol:A,kol2:hex('#ff9a4a')});
+ s.czesc('oko i skrzela');{const f=14,t=.105,o=pt(t,f,.05),N=v.n(v.sub(pt(t,f,.3),pt(t,f,0))),X=v.n(v.cross(N,[0,1,0])),Y=v.cross(X,N);for(const r0 of [.2,.09])s.rura(Array.from({length:11},(_,i)=>v.add(v.add(o,X,Math.cos(i/10*6.283)*r0),Y,Math.sin(i/10*6.283)*r0)),.035,[1.7,1.5,1.0]);
+  s.rura(Array.from({length:9},(_,i)=>{const f=-80+i*21;return pt(.232+.018*Math.cos(f*Math.PI/180),f,.04)}),.035,[1.0,1.7,1.8]);for(const w of wasy(c))s.rura(w,.03,[1.7,.6,.3]);for(let i=0;i<8;i++)for(let j=0;j<3;j++){const t=.31+i*.075,f=-38+j*38+(i%2)*19;s.rura([pt(t,f-13,.03),pt(t+.028,f,.03),pt(t,f+13,.03)],.02,[.8,1.4,1.5]);}}
  const r=new Siatka('koi');r.czesc('projektor');r.pud(7.6,13.9,R,R+.28,-1.35,-.95,STAL,{sc:'flrt'});for(let i=0;i<4;i++){const u=8.3+i*1.62;r.pud(u-.28,u+.28,R+.28,R+.44,-1.3,-1.0,TUSZ,{sc:'flrt'});r.pud(u-.2,u+.2,R+.44,R+.47,-1.25,-1.05,Bi,{sc:'ft',lit:1.3});}
  return{s,r};};
