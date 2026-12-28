@@ -1,4 +1,4 @@
-import { type AbstractMesh, Matrix, type Skeleton, Vector3, VertexBuffer } from "../src/babylon";
+import { type AbstractMesh, type Matrix, type Skeleton, Vector3, VertexBuffer } from "../src/babylon";
 import { worldOf } from "./arm-scene";
 
 /*
@@ -6,7 +6,7 @@ import { worldOf } from "./arm-scene";
  * carry them, against every point of the cloth, posed as the engine poses it.
  */
 
-/** The hand's palm is a centimetre thicker there than it is: a finger's play. */
+/** The hand is told a centimetre thicker than it is: a finger's play. */
 const PLAY = 0.01;
 /** Cloth further through the arm than this is on its other side (m). */
 const ACROSS = 0.11;
@@ -24,9 +24,12 @@ export const posesOf = (mesh: AbstractMesh, skeleton: Skeleton): (Matrix | null)
   });
 };
 
-/** `need`: how far (m) the clothes must give way to the arms now; `left`: how far an arm is in them all the same, and in which. */
-export const clothLeft = (meshes: readonly AbstractMesh[]): { need: number; left: number; into: string } => {
-  const out = { need: 0, left: 0, into: "" };
+/** An arm this deep in the cloth is in it (m). */
+const IN = 0.005;
+
+/** `need`: how far (m) the clothes must give way to the arms now; `left`: how far an arm is in them all the same, in which, and at how many of their points. */
+export const clothLeft = (meshes: readonly AbstractMesh[]): { need: number; left: number; into: string; points: number } => {
+  const out = { need: 0, left: 0, into: "", points: 0 };
   const [p, own, at, inward, w] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3()];
   for (const m of meshes) {
     const rows = ["dent-left", "dent-right"].map((name) => m.skeleton?.bones.find((b) => b.name === name)?.getLocalMatrix().m);
@@ -56,6 +59,7 @@ export const clothLeft = (meshes: readonly AbstractMesh[]): { need: number; left
         if (aside2 >= thick * thick || through < -thick - ACROSS) continue;
         const deep = Math.sqrt(thick * thick - aside2) - through;
         out.need = Math.max(out.need, deep);
+        if (deep - room > IN) out.points++;
         if (deep - room > out.left) [out.left, out.into] = [deep - room, m.name];
       }
     }
