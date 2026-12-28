@@ -62,6 +62,8 @@ describe("the place of Neon Koi's sign", () => {
     expect(u + plate.size.x / 2).toBeLessThan(15.6);
     expect(plate.size.x).toBeGreaterThan(6.5);
     const [foot, head] = span(plans.scales.metal.positions, 1);
+    // The three arches stand whole under it; a lower sign would take the middle one off the wall.
+    expect(blocks.filter((b) => b.part === "arch")).toHaveLength(3);
     expect(MID + foot).toBeGreaterThan(top("arch"));
     expect(MID + foot).toBeGreaterThan(top("shop-frame"));
     const sills = blocks.filter((b) => b.part === "sill" && b.u1 > u - 3.5 && b.u0 < u + 3.5 && b.y0 < 6);
