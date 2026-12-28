@@ -134,4 +134,12 @@ describe("bindHotkeys", () => {
     change();
     expect(calls).toEqual(["pause"]);
   });
+
+  it("leaves every key, the click and the pointer to the browser once the game has stopped (G-2180)", () => {
+    bind({ stopped: () => true });
+    for (const code of ["F5", "F9", "Escape", "KeyP"]) expect(press(code), code).toBe(false);
+    win.dispatchEvent(new Event("pointerdown"));
+    doc.dispatchEvent(new Event("pointerlockchange"));
+    expect(calls).toEqual([]);
+  });
 });
