@@ -1,0 +1,57 @@
+{
+ "spec": "docs/mutacje/szybsze-testy.json",
+ "ref": "HEAD",
+ "sha": "9281e828c71894a7c4205fb5e467b626f1b1f535",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "podłoga P-2 60 cm niżej [alchemia-p2]",
+   "file": "packages/sim/src/content/alchemia/p2.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/app/test/alchemia-p2.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/alchemia-p2.test.ts > P-2 under Alchemia's P-1 (ADR-0074 stage 5a) takes her from P-1's floor by the hall's door down the flight into the store: Error: not a convex prism: [{\"x\":394,\"z\":2},{\"x\":418,\"z\":2},{\"x\":418,\"z\":32},{\"x\":394,\"z\":32}] -9.5..-9.799999999999999"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/alchemia-p2.test.ts"
+   ],
+   "key": "453e646b177d572f"
+  },
+  {
+   "name": "korytarz P-2 bez wnętrza [alchemia-p2]",
+   "file": "packages/sim/src/content/alchemia/p2.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/app/test/alchemia-p2.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/alchemia-p2.test.ts > P-2 under Alchemia's P-1 (ADR-0074 stage 5a) takes her from the store along the corridor and out of the cutting onto T2: AssertionError: expected null to be 'alchemia-p2-tunnel' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/alchemia-p2.test.ts"
+   ],
+   "key": "a5f735b3340edd75"
+  }
+ ],
+ "stopped": null
+}

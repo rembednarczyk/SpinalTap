@@ -1,4 +1,4 @@
 - feat/adr0132-e4-cialo: ddde4ffa3d4f4e634ef01cd18573cc970522099c, worktree mori-cialo, odtworzenie: git fetch <plik> feat/adr0132-e4-cialo:feat/adr0132-e4-cialo
 - fix/okna-i-zapis: 12dfdd99d2d73d9025eba3b1b1cf9704abd3e433, worktree okna, odtworzenie: git fetch <plik> fix/okna-i-zapis:fix/okna-i-zapis
-- fix/szybsze-testy: af4890c09f3038c58746d85cdf843dc435782dc3, worktree testy, odtworzenie: git fetch <plik> fix/szybsze-testy:fix/szybsze-testy
+- fix/szybsze-testy: 9281e828c71894a7c4205fb5e467b626f1b1f535, worktree testy, odtworzenie: git fetch <plik> fix/szybsze-testy:fix/szybsze-testy
 - feat/tulow-z-klipow: 43a4010d01e5d00bc09a488a5e3ad6cac0330b0f, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow

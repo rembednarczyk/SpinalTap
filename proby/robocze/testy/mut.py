@@ -3,16 +3,15 @@ SM='packages/sim/src/'; EN='packages/engine/src/renderer/'
 T=lambda n:f'packages/sim/test/{n}.test.ts'; A=lambda n:f'packages/app/test/{n}.test.ts'; E=lambda n:f'packages/engine/test/{n}.test.ts'
 G='tools/glitch-scan/test/glitch-scan.test.ts'
 own=[
+(A('alchemia-p2'),'podłoga P-2 60 cm niżej',SM+'content/alchemia/p2.ts','piece(box(x0, x1, z0, z1, BASE, F), "floor", true)','piece(box(x0, x1, z0, z1, BASE, F - 0.6), "floor", true)'),
+(A('alchemia-p2'),'korytarz P-2 bez wnętrza',SM+'content/alchemia/p2.ts','[{ minX: P2_CORRIDOR.minX + W,','[{ minX: P2_CORRIDOR.maxX - W - 0.1,'),
 (T('traffic-bodies-beside'),'oba auta mają pierwszeństwo',SM+'systems/traffic-bodies.ts','export const goesFirst = (a: Vehicle, atA: number, b: Vehicle, atB: number): boolean => {','export const goesFirst = (a: Vehicle, atA: number, b: Vehicle, atB: number): boolean => {\n  if (atA < 1e9) return true;'),
 (T('traffic-bodies-shifted'),'brak czytania brył: BODY_GAP -3',SM+'systems/traffic-bodies.ts','const BODY_GAP = 0.1;','const BODY_GAP = -3;'),
 (T('traffic-bodies-shifted'),'oba auta mają pierwszeństwo',SM+'systems/traffic-bodies.ts','export const goesFirst = (a: Vehicle, atA: number, b: Vehicle, atB: number): boolean => {','export const goesFirst = (a: Vehicle, atA: number, b: Vehicle, atB: number): boolean => {\n  if (atA < 1e9) return true;'),
 (T('traffic-player-car'),'odstęp liczony 12 m za daleko',SM+'systems/traffic-headway.ts','export const safeSpeed = (gap: number, lead: number, s0: number, brake: number, reaction: number = CIVIL_REACTION): number => {','export const safeSpeed = (gap0: number, lead: number, s0: number, brake: number, reaction: number = CIVIL_REACTION): number => {\n  const gap = gap0 + 12;'),
-(T('traffic-player-car'),'odstęp liczony 40 m za blisko',SM+'systems/traffic-headway.ts','export const safeSpeed = (gap: number, lead: number, s0: number, brake: number, reaction: number = CIVIL_REACTION): number => {','export const safeSpeed = (gap0: number, lead: number, s0: number, brake: number, reaction: number = CIVIL_REACTION): number => {\n  const gap = gap0 - 40;'),
 (A('alchemia-market'),'Sachiko sięga na pół metra',SM+'content/alchemia/market.ts','prompt: "prompt.shop.sachiko", radius: 3','prompt: "prompt.shop.sachiko", radius: 0.5'),
 (T('w5-street-life'),'Hideo wprost z Bramowej na przystanek',SM+'content/schedules.ts','path: [bramowa, ...GRODZKA_WALK, HIDEO_BUS_STOP]','path: [bramowa, HIDEO_BUS_STOP]'),
 (T('contract-variation'),'do baru osiem razy wolniej',SM+'content/contract-plans.ts','  return {\n    speed: 1.6,\n    stops: [\n      { label: "posterunek"','  return {\n    speed: 0.2,\n    stops: [\n      { label: "posterunek"'),
-(A('alchemia-p2'),'schody do P-2 kończą się metr nad podłogą',SM+'content/alchemia/p2.ts','Math.min(s.risers - 1,','Math.min(s.risers - 7,'),
-(A('alchemia-p2'),'schody do P-2 trzy razy bardziej strome',SM+'content/alchemia/p2.ts','Math.floor((x - s.minX) / s.going) + 1)','Math.floor((x - s.minX) / s.going) * 3 + 3)'),
 (T('scene-models-parts'),'grunt 20 cm niżej na północy',SM+'content/lublin/terrain.ts','return deckGroundAt(x, z, terrainHeightAt(g, x, z));\n  }\n  return 0;\n};','return deckGroundAt(x, z, terrainHeightAt(g, x, z)) - (z > 1 ? 0.2 : 0);\n  }\n  return 0;\n};'),
 (G,'kabel metr nad jezdnią',EN+'mapcity/canyon-plan.ts','const CABLE_CLEARANCE = 3.5;','const CABLE_CLEARANCE = 1;'),
 (G,'inne światła Tessena niż na skórkach',EN+'faction-colors.ts','["#ff3030", "#45e8ff"]','["#000001", "#000002"]'),

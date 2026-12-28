@@ -1,0 +1,200 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-okna-r2-mut.json",
+ "ref": "HEAD",
+ "sha": "12dfdd99d2d73d9025eba3b1b1cf9704abd3e433",
+ "baseline": {
+  "files": 6,
+  "tests": 69,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "V1 strona ukryta liczona jak widoczna przy starcie",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/ui/test/debrief-time.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/debrief-time.test.tsx > the time of the job's card (G-2019) in sight all along it closes after 15 s, not before: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "7f5595b2d6328c24"
+  },
+  {
+   "name": "V2 czas biegnie w rozmowie bez blokady",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/debrief-time.test.tsx"
+   ],
+   "key": "c2e14dbf5d3437fd"
+  },
+  {
+   "name": "V3 poziomo tez liczy wiersz",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 13,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-menu-nav.test.tsx",
+    "packages/ui/test/reload-note.test.tsx"
+   ],
+   "key": "72eea815ac8ffa19"
+  },
+  {
+   "name": "V4 turf nie toleruje",
+   "file": "packages/sim/src/systems/ai/ganger-perception.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/street-crime-assist.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-crime-assist.test.ts > the gang's side of the street's crimes (ADR-0091 stage 5c) lets her walk up to a gang's crime: its people tolerate her and the first offers the job: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/street-crime-assist.test.ts"
+   ],
+   "key": "9699f9c5446f4c5d"
+  },
+  {
+   "name": "V5 turf oszczedza nieuzbrojona",
+   "file": "packages/sim/src/systems/ai/ganger-restraint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 39,
+   "tests": [
+    "packages/sim/test/street-crime-assist.test.ts",
+    "packages/sim/test/hebi-unarmed-restraint.test.ts"
+   ],
+   "key": "833b75f5001c4c49"
+  },
+  {
+   "name": "V6 limit nie czysci zegara",
+   "file": "packages/persistence/src/indexed-db-store.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/persistence/test/indexed-db-recovery.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/persistence/test/indexed-db-recovery.test.ts > IndexedDbSaveStore when the database does not answer (G-2003) an answer just inside the limit is good: AssertionError: expected \"open\" to be called 1 times, but got 2 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/persistence/test/indexed-db-recovery.test.ts"
+   ],
+   "key": "e0a0cc6d97126c6a"
+  },
+  {
+   "name": "V7 po limicie to samo otwarcie dalej",
+   "file": "packages/persistence/src/indexed-db-store.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/persistence/test/indexed-db-recovery.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/persistence/test/indexed-db-recovery.test.ts > IndexedDbSaveStore when the database does not answer (G-2003) the open that comes late writes nothing over the newer save, and is closed: TimeoutError: the database did not open in time"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/persistence/test/indexed-db-recovery.test.ts"
+   ],
+   "key": "a003e1f86fbaa834"
+  },
+  {
+   "name": "V8 lista bez tytulu: nav wpuszcza przewiniete od zewnatrz",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 13,
+    "failedFiles": [
+     "packages/ui/test/pad-menu-nav.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-menu-nav.test.tsx > the pad over the menus (ADR-0107) enters a list that scrolls at what it shows, and goes on past its edge inside it: AssertionError: expected [ 'a', 'd', 'e', 'e' ] to deeply equal [ 'b', 'c', 'back', 'reset' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/ui/test/pad-menu-nav.test.tsx",
+    "packages/ui/test/reload-note.test.tsx"
+   ],
+   "key": "50b19626328fa05b"
+  }
+ ],
+ "stopped": null
+}
