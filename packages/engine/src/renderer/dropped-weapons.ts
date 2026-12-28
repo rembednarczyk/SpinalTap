@@ -2,7 +2,6 @@ import type { Transform, WeaponLook } from "@seki/core";
 import { Quaternion, type TransformNode, Vector3 } from "../babylon";
 import type { WallProbe } from "./body-lay";
 import type { CharacterRig } from "./character-rig";
-import type { Lying } from "./corpse-memory";
 import { withinDrawDistance } from "./character-lod";
 import { lastHitOf } from "./clips/death-clips";
 
@@ -14,15 +13,14 @@ import { lastHitOf } from "./clips/death-clips";
  * and down; with the last hit's way or a car's throw, along it), turns over its flight onto its
  * side and lies flat where it lands, until the body's view goes. Deterministic: the same death,
  * the same frames give the same place. A body made dead by a load has its weapon laid beside it
- * at once by the hip it is carried on, with no flight; it goes no further than the edge of what the
- * body lies on (G-1301). Not a ragdoll: it does not count against their budget (ADR-0075 §4).
+ * at once, with no flight. Not a ragdoll: it does not count against their budget (ADR-0075 §4).
  */
 
 /** Half each weapon's thickness across its side (the files' Z, metres): lying on its side, its grip is this high over the ground. */
 export const HALF_THICK: Readonly<Record<WeaponLook, number>> = { pistol: 0.014, revolver: 0.02, smg: 0.024, shotgun: 0.021, rifle: 0.022, baton: 0.021, blade: 0.034, fists: 0 };
 
 const GRAVITY = 9.81;
-/** Longest flight (s), but for a fall from higher: past it the weapon lies on the ground under it. */
+/** Longest flight (s): past it the weapon lies on the ground under it. */
 const MAX_FLIGHT = 1.2;
 /** Let go: out from the body (m/s, along the ground) and down. */
 const RELEASE = { side: 0.6, down: 0.4 } as const;
@@ -34,14 +32,8 @@ const REACH = 1.6;
 const GROUND_TRUST = 0.35;
 /** Turn about the vertical over the flight (rad). */
 const SPIN = 1.1;
-/** Laid beside a body made dead (a load): this far out from the hip it is carried on (m), the barrel this far off the body's facing (rad). */
-const BESIDE = { out: 0.3, turn: 0.6 } as const;
-/** Weapons carried on the left hip; the others are on the right one, the long ones over the back. */
-const ON_LEFT: ReadonlySet<WeaponLook> = new Set(["baton", "blade"]);
-/** From how high over the feet the ground under a weapon is looked for, and how far down for one who died off it (m). */
-const LOOK_DOWN = { over: 0.3, within: 60 } as const;
-/** Let go past an edge, it is brought back in steps this long (m). */
-const BACK = 0.1;
+/** Laid beside a body made dead (a load): to its right and a little ahead (m), the barrel this far off its facing (rad). */
+const BESIDE = { right: 0.55, ahead: 0.25, turn: 0.6 } as const;
 /** The wall probe's height over the ground (m) and how far ahead of the move it looks. */
 const PROBE = { height: 0.15, margin: 0.05 } as const;
 
@@ -65,11 +57,7 @@ interface Falling {
   readonly feet: number;
   readonly from: { readonly x: number; readonly z: number };
   readonly vel: Vector3;
-  /** Let go past the edge the body is on: it goes back over it, stopped by nothing. */
-  readonly back: boolean;
   readonly turn: { readonly from: Quaternion; readonly to: Quaternion; readonly over: number };
-  /** It is on the ground after this long, whatever is under it (s). */
-  readonly longest: number;
   t: number;
   landed: boolean;
 }
@@ -107,8 +95,6 @@ export const pushOf = (rig: CharacterRig, t: Transform): Vector3 | null => {
 
 export class DroppedWeapons {
   private readonly weapons = new Map<CharacterRig, Falling>();
-  /** Those whose bodies were carried off and hidden: each lies on while it is near enough to be drawn. */
-  private readonly left = new Set<Falling>();
 
   constructor(private readonly deps: DroppedWeaponsDeps = {}) {}
 
@@ -126,9 +112,7 @@ export class DroppedWeapons {
     freshWorld(node).decompose(scale, rot, pos);
     this.unhook(node, pos, rot, scale);
     const root = rig.root.position;
-    // Killed off the ground, its body falls to it (G-481), and so does the weapon.
-    const under = this.solidUnder(root.x, root.z, root.y, LOOK_DOWN.within);
-    const feet = under !== null && root.y - under > GROUND_TRUST ? under : root.y;
+    const feet = root.y;
     const side = flat(pos.x - root.x, pos.z - root.z) ?? new Vector3(Math.cos(rig.root.rotation.y), 0, -Math.sin(rig.root.rotation.y));
     const vel = side.scale(RELEASE.side).addInPlace(push ? push.scale(THROW) : Vector3.Zero());
     vel.y = -RELEASE.down;
@@ -140,31 +124,25 @@ export class DroppedWeapons {
     const to = lying(heading.applyRotationQuaternion(Quaternion.RotationAxis(Vector3.Up(), spin)), sideUp);
     const half = HALF_THICK[look];
     const drop = Math.max(0, pos.y - (this.groundAt(pos.x, pos.z, feet) + half));
-    const falls = (vel.y + Math.sqrt(vel.y * vel.y + 2 * GRAVITY * drop)) / GRAVITY || 1e-3;
-    const over = Math.min(MAX_FLIGHT, falls);
-    const on = this.backOver(pos, root, feet);
-    const back = on !== pos;
-    if (back) vel.set((on.x - pos.x) / over, vel.y, (on.z - pos.z) / over);
-    this.weapons.set(rig, { node, look, half, feet, from: { x: root.x, z: root.z }, vel, back, turn: { from: rot, to, over }, longest: Math.max(MAX_FLIGHT, falls + 0.1), t: 0, landed: false });
+    const over = Math.min(MAX_FLIGHT, (vel.y + Math.sqrt(vel.y * vel.y + 2 * GRAVITY * drop)) / GRAVITY) || 1e-3;
+    this.weapons.set(rig, { node, look, half, feet, from: { x: root.x, z: root.z }, vel, turn: { from: rot, to, over }, t: 0, landed: false });
   }
 
-  /** A body made dead (a load, a chunk back): its weapon lies where it lay (`was`), else beside it, flat, with no flight. */
-  lay(rig: CharacterRig, loose: LooseWeapon, was: Lying | null = null): void {
+  /** A body made dead (a load, a chunk back): its weapon lies beside it, flat, with no flight. */
+  lay(rig: CharacterRig, loose: LooseWeapon): void {
     const { node, look } = loose;
     const root = rig.root.position;
     const yaw = rig.root.rotation.y;
     const ahead = new Vector3(Math.sin(yaw), 0, Math.cos(yaw));
-    const hips = [rig.legL, rig.legR].map((leg) => Vector3.TransformCoordinates(Vector3.Zero(), freshWorld(leg)));
-    if (ON_LEFT.has(look)) hips.reverse();
-    const [other, own] = [hips[0]!, hips[1]!];
-    const out = flat(own.x - other.x, own.z - other.z) ?? new Vector3(ahead.z, 0, -ahead.x);
-    // By the hip it is carried on; past a wall there, by the other.
-    const wall = this.deps.wall?.({ x: own.x, y: root.y + PROBE.height, z: own.z }, { x: out.x, y: 0, z: out.z }, BESIDE.out + PROBE.margin) ?? null;
-    const at = this.backOver(wall === null ? own.add(out.scale(BESIDE.out)) : other.subtract(out.scale(BESIDE.out)), root, root.y);
+    const right = new Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+    // To its right; past a wall there, to its left.
+    const wall = this.deps.wall?.({ x: root.x, y: root.y + PROBE.height, z: root.z }, { x: right.x, y: 0, z: right.z }, BESIDE.right + PROBE.margin);
+    const side = wall === null || wall === undefined ? BESIDE.right : -BESIDE.right;
+    const at = root.add(right.scale(side)).addInPlace(ahead.scale(BESIDE.ahead));
     at.y = this.groundAt(at.x, at.z, root.y) + HALF_THICK[look];
     const barrel = ahead.applyRotationQuaternion(Quaternion.RotationAxis(Vector3.Up(), BESIDE.turn));
-    this.unhook(node, was?.at ?? at, was?.turn ?? lying(barrel, 1), Vector3.One());
-    this.weapons.set(rig, { node, look, half: HALF_THICK[look], feet: root.y, from: { x: root.x, z: root.z }, vel: Vector3.Zero(), back: false, turn: { from: node.rotationQuaternion!, to: node.rotationQuaternion!, over: 1 }, longest: MAX_FLIGHT, t: 0, landed: true });
+    this.unhook(node, at, lying(barrel, 1), Vector3.One());
+    this.weapons.set(rig, { node, look, half: HALF_THICK[look], feet: root.y, from: { x: root.x, z: root.z }, vel: Vector3.Zero(), turn: { from: node.rotationQuaternion!, to: node.rotationQuaternion!, over: 1 }, t: 0, landed: true });
   }
 
   /** The falling weapons fly on and land; those far from the camera at `eye` are not drawn (ADR-0040). */
@@ -174,27 +152,6 @@ export class DroppedWeapons {
       if (w.node.isEnabled(false) !== near) w.node.setEnabled(near);
       if (!w.landed) this.fly(w, dt);
     }
-    for (const w of this.left) {
-      if (!w.landed) this.fly(w, dt);
-      if (!withinDrawDistance(w.node.position, eye)) this.remove(w);
-    }
-  }
-
-  /** The body goes without its weapon, carried off from it into a hiding place: the weapon lies on where it fell. */
-  leave(rig: CharacterRig): void {
-    const w = this.weapons.get(rig);
-    if (w) this.left.add(w);
-    this.weapons.delete(rig);
-  }
-
-  /** Those without a body go too. */
-  clear(): void {
-    for (const w of this.left) this.remove(w);
-  }
-
-  /** `dress` puts the model on every weapon on the ground: those let fall before the models were known are plain shapes. */
-  redress(dress: (holder: TransformNode, look: WeaponLook) => void): void {
-    for (const w of [...this.weapons.values(), ...this.left]) dress(w.node, w.look);
   }
 
   /** The weapon a body let fall, taken off it where it is now (a fallen weapon of the simulation's takes it over, ADR-0119 E3). */
@@ -219,49 +176,24 @@ export class DroppedWeapons {
     node.setEnabled(true);
   }
 
-  private remove(w: Falling): void {
-    w.node.dispose();
-    this.left.delete(w);
-  }
-
-  /** The ground under (x, z): the drawn terrain near the body's feet, else what is under it there, else the feet's height. */
+  /** The ground under (x, z): the drawn terrain near the body's feet, else the feet's height. */
   private groundAt(x: number, z: number, feet: number): number {
     const g = this.deps.ground?.(x, z) ?? null;
-    return g !== null && Math.abs(g - feet) <= GROUND_TRUST ? g : (this.solidUnder(x, z, feet, GROUND_TRUST) ?? feet);
+    return g !== null && Math.abs(g - feet) <= GROUND_TRUST ? g : feet;
   }
 
-  /** How high what is under (x, z) is, `within` metres of the feet's height, no higher than they are; null for nothing there. */
-  private solidUnder(x: number, z: number, feet: number, within: number): number | null {
-    const down = this.deps.wall?.({ x, y: feet + LOOK_DOWN.over, z }, { x: 0, y: -1, z: 0 }, LOOK_DOWN.over + within) ?? null;
-    return down === null ? null : feet - Math.max(0, down - LOOK_DOWN.over);
-  }
-
-  /** `at`, or past the edge of what the body at `root` lies on, the nearest place back towards it that is not. */
-  private backOver(at: Vector3, root: Vector3, feet: number): Vector3 {
-    const over = (p: Vector3): boolean => this.solidUnder(p.x, p.z, feet, GROUND_TRUST) === null;
-    const far = Math.hypot(at.x - root.x, at.z - root.z);
-    // A probe that knows no ground under the body itself knows no edge either.
-    if (!over(at) || over(root)) return at;
-    for (let k = far - BACK; k > 0; k -= BACK) {
-      const p = Vector3.Lerp(root, at, k / far);
-      if (!over(p)) return p;
-    }
-    return root.clone();
-  }
-
-  /** One step of the flight: it moves, stopped along the ground by a wall, an edge or at `REACH`, and lands flat. */
+  /** One step of the flight: it moves, stopped along the ground by a wall or at `REACH`, and lands flat. */
   private fly(w: Falling, dt: number): void {
     const p = w.node.position;
     w.t += dt;
     const step = Math.hypot(w.vel.x, w.vel.z) * dt;
     const way = flat(w.vel.x, w.vel.z);
     const hit = way && this.deps.wall?.({ x: p.x, y: p.y, z: p.z }, { x: way.x, y: 0, z: way.z }, step + PROBE.margin);
-    const next = way && p.add(way.scale(step + PROBE.margin));
-    if (next && !w.back && (typeof hit === "number" || Math.hypot(next.x - w.from.x, next.z - w.from.z) > REACH || this.backOver(next, p, w.feet) !== next)) w.vel.set(0, w.vel.y, 0);
+    if (way && (typeof hit === "number" || Math.hypot(p.x + way.x * step - w.from.x, p.z + way.z * step - w.from.z) > REACH)) w.vel.set(0, w.vel.y, 0);
     w.vel.y -= GRAVITY * dt;
     p.addInPlace(w.vel.scale(dt));
     const ground = this.groundAt(p.x, p.z, w.feet) + w.half;
-    if (p.y <= ground || w.t >= w.longest) {
+    if (p.y <= ground || w.t >= MAX_FLIGHT) {
       p.y = ground;
       w.landed = true;
     }

@@ -1,6 +1,5 @@
 import type { Vec3 } from "@seki/core";
 import { Quaternion, Vector3 } from "../../babylon";
-import { clearFallingArms } from "../arm-clear";
 import { deathLift } from "../character-animation";
 import type { CharacterRig } from "../character-rig";
 import { putOnToes } from "../toes-up";
@@ -8,7 +7,6 @@ import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { sampleBody } from "./body-sample";
 import { type Cut, cutHere, stepCut } from "./cut-blow";
-import { type Feet, type Stands, ankles, legsOnGround, plantDying, standsAt } from "./death-feet";
 import { hipsAt } from "./ground";
 import { diedDown } from "./knockdown-clips";
 import { RIG_LEG, poseLeg } from "./leg-pose";
@@ -63,9 +61,8 @@ export const deathClipOf = (rig: CharacterRig): BodyClip => {
 const FROM_HERE = 0.2;
 /** None of it is left this long after, however far he had to go. */
 const GONE = 0.4;
-/** The pose each figure died in, how high its hips were in it (m) and where it stood: the fall goes on from there. */
-const from = new WeakMap<CharacterRig, { readonly cut: Cut; readonly hips: number; readonly feet: Stands }>();
-const NOWHERE: Stands = [null, null];
+/** The pose each figure died in and how high its hips were in it (m): the fall goes on from there. */
+const from = new WeakMap<CharacterRig, { readonly cut: Cut; readonly hips: number }>();
 /**
  * The figure dies as it is posed now: ask before its death starts. The clips fall from an upright
  * stand; killed as he reeled, he was stood up straight in a frame and fell from there (G-2071).
@@ -73,29 +70,21 @@ const NOWHERE: Stands = [null, null];
 export const dieFromHere = (rig: CharacterRig): void => {
   if (rig.dying !== null || rig.knockout > 0 || rig.carried > 0) return;
   chosen.delete(rig);
-  from.set(rig, { cut: cutHere(rig, FROM_HERE, GONE), hips: hipsAt(rig), feet: standsAt(rig) });
+  from.set(rig, { cut: cutHere(rig, FROM_HERE, GONE), hips: hipsAt(rig) });
 };
 /** He gives further than he was already down by this share of it, in the same fade: from as low as he was the knees took 6 frames to go. */
 const GIVES = 0.5;
 /** Seconds into the clip its hips have come down to `hips` (m over the ground, `stand` upright). */
 const downTo = (clip: BodyClip, hips: number, stand: number): number => {
   let f = 0;
-  while (f < clip.frames - 1 && hipsOver(clip.hips[f * 3 + 1]!, stand) > hips) f++;
+  while (f < clip.frames - 1 && stand + clip.hips[f * 3 + 1]! * RIG_LEG > hips) f++;
   return (f * clip.cycle) / clip.frames;
 };
-
-/** The hips over the ground (m) of the build the clips are made for (`body-clip.ts`: legs of `RIG_LEG`), standing, and of any build lying: a body is as thick on short legs as on long ones. */
-const [CLIP_STAND, LYING_HIPS] = [0.92, 0.11];
-/** The hips' height a clip's `y` (leg lengths under standing) gives a build that stands `stand` high: as far down for its legs, and lying on the ground, not in it (G-2155). */
-const hipsOver = (y: number, stand: number): number => LYING_HIPS + ((CLIP_STAND + y * RIG_LEG - LYING_HIPS) * (stand - LYING_HIPS)) / (CLIP_STAND - LYING_HIPS);
-/** Metres of one leg length of the clip on a build that stands `stand` high. */
-const legOf = (stand: number): number => (RIG_LEG * stand) / CLIP_STAND;
 
 interface Fall {
   readonly clip: BodyClip;
   /** Seconds of the clip left out: he is that low already. */
   readonly skip: number;
-  readonly feet: Feet;
 }
 const chosen = new WeakMap<CharacterRig, Fall>();
 const fallOf = (rig: CharacterRig): Fall => {
@@ -103,7 +92,7 @@ const fallOf = (rig: CharacterRig): Fall => {
   // Killed while knocked down it settles as the knockdown has it, over as long as the whole clip.
   const died = diedDown(rig) ? undefined : from.get(rig);
   const stand = rig.legL.position.y;
-  return { clip, feet: [null, null], skip: died ? downTo(clip, died.hips - GIVES * Math.max(0, stand - died.hips), stand) : 0 };
+  return { clip, skip: died ? downTo(clip, died.hips - GIVES * Math.max(0, stand - died.hips), stand) : 0 };
 };
 
 /** How far `clip` carries the hips along the ground at its end, in leg lengths. */
@@ -112,8 +101,8 @@ const endCarry = (clip: BodyClip): number => {
   return Math.hypot(clip.hips[k]!, clip.hips[k + 2]!);
 };
 
-/** The share of the clip's carry along the ground kept by a build that stands `stand` high: all of it up to `DEATH_CARRY`. */
-const carryShare = (clip: BodyClip, stand: number): number => Math.min(1, DEATH_CARRY / (endCarry(clip) * legOf(stand)));
+/** The share of the clip's carry along the ground kept: all of it up to `DEATH_CARRY`. */
+export const deathCarryShare = (clip: BodyClip): number => Math.min(1, DEATH_CARRY / (endCarry(clip) * RIG_LEG));
 
 /** Seconds from the death to the last frame of the rig's death clip, the pose it died in gone (shorter than the linger: nothing has sunk yet). */
 export const deathClipEnd = (rig: CharacterRig): number => {
@@ -123,33 +112,6 @@ export const deathClipEnd = (rig: CharacterRig): number => {
 
 /** The death clip has played to its last frame: the body lies still in it (ADR-0119 E0 holds it there). */
 export const deathPosed = (rig: CharacterRig): boolean => rig.dying !== null && rig.dying >= deathClipEnd(rig);
-
-/** The clip the figure falls with, chosen as its fall is first asked for; null for one killed while knocked down. */
-export const fallClipOf = (rig: CharacterRig): BodyClip | null => {
-  if (diedDown(rig)) return null;
-  if (!chosen.has(rig)) chosen.set(rig, fallOf(rig));
-  return chosen.get(rig)!.clip;
-};
-
-/** The whole figure as `clip` has it `t` seconds in, for its build: nothing of the pose it died in, the feet with the hips. */
-export const layDeathClip = (rig: CharacterRig, clip: BodyClip, t: number): void => {
-  const f = sampleBody(clip, t, false);
-  const stand = rig.legL.position.y;
-  const [share, leg] = [carryShare(clip, stand), legOf(stand)];
-  const b = rig.body;
-  const hip = new Vector3(0, stand, 0);
-  b.rotation.copyFrom(f.chest.toEulerAngles());
-  // About the hips, carried as far as the clip carries them.
-  const carry = new Vector3(f.hips.x * share * leg, hipsOver(f.hips.y, stand) - stand, f.hips.z * share * leg);
-  b.position.copyFrom(hip.subtract(hip.applyRotationQuaternion(f.chest)).add(carry));
-  rig.head.rotation.copyFrom(f.head.toEulerAngles());
-  const unlean = Quaternion.Inverse(f.chest);
-  poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, 1, unlean, 1);
-  poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, 1, unlean, 1);
-  for (const e of [rig.elbowL, rig.elbowR]) e.rotation.y = e.rotation.z = 0;
-  poseArms(rig, f, 1, 1);
-  putOnToes(rig, 0);
-};
 
 /** Lays the death clip on a dying rig, after `animateRig` (which played the procedural fall). */
 export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
@@ -161,21 +123,31 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
     rig.root.position.y -= deathLift(rig.dying);
     return;
   }
-  const clip = fallClipOf(rig)!;
-  const { skip, feet } = chosen.get(rig)!;
-  const stand = rig.legL.position.y;
+  let fall = chosen.get(rig);
+  if (!fall) {
+    fall = fallOf(rig);
+    chosen.set(rig, fall);
+  }
+  const { clip, skip } = fall;
+  const f = sampleBody(clip, rig.dying + skip, false);
+  const share = deathCarryShare(clip);
   // The root stays upright: the clip turns the body down instead of the procedural tip of the root,
   // and lies on the ground without the lift that tip needed.
   rig.root.rotation.x = 0;
   rig.root.position.y -= deathLift(rig.dying);
-  layDeathClip(rig, clip, rig.dying + skip);
-  const own = ankles(rig);
-  const died = from.get(rig);
-  const cut = died?.cut;
-  if (cut && cut.w > 0) {
-    stepCut(rig, cut, dt);
-    clearFallingArms(rig);
-  }
-  plantDying(rig, { clip, leg: legOf(stand), share: carryShare(clip, stand) }, feet, ((rig.dying + skip) / clip.cycle) * clip.frames, own, died?.feet ?? NOWHERE, cut?.w ?? 0);
-  legsOnGround(rig);
+  const b = rig.body;
+  const hip = new Vector3(0, rig.legL.position.y, 0);
+  b.rotation.copyFrom(f.chest.toEulerAngles());
+  // About the hips, carried as far as the clip carries them.
+  const carry = new Vector3(f.hips.x * share, f.hips.y, f.hips.z * share).scale(RIG_LEG);
+  b.position.copyFrom(hip.subtract(hip.applyRotationQuaternion(f.chest)).add(carry));
+  rig.head.rotation.copyFrom(f.head.toEulerAngles());
+  const unlean = Quaternion.Inverse(f.chest);
+  poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, 1, unlean, 1);
+  poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, 1, unlean, 1);
+  for (const e of [rig.elbowL, rig.elbowR]) e.rotation.y = e.rotation.z = 0;
+  poseArms(rig, f, 1, 1);
+  putOnToes(rig, 0);
+  const cut = from.get(rig)?.cut;
+  if (cut && cut.w > 0) stepCut(rig, cut, dt);
 };

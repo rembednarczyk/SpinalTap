@@ -298,8 +298,9 @@ const easeTurn = (shown: Quaternion, to: Quaternion, dt: number): Quaternion => 
   return Quaternion.SlerpToRef(shown, to, apart > 0 ? Math.min(share, dt * (FASTEST / apart + SHARE)) : 1, shown);
 };
 
-/** How far an arm is to be turned out of the body, `w` of the way: about the shoulder (`whole`), and what that cannot do, about the elbow (`folded`). `hung`: how far it hangs by the body already. */
-const readTurns = (s: Side, w: number, hung: number): void => {
+/** Turns an arm out of the body, `w` of the way: about the shoulder, and what that cannot do, about the elbow. `hung`: how far it hangs by the body already. */
+const clearArm = (s: Side, shown: Shown, w: number, hung: number, dt: number): void => {
+  const { rig, side } = s;
   readArm(s);
   placeSpots(s, points);
   const free = turnOut(s, points.length, ORIGIN, SWEEPS, hung, whole);
@@ -309,9 +310,7 @@ const readTurns = (s: Side, w: number, hung: number): void => {
   whole.conjugateToRef(turn);
   turn.multiplyToRef(folded, folded).multiplyToRef(whole, folded);
   if (w < 1) for (const q of [whole, folded]) Quaternion.SlerpToRef(Quaternion.Identity(), q, w, q);
-};
-/** Turns the arm read by `readTurns` so far about the shoulder and the elbow. */
-const layTurns = ({ rig, side }: Side, about: Quaternion, fold: Quaternion): void => {
+  const [about, fold] = [easeTurn(shown.turn[side], whole, dt), easeTurn(shown.fold[side], folded, dt)];
   if (about.w > 1 - 1e-8 && fold.w > 1 - 1e-8) return;
   const [arm, fore] = side === 0 ? [rig.armL, rig.elbowL] : [rig.armR, rig.elbowR];
   // The forearm's turn on the upper arm, with the fold before it in the chest's frame.
@@ -321,11 +320,6 @@ const layTurns = ({ rig, side }: Side, about: Quaternion, fold: Quaternion): voi
   setTurn(fore, bent);
   about.multiplyToRef(own, own);
   setTurn(arm, own);
-};
-/** Turns an arm out of the body, `w` of the way, eased. */
-const clearArm = (s: Side, shown: Shown, w: number, hung: number, dt: number): void => {
-  readTurns(s, w, hung);
-  layTurns(s, easeTurn(shown.turn[s.side], whole, dt), easeTurn(shown.fold[s.side], folded, dt));
 };
 
 /** A resting hand comes up no higher than this off the middle of its thigh and no lower (m), and goes back down with the cloth so fast (m a second). */
@@ -376,39 +370,18 @@ const freeOf = (rig: CharacterRig, side: 0 | 1): number => {
 
 const states = new WeakMap<CharacterRig, Shown>();
 
-/** Reads how the figure stands now (`readBody`) and tells its size in the file's metres, its hips under its shoulders and what the look made of it. */
-const readFigure = (rig: CharacterRig, room: BodyRoom, reach: NonNullable<CharacterRig["reach"]>) => {
-  const { figure } = rig.armsOut;
-  const size = room.arm.upper / reach.upper;
-  const hipY = (reach.shoulderL.y - (rig.hips ?? rig.legL.position.y)) * size;
-  readBody(rig, room, size, hipY);
-  return { size, hipY, build: figure?.build ?? 1, down: (figure?.down ?? 0) * size, ahead: (figure?.ahead ?? 0) * size };
-};
-
-const NO_DRAG: DragOf = { out: 0, opens: 0, closes: 0 };
-/**
- * Turns the arms of one falling dead out of its body and clothes, all of the way and at once: between the pose it
- * died in and its fall a hand swinging back went through the thigh coming ahead, up to 8 cm for a frame or three (G-2160).
- */
-export const clearFallingArms = (rig: CharacterRig): void => {
-  const { room } = rig.armsOut;
-  if (!room || !rig.reach) return;
-  const { hipY, build, down, ahead } = readFigure(rig, room, rig.reach);
-  for (const side of [0, 1] as const) {
-    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), off: 0, pad: TOUCH.fore * room.arm.loose, hurt: 0, limp: 0, drags: NO_DRAG, bag: false, hand: handSpots(rig, side, room.arm.hand, spots) };
-    readTurns(s, 1, 0);
-    layTurns(s, whole, folded);
-  }
-};
-
 /** Hangs the free arms by the body and turns them out of it and the clothes. `speed`: how fast it goes (m/s). Call once the whole pose is laid, before the retarget. */
 export const clearArms = (rig: CharacterRig, speed: number, dt: number): void => {
-  const { room, skirt } = rig.armsOut;
+  const { room, figure, skirt } = rig.armsOut;
   if (!room || !rig.reach || rig.dying !== null) return;
   // A gait's own clip has the arms: they are its, and the clothes give way (`upper-clips.ts`).
   const left = 1 - upperShown(rig);
   if (left <= 0) return;
-  const { size, hipY, build, down, ahead } = readFigure(rig, room, rig.reach);
+  // The model's hips under its shoulders, in the file's metres.
+  const size = room.arm.upper / rig.reach.upper;
+  const hipY = (rig.reach.shoulderL.y - (rig.hips ?? rig.legL.position.y)) * size;
+  readBody(rig, room, size, hipY);
+  const [build, down, ahead] = [figure?.build ?? 1, (figure?.down ?? 0) * size, (figure?.ahead ?? 0) * size];
   // A runner's forearm goes past the clothes, it does not lie on them.
   const pad = TOUCH.fore * room.arm.loose * (1 - eased((speed - RUNS.from) / RUNS.over));
   const still = Math.max(0, 1 - speed / STANDING);
