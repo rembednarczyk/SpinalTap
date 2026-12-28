@@ -44,14 +44,6 @@ export const closeHand = (rig: CharacterRig, side: 0 | 1, fist: number, w: numbe
   rig.hands.hold[side] = hold;
 };
 
-/** The free fingers of one hand, index to little, go `w` of the way to `bends`; the thumb keeps its movement, its root folded no further than `root`. */
-export const bendFingers = (rig: CharacterRig, side: 0 | 1, bends: readonly number[], root: number, w: number): void => {
-  const thumb = side * HAND;
-  const free = rig.hands.fingers.slice(thumb, thumb + HAND);
-  const to = [Math.min(root, free[0]!), free[1]!, ...bends];
-  to.forEach((b, i) => (rig.hands.fingers[thumb + i] = free[i]! + (b - free[i]!) * w));
-};
-
 /** Both hands go slack, `w` of the way, and let go of what they held. */
 export const slackHands = (rig: CharacterRig, w: number): void => {
   for (const side of [0, 1] as const) {

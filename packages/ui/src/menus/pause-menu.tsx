@@ -4,6 +4,7 @@ import { PauseDifficulty } from "../difficulty/difficulty-screens";
 import { useT } from "../i18n/use-t";
 import { useSessionIntents, useUi, useWaitIntents } from "../use-ui";
 import { ControlsHelp } from "./controls-help";
+import { TrapWindow } from "./focus-trap";
 import { SaveSlots } from "./save-slots";
 import { SettingsPanel } from "./settings-panel";
 
@@ -14,7 +15,7 @@ export const PauseMenu = () => {
   const t = useT();
   const [tab, setTab] = useState<"main" | "save" | "load" | "settings" | "difficulty" | "credits">("main");
   return (
-    <div className="screen screen--pause" data-testid="pause-menu">
+    <TrapWindow className="screen screen--pause" data-testid="pause-menu">
       <h2 className="screen__heading">{t("pause.heading")}</h2>
       {tab === "main" && (
         <div className="menu">
@@ -59,6 +60,6 @@ export const PauseMenu = () => {
           </button>
         </div>
       )}
-    </div>
+    </TrapWindow>
   );
 };

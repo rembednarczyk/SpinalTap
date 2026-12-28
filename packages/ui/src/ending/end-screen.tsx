@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { isMessageKey } from "../i18n/t";
 import { useT } from "../i18n/use-t";
 import type { EndScreenIntents } from "../intents";
+import { TrapWindow } from "../menus/focus-trap";
 import type { EndScreenVm } from "../store/end-screen-vm";
 import { useEndScreenIntents, useUi } from "../use-ui";
 import "./end-screen.css";
@@ -25,7 +26,7 @@ const EndScreenCard = ({ vm, intents }: { vm: EndScreenVm; intents: EndScreenInt
   const t = useT();
   const say = (key: string) => (isMessageKey(key) ? t(key) : key);
   return (
-    <div className="screen screen--end" data-own-keys data-testid="end-screen" role="dialog" aria-modal="true" aria-labelledby="end-heading">
+    <TrapWindow className="screen screen--end" data-own-keys data-testid="end-screen" role="dialog" aria-modal="true" aria-labelledby="end-heading">
       <div className="end">
         <h2 id="end-heading" className="end__heading">
           {t("endScreen.heading")}
@@ -53,7 +54,7 @@ const EndScreenCard = ({ vm, intents }: { vm: EndScreenVm; intents: EndScreenInt
           {t("endScreen.back")}
         </button>
       </div>
-    </div>
+    </TrapWindow>
   );
 };
 

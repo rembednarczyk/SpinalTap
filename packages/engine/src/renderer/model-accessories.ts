@@ -59,13 +59,10 @@ const glasses: Part = (scene, name) => {
   return MeshClass.MergeMeshes(parts, true, true)!;
 };
 
-/** The cap's crown (metres from the head bone): sized to the head and the hair cut at its rim, as the headscarf's (G-2034). */
-export const CAP: HatShell = { at: [0, 0.13, -0.01], half: [0.125, 0.1, 0.135], tilt: -0.12, slice: 0.5 };
-
-/** A crown over the head and a brim ahead. */
+/** A crown over the hair and a brim ahead. VRoid hair is bulky, so it sits high and wide. */
 const cap: Part = (scene, name) => {
-  const crown = MeshBuilder.CreateSphere(`${name}-c`, { diameterX: 2 * CAP.half[0], diameterY: 2 * CAP.half[1], diameterZ: 2 * CAP.half[2], segments: 10, slice: CAP.slice, sideOrientation: MeshClass.DOUBLESIDE }, scene);
-  at(crown, ...CAP.at, CAP.tilt);
+  const crown = MeshBuilder.CreateSphere(`${name}-c`, { diameterX: 0.25, diameterY: 0.2, diameterZ: 0.27, segments: 10, slice: 0.5, sideOrientation: MeshClass.DOUBLESIDE }, scene);
+  at(crown, 0, 0.13, -0.01, -0.12);
   const brim = at(box(scene, `${name}-b`, 0.2, 0.012, 0.11), 0, 0.138, 0.15, -0.12);
   return MeshClass.MergeMeshes([crown, brim], true, true)!;
 };
