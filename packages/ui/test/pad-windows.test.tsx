@@ -46,7 +46,10 @@ describe.each(WINDOWS)("the arrows and the pad in %s (G-2170)", (_, state, id, s
     press("ArrowDown");
     expect(focused()).toBe(start());
     const seen = new Set([focused()]);
-    for (const dir of ["ArrowDown", "ArrowUp"]) for (let i = 0; i < 2 * all.length; i++) (press(dir), seen.add(focused()));
+    for (const dir of ["ArrowDown", "ArrowUp"]) for (let i = 0; i < 2 * all.length; i++) {
+      press(dir);
+      seen.add(focused());
+    }
     expect(all.filter((b) => !seen.has(b)).map((b) => b.textContent)).toEqual([]);
     press("Escape");
     if (id === "phone") expect(fns.closePhone).toHaveBeenCalledTimes(1);
@@ -121,6 +124,18 @@ describe("the focus when its button goes (G-2170)", () => {
     act(() => patchUi(store, { mapWaypoint: null }));
     await settle();
     expect(screen.getByTestId("city-map").contains(focused())).toBe(true);
+  });
+
+  it("is left where the player put it as her button went", async () => {
+    const { store } = mount({ characterTab: "map", map: MAP, mapWaypoint: { x: 1, z: 1 } });
+    act(() => screen.getByTestId("citymap-clear-waypoint").focus());
+    const close = screen.getByRole("button", { name: "Close the character menu" });
+    act(() => {
+      close.focus();
+      patchUi(store, { mapWaypoint: null });
+    });
+    await settle();
+    expect(focused()).toBe(close);
   });
 
   it("is not taken from where the player put it, nor brought back once she left the button", async () => {
