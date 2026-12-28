@@ -1,5 +1,5 @@
 import { Constants, RawTexture, type Scene } from "../babylon";
-import { FILM } from "./film-curve";
+import { FILM, SEEN } from "./film-curve";
 import { wearPattern } from "./wall-wear-pattern";
 import { WORN_MARK, WORN_TOP } from "./worn-mark";
 
@@ -19,8 +19,8 @@ export const WORN_LITE = "WORN_LITE";
 export const WEAR_SAMPLER = "wearSampler";
 
 export const WALL_WEAR = {
-  /** The bare brick: metres of a tile of the two noises, their weights, how much more there is at the foot (to so high), and the edge; before it the plaster darkens from. */
-  brick: { size: [11, 2.7], weight: [0.66, 0.28], foot: 0.13, footTo: 2.6, less: 0.05, edge: [0.735, 0.741], from: 0.71, dark: 0.5, dim: "#5a2f33", pale: "#8a4a3e", joint: "#6d6470", tile: [0.26, 0.075], gap: [0.003, 0.009] },
+  /** The bare brick: metres of a tile of the two noises, their weights, how much more there is at the foot (to so high), and the edge; before it the plaster darkens from. Under the neons how much of their hue a brick takes, and how much lighter it is than they leave it. */
+  brick: { size: [11, 2.7], weight: [0.66, 0.28], foot: 0.13, footTo: 2.6, less: 0.05, edge: [0.735, 0.741], from: 0.71, dark: 0.5, dim: "#5a2f33", pale: "#8a4a3e", joint: "#6d6470", tile: [0.26, 0.075], gap: [0.003, 0.009], lit: 0.3, night: 1.5 },
   /** The plaster's thickness: the shadow of its upper edge on the brick, metres and how dark. */
   lip: { high: 0.045, dark: 0.45 },
   /** Metres of a tile of the cracks, how dark they are, and from which sum of the brick's noise they open. */
@@ -36,7 +36,7 @@ export const WALL_WEAR = {
   /** The stucco: how much of a grey as bright as the house is in it, and how much of the noise. */
   stucco: { grey: 0.35, from: 0.82, more: 0.36, size: 6 },
   /** By day the sun burns plaster and stucco to one white: the plaster a tone down, the stucco less; and what brings a stucco darker than its wall back over it. */
-  day: { plaster: 0.72, stucco: 1, overlit: 3 },
+  day: { plaster: 0.8, stucco: 1, overlit: 3 },
 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));
@@ -44,15 +44,28 @@ const two = (p: readonly number[]): string => p.map(f).join(", ");
 const screen = (hex: string): string => `vec3(${[1, 3, 5].map((i) => f(parseInt(hex.slice(i, i + 2), 16) / 255)).join(", ")})`;
 const W = WALL_WEAR;
 const GAMMA = f(1 / FILM.gamma);
+const EYE = `vec3(${SEEN.map(f).join(", ")})`;
 const tex = (at: string): string => `texture2D(${WEAR_SAMPLER}, ${at})`;
 
 export const WALL_WEAR_GLSL = /* glsl */ `
 #if defined(${WORN}) && defined(FACADE)
 uniform sampler2D ${WEAR_SAMPLER};
 
+/** 1 where the wall is bare, and its brick: for \`wearLit\`. */
+float wearBare = 0.0;
+vec3 wearBrick = vec3(1.0);
+
 /** How much of the wall has lost its plaster here: over the brick's edge it is bare. */
 float wearLoss(vec2 q, float house) {
   return ${f(W.brick.weight[0])} * ${tex(`q / ${f(W.brick.size[0])} + house`)}.r + ${f(W.brick.weight[1])} * ${tex(`q / ${f(W.brick.size[1])} + house`)}.g + ${f(W.brick.foot)} * (1.0 - smoothstep(0.0, ${f(W.brick.footTo)}, q.y)) - ${f(W.brick.less)};
+}
+
+/** The bare brick under the neons: they paint a house in the one hue of its plaster (\`neonHouse\`), in which a brick by a yellow lantern was olive as mould; it keeps its own, with a share of the light's. */
+vec3 wearLit(vec3 house, vec3 lit) {
+  if (wearBare <= 0.0) return house;
+  vec3 own = wearBrick / max(dot(wearBrick, ${EYE}), 0.001);
+  vec3 seen = mix(own, lit / max(dot(lit, ${EYE}), 0.001), ${f(W.brick.lit)});
+  return mix(house, dot(house, ${EYE}) * ${f(W.brick.night)} * seen, wearBare);
 }
 
 /** Bricks in a running bond, their joints gone where they are too fine to draw. */
@@ -71,8 +84,8 @@ vec3 wearStucco(vec3 c) {
   return mix(c, max(c.r, max(c.g, c.b)) * vec3(1.0, 0.95, 1.02), ${f(W.stucco.grey)});
 }
 
-/** The wear of a wall or a trim of a house of 2077 over its paint; q = metres along it and up from the ground floor, night 0..1. hue and dim are the neons' own of the plaster (\`NEON_PAINT_GLSL\`): a brick has the brick's. */
-vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, vec3 n, float night, inout vec3 hue, inout float dim) {
+/** The wear of a wall or a trim of a house of 2077 over its paint; q = metres along it and up from the ground floor, night 0..1; dim = how much the dusk took of the plaster's light (\`NEON_PAINT_GLSL\`): of a brick's nothing. */
+vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, vec3 n, float night, inout float dim) {
   float code = floor(meta.y + 0.0005);
   if (code < ${f(WORN_MARK - 0.5)} || code > ${f(WORN_TOP)} || abs(n.y) > 0.5) return albedo;
   float more = floor(code / ${f(WORN_MARK)});
@@ -151,7 +164,8 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, vec3 n, float night, inout vec3 hu
   // The upper edge of the plaster throws its shade on the brick.
   brick *= 1.0 - ${f(W.lip.dark)} * (1.0 - smoothstep(edge - soft, edge + soft, wearLoss(q + vec2(-0.4, 1.0) * ${f(W.lip.high)}, house)));
 #endif
-  hue = mix(hue, brick, off);
+  wearBare = off;
+  wearBrick = brick;
   dim = mix(dim, 1.0, off);
   return mix(worn, brick, off);
 }
@@ -161,11 +175,10 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, vec3 n, float night, inout vec3 hu
 /** After the dusk's paint of a wall and before the brush's coat. */
 export const WALL_WORN_GLSL = /* glsl */ `#ifdef ${WORN}
 #ifdef NEON
-  albedo = wallWear(albedo, vUV, vUV2, n, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0), neonHue, neonDim);
+  albedo = wallWear(albedo, vUV, vUV2, n, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0), neonDim);
 #else
-  vec3 wornHue = albedo;
   float wornDim = 1.0;
-  albedo = wallWear(albedo, vUV, vUV2, n, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0), wornHue, wornDim);
+  albedo = wallWear(albedo, vUV, vUV2, n, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0), wornDim);
 #endif
 #endif
 `;

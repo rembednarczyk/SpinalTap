@@ -217,6 +217,9 @@ export const NEON_MAIN_GLSL = /* glsl */ `#ifdef NEON
     // A monument stands in its floodlight: its own colour and brightness, and the light by a sign over them (P1b).
     house = mix(house, neonMonument(color, wall), kept);
 #endif
+#ifdef WORN
+    house = wearLit(house, wall);
+#endif
     color = mix(house, color, glass.a);
 #ifdef NEON_AIR
     neonBehind = house;

@@ -1,3 +1,4 @@
+import { WORN_MARK } from "../src/npr/worn-mark";
 import { describe, expect, it } from "vitest";
 import { planFarSolids, planNearFrames } from "../src/renderer/mapcity/cell-plan";
 import { type PropSlot, wallOut, wallPoint } from "../src/renderer/mapcity/facade-props";
@@ -480,7 +481,7 @@ describe("the fronts in their cell (ADR-0143, P3a)", () => {
       const us: number[] = [];
       for (let i = 0; i < sink.vertexCount; i++) {
         const on = Math.abs((sink.positions[3 * i]! - w.a.x) * w.nx + (sink.positions[3 * i + 2]! - w.a.z) * w.nz) < 1e-4;
-        if (on && sink.uvs2[2 * i] === mx && sink.uvs2[2 * i + 1] === my && Math.abs(sink.normals[3 * i]! - w.nx) < 1e-6 && Math.abs(sink.normals[3 * i + 2]! - w.nz) < 1e-6) {
+        if (on && sink.uvs2[2 * i] === mx && sink.uvs2[2 * i + 1]! % WORN_MARK === my && Math.abs(sink.normals[3 * i]! - w.nx) < 1e-6 && Math.abs(sink.normals[3 * i + 2]! - w.nz) < 1e-6) {
           const u = ((sink.positions[3 * i]! - w.a.x) * (w.b.x - w.a.x) + (sink.positions[3 * i + 2]! - w.a.z) * (w.b.z - w.a.z)) / w.length;
           us.push(Math.abs(u - sink.uvs[2 * i]!));
         }
