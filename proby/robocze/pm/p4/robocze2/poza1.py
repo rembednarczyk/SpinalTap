@@ -78,7 +78,7 @@ def zbuduj(w='rzezba'):
         d=unit(np.array([a[0],0,a[2]+1.6])); s_=np.cross(d,(0,1,0)); p,t=rura(sw(np.array([a+d*.12-s_*.75-[0,.15,0],a+d*.42,a+d*.12+s_*.75+[0,.15,0]]))[0],[.0034,.004,.0034],4); z.dodaj('szew',p,t,'nic',lit=1.15,gr='szwy')
     N_=lambda pk,r=.0052,b=3,kr=4: z.dodaj('nic',*rura(curve(pk,kr),r,b),'nic',lit=1.25,gr='nic')
     pr_=(c.J('R_Index3')+c.J('R_Thumb3'))/2
-    if w=='rzezba': N_([oczko,oczko+np.array([-.02,-.12,-.03]),(oczko*.6+pr_*.4)*[1,0,1]+np.array([0,.80,-.03]),(oczko*.25+pr_*.75)*[1,0,1]+np.array([0,.80,.0]),pr_]); N_([pr_,pr_+np.array([-.05,-.09,-.10]),np.array([-.20,.80,.14]),np.array([-.215,.62,.012])])
+    if w=='rzezba': N_([oczko,oczko+np.array([-.02,-.12,-.03]),(oczko*.6+pr_*.4)*[1,0,1]+np.array([0,.80,-.03]),(oczko*.25+pr_*.75)*[1,0,1]+np.array([0,.80,.0]),pr_]); N_([pr_,pr_+np.array([-.05,-.09,-.10]),np.array([-.165,.80,.17]),np.array([-.13,.62,.012])])
     if w=='plaska': N_([oczko,oczko+np.array([-.03,-.07,.01]),np.array([-.05,1.16,.30]),np.array([-.09,1.06,.25]),np.array([-.06,1.0,.22])])
     if w=='rzezba':   # stalowy kołnierz w murze, z którego się wychyla
         o=np.array([0,.985,0]); X_,Y_,Z_=np.eye(3)

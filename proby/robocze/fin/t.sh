@@ -1,0 +1,2 @@
+cd /home/user/SpinalTap/.claude/worktrees/malunek; export VITEST_MAX_WORKERS=2
+timeout 570 pnpm exec vitest run packages/engine/test/wall- packages/engine/test/facade2077 packages/engine/test/city-look-wiring.test.ts > /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/fin/$1.log 2>&1; grep -E "FAIL|Error:|Tests " /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/fin/$1.log | sort -u | cut -c1-260 | head -80
