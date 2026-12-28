@@ -70,6 +70,27 @@ export const leastAlong = (g: (p: P2) => number, a: P2, b: P2): number => {
   return Math.min(at(0), at(1), at((lo + hi) / 2));
 };
 
+/**
+ * Does the way a -> b go through the footprint `g`: `leastAlong` down to 0, but told as soon as a point of the
+ * way is in it, or none can be: a distance falls by no more than the way there is long. Asked every step at the
+ * wheel of a car standing hemmed in (`exitPrompt`, G-2049).
+ */
+export const goesThrough = (g: (p: P2) => number, a: P2, b: P2): boolean => {
+  const at = (k: number): number => g({ x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k });
+  const length = Math.hypot(b.x - a.x, b.z - a.z);
+  let [lo, hi] = [0, 1];
+  for (let i = 0; i < 40; i++) {
+    const [m1, m2] = [lo + (hi - lo) / 3, hi - (hi - lo) / 3];
+    const [g1, g2] = [at(m1), at(m2)];
+    if (g1 === 0 || g2 === 0) return true;
+    // Every point left is within two thirds of what is left of the way from either.
+    if (Math.max(g1, g2) > ((hi - lo) * length * 2) / 3) return false;
+    if (g1 < g2) hi = m2;
+    else lo = m1;
+  }
+  return Math.min(at(0), at(1), at((lo + hi) / 2)) === 0;
+};
+
 const length = (pts: readonly P2[]): number => pts.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - pts[i]!.x, p.z - pts[i]!.z), 0);
 
 /**
