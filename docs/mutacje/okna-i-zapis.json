@@ -302,6 +302,116 @@
         "packages/sim/test/street-crime-assist.test.ts"
       ],
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2047: strzałki liczą środek przycisku, nie wiersz",
+      "plik": "packages/ui/src/menus/use-screen-nav.ts",
+      "tekst": " : sideways(from, c);",
+      "zamiana": " : Math.abs(dx);",
+      "testy": [
+        "packages/ui/test/pad-menu-nav.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2047: lewy koniec wiersza bez miary",
+      "plik": "packages/ui/src/menus/use-screen-nav.ts",
+      "tekst": "Math.max(0, bLeft - aRight, aLeft - bRight)",
+      "zamiana": "Math.max(0, aLeft - bRight)",
+      "testy": [
+        "packages/ui/test/pad-menu-nav.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2047: prawy koniec wiersza bez miary",
+      "plik": "packages/ui/src/menus/use-screen-nav.ts",
+      "tekst": "Math.max(0, bLeft - aRight, aLeft - bRight)",
+      "zamiana": "Math.max(0, bLeft - aRight)",
+      "testy": [
+        "packages/ui/test/pad-menu-nav.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2047: przycisk bez znacznika wiersza",
+      "plik": "packages/ui/src/menus/settings-panel.tsx",
+      "tekst": " data-pad-row ref={ref}",
+      "zamiana": " ref={ref}",
+      "testy": [
+        "packages/ui/test/reload-note.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2047: lista klawiszy bez znacznika",
+      "plik": "packages/ui/src/menus/settings-panel.tsx",
+      "tekst": " data-pad-list>",
+      "zamiana": ">",
+      "testy": [
+        "packages/ui/test/reload-note.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2047: wiersz nie dochodzi do miejsca przycisku",
+      "plik": "packages/ui/src/menus/use-screen-nav.ts",
+      "tekst": "return row ? { ...at, row: [row.left, row.right] } : at;",
+      "zamiana": "return at;",
+      "testy": [
+        "packages/ui/test/reload-note.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2047: klawisze przewinięte nad listą",
+      "plik": "packages/ui/src/menus/use-screen-nav.ts",
+      "tekst": "return y < top || y > bottom;",
+      "zamiana": "return y > bottom;",
+      "testy": [
+        "packages/ui/test/pad-menu-nav.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2047: klawisze przewinięte pod listą",
+      "plik": "packages/ui/src/menus/use-screen-nav.ts",
+      "tekst": "return y < top || y > bottom;",
+      "zamiana": "return y < top;",
+      "testy": [
+        "packages/ui/test/pad-menu-nav.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2047: w liście nie wychodzi za brzeg",
+      "plik": "packages/ui/src/menus/use-screen-nav.ts",
+      "tekst": "if (!list || list.contains(focused)) return false;",
+      "zamiana": "if (!list) return false;",
+      "testy": [
+        "packages/ui/test/pad-menu-nav.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2019: biegnie przy ukrytej stronie",
+      "plik": "packages/ui/src/hud/contract-card.tsx",
+      "tekst": "const seen = uncovered && pageSeen;",
+      "zamiana": "const seen = uncovered;",
+      "testy": [
+        "packages/ui/test/debrief-time.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2003: spóźniony błąd otwarcia bez obsługi",
+      "plik": "packages/persistence/src/indexed-db-store.ts",
+      "tekst": "opening.then((db) => db.close()).catch(() => {});\n    }, OPEN",
+      "zamiana": "void opening.then((db) => db.close());\n    }, OPEN",
+      "testy": [
+        "packages/persistence/test/indexed-db-recovery.test.ts"
+      ],
+      "oczekiwanie": "pada"
     }
   ]
 }

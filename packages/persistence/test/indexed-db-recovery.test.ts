@@ -33,15 +33,19 @@ afterEach(() => vi.restoreAllMocks());
 
 const store = () => new IndexedDbSaveStore(`recovery-${dbCounter++}`);
 
-/** An open that fails the way the browser's does: an error event on its request. */
-const failingOpen = (name = "UnknownError") => (): IDBOpenDBRequest => {
+/** An open that fails the way the browser's does, an error event on its request, once `fail` is called. */
+const openToFail = (name: string) => {
   const events = new EventTarget();
   const request = Object.create(IDBOpenDBRequest.prototype, {
     error: { value: new DOMException("Internal error opening backing store", name) },
     addEventListener: { value: events.addEventListener.bind(events) },
     removeEventListener: { value: events.removeEventListener.bind(events) },
   }) as IDBOpenDBRequest;
-  queueMicrotask(() => events.dispatchEvent(new Event("error")));
+  return { request, fail: () => void events.dispatchEvent(new Event("error")) };
+};
+const failingOpen = (name = "UnknownError") => (): IDBOpenDBRequest => {
+  const { request, fail } = openToFail(name);
+  queueMicrotask(fail);
   return request;
 };
 
@@ -276,6 +280,23 @@ describe("IndexedDbSaveStore when the database does not answer (G-2003)", () => 
     expect(closed).toHaveBeenCalledTimes(1);
     expect(await s.get("auto")).toBe("newer");
     expect(opens).toHaveBeenCalledTimes(2);
+  });
+
+  it("the open that fails after the limit leaves no rejection unhandled", async () => {
+    const { request, fail } = openToFail("UnknownError");
+    opens.mockImplementationOnce(() => request);
+    const unhandled = vi.fn();
+    process.on("unhandledRejection", unhandled);
+    try {
+      const asked = expect(store().get("quick")).rejects.toMatchObject({ name: "TimeoutError" });
+      await vi.advanceTimersByTimeAsync(OPEN_LIMIT_MS);
+      await asked;
+      fail();
+      await turns();
+      expect(unhandled).not.toHaveBeenCalled();
+    } finally {
+      process.off("unhandledRejection", unhandled);
+    }
   });
 
   it("the limit is ten seconds", () => {
