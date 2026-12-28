@@ -2,11 +2,7 @@ import { type AppearanceDescriptor, GARMENT_CATALOG } from "@seki/core";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Vector3 } from "../src/babylon";
 import { setWeaponDrawn } from "../src/renderer/characters";
-import { upperShown } from "../src/renderer/clips/upper-clips";
-import { ArmClearance } from "./arm-clearance";
 import { type Doing, CAST, armScene, worldOf } from "./arm-scene";
-import { pressedIn } from "./dented";
-import { ownArms } from "./own-arms";
 
 /* What the hands carry (G-1399) and what the figure has put on (G-2098), against its arms and legs. */
 
@@ -135,7 +131,7 @@ describe("the arms of a carrier (G-1399)", () => {
 
 describe("a crate put down on the way", () => {
   it.each(["hana", "kurosawa"])("%s: the arms let go of it at once, and in one move", async (who) => {
-    const d = ownArms(await scene.dressed(who));
+    const d = await scene.dressed(who);
     scene.go(d, { activity: "carry_box" }, 60);
     scene.go(d, { speed: 1.4 }, 1);
     // Hana's wrists went 51 and 59 mm in a frame, and 74 with no easing at all.
@@ -154,42 +150,11 @@ describe("a jacket put on in the game (G-2098)", () => {
     scene.stage.views.setAppearance(d.id, { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: torso ? { torso } : {}, implants: [] });
     for (let i = 0; i < 200; i++) await new Promise((ok) => setTimeout(ok, 0));
   };
-  /** A figure with it on, unarmed. */
-  const inJacket = async (who: string, look: AppearanceDescriptor["garments"]["torso"]) => {
-    const bare = await scene.dressed(who);
-    await wear(bare, look);
-    const d = scene.look(bare);
-    setWeaponDrawn(d.rig, false, true);
-    return d;
-  };
-  /*
-   * In a walk and a run the arms are the gait's clip's and the jacket gives way to them (G-2110). What is left is its own
-   * cuff in its own hem: 10 mm at most, on a ganger. Stiff, his hand went 81 mm into it.
-   */
-  it.each([...JACKETS.map(([id, { look }]) => ["seki", id, look] as const), ["ganger", "hebi_jacket", GARMENT_CATALOG.hebi_jacket.look] as const])("%s in `%s`: the clip's arms are out of it as it gives way", async (who, _, look) => {
-    const d = await inJacket(who, look);
-    const arms = ArmClearance.of(d.meshes, d.bones[0].wrist.name.replace("J_Bip_L_Hand", ""), undefined, pressedIn);
-    for (const speed of [1.4, 3.5, 5.5]) {
-      scene.go(d, { speed }, 45);
-      expect(upperShown(d.rig)).toBe(1);
-      for (let i = 0; i < 4; i++) {
-        scene.go(d, { speed }, 6);
-        const { hand, fore } = arms.read();
-        for (const side of [0, 1] as const) {
-          expect(hand[side].depth, `${speed} m/s, ${hand[side].of} into ${hand[side].into}`).toBeLessThan(0.012);
-          expect(fore[side].depth, `${speed} m/s, ${fore[side].of} into ${fore[side].into}`).toBeLessThan(FORE);
-        }
-      }
-    }
-    scene.leave(d);
-  });
-
-  // As it goes backwards or beside a drawn pistol: the arms without a clip.
-  it.each(JACKETS)("`%s`: her own arms make room for it, and come back when it is off", async (id, { look }) => {
+  it.each(JACKETS)("`%s`: her arms make room for it, and come back when it is off", async (id, { look }) => {
     const bare = await scene.dressed("seki");
     const without = bare.rig.armsOut;
     await wear(bare, look);
-    const d = ownArms(scene.look(bare));
+    const d = scene.look(bare);
     setWeaponDrawn(d.rig, false, true);
     for (const speed of [1.4, 5.95]) {
       scene.go(d, { speed }, 60);

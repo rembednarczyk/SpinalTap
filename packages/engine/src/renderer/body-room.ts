@@ -67,10 +67,8 @@ export class BodyRoom {
   /** What of the forearm is looked up, from the elbow. */
   readonly foreSpots: readonly (ArmSpot & { readonly thick: number })[];
 
-  /** `bare`: the body alone, whose hips are no skirt. */
-  static of(columns: BodyColumns, arm: ArmShape, bare = false): BodyRoom {
+  static of(columns: BodyColumns, arm: ArmShape): BodyRoom {
     const distances = columns.distances();
-    if (bare) return new BodyRoom(distances, arm, 0, 0);
     const wrist = arm.upper + arm.fore.down;
     const wider = columns.width(wrist) - columns.width(arm.upper);
     const longer = columns.width(wrist + arm.hand) - columns.width(wrist);
