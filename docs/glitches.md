@@ -5641,7 +5641,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1981 traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runnerze CI bramka pada
 - Ważność: S3 · Zasięg: packages/sim/test/traffic-wreck.test.ts (ADR-0130 E4), CI „Unit test time”
 - Opis: PR #2010 (H3, bez zmian w ruchu): ziarna 2 i 3 wąskiej ulicy 18,6 i 18,2 s (79% i 77% limitu w tempie maina) na AMD EPYC 7763. Ten sam procesor w #2006: 17,4 i 15,2 s; na EPYC 9V74 12,3–14,3 s, na 9V45 8,8–9,2 s. Pomiar lokalny: 1500–2100 kroków na ziarno, prawie cały czas w sim.step przy ok. 80 autach; usunięcie 1100 encji bez aut zmienia czas o -17% do +6%, a wynik zostaje ten sam. Kierunek: krótsza scena albo mniej aut w teście, bez podnoszenia limitu i bez wyjątku.
-- Status: w naprawie (27.12); wcześniej: potwierdzone
+- Status: w PR (#2143); wcześniej: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: testy
 
 ### G-1986 Odświeżenie mapy kończy się na zielono, choć żadne źródło nie dało świeżych danych
@@ -5762,7 +5762,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2016 Test graphics-toggles.spec.ts:29 zajmuje 60 % limitu i na wolnym runnerze zatrzymuje część E2E
 - Ważność: S3 · Zasięg: CI, każdy PR z kodem gry
 - Opis: 2,4 min na main przy limicie 4 min; na runnerze 1,6 raza wolniejszym przekroczył limit, powtórka trwała 3,6 min i część E2E (3) padła na limicie 25 min (#2028, 9e1b9f4a). Test sprawdza dwie rzeczy: przełączniki efektów i rozdzielczość renderu. Propozycja: rozdzielić na dwa testy albo skrócić dojście do kadru, cel do 50 % limitu; bez podnoszenia limitów. Naprawiać razem z G-1981, G-2000, G-2002.
-- Status: w naprawie (27.12); wcześniej: potwierdzone
+- Status: w PR (#2143); wcześniej: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: e2e
 
 ### G-2018 Spotkanie uliczne otwiera rozmowę nad otwartym telefonem
@@ -6102,7 +6102,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2118 Cztery testy trwają w CI 9-11 s i na wolnej maszynie GitHuba przekraczają limit 20 s
 - Ważność: S4 · Zasięg: Unit tests (2): baked-terrain (2 testy), glitch-scan sign-in-cornice, model-background-load
 - Opis: PR #2108, 26.12: grupa trwała 1174 s zamiast 777-819, te cztery testy 21,7-25,4 s i zadanie przerwał limit 20 minut. Na zwykłej maszynie 9,0-10,9 s, czyli wokół 50% limitu. Kierunek: policzyć wspólną scenę albo tabelę raz w beforeAll z własnym limitem albo podzielić przez it.each; limitów nie podnosić.
-- Status: częściowo (27.12, #2119); wcześniej: potwierdzone
+- Status: w PR (#2143); wcześniej: częściowo (27.12, #2119); wcześniej: potwierdzone
 - Pakiet właściciela: Infra / Build
 - 27.12: to samo spotkało model-donors w PR #2119 (20,4 s, w #2117 18,7 s). Naprawione w #2119 dla model-donors i model-background-load: skipSkinnedBounds pomija obrys skóry (G-622), 2-4 razy krócej. Zostają baked-terrain (2 testy) i glitch-scan sign-in-cornice.
 
@@ -6236,6 +6236,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Dwa pliki GLB z różną skórką o tej samej nazwie dałyby wynik zależny od kolejności kontroli. Dziś wynik skanu jest bez zmian. Kontrola paczki wolnych testów 28.12.
 - Status: zgłoszone
 - Pakiet właściciela: tools
+
+### G-2159 Luki w testach znalezione przy skracaniu wolnych testów: trzynaście mutacji, których nic nie łapie
+- Ważność: S4 · Zasięg: testy tłumu, targu Alchemii, mostów, planu dnia i kontraktów
+- Opis: Mutacje przechodzące na main i po #2143: dalsze auto z pierwszeństwem na sąsiednich pasach, powrót przechodniów na trasę wolniej, bar Fumiko z towarem Oyajiego, Hideo wychodzący dwie minuty później, wyjście do baru dopiero o 23:30, schody do P-2 na opak, odstęp za autem gracza 40 m za blisko, schody do P-2 metr nad podłogą i trzy razy bardziej strome; z kontroli: doganianie planu dnia 1,39 zamiast 1,6 m/s (w5-street-life), lastKnown wyzerowane przy wczytaniu (m4-contracts, mogła niczego nie zmienić), cel idący do baru 1,2 zamiast 1,6 m/s (contract-variation), błąd kafla bez nazwy chunku (places-ghosts).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim, packages/app
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
