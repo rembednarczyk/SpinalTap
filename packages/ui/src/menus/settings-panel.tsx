@@ -133,7 +133,7 @@ const ReloadNote = ({ ref }: { ref?: Ref<HTMLDivElement> }) => {
   const intents = useSettingsIntents();
   const t = useT();
   return (
-    <div className="settings__note" data-testid="settings-reload" ref={ref}>
+    <div className="settings__note" data-testid="settings-reload" data-pad-row ref={ref}>
       <p>{t("settings.reload.note")}</p>
       <button type="button" className="menu__item menu__item--ghost" onClick={() => intents.reload()}>
         {t("settings.reload.now")}
@@ -285,7 +285,7 @@ const KeyBindings = () => {
   }, [listening, intents]);
   return (
     <div className="keys" data-testid="key-bindings">
-      <ul className="keys__list">
+      <ul className="keys__list" data-pad-list>
         {controls.map((c) => (
           <li key={c.action} className={`keys__row${listening === c.action ? " keys__row--listening" : ""}`}>
             <span className="keys__label">{controlName(t, c)}</span>
