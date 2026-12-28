@@ -1,0 +1,76 @@
+{
+ "opis": "weryfikacja ciał, druga kontrola",
+ "testy": [
+  "packages/engine/test/death-feet.test.ts",
+  "packages/engine/test/death-walls.test.ts",
+  "packages/engine/test/death-drop.test.ts",
+  "packages/engine/test/corpse-hold.test.ts",
+  "packages/engine/test/corpse-memory.test.ts",
+  "packages/engine/test/dropped-weapons-place.test.ts",
+  "packages/engine/test/dropped-weapons.test.ts",
+  "packages/engine/test/death-from-here.test.ts",
+  "packages/engine/test/body-lay.test.ts",
+  "packages/engine/test/death-clips.test.ts",
+  "packages/engine/test/wall-probe.test.ts",
+  "packages/engine/test/death-hands-model.test.ts",
+  "packages/engine/test/death-legs-model.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "dłonie i łokcie bez grubości w zasięgu",
+   "plik": "packages/engine/src/renderer/clips/death-reach.ts",
+   "tekst": "0.1, 0.1, 0.19, 0.19, NaN",
+   "zamiana": "0.1, 0.1, 0.0, 0.0, NaN",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wiele zwłok naraz po wczytaniu: tylko dwa szukają ścian",
+   "plik": "packages/engine/src/renderer/character-deaths.ts",
+   "tekst": "    this.fallTo(rig, false);\n    this.looks = 1;\n",
+   "zamiana": "    this.fallTo(rig, false);\n",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zabrana broń leży znowu",
+   "plik": "packages/engine/src/renderer/body-views.ts",
+   "tekst": "if (was?.weapon === \"taken\") loose.node.dispose();\n  else dropped",
+   "zamiana": "if (loose) dropped",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "reszta pozy stopy od razu",
+   "plik": "packages/engine/src/renderer/clips/death-feet.ts",
+   "tekst": "const w = left / of;",
+   "zamiana": "const w = 0;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "przesunięcie bierze ostatnie miejsce, nie najlepsze",
+   "plik": "packages/engine/src/renderer/body-lay.ts",
+   "tekst": "if (tight.room <= most) continue;",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "długość nogi klipu stała",
+   "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+   "tekst": "(RIG_LEG * stand) / CLIP_STAND;",
+   "zamiana": "RIG_LEG + 0 * stand;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "broń po ukrytym ciele wisi w locie",
+   "plik": "packages/engine/src/renderer/dropped-weapons.ts",
+   "tekst": "    for (const w of this.left) {\n      if (!w.landed) this.fly(w, dt);",
+   "zamiana": "    for (const w of this.left) {",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "łokieć wraca od razu",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "letBack(shown[side + 2]!, folded, dt)",
+   "zamiana": "folded",
+   "oczekiwanie": "pada"
+  }
+ ]
+}

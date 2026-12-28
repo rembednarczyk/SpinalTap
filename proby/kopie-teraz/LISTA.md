@@ -2,4 +2,4 @@
 - fix/interfejs-po-bledzie: 71c81abd68db334da896dd278b535e70ac70fa04, worktree interfejs, odtworzenie: git fetch <plik> fix/interfejs-po-bledzie:fix/interfejs-po-bledzie
 - feat/adr0143-p4-koi-witryna: 60d845cc88c8ec15246a946fdd2b171bad900c9c, worktree koi, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-witryna:feat/adr0143-p4-koi-witryna
 - feat/adr0143-p3a3-malunek: 0696a00bec43645ced1cdd254dd561e81446e8e9, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
-- feat/plecak-z-generatora: bac84c37a450bd0c215801b35a10ff632691a142, worktree plecak, odtworzenie: git fetch <plik> feat/plecak-z-generatora:feat/plecak-z-generatora
+- feat/plecak-z-generatora: b6fb59a841c72b9fe63635fe27824d609f98d8a0, worktree plecak, odtworzenie: git fetch <plik> feat/plecak-z-generatora:feat/plecak-z-generatora
