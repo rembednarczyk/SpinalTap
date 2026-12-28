@@ -5694,6 +5694,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (22.12, autor H1 P1)
 - Pakiet właściciela: packages/app (controllers)
 - 22.12, weryfikator H1 P1: to samo przy uszkodzonym zapisie z dociąganymi kaflami: ekran błędu daje ponowienie i tytuł, bez powrotu do trwającej gry.
+- 28.12: druga część (surowy angielski błąd) w naprawie na fix/okna-strzalki.
 
 ### G-2013 Miernik pól klas nie liczy pól odziedziczonych
 - Ważność: S4 · Zasięg: strażnik kodu tools/code-health, bez wpływu na gracza
@@ -6082,8 +6083,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2163 Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
 - Ważność: S3 · Zasięg: Niecała, trasa 28, S 372 (62; 315,3), wezwanie S 300, 7 z 8 ziaren
 - Opis: Radiowóz jadący po swojej linii uderza w przeszkodę mapy z energią 12,6 do 20,4 kJ. Tak samo na main przed poprawką G-2150. Sonda niezależnej kontroli paczki radiowozów (28.12), ziarna 731-738.
-- Status: w naprawie (28.12, fix/radiowoz-zakrety); wcześniej: potwierdzone
+- Status: potwierdzone (28.12, wymaga poprawki mapy z kuratorem); wcześniej: w naprawie (28.12, fix/radiowoz-zakrety); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
+- 28.12, kontrole #2158: właściwe miejsce to trasa 29 (Niecała), S ok. 111. Oś pasa mija środek pnia drzewa (63,5; 313,5) o 1,26 m, zostaje 0,94 m przy połowie wozu 1,12 m. Tak samo za blisko osi pasa: Dolna Panny Marii S 70-76, Bajkowskiego S 0-3, Szkolna S 138.
 
 ### G-2164 Radiowóz wychodzi za szeroko z zakrętu Biernackiego i uderza w ścianę
 - Ważność: S3 · Zasięg: powrót z Biernackiego, S 562; wezwania S 480 i S 500, drugie wezwanie
@@ -6094,7 +6096,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2166 Wyjście do tytułu z ekranu brakujących kafli może zostawić tło tytułu bez miasta
 - Ważność: S4 · Zasięg: awaria sieci przy wczytywaniu kafli mapy
 - Opis: Z kodu, nieuruchomione (kontrola #2148, 28.12): od G-2043 droga do tytułu czyści renderer, a dopóki brakuje kafla, SessionLoop.render nie woła drawWorld, więc widoki miasta nie wracają. Wcześniej zostawał stary obraz.
-- Status: zgłoszone
+- Status: w naprawie (28.12, fix/okna-strzalki); wcześniej: zgłoszone
 - Pakiet właściciela: packages/app
 
 ### G-2167 Hipoteczna: radiowóz na wezwaniu uderza w ścianę przy S 3 w każdym przejeździe
@@ -6118,19 +6120,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2170 Telefon, kiosk metra oraz mapa, dziennik, karta i postępy nie mają nawigacji strzałkami ani padem
 - Ważność: S3 · Zasięg: gra na padzie i klawiaturze
 - Opis: W oknach brakuje data-pad-nav i własnej obsługi strzałek (wniosek z kodu dwóch weryfikacji PR #2151, bez próby w przeglądarce). Reszta okien ma wspólną nawigację rzędami (G-2048).
-- Status: zgłoszone
+- Status: w naprawie (28.12, fix/okna-strzalki); wcześniej: zgłoszone
 - Pakiet właściciela: packages/ui (phone, metro, menus)
 
 ### G-2171 Podpowiedź o braku miejsca do wysiadania ma przed sobą klawisz: „[E] Brak miejsca, by wysiąść”
 - Ważność: S4 · Zasięg: auto zastawione z każdej strony, klawiatura
 - Opis: hud.tsx dokłada klawisz do każdej podpowiedzi, także do odmowy z G-2049 (PR #2151).
-- Status: zgłoszone
+- Status: w naprawie (28.12, fix/okna-strzalki); wcześniej: zgłoszone
 - Pakiet właściciela: packages/ui (hud)
 
 ### G-2172 Dosunięcie Seki spod auta może przenieść ją przez cienką ścianę
 - Ważność: S3 · Zasięg: Seki głęboko w obrysie pojazdu przy ścianie
 - Opis: pushPlayerOut (packages/sim/src/systems/traffic-push.ts) sprawdza tylko koniec odsunięcia: przy 0,7 m w obrysie auta Seki przeszła przez ścianę 5 cm (sonda przy G-2050, PR #2151).
-- Status: zgłoszone
+- Status: w naprawie (28.12, fix/okna-strzalki); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim (traffic)
 
 ### G-2173 Ruch tkanek dorosłych ciał z generatora szarpie przy przestawieniu postaci o mniej niż 0,4 m
