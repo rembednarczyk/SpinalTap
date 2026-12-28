@@ -6012,13 +6012,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 28.12: nowy plecak z generatora (S/gen22/katalog/partia1, kopia w proby/generator-22-12, proby/gen22-katalog/partia1.tgz) przyjęty przez niezależną ocenę obrazu, 8/10. Do gry po zgodzie użytkownika; przed wejściem: włosy Hiny a klapa, kolor i kadr Nao, dolny róg w pasie do 7,6 mm.
 - 28.12: użytkownik przysłał zdjęcie skórzanego plecaka jako inspirację („kształt i wzory”): worek ściągany sznurkiem, zaokrąglona klapa z ukośną plecionką, jeden pasek ze sprzączką, dwie kieszenie z klapkami w plecionkę. Powstaje druga wersja kształtu na dopasowaniu pierwszej; do gry wchodzi po obejrzeniu przez użytkownika i po scaleniu tułowia (G-2110).
 
-### G-2150 Radiowóz na wezwaniu nie widzi aut zaparkowanych z kafli mapy i w nie wjeżdża
-- Ważność: S3 · Zasięg: Biernackiego S 499, Narutowicza S 134; każda ulica z zaparkowanymi autami przy linii radiowozu
-- Opis: obstacles() w packages/sim/src/systems/police-stages.ts czyta tylko vehicle, car i body, bez encji parkedCar. Biernackiego, trasa 70, wezwanie S 500, ziarno 11, mały ruch: radiowóz 0,1 m od swojej linii, 1 m przed końcem drogi, uderza przodem w hatchbacka, 3,1 kJ (8 uderzeń w tym punkcie przed zmianą z paczki G-1803 i po niej). Narutowicza S 134: otarcie 1,7-2,3 kJ po zakręcie. Znalezione w kontroli 27.12.
-- Status: częściowo (#2149 scalony 28.12, zostaje Hipoteczna); wcześniej: potwierdzone; wcześniej: częściowo (#2149); wcześniej: potwierdzone; wcześniej: w naprawie (28.12, fix/radiowoz-zaparkowane); wcześniej: zgłoszone
-- Pakiet właściciela: sim (systems/police-stages)
-- 28.12, dwie rundy (#2149): na sprawdzonych ulicach poza Hipoteczną 0 uderzeń w zaparkowane. Zostaje Hipoteczna, trasa 119, S 115-116: 15 z 16 przejazdów z wezwań S 125, S 140, S 160, do 5,4 kJ (przed zmianą do 20 kJ). Prawdopodobna przyczyna: besideSpeed w packages/sim/src/world/police-beside.ts zakłada prosty powrót na linię i nie widzi obrotu przodu. Naprawiać u źródła razem z G-2163, G-2164 i G-2167: radiowóz szeroko wychodzi z zakrętu.
-
 ### G-2152 Odbicia lampionów i kurtyn w mokrym bruku gasną przy kamerze pochylonej o 14-22°, a z lewej strony widać jasne strzępy
 - Ważność: S3 · Zasięg: ?look=full, noc, deszcz, deptak; high i medium
 - Opis: Ocena obrazu P1c (27.12), najważniejsza wada przyjętego obrazu: między 14° a 22° pochylenia kamery odbicia kurtyn i większości lampionów gasną do gładkiego fioletu, zostają pojedyncze ostre różowe pręty, a z lewej strony kadru białawe skośne strzępy. Druga kontrola kodu: linia leaves.x w npr/wet-mirror.ts (front ucięty górą kadru) nie ma testu i przy ścianie 3 m od oka, kamera 0,5 rad w dół, daje 7 fałszywych próbek z 1101, do 11° od lustra. Propozycja oceny: siła odbicia do 0 na ostatnich 15 % wysokości kadru źródła, w to miejsce smuga w barwie źródła o sile co najmniej 0,4.
@@ -6087,23 +6080,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim
 - 28.12, kontrole #2158: właściwe miejsce to trasa 29 (Niecała), S ok. 111. Oś pasa mija środek pnia drzewa (63,5; 313,5) o 1,26 m, zostaje 0,94 m przy połowie wozu 1,12 m. Tak samo za blisko osi pasa: Dolna Panny Marii S 70-76, Bajkowskiego S 0-3, Szkolna S 138.
 
-### G-2164 Radiowóz wychodzi za szeroko z zakrętu Biernackiego i uderza w ścianę
-- Ważność: S3 · Zasięg: powrót z Biernackiego, S 562; wezwania S 480 i S 500, drugie wezwanie
-- Opis: Radiowóz wychodzi z zakrętu ok. 3,8 m szeroko i uderza w ścianę, do 22,8 kJ. Na main w tym miejscu 17,3 do 17,8 kJ (wezwanie S 480, 3 z 3 powrotów). Znalazł autor paczki radiowozów, potwierdziła kontrola (28.12). Podobne: Plac Zamkowy, trasa 60, S 172, ziarno 736, 18,9 kJ, też na main.
-- Status: w naprawie (28.12, fix/radiowoz-zakrety); wcześniej: potwierdzone
-- Pakiet właściciela: packages/sim
-
 ### G-2166 Wyjście do tytułu z ekranu brakujących kafli może zostawić tło tytułu bez miasta
 - Ważność: S4 · Zasięg: awaria sieci przy wczytywaniu kafli mapy
 - Opis: Z kodu, nieuruchomione (kontrola #2148, 28.12): od G-2043 droga do tytułu czyści renderer, a dopóki brakuje kafla, SessionLoop.render nie woła drawWorld, więc widoki miasta nie wracają. Wcześniej zostawał stary obraz.
 - Status: w naprawie (28.12, fix/okna-strzalki); wcześniej: zgłoszone
 - Pakiet właściciela: packages/app
-
-### G-2167 Hipoteczna: radiowóz na wezwaniu uderza w ścianę przy S 3 w każdym przejeździe
-- Ważność: S3 · Zasięg: Hipoteczna, trasa 119, radiowóz na wezwaniu
-- Opis: Kontrola #2149 (28.12): 9,9-34,3 kJ w każdym przejeździe, tak samo na bazie. Ta sama rodzina co G-2163 i G-2164 (radiowóz szeroko w zakręcie): Peowiaków, trasa 0, S 17-20, 3,3-9,1 kJ w 12 z 12 przejazdów.
-- Status: w naprawie (28.12, fix/radiowoz-zakrety); wcześniej: potwierdzone
-- Pakiet właściciela: packages/sim
 
 ### G-2168 Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
 - Ważność: S4 · Zasięg: łącznik z trasy 101 na 96, hatchback w (2381, 422)
