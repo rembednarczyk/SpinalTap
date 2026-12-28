@@ -1,3 +1,52 @@
+diff --git a/packages/app/test/game-renderer.test.ts b/packages/app/test/game-renderer.test.ts
+index f0340ef47..ecba3a7c7 100644
+--- a/packages/app/test/game-renderer.test.ts
++++ b/packages/app/test/game-renderer.test.ts
+@@ -30,6 +30,11 @@ describe("the renderer's options in the game (ADR-0144)", () => {
+     expect(gameRendererOptions(boot, BASE)).toStrictEqual({ ...GAME, look: boot.look, coverPreview: "low", crowdDistance: 0 });
+   });
+ 
++  it("with ?ubranie=sztywne: no clothes give way under an arm (G-2110)", () => {
++    expect(optionsAt("?ubranie=sztywne")).toStrictEqual({ ...GAME, clothGives: false });
++    expect(optionsAt("?ubranie=miekkie")).toStrictEqual(GAME);
++  });
++
+   it("with the crowd trial's panel alone: today's crowd is what it measures, so it stays", () => {
+     const boot = bootParams("?tlum=panel");
+     expect(boot.crowdTrial?.panel).toBe(true);
+diff --git a/packages/engine/test/arm-scene.ts b/packages/engine/test/arm-scene.ts
+index ddd7806d5..4d577aa02 100644
+--- a/packages/engine/test/arm-scene.ts
++++ b/packages/engine/test/arm-scene.ts
+@@ -27,6 +27,8 @@ export interface Doing {
+   readonly spin?: number;
+   readonly activity?: ActivityId;
+   readonly with?: Partial<Transform>;
++  /** How long the frame is (s); 1/30 when not told. */
++  readonly dt?: number;
+ }
+ 
+ export interface Front {
+@@ -94,14 +96,14 @@ export const armScene = () => {
+   /** Reads the game's cast in, for a file's `beforeAll`: the first figure of the cast has all of it to wait for, about 8 s on CI. */
+   const warm = async (): Promise<void> => stage.views.despawn((await dressed("mei")).id, false);
+   type Dressed = Awaited<ReturnType<typeof dressed>>;
+-  const frame = ({ id }: Dressed, { speed = 0, way = [0, 1], spin = 0, activity, with: more }: Doing): void => {
+-    x += way[0] * speed * DT;
+-    z += way[1] * speed * DT;
+-    yaw += spin * DT;
++  const frame = ({ id }: Dressed, { speed = 0, way = [0, 1], spin = 0, activity, with: more, dt = DT }: Doing): void => {
++    x += way[0] * speed * dt;
++    z += way[1] * speed * dt;
++    yaw += spin * dt;
+     stage.cam.set(x, 1.6, z - 4);
+     if (stage.acts.activityOf(id) !== (activity ?? null)) stage.acts.set(id, activity ?? null);
+     stage.views.move(id, { ...STAND, position: { x, y: 0, z }, yaw, speed, ...more } as Transform);
+-    stage.views.update(DT);
++    stage.views.update(dt);
+   };
+   /** Does it for `frames`, looking at the arms every `every`; `each` runs before a frame. */
+   const watch = (d: Dressed, doing: Doing | ((i: number) => Doing), frames: number, every = 1, each?: (i: number) => void): Seen => {
 diff --git a/packages/engine/test/cloth-figure.ts b/packages/engine/test/cloth-figure.ts
 index 3378fc17f..96cede6c9 100644
 --- a/packages/engine/test/cloth-figure.ts
@@ -11,3 +60,36 @@ index 3378fc17f..96cede6c9 100644
    return skeleton;
  };
  
+diff --git a/packages/engine/test/cloth-room.test.ts b/packages/engine/test/cloth-room.test.ts
+index 54d23cad3..0d2efbef1 100644
+--- a/packages/engine/test/cloth-room.test.ts
++++ b/packages/engine/test/cloth-room.test.ts
+@@ -1,5 +1,5 @@
+ import { beforeEach, describe, expect, it } from "vitest";
+-import { Matrix, type Mesh, type Scene, type Skeleton, Vector3, VertexBuffer } from "../src/babylon";
++import { Matrix, type Mesh, type Scene, type Skeleton, type Vector3, VertexBuffer } from "../src/babylon";
+ import { plainWeights } from "../src/npr/cloth-dent";
+ import { DentRows, Skin, clothSkeletons, foreThick, middleOf, readClothRoom, skinOf, topOf } from "../src/renderer/cloth-room";
+ import { SkirtCloth } from "../src/renderer/skirt-cloth";
+diff --git a/packages/engine/test/finger-measure.ts b/packages/engine/test/finger-measure.ts
+index 1dcb442b0..39bce5a67 100644
+--- a/packages/engine/test/finger-measure.ts
++++ b/packages/engine/test/finger-measure.ts
+@@ -19,7 +19,7 @@ const BENDS = [["Thumb", [1]], ["Thumb", [2, 3]], ["Index", [1, 2, 3]], ["Middle
+ export const bendName = (i: number): string => `${i < BENDS.length ? "left" : "right"} ${["thumb's root", ...FINGERS][i % BENDS.length]}`;
+ export const STAND: Transform = { position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, speed: 0 };
+ 
+-export const fingerStage = (followed: () => EntityId, models = GAME, sheetReach = 0) => {
++export const fingerStage = (followed: () => EntityId, models = GAME, sheetReach = 0, dentReach = 16) => {
+   serveModels();
+   const scene = new Scene(new NullEngine());
+   const cam = new Vector3(0, 1.6, -4);
+@@ -32,7 +32,7 @@ export const fingerStage = (followed: () => EntityId, models = GAME, sheetReach
+     cameraTarget: followed,
+     lift: () => 0,
+     sheetReach,
+-    dentReach: 16,
++    dentReach,
+     pose: (id, rig, speed, dt, retarget, clock) => acts.apply(id, rig, speed, dt, retarget, clock),
+   });
+   views.setCharacterModels(models);

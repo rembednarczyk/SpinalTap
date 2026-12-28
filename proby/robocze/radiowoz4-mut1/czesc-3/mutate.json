@@ -1,0 +1,150 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8c4f0db60d37093bb3d742bd5698cb292980317b",
+ "baseline": {
+  "files": 4,
+  "tests": 41,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "skręt jak przed poprawką",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 27,
+    "failedFiles": [
+     "packages/sim/test/police-corner-streets.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-corner-streets.test.ts > a unit round the corners it came out of too wide into Hipoteczna (G-2167): it hits nothing and keeps near its line: AssertionError: expected [ { vehicleId: 3978000, …(3) } ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/police-turn.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-keep-line.test.ts"
+   ],
+   "key": "5844227ccbc7cd6d"
+  },
+  {
+   "name": "łuk tylko przed autem",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 27,
+    "failedFiles": [
+     "packages/sim/test/police-corner-streets.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-corner-streets.test.ts > a unit round the corners it came out of too wide into Hipoteczna (G-2167): it hits nothing and keeps near its line: AssertionError: expected [ { vehicleId: 3978000, …(3) } ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/police-turn.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-keep-line.test.ts"
+   ],
+   "key": "381945f2bdce25e6"
+  },
+  {
+   "name": "próg łuku x3",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 27,
+    "failedFiles": [
+     "packages/sim/test/police-corner-streets.test.ts",
+     "packages/sim/test/police-corner.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-corner-streets.test.ts > a unit round the corners it came out of too wide into Hipoteczna (G-2167): it hits nothing and keeps near its line: AssertionError: expected [ { vehicleId: 3978000, …(3) } ] to deeply equal []",
+     "packages/sim/test/police-corner.test.ts > a unit on a call in a sharp corner (G-2137) turns into it at the speed its car turns at with 0.7 of its stick, there already as it comes to it: AssertionError: expected 3 to be less than 2.3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/police-turn.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-keep-line.test.ts"
+   ],
+   "key": "009747560c6dfcbe"
+  },
+  {
+   "name": "szerokość tylko z prawej",
+   "file": "packages/sim/src/world/police-one-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 41,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-turn.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-keep-line.test.ts"
+   ],
+   "key": "74fc6c0420d3ffa7"
+  },
+  {
+   "name": "ROUND_MAX ×0,5",
+   "file": "packages/sim/src/world/police-one-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 41,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-turn.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-keep-line.test.ts"
+   ],
+   "key": "7eed354db7de30b5",
+   "auto": {
+    "constant": "ROUND_MAX",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}

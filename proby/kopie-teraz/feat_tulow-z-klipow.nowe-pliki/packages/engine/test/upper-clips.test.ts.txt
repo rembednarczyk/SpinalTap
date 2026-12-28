@@ -24,6 +24,8 @@ let count = 0;
 const figure = (more: Partial<UpperFit> = {}): CharacterRig => {
   const rig = buildCivilian(scene, materials, `upper-${count++}`);
   rig.masculine = false;
+  // Built with an umbrella up.
+  rig.leftHold = null;
   rig.chest = new TransformNode(`chest-${count}`, scene);
   rig.chest.rotationQuaternion = Quaternion.Identity();
   rig.upper = { out: { walk: 0, run: 0 }, look: { stoop: 0, build: 1, down: 0, ahead: 0 }, cane: false, ...more } as UpperFit;
@@ -147,7 +149,7 @@ describe("the back", () => {
   const back = () => {
     const nodes = NAMES.map((n) => new TransformNode(`J_Bip_C_${n}`, scene));
     nodes.forEach((n, i) => {
-      if (i > 0) n.parent = nodes[i - 1]!;
+      n.parent = i > 0 ? nodes[i - 1]! : new TransformNode("hips", scene);
       n.position.set(0, i === 0 ? 1 : 0.1, 0);
       n.rotationQuaternion = Quaternion.RotationYawPitchRoll(0.1 * i, 0.05, 0);
     });
@@ -188,7 +190,7 @@ describe("the back", () => {
     for (const n of b.nodes) n.rotationQuaternion = Quaternion.Identity();
     const straight = spineOf();
     world(b.shoulder);
-    const [rest, chest] = [b.shoulder.getAbsolutePosition().clone(), Quaternion.RotationYawPitchRoll(0.5, 0.4, 0.1)];
+    const [rest, chest] = [b.shoulder.getAbsolutePosition().clone(), Quaternion.RotationYawPitchRoll(-0.5, 0.4, 0.1)];
     straight.bend(chest);
     world(b.shoulder);
     const went = straight.carry(rest, chest, new Vector3());

@@ -1,0 +1,162 @@
+import type { EntityId } from "@seki/core";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { FreeCamera, type Mesh, Quaternion, Vector3, VertexBuffer } from "../src/babylon";
+import { DentRows } from "../src/renderer/cloth-room";
+import { QUALITY_TIERS } from "../src/npr/quality";
+import type { CharacterModels } from "../src/renderer/character-models";
+import { toonSourceOf } from "../src/renderer/model-library";
+import { givesAt, keepOffBody, keptOff, pressCloth } from "../src/renderer/upper-fit";
+import type { DentArm } from "../src/renderer/upper-rig";
+import { upperShown } from "../src/renderer/clips/upper-clips";
+import { armScene } from "./arm-scene";
+import { STAND, fingerStage } from "./finger-measure";
+
+/* What a model asks of the arms of a gait's clip (G-2110): held out by one turn for its body, kept off it, and the clothes told where they are. */
+
+const scene = armScene();
+beforeAll(() => scene.warm(), 20_000);
+afterAll(() => scene.stage.scene.getEngine().dispose());
+const degrees = (v: number): number => Number(((v * 180) / Math.PI).toFixed(1));
+
+describe("the clothes give way near the camera", () => {
+  it("whole to three quarters of the reach, half way on to its end half, and not at all from there or without one", () => {
+    expect([0, 11.9, 12, 14, 15, 16, 20].map((off) => givesAt(off, 16))).toEqual([1, 1, 1, 0.5, 0.25, 0, 0]);
+    expect(givesAt(0, 0)).toBe(0);
+  });
+
+  it("on a computer 16 m round, on a phone nowhere", () => {
+    expect([QUALITY_TIERS.low, QUALITY_TIERS.medium, QUALITY_TIERS.high].map((t) => t.dentReach)).toEqual([0, 16, 16]);
+  });
+
+  it.each([[4, 16, 1], [14, 16, 0.5], [17, 16, 0], [4, 0, 0]] as const)("%s m off with a reach of %s: %s of the way, in the picture of the game", async (off, reach, gives) => {
+    const stage = fingerStage(() => 1 as EntityId, undefined, 0, reach);
+    stage.views.spawn(1 as EntityId, { kind: "npc", preset: "civilian", cast: "mei" } as never, STAND);
+    await stage.ready();
+    stage.scene.activeCamera = new FreeCamera("eye", new Vector3(0, 0, -off), stage.scene);
+    stage.scene.activeCamera.computeWorldMatrix();
+    for (let i = 0; i < 60; i++) {
+      stage.views.move(1 as EntityId, { ...STAND, speed: 1.4 });
+      stage.views.update(1 / 60);
+    }
+    const models = (stage.views as unknown as { models: CharacterModels }).models;
+    const top = models.of(stage.views.rigOf(1 as EntityId)!)!.model.meshes.find((m) => toonSourceOf(m)?.source.part === "torso")!;
+    const row = (name: string): number => top.skeleton!.bones.find((b) => b.name === name)!.getLocalMatrix().m[15]!;
+    expect(row("dent-left")).toBeCloseTo(gives, 5);
+    // The chest is turned at any distance: its light on edges does not come and go.
+    expect(row("dent-right")).toBeCloseTo(1, 5);
+    stage.scene.getEngine().dispose();
+  });
+});
+
+describe("the arms of a figure", () => {
+  /** One turn for a body: a woman's and a child's files share one, an old one's is bent, a man's is wider. */
+  it.each([
+    ["seki", 2.9, 5.2],
+    ["hina", 2.9, 5.2],
+    ["ume", 4, -2.9],
+    ["kurosawa", -1.7, -2.3],
+  ] as const)("%s holds them out by %s degrees in a walk and %s in a run", async (who, walk, run) => {
+    const d = await scene.dressed(who);
+    const { out } = d.rig.upper!;
+    expect([degrees(out.walk), degrees(out.run)]).toEqual([walk, run]);
+    scene.leave(d);
+  });
+
+  it("are kept out of the body: sixteen times faster out than a second, four times back", async () => {
+    const d = await scene.dressed("mei");
+    scene.go(d, { speed: 1.4 }, 60);
+    const { rig } = d;
+    const own = rig.armR.rotationQuaternion?.clone() ?? Quaternion.FromEulerAngles(rig.armR.rotation.x, rig.armR.rotation.y, rig.armR.rotation.z);
+    const INTO = 0.3;
+    /** The right arm turned into the body, or as it was. */
+    const lay = (into: number): void => {
+      const q = Quaternion.RotationAxis(Vector3.Forward(), -into).multiply(own);
+      if (rig.armR.rotationQuaternion) rig.armR.rotationQuaternion.copyFrom(q);
+      else rig.armR.rotation.copyFrom(q.toEulerAngles());
+    };
+    const turned = (into: number, dt: number): number => (lay(into), keepOffBody(rig, dt), keptOff(rig)!.turn[1]);
+    turned(0, 10);
+    expect(turned(0, 10)).toBeCloseTo(0, 5);
+    const whole = turned(INTO, 10);
+    expect(whole).toBeGreaterThan(0.02);
+    const deep = keptOff(rig)!.gap[1];
+    expect(deep).toBeLessThan(-0.01);
+    // Put out by it the hand is out of the body but for a rest, which the next frames take.
+    lay(INTO - whole);
+    keepOffBody(rig, 0);
+    expect(keptOff(rig)!.gap[1]).toBeGreaterThan(deep / 2);
+    turned(0, 10);
+    expect(turned(INTO, 1 / 160) / whole).toBeCloseTo(0.1, 4);
+    turned(INTO, 10);
+    expect(turned(0, 1 / 160) / whole).toBeCloseTo(0.975, 4);
+    scene.leave(d);
+  });
+
+  it("press the clothes from the elbow to the palm, its middle 1.2 cm in and 3 cm on along the fingers", async () => {
+    const d = await scene.dressed("mei");
+    scene.go(d, { speed: 1.4 }, 60);
+    const { rig } = d;
+    const seen: { arms: readonly DentArm[]; strength: number; turned: number }[] = [];
+    const told = { set: (arms: readonly [DentArm, DentArm], strength: number, turned: number) => void seen.push({ arms: arms.map((a) => ({ ...a, points: a.points.slice() })), strength, turned }) };
+    rig.upper = { ...rig.upper!, cloth: { rows: told, skirt: null, fore: rig.upper!.cloth.fore } };
+    const models = (scene.stage.views as unknown as { models: CharacterModels }).models;
+    const { retarget } = models.of(rig)!;
+    pressCloth(rig, retarget, 0.5);
+    const [{ arms, strength, turned }] = seen as [(typeof seen)[number]];
+    expect([strength, turned]).toEqual([0.5, 1]);
+    const { arm } = rig.upper.bare;
+    for (const { points: p, hand, fore } of arms) {
+      const [elbow, wrist, palm] = [0, 3, 6].map((i) => Vector3.FromArray(p, i)) as [Vector3, Vector3, Vector3];
+      expect(hand).toBe(0.04);
+      expect(fore).toBe(rig.upper.cloth.fore);
+      expect(Vector3.Distance(elbow, wrist)).toBeCloseTo(Math.hypot(arm.fore.out, arm.fore.down, arm.fore.ahead), 3);
+      expect(Vector3.Distance(wrist, palm)).toBeCloseTo(Math.hypot(0.75 * arm.hand + 0.03, 0.012), 3);
+    }
+    // Where the model's own wrists are.
+    const torso = d.meshes.find((m) => toonSourceOf(m)?.source.part === "torso")!;
+    const back = torso.computeWorldMatrix(true).clone().invert();
+    d.bones.forEach((b, i) => expect(Vector3.Distance(Vector3.TransformCoordinates(b.wrist.computeWorldMatrix(true).getTranslation(), back), Vector3.FromArray(arms[i]!.points, 3))).toBeLessThan(0.012));
+    // Nothing is told again to one who stands and was told so.
+    seen.length = 0;
+    scene.go(d, {}, 60);
+    expect(upperShown(rig)).toBe(0);
+    seen.length = 0;
+    pressCloth(rig, retarget, 1);
+    expect(seen).toEqual([]);
+    scene.leave(d);
+  });
+
+  it("go back with the model: the rig has no chest of its own and nothing of the fit", async () => {
+    const d = await scene.dressed("mei");
+    const models = (scene.stage.views as unknown as { models: CharacterModels }).models;
+    const { chest } = d.rig;
+    expect(chest && d.rig.upper).toBeTruthy();
+    models.release(d.rig);
+    expect([d.rig.chest, d.rig.upper, chest!.isDisposed()]).toEqual([undefined, undefined, true]);
+    scene.leave(d);
+  });
+});
+
+describe("the clothes of a look", () => {
+  const sums = (m: Mesh): number[] => {
+    const w = m.getVerticesData(VertexBuffer.MatricesWeightsKind)!;
+    return Array.from({ length: w.length / 4 }, (_, v) => w[v * 4]! + w[v * 4 + 1]! + w[v * 4 + 2]! + w[v * 4 + 3]!);
+  };
+  it("a vest and an apron give way as the top they are cut of, a long skirt too", async () => {
+    const models = (scene.stage.views as unknown as { models: CharacterModels }).models;
+    for (const [who, which] of [["sachiko", "shells"], ["barman", "shells"], ["ume", "skirt"]] as const) {
+      const d = await scene.dressed(who);
+      const { worn } = models.of(d.rig)!;
+      const cloth = which === "skirt" ? [worn.skirt!] : worn.shells;
+      expect(cloth.length, who).toBeGreaterThan(0);
+      for (const m of cloth) {
+        const all = sums(m as Mesh);
+        expect(Math.min(...all), who).toBeGreaterThanOrEqual(1.999);
+        expect(Math.max(...all), who).toBeGreaterThan(2.1);
+        expect(m.skeleton!.bones.slice(-2).map((b) => b.name), who).toEqual(["dent-left", "dent-right"]);
+      }
+      scene.leave(d);
+    }
+    expect(DentRows).toBeDefined();
+  });
+});
