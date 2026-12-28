@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { type DomainEvents, EventBus } from "@seki/core";
 import { CARRY_PROMPT, DOOR_LOCKED_PROMPT, DROP_PROMPT, EXIT_CAR_PROMPT, EXIT_SHUT_PROMPT, GRAB_PROMPT, NO_ROOM_PROMPT, SEARCH_PROMPT } from "@seki/sim";
@@ -25,8 +27,12 @@ const mount = (locale: "en" | "pl", touch: boolean) => {
 };
 const main = () => screen.getByTestId("prompt-main");
 
+/** The interface's own rules for a touch screen, as the page loads them. */
+const TOUCH_CSS = readFileSync(join(import.meta.dirname, "../../ui/src/wave2.css"), "utf8");
+
 afterEach(() => {
   cleanup();
+  document.head.querySelector("style")?.remove();
   vi.useRealTimers();
 });
 
@@ -46,15 +52,18 @@ describe.each(["en", "pl"] as const)("the prompt's key (G-2171, %s)", (locale) =
 
   it("is not a phone's \"Use\" button: it goes at once, the words stay on the HUD, and nothing of them lingers", () => {
     vi.useFakeTimers();
+    document.head.append(Object.assign(document.createElement("style"), { textContent: TOUCH_CSS }));
     const focus = mount(locale, true);
+    const shown = () => getComputedStyle(screen.getByTestId("prompt")).display !== "none";
     for (const key of REFUSED) {
       focus(EXIT_CAR_PROMPT);
       expect(screen.getByTestId("touch-use").textContent).toContain(contentText(locale, EXIT_CAR_PROMPT));
-      expect(screen.getByTestId("prompt").className).toBe("hud__prompt");
+      expect([screen.getByTestId("prompt").className, shown()]).toEqual(["hud__prompt", false]);
       focus(key);
       expect(screen.queryByTestId("touch-use"), key).toBeNull();
       expect(main().textContent?.trim()).toBe(contentText(locale, key));
       expect(screen.getByTestId("prompt").className).toContain("hud__prompt--refused");
+      expect(shown(), `${key} on the screen`).toBe(true);
       focus(null);
       expect(screen.queryByTestId("touch-use"), `${key}, gone`).toBeNull();
       expect(screen.queryByTestId("prompt")).toBeNull();
