@@ -489,6 +489,15 @@
    "testy": [
     "packages/engine/test/death-hands-model.test.ts"
    ]
+  },
+  {
+   "nazwa": "G-1153 krok od razu, w pozie sprzed śmierci",
+   "plik": "packages/engine/src/renderer/clips/death-feet.ts",
+   "tekst": " * (1 - left) ** 2;",
+   "zamiana": ";",
+   "testy": [
+    "packages/engine/test/death-from-here.test.ts"
+   ]
   }
  ]
 }

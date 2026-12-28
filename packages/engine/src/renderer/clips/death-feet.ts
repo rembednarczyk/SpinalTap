@@ -144,7 +144,8 @@ export const plantDying = (rig: CharacterRig, fall: Carried, feet: Feet, x: numb
     }
     const { plan, rest, of } = feet[side]!;
     const off = (i: number): number => plan.off[f * 2 + i]! * (1 - k) + plan.off[Math.min(last, f + 1) * 2 + i]! * k;
-    lifts[side] = plan.lift[f]! * (1 - k) + plan.lift[Math.min(last, f + 1)]! * k;
+    // The pose it died in still takes the foot along at the fastest: it comes up as that goes, or it went 16 cm in a frame.
+    lifts[side] = (plan.lift[f]! * (1 - k) + plan.lift[Math.min(last, f + 1)]! * k) * (1 - left) ** 2;
     const w = left / of;
     moveAnkle(rig, side, new Vector3(own[side].x + off(0) + rest.x * w - now.x, 0, own[side].z + off(1) + rest.z * w - now.z), 1);
   }
