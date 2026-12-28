@@ -18,7 +18,8 @@ SEWN = {  # millimetres (thickness, room) each element was built with before the
     'koszula': {'przod': (1.5, 12), 'plecy': (1.5, 12), 'rekaw_L': (1.5, 12), 'rekaw_R': (1.5, 12), 'mankiet_L': (5, 0), 'mankiet_R': (5, 0), 'kolnierz': (3, 3), 'listwa': (4, 0), 'kieszen': (4, 3)},
     'spodnie': {'nogawki': (1.5, 20), 'pasek': (4, 0), 'klamra': (6, 0)},
     'fartuch': {'przod': (5, 9), 'kieszen': (5, 3), 'szelka_L': (4, 0), 'szelka_R': (4, 0), 'troczek': (4, 0), 'klamra': (6, 0)},
-    'plaszcz': {'przod_L': (4, 25), 'przod_R': (4, 25), 'plecy_L': (4, 25), 'plecy_R': (4, 25), 'rekaw_L': (4, 25), 'rekaw_R': (4, 25), 'kolnierz': (6, 3)}}
+    'plaszcz': {'przod_L': (4, 25), 'przod_R': (4, 25), 'plecy_L': (4, 25), 'plecy_R': (4, 25), 'rekaw_L': (4, 25), 'rekaw_R': (4, 25), 'kolnierz': (6, 3)},
+    'buty': {f'{k}_{s}': ((3 if k in ('podeszwa', 'gumka') else 4), 0) for s in 'LR' for k in ('podeszwa', 'przyszwa', 'cholewka', 'gumka')}}
 
 
 def faults(elements=ELEMENTS, garments=GARMENTS, materials=MATERIALS):
@@ -48,6 +49,34 @@ class Cards(unittest.TestCase):
             spoil(bad)
             with self.subTest(name):
                 self.assertTrue(faults(garments=bad))
+
+    def test_an_element_of_a_kind_a_part_or_a_material_nobody_sews_is_refused(self):
+        for field in ('rodzaj', 'czesc', 'material'):
+            for key in ('przyszwa', 'przod'):
+                with self.subTest(element=key, field=field):
+                    self.assertTrue(gcard.element_faults(key, {**ELEMENTS[key], field: 'nie-ma'}))
+        self.assertLessEqual({'podeszwa', 'przyszwa', 'cholewka', 'gumka'}, set(gcard.KINDS))
+
+    def test_the_boots_are_as_long_and_as_high_as_they_were_looked_at(self):
+        """E4: the numbers `shoes.py` cuts them by, in millimetres, points of the net and shares of the length; the picture was accepted with these."""
+        self.assertEqual({k: ELEMENTS[k]['kroj'] for k in ('podeszwa', 'przyszwa', 'cholewka', 'gumka')}, {
+            'podeszwa': {'nad_podloga_mm': 20, 'rant_mm': 4, 'grubosc_mm': 20, 'obcas_mm': 25, 'nad_obcasem_mm': 9, 'obcas_od_piety': .32},
+            'przyszwa': {'dlugosc_mm': 285, 'pieta_za_kostka_mm': 48, 'kolumny': 22, 'kolumn_od_nosa': 6, 'nosek_rzad': 4},
+            'cholewka': {}, 'gumka': {'od_rzedu': 3, 'kolumn': 2}})
+        sole, vamp, gore = (ELEMENTS[k]['kroj'] for k in ('podeszwa', 'przyszwa', 'gumka'))
+        self.assertGreater(sole['obcas_mm'], sole['grubosc_mm'])  # a heel under the slab, not in it
+        self.assertLess(sole['nad_obcasem_mm'], sole['grubosc_mm'])
+        self.assertLessEqual(vamp['kolumn_od_nosa'] + gore['kolumn'], vamp['kolumny'] // 2)  # the elastic ends before the heel's seam
+        boots = GARMENTS['buty']
+        self.assertEqual((boots['limit_trojkatow'], boots['warstwa']), (1400, 15))
+        self.assertTrue(GARMENTS['koszula']['warstwa'] < boots['warstwa'] < GARMENTS['spodnie']['warstwa'])  # a trouser leg falls over the shaft
+        self.assertEqual({e['id'][:-2] for e in boots['elementy']}, set(('podeszwa', 'przyszwa', 'cholewka', 'gumka')))
+
+    def test_the_boots_have_the_colours_they_were_looked_at_in(self):
+        """E4: dark leather, a brown sole and an elastic lighter than the leather; stitches on the leather alone, 3 mm from its edge."""
+        self.assertEqual(GARMENTS['buty']['kolory'], {'skora_buta': '#484a52', 'guma_podeszwy': '#6e675f', 'gumka': '#5c5f69'})
+        self.assertEqual({k: (ELEMENTS[k]['rola'], ELEMENTS[k]['material'], ELEMENTS[k]['szew'].get('sciegi_mm')) for k in ('podeszwa', 'przyszwa', 'cholewka', 'gumka')}, {
+            'podeszwa': ('guma_podeszwy', 'Shoes', None), 'przyszwa': ('skora_buta', 'Shoes', 3), 'cholewka': ('skora_buta', 'Shoes', 3), 'gumka': ('gumka', 'Shoes', None)})
 
     def test_a_thickness_and_a_room_are_taken_to_their_ends_and_no_further(self):
         for name, (low, high) in (('grubosc_mm', gcard.THICK_MM), ('luz_mm', gcard.LOOSE_MM)):

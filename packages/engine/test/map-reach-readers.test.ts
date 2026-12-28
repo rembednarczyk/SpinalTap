@@ -12,11 +12,12 @@ import { cellKey, cellsOf } from "../src/renderer/mapcity/map-index";
 import { AT_SLACK } from "../src/renderer/mapcity/map-reach";
 import { type P2, distanceToBox, pointInRing } from "../src/renderer/mapcity/polygon";
 import { PROP_BLOCK } from "../src/renderer/mapcity/prop-shapes";
-import { glowingLamps, sceneLampGlow } from "../src/renderer/mapcity/scene-lamp-halos";
+import { planSceneHalos, sceneLampGlow } from "../src/renderer/mapcity/scene-lamp-halos";
 import { SCENE_LAMP_REACH, SCENE_LAMP_SPREAD, SceneLamps } from "../src/renderer/mapcity/scene-lamps";
 import { RENDER_CONTEXT, RENDER_READERS } from "../src/renderer/mapcity/render-readers";
 import { RUN_REACH, osmStepCount, runsNear } from "../src/renderer/mapcity/steps-osm";
 import { STREET_REACH, streetKindAt } from "../src/renderer/mapcity/utility-poles";
+import { MeshSink } from "../src/renderer/mesh-sink";
 import { osmStepCountWhole, streetKindAtWhole } from "./fixtures/whole-city-readers";
 
 /**
@@ -247,7 +248,7 @@ describe("the scenes' lights read near the eye only (ADR-0115 B3c3)", () => {
       const blocks = new Set(g.lamps.map((l) => cellKey(l.at.x, l.at.z, PROP_BLOCK)));
       const held = (block: string) => blocks.has(block);
       const reads: string[] = [];
-      const planned = glowingLamps(held, SCENE_LAMP_GROUPS.map((k) => counted(k, reads)));
+      const planned = planSceneHalos(new MeshSink(), held, SCENE_LAMP_GROUPS.map((k) => counted(k, reads)));
       const every = SCENE_LAMP_GROUPS.flatMap((k) => k.lamps).filter((l) => sceneLampGlow(l.key) && held(cellKey(l.at.x, l.at.z, PROP_BLOCK)));
       expect(planned.map((l) => l.key), g.id).toEqual(every.map((l) => l.key));
       // The groups read: those with a block held within their spread of their centre, across or along.
@@ -258,7 +259,7 @@ describe("the scenes' lights read near the eye only (ADR-0115 B3c3)", () => {
     }
     // None held, none read.
     const reads: string[] = [];
-    expect(glowingLamps(() => false, SCENE_LAMP_GROUPS.map((k) => counted(k, reads)))).toEqual([]);
+    expect(planSceneHalos(new MeshSink(), () => false, SCENE_LAMP_GROUPS.map((k) => counted(k, reads)))).toEqual([]);
     expect(reads).toEqual([]);
   });
 });

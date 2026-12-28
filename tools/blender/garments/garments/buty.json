@@ -1,0 +1,93 @@
+{
+  "klucz": "buty",
+  "nazwa": "Skórzane buty za kostkę z gumką",
+  "miejsce": "nogi",
+  "warstwa": 15,
+  "tkanina": "skora",
+  "kroj": {},
+  "elementy": [
+    {
+      "id": "podeszwa_L",
+      "element": "podeszwa",
+      "strona": "L",
+      "tkanina": "guma"
+    },
+    {
+      "id": "przyszwa_L",
+      "element": "przyszwa",
+      "strona": "L"
+    },
+    {
+      "id": "cholewka_L",
+      "element": "cholewka",
+      "strona": "L"
+    },
+    {
+      "id": "gumka_L",
+      "element": "gumka",
+      "strona": "L",
+      "tkanina": "guma"
+    },
+    {
+      "id": "podeszwa_R",
+      "element": "podeszwa",
+      "strona": "R",
+      "tkanina": "guma"
+    },
+    {
+      "id": "przyszwa_R",
+      "element": "przyszwa",
+      "strona": "R"
+    },
+    {
+      "id": "cholewka_R",
+      "element": "cholewka",
+      "strona": "R"
+    },
+    {
+      "id": "gumka_R",
+      "element": "gumka",
+      "strona": "R",
+      "tkanina": "guma"
+    }
+  ],
+  "polaczenia": [
+    {
+      "rodzaj": "szew",
+      "a": "podeszwa_L",
+      "b": "przyszwa_L"
+    },
+    {
+      "rodzaj": "szew",
+      "a": "przyszwa_L",
+      "b": "cholewka_L"
+    },
+    {
+      "rodzaj": "szew",
+      "a": "cholewka_L",
+      "b": "gumka_L"
+    },
+    {
+      "rodzaj": "szew",
+      "a": "podeszwa_R",
+      "b": "przyszwa_R"
+    },
+    {
+      "rodzaj": "szew",
+      "a": "przyszwa_R",
+      "b": "cholewka_R"
+    },
+    {
+      "rodzaj": "szew",
+      "a": "cholewka_R",
+      "b": "gumka_R"
+    }
+  ],
+  "kolory": {
+    "skora_buta": "#484a52",
+    "guma_podeszwy": "#6e675f",
+    "gumka": "#5c5f69"
+  },
+  "limit_trojkatow": 1400,
+  "zrodlo": "propozycja E4: skóra w pliku jest tak jasna, że gra pokazuje ją w ciemnym tonie #1b1d24 z karty Moriego (paint.film); warstwa między koszulą a spodniami, bo nogawka leży na cholewce"
+}
