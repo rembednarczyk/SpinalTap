@@ -1,0 +1,138 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "e35adfa420e2f9e9cb980e88a27d8a31aa7ec966",
+ "baseline": {
+  "files": 4,
+  "tests": 60,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2012: kurtka bez strony",
+   "file": "packages/engine/src/renderer/garment-assets.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/garment-assets.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/garment-assets.test.ts > garment assets (ADR-0086) seki.vrm: the jacket is lit from its outer side, as what is worn beside it (G-2012): AssertionError: expected 0.023794744465135527 to be greater than 0.95"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "c0ebffdc99f435e4"
+  },
+  {
+   "name": "G-2034: punkt obok czaszy bez strażnika",
+   "file": "packages/engine/src/renderer/hat-shell.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/hats-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hats-in-view.test.ts > brings a cap's rim down no further than over a head too wide for its crown at any size (G-2034): AssertionError: expected 1 to be close to 1.219458347744018, received difference is 0.21945834774401796, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/hair-under.test.ts"
+   ],
+   "key": "8f0ac67f63e58d31"
+  },
+  {
+   "name": "G-2032: HAND 0.1659",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) akane: lies on the fingers, the thumb over its screen: AssertionError: expected 5.996975467728255 to be less than 0.6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "f4a013c884d1dac9"
+  },
+  {
+   "name": "G-2032: palce 0,5",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) akane: lies on the fingers, the thumb over its screen: AssertionError: expected 14.146278509691424 to be less than 3.6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "cf5b6bc29e121c20"
+  },
+  {
+   "name": "G-2032: telefon bez skali dłoni",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) ren: lies on the fingers, the thumb over its screen: AssertionError: expected 1.7537824250879126 to be less than 0.6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "b896418f0262fc19"
+  }
+ ],
+ "stopped": null
+}

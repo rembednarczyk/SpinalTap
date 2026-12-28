@@ -1,0 +1,170 @@
+{
+ "spec": "v-mut.json",
+ "ref": "HEAD",
+ "sha": "b32c72e873b607fe98cb9cda5e6a7e91193fd67c",
+ "baseline": {
+  "files": 6,
+  "tests": 68,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "v1 remis bez środków",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 18,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "key": "79c235a65163f88f"
+  },
+  {
+   "name": "v2 w rzędzie nie najbliższy",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 18,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "key": "fa2c6edf6263701d"
+  },
+  {
+   "name": "v3 bez zapasu stożka w bok",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 18,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "key": "88042390f07389d3"
+  },
+  {
+   "name": "v4 podpowiedź w trakcie wsiadania",
+   "file": "packages/sim/src/world/vehicle/car-seat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [
+     "packages/sim/test/vehicle-carjack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/vehicle-carjack.test.ts > taking a car from the traffic (ADR-0097) offers to get out while the car is slow (the phone's Use button), not at speed nor while getting in or out: AssertionError: expected 'prompt.car.exit' to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/sim/test/vehicle-exit-prompt.test.ts",
+    "packages/sim/test/vehicle-carjack.test.ts"
+   ],
+   "key": "4f5e2e108e758f06"
+  },
+  {
+   "name": "v5 prędkość bez wartości bezwzględnej",
+   "file": "packages/sim/src/world/vehicle/car-seat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/vehicle-exit-prompt.test.ts",
+    "packages/sim/test/car-boarding-limits.test.ts"
+   ],
+   "key": "186c19ceab4dc5e1"
+  },
+  {
+   "name": "v6 goesThrough bez końca przedziału",
+   "file": "packages/sim/src/world/vehicle/door-approach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/vehicle-exit-prompt.test.ts"
+   ],
+   "key": "514887a370440490"
+  },
+  {
+   "name": "v7 kiosk bez pułapki",
+   "file": "packages/ui/src/metro/metro-kiosk.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/ui/test/focus-trap.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/focus-trap.test.tsx > Tab in the kiosk (G-2064) goes round its own stops and back to the clock once it is gone: TestingLibraryElementError: Unable to find an element by: [data-testid=\"metro-map\"]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/ui/test/focus-trap.test.tsx"
+   ],
+   "key": "51369e15f652f535"
+  }
+ ],
+ "stopped": null
+}
