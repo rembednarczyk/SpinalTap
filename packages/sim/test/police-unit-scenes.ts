@@ -146,7 +146,7 @@ export const noWayBackScene = (seed: number): Scene => {
 };
 
 /** Tessen hunting her on foot at level 2: its cars come, their crews get out; she is seen 120 m on and they go after her; then the hunt is over and they go back. */
-export const huntScene = (seed: number): Scene => {
+export function* huntScene(seed: number): Generator<"engaged", Scene> {
   const sim = load({ ...tenOClock(), seed });
   stand(sim, ROUTE, 240, 7);
   sim.step();
@@ -166,11 +166,14 @@ export const huntScene = (seed: number): Scene => {
     t.take();
     if (engaged > 60 && units().some((u) => u.stage === "respond")) sentOn++;
     if (engaged > 0 || (units().length === 2 && units().every((u) => u.stage === "engage"))) engaged++;
-    if (engaged === 120) loaded.leaving = loadedTrace(sim, 60);
+    if (engaged === 120) {
+      loaded.leaving = loadedTrace(sim, 60);
+      yield "engaged";
+    }
     if (sentOn === 60) loaded.sentOn = loadedTrace(sim, 60);
   }
   return { played: t.end(), loaded };
-};
+}
 
 const calm = (sim: Simulation): void => {
   hunted(sim, { x: 0, y: 0, z: 0 });

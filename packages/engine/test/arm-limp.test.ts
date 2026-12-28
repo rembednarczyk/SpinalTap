@@ -3,6 +3,7 @@ import { Vector3 } from "../src/babylon";
 import { limpPace, pacedArm } from "../src/renderer/arm-room";
 import { setWeaponDrawn } from "../src/renderer/characters";
 import { type Doing, armScene, worldOf } from "./arm-scene";
+import { ownArms } from "./own-arms";
 
 /*
  * G-2104, hurt at a jog. Below half her health Seki goes at 3.5 m/s down to 2.45: a jogger's arm, held back, came on
@@ -18,7 +19,7 @@ type Dressed = Awaited<ReturnType<typeof scene.dressed>>;
 const figure = async (cast: string): Promise<Dressed> => {
   const d = await scene.dressed(cast);
   if (cast === "seki") setWeaponDrawn(d.rig, false, true);
-  return d;
+  return ownArms(d);
 };
 /** How far back from straight down each upper arm is now, and how far its elbow is bent (degrees). */
 const armsOf = (d: Dressed): { back: number; bend: number }[] => {

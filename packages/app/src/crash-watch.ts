@@ -1,3 +1,6 @@
+import { type UiStore, translate } from "@seki/ui";
+import { pushToastTimed } from "./controllers/shared";
+
 /** The part of `window` the crash watch reads; tests pass a fake. */
 export interface CrashWindow {
   addEventListener(type: "error" | "unhandledrejection", listener: (e: Event) => void): void;
@@ -50,4 +53,14 @@ export const bindCrashWatch = (win: CrashWindow, canvas: CrashCanvas, now: () =>
     canvas.removeEventListener("webglcontextlost", lost);
     canvas.removeEventListener("webglcontextrestored", restored);
   };
+};
+
+/** The notices of the crash watch, in the player's language. On a stopped game (`game-stop.ts`) its window has told more. */
+export const crashNotice = (ui: UiStore, version: string): ((r: CrashReport) => void) => (r) => {
+  const { settings, stopped } = ui.getState();
+  const { locale } = settings;
+  if (stopped !== null) return;
+  if (r.kind === "error") pushToastTimed(ui, "system", translate(locale, "crash.error"), translate(locale, "crash.errorText", { message: r.message, version }), true);
+  else if (r.kind === "context-lost") pushToastTimed(ui, "system", translate(locale, "crash.contextLost"), translate(locale, "crash.contextLostText"), true);
+  else pushToastTimed(ui, "system", translate(locale, "crash.contextRestored"));
 };
