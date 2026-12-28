@@ -74,8 +74,8 @@ describe("the light on the edges of a dent", () => {
   it("goes as the arm comes within 12 cm, over the 12 to 26 cm beside it", () => {
     expect([0.03, 0.06, 0.1, 0.16, 0.2].map((x) => Number(dent([x, 1, 0]).dark.toFixed(3)))).toEqual([0, 0.074, 0.5, 1, 1]);
     expect([0.1, 0.16, 0.22, 0.3].map((z) => Number(dent([0.3, 1, 0.04 + z]).dark.toFixed(3)))).toEqual([1, 1, 0.391, 0]);
-    // Further out, where the arm is well inside: the way beside it alone tells.
-    expect([0.1, 0.16, 0.22, 0.3].map((z) => Number(dent([0.35, 1, 0.04 + z]).dark.toFixed(3)))).toEqual([1, 0.693, 0.009, 0]);
+    // Under the hand, where the way to it alone tells.
+    expect([0.1, 0.3, 0.4, 0.6].map((down) => Number(dent([0.3, 0.8 - down, 0]).dark.toFixed(3)))).toEqual([1, 1, 0.802, 0]);
   });
 
   it("is a tenth of it where it is pressed in, half on a turned chest, all of it on the rest", () => {
