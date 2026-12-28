@@ -537,15 +537,15 @@
     {
       "nazwa": "wraca na linię, zanim minie tyłem",
       "plik": "packages/sim/src/world/police-parked.ts",
-      "tekst": "for (let d = -z; d <= to; d += 0.5)",
-      "zamiana": "for (let d = 0; d <= to; d += 0.5)",
+      "tekst": "for (let d = -z; d <= to && parked.length > 0; d += 0.5)",
+      "zamiana": "for (let d = 0; d <= to && parked.length > 0; d += 0.5)",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "wraca na linię długo po minięciu",
       "plik": "packages/sim/src/world/police-parked.ts",
-      "tekst": "for (let d = -z; d <= to; d += 0.5)",
-      "zamiana": "for (let d = -3 * z; d <= to; d += 0.5)",
+      "tekst": "for (let d = -z; d <= to && parked.length > 0; d += 0.5)",
+      "zamiana": "for (let d = -3 * z; d <= to && parked.length > 0; d += 0.5)",
       "oczekiwanie": "pada"
     },
     {
@@ -631,6 +631,16 @@
       "tekst": "allowed = Math.min(allowed, Math.sqrt(2 * brake * Math.max(0, at - SHORT)));",
       "zamiana": "allowed = Math.sqrt(2 * brake * Math.max(0, at - SHORT));",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pojawia się tuż przed zaparkowanym",
+      "plik": "packages/sim/src/systems/police-unit-body.ts",
+      "tekst": "|| !clearOfThem(car, u.path, u.along, parkedAhead(ctx, car))",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-comes-on.test.ts"
+      ]
     }
   ]
 }
