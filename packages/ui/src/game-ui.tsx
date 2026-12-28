@@ -11,7 +11,6 @@ import type { UiIntents } from "./intents";
 import { DeathScreen } from "./menus/death-screen";
 import { LoadingScreen } from "./menus/loading-screen";
 import { MapUpdatedNotice } from "./menus/map-updated";
-import { StoppedScreen } from "./menus/stopped-screen";
 import { PauseMenu } from "./menus/pause-menu";
 import { TitleScreen } from "./menus/title-screen";
 import type { UiStore } from "./store/ui-store";
@@ -88,12 +87,6 @@ const Screens = ({ touch, version }: { touch: TouchPadSink | undefined; version:
   );
 };
 
-/** The game's screens, or the stopped game's window alone: with them gone nothing else takes its keys (G-2180). */
-const Page = (props: { touch: TouchPadSink | undefined; version: string | undefined }) => {
-  const stopped = useUi((s) => s.stopped);
-  return stopped === null ? <Screens {...props} /> : <StoppedScreen error={stopped} version={props.version} />;
-};
-
 /**
  * Root of the React overlay. Reads only the store; acts only through intents. `version` is the build
  * shown on the title screen, so a bug report can name it.
@@ -114,7 +107,7 @@ export const GameUi = ({ store, intents, touch, version }: { store: UiStore; int
       <Accessibility />
       <UiGlitch />
       <UiScaleRoot touch={!!touch} />
-      <Page touch={touch} version={version} />
+      <Screens touch={touch} version={version} />
       <DebriefTimer />
       <ScreenNav />
     </UiContext.Provider>
