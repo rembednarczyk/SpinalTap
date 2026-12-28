@@ -28,7 +28,7 @@ export const FIGURE_NEON_LOOK = {
   /** A sign is seen burnt out, its middle channel brighter by this than its paint: the turquoise of a green one. */
   burn: 1.1,
   /** A yellow one lights as amber: its middle channel by this under its paint. */
-  amber: 0.85,
+  amber: 0.94,
   /** The colour is asked of the sources again after so many metres or seconds: it costs ten times the rest. */
   again: { way: 0.25, time: 0.5 },
   /** Seconds in which the light follows the figure past the signs; a step longer than `jump` (m) is a teleport: at once. */
@@ -39,10 +39,10 @@ export const FIGURE_NEON_LOOK = {
    * side to it, between which turns (`toward`) the one goes over into the other. It begins and is whole at a turn from the eye: `near`, and from `over` (m: from, to) on `far`, or a head's falls apart
    * into dots there; from there on it is softer, too, by so much of a pixel (`soft`).
    * A chest or a back seen from aside is a plane, all of it turned so far: it has a turn of its own (`broad`), and close by only its far end is the edge, from so far `behind` the middle of the figure (m).
-   * `bend` tells what is broad from what is round as a head or a leg: how far its normal turns in a metre (from, to). The boxes of the crowd have no edge, only sides: so much on them (`side`), up to such
-   * a bend. `gain`: how much brighter than a light paint; its share, and that on skin and on a light cloth (`pale`).
+   * `bend` tells what is broad from what is round as a head or a leg: how far its normal turns in a metre (from, to). The crowd, of boxes, has no edge, only sides: so much on them (`side`), and on its
+   * faces. `gain`: how much brighter than a light paint; its share, and that on skin and on a light cloth (`pale`).
    */
-  rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: { share: 0.25, bend: 1 }, gain: 1.12, share: 0.95, pale: 0.3 },
+  rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 },
   /** What is painted this clear (its chroma, its brightness: from, to) keeps its own colour but for `share`: a bow, not cloth. */
   clear: { chroma: [0.5, 0.7], bright: [0.3, 0.42], share: 0 },
   /** The planes facing the light: from which turn to it on, how strong, and between which brightnesses of the paint it goes out (skin, light hair). */
@@ -116,7 +116,7 @@ vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float d
   vec2 edge = mix(vec2(${pair(L.rim.near)}), vec2(${pair(L.rim.far)}), away);
   float whole = mix(1.0, ${f(L.rim.pale)}, pale);
 #ifdef FIGURE_NEON_CROWD
-  whole *= mix(${f(L.rim.side.share)}, 1.0, step(${f(L.rim.side.bend)}, bend));
+  whole *= ${f(L.rim.side)};
 #else
   float behind = dot(figureNeonAt - vWorldPos.xz, normalize(cameraPosition.xz - vWorldPos.xz));
   edge = mix(mix(vec2(1.0), mix(vec2(${pair(L.rim.broad.near)}), vec2(${pair(L.rim.broad.far)}), away), max(away, smoothstep(${pair(L.rim.behind)}, behind))), edge, smoothstep(${pair(L.rim.bend)}, bend));
