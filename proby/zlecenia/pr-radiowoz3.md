@@ -22,7 +22,7 @@ Trzy usterki radiowozów i ruchu przy stojących autach. Każda ma osobny commit
 
 Drugi zestaw, 93 sceny z drugim wezwaniem i powrotem: dojechało 96 i 97, mediana 25,8 s bez zmian, uderzenia w zaparkowane 9 i 0. W pierwszym zestawie przebieg jest identyczny co do kroku na Grafa i 3 Maja, trasa 25 (32 z 32 scen), a na Turystycznej w 12 z 16. W drugim zestawie na Grafa zmieniła się jedna scena (wezwanie S 240, ziarno 17: dojazd 43,2 i 34,9 s).
 
-Plac Zamkowy, trasa 60, 36 scen (wezwania S 90, S 110 i S 135, także z graczką blisko zaparkowanego auta): mediana dojazdu 25,1 i 25,5 s, najdłuższy postój 6 s w obu wersjach, uderzenia w zaparkowane tylko na bazie (w każdej scenie z wezwaniem S 135).
+Plac Zamkowy, trasa 60, 35 scen (wezwania S 90, S 110 i S 135, także z graczką blisko zaparkowanego auta): mediana dojazdu 25,1 i 25,5 s, najdłuższy postój 6 s w obu wersjach, uderzenia w zaparkowane tylko na bazie (w każdej scenie z wezwaniem S 135).
 
 ## Do wiadomości
 - **Powrót z Biernackiego:** w drugim zestawie doszły 4 uderzenia w ścianę (S 562), a znikło 6 słabszych. Po wezwaniu z S 500 i drugim wezwaniu radiowóz uderza tam w 4 z 4 dodatkowych ziaren, do 22,8 kJ; na bazie w tych scenach najwyżej 0,6 kJ. Wychodzi z ostrego zakrętu 3-4 m szeroko. Baza robi to samo przy wezwaniu z S 480 (17,3-21,8 kJ). Wcześniej zasłaniał to start z pozycji zaczepionej o zaparkowane auto. Do osobnego wpisu, bo wymaga zmiany jazdy w zakręcie.
