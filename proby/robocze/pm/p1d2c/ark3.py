@@ -31,4 +31,4 @@ im.save(D+'ark3.png'); im.resize((1200,im.height//2)).save(D+'ark3-podglad.jpg',
 
 R[3].save(D+'r4.png'); R[4].save(D+'r5.png'); R[6].save(D+'r6.png'); R[7].save(D+'r7.png')
 x,y=[np.asarray(Image.open(D+q+'/klin-bok-13.png').convert('RGB')).astype(int) for q in ('dzis','po3')]; print('dzień, piksele różne %',round((abs(x-y).max(2)>0).mean()*100,3),'max',abs(x-y).max())
-x,y=[np.asarray(o(q+'/bez-22')).astype(int) for q in ('dzis','po3')]; d=abs(x-y).max(2); print('bez szyldu, wycinek postaci, %',round((d>0).mean()*100,3))
+

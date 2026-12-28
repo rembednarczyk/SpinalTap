@@ -17,3 +17,12 @@ Test każdego wpisu pada bez poprawki. Arkusz przed/po na wpis w S/postacie-drob
 
 ## Kolizje
 Gałąź `swiatlo-postaci` (niezatwierdzona praca) zmienia `character-views.ts`, `crowd-views.ts`, `npr/toon-{shader,material,material-factory,neon}.ts` i `city-look.ts`: w `character-views.ts` rób najmniejszą zmianę, plików `npr/toon-*` nie ruszaj. Gałąź `tulow` zmienia ręce i ubrania w ruchu (`arm-*`, `cloth-*`, `spine-bend`, `upper-*`). `okna2` zmienia `packages/ui`. Rejestru nie edytujesz; znaleziska poboczne w raporcie.
+
+## Dopisek 28.12: runda domykająca (decyzja orkiestratora)
+Kontrola 2 przyjęła G-2012, G-2014, G-2033, G-2034 oraz telefon przy PISANIU. Rozmowę odrzuciła drugi raz (telefon wyszedł z głowy, a wchodzi w bark w 611 z 910 chwil). Trzeciej próby tą metodą nie robimy: klip prowadzi dłoń zbyt blisko policzka, potrzebna jest osobna praca nad pozą. Zostaje osobny wpis G-2174.
+1. Rozmowa (phoneTalk, phonePace) ma być DOKŁADNIE jak na main: to samo miejsce i obrót telefonu względem dłoni, te same palce z klipu, żadnego `gripFlat`. Usuń PHONE_HOLD.call i kod, który po tym zostaje bez użytku. Pisanie bez zmian względem HEAD 8e6783edd.
+2. Uwaga na chwilę: chwyt wybiera się raz przy podniesieniu rekwizytu (`onModel`), a klip z numeru postaci. Sprawdź, że postać piszącą i rozmawiającą rozróżnia to samo źródło w obu miejscach (telefon i palce).
+3. Testy: rozmowa równa main (położenie i obrót telefonu względem dłoni, palce z klipu) dla co najmniej 4 osób w obu klipach; asercje głowy tylko dla piszących. Usuń asercje i mutacje opisujące stary chwyt rozmowy; mutacja „rozmowa trzymana jak pisanie” ma padać. Odchyłka mierzona liczbą zapisaną z main, bez kopiowania starego kodu do testu.
+4. Luka z kontroli: postać bez modelu przestaje świecić w skanerze (`: rig.meshes` na `: []` w scannedMeshes) ma padać w hats-in-view.test.ts.
+5. Opis PR S/pr-postacie-drobne.md: G-2032 zostaje w „Naprawia” (wpis dotyczy pisania). Usuń wszystko o nowym chwycie rozmowy, także wiersze tabeli; dopisz w „Do wiadomości”, że w rozmowie telefon jest jak dotąd i wchodzi w głowę (902 z 3360 chwil), G-2174. Popraw changelog.d (bez zdania o rozmowie). Popraw arkusz G-2032.png: te same osoby przed i po w każdym wierszu, tylko pisanie.
+6. Scal origin/main, bramki raz, mutacje tylko dla zmienionych pozycji. Bez pusha.

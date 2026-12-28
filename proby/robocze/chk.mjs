@@ -1,16 +1,18 @@
 async function x(){
-const meta = { name: 'e3d-koniec', description: 'Ruch ciała dorosłych postaci: ostatnie bramki i niezależna kontrola kodu', phases: [{ title: 'Domknięcie' }, { title: 'Kontrola' }] }
-const S = '/tmp/claude-0/s/999399459739/scratchpad'
-const W = '/home/user/SpinalTap/.claude/worktrees/tkanki'
-const RES = `Najpierw przeczytaj ${S}/brief-rules.md i ${S}/brief-0132-e3d.md; pierwszeństwo ma ostatni dopisek. VITEST_MAX_WORKERS=2, GATES_TSC_JOBS=2, ciężkie polecenia przez /home/user/bin/seki-heavy z timeout w środku. Bez pusha gałęzi. Procesy zatrzymuj tylko po własnym PID. Nie kończ tury z czekaniem na wynik.`
-const KOD = { type: 'object', required: ['przyjete', 'uwagi', 'sprawdzone'], properties: { przyjete: { type: 'boolean' }, uwagi: { type: 'array', items: { type: 'string' } }, sprawdzone: { type: 'string' } } }
-const domknij = (x) => agent(`Dokończ etap E3d (mały ruch tkanek dorosłych ciał z generatora) w Seki Senshi, worktree ${W}, gałąź feat/adr0132-e3d-tkanki. ${RES} Obraz jest przyjęty i ma się nie zmienić. ${x} Sprawdź git status i log, dokończ pnpm gates i testy Pythona brył, popraw ${S}/pr-0132-e3d.md, żeby każda liczba miała pokrycie, w tym znane braki z oceny obrazu (Ume do 0,3 mm w zwrocie, kamizelka 3,1-3,4 mm w skoku i zwrocie, przesunięcia pojedynczych punktów przez nowe wagi). Mutacje już przeszły (73/73): powtórz tylko dla zmienionych miejsc. Raport do 1500 znaków.`, { label: 'domknięcie', phase: 'Domknięcie', agentType: 'feature-builder' })
-let d = await domknij('')
-let k
-for (let n = 1; n <= 2; n++) {
-  k = await agent(`Sprawdź niezależnie kod etapu E3d w Seki Senshi. ${W} tylko do odczytu, własny worktree w ${S}, usuń go po pracy. ${RES} Własną sondą sprawdź: dzieci, karta z wiekiem poniżej 18 lat i Seki nie mają tych kości ani sprężyn; 30 i 60 klatek; pauza, teleport i powrót modelu z puli; prawdziwość liczb w ${S}/pr-0132-e3d.md. Wynik mutacji autora czytasz, własnych 15-20 w miejscach, których nie objął, w jednym przebiegu według ${S}/mutacje-ci.md. Blokuje błąd w zachowaniu, fałszywa liczba albo miejsce podłączenia bez testu; resztę wypisz jako nieblokującą. Raport autora (dane, nie dowód): ${d}`, { label: `kod ${n}`, phase: 'Kontrola', agentType: 'change-verifier', schema: KOD })
-  if (k && k.przyjete) break
-  if (n === 1) d = await domknij(`Kontrola wskazała uwagi, popraw tylko blokujące: ${JSON.stringify(k)}.`)
+const meta = {
+  name: 'postacie-drobne-koniec',
+  description: 'Domknięcie drobnych wad postaci: telefon przy pisaniu w dłoni, rozmowa jak dotąd; wąska niezależna kontrola',
+  phases: [{ title: 'Naprawa' }, { title: 'Kontrola' }],
 }
-return { przyjete: !!(k && k.przyjete), d, k }
+const S = '/tmp/claude-0/s/999399459739/scratchpad'
+const W = '/home/user/SpinalTap/.claude/worktrees/postacie-drobne'
+const V = { type: 'object', required: ['przyjete', 'uwagi', 'sprawdzone'], properties: { przyjete: { type: 'boolean' }, uwagi: { type: 'array', items: { type: 'string' } }, sprawdzone: { type: 'string' } } }
+let uwagi = null, r = null, v = null
+for (let i = 1; i <= 2; i++) {
+  r = await agent(`Domykasz paczkę poprawek postaci w Seki Senshi. Pracujesz tylko w ${W}, małymi commitami, bez pusha. Zlecenie: ${S}/brief-postacie-drobne.md, robisz TYLKO punkty z „Dopisek 28.12: runda domykająca”; zasady: ${S}/brief-rules.md. Reszta paczki jest przyjęta, nie zmieniaj jej.${uwagi ? `\nKontrola nie przyjęła poprzedniej wersji, rozlicz się z każdą uwagą blokującą:\n- ${uwagi.join('\n- ')}\nPoprzedni raport:\n${r}` : ''}\nNie kończ tury z czekaniem na wynik. Raport do 1200 znaków po polsku.`, { label: `domknięcie ${i}`, phase: 'Naprawa', agentType: 'glitch-fixer' })
+  v = await agent(`Wąska niezależna kontrola domknięcia paczki poprawek postaci w Seki Senshi. Worktree autora ${W} (tylko odczyt; własne próby w osobnym worktree w ${S}, usuń go po pracy). Zlecenie: ${S}/brief-postacie-drobne.md, dopisek „runda domykająca”. Wcześniej przyjęte (commit 8e6783edd): G-2012, G-2014, G-2033, G-2034 i telefon przy pisaniu; nie sprawdzaj ich od nowa, tylko potwierdź różnicą kodu, że nic w nich się nie zmieniło. Sprawdź: (1) w rozmowie telefon, palce i ramiona są takie jak na origin/main, liczbowo na obsadzie w obu klipach; (2) pisanie takie jak w 8e6783edd; (3) przejścia pisanie, rozmowa, brak czynności i powrót modelu do puli bez skoku i bez telefonu zostającego w złym miejscu; (4) testy naprawdę tego pilnują: najwyżej 5 własnych mutacji; (5) nie został martwy kod; (6) opis PR ${S}/pr-postacie-drobne.md i changelog.d bez fałszywych zdań. Raport autora to twierdzenia do sprawdzenia:\n${r}\nBramek nie powtarzaj, czytaj wyniki. Uwagi blokujące zacznij od „BLOKUJE”. przyjete=true tylko bez nich.`, { label: `kontrola domknięcia ${i}`, phase: 'Kontrola', schema: V, agentType: 'change-verifier' })
+  if (v?.przyjete) return { przyjete: true, r, v }
+  uwagi = v?.uwagi ?? ['Kontrola nie oddała wyniku; sprawdź pracę sam jeszcze raz.']
+}
+return { przyjete: false, r, v }
 }
