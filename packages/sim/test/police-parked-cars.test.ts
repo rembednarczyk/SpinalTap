@@ -120,8 +120,11 @@ describe("a unit pulling over at its way's end with a car parked there (G-2150)"
     expect(over([by(HALF_W + 0.35, -14 - HALF_W - 0.6 - CAR.l)])).toBeCloseTo(free, 6);
     expect(over([by(HALF_W + 0.35, -12)])).toBeLessThan(free);
     // Over by degrees, in 8 m: by one 11 m back it is not all the way over yet.
-    expect(over([by(HALF_W + 0.4 + 0.9 * free, -11)])).toBeCloseTo(free, 6);
-    expect(over([by(HALF_W + 0.4 + 0.9 * free, 0)])).toBeLessThan(free);
+    const back = (d: number): Obstacle => {
+      const p = offWay(PATH, ENDED - d, HALF_W + 0.4 + 0.9 * free + CAR.w);
+      return { x: p.x, z: p.z, vx: 0, vz: 0, ...CAR, yaw: Math.atan2(p.tx, p.tz) };
+    };
+    expect([over([back(11)]), over([back(7)]) < free]).toEqual([free, true]);
   });
 });
 
