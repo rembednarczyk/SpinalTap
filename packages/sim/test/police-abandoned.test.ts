@@ -63,7 +63,7 @@ describe("a car with its crew dead beside those that go on (G-2007)", () => {
     /** How far along Grafa the way after her car ends for the unit 9, `others` out with it. */
     const ends = (...others: PoliceUnit[]): number => {
       const sim = morningOnGrafa();
-      const p = poseOn(PATH, 100);
+      const p = poseOn(PATH, 125);
       const [spot, yaw] = [ground(p.x, p.z, 0.05), Math.atan2(p.tx, p.tz)];
       teleportPlayer(sim, spot, yaw);
       const hers = sim.world.add({ id: nextCarId(sim.world), position: { ...spot }, prevPosition: { ...spot }, yaw, prevYaw: yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car: carAt(sim, "sedan", spot.x, spot.z, yaw) } as Entity);
