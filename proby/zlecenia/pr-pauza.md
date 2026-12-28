@@ -1,0 +1,61 @@
+Naprawia: G-1941, G-2091, G-2036, G-2037
+
+W pauzie i w oknach, które zatrzymują grę, obraz stoi, a kroki milkną. Reflektor drona gaśnie razem z dronami. Do tego dwie brakujące sceny testów ruchu i trafniejszy wybór testów przy zmianie ruchu.
+
+## Pauza (G-1941)
+**Przyczyna.** Pętla rysowała obraz między dwoma ostatnimi krokami symulacji także wtedy, gdy symulacja stała, więc wszystko drżało o ułamek kroku. Zegary rendererów szły dalej, a dźwięk pamiętał ostatnią prędkość bohaterki.
+
+**Zmiana.** O tym, czy świat stoi, mówi jedno miejsce: `SessionLoop.running` i `still`. Korzystają z niego pętla, zegar świata w rendererze i dźwięk, więc nowy widok nie potrzebuje własnego wyjątku.
+- Obejmuje menu pauzy, okna zatrzymujące grę, menu postaci, ekran końca i czekanie na kafle mapy.
+- Stoją ludzie, auta, drony, metro, kamera, cząstki, smugi, błyski i ostrzegawcze lasery snajperów.
+- Pojedyncze dźwięki rzeczy (przejeżdżające auto, ramiona i para W-3, krople) czekają i nie są nadrabiane.
+- Po wznowieniu obraz rusza z tego samego miejsca, bez skoku.
+
+| 144 Hz, sprint, symulacja stoi | Przed | Po |
+| --- | --- | --- |
+| Ruch postaci na klatkę, średnio | 4,8 cm | 0 |
+| Ruch postaci na klatkę, najwięcej | 5,8 cm | 0 |
+
+**Bez zmian w pauzie:** pogoda, neony, szyldy, światła dalekiego miasta, chmury i grzmoty idą dalej jak dotąd, muzyka i pętle tła też. Kamera w pauzie się nie obraca, a zmiana wielkości okna dalej poprawia kadr. Tytuł i ekran śmierci chodzą jak dotąd.
+
+**Do decyzji:** drony stoją teraz w pauzie. G-254 zamknięto 18.11 decyzją, że mogą w niej latać. Zlecenie tej paczki kazało je zatrzymać.
+
+## Reflektor drona (G-2091)
+`DroneViews.hide()` chował drony, ale światło ostatniego patrolu zostawało w scenie. Teraz gaśnie i wraca z następnym patrolem. Doszły testy kadru co do lampy na skrzydle i plamy na stopniu. Czyszczenie zakresów w `Fleet.rebuild` ma test od G-2148.
+
+## Sceny ruchu (G-2036)
+Kod ruchu bez zmian.
+- **Wrak przy miejscu pojawiania:** wrak z przeciwnego pasa stoi 0,3 m od boku auta, które ma wjechać. Auto nie wjeżdża, gdy wrak jest obok albo 12,5 m przed nim, a wjeżdża, gdy jest 15 m przed nim albo 0,45 m od boku.
+- **Strzał w zwolnionym świecie:** strach kierowcy mija w tempie 0,3 s na sekundę, bez zwolnienia 1 s na sekundę.
+
+## Wybór testów (G-2037)
+**Przyczyna.** Testy ruchu łączy z kodem tylko zdarzenie klaksonu, a po podziale ruchu nadaje je jedna część. System sam nic nie nadaje, a jego wspólne kroki importuje kilka części, więc nie miały właściciela.
+
+**Zmiana.** Moduł należy do źródła także wtedy, gdy pozostali jego użytkownicy są częściami tego źródła, a źródło bez własnych zdarzeń odpowiada za zdarzenia swoich części. Limit 40 plików i lista `far.json` bez zmian.
+
+| Zmieniony plik | Testów przed | Testów po | Wypadło |
+| --- | --- | --- | --- |
+| `traffic-system` | 10 | 13 | 0 |
+| `traffic-yield` | 14 | 17 | 0 |
+| `traffic-spawn` | 7 | 10 | 0 |
+| `traffic-clock` | 8 | 11 | 0 |
+| `vehicle-system` | 37 | 37 | 0 |
+| `combat-system` | 31 | 31 | 0 |
+| `ai/crowd-walk` | 16 | 27 | 0 |
+| `systems/index` | 12 | 12 | 0 |
+| `fight-notes` (engine) | 17 | 17 | 0 |
+
+W próbie 199 modułów średnia urosła z 20,21 do 20,34 testu na zmianę i żaden test nie wypadł. Testy bez zdarzenia klaksonu (np. `kairos-traffic`, `traffic-appear-*` z G-1650) dalej nie wchodzą do wyboru przy tych modułach.
+
+## Testy
+- **Mutacje** (`docs/mutacje/pauza.json`): 45 z 45 padają. W pierwszym przebiegu dwie przeszły (kadr drona, plama na stopniu), testy poprawiono i puszczono je ponownie. Stałych do `--auto-progi` zmiana nie ma.
+- **`pnpm dowod`:** testy G-1941, G-2091 i G-2037 padają z plikami z main i przechodzą ze zmianą. G-2036 to same testy, ich dowodem są dwie mutacje z wpisu.
+@BRAMKI@
+
+## Nie sprawdzono
+- Prawdziwej przeglądarki i telefonu: pomiar i testy idą bez karty graficznej, dźwięku nikt nie słuchał.
+- Testów e2e, w tym migawek NPR; puści je CI.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01McRze6DNdAXwfbhXHmUAQM

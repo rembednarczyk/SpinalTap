@@ -1,0 +1,159 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "29dbec690fa765b00061a270fb307ac1878774f2",
+ "baseline": {
+  "files": 6,
+  "tests": 72,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-1941: obraz w pauzie idzie dalej",
+   "file": "packages/sim/src/loop/fixed-step-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/loop-and-render.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/loop-and-render.test.ts > FixedStepLoop holds the picture where it was while the world stands, and goes on from there with nothing made up (G-1941): AssertionError: expected 1 to be close to 0.7, received difference is 0.30000000000000004, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/loop-and-render.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "46c22d158b8a66e0"
+  },
+  {
+   "name": "G-1941: dźwięk nie wie o postoju",
+   "file": "packages/app/src/game-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/pause-still-session.test.ts > the picture while the simulation stands (G-1941) holds in the pause: every view where it was drawn last, the world's clocks at nothing, no step heard: AssertionError: expected [] to deeply equal [ true, true, true, true, true, …(15) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "a35f683184bd8ee2"
+  },
+  {
+   "name": "G-1941: w pauzie idzie kamera",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/renderer-stands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stands.test.ts > the renderer's frames while the game stands (G-1941) draw the same picture for a second and a half with nothing under way, and go on from it: AssertionError: expected { meshes: { …(8) }, …(4) } to deeply equal { meshes: { …(8) }, …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ],
+   "key": "58f9b10c201ec05f"
+  },
+  {
+   "name": "G-1941: w pauzie idą gradacja",
+   "file": "packages/engine/src/renderer/screen-fx.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/renderer-stands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stands.test.ts > the renderer's frames while the game stands (G-1941) draw the same picture for a second and a half with memory-glitch under way, and go on from it: AssertionError: expected { meshes: { …(8) }, …(4) } to deeply equal { meshes: { …(8) }, …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ],
+   "key": "089c7be3a6b11ec2"
+  },
+  {
+   "name": "G-2091: kadr drona ciaśniejszy o 0,3 m",
+   "file": "packages/engine/src/renderer/drones/drone-slots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts"
+   ],
+   "key": "840c159931015b8a"
+  },
+  {
+   "name": "G-2037: części właściciela milczą",
+   "file": "tools/test-related/src/select.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "tools/test-related/test/select.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/select.test.ts > a system split over several modules (test:related, G-2037) runs the traffic's own tests for a change to the system and to the steps its parts share: AssertionError: packages/sim/src/systems/traffic-yield.ts: expected [ …(14) ] to deeply equal ArrayContaining{…}"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "tools/test-related/test/select.test.ts",
+    "tools/test-related/test/graph.test.ts"
+   ],
+   "key": "eb6ad874a2d5b2bf"
+  }
+ ],
+ "stopped": null
+}

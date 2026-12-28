@@ -1,0 +1,140 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "29dbec690fa765b00061a270fb307ac1878774f2",
+ "baseline": {
+  "files": 5,
+  "tests": 57,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-1941: zegar świata nie staje",
+   "file": "packages/app/src/game-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/pause-still-session.test.ts > the picture while the simulation stands (G-1941) holds in the pause: every view where it was drawn last, the world's clocks at nothing, no step heard: AssertionError: expected [ …(20) ] to deeply equal [ …(20) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "9ce2d9fc1428d1fa"
+  },
+  {
+   "name": "G-1941: w pauzie idzie drony",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/renderer-stands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stands.test.ts > the renderer's frames while the game stands (G-1941) gives the drones, the metro, the car park and the camera the world's clock, the lights and the sky the frame's: AssertionError: drones: expected 0.016666666666666666 to be 0.25 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ],
+   "key": "b273e53cfe5706f7"
+  },
+  {
+   "name": "G-1941: w pauzie idą błysk",
+   "file": "packages/engine/src/renderer/screen-fx.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/renderer-stands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stands.test.ts > the renderer's frames while the game stands (G-1941) draw the same picture for a second and a half with muzzle-flash under way, and go on from it: AssertionError: expected { meshes: { …(11) }, …(4) } to deeply equal { meshes: { …(11) }, …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ],
+   "key": "b1d05b9fa54110ce"
+  },
+  {
+   "name": "G-1941: dźwięk wstrzymany zawsze",
+   "file": "packages/engine/src/audio/soundscape-clock.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/world-sounds-stand.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/world-sounds-stand.test.ts > the world's sounds while it stands (G-1941) puts off the street's cars: AssertionError: expected 0 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/world-sounds-stand.test.ts"
+   ],
+   "key": "06f241a4c79a02ee"
+  },
+  {
+   "name": "G-2037: właściciel tylko przy jednym użytkowniku",
+   "file": "tools/test-related/src/graph.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "tools/test-related/test/graph.test.ts",
+     "tools/test-related/test/select.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/graph.test.ts > the tests near a change (test:related) finds the source a module is a part of, past the others of its parts: AssertionError: expected [ Array(5) ] to deeply equal [ 'system', 'system', undefined, …(2) ]",
+     "tools/test-related/test/select.test.ts > a system split over several modules (test:related, G-2037) runs the traffic's own tests for a change to the system and to the steps its parts share: AssertionError: packages/sim/src/systems/traffic-yield.ts: expected [ …(14) ] to deeply equal ArrayContaining{…}"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "tools/test-related/test/select.test.ts",
+    "tools/test-related/test/graph.test.ts"
+   ],
+   "key": "2c81560e996c1c07"
+  }
+ ],
+ "stopped": null
+}

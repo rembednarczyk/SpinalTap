@@ -1,0 +1,138 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "29dbec690fa765b00061a270fb307ac1878774f2",
+ "baseline": {
+  "files": 5,
+  "tests": 66,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-1941: postacie nie stają",
+   "file": "packages/app/src/game-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/pause-still-session.test.ts > the picture while the simulation stands (G-1941) holds in the pause: every view where it was drawn last, the world's clocks at nothing, no step heard: AssertionError: expected [ …(20) ] to deeply equal [ …(20) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "371e565152c53055"
+  },
+  {
+   "name": "G-1941: w pauzie idzie parking Alchemii",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/renderer-stands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stands.test.ts > the renderer's frames while the game stands (G-1941) gives the drones, the metro, the car park and the camera the world's clock, the lights and the sky the frame's: AssertionError: parking: expected 0.016666666666666666 to be 0.25 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ],
+   "key": "84b0cd2b992306d0"
+  },
+  {
+   "name": "G-1941: w pauzie idą efekty rozgrywki",
+   "file": "packages/engine/src/renderer/screen-fx.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/renderer-stands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stands.test.ts > the renderer's frames while the game stands (G-1941) draw the same picture for a second and a half with nothing under way, and go on from it: AssertionError: expected { meshes: { …(8) }, …(4) } to deeply equal { meshes: { …(8) }, …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ],
+   "key": "cd9f6c2a7fbea320"
+  },
+  {
+   "name": "G-2091: reflektor zostaje bez dronów",
+   "file": "packages/engine/src/renderer/drones/drone-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/drone-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/drone-in-view.test.ts > the searchlight's light in the scene (G-2091) goes out with the last drone, indoors or after a jump to streets without any, and comes back with the next: AssertionError: expected { position: { …(3) }, …(4) } to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts"
+   ],
+   "key": "573e874e74b85d87"
+  },
+  {
+   "name": "G-2037: źródło bez zdarzeń milczy",
+   "file": "tools/test-related/src/select.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "tools/test-related/test/select.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/select.test.ts > a system split over several modules (test:related, G-2037) runs the traffic's own tests for a change to the system and to the steps its parts share: AssertionError: packages/sim/src/systems/traffic-system.ts: expected [ …(10) ] to deeply equal ArrayContaining{…}"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "tools/test-related/test/select.test.ts",
+    "tools/test-related/test/graph.test.ts"
+   ],
+   "key": "c2904f97eec00c34"
+  }
+ ],
+ "stopped": null
+}

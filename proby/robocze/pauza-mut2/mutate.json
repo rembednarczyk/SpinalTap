@@ -1,0 +1,1139 @@
+{
+ "spec": "docs/mutacje/pauza.json",
+ "ref": "HEAD",
+ "sha": "60f05bfacd3cf0fdb7bb530366f1533138eecfe2",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "G-1941: obraz w pauzie idzie dalej",
+   "file": "packages/sim/src/loop/fixed-step-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/loop-and-render.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/loop-and-render.test.ts > FixedStepLoop holds the picture where it was while the world stands, and goes on from there with nothing made up (G-1941): AssertionError: expected 1 to be close to 0.7, received difference is 0.30000000000000004, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/loop-and-render.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "46c22d158b8a66e0",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: po pauzie dogania czas postoju",
+   "file": "packages/sim/src/loop/fixed-step-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/sim/test/loop-and-render.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/loop-and-render.test.ts > FixedStepLoop holds the picture where it was while the world stands, and goes on from there with nothing made up (G-1941): AssertionError: expected +0 to be close to 0.7, received difference is 0.7, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/loop-and-render.test.ts"
+   ],
+   "key": "e842cfe6f2add235",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: po pauzie od początku kroku",
+   "file": "packages/sim/src/loop/fixed-step-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/sim/test/loop-and-render.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/loop-and-render.test.ts > FixedStepLoop holds the picture where it was while the world stands, and goes on from there with nothing made up (G-1941): AssertionError: expected +0 to be close to 0.7, received difference is 0.7, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/loop-and-render.test.ts"
+   ],
+   "key": "a1861e5f37a40141",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: stop w kroku cofa obraz",
+   "file": "packages/sim/src/loop/fixed-step-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/sim/test/loop-and-render.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/loop-and-render.test.ts > FixedStepLoop ends the step it was in when the world stops within an update, and starts the next when it goes on within one: AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/loop-and-render.test.ts"
+   ],
+   "key": "4fb611b33b6c88b2",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: start w kroku niczego nie zeruje",
+   "file": "packages/sim/src/loop/fixed-step-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/sim/test/loop-and-render.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/loop-and-render.test.ts > FixedStepLoop ends the step it was in when the world stops within an update, and starts the next when it goes on within one: AssertionError: expected 0.1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/loop-and-render.test.ts"
+   ],
+   "key": "33acfce7a830ccd8",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: pętla gry nie pyta sesji",
+   "file": "packages/app/src/game-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/pause-still-session.test.ts > the picture while the simulation stands (G-1941) holds in the pause: every view where it was drawn last, the world's clocks at nothing, no step heard: AssertionError: expected { '1': [ { …(3) }, …(2) ], …(13589) } to deeply equal { '1': [ { …(3) }, …(2) ], …(13589) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "38d399c43ebf6c73",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: zegar świata nie staje",
+   "file": "packages/app/src/game-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/pause-still-session.test.ts > the picture while the simulation stands (G-1941) holds in the pause: every view where it was drawn last, the world's clocks at nothing, no step heard: AssertionError: expected [ …(20) ] to deeply equal [ …(20) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "9ce2d9fc1428d1fa",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: postacie nie stają",
+   "file": "packages/app/src/game-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/pause-still-session.test.ts > the picture while the simulation stands (G-1941) holds in the pause: every view where it was drawn last, the world's clocks at nothing, no step heard: AssertionError: expected [ …(20) ] to deeply equal [ …(20) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "371e565152c53055",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: dźwięk nie wie o postoju",
+   "file": "packages/app/src/game-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/pause-still-session.test.ts > the picture while the simulation stands (G-1941) holds in the pause: every view where it was drawn last, the world's clocks at nothing, no step heard: AssertionError: expected [] to deeply equal [ true, true, true, true, true, …(15) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "a35f683184bd8ee2",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: krok słychać w pauzie",
+   "file": "packages/app/src/game-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/pause-still-session.test.ts > the picture while the simulation stands (G-1941) holds in the pause: every view where it was drawn last, the world's clocks at nothing, no step heard: AssertionError: expected [ 5.95, 5.95, 5.95, 5.95, 5.95, …(15) ] to deeply equal [ +0, +0, +0, +0, +0, +0, +0, …(13) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "a72a45d181c23f77",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: czekanie na kafle to nie postój",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/pause-still-session.test.ts > the picture while the simulation stands (G-1941) holds in tiles on their way: every view where it was drawn last, the world's clocks at nothing, no step heard: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "f7ab2bbbc2f1ee4b",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: tytuł też stoi",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/pause-still-session.test.ts > the picture while the simulation stands (G-1941) leaves the title's city and her fall in death on the frames' clock, with no footstep heard: AssertionError: title: expected { dt: 0.006944444444444444, …(2) } to deeply equal { dt: 0.006944444444444444, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "eb69f72b59e07b8c",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: okna w grze nie stawiają świata",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/pause-still-session.test.ts > the picture while the simulation stands (G-1941) holds in tiles on their way: every view where it was drawn last, the world's clocks at nothing, no step heard: AssertionError: expected [ …(20) ] to deeply equal [ …(20) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "aef3ad0c964c5baa",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: w pauzie idzie metro",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/renderer-stands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stands.test.ts > the renderer's frames while the game stands (G-1941) gives the drones, the metro, the car park and the camera the world's clock, the lights and the sky the frame's: AssertionError: metro: expected 0.016666666666666666 to be 0.25 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ],
+   "key": "d1ffec620427ce28",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: w pauzie idzie drony",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/renderer-stands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stands.test.ts > the renderer's frames while the game stands (G-1941) gives the drones, the metro, the car park and the camera the world's clock, the lights and the sky the frame's: AssertionError: drones: expected 0.016666666666666666 to be 0.25 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ],
+   "key": "b273e53cfe5706f7",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: w pauzie idzie parking Alchemii",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/renderer-stands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stands.test.ts > the renderer's frames while the game stands (G-1941) gives the drones, the metro, the car park and the camera the world's clock, the lights and the sky the frame's: AssertionError: parking: expected 0.016666666666666666 to be 0.25 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ],
+   "key": "84b0cd2b992306d0",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: w pauzie idzie kamera",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/renderer-stands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stands.test.ts > the renderer's frames while the game stands (G-1941) draw the same picture for a second and a half with nothing under way, and go on from it: AssertionError: expected { meshes: { …(8) }, …(4) } to deeply equal { meshes: { …(8) }, …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ],
+   "key": "58f9b10c201ec05f",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: w pauzie idzie efekty ekranu",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/renderer-stands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stands.test.ts > the renderer's frames while the game stands (G-1941) draw the same picture for a second and a half with nothing under way, and go on from it: AssertionError: expected { meshes: { …(8) }, …(4) } to deeply equal { meshes: { …(8) }, …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ],
+   "key": "2302f10792b279ed",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: w pauzie idą cząstki",
+   "file": "packages/engine/src/renderer/screen-fx.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/renderer-stands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stands.test.ts > the renderer's frames while the game stands (G-1941) draw the same picture for a second and a half with muzzle-flash under way, and go on from it: AssertionError: expected { meshes: { …(11) }, …(4) } to deeply equal { meshes: { …(11) }, …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ],
+   "key": "82567b56e39633a7",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: w pauzie idą błysk lufy",
+   "file": "packages/engine/src/renderer/screen-fx.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/renderer-stands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stands.test.ts > the renderer's frames while the game stands (G-1941) draw the same picture for a second and a half with muzzle-flash under way, and go on from it: AssertionError: expected { meshes: { …(10) }, …(4) } to deeply equal { meshes: { …(11) }, …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ],
+   "key": "d6e101eabcd0c9a9",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: w pauzie idą lasery",
+   "file": "packages/engine/src/renderer/screen-fx.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/renderer-stands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stands.test.ts > the renderer's frames while the game stands (G-1941) draw the same picture for a second and a half with laser under way, and go on from it: AssertionError: expected { meshes: { …(10) }, …(4) } to deeply equal { meshes: { …(10) }, …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ],
+   "key": "2c19fdaea7001b31",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: w pauzie idą smugi",
+   "file": "packages/engine/src/renderer/screen-fx.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/renderer-stands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stands.test.ts > the renderer's frames while the game stands (G-1941) draw the same picture for a second and a half with dash under way, and go on from it: AssertionError: expected { meshes: { …(10) }, …(4) } to deeply equal { meshes: { …(10) }, …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ],
+   "key": "ef196e06ae369f28",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: w pauzie idą błysk",
+   "file": "packages/engine/src/renderer/screen-fx.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/renderer-stands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stands.test.ts > the renderer's frames while the game stands (G-1941) draw the same picture for a second and a half with muzzle-flash under way, and go on from it: AssertionError: expected { meshes: { …(11) }, …(4) } to deeply equal { meshes: { …(11) }, …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ],
+   "key": "b1d05b9fa54110ce",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: w pauzie idą efekty rozgrywki",
+   "file": "packages/engine/src/renderer/screen-fx.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/renderer-stands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stands.test.ts > the renderer's frames while the game stands (G-1941) draw the same picture for a second and a half with nothing under way, and go on from it: AssertionError: expected { meshes: { …(8) }, …(4) } to deeply equal { meshes: { …(8) }, …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ],
+   "key": "cd9f6c2a7fbea320",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: w pauzie idą gradacja",
+   "file": "packages/engine/src/renderer/screen-fx.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/renderer-stands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stands.test.ts > the renderer's frames while the game stands (G-1941) draw the same picture for a second and a half with memory-glitch under way, and go on from it: AssertionError: expected { meshes: { …(8) }, …(4) } to deeply equal { meshes: { …(8) }, …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ],
+   "key": "089c7be3a6b11ec2",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: w pauzie idą linie prędkości",
+   "file": "packages/engine/src/renderer/screen-fx.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/renderer-stands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stands.test.ts > the renderer's frames while the game stands (G-1941) draw the same picture for a second and a half with overdrive under way, and go on from it: AssertionError: expected { meshes: { …(8) }, …(4) } to deeply equal { meshes: { …(8) }, …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ],
+   "key": "55bc39937aa73092",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: auto w tle przejeżdża w pauzie",
+   "file": "packages/engine/src/audio/ambience.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/world-sounds-stand.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/world-sounds-stand.test.ts > the world's sounds while it stands (G-1941) puts off the street's cars: AssertionError: expected [ 37.25000000000002, …(3) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/world-sounds-stand.test.ts"
+   ],
+   "key": "49e1de3d3255fbb7",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: krople w pauzie",
+   "file": "packages/engine/src/audio/room-scape.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/world-sounds-stand.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/world-sounds-stand.test.ts > the world's sounds while it stands (G-1941) puts off the wreck's leak: AssertionError: expected [ 6.926490310952068, …(3) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/world-sounds-stand.test.ts"
+   ],
+   "key": "606c5ad27ccb64bf",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: ramię W-3 w pauzie",
+   "file": "packages/engine/src/audio/w3-scape.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/world-sounds-stand.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/world-sounds-stand.test.ts > the world's sounds while it stands (G-1941) puts off W-3's arms: AssertionError: expected [ 25.221479981299492, …(28) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/world-sounds-stand.test.ts"
+   ],
+   "key": "b911890962c6e2f5",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: para W-3 w pauzie",
+   "file": "packages/engine/src/audio/w3-scape.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/world-sounds-stand.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/world-sounds-stand.test.ts > the world's sounds while it stands (G-1941) puts off W-3's steam: AssertionError: expected [ 128.58247039089912, …(17) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/world-sounds-stand.test.ts"
+   ],
+   "key": "6fb219fb600cb87e",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-1941: dźwięk wstrzymany zawsze",
+   "file": "packages/engine/src/audio/soundscape-clock.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/world-sounds-stand.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/world-sounds-stand.test.ts > the world's sounds while it stands (G-1941) puts off the street's cars: AssertionError: expected 0 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/world-sounds-stand.test.ts"
+   ],
+   "key": "06f241a4c79a02ee",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-2091: reflektor zostaje bez dronów",
+   "file": "packages/engine/src/renderer/drones/drone-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/drone-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/drone-in-view.test.ts > the searchlight's light in the scene (G-2091) goes out with the last drone, indoors or after a jump to streets without any, and comes back with the next: AssertionError: expected { position: { …(3) }, …(4) } to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts"
+   ],
+   "key": "573e874e74b85d87"
+  },
+  {
+   "name": "G-2091: kadr drona ciaśniejszy o 0,3 m",
+   "file": "packages/engine/src/renderer/drones/drone-slots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/drone-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/drone-in-view.test.ts > the drones in the view (ADR-0079, stage 4) keeps a drone whose outermost lamp alone is in, however it is turned: AssertionError: 1.204 m out, turned 0.00: expected +0 to be 3 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts"
+   ],
+   "key": "840c159931015b8a"
+  },
+  {
+   "name": "G-2091: plama tylko na wysokości środka",
+   "file": "packages/engine/src/renderer/drones/drone-slots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/drone-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/drone-in-view.test.ts > the drones in the view (ADR-0079, stage 4) shows the pool of a drone over the frame's top, also where it lies lower than the drone's own column: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts"
+   ],
+   "key": "6e9b5d6458a56386"
+  },
+  {
+   "name": "G-2091: plama bez najwyższego punktu",
+   "file": "packages/engine/src/renderer/drones/drone-slots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/drone-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/drone-in-view.test.ts > the drones in the view (ADR-0079, stage 4) shows the pool on a step when the paving below it is under the frame and the drone over it: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts"
+   ],
+   "key": "c26c6f591f992d01"
+  },
+  {
+   "name": "G-2091: plama bez najniższego punktu",
+   "file": "packages/engine/src/renderer/drones/drone-slots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/drone-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/drone-in-view.test.ts > the drones in the view (ADR-0079, stage 4) shows the pool of a drone over the frame's top, also where it lies lower than the drone's own column: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts"
+   ],
+   "key": "cc8af5f0649afde9"
+  },
+  {
+   "name": "G-2036: admit bez wreckBefore",
+   "file": "packages/sim/src/systems/traffic-spawn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/sim/test/traffic-appear-stop-way.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-appear-stop-way.test.ts > appearing by a wreck of the oncoming lane (ADR-0130 §3) beside the place: comes in or not: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/traffic-appear-stop-way.test.ts"
+   ],
+   "key": "5d65c95409e5238f",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-2036: strach w czasie świata bez zwolnienia",
+   "file": "packages/sim/src/systems/traffic-drive.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/sim/test/kairos-traffic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/kairos-traffic.test.ts > the Kairos overclock and the street's traffic (G-1015) holds a car's fright at a shot longer, by as much as the world is slowed (G-2036): AssertionError: expected 0.9999999999999964 to be close to 0.3, received difference is 0.6999999999999964, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/kairos-traffic.test.ts"
+   ],
+   "key": "43b32189fa7a3aea",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-2037: właściciel tylko przy jednym użytkowniku",
+   "file": "tools/test-related/src/graph.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "tools/test-related/test/graph.test.ts",
+     "tools/test-related/test/select.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/graph.test.ts > the tests near a change (test:related) finds the source a module is a part of, past the others of its parts: AssertionError: expected [ Array(5) ] to deeply equal [ 'system', 'system', undefined, …(2) ]",
+     "tools/test-related/test/select.test.ts > a system split over several modules (test:related, G-2037) runs the traffic's own tests for a change to the system and to the steps its parts share: AssertionError: packages/sim/src/systems/traffic-yield.ts: expected [ …(14) ] to deeply equal ArrayContaining{…}"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "tools/test-related/test/select.test.ts",
+    "tools/test-related/test/graph.test.ts"
+   ],
+   "key": "2c81560e996c1c07",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-2037: źródło bez zdarzeń milczy",
+   "file": "tools/test-related/src/select.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "tools/test-related/test/select.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/select.test.ts > a system split over several modules (test:related, G-2037) runs the traffic's own tests for a change to the system and to the steps its parts share: AssertionError: packages/sim/src/systems/traffic-system.ts: expected [ …(10) ] to deeply equal ArrayContaining{…}"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "tools/test-related/test/select.test.ts",
+    "tools/test-related/test/graph.test.ts"
+   ],
+   "key": "c2904f97eec00c34",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-2037: części właściciela milczą",
+   "file": "tools/test-related/src/select.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "tools/test-related/test/select.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/select.test.ts > a system split over several modules (test:related, G-2037) runs the traffic's own tests for a change to the system and to the steps its parts share: AssertionError: packages/sim/src/systems/traffic-yield.ts: expected [ …(14) ] to deeply equal ArrayContaining{…}"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "tools/test-related/test/select.test.ts",
+    "tools/test-related/test/graph.test.ts"
+   ],
+   "key": "eb6ad874a2d5b2bf",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-2037: lista systemów ma części",
+   "file": "tools/test-related/src/select.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "tools/test-related/test/select.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/select.test.ts > a system split over several modules (test:related, G-2037) takes the events of the parts for the system's, and of no neighbour in the list of systems: AssertionError: beside systems that emit it: expected [ 'packages/sim/test/horn.test.ts' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "tools/test-related/test/select.test.ts",
+    "tools/test-related/test/graph.test.ts"
+   ],
+   "key": "21e4809bcaf880cf",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-2037: część przechodzi przez hub",
+   "file": "tools/test-related/src/graph.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "tools/test-related/test/graph.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/graph.test.ts > the tests near a change (test:related) finds the source a module is a part of, past the others of its parts: AssertionError: expected [ 'crowd', 'under' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "tools/test-related/test/select.test.ts",
+    "tools/test-related/test/graph.test.ts"
+   ],
+   "key": "3923f085ba8d0f7e",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-2037: część mimo źródła bez użytkowników",
+   "file": "tools/test-related/src/graph.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "tools/test-related/test/graph.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/graph.test.ts > the tests near a change (test:related) finds the source a module is a part of, past the others of its parts: AssertionError: expected [ 'lib' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/test-related/test/select.test.ts",
+    "tools/test-related/test/graph.test.ts"
+   ],
+   "key": "87802b92c31f9f1d",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  },
+  {
+   "name": "G-2037: pętla poza całością jest częścią",
+   "file": "tools/test-related/src/graph.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "tools/test-related/test/graph.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/graph.test.ts > the tests near a change (test:related) finds the source a module is a part of, past the others of its parts: AssertionError: expected [ 'loop' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "tools/test-related/test/select.test.ts",
+    "tools/test-related/test/graph.test.ts"
+   ],
+   "key": "f7642c70a620954a",
+   "from": "29dbec690fa765b00061a270fb307ac1878774f2"
+  }
+ ],
+ "stopped": null
+}

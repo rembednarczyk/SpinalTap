@@ -1,0 +1,158 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "29dbec690fa765b00061a270fb307ac1878774f2",
+ "baseline": {
+  "files": 7,
+  "tests": 78,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-1941: po pauzie od początku kroku",
+   "file": "packages/sim/src/loop/fixed-step-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/sim/test/loop-and-render.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/loop-and-render.test.ts > FixedStepLoop holds the picture where it was while the world stands, and goes on from there with nothing made up (G-1941): AssertionError: expected +0 to be close to 0.7, received difference is 0.7, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/loop-and-render.test.ts"
+   ],
+   "key": "a1861e5f37a40141"
+  },
+  {
+   "name": "G-1941: czekanie na kafle to nie postój",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/pause-still-session.test.ts > the picture while the simulation stands (G-1941) holds in tiles on their way: every view where it was drawn last, the world's clocks at nothing, no step heard: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "f7ab2bbbc2f1ee4b"
+  },
+  {
+   "name": "G-1941: w pauzie idą cząstki",
+   "file": "packages/engine/src/renderer/screen-fx.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/renderer-stands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stands.test.ts > the renderer's frames while the game stands (G-1941) draw the same picture for a second and a half with muzzle-flash under way, and go on from it: AssertionError: expected { meshes: { …(11) }, …(4) } to deeply equal { meshes: { …(11) }, …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ],
+   "key": "82567b56e39633a7"
+  },
+  {
+   "name": "G-1941: auto w tle przejeżdża w pauzie",
+   "file": "packages/engine/src/audio/ambience.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/world-sounds-stand.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/world-sounds-stand.test.ts > the world's sounds while it stands (G-1941) puts off the street's cars: AssertionError: expected [ 37.25000000000002, …(3) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/world-sounds-stand.test.ts"
+   ],
+   "key": "49e1de3d3255fbb7"
+  },
+  {
+   "name": "G-2091: plama bez najwyższego punktu",
+   "file": "packages/engine/src/renderer/drones/drone-slots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts"
+   ],
+   "key": "c26c6f591f992d01"
+  },
+  {
+   "name": "G-2037: część przechodzi przez hub",
+   "file": "tools/test-related/src/graph.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "tools/test-related/test/graph.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/graph.test.ts > the tests near a change (test:related) finds the source a module is a part of, past the others of its parts: AssertionError: expected [ 'crowd', 'under' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "tools/test-related/test/select.test.ts",
+    "tools/test-related/test/graph.test.ts"
+   ],
+   "key": "3923f085ba8d0f7e"
+  }
+ ],
+ "stopped": null
+}

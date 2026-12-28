@@ -31,7 +31,7 @@ Część G-2008: uszkodzony stan rozmów w zapisie mówi graczowi „Gra nie umi
 - W Chromium na podglądzie samego interfejsu (bez sceny 3D), 806 × 347 i 1280 × 720: przed zmianą strzałka nie dawała fokusu w telefonie ani na czterech kartach, po niej dochodzi do każdego przycisku. Zrzuty z widocznym fokusem i odmową bez klawisza obejrzane przy 806 × 347.
 - Złoty hash stoi, `hashes:check` zielone.
 - `pnpm gates`: zielone, 7 z 7.
-@PELNE@
+- Wszystkie testy `packages/ui` i `packages/app`: 2177 passed (2177), bez padniętych.
 
 Nie sprawdzono: całej gry w przeglądarce, prawdziwego pada ani telefonu. e2e nie było puszczane lokalnie, liczy je CI.
 

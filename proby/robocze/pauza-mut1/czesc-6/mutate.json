@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "29dbec690fa765b00061a270fb307ac1878774f2",
+ "baseline": {
+  "files": 4,
+  "tests": 41,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-1941: pętla gry nie pyta sesji",
+   "file": "packages/app/src/game-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/pause-still-session.test.ts > the picture while the simulation stands (G-1941) holds in the pause: every view where it was drawn last, the world's clocks at nothing, no step heard: AssertionError: expected { '1': [ { …(3) }, …(2) ], …(13589) } to deeply equal { '1': [ { …(3) }, …(2) ], …(13589) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "38d399c43ebf6c73"
+  },
+  {
+   "name": "G-1941: w pauzie idzie metro",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/renderer-stands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stands.test.ts > the renderer's frames while the game stands (G-1941) gives the drones, the metro, the car park and the camera the world's clock, the lights and the sky the frame's: AssertionError: metro: expected 0.016666666666666666 to be 0.25 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ],
+   "key": "d1ffec620427ce28"
+  },
+  {
+   "name": "G-1941: w pauzie idą smugi",
+   "file": "packages/engine/src/renderer/screen-fx.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/renderer-stands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stands.test.ts > the renderer's frames while the game stands (G-1941) draw the same picture for a second and a half with dash under way, and go on from it: AssertionError: expected { meshes: { …(10) }, …(4) } to deeply equal { meshes: { …(10) }, …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/renderer-stands.test.ts"
+   ],
+   "key": "ef196e06ae369f28"
+  },
+  {
+   "name": "G-1941: para W-3 w pauzie",
+   "file": "packages/engine/src/audio/w3-scape.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/world-sounds-stand.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/world-sounds-stand.test.ts > the world's sounds while it stands (G-1941) puts off W-3's steam: AssertionError: expected [ 128.58247039089912, …(17) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/world-sounds-stand.test.ts"
+   ],
+   "key": "6fb219fb600cb87e"
+  },
+  {
+   "name": "G-2036: strach w czasie świata bez zwolnienia",
+   "file": "packages/sim/src/systems/traffic-drive.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/sim/test/kairos-traffic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/kairos-traffic.test.ts > the Kairos overclock and the street's traffic (G-1015) holds a car's fright at a shot longer, by as much as the world is slowed (G-2036): AssertionError: expected 0.9999999999999964 to be close to 0.3, received difference is 0.6999999999999964, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/kairos-traffic.test.ts"
+   ],
+   "key": "43b32189fa7a3aea"
+  }
+ ],
+ "stopped": null
+}

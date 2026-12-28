@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "60f05bfacd3cf0fdb7bb530366f1533138eecfe2",
+ "baseline": {
+  "files": 1,
+  "tests": 15,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2091: reflektor zostaje bez dronów",
+   "file": "packages/engine/src/renderer/drones/drone-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/drone-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/drone-in-view.test.ts > the searchlight's light in the scene (G-2091) goes out with the last drone, indoors or after a jump to streets without any, and comes back with the next: AssertionError: expected { position: { …(3) }, …(4) } to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts"
+   ],
+   "key": "573e874e74b85d87"
+  },
+  {
+   "name": "G-2091: kadr drona ciaśniejszy o 0,3 m",
+   "file": "packages/engine/src/renderer/drones/drone-slots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/drone-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/drone-in-view.test.ts > the drones in the view (ADR-0079, stage 4) keeps a drone whose outermost lamp alone is in, however it is turned: AssertionError: 1.204 m out, turned 0.00: expected +0 to be 3 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts"
+   ],
+   "key": "840c159931015b8a"
+  },
+  {
+   "name": "G-2091: plama tylko na wysokości środka",
+   "file": "packages/engine/src/renderer/drones/drone-slots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/drone-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/drone-in-view.test.ts > the drones in the view (ADR-0079, stage 4) shows the pool of a drone over the frame's top, also where it lies lower than the drone's own column: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts"
+   ],
+   "key": "6e9b5d6458a56386"
+  },
+  {
+   "name": "G-2091: plama bez najwyższego punktu",
+   "file": "packages/engine/src/renderer/drones/drone-slots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/drone-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/drone-in-view.test.ts > the drones in the view (ADR-0079, stage 4) shows the pool on a step when the paving below it is under the frame and the drone over it: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts"
+   ],
+   "key": "c26c6f591f992d01"
+  },
+  {
+   "name": "G-2091: plama bez najniższego punktu",
+   "file": "packages/engine/src/renderer/drones/drone-slots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/drone-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/drone-in-view.test.ts > the drones in the view (ADR-0079, stage 4) shows the pool of a drone over the frame's top, also where it lies lower than the drone's own column: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts"
+   ],
+   "key": "cc8af5f0649afde9"
+  }
+ ],
+ "stopped": null
+}
