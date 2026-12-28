@@ -184,8 +184,15 @@ describe("the scanner on what is worn on the head (G-2033)", () => {
     const { views } = stage({});
     views.spawn(WHO, { kind: "enemy", preset: "ganger" }, STAND);
     views.setAppearance(WHO, wearing("helmet"));
-    scan(views, new ScanHighlight());
+    const lights = scan(views, new ScanHighlight());
     expect(hats(views).map((m) => m.renderOverlay)).toEqual([true]);
+    // And the figure under it.
+    const { meshes } = views.rigOf(WHO)!;
+    expect(meshes.length).toBeGreaterThan(0);
+    for (const m of meshes) {
+      expect(lights, m.name).toContain(m);
+      expect(m.renderOverlay, m.name).toBe(true);
+    }
   });
 });
 
