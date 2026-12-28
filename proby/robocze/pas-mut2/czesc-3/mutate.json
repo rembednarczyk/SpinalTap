@@ -1,0 +1,142 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "44eb40bd173c0153af0dcf8a4167f06d2a0722ef",
+ "baseline": {
+  "files": 2,
+  "tests": 17,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "PASS_ROOM: 0,115 zamiast 0,23",
+   "file": "packages/sim/src/content/lane-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/lane-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lane-room.test.ts > the room a lane's line keeps from the map's solids (G-2163) gives way only to a solid nearer than a hand's breadth by a car, and then goes by it with the room of a car at speed: AssertionError: expected 1.235 to be close to 1.35, received difference is 0.11499999999999999, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts"
+   ],
+   "key": "96988c17a459f252"
+  },
+  {
+   "name": "STEP x3",
+   "file": "packages/sim/src/content/lane-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/lane-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lane-room.test.ts > the room a lane's line keeps from the map's solids (G-2163) gives way only to a solid nearer than a hand's breadth by a car, and then goes by it with the room of a car at speed: AssertionError: expected 1.5 to be close to 1.3, received difference is 0.19999999999999996, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts"
+   ],
+   "key": "df9e1590ce4f30d8"
+  },
+  {
+   "name": "auto na placu: tylko ogon",
+   "file": "packages/sim/src/content/parked-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/lane-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lane-room.test.ts > the lanes by them, made here from the whole city a car across the lane keeps the corners of its nose and of its tail off it: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts"
+   ],
+   "key": "852b9d38c99dddf5"
+  },
+  {
+   "name": "zaparkowane auto o połowę krótsze",
+   "file": "packages/sim/src/content/parked-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/sim/test/police-lanes-clear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-lanes-clear.test.ts > the patrol cars' links by the solids (G-2168) reads a line to its ends and a parked car to its sides: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/police-lanes-clear.test.ts"
+   ],
+   "key": "89481d4275e75425"
+  },
+  {
+   "name": "END_REACH ×0,5",
+   "file": "packages/sim/src/content/lane-graph-make.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/police-lanes-clear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-lanes-clear.test.ts > the patrol cars' links by the solids (G-2168) take a longer arc past one in the short ones' way: AssertionError: 101 to 96: expected 0 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts",
+    "packages/sim/test/police-lanes-clear.test.ts"
+   ],
+   "key": "bb4b9af4321e6e82",
+   "auto": {
+    "constant": "END_REACH",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}

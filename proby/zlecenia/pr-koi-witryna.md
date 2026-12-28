@@ -30,13 +30,13 @@ Shader policzony na procesorze, bez mgły i korekcji koloru, daje w trzech oknac
 | B, fala | 1386 | 2772 | 1,73 m² | 2,0% (1,97) |
 
 - Szyld to dwie własne siatki zamiast jednej, czyli jedno rysowanie więcej. Stoi poza siatką komórki mapy.
-- Fronty komórki przy klinice: 35 701 → 35 769 wierzchołków, na `low` 5043 → 5063 (całe łuki i dłuższy gzyms).
+- Fronty komórki przy klinice: 35 701 → 35 769 wierzchołków, na `low` 5043 → 5063 (inny układ łuków i gzymsu na froncie Koi).
 - Akwarium nie dokłada brył, tekstur ani przebiegów. Dokłada pracę shadera tylko na pikselach tych trzech okien, na `low` tak samo. **Czasu klatki nie mierzyłem.**
 
 ## Testy
 - Nowe: `koi-pond.test.ts` (12) i `koi-sign.test.ts` (19). Na plikach z main padają, ze zmianą przechodzą (`pnpm dowod`).
-- Mutacje `docs/mutacje/koi-witryna.json` z `--auto-progi`: @@MUT@@
-- `pnpm gates`: @@GATES@@
+- Mutacje `docs/mutacje/koi-witryna.json` z `--auto-progi`: 87 z 87 zgodnych, na maszynach GitHuba. Pierwszy przebieg pokazał siedem niepilnowanych miejsc, zamknięte testami.
+- `pnpm gates`: siedem z siedmiu zielonych. Pierwszy bieg wykrył cykl importów `facade-frame` ↔ `koi-wall`, usunięty.
 - Kształty rysunku (sylwetka karpia, gęstość bąbli i zielska, falowanie światła) nie mają własnych testów. Pilnuje ich tylko średnia jasność, barwa i to, że widać koralowe ryby.
 
 Przy domykaniu wypadły z planu szyldu trzy strażniki, które nigdy nie działały. Siatka obu wersji jest ta sama co do 1e-15 m, a tekst shadera wody co do znaku, więc przyjęty obraz się nie zmienił. Nowych zdjęć nie robiłem.

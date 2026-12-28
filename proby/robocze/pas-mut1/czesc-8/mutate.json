@@ -1,0 +1,118 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "6b0c355397f3a97e46d87c643b7d8b9f6d0fe9e4",
+ "baseline": {
+  "files": 2,
+  "tests": 15,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "OVER w górę",
+   "file": "packages/sim/src/content/lane-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/lane-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lane-room.test.ts > the room a lane's line keeps from the map's solids (G-2163) reads a piece to its side, at the height of a car: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts"
+   ],
+   "key": "c29bd12136bc4d88"
+  },
+  {
+   "name": "LANE_END 0",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/lane-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lane-room.test.ts > the lanes by them, made here from the whole city goes by Cicha's wall with the room of a car at speed, and at its dead end no nearer than the turn round needs: AssertionError: expected 2.224438770953585 to be greater than 2.3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts"
+   ],
+   "key": "12c1c96a9ab0b1e5"
+  },
+  {
+   "name": "łącznik cofa się zawsze",
+   "file": "packages/sim/src/content/lane-graph-make.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/sim/test/police-lanes-clear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-lanes-clear.test.ts > the patrol cars' links by the solids (G-2168) is none where every arc meets one, and none more than before: 405 less the two of Podzamcze another link stands in for: AssertionError: expected 434 to be 403 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/police-lanes-clear.test.ts"
+   ],
+   "key": "461f6f0fcf3c45dc"
+  },
+  {
+   "name": "SAMPLE ×3",
+   "file": "packages/sim/src/content/lane-graph-make.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 15,
+    "failedFiles": [
+     "packages/sim/test/police-lanes-clear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-lanes-clear.test.ts > the patrol cars' links by the solids (G-2168) is none where every arc meets one, and none more than before: 405 less the two of Podzamcze another link stands in for: AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts",
+    "packages/sim/test/police-lanes-clear.test.ts"
+   ],
+   "key": "3e422a3ff3a087a1",
+   "auto": {
+    "constant": "SAMPLE",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

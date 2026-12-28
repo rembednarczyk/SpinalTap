@@ -24,18 +24,19 @@ await page.addInitScript(() => {
 const klik = (n) => page.evaluate(async (n) => { for (let i = 0; i < 2400; i++) { const g = [...document.querySelectorAll('button')].find((x) => x.textContent?.trim() === n && !x.disabled); if (g) { g.click(); return; } await new Promise((r) => setTimeout(r, 50)); } throw new Error('brak ' + n); }, n);
 const gra = async () => { await klik('New Game'); await klik('Start'); await page.waitForFunction(() => window.__seki?.state().screen === 'playing', null, { timeout: 300000, polling: 500 }); };
 const stan = () => page.evaluate(() => ({ tick: window.__seki.state().tick, klatki: window.__seki.framesDrawn?.() ?? null, ekran: window.__seki.state().screen, trafienia: window.__fault.hits, toast: document.querySelector('.toasts')?.textContent ?? null, okno: document.querySelector('[data-testid="stopped-screen"]')?.innerText ?? null, fokus: document.activeElement?.textContent?.slice(0, 40) }));
+const kam = () => page.evaluate(() => { const c = window.__seki.camera?.(); return JSON.stringify([c, window.__seki.state().player]).slice(0, 400); });
 const spij = (ms) => page.waitForTimeout(ms);
 await page.goto(`${s.url}?seed=3&crowd=off&traffic=off&quality=low&models=off&audio=off`);
 console.log('klucze stanu', await page.waitForFunction(() => window.__seki, null, { timeout: 200000 }).then(() => page.evaluate(() => Object.keys(window.__seki).join(',') + ' | ' + Object.keys(window.__seki.state()).join(','))));
 await gra(); await spij(3000);
-console.log('gra', await stan());
+console.log('gra', await stan(), await kam());
+await page.screenshot({ path: `${out}-0-przed.png` });
 await page.evaluate(() => { window.__fault.gl = 1; }); await spij(4000);
-console.log('po błędzie rysowania', await stan());
+console.log('po błędzie rysowania', await stan(), await kam());
 await page.screenshot({ path: `${out}-1-po-bledzie.png` });
 await page.evaluate(() => { window.__fault.step = 1; }); await spij(4000);
 console.log('po błędzie kroku', await stan());
-await page.evaluate(() => { window.__seki.quitToTitle?.(); });
-if ((await stan()).ekran !== 'title') { await page.keyboard.press('KeyP'); await klik('Quit to title').catch(() => {}); }
+await page.evaluate(() => { const s = window.__seki.session; (s?.quitToTitle ?? (() => {})).call(s); }); await spij(500);
 console.log('tytuł', (await stan()).ekran);
 // Błąd w środku ekranu ładowania.
 await klik('New Game'); await klik('Start'); await page.evaluate(() => { window.__fault.gl = 1; });

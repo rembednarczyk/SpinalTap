@@ -1,0 +1,142 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "44eb40bd173c0153af0dcf8a4167f06d2a0722ef",
+ "baseline": {
+  "files": 2,
+  "tests": 17,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "LINE_ROOM: 0,04 zamiast 0,08",
+   "file": "packages/sim/src/content/lane-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/lane-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lane-room.test.ts > the room a lane's line keeps from the map's solids (G-2163) is half a patrol car and a hand's breadth: AssertionError: expected 1.1600000000000001 to be close to 1.2, received difference is 0.039999999999999813, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts"
+   ],
+   "key": "3a74872f83fe43ba"
+  },
+  {
+   "name": "GIVE x3",
+   "file": "packages/sim/src/content/lane-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/lane-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lane-room.test.ts > the room a lane's line keeps from the map's solids (G-2163) gives way only to a solid nearer than a hand's breadth by a car, and then goes by it with the room of a car at speed: AssertionError: expected 1.2 to be close to 1.3, received difference is 0.10000000000000009, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts"
+   ],
+   "key": "56fa832ccad8e311"
+  },
+  {
+   "name": "LANE_END x3",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/lane-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lane-room.test.ts > the lanes by them, made here from the whole city goes by Cicha's wall with the room of a car at speed, and at its dead end no nearer than the turn round needs: AssertionError: expected [ …(9) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts"
+   ],
+   "key": "eae22a4b0940bf87"
+  },
+  {
+   "name": "łącznik nie cofa się dalej",
+   "file": "packages/sim/src/content/lane-graph-make.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/sim/test/police-lanes-clear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-lanes-clear.test.ts > the patrol cars' links by the solids (G-2168) is none where every arc meets one, and none more than before: 405 less the two of Podzamcze another link stands in for: AssertionError: expected 402 to be 403 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-lanes-clear.test.ts"
+   ],
+   "key": "035645a78641f2dd"
+  },
+  {
+   "name": "MEET ×0,5",
+   "file": "packages/sim/src/content/lane-graph-make.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/police-lanes-clear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-lanes-clear.test.ts > the patrol cars' links by the solids (G-2168) is none where every arc meets one, and none more than before: 405 less the two of Podzamcze another link stands in for: AssertionError: expected 397 to be 403 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts",
+    "packages/sim/test/police-lanes-clear.test.ts"
+   ],
+   "key": "bb9043b09130addf",
+   "auto": {
+    "constant": "MEET",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}

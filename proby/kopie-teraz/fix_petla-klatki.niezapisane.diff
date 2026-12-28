@@ -1,0 +1,129 @@
+diff --git a/packages/app/src/frame-guard.ts b/packages/app/src/frame-guard.ts
+index 1844566d0..d53fcfa16 100644
+--- a/packages/app/src/frame-guard.ts
++++ b/packages/app/src/frame-guard.ts
+@@ -21,6 +21,8 @@ export const STOP_AFTER_FRAMES = 5;
+ export interface FrameGuardDeps {
+   /** The page's clock (ms). */
+   readonly now: () => number;
++  /** Puts back what the frame that threw left half done, before the next one. */
++  readonly mend: () => void;
+   /** An error for the console and the notice, each kind once per `CRASH_NOTICE_MS`. */
+   readonly report: (error: unknown) => void;
+   /** No frame gets through: called once, and `frame` no more. */
+@@ -31,7 +33,7 @@ export interface FrameGuardDeps {
+ const kindOf = (error: unknown): string => String(error).replace(/\d+/g, "#");
+ 
+ /** `frame` for the engine's loop: it never throws. */
+-export const guardFrames = (frame: () => void, { now, report, stop }: FrameGuardDeps): (() => void) => {
++export const guardFrames = (frame: () => void, { now, mend, report, stop }: FrameGuardDeps): (() => void) => {
+   let failed = 0;
+   let since = 0;
+   let stopped = false;
+@@ -56,6 +58,11 @@ export const guardFrames = (frame: () => void, { now, report, stop }: FrameGuard
+       const at = now();
+       if (failed++ === 0) since = at;
+       tell(error, at);
++      try {
++        mend();
++      } catch (e) {
++        tell(e, at);
++      }
+       if (failed < STOP_AFTER_FRAMES || at - since < STOP_AFTER_MS) return;
+       stopped = true;
+       stop(error);
+diff --git a/packages/app/src/game-stop.ts b/packages/app/src/game-stop.ts
+index 502702cdf..03f1022d4 100644
+--- a/packages/app/src/game-stop.ts
++++ b/packages/app/src/game-stop.ts
+@@ -1,12 +1,13 @@
+ import type { BrowserInput, MenuKey, Stage, SynthAudio } from "@seki/engine";
+ import { type UiStore, patchUi } from "@seki/ui";
+ import { guardFrames, throwLater } from "./frame-guard";
++import { pictureKeeper } from "./frame-mend";
+ import { type PadMenuTarget, feedPadMenu } from "./pad-menu-feed";
+ import { errorWords } from "./presenters/save-error";
+ 
+ /** What the page's frames run on, and what stops with them; tests pass fakes. */
+ export interface FrameParts {
+-  readonly engine: Pick<Stage["engine"], "runRenderLoop" | "stopRenderLoop">;
++  readonly engine: Pick<Stage["engine"], "runRenderLoop" | "stopRenderLoop"> & Parameters<typeof pictureKeeper>[0];
+   readonly ui: UiStore;
+   readonly input: Pick<BrowserInput, "enabled" | "releasePointerLock" | "poll" | "stickAsMenuKeys"> & { takeMenuKeys(): MenuKey[] };
+   readonly audio: Pick<SynthAudio, "stopAll">;
+@@ -37,8 +38,14 @@ const padOnWindow = ({ input, press, next }: FrameParts): void => {
+  */
+ export const runFrames = (frame: () => void, parts: FrameParts): void => {
+   const { engine, ui, input, audio, now, report = throwLater } = parts;
+-  const guarded = guardFrames(frame, {
++  const picture = pictureKeeper(engine);
++  const whole = (): void => {
++    picture.keep();
++    frame();
++  };
++  const guarded = guardFrames(whole, {
+     now,
++    mend: picture.mend,
+     report,
+     stop: (error) => {
+       engine.stopRenderLoop(guarded);
+diff --git a/packages/app/test/frame-guard.test.ts b/packages/app/test/frame-guard.test.ts
+index a7f8fb516..46804b6e4 100644
+--- a/packages/app/test/frame-guard.test.ts
++++ b/packages/app/test/frame-guard.test.ts
+@@ -5,13 +5,20 @@ import { STOP_AFTER_FRAMES, STOP_AFTER_MS, guardFrames, throwLater } from "../sr
+ 
+ /** The page's frames past an error (G-2180): the clock and what each frame does by hand. */
+ const guarded = () => {
+-  const page = { at: 1_000_000, error: null as unknown, drawn: 0, reports: [] as unknown[], stops: [] as unknown[] };
++  const page = { at: 1_000_000, error: null as unknown, drawn: 0, reports: [] as unknown[], stops: [] as unknown[], mended: 0, mend: null as unknown };
+   const frame = guardFrames(
+     () => {
+       if (page.error !== null) throw page.error;
+       page.drawn++;
+     },
+-    { now: () => page.at, report: (e) => void page.reports.push(e), stop: (e) => void page.stops.push(e) },
++    {
++      now: () => page.at,
++      mend: () => {
++        page.mended++;
++        if (page.mend !== null) throw page.mend;
++      },
++      report: (e) => void page.reports.push(e), stop: (e) => void page.stops.push(e),
++    },
+   );
+   /** `n` frames `ms` apart, each with `error` or whole. */
+   const run = (n: number, ms: number, error: unknown = null) => {
+@@ -35,6 +42,18 @@ describe("guardFrames", () => {
+     expect(page).toMatchObject({ drawn: 6, reports: [boom], stops: [] });
+   });
+ 
++  it("mends the picture after a frame that threw, and after no other; one that will not be mended is told of too", () => {
++    const { page, run } = guarded();
++    run(3, 16);
++    expect(page.mended).toBe(0);
++    run(1, 16, boom);
++    expect(page.mended).toBe(1);
++    page.mend = new Error("no mending");
++    run(1, 16, boom);
++    run(2, 16);
++    expect(page).toMatchObject({ mended: 2, drawn: 5, reports: [boom, page.mend] });
++  });
++
+   it("stops once no frame got through for two seconds, says so once and tries no more", () => {
+     const { page, run } = guarded();
+     // The first of them starts the clock; the last comes a millisecond before the time is up.
+diff --git a/packages/app/test/game-stop.test.tsx b/packages/app/test/game-stop.test.tsx
+index 2642c22c9..c96997365 100644
+--- a/packages/app/test/game-stop.test.tsx
++++ b/packages/app/test/game-stop.test.tsx
+@@ -20,6 +20,9 @@ const babylonLoop = () => {
+   const loops: (() => void)[] = [];
+   let queued = false;
+   return {
++    scenes: [],
++    currentRenderPassId: 0,
++    restoreDefaultFramebuffer: () => {},
+     get alive() {
+       return queued;
+     },
