@@ -87,6 +87,8 @@ describe("the wall of the aquarium", () => {
     }
     const spot = (meta: readonly number[]) => ((meta[1]! % 1) * 256) % 1;
     expect(spot(PLAIN)).toBeCloseTo(0.5, 6);
+    // A wall without windows says so, the aquarium's place or not.
+    for (const pond of [true, false]) expect(spot(frameWallMeta(koi.f, { ...wall, bay: 0 }, pond))).toBeCloseTo(0.8, 6);
     expect(spot(WATER)).toBeGreaterThan(0.2);
     expect(spot(WATER)).toBeLessThan(0.3);
     const pond = (y: number) => glsl.call("pondPane", [[WATER[0], (Math.floor(WATER[1]! * 256) + y) / 256], 0]).value;
@@ -99,10 +101,18 @@ describe("the wall of the aquarium", () => {
     expect(POND.panes * WIDE).toBeLessThan(wall.length);
     expect(pane(3)).toEqual(pane(3, { meta: PLAIN }));
     // The pane painted again over the fourth one takes another bay's picture, and none of them is the water.
-    const { sink } = near(koi);
-    const over = sink.uvs2.filter((_, i) => i % 2 === 1 && Math.abs(sink.positions[(i - 1) / 2 * 3 + 2]! - wall.a.z - 0.02) < 1e-6);
-    expect(over.length).toBeGreaterThanOrEqual(4);
-    for (const y of over) expect(((y % 1) * 256) % 1).toBeGreaterThan(0.4);
+    const { sink, blocks } = near(koi);
+    const [again, more] = blocks.filter((b) => b.part === "pane");
+    expect(more).toBeUndefined();
+    // Out of the depth buffer's doubt, behind the thinnest bar of the frames.
+    expect(again!.to).toBeGreaterThan(0.015);
+    expect(again!.to).toBeLessThan(0.03);
+    const over = Array.from({ length: sink.vertexCount }, (_, i) => i).filter((i) => {
+      const [x, y, z] = [0, 1, 2].map((k) => sink.positions[i * 3 + k]!) as [number, number, number];
+      return Math.abs(z - wall.a.z - again!.to) < 1e-6 && [again!.u0, again!.u1].some((u) => Math.abs(wall.a.x - x - u) < 1e-6) && [again!.y0, again!.y1].some((up) => Math.abs(y - koi.f.b.base - up) < 1e-6);
+    });
+    expect(over).toHaveLength(4);
+    for (const i of over) expect(((sink.uvs2[i * 2 + 1]! % 1) * 256) % 1).toBeCloseTo(0.5, 6);
   });
 
   it("sends the bank's board off its windows, over the bank's own", () => {
@@ -130,17 +140,18 @@ describe("the water behind the panes", () => {
   });
 
   it("is lit day and night: no shutter comes down over it", () => {
-    // Beside a wall of each seed: among them some whose shutter is down over one of the three.
+    // On walls of other seeds: the fronts whose shutter is down at night, had they the aquarium.
     let dark = 0;
     for (let bin = 0; bin < 40; bin++) {
       const [on, off] = [0.25, 0.5].map((spot) => [WATER[0], Math.floor(WATER[1]!) + (bin + spot) / 256] as const);
       for (const c of [0, 1, 2]) {
-        const q = [(c + 0.3) * 2.6625, 1.7] as const;
-        const s = at(q, { meta: on! });
-        if (s.mask < 0.5) continue;
-        if (at(q, { meta: off! }).glow === 0) dark++;
-        expect(s.glow, `${bin} ${c}`).toBe(1);
-        expect(luma(s.now), `${bin} ${c}`).toBeGreaterThan(0.05);
+        const wide = 2.6625 * shopWide((bin + 0.5) / 256);
+        const q = [(c + 0.3) * wide, 1.7] as const;
+        if (at(q, { meta: off! }).glow > 0) continue;
+        dark++;
+        const seen = [0.2, 0.3, 0.4, 0.6, 0.7, 0.8].flatMap((x) => [1.2, 2.1].map((y) => at([(c + x) * wide, y], { meta: on! })));
+        expect(seen.every((s) => s.mask > 0.5 && s.glow === 1), `${bin} ${c}`).toBe(true);
+        expect(luma(mean(seen.map((s) => s.now))), `${bin} ${c}`).toBeGreaterThan(0.35);
       }
     }
     expect(dark).toBeGreaterThan(5);
@@ -156,8 +167,13 @@ describe("the water behind the panes", () => {
     expect(half).toBeLessThan(0.65);
     expect(swimming(116)).toBeGreaterThan(0);
     expect(swimming(120.5)).toBe(0);
-    const [r, g, b] = mean(pane(1, { dist: 400 }, 0.8).map((s) => s.now));
-    expect([g! > 2 * r!, b! > 2 * r!]).toEqual([true, true]);
+    // Bluer than the shop's cyan light, whose pane it is on every other wall.
+    const red = (meta: readonly number[]): number => {
+      const [r, g] = at([WIDE + 1.4, 1.6], { dist: 400, meta }).now;
+      return r! / g!;
+    };
+    expect(red(WATER)).toBeLessThan(0.28);
+    expect(red(PLAIN)).toBeGreaterThan(0.33);
   });
 
   it("has carp in it, coral and pale, that turn back out of sight past the pane's edge", () => {
