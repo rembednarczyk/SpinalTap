@@ -1,4 +1,7 @@
+import { VEHICLE_SIZE } from "@seki/core";
 import { localChainsNear } from "../content/lublin/chain-pieces";
+import { inBuilding } from "../content/lublin/places";
+import { onRoad } from "../content/lublin/roads";
 import { offWay } from "./police-driver";
 import type { LanePath } from "./police-lanes";
 
@@ -31,29 +34,46 @@ const allOneWay = (x: number, z: number, tx: number, tz: number): boolean => {
   return some;
 };
 
-/** By way and metre of it, read once: a unit behind a wreck asks each step. */
-const READ = new WeakMap<LanePath, Map<number, boolean>>();
+/** Is `at` so of each metre of a way from `from` to `to` (m)? By way and metre of it, read once: a unit behind a wreck asks each step. */
+const allAlong = (at: (path: LanePath, s: number) => boolean): ((path: LanePath, from: number, to: number) => boolean) => {
+  const ways = new WeakMap<LanePath, Map<number, boolean>>();
+  return (path, from, to) => {
+    let read = ways.get(path);
+    if (!read) ways.set(path, (read = new Map()));
+    for (let s = Math.max(0, Math.floor(from)); s <= Math.min(path.length, to); s++) {
+      let so = read.get(s);
+      if (so === undefined) read.set(s, (so = at(path, s)));
+      if (!so) return false;
+    }
+    return true;
+  };
+};
 
 /** Is the lane to the left of the way driven the way's way only, all along it from `from` to `to` (m)? */
-export const oneWayBeside = (path: LanePath, from: number, to: number): boolean => {
-  let read = READ.get(path);
-  if (!read) READ.set(path, (read = new Map()));
-  for (let s = Math.max(0, Math.floor(from)); s <= Math.min(path.length, to); s++) {
-    let free = read.get(s);
-    if (free === undefined) {
-      const p = offWay(path, s, -ROUND_MAX);
-      read.set(s, (free = allOneWay(p.x, p.z, p.tx, p.tz)));
-    }
-    if (!free) return false;
-  }
-  return true;
-};
+export const oneWayBeside = allAlong((path, s) => {
+  const p = offWay(path, s, -ROUND_MAX);
+  return allOneWay(p.x, p.z, p.tx, p.tz);
+});
+
+/** A corner it takes wide it runs this far off its line at most (m). */
+const WIDE = 1.75;
+/**
+ * Is the carriageway wide enough beside the way, all along it from `from` to `to` (m), for a unit's car `WIDE` off its line to either
+ * side: Grafa's and Turystyczna's reaches 3.5 m and more to each side of it, that of the one lane of Hipoteczna or Peowiaków 2.25 m at most to its right?
+ */
+export const roomBeside = allAlong((path, s) =>
+  [-1, 1].every((side) => {
+    const p = offWay(path, s, side * (VEHICLE_SIZE["tessen-hover"].width / 2 + WIDE));
+    return onRoad(p.x, p.z) && !inBuilding(p.x, p.z);
+  }),
+);
 
 /** It keeps to its line for what comes this far on along its way (m): the way it brakes for a corner from its siren's pace. */
 export const KEEPS_ON = 20;
 
 /**
  * Does a unit on a call keep to its line at `along` (G-2137)? Where they come the other way beside its lane now or soon: on a
- * street all its own way it takes a corner wide, into the lane beside.
+ * street all its own way it takes a corner wide, into the lane beside. Not where there is none, the street one lane wide: out of
+ * a corner there it ran into the pole by it (G-2167).
  */
-export const keepsLine = (path: LanePath, along: number): boolean => !oneWayBeside(path, along, along + KEEPS_ON);
+export const keepsLine = (path: LanePath, along: number): boolean => !oneWayBeside(path, along, along + KEEPS_ON) || !roomBeside(path, along, along + KEEPS_ON);
