@@ -5685,7 +5685,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2008 Po braku kafli ekran ładowania ma tylko Przeładuj
 - Ważność: S4 · Zasięg: wczytanie po aktualizacji mapy, gdy kafle nie przyjdą
 - Opis: Ekran ładowania nie daje wtedy powrotu do tytułu; pilnuje tego test do decyzji B3c8d4. Druga część: uszkodzony stan ink przy gotowych kaflach pokazuje toast z surowym angielskim błędem (loadAsync w save-controller.ts). Znalezione przy H1 P1 (22.12).
-- Status: zgłoszone (22.12, autor H1 P1)
+- Status: częściowo (28.12, #2163; zostaje powrót do tytułu z ekranu ładowania, czeka na decyzję); wcześniej: zgłoszone (22.12, autor H1 P1)
 - Pakiet właściciela: packages/app (controllers)
 - 22.12, weryfikator H1 P1: to samo przy uszkodzonym zapisie z dociąganymi kaflami: ekran błędu daje ponowienie i tytuł, bez powrotu do trwającej gry.
 - 28.12: druga część (surowy angielski błąd) w naprawie na fix/okna-strzalki.
