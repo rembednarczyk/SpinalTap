@@ -170,6 +170,23 @@ describe("the light on its way to a figure", () => {
     expect([crowdNeonAt!.slice(0, 2), crowdNeonAt![4]! > 1e5]).toEqual([[2.5, 1.5], true]);
   });
 
+  it("is each resident's own: two under signs of two colours, on either side, the nearer to the eye first", () => {
+    const { scene, materials } = city();
+    // The green one to the right of the one who stands far along z, the pink one to the left of the other.
+    materials.neon.field!.give("sign", [{ ...SIGN, z: 6 }, { ...SIGN, x: -9.5, color: [1, 0, 0.4] }]);
+    written(materials);
+    const crowd = new CrowdViews({ scene, materials, eye: () => ({ x: -2.8, z: 0 }), drawDistance: 30, lift: () => 0 });
+    crowd.spawn(1, { kind: "crowd", look: 11, umbrella: false }, at(1.5, 6));
+    crowd.spawn(2, { kind: "crowd", look: 12, umbrella: false }, at(-7.5, 0.5));
+    for (let i = 0; i < 3; i++) crowd.update(0.016);
+    const { crowdNeonAt, crowdNeonHue } = drawn(crowd.meshOrNull!.material as ShaderMaterial, crowd.meshOrNull!);
+    const [pink, green] = [0, 4].map((k) => ({ at: crowdNeonAt!.slice(k, k + 2), aside: crowdNeonAt![k + 2]!, hue: crowdNeonHue!.slice(k, k + 3) }));
+    expect([pink!.at, green!.at]).toEqual([[-7.5, 0.5], [1.5, 6]]);
+    expect([Math.sign(pink!.aside), Math.sign(green!.aside)]).toEqual([-1, 1]);
+    expect(pink!.hue[0]!).toBeGreaterThan(2 * pink!.hue[1]!);
+    expect(green!.hue[1]!).toBeGreaterThan(2 * green!.hue[0]!);
+  });
+
   it("is none in a house and none by day, and on its roof there is", () => {
     const { scene, materials } = city();
     const map = new MapCity({ scene, materials, shadow: null, quality: "high", signAtlas: RawTexture.CreateRGBATexture(new Uint8Array(4), 1, 1, scene) });

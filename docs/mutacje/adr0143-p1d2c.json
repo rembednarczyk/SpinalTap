@@ -1586,6 +1586,26 @@
    "testy": [
     "packages/engine/test/figure-neon-wiring.test.ts"
    ]
+  },
+  {
+   "nazwa": "tłum: jedno światło dla wszystkich mieszkańców",
+   "plik": "packages/engine/src/renderer/crowd-views.ts",
+   "tekst": "lights.follow(m, p, dt)",
+   "zamiana": "lights.follow(this, p, dt)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tłum: najbliżsi liczeni bez osi z",
+   "plik": "packages/engine/src/renderer/crowd-views.ts",
+   "tekst": "lights.crowd.add((p.x - eye.x) ** 2 + (p.z - eye.z) ** 2, p",
+   "zamiana": "lights.crowd.add((p.x - eye.x) ** 2, p",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ]
   }
  ]
 }
