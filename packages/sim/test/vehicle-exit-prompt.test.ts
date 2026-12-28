@@ -102,6 +102,6 @@ describe("a way through a footprint", () => {
     expect(through).toBeGreaterThan(200);
     expect(by).toBeGreaterThan(200);
     // The full search looks 83 times each.
-    expect(asked / 2000).toBeLessThan(12);
+    expect(asked / 2000).toBeLessThan(7);
   });
 });
