@@ -1,0 +1,156 @@
+diff --git a/packages/app/src/session-loop.ts b/packages/app/src/session-loop.ts
+index 5af27448c..82c8cf5e9 100644
+--- a/packages/app/src/session-loop.ts
++++ b/packages/app/src/session-loop.ts
+@@ -66,6 +66,8 @@ export class SessionLoop {
+     const holding = this.holding();
+     if (holding) this.heldFrames++;
+     if (!holding) drawWorld(this.deps.renderSync, this.deps.sim(), alpha);
++    // Behind the title there is no picture to hold, the way there cleared it (G-2043): the city of the tiles there are (G-2166).
++    else if (this.deps.screen.screen === "title") drawWorld(this.deps.renderSync, this.deps.sim(), alpha, (at) => this.deps.tiles!.holds(at));
+     // After the rings moved, and not while the picture holds (ADR-0115 B3c8d): the renderer's rings are still round
+     // where she was then, and the tiles there are its to read (the drones' planner, the scenery) till they move.
+     if (at) this.pump(at, !holding);
+diff --git a/packages/app/src/world-view.ts b/packages/app/src/world-view.ts
+index c0183672b..ebfcf1ad9 100644
+--- a/packages/app/src/world-view.ts
++++ b/packages/app/src/world-view.ts
+@@ -3,9 +3,9 @@ import type { RenderSync, Simulation } from "@seki/sim";
+ /**
+  * The world of a simulation drawn at `alpha` between its last two steps, for every page that shows one (ADR-0144): all
+  * that `RenderSync.sync` takes, in one place, so a page does not draw a grab, a metro ride, a chunk left behind or a
+- * crashed parked car otherwise than the game.
++ * crashed parked car otherwise than the game. With map tiles missing, `contentIn` tells where the city can be read.
+  */
+-export const drawWorld = (view: RenderSync, sim: Simulation, alpha: number): void => {
++export const drawWorld = (view: RenderSync, sim: Simulation, alpha: number, contentIn?: (at: { readonly x: number; readonly z: number }) => boolean): void => {
+   const { session } = sim;
+-  view.sync(sim.world, alpha, sim.streamer.streamedOut, sim.domain, session.takedown, session.passenger, session.street.parkedDamage);
++  view.sync(sim.world, alpha, sim.streamer.streamedOut, sim.domain, session.takedown, session.passenger, session.street.parkedDamage, contentIn);
+ };
+diff --git a/packages/app/test/import-over-ring.test.ts b/packages/app/test/import-over-ring.test.ts
+index a3c3c387b..ad7e60a55 100644
+--- a/packages/app/test/import-over-ring.test.ts
++++ b/packages/app/test/import-over-ring.test.ts
+@@ -228,7 +228,7 @@ describe("the game started over the tiles round its start or a save (ADR-0115 B3
+     const d = deps();
+     const s = new Over({ ...d, tiles: stream });
+     s.newGame();
+-    return { s, ui: d.ui, stream, reads };
++    return { s, ui: d.ui, stream, reads, render: d.render, registry: held.registry };
+   };
+ 
+   it("holds the game while the tiles round the player come in, and plays on over them", async () => {
+@@ -342,4 +342,46 @@ describe("the game started over the tiles round its start or a save (ADR-0115 B3
+     s.intents.quitToTitle();
+     expect(s.screen).toBe("title");
+   });
++
++  it("draws behind the title the city of the tiles there are, and the rest once its tile comes (G-2166)", async () => {
++    const down = { tile: "9_0" };
++    const { s, ui, reads, render, registry } = await overStart(diskPort(down));
++    const slots = () => (s as unknown as { loop: { deps: { renderSync: { scenerySlots(): readonly string[] } } } }).loop.deps.renderSync.scenerySlots();
++    const chunks = () => [...new Set(slots().map((k) => k.split("|")[0]!))];
++    const onScreen = new Set<number>();
++    const spawn = render.spawn.bind(render);
++    render.spawn = (id, view, at) => (onScreen.add(id), spawn(id, view, at));
++    render.clear = () => onScreen.clear();
++    const frames = async (until: () => boolean) => {
++      for (let i = 0; i < 400 && !until(); i++) {
++        s.render(0);
++        await new Promise((r) => setTimeout(r, 0));
++      }
++    };
++    // On the way from the Old Town to the quay: the city behind her is in, a tile of the quay ahead is not.
++    const at = { x: 1700, z: 0 };
++    const p = s.sim.player()!;
++    p.position = p.prevPosition = { x: at.x, y: 0, z: at.z };
++    await frames(() => s.screen === "loading");
++    expect(ui.getState().loading.failed).toEqual(["9_0"]);
++    s.intents.quitToTitle();
++    // The way to the title cleared the game's picture (G-2043).
++    expect(onScreen.size).toBe(0);
++    s.render(0);
++    expect(onScreen.has(p.id)).toBe(true);
++    const behind = chunks();
++    expect(behind.length).toBeGreaterThan(5);
++    expect(behind.filter((c) => !registry.holdsChunk(c))).toEqual([]);
++    // Nothing more comes while the tile does not, and the frames read none of it.
++    s.render(0);
++    expect(chunks()).toEqual(behind);
++    expect(reads).toEqual([]);
++    // The tile in after all (the loading screen's ask): the city whole again behind the title.
++    down.tile = "";
++    await s.tiles!.bring(at);
++    await frames(() => chunks().some((c) => registry.tilesOfChunks([c]).includes("9_0")));
++    expect(chunks().length).toBeGreaterThan(behind.length);
++    expect(s.screen).toBe("title");
++    expect(reads).toEqual([]);
++  });
+ });
+diff --git a/packages/sim/src/presentation/render-sync.ts b/packages/sim/src/presentation/render-sync.ts
+index 39a8faf4b..84e81a197 100644
+--- a/packages/sim/src/presentation/render-sync.ts
++++ b/packages/sim/src/presentation/render-sync.ts
+@@ -7,7 +7,7 @@ import type { SceneryItem } from "../content/lublin/city";
+ import { activitySeatOf } from "../world/activity";
+ import { StandIns } from "./stand-in";
+ import { type SceneryCatalog, sceneryCatalog } from "./scenery-catalog";
+-import { ScenerySync } from "./scenery-sync";
++import { type ContentIn, ScenerySync } from "./scenery-sync";
+ import { rolling } from "../world/roll";
+ import { dodgeSide, dodging } from "../world/sidestep";
+ import { inFistFight } from "../world/player-weapon";
+@@ -139,9 +139,9 @@ export class RenderSync {
+    * rings go there while the ride lasts, so the arrival finds them in (#1349). `parkedDamage`: the session's
+    * damage of the parked cars by place (`street.parkedDamage`, ADR-0130 §4), drawn as their smoke (stage 7).
+    */
+-  sync(world: World<Entity>, alpha: number, streamedOut?: ReadonlySet<EntityId>, domain?: DomainState, takedown?: GrabView | null, rider?: Entity | null, parkedDamage?: ReadonlyMap<string, number>): void {
++  sync(world: World<Entity>, alpha: number, streamedOut?: ReadonlySet<EntityId>, domain?: DomainState, takedown?: GrabView | null, rider?: Entity | null, parkedDamage?: ReadonlyMap<string, number>, contentIn?: ContentIn): void {
+     const player = world.with("player").first?.position ?? null;
+-    this.scenery.sync(player ?? rider?.position ?? null, domain?.flags, parkedDamage);
++    this.scenery.sync(player ?? rider?.position ?? null, domain?.flags, parkedDamage, contentIn);
+     const seen = new Set<EntityId>();
+     const phase = takedown ? grabPhaseOf(takedown) : null;
+     for (const e of world.with("view")) {
+diff --git a/packages/sim/src/presentation/scenery-sync.ts b/packages/sim/src/presentation/scenery-sync.ts
+index c6c68eaca..093b8cfe1 100644
+--- a/packages/sim/src/presentation/scenery-sync.ts
++++ b/packages/sim/src/presentation/scenery-sync.ts
+@@ -16,6 +16,9 @@ const RINGS: Readonly<Record<SceneryTier, { readonly load: number; readonly unlo
+ /** Horizontal distance from a point to a rectangle; 0 inside (an unbounded one: everywhere). */
+ const distanceTo = (x: number, z: number, r: Rect): number => Math.hypot(Math.max(r.minX - x, 0, x - r.maxX), Math.max(r.minZ - z, 0, z - r.maxZ));
+ 
++/** Whether the content round a place is in; everywhere without one. */
++export type ContentIn = (at: { readonly x: number; readonly z: number }) => boolean;
++
+ /** A view of the scenery and its id. */
+ interface View {
+   readonly item: SceneryItem;
+@@ -68,9 +71,10 @@ export class ScenerySync {
+ 
+   /**
+    * Brings the port's scenery to the rings round `focus` (the player; none: no change) and the flags' parked cars;
+-   * `damage`: the session's damage of the parked cars by place (ADR-0130 §4), for their smoke.
++   * `damage`: the session's damage of the parked cars by place (ADR-0130 §4), for their smoke; `contentIn`: with map tiles
++   * missing, the chunks there are, the others left for when theirs come (G-2166).
+    */
+-  sync(focus: { readonly x: number; readonly z: number } | null, flags: readonly string[] | undefined, damage?: ReadonlyMap<string, number>): void {
++  sync(focus: { readonly x: number; readonly z: number } | null, flags: readonly string[] | undefined, damage?: ReadonlyMap<string, number>, contentIn?: ContentIn): void {
+     this.readFlags(flags);
+     if (damage) this.damage = damage;
+     if (this.damage.size > 0) this.damage.forEach(this.sendDamage);
+@@ -80,11 +84,12 @@ export class ScenerySync {
+     this.catalog.chunks().forEach((chunk, order) => {
+       const d = distanceTo(focus.x, focus.z, chunk.bounds);
+       const out: Slot[] = [];
++      const lacks = contentIn && !contentIn({ x: (chunk.bounds.minX + chunk.bounds.maxX) / 2, z: (chunk.bounds.minZ + chunk.bounds.maxZ) / 2 });
+       for (const tier of SCENERY_TIERS) {
+         const key = `${chunk.id}|${tier}`;
+         const isIn = this.inRing.has(key);
+         const want = d <= (isIn ? RINGS[tier].unload : RINGS[tier].load);
+-        if (isIn !== want) (isIn ? out : enters).push({ chunk, tier, key, order, d });
++        if (isIn !== want && (isIn || !lacks)) (isIn ? out : enters).push({ chunk, tier, key, order, d });
+       }
+       exits.push(...out.reverse());
+     });

@@ -1,0 +1,146 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "12c9315dc9e85b8936cb98f2d347d326cbc66dbd",
+ "baseline": {
+  "files": 16,
+  "tests": 284,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "v toon-material bez letClothGive",
+   "file": "packages/engine/src/npr/toon-material.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 103,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/toon-bones.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/toon-cut-out.test.ts",
+    "packages/engine/test/toon-light-slots.test.ts",
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/skirt-under.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "c8f118d8ca0dd27c"
+  },
+  {
+   "name": "v bok lewy bierze klip prawego",
+   "file": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 87,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 43,
+   "tests": [
+    "packages/engine/test/upper-clips.test.ts",
+    "packages/engine/test/arm-clip.test.ts"
+   ],
+   "key": "d3d2db44928772cf"
+  },
+  {
+   "name": "v odstep biegu bez 3,5 m/s",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 98,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure seki holds them out by 2.9 degrees in a walk and 5.2 in a run: AssertionError: expected [ 2.9, 2.9 ] to deeply equal [ 2.9, 5.2 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/arm-clip.test.ts"
+   ],
+   "key": "b2217c7404eaa5e7"
+  },
+  {
+   "name": "v kamizelka nie liczy sie do gory",
+   "file": "packages/engine/src/renderer/model-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 49,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the clothes of a look a vest and an apron give way as the top they are cut of, a long skirt too: AssertionError: sachiko: expected 0 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/skirt-under.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "835dc2b1ba791e0f"
+  },
+  {
+   "name": "v klatka nie wraca po zdjeciu modelu",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 156,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure go back with the model: the rig has no chest of its own and nothing of the fit: AssertionError: expected [ TransformNode{ …(59) }, …(2) ] to deeply equal [ undefined, undefined, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/model-release.test.ts",
+    "packages/engine/test/model-memory.test.ts",
+    "packages/engine/test/arm-room.test.ts",
+    "packages/engine/test/arm-clip.test.ts"
+   ],
+   "key": "5063d5a011a33fc3"
+  }
+ ],
+ "stopped": null
+}

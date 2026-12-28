@@ -17,13 +17,12 @@ export const wornSpots = (f: FacadeFrame, w: Wall, g: WallGrid, pane: readonly [
   const S = WORN_SPOTS;
   const state = wallState(f);
   const pipe = drainpipes(f).find((p) => p.wall === w);
-  if (state < S.kept) return [];
+  if (state < S.kept || w.length < S.short) return [];
   const last = pipe ? pipe.u >= w.length / 2 : Math.floor(f.style.seed * 256) % 2 > 0.5;
   const at = (u: number): number => (last ? w.length - u : u);
   const spot = (u: number, y: number, half: readonly [number, number]): Spot => ({ u0: u - half[0], u1: u + half[0], y0: y - half[1], y1: y + half[1] });
   if (state < S.aged) return pipe ? [spot(at(S.foot.u), g.ground + S.foot.y, S.small)] : [];
   const out = [spot(at(S.foot.u), g.ground + S.foot.y, S.foot.half)];
-  if (w.length <= S.short) return out;
   const floors = Math.min(3, g.rows);
   if (floors > 1) out.push(spot(at(S.top.u), g.ground + floors * g.storey - S.top.y, S.top.half));
   const inner = g.bay - pane[0] * g.bay - S.sill.u;

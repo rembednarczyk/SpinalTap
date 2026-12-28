@@ -1,0 +1,139 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "12c9315dc9e85b8936cb98f2d347d326cbc66dbd",
+ "baseline": {
+  "files": 19,
+  "tests": 304,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "v dentRows zly rzad (mBones)",
+   "file": "packages/engine/src/npr/cloth-dent.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 103,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/toon-bones.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/toon-cut-out.test.ts",
+    "packages/engine/test/toon-light-slots.test.ts",
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/skirt-under.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "55f840a1af4a8ae6"
+  },
+  {
+   "name": "v chod mezczyzn klipem kobiet",
+   "file": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 110,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/upper-clips.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "c59183f34330b7db"
+  },
+  {
+   "name": "v cien ksiezyca nierozpoznany",
+   "file": "packages/engine/src/npr/moon-shadow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 41,
+    "failedFiles": [
+     "packages/engine/test/skirt-under.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/skirt-under.test.ts > the file's short skirt under a long one goes whole into her shadow, which the long skirt does not cast, and not into the picture after it: AssertionError: expected [ false, false ] to deeply equal [ true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/skirt-under.test.ts",
+    "packages/engine/test/moon-shadow-figures.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts"
+   ],
+   "key": "d497edc55c0dcbfc"
+  },
+  {
+   "name": "v rece FPP z wagami ubrania",
+   "file": "packages/engine/src/renderer/arm-mesh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 63,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/fpp-hands.test.ts",
+    "packages/engine/test/fpp-fists.test.ts",
+    "packages/engine/test/fpp-kick.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "4d992b91d90c0d8b"
+  },
+  {
+   "name": "v zabity: rece dalej odsuwane",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 111,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/whole-figure.test.ts"
+   ],
+   "key": "d20d58a739574de4"
+  }
+ ],
+ "stopped": null
+}

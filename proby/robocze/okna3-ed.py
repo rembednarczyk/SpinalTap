@@ -1,97 +1,53 @@
-f='packages/sim/test/push-thin-wall.test.ts'
-s=open(f).read()
-i=s.index('      const face = -s.half.x + thick;')
-s=s[:i]+'''      // Up to its near face, or where she stood when she was nearer to it already.
-      expect(her(s).lat, `${deep} m deep`).toBeCloseTo(Math.min(lat, -s.half.x + thick + R), 3);
-      expect(her(s).fwd, `${deep} m deep`).toBeCloseTo(0, 3);
-    }
-  });
-
-  it("with the thin wall by another vehicle's side too, and in a corner of two walls", () => {
-    for (const [name, beside, ahead] of [["two vehicles", [-2.2], false], ["a corner", [], true]] as const) {
-      const s = besideCar();
-      const push = street(s, ...beside);
-      const lat = inside(s, 0.7);
-      s.wall([-s.half.x, -s.half.x + 0.05], [-4, 0.6]);
-      if (ahead) s.wall([-s.half.x, s.half.x], [0.6, 0.65]);
-      s.stand(lat, 0);
-      push();
-      expect(her(s).lat, name).toBeCloseTo(lat, 3);
-      expect(her(s).fwd, name).toBeCloseTo(0, 3);
-    }
+import sys; sys.path.insert(0,'/tmp/claude-0/s/999399459739/scratchpad'); rep=__import__('importlib').import_module('okna3-lib').rep
+rep('packages/app/test/import-over-ring.test.ts',[
+('    return { s, ui: d.ui, stream, reads };\n','    return { s, ui: d.ui, stream, reads, render: d.render, registry: held.registry };\n'),
+('''    s.intents.quitToTitle();
+    expect(s.screen).toBe("title");
   });
 });
-
-/** She walks `turn` off its heading for up to 4 s, or stands (null): the farthest she got, how near the wall's near face, her longest step while in the vehicle's length. */
-const go = (s: CarScene, push: () => void, turn: number | null): { fwd: number; lat: number; step: number } => {
-  s.stand(inside(s, 0.7), 0, turn ?? 0);
-  push();
-  let last = her(s);
-  const out = { fwd: 0, lat: last.lat, step: 0 };
-  for (let i = 0; i < 240 && Math.abs(out.fwd) < s.half.z + R; i++) {
-    s.sim.step(turn === null ? undefined : press({ moveZ: 1 }));
-    push();
-    const p = her(s);
-    out.fwd = p.fwd;
-    out.lat = Math.min(out.lat, p.lat);
-    out.step = Math.max(out.step, Math.hypot(p.lat - last.lat, p.fwd - last.fwd));
-    last = p;
-  }
-  return out;
-};
-
-describe("her way out from between a vehicle and a thin wall (G-2172)", () => {
-  it("is along the wall, past either end of the vehicle, on her side of it all the way", () => {
-    for (const [turn, way] of [[0, 1], [Math.PI, -1]] as const) {
-      const s = besideCar();
-      const push = street(s);
-      s.wall([-s.half.x, -s.half.x + 0.05], [-4, 4]);
-      const w = go(s, push, turn);
-      expect(w.fwd * way, `${turn}`).toBeGreaterThanOrEqual(s.half.z + R - 1e-3);
-      expect(w.lat, `${turn}`).toBeGreaterThan(-s.half.x + 0.05);
-    }
+''','''    s.intents.quitToTitle();
+    expect(s.screen).toBe("title");
   });
 
-  it("with every way shut, she stands still where she is, walks about in there and never through; once it drove on she is let be", () => {
-    const boxed = () => {
-      const s = besideCar();
-      const push = street(s);
-      for (const k of [-1, 1]) {
-        const side = [k * s.half.x, k * (s.half.x - 0.05)].sort((a, b) => a - b) as [number, number];
-        s.wall(side, [-0.65, 0.65]);
-        s.wall([-s.half.x, s.half.x], k < 0 ? [-0.65, -0.6] : [0.6, 0.65]);
+  it("draws behind the title the city of the tiles there are, and the rest once its tile comes (G-2166)", async () => {
+    const down = { tile: "9_0" };
+    const { s, ui, reads, render, registry } = await overStart(diskPort(down));
+    const slots = () => (s as unknown as { loop: { deps: { renderSync: { scenerySlots(): readonly string[] } } } }).loop.deps.renderSync.scenerySlots();
+    const chunks = () => [...new Set(slots().map((k) => k.split("|")[0]!))];
+    const onScreen = new Set<number>();
+    const spawn = render.spawn.bind(render);
+    render.spawn = (id, view, at) => (onScreen.add(id), spawn(id, view, at));
+    render.clear = () => onScreen.clear();
+    const frames = async (until: () => boolean) => {
+      for (let i = 0; i < 400 && !until(); i++) {
+        s.render(0);
+        await new Promise((r) => setTimeout(r, 0));
       }
-      return { s, push };
     };
-    const still = boxed();
-    expect(go(still.s, still.push, null).step).toBeLessThan(1e-3);
-    for (const turn of [0, Math.PI, 0.5, -Math.PI / 2]) {
-      const { s, push } = boxed();
-      const w = go(s, push, turn);
-      expect(Math.abs(w.fwd), `${turn}`).toBeLessThan(0.6);
-      expect(w.lat, `${turn}`).toBeGreaterThan(-s.half.x + 0.05);
-    }
-    const at = her(still.s);
-    for (let i = 0; i < 30; i++) still.s.sim.step();
-    expect(Math.hypot(her(still.s).lat - at.lat, her(still.s).fwd - at.fwd)).toBeLessThan(1e-3);
+    const p = s.sim.player()!;
+    p.position = p.prevPosition = { x: QUAY.x, y: 0, z: QUAY.z };
+    await frames(() => s.screen === "loading");
+    expect(ui.getState().loading.failed).toEqual(["9_0"]);
+    s.intents.quitToTitle();
+    // The way to the title cleared the game's picture (G-2043).
+    expect(onScreen.size).toBe(0);
+    s.render(0);
+    expect(onScreen.has(p.id)).toBe(true);
+    const behind = chunks();
+    expect(behind.length).toBeGreaterThan(5);
+    expect(behind.filter((c) => !registry.holdsChunk(c))).toEqual([]);
+    // Nothing more comes while the tile does not, and the frames read none of it.
+    s.render(0);
+    expect(chunks()).toEqual(behind);
+    expect(reads).toEqual([]);
+    // The tile in after all (the loading screen's ask): the city whole again behind the title.
+    down.tile = "";
+    await s.tiles!.bring(QUAY);
+    await frames(() => chunks().some((c) => registry.tilesOfChunks([c]).includes("9_0")));
+    expect(chunks().length).toBeGreaterThan(behind.length);
+    expect(s.screen).toBe("title");
+    expect(reads).toEqual([]);
   });
 });
-
-describe("a vehicle driving into her, something thin across its way (G-2172)", () => {
-  const from = { x: 0, z: 0 };
-  const slid = (gap: (p: { x: number; z: number }) => number, depth: number) =>
-    wedged([gap], from, from, { out: { x: 0, z: 1 }, depth, slides: true }, () => -1);
-
-  it("does not put her past it", () => {
-    // 1 cm thick, 0.5 m ahead of her: 1 m on there is room again.
-    const p = slid((q) => Math.max(0, 0.5 - q.z, q.z - 0.51), 1);
-    expect(p.z).toBeCloseTo(0.5 - R, 4);
-  });
-
-  it("takes her on by a post beside her way that her body only brushes", () => {
-    const p = slid((q) => Math.hypot(q.x - 0.3, q.z - 0.05), 0.1);
-    expect(p.z).toBeCloseTo(0.1, 4);
-  });
-});
-'''
-open(f,'w').write(s)
+'''),
+])

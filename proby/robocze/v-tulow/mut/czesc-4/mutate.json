@@ -1,0 +1,146 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "12c9315dc9e85b8936cb98f2d347d326cbc66dbd",
+ "baseline": {
+  "files": 15,
+  "tests": 283,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "v dentRows zly rzad (tekstura kosci)",
+   "file": "packages/engine/src/npr/cloth-dent.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 103,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/toon-bones.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/toon-cut-out.test.ts",
+    "packages/engine/test/toon-light-slots.test.ts",
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/skirt-under.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "88a63fe1d5766e9e"
+  },
+  {
+   "name": "v laska niezauwazona",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 145,
+    "failedFiles": [
+     "packages/engine/test/model-figure-ume.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-figure-ume.test.ts > Ume's stick and long skirt in every activity (ADR-0076 decision 7) null: the stick is on the ground by her hand or put away, the skirt round her knees or put away: AssertionError: stick on the ground: expected 0.169401714486911 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/upper-clips.test.ts",
+    "packages/engine/test/model-figure-ume.test.ts",
+    "packages/engine/test/arm-poses.test.ts"
+   ],
+   "key": "3f1dfab9d4670585"
+  },
+  {
+   "name": "v krotka spodnica nie wraca w siadzie",
+   "file": "packages/engine/src/renderer/model-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 38,
+    "failedFiles": [
+     "packages/engine/test/skirt-under.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/skirt-under.test.ts > the file's short skirt under a long one is drawn while the long skirt is off, seated or falling, and gone when she is up again: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/skirt-under.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "35ab2e2daa2bfe17"
+  },
+  {
+   "name": "v cialo bez ubrania liczy spodnice",
+   "file": "packages/engine/src/renderer/body-now.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 98,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure to the body's side when it is thin, and never by more than 0.45: a build of 0.3, -0.07: AssertionError: expected -0.06000000000000002 to be close to -0.07, received difference is 0.009999999999999988, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/arm-clip.test.ts"
+   ],
+   "key": "2a136d8ffa2e2a5e"
+  },
+  {
+   "name": "v siatka spodnicy bez wierszy",
+   "file": "packages/engine/src/renderer/model-accessories.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 113,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 38,
+   "tests": [
+    "packages/engine/test/skirt-under.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/arm-clip.test.ts"
+   ],
+   "key": "8507375f2ce35723"
+  }
+ ],
+ "stopped": null
+}

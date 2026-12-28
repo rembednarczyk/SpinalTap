@@ -242,7 +242,7 @@ index bad813f9f..d199f730b 100644
    t.name = "wall-paint";
    t.wrapU = Constants.TEXTURE_WRAP_ADDRESSMODE;
 diff --git a/packages/engine/src/npr/wall-wear.ts b/packages/engine/src/npr/wall-wear.ts
-index 5c8e78c5b..c3c9287bf 100644
+index 5c8e78c5b..f1c5c2337 100644
 --- a/packages/engine/src/npr/wall-wear.ts
 +++ b/packages/engine/src/npr/wall-wear.ts
 @@ -4,8 +4,11 @@ import { NEON_LOOK } from "./neon-look";
@@ -275,7 +275,7 @@ index 5c8e78c5b..c3c9287bf 100644
 +  /** A kept wall (state under 1) is bare in few places (`wall-spots.ts`): how fast the loss rises into one (of the noise to a metre), from how far outside a crack runs to it (m) and how wide and dark it is; and how much of the damp is left at state 0. */
 +  kept: { rise: 0.6, crack: [-0.3, -0.12], line: 0.45, ink: 0.5, damp: 0.45 },
 +  /** A warm plaster (blue over red in its paint, from and from which on not): by night so much of the light of the others, and its hue by lower powers, for the light tone and the dark. Under a green or an amber sign it turned to olive: from how much green over red on it goes back to its own hue, how much of it, and the power of that hue. */
-+  warm: { from: [0.66, 0.72], tone: 0.68, hue: [1.1, 1.4], olive: [0.62, 0.86], back: 0.85, own: [1.55, 2.3] },
++  warm: { from: [0.66, 0.72], tone: 0.68, hue: [1.1, 1.4], olive: [0.62, 0.86], back: 0.92, own: [1.4, 2.1], red: [1.14, 0.93, 0.84] },
 +  /** A grey plaster (green over red in its paint, from and whole, and over which it is a bluish one) is the silver house: its hue by night and by day, or it was the violet of its neighbour, and by day a grey green. */
 +  silver: { from: [0.88, 0.93], until: [1.02, 1.06], night: [0.86, 1.07, 1.0], noon: [0.86, 0.98, 1.16] },
    /** The ochre of the deepest houses (blue over red in their paint, from and from which on not), which the neons turn to a dark red: a calm wall, with so much of the coat, and by night so much darker, so much less of its brick bare, and that brick so dark. */
@@ -284,16 +284,18 @@ index 5c8e78c5b..c3c9287bf 100644
    /** The damp: how much of the light it takes and in which colours; at the foot its ragged edge (m, and how ragged) and how high its haze goes; down the pipe the same from its middle; and from the ends of the sills: past the jamb, how far its edge wanders, the width it fades over, its length (m). */
    damp: { tint: [0.98, 1.04, 0.86], foot: 0.6, edge: [0.85, 1.2], ragged: 0.9, haze: 2.2, pipe: 0.65, pipeEdge: [0.2, 0.3], pipeHaze: 0.75, pipeOff: 0.25, sill: 0.42, sillOff: 0.12, sillWander: 0.3, sillWide: 0.22, sillLong: [0.6, 1.2] },
    /** The streaks of the stucco: metres of a tile along and up, from, whole, paint, and how much of them a trim has: whole, a front of pilasters was all icicles. */
-@@ -46,7 +51,7 @@ export const WALL_WEAR = {
+@@ -46,7 +51,9 @@ export const WALL_WEAR = {
    /** By night a drawing on the wall has this power: the light of the neons and the dusk flatten it to half. */
    night: 1.9,
    /** The blocks of the ground floor and of the corners over it: a course and a block (m), the joint's half width and how far it wanders, its shade, the light of a block's upper edge and the shade of its lower one, how far apart the blocks' own tones are, how big a corner is knocked off (m), the tone of all, from how far they show, and to which height a jamb has them (m); how much of them is left where the shops' boards hang; and the corner's long and short stones (m), and how much lighter they are than the wall. */
 -  block: { high: 0.42, long: 0.84, joint: 0.0125, wander: 0.007, dark: 0.6, edge: 0.024, light: 1.42, shade: 0.6, own: 0.24, chip: [0.03, 0.085], tone: 0.98, seen: [2, 5], sight: 0.19, foot: 2.3, board: 0.7, quoin: [0.34, 0.54], proud: 1.14 },
 +  block: { high: 0.42, long: 0.84, joint: 0.0125, wander: 0.007, dark: 0.6, edge: 0.024, light: 1.42, shade: 0.6, own: 0.26, chip: [0.03, 0.085], tone: 0.98, seen: [2, 5], sight: 0.19, foot: 2.3, board: 0.7, quoin: [0.34, 0.54], proud: 1.14 },
++  /** How light the belt of the net over the shop fronts is over the wall: it lies among the lighter stones of the ground floor. */
++  belt: 1.4,
    /** The stucco: how much of a grey as bright as the house is in it, how much of the noise, and how much lighter it is by night; the plinth band by `band`. On a phone a frame is only painted round a window, by the neons: the wear keeps so far off the pane (m), and by night the frame has this light in place of the coat (`phone`). */
    stucco: { grey: 0.35, from: 0.82, more: 0.36, size: 6, night: 1.55, phone: 1.65, band: 1.2, keep: 0.19 },
    /** By day the sun burns plaster and stucco to one white: the plaster a tone down, the stucco less; and what brings a stucco darker than its wall back over it. In the shade the plaster keeps its tone, and the stucco and the brick are lighter: a brick so much of the plaster at the least. */
-@@ -80,6 +85,9 @@ float wearDeep = 0.0;
+@@ -80,6 +87,9 @@ float wearDeep = 0.0;
  float wearWall = 0.0;
  /** How warm its plaster is, yellow, orange or red: the neons already turn it to a full red. */
  float wearWarm = 0.0;
@@ -303,7 +305,7 @@ index 5c8e78c5b..c3c9287bf 100644
  /** And by day in the shade and in the sun. */
  vec2 wearDay = vec2(1.0);
  
-@@ -101,10 +109,20 @@ vec3 wearRich(vec3 c, float k) {
+@@ -101,10 +111,20 @@ vec3 wearRich(vec3 c, float k) {
    return hue * dot(c, ${EYE}) / max(dot(hue, ${EYE}), 0.0001);
  }
  
@@ -319,12 +321,12 @@ index 5c8e78c5b..c3c9287bf 100644
    house = mix(house, wearRich(house, mix(mix(${f(W.hue.light)}, ${f(W.hue.dark)}, wearDeep), mix(${two(W.warm.hue)}, wearDeep), wearWarm)), wearWall * night);
 +  // A warm plaster by a green sign goes back to its own hue, and a grey one is silver.
 +  float olive = wearWarm * wearWall * night * smoothstep(${two(W.warm.olive)}, house.g / max(house.r, 0.0001));
-+  house = mix(house, dot(house, ${EYE}) * wearRich(wearOwn, mix(${two(W.warm.own)}, wearDeep)), ${f(W.warm.back)} * olive);
++  house = mix(house, dot(house, ${EYE}) * wearRich(wearOwn * vec3(${two(W.warm.red)}), mix(${two(W.warm.own)}, wearDeep)), ${f(W.warm.back)} * olive);
 +  house = wearTinted(house, vec3(${two(W.silver.night)}), wearSilver * wearWall * night);
    house *= mix(vec3(1.0), wearTone, night);
    if (wearBare * night <= 0.0) return house;
    vec3 seen = mix(wearHue(), lit / max(dot(lit, ${EYE}), 0.001), ${f(W.brick.lit)});
-@@ -128,7 +146,7 @@ vec3 wearStucco(vec3 c) {
+@@ -128,7 +148,7 @@ vec3 wearStucco(vec3 c) {
    return mix(c, max(c.r, max(c.g, c.b)) * vec3(1.0, 0.95, 1.02), ${f(W.stucco.grey)});
  }
  
@@ -333,7 +335,7 @@ index 5c8e78c5b..c3c9287bf 100644
  /** The light on an edge that faces \`way\` along the wall: bright to the lamp, dark from it. */
  float wearEdge(vec2 way, vec2 lamp) {
    float k = dot(way, lamp);
-@@ -185,23 +203,30 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+@@ -185,23 +205,30 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
    float told = floor((${f(WALL_CODE.from)} - alpha) * ${f(WALL_CODE.steps)} + 0.5);
    float state = told < -0.5 ? 0.5 : mod(told, ${f(WALL_CODE.states)}) / ${f(WALL_CODE.state)};
    float places = max(floor(told / ${f(WALL_CODE.states)}), 0.0);
@@ -368,12 +370,12 @@ index 5c8e78c5b..c3c9287bf 100644
 +    wearWall = 1.0;
 +    wearDeep = 0.45;
 +    wearDay = wearSunned(${f(W.day.shade.plaster)}, ${f(W.day.plaster)}, night);
-+    return albedo * wearLight(vec3(plain * dusky * pow(belt.x, ${f(FILM.gamma)} / power)), power, night);
++    return wearStucco(albedo) * wearLight(vec3(${f(W.belt)} * plain * dusky * pow(belt.x, ${f(FILM.gamma)} / power)), power, night);
 +  }
    if (style + shop < 0.5 && storey < 0.05 && fract(fract(meta.y) * 256.0) < 0.65) {
      if (more > 4.5) {
        // The electronics let into the wall: the house's metal, lighter.
-@@ -214,7 +239,7 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+@@ -214,7 +241,7 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
        return mix(made, own.rgb, own.w);
      }
      // A trim.
@@ -382,7 +384,7 @@ index 5c8e78c5b..c3c9287bf 100644
      wearDay = wearSunned(${f(W.day.shade.stucco)}, ${f(W.day.stucco)} * (more > 1.5 && more < 2.5 ? ${f(W.day.overlit)} : 1.0), night);
      // The plinth band: stones of the house, no stucco; the board under a shop window is smooth. No streaks on either.
      bool band = more > 2.5;
-@@ -250,14 +275,12 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+@@ -250,14 +277,12 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
    // The brick runs over no frame: on a phone it is only painted.
  #ifdef ${WORN_LITE}
    float free = step(${f(W.stucco.keep)}, open);
@@ -397,7 +399,7 @@ index 5c8e78c5b..c3c9287bf 100644
    wearDay = wearSunned(${f(W.day.shade.plaster)}, ${f(W.day.plaster)}, night);
  
    // The mark of the wall: how many bays long it is, and at which end its drainpipe runs.
-@@ -265,6 +288,16 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+@@ -265,6 +290,16 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
    float ends = more - 1.0 - 3.0 * bays;
    float fromEnd = min(q.x, bays > 0.5 ? bays * bay - q.x : 99.0);
  
@@ -414,7 +416,7 @@ index 5c8e78c5b..c3c9287bf 100644
    // The stones of the house's corners, long and short by turns.
    float course = floor(q.y / ${f(W.block.high)});
    float jy = (fract(q.y / ${f(W.block.high)} + 0.5) - 0.5) * ${f(W.block.high)};
-@@ -272,28 +305,35 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+@@ -272,28 +307,35 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
    float quoin = windows && calm < 0.5 ? 1.0 - smoothstep(0.0, max(px.x, 0.01), fromEnd - stone) : 0.0;
    float drawn = smoothstep(${two(W.block.seen)}, ${f(W.block.sight)} / max(px.x, px.y));
  
@@ -462,7 +464,7 @@ index 5c8e78c5b..c3c9287bf 100644
      wearDeep = mix(wearDeep, 0.0, wire);
      wearWall = 1.0 - 0.8 * wire;
      wearBare = wire * ${f(WALL_INSERTS.own)};
-@@ -307,39 +347,63 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+@@ -307,39 +349,63 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
      if (shop > 0.5) drawn *= mix(${f(W.block.board)}, 1.0, smoothstep(${f(WALL_PAINT.board.half)}, ${f(WALL_PAINT.board.half + WALL_PAINT.board.edge)}, abs(q.y - ground + ${f(WALL_PAINT.board.under)})));
      k *= ${f(W.block.tone)} * wearBlock(vec2((fract(b.x + 0.5) - 0.5) * ${f(W.block.long)}, jy), floor(b), s2.g, max(px.x, px.y), drawn, lamp);
      albedo = wearStucco(albedo);
@@ -542,7 +544,7 @@ index 5c8e78c5b..c3c9287bf 100644
    float off = bare * smoothstep(edge - soft, edge + soft, loss);
    float plaster = dot(albedo, ${EYE});
    vec3 worn = albedo * wearLight(k, power, night);
-@@ -347,7 +411,9 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+@@ -347,7 +413,9 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
    vec3 brick = wearBricks(q, px) * pow((1.0 - damp) * (0.75 + 0.5 * s2.r), ${GAMMA});
  #ifndef ${WORN_LITE}
    // The upper edge of the plaster throws its shade on the brick.
@@ -553,7 +555,7 @@ index 5c8e78c5b..c3c9287bf 100644
  #endif
    wearBare = off;
    wearBrick = brick;
-@@ -375,7 +441,8 @@ export const WALL_WORN_GLSL = /* glsl */ `#ifdef ${WORN}
+@@ -375,7 +443,8 @@ export const WALL_WORN_GLSL = /* glsl */ `#ifdef ${WORN}
  /** Once the sun on a wall is known, before the light: its tones by day. */
  export const WALL_WORN_DAY_GLSL = /* glsl */ `#if defined(${WORN}) && defined(FACADE)
    albedo *= mix(wearDay.x, wearDay.y, clamp(moon, 0.0, 1.0));
@@ -564,7 +566,7 @@ index 5c8e78c5b..c3c9287bf 100644
  `;
  
 diff --git a/packages/engine/src/npr/worn-mark.ts b/packages/engine/src/npr/worn-mark.ts
-index 4acd3d254..06790c19e 100644
+index 4acd3d254..7109c8eb9 100644
 --- a/packages/engine/src/npr/worn-mark.ts
 +++ b/packages/engine/src/npr/worn-mark.ts
 @@ -2,24 +2,24 @@
@@ -627,7 +629,7 @@ index 4acd3d254..06790c19e 100644
 + * Where the plaster is off (`facade2077/spots.ts`, `npr/wall-spots.ts`): at most three places on a wall, as ellipses with a ragged
 + * edge (halves in m). The first is by the drainpipe or a corner over the ledge, the second at the same end under the cornice, the third
 + * under one end of a sill. A kept wall (state under `aged`) has at most the first, and only by a pipe, so big; a wall shorter
-+ * than `short` one alone. The electronics keep `clear` off them.
++ * than `short` none, for round a corner it met the next wall's. The electronics keep `clear` off them.
 + */
 +export const WORN_SPOTS = { kept: 0.06, aged: 0.4, whole: 0.99, short: 4, foot: { u: 0.4, y: 0.92, half: [0.3, 0.42] }, small: [0.2, 0.27], top: { u: 0.42, y: 0.5, half: [0.36, 0.3] }, sill: { u: 0.02, y: 0.33, half: [0.4, 0.2] }, rag: 0.17, clear: 0.4 } as const;
 +
