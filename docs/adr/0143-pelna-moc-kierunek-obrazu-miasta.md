@@ -164,7 +164,7 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
   - **Znak ściany** (`npr/worn-mark.ts`): wielokrotność 64 w `uv2.y` niesie długość ściany (do 20 przęseł) i stronę rynny albo rodzaj detalu, a alfa koloru (0,8825 do 0,945) stan, piętra pól sieci i liczbę pięter. Szyby nadbudów mają znak od 4096.
   - **Shader** (`npr/wall-wear.ts`, `wall-coat.ts`, `wall-net.ts`, `wall-inserts.ts`): jedna tekstura wzorów (szumy, spękania, sieć) i pociągnięcia pędzla w alfie tekstury farby. Telefon (`WORN_LITE`) ma mniejszą teksturę i mniej odczytów, a panel i ścieżki namalowane bez brył; kanału i czujnika tam nie ma.
   - **Wstawki** (`facade2077/inserts.ts`): panel serwisowy, kanał instalacyjny, czujnik i ścieżki obwodu, od dwóch rodzajów na dom, z odstępem od ubytków, rynien i pól sieci. Pas sieci nad parterem mają klinika i apteka obok.
-  - Pomiary i testy są w opisie PR. Telefon i prawdziwa karta graficzna nie były mierzone.
+  - **Koszt** wobec main z `?look=full,elewacje`, maszyny bez karty graficznej: klatka na `high` +11%, na `medium` +18 do 21%, na `low` +28 do 34%. Telefon i prawdziwa karta graficzna nie były mierzone; bez tego pomiaru `elewacje` nie wchodzi dla gracza. Testy i reszta liczb są w opisie PR.
 - `?look=elewacje` zostaje po P2, dopóki P3a nie wejdzie dla gracza.
 
 **Nadbudowy 2077 (użytkownik, 22.12):** „Obecne nadbudowy nie do końca mi się podobają więc masz tam swobodę twórczą aby dopasować to klimatem - niektóre z nich kończyły się jako nieforemne nakładki brył - klimat z wizji znacznie bardziej mi odpowiada i ma wpasowane nadbudowy, również te "przytłaczające"”.
