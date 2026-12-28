@@ -1,0 +1,161 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "af4890c09f3038c58746d85cdf843dc435782dc3",
+ "baseline": {
+  "files": 6,
+  "tests": 67,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "Hideo wprost z Bramowej na przystanek [w5-street-life]",
+   "file": "packages/sim/src/content/schedules.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/sim/test/w5-street-life.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/w5-street-life.test.ts > daily plans on the street (ADR-0026) Hideo walks down Grodzka under the footbridge to the bus stop in the morning keeps to his plan's place on the way, 100 s: AssertionError: expected 60.69310732702634 to be less than 1.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/w5-street-life.test.ts"
+   ],
+   "key": "153d3a27399379ad"
+  },
+  {
+   "name": "skarpa bez zasięgu z góry [bank-between]",
+   "file": "packages/sim/src/systems/ai/straight-walk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/sim/test/bank-between.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/bank-between.test.ts > the walk's test for a bank between two points (G-886) gives what the slope at every sample gives, over the city, its bridges, flights, shafts and vaults, reach -Infinity: AssertionError: 12.380274967290461, -214.17626911308616 to 61.251244612076896, 31.000459647981955, reach -Infinity: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/bank-between.test.ts"
+   ],
+   "key": "dbef11cb6b761177"
+  },
+  {
+   "name": "co krok wprost, bez drogi po siatce [bridge-edges-ai]",
+   "file": "packages/sim/src/systems/ai/straight-walk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/sim/test/bridge-edges-ai.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/bridge-edges-ai.test.ts > chasing over the edges of the bridges away from the flights of steps (G-255) gets from the foot of the wall of the western abutment of Mełgiewska's lower bridge onto it, not pressed against the wall (G-762): AssertionError: expected null not to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/bridge-edges-ai.test.ts"
+   ],
+   "key": "3226854c44d24ab5"
+  },
+  {
+   "name": "zabrane auto w innym kolorze [vehicle-look-session]",
+   "file": "packages/sim/src/world/vehicle/car-boarding.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/app/test/vehicle-look-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/vehicle-look-session.test.ts > a Porsche's look through her taking it (4.12) keeps a parked car's look when she breaks into it, drives it and leaves it: AssertionError: expected 'veh-koziol' to be 'veh-porsche' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/vehicle-look-session.test.ts"
+   ],
+   "key": "9b2d6a097199a53e"
+  },
+  {
+   "name": "Kurosawa z pliku Kaito [model-kurosawa]",
+   "file": "packages/engine/src/renderer/model-cast.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/engine/test/model-kurosawa.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-kurosawa.test.ts > Kurosawa's model (ADR-0076 stage 3) is a VRoid M00 figure with his own face and hair, not Kaito's, in the game's cast: AssertionError: hair: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-kurosawa.test.ts"
+   ],
+   "key": "e4cff31df8dee249"
+  },
+  {
+   "name": "do baru o połowę wolniej [contract-variation]",
+   "file": "packages/sim/src/content/contract-plans.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 26,
+    "failedFiles": [
+     "packages/sim/test/contract-variation.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/contract-variation.test.ts > contract variations in the world (ADR-0034) the mark's trait: a night at the bar stands there after three minutes: AssertionError: expected 20.261372058632254 to be less than 1.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/contract-variation.test.ts"
+   ],
+   "key": "2d9a1b59528e0bff"
+  }
+ ],
+ "stopped": null
+}

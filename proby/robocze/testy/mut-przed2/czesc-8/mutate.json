@@ -1,0 +1,161 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0b477c921793796d00cf5c90424f3792fc314bca",
+ "baseline": {
+  "files": 6,
+  "tests": 46,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "do baru osiem razy wolniej [contract-variation]",
+   "file": "packages/sim/src/content/contract-plans.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/sim/test/contract-variation.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/contract-variation.test.ts > contract variations in the world (ADR-0034) the mark's trait: armour, a paranoid look-around, a night at the bar: AssertionError: expected 163.30401148685945 to be less than 1.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/contract-variation.test.ts"
+   ],
+   "key": "618bc048b14d6609"
+  },
+  {
+   "name": "dwa razy rzadsze próbki [bank-between]",
+   "file": "packages/sim/src/systems/ai/straight-walk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/sim/test/bank-between.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/bank-between.test.ts > the walk's test for a bank between two points (G-886) gives what the slope at every sample gives, over the city, its bridges, flights, shafts and vaults: AssertionError: 452.0987325999886, -253.16369316307828 to 566.0804568506578, -215.6381480391976, reach Infinity: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/bank-between.test.ts"
+   ],
+   "key": "6429b6cf232bfa5e"
+  },
+  {
+   "name": "rampa P-1 płaska [player-car-p1-ramp]",
+   "file": "packages/sim/src/content/alchemia/parking.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/player-car-p1-ramp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/player-car-p1-ramp.test.ts > the player's car on Alchemia's ramp and P-1 (G-1016) drives down the ramp at half throttle onto P-1's floor and stops there: AssertionError: expected -9.608198731293658 to be greater than 22.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/player-car-p1-ramp.test.ts"
+   ],
+   "key": "b887a9995c84e648"
+  },
+  {
+   "name": "zabrane auto to sedan [vehicle-look-session]",
+   "file": "packages/sim/src/world/vehicle/car-boarding.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/vehicle-look-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/vehicle-look-session.test.ts > a Porsche's look through her taking it (4.12) keeps a street car's look when she takes it from the traffic and leaves it: AssertionError: expected { kind: 'vehicle', …(2) } to match object { model: 'hatchback', tint: 941273233 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/vehicle-look-session.test.ts"
+   ],
+   "key": "762dcdf025679f96"
+  },
+  {
+   "name": "każda postać użycza stroju [model-kurosawa]",
+   "file": "packages/engine/src/renderer/model-cast.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/engine/test/model-kurosawa.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-kurosawa.test.ts > Kurosawa's model (ADR-0076 stage 3) wears a hoodie of another cut (M00_006), and lends nothing: only a named character wears his file (G-560): AssertionError: Base_Male in Kurosawa's trousers: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/model-kurosawa.test.ts"
+   ],
+   "key": "6e21233c041ca393"
+  },
+  {
+   "name": "schody do P-2 płaskie [alchemia-p2]",
+   "file": "packages/sim/src/content/alchemia/p2.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "packages/app/test/alchemia-p2.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/alchemia-p2.test.ts > P-2 under Alchemia's P-1 (ADR-0074 stage 5a) takes her back in from T2 through the cutting and the corridor to the store and up the flight onto P-1: AssertionError: expected -9.2 to be close to -6.4, received difference is 2.799999999999999, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/alchemia-p2.test.ts"
+   ],
+   "key": "26bfec47fd2518d9"
+  }
+ ],
+ "stopped": null
+}

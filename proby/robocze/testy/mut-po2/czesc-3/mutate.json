@@ -1,0 +1,185 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "af4890c09f3038c58746d85cdf843dc435782dc3",
+ "baseline": {
+  "files": 7,
+  "tests": 440,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "oba auta mają pierwszeństwo [traffic-bodies-shifted]",
+   "file": "packages/sim/src/systems/traffic-bodies.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/sim/test/traffic-bodies-shifted.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-bodies-shifted.test.ts > bodies giving way at Kołłątaja's bend by Zesłańców Sybiru, the lanes moved (G-768) with every lane moved 0.1 m to its left, seed 13, its first 30 s: no two vehicles meet: AssertionError: expected 2 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/traffic-bodies-shifted.test.ts"
+   ],
+   "key": "9fc44ef9791e8576"
+  },
+  {
+   "name": "grunt 20 cm niżej na północy [scene-models-parts]",
+   "file": "packages/sim/src/content/lublin/terrain.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/sim/test/scene-models-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/scene-models-parts.test.ts > every part of the scenes' models out of doors standing on something (G-1517) stands every part on the paving, on a solid or on a part of its model that stands, but the listed ones (every other model from 1): AssertionError: expected [ …(23) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/scene-models-parts.test.ts"
+   ],
+   "key": "e562ec4e1889957c"
+  },
+  {
+   "name": "podest schodów 6 komórek dalej [flight-ramps]",
+   "file": "packages/sim/src/content/lublin/shape.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/sim/test/flight-ramps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/flight-ramps.test.ts > flights' ramps in the city (G-236) are the city's terrain with the walls' steps (T-351), the steep ways (G-755) and the ground kept under the bridges' decks after them (G-736), the seams stitched last (G-748): AssertionError: expected Map{ …(43) } to deeply equal Map{ …(43) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 46,
+   "tests": [
+    "packages/sim/test/flight-ramps.test.ts"
+   ],
+   "key": "0768eb6eead78187"
+  },
+  {
+   "name": "uderzenie bez sprawcy [vehicle-carjack]",
+   "file": "packages/sim/src/world/vehicle/strike.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/sim/test/vehicle-carjack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/vehicle-carjack.test.ts > taking a car from the traffic (ADR-0097) hurts someone it strikes by the risk at the speed (ADR-0118) fast, much, and the blow is hers: AssertionError: expected undefined to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 72,
+   "tests": [
+    "packages/sim/test/vehicle-carjack.test.ts"
+   ],
+   "key": "2e9edb7543ee28bb"
+  },
+  {
+   "name": "pasy tłumu liczone przy wczytaniu [places-ghosts]",
+   "file": "packages/sim/src/content/crowd.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/sim/test/places-ghosts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/places-ghosts.test.ts > the modules that place people over the tiles not yet in memory (ADR-0115 B3b3b2a, B3b3b2b) loads crowd over ghosts, and reads its places as the whole city once their tiles come in: Error: chunk krakowskie-0-0: its tile is not loaded, streets read"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/places-ghosts.test.ts"
+   ],
+   "key": "c7384ae706bea99f"
+  },
+  {
+   "name": "plan dnia o połowę wolniej [w5-street-life]",
+   "file": "packages/sim/src/systems/ai/civilian-ai-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/sim/test/w5-street-life.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/w5-street-life.test.ts > daily plans on the street (ADR-0026) Hideo walks down Grodzka under the footbridge to the bus stop in the morning keeps to his plan's place on the way, 100 s: AssertionError: expected 38.975778606336384 to be less than 1.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/w5-street-life.test.ts"
+   ],
+   "key": "0e127c49a59e8ae7"
+  },
+  {
+   "name": "nawierzchnie układane z innej siatki [glitch-scan]",
+   "file": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 358,
+    "failedFiles": [
+     "tools/glitch-scan/test/glitch-scan.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/glitch-scan/test/glitch-scan.test.ts > the glitch scan against its baseline (ADR-0054) finds no new place of alchemia-off-ground (baseline/alchemia-off-ground.txt): AssertionError: alchemia-off-ground: sum 0 -> 1, +1 new key(s), 0 grown, -0 gone or fewer"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "tools/glitch-scan/test/glitch-scan.test.ts"
+   ],
+   "key": "4c095a4ffab3465d"
+  }
+ ],
+ "stopped": null
+}

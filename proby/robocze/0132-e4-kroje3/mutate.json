@@ -1,0 +1,905 @@
+{
+ "spec": "docs/mutacje/adr0132-e4-kroje.json",
+ "ref": "HEAD",
+ "sha": "ddde4ffa3d4f4e634ef01cd18573cc970522099c",
+ "baseline": {
+  "files": 1,
+  "tests": 2,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "LENGTH .0453 -> .02265",
+   "file": "tools/blender/characters/hands.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: .FFFF.........."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "a49496134f553d1a"
+  },
+  {
+   "name": "WRIST -.030 -> -.090",
+   "file": "tools/blender/characters/hands.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: .....FFFFFF......"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "bdc9343dd82c070f"
+  },
+  {
+   "name": "PALM .085 -> .0425",
+   "file": "tools/blender/characters/hands.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: .....FFF......"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "7f480a87b2b9a141"
+  },
+  {
+   "name": "ASIDE .004 -> .012",
+   "file": "tools/blender/characters/hands.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: .....F......"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "3eac12ae30ab46bd"
+  },
+  {
+   "name": "BENT 5, 9, 6 -> 2.5, 9, 6",
+   "file": "tools/blender/characters/hands.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: ..F........."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "c726c59a0451803b"
+  },
+  {
+   "name": "BENT 9, 6 -> 27, 6",
+   "file": "tools/blender/characters/hands.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: ..F........."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "f1cc3261f0150e35"
+  },
+  {
+   "name": "MORE 'Index': .7 -> 'Index': .35",
+   "file": "tools/blender/characters/hands.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: ..F........."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "6737cdb3be26c7ee"
+  },
+  {
+   "name": "MORE 'Middle': 1.0 -> 'Middle': 3.0",
+   "file": "tools/blender/characters/hands.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: ..F........."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "857f4fbce32ce88f"
+  },
+  {
+   "name": "MORE 'Little': 1.3 -> 'Little': .65",
+   "file": "tools/blender/characters/hands.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: ..F........."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "9161853b7903b639"
+  },
+  {
+   "name": "knykiec .016 -> .048",
+   "file": "tools/blender/characters/hands.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) the hands, the neck and the boots on Mori's card, as in the engine's file: AssertionError: F.....F.."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "168c4791fca32afa"
+  },
+  {
+   "name": "nadgarstek .035 -> .0175",
+   "file": "tools/blender/characters/hands.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) the hands, the neck and the boots on Mori's card, as in the engine's file: AssertionError: F.....F.."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "95708142ec474055"
+  },
+  {
+   "name": "nadgarstek granica 0,5",
+   "file": "tools/blender/characters/hands.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: .FFFF.........."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "579232f14a48fc81"
+  },
+  {
+   "name": "TOP 1.409 -> 1.399",
+   "file": "tools/blender/characters/neckseam.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) the hands, the neck and the boots on Mori's card, as in the engine's file: AssertionError: ......FF."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "415e19e8adcf4998"
+  },
+  {
+   "name": "SAG .016 -> .048",
+   "file": "tools/blender/characters/neckseam.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) the hands, the neck and the boots on Mori's card, as in the engine's file: AssertionError: ......F.."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "21a8bfa0fa07fcc3"
+  },
+  {
+   "name": "STRAIGHT .013 -> .0065",
+   "file": "tools/blender/characters/neckseam.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) the hands, the neck and the boots on Mori's card, as in the engine's file: AssertionError: ......F.."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "edf2269778b1577f"
+  },
+  {
+   "name": "REACH .72 -> 1.0",
+   "file": "tools/blender/characters/neckseam.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) the hands, the neck and the boots on Mori's card, as in the engine's file: AssertionError: ......F.."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "bfc19fb6dd53898f"
+  },
+  {
+   "name": "CLEAR .005 -> .0025",
+   "file": "tools/blender/characters/neckseam.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: .........FFF.."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "d4b32681054cfb8f"
+  },
+  {
+   "name": "THROAT .046 -> .0600",
+   "file": "tools/blender/characters/neckseam.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: ...........F"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "21f8e0502920f3d9"
+  },
+  {
+   "name": "PLAIN .8 -> .4",
+   "file": "tools/blender/characters/neckseam.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: ...........F"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "597dba6b992ec760"
+  },
+  {
+   "name": "front .15 -> .45",
+   "file": "tools/blender/characters/neckseam.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: ...........F"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "43002cf064c3c3e4"
+  },
+  {
+   "name": "daleka tkanina < .05 -> < .025",
+   "file": "tools/blender/characters/neckseam.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: .........F.."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "63017da5a325516e"
+  },
+  {
+   "name": "SHAFT buta -.0385 -> -.1155",
+   "file": "tools/blender/garments/shoes.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: ........F..."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "ed7232f5368129e6"
+  },
+  {
+   "name": "SHAFT buta .0355 -> .01775",
+   "file": "tools/blender/garments/shoes.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: ........F..."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "b25094cd7acd9381"
+  },
+  {
+   "name": "SIDES .002 -> .006",
+   "file": "tools/blender/garments/shoes.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: ........F..."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "1ce9b337731e52d4"
+  },
+  {
+   "name": "CALM 3 -> 2",
+   "file": "tools/blender/garments/shoes.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: ......F....."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "9572a2c86ee022fa"
+  },
+  {
+   "name": "OFF_SKIN .005 -> .015",
+   "file": "tools/blender/garments/shoes.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) the hands, the neck and the boots on Mori's card, as in the engine's file: AssertionError: ...F..F.."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "e77682e37eb28341"
+  },
+  {
+   "name": "WAIST .42 -> .21",
+   "file": "tools/blender/garments/shoes.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: ..........FFFFF."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "bd463836bd2f21fa"
+  },
+  {
+   "name": "WAIST .64 -> .95",
+   "file": "tools/blender/garments/shoes.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: ..........FFFF."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "73ad7ddcd93604ab"
+  },
+  {
+   "name": "palce buta - .018 -> - .009",
+   "file": "tools/blender/garments/shoes.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: .......F...."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "627d493509190a79"
+  },
+  {
+   "name": "golen buta - .012 -> - .036",
+   "file": "tools/blender/garments/shoes.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: .......F...."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "bb58d1b8986934b6"
+  },
+  {
+   "name": "uniesienie .025 -> .0125",
+   "file": "tools/blender/garments/shoes.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) the hands, the neck and the boots on Mori's card, as in the engine's file: AssertionError: ......F.."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "b39fa12a823d8479"
+  },
+  {
+   "name": "uniesienie .35, .55 -> .50, .55",
+   "file": "tools/blender/garments/shoes.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: ........F..."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "e8c56e74196c4e7d"
+  },
+  {
+   "name": "SHAFT ciecia .02  -> .01 ",
+   "file": "tools/blender/garments/garmentbuild.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) the hands, the neck and the boots on Mori's card, as in the engine's file: AssertionError: .F......."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "bc724a2c1c410c68"
+  },
+  {
+   "name": "WHOLE 20000 -> 60000",
+   "file": "tools/blender/garments/garmentbuild.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: F..........."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "413fa7f19453989c"
+  },
+  {
+   "name": "lewa dlon zgina sie w gore",
+   "file": "tools/blender/characters/hands.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: ..F........."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "a0007f5b157b11bc"
+  },
+  {
+   "name": "stopa zostaje w bucie",
+   "file": "tools/blender/garments/garmentbuild.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) the hands, the neck and the boots on Mori's card, as in the engine's file: AssertionError: .F......."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "111ce14f758b1174"
+  },
+  {
+   "name": "--cale bez glowy",
+   "file": "tools/blender/garments/garmentbuild.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) every limit of the hands, the neck and the boots from both its sides: AssertionError: ...F........"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 32,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "77c673202e48a78a"
+  }
+ ],
+ "stopped": null
+}

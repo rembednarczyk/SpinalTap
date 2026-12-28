@@ -1,0 +1,161 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0b477c921793796d00cf5c90424f3792fc314bca",
+ "baseline": {
+  "files": 5,
+  "tests": 41,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "Sachiko sięga na pół metra [alchemia-market]",
+   "file": "packages/sim/src/content/alchemia/market.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/alchemia-market.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/alchemia-market.test.ts > the market in Alchemia's food hall (ADR-0074 stage 1) each keeper answers at his or her counter, walked to from T1; Oyaji's and Fumiko's counters trade: AssertionError: sachiko: expected '' to match /Sachiko/"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/alchemia-market.test.ts"
+   ],
+   "key": "a7823dbcdefe4123"
+  },
+  {
+   "name": "brak czytania brył z boku: BODY_GAP -3 [traffic-bodies-beside]",
+   "file": "packages/sim/src/systems/traffic-bodies.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/sim/test/traffic-bodies-beside.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-bodies-beside.test.ts > bodies of two lanes going one way beside each other, the lanes moved closer (G-744) by 3 Maja at Żołnierzy Niepodległej, seed 2: no two vehicles meet: AssertionError: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/traffic-bodies-beside.test.ts"
+   ],
+   "key": "00513673c588e2bf"
+  },
+  {
+   "name": "pościg nie widzi stromizny [bridge-edges-ai]",
+   "file": "packages/sim/src/systems/ai/straight-walk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/sim/test/bridge-edges-ai.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/bridge-edges-ai.test.ts > chasing over the edges of the bridges away from the flights of steps (G-255) gets from the foot of the wall of the western abutment of Mełgiewska's lower bridge onto it, not pressed against the wall (G-762): AssertionError: expected null not to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/bridge-edges-ai.test.ts"
+   ],
+   "key": "f7a87b376c9952d6"
+  },
+  {
+   "name": "Goro z podpisem Sachiko [alchemia-market]",
+   "file": "packages/sim/src/content/alchemia/market.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/alchemia-market.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/alchemia-market.test.ts > the market in Alchemia's food hall (ADR-0074 stage 1) each keeper answers at his or her counter, walked to from T1; Oyaji's and Fumiko's counters trade: AssertionError: goro: expected 'Sachiko\\'s kiosk' to match /Goro/"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/alchemia-market.test.ts"
+   ],
+   "key": "ab57130036fe1422"
+  },
+  {
+   "name": "patrol stoi na pierwszym punkcie [w3-sabotage]",
+   "file": "packages/sim/src/systems/ai/ganger-ai-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/sim/test/w3-sabotage.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/w3-sabotage.test.ts > W-3's sabotage (ADR-0082 stage 3) the shift manager seeing a body in the hall below from his window calls it in and goes back to his round (G-929): AssertionError: (2547; 416) seen from the window: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/w3-sabotage.test.ts"
+   ],
+   "key": "135f76213faa255a"
+  },
+  {
+   "name": "grunt 20 cm niżej [scene-models-parts]",
+   "file": "packages/sim/src/content/lublin/terrain.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "failedFiles": [
+     "packages/sim/test/scene-models-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/scene-models-parts.test.ts > every part of the scenes' models out of doors standing on something (G-1517) stands every part on the paving, on a solid or on a part of its model that stands, but the listed ones: AssertionError: expected { hung: [ …(58) ], stale: [ …(4) ] } to deeply equal { hung: [], stale: [] }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/scene-models-parts.test.ts"
+   ],
+   "key": "c985581a0600d657"
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,157 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0b477c921793796d00cf5c90424f3792fc314bca",
+ "baseline": {
+  "files": 6,
+  "tests": 419,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "odstęp liczony 40 m za blisko [traffic-player-car]",
+   "file": "packages/sim/src/systems/traffic-headway.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/traffic-player-car.test.ts"
+   ],
+   "key": "f44373eaf6d8aa5f"
+  },
+  {
+   "name": "inne światła Tessena niż na skórkach [glitch-scan]",
+   "file": "packages/engine/src/renderer/faction-colors.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 358,
+    "failedFiles": [
+     "tools/glitch-scan/test/glitch-scan.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/glitch-scan/test/glitch-scan.test.ts > the glitch scan against its baseline (ADR-0054) finds no new place of vehicle-skin-remnant (baseline/vehicle-skin-remnant.txt): AssertionError: vehicle-skin-remnant: sum 0 -> 1, +1 new key(s), 0 grown, -0 gone or fewer"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 60,
+   "tests": [
+    "tools/glitch-scan/test/glitch-scan.test.ts"
+   ],
+   "key": "24612b0cd1abd3e7"
+  },
+  {
+   "name": "drogi szukane 8 m obok [street-content-tiles]",
+   "file": "packages/sim/src/content/kept-ways.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/sim/test/street-content-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-content-tiles.test.ts > the street's content by map tile (ADR-0115 B3b2) answers from the cells near a place as from the whole map's lists: AssertionError: -197,-234.2: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/sim/test/street-content-tiles.test.ts"
+   ],
+   "key": "055984ba4e4da1ff"
+  },
+  {
+   "name": "uspokojenie na opak [crowd]",
+   "file": "packages/sim/src/systems/ai/civilian-ai-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "packages/sim/test/crowd.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/crowd.test.ts > the crowd in the simulation a shot sends them running; calm again, they walk back to the route and carry on: AssertionError: expected 'alarmed' to be 'calm' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/sim/test/crowd.test.ts"
+   ],
+   "key": "adf09efb787f6b49"
+  },
+  {
+   "name": "patrol 5 s za planem [w3-sabotage]",
+   "file": "packages/sim/src/systems/ai/ganger-ai-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/sim/test/w3-sabotage.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/w3-sabotage.test.ts > W-3's sabotage (ADR-0082 stage 3) the shift manager keeps to the mezzanine (G-929): a lead in the hall below he looks towards from his round, one on the gallery he walks to: AssertionError: expected 6.822177613067148 to be less than 1.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/sim/test/w3-sabotage.test.ts"
+   ],
+   "key": "745b78755054ef33"
+  },
+  {
+   "name": "Oyaji z dziesięć razy większym zdrowiem w zapisie [m4-contracts]",
+   "file": "packages/sim/src/content/alchemia/market.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/m4-contracts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/m4-contracts.test.ts > protection (Hebi come for Oyaji) left alone, the wave walks up to Oyaji and shoots him; the job fails without blaming Seki for the death: AssertionError: expected [] to deeply equal [ { …(2) } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/sim/test/m4-contracts.test.ts"
+   ],
+   "key": "d062e3fe846aaa5f"
+  }
+ ],
+ "stopped": null
+}

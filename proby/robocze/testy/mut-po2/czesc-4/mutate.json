@@ -1,0 +1,161 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "af4890c09f3038c58746d85cdf843dc435782dc3",
+ "baseline": {
+  "files": 6,
+  "tests": 431,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "odstęp liczony 12 m za daleko [traffic-player-car]",
+   "file": "packages/sim/src/systems/traffic-headway.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "packages/sim/test/traffic-player-car.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-player-car.test.ts > the traffic and the player's car stops behind her car left standing in its lane, without driving into it: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/traffic-player-car.test.ts"
+   ],
+   "key": "ffa3c23fef8aa795"
+  },
+  {
+   "name": "kabel metr nad jezdnią [glitch-scan]",
+   "file": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 358,
+    "failedFiles": [
+     "tools/glitch-scan/test/glitch-scan.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/glitch-scan/test/glitch-scan.test.ts > the glitch scan against its baseline (ADR-0054) finds no new place of cable-low (baseline/cable-low.txt): AssertionError: cable-low: sum 0 -> 21, +21 new key(s), 0 grown, -0 gone or fewer"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "tools/glitch-scan/test/glitch-scan.test.ts"
+   ],
+   "key": "3f29522bba25151a"
+  },
+  {
+   "name": "pasy przy krawężniku szukane 4 m obok [street-content-tiles]",
+   "file": "packages/sim/src/content/crowd-kerb-parks.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/sim/test/street-content-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/street-content-tiles.test.ts > the street's content by map tile (ADR-0115 B3b2) answers from the cells near a place as from the whole map's lists the kerb strips, over the whole map: AssertionError: -131.4000000000001,763.400000000001: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/sim/test/street-content-tiles.test.ts"
+   ],
+   "key": "fba2f27c0e2b1fb5"
+  },
+  {
+   "name": "strach nie mija [crowd]",
+   "file": "packages/sim/src/systems/ai/civilian-ai-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/sim/test/crowd.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/crowd.test.ts > the crowd in the simulation a shot leaves them calm again 10 s later: AssertionError: expected 'fleeing' to be 'calm' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/crowd.test.ts"
+   ],
+   "key": "9a94a17a05547df6"
+  },
+  {
+   "name": "bryły tłumu liczone przy wczytaniu [places-ghosts]",
+   "file": "packages/sim/src/content/crowd.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/sim/test/places-ghosts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/places-ghosts.test.ts > the modules that place people over the tiles not yet in memory (ADR-0115 B3b3b2a, B3b3b2b) loads crowd over ghosts, and reads its places as the whole city once their tiles come in: Error: chunk stare-miasto-1-0: its tile is not loaded, buildings read"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/places-ghosts.test.ts"
+   ],
+   "key": "e4a3c886c291cdcd"
+  },
+  {
+   "name": "zapis nie wraca losowości [m4-contracts]",
+   "file": "packages/sim/src/simulation.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/sim/test/m4-contracts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/m4-contracts.test.ts > delivery (Kaito → Hana, against the clock) the clock survives a save: a loaded game fails on the same tick: AssertionError: expected 'cc22e783' to be '4d6d8d38' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/m4-contracts.test.ts"
+   ],
+   "key": "cf041eff9c71ad3a"
+  }
+ ],
+ "stopped": null
+}
