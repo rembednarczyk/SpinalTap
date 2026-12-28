@@ -10,7 +10,7 @@ import { type Block, Front, shaded } from "../src/renderer/mapcity/facade2077/fr
 import { TRACKS, inserts } from "../src/renderer/mapcity/facade2077/inserts";
 import { planFronts2077 } from "../src/renderer/mapcity/facade2077/plan-near";
 import { wornSpots } from "../src/renderer/mapcity/facade2077/spots";
-import { CENTER_STATE, wallState } from "../src/renderer/mapcity/facade2077/state";
+import { BARE_STATE, CENTER_STATE, wallState } from "../src/renderer/mapcity/facade2077/state";
 import { Taken } from "../src/renderer/mapcity/facade2077/taken";
 import { LEDGE } from "../src/renderer/mapcity/facade2077/trim";
 import { wallGrid } from "../src/renderer/mapcity/facade2077/window-grid";
@@ -219,7 +219,9 @@ describe("how worn a house is", () => {
     expect([wallState(at(0)), wallState(at(32)), wallState(at(31)), wallState(at(64))]).toEqual([0.625, 0.5, 0.625, 0.625]);
     // A kept street: every second house whole, the others with a flaw.
     expect([wallState(at(0), 0), wallState(at(32), 0)]).toEqual([0, 0.25]);
-    expect(new Set(clinicCell().fronts.map(({ f }) => wallState(f)))).toEqual(new Set([0.5, 0.625]));
+    expect(new Set(clinicCell().fronts.map(({ f }) => wallState(f)))).toEqual(new Set([0.5, 0.625, 0.75]));
+    // The three that are to be read from the street: the ramen's, the clinic and the pharmacy beside it.
+    expect(clinicCell().fronts.filter(({ f }) => wallState(f) === BARE_STATE).map(({ d }) => d.id).sort()).toEqual(["w67499276", "w67499277", "w67499278"]);
   });
 
   it("goes into the colour's alpha with the storeys of the net, clear of the characters' and of the superstructures'", () => {

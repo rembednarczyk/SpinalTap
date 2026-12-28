@@ -17,9 +17,13 @@ export const WALL_NET = {
   edge: 0.013,
   fall: 0.026,
   least: 0.9,
+  /** From how many metres to a pixel its two edges go, and are gone: from 12 m off the face alone is left. */
+  fine: [0.019, 0.032],
   /** Over how many pixels a rib is drawn whole, and under how many it is gone into the field's mean; that mean. */
   sight: [0.7, 1.5],
   mean: 1.0,
+  /** The belt over the shop fronts, by metres to a pixel of its middle, all of it at once: until when its ribs are whole and when they are gone, and the same of its frame, which is no thinner than so many pixels. */
+  belt: { sight: [0.044, 0.06], frame: [0.052, 0.075], least: 1.3 },
   /** How much of all of it the calm houses have. */
   calm: 1.2,
   /** The tracks: their steel, how bright, a node's ring (m). */
@@ -57,8 +61,8 @@ float netRaised(vec2 p, vec2 hs, float motif, vec2 way, float px, vec2 dx, vec2 
   return max(frame, rib * smoothstep(-s, s, inner - ${f(F.gap)}));
 }
 
-/** A field at p: x what is seen of the plaster's light there, y 1 in it and in the shade it throws. */
-vec2 netField(vec2 p, vec2 hs, float motif, vec2 way, vec2 lamp, vec2 px2, vec2 qx, vec2 qy) {
+/** A field at p, so much of its ribs and of its frame seen, its edges gone from px0 metres to a pixel on: x what is seen of the plaster's light there, y 1 in it and in the shade it throws. */
+vec2 netSeen(vec2 p, vec2 hs, float motif, vec2 way, vec2 lamp, vec2 px2, vec2 qx, vec2 qy, float px0, float seen, float framed) {
   vec2 out2 = abs(p) - hs;
   if (max(out2.x, out2.y) > ${f(N.fall + 0.02)}) return vec2(1.0, 0.0);
   float px = max(px2.x, px2.y);
@@ -66,19 +70,33 @@ vec2 netField(vec2 p, vec2 hs, float motif, vec2 way, vec2 lamp, vec2 px2, vec2 
   vec2 dy = qy / (2.0 * motif);
   float s = 0.6 * px;
   float inside = smoothstep(-s, s, -max(out2.x, out2.y));
-  float seen = smoothstep(${two(N.sight)}, 0.085 * motif / px);
   float here = netRaised(p, hs, motif, way, px, dx, dy);
   float over = netRaised(p + lamp * max(${f(N.fall)}, 1.2 * px), hs, motif, way, px, dx, dy);
   float tone = mix(mix(${f(N.ground)}, 1.0, 1.0 - inside), ${f(N.cast)}, over);
 #ifdef ${lite}
   tone = mix(tone, ${f(N.face)}, here);
 #else
-  float edge = max(${f(N.edge)}, ${f(N.least)} * px);
-  float lit = 1.0 - netRaised(p + lamp * edge, hs, motif, way, px, dx, dy);
-  float dim = 1.0 - netRaised(p - lamp * edge, hs, motif, way, px, dx, dy);
-  tone = mix(tone, mix(mix(${f(N.face)}, ${f(N.dark)}, dim * (1.0 - lit)), ${f(N.bright)}, lit), here);
+  float cut = 1.0 - smoothstep(${two(N.fine)}, px0);
+  float face = ${f(N.face)};
+  if (cut > 0.0) {
+    float edge = max(${f(N.edge)}, ${f(N.least)} * px);
+    float lit = 1.0 - netRaised(p + lamp * edge, hs, motif, way, px, dx, dy);
+    float dim = 1.0 - netRaised(p - lamp * edge, hs, motif, way, px, dx, dy);
+    face = mix(face, mix(mix(face, ${f(N.dark)}, dim * (1.0 - lit)), ${f(N.bright)}, lit), cut);
+  }
+  tone = mix(tone, face, here);
 #endif
-  return vec2(mix(mix(1.0, ${f(N.mean)}, inside), tone, seen), max(inside, over * seen));
+  // The frame outlives the ribs.
+  float band = max(${f(F.frame)}, ${f(N.belt.least)} * px0);
+  float rim = inside * (1.0 - smoothstep(-s, s, -max(out2.x, out2.y) - band));
+  float plain = mix(mix(1.0, ${f(N.mean)}, inside), ${f(N.face)}, rim * framed);
+  return vec2(mix(plain, tone, seen), max(inside, over * seen));
+}
+
+/** A field between the windows, by its own pixels. */
+vec2 netField(vec2 p, vec2 hs, float motif, vec2 way, vec2 lamp, vec2 px2, vec2 qx, vec2 qy) {
+  float px = max(px2.x, px2.y);
+  return netSeen(p, hs, motif, way, lamp, px2, qx, qy, px, smoothstep(${two(N.sight)}, 0.085 * motif / px), 0.0);
 }
 
 /** Which field of a wall is the nearest: p = metres from its middle, hs = its halves; motif 0 where there is none. rows = the storeys that have them, a bit each. On a stretch of tracks a field over a panel is the one of its storey still from under it, and one under a panel has lost its uppermost motif. */
@@ -129,7 +147,8 @@ float netTracks(float x, float t, float px) {
     float over = clamp(c, 0.0, ${f(STEP)});
     float d = abs(x - ${f(T.from)} - o + over) * (c > 0.0 && c < ${f(STEP)} ? 0.707 : 1.0);
     float from = i == 1 ? 0.13 : 0.05;
-    line = min(line, max(d, from - t));
+    // It comes out of the frame.
+    line = min(line, max(d, -0.02 - t));
     node = min(node, length(vec2(x - ${f(T.from)} - o, t - from)));
   }
   // The branch off the last line, up and out to a node of its own.
@@ -142,8 +161,8 @@ float netTracks(float x, float t, float px) {
   return on * smoothstep(${f(N.hole)} - s, ${f(N.hole)} + s, node);
 }
 
-/** The belt over the shop fronts: p = metres from its middle, count = its motifs. */
-vec2 netBelt(vec2 p, float count, vec2 lamp, vec2 px, vec2 qx, vec2 qy) {
-  return netField(p, 0.5 * ${f(NET_BELT.motif)} * vec2(count, 1.0) + ${f(F.frame + F.gap)}, ${f(NET_BELT.motif)}, vec2(0.25 * count, 0.25), lamp, px, qx, qy);
+/** The belt over the shop fronts: p = metres from its middle, count = its motifs, px0 = metres to a pixel there. */
+vec2 netBelt(vec2 p, float count, vec2 lamp, vec2 px, vec2 qx, vec2 qy, float px0) {
+  return netSeen(p, 0.5 * ${f(NET_BELT.motif)} * vec2(count, 1.0) + ${f(F.frame + F.gap)}, ${f(NET_BELT.motif)}, vec2(0.25 * count, 0.25), lamp, px, qx, qy, px0, 1.0 - smoothstep(${two(N.belt.sight)}, px0), 1.0 - smoothstep(${two(N.belt.frame)}, px0));
 }
 `;

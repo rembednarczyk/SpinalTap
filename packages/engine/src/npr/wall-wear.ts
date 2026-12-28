@@ -3,6 +3,7 @@ import { FILM, SEEN } from "./film-curve";
 import { NEON_LOOK } from "./neon-look";
 import { PAINT_SAMPLER, WALL_PAINT } from "./wall-paint";
 import { wearPattern } from "./wall-wear-pattern";
+import { wallBrickGlsl } from "./wall-brick";
 import { WALL_INSERTS, WALL_INSERTS_GLSL } from "./wall-inserts";
 import { WALL_COAT, wallCoatGlsl } from "./wall-coat";
 import { WALL_NET, wallNetGlsl } from "./wall-net";
@@ -26,22 +27,22 @@ export const WORN_LITE = "WORN_LITE";
 export const WEAR_SAMPLER = "wearSampler";
 
 export const WALL_WEAR = {
-  /** The bare brick: metres of a tile of the two noises, their weights, how much more there is at the foot (to so high), and the edge; before it the plaster darkens from. Under the neons how much of their hue a brick takes, and how much lighter it is than they leave it, how much of its hue is its own; a red house, whose brick is near its plaster, loses more of it by `red`. The mist of an amber lantern over a dark red is olive: a bare brick keeps so much of its own hue through it, up to so far (m); and over the first storey's windows, under their hoods, none is bare so high (m). */
-  brick: { size: [11, 2.7], weight: [0.66, 0.28], foot: 0.13, footTo: 2.6, less: 0.05, red: 0.045, redFrom: [1.1, 1.2], edge: [0.735, 0.741], from: 0.71, dark: 0.5, dim: "#5a2a30", pale: "#8a3c3c", joint: "#70606c", tile: [0.26, 0.075], gap: [0.003, 0.009], lit: 0.04, night: 1.24, hue: 0.9, air: 0.9, airFar: [70, 130], hood: 0.22 },
+  /** The bare brick: metres of a tile of the two noises, their weights, how much more there is at the foot (to so high), and the edge; before it the plaster darkens from. Under the neons how much of their hue a brick takes, and how much lighter it is than they leave it, how much of its hue is its own; a red house, whose brick is near its plaster, loses more of it by `red`. The mist of an amber lantern over a dark red is olive: a bare brick keeps so much of its own hue through it, up to so far (m); and over the first storey's windows, under their hoods, none is bare so high (m). A joint is `gap` wide each way (m), no less than `thin` of a pixel; every second one is left from `far` courses to a pixel on, and none is at `gone`; by night it is lighter by `seam`, on a warm house by the second. By day all of it is turned by `noon`, and by night on a warm house by `warm`, or it was olive. */
+  brick: { size: [11, 2.7], weight: [0.66, 0.28], foot: 0.13, footTo: 2.6, less: 0.05, red: 0.045, redFrom: [1.1, 1.2], edge: [0.735, 0.741], from: 0.71, dark: 0.5, dim: "#59332c", pale: "#8a4e43", joint: "#a8978c", tile: [0.26, 0.075], gap: 0.006, thin: 0.4, far: [0.2, 0.32], gone: [0.3, 0.45], noon: [1.01, 0.89, 0.8], warm: [1.25, 0.86, 0.95], lit: 0.04, seam: [0.3, 0.9], night: 1.24, hue: 0.8, air: 0.9, airFar: [70, 130], hood: 0.22 },
   /** The plaster's thickness: the shadow of its upper edge on the brick, metres and how dark. */
   lip: { high: 0.045, dark: 0.45 },
   /** Metres of a tile of the cracks, how dark they are, and from which sum of the brick's noise they open. */
   crack: { size: 3, dark: 0.8, from: [0.5, 0.62] },
   /** The wall's own colour: over which power its hue is stronger in the light tone and in the dark one, the cold a bluish house's dark takes, from and from which blue over red on; and by day. */
   hue: { light: 1.45, dark: 1.95, cold: [0.86, 0.96, 1.1], blue: [1.02, 1.12], day: 1.5 },
-  /** A kept wall (state under 1) is bare in few places (`wall-spots.ts`): how fast the loss rises into one (of the noise to a metre), from how far outside a crack runs to it (m) and how wide and dark it is; and how much of the damp is left at state 0. */
-  kept: { rise: 0.6, crack: [-0.3, -0.12], line: 0.45, ink: 0.5, damp: 0.45 },
-  /** A warm plaster (blue over red in its paint, from and from which on not): by night so much of the light of the others, and its hue by lower powers, for the light tone and the dark. Under a green or an amber sign it turned to olive: from how much green over red on it goes back to its own hue, how much of it, and the power of that hue. */
-  warm: { from: [0.66, 0.72], tone: 0.68, hue: [1.1, 1.4], olive: [0.62, 0.86], back: 0.92, own: [1.4, 2.1], red: [1.14, 0.93, 0.84] },
+  /** A kept wall (state under 1) is bare in few places (`wall-spots.ts`): how fast the loss rises into one (of the noise to a metre), of which noises its edge is ragged (that of 67 cm, that of 19 and that of 6), how wide the broken plaster is pale round it (m) and how light, from how far outside a crack runs to it (m) and how wide and dark it is; and how much of the damp is left at state 0. */
+  kept: { rise: 0.6, ragged: [0.5, 0.25, 0.25], rim: 0.02, bright: 1.6, crack: [-0.3, -0.12], line: 0.45, ink: 0.5, damp: 0.45 },
+  /** A warm plaster (blue over red in its paint, from and from which on not): by night so much of the light of the others, and its hue by lower powers, for the light tone and the dark. Under a green or an amber sign it turned to olive: from how much green over red on it goes back to its own hue, how much of it, and the power of that hue; and how dark its brick is, near its plaster in hue. */
+  warm: { from: [0.66, 0.72], tone: 0.68, hue: [1.1, 1.4], olive: [0.62, 0.86], back: 0.92, own: [1.4, 2.1], red: [1.14, 0.93, 0.84], brick: 0.66 },
   /** A grey plaster (green over red in its paint, from and whole, and over which it is a bluish one) is the silver house: its hue by night, light and dark, and by day, or by day it was a grey green. By a violet light it was the violet of its neighbour: under so much green over red it goes back to its own by so much. */
   silver: { from: [0.88, 0.93], until: [1.02, 1.06], night: [0.86, 1.07, 1.0], light: "#6e7ab4", dark: "#2d3464", cold: [1, 1.14], back: 0.8, noon: [0.86, 0.98, 1.16] },
   /** The ochre of the deepest houses (blue over red in their paint, from and from which on not), which the neons turn to a dark red: a calm wall, with so much of the coat, and by night so much darker, so much less of its brick bare, and that brick so dark. */
-  calm: { from: [0.5, 0.55], coat: 0.95, tone: 0.55, less: 0.045, brick: 0.65 },
+  calm: { from: [0.5, 0.55], coat: 1.2, tone: 0.55, less: 0.045, brick: 0.65 },
   /** The damp: how much of the light it takes and in which colours; at the foot its ragged edge (m, and how ragged) and how high its haze goes; down the pipe the same from its middle; and from the ends of the sills: past the jamb, how far its edge wanders, the width it fades over, its length (m). */
   damp: { tint: [0.98, 1.04, 0.86], foot: 0.6, edge: [0.85, 1.2], ragged: 0.9, haze: 2.2, pipe: 0.65, pipeEdge: [0.2, 0.3], pipeHaze: 0.75, pipeOff: 0.25, sill: 0.42, sillOff: 0.12, sillWander: 0.3, sillWide: 0.22, sillLong: [0.6, 1.2] },
   /** The streaks of the stucco: metres of a tile along and up, from, whole, paint, and how much of them a trim has: whole, a front of pilasters was all icicles. */
@@ -49,13 +50,19 @@ export const WALL_WEAR = {
   /** By night a drawing on the wall has this power: the light of the neons and the dusk flatten it to half. */
   night: 1.9,
   /** The blocks of the ground floor and of the corners over it: a course and a block (m), the joint's half width and how far it wanders, its shade, the light of a block's upper edge and the shade of its lower one, how far apart the blocks' own tones are, how big a corner is knocked off (m), the tone of all, from how far they show, and to which height a jamb has them (m); how much of them is left where the shops' boards hang; and the corner's long and short stones (m), and how much lighter they are than the wall. */
-  block: { high: 0.42, long: 0.84, joint: 0.0125, wander: 0.007, dark: 0.6, edge: 0.024, light: 1.42, shade: 0.6, own: 0.26, chip: 0.085, tone: 0.98, seen: [2, 5], sight: 0.19, foot: 2.3, board: 0.7, quoin: [0.34, 0.54], proud: 1.14 },
+  block: { high: 0.42, long: 0.84, joint: 0.0125, wander: 0.007, dark: 0.6, edge: 0.024, light: 1.42, shade: 0.6, own: 0.26, chip: 0.085, tone: 0.98, seen: [2, 5], sight: 0.19, foot: 2.3, board: 0.4, quoin: [0.34, 0.54], proud: 1.14 },
   /** How light the belt of the net over the shop fronts is over the wall: it lies among the lighter stones of the ground floor. */
   belt: 1.4,
+  /** How deep in the wall's own colour the ground floor is, its blocks and the belt alike. */
+  low: 0.3,
+  /** How high over the street the belt is (m), about: the light of the shop fronts goes by it. */
+  beltAt: 3.8,
+  /** And its hue by night, turned by what those windows spill on the blocks round it: without it it was bluer than its house. */
+  beltHue: [1.22, 0.95, 1],
   /** The stucco: how much of a grey as bright as the house is in it, how much of the noise, and how much lighter it is by night; the plinth band by `band`. On a phone a frame is only painted round a window, by the neons: the wear keeps so far off the pane (m), and by night the frame has this light in place of the coat (`phone`). */
   stucco: { grey: 0.35, from: 0.82, more: 0.36, size: 6, night: 1.55, phone: 1.65, band: 1.2, keep: 0.19 },
-  /** By day the sun burns plaster and stucco to one white: the plaster a tone down, the stucco less; and what brings a stucco darker than its wall back over it. In the shade the plaster keeps its tone, and the stucco and the brick are lighter: a brick so much of the plaster at the least. */
-  day: { plaster: 0.8, stucco: 1, overlit: 3, shade: { plaster: 1, stucco: 1.9, brick: 1.05 } },
+  /** By day the sun burns plaster and stucco to one white: the plaster a tone down, the stucco less; and what brings a stucco darker than its wall back over it. In the shade the plaster keeps its tone, and the stucco and the brick are lighter: a brick so much of the plaster at the least, `warm` of a warm one. */
+  day: { plaster: 0.8, stucco: 1, overlit: 3, shade: { plaster: 1, stucco: 1.9, brick: 0.92, warm: 0.76 } },
 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));
@@ -76,13 +83,17 @@ uniform sampler2D ${PAINT_SAMPLER};
 /** 1 where the wall is bare, and its brick: for \`wearLit\`. */
 float wearBare = 0.0;
 vec3 wearBrick = vec3(1.0);
-/** How dark that brick is on a calm house. */
+/** How much of a joint of it is here: the neons' knee flattens it. */
+float wearSeam = 0.0;
+/** How dark that brick is on a warm house and on a calm one. */
 float wearKiln = 1.0;
 /** What the wear leaves of the light of a wall under the neons, whose knee would flatten it to half: for \`wearLit\`. */
 vec3 wearTone = vec3(1.0);
 /** How deep in the wall's own colour it is, 0 its light tone .. 1 its dark one, on a wall alone. */
 float wearDeep = 0.0;
 float wearWall = 0.0;
+/** How much higher a fragment's own metres are than it is over the street. */
+float wearLift = 0.0;
 /** How warm its plaster is, yellow, orange or red: the neons already turn it to a full red. */
 float wearWarm = 0.0;
 /** How much of the silver house it is, and the hue of its paint, as bright as 1. */
@@ -125,6 +136,7 @@ vec3 wearLit(vec3 house, vec3 lit, float night) {
   house = wearTinted(house, vec3(${two(W.silver.night)}), wearSilver * wearWall * night);
   vec3 silver = mix(${screen(W.silver.light)}, ${screen(W.silver.dark)}, wearDeep);
   house = mix(house, silver * dot(house, ${EYE}) / dot(silver, ${EYE}), ${f(W.silver.back)} * wearSilver * wearWall * night * (1.0 - smoothstep(${two(W.silver.cold)}, house.g / max(house.r, 0.0001))));
+  house = wearTinted(house, vec3(${two(W.beltHue)}), step(1.0, wearLift) * night);
   house *= mix(vec3(1.0), wearTone, night);
   if (wearBare * night <= 0.0) return house;
   vec3 seen = mix(wearHue(), lit / max(dot(lit, ${EYE}), 0.001), ${f(W.brick.lit)});
@@ -132,18 +144,7 @@ vec3 wearLit(vec3 house, vec3 lit, float night) {
 }
 #endif
 
-/** Bricks in a running bond, their joints gone where they are too fine to draw. */
-vec3 wearBricks(vec2 q, vec2 px) {
-  vec2 p = q / vec2(${two(W.brick.tile)});
-  p.x += 0.5 * mod(floor(p.y), 2.0);
-  vec2 e = min(fract(p), 1.0 - fract(p)) * vec2(${two(W.brick.tile)});
-  float seen = 1.0 - smoothstep(0.12, 0.35, max(px.y / ${f(W.brick.tile[1])}, px.x / ${f(W.brick.tile[0])}));
-  float joint = (1.0 - smoothstep(${f(W.brick.gap[0])}, ${f(W.brick.gap[1])} + 0.5 * max(px.x, px.y), min(e.x, e.y))) * seen;
-  vec3 c = mix(${screen(W.brick.dim)}, ${screen(W.brick.pale)}, mix(0.5, hash(floor(p) + 3.0), seen));
-  return mix(c, ${screen(W.brick.joint)}, joint);
-}
-
-/** A stucco of the house's plaster: greyer, as bright. */
+${wallBrickGlsl(W.brick, screen)}/** A stucco of the house's plaster: greyer, as bright. */
 vec3 wearStucco(vec3 c) {
   return mix(c, max(c.r, max(c.g, c.b)) * vec3(1.0, 0.95, 1.02), ${f(W.stucco.grey)});
 }
@@ -224,9 +225,13 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   if (storey < 0.05 && more > ${f(INSERT_MARK.belt - 0.5)}) {
     // The belt of the net over the shop fronts, on the wall's own even tone.
     vec2 at = q - vec2(${f(INSERT_UV.step)} * (floor(q.x / ${f(INSERT_UV.step)}) + 0.5), ${f(INSERT_UV.high)});
-    vec2 belt = netBelt(at, floor(bay * 4.0 + 0.5), lamp, px, qx, qy);
+    // How big a pixel is at its middle: it fades all at once.
+    vec3 mid = vWorldPos - vec3(-n.z, 0.0, n.x) * at.x - vec3(0.0, at.y, 0.0);
+    float px0 = px.y * length(cameraPosition - mid) / max(length(cameraPosition - vWorldPos), 0.01);
+    vec2 belt = netBelt(at, floor(bay * 4.0 + 0.5), lamp, px, qx, qy, px0);
     wearWall = 1.0;
-    wearDeep = 0.45;
+    wearLift = ${f(INSERT_UV.high - W.beltAt)};
+    wearDeep = ${f(W.low)};
     wearDay = wearSunned(${f(W.day.shade.plaster)}, ${f(W.day.plaster)}, night);
     return wearStucco(albedo) * wearLight(vec3(${f(W.belt)} * plain * dusky * pow(belt.x, ${f(FILM.gamma)} / power)), power, night);
   }
@@ -350,7 +355,7 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
     if (shop > 0.5) drawn *= mix(${f(W.block.board)}, 1.0, smoothstep(${f(WALL_PAINT.board.half)}, ${f(WALL_PAINT.board.half + WALL_PAINT.board.edge)}, abs(q.y - ground + ${f(WALL_PAINT.board.under)})));
     k *= ${f(W.block.tone)} * wearBlock(vec2((fract(b.x + 0.5) - 0.5) * ${f(W.block.long)}, jy), floor(b), s2.g, max(px.x, px.y), drawn, lamp);
     albedo = wearStucco(albedo);
-    wearDeep = 0.3;
+    wearDeep = ${f(W.low)};
   } else if (quoin > 0.0) {
     k = mix(k, vec3(plain * dusky) * ${f(W.block.proud)} * wearBlock(vec2((q.x < bay ? -1.0 : 1.0) * max(stone - fromEnd, 0.0), jy), vec2(floor(q.x / bay + 0.5), course), s2.g, max(px.x, px.y), drawn, lamp), quoin);
     wearDeep = mix(wearDeep, 0.2, quoin);
@@ -392,20 +397,24 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   float x0 = (0.5 - pane.x) * bay;
   bool few = state < ${f(WORN_SPOTS.whole)};
   float edge = ${f((W.brick.edge[0] + W.brick.edge[1]) / 2)};
-  float ragged = 0.6 * s2.g + 0.4 * ${tex("q / 0.9 + house")}.g;
-  float inside = few && windows ? wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey) : -9.0;
+  float ragged = ${f(W.kept.ragged[0])} * s2.r + ${f(W.kept.ragged[1])} * s2.g + ${f(W.kept.ragged[2])} * ${tex("q / 0.9 + house")}.g;
+  float inside = few && windows ? wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey) : -9.0;
   if (few) loss = edge + ${f(W.kept.rise)} * inside;
   float bare = (1.0 - blocks) * free * smoothstep(0.1, 0.16, off2) * (tracks ? 0.0 : 1.0);
   float crack = ${tex(`q / ${f(W.crack.size)} + house`)}.b;
   float s = clamp(0.7 * fwidth(crack), 0.02, 0.45);
   if (few) {
     // A crack or two runs to the place, a clean line.
+    // The plaster's broken edge round it is pale.
+    float rim = max(${f(W.kept.rim)}, 0.9 * max(px.x, px.y));
+    k *= mix(1.0, ${f(W.kept.bright)}, bare * smoothstep(-1.4 * rim, -rim, inside));
     k *= 1.0 - ${f(W.kept.ink)} * smoothstep(${f(W.kept.line)} - s, ${f(W.kept.line)} + s, crack) * bare * smoothstep(${two(W.kept.crack)}, inside);
   } else {
     k *= 1.0 - ${f(W.crack.dark)} * crack * bare * smoothstep(${two(W.crack.from)}, loss);
     k *= 1.0 - ${f(W.brick.dark)} * bare * smoothstep(${f(W.brick.from)}, ${f(W.brick.edge[0])}, loss);
   }
-  float soft = max(0.5 * fwidth(loss), few ? 0.001 : ${f((W.brick.edge[1] - W.brick.edge[0]) / 2)});
+  // By the pixel, not by the loss: that leaps where the places begin, and drew a red line there.
+  float soft = few ? max(${f(0.6 * W.kept.rise)} * max(px.x, px.y), 0.001) : max(0.5 * fwidth(loss), ${f((W.brick.edge[1] - W.brick.edge[0]) / 2)});
   float off = bare * smoothstep(edge - soft, edge + soft, loss);
   float plaster = dot(albedo, ${EYE});
   vec3 worn = albedo * wearLight(k, power, night);
@@ -414,15 +423,18 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
 #ifndef ${WORN_LITE}
   // The upper edge of the plaster throws its shade on the brick.
   vec2 lip = q + lamp * ${f(W.lip.high)};
-  float ragged2 = 0.6 * ${tex(`lip / ${f(W.brick.size[1])} + house`)}.g + 0.4 * ${tex("lip / 0.9 + house")}.g;
-  brick *= 1.0 - ${f(W.lip.dark)} * (1.0 - smoothstep(edge - soft, edge + soft, few ? edge + ${f(W.kept.rise)} * wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey) : wearLoss(lip, house, red)));
+  vec2 torn = ${tex(`lip / ${f(W.brick.size[1])} + house`)}.rg;
+  float ragged2 = ${f(W.kept.ragged[0])} * torn.r + ${f(W.kept.ragged[1])} * torn.g + ${f(W.kept.ragged[2])} * ${tex("lip / 0.9 + house")}.g;
+  brick *= 1.0 - ${f(W.lip.dark)} * (1.0 - smoothstep(edge - soft, edge + soft, few ? edge + ${f(W.kept.rise)} * wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey) : wearLoss(lip, house, red)));
 #endif
+  brick *= mix(vec3(1.0), vec3(${two(W.brick.warm)}), wearWarm * night) * mix(vec3(${two(W.brick.noon)}), vec3(1.0), night);
   wearBare = off;
+  wearWall *= 1.0 - off;
   wearBrick = brick;
-  wearKiln = mix(1.0, ${f(W.calm.brick)}, calm);
-  wearTone = mix(wearTone, vec3(1.0), off);
-  // In the shade by day the brick is no darker than its plaster, or it was a smear of dirt.
-  wearDay = mix(wearDay, vec2(mix(max(1.0, ${f(W.day.shade.brick)} * plaster / max(dot(brick, ${EYE}), 0.001)), 1.0, night), 1.0), off);
+  wearKiln = mix(mix(1.0, ${f(W.warm.brick)}, wearWarm), ${f(W.calm.brick)}, calm);
+  wearTone = mix(wearTone, vec3(1.0 + wearSeam * mix(${two(W.brick.seam)}, wearWarm)), off);
+  // In the shade by day the brick is little darker than its plaster, or it was a smear of dirt; on a warm house, near it in hue, more so.
+  wearDay = mix(wearDay, vec2(mix(max(1.0, mix(${f(W.day.shade.brick)}, ${f(W.day.shade.warm)}, wearWarm) * plaster / max(dot(brick, ${EYE}), 0.001)), 1.0, night), 1.0), off);
   dim = mix(dim, 1.0, off);
   return mix(worn, brick, off);
 }
@@ -437,6 +449,12 @@ export const WALL_WORN_GLSL = /* glsl */ `#ifdef ${WORN}
   float wornDim = 1.0;
   albedo = wallWear(albedo, vUV, vUV2, vColor.a, n, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0), albedo, wornDim);
 #endif
+#endif
+`;
+
+/** Before the shop fronts' light on the walls, which goes by the height over the street: the belt has metres of its own. */
+export const WALL_WORN_LOW_GLSL = /* glsl */ `#if defined(${WORN}) && defined(FACADE)
+  lightAt.y -= wearLift;
 #endif
 `;
 

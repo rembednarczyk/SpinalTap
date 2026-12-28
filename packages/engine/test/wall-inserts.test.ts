@@ -136,15 +136,15 @@ const walls = (visit: (at: { id: string; g: WallGrid; pane: readonly [number, nu
 };
 
 describe("the places without plaster", () => {
-  type At = { bays: number; bay: number; ground: number; storey: number; floors: number; pipe: number; seed: number; x0: number; sill: number };
-  const spots = (q: readonly number[], state: number, a: At, ragged = 0.5) => wear("wearSpots", [[...q], ragged, state, a.bays, a.bay, a.ground, a.storey, a.floors, a.pipe, a.seed, a.x0, a.sill]).value as number;
-  const A: At = { bays: 3, bay: 3, ground: 3.75, storey: 3, floors: 3, pipe: 1, seed: 102, x0: 0.9, sill: 0.72 };
+  type At = { bays: number; bay: number; ground: number; storey: number; floors: number; pipe: number; seed: number; x0: number; sill: number; head: number };
+  const spots = (q: readonly number[], state: number, a: At, ragged = 0.5) => wear("wearSpots", [[...q], ragged, state, a.bays, a.bay, a.ground, a.storey, a.floors, a.pipe, a.seed, a.x0, a.sill, a.head]).value as number;
+  const A: At = { bays: 3, bay: 3, ground: 3.75, storey: 3, floors: 3, pipe: 1, seed: 102, x0: 0.9, sill: 0.72, head: 2.4 };
 
   it("are where the plan keeps the electronics off them, on every wall of the fourteen", () => {
     let n = 0;
     walls(({ id, g, pane, pipe, seed, state, length }, c, w) => {
       const told = wornSpots(c.f, w, g, pane);
-      const a: At = { ...g, floors: Math.min(3, g.rows), pipe, seed, x0: pane[0] * g.bay, sill: pane[2] * g.storey };
+      const a: At = { ...g, floors: Math.min(3, g.rows), pipe, seed, x0: pane[0] * g.bay, sill: pane[2] * g.storey, head: pane[3] * g.storey };
       // The shader counts a wall in whole bays, a centimetre a bay off the plan's.
       const slack = Math.abs(length - g.bays * g.bay) + 0.011;
       for (const s of told) {
@@ -168,45 +168,46 @@ describe("the places without plaster", () => {
   });
 
   it("are three on a house half worn: by the pipe over the ledge, at that end under the cornice, under a sill at the other", () => {
-    expect(reach(0.4, 4.67, 0.5)).toEqual([0.3, 0.3, 0.42, 0.42]);
-    expect(reach(0.42, 12.25, 0.5)).toEqual([0.36, 0.36, 0.3, 0.3]);
+    expect(reach(0.6, 4.67, 0.5)).toEqual([0.3, 0.3, 0.42, 0.42]);
+    expect(reach(0.62, 12.25, 0.5)).toEqual([0.36, 0.36, 0.3, 0.3]);
     expect(reach(6.92, 10.14, 0.5)).toEqual([0.4, 0.4, 0.2, 0.2]);
     // With the pipe at the end the other way round; with none by the house's seed.
-    for (const a of [{ ...A, pipe: 2 }, { ...A, pipe: 0, seed: 103 }]) expect([reach(8.6, 4.67, 0.5, a)[0], reach(2.08, 10.14, 0.5, a)[0]]).toEqual([0.3, 0.4]);
+    for (const [a, u] of [[{ ...A, pipe: 2 }, 8.4], [{ ...A, pipe: 0, seed: 103 }, 8.6]] as const) expect([reach(u, 4.67, 0.5, a)[0], reach(2.08, 10.14, 0.5, a)[0]]).toEqual([0.3, 0.4]);
     expect(reach(0.4, 4.67, 0.5, { ...A, pipe: 0 })[0]).toBe(0.3);
     // None under the cornice of a house of one storey, whose sill has its own.
-    expect(spots([0.42, 6.25], 0.5, { ...A, floors: 1 })).toBeLessThan(0);
+    expect(spots([0.62, 6.25], 0.5, { ...A, floors: 1 })).toBeLessThan(0);
     expect(reach(6.92, 4.14, 0.5, { ...A, floors: 1 })[0]).toBe(0.4);
   });
 
   it("are one small one by the pipe on a kept house, none on a whole one, on a wall under 4 m or on the ground floor", () => {
-    expect(reach(0.4, 4.67, 0.25)).toEqual([0.2, 0.2, 0.27, 0.27]);
-    expect([0.39, 0.41].map((s) => spots([0.4, 5.05], s, A) > 0)).toEqual([false, true]);
-    expect([0.05, 0.07].map((s) => spots([0.4, 4.67], s, A) > 0)).toEqual([false, true]);
-    expect(spots([0.4, 4.67], 0.25, { ...A, pipe: 0 })).toBeLessThan(0);
-    expect([{ bays: 1, bay: 3.95 }, { bays: 1, bay: 4.05 }].map((o) => spots([0.4, 4.67], 0.5, { ...A, ...o }) > 0)).toEqual([false, true]);
+    expect(reach(0.6, 4.67, 0.25)).toEqual([0.2, 0.2, 0.27, 0.27]);
+    expect([0.39, 0.41].map((s) => spots([0.6, 5.05], s, A) > 0)).toEqual([false, true]);
+    expect([0.05, 0.07].map((s) => spots([0.6, 4.67], s, A) > 0)).toEqual([false, true]);
+    expect(spots([0.6, 4.67], 0.25, { ...A, pipe: 0 })).toBeLessThan(0);
+    expect([{ bays: 1, bay: 3.95 }, { bays: 1, bay: 4.05 }].map((o) => spots([0.6, 4.67], 0.5, { ...A, ...o }) > 0)).toEqual([false, true]);
     expect(spots([0.4, 3.5], 0.5, A)).toBe(-9);
   });
 
-  it("have an edge that is ragged by 8.5 cm each way, on the small ones by 5", () => {
-    expect(spots([0.4, 4.67], 0.5, A, 1) - spots([0.4, 4.67], 0.5, A, 0.5)).toBeCloseTo(0.085, 6);
-    expect(spots([0.4, 4.67], 0.25, A, 0) - spots([0.4, 4.67], 0.25, A, 0.5)).toBeCloseTo(-0.051, 6);
+  it("have an edge that is ragged by 21 cm each way at the most, on the small ones by 13", () => {
+    expect(spots([0.6, 4.67], 0.5, A, 1) - spots([0.6, 4.67], 0.5, A, 0.5)).toBeCloseTo(0.21, 6);
+    expect(spots([0.6, 4.67], 0.25, A, 0) - spots([0.6, 4.67], 0.25, A, 0.5)).toBeCloseTo(-0.126, 6);
   });
 
   it("show brick on a kept wall, and nowhere else, however the noises run; from the vision's state on they lead", () => {
     const bare = (q: readonly [number, number], state: number, coarse = 0.5) => wall({ q, pipe: 1, code: { state }, drawn: { coarse } }).bare;
-    expect([bare([0.4, 4.67], 0.5), bare([3, 7], 0.5, 1.2)]).toEqual([1, 0]);
-    expect([bare([0.4, 4.67], 1), bare([3, 7], 1, 1.2)]).toEqual([0, 1]);
+    expect([bare([0.6, 4.67], 0.5), bare([3, 7], 0.5, 1.2)]).toEqual([1, 0]);
+    expect([bare([0.6, 4.67], 1), bare([3, 7], 1, 1.2)]).toEqual([0, 1]);
     expect(bare([3, 7], 0.875, 1.2)).toBe(0);
-    // Their share of a front: 0.40 to 1.17 hundredths of each of the fourteen, none on a wall under 4 m.
-    const shares: number[] = [];
+    // Their share of a front: 0.40 to 1.17 hundredths of each of the fourteen, 1.9 to 2.7 of the three bare ones, none on a wall under 4 m.
+    const [shares, bare3]: [number[], number[]] = [[], []];
     walls(({ id, state, length }, c, w) => {
       const area = wornSpots(c.f, w, wallGrid(c.f, w)!, WINDOW_RECT[c.f.style.window]!).reduce((s, x) => s + (Math.PI / 4) * (x.u1 - x.u0) * (x.y1 - x.y0), 0);
       if (length < WORN_SPOTS.short) expect(area, id).toBe(0);
-      else shares.push((100 * area) / (length * (c.f.eave - c.f.b.base)));
+      else (state > WORN_SPOTS.open ? bare3 : shares).push((100 * area) / (length * (c.f.eave - c.f.b.base)));
       expect(state).toBeGreaterThanOrEqual(0.5);
     });
-    expect(shares).toHaveLength(15);
+    expect(shares).toHaveLength(12);
+    expect(bare3).toHaveLength(3);
     expect(Math.min(...shares)).toBeCloseTo(0.4, 1);
     expect(Math.max(...shares)).toBeCloseTo(1.17, 1);
   });
@@ -215,13 +216,13 @@ describe("the places without plaster", () => {
     const [far, near] = [0.004, 0.0005].map((steep) => {
       let [first, last] = [1, 0];
       for (let y = 5; y < 5.2; y += 0.0005) {
-        const b = wall({ q: [0.4, y], pipe: 1, code: { state: 0.5 }, steep }).bare;
+        const b = wall({ q: [0.6, y], pipe: 1, code: { state: 0.5 }, steep }).bare;
         if (b > 0.01 && b < 0.99) [first, last] = [Math.min(first, y - 5), Math.max(last, y - 5)];
       }
       return last - first;
     }) as [number, number];
-    // By a loss that turns 0.004 to a pixel: 4 thousandths over 0.6 a metre, in the ellipse's measure.
-    expect(far).toBeCloseTo((0.004 / 0.6) * (0.42 / 0.3), 2);
+    // By the pixel, never by the loss: that leaps where the places begin.
+    expect(far).toBe(near);
     expect(near).toBeLessThan(0.004);
     expect(WORN_SPOTS.whole).toBe(0.99);
   });

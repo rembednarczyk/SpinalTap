@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hexOf } from "./neon-wall";
+import { WALL_WEAR } from "../src/npr/wall-wear";
 import { type WallAt, seenOf, tilesOf, wall, wear } from "./worn-wall";
 
 /** The worn walls of ADR-0143 P3a-3: where the plaster is off and what is under it, the cracks, the damp and the plaster's own colour. */
@@ -33,7 +34,7 @@ describe("the brick under a wall as worn as the vision's (state 1)", () => {
   });
 
   it("is laid out in tiles that share no beat: the streaks, the two noises, the coat's strokes, the ragged edge and the cracks", () => {
-    expect(tilesOf((u) => at({ q: [u, 7] })).map((x) => Number(x.toFixed(3)))).toEqual([1.3, 11, 2.7, 3.1, 3.1, 3.689, 0.9, 3]);
+    expect(tilesOf((u) => at({ q: [u, 7] })).map((x) => Number(x.toFixed(3)))).toEqual([1.3, 11, 2.7, 3.1, 3.689, 0.9, 3]);
     // Up the wall the streaks are long.
     const up = (y: number) => at({ q: [3, y] }).looks[0]!.at[1]!;
     expect(1 / (up(8) - up(7))).toBeCloseTo(9, 6);
@@ -60,25 +61,25 @@ describe("the brick under a wall as worn as the vision's (state 1)", () => {
     expect(k(0.7349)).toBeCloseTo(0.5, 2);
   });
 
-  it("is a running bond of two reds with a grey joint", () => {
+  it("is a running bond of two rusty reds with a pale joint, every second one left from afar", () => {
     const brick = (x: number, y: number, px = 0.0005) => wear("wearBricks", [[x, y], [px, px]]).value as number[];
     // 26 by 7.5 cm, every second course half a brick on.
-    const joint = hexOf("#70606c");
+    const joint = hexOf(WALL_WEAR.brick.joint);
     for (const [x, y] of [[0.0005, 0.03], [0.2605, 0.03], [0.1, 0.0005], [0.1, 0.0755], [0.1305, 0.1], [0.3905, 0.1]] as const) brick(x, y).forEach((c, i) => expect(c, `${x}, ${y}`).toBeCloseTo(joint[i]!, 2));
-    const [dim, pale] = [hexOf("#5a2a30"), hexOf("#8a3c3c")];
+    const [dim, pale] = [hexOf(WALL_WEAR.brick.dim), hexOf(WALL_WEAR.brick.pale)];
     const shares = Array.from({ length: 40 }, (_, i) => (brick(0.13 + 0.26 * i, 0.0375)[0]! - dim[0]) / (pale[0] - dim[0]));
     expect(Math.min(...shares)).toBeGreaterThanOrEqual(0);
     expect(Math.max(...shares)).toBeLessThanOrEqual(1);
     expect(Math.max(...shares) - Math.min(...shares)).toBeGreaterThan(0.8);
-    // The joint: whole to 3 mm off the edge, gone at 9.
-    const off = (mm: number) => Math.abs(brick(0.13, mm / 1000)[2]! - brick(0.13, 0.0375)[2]!) / Math.abs(joint[2] - brick(0.13, 0.0375)[2]!);
-    expect(off(2.9)).toBeGreaterThan(0.99);
-    expect(off(6.1)).toBeCloseTo(0.5, 1);
-    expect(off(9.4)).toBeLessThan(0.01);
-    // From afar one red between the two, before the courses would crawl: a course to three pixels.
-    const far = brick(0.13, 0.0005, 0.075 * 0.36);
-    far.forEach((c, i) => expect(c).toBeCloseTo((dim[i]! + pale[i]!) / 2, 5));
-    expect(brick(0.13, 0.0005, 0.075 * 0.11)[2]).toBeCloseTo(joint[2], 1);
+    // The joint: 6 mm each way, and no less than 0.4 of a pixel.
+    const off = (mm: number, px = 0.0005) => Math.abs(brick(0.13, mm / 1000, px)[2]! - brick(0.13, 0.0375, px)[2]!) / Math.abs(joint[2] - brick(0.13, 0.0375, px)[2]!);
+    expect(off(5.7)).toBeGreaterThan(0.99);
+    expect(off(6.3)).toBeLessThan(0.01);
+    expect(off(2, 0.014)).toBeGreaterThan(0.7);
+    // 20 m off (3 cm to a pixel) the courses go by two, and past 7 cm to a pixel there is one red between the two.
+    const seen = (x: number, y: number, px: number) => brick(x, y, px)[2]!;
+    expect(seen(0.13, 0.0005, 0.025)).toBeGreaterThan(seen(0.13, 0.0755, 0.025) + 0.1);
+    brick(0.13, 0.0005, 0.07).forEach((c, i) => expect(c).toBeCloseTo((dim[i]! + pale[i]!) / 2, 5));
   });
 
   it("lies in the shade of the plaster's edge, 4.5 cm down from it; a phone spares the look", () => {
@@ -127,8 +128,8 @@ describe("the cracks", () => {
   });
 
   it("run to a flaw of a kept wall as a clean line, from 30 cm off it", () => {
-    // The place by the pipe: its middle 0.4 m along and 0.92 over the ledge, its edge 42 cm up from there.
-    const read = (over: number, crack: number) => at({ q: [0.4, 3.75 + 0.92 + over], pipe: 1, code: { state: 0.5 }, drawn: { crack } }).k[0]!;
+    // The place by the pipe: its middle 0.6 m along and 0.92 over the ledge, its edge 42 cm up from there.
+    const read = (over: number, crack: number) => at({ q: [0.6, 3.75 + 0.92 + over], pipe: 1, code: { state: 0.5 }, drawn: { crack } }).k[0]!;
     const k = (over: number, crack: number) => read(over, crack) / read(over, 0);
     /** Up from the middle by so much of the ellipse's half, the way it measures: over its lesser half. */
     const up = (inside: number) => 0.42 * (1 - inside / 0.3);
@@ -224,10 +225,12 @@ describe("the light it leaves", () => {
     near(day({ trim: 2 }), [1.9, 3]);
     near(day({ trim: 3 }), [1.9, 1]);
     near(day({ night: 1 }), [1, 1]);
-    // A brick in the shade is 1.05 of its plaster at the least, and no darker than it is.
+    // A brick in the shade is 0.92 of its plaster at the least, 0.76 on a warm house, and no darker than it is.
     const [shade, sun] = at({ night: 0, albedo: [0.6, 0.6, 0.6], drawn: { coarse: 1.2 } }).out["wearDay"] as [number, number];
     const brick = seenOf(at({ night: 0, albedo: [0.6, 0.6, 0.6], drawn: { coarse: 1.2 } }).paint);
-    expect(shade * brick).toBeCloseTo(0.63, 3);
+    expect(shade * brick).toBeCloseTo(0.552, 3);
+    const warm = at({ night: 0, hue: [0.6, 0.4, 0.3], albedo: [0.6, 0.6, 0.6], drawn: { coarse: 1.2 } });
+    expect((warm.out["wearDay"] as number[])[0]! * seenOf(warm.paint)).toBeCloseTo(0.456, 3);
     expect(sun).toBeCloseTo(1, 6);
     expect((at({ night: 0, albedo: [0.1, 0.1, 0.1], drawn: { coarse: 1.2 } }).out["wearDay"] as number[])[0]).toBe(1);
   });

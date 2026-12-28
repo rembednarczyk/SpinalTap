@@ -11,7 +11,7 @@ import { NEON_AIR_GLSL, NEON_GLINT_GLSL, NEON_MIST_GLSL, NEON_STREET_GLSL, NEON_
 import { NEON_GLSL, NEON_MAIN_GLSL, NEON_PAINT_GLSL } from "./neon-look";
 import { SURFACE_GLSL } from "./toon-surface";
 import { WALL_COAT_GLSL, WALL_HAZE_GLSL, WALL_PAINT, WALL_PAINT_GLSL, WALL_SHADE_GLSL, WALL_SUN_GLSL } from "./wall-paint";
-import { WALL_WEAR_GLSL, WALL_WORN_AIR_GLSL, WALL_WORN_DAY_GLSL, WALL_WORN_GLSL } from "./wall-wear";
+import { WALL_WEAR_GLSL, WALL_WORN_AIR_GLSL, WALL_WORN_DAY_GLSL, WALL_WORN_GLSL, WALL_WORN_LOW_GLSL } from "./wall-wear";
 import { PAINT_MARKS_GLSL } from "./paint-look";
 import { INK_MARK_GLSL } from "./painted-ink";
 import { LAMP_STREAK_GLSL } from "./lamp-streaks";
@@ -468,7 +468,7 @@ ${ROOMS_MAIN_GLSL}${PANES_MAIN_GLSL}#ifdef DUSK
 #ifdef PAINTED
   lightAt = brushedAt(vUV);
 #endif
-  if (abs(n.y) < 0.5) color += albedo * mix(mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, lightAt.y)) * 0.22, shopSpill(lightAt, vUV2), duskNow.x) * night * (1.0 - glass.a);
+${WALL_WORN_LOW_GLSL}  if (abs(n.y) < 0.5) color += albedo * mix(mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, lightAt.y)) * 0.22, shopSpill(lightAt, vUV2), duskNow.x) * night * (1.0 - glass.a);
 #else
   if (abs(n.y) < 0.5) color += albedo * mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, vUV.y)) * 0.22 * night * (1.0 - glass.a);
 #endif

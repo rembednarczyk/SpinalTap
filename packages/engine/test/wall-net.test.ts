@@ -216,12 +216,14 @@ describe("the tracks", () => {
   it("begin at rings of 32 mm with a hole of 12, and have one node on a branch", () => {
     // The outer two at 5 cm, the middle one at 13.
     for (const [o, t] of [[-apart, 0.05], [0, 0.13], [apart, 0.05]] as const) {
-      expect(on(from + o, t)).toBe(0);
       expect(on(from + o + 0.0105, t)).toBeLessThan(0.05);
       expect(on(from + o + 0.0135, t)).toBeGreaterThan(0.95);
       expect(on(from + o + 0.031, t)).toBeGreaterThan(0.95);
       expect(on(from + o + 0.033, t)).toBeLessThan(0.05);
-      expect(on(from + o, t - 0.034)).toBeLessThan(0.05);
+      // The line comes out of the frame, to the ring.
+      expect(on(from + o, t - 0.034)).toBe(1);
+      expect(on(from + o, -0.015)).toBe(1);
+      expect(on(from + o + 0.014, -0.015)).toBeLessThan(0.05);
     }
     const [bx, bt] = [to + apart + 0.11, at + from - to + 0.06 + 0.11];
     expect([on(bx, bt), on(bx + 0.02, bt), on(bx - 0.05, bt - 0.05), on(bx + 0.034, bt)].map(Math.round)).toEqual([0, 1, 1, 0]);
@@ -238,7 +240,7 @@ describe("the tracks", () => {
     expect(steel.out["wearBrick"]).toEqual([0.72, 0.8, 0.9]);
     expect(at2(to, 5.376 + 0.75, { night: 0 }).k[0]).toBeCloseTo(2.4 * 0.62, 2);
     // Its shade 14 mm under a node.
-    expect(at2(from, 5.376 + 0.13 - 0.04).k[0]! / 1.55).toBeCloseTo(0.45, 2);
+    expect(at2(from + 0.02, 5.376 + 0.13 - 0.034).k[0]! / 1.55).toBeCloseTo(0.45, 2);
     const hung = { code: { rows: 2, tracks: true } };
     // The field of the second storey from 8.31 - 0.906 = 7.404 down.
     expect(at2(to, 7.404 - 0.75, hung).k[0]).toBeCloseTo(2.4, 2);
@@ -260,7 +262,7 @@ describe("the belt over the shop fronts", () => {
     expect(face(0, 0.13 + 0.066 - 0.025)).toBeCloseTo(1.24, 2);
     expect(face(0, 0)).toBeCloseTo(0.7, 2);
     expect(belt(1, 0, 0).paint[0]! / 0.4).toBeCloseTo((1.4 * 1.55 * 0.62) ** (1 / 2.2), 3);
-    expect(belt(0, 0).out["wearDeep"]).toBeCloseTo(0.45, 6);
+    expect(belt(0, 0).out["wearDeep"]).toBeCloseTo(0.3, 6);
   });
 });
 

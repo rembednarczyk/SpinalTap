@@ -69,7 +69,7 @@ export const wear = (name: string, args: readonly Value[], o: How = {}) => {
   steep = o.steep ?? 0;
   looks = [];
   const program = programOf([...(o.neon ? ["NEON"] : []), ...(o.lite ? [WORN_LITE] : []), ...(o.painted ? ["PAINTED"] : [])]);
-  const { value, out } = program.call(name, args, { [WEAR_SAMPLER]: 1, [PAINT_SAMPLER]: 2, sunDir: [0, 0.4, 0.9], ...o.globals });
+  const { value, out } = program.call(name, args, { [WEAR_SAMPLER]: 1, [PAINT_SAMPLER]: 2, sunDir: [0, 0.4, 0.9], cameraPosition: [0, 0, 10], vWorldPos: [0, 0, 0], ...o.globals });
   return { value, out, looks };
 };
 

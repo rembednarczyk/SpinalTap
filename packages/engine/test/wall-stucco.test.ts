@@ -124,11 +124,11 @@ describe("the blocks", () => {
     expect(depth(0.19 / 5) / depth(0.19 / 3.5)).toBeCloseTo(2, 0);
   });
 
-  it("keep 0.7 of their drawing where a shop's board hangs, 65 cm each way of its middle", () => {
+  it("keep 0.4 of their drawing where a shop's board hangs, 65 cm each way of its middle", () => {
     const flat = 1.55 * 0.62 * 0.98;
     const dark = (y: number, style: number) => 1 - at([1.26, y], { style }).k[0]! / flat;
     // The shop's bit is 8; an upright joint up the course under the first storey.
-    expect(dark(3.15, 9) / dark(3.15, 1)).toBeCloseTo(0.7, 2);
+    expect(dark(3.15, 9) / dark(3.15, 1)).toBeCloseTo(0.4, 2);
     expect(dark(3.15, 1)).toBeCloseTo(0.6, 2);
     const course = at([2.1, 2.52], { style: 9 }).k[0]! / at([2.1, 2.52]).k[0]!;
     expect(course).toBeCloseTo(1, 3);
@@ -229,11 +229,11 @@ describe("the colour of a wall under the neons", () => {
     expect(ratio(own, 2, 0)).toBeCloseTo(0.6, 6);
   });
 
-  it("is a brick's own where it is bare: nine tenths of its hue, a hair of the light's, a quarter lighter", () => {
+  it("is a brick's own where it is bare: four fifths of its hue, a hair of the light's, a quarter lighter", () => {
     const BRICK = [0.5, 0.2, 0.2];
     const g = { wearBare: 1, wearBrick: BRICK, wearWall: 0, wearKiln: 1 };
     const c = lit([0.3, 0.3, 0.3], g, 1, [0.2, 0.6, 0.2]);
-    const hue = BRICK.map((x) => 0.1 + 0.9 * (x / seenOf(BRICK)));
+    const hue = BRICK.map((x) => 0.2 + 0.8 * (x / seenOf(BRICK)));
     const light = [0.2, 0.6, 0.2].map((x) => x / seenOf([0.2, 0.6, 0.2]));
     hue.forEach((x, i) => expect(c[i]).toBeCloseTo(0.3 * 1.24 * (0.96 * x + 0.04 * light[i]!), 4));
     expect(lit([0.3, 0.3, 0.3], g, 0)).toEqual([0.3, 0.3, 0.3]);
@@ -244,7 +244,7 @@ describe("the colour of a wall under the neons", () => {
 
   it("keeps a brick red through the mist, up to 70 m, less and less to 130", () => {
     const air = (dist: number, o: How["globals"] = {}) => wear("airOf", [[0.3, 0.3, 0.1], dist], { neon: true, globals: { wearBare: 1, wearBrick: [0.5, 0.2, 0.2], neonNight: 1, glass: [0, 0, 0, 0], ...o } }).value as number[];
-    const hue = 0.1 + 0.9 * (0.5 / seenOf([0.5, 0.2, 0.2]));
+    const hue = 0.2 + 0.8 * (0.5 / seenOf([0.5, 0.2, 0.2]));
     const grey = seenOf([0.3, 0.3, 0.1]);
     expect(air(69)[0]).toBeCloseTo(0.03 + 0.9 * hue * grey, 4);
     expect(air(100)[0]).toBeCloseTo(0.3 + 0.45 * (hue * grey - 0.3), 4);
