@@ -12,6 +12,9 @@ type Neon = Extract<ViewDescriptor, { kind: "neon" }>;
 /** Which of the two versions the game hangs until the user has chosen one. */
 const KOI_SIGN: KoiSignLook = "scales";
 
+/** How far off the wall the game's data hang the plate (m, `interiors.ts`); the sign is built from the wall out. */
+const PLATE_OUT = 0.06;
+
 /** Neon Koi's sign over the street, not the neons in the bar. */
 export const isKoiSign = (v: Neon): boolean => v.label === "NEON KOI" && v.facing === "z+";
 
@@ -54,6 +57,7 @@ export const buildKoiSign = (scene: Scene, materials: ToonMaterials, name: strin
   tubes.material = mat;
   for (const m of [metal, tubes]) {
     m.parent = root;
+    m.position.z = -PLATE_OUT;
     m.freezeWorldMatrix();
   }
   return {

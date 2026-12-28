@@ -5,7 +5,7 @@ import { MeshSink, type Rgba, type Vec, hexColor } from "./mesh-sink";
  * Neon Koi's sign over its aquarium (ADR-0143 P4), of one family with the carp over the roof: letters bent of neon tubes in
  * the carp's coral and pink on dark sheet metal cut into scales. Two versions wait for the user's choice: "scales", a board
  * of scales the whole way with a small carp before the name, and "wave", taller letters over a crest of scales with the
- * carp leaping at its end. Metres from the plate's middle: u to the reader's right, y up, w out of the wall.
+ * carp leaping at its end. Metres from the plate's middle on the wall: u to the reader's right, y up, w out from the wall.
  */
 export type KoiSignLook = "scales" | "wave";
 
@@ -160,16 +160,15 @@ class Bench {
   }
 }
 
-/** The plate is 7 m long and 0.82 m high (`interiors.ts`), 0.16 m off the wall. */
+/** The plate is 7 m long (`interiors.ts`); the sheet metal hangs a hand lower and higher than it, under the sills and over the arches of the windows. */
 const HALF = 3.5;
-const WALL = -0.16;
 
 const scalesSign = (b: Bench): void => {
   const top = (): number => 0.41;
   const low = (): number => -0.3;
-  b.sheet(-HALF, HALF, top, low, WALL, 0.1);
-  b.scales(-HALF, HALF, () => 0.37, () => -0.39, 0.1);
-  const w = 0.2;
+  b.sheet(-HALF, HALF, top, low, 0, 0.26);
+  b.scales(-HALF, HALF, () => 0.37, () => -0.39, 0.26);
+  const w = 0.36;
   b.carp(-3.3, 0.02, 1.2, 0, w);
   b.name(-1.82, () => -0.28, 0.61, w, ["coral", "pink"], 0.22);
 };
@@ -177,16 +176,16 @@ const scalesSign = (b: Bench): void => {
 const waveSign = (b: Bench): void => {
   // One long crest: high at the left end, low under the name, up again under the leaping carp.
   const crest = (u: number): number => -0.17 + 0.07 * Math.cos(((u + HALF) / (2 * HALF)) * 2 * Math.PI * 1.5);
-  b.sheet(-HALF, HALF, crest, () => -0.37, WALL, 0.08);
-  b.scales(-HALF, HALF, (u) => crest(u) - 0.04, () => -0.45, 0.08);
+  b.sheet(-HALF, HALF, crest, () => -0.37, 0, 0.24);
+  b.scales(-HALF, HALF, (u) => crest(u) - 0.04, () => -0.45, 0.24);
   const line = (dy: number, amp: number): P2[] => Array.from({ length: 43 }, (_, i) => {
     const u = -HALF + 0.06 + ((2 * HALF - 0.12) * i) / 42;
     return [u, crest(u) + dy + amp * Math.sin(u * 5.2)];
   });
-  b.tube(line(-0.02, 0.015), 0.17, 0.026, "coral");
-  b.tube(line(-0.13, 0.015), 0.17, 0.014, "coral");
-  b.name(-3.15, (u) => crest(u) + 0.07, 0.56, 0.2, ["pink", "coral"], 0.24);
-  b.carp(1.9, 0.02, 1.35, 0.14, 0.2);
+  b.tube(line(-0.02, 0.015), 0.33, 0.026, "coral");
+  b.tube(line(-0.13, 0.015), 0.33, 0.014, "coral");
+  b.name(-3.15, (u) => crest(u) + 0.07, 0.56, 0.36, ["pink", "coral"], 0.24);
+  b.carp(1.9, 0.02, 1.35, 0.14, 0.36);
 };
 
 export const planKoiSign = (look: KoiSignLook, frame: SignFrame): KoiSignPlan => {
