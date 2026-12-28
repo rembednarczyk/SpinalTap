@@ -6,6 +6,7 @@ import { sinkToMesh } from "../dressing";
 import { MeshSink } from "../mesh-sink";
 import { LampStreakFeed, type StreakLamp } from "./lamp-streak-feed";
 import { lampSources } from "./neon-sources";
+import { WetPaneFeed } from "./wet-pane-feed";
 import { planHalos, poolLights } from "./prop-batch";
 import { type PropBlock, sortedPieces } from "./prop-block";
 import { PropHaloMaterial } from "./prop-halo";
@@ -28,6 +29,8 @@ export class LampHalos {
   private fog = -1;
   /** Their streaks on the wet street, drawn by the ground (ADR-0084). */
   private readonly streaks: LampStreakFeed;
+  /** The lit panes a phone's wet street mirrors (ADR-0143 P1c); null where a pass does. */
+  private readonly panes: WetPaneFeed | null;
 
   constructor(
     private readonly scene: Scene,
@@ -36,6 +39,7 @@ export class LampHalos {
   ) {
     this.halo = new PropHaloMaterial(scene, materials.cityLook.neons);
     this.streaks = new LampStreakFeed(materials.wet, quality);
+    this.panes = materials.cityLook.wet && materials.mirrorsItself ? new WetPaneFeed(materials.wet) : null;
   }
 
   /** The halo mesh, or null while no lamp stands. */
@@ -56,6 +60,7 @@ export class LampHalos {
     const cam = this.scene.activeCamera;
     const f = cam ? cam.getDirection(Vector3.Forward()) : null;
     this.streaks.aim(eye, f ? { x: f.x, z: f.z } : null);
+    this.panes?.aim(eye, f ? { x: f.x, z: f.z } : null);
   }
 
   /** Day 0 .. 1, clamped (ADR-0017): the halos go out by day. */
