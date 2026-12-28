@@ -102,3 +102,9 @@ Użytkownik: „Ściany wariant 2 z wąską poprawką z Twoimi uwagami”. Waria
 4. **Pas wzoru na Plastrze (wada 1 i 10):** ramka czytelna do 30 m, żebro do tła co najmniej 1,15 do 25 m, zanik liczony dla całego pasa naraz, tło pasa w odcieniu ściany (różnica do 8 stopni).
 Drobne, tylko jeśli mieszczą się w tych samych liniach: koniec ścieżki obwodu wchodzi w ramkę pola (8), maska szyldu Buks Kawa na pełną szerokość (11). Wady 7, 9 i 12 zostają na p3a3-c.
 Bez nowych brył, tekstur i odczytów; koszt klatki w rozrzucie. Testy progów i mutacje popraw razem z liczbami, które się zmieniły.
+### Uwagi z kontroli kodu 2 (S/pm/p3a3a/kontrola-kodu2.json), do zamknięcia przy DOMKNIĘCIU finiszu
+- Blokująca: test, że każdy pasek ze ścieżkami niesie znak swojej ściany (1 + 3 × przęsła + strona rynny), i jedna mutacja (`worn.ts:56`).
+- Lista miejsc bez testu w opisie PR pełna (cztery dodatkowe z uwagi), nazwa testu „neighbours other ones” zgodna z tym, co sprawdza.
+- Dom w66330642 ma 2,001 % światła: zejdź poniżej 2 % przez słabszą diodę albo żar, limitu nie ruszaj.
+- Panel w67498732 zachodzi 5,6 cm na pole sieci: przesuń go, gdy jest miejsce.
+- Koszt z CI: high ok. +11 %, medium +18-21 %, low +29-34 % (bez karty graficznej). Na `low` sprawdź, co kosztuje najwięcej, i zdejmij to, czego z telefonu nie widać, bez zmiany przyjętego obrazu; podaj liczby przed i po. Jeśli bez zmiany obrazu się nie da, napisz to wprost.

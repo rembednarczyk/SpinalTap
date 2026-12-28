@@ -50,12 +50,12 @@ def zapis(n,b,opis):
     print(n,'trójkąty',len(T),'wierzchołki',len(np.unique(np.round(np.column_stack([p,np.concatenate(b.n),np.concatenate(b.uv)]),3),axis=0)),'światło m2',round(pole[ln].sum(),3),'przód',round(float(np.abs(np.cross(T[ln][:,1]-T[ln][:,0],T[ln][:,2]-T[ln][:,0])[:,2]).sum()/4),3),'x',p[:,0].min().round(2),p[:,0].max().round(2),'y',p[:,1].min().round(2),p[:,1].max().round(2),'występ',p[:,2].max().round(2),'zasłonięte %',ok)
     opis={k:np.asarray(v).tolist() for k,v in opis.items()}; json.dump(opis,open(f'g/{n}-opis.json','w'))
 # 1. rzeźba
-b=B(); sk=3.85; f,m=z_low(b,'rzezba',sk,323.87,5.68,.02)
+b=B(); sk=3.85; f,m=z_low(b,'rzezba',sk,323.82,5.68,.02)
 kn=f([-.215,.62,.012]); b.d(*walec([kn[0],kn[1],0],[kn[0],kn[1],.06],.05,.04,6),'metal')
 pekniecie(b,[(kn[0],kn[1]),(323.30,7.86),(323.28,7.72),(323.55,7.42),(323.47,7.05),(323.74,6.74),(323.70,6.35)])
 # kabel zasilania od kołnierza do gzymsu
 b.d(*rura(curve([[324.30,10.1,.04],[324.42,10.6,.07],[324.38,11.1,.05],[324.40,11.5,.05]],3),.028,3),'ciemny')
-reflektor(b,[323.55,8.52,0],[323.45,8.75,2.1],f(m['W'])*.5+f(m['glowa'])*.5); zapis('rzezba',b,dict(ref=[323.45,8.80,2.2,12],glowa=f(m['glowa']).tolist(),W=f(m['W']).tolist(),oczko=f(m['oczko']).tolist()))
+reflektor(b,[324.30,8.52,0],[324.55,8.62,2.5],f(m['W'])*.5+f(m['glowa'])*.5); zapis('rzezba',b,dict(ref=[324.55,8.75,2.7,12],glowa=f(m['glowa']).tolist(),W=f(m['W']).tolist(),oczko=f(m['oczko']).tolist()))
 # 2. płaskorzeźba w ramie
 b=B(); sk=3.4; X0,X1,Y0,Y1=323.18,324.60,8.72,11.18; f,m=z_low(b,'plaska',sk,323.81,Y0+.05-1.03*sk,.07,.42)
 b.pudlo([X0,Y0,0],[X1,Y1,.035],'#1e2a33',bez='LPDG')
@@ -67,11 +67,11 @@ for x in(X0,X1):
 for i in range(5): b.pudlo([X0+r,9.1+i*.4,.035],[X0+r+(.13 if i%2 else .08),9.12+i*.4,.045],'proteza2',bez='LPDG')
 for k,(x,y) in enumerate(((324.32,10.30),(324.40,10.05),(324.47,9.85))): b.d(*rura(curve([[x,Y1-r,.06],[x+.03,10.75,.08+.02*k],[x-.02-.05*k,y+.15,.07],[x-.18,y-.12,.10]],2),.022,3),('ciemny','miedz','ciemny')[k])
 # lampa zabiegowa na ramieniu
-L0=np.array([323.62,Y1-.03,gl]); L1=L0+[-.02,.10,.55]; Lc=np.array([323.86,11.02,.95]); b.d(*walec(L0-[0,0,.05],L0+[0,0,.05],.06,.06,6),'miedz'); b.d(*rura([L0,L1,Lc+[0,.09,0]],.028,4),'metal')
-ax=unit(np.array([.05,-.86,-.42])); b.d(*walec(Lc-ax*.09,Lc,.13,.25,10),'proteza'); b.d(*walec(Lc,Lc+ax*.012,.205,.205,10),'lampa',1.3)
+L0=np.array([323.40,Y1-.03,gl]); L1=L0+[-.02,.10,.55]; Lc=np.array([323.36,10.78,1.15]); b.d(*walec(L0-[0,0,.05],L0+[0,0,.05],.06,.06,6),'miedz'); b.d(*rura([L0,L1,Lc-ax*.09],.028,4),'metal')
+ax=unit(np.array([.55,-.52,-.75])); b.d(*walec(Lc-ax*.09,Lc,.13,.25,10),'proteza'); b.d(*walec(Lc,Lc+ax*.012,.205,.205,10),'lampa',1.3)
 nk=f([-.06,1.0,.22]); pz=[(323.40,8.62),(323.34,8.30),(323.52,8.0),(323.42,7.62),(323.68,7.3),(323.6,6.9),(323.78,6.5)]
 b.d(*rura(curve([nk,[nk[0]-.03,Y0-.04,.21],[323.42,8.6,.05],[323.40,8.52,.01]],2),.0052*sk,3),'nic',1.25)
-pekniecie(b,pz); zapis('plaska',b,dict(ref=[*(Lc+ax*.10+[0,0,.75]),11],glowa=f(m['glowa']).tolist(),W=f(m['W']).tolist(),oczko=f(m['oczko']).tolist()))
+pekniecie(b,pz); zapis('plaska',b,dict(ref=[*(Lc+[0,-.25,.55]),11],glowa=f(m['glowa']).tolist(),W=f(m['W']).tolist(),oczko=f(m['oczko']).tolist()))
 # 3. mural
 b=B(); sk=6.; xg,yg=323.9,.99; f=lambda q:np.asarray(q,float)[...,:3]*[sk,sk,1]+[xg,yg,0]; U0,U1,V0,V1=xg-.25*sk,xg+.46*sk,yg+.885*sk,yg+1.755*sk; fu=lambda x,y:((x-U0)/(U1-U0),(y-V0)/(V1-V0))
 XR=[U0,323.17,324.60,326.30,min(U1,326.62)]; YR=[V0,6.55,8.44,9.35,11.24,V1]

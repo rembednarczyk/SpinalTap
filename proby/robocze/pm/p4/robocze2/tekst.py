@@ -3,7 +3,7 @@ from PIL import Image,ImageFilter
 w=sys.argv[1]; k=np.asarray(Image.open(f'g/{w}-kolor.png').convert('RGBA')).astype(float); a=np.asarray(Image.open(f'g/{w}-ao.png').convert('L').filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.GaussianBlur(1))).astype(float)/255
 pusto=k[...,:3].sum(-1)<6
 ss=lambda x,l,h:np.clip((x-l)/(h-l),0,1)**2*(3-2*np.clip((x-l)/(h-l),0,1))
-m=.60+.22*ss(a,.10,.16)+.18*ss(a,.40,.48)
+m=.68+.16*ss(a,.10,.16)+.16*ss(a,.40,.48)
 c=k[...,:3]*m[...,None]*np.array([1,1,1])+(1-m[...,None])*np.array([10,6,26])
 # puste piksele biorą barwę najbliższej wyspy
 c[pusto]=0; ok=~pusto; c=c*ok[...,None]

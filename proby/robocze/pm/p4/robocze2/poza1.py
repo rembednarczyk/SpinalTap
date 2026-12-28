@@ -4,7 +4,7 @@ def zbuduj(w='rzezba'):
     z=Zbior(); c=Cialo(); X=(1,0,0); r={}
     if w=='rzezba':
         r['C_Hips']=('+',obr(X,34)); r['C_Spine']=('+',obr(X,4)); r['C_Chest']=('+',obr((.9,.35,0),3)); r['C_UpperChest']=('+',obr((1,.3,0),2)); r['C_Neck']=('+',obr((1,.4,0),-6)@obr((0,1,0),7)); r['C_Head']=('+',obr((1,0,0),6)@obr((0,1,0),9)@obr((0,0,1),-5))
-        ua=('=',cel((-1,0,0),(-.42,-.88,.20))); fa=('=',cel((-1,0,0),(.16,-.42,.89))); ha=('=',cel((-1,0,0),(.38,-.30,.87))@obr((1,0,0),-70))
+        ua=('=',cel((-1,0,0),(-.32,-.90,.26))); fa=('=',cel((-1,0,0),(.16,-.42,.89))); ha=('=',cel((-1,0,0),(.38,-.30,.87))@obr((1,0,0),-70))
         r['L_Shoulder']=('+',obr((0,0,1),4)@obr((0,1,0),-10)); k1,k2=(.84,-.40,.36),(.04,-.02,1.); dl=((.02,-.22,1.),(.35,.9,.2))
     elif w=='plaska':   # płaskorzeźba: wąski kadr, proteza uniesiona przed bark
         r['C_Hips']=('+',obr(X,4)); r['C_Chest']=('+',obr((.7,-.6,0),7)); r['C_Neck']=('+',obr((1,-.2,0),6)); r['C_Head']=('+',obr((1,0,0),13)@obr((0,1,0),-3)@obr((0,0,1),-7))
@@ -78,7 +78,7 @@ def zbuduj(w='rzezba'):
         d=unit(np.array([a[0],0,a[2]+1.6])); s_=np.cross(d,(0,1,0)); p,t=rura(sw(np.array([a+d*.12-s_*.75-[0,.15,0],a+d*.42,a+d*.12+s_*.75+[0,.15,0]]))[0],[.0034,.004,.0034],4); z.dodaj('szew',p,t,'nic',lit=1.15,gr='szwy')
     N_=lambda pk,r=.0052,b=3,kr=4: z.dodaj('nic',*rura(curve(pk,kr),r,b),'nic',lit=1.25,gr='nic')
     pr_=(c.J('R_Index3')+c.J('R_Thumb3'))/2
-    if w=='rzezba': N_([oczko,oczko+np.array([-.05,-.09,-.02]),(oczko+pr_)/2+np.array([0,-.075,.02]),pr_]); N_([pr_,pr_+np.array([-.05,-.09,-.10]),np.array([-.20,.80,.14]),np.array([-.215,.62,.012])])
+    if w=='rzezba': N_([oczko,oczko+np.array([-.02,-.12,-.03]),(oczko*.6+pr_*.4)*[1,0,1]+np.array([0,.80,-.03]),(oczko*.25+pr_*.75)*[1,0,1]+np.array([0,.80,.0]),pr_]); N_([pr_,pr_+np.array([-.05,-.09,-.10]),np.array([-.20,.80,.14]),np.array([-.215,.62,.012])])
     if w=='plaska': N_([oczko,oczko+np.array([-.03,-.07,.01]),np.array([-.05,1.16,.30]),np.array([-.09,1.06,.25]),np.array([-.06,1.0,.22])])
     if w=='rzezba':   # stalowy kołnierz w murze, z którego się wychyla
         o=np.array([0,.985,0]); X_,Y_,Z_=np.eye(3)

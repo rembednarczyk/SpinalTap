@@ -1,0 +1,529 @@
+diff --git a/packages/engine/src/npr/wall-coat.ts b/packages/engine/src/npr/wall-coat.ts
+index fd37f14ee..f7494e285 100644
+--- a/packages/engine/src/npr/wall-coat.ts
++++ b/packages/engine/src/npr/wall-coat.ts
+@@ -1,6 +1,6 @@
+ /**
+- * The coat of the walls with a front of 2077 (ADR-0143 P3a-3): an even plaster with single strokes of a brush on it, most of them
+- * upright, in four flat tones. Many of them hang under the cornice, under the sills, by the frames and by the corners, few on the
++ * The coat of the walls with a front of 2077 (ADR-0143 P3a-3): an even plaster with single strokes of a brush on it, two thirds of
++ * them upright and the others across, in flat tones, some of them thin: the wall shows through. Many of them hang under the cornice, under the sills, by the frames and by the corners, few on the
+  * open wall. The pattern keeps how far inside a stroke a point is and that stroke's turn, so one read says where the strokes are
+  * for any share of them, with an edge that is sharp at arm's length too.
+  */
+@@ -8,17 +8,19 @@ export const WALL_COAT = {
+   /** Metres of a tile of the strokes, and how much bigger the light ones are than the dark. */
+   size: 3.1,
+   pale: 1.19,
+-  /** The light of the tones in linear light: the darkest, the dark, the wall's own, the pale one. Each is under 1.25 times the one before it on the screen. */
+-  tone: [0.94, 1.2, 1.55, 1.98],
++  /** The light of the tones in linear light: the darkest, the dark, the wall's own, the pale one; how much of its tone a thin stroke has, and which share of the strokes is laid thick. */
++  tone: [0.84, 1.12, 1.55, 2.12],
++  thin: 0.45,
++  thick: 0.6,
+   /** The share of the strokes that are there: on the open wall, how much more at the places they hang by, how much the coarse noise gathers them; and at which places the darkest are. */
+-  dark: [0.13, 0.5, 0.85],
++  dark: [0.24, 0.42, 0.7],
+   deep: 0.34,
+-  light: [0.2, 0.36, 0.3],
++  light: [0.3, 0.3, 0.3],
+   /** How far the places reach (m): down from the cornice, down from a sill, off a frame, off a corner; and how much each counts. */
+   reach: [1.5, 0.75, 0.42, 0.5],
+   weight: [1, 0.85, 0.5, 0.55],
+-  /** The strokes: how many to a tile, how long and wide (m), how far they lean (radians). */
+-  stroke: { cols: 13, rows: 5, long: [0.28, 0.72], wide: [0.1, 0.27], lean: 0.16 },
++  /** The strokes: how many to a tile, how long and wide (m), how far an upright one leans; the share laid across and at which angles (radians); and how deep the tongues of a foot are (m). */
++  stroke: { cols: 13, rows: 5, long: [0.3, 0.9], wide: [0.08, 0.35], lean: 0.16, across: 0.32, slant: [0.36, 1.04], tongue: [0.015, 0.045] },
+   /** How soft an edge is in pixels, and at how many metres to a pixel the strokes begin to go into their mean and are gone. */
+   edge: 0.75,
+   far: [0.03, 0.075],
+@@ -35,11 +37,20 @@ const RANGE = { from: -1.1, to: 0.3 } as const;
+ 
+ /** `sampler`: the paint's texture, the strokes in its alpha. */
+ export const wallCoatGlsl = (sampler: string): string => /* glsl */ `
+-/** How much of a stroke there is at q when \`share\` of them are. */
+-float coatStroke(vec2 q, float share) {
+-  float v = texture2D(${sampler}, q).a * ${f(RANGE.to - RANGE.from)} + ${f(RANGE.from)} + share;
+-  float s = clamp(${f(C.edge)} * fwidth(v), 0.002, 0.4);
+-  return smoothstep(-s, s, v) * step(0.001, share);
++/** How far inside the strokes q is, less their turn; and how soft their edges are from here. */
++vec2 coatRead(vec2 q) {
++  float v = texture2D(${sampler}, q).a * ${f(RANGE.to - RANGE.from)} + ${f(RANGE.from)};
++  return vec2(v, clamp(${f(C.edge)} * fwidth(v), 0.002, 0.4));
++}
++
++/** How much of a stroke there is when \`share\` of them are. */
++float coatStroke(vec2 read, float share) {
++  return smoothstep(-read.y, read.y, read.x + share) * step(0.001, share);
++}
++
++/** The same with the later ones of them thin. */
++float coatLaid(vec2 read, float share) {
++  return mix(${f(C.thin)}, 1.0, coatStroke(read, share * ${f(C.thick)})) * coatStroke(read, share);
+ }
+ 
+ /** The places the strokes hang by, 0..1: x the dark ones', y the pale ones'. top = metres down from the cornice, under = down from a sill (over 9 where none is), open = off the glass, corner = off the wall's end. */
+@@ -57,9 +68,10 @@ vec2 wallCoat(vec2 q, vec2 places, float house, float gather, float px, float ni
+   float more = gather - 0.5;
+   vec2 at = q / ${f(C.size)} + house;
+   float share = clamp(${f(C.dark[0])} + ${f(C.dark[1])} * places.x + ${f(C.dark[2])} * more, 0.0, 0.95);
+-  float dark = coatStroke(at, share);
+-  float deep = coatStroke(at, ${f(C.deep)} * smoothstep(0.35, 1.0, places.x));
+-  float pale = coatStroke(q / ${f(C.size * C.pale)} + 1.7 * house + 0.37, clamp(${f(C.light[0])} + ${f(C.light[1])} * places.y - ${f(C.light[2])} * more, 0.0, 0.95)) * (1.0 - dark);
++  vec2 read = coatRead(at);
++  float dark = coatLaid(read, share);
++  float deep = coatStroke(read, ${f(C.deep)} * smoothstep(0.35, 1.0, places.x));
++  float pale = coatLaid(coatRead(q / ${f(C.size * C.pale)} + 1.7 * house + 0.37), clamp(${f(C.light[0])} + ${f(C.light[1])} * places.y - ${f(C.light[2])} * more, 0.0, 0.95)) * (1.0 - dark);
+   float k = mix(mix(mix(${f(C.tone[2])}, ${f(C.tone[3])}, pale), ${f(C.tone[1])}, dark), ${f(C.tone[0])}, deep);
+   k = mix(${f(C.tone[2])}, k, seen);
+   return vec2(k, seen * (0.45 - 0.45 * pale + 0.35 * dark + 0.2 * deep) + 0.45 * (1.0 - seen));
+@@ -74,10 +86,9 @@ export const coatPattern = (size: number, hash: (x: number, y: number) => number
+   for (let row = 0; row < F.rows; row++) for (let col = 0; col < F.cols; col++) {
+     const h = (k: number): number => hash(col * 3 + k, row * 5 + 2 * k);
+     const [turn, long, wide] = [h(3.1), F.long[0] + (F.long[1] - F.long[0]) * h(7.3), F.wide[0] + (F.wide[1] - F.wide[0]) * h(11.9)];
+-    // Most of them upright, one in eight laid across at a slant and shorter.
+-    const slant = h(17.7) > 0.88;
+-    const lean = slant ? (h(19.1) > 0.5 ? 1 : -1) * (0.5 + 0.4 * h(23.3)) : (h(19.1) - 0.5) * 2 * F.lean;
+-    const half = [wide / 2, (slant ? 0.6 : 1) * (long / 2)] as const;
++    const slant = h(17.7) < F.across;
++    const lean = slant ? (h(19.1) > 0.5 ? 1 : -1) * (F.slant[0] + (F.slant[1] - F.slant[0]) * h(23.3)) : (h(19.1) - 0.5) * 2 * F.lean;
++    const half = [wide / 2, long / 2] as const;
+     const [mx, my] = [((col + 0.5 + (h(29.9) - 0.5) * 1.3) / F.cols) * WALL_COAT.size, ((row + 0.5 * (col % 2) + 0.5 + (h(31.7) - 0.5) * 1.5) / F.rows) * WALL_COAT.size];
+     const [cos, sin] = [Math.cos(lean), Math.sin(lean)];
+     const reach = Math.ceil((half[1] + 0.12) / texel);
+@@ -85,9 +96,9 @@ export const coatPattern = (size: number, hash: (x: number, y: number) => number
+     for (let y = y0 - reach; y <= y0 + reach; y++) for (let x = x0 - reach; x <= x0 + reach; x++) {
+       const [dx, dy] = [(x + 0.5) * texel - mx, (y + 0.5) * texel - my];
+       const [across, up] = [cos * dx + sin * dy, -sin * dx + cos * dy];
+-      // Paint that ran: its foot is in tongues, its head nearly straight, its sides waver a little.
++      // The brush lifted: its foot is in short tongues, its head nearly straight, its sides waver a little.
+       const tongue = 0.5 + 0.5 * Math.sin(across * (46 + 40 * h(37.1)) + 9 * h(41.3));
+-      const foot = -half[1] + (0.03 + 0.09 * h(43.7) ** 2) * tongue;
++      const foot = -half[1] + (F.tongue[0] + F.tongue[1] * h(43.7) ** 2) * tongue;
+       const side = half[0] * (1 - 0.12 * Math.sin(up * 9 + 8 * h(47.9))) * Math.min(1, 0.86 + (up - foot) * 1.5);
+       const inside = Math.min(side - Math.abs(across), up - foot, half[1] - up + 0.014 * Math.sin(across * 55 + 9 * h(53.1)));
+       const v = (inside > 0 ? 0.25 * Math.min(1, inside / 0.05) : 14 * inside) - turn;
+diff --git a/packages/engine/src/npr/wall-net.ts b/packages/engine/src/npr/wall-net.ts
+index 4ae7b17b6..e5bca4b0a 100644
+--- a/packages/engine/src/npr/wall-net.ts
++++ b/packages/engine/src/npr/wall-net.ts
+@@ -17,9 +17,13 @@ export const WALL_NET = {
+   edge: 0.013,
+   fall: 0.026,
+   least: 0.9,
++  /** From how many metres to a pixel its two edges go, and are gone: from 12 m off the face alone is left. */
++  fine: [0.019, 0.032],
+   /** Over how many pixels a rib is drawn whole, and under how many it is gone into the field's mean; that mean. */
+   sight: [0.7, 1.5],
+   mean: 1.0,
++  /** The belt over the shop fronts, by metres to a pixel of its middle, all of it at once: until when its ribs are whole and when they are gone, and the same of its frame, which is no thinner than so many pixels. */
++  belt: { sight: [0.044, 0.06], frame: [0.052, 0.075], least: 1.3 },
+   /** How much of all of it the calm houses have. */
+   calm: 1.2,
+   /** The tracks: their steel, how bright, a node's ring (m). */
+@@ -57,8 +61,8 @@ float netRaised(vec2 p, vec2 hs, float motif, vec2 way, float px, vec2 dx, vec2
+   return max(frame, rib * smoothstep(-s, s, inner - ${f(F.gap)}));
+ }
+ 
+-/** A field at p: x what is seen of the plaster's light there, y 1 in it and in the shade it throws. */
+-vec2 netField(vec2 p, vec2 hs, float motif, vec2 way, vec2 lamp, vec2 px2, vec2 qx, vec2 qy) {
++/** A field at p, so much of its ribs and of its frame seen, its edges gone from px0 metres to a pixel on: x what is seen of the plaster's light there, y 1 in it and in the shade it throws. */
++vec2 netSeen(vec2 p, vec2 hs, float motif, vec2 way, vec2 lamp, vec2 px2, vec2 qx, vec2 qy, float px0, float seen, float framed) {
+   vec2 out2 = abs(p) - hs;
+   if (max(out2.x, out2.y) > ${f(N.fall + 0.02)}) return vec2(1.0, 0.0);
+   float px = max(px2.x, px2.y);
+@@ -66,19 +70,33 @@ vec2 netField(vec2 p, vec2 hs, float motif, vec2 way, vec2 lamp, vec2 px2, vec2
+   vec2 dy = qy / (2.0 * motif);
+   float s = 0.6 * px;
+   float inside = smoothstep(-s, s, -max(out2.x, out2.y));
+-  float seen = smoothstep(${two(N.sight)}, 0.085 * motif / px);
+   float here = netRaised(p, hs, motif, way, px, dx, dy);
+   float over = netRaised(p + lamp * max(${f(N.fall)}, 1.2 * px), hs, motif, way, px, dx, dy);
+   float tone = mix(mix(${f(N.ground)}, 1.0, 1.0 - inside), ${f(N.cast)}, over);
+ #ifdef ${lite}
+   tone = mix(tone, ${f(N.face)}, here);
+ #else
+-  float edge = max(${f(N.edge)}, ${f(N.least)} * px);
+-  float lit = 1.0 - netRaised(p + lamp * edge, hs, motif, way, px, dx, dy);
+-  float dim = 1.0 - netRaised(p - lamp * edge, hs, motif, way, px, dx, dy);
+-  tone = mix(tone, mix(mix(${f(N.face)}, ${f(N.dark)}, dim * (1.0 - lit)), ${f(N.bright)}, lit), here);
++  float cut = 1.0 - smoothstep(${two(N.fine)}, px0);
++  float face = ${f(N.face)};
++  if (cut > 0.0) {
++    float edge = max(${f(N.edge)}, ${f(N.least)} * px);
++    float lit = 1.0 - netRaised(p + lamp * edge, hs, motif, way, px, dx, dy);
++    float dim = 1.0 - netRaised(p - lamp * edge, hs, motif, way, px, dx, dy);
++    face = mix(face, mix(mix(face, ${f(N.dark)}, dim * (1.0 - lit)), ${f(N.bright)}, lit), cut);
++  }
++  tone = mix(tone, face, here);
+ #endif
+-  return vec2(mix(mix(1.0, ${f(N.mean)}, inside), tone, seen), max(inside, over * seen));
++  // The frame outlives the ribs.
++  float band = max(${f(F.frame)}, ${f(N.belt.least)} * px0);
++  float rim = inside * (1.0 - smoothstep(-s, s, -max(out2.x, out2.y) - band));
++  float plain = mix(mix(1.0, ${f(N.mean)}, inside), ${f(N.face)}, rim * framed);
++  return vec2(mix(plain, tone, seen), max(inside, over * seen));
++}
++
++/** A field between the windows, by its own pixels. */
++vec2 netField(vec2 p, vec2 hs, float motif, vec2 way, vec2 lamp, vec2 px2, vec2 qx, vec2 qy) {
++  float px = max(px2.x, px2.y);
++  return netSeen(p, hs, motif, way, lamp, px2, qx, qy, px, smoothstep(${two(N.sight)}, 0.085 * motif / px), 0.0);
+ }
+ 
+ /** Which field of a wall is the nearest: p = metres from its middle, hs = its halves; motif 0 where there is none. rows = the storeys that have them, a bit each. On a stretch of tracks a field over a panel is the one of its storey still from under it, and one under a panel has lost its uppermost motif. */
+@@ -129,7 +147,8 @@ float netTracks(float x, float t, float px) {
+     float over = clamp(c, 0.0, ${f(STEP)});
+     float d = abs(x - ${f(T.from)} - o + over) * (c > 0.0 && c < ${f(STEP)} ? 0.707 : 1.0);
+     float from = i == 1 ? 0.13 : 0.05;
+-    line = min(line, max(d, from - t));
++    // It comes out of the frame.
++    line = min(line, max(d, -0.02 - t));
+     node = min(node, length(vec2(x - ${f(T.from)} - o, t - from)));
+   }
+   // The branch off the last line, up and out to a node of its own.
+@@ -142,8 +161,8 @@ float netTracks(float x, float t, float px) {
+   return on * smoothstep(${f(N.hole)} - s, ${f(N.hole)} + s, node);
+ }
+ 
+-/** The belt over the shop fronts: p = metres from its middle, count = its motifs. */
+-vec2 netBelt(vec2 p, float count, vec2 lamp, vec2 px, vec2 qx, vec2 qy) {
+-  return netField(p, 0.5 * ${f(NET_BELT.motif)} * vec2(count, 1.0) + ${f(F.frame + F.gap)}, ${f(NET_BELT.motif)}, vec2(0.25 * count, 0.25), lamp, px, qx, qy);
++/** The belt over the shop fronts: p = metres from its middle, count = its motifs, px0 = metres to a pixel there. */
++vec2 netBelt(vec2 p, float count, vec2 lamp, vec2 px, vec2 qx, vec2 qy, float px0) {
++  return netSeen(p, 0.5 * ${f(NET_BELT.motif)} * vec2(count, 1.0) + ${f(F.frame + F.gap)}, ${f(NET_BELT.motif)}, vec2(0.25 * count, 0.25), lamp, px, qx, qy, px0, 1.0 - smoothstep(${two(N.belt.sight)}, px0), 1.0 - smoothstep(${two(N.belt.frame)}, px0));
+ }
+ `;
+diff --git a/packages/engine/src/npr/wall-spots.ts b/packages/engine/src/npr/wall-spots.ts
+index 83ff1e2e0..97648ba3a 100644
+--- a/packages/engine/src/npr/wall-spots.ts
++++ b/packages/engine/src/npr/wall-spots.ts
+@@ -1,8 +1,8 @@
+-import { WORN_SPOTS } from "./worn-mark";
++import { EAVES, WORN_SPOTS } from "./worn-mark";
+ 
+ /**
+  * The places where a wall with a front of 2077 has lost its plaster (ADR-0143 P3a-3): few and meant, by the drainpipe or a corner
+- * and under one end of a sill, each an ellipse with a ragged edge. The plan keeps the electronics off them (`facade2077/spots.ts`
++ * and under one end of a sill, each an ellipse with a ragged edge; none runs in under the ledge. The plan keeps the electronics off them (`facade2077/spots.ts`
+  * has the same places in the plan's numbers).
+  */
+ const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));
+@@ -15,20 +15,43 @@ float wearOval(vec2 p, vec2 hs) {
+   return (1.0 - length(p / hs)) * min(hs.x, hs.y);
+ }
+ 
+-/** How far inside a place without plaster q is (m): under 0 on the plaster. ragged = a noise about 0.5; ends = 0 no pipe, 1 at the wall's start, 2 at its end; seed = the house's bin, 0..255; x0 = the window's start in its bay, sill = its foot over its floor (m). */
+-float wearSpots(vec2 q, float ragged, float state, float bays, float bay, float ground, float storey, float floors, float ends, float seed, float x0, float sill) {
++/** What the frames leave of a wall between two storeys, over the ledge at line 0 and under the cornice at the last: x its middle over the ground floor, y half of its height (m). */
++vec2 wearBand(float line, float storey, float floors, float sill, float head) {
++  float low = line < 0.5 ? ${f(S.off.ledge)} : (line - 1.0) * storey + head + ${f(S.off.head)};
++  float high = line > floors - 0.5 ? floors * storey + ${f(EAVES - S.off.cornice)} : line * storey + sill - ${f(S.off.sill)};
++  return 0.5 * vec2(high + low, high - low);
++}
++
++/** The broad ones of a bare house: q from the wall's start and over the ground floor (m), u0 = from its end by the pipe or the corner, in0 = how far in from there they begin. */
++float wearBroad(vec2 q, float u0, float in0, float bay, float storey, float floors, float sill, float head) {
++  float d = wearOval(vec2(u0 - in0 - ${f(S.side.u)}, q.y - ${f(S.side.y)}), vec2(${S.side.half.map(f).join(", ")}));
++  vec2 foot = wearBand(0.0, storey, floors, sill, head);
++  if (floors < 1.5 && foot.y > ${f(S.least / 2)}) d = max(d, wearOval(vec2(u0 - in0 - ${f(S.run.u)}, q.y - foot.x + 0.3 * foot.y), vec2(${f(S.run.half)}, 1.5 * foot.y)));
++  float line = min(floors, 3.0) - (floors < 1.5 ? 0.0 : 1.0);
++  vec2 high = wearBand(line, storey, floors, sill, head);
++  vec2 low = wearBand(line - 1.0, storey, floors, sill, head);
++  if (high.y > ${f(S.least / 2)}) d = max(d, wearOval(q - vec2(bay, high.x), vec2(${f(S.high)}, high.y)));
++  if (low.y > ${f(S.least / 2)}) d = max(d, wearOval(q - vec2(2.0 * bay, low.x), vec2(${f(S.low)}, low.y)));
++  return d;
++}
++
++/** How far inside a place without plaster q is (m): under 0 on the plaster. ragged = a noise about 0.5; ends = 0 no pipe, 1 at the wall's start, 2 at its end; seed = the house's bin, 0..255; x0 = the window's start in its bay, sill and head = its foot and its top over its floor (m). */
++float wearSpots(vec2 q, float ragged, float state, float bays, float bay, float ground, float storey, float floors, float ends, float seed, float x0, float sill, float head) {
+   float wall = bays * bay;
+-  if (state < ${f(S.kept)} || wall < ${f(S.short)} || q.y < ground - 0.2) return -9.0;
++  float over = q.y - ground - ${f(S.off.ledge)};
++  if (state < ${f(S.kept)} || wall < ${f(S.short)} || over < -0.1) return -9.0;
+   bool last = ends > 1.5 || (ends < 0.5 && mod(seed, 2.0) > 0.5);
+   float side = last ? -1.0 : 1.0;
+-  float u0 = last ? wall : 0.0;
++  float in0 = ends < 0.5 ? 0.0 : ${f(S.pipe)};
++  float u0 = (last ? wall : 0.0) + side * in0;
+   float rag = ${f(S.rag)} * (ragged - 0.5);
++  if (state > ${f(S.open)}) return min(wearBroad(vec2(q.x, q.y - ground), last ? wall - q.x : q.x, in0, bay, storey, floors, sill, head) + rag, over + 0.4 * rag);
+   if (state < ${f(S.aged)}) return ends < 0.5 ? -9.0 : ${oval(S.small, `vec2(u0 + side * ${f(S.foot.u)}, ground + ${f(S.foot.y)})`)} + 0.6 * rag;
+   float d = ${oval(S.foot.half, `vec2(u0 + side * ${f(S.foot.u)}, ground + ${f(S.foot.y)})`)};
+   if (floors > 1.5) d = max(d, ${oval(S.top.half, `vec2(u0 + side * ${f(S.top.u)}, ground + floors * storey - ${f(S.top.y)})`)});
+   // Under the inner end of a sill in the bay at the other side, on the uppermost storey.
+   float at = last ? bay - x0 - ${f(S.sill.u)} : wall - bay + x0 + ${f(S.sill.u)};
+   d = max(d, ${oval(S.sill.half, `vec2(at, ground + (max(floors, 1.0) - 1.0) * storey + sill - ${f(S.sill.y)})`)});
+-  return d + rag;
++  return min(d + rag, over + 0.4 * rag);
+ }
+ `;
+diff --git a/packages/engine/src/npr/wall-wear.ts b/packages/engine/src/npr/wall-wear.ts
+index b421a9182..f7b4f98fd 100644
+--- a/packages/engine/src/npr/wall-wear.ts
++++ b/packages/engine/src/npr/wall-wear.ts
+@@ -27,7 +27,7 @@ export const WEAR_SAMPLER = "wearSampler";
+ 
+ export const WALL_WEAR = {
+   /** The bare brick: metres of a tile of the two noises, their weights, how much more there is at the foot (to so high), and the edge; before it the plaster darkens from. Under the neons how much of their hue a brick takes, and how much lighter it is than they leave it, how much of its hue is its own; a red house, whose brick is near its plaster, loses more of it by `red`. The mist of an amber lantern over a dark red is olive: a bare brick keeps so much of its own hue through it, up to so far (m); and over the first storey's windows, under their hoods, none is bare so high (m). */
+-  brick: { size: [11, 2.7], weight: [0.66, 0.28], foot: 0.13, footTo: 2.6, less: 0.05, red: 0.045, redFrom: [1.1, 1.2], edge: [0.735, 0.741], from: 0.71, dark: 0.5, dim: "#5a2a30", pale: "#8a3c3c", joint: "#70606c", tile: [0.26, 0.075], gap: [0.003, 0.009], lit: 0.04, night: 1.24, hue: 0.9, air: 0.9, airFar: [70, 130], hood: 0.22 },
++  brick: { size: [11, 2.7], weight: [0.66, 0.28], foot: 0.13, footTo: 2.6, less: 0.05, red: 0.045, redFrom: [1.1, 1.2], edge: [0.735, 0.741], from: 0.71, dark: 0.5, dim: "#54372d", pale: "#805646", joint: "#8f8078", tile: [0.26, 0.075], gap: 0.006, thin: 0.4, far: [0.2, 0.32], gone: [0.3, 0.45], noon: [1, 1, 1], lit: 0.04, night: 1.24, hue: 0.9, air: 0.9, airFar: [70, 130], hood: 0.22 },
+   /** The plaster's thickness: the shadow of its upper edge on the brick, metres and how dark. */
+   lip: { high: 0.045, dark: 0.45 },
+   /** Metres of a tile of the cracks, how dark they are, and from which sum of the brick's noise they open. */
+@@ -35,13 +35,13 @@ export const WALL_WEAR = {
+   /** The wall's own colour: over which power its hue is stronger in the light tone and in the dark one, the cold a bluish house's dark takes, from and from which blue over red on; and by day. */
+   hue: { light: 1.45, dark: 1.95, cold: [0.86, 0.96, 1.1], blue: [1.02, 1.12], day: 1.5 },
+   /** A kept wall (state under 1) is bare in few places (`wall-spots.ts`): how fast the loss rises into one (of the noise to a metre), from how far outside a crack runs to it (m) and how wide and dark it is; and how much of the damp is left at state 0. */
+-  kept: { rise: 0.6, crack: [-0.3, -0.12], line: 0.45, ink: 0.5, damp: 0.45 },
++  kept: { rise: 0.6, rim: 0.02, bright: 1.5, crack: [-0.3, -0.12], line: 0.45, ink: 0.5, damp: 0.45 },
+   /** A warm plaster (blue over red in its paint, from and from which on not): by night so much of the light of the others, and its hue by lower powers, for the light tone and the dark. Under a green or an amber sign it turned to olive: from how much green over red on it goes back to its own hue, how much of it, and the power of that hue. */
+   warm: { from: [0.66, 0.72], tone: 0.68, hue: [1.1, 1.4], olive: [0.62, 0.86], back: 0.92, own: [1.4, 2.1], red: [1.14, 0.93, 0.84] },
+   /** A grey plaster (green over red in its paint, from and whole, and over which it is a bluish one) is the silver house: its hue by night, light and dark, and by day, or by day it was a grey green. By a violet light it was the violet of its neighbour: under so much green over red it goes back to its own by so much. */
+   silver: { from: [0.88, 0.93], until: [1.02, 1.06], night: [0.86, 1.07, 1.0], light: "#6e7ab4", dark: "#2d3464", cold: [1, 1.14], back: 0.8, noon: [0.86, 0.98, 1.16] },
+   /** The ochre of the deepest houses (blue over red in their paint, from and from which on not), which the neons turn to a dark red: a calm wall, with so much of the coat, and by night so much darker, so much less of its brick bare, and that brick so dark. */
+-  calm: { from: [0.5, 0.55], coat: 0.95, tone: 0.55, less: 0.045, brick: 0.65 },
++  calm: { from: [0.5, 0.55], coat: 1.4, tone: 0.55, less: 0.045, brick: 0.65 },
+   /** The damp: how much of the light it takes and in which colours; at the foot its ragged edge (m, and how ragged) and how high its haze goes; down the pipe the same from its middle; and from the ends of the sills: past the jamb, how far its edge wanders, the width it fades over, its length (m). */
+   damp: { tint: [0.98, 1.04, 0.86], foot: 0.6, edge: [0.85, 1.2], ragged: 0.9, haze: 2.2, pipe: 0.65, pipeEdge: [0.2, 0.3], pipeHaze: 0.75, pipeOff: 0.25, sill: 0.42, sillOff: 0.12, sillWander: 0.3, sillWide: 0.22, sillLong: [0.6, 1.2] },
+   /** The streaks of the stucco: metres of a tile along and up, from, whole, paint, and how much of them a trim has: whole, a front of pilasters was all icicles. */
+@@ -49,9 +49,11 @@ export const WALL_WEAR = {
+   /** By night a drawing on the wall has this power: the light of the neons and the dusk flatten it to half. */
+   night: 1.9,
+   /** The blocks of the ground floor and of the corners over it: a course and a block (m), the joint's half width and how far it wanders, its shade, the light of a block's upper edge and the shade of its lower one, how far apart the blocks' own tones are, how big a corner is knocked off (m), the tone of all, from how far they show, and to which height a jamb has them (m); how much of them is left where the shops' boards hang; and the corner's long and short stones (m), and how much lighter they are than the wall. */
+-  block: { high: 0.42, long: 0.84, joint: 0.0125, wander: 0.007, dark: 0.6, edge: 0.024, light: 1.42, shade: 0.6, own: 0.26, chip: 0.085, tone: 0.98, seen: [2, 5], sight: 0.19, foot: 2.3, board: 0.7, quoin: [0.34, 0.54], proud: 1.14 },
++  block: { high: 0.42, long: 0.84, joint: 0.0125, wander: 0.007, dark: 0.6, edge: 0.024, light: 1.42, shade: 0.6, own: 0.26, chip: 0.085, tone: 0.98, seen: [2, 5], sight: 0.19, foot: 2.3, board: 0.4, quoin: [0.34, 0.54], proud: 1.14 },
+   /** How light the belt of the net over the shop fronts is over the wall: it lies among the lighter stones of the ground floor. */
+   belt: 1.4,
++  /** How deep in the wall's own colour the ground floor is, its blocks and the belt alike. */
++  low: 0.3,
+   /** The stucco: how much of a grey as bright as the house is in it, how much of the noise, and how much lighter it is by night; the plinth band by `band`. On a phone a frame is only painted round a window, by the neons: the wear keeps so far off the pane (m), and by night the frame has this light in place of the coat (`phone`). */
+   stucco: { grey: 0.35, from: 0.82, more: 0.36, size: 6, night: 1.55, phone: 1.65, band: 1.2, keep: 0.19 },
+   /** By day the sun burns plaster and stucco to one white: the plaster a tone down, the stucco less; and what brings a stucco darker than its wall back over it. In the shade the plaster keeps its tone, and the stucco and the brick are lighter: a brick so much of the plaster at the least. */
+@@ -132,15 +134,23 @@ vec3 wearLit(vec3 house, vec3 lit, float night) {
+ }
+ #endif
+ 
+-/** Bricks in a running bond, their joints gone where they are too fine to draw. */
+-vec3 wearBricks(vec2 q, vec2 px) {
+-  vec2 p = q / vec2(${two(W.brick.tile)});
++/** Bricks of a tile in a running bond: x a joint, y the brick's own turn. A joint is no thinner than a pixel. */
++vec2 wearBond(vec2 q, vec2 tile, float px) {
++  vec2 p = q / tile;
+   p.x += 0.5 * mod(floor(p.y), 2.0);
+-  vec2 e = min(fract(p), 1.0 - fract(p)) * vec2(${two(W.brick.tile)});
+-  float seen = 1.0 - smoothstep(0.12, 0.35, max(px.y / ${f(W.brick.tile[1])}, px.x / ${f(W.brick.tile[0])}));
+-  float joint = (1.0 - smoothstep(${f(W.brick.gap[0])}, ${f(W.brick.gap[1])} + 0.5 * max(px.x, px.y), min(e.x, e.y))) * seen;
+-  vec3 c = mix(${screen(W.brick.dim)}, ${screen(W.brick.pale)}, mix(0.5, hash(floor(p) + 3.0), seen));
+-  return mix(c, ${screen(W.brick.joint)}, joint);
++  vec2 e = min(fract(p), 1.0 - fract(p)) * tile;
++  float wide = max(${f(W.brick.gap)}, ${f(W.brick.thin)} * px);
++  return vec2(1.0 - smoothstep(wide - 0.5 * px, wide + 0.5 * px, min(e.x, e.y)), hash(floor(p) + 3.0));
++}
++
++/** The bare brick; where its joints are too fine to draw every second one is left, and then none. */
++vec3 wearBricks(vec2 q, vec2 px) {
++  vec2 tile = vec2(${two(W.brick.tile)});
++  float many = max(px.y / tile.y, px.x / tile.x);
++  float fine = max(px.x, px.y);
++  vec2 far = mix(wearBond(q, 2.0 * tile, fine), vec2(0.0, 0.5), smoothstep(${two(W.brick.gone)}, 0.5 * many));
++  vec2 b = mix(wearBond(q, tile, fine), far, smoothstep(${two(W.brick.far)}, many));
++  return mix(mix(${screen(W.brick.dim)}, ${screen(W.brick.pale)}, b.y), ${screen(W.brick.joint)}, b.x);
+ }
+ 
+ /** A stucco of the house's plaster: greyer, as bright. */
+@@ -224,9 +234,12 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+   if (storey < 0.05 && more > ${f(INSERT_MARK.belt - 0.5)}) {
+     // The belt of the net over the shop fronts, on the wall's own even tone.
+     vec2 at = q - vec2(${f(INSERT_UV.step)} * (floor(q.x / ${f(INSERT_UV.step)}) + 0.5), ${f(INSERT_UV.high)});
+-    vec2 belt = netBelt(at, floor(bay * 4.0 + 0.5), lamp, px, qx, qy);
++    // How big a pixel is at its middle: it fades all at once.
++    vec3 mid = vWorldPos - vec3(-n.z, 0.0, n.x) * at.x - vec3(0.0, at.y, 0.0);
++    float px0 = px.y * length(cameraPosition - mid) / max(length(cameraPosition - vWorldPos), 0.01);
++    vec2 belt = netBelt(at, floor(bay * 4.0 + 0.5), lamp, px, qx, qy, px0);
+     wearWall = 1.0;
+-    wearDeep = 0.45;
++    wearDeep = ${f(W.low)};
+     wearDay = wearSunned(${f(W.day.shade.plaster)}, ${f(W.day.plaster)}, night);
+     return wearStucco(albedo) * wearLight(vec3(${f(W.belt)} * plain * dusky * pow(belt.x, ${f(FILM.gamma)} / power)), power, night);
+   }
+@@ -350,7 +363,7 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+     if (shop > 0.5) drawn *= mix(${f(W.block.board)}, 1.0, smoothstep(${f(WALL_PAINT.board.half)}, ${f(WALL_PAINT.board.half + WALL_PAINT.board.edge)}, abs(q.y - ground + ${f(WALL_PAINT.board.under)})));
+     k *= ${f(W.block.tone)} * wearBlock(vec2((fract(b.x + 0.5) - 0.5) * ${f(W.block.long)}, jy), floor(b), s2.g, max(px.x, px.y), drawn, lamp);
+     albedo = wearStucco(albedo);
+-    wearDeep = 0.3;
++    wearDeep = ${f(W.low)};
+   } else if (quoin > 0.0) {
+     k = mix(k, vec3(plain * dusky) * ${f(W.block.proud)} * wearBlock(vec2((q.x < bay ? -1.0 : 1.0) * max(stone - fromEnd, 0.0), jy), vec2(floor(q.x / bay + 0.5), course), s2.g, max(px.x, px.y), drawn, lamp), quoin);
+     wearDeep = mix(wearDeep, 0.2, quoin);
+@@ -393,7 +406,7 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+   bool few = state < ${f(WORN_SPOTS.whole)};
+   float edge = ${f((W.brick.edge[0] + W.brick.edge[1]) / 2)};
+   float ragged = 0.6 * s2.g + 0.4 * ${tex("q / 0.9 + house")}.g;
+-  float inside = few && windows ? wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey) : -9.0;
++  float inside = few && windows ? wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey) : -9.0;
+   if (few) loss = edge + ${f(W.kept.rise)} * inside;
+   float bare = (1.0 - blocks) * free * smoothstep(0.1, 0.16, off2) * (tracks ? 0.0 : 1.0);
+   float crack = ${tex(`q / ${f(W.crack.size)} + house`)}.b;
+@@ -401,11 +414,15 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+   if (few) {
+     // A crack or two runs to the place, a clean line.
+     k *= 1.0 - ${f(W.kept.ink)} * smoothstep(${f(W.kept.line)} - s, ${f(W.kept.line)} + s, crack) * bare * smoothstep(${two(W.kept.crack)}, inside);
++    // The plaster's broken edge is pale.
++    float rim = max(${f(W.kept.rim)}, 0.9 * max(px.x, px.y));
++    k *= mix(1.0, ${f(W.kept.bright)}, bare * smoothstep(-1.3 * rim, -0.9 * rim, inside));
+   } else {
+     k *= 1.0 - ${f(W.crack.dark)} * crack * bare * smoothstep(${two(W.crack.from)}, loss);
+     k *= 1.0 - ${f(W.brick.dark)} * bare * smoothstep(${f(W.brick.from)}, ${f(W.brick.edge[0])}, loss);
+   }
+-  float soft = max(0.5 * fwidth(loss), few ? 0.001 : ${f((W.brick.edge[1] - W.brick.edge[0]) / 2)});
++  // By the pixel, not by the loss: that leaps where the places begin, and drew a red line there.
++  float soft = few ? max(${f(0.6 * W.kept.rise)} * max(px.x, px.y), 0.001) : max(0.5 * fwidth(loss), ${f((W.brick.edge[1] - W.brick.edge[0]) / 2)});
+   float off = bare * smoothstep(edge - soft, edge + soft, loss);
+   float plaster = dot(albedo, ${EYE});
+   vec3 worn = albedo * wearLight(k, power, night);
+@@ -415,10 +432,12 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+   // The upper edge of the plaster throws its shade on the brick.
+   vec2 lip = q + lamp * ${f(W.lip.high)};
+   float ragged2 = 0.6 * ${tex(`lip / ${f(W.brick.size[1])} + house`)}.g + 0.4 * ${tex("lip / 0.9 + house")}.g;
+-  brick *= 1.0 - ${f(W.lip.dark)} * (1.0 - smoothstep(edge - soft, edge + soft, few ? edge + ${f(W.kept.rise)} * wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey) : wearLoss(lip, house, red)));
++  brick *= 1.0 - ${f(W.lip.dark)} * (1.0 - smoothstep(edge - soft, edge + soft, few ? edge + ${f(W.kept.rise)} * wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey) : wearLoss(lip, house, red)));
+ #endif
+   wearBare = off;
++  wearWall *= 1.0 - off;
+   wearBrick = brick;
++  brick *= mix(vec3(${two(W.brick.noon)}), vec3(1.0), night);
+   wearKiln = mix(1.0, ${f(W.calm.brick)}, calm);
+   wearTone = mix(wearTone, vec3(1.0), off);
+   // In the shade by day the brick is no darker than its plaster, or it was a smear of dirt.
+diff --git a/packages/engine/src/npr/worn-mark.ts b/packages/engine/src/npr/worn-mark.ts
+index 7109c8eb9..7371740bd 100644
+--- a/packages/engine/src/npr/worn-mark.ts
++++ b/packages/engine/src/npr/worn-mark.ts
+@@ -53,8 +53,12 @@ export const EAVES = 0.1;
+  * edge (halves in m). The first is by the drainpipe or a corner over the ledge, the second at the same end under the cornice, the third
+  * under one end of a sill. A kept wall (state under `aged`) has at most the first, and only by a pipe, so big; a wall shorter
+  * than `short` none, for round a corner it met the next wall's. The electronics keep `clear` off them.
++ * A house of the table's `bare` ones (state from `open` on) has three broad ones instead: `side` along its pipe or its corner, `high` on
++ * its first pier between the two upper storeys, `low` on the second one a storey lower. On a house of one storey they are under the
++ * cornice and over the ledge, and the one by the pipe goes on along the ledge (`run`). A band is what the sills, the frames, the ledge
++ * and the cornice leave (`off`, m); one lower than `least` stays whole. `pipe` = how far in from a drainpipe's end of the wall they begin.
+  */
+-export const WORN_SPOTS = { kept: 0.06, aged: 0.4, whole: 0.99, short: 4, foot: { u: 0.4, y: 0.92, half: [0.3, 0.42] }, small: [0.2, 0.27], top: { u: 0.42, y: 0.5, half: [0.36, 0.3] }, sill: { u: 0.02, y: 0.33, half: [0.4, 0.2] }, rag: 0.17, clear: 0.4 } as const;
++export const WORN_SPOTS = { kept: 0.06, aged: 0.4, open: 0.7, whole: 0.99, short: 4, pipe: 0.2, side: { u: 0.22, y: 1.35, half: [0.34, 0.8] }, run: { u: 0.8, half: 0.8 }, high: 0.64, low: 0.6, off: { sill: 0.19, head: 0.2, ledge: 0.31, cornice: 0.07 }, least: 0.25, foot: { u: 0.4, y: 0.92, half: [0.3, 0.42] }, small: [0.2, 0.27], top: { u: 0.42, y: 0.5, half: [0.36, 0.3] }, sill: { u: 0.02, y: 0.33, half: [0.4, 0.2] }, rag: 0.2, clear: 0.4 } as const;
+ 
+ /** Sizes of the electronics (m), one source for the plan and the shader: a panel's halves and how far it stands out; a channel's half and where its window is over its start; a sensor's halves, how far it stands out and its lead's half; and the tracks: how far before the wall, a line's half, how far apart, how long at least and at the most, where they begin and end beside the pier's middle and at which distance from the field's edge they step over. */
+ export const INSERT = {
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/assigned.ts b/packages/engine/src/renderer/mapcity/facade2077/assigned.ts
+index 266b8330d..fdd21f562 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/assigned.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/assigned.ts
+@@ -14,11 +14,11 @@ const DESIGNS: readonly FacadeDesign[] = [
+   { id: "w67499280", family: "lace", layout: 3, accent: "#ffd9a0", doors: [{ front: 0, u: 9.52, width: 1.15, height: 3.6, foot: -0.38 }] },
+   { id: "w67499283", family: "comb", layout: 1, accent: "#ff7a2f", doors: [], fixtures: [{ front: 0, u0: 5.99, u1: 6.39, y0: 1.88, y1: 2.18 }] },
+   { id: "w67499274", family: "order", layout: 2, accent: "#39ff8a", overlit: true, doors: [] },
+-  { id: "w67499276", family: "capsule", layout: 5, accent: "#ffb000", doors: [{ front: 0, u: 3.81, width: 2.35, height: 2.58, foot: -0.29 }] },
++  { id: "w67499276", family: "capsule", layout: 5, accent: "#ffb000", bare: true, doors: [{ front: 0, u: 3.81, width: 2.35, height: 2.58, foot: -0.29 }] },
+   // The clinic: its third bay on the second and third floors waits for the patron saint's hologram (P4).
+-  { id: "w67499277", family: "comb", layout: 6, accent: "#57f0c0", metal: "#3f5b58", doors: [], clear: { bay: 2, rows: [2, 3] } },
++  { id: "w67499277", family: "comb", layout: 6, accent: "#57f0c0", bare: true, metal: "#3f5b58", doors: [], clear: { bay: 2, rows: [2, 3] } },
+   // Ume's bucket by its foot, and her broom leant on the pier beside the first shop window.
+-  { id: "w67499278", family: "wave", layout: 0, accent: "#7fe9ff", metal: "#3a4654", doors: [{ front: 0, u: 6.7, width: 2.5, height: 3.66, foot: -0.12 }], fixtures: [{ front: 0, u0: 1.53, u1: 2.13, y0: -0.3, y1: 0.2 }, { front: 0, u0: 2.53, u1: 2.62, y0: 0.2, y1: 1.35 }] },
++  { id: "w67499278", family: "wave", layout: 0, accent: "#7fe9ff", bare: true, metal: "#3a4654", doors: [{ front: 0, u: 6.7, width: 2.5, height: 3.66, foot: -0.12 }], fixtures: [{ front: 0, u0: 1.53, u1: 2.13, y0: -0.3, y1: 0.2 }, { front: 0, u0: 2.53, u1: 2.62, y0: 0.2, y1: 1.35 }] },
+   { id: "w67498732", family: "lace", layout: 7, accent: "#ffd9a0", metal: "#33262e", doors: [] },
+   // The south side, from the west.
+   { id: "w67504364", family: "order", layout: 0, accent: "#7fe9ff", doors: [{ front: 0, u: 9.41, width: 2.5, height: 2.68, foot: -0.14 }] },
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/family.ts b/packages/engine/src/renderer/mapcity/facade2077/family.ts
+index f6d32b86f..39df34ce7 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/family.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/family.ts
+@@ -31,6 +31,8 @@ export interface FacadeDesign {
+   readonly overlit?: true;
+   /** Its shop's board is of glass over a wall of blocks: it has the dark plate too. */
+   readonly backed?: true;
++  /** Its walls have broad places without plaster, to be read from the street (`npr/wall-spots.ts`). */
++  readonly bare?: true;
+   /** Dried herbs hang from its balconies, not vines. */
+   readonly herbs?: true;
+   /** The doors on its fronts by the front's index among them (in the outline's order). */
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/spots.ts b/packages/engine/src/renderer/mapcity/facade2077/spots.ts
+index 97a798753..289c2da58 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/spots.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/spots.ts
+@@ -1,4 +1,4 @@
+-import { WORN_SPOTS } from "../../../npr/worn-mark";
++import { EAVES, WORN_SPOTS } from "../../../npr/worn-mark";
+ import type { FacadeFrame, Wall } from "../facade-frame";
+ import { drainpipes } from "../wall-clutter";
+ import { wallState } from "./state";
+@@ -12,6 +12,22 @@ export interface Spot {
+   readonly y1: number;
+ }
+ 
++/** The broad places of a bare house, as `wearBroad` has them; pane = the window's foot and head over its floor (m), at = metres in from the end they begin at. */
++const broadSpots = (w: Wall, g: WallGrid, [sill, head]: readonly [number, number], at: (u: number) => number): Spot[] => {
++  const S = WORN_SPOTS;
++  const floors = Math.min(3, g.rows);
++  const band = (line: number): readonly [number, number] => [
++    line === 0 ? S.off.ledge : (line - 1) * g.storey + head + S.off.head,
++    line === floors ? floors * g.storey + EAVES - S.off.cornice : line * g.storey + sill - S.off.sill,
++  ];
++  const spot = (u: number, half: number, [y0, y1]: readonly [number, number]): Spot => ({ u0: Math.max(0, u - half), u1: Math.min(w.length, u + half), y0: g.ground + y0, y1: g.ground + y1 });
++  const out = [spot(at(S.side.u), S.side.half[0], [Math.max(S.off.ledge, S.side.y - S.side.half[1]), S.side.y + S.side.half[1]])];
++  const line = floors - (floors < 2 ? 0 : 1);
++  const bands: readonly (readonly [number, number, readonly [number, number]])[] = [[at(S.run.u), S.run.half, band(0)], [g.bay, S.high, band(line)], [2 * g.bay, S.low, band(line - 1)]];
++  for (const [i, [u, half, b]] of bands.entries()) if (b[1] - b[0] > S.least && (i > 0 || floors < 2)) out.push(spot(u, half, b));
++  return out;
++};
++
+ /** The places `wearSpots` in the shader leaves bare (`npr/wall-spots.ts`), for the plan to keep off; pane = the window's share of its bay and storey. */
+ export const wornSpots = (f: FacadeFrame, w: Wall, g: WallGrid, pane: readonly [number, number, number, number]): Spot[] => {
+   const S = WORN_SPOTS;
+@@ -19,8 +35,10 @@ export const wornSpots = (f: FacadeFrame, w: Wall, g: WallGrid, pane: readonly [
+   const pipe = drainpipes(f).find((p) => p.wall === w);
+   if (state < S.kept || w.length < S.short) return [];
+   const last = pipe ? pipe.u >= w.length / 2 : Math.floor(f.style.seed * 256) % 2 > 0.5;
+-  const at = (u: number): number => (last ? w.length - u : u);
++  const in0 = pipe ? S.pipe : 0;
++  const at = (u: number): number => (last ? w.length - u - in0 : u + in0);
+   const spot = (u: number, y: number, half: readonly [number, number]): Spot => ({ u0: u - half[0], u1: u + half[0], y0: y - half[1], y1: y + half[1] });
++  if (state > S.open) return broadSpots(w, g, [pane[2] * g.storey, pane[3] * g.storey], at);
+   if (state < S.aged) return pipe ? [spot(at(S.foot.u), g.ground + S.foot.y, S.small)] : [];
+   const out = [spot(at(S.foot.u), g.ground + S.foot.y, S.foot.half)];
+   const floors = Math.min(3, g.rows);
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/state.ts b/packages/engine/src/renderer/mapcity/facade2077/state.ts
+index b5719994a..ea29be414 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/state.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/state.ts
+@@ -1,4 +1,5 @@
+ import type { FacadeFrame } from "../facade-frame";
++import { designOf } from "./assigned";
+ 
+ /**
+  * How worn a house of 2077 is (ADR-0143 P3a-3): 0 kept, 1 as the vision has its walls, 2 neglected. All of today's stand on
+@@ -6,8 +7,12 @@ import type { FacadeFrame } from "../facade-frame";
+  */
+ export const CENTER_STATE = 0.5;
+ 
++/** The state of a house with broad places of bare brick (`FacadeDesign.bare`). */
++export const BARE_STATE = 0.75;
++
+ /** A kept street: every second house whole, the others with a flaw or two; else all about as worn, an eighth more or not. */
+ export const wallState = (f: FacadeFrame, center: number = CENTER_STATE): number => {
+   const turn = (f.b.look >>> 5) & 1;
++  if (center > 0 && designOf(f)?.bare) return BARE_STATE;
+   return center === 0 ? 0.25 * turn : center + (turn ? 0 : 0.125);
+ };
+diff --git a/packages/engine/test/worn-wall.ts b/packages/engine/test/worn-wall.ts
+index 41eae51ff..6169d00a1 100644
+--- a/packages/engine/test/worn-wall.ts
++++ b/packages/engine/test/worn-wall.ts
+@@ -69,7 +69,7 @@ export const wear = (name: string, args: readonly Value[], o: How = {}) => {
+   steep = o.steep ?? 0;
+   looks = [];
+   const program = programOf([...(o.neon ? ["NEON"] : []), ...(o.lite ? [WORN_LITE] : []), ...(o.painted ? ["PAINTED"] : [])]);
+-  const { value, out } = program.call(name, args, { [WEAR_SAMPLER]: 1, [PAINT_SAMPLER]: 2, sunDir: [0, 0.4, 0.9], ...o.globals });
++  const { value, out } = program.call(name, args, { [WEAR_SAMPLER]: 1, [PAINT_SAMPLER]: 2, sunDir: [0, 0.4, 0.9], cameraPosition: [0, 0, 10], vWorldPos: [0, 0, 0], ...o.globals });
+   return { value, out, looks };
+ };
+ 

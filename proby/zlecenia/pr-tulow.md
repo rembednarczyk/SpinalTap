@@ -94,6 +94,7 @@ Znika częściowo. U zdrowych Hiny i Nao w biegu w przód ręce nie są już ods
 - **Kurtka Hebi była sztywna i leżała inaczej niż na main** (do 41 mm także w postoju i z bronią), bo dopasowanie czytało ciało już przygotowane do uginania. Teraz czyta geometrię z pliku (`filed-mesh.ts`), a kurtka ma własny zapas.
 
 ## Zmienione testy z main
+- `phone-hold.test.ts` i `model-release.test.ts`: ubranie postaci jest teraz mierzone przy wczytaniu pliku, więc oba przekroczyły czas w CI (10 s przygotowania i 20 s testu). Pierwszy wczytuje postacie po jednej, drugi ma telefon i komputer w osobnych przypadkach. Sprawdzenia i limity czasu bez zmian.
 - `arm-load.test.ts` (G-2098): kurtka mierzona teraz na postaci z klipem, z ugięciem: dłoń poniżej 12 mm, przedramię poniżej 5,5 mm, Seki w każdej kurtce i kamizelce oraz gangster w `hebi_jacket`. Dotychczasowy pomiar z progiem 0,5 mm został bez zmian dla rąk bez klipu (chód tyłem, broń). Odkładana skrzynka ma nowy test na postaci z klipem (nadgarstek poniżej 150 mm na 1/60 s); stary próg zostaje dla rąk bez klipu.
 - `whole-figure.test.ts`: wagi czytane bez zapisanego zapasu. Próg 500 punktów na ubranie jest teraz 400, bo ze spodni rysuje się 439 (reszta jest pod koszulą); w zamian test wymaga dokładnie wszystkich rysowanych punktów.
 - `vest-plate-model.test.ts`: sprawdza całą skórę, także nierysowaną. Próg bez zmian.

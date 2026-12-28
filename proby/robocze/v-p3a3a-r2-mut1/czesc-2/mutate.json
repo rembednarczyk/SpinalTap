@@ -1,0 +1,220 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "d723be256e9d0b450132ac3244e42cdb8ea383b7",
+ "baseline": {
+  "files": 41,
+  "tests": 772,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "stiuk pasa sieci bez dnia",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 22,
+    "tests": 79,
+    "failedFiles": [
+     "packages/engine/test/wall-net.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-net.test.ts > the belt over the shop fronts is a field of motifs of 26 cm on a light wall, as long as its mark says: AssertionError: expected +0 to be close to 0.45, received difference is 0.45, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/alchemia-lights.test.ts",
+    "packages/engine/test/alchemia-p2.test.ts",
+    "packages/engine/test/alchemia-parking.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/capsule-room.test.ts",
+    "packages/engine/test/drone-lenses.test.ts",
+    "packages/engine/test/pavilion-roof.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/toon-light-slots.test.ts",
+    "packages/engine/test/vehicle-glass.test.ts",
+    "packages/engine/test/wet-weather.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/wet-sources.test.ts"
+   ],
+   "key": "37ae9e6626f67990"
+  },
+  {
+   "name": "ścieżki: znak ściany bez długości",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/worn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 24,
+    "tests": 608,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 66,
+   "tests": [
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/door-frames.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/landmark-ratusz.test.ts",
+    "packages/engine/test/monument-light.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/shopfronts.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/map-cull-box.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "tools/glitch-scan/test/bike-wheels.test.ts",
+    "tools/glitch-scan/test/facade-solids.test.ts",
+    "tools/glitch-scan/test/facade2077.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "packages/engine/test/cell-queue-within.test.ts",
+    "tools/glitch-scan/test/drone-pieces.test.ts"
+   ],
+   "key": "4e78219330a9adde"
+  },
+  {
+   "name": "panel bez rezerwowego miejsca pod kablem",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 226,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/door-frames.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/landmark-ratusz.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/map-cull-box.test.ts",
+    "packages/engine/test/monument-light.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/shopfronts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "tools/glitch-scan/test/facade2077.test.ts",
+    "packages/engine/test/cell-queue-within.test.ts"
+   ],
+   "key": "3d9d71d531a450a4"
+  },
+  {
+   "name": "czujnik najbliżej panelu",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 131,
+    "failedFiles": [
+     "packages/engine/test/facade2077-inserts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-inserts.test.ts > the electronics let into the fronts stand where the accepted picture has them: AssertionError: expected [ …(16) ] to deeply equal [ …(16) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/door-frames.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/landmark-ratusz.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/map-cull-box.test.ts",
+    "packages/engine/test/monument-light.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/shopfronts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "tools/glitch-scan/test/facade2077.test.ts",
+    "packages/engine/test/cell-queue-within.test.ts"
+   ],
+   "key": "b6811b085edfd65c"
+  },
+  {
+   "name": "sieć: pole pod panelem nie traci motywu",
+   "file": "packages/engine/src/npr/wall-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 55,
+    "failedFiles": [
+     "packages/engine/test/wall-net.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-net.test.ts > where the fields are gives up its uppermost motif to a panel over it, on the stretch with the tracks: AssertionError: expected 0.9060000000000001 to be close to 0.486, received difference is 0.42000000000000015, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-wear.test.ts"
+   ],
+   "key": "ffd34a7ce5672439"
+  }
+ ],
+ "stopped": null
+}

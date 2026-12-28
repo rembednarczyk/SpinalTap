@@ -1,0 +1,854 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-p3a3a-r2-mut.json",
+ "ref": "HEAD",
+ "sha": "d723be256e9d0b450132ac3244e42cdb8ea383b7",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "wzór zużycia bez zawijania w pionie",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 22,
+    "tests": 150,
+    "failedFiles": [
+     "packages/engine/test/city-look-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/city-look-wiring.test.ts > the trial look on its way to the programs compiles the wear of the fronts of 2077 (P3a-3) into the facades alone, the plain one on a phone, with its patterns: AssertionError: low: expected [ 256, 1, +0, 4 ] to deeply equal [ 256, 1, 1, 4 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/alchemia-lights.test.ts",
+    "packages/engine/test/alchemia-p2.test.ts",
+    "packages/engine/test/alchemia-parking.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/capsule-room.test.ts",
+    "packages/engine/test/drone-lenses.test.ts",
+    "packages/engine/test/pavilion-roof.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/toon-light-slots.test.ts",
+    "packages/engine/test/vehicle-glass.test.ts",
+    "packages/engine/test/wet-weather.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/wet-sources.test.ts"
+   ],
+   "key": "e6ea8c76549c4a05"
+  },
+  {
+   "name": "stiuk pasa sieci bez dnia",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 22,
+    "tests": 79,
+    "failedFiles": [
+     "packages/engine/test/wall-net.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-net.test.ts > the belt over the shop fronts is a field of motifs of 26 cm on a light wall, as long as its mark says: AssertionError: expected +0 to be close to 0.45, received difference is 0.45, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/alchemia-lights.test.ts",
+    "packages/engine/test/alchemia-p2.test.ts",
+    "packages/engine/test/alchemia-parking.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/capsule-room.test.ts",
+    "packages/engine/test/drone-lenses.test.ts",
+    "packages/engine/test/pavilion-roof.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/toon-light-slots.test.ts",
+    "packages/engine/test/vehicle-glass.test.ts",
+    "packages/engine/test/wet-weather.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/wet-sources.test.ts"
+   ],
+   "key": "37ae9e6626f67990"
+  },
+  {
+   "name": "szkło: wstawki przez mgłę bez wagi",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 22,
+    "tests": 187,
+    "failedFiles": [
+     "packages/engine/test/wall-worn-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-worn-pixel.test.ts > a worn wall in the picture shows a panel's display over the light and the mist, as bright by day: AssertionError: expected [ 0.13, 0.52, 0.29 ] to deeply equal [ 0.22, 1, 0.54 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/alchemia-lights.test.ts",
+    "packages/engine/test/alchemia-p2.test.ts",
+    "packages/engine/test/alchemia-parking.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/capsule-room.test.ts",
+    "packages/engine/test/drone-lenses.test.ts",
+    "packages/engine/test/pavilion-roof.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/toon-light-slots.test.ts",
+    "packages/engine/test/vehicle-glass.test.ts",
+    "packages/engine/test/wet-weather.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/wet-sources.test.ts"
+   ],
+   "key": "3efb37df4409ebce"
+  },
+  {
+   "name": "znak zabytku pod znakiem zużycia zostaje w stylu",
+   "file": "packages/engine/src/npr/dusk-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 42,
+    "tests": 461,
+    "failedFiles": [
+     "packages/engine/test/wall-worn-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-worn-pixel.test.ts > a worn wall in the picture keeps its plaster its own hue under the neons, and has its brick in the sun as red as by night: AssertionError: DUSK NEON: expected 2.1703518088098934 to be greater than 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 47,
+   "tests": [
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/door-light.test.ts",
+    "packages/engine/test/dusk-look.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/dusk-outline.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/facade-glass-pin.test.ts",
+    "packages/engine/test/figure-neon-pixel.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/monument-light.test.ts",
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/alchemia-front-signs.test.ts",
+    "packages/engine/test/atmosphere.test.ts",
+    "packages/engine/test/city-rooms.test.ts",
+    "packages/engine/test/detail-layers.test.ts",
+    "packages/engine/test/dusk-calm.test.ts",
+    "packages/engine/test/figure-neon.test.ts",
+    "packages/engine/test/landmark-grodzka.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/painted-ink.test.ts",
+    "packages/engine/test/sky-cloud.test.ts",
+    "packages/engine/test/skyline-layout.test.ts",
+    "packages/engine/test/skyline-life.test.ts"
+   ],
+   "key": "6c42a5fd215aa217"
+  },
+  {
+   "name": "styl ściany: znak bez limitu szyb",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 27,
+    "tests": 1023,
+    "failedFiles": [
+     "packages/engine/test/wall-worn-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-worn-pixel.test.ts > what goes by the marks of a wall reads the same storey, bay, style, shop and seed under any mark, and a pane of the superstructures as it was: AssertionError: expected [ 3, 3, 5, +0, 0.408203125 ] to deeply equal [ 3, 3, 4069, +0, 0.408203125 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 82,
+   "tests": [
+    "packages/engine/test/city-rooms.test.ts",
+    "packages/engine/test/detail-layers.test.ts",
+    "packages/engine/test/dusk-look.test.ts",
+    "packages/engine/test/facade-glass-pin.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/cell-ground.test.ts",
+    "packages/engine/test/ground-colour.test.ts",
+    "packages/engine/test/steps-map-edge.test.ts",
+    "tools/glitch-scan/test/deck-paint.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "tools/glitch-scan/test/paving-coplanar.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts",
+    "tools/glitch-scan/test/steps-runs.test.ts",
+    "tools/glitch-scan/test/steps-norm.test.ts"
+   ],
+   "key": "9a7c60c4e305d97f"
+  },
+  {
+   "name": "ścieżki: znak ściany bez długości",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/worn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 24,
+    "tests": 608,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 66,
+   "tests": [
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/door-frames.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/landmark-ratusz.test.ts",
+    "packages/engine/test/monument-light.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/shopfronts.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/map-cull-box.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "tools/glitch-scan/test/bike-wheels.test.ts",
+    "tools/glitch-scan/test/facade-solids.test.ts",
+    "tools/glitch-scan/test/facade2077.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "packages/engine/test/cell-queue-within.test.ts",
+    "tools/glitch-scan/test/drone-pieces.test.ts"
+   ],
+   "key": "4e78219330a9adde"
+  },
+  {
+   "name": "ściana po boku domu bierze znak frontu",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/worn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 24,
+    "tests": 608,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 106,
+   "tests": [
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/door-frames.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/landmark-ratusz.test.ts",
+    "packages/engine/test/monument-light.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/shopfronts.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/map-cull-box.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "tools/glitch-scan/test/bike-wheels.test.ts",
+    "tools/glitch-scan/test/facade-solids.test.ts",
+    "tools/glitch-scan/test/facade2077.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "packages/engine/test/cell-queue-within.test.ts",
+    "tools/glitch-scan/test/drone-pieces.test.ts"
+   ],
+   "key": "998a7d420ca161b6"
+  },
+  {
+   "name": "cokół bez znaku kamienia",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/worn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 24,
+    "tests": 524,
+    "failedFiles": [
+     "packages/engine/test/facade2077-inserts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-inserts.test.ts > the marks of a worn wall know the stucco, the stone and their shades by the paint, a stucco under its plaster, the plinth and the metal under a window: AssertionError: expected 1 to be 3 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 39,
+   "tests": [
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/door-frames.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/landmark-ratusz.test.ts",
+    "packages/engine/test/monument-light.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/shopfronts.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/map-cull-box.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "tools/glitch-scan/test/bike-wheels.test.ts",
+    "tools/glitch-scan/test/facade-solids.test.ts",
+    "tools/glitch-scan/test/facade2077.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "packages/engine/test/cell-queue-within.test.ts",
+    "tools/glitch-scan/test/drone-pieces.test.ts"
+   ],
+   "key": "3caa24f3f4754e4d"
+  },
+  {
+   "name": "daleko: stan domu z alfy tylko z bliska",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/worn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 24,
+    "tests": 514,
+    "failedFiles": [
+     "packages/engine/test/facade2077-inserts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-inserts.test.ts > the marks of a worn wall tell on each wall of the fourteen how long it is and where its pipe runs, near and far: AssertionError: expected 1 to be 0.89464599609375 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 74,
+   "tests": [
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/door-frames.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/landmark-ratusz.test.ts",
+    "packages/engine/test/monument-light.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/shopfronts.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/map-cull-box.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "tools/glitch-scan/test/bike-wheels.test.ts",
+    "tools/glitch-scan/test/facade-solids.test.ts",
+    "tools/glitch-scan/test/facade2077.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "packages/engine/test/cell-queue-within.test.ts",
+    "tools/glitch-scan/test/drone-pieces.test.ts"
+   ],
+   "key": "b533c3ee0b1d25e5"
+  },
+  {
+   "name": "panel bez rezerwowego miejsca pod kablem",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 226,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/door-frames.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/landmark-ratusz.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/map-cull-box.test.ts",
+    "packages/engine/test/monument-light.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/shopfronts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "tools/glitch-scan/test/facade2077.test.ts",
+    "packages/engine/test/cell-queue-within.test.ts"
+   ],
+   "key": "3d9d71d531a450a4"
+  },
+  {
+   "name": "panel porządku bez wolnego pola: ubytki",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 131,
+    "failedFiles": [
+     "packages/engine/test/facade2077-inserts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-inserts.test.ts > the electronics let into the fronts stand where the accepted picture has them: AssertionError: expected [ …(17) ] to deeply equal [ …(16) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/door-frames.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/landmark-ratusz.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/map-cull-box.test.ts",
+    "packages/engine/test/monument-light.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/shopfronts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "tools/glitch-scan/test/facade2077.test.ts",
+    "packages/engine/test/cell-queue-within.test.ts"
+   ],
+   "key": "80039bc9bffb0e11"
+  },
+  {
+   "name": "kanał nie schodzi do ulicy",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 226,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/door-frames.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/landmark-ratusz.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/map-cull-box.test.ts",
+    "packages/engine/test/monument-light.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/shopfronts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "tools/glitch-scan/test/facade2077.test.ts",
+    "packages/engine/test/cell-queue-within.test.ts"
+   ],
+   "key": "6ae480353eb36f8c"
+  },
+  {
+   "name": "pas sieci przez bryły frontu",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 226,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/door-frames.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/landmark-ratusz.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/map-cull-box.test.ts",
+    "packages/engine/test/monument-light.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/shopfronts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "tools/glitch-scan/test/facade2077.test.ts",
+    "packages/engine/test/cell-queue-within.test.ts"
+   ],
+   "key": "7907980dc7cb7cda"
+  },
+  {
+   "name": "czujnik najbliżej panelu",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 131,
+    "failedFiles": [
+     "packages/engine/test/facade2077-inserts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-inserts.test.ts > the electronics let into the fronts stand where the accepted picture has them: AssertionError: expected [ …(16) ] to deeply equal [ …(16) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/door-frames.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/landmark-ratusz.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/map-cull-box.test.ts",
+    "packages/engine/test/monument-light.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/shopfronts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "tools/glitch-scan/test/facade2077.test.ts",
+    "packages/engine/test/cell-queue-within.test.ts"
+   ],
+   "key": "b6811b085edfd65c"
+  },
+  {
+   "name": "ścieżki w kolorze stiuku, nie tynku",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 63,
+    "failedFiles": [
+     "packages/engine/test/facade2077-inserts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-inserts.test.ts > the marks of a worn wall are on the stucco of the built front as on its walls, near and far, and tell a stretch of the wall with tracks: AssertionError: expected [ 1, 1, 1, 1, 1, 1, 1, 1, 1, …(35608) ] to not include 0.91"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/door-frames.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/landmark-ratusz.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/map-cull-box.test.ts",
+    "packages/engine/test/monument-light.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/shopfronts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "tools/glitch-scan/test/facade2077.test.ts",
+    "packages/engine/test/cell-queue-within.test.ts"
+   ],
+   "key": "ddf1caacee2dac48"
+  },
+  {
+   "name": "ubytek parapetu na złym końcu w planie",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/spots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 77,
+    "failedFiles": [
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/wall-inserts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-inserts.test.ts > the electronics let into the fronts stand where the accepted picture has them: AssertionError: expected [ …(16) ] to deeply equal [ …(16) ]",
+     "packages/engine/test/wall-inserts.test.ts > the places without plaster are where the plan keeps the electronics off them, on every wall of the fourteen: AssertionError: w67499295 1.97: expected -1.8580083410404145 to be greater than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts"
+   ],
+   "key": "e39e251d7301d7d1"
+  },
+  {
+   "name": "telefon: panel zawsze na pierwszym filarze",
+   "file": "packages/engine/src/npr/wall-phone.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 54,
+    "failedFiles": [
+     "packages/engine/test/wall-inserts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-inserts.test.ts > the panel a phone paints for the box it does not build hangs on one of the piers, over a field with its tracks or under a hung one: AssertionError: expected [ 3, 3, 3 ] to deeply equal [ 3, 6, 3 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-room.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-wear.test.ts"
+   ],
+   "key": "d334cadf265507de"
+  },
+  {
+   "name": "sieć: pole pod panelem nie traci motywu",
+   "file": "packages/engine/src/npr/wall-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 55,
+    "failedFiles": [
+     "packages/engine/test/wall-net.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-net.test.ts > where the fields are gives up its uppermost motif to a panel over it, on the stretch with the tracks: AssertionError: expected 0.9060000000000001 to be close to 0.486, received difference is 0.42000000000000015, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-wear.test.ts"
+   ],
+   "key": "ffd34a7ce5672439"
+  },
+  {
+   "name": "sieć: cień nie idzie za światłem",
+   "file": "packages/engine/src/npr/wall-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 63,
+    "failedFiles": [
+     "packages/engine/test/wall-net.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-net.test.ts > a field of the net has a bright edge to the light and a dark one from it, 13 mm each, and throws its shade 26 mm down: AssertionError: expected 1 to be close to 0.42, received difference is 0.5800000000000001, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-wear.test.ts"
+   ],
+   "key": "7a29cd616c5a97ec"
+  },
+  {
+   "name": "płaskie światło: słońce z drugiej strony",
+   "file": "packages/engine/src/npr/wall-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 55,
+    "failedFiles": [
+     "packages/engine/test/wall-net.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-net.test.ts > the light on it comes from the lanterns over it by night and in the shade, and from the sun along the wall by day: AssertionError: expected -2 to be close to 2, received difference is 4, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-wear.test.ts"
+   ],
+   "key": "aa4f23cafc33dafb"
+  }
+ ],
+ "stopped": null
+}
