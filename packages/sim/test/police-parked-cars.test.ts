@@ -14,7 +14,6 @@ import { parkedAhead, parkedNear } from "../src/world/police-parked";
 import { propEntity } from "../src/world/factory";
 import { crewSeats } from "../src/world/police-seats";
 import { PARKED_INPUT, type PoliceUnit } from "../src/world/police-unit";
-import { solidIndexOf } from "../src/world/solid-index";
 import { carOn, corner } from "./police-corner-scene";
 import { ctxOf, hunted } from "./police-crew-scene";
 import { teleportPlayer } from "./helpers";

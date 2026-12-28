@@ -117,11 +117,16 @@ describe("the hunt's next car for one with its crew dead (G-2007)", () => {
     expect([dead !== undefined, units().length]).toEqual([true, CHASE_UNITS[level]]);
     [dead.seats, dead.crew, dead.acts] = [["gone", "gone"], [], []];
     const at = { ...carOf(sim, dead.id)!.position };
-    const look = (): void => teleportPlayer(sim, spot, Math.atan2(at.x - spot.x, at.z - spot.z));
-    for (let i = 0; i < 61; i++) (look(), step());
+    const looking = (seconds: number): void => {
+      for (let i = 0; i < seconds * 60; i++) {
+        teleportPlayer(sim, spot, Math.atan2(at.x - spot.x, at.z - spot.z));
+        step();
+      }
+    };
+    looking(61 / 60);
     expect(units().filter((u) => u !== dead)).toHaveLength(CHASE_UNITS[level]);
     // It stands there abandoned past its call's 10 s and its crew's wait, while she looks at it.
-    for (let i = 0; i < 20 * 60; i++) (look(), step());
+    looking(20);
     expect(units()).toContain(dead);
     const now = carOf(sim, dead.id)!.position;
     expect(Math.hypot(now.x - at.x, now.z - at.z)).toBeLessThan(0.5);
