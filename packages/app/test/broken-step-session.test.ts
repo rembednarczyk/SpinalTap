@@ -92,6 +92,18 @@ describe("the autosave after a step cut short", () => {
     expect(g.held()).toHaveLength(0);
   });
 
+  it("goes on in a game that took the place of the broken one before the error came out", async () => {
+    const g = await playing();
+    const cut = () => g.session["loop"].command(() => {
+      g.session.newGame();
+      throw new Error("boom");
+    });
+    expect(cut).toThrow("boom");
+    await g.play(INTERVAL + 1);
+    expect(g.store.autos).toBe(2);
+    expect(g.held()).toHaveLength(0);
+  });
+
   it("is written as ever after an error in the picture, the step before it whole", async () => {
     const g = await playing();
     await g.play(1);
