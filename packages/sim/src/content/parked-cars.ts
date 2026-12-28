@@ -12,7 +12,7 @@ import { pairSegmentDistance } from "./parked-geometry";
 import { type ParkingLot, PARKING_LOTS, bodyInLot, inLot, lotCarParks, lotOfChunk } from "./parked-lots";
 import { chunkOf } from "./parked-street-rules";
 import { ParkedClash } from "./parked-clash";
-import { PARKED_MODELS, type ParkedCar, SQUARE_TAKEN, clearOfBreaklines, fits, hash, modelAt, underBody } from "./parked-fit";
+import { PARKED_MODELS, type ParkedCar, SQUARE_TAKEN, clearOfBreaklines, cornersOffLanes, fits, hash, modelAt, underBody } from "./parked-fit";
 import { bayCars, kerbCars } from "./parked-kerb";
 import { breaklineDistance } from "./lublin/breaklines";
 import { groundY, restingY } from "./lublin/terrain";
@@ -64,7 +64,7 @@ const squareCars = (lot: ParkingLot): ParkedCar[] => {
       if (!surfaces.includes("cobble") && !surfaces.includes("square")) continue;
       if (nearRing(x, z) || hash(x, z, 4) / 0x100000000 >= SQUARE_TAKEN) continue;
       const model = bodyOf(modelAt(x, z), hash(x, z, 5));
-      if (model === "delivery" || !bodyInLot(lot, x, z, yaw, model) || !fits(x, z, yaw, model)) continue;
+      if (model === "delivery" || !bodyInLot(lot, x, z, yaw, model) || !fits(x, z, yaw, model) || !cornersOffLanes(x, z, yaw, model)) continue;
       out.push({ chunk: chunkOf(x, z), x, y: 0, z: Math.round(z * 100) / 100, yaw, model, tint: hash(x, z, 5) });
     }
     x += ROW_STEP[row % 2]!;

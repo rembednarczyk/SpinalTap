@@ -176,10 +176,30 @@
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "auto: rogi bez reguły",
-   "plik": "packages/sim/src/content/parked-fit.ts",
-   "tekst": "if (underBody(x, z, yaw, model).some((p) => byLane(p.x, p.z, LINE_ROOM))) return false;",
+   "nazwa": "auto na placu: rogi bez reguły",
+   "plik": "packages/sim/src/content/parked-cars.ts",
+   "tekst": " || !cornersOffLanes(x, z, yaw, model)",
    "zamiana": "",
+   "testy": [
+    "packages/sim/test/lane-room.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "auto na placu: tylko ogon",
+   "plik": "packages/sim/src/content/parked-fit.ts",
+   "tekst": "return [0, 2].every((end)",
+   "zamiana": "return [0].every((end)",
+   "testy": [
+    "packages/sim/test/lane-room.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "auto na placu: tylko nos",
+   "plik": "packages/sim/src/content/parked-fit.ts",
+   "tekst": "return [0, 2].every((end)",
+   "zamiana": "return [2].every((end)",
    "testy": [
     "packages/sim/test/lane-room.test.ts"
    ],

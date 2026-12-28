@@ -1,8 +1,9 @@
+import { VEHICLE_SIZE } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { pointAt, trafficLanes } from "../src/content/traffic";
 import type { FurniturePiece } from "../src/content/furniture-index";
 import { HALF_CAR, LINE_ROOM, PASS_ROOM, clearOfPieces, clearOfSolids, offsetClear } from "../src/content/lane-room";
-import { byLane } from "../src/content/parked-fit";
+import { byLane, cornersOffLanes } from "../src/content/parked-fit";
 import { PARKED_CARS } from "../src/content/parked-cars";
 import { footprint } from "../src/content/parked-geometry";
 
@@ -87,6 +88,20 @@ describe("the lanes by them, made here from the whole city", () => {
     expect(along.filter((p) => !clearOfSolids(p.x, p.z, 1.3))).toEqual([]);
     const [a, b] = [pointAt(r.points, from), pointAt(r.points, to)];
     expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(2.3);
+  });
+
+  it("a car across the lane keeps the corners of its nose and of its tail off it", () => {
+    const r = trafficLanes().find((o) => o.use === "cars" && o.street === "Niecała")!;
+    const { length } = VEHICLE_SIZE.hatchback;
+    // Off the lane's right, where the street's other lane is not: 30 m on, a straight of it.
+    const [p, q] = [pointAt(r.points, 30), pointAt(r.points, 30.5)];
+    const [tx, tz] = [(q.x - p.x) / 0.5, (q.z - p.z) / 0.5];
+    const at = (gap: number): [number, number] => [p.x + tz * (length / 2 + gap), p.z - tx * (length / 2 + gap)];
+    const nose = Math.atan2(-tz, tx);
+    for (const yaw of [nose, nose + Math.PI]) {
+      expect(cornersOffLanes(...at(LINE_ROOM + 0.04), yaw, "hatchback")).toBe(true);
+      expect(cornersOffLanes(...at(LINE_ROOM - 0.04), yaw, "hatchback")).toBe(false);
+    }
   });
 
   it("no parked car's corner is nearer than that to a lane, one turned towards it too", () => {
