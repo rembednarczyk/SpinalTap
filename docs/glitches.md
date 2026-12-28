@@ -6090,24 +6090,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-2180 Wyjątek w jednej klatce zatrzymuje rysowanie na stałe, a komunikat mówi, że gra działa dalej
-- Ważność: S2 · Zasięg: każdy nieobsłużony wyjątek w pętli klatki; zwykłej drogi gracza dziś nie znamy
-- Opis: Kontrola G-2166 (28.12): w Chromium po wyjątku licznik klatek stoi, powrót danych nic nie daje, Nowa gra zostaje na ekranie ładowania, a toast mówi „Coś poszło nie tak. Gra działa dalej”. Do ustalenia: pętla idzie dalej po pojedynczym wyjątku, a gdy powtarza się klatka po klatce, okno mówi prawdę i proponuje zapis oraz przeładowanie.
-- Status: w naprawie (28.12, fix/petla-klatki); wcześniej: potwierdzone
-- Pakiet właściciela: app
-
-### G-2181 Auto z fizyką przepycha Seki przez cienką ścianę: partFrom sprawdza tylko koniec drogi
-- Ważność: S4 · Zasięg: push-player.ts, auta z fizyką
-- Opis: Z kodu, przy G-2172 (28.12), bez próby w grze. Pokrewne: slides w beside-car.ts przesuwa Seki obok końca cienkiej ściany, gdy środek mija go o 2,5 cm (1 z 238 układów).
-- Status: w naprawie (28.12, fix/petla-klatki); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-
-### G-2182 Komunikat o nowej mapie i karta rozliczenia bez strzałek i pada
-- Ważność: S4 · Zasięg: okno Przeładuj po zmianie mapy: tylko mysz, palec, Tab; karta rozliczenia: tylko Enter
-- Opis: Znalezione przy G-2170 (28.12).
-- Status: w naprawie (28.12, fix/petla-klatki); wcześniej: zgłoszone
-- Pakiet właściciela: ui
-
 ### G-2184 Jezdnia Cichej i Dolnej Panny Marii szersza niż w Lublinie: ściana i słupki stoją w asfalcie
 - Ważność: S4 · Zasięg: Cicha (x −184…−175, z 203…230), Dolna Panny Marii (z −199…−194); T-447
 - Opis: Cicha: gra rysuje 6,0 m (po 3,0 m od osi OSM), a ściana w55897112 stoi 2,1-2,2 m od osi, więc budynek zachodzi na jezdnię o ok. 0,8 m. BDOT10k ma tu 3 m z osią ok. 0,5-0,9 m na zachód od osi OSM, a asfalt w klasach ortofoto przy z 211-227 kończy się ok. 0,2-1,2 m na wschód od osi. OSM ma lanes=2 bez szerokości, a pomiar w300663409 jest wstrzymany (HELD w tools/orto/src/widths-city.ts, G-802), więc 6 m nie pochodzi z pomiaru. Dolna Panny Marii: gra rysuje 7,2 m jak BDOT10k, do 3,6 m od osi, a słupki OSM n12997741709 i n12997741710 stoją 2,6 i 2,5 m od osi, ok. 1 m w asfalcie. Na ortofoto 2025-04 asfalt kończy się ok. 2,3 m na wschód od osi, zgodnie ze słupkami. Tak było przed G-2163; pasy ruchu omijają te bryły od G-2163 (T-446).

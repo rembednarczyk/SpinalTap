@@ -2,6 +2,24 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2181 Auto z fizyką przepycha Seki przez cienką ścianę: partFrom sprawdza tylko koniec drogi
+- Ważność: S4 · Zasięg: push-player.ts, auta z fizyką
+- Opis: Z kodu, przy G-2172 (28.12), bez próby w grze. Pokrewne: slides w beside-car.ts przesuwa Seki obok końca cienkiej ściany, gdy środek mija go o 2,5 cm (1 z 238 układów).
+- Status: naprawione (28.12, 2166 scalony); wcześniej: w naprawie (28.12, fix/petla-klatki); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
+### G-2182 Komunikat o nowej mapie i karta rozliczenia bez strzałek i pada
+- Ważność: S4 · Zasięg: okno Przeładuj po zmianie mapy: tylko mysz, palec, Tab; karta rozliczenia: tylko Enter
+- Opis: Znalezione przy G-2170 (28.12).
+- Status: naprawione (28.12, 2166 scalony); wcześniej: w naprawie (28.12, fix/petla-klatki); wcześniej: zgłoszone
+- Pakiet właściciela: ui
+
+### G-2180 Wyjątek w jednej klatce zatrzymuje rysowanie na stałe, a komunikat mówi, że gra działa dalej
+- Ważność: S2 · Zasięg: każdy nieobsłużony wyjątek w pętli klatki; zwykłej drogi gracza dziś nie znamy
+- Opis: Kontrola G-2166 (28.12): w Chromium po wyjątku licznik klatek stoi, powrót danych nic nie daje, Nowa gra zostaje na ekranie ładowania, a toast mówi „Coś poszło nie tak. Gra działa dalej”. Do ustalenia: pętla idzie dalej po pojedynczym wyjątku, a gdy powtarza się klatka po klatce, okno mówi prawdę i proponuje zapis oraz przeładowanie.
+- Status: naprawione (28.12, 2166 scalony); wcześniej: w naprawie (28.12, fix/petla-klatki); wcześniej: potwierdzone
+- Pakiet właściciela: app
+
 ### G-2168 Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
 - Ważność: S4 · Zasięg: łącznik z trasy 101 na 96, hatchback w (2381, 422)
 - Opis: Znalezione przy G-2150 (28.12). Żaden patrol z dojazdem do 400 m tamtędy nie jechał; gdyby jechał, stanąłby przed autem. Do poprawy w danych mapy.
