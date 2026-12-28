@@ -143,11 +143,9 @@ const lackAt = ({ room, hipY, side, sign, build, down, ahead }: Side, x: number,
   const bent = Math.min(1, Math.max(0, -y / hipY));
   return thick - distanceNow(side, room.arm.shoulder * sign + x / build, down * bent - y, ahead * bent + z / build) * build;
 };
-/** Turned aside only, a spot goes out of the body by no less than this share of its way. */
-const LEAST_ACROSS = 0.35;
 /** The turn that moves a spot so far out that lacks `lack`, held `lever` under the joint. Aside only: past the edge of the body before it or behind it, by more. */
 const turnFor = (lack: number, sign: number, lever: number): number => {
-  const across = Math.max(LEAST_ACROSS, (sign * away[0]!) / (Math.sqrt(away[0]! ** 2 + away[1]! ** 2 + away[2]! ** 2) || 1));
+  const across = Math.max(0.35, (sign * away[0]!) / (Math.sqrt(away[0]! ** 2 + away[1]! ** 2 + away[2]! ** 2) || 1));
   return lack / (across * Math.max(0.1, lever));
 };
 
@@ -284,13 +282,9 @@ const turnOut = (s: Side, to: number, pivot: Vector3, sweeps: number, hung: numb
       clear = false;
       // The least turn that moves the spot that far that way.
       outward.set(away[0]!, away[1]!, away[2]!).normalize();
-      let lies = 1;
-      if (s.aside) {
-        lies = Math.max(LEAST_ACROSS, s.sign * outward.x);
-        outward.set(s.sign, 0, 0);
-      }
+      if (s.aside) outward.set(s.sign, 0, 0);
       Vector3.CrossToRef(p.subtractToRef(pivot, way), outward, axis);
-      const lever = axis.length() * lies;
+      const lever = axis.length();
       if (lever < 0.05) continue;
       Quaternion.RotationAxisToRef(axis, Math.min(MOST_TURN, lacks / lever), turn);
       for (const q of points) q.subtractInPlace(pivot).rotateByQuaternionToRef(turn, q).addInPlace(pivot);

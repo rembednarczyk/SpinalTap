@@ -3,7 +3,7 @@ import { Vector3 } from "../src/babylon";
 import { CharacterDeaths } from "../src/renderer/character-deaths";
 import type { BodyClip } from "../src/renderer/clips/body-clip";
 import { deathClipEnd, deathClipOf, noteHit } from "../src/renderer/clips/death-clips";
-import { planFoot } from "../src/renderer/clips/death-feet";
+import { planFoot, standsAt } from "../src/renderer/clips/death-feet";
 import { ankleOf, hipsAt, legOver } from "../src/renderer/clips/ground";
 import { DT, type Figure, figure, toes, went } from "./stance-rig";
 
@@ -80,6 +80,16 @@ describe("the feet of a figure shot down (G-1153)", () => {
         expect(most, `hit ${hit}, ${frames} frames on`).toBeLessThan(0.12);
         expect(legs, `hit ${hit}, ${frames} frames on`).toBeLessThan(fps === 120 ? 0.1 : 0.15);
       }
+  });
+
+  it("a boot 4 cm over the ground stands on it as he dies, one 7 cm up is in the air", () => {
+    const lifted = (up: number) => {
+      const { rig } = moving(0, 0);
+      rig.body.position.y += up - legOver(rig, 0).boot;
+      return standsAt(rig)[0] !== null;
+    };
+    expect(lifted(0.04)).toBe(true);
+    expect(lifted(0.07)).toBe(false);
   });
 
   it("the hips lie as high over the ground on long legs as on short ones (G-2155)", () => {
