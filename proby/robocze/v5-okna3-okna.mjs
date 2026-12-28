@@ -54,6 +54,9 @@ for (const pts of [0, 2]) {
   const t = await C(() => { document.activeElement?.blur?.(); const o = []; for (const k of ["ArrowDown", ..."DDDDDDDDDDDD", "R", "L", "L", "U", "R", "D", "D", "D", "D", "D", "D", "D", "D", "L", "L", "U"]) { V.press({ D: "ArrowDown", U: "ArrowUp", L: "ArrowLeft", R: "ArrowRight" }[k] ?? k); const e = document.querySelector(".progress__left"); o.push(k[0] + ":" + V.nm(document.activeElement) + "[" + Math.round(e.scrollTop) + "/" + (e.scrollHeight - e.clientHeight) + "]"); } return o.join(" > "); });
   log("postępy, lewa kolumna, punkty", pts, t); await p.keyboard.press("Escape"); await wait(300);
 }
+// ostatni punkt i wykupiony atut klawiszem Enter: gdzie zostaje fokus
+await C(() => V.ui().setState({ attributePoints: 1, perkPoints: 1 })); await p.keyboard.press("KeyK"); await wait(400);
+log("ostatni punkt", await C(async () => { const o = []; const w = () => new Promise((r) => setTimeout(r, 120)); const B = [...document.querySelectorAll(".progress__raise:not([disabled])")][0]; if (B) { B.focus(); o.push("+ " + V.nm(document.activeElement)); V.ui().setState({ attributePoints: 0 }); await w(); o.push("po " + V.nm(document.activeElement)); } const L = [...document.querySelectorAll('.progress__tree button:not([disabled])')][0]; if (L) { L.focus(); o.push("atut " + V.nm(document.activeElement)); V.ui().setState({ perkPoints: 0 }); await w(); o.push("po " + V.nm(document.activeElement) + " odlaczony=" + !L.isConnected + " wylaczony=" + L.disabled); } return o.join(" > "); })); await p.keyboard.press("Escape"); await wait(300);
 // pad: B zamyka
 for (const [name, key] of Object.entries(OPEN)) { await p.keyboard.press(key); await wait(300); await btn(13); const f = await foc(); await btn(1); log("pad B", name, "fokus", f, "|", await st()); }
 // odmowa i akcja: klawiatura, pad, dotyk

@@ -1,0 +1,146 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v5-okna3-mut.json",
+ "ref": "HEAD",
+ "sha": "93176cc5dbdc5c79c8db8d354db60145d36252d7",
+ "baseline": {
+  "files": 9,
+  "tests": 84,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "dźwięk: kawałek raz w pierścieniu zostaje bez pytania o kafel",
+   "file": "packages/engine/src/audio/near-ring.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 95,
+   "tests": [
+    "packages/engine/test/radio-chunks.test.ts",
+    "packages/app/test/import-over-ring.test.ts"
+   ],
+   "key": "a1b38ccfe97463d0"
+  },
+  {
+   "name": "tytuł: kawałek bez kafla nie schodzi z obrazu",
+   "file": "packages/sim/src/presentation/scenery-sync.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 70,
+   "tests": [
+    "packages/app/test/import-over-ring.test.ts"
+   ],
+   "key": "9bf7c129f5c08eb8"
+  },
+  {
+   "name": "dosunięcie: ciaśniej niż stała, bez taryfy",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 27,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/push-thin-wall.test.ts",
+    "packages/sim/test/push-beside-wall.test.ts",
+    "packages/sim/test/vehicle-push-player.test.ts"
+   ],
+   "key": "952beec9a1950dd1"
+  },
+  {
+   "name": "fokus: przycisk wyłączony nie liczy się jako zniknięty",
+   "file": "packages/ui/src/menus/use-kept-focus.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/ui/test/pad-windows.test.tsx"
+   ],
+   "key": "def4e45758e1f00f"
+  },
+  {
+   "name": "strzałki zabierają karetkę polu tekstowemu",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 27,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/ui/test/pad-menu-nav.test.tsx",
+    "packages/ui/test/pad-windows.test.tsx",
+    "packages/ui/test/pad-scroll.test.ts"
+   ],
+   "key": "6bddc90ae505bdb3"
+  },
+  {
+   "name": "odmowa zostaje po akcji",
+   "file": "packages/ui/src/hud/hud.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/prompt-refusal-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/prompt-refusal-ui.test.tsx > the prompt's key (G-2171, en) is not a phone's \"Use\" button: it goes at once, the words stay on the HUD, and nothing of them lingers: AssertionError: expected [ …(2) ] to deeply equal [ 'hud__prompt', false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/prompt-refusal-ui.test.tsx"
+   ],
+   "key": "d91c897337ae2533"
+  }
+ ],
+ "stopped": null
+}

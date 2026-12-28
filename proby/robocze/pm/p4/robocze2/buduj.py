@@ -5,12 +5,12 @@ def fartuch(z,c):
         o=np.stack([np.zeros_like(y),y,np.full_like(y,-.005)],1); d=np.stack([np.sin(th),0*th,np.cos(th)],1); r=promien(o,d,V); return r,o,d
     ys=np.concatenate([np.linspace(.99,1.30,14),np.linspace(1.325,1.405,5)]); kol=np.linspace(-1,1,25); G=[]; 
     # szerokość karczku w kątach: pełny do pach, wyżej asymetryczny: jej prawe ramię zakryte, lewe odsłonięte przy szyi
-    pr=np.interp(ys,[.99,1.20,1.27,1.33,1.405],[-1.95,-1.9,-1.45,-1.25,-1.45]); le=np.interp(ys,[.99,1.18,1.25,1.31,1.36,1.405],[1.95,1.85,1.35,.95,.80,.70])
+    pr=np.interp(ys,[.99,1.20,1.27,1.33,1.405],[-1.95,-1.9,-1.45,-1.25,-1.45]); le=np.interp(ys,[.99,1.18,1.25,1.31,1.36,1.405],[1.95,1.88,1.45,.95,.52,.38])
     yy=np.repeat(ys,len(kol)); th=np.concatenate([np.where(kol<0,-kol*a,kol*b) for a,b in zip(pr,le)]); r,o,d=pow(yy,th,0); r=r.reshape(len(ys),-1)
     for i in range(len(r)): 
         m=np.isnan(r[i]); 
         if m.any(): r[i][m]=np.interp(np.flatnonzero(m),np.flatnonzero(~m),r[i][~m]) if (~m).any() else r[i-1][m]
-    r=gaussian_filter(r,(1.0,1.2),mode='nearest')+.013; rb=r-.010
+    r=gaussian_filter(r,(1.0,1.2),mode='nearest')+.017; rb=r-.010
     p=o+d*r.reshape(-1,1); w=W[tr.query(p)[1]]; w=gaussian_filter(w.reshape(len(ys),len(kol),-1),(1.5,1.5,0),mode='nearest').reshape(len(p),-1); q=c.skin(p,w); os_=np.array([c.skin(np.array([[0,y,0]]),W[tr.query([[0,y,.1]])[1]])[0] for y in ys]); t=naz(q,grid(len(ys),len(kol)),os_)
     z.dodaj('fartuch',q,t,'fartuch',gr='tors'); siatka=(ys,kol,q.reshape(len(ys),len(kol),3))
     # lamówka: ciemny pas na brzegach, zakładka z klamrami biegnąca skosem
@@ -28,7 +28,7 @@ def fartuch(z,c):
     # wysoki kołnierz: stójka, z przodu rozchylona na jej lewą stronę
     nk=c.rest[c.im['J_Bip_C_Neck']]; b=26; a=np.linspace(np.radians(-318),np.radians(8),b); rg=[]; hs=[0,.35,.75,1.]; 
     for h in hs:
-        rr=np.interp(h,[0,1],[.078,.071]); hh=np.interp(np.abs(np.degrees(a)+155),[0,100,163],[.078,.072,.050]); ro=1+.12*h*ss(120,163,np.abs(np.degrees(a)+155)); rg.append(np.stack([np.sin(a)*rr*.98*ro,np.full(b,nk[1]-.030)+h*hh+np.cos(a)*-.012,np.cos(a)*rr*1.05*ro+.004+(1-h)*.0],1))
+        rr=np.interp(h,[0,1],[.078,.071]); hh=np.interp(np.abs(np.degrees(a)+155),[0,100,163],[.080,.070,.036]); ro=1+.12*h*ss(120,163,np.abs(np.degrees(a)+155)); rg.append(np.stack([np.sin(a)*rr*.98*ro,np.full(b,nk[1]-.030)+h*hh+np.cos(a)*-.012,np.cos(a)*rr*1.05*ro+.004+(1-h)*.0],1))
     p=np.concatenate(rg)+[nk[0],0,nk[2]]; w=np.zeros((len(p),len(c.rest))); w[:,c.im['J_Bip_C_UpperChest']]=.72; w[:,c.im['J_Bip_C_Neck']]=.28; q=c.skin(p,w); o0=c.J('C_Neck'); t=naz(q,grid(len(hs),b),np.array([o0-[0,.05,0],o0+[0,.08,.0]])); z.dodaj('kolnierz',q,t,'kolnierz',gr='kolnierz'); w2=q+(np.repeat([[0,0,0]],len(q),0)); z.dodaj('kolnierz_sr',q-unit(q-o0)*.004,t[:,::-1],'fartuchC',gr='kolnierz')
     G=q.reshape(len(hs),b,3); g1=G[-1]; g0=G[-1]+(G[-2]-G[-1])*.30; n_=unit(g1-o0); p=np.concatenate([g0+n_*.001,g0+n_*.004,g1+n_*.004,g1+n_*.001]); t=np.concatenate([grid(2,b)+k*b for k in range(3)]); z.dodaj('lamowka',p,naz(p,t,np.array([o0-[0,.05,0],o0+[0,.08,.0]])),'spod',gr='kolnierz',ostre=True)
     return siatka,os_
@@ -37,10 +37,10 @@ def proteza(z,S,E,W_,dlon,palce,gora,c):
     A=lambda n,q,ko,lit=0,o=True:z.dodaj(n,q[0],q[1],ko,lit=lit,gr='proteza',ostre=o)
     d1,d2=unit(E-S),unit(W_-E); os_=unit(np.cross(d1,d2)); b1=unit(np.cross(d1,os_)); b2=unit(np.cross(d2,os_)); L1,L2=np.linalg.norm(E-S),np.linalg.norm(W_-E)
     # styk z ciałem: kołnierz, pierścień miedziany
-    A('styk',loft([S-d1*.012,S+d1*.010],[.062,.062],[.066,.066],os_,b1,16),'ciemny'); A('styk',loft([S+d1*.010,S+d1*.022],[.056,.054],[.060,.058],os_,b1,16),'miedz')
+    A('styk',loft([S-d1*.016,S+d1*.013],[.066,.066],[.071,.071],os_,b1,16),'ciemny'); A('styk',loft([S-d1*.024,S-d1*.015],[.060,.064],[.065,.069],os_,b1,16),'miedz')
     A('rdzen',loft([S+d1*.0,E],[.034,.030],[.034,.030],os_,b1,8),'ciemny')
     # osłona barku: skorupa
-    q=np.array([-.045,-.02,.02,.06,.085]); A('bark',loft([S+d1*k-b1*.004 for k in q],[.028,.056,.068,.064,.052],[.032,.062,.076,.070,.058],os_,b1,12,2.6),'proteza')
+    q=np.array([.012,.018,.040,.066,.085]); A('bark',loft([S+d1*k-b1*.002 for k in q],[.050,.061,.064,.060,.050],[.055,.067,.070,.066,.055],os_,b1,12,2.6),'proteza')
     A('pas',loft([S+d1*.085,S+d1*.098],[.050,.048],[.056,.052],os_,b1,12,2.6),'miedz')
     q=np.array([.108,.125,.165,.205])*(L1/.255); A('ramie',loft([S+d1*k for k in q],[.044,.052,.050,.040],[.046,.054,.052,.042],os_,b1,10,3.2),'proteza')
     # łokieć: bęben w poprzek
@@ -56,7 +56,7 @@ def proteza(z,S,E,W_,dlon,palce,gora,c):
     # przewody z łokcia do nadgarstka
     for s in (-.018,.018): A('kabel',rura(curve([E-d1*.05+b1*.045+os_*s,E+b2*.062+d2*.02+os_*s,E+d2*.12+b2*.070+os_*s,W_-d2*.015+b2*.030+os_*s],5),.0065,5),'ciemny',o=False)
     # dłoń
-    f,nz=dlon; f=unit(f); nz=unit(nz-f*(nz@f)); bok=np.cross(nz,f)  # bok: ku kciukowi
+    f,nz=dlon; f=unit(f); nz=unit(nz-f*(nz@f)); bok=np.cross(f,nz)  # bok: ku kciukowi
     A('dlon',loft([W_,W_+f*.018,W_+f*.055,W_+f*.088],[.026,.036,.046,.043],[.020,.022,.020,.016],bok,nz,10,3.4),'proteza'); A('grzbiet',klocek(W_+f*.052+nz*.021,bok,f,nz,.050,.044,.010),'proteza2')
     kon=[]
     for i,(baza,seg,kier_,r) in enumerate(palce):
