@@ -7,4 +7,5 @@ z po "weather=clear&$L" 13 zdobienia,prog,sc3 a
 z po-tel "weather=rain&$L&quality=low" 22 zdobienia,prog,sc3 a
 z po-farba "weather=rain&$L,farba" 22 zdobienia,prog,sc3 a
 z ruch "weather=clear&$L" 22 m0,m1,m2,koi,czerw,dol3 a
+/home/user/bin/seki-heavy timeout 900 node zdj.mjs mokro/dist-po $P/zdj/ruch-przed "weather=clear&$L&crowd=off&traffic=off" 22 m0,m1,m2 $P/kadry2.json > $P/zdj-ruch-przed.log 2>&1
 echo koniec >> $P/seria2.log

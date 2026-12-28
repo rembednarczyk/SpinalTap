@@ -1,0 +1,207 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "7bfcb5dda74b778e0990d73eeb853c614f62e285",
+ "baseline": {
+  "files": 8,
+  "tests": 78,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "plama: stromizna w górę",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 62,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) goes up a bank and its stairs, but level into a wall steeper than POOL_GRADE: 1.6 m, its far side at 0 m: AssertionError: expected 1.8399999999999999 to be close to 0.24, received difference is 1.5999999999999999, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/ccby-street.test.ts",
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/halo-parts.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/scene-lamp-halos.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "15af6dc0c0fa8f20"
+  },
+  {
+   "name": "poświaty: liczone od nowa, aż jest cały grunt",
+   "file": "packages/engine/src/renderer/mapcity/halo-parts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 69,
+    "failedFiles": [
+     "packages/engine/test/halo-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/halo-parts.test.ts > a lamp's halos, made once are planned again only when more of the ground under them has come, or for another model: AssertionError: expected [ false, 2 ] to deeply equal [ true, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/ccby-street.test.ts",
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/halo-parts.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/scene-lamp-halos.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "4c2a867c560f7126"
+  },
+  {
+   "name": "plama: komórki przy brzegu koła pominięte",
+   "file": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) draws the sheet's cells that reach into the circle, each where it lies on the ground: AssertionError: expected [ [ …(3) ], [ …(3) ], …(30) ] to have a length of 120 but got 32"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/ccby-street.test.ts",
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/halo-parts.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/scene-lamp-halos.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "3e039b1d9ba07212"
+  },
+  {
+   "name": "flota: przybycie układa całą",
+   "file": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 65,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) sends its own geometry and no other's, into the buffers that are there: AssertionError: expected 246136 to be less than or equal to 28344"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/ccby-street.test.ts",
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/halo-parts.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/scene-lamp-halos.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "1278589afe61810f"
+  },
+  {
+   "name": "zakresy: trzy liczby na wierzchołek zawsze",
+   "file": "packages/engine/src/renderer/vertex-ranges.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 50,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) leaves the picture of the same cars laid out at once, whoever came, went and came back in whose place: AssertionError: expected [ …(1066) ] to deeply equal [ …(1066) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/ccby-street.test.ts",
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/halo-parts.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/scene-lamp-halos.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "cb92e5e3fa552453"
+  },
+  {
+   "name": "STEPS ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 47,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) goes up a bank and its stairs, but level into a wall steeper than POOL_GRADE: 1.6 m, its far side at 0 m: AssertionError: expected 1.8399999999999999 to be close to 0.24, received difference is 1.5999999999999999, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/ccby-street.test.ts",
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/halo-parts.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/scene-lamp-halos.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "c329df0dbaebc3b1",
+   "auto": {
+    "constant": "STEPS",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}

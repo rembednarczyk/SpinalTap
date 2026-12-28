@@ -1,4 +1,4 @@
 - fix/lampa-kontekst-flota: 7bfcb5dda74b778e0990d73eeb853c614f62e285, worktree lampa, odtworzenie: git fetch <plik> fix/lampa-kontekst-flota:fix/lampa-kontekst-flota
-- feat/adr0143-p3a3-malunek: 517f678916314acca711d68c09bf3aa393b4bba4, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
+- feat/adr0143-p3a3-malunek: 5607cd05ff986172af89c256241af13d265962de, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
 - fix/radiowoz-zaparkowane: 01dbbea73c3e802e045b3ecea1cf4746a2a1e603, worktree radiowoz3, odtworzenie: git fetch <plik> fix/radiowoz-zaparkowane:fix/radiowoz-zaparkowane
 - feat/tulow-z-klipow: 43a4010d01e5d00bc09a488a5e3ad6cac0330b0f, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow

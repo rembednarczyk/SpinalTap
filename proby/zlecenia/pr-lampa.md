@@ -27,7 +27,7 @@ Koszt poświat, sam czas JS w przeglądarce bez GPU. „Plama na gruncie” to p
 
 Na starcie liczą się arkusze wszystkich lamp naraz, za ekranem ładowania. Pojedyncze budowy w przejeździe sięgały 24,6 ms (przed zmianą 11,9 ms).
 
-Spokojna klatka auta w pierwszym pomiarze trwa 7 do 11 ms. Bufory floty są większe o 1,3% (zapas na osiem aut).
+Spokojna klatka w pomiarze aut trwa 7 do 11 ms. Bufory floty są większe o 1,3% (zapas na osiem aut).
 
 ## Do wiadomości
 - Cztery plamy, które zostały, leżą na placu Litewskim pod powierzchnią misy podniesioną 32 cm nad grunt, wyżej niż plama. Dwie z nich (`lamp-modern-pole` przy -17,7; 56,9 i -18,9; 58,1) przed zmianą nie były ucięte: tracą 6% i 4% światła, a na zrzucie krawędzi nie widać.
