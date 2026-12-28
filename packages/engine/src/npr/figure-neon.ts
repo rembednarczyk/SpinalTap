@@ -27,8 +27,8 @@ export const FIGURE_NEON_LOOK = {
   /** Seconds in which the light follows the figure past the signs; a step longer than `jump` (m) is a teleport: at once. */
   settle: 0.35,
   jump: 4,
-  /** The rim: the turn from the eye where it begins and is whole, from close by and from afar (m), the brightest channel of its colour there and on its outer `line` (from which turn on), and at the least, how much brighter than the paint, and its share. */
-  rim: { near: [0.5, 0.56], far: [0.4, 0.52], over: [4, 14], light: [0.7, 1], line: [0.7, 0.76], gain: 1.12, share: 0.9 },
+  /** The rim: the turn from the eye where it begins and is whole, from close by and from afar (m), the brightest channel of its colour there and on its outer `line` (from which turn on: the vision's), and at the least, how much brighter than the paint, and its share. */
+  rim: { near: [0.5, 0.56], far: [0.4, 0.52], over: [4, 14], light: [0.7, 1], line: [0.6, 0.64], gain: 1.12, share: 0.9 },
   /** The planes facing the light: from which turn to it on, how strong, and between which brightnesses of the paint it goes out (skin, light hair). */
   plane: { from: [0.3, 0.42], gain: 0.5, paint: [0.22, 0.5] },
   /** Residents whose light the crowd's program takes, the nearest to the eye. */
