@@ -15,6 +15,7 @@ import { ontoLanes } from "./traffic-merges";
 import { ownSideSpans } from "./traffic-sides";
 import { type Street, reachAt, roadHalfWidth, turnedRound } from "./traffic-reach";
 import { parkingShift } from "./traffic-parking";
+import { offsetClear } from "./lane-room";
 import { trolleyLineEnds } from "./traffic-trolley-ends";
 import { lazy } from "./lazy";
 
@@ -95,6 +96,8 @@ const MIN_REACH = 1;
  * two lanes of a narrow street closer, where their bodies meet in a bend (G-744) (m).
  */
 const LANE_REACH = 1.1;
+/** Within this of a street's end cars turn at a walk and hold the line: brought in further there, the turn round at a dead end would only get tighter (Cicha, G-2163) (m). */
+const LANE_END = 10;
 /** How fast a lane edges towards the axis where the carriageway narrows (m aside per m along). */
 const LANE_EDGE = 0.1;
 
@@ -104,6 +107,7 @@ const LANE_EDGE = 0.1;
  * its car. A street of wide and narrow stretches (Staszica) kept the lane of its median and ran
  * over the narrow stretch's kerb (G-090). The width is the narrowest of a few samples, so a side
  * street's mouth does not move the lane out, and the lane comes in gently, ahead of the narrowing.
+ * It comes in so past a solid at the kerb too: a trunk, a post or a wall nearer than a car's side (`lane-room.ts`, G-2163).
  */
 const laneLine = (st: Street, whole: number): Pt[] => {
   const pts = st.points;
@@ -111,11 +115,14 @@ const laneLine = (st: Street, whole: number): Pt[] => {
   const at: number[] = [];
   for (let s = WIDTH_STEP / 2; s < len; s += WIDTH_STEP) at.push(s);
   const widths = at.map((s) => reachAt(st, s, 1));
+  const axisAt = (s: number) => pointAt(pts, s);
   const off = widths.map((_, i) => {
     const near = widths.slice(Math.max(0, i - (WIDTH_WINDOW >> 1)), i + (WIDTH_WINDOW >> 1) + 1).filter((w) => w >= MIN_REACH);
-    if (near.length === 0) return whole;
     const half = Math.min(...near);
-    return Math.min(whole, Math.max(laneOffset(half), half - LANE_REACH));
+    const own = near.length === 0 ? whole : Math.min(whole, Math.max(laneOffset(half), half - LANE_REACH));
+    // As far as the samples either side: the line runs straight between their offsets.
+    const slow = Math.min(at[i]!, len - at[i]!) < LANE_END;
+    return offsetClear(axisAt, Math.max(0, at[i]! - WIDTH_STEP), Math.min(len, at[i]! + WIDTH_STEP), own, slow);
   });
   for (let i = 1; i < off.length; i++) off[i] = Math.min(off[i]!, off[i - 1]! + LANE_EDGE * WIDTH_STEP);
   for (let i = off.length - 2; i >= 0; i--) off[i] = Math.min(off[i]!, off[i + 1]! + LANE_EDGE * WIDTH_STEP);

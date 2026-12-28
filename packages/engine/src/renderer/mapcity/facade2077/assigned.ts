@@ -25,7 +25,7 @@ const DESIGNS: readonly FacadeDesign[] = [
   { id: "w66330642", family: "lace", layout: 8, accent: "#c79bff", metal: "#2a2434", herbs: true, doors: [] },
   // Neon Koi: the shelf of its bar on the street runs back to the wall.
   { id: "w66330644", family: "wave", layout: 5, accent: "#ff3d8b", doors: [], fixtures: [{ front: 0, u0: 7.5, u1: 9.31, y0: -1, y1: 0.35 }] },
-  { id: "w66330638", family: "order", layout: 7, accent: "#ffd9a0", backed: true, doors: [] },
+  { id: "w66330638", family: "order", layout: 7, accent: "#ffd9a0", doors: [] },
   { id: "w67498760", family: "comb", layout: 8, accent: "#ff7a2f", metal: "#4d4a4c", doors: [{ front: 1, u: 4.5, width: 2.75, height: 3.48, foot: -0.19 }, { front: 1, u: 13.5, width: 2.75, height: 3.52, foot: -0.23 }] },
   { id: "r1156579", family: "capsule", layout: 10, accent: "#ff8a3c", doors: [] },
 ];
