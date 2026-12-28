@@ -1,6 +1,7 @@
 import type { Transform } from "@seki/core";
 import { type WallProbe, layBody, placeLaid } from "./body-lay";
 import type { CharacterDeaths } from "./character-deaths";
+import { setWeaponDrawn } from "./character-animation";
 import type { CharacterKit } from "./character-kit";
 import type { CharacterModels } from "./character-models";
 import type { CharacterRig } from "./character-rig";
@@ -44,7 +45,12 @@ export const placeBody = (v: { readonly rig: CharacterRig; readonly transform: T
 
 /** The weapon of one made dead (a load, a chunk back), `was` how it lay: where it had fallen, still in its holster, or taken (G-1301); not known, on the ground by the body. */
 export const layWeapon = (rig: CharacterRig, was: Corpse | null, kit: CharacterKit, dropped: DroppedWeapons): void => {
-  if (was?.weapon === "holstered") return;
+  if (was?.weapon === "holstered") {
+    // A figure is made with its weapon drawn, and this one is not animated any more.
+    setWeaponDrawn(rig, false);
+    rig.drawn = 0;
+    return;
+  }
   const loose = kit.loadouts.letGo(rig, true);
   if (!loose) return;
   if (was?.weapon === "taken") loose.node.dispose();

@@ -302,6 +302,8 @@ export class CharacterViews implements FxActors {
       this.corpses.keep(v.rig, v.transform, this.dropped.of(v.rig));
     }
     this.deaths.release(v.rig);
+    // Carried off into a hiding place, it does not take the weapon that lies where it fell (G-1301).
+    if (v.transform.dead && !lies) this.dropped.leave(v.rig);
     if (fall && lies) {
       this.ragdolls.drop(v.rig);
       this.deaths.sink(v.rig);
@@ -325,6 +327,7 @@ export class CharacterViews implements FxActors {
   clear(): void {
     for (const id of this.ids()) this.despawn(id, false);
     this.deaths.clear();
+    this.dropped.clear();
   }
 
   /**
@@ -444,6 +447,7 @@ export class CharacterViews implements FxActors {
    */
   setWeaponModels(manifest: WeaponManifest): void {
     this.kit.setWeaponModels(manifest);
+    for (const lying of [this.dropped, this.fallen]) lying.redress((holder, look) => this.kit.redress(holder, look));
   }
 
   /** What a character wears and carries (ADR-0015): weapons in hand, holster and on the back, garment add-ons. */
