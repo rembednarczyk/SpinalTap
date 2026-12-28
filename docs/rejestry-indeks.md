@@ -5,7 +5,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (16):
+Glitche w naprawie i w PR (13):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2007 · S4 · w naprawie · packages/sim (systems/ai: policja) · Radiowóz z martwą załogą zajmuje miejsce w pościgu
@@ -14,11 +14,8 @@ Glitche w naprawie i w PR (16):
 - G-2043 · S4 · w naprawie · packages/app · Poświata pościgu zostaje na ekranie tytułowym po wyjściu w trakcie pościgu
 - G-2044 · S4 · w naprawie · packages/app · Ręczny zapis starej gry melduje „zapisano” w nowej grze
 - G-2045 · S4 · w naprawie · packages/app · Drugi bilet kupiony przed dojściem kafli pokazuje odmowę kiosku w trakcie jazdy
-- G-2101 · S3 · w PR · engine · Plama lampy na jezdni Wodopojnej ma prostą, ostrą krawędź przez całą szerokość…
 - G-2110 · S3 · w naprawie · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2126 · S3 · w PR · rendering · Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
-- G-2148 · S4 · w PR · packages/engine/src/renderer · Każdy zaparkowany samochód, który przybywa albo odjeżdża, układa całą flotę aut…
 - G-2150 · S3 · w naprawie · sim (systems/police-stages) · Radiowóz na wezwaniu nie widzi aut zaparkowanych z kafli mapy i w nie wjeżdża
 - G-2151 · S3 · w naprawie · sim (systems/traffic-drive, police-unit… · Auto ruchu wjeżdża z pełną prędkością w stojący radiowóz przy włączaniu się na…
 - G-2154 · S4 · w naprawie · packages/sim · Rozmowa z liderem gangu otwarta w chwili końca przestępstwa zostaje, a przyjęci…
@@ -114,7 +111,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (938: ID · ważność · status · pakiet · tytuł)
+## Glitche (937: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1015,7 +1012,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2091 · S4 · zgłoszone · Rendering / NPR · Światło reflektora drona zostaje w scenie po ukryciu dronów
 - G-2099 · S4 · później · packages/sim · Blokada policji liczy w zwolnieniu dojazd bez skali czasu
 - G-2100 · S4 · zgłoszone · tools/blender/garments · Opadanie płachty (cel nauki fartucha) wchodzi w spodnie pod paskiem
-- G-2101 · S3 · w PR · engine · Plama lampy na jezdni Wodopojnej ma prostą, ostrą krawędź przez całą szerokość…
 - G-2102 · S4 · później · sim · Auto rzucone zderzeniem w zwolnieniu jedzie dalej i mocniej rani leżącego niż b…
 - G-2103 · S3 · potwierdzone · engine · Na telefonie co najmniej co dwudziesta klatka trwa trzy odświeżenia (p95 52 ms)…
 - G-2108 · S4 · potwierdzone · engine · Pręty kurtyn neonów wiszą w bryle budynku
@@ -1031,14 +1027,12 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2121 · S4 · potwierdzone · engine, sim · Kucający za murkiem wystaje głową nad jego górę
 - G-2122 · S4 · potwierdzone · engine · Seki kuca w symulacji cztery razy szybciej niż na obrazie
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2126 · S3 · w PR · rendering · Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
 - G-2132 · S3 · częściowo · engine · Start gry ma zadanie głównego wątku trwające ponad 2 s
 - G-2133 · S4 · zgłoszone · engine · Teren wczytany po świetle neonów zostawia bruk bez światła
 - G-2134 · S4 · zgłoszone · engine · Światło neonów na pomostach mostów bierze wysokość terenu
 - G-2142 · S3 · odłożone · engine · Próbny płaszcz: kreska w kucaniu, koszt i wrażliwość pół na chwilę startu, do z…
 - G-2143 · S4 · częściowo · sim · Radiowóz na wezwaniu stoi za przeszkodą na Grafa przy dużym ruchu, choć objazd…
 - G-2147 · S4 · zgłoszone · packages/engine/src/renderer/clips · Ślizg buta i resztki przeskoków przy puszczaniu gałki i ciosie w klatce zatrzym…
-- G-2148 · S4 · w PR · packages/engine/src/renderer · Każdy zaparkowany samochód, który przybywa albo odjeżdża, układa całą flotę aut…
 - G-2149 · S4 · później · tools/blender, engine (renderer/model-a… · Plecak dzieci i przechodniów to sztywne pudełko: odstaje dołem w biegu, szelki…
 - G-2150 · S3 · w naprawie · sim (systems/police-stages) · Radiowóz na wezwaniu nie widzi aut zaparkowanych z kafli mapy i w nie wjeżdża
 - G-2151 · S3 · w naprawie · sim (systems/traffic-drive, police-unit… · Auto ruchu wjeżdża z pełną prędkością w stojący radiowóz przy włączaniu się na…
@@ -1053,6 +1047,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2160 · S4 · zgłoszone · packages/engine (renderer/arm-clear, bo… · Pierwsza klatka upadku z biegu lub chodu wkłada prawą dłoń w spodnie
 - G-2161 · S4 · potwierdzone · packages/engine · Lampa, pod którą później pojawi się pomost mostu, zostawia plamę światła na ter…
 - G-2162 · S4 · zgłoszone · packages/engine · Stok może ucinać plamy reflektorów aut prostą linią
+- G-2163 · S3 · potwierdzone · packages/sim · Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
+- G-2164 · S3 · potwierdzone · packages/sim · Radiowóz wychodzi za szeroko z zakrętu Biernackiego i uderza w ścianę
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
