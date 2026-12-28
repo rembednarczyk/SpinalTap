@@ -119,12 +119,15 @@ describe("a unit pulling over at its way's end with a car parked there (G-2150)"
     expect(ahead(0.5)).toBeCloseTo(free, 6);
     expect(over([by(HALF_W + 0.35, -14 - HALF_W - 0.6 - CAR.l)])).toBeCloseTo(free, 6);
     expect(over([by(HALF_W + 0.35, -12)])).toBeLessThan(free);
+    // Over by degrees, in 8 m: by one 11 m back it is not all the way over yet.
+    expect(over([by(HALF_W + 0.4 + 0.9 * free, -11)])).toBeCloseTo(free, 6);
+    expect(over([by(HALF_W + 0.4 + 0.9 * free, 0)])).toBeLessThan(free);
   });
 });
 
 describe("a unit on its call by a street of parked cars (G-2150)", () => {
-  /** The unit's step 40 m along Grafa at 8 m/s, `lat` m right of its line: the most throttle and brake it gives. */
-  const steps = (put: (sim: Simulation) => void, lat = 0, over: Partial<PoliceUnit> = {}, heat = false): { throttle: number; brake: number; steer: number } => {
+  /** The unit's step 60 m along its way at `v` m/s, `lat` m right of its line: the most throttle and brake it gives. */
+  const steps = (put: (sim: Simulation) => void, lat = 0, over: Partial<PoliceUnit> = {}, heat = false, v = 8): { throttle: number; brake: number; steer: number } => {
     const sim = morningOnGrafa();
     put(sim);
     const u: PoliceUnit = { unit: 0, id: 3978000, call: { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, stage: "respond", path: PATH, along: 60, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [], ...over };
@@ -132,7 +135,7 @@ describe("a unit on its call by a street of parked cars (G-2150)", () => {
     const ctx = ctxOf(sim);
     const body = embody(ctx, u, 0);
     u.aside = over.aside ?? 0;
-    const { pos, q, vel } = carOn(PATH, 60, 8, lat);
+    const { pos, q, vel } = carOn(PATH, 60, v, lat);
     Object.assign(body.car, { pos: { ...pos, y: body.car.pos.y }, q, vel });
     stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
     return u.input;
@@ -141,6 +144,8 @@ describe("a unit on its call by a street of parked cars (G-2150)", () => {
   it("brakes for one on its way, drives as ever by one beside its lane", () => {
     const free = steps(() => {});
     expect(steps((sim) => void parkBy(sim, 70, 0.6)).brake).toBeGreaterThan(free.brake + 0.3);
+    // Creeping up to it, it stops short of it.
+    expect([steps(() => {}, 0, {}, false, 1.5), steps((sim) => void parkBy(sim, 66, 0.6), 0, {}, false, 1.5)].map((i) => i.throttle > 0)).toEqual([true, false]);
     expect(steps((sim) => [66, 72, 78].forEach((at) => void parkBy(sim, at, 1.4)))).toEqual(free);
   });
 
@@ -150,7 +155,7 @@ describe("a unit on its call by a street of parked cars (G-2150)", () => {
     expect(steps(put, -1, { aside: -1 })).toEqual(steps(() => {}, -1, { aside: -1 }));
   });
 
-  it("sent on a call it pulls over clear of one 12 m short of its way's end, on Tessen's hunt as ever", () => {
+  it("sent on a call it pulls over clear of one 13.5 m short of its way's end, on Tessen's hunt as ever", () => {
     const call = (hunt: boolean, spot?: { x: number; z: number; tx: number; tz: number }): LanePath => {
       const sim = morningOnGrafa();
       const p = poseOn(PATH, 100);
@@ -161,7 +166,7 @@ describe("a unit on its call by a street of parked cars (G-2150)", () => {
       return dispatch(ctxOf(sim), sim.player()!, { at: { x: p.x, y: 0, z: p.z }, kind: "secure", seconds: 60 })!.path;
     };
     const free = call(false);
-    const spot = offWay(free, free.length - 12, HALF_W + 0.1 + CAR.w);
+    const spot = offWay(free, free.length - 13.5, HALF_W + 0.1 + CAR.w);
     const [clear, hunt] = [call(false, spot), call(true, spot)];
     expect(Math.hypot(...(["x", "z"] as const).map((k) => poseOn(clear, clear.length)[k] - poseOn(free, free.length)[k]))).toBeGreaterThan(0.15);
     expect(poseOn(hunt, hunt.length)).toEqual(poseOn(free, free.length));

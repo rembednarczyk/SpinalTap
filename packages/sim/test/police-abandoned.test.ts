@@ -37,6 +37,7 @@ describe("a car with its crew dead in the hunt's count (G-2007)", () => {
     expect(chaseLacks(out(a, unit(5, "manned")), heat(2), 0, 1 / 60)).toBe(0);
     expect(chaseLacks(out(a, dead), heat(2), 0, 1 / 60)).toBe(1);
     expect(chaseLacks(out(a, dead), heat(2), 0, 1 / 60, [5])).toBe(1);
+    expect(chaseLacks(out(a, unit(5, "manned", "return")), heat(2), 0, 1 / 60)).toBe(1);
     // One man of two left drives it on.
     expect(chaseLacks(out(a, { ...dead, seats: ["in", "gone"] }), heat(2), 0, 1 / 60)).toBe(0);
   });

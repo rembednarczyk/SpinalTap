@@ -105,6 +105,7 @@ describe("a vehicle's body against a car standing beside its lane (G-2151)", () 
     // 0.7 m short of its place, rolling on to it: at 2.9 m/s it comes to rest 0.7 m on.
     expect(most(12, 25, { on: -0.7 })).toBe(Infinity);
     expect(most(12, 25, { on: -0.7, v: 2.9 })).toBeLessThan(Infinity);
+    expect(most(12, 25, { on: -1.5, v: 2.9 })).toBe(Infinity);
     expect(most(12, 25, { v: 2.9 })).toBeLessThan(Infinity);
     expect(most(12, 25, { v: 3.1 })).toBe(Infinity);
     expect(most(12, 25, { up: 1.9 })).toBeLessThan(Infinity);

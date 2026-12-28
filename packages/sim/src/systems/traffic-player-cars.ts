@@ -81,9 +81,8 @@ const SHORT = 1;
  */
 export const roomBeforeStanding = (ctx: SimContext, self: Vehicle, reach: number, brake: number): number => {
   let allowed = Infinity;
-  const hunt = tessenHunts(ctx.state.domain.heat);
   for (const c of ctx.world.with("car")) {
-    if (Math.abs(c.position.y - self.position.y) > 2 || (c.police && hunt)) continue;
+    if (Math.abs(c.position.y - self.position.y) > 2 || (c.police && tessenHunts(ctx.state.domain.heat))) continue;
     const { x: vx, z: vz } = c.car.vel;
     const v = Math.hypot(vx, vz);
     const h = bodySpec(c.car.model).half;

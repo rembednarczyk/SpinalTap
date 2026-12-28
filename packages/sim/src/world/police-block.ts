@@ -59,7 +59,7 @@ export const blockOf = (flags: readonly string[], id: EntityId): { flag: string;
  * level's units out (by id, those that joined on seeing her apart, as `keptOnHunt`)? Its role holds while it is: never the PIT's.
  */
 export const blockRank = (d: PoliceDispatch, u: PoliceUnit, heat: HeatState, joined: readonly number[] = []): boolean => {
-  if (!tessenHunts(heat) || heat.level < BLOCK_LEVEL || !isOut(u) || joined.includes(u.id)) return false;
+  if (!tessenHunts(heat) || heat.level < BLOCK_LEVEL || u.stage === "return" || joined.includes(u.id)) return false;
   return (
     d.units
       .filter((o) => isOut(o) && !joined.includes(o.id))
