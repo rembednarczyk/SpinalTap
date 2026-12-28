@@ -1,1 +1,0 @@
-Radiowóz jadący na wezwanie nie wjeżdża już w auta zaparkowane przy ulicy, auta na ostrym zakręcie hamują przed stojącym obok samochodem, a za radiowóz, którego załoga zginęła, przyjeżdża następny (G-2150, G-2151, G-2007).

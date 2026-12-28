@@ -12,7 +12,7 @@ import { mayMeet } from "./traffic-body-stretches";
  * go along their lanes, not their lanes alone.
  */
 
-export type Vehicle = Entity & { vehicle: VehicleState };
+type Vehicle = Entity & { vehicle: VehicleState };
 
 /** Room the bodies leave each other (m): rule of the game, the bodies' own touch (art. 19 ust. 2 pkt 3 PoRD keeps the gap). */
 const BODY_GAP = 0.1;
@@ -193,16 +193,6 @@ export const bodiesMeet = (a: Vehicle, reachA: number, b: Vehicle, reachB: numbe
     }
   }
   return atA === Infinity ? null : { a: atA, b: atB };
-};
-
-/**
- * Where the body of `v` driving up to `reach` ahead would first meet a car standing at (x, z) heading `yaw` (m along its way), or
- * null: it does not, or it is that near it already and drives on out of there (G-2151).
- */
-export const bodyMeetsCar = (v: Vehicle, reach: number, car: { readonly x: number; readonly z: number; readonly yaw: number; readonly half: Half }): number | null => {
-  const box: Body = { at: 0, x: car.x, z: car.z, fx: Math.sin(car.yaw), fz: Math.cos(car.yaw), more: 0 };
-  const met = bodiesAhead(v, reach).bodies.find((b) => overlap(b, v.vehicle.half, box, car.half));
-  return met && met.at > 0 ? met.at : null;
 };
 
 /** Hardest a vehicle brakes (m/s²): as `drive` lets it (rule of the game, art. 19 ust. 2 pkt 2 PoRD gives no number). */

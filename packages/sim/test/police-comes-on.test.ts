@@ -1,14 +1,10 @@
-import { VEHICLE_SIZE } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import type { Entity, Simulation } from "../src";
 import { comeOn, stepBody } from "../src/systems/police-unit-body";
 import type { SimContext } from "../src/world/context";
 import { PARKED_INPUT, type PoliceUnit } from "../src/world/police-unit";
 import { crewSeats } from "../src/world/police-seats";
-import { offWay, poseOn } from "../src/world/police-driver";
-import { parkedProp } from "../src/content/parked-cars";
-import { driveHeightAt } from "../src/world/drive-surface";
-import { propEntity } from "../src/world/factory";
+import { poseOn } from "../src/world/police-driver";
 import { called, carOf, ctxOf, hunted, unitOf } from "./police-crew-scene";
 import { HALF_L, HALF_W, SEDAN, morningOnGrafa, vehicleOn, way } from "./police-way-scene";
 
@@ -20,7 +16,6 @@ import { HALF_L, HALF_W, SEDAN, morningOnGrafa, vehicleOn, way } from "./police-
 const S0 = 190;
 const AT = 20;
 const PATH = way(S0);
-const PARKED = VEHICLE_SIZE.sedan;
 /** Bumper to bumper `gap` m from its place to the sedan's middle: ahead of it, or behind with `behind`. */
 const ahead = (gap: number): number => AT + HALF_L + SEDAN.l + gap;
 
@@ -58,19 +53,6 @@ describe("a unit's car comes on the board clear of the traffic (G-1803)", () => 
     }) !== null;
     expect(steps(() => {})).toBe(true);
     expect(steps((sim) => void vehicleOn(sim, S0, { at: AT + 2 }))).toBe(false);
-  });
-
-  it("not short of one parked by the street a little into its way, till past it; beside a row by the kerb it does (G-2150)", () => {
-    /** One whose side is `edge` m right of its way, its middle `on` m along from its place; at `v` m/s. */
-    const by = (edge: number, on: number, v = 0): number | null =>
-      comesOn((sim) => {
-        const p = offWay(PATH, AT + on, edge + PARKED.width / 2);
-        const at = { x: p.x, y: driveHeightAt(ctxOf(sim).streamer.ground, p.x, p.z), z: p.z };
-        sim.world.add(propEntity(990_000, parkedProp({ chunk: "test", ...at, yaw: Math.atan2(p.tx, p.tz), model: "sedan", tint: 0 }, at.y, true), "test"));
-      }, v);
-    expect([by(1.08, 8), by(1.08, -3), by(0.5, 8)]).toEqual([null, null, null]);
-    expect([by(1.4, 8), by(1.08, -8), by(1.08, 14)]).toEqual([0, 0, 0]);
-    expect(by(1.08, 14, 10)).toBeNull();
   });
 
   it("behind one at the speed it can stop at, `STOP_GAP` short of it", () => {

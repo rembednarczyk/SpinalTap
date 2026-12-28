@@ -21,6 +21,7 @@ const playing = async () => {
   await session.saves.saveAsync("slot-2");
   steps(session, 10);
   store.slow = true;
+  // The renderer's clears: one for a game that takes another's place, and one for the way to the title (G-2043).
   const counts = { games: 0 };
   render.clear = () => void counts.games++;
   const titles = () => ui.getState().toasts.map((x) => (typeof x.title === "string" ? x.title : x.title.key));
@@ -56,7 +57,7 @@ describe("a slot read late (G-1990)", () => {
     expect(await loaded).toBe(false);
     expect(g.session.screen).toBe("title");
     expect(g.session.sim).toBe(before);
-    expect(g.counts.games).toBe(0);
+    expect(g.counts.games).toBe(1);
     expect(g.titles()).toEqual(shown);
     expect(g.ui.getState().busy).toBe(false);
   });
@@ -148,7 +149,7 @@ describe("a start save written late (G-1990)", () => {
     await slice();
     expect(await started).toBe(false);
     expect(g.session.screen).toBe("title");
-    expect(g.counts.games).toBe(0);
+    expect(g.counts.games).toBe(1);
   });
 
   it("a load asked for before it loses to it", async () => {

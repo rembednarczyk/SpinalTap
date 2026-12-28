@@ -191,18 +191,6 @@ describe("map city batches (ADR-0044)", () => {
     expect(city.meshes.some((m) => m.name.startsWith("map-ground"))).toBe(true);
   });
 
-  it("lays a lamp's pool of light along the street's slope (G-2101)", () => {
-    const city = makeCity();
-    const grid = { originX: 0, originZ: 0, cell: 5, cols: 9, rows: 9, heights: Array.from({ length: 81 }, (_, i) => (i % 9) * 0.5) };
-    city.spawn(1, { kind: "terrain", grid }, { x: 0, y: 0, z: 0 });
-    city.spawn(2, { kind: "street-props", items: [{ prop: "lamp-park", x: 20, y: 2, z: 20, yaw: 0, variant: 0 }] } as ViewDescriptor as MapView, { x: 0, y: 0, z: 0 });
-    city.flush();
-    // The pool's square after the glow's: a rise of 0.1 m a metre over its width.
-    const p = city.meshes.find((m) => m.name === "props-halo")!.getVerticesData("position")!;
-    const size = city.meshes.find((m) => m.name === "props-halo")!.getVerticesData("uv2")![4 * 2]!;
-    expect([4, 5, 6, 7].map((v) => p[v * 3 + 1]! - 2.24)).toEqual([-1, 1, -1, 1].map((d) => expect.closeTo(0.1 * size * d, 5)));
-  });
-
   it("draws the terrain one mesh per map tile, its chunks' grids in it, and builds a tile again as a chunk leaves (17.12)", () => {
     const city = makeCity();
     const grid = (originX: number) => ({ originX, originZ: 0, cell: 5, cols: 9, rows: 9, heights: Array.from({ length: 81 }, (_, i) => (i % 9) * 0.5) });

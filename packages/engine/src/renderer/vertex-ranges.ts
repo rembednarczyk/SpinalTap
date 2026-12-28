@@ -36,16 +36,13 @@ export class VertexRanges {
     return out;
   }
 
-  /** Sends the written vertices of `mesh`'s buffers: per kind the array it was laid out with. */
+  /** Sends the written vertices of `mesh`'s buffers: per kind the array it was laid out with, three numbers a vertex. */
   send(mesh: Mesh, kinds: Readonly<Record<string, Float32Array>>): void {
     const engine = mesh.getScene().getEngine();
     const ranges = this.merged();
     for (const [kind, data] of Object.entries(kinds)) {
-      const held = mesh.getVertexBuffer(kind);
-      const buffer = held?.getBuffer();
-      // Numbers a vertex: three of a position, two of a UV, four of a colour.
-      const size = held?.getSize() ?? 3;
-      if (buffer) for (const { from, to } of ranges) engine.updateDynamicVertexBuffer(buffer, data.subarray(from * size, to * size), from * size * data.BYTES_PER_ELEMENT);
+      const buffer = mesh.getVertexBuffer(kind)?.getBuffer();
+      if (buffer) for (const { from, to } of ranges) engine.updateDynamicVertexBuffer(buffer, data.subarray(from * 3, to * 3), from * 3 * data.BYTES_PER_ELEMENT);
     }
     this.clear();
   }
