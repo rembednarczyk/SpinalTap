@@ -145,6 +145,13 @@ describe("a tall box beside a low one", () => {
   });
 });
 
+describe("an element the styles hide", () => {
+  it("is in no row: its empty box stands in the page's corner, over the list scrolled past it", () => {
+    const { go } = layOut(buttons("up", "hidden", "from", "right"), { up: [40, -60, 100, -20], hidden: [0, 0, 0, 0], from: [40, 10, 100, 50], right: [200, -8, 260, 32] });
+    expect([go("from", "up"), go("right", "left")]).toEqual(["up", "from"]);
+  });
+});
+
 describe("Breach on a desktop, 1280 × 720 (G-2165)", () => {
   it("down from any cell of the top row goes to the buttons under the matrix, and up comes back", () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {

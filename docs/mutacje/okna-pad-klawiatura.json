@@ -64,8 +64,8 @@
     {
       "nazwa": "G-2048: rzędy innej kolumny też zatrzymują",
       "plik": "packages/ui/src/menus/use-screen-nav.ts",
-      "tekst": ".filter((el) => !part || part.contains(el))",
-      "zamiana": "",
+      "tekst": "boxed(others.filter((el) => !part || part.contains(el)))",
+      "zamiana": "boxed(others)",
       "testy": [
         "packages/ui/test/pad-rows.test.tsx"
       ],
@@ -398,6 +398,16 @@
       "testy": [
         "packages/ui/test/focus-trap.test.tsx",
         "packages/ui/test/sheet-focus.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2048: ukryte elementy też są rzędem",
+      "plik": "packages/ui/src/menus/use-screen-nav.ts",
+      "tekst": ".filter(({ box }) => box.width > 0);",
+      "zamiana": ";",
+      "testy": [
+        "packages/ui/test/pad-rows.test.tsx"
       ],
       "oczekiwanie": "pada"
     }

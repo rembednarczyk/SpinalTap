@@ -90,6 +90,9 @@ const focusables = (region: HTMLElement): HTMLElement[] => [...region.querySelec
 
 const isSlider = (el: Element | null): el is HTMLInputElement => el instanceof HTMLInputElement && el.type === "range";
 
+/** Elements with their boxes; one the styles hide has none (a zero box in the page's corner) and is in no row. */
+const boxed = (els: readonly HTMLElement[]) => els.map((el) => ({ el, box: el.getBoundingClientRect() })).filter(({ box }) => box.width > 0);
+
 /** Is `b` in a row of its own under `a`: neither's middle beside the other? */
 const under = (a: DOMRect, b: DOMRect): boolean => b.top + b.height / 2 > a.bottom && a.top + a.height / 2 < b.top;
 
@@ -106,10 +109,7 @@ const nextRow = (focused: HTMLElement, pick: HTMLElement | undefined, others: re
   while (part && !part.contains(pick!)) part = part.parentElement;
   const from = focused.getBoundingClientRect();
   const ahead = (a: DOMRect, b: DOMRect) => (dir === "down" ? under(a, b) : under(b, a));
-  const rows = others
-    .filter((el) => !part || part.contains(el))
-    .map((el) => ({ el, box: el.getBoundingClientRect() }))
-    .filter(({ box }) => ahead(from, box));
+  const rows = boxed(others.filter((el) => !part || part.contains(el))).filter(({ box }) => ahead(from, box));
   const first = rows.find((a) => rows.every((b) => !ahead(b.box, a.box)))?.box;
   if (!first) return undefined;
   const least = (a: DOMRect, b: DOMRect) => {
@@ -126,8 +126,7 @@ const TOUCHING = 1;
 const besideInRow = (focused: HTMLElement, others: readonly HTMLElement[], dir: "left" | "right"): HTMLElement | undefined => {
   const from = focused.getBoundingClientRect();
   const gap = (b: DOMRect) => (dir === "right" ? b.left - from.right : from.left - b.right);
-  return others
-    .map((el) => ({ el, box: el.getBoundingClientRect() }))
+  return boxed(others)
     .filter(({ box }) => gap(box) > -TOUCHING && !under(from, box) && !under(box, from))
     .sort((a, b) => gap(a.box) - gap(b.box))[0]?.el;
 };
