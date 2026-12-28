@@ -23,3 +23,12 @@ Testy progów z obu stron, test dzieci, mutacje docs/mutacje/adr0132-e3d.json `-
 
 ## Kolizje
 `tulow` (czeka na użytkownika) nie zmienia `spring-bones.ts`, ale zmienia inne pliki `renderer/`: przed pracą `git diff --stat origin/main...feat/tulow-z-klipow -- packages/engine/src` i omijaj te miejsca. K1 pracuje w S/gen22/katalog/partia1 bez repo.
+
+## Dopisane 28.12 (orkiestrator)
+- Na obrazach i filmie tylko dorosłe ciała z E3c w dorosłym, codziennym ubraniu z generatora (koszula, kurtka, spodnie robocze Moriego albo odpowiednik). Bez mundurków szkolnych, bez spódnic, bez ubrań z pliku `civilian`. Kamera na całą sylwetkę, na wysokości klatki, 3 i 10 m, chód i bieg z boku i z przodu.
+- Wartości ruchu bierz z masy i ubrania, nie z wyglądu: przy wątpliwości wybierz mniejszą. Górny limit wychylenia przyjmij z pomiarów ludzi w dopasowanym ubraniu i podaj źródło; dodatkowo najwyżej 15 mm w biegu bez kurtki, 8 mm w kurtce, 2 mm w kamizelce.
+- Oceniający odrzuca, gdy ruch przyciąga wzrok z 3 m. Dobry wynik to postać, która wygląda żywiej, a widz nie umie wskazać dlaczego.
+- Dowód dla dzieci: test z prawdziwą obsadą (Hina, Nao i dzieci tłumu) i test odrzucenia karty z wiekiem 17.
+- „dist-po” nie jest potrzebny, gdy obraz powstaje w narzędziu podglądu: podaj wtedy polecenie, które go odtwarza.
+- E3d nie wchodzi do gry: w grze nikt tych kości jeszcze nie ma. Merge dopiero po obejrzeniu filmu przez użytkownika.
+- Baza origin/main 74f9f91e5 lub nowsza; worktree jest gotowy.

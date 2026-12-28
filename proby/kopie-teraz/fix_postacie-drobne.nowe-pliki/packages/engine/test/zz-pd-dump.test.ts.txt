@@ -1,0 +1,45 @@
+import { writeFileSync } from "node:fs";
+import { afterEach, it, vi } from "vitest";
+import { type AbstractMesh, Matrix, type TransformNode, Vector3 } from "../src/babylon";
+import type { CharacterDescriptor } from "../src/renderer/character-views";
+import { toonSourceOf } from "../src/renderer/model-library";
+import { STAND, fingerStage } from "./finger-measure";
+const O = "/tmp/claude-0/s/999399459739/scratchpad/postacie-drobne";
+afterEach(() => vi.unstubAllGlobals());
+const fresh = (n: TransformNode): Matrix => { if (n.parent) fresh(n.parent as TransformNode); return n.computeWorldMatrix(true); };
+it("dump", async () => {
+  const { scene, acts, views, cam, ready } = fingerStage(() => 999);
+  cam.set(0, 1.5, 2);
+  const who = ["akane", "hana", "ren", "genzo", "hina", "ume"];
+  let set: number[] = [0, 0, 0, 0, 0, 0];
+  const apply = acts.apply.bind(acts);
+  acts.apply = (id, rig, ...rest) => { apply(id, rig, ...rest); rig.hands.hold[1] = 0; for (let i = 0; i < 6; i++) rig.hands.fingers[6 + i] = set[i]!; };
+  who.forEach((cast, i) => { views.spawn(i + 1, { kind: "npc", preset: "civilian", cast } as CharacterDescriptor, STAND); acts.set(i + 1, "phone"); });
+  await ready();
+  for (let k = 0; k < 60; k++) views.update(1 / 30);
+  const out: unknown[] = [];
+  const poses: number[][] = [];
+  for (const f of [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]) poses.push([0.5, 0.3, f, f, f, f]);
+  for (const r of [0, 0.25, 0.5, 0.75, 1]) for (const t of [0, 0.25, 0.5, 0.75, 1]) poses.push([r, t, 0.3, 0.3, 0.3, 0.3]);
+  for (const p of poses) {
+    set = p; for (let k = 0; k < 20; k++) views.update(1 / 30);
+    who.forEach((cast, i) => {
+      const id = i + 1;
+      const phone = scene.meshes.find((m) => m.name.startsWith(`e${id}`) && m.name.includes("-phone-"))!;
+      const inv = Matrix.Invert(fresh(phone.parent as TransformNode));
+      const parts: Record<string, number[][]> = {};
+      for (const m of views.rigOf(id)!.root.getChildMeshes(false).filter((m) => m.isEnabled() && toonSourceOf(m)?.source.part === "skin" && /body/i.test(m.name)) as AbstractMesh[]) {
+        const place = fresh(m).multiply(inv); m.skeleton!.prepare(true); const q = m.getPositionData(true, false)!;
+        const j = m.getVerticesData("matricesIndices")!, w = m.getVerticesData("matricesWeights")!;
+        for (const v of new Set(m.getIndices()!)) {
+          let b = 0; for (let n = 1; n < 4; n++) if (w[v * 4 + n]! > w[v * 4 + b]!) b = n;
+          const name = m.skeleton!.bones[j[v * 4 + b]!]!.name.replace(/.*Bip_/, ""); if (!/^R_(Hand|Thumb|Index|Middle|Ring|Little)/.test(name)) continue;
+          const x = Vector3.TransformCoordinates(new Vector3(q[v * 3]!, q[v * 3 + 1]!, q[v * 3 + 2]!), place);
+          (parts[name] ??= []).push(x.asArray().map((c) => Math.round(c * 1e4) / 10));
+        }
+      }
+      out.push({ cast, pose: p, parts });
+    });
+  }
+  writeFileSync(`${O}/hands.json`, JSON.stringify(out));
+}, 100000);
