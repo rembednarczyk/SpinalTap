@@ -6,7 +6,4 @@ z $po po "weather=rain&$L" 22 mega,sc3,sc50
 z $po po "weather=clear&$L" 13 zdobienia,prog,sc3
 z $po po-tel "weather=rain&$L&quality=low" 22 zdobienia,prog,sc3
 z $po po-farba "weather=rain&$L,farba" 22 zdobienia,prog,sc3
-z $pr przed "weather=clear&$L" 13 sc3
-z $pr przed-tel "weather=rain&$L&quality=low" 22 zdobienia,prog,sc3
-z $pr przed "weather=rain&$L" 22 sc50
 echo koniec >> $P/seria.log
