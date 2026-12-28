@@ -1,4 +1,4 @@
-import { type AbstractMesh, GeometryClass, MeshClass, type Mesh, type Scene, type Skeleton, type Texture, VertexBuffer, loadGltfPlugin } from "../babylon";
+import { type AbstractMesh, GeometryClass, MeshClass, type Mesh, type Scene, type Skeleton, SubMesh, type Texture, VertexBuffer, loadGltfPlugin } from "../babylon";
 import { lookScaleFor } from "../camera/camera-rig";
 import { type FileRetries, fileRetriesOf } from "../file-retry";
 import type { ToonMaterials } from "../npr/toon-material";
@@ -157,6 +157,9 @@ export class PackShelf {
     const { minimum, maximum } = mesh.getBoundingInfo();
     const [low, high] = [minimum.clone(), maximum.clone()];
     this.buffersOf(mesh.skeleton!, on, level).applyToMesh(mesh);
+    // Babylon keeps the part it draws when the new buffers are the longer ones: come nearer, a pack was cut to the far level's count.
+    mesh.releaseSubMeshes();
+    new SubMesh(0, 0, mesh.getTotalVertices(), 0, mesh.getTotalIndices(), mesh);
     if (boxed) mesh.buildBoundingInfo(low, high, mesh.worldMatrixFromCache);
   }
 

@@ -307,4 +307,25 @@ describe("the clothes of a look", () => {
     scene.leave(d);
     expect(worn.pack!.mesh).toBeNull();
   });
+
+  it("draws the whole of a pack's level, near again after far (G-2149)", async () => {
+    const d = await scene.dressed("hina");
+    const { scene: s } = scene.stage;
+    const pack = modelsOf().of(d.rig)!.worn.pack!.mesh!;
+    const was = s.activeCamera;
+    const camera = new FreeCamera("eye", Vector3.Zero(), s);
+    s.activeCamera = camera;
+    const drawn = [3, 20, 40, 90, 3].map((metres) => {
+      camera.position.set(pack.getAbsolutePosition().x + metres, 1, pack.getAbsolutePosition().z);
+      camera.computeWorldMatrix();
+      s.onBeforeRenderObservable.notifyObservers(s);
+      expect(pack.subMeshes.map((m) => m.indexCount)).toEqual([pack.getTotalIndices()]);
+      return pack.getTotalIndices();
+    });
+    s.activeCamera = was;
+    camera.dispose();
+    expect(drawn[4]).toBe(drawn[0]);
+    for (const i of [1, 2, 3]) expect(drawn[i]).toBeLessThan(drawn[i - 1]!);
+    scene.leave(d);
+  });
 });
