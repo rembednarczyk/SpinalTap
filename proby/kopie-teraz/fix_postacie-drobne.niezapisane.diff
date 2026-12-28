@@ -1,0 +1,164 @@
+diff --git a/packages/engine/src/renderer/garment-assets.ts b/packages/engine/src/renderer/garment-assets.ts
+index 1aac2e8c5..207b40838 100644
+--- a/packages/engine/src/renderer/garment-assets.ts
++++ b/packages/engine/src/renderer/garment-assets.ts
+@@ -240,6 +240,8 @@ export class GarmentAssets {
+     mesh.setIndices(template.geometry.indices);
+     mesh.skeleton = anchor.skeleton;
+     mesh.numBoneInfluencers = 4;
++    // As the body's (G-2012): drawn from both sides, a jacket turned about is lit as if its front were its back.
++    mesh.sideOrientation = (anchor as Mesh).sideOrientation;
+     mesh.parent = anchor.parent;
+     mesh.position.copyFrom(anchor.position);
+     mesh.rotationQuaternion = anchor.rotationQuaternion?.clone() ?? null;
+diff --git a/packages/engine/test/garment-assets.test.ts b/packages/engine/test/garment-assets.test.ts
+index eb1dd83cc..73fb58cda 100644
+--- a/packages/engine/test/garment-assets.test.ts
++++ b/packages/engine/test/garment-assets.test.ts
+@@ -163,6 +163,12 @@ describe("garment assets (ADR-0086)", () => {
+     for (const m of [...rests, ...tops(model.meshes)] as Mesh[]) expect(facesOut(m), m.name).toBeGreaterThan(0.99);
+   });
+ 
++  it.each(["seki.vrm", "ganger.vrm"])("%s: the jacket is lit from its outer side, as what is worn beside it (G-2012)", async (file) => {
++    const { jacket } = await dress(file, HEBI);
++    // The rest is the lining at its edges, whose normals the file turns the other way.
++    expect(facesOut(jacket!)).toBeGreaterThan(0.95);
++  });
++
+   it("ganger.vrm: hides the skin of the arms and the torso under the jacket, draws the hands, the neck and the legs", async () => {
+     const { scene, model, jacket } = await dress("ganger.vrm", HEBI);
+     const body = model.meshes.find((m) => m.name === "c-Body_primitive0")!;
+diff --git a/tools/character-preview/src/page/main.ts b/tools/character-preview/src/page/main.ts
+index 01dbd2d94..e24dd825b 100644
+--- a/tools/character-preview/src/page/main.ts
++++ b/tools/character-preview/src/page/main.ts
+@@ -79,7 +79,7 @@ const standing = (stance: Stance) => {
+ const spawn = (who: Actor, stance: Stance): void => {
+   const id = ids.get(who)!;
+   const at = standing(stance);
+-  renderer.spawn(id, who === "seki" ? { kind: "heroine" } : { kind: "npc", preset: "civilian", umbrella: false, cast: KEYS[who] }, at);
++  renderer.spawn(id, stance.enemy ? { kind: "enemy", preset: "ganger" } as never : who === "seki" ? { kind: "heroine" } : { kind: "npc", preset: "civilian", umbrella: false, cast: KEYS[who] }, at);
+   if (who === "seki") renderer.playEffect({ kind: "weapon", entityId: id, drawn: false, instant: true });
+   renderer.setActivity(id, stance.activity ?? null);
+ };
+@@ -104,6 +104,13 @@ const place = async (who: Cell["who"], first = 1): Promise<void> => {
+     spawn(actor, stance);
+   }
+   await patiently("modele", () => renderer.stats.modelsLoading === 0);
++  for (const [actor, stance] of Object.entries(who) as [Actor, Stance][]) {
++    if (!stance.wear) continue;
++    const id = ids.get(actor)!;
++    const point = stance.wear[0] === "helmet" ? "head" : "chest";
++    renderer.setAppearance(id, { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: { [point === "head" ? "head" : "torso"]: { ...(stance.tint ? { tint: stance.tint } : {}), attachments: stance.wear.map((mesh) => ({ point, mesh })) } }, implants: [] } as never);
++  }
++  await patiently("ubrania", () => renderer.stats.garmentsLoading === 0);
+ };
+ 
+ const walk = (steps: number): void => {
+@@ -112,7 +119,14 @@ const walk = (steps: number): void => {
+ 
+ const aim = (camera: Cell["camera"]): void => {
+   const point = ([x, y, z]: readonly [number, number, number]) => ({ x, y, z });
+-  if ("headOf" in camera) {
++  if ("handOf" in camera) {
++    const shape = figureShape(wornBy(camera.handOf)!, "posed");
++    const at = (n: string) => shape.boneAt[shape.boneNames.indexOf(n)]!;
++    const [h, m] = [at("rhand"), at("rmiddle1")];
++    const [x, y, z] = [(h[0] + m[0]) / 2, (h[1] + m[1]) / 2, (h[2] + m[2]) / 2];
++    const turn = (camera.angle * Math.PI) / 180;
++    renderer.rig.setReferenceView(point([x + Math.sin(turn) * camera.distance, y + camera.up, z + Math.cos(turn) * camera.distance]), point([x, y, z]));
++  } else if ("headOf" in camera) {
+     const worn = wornBy(camera.headOf);
+     const [x, y, z] = (worn && headAt(worn)) ?? [0, 1.5, 0];
+     const turn = (camera.angle * Math.PI) / 180;
+@@ -132,6 +146,10 @@ const draw = async (cell: Cell): Promise<void> => {
+   walk(cell.steps);
+   aim(cell.camera);
+   holdFaces(cell);
++  const fx = (renderer as unknown as { fx: { setScanning(on: boolean): void; setScanFocus(id: number | null, kind?: "person"): void } }).fx;
++  fx.setScanning(cell.scan !== undefined);
++  fx.setScanFocus(cell.scan ? ids.get(cell.scan)! : null, "person");
++  if (cell.scan) { walk(15); aim(cell.camera); }
+   if (!stage.scene.isReady()) {
+     stage.scene.render(); // asks for the shaders this picture needs
+     await patiently("shadery", () => stage.scene.isReady());
+@@ -154,6 +172,7 @@ const preview = {
+     const { seki, ...cast } = files;
+     const manifest: CharacterModelManifest = {
+       ...(seki ? { heroine: seki } : {}),
++      ...(cast.badany ? { ganger: cast.badany } : {}),
+       cast: Object.fromEntries(Object.entries(cast).map(([who, spec]) => [KEYS[who as keyof typeof KEYS], spec])),
+     };
+     renderer.loading.setCharacterModels(manifest);
+diff --git a/tools/character-preview/src/sheets.ts b/tools/character-preview/src/sheets.ts
+index 9fc0d1bb7..a4a1a3730 100644
+--- a/tools/character-preview/src/sheets.ts
++++ b/tools/character-preview/src/sheets.ts
+@@ -18,6 +18,9 @@ export interface Stance {
+   readonly crouch?: number;
+   readonly hurt?: number;
+   readonly activity?: "talk" | "sit" | "phone";
++  readonly wear?: readonly string[];
++  readonly tint?: string;
++  readonly enemy?: boolean;
+ }
+ 
+ export type Mouth = "blink" | "a" | "i" | "u" | "e" | "o";
+@@ -27,6 +30,7 @@ export interface Cell {
+   readonly camera:
+     | { readonly from: Place; readonly to: Place; readonly fov?: number }
+     /** On a face: so far from the head bone, turned by so many degrees from its front. */
++    | { readonly handOf: Actor; readonly distance: number; readonly angle: number; readonly up: number; readonly fov: number }
+     | { readonly headOf: Actor; readonly distance: number; readonly angle: number; readonly fov: number };
+   readonly who: Partial<Readonly<Record<Actor, Stance>>>;
+   /** Steps of 1/30 s before the picture: the clip's phase. */
+@@ -34,6 +38,7 @@ export interface Cell {
+   readonly face?: Partial<Readonly<Record<Mouth, number>>>;
+   /** The figures stay as the last cell left them (a turn round one pose). */
+   readonly keep?: boolean;
++  readonly scan?: Actor;
+ }
+ 
+ export interface Sheet {
+@@ -241,7 +246,28 @@ export const bodiesSheet = (count: number): Sheet => {
+   };
+ };
+ 
++const J = { wear: ["jacket-techwear"], tint: "jacket-hebi" };
++const V = { wear: ["vest-plate"], tint: "vest" };
++const seki = (label: string, angle: number, stance: Stance, steps = 30, distance = 3.1): Cell => ({ label, camera: { ...round(angle, distance) }, who: { seki: stance }, steps });
++const wearSheet: Sheet = { width: 340, height: 500, columns: 6, daylight: 1, cells: [
++  seki("kurtka 0", 0, J), seki("kurtka 60", 60, J), seki("kurtka 180", 180, J), seki("kurtka 240", 240, J), seki("kurtka bieg 60", 60, { ...J, speed: 5.5 }, 25), seki("kurtka kuca 30", 30, { ...J, crouch: 1 }),
++  seki("kamizelka 0", 0, V), seki("kamizelka 60", 60, V), seki("kamizelka 180", 180, V), seki("bez 0", 0, {}), seki("bez 60", 60, {}), seki("bez 180", 180, {}),
++] };
++const neck: Sheet = { width: 500, height: 500, columns: 4, daylight: 1, cells: [150, 180, 210, 0].map((a, i) => ({ label: `kurtka, kark ${a}`, camera: { headOf: "seki", distance: 1, angle: a, fov: 0.5 }, who: { seki: J }, steps: i ? 0 : 20, keep: i > 0 })) };
++const capHeads = (who: Actor, name: string): Cell[] => [0, 90, 215].map((a, i) => ({ label: `${name} ${a}`, camera: { headOf: who, distance: 1.1, angle: a, fov: 0.46 }, who: { [who]: TALK }, steps: i ? 0 : 20, keep: i > 0 }));
++const caps: Sheet = { width: 340, height: 380, columns: 6, daylight: 1, cells: [...capHeads("cialo-1", "sabu"), ...capHeads("cialo-2", "genzo"), ...capHeads("cialo-3", "tomo"), ...capHeads("cialo-4", "gull-guard")] };
++const phoneHands = (who: Actor, name: string): Cell[] => ([[0, 0.1], [60, 0.15], [-60, 0.15], [180, 0.3], [0, 0.45]] as const).map(([a, up], i) => ({ label: `${name} ${a}`, camera: { handOf: who, distance: 0.62, angle: a, up, fov: 0.4 }, who: { [who]: { activity: "phone" } }, steps: i ? 0 : 60, keep: i > 0 }));
++const phones: Sheet = { width: 380, height: 380, columns: 5, daylight: 1, cells: [...phoneHands("cialo-5", "kobieta"), ...phoneHands("cialo-6", "mezczyzna"), ...phoneHands("cialo-7", "dziecko")] };
++const H = { enemy: true, wear: ["helmet"] };
++const scanCell = (label: string, stance: Stance, angle: number): Cell => ({ label, camera: { headOf: "badany", distance: 1.4, angle, fov: 0.5 }, who: { badany: stance }, steps: 20, scan: "badany" });
++const scans: Sheet = { width: 420, height: 460, columns: 4, daylight: 0, cells: [scanCell("skaner: helm 20", H, 20), scanCell("skaner: helm 150", H, 150), { ...scanCell("skaner: czapka", {}, 20), camera: { headOf: "cialo-3", distance: 1.4, angle: 20, fov: 0.5 }, who: { "cialo-3": {} }, scan: "cialo-3" }, { ...scanCell("bez skanera", H, 20), scan: undefined as never }] };
++
+ export const SHEETS = {
++  pdubranie: [wearSheet],
++  pdkark: [neck],
++  pdczapki: [caps],
++  pdtelefon: [phones],
++  pdskaner: [scans],
+   szybki: [quick],
+   obrot: [turn],
+   pozy: [poses],
+diff --git a/tools/character-preview/src/site.ts b/tools/character-preview/src/site.ts
+index a1a8c4d4f..e1917e92c 100644
+--- a/tools/character-preview/src/site.ts
++++ b/tools/character-preview/src/site.ts
+@@ -68,7 +68,7 @@ export const serve = async (page: string, files: readonly string[]): Promise<Ser
+   const server = createServer((ask, answer) => {
+     const path = decodeURIComponent(new URL(ask.url ?? "/", "http://x").pathname);
+     const given = /^\/plik\/(\d+)\/(ktx2\/)?/.exec(path);
+-    const file = given ? givenFile(files[Number(given[1])], given[2] !== undefined) : path.startsWith("/gra/") ? under(PUBLIC, path.slice(5)) : path.startsWith("/map/") ? under(PUBLIC, path) : under(page, path === "/" ? "index.html" : path);
++    const file = given ? givenFile(files[Number(given[1])], given[2] !== undefined) : path.startsWith("/gra/") ? under(PUBLIC, path.slice(5)) : path.startsWith("/map/") || path.startsWith("/garments/") ? under(PUBLIC, path) : under(page, path === "/" ? "index.html" : path);
+     if (!file || !existsSync(file) || !statSync(file).isFile()) {
+       answer.writeHead(404).end();
+       return;
