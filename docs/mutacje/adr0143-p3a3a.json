@@ -10857,16 +10857,15 @@
   {
    "nazwa": "cegła między ścieżkami",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "if (blocks > 0.5 || tracks) return",
-   "zamiana": "if (blocks > 0.5) return",
+   "tekst": "float bare = (1.0 - blocks) * free * smoothstep(0.1, 0.16, off2) * (tracks ? 0.0 : 1.0);",
+   "zamiana": "float bare = (1.0 - blocks) * free * smoothstep(0.1, 0.16, off2);",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-spots.test.ts"
+    "packages/engine/test/wall-inserts.test.ts"
    ]
   },
   {
@@ -10900,16 +10899,15 @@
   {
    "nazwa": "cegła na boniach",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "if (blocks > 0.5 || tracks) return",
-   "zamiana": "if (tracks) return",
+   "tekst": "float bare = (1.0 - blocks) * free",
+   "zamiana": "float bare = free",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-spots.test.ts"
+    "packages/engine/test/wall-inserts.test.ts"
    ]
   },
   {
@@ -11598,242 +11596,11 @@
    ]
   },
   {
-   "nazwa": "ubytek pod półką",
-   "plik": "packages/engine/src/npr/wall-spots.ts",
-   "tekst": "return min(place.x + place.z * rag, place.y + 0.4 * rag);",
-   "zamiana": "return place.x + place.z * rag;",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/wall-spots.test.ts"
-   ]
-  },
-  {
-   "nazwa": "brzeg małego ubytku jak dużego",
-   "plik": "packages/engine/src/npr/wall-spots.ts",
-   "tekst": ", 9.0, 0.6);",
-   "zamiana": ", 9.0, 1.0);",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/wall-wear.test.ts",
-    "packages/engine/test/wall-stucco.test.ts",
-    "packages/engine/test/wall-coat.test.ts",
-    "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-spots.test.ts"
-   ]
-  },
-  {
    "nazwa": "telefon: znak kanału i czujnika",
    "plik": "packages/engine/src/npr/wall-inserts.ts",
    "tekst": "  tone = 1.0;\n#endif\n}",
    "zamiana": "  tone = 3.0;\n#endif\n}",
    "oczekiwanie": "przechodzi",
-   "testy": [
-    "packages/engine/test/wall-wear.test.ts",
-    "packages/engine/test/wall-stucco.test.ts",
-    "packages/engine/test/wall-coat.test.ts",
-    "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-spots.test.ts"
-   ]
-  },
-  {
-   "nazwa": "szum wilgoci tylko do metra",
-   "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "const DAMP_TOP = W.damp.haze + 0.5 * W.damp.ragged + 0.06;",
-   "zamiana": "const DAMP_TOP = 1;",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/wall-spots.test.ts",
-    "packages/engine/test/wall-wear.test.ts",
-    "packages/engine/test/wall-stucco.test.ts",
-    "packages/engine/test/wall-coat.test.ts",
-    "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-spots.test.ts"
-   ]
-  },
-  {
-   "nazwa": "szum wilgoci do ośmiu metrów",
-   "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "const DAMP_TOP = W.damp.haze + 0.5 * W.damp.ragged + 0.06;",
-   "zamiana": "const DAMP_TOP = 8;",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/wall-spots.test.ts",
-    "packages/engine/test/wall-wear.test.ts",
-    "packages/engine/test/wall-stucco.test.ts",
-    "packages/engine/test/wall-coat.test.ts",
-    "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-spots.test.ts"
-   ]
-  },
-  {
-   "nazwa": "ubytek czytany tylko w środku",
-   "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "const SPOT_REACH = 0.5 * WORN_SPOTS.rag - W.kept.crack[0];",
-   "zamiana": "const SPOT_REACH = 0.1;",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/wall-spots.test.ts",
-    "packages/engine/test/wall-wear.test.ts",
-    "packages/engine/test/wall-stucco.test.ts",
-    "packages/engine/test/wall-coat.test.ts",
-    "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-spots.test.ts"
-   ]
-  },
-  {
-   "nazwa": "ubytek czytany z daleka",
-   "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "const SPOT_REACH = 0.5 * WORN_SPOTS.rag - W.kept.crack[0];",
-   "zamiana": "const SPOT_REACH = 1.5;",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/wall-spots.test.ts",
-    "packages/engine/test/wall-wear.test.ts",
-    "packages/engine/test/wall-stucco.test.ts",
-    "packages/engine/test/wall-coat.test.ts",
-    "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-spots.test.ts"
-   ]
-  },
-  {
-   "nazwa": "tynk bez pociągnięć obok pola",
-   "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "|| off2 < -2.0 * fine0 ||",
-   "zamiana": "|| off2 < 2.0 ||",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/wall-spots.test.ts",
-    "packages/engine/test/wall-wear.test.ts",
-    "packages/engine/test/wall-stucco.test.ts",
-    "packages/engine/test/wall-coat.test.ts",
-    "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-spots.test.ts"
-   ]
-  },
-  {
-   "nazwa": "pociągnięcia czytane pod polem",
-   "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "|| off2 < -2.0 * fine0 ||",
-   "zamiana": "||",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/wall-spots.test.ts",
-    "packages/engine/test/wall-wear.test.ts",
-    "packages/engine/test/wall-stucco.test.ts",
-    "packages/engine/test/wall-coat.test.ts",
-    "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-spots.test.ts"
-   ]
-  },
-  {
-   "nazwa": "pociągnięcia czytane pod boniami",
-   "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "blocks > 0.5 && q.y < ground - 0.05 - 2.0 * fine0 ||",
-   "zamiana": "",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/wall-spots.test.ts",
-    "packages/engine/test/wall-wear.test.ts",
-    "packages/engine/test/wall-stucco.test.ts",
-    "packages/engine/test/wall-coat.test.ts",
-    "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-spots.test.ts"
-   ]
-  },
-  {
-   "nazwa": "pociągnięcia czytane z daleka",
-   "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": " || fine0 > ${f(WALL_COAT.far[1])};",
-   "zamiana": ";",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/wall-spots.test.ts",
-    "packages/engine/test/wall-wear.test.ts",
-    "packages/engine/test/wall-stucco.test.ts",
-    "packages/engine/test/wall-coat.test.ts",
-    "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-spots.test.ts"
-   ]
-  },
-  {
-   "nazwa": "pociągnięcia znikają od razu",
-   "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": " || fine0 > ${f(WALL_COAT.far[1])};",
-   "zamiana": " || fine0 > ${f(WALL_COAT.far[0])};",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/wall-spots.test.ts",
-    "packages/engine/test/wall-wear.test.ts",
-    "packages/engine/test/wall-stucco.test.ts",
-    "packages/engine/test/wall-coat.test.ts",
-    "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-spots.test.ts"
-   ]
-  },
-  {
-   "nazwa": "bonie nad wilgocią bez szumu",
-   "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "if (!wet && (blocks > 0.5 || quoin > 0.0)) s2 =",
-   "zamiana": "if (false) s2 =",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/wall-spots.test.ts",
-    "packages/engine/test/wall-wear.test.ts",
-    "packages/engine/test/wall-stucco.test.ts",
-    "packages/engine/test/wall-coat.test.ts",
-    "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-spots.test.ts"
-   ]
-  },
-  {
-   "nazwa": "ubytek nad wilgocią bez szumu",
-   "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "    if (!wet) s2 = ",
-   "zamiana": "    if (false) s2 = ",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/wall-spots.test.ts",
-    "packages/engine/test/wall-wear.test.ts",
-    "packages/engine/test/wall-stucco.test.ts",
-    "packages/engine/test/wall-coat.test.ts",
-    "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-spots.test.ts"
-   ]
-  },
-  {
-   "nazwa": "neony: zużyta ściana jak reszta miasta",
-   "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "if (wearLift + wearWall + wearBare <= 0.0 || night <= 0.0) return",
-   "zamiana": "if (night >= 0.0) return",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/wall-wear.test.ts",
-    "packages/engine/test/wall-stucco.test.ts",
-    "packages/engine/test/wall-coat.test.ts",
-    "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-spots.test.ts"
-   ]
-  },
-  {
-   "nazwa": "oliwka dopiero w połowie",
-   "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "if (olive > 0.0) house",
-   "zamiana": "if (olive > 0.5) house",
-   "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
@@ -11854,20 +11621,35 @@
    ]
   },
   {
-   "nazwa": "sieć czytana z daleka",
-   "plik": "packages/engine/src/npr/wall-net.ts",
-   "tekst": "if (seen <= 0.0) return vec2(plain, inside);",
-   "zamiana": "",
+   "nazwa": "szeroki ubytek pod półką",
+   "plik": "packages/engine/src/npr/wall-spots.ts",
+   "tekst": "sill, head) + rag, over + 0.4 * rag);\n  if (state <",
+   "zamiana": "sill, head) + rag, 9.0);\n  if (state <",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-spots.test.ts"
    ]
   },
   {
-   "nazwa": "sieć znika od razu",
-   "plik": "packages/engine/src/npr/wall-net.ts",
-   "tekst": "if (seen <= 0.0) return vec2(plain, inside);",
-   "zamiana": "if (seen < 0.5) return vec2(plain, inside);",
+   "nazwa": "poszarpanie małego ubytku #0 (0.6) ×0.5",
+   "plik": "packages/engine/src/npr/wall-spots.ts",
+   "tekst": " 0.6",
+   "zamiana": " 0.3",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "poszarpanie małego ubytku #0 (0.6) ×3",
+   "plik": "packages/engine/src/npr/wall-spots.ts",
+   "tekst": " 0.6",
+   "zamiana": " 1.8",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",

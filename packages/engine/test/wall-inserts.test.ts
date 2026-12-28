@@ -12,7 +12,7 @@ import { type WallGrid, wallGrid } from "../src/renderer/mapcity/facade2077/wind
 import { drainpipes } from "../src/renderer/mapcity/wall-clutter";
 import { clinicCell } from "./facade2077-fixture";
 import { hexOf } from "./neon-wall";
-import { type WallAt, spotAt, wall, wear } from "./worn-wall";
+import { type WallAt, wall, wear } from "./worn-wall";
 
 /** What the shader draws on the electronics of a front of 2077, and where it leaves the plaster off (ADR-0143 P3a-3). */
 
@@ -137,7 +137,7 @@ const walls = (visit: (at: { id: string; g: WallGrid; pane: readonly [number, nu
 
 describe("the places without plaster", () => {
   type At = { bays: number; bay: number; ground: number; storey: number; floors: number; pipe: number; seed: number; x0: number; sill: number; head: number };
-  const spots = (q: readonly number[], state: number, a: At, ragged = 0.5) => spotAt([[...q], state, a.bays, a.bay, a.ground, a.storey, a.floors, a.pipe, a.seed, a.x0, a.sill, a.head], ragged);
+  const spots = (q: readonly number[], state: number, a: At, ragged = 0.5) => wear("wearSpots", [[...q], ragged, state, a.bays, a.bay, a.ground, a.storey, a.floors, a.pipe, a.seed, a.x0, a.sill, a.head]).value as number;
   const A: At = { bays: 3, bay: 3, ground: 3.75, storey: 3, floors: 3, pipe: 1, seed: 102, x0: 0.9, sill: 0.72, head: 2.4 };
 
   it("are where the plan keeps the electronics off them, on every wall of the fourteen", () => {

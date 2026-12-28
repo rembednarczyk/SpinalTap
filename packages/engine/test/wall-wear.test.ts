@@ -34,7 +34,7 @@ describe("the brick under a wall as worn as the vision's (state 1)", () => {
   });
 
   it("is laid out in tiles that share no beat: the streaks, the two noises, the coat's strokes, the ragged edge and the cracks", () => {
-    expect(tilesOf((u) => at({ q: [u, 7] })).map((x) => Number(x.toFixed(3)))).toEqual([1.3, 2.7, 11, 3.1, 3.689, 0.9, 3]);
+    expect(tilesOf((u) => at({ q: [u, 7] })).map((x) => Number(x.toFixed(3)))).toEqual([1.3, 11, 2.7, 3.1, 3.689, 0.9, 3]);
     // Up the wall the streaks are long.
     const up = (y: number) => at({ q: [3, y] }).looks[0]!.at[1]!;
     expect(1 / (up(8) - up(7))).toBeCloseTo(9, 6);
