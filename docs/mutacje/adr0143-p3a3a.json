@@ -3507,31 +3507,29 @@
   {
    "nazwa": "WALL_WEAR.streak.tint[1] ×0.5",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "0.55, 0.5, 0.62",
-   "zamiana": "0.55, 0.25, 0.62",
+   "tekst": "0.55, 0.5,",
+   "zamiana": "0.55, 0.25,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-spots.test.ts"
+    "packages/engine/test/wall-inserts.test.ts"
    ]
   },
   {
    "nazwa": "WALL_WEAR.streak.tint[1] ×3",
    "plik": "packages/engine/src/npr/wall-wear.ts",
-   "tekst": "0.55, 0.5, 0.62",
-   "zamiana": "0.55, 1.5, 0.62",
+   "tekst": "0.55, 0.5,",
+   "zamiana": "0.55, 1.5,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-wear.test.ts",
     "packages/engine/test/wall-stucco.test.ts",
     "packages/engine/test/wall-coat.test.ts",
     "packages/engine/test/wall-net.test.ts",
-    "packages/engine/test/wall-inserts.test.ts",
-    "packages/engine/test/wall-spots.test.ts"
+    "packages/engine/test/wall-inserts.test.ts"
    ]
   },
   {
@@ -11600,12 +11598,42 @@
    ]
   },
   {
-   "nazwa": "szeroki ubytek pod półką",
+   "nazwa": "ubytek pod półką",
    "plik": "packages/engine/src/npr/wall-spots.ts",
-   "tekst": "min(wearBroad(vec2(q.x, q.y - ground), last ? wall - q.x : q.x, in0, bay, storey, floors, sill, head) + rag, over + 0.4 * rag)",
-   "zamiana": "wearBroad(vec2(q.x, q.y - ground), last ? wall - q.x : q.x, in0, bay, storey, floors, sill, head) + rag",
+   "tekst": "return min(place.x + place.z * rag, place.y + 0.4 * rag);",
+   "zamiana": "return place.x + place.z * rag;",
    "oczekiwanie": "pada",
    "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "brzeg małego ubytku jak dużego",
+   "plik": "packages/engine/src/npr/wall-spots.ts",
+   "tekst": ", 9.0, 0.6);",
+   "zamiana": ", 9.0, 1.0);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "telefon: znak kanału i czujnika",
+   "plik": "packages/engine/src/npr/wall-inserts.ts",
+   "tekst": "  tone = 1.0;\n#endif\n}",
+   "zamiana": "  tone = 3.0;\n#endif\n}",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
     "packages/engine/test/wall-spots.test.ts"
    ]
   },

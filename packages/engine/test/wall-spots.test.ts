@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { WORN_SPOTS } from "../src/npr/worn-mark";
-import { type WallAt, wall, wear } from "./worn-wall";
+import { type WallAt, spotAt, wall, wear } from "./worn-wall";
 
 /** The broad places without plaster of the houses that are to be read from the street, and the edge of every place on a kept wall (ADR-0143 P3a-3, `npr/wall-spots.ts`). */
 
@@ -10,7 +10,7 @@ const A: At = { bays: 3, bay: 3, ground: 3.75, storey: 3, floors: 3, pipe: 1, se
 /** How far inside a place a point is (m), its y over the ground floor. */
 const inside = ([x, y]: Pair, o: Partial<At> = {}, state = 0.75, ragged = 0.5): number => {
   const a = { ...A, ...o };
-  return wear("wearSpots", [[x, a.ground + y], ragged, state, a.bays, a.bay, a.ground, a.storey, a.floors, a.pipe, a.seed, 0.9, a.sill, a.head]).value as number;
+  return spotAt([[x, a.ground + y], state, a.bays, a.bay, a.ground, a.storey, a.floors, a.pipe, a.seed, 0.9, a.sill, a.head], ragged);
 };
 /** A broad place: its middle, its halves, how far it leans. */
 interface Broad { readonly mid: Pair; readonly half: Pair; readonly lean: number }

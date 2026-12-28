@@ -49,23 +49,29 @@ float wearBroad(vec2 q, float u0, float in0, float bay, float storey, float floo
   return d;
 }
 
-/** How far inside a place without plaster q is (m): under 0 on the plaster. ragged = a noise about 0.5; ends = 0 no pipe, 1 at the wall's start, 2 at its end; seed = the house's bin, 0..255; x0 = the window's start in its bay, sill and head = its foot and its top over its floor (m). */
-float wearSpots(vec2 q, float ragged, float state, float bays, float bay, float ground, float storey, float floors, float ends, float seed, float x0, float sill, float head) {
+/** The nearest place without plaster to q: x how far inside its smooth edge q is (m), under 0 on the plaster, y how far over the ledge, z how much of the raggedness it has. ends = 0 no pipe, 1 at the wall's start, 2 at its end; seed = the house's bin, 0..255; x0 = the window's start in its bay, sill and head = its foot and its top over its floor (m). */
+vec3 wearPlace(vec2 q, float state, float bays, float bay, float ground, float storey, float floors, float ends, float seed, float x0, float sill, float head) {
+  const vec3 none = vec3(-9.0, 9.0, 0.0);
   float wall = bays * bay;
   float over = q.y - ground - ${f(S.off.ledge)};
-  if (state < ${f(S.kept)} || wall < ${f(S.short)} || over < -0.1) return -9.0;
+  if (state < ${f(S.kept)} || wall < ${f(S.short)} || over < -0.1) return none;
   bool last = ends > 1.5 || (ends < 0.5 && mod(seed, 2.0) > 0.5);
   float side = last ? -1.0 : 1.0;
   float in0 = ends < 0.5 ? 0.0 : ${f(S.pipe)};
   float u0 = (last ? wall : 0.0) + side * in0;
-  float rag = ${f(S.rag)} * (ragged - 0.5);
-  if (state > ${f(S.open)}) return min(wearBroad(vec2(q.x, q.y - ground), last ? wall - q.x : q.x, in0, bay, storey, floors, sill, head) + rag, over + 0.4 * rag);
-  if (state < ${f(S.aged)}) return ends < 0.5 ? -9.0 : ${oval(S.small, `vec2(u0 + side * ${f(S.foot.u)}, ground + ${f(S.foot.y)})`)} + 0.6 * rag;
+  if (state > ${f(S.open)}) return vec3(wearBroad(vec2(q.x, q.y - ground), last ? wall - q.x : q.x, in0, bay, storey, floors, sill, head), over, 1.0);
+  if (state < ${f(S.aged)}) return ends < 0.5 ? none : vec3(${oval(S.small, `vec2(u0 + side * ${f(S.foot.u)}, ground + ${f(S.foot.y)})`)}, 9.0, 0.6);
   float d = ${oval(S.foot.half, `vec2(u0 + side * ${f(S.foot.u)}, ground + ${f(S.foot.y)})`)};
   if (floors > 1.5) d = max(d, ${oval(S.top.half, `vec2(u0 + side * ${f(S.top.u)}, ground + floors * storey - ${f(S.top.y)})`)});
   // Under the inner end of a sill in the bay at the other side, on the uppermost storey.
   float at = last ? bay - x0 - ${f(S.sill.u)} : wall - bay + x0 + ${f(S.sill.u)};
   d = max(d, ${oval(S.sill.half, `vec2(at, ground + (max(floors, 1.0) - 1.0) * storey + sill - ${f(S.sill.y)})`)});
-  return min(d + rag, over + 0.4 * rag);
+  return vec3(d, over, 1.0);
+}
+
+/** How far inside it q is with its edge ragged by a noise about 0.5. */
+float wearRagged(vec3 place, float ragged) {
+  float rag = ${f(S.rag)} * (ragged - 0.5);
+  return min(place.x + place.z * rag, place.y + 0.4 * rag);
 }
 `;

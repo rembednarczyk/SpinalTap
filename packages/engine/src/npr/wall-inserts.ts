@@ -31,7 +31,7 @@ const screen = (hex: string): string => `vec3(${[1, 3, 5].map((i) => f(parseInt(
 const I = WALL_INSERTS;
 const { panel: P, channel: C, sensor: S } = INSERT;
 
-export const WALL_INSERTS_GLSL = /* glsl */ `
+const PLATE_GLSL = /* glsl */ `
 /** A light of the electronics here: its colour, and how much of it. */
 vec4 wearGlow = vec4(0.0);
 
@@ -48,7 +48,10 @@ float insertPlate(vec2 p, vec2 hs, float wide, float s) {
   float seam = (1.0 - smoothstep(0.004 - s, 0.004 + s, abs(min(e.x, e.y) - wide)));
   return mix(mix(1.0, k, rim), ${f(I.seam)}, seam);
 }
+`;
 
+/** `lite`: the define of a phone, whose walls have none but the panel painted upright on them. */
+export const wallInsertsGlsl = (lite: string): string => /* glsl */ `${PLATE_GLSL}
 /** The electronics at q (their own metres), \`more\` which of them; tone = what is left of the metal's light, own = a colour of its own (its weight in w). */
 void wearInsert(vec2 q, float more, float storey, float night, float px, out float tone, out vec4 own) {
   vec2 p = vec2(mod(q.x, ${f(INSERT_UV.step)}) - ${f(INSERT_UV.step / 2)}, q.y - ${f(INSERT_UV.high)});
@@ -57,6 +60,7 @@ void wearInsert(vec2 q, float more, float storey, float night, float px, out flo
   float s = 0.6 * px;
   float seen = smoothstep(${two(I.sight)}, 0.01 / px);
   own = vec4(0.0);
+#ifndef ${lite}
   if (more < ${f(INSERT_MARK.panel + 0.5)} && wide) {
     // The other plate, laid across: a round fan behind its grating, a tall display with a line on it, two diodes over a row of plugs.
     tone = insertPlate(p, vec2(${f(P.high)}, ${f(P.half)}), 0.022, s);
@@ -80,6 +84,7 @@ void wearInsert(vec2 q, float more, float storey, float night, float px, out flo
     tone = mix(tone, 0.28, insertIn(vec2(plug, p.y), vec2(0.0, -0.135), vec2(0.014, 0.018), s) * step(0.05, p.x) * step(p.x, 0.25) * seen);
     return;
   }
+#endif
   if (more < ${f(INSERT_MARK.panel + 0.5)}) {
     tone = insertPlate(p, vec2(${f(P.half)}, ${f(P.high)}), 0.022, s);
     // The grille: slots under small hoods.
@@ -107,6 +112,7 @@ void wearInsert(vec2 q, float more, float storey, float night, float px, out flo
     tone *= 1.0 - 0.65 * seen * (1.0 - smoothstep(0.008 - s, 0.008 + s, screw));
     return;
   }
+#ifndef ${lite}
   if (more < ${f(INSERT_MARK.channel + 0.5)}) {
     float x = abs(p.x);
     float turn = floor(p.y / max(storey, 1.0));
@@ -151,5 +157,8 @@ void wearInsert(vec2 q, float more, float storey, float night, float px, out flo
   wearGlow = vec4(mix(${screen(I.lens)}, ${screen(I.glint)}, shine), lens);
   float led = 1.0 - smoothstep(0.008 - s, 0.008 + s, length(p - vec2(0.058, 0.03)));
   wearGlow = mix(wearGlow, vec4(${screen(I.diodes[1])}, 1.0), led);
+#else
+  tone = 1.0;
+#endif
 }
 `;

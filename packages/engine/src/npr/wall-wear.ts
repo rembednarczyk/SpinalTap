@@ -3,7 +3,7 @@ import { NEON_LOOK } from "./neon-look";
 import { PAINT_SAMPLER, WALL_PAINT } from "./wall-paint";
 import { wallBlockGlsl } from "./wall-block";
 import { wallBrickGlsl } from "./wall-brick";
-import { WALL_INSERTS, WALL_INSERTS_GLSL } from "./wall-inserts";
+import { WALL_INSERTS, wallInsertsGlsl } from "./wall-inserts";
 import { WALL_COAT, wallCoatGlsl } from "./wall-coat";
 import { WALL_NET, wallNetGlsl } from "./wall-net";
 import { WALL_PHONE_GLSL } from "./wall-phone";
@@ -158,7 +158,7 @@ vec3 wearStucco(vec3 c) {
   return mix(c, max(c.r, max(c.g, c.b)) * vec3(1.0, 0.95, 1.02), ${f(W.stucco.grey)});
 }
 
-${wallNetGlsl(WEAR_SAMPLER, WORN_LITE)}${WALL_INSERTS_GLSL}${WALL_PHONE_GLSL}${wallCoatGlsl(PAINT_SAMPLER)}${WALL_SPOTS_GLSL}
+${wallNetGlsl(WEAR_SAMPLER, WORN_LITE)}${wallInsertsGlsl(WORN_LITE)}${WALL_PHONE_GLSL}${wallCoatGlsl(PAINT_SAMPLER)}${WALL_SPOTS_GLSL}
 ${wallBlockGlsl(W.block)}/** The tones of a wall by day, in the shade and in the sun, linear; by night 1. */
 vec2 wearSunned(float shade, float sun, float night) {
   return mix(pow(vec2(shade, sun), vec2(${GAMMA})), vec2(1.0), night);
@@ -228,8 +228,9 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
     return wearStucco(albedo) * wearLight(vec3(${f(W.belt)} * plain * dusky * pow(belt.x, ${f(FILM.gamma)} / power * mix(1.0, ${f(WALL_NET.belt.bold)}, smoothstep(${two(WALL_NET.belt.from)}, px0)))), power, night);
   }
   if (style + shop < 0.5 && storey < 0.05 && fract(fract(meta.y) * 256.0) < 0.65) {
+#ifndef ${WORN_LITE}
     if (more > 4.5) {
-      // The electronics let into the wall: the house's metal, lighter.
+      // The electronics let into the wall: the house's metal, lighter. A phone's fronts have no box of them.
       float tone; vec4 own;
       wearInsert(q, more, bay, night, max(px.x, px.y), tone, own);
       vec3 made = wearLight(vec3(tone * mix(${f(WALL_INSERTS.metal[1])}, ${f(WALL_INSERTS.metal[0])}, night)), power, night) * albedo;
@@ -238,6 +239,7 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
       wearTone = mix(wearTone, vec3(1.0), own.w);
       return mix(made, own.rgb, own.w);
     }
+#endif
     // A trim.
     vec3 k = vec3(mix(1.0, ${f(W.stucco.night)}, night));
     wearDay = wearSunned(${f(W.day.shade.stucco)}, ${f(W.day.stucco)} * (more > 1.5 && more < 2.5 ? ${f(W.day.overlit)} : 1.0), night);
@@ -394,16 +396,16 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   if (blocks > 0.5 || tracks) return albedo * wearLight(k, power, night);
   float x0 = (0.5 - pane.x) * bay;
   float edge = ${f((W.brick.edge[0] + W.brick.edge[1]) / 2)};
+  vec3 place = few && windows ? wearPlace(q, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey) : vec3(-9.0, 9.0, 0.0);
   if (few) {
     // Off its places a kept wall has nothing more to read.
-    float near = windows ? wearSpots(q, 0.5, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey) : -9.0;
-    if (near < -${f(SPOT_REACH)} - 1.3 * max(px.x, px.y)) return albedo * wearLight(k, power, night);
+    if (min(place.x, place.y) < -${f(SPOT_REACH)} - 1.3 * max(px.x, px.y)) return albedo * wearLight(k, power, night);
     if (!wet) s2 = ${tex(`q / ${f(W.brick.size[1])} + house`)};
   }
   float red = ${f(W.brick.red)} * smoothstep(${two(W.brick.redFrom)}, hue.r / max(hue.g, 0.001)) * (1.0 - smoothstep(0.8, 0.88, hue.b / max(hue.r, 0.001))) - ${f(W.calm.less)} * calm;
   float loss = few ? 0.0 : ${f(W.brick.weight[0])} * gather + ${f(W.brick.weight[1])} * s2.g + ${f(W.brick.foot)} * (1.0 - smoothstep(0.0, ${f(W.brick.footTo)}, q.y)) - ${f(W.brick.less)} + red;
   float ragged = ${f(W.kept.ragged[0])} * s2.r + ${f(W.kept.ragged[1])} * s2.g + ${f(W.kept.ragged[2])} * ${tex("q / 0.9 + house")}.g;
-  float inside = few && windows ? wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey) : -9.0;
+  float inside = wearRagged(place, ragged);
   // It ends off a field and off a frame with the same broken edge, not in a haze.
 #ifdef ${WORN_LITE}
   if (few) inside = min(inside, min(off2 - ${f(W.kept.off)}, open - ${f(W.stucco.keep)}));
@@ -437,7 +439,7 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   vec2 lip = q + lamp * ${f(W.lip.high)};
   vec2 torn = ${tex(`lip / ${f(W.brick.size[1])} + house`)}.rg;
   float ragged2 = ${f(W.kept.ragged[0])} * torn.r + ${f(W.kept.ragged[1])} * torn.g + ${f(W.kept.ragged[2])} * ${tex("lip / 0.9 + house")}.g;
-  brick *= 1.0 - ${f(W.lip.dark)} * (1.0 - smoothstep(edge - soft, edge + soft, few ? edge + ${f(W.kept.rise)} * wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey) : wearLoss(lip, house, red)));
+  brick *= 1.0 - ${f(W.lip.dark)} * (1.0 - smoothstep(edge - soft, edge + soft, few ? edge + ${f(W.kept.rise)} * wearRagged(wearPlace(lip, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey), ragged2) : wearLoss(lip, house, red)));
 #endif
   brick *= mix(vec3(1.0), vec3(${two(W.brick.warm)}), wearWarm * night) * mix(vec3(${two(W.brick.noon)}), vec3(1.0), night);
   wearBare = off;

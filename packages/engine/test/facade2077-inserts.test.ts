@@ -148,6 +148,15 @@ describe("the electronics let into the fronts", () => {
     expect(NET_FIELD.share).toBe(0.36);
   });
 
+  it("are on no front of a phone, whose shader leaves them out: only the belts are", () => {
+    const { frames, over } = clinicCell();
+    const { sink } = planFronts2077(frames, true, over);
+    const marks = new Set<number>();
+    for (let i = 0; i < sink.vertexCount; i++) if (metaStorey(sink.uvs2[2 * i]!) === 0) marks.add(Math.floor(sink.uvs2[2 * i + 1]! / WORN_MARK));
+    expect([INSERT_MARK.panel, INSERT_MARK.channel, INSERT_MARK.sensor].filter((m) => marks.has(m))).toEqual([]);
+    expect(marks.has(1)).toBe(true);
+  });
+
   it("carry their mark, their own metres and the storey a channel's flaps go by", () => {
     const { sink, all } = built();
     const kinds = new Map<number, Set<string>>();
