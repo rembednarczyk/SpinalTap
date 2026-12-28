@@ -55,6 +55,22 @@ describe("wall probe (G-458)", () => {
     expect(both(O, AHEAD, 1.8)).toBeNull();
     expect(both({ x: 28, y: 0.3, z: 0 }, { x: 1, y: 0, z: 0 }, 1.8)).toBeCloseTo(1.5, 3);
     expect(both(O, { x: 1, y: 0, z: 0 }, 60)).toBeCloseTo(29.5, 3);
+    // A ray longer than 4 m keeps nothing for the rest, one of 4 m does.
+    let tried = 0;
+    const counted = wallProbe(scene, (m) => (tried++, isBlocker(m)), () => null);
+    const all = scene.meshes.length;
+    const DOWN = { x: 0, y: -1, z: 0 };
+    counted(O, DOWN, 4.1);
+    counted(O, AHEAD, 1.8);
+    expect(tried).toBe(2 * all);
+    counted(O, DOWN, 60);
+    counted(O, AHEAD, 1.8);
+    expect(tried).toBe(3 * all);
+    const fresh = wallProbe(scene, (m) => (tried++, isBlocker(m)), () => null);
+    tried = 0;
+    fresh(O, DOWN, 4);
+    fresh(O, AHEAD, 1.8);
+    expect(tried).toBe(all);
     // Moved since: the frame's own list goes with the frame.
     far.position.z = 5;
     far.computeWorldMatrix(true);

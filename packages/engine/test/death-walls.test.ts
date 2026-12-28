@@ -63,6 +63,7 @@ const SCENES: Readonly<Record<string, readonly Box[]>> = {
   "a wall 4 cm thick": [box(-9, 9, 0, 4, 0.5, 0.54)],
   "a car": [box(-2.2, 2.2, 0.15, 1.4, 0.6, 2.4)],
   "a post": [box(-0.1, 0.1, 0, 4, 0.7, 0.9)],
+  "a shelf at the hips, open under it": [box(-9, 9, 0.7, 1.1, 0.45, 1.5)],
 };
 const YAWS = [0.1, 1.67, 3.24, 4.81];
 

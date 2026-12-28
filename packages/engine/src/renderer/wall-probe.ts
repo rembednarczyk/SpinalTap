@@ -24,7 +24,8 @@ export const wallProbe = (scene: Scene, isBlocker: (mesh: AbstractMesh) => boole
       const { centerWorld, radiusWorld } = m.getBoundingInfo().boundingSphere;
       return Vector3.Distance(centerWorld, at) <= radiusWorld + within;
     });
-    [about, frame, near] = [at, scene.getFrameId(), met];
+    // The ray down to the ground under a fall meets half a street: its own, or every short one after it went over all of them.
+    if (max <= ABOUT) [about, frame, near] = [at, scene.getFrameId(), met];
     return met;
   };
   return (origin, dir, max) => {
