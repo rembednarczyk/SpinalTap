@@ -13,7 +13,7 @@ def tnij(o,co,no):
 if w=='plaska':
     for o in ob:
         if json.loads(o['m'])['gr']!='nic':
-            tnij(o,(0,0,1.03),(0,0,-1)); tnij(o,(-.245,0,0),(-1,0,0))
+            tnij(o,(0,0,1.03),(0,0,-1)); tnij(o,(-.165,0,0),(-1,0,0))
 else:
     for o in ob:
         q=json.loads(o['m'])

@@ -1,0 +1,188 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "d723be256e9d0b450132ac3244e42cdb8ea383b7",
+ "baseline": {
+  "files": 7,
+  "tests": 136,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "pociągnięcia nie trafiają do alfy tekstury farby",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 30,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the patterns go to the graphics card a channel each, the strokes of the worn walls' coat in the alpha (P3a-3): AssertionError: a: expected 255 to be less than 0.501"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "13c8ee16cb763391"
+  },
+  {
+   "name": "WORN_SPOTS.aged ×0.5",
+   "file": "packages/engine/src/npr/worn-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-inserts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-inserts.test.ts > the places without plaster are one small one by the pipe on a kept house, none on a whole one, on a wall under 4 m or on the ground floor: AssertionError: expected [ 0.3, 0.3, 0.42, 0.42 ] to deeply equal [ 0.2, 0.2, 0.27, 0.27 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ],
+   "key": "6f050a1874b6d13b"
+  },
+  {
+   "name": "WORN_SPOTS.foot.y ×0.5",
+   "file": "packages/engine/src/npr/worn-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-wear.test.ts > the cracks run to a flaw of a kept wall as a clean line, from 30 cm off it: AssertionError: expected 1 to be close to 0.5, received difference is 0.5, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ],
+   "key": "05b47f137f8cdbed"
+  },
+  {
+   "name": "WORN_SPOTS.small[1] ×0.5",
+   "file": "packages/engine/src/npr/worn-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-inserts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-inserts.test.ts > the places without plaster are one small one by the pipe on a kept house, none on a whole one, on a wall under 4 m or on the ground floor: AssertionError: expected [ 0.2, 0.2, 0.135, 0.135 ] to deeply equal [ 0.2, 0.2, 0.27, 0.27 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ],
+   "key": "987074796093b17d"
+  },
+  {
+   "name": "WORN_SPOTS.top.half[1] ×0.5",
+   "file": "packages/engine/src/npr/worn-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-inserts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-inserts.test.ts > the places without plaster are three on a house half worn: by the pipe over the ledge, at that end under the cornice, under a sill at the other: AssertionError: expected [ 0.36, 0.36, 0.15, 0.15 ] to deeply equal [ 0.36, 0.36, 0.3, 0.3 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ],
+   "key": "2463bce05eb6f7c9"
+  },
+  {
+   "name": "WORN_SPOTS.sill.half[1] ×0.5",
+   "file": "packages/engine/src/npr/worn-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 75,
+    "failedFiles": [
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/wall-inserts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-inserts.test.ts > the electronics let into the fronts stand where the accepted picture has them: AssertionError: expected [ …(16) ] to deeply equal [ …(16) ]",
+     "packages/engine/test/wall-inserts.test.ts > the places without plaster are where the plan keeps the electronics off them, on every wall of the fourteen: AssertionError: w67499295 6.56: expected 0.09678060200082142 to be greater than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ],
+   "key": "c8a68d4a903b6f20"
+  }
+ ],
+ "stopped": null
+}

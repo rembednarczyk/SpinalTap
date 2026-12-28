@@ -18,7 +18,7 @@ cc=c.copy(); cc[cien]=c[cien]*[.50,.44,.66]+[.02,.01,.06]; q=pol&(ras>.55); cc[q
 xm=(xx/W)*4.26; ym=(1-yy/H)*5.22
 szum=gf(np.random.default_rng(3).random((H,W)),9); szum=(szum-szum.mean())/szum.std()
 pole=(ym+ .16*xm>.62+.03*szum)&(ym-.10*xm<4.86+.03*szum)&(xm>.10+.025*szum)&(xm<4.16+.025*szum)
-t=np.zeros((H,W,3)); t[:]=(.13,.20,.25); s2=(ym-.55*xm)%1.5; t[(s2<.62)]=(.17,.27,.31); t[(np.abs(s2-.62)<.03)]=(.88,.44,.17)
+t=np.zeros((H,W,3)); t[:]=(.33,.13,.22); s2=(ym-.55*xm)%1.5; t[(s2<.62)]=(.42,.17,.27); t[(np.abs(s2-.62)<.03)]=(.88,.44,.17)
 zac=(szum>1.9); 
 o=np.where(fig[...,None],cc,t); o[gl|obw]=(.055,.05,.09)
 m=(pole|fig|obw)&(ym+.16*xm>.62+.03*szum); m&=~(zac&~fig&~obw)

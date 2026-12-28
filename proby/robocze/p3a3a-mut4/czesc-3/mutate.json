@@ -1,0 +1,186 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "d723be256e9d0b450132ac3244e42cdb8ea383b7",
+ "baseline": {
+  "files": 7,
+  "tests": 124,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "tekstura farby bez mipmap",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/city-look-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/city-look-wiring.test.ts > the trial look on its way to the programs compiles the wear of the fronts of 2077 (P3a-3) into the facades alone, the plain one on a phone, with its patterns: AssertionError: low: expected [ true, false ] to deeply equal [ true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "4a56f11c01852267"
+  },
+  {
+   "name": "WORN_SPOTS.whole ×0.5",
+   "file": "packages/engine/src/npr/worn-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 75,
+    "failedFiles": [
+     "packages/engine/test/wall-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-wear.test.ts > the cracks run to a flaw of a kept wall as a clean line, from 30 cm off it: AssertionError: expected 1 to be close to 0.5, received difference is 0.5, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ],
+   "key": "1f52c6d18888a2e1"
+  },
+  {
+   "name": "WORN_SPOTS.foot.half[0] ×0.5",
+   "file": "packages/engine/src/npr/worn-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 56,
+    "failedFiles": [
+     "packages/engine/test/wall-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-wear.test.ts > the cracks run to a flaw of a kept wall as a clean line, from 30 cm off it: AssertionError: expected 0.5000003465737105 to be close to 0.75, received difference is 0.2499996534262895, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ],
+   "key": "e10fda804c7702d6"
+  },
+  {
+   "name": "WORN_SPOTS.top.u ×0.5",
+   "file": "packages/engine/src/npr/worn-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-inserts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-inserts.test.ts > the places without plaster are three on a house half worn: by the pipe over the ledge, at that end under the cornice, under a sill at the other: AssertionError: expected [ 0.57, 0.15, 0.245, 0.245 ] to deeply equal [ 0.36, 0.36, 0.3, 0.3 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ],
+   "key": "464ba04daf0e737e"
+  },
+  {
+   "name": "WORN_SPOTS.sill.u ×0.5",
+   "file": "packages/engine/src/npr/worn-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-inserts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-inserts.test.ts > the places without plaster are three on a house half worn: by the pipe over the ledge, at that end under the cornice, under a sill at the other: AssertionError: expected [ 0.41, 0.39, 0.2, 0.2 ] to deeply equal [ 0.4, 0.4, 0.2, 0.2 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ],
+   "key": "d4a2e7d52e3a5729"
+  },
+  {
+   "name": "WORN_SPOTS.rag ×0.5",
+   "file": "packages/engine/src/npr/worn-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-inserts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-inserts.test.ts > the places without plaster have an edge that is ragged by 8.5 cm each way, on the small ones by 5: AssertionError: expected 0.04249999999999998 to be close to 0.085, received difference is 0.042500000000000024, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-inserts.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts"
+   ],
+   "key": "59fa0787e6667df5"
+  }
+ ],
+ "stopped": null
+}

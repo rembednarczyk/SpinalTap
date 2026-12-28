@@ -30,7 +30,7 @@ def fartuch(z,c):
     for h in hs:
         rr=np.interp(h,[0,1],[.078,.071]); hh=np.interp(np.abs(np.degrees(a)+155),[0,100,163],[.080,.070,.036]); ro=1+.12*h*ss(120,163,np.abs(np.degrees(a)+155)); rg.append(np.stack([np.sin(a)*rr*.98*ro,np.full(b,nk[1]-.030)+h*hh+np.cos(a)*-.012,np.cos(a)*rr*1.05*ro+.004+(1-h)*.0],1))
     p=np.concatenate(rg)+[nk[0],0,nk[2]]; w=np.zeros((len(p),len(c.rest))); w[:,c.im['J_Bip_C_UpperChest']]=.72; w[:,c.im['J_Bip_C_Neck']]=.28; q=c.skin(p,w); o0=c.J('C_Neck'); t=naz(q,grid(len(hs),b),np.array([o0-[0,.05,0],o0+[0,.08,.0]])); z.dodaj('kolnierz',q,t,'kolnierz',gr='kolnierz'); w2=q+(np.repeat([[0,0,0]],len(q),0)); z.dodaj('kolnierz_sr',q-unit(q-o0)*.004,t[:,::-1],'fartuchC',gr='kolnierz')
-    G=q.reshape(len(hs),b,3); g1=G[-1]; g0=G[-1]+(G[-2]-G[-1])*.30; n_=unit(g1-o0); p=np.concatenate([g0+n_*.001,g0+n_*.004,g1+n_*.004,g1+n_*.001]); t=np.concatenate([grid(2,b)+k*b for k in range(3)]); z.dodaj('lamowka',p,naz(p,t,np.array([o0-[0,.05,0],o0+[0,.08,.0]])),'spod',gr='kolnierz',ostre=True)
+    G=q.reshape(len(hs),b,3); g1=G[-1]; g0=G[-1]+(G[-2]-G[-1])*.30; n_=unit(g1-o0); p=np.concatenate([g0+n_*.001,g0+n_*.004,g1+n_*.004,g1+n_*.001]); t=np.concatenate([grid(2,b)+k*b for k in range(3)]); z.dodaj('lamowka',p,naz(p,t,np.array([o0-[0,.05,0],o0+[0,.08,.0]])),'lam',gr='kolnierz',ostre=True)
     return siatka,os_
 def proteza(z,S,E,W_,dlon,palce,gora,c):
     """S,E,W: bark, łokieć, nadgarstek; dlon: (kierunek palców, normalna wierzchu dłoni); palce: lista kierunków."""

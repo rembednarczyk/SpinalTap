@@ -83,11 +83,11 @@ def zbuduj(w='rzezba'):
     if w=='rzezba':   # stalowy kołnierz w murze, z którego się wychyla
         o=np.array([0,.985,0]); X_,Y_,Z_=np.eye(3)
         for a0,a1,r0,r1,ko in ((-.02,.035,1.,1.,'metal'),(.035,.050,1.,.93,'proteza2')):
-            p,t=loft([o+Z_*a0,o+Z_*a1],[.208*r0,.208*r1],[.205*r0,.205*r1],X_,Y_,20,3.2,False); z.dodaj('kolnierz_mur',p,t,ko,gr='mur',ostre=True)
-        p,t=loft([o+Z_*.050,o+Z_*.018],[.193,.180],[.190,.178],X_,Y_,20,3.2,False); z.dodaj('kolnierz_mur',p,t[:,::-1],'ciemny',gr='mur',ostre=True)
-        p,t=loft([o+Z_*.016,o+Z_*.018],[.182,.182],[.180,.180],X_,Y_,20,3.2,True); z.dodaj('kolnierz_mur',p,t,'ciemny',gr='mur',ostre=True)
+            p,t=loft([o+Z_*a0,o+Z_*a1],[.192*r0,.192*r1],[.192*r0,.192*r1],X_,Y_,20,3.2,False); z.dodaj('kolnierz_mur',p,t,ko,gr='mur',ostre=True)
+        p,t=loft([o+Z_*.050,o+Z_*.018],[.179,.170],[.179,.170],X_,Y_,20,3.2,False); z.dodaj('kolnierz_mur',p,t[:,::-1],'ciemny',gr='mur',ostre=True)
+        p,t=loft([o+Z_*.016,o+Z_*.018],[.172,.172],[.172,.172],X_,Y_,20,3.2,True); z.dodaj('kolnierz_mur',p,t,'ciemny',gr='mur',ostre=True)
         for i in range(8):
-            a=np.radians(22.5+45*i); q=o+X_*np.sign(np.cos(a))*abs(np.cos(a))**.63*.198+Y_*np.sign(np.sin(a))*abs(np.sin(a))**.63*.195; p,t=walec(q+Z_*.045,q+Z_*.062,.011,.009,6); z.dodaj('sruba',p,t,'miedz',gr='mur',ostre=True)
+            a=np.radians(22.5+45*i); q=o+X_*np.sign(np.cos(a))*abs(np.cos(a))**.63*.184+Y_*np.sign(np.sin(a))*abs(np.sin(a))**.63*.184; p,t=walec(q+Z_*.045,q+Z_*.062,.011,.009,6); z.dodaj('sruba',p,t,'miedz',gr='mur',ostre=True)
     return z,c,dict(oczko=oczko,czub=czub,S=S,E=E,W=Wr,pas=c.J('C_Hips'),rd=c.J('R_Hand'),glowa=sw(np.array([[0,9.,0]]))[0][0],kon=[k[0] for k in kon])
 def zapisz(z,m,pl):
     o={}

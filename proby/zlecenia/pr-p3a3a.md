@@ -52,7 +52,8 @@ Z oceny, w której obraz przyjęto (kolor i pędzel 7, wypukłość 7,5, mało z
 - **Bez `elewacje`** tekst shaderów jest ten sam co na main w 1171 zestawach opcji (poza pustymi wierszami), a siatki bliska, daleka i na telefon mają te same wierzchołki. Sprawdzone jednorazowo.
 - **Przyjęty obraz się nie zmienił:** od c994b9210 tekst shadera i wszystkie siatki są identyczne. Zniknął przełącznik próbny i dwie nieużywane liczby.
 - **Progi z obu stron:** shader ściany liczy się w testach na procesorze (`wall-wear`, `wall-stucco`, `wall-coat`, `wall-net`, `wall-inserts`, `wall-worn-pixel`), miejsca wstawek i znaki w `facade2077-inserts` i `facade2077-room`, podłączenie w `city-look-wiring` (z mipmapami obu tekstur), a bajty tekstury farby z pędzlem w alfie w `wall-paint`.
-@@MUT@@
+- **Mutacje:** 700, wszystkie zgodne: 674 z `docs/mutacje/adr0143-p3a3a.json` i 26, które `--auto-progi` dołożyło do progów zmiany. 698 ma paść i pada. Dwie są równoważne przy dzisiejszych danych: granica 20 przęseł (żadna ściana nie jest dłuższa) i ubytek domu w wariancie 1 (centrum ma wariant 2). Po weryfikacji doszło sześć (pędzel w alfie farby, mipmapy obu tekstur, udział gołej cegły w dół i w górę); w ostatniej rundzie na maszynach GitHuba poszły one i 40 mutacji miejsc bez tynku, 46 z 46 zgodnych. Pozostałych nie powtarzano, bo kod się nie zmienił.
+- **Bez testu, nieszkodliwe dziś:** trzy miejsca, w których zmiana kodu nie daje różnicy na 14 domach: warunek drzwi przy płycie pod szyldem (`openings.ts`), barwa neonu podawana do ściany (`wall-wear.ts`) i zasłanianie światła wstawek na telefonie (`wall-wear.ts`).
 - **`pnpm dowod`:** testy padają z plikami z main i przechodzą ze zmianą.
 
 ## Nie sprawdzono

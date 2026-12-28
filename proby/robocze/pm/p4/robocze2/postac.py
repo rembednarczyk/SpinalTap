@@ -14,7 +14,7 @@ def cel(a,b):
     a,b=unit(np.array(a,float)),unit(np.array(b,float)); v=np.cross(a,b); c=a@b
     if c<-.9999: return obr((0,1,0),180)
     K=np.array([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]); return np.eye(3)+K+K@K/(1+c)
-KOL=dict(koszula='#2f6a68',fartuch='#d6d3c6',fartuchC='#9fa8a6',kolnierz='#d6d3c6',spod='#3b4a55',proteza='#d5d8d3',proteza2='#b3bab8',ciemny='#2b2d3a',miedz='#e0702c',nic='#ff3d6e',soczewka='#7dffe0',wlos='#40363f',wlos2='#5b4e58',siwy='#d8d5dc',skora='#e0ae90',metal='#8d95a3',igla='#eafff8',lampa='#fff3d0')
+KOL=dict(koszula='#cfccc2',fartuch='#2c6f6c',fartuchC='#3f918a',kolnierz='#2c6f6c',lam='#d9d5c6',spod='#3b4a55',proteza='#d5d8d3',proteza2='#b3bab8',ciemny='#2b2d3a',miedz='#e0702c',nic='#ff3d6e',soczewka='#7dffe0',wlos='#40363f',wlos2='#5b4e58',siwy='#d8d5dc',skora='#e0ae90',metal='#8d95a3',igla='#eafff8',lampa='#fff3d0')
 hexa=lambda h:np.array([int(h[i:i+2],16)/255 for i in (1,3,5)])
 class Zbior:
     def __init__(s): s.l=[]
