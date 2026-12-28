@@ -5,12 +5,17 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (17):
+Glitche w naprawie i w PR (22):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2007 · S4 · w PR · packages/sim (systems/ai: policja) · Radiowóz z martwą załogą zajmuje miejsce w pościgu
 - G-2009 · S4 · w PR · packages/app (session-parts, panels) · Panel bez wpisu w PANEL_TRAITS nie zamyka się przy nowej grze
 - G-2010 · S4 · w PR · packages/narrative · Stan rozmów bez visitCounts albo turnIdx wczytuje się bez błędu
+- G-2012 · S3 · w naprawie · engine · Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
+- G-2014 · S3 · w naprawie · engine · Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
+- G-2032 · S3 · w naprawie · engine · Telefon leży na krawędzi dłoni, a kciuk przebija ekran
+- G-2033 · S4 · w naprawie · packages/engine · Skaner nie podświetla hełmu, czapki ani chusty
+- G-2034 · S4 · w naprawie · packages/engine · Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
 - G-2043 · S4 · w PR · packages/app · Poświata pościgu zostaje na ekranie tytułowym po wyjściu w trakcie pościgu
 - G-2044 · S4 · w PR · packages/app · Ręczny zapis starej gry melduje „zapisano” w nowej grze
 - G-2045 · S4 · w PR · packages/app · Drugi bilet kupiony przed dojściem kafli pokazuje odmowę kiosku w trakcie jazdy
@@ -976,14 +981,14 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2008 · S4 · zgłoszone · packages/app (controllers) · Po braku kafli ekran ładowania ma tylko Przeładuj
 - G-2009 · S4 · w PR · packages/app (session-parts, panels) · Panel bez wpisu w PANEL_TRAITS nie zamyka się przy nowej grze
 - G-2010 · S4 · w PR · packages/narrative · Stan rozmów bez visitCounts albo turnIdx wczytuje się bez błędu
-- G-2012 · S3 · zgłoszone · engine · Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
+- G-2012 · S3 · w naprawie · engine · Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
 - G-2013 · S4 · zgłoszone · tools · Miernik pól klas nie liczy pól odziedziczonych
-- G-2014 · S3 · potwierdzone · engine · Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
+- G-2014 · S3 · w naprawie · engine · Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
 - G-2020 · S3 · zgłoszone · engine · Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
 - G-2021 · S4 · zgłoszone · ui · Drobiazgi po zmianie klawisza radia i Entera w oknach
-- G-2032 · S3 · zgłoszone · engine · Telefon leży na krawędzi dłoni, a kciuk przebija ekran
-- G-2033 · S4 · potwierdzone · packages/engine · Skaner nie podświetla hełmu, czapki ani chusty
-- G-2034 · S4 · zgłoszone · packages/engine · Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
+- G-2032 · S3 · w naprawie · engine · Telefon leży na krawędzi dłoni, a kciuk przebija ekran
+- G-2033 · S4 · w naprawie · packages/engine · Skaner nie podświetla hełmu, czapki ani chusty
+- G-2034 · S4 · w naprawie · packages/engine · Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
 - G-2036 · S4 · zgłoszone · packages/sim · Testy ruchu nie pilnują dwóch miejsc: pojawiania auta przed wrakiem i czasu pan…
 - G-2037 · S4 · zgłoszone · tools · test:related nie wybiera traffic.test ani vehicle-traffic-struck przy zmianie m…
 - G-2038 · S4 · zgłoszone · e2e · Test pamięci kafli pada na wolnym serwerze CI: ani jednej klatki w oknie ustala…
