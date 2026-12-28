@@ -2,6 +2,202 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2038 Test pamięci kafli pada na wolnym serwerze CI: ani jednej klatki w oknie ustalania miasta
+- Ważność: S4 · Zasięg: e2e/tiles-memory.spec.ts, CI
+- Opis: PR #2043, sha 5382f7cf, E2E (4): „frames drawn while the city settled” dało 0 na serwerze ok. 1,35 raza wolniejszym (fpp-hands 6,2 zamiast 4,6 min); powtórka w tym samym biegu przeszła, ale 5,5 + 4,5 min dobiło zadanie do limitu 25 min. Pomysł: czekać na pierwszą narysowaną klatkę zamiast liczyć klatki w stałym oknie; progów nie luzować.
+- Status: naprawione (28.12, 2153 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: e2e
+
+### G-2034 Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
+- Ważność: S4 · Zasięg: mały
+- Opis: model-dress.ts skaluje czapkę wariantu wysokością głowy; hełm i chusta mają od paczki G-2027 do G-2031 rozmiar z czaszki (hat-shell.ts). Naprawa: ta sama miara dla czapki.
+- Status: naprawione (28.12, 2154 scalony); wcześniej: w PR (#2154, fix/postacie-drobne, przyjęte 28.12); wcześniej: w naprawie (28.12, fix/postacie-drobne); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2033 Skaner nie podświetla hełmu, czapki ani chusty
+- Ważność: S4 · Zasięg: mały
+- Opis: scanTargets w packages/engine/src/renderer/character-views.ts oddaje tylko siatki modelu; u wroga w hełmie świecą włosy, a hełm nie. Potwierdzone sondą przy paczce nakryć głowy (23.12), tak samo na main.
+- Status: naprawione (28.12, 2154 scalony); wcześniej: w PR (#2154, fix/postacie-drobne, przyjęte 28.12); wcześniej: w naprawie (28.12, fix/postacie-drobne); wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2032 Telefon leży na krawędzi dłoni, a kciuk przebija ekran
+- Ważność: S3 · Zasięg: wszystkie postacie przy czynności telefonu
+- Opis: Przy pisaniu telefon leży po stronie kciuka zamkniętej dłoni zamiast w jej środku, a kciuk i czubki palców przechodzą przez bryłę. Tak było też przed G-2017 (oceny obrazu z 23.12). Kierunek: przesunąć telefon w dłoń albo dać mu osobny chwyt z kciukiem nad ekranem (activity-props.ts).
+- Status: naprawione (28.12, 2154 scalony); wcześniej: w PR (#2154, fix/postacie-drobne, przyjęte 28.12); wcześniej: w naprawie (28.12, fix/postacie-drobne); wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2014 Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
+- Ważność: S3 · Zasięg: Seki w kurtce Hebi, widok z tyłu; kołnierz zwykle zasłania
+- Opis: clothRemainder w garment-cover.ts nie kopiuje sideOrientation, więc kark znika albo jest szary. Jedna linia na kopii zbudowanej gry przywróciła kark i porty. Prześwietlenie torsu pod kurtką zostaje także z nią, przyczyna nieustalona (por. G-2012). Naprawić przed E8s ADR-0132 i wtedy zdjąć z modelu obejście z dwustronną skórą. Źródło: proby/generator-22-12, gen22/stroj/ostatni-kurs/raport.md.
+- Status: naprawione (28.12, 2154 scalony); wcześniej: w PR (#2154, fix/postacie-drobne, przyjęte 28.12); wcześniej: w naprawie (28.12, fix/postacie-drobne); wcześniej: potwierdzone
+- Pakiet właściciela: engine
+
+### G-2012 Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
+- Ważność: S3 · Zasięg: zmiana ubrania w ekwipunku, strona podglądu postaci
+- Opis: Na części klatek po zmianie ubrania tors, kurtka Hebi albo skarpety są prawie białe. Widziane na stronie podglądu z dzisiejszą Seki i trzema nowymi strojami (arkusz_ekwipunek_po.png), przyczyna nieustalona. W pełnej grze niesprawdzone.
+- Status: naprawione (28.12, 2154 scalony); wcześniej: w PR (#2154, fix/postacie-drobne, przyjęte 28.12); wcześniej: w naprawie (28.12, fix/postacie-drobne); wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2050 Trzy mutacje dosuwania Seki do ściany przechodzą testy
+- Ważność: S4 · Zasięg: testy packages/sim, vehicle-push-player i vehicle-wedge
+- Opis: Weryfikacja #2052: ześlizg zawsze włączony (slides = true w traffic-push.ts), zasięg szukania ścian bez głębokości odsunięcia (BODY zamiast BODY + depth) i powrót na start, gdy środek ciała był w aucie już na początku kroku (koniec wedged w beside-car.ts). Dopisać testy przy następnej zmianie w tym miejscu.
+- Status: naprawione (28.12, 2151 scalony); wcześniej: w PR (#2151); wcześniej: w naprawie (28.12, fix/okna-pad-klawiatura); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2049 Podpowiedź wysiadania pokazuje się, gdy obok auta nie ma miejsca
+- Ważność: S4 · Zasięg: auto zastawione z obu stron
+- Opis: canGetOut nie pyta o wolne miejsce, więc podpowiedź obiecuje wysiadanie, którego sim odmawia. Znalezisko autora i weryfikatora ADR-0136 E1 (#2052).
+- Status: naprawione (28.12, 2151 scalony); wcześniej: w PR (#2151); wcześniej: w naprawie (28.12, fix/okna-pad-klawiatura); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2064 Klawisz Tab wychodzi z okna czekania na elementy HUD pod spodem
+- Ważność: S4 · Zasięg: okno czekania, komputer
+- Opis: Okno ma aria-modal, a Tab przenosi zaznaczenie na zegar gry i dziennik pod oknem. Zauważone przy ocenie #2058; nie sprawdzono, czy było tak wcześniej ani czy dotyczy innych okien.
+- Status: naprawione (28.12, 2151 scalony); wcześniej: w PR (#2151); wcześniej: w naprawie (28.12, fix/okna-pad-klawiatura); wcześniej: zgłoszone
+- Pakiet właściciela: ui
+
+### G-2165 Strzałka w dół z pierwszych dwóch pól górnego rzędu Breacha nic nie robi
+- Ważność: S4 · Zasięg: okno Breach, pad i klawiatura
+- Opis: Zauważone przy pracy nad Breachem na padzie, z zachowania w teście; ponownie nieodtworzone. packages/ui/src/breach/breach-panel.tsx, use-screen-nav.ts. Pokrewne: G-2048.
+- Status: naprawione (28.12, 2151 scalony); wcześniej: w PR (#2151); wcześniej: w naprawie (28.12, fix/okna-pad-klawiatura)
+- Pakiet właściciela: packages/ui
+
+### G-2048 Padem w dół z lewej zakładki ustawień fokus przeskakuje język i jakość
+- Ważność: S4 · Zasięg: panel ustawień, pad, 667 × 375
+- Opis: Stożek 45° w packages/ui/src/menus/use-screen-nav.ts pomija wiersze języka i jakości i staje na „Tekstury postaci”. Do jakości da się wrócić w górę. Znalazł weryfikator #2051.
+- Status: naprawione (28.12, 2151 scalony); wcześniej: w PR (#2151); wcześniej: w naprawie (28.12, fix/okna-pad-klawiatura); wcześniej: potwierdzone
+- Pakiet właściciela: packages/ui
+- 28.12, kontrola #2142: gdy ustawienie czeka na przeładowanie, strzałka w dół z części zakładek („Dostępność” po polsku, „Controls” po angielsku, karta „Dotyk i pad”) trafia od razu na „Przeładuj teraz” i mija wiersze pod zakładką; są osiągalne innymi strzałkami.
+
+### G-2007 Radiowóz z martwą załogą zajmuje miejsce w pościgu
+- Ważność: S4 · Zasięg: pościg z wymuszonym heat, do 192 s w sondzie; widoczne na main
+- Opis: Auto, którego cała załoga nie żyje, stoi w etapie engage i liczy się do puli jednostek, dopóki trwa kontakt z graczką, więc nowe wsparcie przyjeżdża później. Znalezione sondą weryfikatora paczki G-1391 (22.12), zachowanie sprzed paczki.
+- Status: naprawione (28.12, 2149 scalony); wcześniej: w PR (#2149); wcześniej: w naprawie (28.12, fix/radiowoz-zaparkowane); wcześniej: zgłoszone (22.12, weryfikator G-1391)
+- Pakiet właściciela: packages/sim (systems/ai: policja)
+
+### G-2151 Auto ruchu wjeżdża z pełną prędkością w stojący radiowóz przy włączaniu się na Turystycznej
+- Ważność: S3 · Zasięg: Turystyczna, trasy 94 i 95, S 330
+- Opis: Wezwanie na trasie 94, ziarno 608, mały ruch: radiowóz stoi i przepuszcza, a auto trasy 95 uderza w niego z 10,6 m/s, 18,3 kJ. Na bazie ta scena nie ma zderzenia. Znalezione w kontroli paczki G-1803 27.12.
+- Status: naprawione (28.12, 2149 scalony); wcześniej: w PR (#2149); wcześniej: w naprawie (28.12, fix/radiowoz-zaparkowane); wcześniej: zgłoszone
+- Pakiet właściciela: sim (systems/traffic-drive, police-unit-body)
+
+### G-2154 Rozmowa z liderem gangu otwarta w chwili końca przestępstwa zostaje, a przyjęcie roboty nic nie robi
+- Ważność: S4 · Zasięg: przestępstwa uliczne z propozycją gangu
+- Opis: Kradzież drona, rozmowa z liderem otwarta, dron odlatuje, wynik failed: rozmowa zostaje otwarta, przyjęcie roboty nic nie robi (0 zł), a odpowiedź lidera brzmi „Minuta i już go nie ma”. Znalezione w kontroli G-1891 (#2142). Przy okazji: warunek g.ai.turf w sparesUnarmed (packages/sim/src/systems/ai/ganger-restraint.ts) nie ma testu; dopisać przypadek albo usunąć warunek.
+- Status: naprawione (28.12, 2148 scalony); wcześniej: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2045 Drugi bilet kupiony przed dojściem kafli pokazuje odmowę kiosku w trakcie jazdy
+- Ważność: S4 · Zasięg: dwa szybkie zakupy biletu przy kiosku metra
+- Opis: Gracz płaci i jedzie raz, ale drugi bilet pokazuje odmowę i przez letGoOfStop puszcza kafle trzymane dla trwającej jazdy (packages/app/src/controllers/metro-controller.ts). Z kodu, weryfikator H1 P3+P4.
+- Status: naprawione (28.12, 2148 scalony); wcześniej: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone
+- Pakiet właściciela: packages/app
+
+### G-2044 Ręczny zapis starej gry melduje „zapisano” w nowej grze
+- Ważność: S4 · Zasięg: ręczny zapis, który kończy się po starcie nowej gry
+- Opis: saveAsync (packages/app/src/controllers/save-controller.ts) po podmianie sesji pokazuje komunikat i gra dźwięk zapisu w nowej grze. Pokrewne: G-1994 (to samo naprawione w autozapisie). Potwierdzone sondą weryfikatora H1 P3+P4.
+- Status: naprawione (28.12, 2148 scalony); wcześniej: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: potwierdzone
+- Pakiet właściciela: packages/app
+
+### G-2043 Poświata pościgu zostaje na ekranie tytułowym po wyjściu w trakcie pościgu
+- Ważność: S4 · Zasięg: wyjście do tytułu w trakcie pościgu, także po wczytaniu takiego zapisu
+- Opis: quitToTitle (packages/app/src/session-flow.ts) nie czyści renderera, a tło tytułu jest półprzezroczyste (0,72), więc czerwona poświata zostaje. Znalezisko weryfikatora H1 P3+P4, sonda zdarzeń, bez zrzutu. Pokrewne: G-1995.
+- Status: naprawione (28.12, 2148 scalony); wcześniej: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone
+- Pakiet właściciela: packages/app
+
+### G-2010 Stan rozmów bez visitCounts albo turnIdx wczytuje się bez błędu
+- Ważność: S4 · Zasięg: uszkodzony zapis; w zwykłej grze nie widziane
+- Opis: NarrativeRuntime.loadState przyjmuje stan ink bez pól visitCounts albo turnIdx i zostawia uszkodzoną historię zamiast odrzucić zapis. Weryfikator H1 P1 (22.12).
+- Status: naprawione (28.12, 2148 scalony); wcześniej: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone (22.12, weryfikator H1 P1)
+- Pakiet właściciela: packages/narrative
+
+### G-2009 Panel bez wpisu w PANEL_TRAITS nie zamyka się przy nowej grze
+- Ważność: S4 · Zasięg: dopiero przy dodaniu nowego panelu; dziś żaden
+- Opis: Kontroler z closeSilently pominięty w PANEL_TRAITS kompiluje się jako zwykły panel, więc nikt go nie zamknie przy podmianie gry. Naprawa: typ albo test, który wymaga wpisu. Weryfikator H1 P1 (22.12).
+- Status: naprawione (28.12, 2148 scalony); wcześniej: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone (22.12, weryfikator H1 P1)
+- Pakiet właściciela: packages/app (session-parts, panels)
+
+### G-2148 Każdy zaparkowany samochód, który przybywa albo odjeżdża, układa całą flotę aut od nowa
+- Ważność: S4 · Zasięg: ulice z parkingami, chwilowe zacięcie
+- Opis: Zgłosił autor paczki G-2139: przybycie i odjazd zaparkowanego auta budują bufory całej floty od nowa, 130-300 ms w Node (bez karty graficznej); w przeglądarce niezmierzone. Miejsce: packages/engine/src/renderer/vehicle-fleet.ts.
+- Status: naprawione (28.12, 2146 scalony); wcześniej: w PR (#2146); wcześniej: w naprawie (28.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: packages/engine/src/renderer
+- 27.12: potwierdzone w kodzie także przez niezależną kontrolę G-2139; ok. 680 aut, czasu w grze i na telefonie nie mierzono.
+
+### G-2101 Plama lampy na jezdni Wodopojnej ma prostą, ostrą krawędź przez całą szerokość ulicy
+- Ważność: S3 · Zasięg: ul. Wodopojna (466; 232), noc 22:00 w deszczu, także bez parametrów w adresie
+- Opis: Światło latarni na jezdni urywa się prostą linią w poprzek ulicy zamiast łagodnie gasnąć. Zauważone przy kontroli etapu P1b (ADR-0143); wygląda tak samo na main bez parametru, więc nie jest skutkiem mroku. Podejrzenie do sprawdzenia: granica kawałka jezdni albo limit lamp na kawałek.
+- Status: naprawione (28.12, 2146 scalony); wcześniej: w PR (#2146); wcześniej: w naprawie (28.12); wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2126 Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
+- Ważność: S3 · Zasięg: renderer, telefon po powrocie z tła
+- Opis: Zgłoszone przez kontrolę tańszej kreski (#2117): w grze po utracie i przywróceniu kontekstu zniknął gruby obrys Seki (OutlineRenderer), a cień kontaktowy i kreska wróciły. Niesprawdzone, czy na main było tak samo wcześniej; #2117 nie dotyka obrysu. Najpierw odtworzyć na main.
+- Status: naprawione (28.12, 2146 scalony); wcześniej: w PR (#2146); wcześniej: w naprawie (28.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: rendering
+
+### G-1872 file-times.json: baked-terrain 32 ms w CI wobec 26 s lokalnie, zły podział testów na shardy
+- Ważność: S3 · Zasięg: CI, podział testów na shardy
+- Opis: Według file-times.json baked-terrain.test.ts trwa w CI 32 ms, lokalnie 26 s. Albo pomiar w CI jest błędny (np. test pominięty albo czas modułu zamiast testów), albo test w CI nie robi tego co lokalnie; w obu przypadkach zaburza wyważenie shardów. Znalazł autor G-1862.
+- Status: naprawione (28.12, 2143 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+- 28.12: nieaktualne. baked-terrain ma w zapisanych czasach 90 s zamiast 32 ms, a file-times.json odświeżono w #2143 z pięciu przebiegów main.
+
+### G-2118 Cztery testy trwają w CI 9-11 s i na wolnej maszynie GitHuba przekraczają limit 20 s
+- Ważność: S4 · Zasięg: Unit tests (2): baked-terrain (2 testy), glitch-scan sign-in-cornice, model-background-load
+- Opis: PR #2108, 26.12: grupa trwała 1174 s zamiast 777-819, te cztery testy 21,7-25,4 s i zadanie przerwał limit 20 minut. Na zwykłej maszynie 9,0-10,9 s, czyli wokół 50% limitu. Kierunek: policzyć wspólną scenę albo tabelę raz w beforeAll z własnym limitem albo podzielić przez it.each; limitów nie podnosić.
+- Status: naprawione (28.12, 2143 scalony); wcześniej: w PR (#2143); wcześniej: częściowo (27.12, #2119); wcześniej: potwierdzone
+- Pakiet właściciela: Infra / Build
+- 27.12: to samo spotkało model-donors w PR #2119 (20,4 s, w #2117 18,7 s). Naprawione w #2119 dla model-donors i model-background-load: skipSkinnedBounds pomija obrys skóry (G-622), 2-4 razy krócej. Zostają baked-terrain (2 testy) i glitch-scan sign-in-cornice.
+
+### G-2016 Test graphics-toggles.spec.ts:29 zajmuje 60 % limitu i na wolnym runnerze zatrzymuje część E2E
+- Ważność: S3 · Zasięg: CI, każdy PR z kodem gry
+- Opis: 2,4 min na main przy limicie 4 min; na runnerze 1,6 raza wolniejszym przekroczył limit, powtórka trwała 3,6 min i część E2E (3) padła na limicie 25 min (#2028, 9e1b9f4a). Test sprawdza dwie rzeczy: przełączniki efektów i rozdzielczość renderu. Propozycja: rozdzielić na dwa testy albo skrócić dojście do kadru, cel do 50 % limitu; bez podnoszenia limitów. Naprawiać razem z G-1981, G-2000, G-2002.
+- Status: naprawione (28.12, 2143 scalony); wcześniej: w PR (#2143); wcześniej: w naprawie (27.12); wcześniej: potwierdzone
+- Pakiet właściciela: e2e
+
+### G-1981 traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runnerze CI bramka pada
+- Ważność: S3 · Zasięg: packages/sim/test/traffic-wreck.test.ts (ADR-0130 E4), CI „Unit test time”
+- Opis: PR #2010 (H3, bez zmian w ruchu): ziarna 2 i 3 wąskiej ulicy 18,6 i 18,2 s (79% i 77% limitu w tempie maina) na AMD EPYC 7763. Ten sam procesor w #2006: 17,4 i 15,2 s; na EPYC 9V74 12,3–14,3 s, na 9V45 8,8–9,2 s. Pomiar lokalny: 1500–2100 kroków na ziarno, prawie cały czas w sim.step przy ok. 80 autach; usunięcie 1100 encji bez aut zmienia czas o -17% do +6%, a wynik zostaje ten sam. Kierunek: krótsza scena albo mniej aut w teście, bez podnoszenia limitu i bez wyjątku.
+- Status: naprawione (28.12, 2143 scalony); wcześniej: w PR (#2143); wcześniej: w naprawie (27.12); wcześniej: potwierdzone
+- Pakiet właściciela: testy
+
+### G-1891 Gang dalej proponuje robotę przy przestępstwie ulicznym, które się skończyło
+- Ważność: S3 · Zasięg: zdarzenia uliczne z propozycją dołączenia, po wyniku failed i assisted
+- Opis: close() w micro-events.ts zdejmuje klucz i ai.victim, zostawia interactable i ai.crime; przyjęcie nic nie robi, lidera nie da się obezwładnić, a zranienie go nie jest napaścią. Źródło: audyt kodu 22.12 (A3, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: naprawione (28.12, 2142 scalony); wcześniej: w PR (#2142); wcześniej: w naprawie (27.12); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
+### G-2047 Komunikat o przeładowaniu w ustawieniach leży pod ekranem telefonu
+- Ważność: S3 · Zasięg: ustawienia ogólne na 667 × 375, po zmianie jakości grafiki albo tekstur postaci
+- Opis: Komunikat i przycisk „Przeładuj teraz” są na samym dole długiej listy, więc po wyborze gracz ich nie widzi, dopóki nie przewinie. Zachowanie sprzed #2051, znalazł weryfikator tej zmiany. Propozycja: komunikat pod zmienionym wierszem albo przyklejony do dołu panelu.
+- Status: naprawione (28.12, 2142 scalony); wcześniej: w PR (#2142); wcześniej: w naprawie (27.12); wcześniej: potwierdzone
+- Pakiet właściciela: packages/ui
+
+### G-2019 Licznik 15 s karty kontraktu biegnie pod oknem czekania
+- Ważność: S3 · Zasięg: oferta kontraktu przyjęta w czasie czekania
+- Opis: Znalezisko autora paczki G-1982 (22.12): karta oferty odlicza 15 s także wtedy, gdy zasłania ją okno czekania, więc oferta może przepaść niezauważona. Z odczytu kodu, nieodtworzone w grze.
+- Status: naprawione (28.12, 2142 scalony); wcześniej: w PR (#2142); wcześniej: w naprawie (27.12); wcześniej: zgłoszone
+- Pakiet właściciela: ui
+
+### G-2018 Spotkanie uliczne otwiera rozmowę nad otwartym telefonem
+- Ważność: S3 · Zasięg: spotkania uliczne w czasie, gdy gracz ma otwarty telefon
+- Opis: Znalezisko autora paczki G-1982 (22.12, packages/app/src, compose.ts, onEncounter): spotkanie nie sprawdza otwartych okien, więc rozmowa pojawia się nad telefonem. Z odczytu kodu, nieodtworzone w grze.
+- Status: naprawione (28.12, 2142 scalony); wcześniej: w PR (#2142); wcześniej: w naprawie (27.12); wcześniej: zgłoszone
+- Pakiet właściciela: app
+
+### G-2003 Zapis gry: otwarcie bazy bez odpowiedzi blokuje autozapis do przeładowania strony
+- Ważność: S3 · Zasięg: przeglądarki, w których openDB nie kończy się wcale (np. druga karta ze starą wersją)
+- Opis: Z czytania kodu przy G-1878, nieodtworzone: gdy openDB nie odpowie ani błędem, ani sukcesem (blocked), flaga inFlight w autosave-controller.ts zostaje i kolejne autozapisy nie ruszają. Naprawa zaczyna od testu z otwarciem, które nie kończy się nigdy; możliwe rozwiązanie: limit czasu próby. Pokrewne: G-1878, G-1881, G-1994.
+- Status: naprawione (28.12, 2142 scalony); wcześniej: w PR (#2142); wcześniej: w naprawie (27.12); wcześniej: zgłoszone
+- Pakiet właściciela: persistence, app
+
+### G-1989 Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
+- Ważność: S3 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
+- Opis: Toasty rysuje tylko HUD (packages/ui/src/hud/hud.tsx:236), a HUD nie jest montowany na ekranach title i loading (packages/ui/src/game-ui.tsx:62). loadAsync i importAsync zgłaszają wynik wyłącznie toastem (packages/app/src/controllers/save-controller.ts:90-95, 181-184). Dotyczy też komunikatu o udanym imporcie. Nieodtworzone. Osobne zlecenie obok H1 (plan, tabela C).
+- Status: naprawione (28.12, 2142 scalony); wcześniej: w PR (#2142); wcześniej: w naprawie (27.12); wcześniej: zgłoszone
+- Pakiet właściciela: ui, app
+
 ### G-2137 Radiowóz bez przeszkody zahacza o mury na 3 Maja i zjeżdża z jezdni na końcu Prusa
 - Ważność: S3 · Zasięg: trasa 25 (S 130-250), trasa 106 (S 590)
 - Opis: Sonda kontroli G-1802: uderzenia do 77 kJ na 3 Maja i 2 s środkiem poza jezdnią na Prusa. Droga sondy szła po pasie ruchu co 2 m, więc najpierw potwierdzić na drogach wyznaczanych przez grę.

@@ -4,7 +4,7 @@ import { decodeSave, encodeSave } from "@seki/persistence";
 import { type MessageKey, type MessageParams, type UiState, type UiStore, patchUi, translate } from "@seki/ui";
 import { describeObjective } from "../objective";
 import { SlotDifficulties } from "../presenters/difficulty";
-import { saveErrorText } from "../presenters/save-error";
+import { errorWords, saveErrorText } from "../presenters/save-error";
 import { type SimRef, pushToastTimed } from "./shared";
 
 export interface SaveControllerDeps {
@@ -22,6 +22,8 @@ export interface SaveControllerDeps {
   readonly restore: (snapshot: SaveSnapshot, play?: () => void) => void;
   /** A load is asked for: the answer tells whether nothing was since, a new game or the way to the title (`SessionFlow.askStart`). */
   readonly askStart: () => () => boolean;
+  /** The answer tells whether the game running at the call still runs (`SessionFlow.thisGame`). */
+  readonly thisGame: () => () => boolean;
   /** Hands a file to the player (a download in the browser); without it a slot cannot be exported. */
   readonly download?: (fileName: string, text: string) => void;
 }
@@ -89,7 +91,7 @@ export class SaveController {
       pushToastTimed(ui, "system", this.t("save.imported"), snapshot.meta.label);
       return true;
     } catch (e) {
-      const why = e instanceof CorruptSaveError ? this.t("save.corruptFile") : String(e);
+      const why = e instanceof CorruptSaveError ? this.t("save.corruptFile") : errorWords(e);
       pushToastTimed(ui, "system", this.t("save.importFailed"), why, true);
       return false;
     } finally {
@@ -117,7 +119,7 @@ export class SaveController {
       pushToastTimed(ui, "system", this.t("save.exported"), snapshot.meta.label);
       return true;
     } catch (e) {
-      const text = e instanceof CorruptSaveError ? this.t("save.corruptFile") : String(e);
+      const text = e instanceof CorruptSaveError ? this.t("save.corruptFile") : errorWords(e);
       pushToastTimed(ui, "system", this.t("save.exportFailed"), text, true);
       return false;
     }
@@ -155,9 +157,12 @@ export class SaveController {
       pushToastTimed(ui, "system", this.t("save.airborne"));
       return false;
     }
+    const mine = this.deps.thisGame();
     patchUi(ui, { busy: true });
     try {
       await this.put(slot, this.snapshot());
+      // Another game by now, or the title: not its save to announce (G-2044). A failure is told all the same, as the autosave's.
+      if (!mine()) return true;
       this.deps.audio.play("save");
       pushToastTimed(ui, "system", this.t("save.saved"), slot === "quick" ? this.t("slots.quick") : slot);
       return true;
@@ -185,12 +190,15 @@ export class SaveController {
         pushToastTimed(ui, "system", this.t("save.emptySlot"), slot);
         return false;
       }
-      this.deps.restore(snapshot, play);
-      pushToastTimed(ui, "system", this.t("save.loaded"), snapshot.meta.label);
+      // Told once the game is on: behind the loading screen, where messages show too (G-1989), the start may yet fail.
+      this.deps.restore(snapshot, () => {
+        pushToastTimed(ui, "system", this.t("save.loaded"), snapshot.meta.label);
+        play?.();
+      });
       return true;
     } catch (e) {
       if (!wanted()) return false;
-      const text = e instanceof CorruptSaveError ? this.t("save.corruptFile") : String(e);
+      const text = e instanceof CorruptSaveError ? this.t("save.corruptFile") : errorWords(e);
       pushToastTimed(ui, "system", this.t("save.loadFailed"), text, true);
       return false;
     } finally {

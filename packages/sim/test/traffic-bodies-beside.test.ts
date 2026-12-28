@@ -32,7 +32,7 @@ vi.doMock("../src/content/traffic", async (importOriginal) => {
   });
   return { ...mod, TRAFFIC_ROUTES };
 });
-const { drive } = await import("./traffic-drive");
+const { drive, halvesOf, minutes } = await import("./traffic-drive");
 afterAll(() => {
   vi.doUnmock("../src/content/traffic");
   vi.resetModules();
@@ -46,7 +46,9 @@ describe("bodies of two lanes going one way beside each other, the lanes moved c
   beforeAll(() => {
     drive(1, -105, 90, undefined, 10);
   }, 60_000);
-  it.each([2, 3, 6, 1, 4, 5, 7, 8, 9, 10, 11, 12])("by 3 Maja at Żołnierzy Niepodległej, seed %i: no two vehicles meet", (seed) => {
-    expect(drive(seed, -105, 90).collisions).toBe(0);
+  // Each seed's minute in two tests (`minutes`, G-2053: the first seeds took up to 84% of the limit on slow CI runners).
+  const minute = minutes(-105, 90);
+  it.each(halvesOf([2, 3, 6, 1, 4, 5, 7, 8, 9, 10, 11, 12]))("by 3 Maja at Żołnierzy Niepodległej, seed %i, %s: no two vehicles meet", (seed, _, seconds) => {
+    expect(minute(seed, seconds).collisions).toBe(0);
   });
 });

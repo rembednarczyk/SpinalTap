@@ -21,7 +21,9 @@ const NEAR_START = 150;
 const press = (over: Partial<InputFrame>): InputFrame => ({ ...EMPTY_INPUT, ...over });
 
 describe("the traffic and the player's car", () => {
-  it("stops behind her car left standing in its lane, without driving into it", () => {
+  // Two tests over one game (in one they took up to 71% of the limit in CI): the second goes on from the car left in its
+  // lane, or plays up to it itself when it runs alone.
+  const leftInLane = () => {
     const sim = Simulation.create({ seed: 3, crowd: "off", traffic: "high" });
     const now = Math.floor((sim.clock.seconds % 86400) / 60);
     sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
@@ -58,7 +60,18 @@ describe("the traffic and the player's car", () => {
     const floor = ground(at.x, at.z);
     mine.car = carAt(sim, mine.car!.model, at.x, at.z, at.yaw, floor.y);
     teleportPlayer(sim, ground(at.x + 40, at.z + 40), 0);
-    const half = vehicleSpec(mine.car.model).half;
+    return { sim, mine, route };
+  };
+  let left: ReturnType<typeof leftInLane> | undefined;
+
+  it("lets her take a car, stop it and leave it standing in its lane", () => {
+    left = leftInLane();
+    expect(Math.hypot(left.mine.car!.vel.x, left.mine.car!.vel.z)).toBe(0);
+  });
+
+  it("stops behind her car left standing in its lane, without driving into it", () => {
+    const { sim, mine, route } = left ?? leftInLane();
+    const half = vehicleSpec(mine.car!.model).half;
     let queued = false;
     let into = -Infinity;
     // Up to 40 s for one of the lane's cars to come up and stop behind it; then 3 s more of it standing there.

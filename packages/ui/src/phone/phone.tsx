@@ -3,6 +3,7 @@ import type { PhoneMessageVm, PhoneThreadVm } from "../store/hud-vm";
 import { usePhoneIntents, useUi } from "../use-ui";
 import { RadioTuner } from "../radio/radio";
 import { useT } from "../i18n/use-t";
+import { TrapWindow } from "../menus/focus-trap";
 
 /** The phone key; kept out of the key bindings (menus.RESERVED_KEYS). */
 export const PHONE_KEY = "KeyT";
@@ -126,7 +127,7 @@ export const PhonePanel = ({ touch = false }: { touch?: boolean }) => {
 
   if (!open) return null;
   return (
-    <div className="phone" role="dialog" aria-label={t("phone.label")} data-testid="phone">
+    <TrapWindow className="phone" role="dialog" aria-label={t("phone.label")} data-testid="phone">
       <header className="phone__bar">
         <span className="phone__title">{t("phone.label")}</span>
         <button type="button" className="phone__close" aria-label={t("phone.close")} onClick={() => intents.closePhone()}>
@@ -162,6 +163,6 @@ export const PhonePanel = ({ touch = false }: { touch?: boolean }) => {
           {current && <Thread thread={current} />}
         </div>
       )}
-    </div>
+    </TrapWindow>
   );
 };

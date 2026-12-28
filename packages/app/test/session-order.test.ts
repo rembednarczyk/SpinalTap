@@ -187,7 +187,8 @@ describe("the order in which a game takes another's place (H1)", () => {
     const { session, listen } = inTheMiddle();
     const heard = listen();
     session.quitToTitle();
-    expect(heard).toEqual(["old: activity null", "old: hud phoneOpen", "old: hud screen", "old: slots"]);
+    // The effects of the game left go with the renderer's `clear` (G-2043), its messages before the title shows its own (G-1989).
+    expect(heard).toEqual(["old: activity null", "old: hud phoneOpen", "old: clear", "old: hud toasts", "old: hud screen", "old: slots"]);
   });
 });
 

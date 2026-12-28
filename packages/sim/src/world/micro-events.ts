@@ -4,6 +4,7 @@ import type { Entity } from "./components";
 import type { MicroEventRun, SimContext } from "./context";
 import { lowerFlag } from "./domain-ops";
 import { GANGER_MAX_HP, gangerEntity, toughen } from "./factory";
+import { finishTalk } from "./end-talk";
 import { clearFocus } from "./focus";
 import { enemyScalingIn } from "./enemy-scaling";
 import { passerBy, payReward, thankedByStreet } from "./street-scenes";
@@ -64,6 +65,27 @@ const out = (ctx: SimContext, id: number): boolean => {
   return !e || !!e.downed;
 };
 
+/**
+ * The crime over with its gang still about (G-1891): no job left to offer, which kept the lead from a takedown, and no
+ * mark of a crime in progress, which kept a blow to any of them from being an assault. They go on letting her be, as the
+ * gang does in its territory: without it they shot the one who had just kept watch for them.
+ */
+const leaveCrime = (ctx: SimContext, e: Entity): void => {
+  if (e.interactable) ctx.world.removeComponent(e, "interactable");
+  if (e.ai?.crime === undefined) return;
+  const { crime, ...ai } = e.ai;
+  e.ai = { ...ai, turf: crime };
+};
+
+/**
+ * A talk with one of the crime's gang ends with the crime, as a street scene's with its scene (G-2154): there is no job
+ * left to take. The app hears of it by `EncounterEnded` and closes the conversation.
+ */
+const endCrimeTalk = (ctx: SimContext, run: MicroEventRun): void => {
+  const { dialogueActive, talkingTo } = ctx.session;
+  if (dialogueActive && talkingTo != null && run.attackers.includes(talkingTo)) finishTalk(ctx);
+};
+
 /** Ends the micro-event: its people go (the living ones), the dead leave no flag behind. */
 const close = (ctx: SimContext, run: MicroEventRun, outcome: "won" | "helped" | "assisted" | "failed" | "left"): void => {
   // The crate, the drone or the van goes with the crime.
@@ -83,6 +105,7 @@ const close = (ctx: SimContext, run: MicroEventRun, outcome: "won" | "helped" | 
         const { victim: _victim, ...ai } = e.ai;
         e.ai = ai;
       }
+      if (outcome === "failed" || outcome === "assisted") leaveCrime(ctx, e);
     }
   }
   for (const key of [`${run.id}:victim`, ...run.attackers.map((_, i) => `${run.id}:m${i}`)]) lowerFlag(ctx, deadFlag(key));
@@ -91,6 +114,7 @@ const close = (ctx: SimContext, run: MicroEventRun, outcome: "won" | "helped" | 
   // The gang's pay; the street's opinion of it is in `closeCrime`.
   if (outcome === "assisted") payReward(ctx, { eddies });
   ctx.session.street2.micro = null;
+  endCrimeTalk(ctx, run);
   ctx.bus.emit("EncounterEnded", { encounterId: run.id, outcome });
 };
 

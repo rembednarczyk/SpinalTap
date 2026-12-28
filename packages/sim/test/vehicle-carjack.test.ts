@@ -510,8 +510,8 @@ describe("taking a car from the traffic (ADR-0097)", () => {
     expect([...loaded.world].find((e) => e.id === loaded.session.driving)!.car!.damage).toBeCloseTo(mine().car!.damage, 9);
   });
 
-  it("hurts someone it strikes by the risk at the speed (ADR-0118): slow, a little; fast, much, and the blow is hers", () => {
-    const runInto = (ahead: number) => {
+  describe("hurts someone it strikes by the risk at the speed (ADR-0118)", () => {
+    const strike = (ahead: number) => {
       const { sim, mine } = takenAndStopped();
       const car = mine();
       // The rush hour's other vehicles off the street: on another seed one stood in her 45 m run-up
@@ -529,18 +529,27 @@ describe("taking a car from the traffic (ADR-0097)", () => {
       for (let i = 0; i < 400 && hits.length === 0; i++) sim.step(press({ moveZ: 1 }));
       return { walker, hits, harm, player: playerOf(sim) };
     };
+    // Each run-up once, in the first test that asks for it (the two in one took up to 83% of the limit in CI).
+    const struck = new Map<number, ReturnType<typeof strike>>();
+    const runInto = (ahead: number) => struck.get(ahead) ?? struck.set(ahead, strike(ahead)).get(ahead)!;
     // The harm of a blow whose risk of death is Tefft's at its speed (a wall after the flight adds to it).
     const least = (speed: number) => Math.round(100 * harmShare(deathRisk(speed * 3.6)));
-    const slow = runInto(9);
-    expect(slow.hits).toHaveLength(1);
-    expect(slow.harm[0]).toBeGreaterThanOrEqual(least(slow.hits[0]!.speed));
-    expect(slow.walker.health!.current).toBeGreaterThan(0);
-    expect(slow.walker.health!.current).toBeLessThan(100);
-    expect(slow.walker.struck?.run).toBeDefined();
-    const fast = runInto(45);
-    expect(fast.hits[0]!.speed).toBeGreaterThan(12);
-    expect(fast.harm[0]).toBeGreaterThanOrEqual(least(fast.hits[0]!.speed));
-    expect(fast.harm[0]).toBeGreaterThan(slow.harm[0]!);
-    expect(fast.walker.lastHitBy).toBe(fast.player.id);
+
+    it("slow, a little", () => {
+      const slow = runInto(9);
+      expect(slow.hits).toHaveLength(1);
+      expect(slow.harm[0]).toBeGreaterThanOrEqual(least(slow.hits[0]!.speed));
+      expect(slow.walker.health!.current).toBeGreaterThan(0);
+      expect(slow.walker.health!.current).toBeLessThan(100);
+      expect(slow.walker.struck?.run).toBeDefined();
+    });
+
+    it("fast, much, and the blow is hers", () => {
+      const fast = runInto(45);
+      expect(fast.hits[0]!.speed).toBeGreaterThan(12);
+      expect(fast.harm[0]).toBeGreaterThanOrEqual(least(fast.hits[0]!.speed));
+      expect(fast.harm[0]).toBeGreaterThan(runInto(9).harm[0]!);
+      expect(fast.walker.lastHitBy).toBe(fast.player.id);
+    });
   });
 });

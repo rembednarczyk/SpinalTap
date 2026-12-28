@@ -17,6 +17,7 @@ import { CALM, clothShots, doingAt } from "../film-shots.ts";
  * SEKI_POZY_SIAD=1 adds sitting and crouching, which the clothes made of elements are asked too (E3e). SEKI_POZY_PLACHTA=1 every frame of these
  * and a turn on the spot and in a run, for a sheet that hangs on chains (E3f); SEKI_POZY_KROKI=<file> the steps of `drape.STEPS` (JSON) as `kroki`;
  * SEKI_POZY_FILM=1 every picture of the film's own shots (`film-shots.ts`), by the movement's name, for the simulated cloth beside the film;
+ * SEKI_POZY_SKOK=1 adds a jump on the spot to SEKI_POZY_PLACHTA (soft tissue, E3d: `tools/blender/characters/tkankicheck.py`);
  * SEKI_POZY_KTO=2 takes them of another figure, who stands and kneels in her own way; SEKI_POZY_KLATEK=60 draws sixty pictures a second, SEKI_POZY_STALA=1 leaves the sheet still, as on a phone.
  */
 type Views = ReturnType<typeof fingerStage>["views"];
@@ -32,7 +33,7 @@ const MORE = FPS / 30;
 /** The figures standing side by side in time: each has its own idle of the game's (`idleClipOf`). */
 const IDS = [1, 2, 3, 4, 5, 6] as EntityId[];
 /** Name, figures, speed in m/s, seconds before the first frame (the eases done), frames of 1/30 s, every which is kept, and what they do. */
-type Pose = readonly [name: string, ids: readonly EntityId[], speed: number, before: number, frames: number, every: number, how?: "sit" | "crouch" | "turn"];
+type Pose = readonly [name: string, ids: readonly EntityId[], speed: number, before: number, frames: number, every: number, how?: "sit" | "crouch" | "turn" | "jump"];
 const MOVING: readonly Pose[] = [["stanie", IDS, 0, 2, 150, 15], ["chod", [IDS[0]!], 1.4, 2, 60, 3], ["bieg", [IDS[0]!], 5, 2, 45, 3]];
 const LOW: readonly Pose[] = [["siad", IDS.slice(0, 2), 0, 2, 90, 30, "sit"], ["kucanie", IDS.slice(0, 2), 0, 2, 90, 30, "crouch"]];
 /** The one of them a sheet's clips are taken of. */
@@ -45,10 +46,13 @@ const CLOTH: readonly Pose[] = [
   ["zwrot w biegu", WHO, 5, 2, 60, 1, "turn"],
   ["siad", WHO, 0, 2, 75, 1, "sit"],
   ["kucanie", WHO, 0, 2, 75, 1, "crouch"],
+  ...(env.SEKI_POZY_SKOK ? [["skok", WHO, 0, 2, 60, 1, "jump"] as const] : []),
 ];
 const POSES = env.SEKI_POZY_PLACHTA ? CLOTH : env.SEKI_POZY_SIAD ? [...MOVING, ...LOW] : MOVING;
 /** How far he turns in the clip `zwrot` (radians), and how long it takes (s). */
 const [TURN, TURNING] = [Math.PI, 0.5];
+/** The jump: the speed he leaves the ground with (m/s), and what pulls him back (m/s2), as in the game (`JUMP_SPEED`, `GRAVITY`). */
+const [UP, DOWN] = [7, 20];
 
 /** Degrees: the left thigh forward, the right one, both apart, the left knee bent, the right one (`tools/blender/garments/drape.py`). */
 type Step = readonly [left: number, right: number, apart: number, kneeL: number, kneeR: number];
@@ -134,7 +138,9 @@ it("writes the poses of the files", async () => {
         const yaw = how === "turn" ? TURN * Math.min(1, Math.max(0, t / TURNING)) : 0;
         z += (speed / FPS) * Math.cos(yaw);
         x += (speed / FPS) * Math.sin(yaw);
-        for (const id of ids) stage.views.move(id, { ...STAND, yaw, position: { x, y: 0, z }, speed, ...(low && how === "crouch" ? { crouch: 1 } : {}) } as Transform);
+        const flown = how === "jump" && t > 0 && t < (2 * UP) / DOWN;
+        const y = flown ? UP * t - (DOWN * t * t) / 2 : 0;
+        for (const id of ids) stage.views.move(id, { ...STAND, yaw, position: { x, y, z }, speed, ...(flown ? { air: UP - DOWN * t } : {}), ...(low && how === "crouch" ? { crouch: 1 } : {}) } as Transform);
         stage.views.update(1 / FPS);
         if (t < 0 || (i + 1 - before * FPS - MORE) % (every * MORE) > 0) continue;
         for (const id of ids) {

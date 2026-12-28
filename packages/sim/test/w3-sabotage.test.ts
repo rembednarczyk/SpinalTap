@@ -408,31 +408,52 @@ describe("W-3's sabotage (ADR-0082 stage 3)", () => {
   // holds the door, a halt, a turn, the corridor, the west door and the next leg's start. Every step is run twice after the save (the game and its load),
   // so the 5 000 steps either side of a save at 83 s (15 000 in all, 16 s of a 20 s limit in CI) gave
   // the same coverage at nearly twice the cost.
-  it("the hall's patrol walks its loop by the clock, and after a save mid-walk to a door it stands where it would have 50 s on", () => {
-    const sim = Simulation.create({ seed: 3 });
-    const c = accept(sim);
-    outside(sim);
-    sim.step();
-    // Out of the zone without the virus nothing ends; the hall stays streamed from the strip.
-    const patrolIn = (s: Simulation) => crew(s, c).find((g) => g.ai?.route?.points === W3_PATROL_HALL)!;
-    const offRoute = (s: Simulation) => {
-      const p = patrolIn(s);
+  describe("the hall's patrol", () => {
+    const patrolIn = (s: Simulation, c: ReturnType<typeof accept>) => crew(s, c).find((g) => g.ai?.route?.points === W3_PATROL_HALL)!;
+    const offRoute = (s: Simulation, c: ReturnType<typeof accept>) => {
+      const p = patrolIn(s, c);
       const pose = routePose(p.ai!.route!, s.tick / SIM_HZ);
       return Math.hypot(p.position.x - pose.position.x, p.position.z - pose.position.z);
     };
-    const start = { ...patrolIn(sim).position };
-    run(sim, 30 * SIM_HZ);
-    expect(Math.hypot(patrolIn(sim).position.x - start.x, patrolIn(sim).position.z - start.z)).toBeGreaterThan(5);
-    expect(offRoute(sim)).toBeLessThan(1.5);
-    run(sim, 10 * SIM_HZ);
-    expect(routePose(patrolIn(sim).ai!.route!, sim.tick / SIM_HZ)).toMatchObject({ stop: 1, arrived: false });
-    const restored = reload(sim);
-    run(sim, 50 * SIM_HZ);
-    run(restored, 50 * SIM_HZ);
-    const a = patrolIn(sim).position;
-    const b = patrolIn(restored).position;
-    expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeLessThan(1e-6);
-    expect(offRoute(restored)).toBeLessThan(1.5);
-    expect(hash(restored)).toBe(hash(sim));
+    /** The job taken, the player outside, its first 30 s walked. */
+    const walked = () => {
+      const sim = Simulation.create({ seed: 3 });
+      const c = accept(sim);
+      outside(sim);
+      sim.step();
+      // Out of the zone without the virus nothing ends; the hall stays streamed from the strip.
+      const start = { ...patrolIn(sim, c).position };
+      run(sim, 30 * SIM_HZ);
+      return { sim, c, start };
+    };
+    /** Ten seconds on, mid-walk to a door, saved and loaded beside the game that plays on. */
+    const saved = (from: ReturnType<typeof walked>) => {
+      const { sim, c } = from;
+      run(sim, 10 * SIM_HZ);
+      expect(routePose(patrolIn(sim, c).ai!.route!, sim.tick / SIM_HZ)).toMatchObject({ stop: 1, arrived: false });
+      return { sim, c, restored: reload(sim), played: 0 };
+    };
+    // One game over the tests, each playing it on from where the last left it, or from the start on its own (the whole in
+    // one took up to 72% of the limit in CI).
+    let first: ReturnType<typeof walked> | undefined;
+    let pair: ReturnType<typeof saved> | undefined;
+
+    it("walks its loop by the clock", () => {
+      const { sim, c, start } = (first = walked());
+      expect(Math.hypot(patrolIn(sim, c).position.x - start.x, patrolIn(sim, c).position.z - start.z)).toBeGreaterThan(5);
+      expect(offRoute(sim, c)).toBeLessThan(1.5);
+    });
+
+    it.each([25, 50])("after a save mid-walk to a door stands where it would have %i s on", (seconds) => {
+      pair ??= saved(first ?? walked());
+      const { sim, c, restored } = pair;
+      for (const s of [sim, restored]) run(s, (seconds - pair.played) * SIM_HZ);
+      pair.played = seconds;
+      const a = patrolIn(sim, c).position;
+      const b = patrolIn(restored, c).position;
+      expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeLessThan(1e-6);
+      expect(offRoute(restored, c)).toBeLessThan(1.5);
+      expect(hash(restored)).toBe(hash(sim));
+    });
   });
 });

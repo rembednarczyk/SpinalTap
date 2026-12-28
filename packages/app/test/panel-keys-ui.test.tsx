@@ -80,9 +80,24 @@ describe("the keys that open something, under every panel (G-1977)", () => {
     const clock = () => session.sim.clock.seconds;
     const before = clock();
     run(() => session.intents.openWait());
-    for (const code of ["KeyT", "KeyI", "Tab", "KeyK", "KeyJ", "KeyM"]) {
+    const closed = { phoneOpen: false, characterTab: null, wait: { clockSeconds: before } };
+    // Tab opens nothing either and stops at the window's first button (G-2064), which is what Enter then presses (G-1956).
+    key("Tab");
+    expect(ui.getState()).toMatchObject(closed);
+    const window = screen.getByTestId("wait-window");
+    const stop = document.activeElement as HTMLElement;
+    expect(stop).toBe(window.querySelector("button:not([disabled])"));
+    const hours = screen.getByTestId("wait-hours").textContent;
+    key("Enter");
+    expect(ui.getState()).toMatchObject(closed);
+    expect(screen.getByTestId("wait-hours").textContent).not.toBe(hours);
+    key("ArrowLeft");
+    expect(screen.getByTestId("wait-hours").textContent).toBe(hours);
+    // With nothing of it focused Enter waits.
+    stop.blur();
+    for (const code of ["KeyT", "KeyI", "KeyK", "KeyJ", "KeyM"]) {
       key(code);
-      expect(ui.getState()).toMatchObject({ phoneOpen: false, characterTab: null, wait: { clockSeconds: before } });
+      expect(ui.getState()).toMatchObject(closed);
     }
     key("Enter");
     expect(clock() - before).toBe(3600);

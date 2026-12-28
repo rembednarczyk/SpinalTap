@@ -161,6 +161,8 @@ export class HumanoidRetarget {
   private readonly fingers: { side: 0 | 1; curl: FingerCurl }[] = [];
   private readonly shown = new FingersShown();
   private armReach: ArmReach | null = null;
+  /** The model's scale the reach was measured at. */
+  private measuredAt = 1;
   private shoulders: readonly TransformNode[] = [];
   /** Head and chest bones with their model-space rotation at rest (rig joint at identity). */
   private readonly anchors = new Map<AnchorBone, { bone: TransformNode; rest: Matrix }>();
@@ -254,6 +256,7 @@ export class HumanoidRetarget {
       knuckle && handRest
         ? Vector3.TransformNormal(Vector3.TransformNormal(knuckle.position, handRest), self.toBody).scale(0.85 * scale)
         : new Vector3(0, -0.07 * scale, 0);
+    self.measuredAt = scale;
     self.armReach = {
       shoulderL: self.bodyPosition(found.upperArmL!).scale(scale),
       shoulderR: self.bodyPosition(found.upperArmR!).scale(scale),
@@ -363,6 +366,14 @@ export class HumanoidRetarget {
   /** The model's shoulders and arm lengths in the rig body's frame, for a hold the rig solves for them (G-282). */
   get reach(): ArmReach {
     return this.armReach!;
+  }
+
+  /**
+   * The length of `reach.palm` on the figure as built: `wearFigure` widens a model after the retarget measured it, and what hangs in the
+   * hand (`held`) is stretched with it, so this one goes with the hand however it is turned.
+   */
+  get palmLength(): number {
+    return (this.reach.palm.length() * Math.abs(this.root.scaling.x)) / this.measuredAt;
   }
 
   /** How far the shoulders have gone down and ahead from where the file has them: a bent back's (`wearFigure`), in the rig body's metres. */

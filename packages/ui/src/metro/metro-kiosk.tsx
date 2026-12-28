@@ -3,6 +3,7 @@ import type { Locale, MetroStationId } from "@seki/core";
 import { CityShapes, type CityIndex, indexCity } from "../hud/city-layer";
 import { money } from "../i18n/number";
 import { useT } from "../i18n/use-t";
+import { TrapWindow } from "../menus/focus-trap";
 import type { MapBox } from "../store/map-vm";
 import type { MapMetroVm, MetroMapVm, MetroStopVm } from "../store/metro-vm";
 import { useMetroIntents, useUi } from "../use-ui";
@@ -151,7 +152,7 @@ const Kiosk = ({ map }: { map: MetroMapVm }) => {
     if (map.selected) card.current?.scrollIntoView?.({ block: "nearest" });
   }, [map.selected]);
   return (
-    <div className="metro metro--map" role="dialog" aria-label={t("metro.dialog")} data-testid="metro-map">
+    <TrapWindow className="metro metro--map" role="dialog" aria-label={t("metro.dialog")} data-testid="metro-map">
       <header className="metro__head">
         <div className="metro__eyebrow">{t("metro.kiosk")}</div>
         <h2 className="metro__line">{map.line}</h2>
@@ -183,7 +184,7 @@ const Kiosk = ({ map }: { map: MetroMapVm }) => {
         </button>
         <Buy map={map} eddies={eddies} locale={locale} />
       </div>
-    </div>
+    </TrapWindow>
   );
 };
 

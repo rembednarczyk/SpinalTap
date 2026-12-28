@@ -87,22 +87,37 @@ describe("the market in Alchemia's food hall (ADR-0074 stage 1)", () => {
   // The city's first build is the file's fixture, not the first walk's (`buildCity`).
   beforeAll(buildCity, CITY_BUILD_MS);
 
-  it("each keeper answers at his or her counter, walked to from T1; Oyaji's and Fumiko's counters trade", () => {
-    const { session, ui } = setup();
-    session.newGame();
+  describe("each keeper answers at his or her counter, walked to from T1; Oyaji's and Fumiko's counters trade", () => {
     // A new game is in the evening (21:00): Oyaji's shop is open till 22, Fumiko's bar from 16, the hall till midnight.
-    // Up from T1 to P3 once (ADR-0093 O3: the climb takes a game half-hour), then from counter to counter along P3, Oyaji's first.
-    const expected: Readonly<Record<Keeper, RegExp>> = { oyaji: /Oyaji's stall/, sachiko: /Sachiko/, kenta: /Kenta/, goro: /Goro/, fumiko: /Fumiko/ };
-    walkToKeeper(session, "oyaji");
-    let from: Keeper | undefined;
-    for (const key of Object.keys(expected) as Keeper[]) {
+    // Up from T1 to P3 once (ADR-0093 O3: the climb takes a game half-hour), then from counter to counter along P3, Oyaji's
+    // first, one game over the tests (all in one took up to 69% of the limit in CI): each goes on from the counter before
+    // it in the list, and climbs itself when it runs alone or she stands at another one (the ways fit this order only).
+    const counters: readonly [Keeper, RegExp][] = [["oyaji", /Oyaji's stall/], ["sachiko", /Sachiko/], ["kenta", /Kenta/], ["goro", /Goro/], ["fumiko", /Fumiko/]];
+    const climb = () => {
+      const game = setup();
+      game.session.newGame();
+      walkToKeeper(game.session, "oyaji");
+      return { ...game, from: undefined as Keeper | undefined };
+    };
+    let hall: ReturnType<typeof climb> | undefined;
+
+    it("climbs from T1 to P3", () => {
+      hall = climb();
+      const p = hall.session.sim.player()!.position;
+      expect(Math.hypot(p.x - beforeKeeper("oyaji").x, p.z - beforeKeeper("oyaji").z)).toBeLessThan(0.5);
+    });
+
+    it.each(counters)("%s", (key, prompt) => {
+      const last = counters[counters.findIndex(([k]) => k === key) - 1]?.[0];
+      if (!hall || (hall.from && hall.from !== last)) hall = climb();
+      const { session, ui, from } = hall;
       for (const p of onP3To(key, from)) walkAt(session, p, 600);
-      from = key;
+      hall.from = key;
       face(session, key);
       const p = session.sim.player()!.position;
       expect(Math.hypot(p.x - beforeKeeper(key).x, p.z - beforeKeeper(key).z), key).toBeLessThan(0.5);
-      expect(ui.getState().prompt ?? "", key).toMatch(expected[key]);
-      if (key !== "oyaji" && key !== "fumiko") continue;
+      expect(ui.getState().prompt ?? "", key).toMatch(prompt);
+      if (key !== "oyaji" && key !== "fumiko") return;
       // The talk first, the shop one of its lines (13.12); its goodbye frees the player as well.
       steps(session, 1, frame({ interact: true }));
       expect(ui.getState().shopOpen, key).toBe(false);
@@ -119,7 +134,7 @@ describe("the market in Alchemia's food hall (ADR-0074 stage 1)", () => {
       expect(ui.getState().shopOpen, key).toBe(false);
       steps(session, 2);
       expect(session.inControl, key).toBe(true);
-    }
+    });
   });
 
   it("keeps the hours: Fumiko's bar shut by day, Oyaji's shop after 22:00, Kenta at the back of his unit after midnight", () => {

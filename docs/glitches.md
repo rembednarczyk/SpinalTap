@@ -5295,12 +5295,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
-### G-1872 file-times.json: baked-terrain 32 ms w CI wobec 26 s lokalnie, zły podział testów na shardy
-- Ważność: S3 · Zasięg: CI, podział testów na shardy
-- Opis: Według file-times.json baked-terrain.test.ts trwa w CI 32 ms, lokalnie 26 s. Albo pomiar w CI jest błędny (np. test pominięty albo czas modułu zamiast testów), albo test w CI nie robi tego co lokalnie; w obu przypadkach zaburza wyważenie shardów. Znalazł autor G-1862.
-- Status: zgłoszone
-- Pakiet właściciela: tools
-
 ### G-1879 iOS: po rozmowie lub Siri gra zostaje bez dźwięku (AudioContext „interrupted”)
 - Ważność: S3 · Zasięg: iPhone i iPad; do potwierdzenia na telefonie
 - Opis: audio-context-host.ts resume() wznawia tylko stan suspended. Źródło: audyt kodu 22.12 (Z7, docs/plany/audyt-kodu-22-12.md).
@@ -5342,12 +5336,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Wybór testu wymaga dosłownej ścieżki zmienionego pliku w teście, więc oba testy, które oblały #1991 w CI, nie ruszyły lokalnie. Pokrewne: G-1862, G-1871. Źródło: autor ADR-0131 3b r4, 22.12.
 - Status: zgłoszone
 - Pakiet właściciela: tools
-
-### G-1891 Gang dalej proponuje robotę przy przestępstwie ulicznym, które się skończyło
-- Ważność: S3 · Zasięg: zdarzenia uliczne z propozycją dołączenia, po wyniku failed i assisted
-- Opis: close() w micro-events.ts zdejmuje klucz i ai.victim, zostawia interactable i ai.crime; przyjęcie nic nie robi, lidera nie da się obezwładnić, a zranienie go nie jest napaścią. Źródło: audyt kodu 22.12 (A3, docs/plany/audyt-kodu-22-12-ai-policja.md).
-- Status: w naprawie (27.12); wcześniej: zgłoszone
-- Pakiet właściciela: sim
 
 ### G-1894 Przy trzymanym skanerze pościg wygasa w czasie rzeczywistym, a ścigający zwalniają
 - Ważność: S4 · Zasięg: poszukiwanie przez policję ze skanerem; szukanie mija ok. 1,7 raza szybciej
@@ -5638,23 +5626,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1981 traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runnerze CI bramka pada
-- Ważność: S3 · Zasięg: packages/sim/test/traffic-wreck.test.ts (ADR-0130 E4), CI „Unit test time”
-- Opis: PR #2010 (H3, bez zmian w ruchu): ziarna 2 i 3 wąskiej ulicy 18,6 i 18,2 s (79% i 77% limitu w tempie maina) na AMD EPYC 7763. Ten sam procesor w #2006: 17,4 i 15,2 s; na EPYC 9V74 12,3–14,3 s, na 9V45 8,8–9,2 s. Pomiar lokalny: 1500–2100 kroków na ziarno, prawie cały czas w sim.step przy ok. 80 autach; usunięcie 1100 encji bez aut zmienia czas o -17% do +6%, a wynik zostaje ten sam. Kierunek: krótsza scena albo mniej aut w teście, bez podnoszenia limitu i bez wyjątku.
-- Status: w naprawie (27.12); wcześniej: potwierdzone
-- Pakiet właściciela: testy
-
 ### G-1986 Odświeżenie mapy kończy się na zielono, choć żadne źródło nie dało świeżych danych
 - Ważność: S3 · Zasięg: .github/workflows/map-refresh.yml, tools/osm-import/src/fetch.ts (cotygodniowy przebieg)
 - Opis: Ręczny przebieg 51044778891 po #2007 (22.12): mapy.geoportal.gov.pl nie przyjmuje połączeń z maszyny GitHuba (ConnectTimeout po 10 s), więc padły osm-fetch, nmpt-fetch i orto-fetch, a zadanie jest zielone z „No change of the map's data”. Raport mówi prawdę, ale nikt go nie czyta przy zieleni. Dwa braki: (1) nieświeże źródło nie daje czerwieni ani zgłoszenia, więc mapa może tygodniami stać w miejscu; (2) dane OSM nie zależą od geoportalu, a przepadają razem z nim, bo osm-fetch pobiera też rzeźbę terenu. Podobne zerwania były 21.12 (50783935623), 14.12 pobranie działało. Czas: 7 min pracy z limitu 60, bez pobrań. Otwieranie PR-a (przełącznik w ustawieniach) dalej niesprawdzone, bo nie było zmian.
 - Status: potwierdzone
 - Pakiet właściciela: tools, .github
-
-### G-1989 Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
-- Ważność: S3 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
-- Opis: Toasty rysuje tylko HUD (packages/ui/src/hud/hud.tsx:236), a HUD nie jest montowany na ekranach title i loading (packages/ui/src/game-ui.tsx:62). loadAsync i importAsync zgłaszają wynik wyłącznie toastem (packages/app/src/controllers/save-controller.ts:90-95, 181-184). Dotyczy też komunikatu o udanym imporcie. Nieodtworzone. Osobne zlecenie obok H1 (plan, tabela C).
-- Status: w naprawie (27.12); wcześniej: zgłoszone
-- Pakiet właściciela: ui, app
 
 ### G-1995 Kolory skanera zostają na ekranie tytułowym po wyjściu z gry z włączonym skanerem
 - Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
@@ -5689,8 +5665,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2000 e2e models.spec: test VRoid blisko limitu 150 s, a shard 2 blisko limitu 25 min
 - Ważność: S3 · Zasięg: CI e2e shard 2, każdy PR z e2e
 - Opis: Na wolnej maszynie w #2014 (22.12, job 157592508087) test przekroczył 150 s w sampleNow (e2e/helpers.ts:93), ponowienie wydłużyło shard ponad 25 min i GitHub przerwał zadanie, choć 10 testów przeszło. Na main ten sam test trwa 84–126 s (do 84% limitu przy zasadzie 75%), shard 810–1181 s (do 79%). Kierunek: krótsza scena i start gry w models.spec albo równiejszy podział shardów, bez wyższych limitów.
-- Status: w naprawie (27.12); wcześniej: potwierdzone
+- Status: częściowo (28.12, #2143); wcześniej: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: e2e (QA)
+- 28.12, #2143: start gry w beforeAll z własnym limitem 90 s, w pierwszym CI kroki 0,05 i 13,1 s. Zostaje drugi test pliku (Rynek, 1,6 min z 5) i najdłuższa część e2e: 17 z 25 min.
 
 ### G-2001 Alchemia, dach pawilonu: torba Hebi obok Rena jest poza zasięgiem gracza
 - Ważność: S3 · Zasięg: jedno miejsce, akt II
@@ -5701,26 +5678,15 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2002 CI: Unit tests (2) dobija do 20 minut limitu zadania
 - Ważność: S3 · Zasięg: PR-y szeroko dotykające sim
 - Opis: W #2010 zadanie Unit tests (2) trwało 19,1 min, a w #2015 wszystkie 330 plików przeszło (1172 s) i GitHub przerwał je po 20 min 2 s, już po wysłaniu wyników. Pozostałe części trwały 9-17 min, więc podział jest nierówny. Do zrobienia: wyrównać podział według czasów (ADR-0109) i skrócić najdłuższe pliki; limitu zadania nie podnosić. Pokrewne: G-1981, G-2000.
-- Status: w naprawie (27.12); wcześniej: potwierdzone
+- Status: częściowo (28.12, #2143); wcześniej: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: tools, .github
-
-### G-2003 Zapis gry: otwarcie bazy bez odpowiedzi blokuje autozapis do przeładowania strony
-- Ważność: S3 · Zasięg: przeglądarki, w których openDB nie kończy się wcale (np. druga karta ze starą wersją)
-- Opis: Z czytania kodu przy G-1878, nieodtworzone: gdy openDB nie odpowie ani błędem, ani sukcesem (blocked), flaga inFlight w autosave-controller.ts zostaje i kolejne autozapisy nie ruszają. Naprawa zaczyna od testu z otwarciem, które nie kończy się nigdy; możliwe rozwiązanie: limit czasu próby. Pokrewne: G-1878, G-1881, G-1994.
-- Status: w naprawie (27.12); wcześniej: zgłoszone
-- Pakiet właściciela: persistence, app
+- 28.12, #2143: pierwszy przebieg z nowym podziałem: części 13, 14, 17, 11, 10 i 10 min z 20. Część 3 nadal sięga 85% limitu; sprawdzić po kilku przebiegach main i odświeżyć file-times.
 
 ### G-2004 „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak śladu po kolejnej porażce
 - Ważność: S4 · Zasięg: telefon; nieodczytana lista zapisów
 - Opis: Znalezisko weryfikatora G-1878 (pomiar w Chromium 667 × 375): przycisk ma 32 px wysokości, cel dotyku to 44 px. Gdy ponowienie też się nie uda, ekran się nie zmienia, więc gracz nie wie, że coś się wydarzyło. Dodatkowo Firefox starszy niż 115 w trybie prywatnym pokaże „nie odczytano” zamiast pustych miejsc (z kodu).
 - Status: potwierdzone
 - Pakiet właściciela: ui, app
-
-### G-2007 Radiowóz z martwą załogą zajmuje miejsce w pościgu
-- Ważność: S4 · Zasięg: pościg z wymuszonym heat, do 192 s w sondzie; widoczne na main
-- Opis: Auto, którego cała załoga nie żyje, stoi w etapie engage i liczy się do puli jednostek, dopóki trwa kontakt z graczką, więc nowe wsparcie przyjeżdża później. Znalezione sondą weryfikatora paczki G-1391 (22.12), zachowanie sprzed paczki.
-- Status: zgłoszone (22.12, weryfikator G-1391)
-- Pakiet właściciela: packages/sim (systems/ai: policja)
 
 ### G-2008 Po braku kafli ekran ładowania ma tylko Przeładuj
 - Ważność: S4 · Zasięg: wczytanie po aktualizacji mapy, gdy kafle nie przyjdą
@@ -5729,53 +5695,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/app (controllers)
 - 22.12, weryfikator H1 P1: to samo przy uszkodzonym zapisie z dociąganymi kaflami: ekran błędu daje ponowienie i tytuł, bez powrotu do trwającej gry.
 
-### G-2009 Panel bez wpisu w PANEL_TRAITS nie zamyka się przy nowej grze
-- Ważność: S4 · Zasięg: dopiero przy dodaniu nowego panelu; dziś żaden
-- Opis: Kontroler z closeSilently pominięty w PANEL_TRAITS kompiluje się jako zwykły panel, więc nikt go nie zamknie przy podmianie gry. Naprawa: typ albo test, który wymaga wpisu. Weryfikator H1 P1 (22.12).
-- Status: zgłoszone (22.12, weryfikator H1 P1)
-- Pakiet właściciela: packages/app (session-parts, panels)
-
-### G-2010 Stan rozmów bez visitCounts albo turnIdx wczytuje się bez błędu
-- Ważność: S4 · Zasięg: uszkodzony zapis; w zwykłej grze nie widziane
-- Opis: NarrativeRuntime.loadState przyjmuje stan ink bez pól visitCounts albo turnIdx i zostawia uszkodzoną historię zamiast odrzucić zapis. Weryfikator H1 P1 (22.12).
-- Status: zgłoszone (22.12, weryfikator H1 P1)
-- Pakiet właściciela: packages/narrative
-
-### G-2012 Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
-- Ważność: S3 · Zasięg: zmiana ubrania w ekwipunku, strona podglądu postaci
-- Opis: Na części klatek po zmianie ubrania tors, kurtka Hebi albo skarpety są prawie białe. Widziane na stronie podglądu z dzisiejszą Seki i trzema nowymi strojami (arkusz_ekwipunek_po.png), przyczyna nieustalona. W pełnej grze niesprawdzone.
-- Status: zgłoszone
-- Pakiet właściciela: engine
-
 ### G-2013 Miernik pól klas nie liczy pól odziedziczonych
 - Ważność: S4 · Zasięg: strażnik kodu tools/code-health, bez wpływu na gracza
 - Opis: Interfejs, który przenosi pola do typu bazowego (extends), mieści się w limicie bez zmniejszenia. Znalezione w PR #2028: Transform ma w mierniku 26 pól, a naprawdę 28. Naprawa: licz pola razem z odziedziczonymi z tego samego repozytorium, z testem i nową linią bazową tam, gdzie liczby wzrosną.
 - Status: zgłoszone
 - Pakiet właściciela: tools
-
-### G-2014 Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
-- Ważność: S3 · Zasięg: Seki w kurtce Hebi, widok z tyłu; kołnierz zwykle zasłania
-- Opis: clothRemainder w garment-cover.ts nie kopiuje sideOrientation, więc kark znika albo jest szary. Jedna linia na kopii zbudowanej gry przywróciła kark i porty. Prześwietlenie torsu pod kurtką zostaje także z nią, przyczyna nieustalona (por. G-2012). Naprawić przed E8s ADR-0132 i wtedy zdjąć z modelu obejście z dwustronną skórą. Źródło: proby/generator-22-12, gen22/stroj/ostatni-kurs/raport.md.
-- Status: potwierdzone
-- Pakiet właściciela: engine
-
-### G-2016 Test graphics-toggles.spec.ts:29 zajmuje 60 % limitu i na wolnym runnerze zatrzymuje część E2E
-- Ważność: S3 · Zasięg: CI, każdy PR z kodem gry
-- Opis: 2,4 min na main przy limicie 4 min; na runnerze 1,6 raza wolniejszym przekroczył limit, powtórka trwała 3,6 min i część E2E (3) padła na limicie 25 min (#2028, 9e1b9f4a). Test sprawdza dwie rzeczy: przełączniki efektów i rozdzielczość renderu. Propozycja: rozdzielić na dwa testy albo skrócić dojście do kadru, cel do 50 % limitu; bez podnoszenia limitów. Naprawiać razem z G-1981, G-2000, G-2002.
-- Status: w naprawie (27.12); wcześniej: potwierdzone
-- Pakiet właściciela: e2e
-
-### G-2018 Spotkanie uliczne otwiera rozmowę nad otwartym telefonem
-- Ważność: S3 · Zasięg: spotkania uliczne w czasie, gdy gracz ma otwarty telefon
-- Opis: Znalezisko autora paczki G-1982 (22.12, packages/app/src, compose.ts, onEncounter): spotkanie nie sprawdza otwartych okien, więc rozmowa pojawia się nad telefonem. Z odczytu kodu, nieodtworzone w grze.
-- Status: w naprawie (27.12); wcześniej: zgłoszone
-- Pakiet właściciela: app
-
-### G-2019 Licznik 15 s karty kontraktu biegnie pod oknem czekania
-- Ważność: S3 · Zasięg: oferta kontraktu przyjęta w czasie czekania
-- Opis: Znalezisko autora paczki G-1982 (22.12): karta oferty odlicza 15 s także wtedy, gdy zasłania ją okno czekania, więc oferta może przepaść niezauważona. Z odczytu kodu, nieodtworzone w grze.
-- Status: w naprawie (27.12); wcześniej: zgłoszone
-- Pakiet właściciela: ui
 
 ### G-2020 Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
 - Ważność: S3 · Zasięg: postacie na kaito.vrm przy kopnięciu, dziś głównie napastnicy
@@ -5789,24 +5713,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: ui
 
-### G-2032 Telefon leży na krawędzi dłoni, a kciuk przebija ekran
-- Ważność: S3 · Zasięg: wszystkie postacie przy czynności telefonu
-- Opis: Przy pisaniu telefon leży po stronie kciuka zamkniętej dłoni zamiast w jej środku, a kciuk i czubki palców przechodzą przez bryłę. Tak było też przed G-2017 (oceny obrazu z 23.12). Kierunek: przesunąć telefon w dłoń albo dać mu osobny chwyt z kciukiem nad ekranem (activity-props.ts).
-- Status: zgłoszone
-- Pakiet właściciela: engine
-
-### G-2033 Skaner nie podświetla hełmu, czapki ani chusty
-- Ważność: S4 · Zasięg: mały
-- Opis: scanTargets w packages/engine/src/renderer/character-views.ts oddaje tylko siatki modelu; u wroga w hełmie świecą włosy, a hełm nie. Potwierdzone sondą przy paczce nakryć głowy (23.12), tak samo na main.
-- Status: potwierdzone
-- Pakiet właściciela: packages/engine
-
-### G-2034 Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
-- Ważność: S4 · Zasięg: mały
-- Opis: model-dress.ts skaluje czapkę wariantu wysokością głowy; hełm i chusta mają od paczki G-2027 do G-2031 rozmiar z czaszki (hat-shell.ts). Naprawa: ta sama miara dla czapki.
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine
-
 ### G-2036 Testy ruchu nie pilnują dwóch miejsc: pojawiania auta przed wrakiem i czasu paniki w zwolnionym świecie
 - Ważność: S4 · Zasięg: testy packages/sim, ruch uliczny
 - Opis: Weryfikacja H5: usunięcie wreckBefore z admit (traffic-spawn.ts) oraz st.panic.left liczone ctx.dt zamiast dt (traffic-drive.ts) przechodzą przez siatkę ruchu, traffic-wreck, vehicle-traffic-struck, kairos-traffic, traffic-own-speed i traffic.test. Kod działa dobrze, brakuje dwóch scen: wrak przy miejscu pojawiania i strzał w zwolnionym świecie.
@@ -5818,12 +5724,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Z raportu H5, pokrewne G-1650: zmiana w traffic-system, traffic-yield, traffic-spawn i traffic-clock nie uruchamia lokalnie traffic.test ani vehicle-traffic-struck. Zostają siatka ruchu i pełne testy w CI.
 - Status: zgłoszone
 - Pakiet właściciela: tools
-
-### G-2038 Test pamięci kafli pada na wolnym serwerze CI: ani jednej klatki w oknie ustalania miasta
-- Ważność: S4 · Zasięg: e2e/tiles-memory.spec.ts, CI
-- Opis: PR #2043, sha 5382f7cf, E2E (4): „frames drawn while the city settled” dało 0 na serwerze ok. 1,35 raza wolniejszym (fpp-hands 6,2 zamiast 4,6 min); powtórka w tym samym biegu przeszła, ale 5,5 + 4,5 min dobiło zadanie do limitu 25 min. Pomysł: czekać na pierwszą narysowaną klatkę zamiast liczyć klatki w stałym oknie; progów nie luzować.
-- Status: zgłoszone
-- Pakiet właściciela: e2e
 
 ### G-2039 Tekstury postaci migoczą z 10 m, bo modele nie mają mipmap
 - Ważność: S3 · Zasięg: wszystkie postacie z plików VRoid
@@ -5853,53 +5753,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Telefon 24.12: trzy klatki 144-219 ms bez nowych programów, buforów i tekstur; w dwóch dłuższych ponad 120 ms leży poza krokiem i rysowaniem (ADR-0079).
 - Analiza 24.12: na maszynie pełne odśmiecanie sterty (1,2-1,8 GB) daje parę długich klatek bez obiektów GL; kierunek: mniej alokacji (sprężyny) i mniejsza sterta (geometria miasta w zwykłych tablicach). Zacięcia przy pierwszym obrocie to nie wyjaśnia.
 
-### G-2043 Poświata pościgu zostaje na ekranie tytułowym po wyjściu w trakcie pościgu
-- Ważność: S4 · Zasięg: wyjście do tytułu w trakcie pościgu, także po wczytaniu takiego zapisu
-- Opis: quitToTitle (packages/app/src/session-flow.ts) nie czyści renderera, a tło tytułu jest półprzezroczyste (0,72), więc czerwona poświata zostaje. Znalezisko weryfikatora H1 P3+P4, sonda zdarzeń, bez zrzutu. Pokrewne: G-1995.
-- Status: zgłoszone
-- Pakiet właściciela: packages/app
-
-### G-2044 Ręczny zapis starej gry melduje „zapisano” w nowej grze
-- Ważność: S4 · Zasięg: ręczny zapis, który kończy się po starcie nowej gry
-- Opis: saveAsync (packages/app/src/controllers/save-controller.ts) po podmianie sesji pokazuje komunikat i gra dźwięk zapisu w nowej grze. Pokrewne: G-1994 (to samo naprawione w autozapisie). Potwierdzone sondą weryfikatora H1 P3+P4.
-- Status: potwierdzone
-- Pakiet właściciela: packages/app
-
-### G-2045 Drugi bilet kupiony przed dojściem kafli pokazuje odmowę kiosku w trakcie jazdy
-- Ważność: S4 · Zasięg: dwa szybkie zakupy biletu przy kiosku metra
-- Opis: Gracz płaci i jedzie raz, ale drugi bilet pokazuje odmowę i przez letGoOfStop puszcza kafle trzymane dla trwającej jazdy (packages/app/src/controllers/metro-controller.ts). Z kodu, weryfikator H1 P3+P4.
-- Status: zgłoszone
-- Pakiet właściciela: packages/app
-
-### G-2047 Komunikat o przeładowaniu w ustawieniach leży pod ekranem telefonu
-- Ważność: S3 · Zasięg: ustawienia ogólne na 667 × 375, po zmianie jakości grafiki albo tekstur postaci
-- Opis: Komunikat i przycisk „Przeładuj teraz” są na samym dole długiej listy, więc po wyborze gracz ich nie widzi, dopóki nie przewinie. Zachowanie sprzed #2051, znalazł weryfikator tej zmiany. Propozycja: komunikat pod zmienionym wierszem albo przyklejony do dołu panelu.
-- Status: w naprawie (27.12); wcześniej: potwierdzone
-- Pakiet właściciela: packages/ui
-
-### G-2048 Padem w dół z lewej zakładki ustawień fokus przeskakuje język i jakość
-- Ważność: S4 · Zasięg: panel ustawień, pad, 667 × 375
-- Opis: Stożek 45° w packages/ui/src/menus/use-screen-nav.ts pomija wiersze języka i jakości i staje na „Tekstury postaci”. Do jakości da się wrócić w górę. Znalazł weryfikator #2051.
-- Status: potwierdzone
-- Pakiet właściciela: packages/ui
-
-### G-2049 Podpowiedź wysiadania pokazuje się, gdy obok auta nie ma miejsca
-- Ważność: S4 · Zasięg: auto zastawione z obu stron
-- Opis: canGetOut nie pyta o wolne miejsce, więc podpowiedź obiecuje wysiadanie, którego sim odmawia. Znalezisko autora i weryfikatora ADR-0136 E1 (#2052).
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim
-
-### G-2050 Trzy mutacje dosuwania Seki do ściany przechodzą testy
-- Ważność: S4 · Zasięg: testy packages/sim, vehicle-push-player i vehicle-wedge
-- Opis: Weryfikacja #2052: ześlizg zawsze włączony (slides = true w traffic-push.ts), zasięg szukania ścian bez głębokości odsunięcia (BODY zamiast BODY + depth) i powrót na start, gdy środek ciała był w aucie już na początku kroku (koniec wedged w beside-car.ts). Dopisać testy przy następnej zmianie w tym miejscu.
-- Status: potwierdzone
-- Pakiet właściciela: packages/sim
-
 ### G-2053 Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
 - Ważność: S4 · Zasięg: bramka „Unit test time”, packages/sim
 - Opis: Ziarna 2, 3, 6 i 1 idą jako pierwsze i trwają ok. 9 s, następne ok. 6 s; na wolnym runnerze 15-18 s z limitu 20 s (#2053, 23.12), a bramka liczy tempo shardu 1,11 zamiast ok. 1,5. Do sprawdzenia: skąd 3 s nadwyżki pierwszych ziaren (profil) i czy tempo shardu ma się liczyć z mediany plików zamiast obecnego odniesienia. Bez podnoszenia limitu.
-- Status: w naprawie (27.12); wcześniej: zgłoszone
+- Status: częściowo (28.12, #2143); wcześniej: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: tools/test-time, packages/sim (testy)
+- 28.12, #2143: test podzielony na dwie części minuty, lokalnie 3,9 s. Nadwyżka pierwszego przypadku w pliku znika na wielu rdzeniach (7,6 wobec 6,9 s), a na jednym wraca (8,1–8,3 wobec 6,4–7,4 s); przyczyna (kompilacja kodu na początku pliku) nieudowodniona.
 
 ### G-2054 Klip postoju idleM3 zgina postać i odwraca głowę
 - Ważność: S3 · Zasięg: co piąty mężczyzna w mieście
@@ -5918,12 +5777,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Ta sama przyczyna co G-2035 i G-2051 (biodra klipu nie od pozy stojącej), ale dla broni białej. Zmierzone przy naprawie postaw walki 23.12, potwierdzone przez weryfikatora.
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/clips
-
-### G-2064 Klawisz Tab wychodzi z okna czekania na elementy HUD pod spodem
-- Ważność: S4 · Zasięg: okno czekania, komputer
-- Opis: Okno ma aria-modal, a Tab przenosi zaznaczenie na zegar gry i dziennik pod oknem. Zauważone przy ocenie #2058; nie sprawdzono, czy było tak wcześniej ani czy dotyczy innych okien.
-- Status: zgłoszone
-- Pakiet właściciela: ui
 
 ### G-2067 Strażnik lżejszych tekstur nie widzi zmiany opcji kodowania
 - Ważność: S4 · Zasięg: wszystkie postacie z plikami KTX2
@@ -6012,12 +5865,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/blender/garments
 - Test przyjęcia: test_wzor.py Kneel
 
-### G-2101 Plama lampy na jezdni Wodopojnej ma prostą, ostrą krawędź przez całą szerokość ulicy
-- Ważność: S3 · Zasięg: ul. Wodopojna (466; 232), noc 22:00 w deszczu, także bez parametrów w adresie
-- Opis: Światło latarni na jezdni urywa się prostą linią w poprzek ulicy zamiast łagodnie gasnąć. Zauważone przy kontroli etapu P1b (ADR-0143); wygląda tak samo na main bez parametru, więc nie jest skutkiem mroku. Podejrzenie do sprawdzenia: granica kawałka jezdni albo limit lamp na kawałek.
-- Status: zgłoszone
-- Pakiet właściciela: engine
-
 ### G-2102 Auto rzucone zderzeniem w zwolnieniu jedzie dalej i mocniej rani leżącego niż bez zwolnienia
 - Ważność: S4 · Zasięg: radiowóz albo auto uderzone autem Seki w skanerze lub przyspieszeniu (ADR-0136 etap 4b)
 - Opis: Skutek przyjętej reguły: auto trzyma prędkość widoczną, więc wolniej ją traci. Bok 25 m/s, 3 s przyspieszenia: 44 zamiast 10 m drogi. Leżący 1,2 m przed sedanem uderzonym z 10 m/s ginie, bez zwolnienia zostaje mu 46 HP (na main było 19 HP w skanerze i śmierć w przyspieszeniu). Wyrównanie wymagałoby nagłego hamowania na oczach gracza. Do etapu 5, razem z lotem pieszego w czasie gracza. Tam też luki w testach z kontroli: vehicle-system.ts counts w kroku uderzenia pary, world-car.ts contactOf przy pieszym w ruchu, strike.ts carVel.x i uszkodzenie auta, run-over.ts droga koła, saved-cars.ts pionowa składowa vel.
@@ -6053,6 +5900,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie (27.12), cała obsada; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (brief gotowy, start po scaleniu paczki rąk G-2104)
 - Pakiet właściciela: engine (renderer/clips, model-rig), tools/animations
 - 27.12, użytkownik: ręce zostają w naturalnym położeniu dla modelu, a ubranie ugina się pod nimi. Próba razem z tułowiem na Seki, Hanie i Kurosawie; zapis w docs/decyzje.md.
+- 28.12: wąska runda ubrań usunęła oba przebicia (Kurosawa bieg, przechodząca chód od tyłu) i klin skóry przy obojczyku Hany; 15 z 17 postaci czystych. Zostaje Sachiko i słabiej Ume od tyłu: krótka spódnica z pliku wychodzi przez długą, u Sachiko w 60 z 63 klatek chodu (dziś 22), do 47 px. Czeka na decyzję użytkownika.
 
 ### G-2111 Testy generatora fartucha (test_chains.py, test_garments.py) nie są w bramkach ani w CI
 - Ważność: S3 · Zasięg: tools/blender/garments/test
@@ -6097,13 +5945,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 
-### G-2118 Cztery testy trwają w CI 9-11 s i na wolnej maszynie GitHuba przekraczają limit 20 s
-- Ważność: S4 · Zasięg: Unit tests (2): baked-terrain (2 testy), glitch-scan sign-in-cornice, model-background-load
-- Opis: PR #2108, 26.12: grupa trwała 1174 s zamiast 777-819, te cztery testy 21,7-25,4 s i zadanie przerwał limit 20 minut. Na zwykłej maszynie 9,0-10,9 s, czyli wokół 50% limitu. Kierunek: policzyć wspólną scenę albo tabelę raz w beforeAll z własnym limitem albo podzielić przez it.each; limitów nie podnosić.
-- Status: częściowo (27.12, #2119); wcześniej: potwierdzone
-- Pakiet właściciela: Infra / Build
-- 27.12: to samo spotkało model-donors w PR #2119 (20,4 s, w #2117 18,7 s). Naprawione w #2119 dla model-donors i model-background-load: skipSkinnedBounds pomija obrys skóry (G-622), 2-4 razy krócej. Zostają baked-terrain (2 testy) i glitch-scan sign-in-cornice.
-
 ### G-2121 Kucający za murkiem wystaje głową nad jego górę
 - Ważność: S4 · Zasięg: strzelcy Hebi i Tessen za niską osłoną 1,2 m; arena oslona 2,30 s, oslona-ranny 1,95 s
 - Opis: 27.12, paczka G-2120: staw głowy kucającego jest na 1,20 m, a skulone ciało w symulacji ma 1,26 m, więc czubek głowy widać nad murkiem i da się go trafić. Kierunek: niższy kuc za osłoną w pozie i w ciele symulacji razem; zmienia trudność, więc z pomiarem trafień przed i po.
@@ -6122,12 +5963,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: tools, engine
 - 27.12: arkusz ciala z sześcioma postaciami naraz (Seki, Hana, Kaito, Tetsu, Mei, Hina) ma dobre tekstury przed poprawką #2140 i po niej, więc błędu nie odtwarza; pilnuje go test model-textures. Zamknąć po obejrzeniu kolejnych wczytań w jednej otwartej stronie podglądu.
-
-### G-2126 Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
-- Ważność: S3 · Zasięg: renderer, telefon po powrocie z tła
-- Opis: Zgłoszone przez kontrolę tańszej kreski (#2117): w grze po utracie i przywróceniu kontekstu zniknął gruby obrys Seki (OutlineRenderer), a cień kontaktowy i kreska wróciły. Niesprawdzone, czy na main było tak samo wcześniej; #2117 nie dotyka obrysu. Najpierw odtworzyć na main.
-- Status: zgłoszone (27.12)
-- Pakiet właściciela: rendering
 
 ### G-2132 Start gry ma zadanie głównego wątku trwające ponad 2 s
 - Ważność: S3 · Zasięg: każde wejście do gry; na telefonie niezmierzone
@@ -6168,30 +6003,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: packages/engine/src/renderer/clips
 
-### G-2148 Każdy zaparkowany samochód, który przybywa albo odjeżdża, układa całą flotę aut od nowa
-- Ważność: S4 · Zasięg: ulice z parkingami, chwilowe zacięcie
-- Opis: Zgłosił autor paczki G-2139: przybycie i odjazd zaparkowanego auta budują bufory całej floty od nowa, 130-300 ms w Node (bez karty graficznej); w przeglądarce niezmierzone. Miejsce: packages/engine/src/renderer/vehicle-fleet.ts.
-- Status: zgłoszone (27.12)
-- Pakiet właściciela: packages/engine/src/renderer
-- 27.12: potwierdzone w kodzie także przez niezależną kontrolę G-2139; ok. 680 aut, czasu w grze i na telefonie nie mierzono.
-
 ### G-2149 Plecak dzieci i przechodniów to sztywne pudełko: odstaje dołem w biegu, szelki i uchwyt sterczą nad barkami
 - Ważność: S4 · Zasięg: Hina, Nao i przechodnie z dodatkiem bag
 - Opis: Dodatek bag z packages/engine/src/renderer/model-accessories.ts to proste bryły na kości klatki, bez dopasowania do ciała. Przy tułowiu z klipu (G-2110) plecak odchylał się w biegu Hiny ok. 25 stopni (przed zmianą ok. 3) i błyskał jasną ścianką; G-2110 poprawia to doraźnie. Decyzja użytkownika 27.12: zrobić lepszy model generatorem.
 - Status: później (nowy model plecak-szkolny w pierwszej partii katalogu generatora, ADR-0132 K1)
 - Pakiet właściciela: tools/blender, engine (renderer/model-accessories)
+- 28.12: nowy plecak z generatora (S/gen22/katalog/partia1, kopia w proby/generator-22-12, proby/gen22-katalog/partia1.tgz) przyjęty przez niezależną ocenę obrazu, 8/10. Do gry po zgodzie użytkownika; przed wejściem: włosy Hiny a klapa, kolor i kadr Nao, dolny róg w pasie do 7,6 mm.
+- 28.12: użytkownik przysłał zdjęcie skórzanego plecaka jako inspirację („kształt i wzory”): worek ściągany sznurkiem, zaokrąglona klapa z ukośną plecionką, jeden pasek ze sprzączką, dwie kieszenie z klapkami w plecionkę. Powstaje druga wersja kształtu na dopasowaniu pierwszej; do gry wchodzi po obejrzeniu przez użytkownika i po scaleniu tułowia (G-2110).
 
 ### G-2150 Radiowóz na wezwaniu nie widzi aut zaparkowanych z kafli mapy i w nie wjeżdża
 - Ważność: S3 · Zasięg: Biernackiego S 499, Narutowicza S 134; każda ulica z zaparkowanymi autami przy linii radiowozu
 - Opis: obstacles() w packages/sim/src/systems/police-stages.ts czyta tylko vehicle, car i body, bez encji parkedCar. Biernackiego, trasa 70, wezwanie S 500, ziarno 11, mały ruch: radiowóz 0,1 m od swojej linii, 1 m przed końcem drogi, uderza przodem w hatchbacka, 3,1 kJ (8 uderzeń w tym punkcie przed zmianą z paczki G-1803 i po niej). Narutowicza S 134: otarcie 1,7-2,3 kJ po zakręcie. Znalezione w kontroli 27.12.
-- Status: zgłoszone
+- Status: częściowo (#2149 scalony 28.12, zostaje Hipoteczna); wcześniej: potwierdzone; wcześniej: częściowo (#2149); wcześniej: potwierdzone; wcześniej: w naprawie (28.12, fix/radiowoz-zaparkowane); wcześniej: zgłoszone
 - Pakiet właściciela: sim (systems/police-stages)
-
-### G-2151 Auto ruchu wjeżdża z pełną prędkością w stojący radiowóz przy włączaniu się na Turystycznej
-- Ważność: S3 · Zasięg: Turystyczna, trasy 94 i 95, S 330
-- Opis: Wezwanie na trasie 94, ziarno 608, mały ruch: radiowóz stoi i przepuszcza, a auto trasy 95 uderza w niego z 10,6 m/s, 18,3 kJ. Na bazie ta scena nie ma zderzenia. Znalezione w kontroli paczki G-1803 27.12.
-- Status: zgłoszone
-- Pakiet właściciela: sim (systems/traffic-drive, police-unit-body)
+- 28.12, dwie rundy (#2149): na sprawdzonych ulicach poza Hipoteczną 0 uderzeń w zaparkowane. Zostaje Hipoteczna, trasa 119, S 115-116: 15 z 16 przejazdów z wezwań S 125, S 140, S 160, do 5,4 kJ (przed zmianą do 20 kJ). Prawdopodobna przyczyna: besideSpeed w packages/sim/src/world/police-beside.ts zakłada prosty powrót na linię i nie widzi obrotu przodu. Naprawiać u źródła razem z G-2163, G-2164 i G-2167: radiowóz szeroko wychodzi z zakrętu.
 
 ### G-2152 Odbicia lampionów i kurtyn w mokrym bruku gasną przy kamerze pochylonej o 14-22°, a z lewej strony widać jasne strzępy
 - Ważność: S3 · Zasięg: ?look=full, noc, deszcz, deptak; high i medium
@@ -6204,6 +6029,127 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Różnice wobec wizji po przyjętym P1c (27.12): próg NEON KOI L 0,12 h286 zamiast h325-335; cztery turkusowe szyby zlewają się w jedną taflę; p90 bruku przed kliniką 0,62 wobec 0,36 we wzorze; Rynek nas. 0,14 (cel 0,25); środek deptaka od strony KOI L 0,20 (cel 0,16); lila plama przed OBRĄCZKAMI; zielonkawy ślad przed SIECIĄ PLASTER; czarna kropkowana linia 1 px przez odbicia; mgła na low L 0,37 (cel 0,30). Zmierzyć ponownie w ocenie wzorcowego fragmentu klinika-Neon Koi.
 - Status: później
 - Pakiet właściciela: engine (npr/wet-*, neon-field, neon-air)
+
+### G-2155 Po upadku z biegu nogawka zwęża się w szpic, a but wygląda na oderwany od nogi
+- Ważność: S3 · Zasięg: Mori, ok. 110 klatek po upadku z biegu; inne postacie niesprawdzone
+- Opis: Znalezione 28.12 w kontroli E4 na starym i nowym pliku Moriego tak samo, więc to klip albo silnik. Możliwe zanurzenie nogi w podłodze, przyczyna nieustalona. Zrzut v-e4-kadry3.png w katalogu roboczym.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2156 Przechodzień po ciosie bez pozycji pięści trzyma dłoń w spodniach
+- Ważność: S4 · Zasięg: przechodnie po uderzeniu, do 37 mm (ganger 20 mm)
+- Opis: Zgłosił autor E4 28.12, z testu pozycji rąk; w kontroli niepowtórzone. Przed poprawką sprawdzić miernikiem, który czyta wszystkie osiem wag punktu.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2157 Testy ciał generatora test_body_poses.py i test_body_end_poses.py są czerwone na main, a CI ich nie puszcza
+- Ważność: S3 · Zasięg: tools/blender, ciała tlum-tega i najtęższe kobiece, ręka Nobu
+- Opis: Na czystym main 164f458eb: skóra przez ubranie 1,07 cm (tlum-tega) i 1,34 cm (najtęższe ciało kobiece) przy progu 0,9; ręka Nobu 3,28 cm w ciele przy progu 0,1. Ustalić, od której zmiany padają (podejrzenie: poprawki rąk #2114), i czy widać to w grze. Pokrewne: G-2111.
+- Status: potwierdzone
+- Pakiet właściciela: tools/blender
+- 28.12 (kontrola E3d): w tych samych testach są jeszcze dwie porażki, 0,92 i 1,05 cm przy progu 0,9; liczby takie same na main i na gałęzi E3d.
+
+### G-2158 Skan vehicle-skin-remnant bierze skórkę auta z pamięci po samej nazwie
+- Ważność: S4 · Zasięg: tools/glitch-scan/test/vehicle-pieces.ts, gałąź fix/szybsze-testy
+- Opis: Dwa pliki GLB z różną skórką o tej samej nazwie dałyby wynik zależny od kolejności kontroli. Dziś wynik skanu jest bez zmian. Kontrola paczki wolnych testów 28.12.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2159 Luki w testach znalezione przy skracaniu wolnych testów: trzynaście mutacji, których nic nie łapie
+- Ważność: S4 · Zasięg: testy tłumu, targu Alchemii, mostów, planu dnia i kontraktów
+- Opis: Mutacje przechodzące na main i po #2143: dalsze auto z pierwszeństwem na sąsiednich pasach, powrót przechodniów na trasę wolniej, bar Fumiko z towarem Oyajiego, Hideo wychodzący dwie minuty później, wyjście do baru dopiero o 23:30, schody do P-2 na opak, odstęp za autem gracza 40 m za blisko, schody do P-2 metr nad podłogą i trzy razy bardziej strome; z kontroli: doganianie planu dnia 1,39 zamiast 1,6 m/s (w5-street-life), lastKnown wyzerowane przy wczytaniu (m4-contracts, mogła niczego nie zmienić), cel idący do baru 1,2 zamiast 1,6 m/s (contract-variation), błąd kafla bez nazwy chunku (places-ghosts).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim, packages/app
+
+### G-2160 Pierwsza klatka upadku z biegu lub chodu wkłada prawą dłoń w spodnie
+- Ważność: S4 · Zasięg: każda postać, która pada w ruchu; jedna klatka
+- Opis: Przy 60 klatkach/s prawa dłoń wchodzi w spodnie do 23 mm z biegu 5,5 m/s (3 z 24 faz ponad 1 cm) i do 15,2 mm z chodu; przy 120 do 28,3 mm przez dwie klatki, przy 30 najwyżej 8,6 mm. Klatkę wcześniej i później jest 0. Tak samo na ciele dawcy (21,6 mm). Zmierzone na Morim w kontroli E4 (28.12). Testy rąk w klipach chodzą tylko przy 30 klatkach/s, więc tego nie widzą; ta sama luka dotyczy każdej wady trwającej jedną klatkę.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine (renderer/arm-clear, body-now)
+
+### G-2161 Lampa, pod którą później pojawi się pomost mostu, zostawia plamę światła na terenie
+- Ważność: S4 · Zasięg: 3 z 1337 lamp stoją przy pomoście z innego kawałka mapy; dziś bez widocznego skutku
+- Opis: halo-parts.ts (packages/engine/src/renderer/mapcity) liczy lampę od nowa tylko tam, gdzie wcześniej nie było żadnego gruntu. Pomost, który dojdzie po terenie, jej nie odświeży: w sondzie plama została na 1,24 m zamiast na 2,24 m. Sprawdzić przed dodaniem nowych mostów. Niezależna kontrola #2146 (28.12).
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2162 Stok może ucinać plamy reflektorów aut prostą linią
+- Ważność: S4 · Zasięg: auta na ulicach ze spadkiem, noc
+- Opis: Plamy z vehicle-headlight-plan.ts leżą na płaszczyźnie kół, tak jak plamy latarni przed G-2101. Z kodu, bez pomiaru i zrzutu (autor #2146, 28.12). Wzór naprawy: arkusz na gruncie z lamp-pool.ts, ale auto jedzie, więc najpierw zmierzyć, czy to widać.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2163 Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
+- Ważność: S3 · Zasięg: Niecała, trasa 28, S 372 (62; 315,3), wezwanie S 300, 7 z 8 ziaren
+- Opis: Radiowóz jadący po swojej linii uderza w przeszkodę mapy z energią 12,6 do 20,4 kJ. Tak samo na main przed poprawką G-2150. Sonda niezależnej kontroli paczki radiowozów (28.12), ziarna 731-738.
+- Status: w naprawie (28.12, fix/radiowoz-zakrety); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2164 Radiowóz wychodzi za szeroko z zakrętu Biernackiego i uderza w ścianę
+- Ważność: S3 · Zasięg: powrót z Biernackiego, S 562; wezwania S 480 i S 500, drugie wezwanie
+- Opis: Radiowóz wychodzi z zakrętu ok. 3,8 m szeroko i uderza w ścianę, do 22,8 kJ. Na main w tym miejscu 17,3 do 17,8 kJ (wezwanie S 480, 3 z 3 powrotów). Znalazł autor paczki radiowozów, potwierdziła kontrola (28.12). Podobne: Plac Zamkowy, trasa 60, S 172, ziarno 736, 18,9 kJ, też na main.
+- Status: w naprawie (28.12, fix/radiowoz-zakrety); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2166 Wyjście do tytułu z ekranu brakujących kafli może zostawić tło tytułu bez miasta
+- Ważność: S4 · Zasięg: awaria sieci przy wczytywaniu kafli mapy
+- Opis: Z kodu, nieuruchomione (kontrola #2148, 28.12): od G-2043 droga do tytułu czyści renderer, a dopóki brakuje kafla, SessionLoop.render nie woła drawWorld, więc widoki miasta nie wracają. Wcześniej zostawał stary obraz.
+- Status: zgłoszone
+- Pakiet właściciela: packages/app
+
+### G-2167 Hipoteczna: radiowóz na wezwaniu uderza w ścianę przy S 3 w każdym przejeździe
+- Ważność: S3 · Zasięg: Hipoteczna, trasa 119, radiowóz na wezwaniu
+- Opis: Kontrola #2149 (28.12): 9,9-34,3 kJ w każdym przejeździe, tak samo na bazie. Ta sama rodzina co G-2163 i G-2164 (radiowóz szeroko w zakręcie): Peowiaków, trasa 0, S 17-20, 3,3-9,1 kJ w 12 z 12 przejazdów.
+- Status: w naprawie (28.12, fix/radiowoz-zakrety); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2168 Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
+- Ważność: S4 · Zasięg: łącznik z trasy 101 na 96, hatchback w (2381, 422)
+- Opis: Znalezione przy G-2150 (28.12). Żaden patrol z dojazdem do 400 m tamtędy nie jechał; gdyby jechał, stanąłby przed autem. Do poprawy w danych mapy.
+- Status: zgłoszone
+- Pakiet właściciela: dane mapy
+
+### G-2169 Drugi radiowóz pojawia się tuż przy autobusie trasy 13 i w niego uderza
+- Ważność: S4 · Zasięg: wezwanie na trasie 70, ziarno 11, mały ruch; S 1627
+- Opis: Kontrola #2149 (28.12): jedna scena z 93, 13,2 kJ, na bazie jej nie ma.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2170 Telefon, kiosk metra oraz mapa, dziennik, karta i postępy nie mają nawigacji strzałkami ani padem
+- Ważność: S3 · Zasięg: gra na padzie i klawiaturze
+- Opis: W oknach brakuje data-pad-nav i własnej obsługi strzałek (wniosek z kodu dwóch weryfikacji PR #2151, bez próby w przeglądarce). Reszta okien ma wspólną nawigację rzędami (G-2048).
+- Status: zgłoszone
+- Pakiet właściciela: packages/ui (phone, metro, menus)
+
+### G-2171 Podpowiedź o braku miejsca do wysiadania ma przed sobą klawisz: „[E] Brak miejsca, by wysiąść”
+- Ważność: S4 · Zasięg: auto zastawione z każdej strony, klawiatura
+- Opis: hud.tsx dokłada klawisz do każdej podpowiedzi, także do odmowy z G-2049 (PR #2151).
+- Status: zgłoszone
+- Pakiet właściciela: packages/ui (hud)
+
+### G-2172 Dosunięcie Seki spod auta może przenieść ją przez cienką ścianę
+- Ważność: S3 · Zasięg: Seki głęboko w obrysie pojazdu przy ścianie
+- Opis: pushPlayerOut (packages/sim/src/systems/traffic-push.ts) sprawdza tylko koniec odsunięcia: przy 0,7 m w obrysie auta Seki przeszła przez ścianę 5 cm (sonda przy G-2050, PR #2151).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (traffic)
+
+### G-2173 Ruch tkanek dorosłych ciał z generatora szarpie przy przestawieniu postaci o mniej niż 0,4 m
+- Ważność: S4 · Zasięg: postacie z generatora, jeszcze nie w grze
+- Opis: isCut w packages/engine/src/renderer/tissue-bones.ts (JUMP 25 m/s na klatkę) nie łapie małych przestawień: jednorazowo 10,9 mm na brzuchu zamiast 6,3, także po powrocie z ukrycia (character-models.ts pomija update). Potrzebny nowy start po ukryciu. Luki testów: obrót kości modelu oddanego do puli w biegu (model-library.ts resetPose), zerowanie pictures, zasięg wag w tkanka.py. Z kontroli kodu E3d.
+- Status: później
+- Pakiet właściciela: packages/engine, tools/blender (ADR-0132 E7)
+
+### G-2174 W rozmowie telefonicznej telefon wchodzi w głowę postaci
+- Ważność: S3 · Zasięg: wszystkie postacie rozmawiające przez telefon, najgorzej Hana, Hina i Kurosawa
+- Opis: W klipach phoneTalk i phonePace dłoń podchodzi do policzka bliżej, niż gruby jest telefon: skóra głowy jest w telefonie w 902 z 3360 chwil (35 postaci), u Hiny do 47 mm. Próba z 28.12 (chwyt za przedni brzeg, commit f6727859e w fix/postacie-drobne) wyjmuje telefon z głowy, ale wkłada go w bark i ubranie w 611 z 910 chwil (main 28), więc została odrzucona. Potrzebna drobna zmiana pozy ręki albo inny klip; test musi mierzyć głowę, szyję, bark, klatkę i ubranie. Sondy: v-pd3-sonda-bark w plikach roboczych sesji. Zmiana ruchu ręki wymaga zgody użytkownika (decyzja 27.12).
+- Status: potwierdzone
+- Pakiet właściciela: engine
+
+### G-2175 Okulary z wariantu wyglądu stoją daleko przed twarzą, a zauszniki wystają poza głowę
+- Ważność: S4 · Zasięg: Sachiko, Mika, Kurosawa
+- Opis: Widać z bliska na zdjęciach z kontroli G-2032 (28.12), tak samo na main. Pokrewne: G-2034 (rozmiar dodatku z czaszki zamiast ze wzrostu).
+- Status: zgłoszone
+- Pakiet właściciela: engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
