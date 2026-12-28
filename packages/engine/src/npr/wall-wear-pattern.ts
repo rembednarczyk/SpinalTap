@@ -125,7 +125,7 @@ const cracks = (size: number): Float32Array => {
       if (d < first) [first, second] = [d, first];
       else if (d < second) second = d;
     }
-    return 1 - smooth(0, 0.022, Math.sqrt(second) - Math.sqrt(first));
+    return 1 - smooth(0, 0.033, Math.sqrt(second) - Math.sqrt(first));
   });
 };
 

@@ -10,7 +10,7 @@ import { NEON_AIR_GLSL, NEON_GLINT_GLSL, NEON_MIST_GLSL, NEON_STREET_GLSL, NEON_
 import { NEON_GLSL, NEON_MAIN_GLSL, NEON_PAINT_GLSL } from "./neon-look";
 import { SURFACE_GLSL } from "./toon-surface";
 import { WALL_COAT_GLSL, WALL_HAZE_GLSL, WALL_PAINT, WALL_PAINT_GLSL, WALL_SHADE_GLSL, WALL_SUN_GLSL } from "./wall-paint";
-import { WALL_WEAR_GLSL, WALL_WORN_GLSL } from "./wall-wear";
+import { WALL_WEAR_GLSL, WALL_WORN_AIR_GLSL, WALL_WORN_DAY_GLSL, WALL_WORN_GLSL } from "./wall-wear";
 import { PAINT_MARKS_GLSL } from "./paint-look";
 import { INK_MARK_GLSL } from "./painted-ink";
 import { LAMP_STREAK_GLSL } from "./lamp-streaks";
@@ -314,7 +314,7 @@ ${NEON_PAINT_GLSL.after}${WALL_WORN_GLSL}${WALL_COAT_GLSL}${PANES_PAINT_GLSL}#en
 #endif
 
 ${WALL_SUN_GLSL}  float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonShadow();
-#if defined(PAINTED) && defined(FACADE)
+${WALL_WORN_DAY_GLSL}#if defined(PAINTED) && defined(FACADE)
   brushEdge = strokes;
 #endif
   vec3 lit = ambientColor * (1.0 + fill) + sunColor * moon;
@@ -487,7 +487,7 @@ ${NEON_STREET_GLSL}${WET_LITE_MAIN_GLSL}  float fog = 1.0 - exp(-pow(dist * fogD
 #endif
   fog *= 1.0 - 0.35 * litFlag;
 #endif
-${WALL_HAZE_GLSL}${NEON_MIST_GLSL}#if defined(ALPHABLEND) && defined(TEXTURE)
+${WALL_HAZE_GLSL}${NEON_MIST_GLSL}${WALL_WORN_AIR_GLSL}#if defined(ALPHABLEND) && defined(TEXTURE)
   gl_FragColor = vec4(color, texel.a);
 ${INK_MARK_GLSL}#else
   gl_FragColor = vec4(color, 1.0);

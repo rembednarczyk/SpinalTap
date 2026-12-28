@@ -8,6 +8,8 @@ import { shaded } from "./front";
 
 /** How near two paints are one, and how near a wall's plane a vertex of it lies (m). */
 const NEAR = { paint: 0.004, plane: 0.03 } as const;
+/** How high over the ground floor's line the metal under the shop windows ends at the most (m): of the rest of the metal nothing is damp. */
+const RISER = 1.1;
 
 /**
  * Marks the vertices from `from` on of a house with a front of 2077 for the shader's wear (`npr/wall-wear.ts`): its plaster and
@@ -17,10 +19,11 @@ const NEAR = { paint: 0.004, plane: 0.03 } as const;
 export const wornWalls = (sink: MeshSink, from: number, f: FacadeFrame): void => {
   const d = designOf(f);
   if (!d) return;
-  const { stucco, stone } = frontColors(f, d);
+  const { stucco, stone, metal, light } = frontColors(f, d);
   const own: readonly Rgba[] = [stucco, stone, shaded(stucco), shaded(stone)];
   const plain: readonly Rgba[] = [hexColor(f.style.plaster), hexColor(f.style.trim)];
   const paint = (i: number, c: Rgba): boolean => c.every((x, k) => Math.abs(x - sink.colors[4 * i + k]!) < NEAR.paint);
+  const plinth = hexColor(f.style.plinth);
   const pipes = drainpipes(f);
   /** The part of the mark for the wall a vertex lies on: 1 without a pipe. */
   const pipeOn = (i: number): number => {
@@ -34,5 +37,14 @@ export const wornWalls = (sink: MeshSink, from: number, f: FacadeFrame): void =>
     const wall = metaStorey(sink.uvs2[2 * i]!) > 0;
     if (own.some((c) => paint(i, c))) sink.uvs2[2 * i + 1]! += WORN_MARK * (d.overlit ? 2 : 1);
     else if (plain.some((c) => paint(i, c))) sink.uvs2[2 * i + 1]! += WORN_MARK * (wall ? pipeOn(i) : 1);
+    else if (!wall && paint(i, plinth)) sink.uvs2[2 * i + 1]! += WORN_MARK * 3;
   }
+  // By the triangle: a portal's metal reaches from the ground to over the door, and a mark goes over a whole face.
+  const low = (i: number): boolean => sink.uvs[2 * i + 1]! < RISER && metaStorey(sink.uvs2[2 * i]!) === 0 && sink.uvs2[2 * i + 1]! < WORN_MARK && (paint(i, metal) || paint(i, light));
+  const damp = new Set<number>();
+  const { indices } = sink;
+  for (let t = indices.length - 3; t >= 0 && indices[t]! >= from; t -= 3) {
+    if (low(indices[t]!) && low(indices[t + 1]!) && low(indices[t + 2]!)) for (let k = 0; k < 3; k++) damp.add(indices[t + k]!);
+  }
+  for (const i of damp) sink.uvs2[2 * i + 1]! += WORN_MARK * 4;
 };
