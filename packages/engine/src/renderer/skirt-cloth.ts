@@ -11,6 +11,8 @@ import type { DentArm, GivingCloth } from "./upper-rig";
 /** The room of the skirt over the legs of the file: `toModel` takes a point of the rig's body to the model's space, both in the file's metres; `size`: the file's metres in one of the rig's. */
 export interface SkirtOver {
   readonly skin: Skin;
+  /** The top, which hangs on under the skirt's waist (`topOf`). */
+  readonly top: Skin;
   readonly middle: readonly [number, number];
   readonly size: number;
   /** How high the hips are (the file's metres). */
@@ -20,6 +22,23 @@ export interface SkirtOver {
 
 /** The thighs come this far ahead and behind under it, for each metre under the hips. */
 const STRIDE = [-0.5, -0.25, 0, 0.25, 0.5] as const;
+
+/** The top's end is looked for a row of the skirt's points up and down, at each so many metres: between two rows it is straight. */
+const ROW = 0.06;
+const LEVELS = [-1, -0.8, -0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6, 0.8, 1].map((s) => s * ROW);
+/** The skirt is so much narrower for each metre up (`buildSkirt`). */
+const NARROWS = 0.13;
+
+/** How far the skirt may go in at (x, y, z) before it meets the top under it (m): pressed in to the skin, it let the top's end out right under its waist. */
+const roomToTop = ({ top, middle }: SkirtOver, { x, y, z }: Vector3, waist: number): number => {
+  const long = Math.hypot(x - middle[0], z - middle[1]) || 1;
+  return Math.min(
+    ...LEVELS.filter((up) => y + up <= waist).map((up) => {
+      const by = (NARROWS * up) / long;
+      return top.roomAt(x - (x - middle[0]) * by, y + up, z - (z - middle[1]) * by, middle, true);
+    }),
+  );
+};
 
 export class SkirtCloth implements GivingCloth {
   private readonly rows: DentRows;
@@ -34,11 +53,12 @@ export class SkirtCloth implements GivingCloth {
     const n = at.length / 3;
     const weights = new Float32Array(n * 4);
     const p = new Vector3();
+    const waist = over.toModel(p.set(0, skirt.getBoundingInfo().maximum.y * over.size, 0), p).y + 1e-4;
     for (let i = 0; i < n; i++) {
       over.toModel(p.set(at[i * 3]!, at[i * 3 + 1]!, at[i * 3 + 2]!).scaleInPlace(over.size), p);
       const under = Math.max(0, over.hips - p.y);
       // Pressed in to the legs at rest, it let the one that steps through.
-      const room = Math.min(...STRIDE.map((s) => over.skin.roomAt(p.x, p.y, p.z + s * under, over.middle, true)));
+      const room = Math.min(roomToTop(over, p, waist), ...STRIDE.map((s) => over.skin.roomAt(p.x, p.y, p.z + s * under, over.middle, true)));
       weights[i * 4] = DENT_FLAG + (DENT_SCALE * room) / over.size;
     }
     skirt.setVerticesData(VertexBuffer.MatricesIndicesKind, new Float32Array(n * 4), false, 4);

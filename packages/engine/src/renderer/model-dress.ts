@@ -50,6 +50,8 @@ export interface WornVariant {
   readonly meshes: readonly Mesh[];
   /** The long skirt among them. */
   readonly skirt: Mesh | null;
+  /** What of them is cut of the file's top and worn over it: an apron, a vest. */
+  readonly shells: readonly Mesh[];
   undo(): void;
 }
 
@@ -138,6 +140,7 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
     mesh.material = material;
   }
   const worn: Mesh[] = [];
+  const shells: Mesh[] = [];
   const anchors: TransformNode[] = [];
   const hair = new HairUnderHats(ctx.scene);
   let hat: VariantHat | null = null;
@@ -186,6 +189,7 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
     if (!shell) continue;
     shell.material = ctx.materials.get("charVertexColor");
     worn.push(shell);
+    shells.push(shell);
   }
   const cane = holdCane(ctx, name, on, v);
   if (cane) worn.push(cane.mesh);
@@ -220,6 +224,7 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
   return {
     meshes: worn,
     skirt,
+    shells,
     hat,
     undo: () => {
       for (const [mesh, material] of own) mesh.material = material;

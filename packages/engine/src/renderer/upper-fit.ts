@@ -14,7 +14,7 @@ import type { ModelVariant } from "./model-variant";
 import { hideSkinOfBack, hideSkinUnder } from "./skin-under";
 import { SkirtCloth } from "./skirt-cloth";
 import { hideSkinUnderTucked, tuckUnderTop } from "./cloth-under";
-import { DentRows, type Skin, clothSkeletons, foreThick, middleOf, readClothRoom, skinOf } from "./cloth-room";
+import { DentRows, type Skin, clothSkeletons, foreThick, middleOf, readClothRoom, skinOf, topOf } from "./cloth-room";
 import type { DentArm, UpperFit } from "./upper-rig";
 
 /*
@@ -175,10 +175,12 @@ interface PutOn {
   readonly look: ModelVariant;
   /** The long skirt of the look (`buildSkirt`). */
   readonly skirt: Mesh | null;
+  /** What of the look is cut of the file's top and worn over it: a vest. */
+  readonly shells: readonly Mesh[];
 }
 
 /** Holds the arms of the model just put on out for its body, and has its clothes give way to them. */
-export const fitUpper = (rig: CharacterRig, { bare, meshes, retarget, look, skirt }: PutOn): void => {
+export const fitUpper = (rig: CharacterRig, { bare, meshes, retarget, look, skirt, shells }: PutOn): void => {
   const { spine } = retarget;
   if (!spine || !rig.reach) return;
   const size = bare.room.arm.upper / rig.reach.upper;
@@ -191,7 +193,7 @@ export const fitUpper = (rig: CharacterRig, { bare, meshes, retarget, look, skir
     ...body,
     cane: look.accessories.some((a) => a.id === "cane"),
     out: { walk: fitOf(rig, body, 0), run: Math.max(fitOf(rig, body, JOG), fitOf(rig, body, 1)) },
-    cloth: { rows: new DentRows(skeletons, middle), skirt: skirt ? new SkirtCloth(rig.root.getScene(), skirt, over) : null, fore: bare.fore },
+    cloth: { rows: new DentRows(skeletons, middle), skirt: skirt ? new SkirtCloth(rig.root.getScene(), skirt, { ...over, top: topOf(meshes, shells) }) : null, fore: bare.fore },
   };
 };
 

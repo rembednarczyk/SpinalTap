@@ -111,6 +111,16 @@ export const skinOf = (meshes: readonly AbstractMesh[]): Skin => {
   return skin;
 };
 
+/** The file's top and what is cut of it and worn over it (`shells`: a vest), told as the skin is. */
+export const topOf = (meshes: readonly AbstractMesh[], shells: readonly AbstractMesh[]): Skin => {
+  const top = new Skin();
+  for (const m of [...meshes.filter((o) => toonSourceOf(o)?.source.part === "torso"), ...shells]) {
+    const s = read(m);
+    if (s) top.add(s);
+  }
+  return top;
+};
+
 /** How much of the way each vertex of a mesh goes with the top over it (0..1). */
 export type Tucked = ReadonlyMap<AbstractMesh, Float32Array>;
 

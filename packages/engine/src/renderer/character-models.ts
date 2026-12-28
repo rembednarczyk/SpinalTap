@@ -380,7 +380,7 @@ export class CharacterModels {
     // Its hips sit where its own legs put them (seated at a car's wheel, `poseAtCar`).
     rig.hips = retarget.hipHeight;
     rig.headY = retarget.headHeight;
-    if (bare) fitUpper(rig, { bare, meshes: model.meshes, retarget, look: at.wearing.look, skirt: worn.skirt });
+    if (bare) fitUpper(rig, { bare, meshes: model.meshes, retarget, look: at.wearing.look, skirt: worn.skirt, shells: worn.shells });
     // It stands on the model's boots (G-2061), at the size and the build the look gave it.
     wearSoles(rig, retarget.soles(model.soles));
     this.builtArms.set(rig, rig.armsOut);
