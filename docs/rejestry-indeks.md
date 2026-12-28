@@ -5,20 +5,15 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (22):
+Glitche w naprawie i w PR (16):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2007 · S4 · w PR · packages/sim (systems/ai: policja) · Radiowóz z martwą załogą zajmuje miejsce w pościgu
-- G-2009 · S4 · w PR · packages/app (session-parts, panels) · Panel bez wpisu w PANEL_TRAITS nie zamyka się przy nowej grze
-- G-2010 · S4 · w PR · packages/narrative · Stan rozmów bez visitCounts albo turnIdx wczytuje się bez błędu
 - G-2012 · S3 · w naprawie · engine · Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
 - G-2014 · S3 · w naprawie · engine · Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
 - G-2032 · S3 · w naprawie · engine · Telefon leży na krawędzi dłoni, a kciuk przebija ekran
 - G-2033 · S4 · w naprawie · packages/engine · Skaner nie podświetla hełmu, czapki ani chusty
 - G-2034 · S4 · w naprawie · packages/engine · Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
-- G-2043 · S4 · w PR · packages/app · Poświata pościgu zostaje na ekranie tytułowym po wyjściu w trakcie pościgu
-- G-2044 · S4 · w PR · packages/app · Ręczny zapis starej gry melduje „zapisano” w nowej grze
-- G-2045 · S4 · w PR · packages/app · Drugi bilet kupiony przed dojściem kafli pokazuje odmowę kiosku w trakcie jazdy
 - G-2048 · S4 · w naprawie · packages/ui · Padem w dół z lewej zakładki ustawień fokus przeskakuje język i jakość
 - G-2049 · S4 · w naprawie · packages/sim · Podpowiedź wysiadania pokazuje się, gdy obok auta nie ma miejsca
 - G-2050 · S4 · w naprawie · packages/sim · Trzy mutacje dosuwania Seki do ściany przechodzą testy
@@ -26,7 +21,6 @@ Glitche w naprawie i w PR (22):
 - G-2110 · S3 · w naprawie · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - G-2151 · S3 · w PR · sim (systems/traffic-drive, police-unit… · Auto ruchu wjeżdża z pełną prędkością w stojący radiowóz przy włączaniu się na…
-- G-2154 · S4 · w PR · packages/sim · Rozmowa z liderem gangu otwarta w chwili końca przestępstwa zostaje, a przyjęci…
 - G-2165 · S4 · w naprawie · packages/ui · Strzałka w dół z pierwszych dwóch pól górnego rzędu Breacha nic nie robi
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
@@ -120,7 +114,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (942: ID · ważność · status · pakiet · tytuł)
+## Glitche (936: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -979,8 +973,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2004 · S4 · potwierdzone · ui, app · „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak ś…
 - G-2007 · S4 · w PR · packages/sim (systems/ai: policja) · Radiowóz z martwą załogą zajmuje miejsce w pościgu
 - G-2008 · S4 · zgłoszone · packages/app (controllers) · Po braku kafli ekran ładowania ma tylko Przeładuj
-- G-2009 · S4 · w PR · packages/app (session-parts, panels) · Panel bez wpisu w PANEL_TRAITS nie zamyka się przy nowej grze
-- G-2010 · S4 · w PR · packages/narrative · Stan rozmów bez visitCounts albo turnIdx wczytuje się bez błędu
 - G-2012 · S3 · w naprawie · engine · Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
 - G-2013 · S4 · zgłoszone · tools · Miernik pól klas nie liczy pól odziedziczonych
 - G-2014 · S3 · w naprawie · engine · Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
@@ -996,9 +988,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2040 · S4 · zgłoszone · packages/engine · Test pamięci tekstur i limity ADR-0076 liczą mipmapy, których gra nie tworzy
 - G-2041 · S4 · zgłoszone · packages/engine · Podgląd postaci w menu trzyma drugą kopię tekstur Seki (33,3 MiB)
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
-- G-2043 · S4 · w PR · packages/app · Poświata pościgu zostaje na ekranie tytułowym po wyjściu w trakcie pościgu
-- G-2044 · S4 · w PR · packages/app · Ręczny zapis starej gry melduje „zapisano” w nowej grze
-- G-2045 · S4 · w PR · packages/app · Drugi bilet kupiony przed dojściem kafli pokazuje odmowę kiosku w trakcie jazdy
 - G-2048 · S4 · w naprawie · packages/ui · Padem w dół z lewej zakładki ustawień fokus przeskakuje język i jakość
 - G-2049 · S4 · w naprawie · packages/sim · Podpowiedź wysiadania pokazuje się, gdy obok auta nie ma miejsca
 - G-2050 · S4 · w naprawie · packages/sim · Trzy mutacje dosuwania Seki do ściany przechodzą testy
@@ -1047,7 +1036,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2151 · S3 · w PR · sim (systems/traffic-drive, police-unit… · Auto ruchu wjeżdża z pełną prędkością w stojący radiowóz przy włączaniu się na…
 - G-2152 · S3 · zgłoszone · engine (npr/wet-mirror) · Odbicia lampionów i kurtyn w mokrym bruku gasną przy kamerze pochylonej o 14-22…
 - G-2153 · S4 · później · engine (npr/wet-*, neon-field, neon-air) · Mokra ulica w pełnej mocy: brak różu przed NEON KOI, mało odbić na Rynku, odbic…
-- G-2154 · S4 · w PR · packages/sim · Rozmowa z liderem gangu otwarta w chwili końca przestępstwa zostaje, a przyjęci…
 - G-2155 · S3 · zgłoszone · packages/engine/src/renderer · Po upadku z biegu nogawka zwęża się w szpic, a but wygląda na oderwany od nogi
 - G-2156 · S4 · zgłoszone · packages/engine/src/renderer · Przechodzień po ciosie bez pozycji pięści trzyma dłoń w spodniach
 - G-2157 · S3 · potwierdzone · tools/blender · Testy ciał generatora test_body_poses.py i test_body_end_poses.py są czerwone n…
