@@ -1,5 +1,5 @@
 import { Matrix, Quaternion, TransformNode, Vector3 } from "../babylon";
-import type { CharacterRig } from "./characters";
+import type { CharacterRig } from "./character-rig";
 import { HEAD, normaliseBoneName } from "./bone-names";
 import { FingerCurl } from "./finger-curl";
 import { BENDS_OF_HAND } from "./clips/finger-table";
@@ -8,6 +8,7 @@ import { FingersShown } from "./finger-pose";
 /** Shoulders this many times as broad as the hips and more: a man's build. */
 const MASCULINE_RATIO = 1.58;
 import type { FileSoles, Sole, Soles } from "./soles";
+import { SpineBend } from "./spine-bend";
 import { toesUp } from "./toes-up";
 import type { ArmReach } from "./two-hand-grip";
 
@@ -52,6 +53,9 @@ export const findHumanoidBones = (nodes: readonly TransformNode[], prefix = ""):
   return out;
 };
 
+/** An arm hangs from the chest, where the figure's bends over its hips. */
+const armOf = (rig: CharacterRig, ...joints: TransformNode[]): TransformNode[] => (rig.chest ? [rig.chest, ...joints] : joints);
+
 /** Rig joint (relative to the rig body) that drives each bone. */
 const jointsOf = (rig: CharacterRig): Record<Driven, TransformNode[]> => ({
   head: [rig.head],
@@ -59,10 +63,10 @@ const jointsOf = (rig: CharacterRig): Record<Driven, TransformNode[]> => ({
   lowerLegL: [rig.legL, rig.kneeL],
   upperLegR: [rig.legR],
   lowerLegR: [rig.legR, rig.kneeR],
-  upperArmL: [rig.armL],
-  lowerArmL: [rig.armL, rig.elbowL],
-  upperArmR: [rig.armR],
-  lowerArmR: [rig.armR, rig.elbowR],
+  upperArmL: armOf(rig, rig.armL),
+  lowerArmL: armOf(rig, rig.armL, rig.elbowL),
+  upperArmR: armOf(rig, rig.armR),
+  lowerArmR: armOf(rig, rig.armR, rig.elbowR),
 });
 
 const localRotation = (node: TransformNode, out: Matrix): Matrix => {
@@ -161,6 +165,8 @@ export class HumanoidRetarget {
   private readonly fingers: { side: 0 | 1; curl: FingerCurl }[] = [];
   private readonly shown = new FingersShown();
   private armReach: ArmReach | null = null;
+  /** The model's scale the reach was measured at. */
+  private measuredAt = 1;
   private shoulders: readonly TransformNode[] = [];
   /** Head and chest bones with their model-space rotation at rest (rig joint at identity). */
   private readonly anchors = new Map<AnchorBone, { bone: TransformNode; rest: Matrix }>();
@@ -168,6 +174,8 @@ export class HumanoidRetarget {
   private headY = 0;
   private hipY = 0;
   private broad = false;
+  /** The back, where the rig has a chest of its own to bend it by. */
+  spine: SpineBend | null = null;
 
   private constructor(
     private readonly root: TransformNode,
@@ -183,7 +191,7 @@ export class HumanoidRetarget {
       found[`lowerArm${side}`]!.getChildren((n): n is TransformNode => (HAND[side] as readonly string[]).includes(normaliseBoneName(n.name, prefix)), true)[0] ?? null;
     const hands = { L: handOf("L"), R: handOf("R") };
     self.rightHand = hands.R;
-    self.rightForearm = [rig.armR, rig.elbowR, rig.wristR];
+    self.rightForearm = armOf(rig, rig.armR, rig.elbowR, rig.wristR);
     root.parent = rig.body;
     root.position.setAll(0);
     self.updateFrame();
@@ -224,7 +232,7 @@ export class HumanoidRetarget {
       if (!hand) continue;
       const lower = found[`lowerArm${side}`]!;
       const rest = self.modelRotation(hand).multiply(self.modelRotation(lower).transpose()).multiply(restOf.get(`lowerArm${side}`)!);
-      const wrist = side === "L" ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
+      const wrist = side === "L" ? armOf(rig, rig.armL, rig.elbowL, rig.wristL) : self.rightForearm;
       self.bones.push({ node: hand, joints: wrist, rest });
       const curl = FingerCurl.create(hand, side === "L" ? "l" : "r", (n) => self.modelRotation(n), down, (name) => normaliseBoneName(name, prefix));
       if (curl) self.fingers.push({ side: side === "L" ? 0 : 1, curl });
@@ -254,6 +262,7 @@ export class HumanoidRetarget {
       knuckle && handRest
         ? Vector3.TransformNormal(Vector3.TransformNormal(knuckle.position, handRest), self.toBody).scale(0.85 * scale)
         : new Vector3(0, -0.07 * scale, 0);
+    self.measuredAt = scale;
     self.armReach = {
       shoulderL: self.bodyPosition(found.upperArmL!).scale(scale),
       shoulderR: self.bodyPosition(found.upperArmR!).scale(scale),
@@ -271,6 +280,7 @@ export class HumanoidRetarget {
     // Shoulders against hips: the game's men 1.74, its women 1.41 (VRoid figures, 18.11).
     const span = (a: TransformNode, b: TransformNode) => Vector3.Distance(self.bodyPosition(a), self.bodyPosition(b));
     self.broad = span(found.upperArmL!, found.upperArmR!) / (span(found.upperLegL!, found.upperLegR!) || 1) > MASCULINE_RATIO;
+    if (rig.chest) self.spine = new SpineBend(nodes, (n) => normaliseBoneName(n.name, prefix), { toBody: self.toBody, turnOf: (n) => self.modelRotation(n), forget: (n) => self.memo.delete(n), at: (n) => self.bodyPosition(n).scale(scale) });
     self.update();
     return self;
   }
@@ -284,6 +294,7 @@ export class HumanoidRetarget {
     this.memo.clear();
     const { joint, tmp, delta, local, back, q } = scratch;
     const toModel = this.toBody.transposeToRef(scratch.toModel);
+    if (this.spine) this.spine.bend(this.rig.chest!.rotationQuaternion!);
     for (const b of this.bones) {
       // Joint rotation relative to the body: child local first, then its parents.
       Matrix.IdentityToRef(delta);
@@ -355,7 +366,7 @@ export class HumanoidRetarget {
   holdOnRightForearm(node: TransformNode): boolean {
     if (!this.rightHand) return false;
     node.parent = this.rightHand;
-    this.held.push({ node, hand: this.rightHand, joints: this.rightForearm.slice(0, 2), offset: Vector3.Zero() });
+    this.held.push({ node, hand: this.rightHand, joints: this.rightForearm.slice(0, -1), offset: Vector3.Zero() });
     this.update(0);
     return true;
   }
@@ -363,6 +374,14 @@ export class HumanoidRetarget {
   /** The model's shoulders and arm lengths in the rig body's frame, for a hold the rig solves for them (G-282). */
   get reach(): ArmReach {
     return this.armReach!;
+  }
+
+  /**
+   * The length of `reach.palm` on the figure as built: `wearFigure` widens a model after the retarget measured it, and what hangs in the
+   * hand (`held`) is stretched with it, so this one goes with the hand however it is turned.
+   */
+  get palmLength(): number {
+    return (this.reach.palm.length() * Math.abs(this.root.scaling.x)) / this.measuredAt;
   }
 
   /** How far the shoulders have gone down and ahead from where the file has them: a bent back's (`wearFigure`), in the rig body's metres. */
@@ -399,6 +418,11 @@ export class HumanoidRetarget {
       return { hip: f.leg.hip.scale(scale), thigh: f.leg.thigh * scale, shin: f.leg.shin.scale(scale), flat: f.leg.flat, points, toe, heel, ankle };
     }) as [Sole | null, Sole | null];
     return left && right ? { feet: [left, right], wide: Math.abs(this.root.scaling.x) / scale } : null;
+  }
+
+  /** A point of the rig body's frame in the model's own (the skeleton's), both in the file's metres. */
+  toModel(p: Vector3, out: Vector3): Vector3 {
+    return Vector3.TransformNormalToRef(p, this.toBody.transposeToRef(scratch.toModel), out);
   }
 
   /** The model's head or chest bone itself, to look at (`character-inspect.ts`). */

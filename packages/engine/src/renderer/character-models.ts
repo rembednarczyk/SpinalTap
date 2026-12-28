@@ -16,7 +16,9 @@ import { type ModelVariant, VariantBudget, backgroundLookOf, backgroundVariantOf
 import { wearSoles } from "./soles";
 import { SheetChains } from "./sheet-chains";
 import { SkirtSides } from "./skirt-sides";
+import { fitUpper, giveChest, givesAt, pressCloth, readFigure } from "./upper-fit";
 import { SpringBones, humanoidColliders } from "./spring-bones";
+import { TissueBones } from "./tissue-bones";
 
 /** An imported model dressed over a procedural rig, which keeps animating invisibly. */
 export interface Dressed {
@@ -33,6 +35,8 @@ export interface Dressed {
   readonly skirt: SkirtSides | null;
   /** The loose sheets of its clothes (ADR-0132 E3f); no file of the game has one yet. */
   readonly sheets: readonly SheetChains[];
+  /** The soft tissue of a grown figure (ADR-0132 E3d); no file of the game has one yet. */
+  readonly tissue: TissueBones | null;
   /** Pool key: the model file with its scale, turn and variant (`modelPoolKey`). */
   readonly poolKey: string;
   /** The variant it wears (ADR-0076), taken off before the model goes back to the pool. */
@@ -80,7 +84,15 @@ export interface CharacterModelsDeps {
   readonly modelFiles?: number;
   /** Metres from the camera within which a loose sheet moves as cloth (`QualityTier.sheetReach`); default none. */
   readonly sheetReach?: number;
+  /** Metres from the camera within which the clothes give way under an arm (`QualityTier.dentReach`); default none. */
+  readonly dentReach?: number;
 }
+
+/** What the scanner lights of a character: its model as drawn, or the rig without one, and the `hats` of its look and its variant's (G-2033). */
+export const scannedMeshes = (rig: CharacterRig, dressed: Dressed | undefined, hats: readonly AbstractMesh[]): AbstractMesh[] => {
+  const cap = dressed?.worn.hat?.mesh;
+  return [...(dressed ? drawnMeshes(dressed.model.meshes) : rig.meshes), ...hats, ...(cap?.isEnabled(false) ? [cap] : [])];
+};
 
 /**
  * Imported models over the characters' procedural rigs (ADR-0031 part behind `CharacterViews`):
@@ -267,6 +279,9 @@ export class CharacterModels {
     this.dressed.delete(rig);
     rig.reach = null;
     delete rig.hips;
+    delete rig.upper;
+    rig.chest?.dispose();
+    delete rig.chest;
     delete rig.headY;
     wearSoles(rig, null);
     rig.armsOut = this.builtArms.get(rig) ?? rig.armsOut;
@@ -287,11 +302,15 @@ export class CharacterModels {
       // Fingers move only where they are seen; come into sight, they are at once where they should be.
       const seen = handsInSight(rig.root.position, sight);
       d.retarget.update(!seen ? 0 : this.handsHidden.has(rig) ? Infinity : dt);
+      const off = camera ? Vector3.Distance(camera.globalPosition, rig.root.position) : 0;
+      pressCloth(rig, d.retarget, givesAt(off, this.deps.dentReach ?? 0));
       if (seen) this.handsHidden.delete(rig);
       else this.handsHidden.add(rig);
       d.springs?.update(dt);
       d.skirt?.update();
-      for (const s of d.sheets) s.update(dt, camera ? Vector3.Distance(camera.globalPosition, rig.root.position) : 0, this.deps.sheetReach ?? 0);
+      const reach = this.deps.sheetReach ?? 0;
+      d.tissue?.update(dt, off, reach);
+      for (const s of d.sheets) s.update(dt, off, reach);
       d.model.face?.update(clock);
     }
   }
@@ -352,6 +371,7 @@ export class CharacterModels {
 
   private attach(rig: CharacterRig, model: ModelInstance, at: Attach): void {
     model.root.setEnabled(true);
+    giveChest(rig);
     const retarget = HumanoidRetarget.create(rig, model.root, model.prefix);
     if (!retarget) {
       console.warn(`[models] ${at.poolKey}: ${skeletonProblem(model.root, model.prefix)}; keeping the procedural ${at.who}`);
@@ -360,6 +380,8 @@ export class CharacterModels {
       return;
     }
     for (const m of rig.meshes) m.setEnabled(false);
+    // Before the look: its apron and its vest are cut of the clothes that give way.
+    const bare = readFigure(model.meshes);
     // A smaller or taller model gets smaller or bigger accessories, within reason (as the loadouts' add-ons).
     const ratio = retarget.headHeight / (rig.head.position.y || 1);
     const fit = Number.isFinite(ratio) && ratio > 0 ? Math.min(1.25, Math.max(0.8, ratio)) : 1;
@@ -368,12 +390,14 @@ export class CharacterModels {
     const springs = SpringBones.create(model.root, { vrm: model.springs, prefix: model.prefix, stillBody: at.stillBody, colliders: humanoidColliders(model.root, model.prefix) });
     const skirt = SkirtSides.create(rig, model.root, model.prefix);
     const sheets = SheetChains.allOf(model.root, model.sheets, model.prefix);
-    this.dressed.set(rig, { model, url: at.url, lenders: at.lenders, retarget, skeletons: skeletonsOf(model.meshes), springs, skirt, sheets, poolKey: at.poolKey, worn, variant: at.wearing.id, budget: at.wearing.budget });
+    const tissue = TissueBones.create(model.root, model.tissue, { prefix: model.prefix, stillBody: at.stillBody });
+    this.dressed.set(rig, { model, url: at.url, lenders: at.lenders, retarget, skeletons: skeletonsOf(model.meshes), springs, skirt, sheets, tissue, poolKey: at.poolKey, worn, variant: at.wearing.id, budget: at.wearing.budget });
     // The rig solves a two-handed hold for the model's arms, which it no longer shows itself.
     rig.reach = retarget.reach;
     // Its hips sit where its own legs put them (seated at a car's wheel, `poseAtCar`).
     rig.hips = retarget.hipHeight;
     rig.headY = retarget.headHeight;
+    if (bare) fitUpper(rig, { bare, meshes: model.meshes, retarget, look: at.wearing.look, skirt: worn.skirt, shells: worn.shells });
     // It stands on the model's boots (G-2061), at the size and the build the look gave it.
     wearSoles(rig, retarget.soles(model.soles));
     this.builtArms.set(rig, rig.armsOut);

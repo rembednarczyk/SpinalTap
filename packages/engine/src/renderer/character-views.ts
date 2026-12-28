@@ -13,11 +13,10 @@ import { aimLook, updateAimTurn } from "./aim-point";
 import { CharacterDeaths } from "./character-deaths";
 import { CharacterKit } from "./character-kit";
 import { withinDrawDistance } from "./character-lod";
-import { CharacterModels, roomFor } from "./character-models";
-import { type CharacterRig, animateRig, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, hangBag } from "./characters";
+import { CharacterModels, roomFor, scannedMeshes } from "./character-models";
+import { type CharacterRig, animateRig, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, hangBag, keepOffBody } from "./characters";
 import { markEnforcer } from "./enforcer-mark";
 import { easeLift, groundLift } from "./ground-lift";
-import { drawnMeshes } from "./hair-under";
 import type { LadderRungs } from "./ladder-hands";
 import { modelBytesOf } from "./model-bytes";
 import { type CharacterModelManifest, ModelLibrary, toonSourceOf } from "./model-library";
@@ -100,6 +99,8 @@ export interface CharacterViewsDeps {
   readonly modelFiles?: number;
   /** Metres within which a loose sheet moves as cloth (`QualityTier.sheetReach`, ADR-0132 E3f). */
   readonly sheetReach?: number;
+  /** Metres within which the clothes give way under an arm (`QualityTier.dentReach`). */
+  readonly dentReach?: number;
   /**
    * The struck's ragdolls (ADR-0118 stage 2): how many run at once (`QualityTier.ragdolls`, ADR-0075
    * §4; default a computer's) and the drawn ground they lie on; the walls are `wall`'s.
@@ -213,7 +214,7 @@ export class CharacterViews implements FxActors {
       // The mouth, brows, lashes and eyes fade with the face but cast nothing past its skin (ADR-0079 E3b, stage 2).
       if (toonSourceOf(m)?.source.castsShadow !== false) deps.shadow.addCaster(m);
     };
-    this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster, scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}), sheetReach: deps.sheetReach ?? 0 });
+    this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster, scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}), sheetReach: deps.sheetReach ?? 0, dentReach: deps.dentReach ?? 0 });
   }
 
   has(id: EntityId): boolean {
@@ -412,6 +413,7 @@ export class CharacterViews implements FxActors {
       if (id === followed) this.deps.footfalls?.add(footfallsOf(v.rig, t.speed));
       this.deps.pose?.(id, v.rig, t.speed, dt, this.models.of(v.rig)?.retarget ?? null, clock);
       clearArms(v.rig, t.speed, dt);
+      keepOffBody(v.rig, dt);
       hangBag(v.rig);
       animateKnockout(v.rig, dt, !!t.unconscious, shoulder);
       animateGrab(v.rig, dt, t, id === followed ? "holder" : "held");
@@ -448,10 +450,7 @@ export class CharacterViews implements FxActors {
 
   /** Every character with its scan class; the meshes of the dressed model, as drawn, when there is one. */
   scanTargets(visit: ScanVisitor): void {
-    for (const [id, v] of this.views) visit(id, v.scan, () => {
-        const model = this.models.of(v.rig)?.model;
-        return model ? drawnMeshes(model.meshes) : v.rig.meshes;
-      });
+    for (const [id, v] of this.views) visit(id, v.scan, () => scannedMeshes(v.rig, this.models.of(v.rig), this.kit.loadouts.dress.hats(v.rig)));
   }
 
   /**

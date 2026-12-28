@@ -1,3 +1,4 @@
+import type { UpperRig } from "./upper-rig";
 import type { ActivityId, MeleeMove } from "@seki/core";
 import type { Mesh, Quaternion, TransformNode } from "../babylon";
 import type { ArmsOut } from "./arm-room";
@@ -5,7 +6,7 @@ import type { LadderRungs } from "./ladder-rungs";
 import type { ArmReach, TwoHandGrip } from "./two-hand-grip";
 
 /** A procedurally built character with a jointed skeleton for procedural animation. */
-export interface CharacterRig {
+export interface CharacterRig extends UpperRig {
   readonly root: TransformNode;
   /** Everything above the feet; bobs while walking and tips over on death. */
   readonly body: TransformNode;
@@ -131,6 +132,12 @@ export interface CharacterRig {
   ladder: LadderRungs | null;
 }
 
+/** How the right hand goes round a flat thing: its fingers' bends, index to little, and the most the thumb's root bends. */
+export interface Grip {
+  readonly fingers: readonly number[];
+  readonly thumb: number;
+}
+
 /** What the two hands do (G-2017), the left first; the rules are `finger-pose.ts`'s. */
 export interface RigHands {
   /** How far each hand closes on what it holds, 0 open .. 1 a fist. */
@@ -139,6 +146,8 @@ export interface RigHands {
   readonly hold: [number, number];
   /** The free hands' fingers, 0 straight .. 1 a fist: the left's `BENDS_OF_HAND`, then the right's. */
   readonly fingers: number[];
+  /** What the right hand goes round, as drawn only, and how far it does. */
+  flat: { readonly grip: Grip; readonly w: number } | null;
 }
 
 /** A melee swing in progress: strike `strike` of the combo, timed like the simulation's. */

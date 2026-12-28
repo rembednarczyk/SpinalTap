@@ -1,9 +1,10 @@
 import type { ActivityId } from "@seki/core";
-import { Color3, type Mesh, MeshBuilder, type Scene, StandardMaterial, TransformNode, Vector3 } from "../babylon";
+import { Color3, type Mesh, MeshBuilder, Quaternion, type Scene, StandardMaterial, TransformNode, Vector3 } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { ActivityProp } from "./activity-poses";
 import { BAG, CRATE, placeCrate, takeBag } from "./carried-load";
-import type { CharacterRig } from "./character-rig";
+import type { CharacterRig, Grip } from "./character-rig";
+import { typesOnPhone } from "./clips/activity-clips";
 import type { HumanoidRetarget } from "./model-rig";
 
 /** Forearm plus hand over upper arm, from the humanoid build (0.305 s over 0.28 s). */
@@ -11,6 +12,25 @@ const HAND_REACH = 0.305 / 0.28;
 
 /** How far each hand closes on the thing of an activity whose clip does not show it (the procedural poses'; G-2017), left then right. */
 export const PROP_FIST: Partial<Readonly<Record<ActivityId, readonly [number, number]>>> = { drink: [0, 0.5], eat: [0.35, 0], sweep: [0.85, 0.85], carry_bag: [0, 0.8], carry_box: [0.12, 0.12] };
+
+/** Where a phone lies in a model's right hand, and how the hand goes round it. */
+export interface PhoneHold extends Grip {
+  /** The spot under the phone's middle on a hand whose `palmLength` is `HAND`, going with the hand's size, and how far out of it the middle is. */
+  readonly hand: readonly [number, number, number];
+  readonly lift: number;
+  /** The ways across the phone and out of its screen. */
+  readonly wide: readonly [number, number, number];
+  readonly screen: readonly [number, number, number];
+}
+
+const HAND = 0.0553;
+/**
+ * How the right hand of a model that types holds its phone (G-2032), in the forearm's axes from the wrist (-Y to the fingers, -X out of the
+ * palm, +Z to the thumb), in metres: across the fingers, the screen before the eyes and the thumb over it as the clip moves it.
+ */
+const TYPING_HOLD: PhoneHold = { hand: [-0.027, -0.108, 0], lift: 0.0054, wide: [0.29, 0.96, -0.06], screen: [-0.89, 0.29, 0.36], fingers: [0.14, 0.2, 0.3, 0.32], thumb: 0.5 };
+/** The hold of a figure that types on its phone; null for one in a call, whose clip brings the hand too near the cheek for it (G-2174): the clip's fingers, and the phone where the other things are. */
+export const phoneHoldOf = (rig: CharacterRig): PhoneHold | null => (typesOnPhone(rig) ? TYPING_HOLD : null);
 
 /** Beyond this distance from the camera the held things are not drawn (a few pixels each). */
 export const PROP_DRAW_DISTANCE = 16;
@@ -95,8 +115,16 @@ export class ActivityProps {
   }
 
   /** Moves a right-hand prop into an imported model's hand (it follows the rig forearm's turn). */
-  holdOnModel(node: TransformNode, retarget: HumanoidRetarget): boolean {
-    return retarget.holdInRightHand(node, new Vector3(0, -0.05, 0));
+  holdOnModel(rig: CharacterRig, node: TransformNode, kind: ActivityProp, meshes: readonly Mesh[], retarget: HumanoidRetarget): boolean {
+    const hold = kind === "phone" ? phoneHoldOf(rig) : null;
+    if (!hold) return retarget.holdInRightHand(node, new Vector3(0, -0.05, 0));
+    const screen = new Vector3(...hold.screen).normalize();
+    const long = Vector3.Cross(screen, new Vector3(...hold.wide)).normalize();
+    const wide = Vector3.Cross(long, screen);
+    const [phone] = meshes;
+    phone!.rotationQuaternion = Quaternion.RotationQuaternionFromAxis(wide, long, screen);
+    phone!.position.set(...hold.hand).scaleInPlace(retarget.palmLength / HAND).addInPlace(screen.scale(hold.lift));
+    return retarget.holdInRightHand(node, Vector3.Zero());
   }
 
   /** Each frame: a crate before the belly, level (G-1399); a bag waits on the rig until its arm hangs (`hangBag`). */

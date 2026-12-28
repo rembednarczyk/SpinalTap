@@ -240,6 +240,8 @@ export class GarmentAssets {
     mesh.setIndices(template.geometry.indices);
     mesh.skeleton = anchor.skeleton;
     mesh.numBoneInfluencers = 4;
+    // As the body's (G-2012): drawn from both sides, a jacket turned about is lit as if its front were its back.
+    mesh.sideOrientation = (anchor as Mesh).sideOrientation;
     mesh.parent = anchor.parent;
     mesh.position.copyFrom(anchor.position);
     mesh.rotationQuaternion = anchor.rotationQuaternion?.clone() ?? null;

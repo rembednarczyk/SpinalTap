@@ -1,6 +1,7 @@
 import { Surface } from "../../../tools/character-preview/src/measure/surface";
 import { type AbstractMesh, type Matrix, type TransformNode, Vector3, VertexBuffer } from "../src/babylon";
 import { normaliseBoneName } from "../src/renderer/model-rig";
+import { weightsOf } from "./weights-of";
 
 /*
  * Where a dressed figure's hands and forearms are against its body and clothes (G-2011), measured on the meshes
@@ -53,7 +54,7 @@ const cornersOf = (mesh: AbstractMesh, used: readonly number[]): Corner[] => {
   const pos = mesh.getVerticesData(VertexBuffer.PositionKind)!;
   // A sheet on chains has eight bones a point, its second four in buffers of their own.
   const fours = ([[VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind], [VertexBuffer.MatricesIndicesExtraKind, VertexBuffer.MatricesWeightsExtraKind]] as const).flatMap(([j, w]) => {
-    const [ix, ws] = [mesh.getVerticesData(j), mesh.getVerticesData(w)];
+    const [ix, ws] = [mesh.getVerticesData(j), w === VertexBuffer.MatricesWeightsKind ? weightsOf(mesh) : mesh.getVerticesData(w)];
     return ix && ws ? [[ix, ws] as const] : [];
   });
   const own = mesh.skeleton?.bones;

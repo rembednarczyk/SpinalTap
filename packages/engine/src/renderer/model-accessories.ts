@@ -59,10 +59,13 @@ const glasses: Part = (scene, name) => {
   return MeshClass.MergeMeshes(parts, true, true)!;
 };
 
-/** A crown over the hair and a brim ahead. VRoid hair is bulky, so it sits high and wide. */
+/** The cap's crown (metres from the head bone): sized to the head and the hair cut at its rim, as the headscarf's (G-2034). */
+export const CAP: HatShell = { at: [0, 0.13, -0.01], half: [0.125, 0.1, 0.135], tilt: -0.12, slice: 0.5 };
+
+/** A crown over the head and a brim ahead. */
 const cap: Part = (scene, name) => {
-  const crown = MeshBuilder.CreateSphere(`${name}-c`, { diameterX: 0.25, diameterY: 0.2, diameterZ: 0.27, segments: 10, slice: 0.5, sideOrientation: MeshClass.DOUBLESIDE }, scene);
-  at(crown, 0, 0.13, -0.01, -0.12);
+  const crown = MeshBuilder.CreateSphere(`${name}-c`, { diameterX: 2 * CAP.half[0], diameterY: 2 * CAP.half[1], diameterZ: 2 * CAP.half[2], segments: 10, slice: CAP.slice, sideOrientation: MeshClass.DOUBLESIDE }, scene);
+  at(crown, ...CAP.at, CAP.tilt);
   const brim = at(box(scene, `${name}-b`, 0.2, 0.012, 0.11), 0, 0.138, 0.15, -0.12);
   return MeshClass.MergeMeshes([crown, brim], true, true)!;
 };
@@ -119,9 +122,11 @@ const headscarf: Part = (scene, name) => {
  */
 export const buildSkirt = (scene: Scene, name: string, height: number, build: number, colour: string): Mesh => {
   const [waist, hem] = [0.58 * height, 0.15 * height];
-  const bell = MeshBuilder.CreateCylinder(name, { diameterTop: 0.19 * height, diameterBottom: 0.3 * height, height: waist - hem, tessellation: 20, cap: MeshClass.NO_CAP, sideOrientation: MeshClass.DOUBLESIDE }, scene);
+  const bell = MeshBuilder.CreateCylinder(name, { diameterTop: 0.19 * height, diameterBottom: 0.3 * height, height: waist - hem, tessellation: 28, subdivisions: 12, cap: MeshClass.NO_CAP, sideOrientation: MeshClass.DOUBLESIDE }, scene);
   bell.scaling.set(build, 1, 0.82 * build);
   at(bell, 0, (waist + hem) / 2, 0);
+  // It gives way under the hands (`skirt-cloth.ts`), so its points are where they are on the figure, and close enough.
+  bell.bakeCurrentTransformIntoVertices();
   const skirt = paint(bell, colour);
   skirt.isPickable = false;
   return skirt;
