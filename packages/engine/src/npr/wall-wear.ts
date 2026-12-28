@@ -62,12 +62,12 @@ float wearLoss(vec2 q, float house) {
 }
 
 #ifdef NEON
-/** The bare brick under the neons: they paint a house in the one hue of its plaster (\`neonHouse\`), in which a brick by a yellow lantern was olive as mould; it keeps its own, with a share of the light's. */
-vec3 wearLit(vec3 house, vec3 lit) {
-  if (wearBare <= 0.0) return house;
+/** The bare brick under the neons: they paint a house in the one hue of its plaster (\`neonHouse\`), in which a brick by a yellow lantern was olive as mould; it keeps its own, with a share of the light's. By day no neon paints it. */
+vec3 wearLit(vec3 house, vec3 lit, float night) {
+  if (wearBare * night <= 0.0) return house;
   vec3 own = wearBrick / max(dot(wearBrick, ${EYE}), 0.001);
   vec3 seen = mix(own, lit / max(dot(lit, ${EYE}), 0.001), ${f(W.brick.lit)});
-  return mix(house, dot(house, ${EYE}) * ${f(W.brick.night)} * seen, wearBare);
+  return mix(house, dot(house, ${EYE}) * ${f(W.brick.night)} * seen, wearBare * night);
 }
 #endif
 

@@ -218,7 +218,7 @@ export const NEON_MAIN_GLSL = /* glsl */ `#ifdef NEON
     house = mix(house, neonMonument(color, wall), kept);
 #endif
 #ifdef WORN
-    house = wearLit(house, wall);
+    house = wearLit(house, wall, neonNight);
 #endif
     color = mix(house, color, glass.a);
 #ifdef NEON_AIR
