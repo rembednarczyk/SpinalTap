@@ -5,12 +5,10 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (10):
+Glitche w naprawie i w PR (8):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2163 · S3 · w naprawie · packages/sim · Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
-- G-2168 · S4 · w naprawie · dane mapy · Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
 - G-2180 · S2 · w naprawie · app · Wyjątek w jednej klatce zatrzymuje rysowanie na stałe, a komunikat mówi, że gra…
 - G-2181 · S4 · w naprawie · sim · Auto z fizyką przepycha Seki przez cienką ścianę: partFrom sprawdza tylko konie…
 - G-2182 · S4 · w naprawie · ui · Komunikat o nowej mapie i karta rozliczenia bez strzałek i pada
@@ -1020,8 +1018,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2160 · S4 · zgłoszone · packages/engine (renderer/arm-clear, bo… · Pierwsza klatka upadku z biegu lub chodu wkłada prawą dłoń w spodnie
 - G-2161 · S4 · potwierdzone · packages/engine · Lampa, pod którą później pojawi się pomost mostu, zostawia plamę światła na ter…
 - G-2162 · S4 · zgłoszone · packages/engine · Stok może ucinać plamy reflektorów aut prostą linią
-- G-2163 · S3 · w naprawie · packages/sim · Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
-- G-2168 · S4 · w naprawie · dane mapy · Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
 - G-2169 · S4 · zgłoszone · packages/sim · Drugi radiowóz pojawia się tuż przy autobusie trasy 13 i w niego uderza
 - G-2173 · S4 · później · packages/engine, tools/blender (ADR-013… · Ruch tkanek dorosłych ciał z generatora szarpie przy przestawieniu postaci o mn…
 - G-2174 · S3 · potwierdzone · engine · W rozmowie telefonicznej telefon wchodzi w głowę postaci
@@ -1033,6 +1029,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2180 · S2 · w naprawie · app · Wyjątek w jednej klatce zatrzymuje rysowanie na stałe, a komunikat mówi, że gra…
 - G-2181 · S4 · w naprawie · sim · Auto z fizyką przepycha Seki przez cienką ścianę: partFrom sprawdza tylko konie…
 - G-2182 · S4 · w naprawie · ui · Komunikat o nowej mapie i karta rozliczenia bez strzałek i pada
+- G-2184 · S4 · zgłoszone · tools/osm-import, tools/orto (szerokośc… · Jezdnia Cichej i Dolnej Panny Marii szersza niż w Lublinie: ściana i słupki sto…
+- G-2185 · S3 · potwierdzone · packages/sim · Radiowóz zjeżdżający do krawężnika na wezwaniu uderza w drzewo
 - G-2186 · S4 · zgłoszone · packages/sim · Radiowóz na wezwaniu na Cichej uderza w bryłę przy zakręcie
 - G-2187 · S4 · zgłoszone · packages/sim · Zwykły ruch zahacza nadwoziem o bryły na Dolnej Panny Marii i Cichej
 - G-2188 · S4 · zgłoszone · packages/sim · Radiowóz na trzech ciasnych skrętach zjeżdża z osi łuku i ociera się o latarnię
@@ -1303,7 +1301,7 @@ Decyzje z 7 dni do 20.12 (76):
 - ? · Wzrok policji (G-1390)
 - ? · Cel paranoid (G-1851)
 
-## Topografia (441: ID · miejsce · status)
+## Topografia (443: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1746,3 +1744,5 @@ Decyzje z 7 dni do 20.12 (76):
 - T-443 · Krakowskie Przedmieście i inne dzielnice, 74 punkty pasa ruchu pieszego · celowe
 - T-444 · Krakowskie Przedmieście (−66,4; 61) · do poprawy, S4 → G-1861
 - T-445 · Stare Miasto, Brama Krakowska r7224409 (472,6; −91,2), w617597406, w617597407,… · do poprawy
+- T-446 · Osie pasów: Niecała przy drzewie (63,5; 313,5), Dolna Panny Marii przy słupkach… · celowe
+- T-447 · Cicha (x −184…−175, z 203…230) i Dolna Panny Marii (330…335; −199…−194) · do poprawy
