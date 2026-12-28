@@ -39,8 +39,8 @@ Zapis ręczny działa jak dotąd.
 - **Chromium, komunikat o nowej mapie:** z rozmowy, kiosku, przejazdu, czekania i ekranu końca strzałki do niego dochodzą, Enter i A z podstawionego pada dają po jednym naciśnięciu, okno zostaje otwarte, a strzałka w dół do niego wraca.
 - **`e2e/ui-scale.spec.ts`:** 5 z 5, w tym nowy test karty w trzech niskich oknach (przed scaleniem main i przed zmianą klawisza pada).
 - **Mutacje** (`docs/mutacje/interfejs-po-bledzie.json`): 46 z 46 zgodnych, razem z progami zmiany w obie strony (przed scaleniem main).
-- **`pnpm gates`:** @GATES@
-- **Wszystkie testy `packages/app` i `packages/ui`:** @TESTY@
+- **`pnpm gates`:** zielone po scaleniu main (padło 0 z 7).
+- **Wszystkie testy `packages/app` i `packages/ui`:** 2263 z 2263 po scaleniu main.
 - Złoty hash i schemat zapisu bez zmian.
 
 ## Nie sprawdzono

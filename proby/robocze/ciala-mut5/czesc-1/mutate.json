@@ -1,0 +1,436 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "c64c179a07ce4a58bbb1370eb91b91bac7ce1359",
+ "baseline": {
+  "files": 12,
+  "tests": 123,
+  "failedFiles": [
+   "packages/engine/test/death-from-here.test.ts"
+  ],
+  "note": "",
+  "result": "pada",
+  "loadOnly": false,
+  "failed": [
+   "packages/engine/test/death-from-here.test.ts > killed, he falls from the pose he was in (G-2071) gone with its view: nothing jumps and the hips never rise over where they were, whatever he did: AssertionError: crouched, hit back, frame 5: expected 0.15674398381544155 to be less than 0.15",
+   "packages/engine/test/death-from-here.test.ts > killed, he falls from the pose he was in (G-2071) kept in it: nothing jumps and the hips never rise over where they were, whatever he did: AssertionError: crouched, hit back, frame 5: expected 0.15674398381544155 to be less than 0.15"
+  ]
+ },
+ "rows": [
+  {
+   "name": "G-2155 biodra leżą o 14 cm niżej",
+   "file": "packages/engine/src/renderer/clips/death-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "packages/engine/test/death-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-feet.test.ts > the feet of a figure shot down (G-1153) the hips lie as high over the ground on long legs as on short ones (G-2155): AssertionError: front: expected 0.022609025087749868 to be less than 0.019"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts"
+   ],
+   "key": "fe35d009a1f946d7"
+  },
+  {
+   "name": "G-1152 biodra bez granicy",
+   "file": "packages/engine/src/renderer/body-lay.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/death-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-walls.test.ts > a figure shot down by a wall (G-1152) a wall at its back or its face: falls clear of it, and lies clear: AssertionError: hit front, facing 0.1: hips: expected 0.9295539977279406 to be less than 0.605"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/death-walls.test.ts"
+   ],
+   "key": "b3033bb36faa72a9"
+  },
+  {
+   "name": "G-1301a biodro ×3",
+   "file": "packages/engine/src/renderer/dropped-weapons.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/dropped-weapons-place.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/dropped-weapons-place.test.ts > the weapon of a dead one (G-1301) (a) loaded, a pistol lies on the ground by the hip it is carried on: AssertionError: expected 0.9 to be close to 0.3, received difference is 0.6000000000000001, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/dropped-weapons-place.test.ts"
+   ],
+   "key": "525d7601000bc057"
+  },
+  {
+   "name": "G-1301d bez podmiany",
+   "file": "packages/engine/src/renderer/character-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/dropped-weapons-place.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/dropped-weapons-place.test.ts > the weapon of a dead one (G-1301) (d) let fall before the weapon models were known, it takes its model once they are, the simulation's too: AssertionError: expected [ true, true ] to deeply equal [ false, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/dropped-weapons-place.test.ts"
+   ],
+   "key": "c529bde55642370b"
+  },
+  {
+   "name": "G-2160 ręka puszczona od razu",
+   "file": "packages/engine/src/renderer/clips/death-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/death-hands-model.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-hands-model.test.ts > the hands of one shot dead (G-2160) as it walks, at 120 frames a second: not a centimetre in the clothes, and no wrist jumps: AssertionError: mori, 5 frames on: expected 10.070440295051093 to be less than 10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/death-hands-model.test.ts"
+   ],
+   "key": "60ed23e9c268cadd"
+  },
+  {
+   "name": "G-1153 próg kroku ×3",
+   "file": "packages/engine/src/renderer/clips/death-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "packages/engine/test/death-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-feet.test.ts > the plan of a foot under hips held back slips out from under the hips that come down on it, half a leg from their joint, as fast and begun so much sooner: AssertionError: frame 4: expected 0.02623564563691616 to be close to 0.04, received difference is 0.01376435436308384, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts"
+   ],
+   "key": "8191ad7f0f521f61"
+  },
+  {
+   "name": "G-2160 ręka wraca ×0,5",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/death-hands-model.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-hands-model.test.ts > the hands of one shot dead (G-2160) past the skirt they come back to the fall by themselves, not in a frame: AssertionError: expected 0.02922438643872738 to be greater than 0.07"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/death-hands-model.test.ts"
+   ],
+   "key": "a5b25e4eaee6661d"
+  },
+  {
+   "name": "STEP_DOWN ×3",
+   "file": "packages/engine/src/renderer/body-lay.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 43,
+    "failedFiles": [
+     "packages/engine/test/death-from-here.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-from-here.test.ts > killed, he falls from the pose he was in (G-2071) gone with its view: nothing jumps and the hips never rise over where they were, whatever he did: AssertionError: crouched, hit back, frame 5: expected 0.15674398381544155 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [
+    "packages/engine/test/death-from-here.test.ts"
+   ],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/wall-probe.test.ts",
+    "packages/engine/test/death-hands-model.test.ts"
+   ],
+   "key": "fe279ad7198fa544",
+   "auto": {
+    "constant": "STEP_DOWN",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "ON_STEP ×3",
+   "file": "packages/engine/src/renderer/character-deaths.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 43,
+    "failedFiles": [
+     "packages/engine/test/death-from-here.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-from-here.test.ts > killed, he falls from the pose he was in (G-2071) gone with its view: nothing jumps and the hips never rise over where they were, whatever he did: AssertionError: crouched, hit back, frame 5: expected 0.15674398381544155 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [
+    "packages/engine/test/death-from-here.test.ts"
+   ],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/wall-probe.test.ts",
+    "packages/engine/test/death-hands-model.test.ts"
+   ],
+   "key": "f899dce1c6e14b91",
+   "auto": {
+    "constant": "ON_STEP",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "FROM_HERE ×3",
+   "file": "packages/engine/src/renderer/clips/death-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 43,
+    "failedFiles": [
+     "packages/engine/test/death-from-here.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-from-here.test.ts > killed, he falls from the pose he was in (G-2071) gone with its view: nothing jumps and the hips never rise over where they were, whatever he did: AssertionError: reels on, hit back, frame 23: expected 0.1555612048474304 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [
+    "packages/engine/test/death-from-here.test.ts"
+   ],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/wall-probe.test.ts",
+    "packages/engine/test/death-hands-model.test.ts"
+   ],
+   "key": "4cba5e4e8b280c7c",
+   "auto": {
+    "constant": "FROM_HERE",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "UP ×3",
+   "file": "packages/engine/src/renderer/clips/death-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 43,
+    "failedFiles": [
+     "packages/engine/test/death-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-feet.test.ts > the plan of a foot under hips held back a foot 4 cm of a leg's metre up is on the ground, one 6 cm up in the air: AssertionError: expected -0.5999999642372131 to be close to -0.12, received difference is 0.47999996423721314, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [
+    "packages/engine/test/death-from-here.test.ts"
+   ],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/wall-probe.test.ts",
+    "packages/engine/test/death-hands-model.test.ts"
+   ],
+   "key": "e1ea9aa73ff06378",
+   "auto": {
+    "constant": "UP",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "HIPS_WITHIN ×3",
+   "file": "packages/engine/src/renderer/clips/death-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 43,
+    "failedFiles": [
+     "packages/engine/test/death-from-here.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-from-here.test.ts > killed, he falls from the pose he was in (G-2071) gone with its view: nothing jumps and the hips never rise over where they were, whatever he did: AssertionError: crouched, hit back, frame 5: expected 0.15674398381544155 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [
+    "packages/engine/test/death-from-here.test.ts"
+   ],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/wall-probe.test.ts",
+    "packages/engine/test/death-hands-model.test.ts"
+   ],
+   "key": "6a773d9e04a72924",
+   "auto": {
+    "constant": "HIPS_WITHIN",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "GROUND_TRUST ×3",
+   "file": "packages/engine/src/renderer/dropped-weapons.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 43,
+    "failedFiles": [
+     "packages/engine/test/death-from-here.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-from-here.test.ts > killed, he falls from the pose he was in (G-2071) gone with its view: nothing jumps and the hips never rise over where they were, whatever he did: AssertionError: crouched, hit back, frame 5: expected 0.15674398381544155 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [
+    "packages/engine/test/death-from-here.test.ts"
+   ],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/wall-probe.test.ts",
+    "packages/engine/test/death-hands-model.test.ts"
+   ],
+   "key": "69f08da625077516",
+   "auto": {
+    "constant": "GROUND_TRUST",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}
