@@ -28,6 +28,5 @@ for r,c in enumerate(('oyaji','sachiko','tlum-tega','tlum-wysoka','ume','kaito',
     for i,(k,shot,n) in enumerate(cols):
         for v,w in enumerate(('bez','z')):
             im=Image.open(f'{F}kl-{c}-{w}/{shot:02d}-0/{n:04d}.jpg')
-            box=(90,150,350,560) if shot==3 else (90,250,350,660)
-            S.paste(im.crop((90,130,350,540) if shot==3 else (112,220,312,536)).resize((W,H),Image.LANCZOS),(150+i*(2*W+10)+v*W,y))
+            S.paste(im.crop((62,90,366,570) if shot==3 else (92,250,320,610)).resize((W,H),Image.LANCZOS),(150+i*(2*W+10)+v*W,y))
 S.save(O+'ark1.png'); print(S.size)

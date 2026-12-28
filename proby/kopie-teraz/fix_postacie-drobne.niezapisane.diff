@@ -1,0 +1,116 @@
+diff --git a/packages/engine/src/renderer/character-activities.ts b/packages/engine/src/renderer/character-activities.ts
+index df6b6139b..48512f398 100644
+--- a/packages/engine/src/renderer/character-activities.ts
++++ b/packages/engine/src/renderer/character-activities.ts
+@@ -8,7 +8,7 @@ import { handAtLips, layActivityClip, layCarryClip } from "./clips/activity-clip
+ import { poseWake } from "./clips/wake-clip";
+ import { leaveBag } from "./carried-load";
+ import type { CharacterRig } from "./character-rig";
+-import { bendFingers, closeHand } from "./finger-pose";
++import { closeHand, gripFlat } from "./finger-pose";
+ import { seatHands } from "./hands-on-thighs";
+ import type { HumanoidRetarget } from "./model-rig";
+ 
+@@ -246,7 +246,7 @@ const holdThings = (rig: CharacterRig, b: ActivityBlend, w: number): void => {
+   const cross = smoothstep(b.cross);
+   const armed = rig.hands.hold.map((h) => h > 0);
+   for (const [activity, share] of [[b.from, 1 - cross], [b.current, cross]] as const) {
+-    if (activity === "phone") bendFingers(rig, 1, PHONE_HOLD.FINGERS, PHONE_HOLD.THUMB, w * share);
++    if (activity === "phone") gripFlat(rig, { fingers: PHONE_HOLD.FINGERS, thumb: PHONE_HOLD.THUMB }, w * share);
+     const fist = activity && PROP_FIST[activity];
+     if (!fist) continue;
+     for (const side of [0, 1] as const) if (fist[side] > 0 && !armed[side]) closeHand(rig, side, fist[side], w * share);
+diff --git a/packages/engine/src/renderer/character-builds.ts b/packages/engine/src/renderer/character-builds.ts
+index 804040309..ee186537a 100644
+--- a/packages/engine/src/renderer/character-builds.ts
++++ b/packages/engine/src/renderer/character-builds.ts
+@@ -56,7 +56,7 @@ const finish = (
+     gunHold,
+     grip: null,
+     reach: null,
+-    hands: { fist: [0, 0], hold: [0, 0], fingers: [...AT_EASE] },
++    hands: { fist: [0, 0], hold: [0, 0], fingers: [...AT_EASE], flat: null },
+     drawn: 1,
+     drawTarget: true,
+     handsBusy: false,
+diff --git a/packages/engine/src/renderer/character-rig.ts b/packages/engine/src/renderer/character-rig.ts
+index 8f4ae537b..58b76edc8 100644
+--- a/packages/engine/src/renderer/character-rig.ts
++++ b/packages/engine/src/renderer/character-rig.ts
+@@ -1,6 +1,7 @@
+ import type { ActivityId, MeleeMove } from "@seki/core";
+ import type { Mesh, Quaternion, TransformNode } from "../babylon";
+ import type { ArmsOut } from "./arm-room";
++import type { Grip } from "./finger-pose";
+ import type { LadderRungs } from "./ladder-rungs";
+ import type { ArmReach, TwoHandGrip } from "./two-hand-grip";
+ 
+@@ -139,6 +140,8 @@ export interface RigHands {
+   readonly hold: [number, number];
+   /** The free hands' fingers, 0 straight .. 1 a fist: the left's `BENDS_OF_HAND`, then the right's. */
+   readonly fingers: number[];
++  /** What the right hand goes round, as drawn only, and how far it does. */
++  flat: { readonly grip: Grip; readonly w: number } | null;
+ }
+ 
+ /** A melee swing in progress: strike `strike` of the combo, timed like the simulation's. */
+diff --git a/packages/engine/src/renderer/finger-pose.ts b/packages/engine/src/renderer/finger-pose.ts
+index f9cae42e3..3234a1287 100644
+--- a/packages/engine/src/renderer/finger-pose.ts
++++ b/packages/engine/src/renderer/finger-pose.ts
+@@ -26,6 +26,7 @@ const toward = (rig: CharacterRig, side: 0 | 1, to: readonly number[], w: number
+ export const easeHands = (rig: CharacterRig, run = 0): void => {
+   rig.hands.fist[0] = rig.hands.fist[1] = 0;
+   rig.hands.hold[0] = rig.hands.hold[1] = 0;
++  rig.hands.flat = null;
+   for (let i = 0; i < BOTH_HANDS; i++) rig.hands.fingers[i] = AT_EASE[i]! + (RUNNING[i]! - AT_EASE[i]!) * run;
+ };
+ 
+@@ -44,12 +45,15 @@ export const closeHand = (rig: CharacterRig, side: 0 | 1, fist: number, w: numbe
+   rig.hands.hold[side] = hold;
+ };
+ 
+-/** The free fingers of one hand, index to little, go `w` of the way to `bends`; the thumb keeps its movement, its root folded no further than `root`. */
+-export const bendFingers = (rig: CharacterRig, side: 0 | 1, bends: readonly number[], root: number, w: number): void => {
+-  const thumb = side * HAND;
+-  const free = rig.hands.fingers.slice(thumb, thumb + HAND);
+-  const to = [Math.min(root, free[0]!), free[1]!, ...bends];
+-  to.forEach((b, i) => (rig.hands.fingers[thumb + i] = free[i]! + (b - free[i]!) * w));
++/** How the right hand goes round a flat thing: its fingers' bends, index to little; the thumb keeps its movement, its root folded no further than `thumb`. */
++export interface Grip {
++  readonly fingers: readonly number[];
++  readonly thumb: number;
++}
++
++/** The right hand's free fingers go `w` of the way to `grip`, only as drawn (`fingerShown`): the arm keeps clear of the body by the clip's (`handSpots`), or it would move with them (G-2032). */
++export const gripFlat = (rig: CharacterRig, grip: Grip, w: number): void => {
++  rig.hands.flat = w > 0 ? { grip, w } : null;
+ };
+ 
+ /** Both hands go slack, `w` of the way, and let go of what they held. */
+@@ -73,6 +77,16 @@ export const fingerTarget = (rig: CharacterRig, i: number): number => {
+   return rig.hands.fingers[i]! + (rig.hands.fist[side] - rig.hands.fingers[i]!) * rig.hands.hold[side];
+ };
+ 
++/** As `fingerTarget`, round the flat thing in the right hand (`gripFlat`): what the model shows. */
++export const fingerShown = (rig: CharacterRig, i: number): number => {
++  const to = fingerTarget(rig, i);
++  const flat = rig.hands.flat;
++  const at = i - HAND;
++  if (!flat || at < 0 || at === 1) return to;
++  const bend = at === 0 ? Math.min(flat.grip.thumb, to) : flat.grip.fingers[at - 2]!;
++  return to + (bend - to) * flat.w * (1 - rig.hands.hold[1]);
++};
++
+ /** Fastest a finger bends, in degrees a second (its joints summed): 22 a frame at 60 a second (25 is the most, and `FingerCurl` rounds by 2), a hand closes in some 0.17 s. */
+ export const FINGER_SPEED = 1320;
+ /** Degrees each value's whole finger bends at a full fist: the thumb's root and its outer joints share its speed. */
+@@ -85,7 +99,7 @@ export class FingersShown {
+   /** `dt` seconds on; Infinity: there at once (a model just dressed, or just come into sight). */
+   follow(rig: CharacterRig, dt: number): void {
+     for (let i = 0; i < BOTH_HANDS; i++) {
+-      const to = fingerTarget(rig, i);
++      const to = fingerShown(rig, i);
+       const at = this.values[i];
+       const most = (FINGER_SPEED / WHOLE_DEGREES[i % HAND]!) * dt;
+       this.values[i] = at === undefined || Math.abs(to - at) <= most ? to : at + Math.sign(to - at) * most;

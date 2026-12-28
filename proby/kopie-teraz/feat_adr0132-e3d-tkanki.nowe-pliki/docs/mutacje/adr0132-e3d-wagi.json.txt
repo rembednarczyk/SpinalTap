@@ -1,0 +1,43 @@
+{
+  "opis": "ADR-0132 E3d, wagi kości tkanek (Python z scipy, którego maszyny GitHuba nie mają): lokalnie, bez --ci",
+  "testy": [
+    "tools/blender/test/whole-figure.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "MALO w dół",
+      "plik": "tools/blender/characters/tkanki.py",
+      "tekst": "MALO = 1e-3 ",
+      "zamiana": "MALO = 5e-4 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "MALO w górę",
+      "plik": "tools/blender/characters/tkanki.py",
+      "tekst": "MALO = 1e-3 ",
+      "zamiana": "MALO = 3e-3 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CZWARTA w dół",
+      "plik": "tools/blender/characters/tkanki.py",
+      "tekst": "CZWARTA = .02 ",
+      "zamiana": "CZWARTA = .01 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CZWARTA w górę",
+      "plik": "tools/blender/characters/tkanki.py",
+      "tekst": "CZWARTA = .02 ",
+      "zamiana": "CZWARTA = .06 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kości szablonu ruszają się dalej",
+      "plik": "tools/blender/characters/tkanki.py",
+      "tekst": "    full[:, drawn] = 0\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

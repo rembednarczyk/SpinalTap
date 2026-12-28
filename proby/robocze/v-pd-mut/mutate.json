@@ -1,0 +1,175 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-pd-mut.json",
+ "ref": "HEAD",
+ "sha": "e35adfa420e2f9e9cb980e88a27d8a31aa7ec966",
+ "baseline": {
+  "files": 3,
+  "tests": 43,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "kciuk: nasada zawsze 0,5 zamiast min",
+   "file": "packages/engine/src/renderer/finger-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) keeps the thumb's movement as far as the screen: AssertionError: expected 0.5 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "fdcd1c4589aae6c3"
+  },
+  {
+   "name": "palce telefonu bez wagi przejscia",
+   "file": "packages/engine/src/renderer/character-activities.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 43,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "8f4900f20a56fefd"
+  },
+  {
+   "name": "ekran lustrzanie (tylem)",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) akane: lies on the fingers, the thumb over its screen: AssertionError: expected -21.92889947780085 to be greater than 1.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "103be976912fe461"
+  },
+  {
+   "name": "skaner: hats z kazdego dodatku",
+   "file": "packages/engine/src/renderer/garment-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts"
+   ],
+   "key": "71b9ee0e8488ee8c"
+  },
+  {
+   "name": "czapka 3% wieksza",
+   "file": "packages/engine/src/renderer/model-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/engine/test/hats-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hats-in-view.test.ts > a headscarf over the hair (G-2028) holds the head of kiku, with no hair drawn over its rim: AssertionError: expected 0.9487739230203005 to be greater than 0.96"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts"
+   ],
+   "key": "88b47a3419c23058"
+  },
+  {
+   "name": "czapka 3% mniejsza",
+   "file": "packages/engine/src/renderer/model-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/engine/test/hats-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hats-in-view.test.ts > a headscarf over the hair (G-2028) holds the head of kiku, with no hair drawn over its rim: AssertionError: expected 1.0121591887806372 to be less than 0.985"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts"
+   ],
+   "key": "1829be7f62be48f3"
+  },
+  {
+   "name": "telefon 40 mm w strone twarzy (do glowy)",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "0e61d5a6cbbf5971"
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,610 @@
+diff --git a/packages/engine/test/sheet-worn.test.ts b/packages/engine/test/sheet-worn.test.ts
+index 6a36bacfd..27e726f0e 100644
+--- a/packages/engine/test/sheet-worn.test.ts
++++ b/packages/engine/test/sheet-worn.test.ts
+@@ -3,6 +3,7 @@ import { FreeCamera, Vector3 } from "../src/babylon";
+ import { QUALITY_TIERS } from "../src/npr/quality";
+ import { STAND, fingerStage } from "./finger-measure";
+ import { readModelFile } from "./game-models";
++import { glbWith } from "./glb-with";
+ import { FLAPS } from "./coat-figure";
+ import { SheetChains } from "../src/renderer/sheet-chains";
+ import type { SheetSpec } from "../src/renderer/sheet-file";
+@@ -14,27 +15,13 @@ type Stage = ReturnType<typeof fingerStage>;
+ type Id = Parameters<Stage["views"]["move"]>[0];
+ const ID = 1 as Id;
+ 
+-const withSheets = (sheets: readonly SheetSpec[]): Uint8Array<ArrayBuffer> => {
+-  const bytes = new Uint8Array(readModelFile("ganger.vrm"));
+-  const view = new DataView(bytes.buffer);
+-  const long = view.getUint32(12, true);
+-  const json = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + long)));
+-  const names = sheets.flatMap((s) => [...s.joints.flat(), ...s.copies.map(([n]) => n)]);
+-  json.scenes[json.scene ?? 0].nodes.push(...names.map((_, i) => json.nodes.length + i));
+-  json.nodes.push(...names.map((name) => ({ name })));
+-  json.extras = { ...json.extras, sheets };
+-  const text = new TextEncoder().encode(JSON.stringify(json));
+-  const padded = Math.ceil(text.length / 4) * 4;
+-  const rest = bytes.subarray(20 + long);
+-  const out = new Uint8Array(20 + padded + rest.length).fill(0x20);
+-  out.set(bytes.subarray(0, 20));
+-  out.set(text, 20);
+-  out.set(rest, 20 + padded);
+-  const head = new DataView(out.buffer);
+-  head.setUint32(8, out.length, true);
+-  head.setUint32(12, padded, true);
+-  return out;
+-};
++const withSheets = (sheets: readonly SheetSpec[]): Uint8Array<ArrayBuffer> =>
++  glbWith(readModelFile("ganger.vrm"), (json) => {
++    const names = sheets.flatMap((s) => [...s.joints.flat(), ...s.copies.map(([n]) => n)]);
++    json.scenes[json.scene ?? 0]!.nodes.push(...names.map((_, i) => json.nodes.length + i));
++    json.nodes.push(...names.map((name) => ({ name })));
++    json.extras = { ...json.extras, sheets };
++  });
+ 
+ /** 4 m from the camera: how large the first joint and the first copy are drawn, the most a chain's end goes in a frame of a run, mm, and
+  * how large the joint is still drawn a tenth of a second after the camera went out of reach. */
+diff --git a/packages/engine/test/tissue-bones.test.ts b/packages/engine/test/tissue-bones.test.ts
+new file mode 100644
+index 000000000..9b2b9e268
+--- /dev/null
++++ b/packages/engine/test/tissue-bones.test.ts
+@@ -0,0 +1,239 @@
++import { describe, expect, it } from "vitest";
++import { Quaternion, Vector3 } from "../src/babylon";
++import { TissueBones } from "../src/renderer/tissue-bones";
++import { type TissueSpec, readTissue } from "../src/renderer/tissue-file";
++import { TISSUE, type TissueFigure, drawn, go, running, tissueFigure, tissueRoot } from "./tissue-figure";
++
++/** The soft tissue of a grown, dressed figure (ADR-0132 E3d): small and heavy in a run, none in standing, less under more clothes, still far off and on a child. */
++
++const FPS = 60;
++const run = (f: TissueFigure) => (t: number) => running(f, t);
++const wearing = (support: number): TissueFigure => {
++  const f = tissueFigure();
++  f.tissue.wear("tors", support);
++  f.tissue.wear("nogi", support);
++  return f;
++};
++const inRun = (f: TissueFigure): number[] => go(f, 3, FPS, run(f), { after: 1 });
++const stillAt = (f: TissueFigure): boolean => TISSUE.bones.every((b) => f.node(b.bone).rotationQuaternion!.equals(Quaternion.Identity()));
++
++describe("TissueBones", () => {
++  it("goes a few millimetres in a run, as it was looked at on the film", () => {
++    const [belly, seat] = inRun(tissueFigure());
++    expect(belly).toBeCloseTo(6.305, 2);
++    expect(seat).toBeCloseTo(2.769, 2);
++  });
++
++  it("moves the same at 30, 60 and 100 pictures a second", () => {
++    /** Where the layer is drawn at each tenth of a second of a run. */
++    const at = (fps: number): number[] => {
++      const f = tissueFigure();
++      return Array.from({ length: 15 }, (_, k) => {
++        go(f, 0.1, fps, run(f), { from: k * 0.1 });
++        return drawn(f).y;
++      });
++    };
++    const [half, whole, more] = [30, 60, 100].map(at) as [number[], number[], number[]];
++    const off = (a: number[]): number => Math.max(...a.map((v, i) => Math.abs(v - whole[i]!)));
++    // 0.36 and 0.12 mm measured, both at the first step; the limit of the stage is 2 mm.
++    expect(off(half)).toBeLessThan(0.45);
++    expect(off(more)).toBeLessThan(0.18);
++    expect(Math.max(...whole)).toBeGreaterThan(5);
++  });
++
++  it("stands still on one who stands, and on one carried on at an even pace, however quick", () => {
++    const f = tissueFigure();
++    expect(go(f, 1, FPS, () => undefined)).toEqual([0, 0]);
++    for (const speed of [1.4, 30]) {
++      const g = tissueFigure();
++      const on = (t: number): void => void g.root.position.set(speed * t, speed * t, 0);
++      for (const mm of go(g, 2, FPS, on, { after: 1 })) expect(mm).toBeLessThan(1e-3);
++    }
++  });
++
++  it("comes to rest within a second after a run", () => {
++    const f = tissueFigure();
++    go(f, 1, FPS, run(f));
++    const last = f.root.position.clone();
++    go(f, 1, FPS, () => f.root.position.copyFrom(last));
++    for (const mm of f.tissue.swings) expect(mm * 1000).toBeLessThan(0.05);
++  });
++
++  it("stays behind upwards and sideways, never along the bone", () => {
++    const pushed = (way: Vector3): Vector3 => {
++      const f = tissueFigure();
++      go(f, 0.5, FPS, () => undefined);
++      go(f, 0.05, FPS, (t) => f.root.position.copyFrom(way.scale(t)));
++      return drawn(f);
++    };
++    expect(pushed(new Vector3(0, 1, 0)).y).toBeLessThan(-1);
++    // The loader turns the figure about, so its own left is the world's right.
++    expect(pushed(new Vector3(1, 0, 0)).x).toBeGreaterThan(1);
++    expect(pushed(new Vector3(0, 0, 1)).length()).toBeLessThan(1e-6);
++  });
++
++  it("never goes over its limit, however hard it is shaken, and less by what the clothes hold", () => {
++    for (const [support, most] of [[0, 14], [0.2, 11.2], [0.6, 5.6], [0.9, 1.4]] as const) {
++      const f = wearing(support);
++      go(f, 0.5, FPS, () => undefined);
++      const far = go(f, 0.5, FPS, () => f.root.position.set(0, 0.3, 0));
++      for (const mm of far) {
++        expect(mm, `${support}`).toBeLessThan(most);
++        expect(mm, `${support}`).toBeGreaterThan(most * 0.6);
++      }
++    }
++  });
++
++  it("moves less the more is worn, from the next picture on", () => {
++    const [none, shirt, jacket, vest] = [0, 0.2, 0.6, 0.9].map((s) => inRun(wearing(s))[0]!) as [number, number, number, number];
++    expect([none, shirt, jacket, vest].map((v) => Math.round(v * 10) / 10)).toEqual([8, 6.3, 3, 0.7]);
++    const f = tissueFigure();
++    go(f, 1, FPS, run(f));
++    f.tissue.wear("tors", 0.9);
++    // Only where it is worn, and the seat goes on.
++    const [belly, seat] = go(f, 1 / FPS, FPS, run(f), { from: 1 });
++    expect(belly).toBeLessThan(1.4);
++    expect(go(f, 1, FPS, run(f), { from: 1 + 1 / FPS, after: 0.3 })[0]).toBeCloseTo(vest, 1);
++    expect(seat).toBeGreaterThan(0);
++    expect(f.tissue.swings[1]! * 1000).toBeGreaterThan(0.3);
++  });
++
++  it("takes no support under nothing and none over 0.99, where a spring would have no end", () => {
++    const at = (s: number): number => inRun(wearing(s))[0]!;
++    expect(at(-1)).toBe(at(0));
++    expect(at(1)).toBe(at(0.99));
++    expect(at(1)).toBeGreaterThan(0);
++    expect(at(1)).toBeLessThan(at(0.98) * 0.6);
++    expect(at(0.02)).toBeLessThan(at(0) * 0.99);
++  });
++
++  it("goes on over a slow picture and starts anew, still, after one longer than a tenth of a second", () => {
++    const after = (dt: number): number => {
++      const f = tissueFigure();
++      go(f, 1, FPS, run(f));
++      running(f, 1 + dt);
++      f.tissue.update(dt, 0, 12);
++      return f.tissue.swings[0]! * 1000;
++    };
++    expect(after(0.099)).toBeGreaterThan(0.5);
++    expect(after(0.101)).toBe(0);
++  });
++
++  it("takes a change of speed over 25 m/s in a picture for a cut, not one under it", () => {
++    const kicked = (speed: number): number => {
++      const f = tissueFigure();
++      go(f, 0.5, FPS, () => undefined);
++      return go(f, 0.2, FPS, () => f.root.position.set(0, speed / FPS, 0))[0]!;
++    };
++    expect(kicked(24)).toBeGreaterThan(8);
++    // Put 0.43 m on, it is still there and stays so.
++    expect(kicked(26)).toBeLessThan(1e-6);
++  });
++
++  it("comes upon one in the middle of a run as if he had run so before", () => {
++    const f = tissueFigure();
++    const up = (t: number): void => void f.root.position.set(0, 3 * t, 0);
++    up(5);
++    f.tissue.update(1 / FPS, 0, 12);
++    // 0.7 mm measured, a step's way of the body; begun from rest it would be thrown to its limit.
++    for (const mm of go(f, 0.5, FPS, up, { from: 5 })) expect(mm).toBeLessThan(0.8);
++  });
++
++  it("waits in a pause as it is", () => {
++    const f = tissueFigure();
++    go(f, 1, FPS, run(f));
++    const before = drawn(f);
++    for (let i = 0; i < 60; i++) f.tissue.update(0, 0, 12);
++    expect(drawn(f).equals(before)).toBe(true);
++    const other = tissueFigure();
++    go(other, 1, FPS, run(other));
++    go(f, 0.2, FPS, run(f), { from: 1 });
++    go(other, 0.2, FPS, run(other), { from: 1 });
++    expect(drawn(f).equals(drawn(other))).toBe(true);
++  });
++
++  it("is still to the bit beyond its reach and on a phone, where it is 0", () => {
++    for (const [away, reach] of [[12.1, 12], [0, 0]] as const) {
++      const f = tissueFigure();
++      expect(go(f, 1, FPS, run(f), { away, reach })).toEqual([0, 0]);
++      expect(stillAt(f)).toBe(true);
++    }
++    const near = tissueFigure();
++    expect(go(near, 1, FPS, run(near), { away: 11.9 })[0]).toBeGreaterThan(5);
++  });
++
++  it("gives way over 0.35 s when the camera goes, and not at the very edge of its reach", () => {
++    const [stays, goes] = [tissueFigure(), tissueFigure()];
++    for (const f of [stays, goes]) go(f, 1, FPS, run(f), { away: 11.9 });
++    /** How much of its movement is left after so many seconds more, beside the one who is still near. */
++    let t = 1;
++    const left = (seconds: number, away: number): number => {
++      for (const f of [stays, goes]) go(f, seconds, FPS, run(f), { from: t, away: f === goes ? away : 0 });
++      t += seconds;
++      return goes.tissue.swings[0]! / stays.tissue.swings[0]!;
++    };
++    // At 13.5 m, under 1.15 times the reach, it goes on.
++    expect(left(0.5, 13.5)).toBeCloseTo(1, 6);
++    // 0.1 s of 0.35: a share of 0.714, eased.
++    expect(left(0.1, 14.1)).toBeCloseTo(0.714286 ** 2 * (3 - 2 * 0.714286), 4);
++    expect(left(0.1, 14.1)).toBeCloseTo(0.428571 ** 2 * (3 - 2 * 0.428571), 4);
++    expect(left(0.2, 14.1)).toBe(0);
++    expect(stillAt(goes)).toBe(true);
++    // Back at 13.5 m it stays still; nearer than the reach it moves, without a jump.
++    expect(left(0.5, 13.5)).toBe(0);
++    let [last, most] = [drawn(goes), 0];
++    for (let i = 0; i < 30; i++) {
++      left(1 / FPS, 11.9);
++      most = Math.max(most, Vector3.Distance(last, drawn(goes)));
++      last = drawn(goes);
++    }
++    expect(left(0.5, 11.9)).toBeCloseTo(1, 2);
++    // 2.2 mm in a picture measured, of 1.9 at its quickest in the run itself; the whole way is 6.3.
++    expect(most).toBeLessThan(2.6);
++  });
++
++  it("is made of every bone the file names, under the model's own names", () => {
++    const { root, made } = tissueRoot();
++    expect(TissueBones.create(root, TISSUE)).toBeNull();
++    expect(TissueBones.create(root, null, { prefix: "t-" })).toBeNull();
++    expect(TissueBones.create(root, TISSUE, { prefix: "t-" })).not.toBeNull();
++    made.get("J_Tk_C_brzuch")!.name = "t-else";
++    expect(TissueBones.create(root, TISSUE, { prefix: "t-" })).toBeNull();
++  });
++
++  it("is never made for a body that stays still, a child's, whatever its file has", () => {
++    const { root } = tissueRoot();
++    expect(TissueBones.create(root, TISSUE, { prefix: "t-", stillBody: true })).toBeNull();
++    expect(TissueBones.create(root, TISSUE, { prefix: "t-", stillBody: false })).not.toBeNull();
++  });
++});
++
++describe("readTissue", () => {
++  const read = (tissue: unknown): TissueSpec | null => readTissue({ extras: { tissue } });
++  const spoilt = (change: Record<string, unknown>): unknown => ({ ...TISSUE, bones: [TISSUE.bones[0], { ...TISSUE.bones[1], ...change }] });
++
++  it("takes a whole one, and none where the file has none", () => {
++    expect(read(TISSUE)).toEqual(TISSUE);
++    expect(readTissue({})).toBeNull();
++    expect(read({ ...TISSUE, bones: [] })).toBeNull();
++    expect(read({ ...TISSUE, bones: null })).toBeNull();
++  });
++
++  it("leaves all of it out when one bone is not whole", () => {
++    const wrong = [{ bone: 3 }, { tip: [0, 0] }, { tip: [0, 0, null] }, { at: "glowa" }, ...["mass", "stiffness", "damping", "limit"].flatMap((k) => [{ [k]: 0 }, { [k]: -1 }, { [k]: null }])];
++    for (const change of wrong) expect(read(spoilt(change)), JSON.stringify(change)).toBeNull();
++    expect(read({ ...TISSUE, bones: [null] })).toBeNull();
++    expect(read(spoilt({ mass: 0.001 }))).not.toBeNull();
++  });
++
++  it("wants a bone longer than a centimetre, or a millimetre at its end would turn it over", () => {
++    expect(read(spoilt({ tip: [0, 0, 0.0099] }))).toBeNull();
++    expect(read(spoilt({ tip: [0, 0.0101, 0] }))).not.toBeNull();
++  });
++
++  it("wants the clothes' share at both places, from nothing to less than all", () => {
++    for (const [at, share, whole] of [["tors", 0, true], ["nogi", 0.99, true], ["tors", 1, false], ["nogi", 1, false], ["tors", -0.01, false], ["nogi", -0.01, false], ["tors", undefined, false], ["nogi", "0.2", false]] as const)
++      expect(read({ ...TISSUE, support: { ...TISSUE.support, [at]: share } }) !== null, `${at} ${share}`).toBe(whole);
++    expect(read({ bones: TISSUE.bones })).toBeNull();
++  });
++});
+diff --git a/packages/engine/test/tissue-figure.ts b/packages/engine/test/tissue-figure.ts
+new file mode 100644
+index 000000000..9f0b75095
+--- /dev/null
++++ b/packages/engine/test/tissue-figure.ts
+@@ -0,0 +1,65 @@
++import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
++import { Quaternion, Scene, TransformNode, Vector3 } from "../src/babylon";
++import { TissueBones } from "../src/renderer/tissue-bones";
++import type { TissueSpec } from "../src/renderer/tissue-file";
++
++/** The body with soft tissue as `garmentbuild.py --tkanki` writes it into a file (ADR-0132 E3d: `tlum-tega`, a woman of 45), for the tests of its movement. */
++
++export const TISSUE: TissueSpec = {
++  support: { tors: 0.2, nogi: 0.6 },
++  bones: [
++    { bone: "J_Tk_C_brzuch", tip: [0, 0, -0.109667], at: "tors", mass: 1.6741, stiffness: 2198.4, damping: 48.533, limit: 0.014 },
++    { bone: "J_Tk_L_posladki", tip: [0, 0, 0.106542], at: "nogi", mass: 0.9962, stiffness: 1456.86, damping: 30.478, limit: 0.014 },
++  ],
++};
++const HANGS: Readonly<Record<string, string>> = { J_Tk_C_brzuch: "J_Bip_C_Spine", J_Tk_L_posladki: "J_Bip_C_Hips" };
++
++export interface TissueFigure {
++  readonly root: TransformNode;
++  readonly tissue: TissueBones;
++  node(name: string): TransformNode;
++}
++
++export const tissueRoot = (spec: TissueSpec = TISSUE): { root: TransformNode; made: Map<string, TransformNode> } => {
++  const scene = new Scene(new NullEngine());
++  const root = new TransformNode("__root__", scene);
++  root.rotationQuaternion = new Quaternion(0, 1, 0, 0);
++  root.scaling.set(1, 1, -1);
++  const made = new Map<string, TransformNode>();
++  const add = (name: string, parent: TransformNode, at: readonly [number, number, number]): void => {
++    const n = new TransformNode(`t-${name}`, scene);
++    n.parent = parent;
++    n.position.set(...at);
++    n.rotationQuaternion = Quaternion.Identity();
++    made.set(name, n);
++  };
++  add("J_Bip_C_Hips", root, [0, 0.95, 0]);
++  add("J_Bip_C_Spine", made.get("J_Bip_C_Hips")!, [0, 0.1, 0]);
++  for (const b of spec.bones) add(b.bone, made.get(HANGS[b.bone]!)!, [0, 0, 0.01]);
++  return { root, made };
++};
++
++export const tissueFigure = (spec: TissueSpec = TISSUE): TissueFigure => {
++  const { root, made } = tissueRoot(spec);
++  return { root, tissue: TissueBones.create(root, spec, { prefix: "t-" })!, node: (name) => made.get(name)! };
++};
++
++/** The engine's run as `tkanka.py` has it: the hips go up and down at 17.6 rad/s, at most 14 m/s^2, while the figure goes on at 5 m/s. */
++export const running = (f: TissueFigure, t: number): void => void f.root.position.set(0, (-14 / 17.6 ** 2) * Math.sin(17.6 * t), 5 * t);
++
++/** Pictures of `seconds`, each after `each` put the figure where it is then; gives each layer's farthest way (mm) after the first `after` seconds. */
++export const go = (f: TissueFigure, seconds: number, fps: number, each: (t: number) => void, { after = 0, away = 0, reach = 12, from = 0 } = {}): number[] => {
++  const most = f.tissue.swings.map(() => 0);
++  for (let i = 1; i <= Math.round(seconds * fps); i++) {
++    each(from + i / fps);
++    f.tissue.update(1 / fps, away, reach);
++    if (i / fps > after) f.tissue.swings.forEach((s, k) => (most[k] = Math.max(most[k]!, s * 1000)));
++  }
++  return most;
++};
++
++/** Where a layer's outermost point is drawn beside its firm place, in the frame of its bone's parent (mm). */
++export const drawn = (f: TissueFigure, i = 0, spec: TissueSpec = TISSUE): Vector3 => {
++  const tip = new Vector3(...spec.bones[i]!.tip);
++  return tip.applyRotationQuaternion(f.node(spec.bones[i]!.bone).rotationQuaternion!).subtract(tip).scale(1000);
++};
+diff --git a/tools/blender/characters/tkanka.py b/tools/blender/characters/tkanka.py
+new file mode 100644
+index 000000000..f1f791621
+--- /dev/null
++++ b/tools/blender/characters/tkanka.py
+@@ -0,0 +1,63 @@
++"""What soft tissue a grown body has by its card's numbers (ADR-0132 E3d): plain Python, asked in CI by `test/test_tkanka.py`; `tkanki.py` makes the bones of it.
++
++One rule for every build and every place of `MIEJSCA`: the girth the card gives over a lean one of the same frame is a layer of so many centimetres, the
++layer has a volume and a mass, and a layer of soft matter on a firm base gives way sideways the softer the thicker it is: w = pi / 2 / thickness * sqrt(G / density).
++Where the layer would move less than `NAJMNIEJ_MM` in a run, no bone is made. Only grown people: a card under `karta.DOROSLY` years is refused here once more.
++"""
++import math
++
++import karta
++
++GESTOSC = 950  # kg a cubic metre of fat
++SCINANIE = 1800  # Pa: soft tissue held in ordinary underwear, the same at every place; softer (1000) it went 13 mm in a run in a shirt
++TLUMIENIE = .4  # of the critical one: a push dies away within two swings
++BIEG = 14.0  # m/s^2: the chest's and the hips' quickest way up and down in the engine's run (5 m/s), measured on the eight bodies of E3c
++KROK = 17.6  # rad/s: the steps of that run, 2.8 a second
++NAJWIECEJ_MM = 14.0  # without clothes, never shown; a garment's `podtrzymanie` p leaves (1 - p) of it: 11.2 in a shirt, 5.6 in a jacket, 1.4 in a vest with plates.
++# People measure much more: 42 mm in a walk and 152 mm in a run without support (Scurr, White, Hedger 2011, doi:10.1080/02640414.2010.521944); the game stays far under it.
++NAJMNIEJ_MM = 1.0
++
++# girth: what the card's girth is over (cm, from the card's numbers); per_cm: cm of girth a cm of the layer adds; r: the half width of its base (m);
++# reach: how far the weights go, in half widths; tors/nogi: the place of the garment that holds it (`miejsce` of its card).
++MIEJSCA = {
++    'biust': {'obwod': lambda x: x['biust'] - x['klatka'] - 3, 'na_cm': 2.5, 'r': lambda x: .00087 * x['klatka'], 'zasieg': (1.6, 1.6, 1.9),
++              'kosc': 'J_Bip_C_UpperChest', 'poziom': 'biust', 'przod': True, 'pary': True, 'trzyma': 'tors'},
++    'brzuch': {'obwod': lambda x: x['talia'] - .42 * x['wzrost'], 'na_cm': 4.8, 'r': lambda x: .00125 * x['talia'], 'zasieg': (1.5, 1.25, 1.7),
++               'kosc': 'J_Bip_C_Spine', 'poziom': 'brzuch', 'przod': True, 'pary': False, 'trzyma': 'tors'},
++    'posladki': {'obwod': lambda x: x['biodra'] - .49 * x['wzrost'], 'na_cm': 4.8, 'r': lambda x: .0009 * x['biodra'], 'zasieg': (1.5, 1.5, 1.5),
++                 'kosc': 'J_Bip_C_Hips', 'poziom': 'posladki', 'przod': False, 'pary': True, 'trzyma': 'nogi'},
++}
++
++
++def tkanka(x, m):
++    """The layer of the place `m` on a body of the numbers `x`: thickness (m), mass (kg), stiffness (N/m), damping (Ns/m); None without one."""
++    h = m['obwod'](x) / m['na_cm'] / 100
++    if h <= .002:
++        return None
++    mass = GESTOSC * 2 / 3 * math.pi * m['r'](x) ** 2 * h
++    w = math.pi / 2 / h * math.sqrt(SCINANIE * (.7 + x['umiesnienie']) / GESTOSC)  # muscle holds it firmer; at the template's 0.3 as it is
++    return {'grubosc': h, 'masa': mass, 'sztywnosc': mass * w * w, 'tlumienie': 2 * TLUMIENIE * mass * w}
++
++
++def w_biegu(t, trzyma):
++    """How far (mm) the layer goes in a run in a garment that holds `trzyma` (0-1) of it: a steady swing in time with the steps, then the limit the engine eases into."""
++    w2 = t['sztywnosc'] / t['masa'] / (1 - trzyma)
++    far = 1000 * BIEG / math.hypot(w2 - KROK ** 2, 2 * TLUMIENIE * math.sqrt(w2) * KROK)
++    most = NAJWIECEJ_MM * (1 - trzyma)
++    return far / math.hypot(1, far / most)
++
++
++def trzymaja(garments):
++    """{place: how much of its movement the garments worn there take away}: the firmest of them holds."""
++    return {k: max([g['podtrzymanie'] for g in garments if g['miejsce'] == k], default=0) for k in ('tors', 'nogi')}
++
++
++def czego(card, garments):
++    """{place: its layer} of those that would move in a run in these garments; a card of a child is an error."""
++    age = card.get('wiek')
++    age = age.get('lata') if isinstance(age, dict) else age
++    if not isinstance(age, (int, float)) or not age >= karta.DOROSLY:
++        raise ValueError(f'tkanki: {age} lat; ruch tkanek mają tylko dorośli')
++    x, hold = karta.wymiary(card['cialo']), trzymaja(garments)
++    out = {k: tkanka(x, m) for k, m in MIEJSCA.items()}
++    return {k: t for k, t in out.items() if t and w_biegu(t, hold[MIEJSCA[k]['trzyma']]) >= NAJMNIEJ_MM}, x
+diff --git a/tools/blender/characters/tkanki.py b/tools/blender/characters/tkanki.py
+index 95f241b87..7bcd17b34 100644
+--- a/tools/blender/characters/tkanki.py
++++ b/tools/blender/characters/tkanki.py
+@@ -1,74 +1,18 @@
+ """Soft tissue of a grown body (ADR-0132 E3d): bones the engine lets lag a little behind the body, with weights that fade out smoothly.
+ 
+-One rule for every build and every place of `MIEJSCA`: the girth the card gives over a lean one of the same frame is a layer of so many centimetres, the
+-layer has a volume and a mass, and a layer of soft matter on a firm base gives way sideways the softer the thicker it is: w = pi / 2 / thickness * sqrt(G / density).
+-Where the layer would move less than `NAJMNIEJ_MM` in a run, no bone is made. Only grown people: a card under `karta.DOROSLY` years is refused here once more.
+-
+-The weights are taken from the share of the bone the new one hangs on, so a file whose tissue stands still looks as it did without it, in every pose.
++What layers a body has, and that a child has none, is said by `tkanka.py`. The weights are taken from the share of the bone the new one hangs on, so a file
++whose tissue stands still looks as it did without it, in every pose.
+ """
+ import math
+ 
+ import numpy as np
+ 
+ import basewear
+-import karta
+-
+-GESTOSC = 950  # kg a cubic metre of fat
+-SCINANIE = 1800  # Pa: soft tissue held in ordinary underwear, the same at every place; softer (1000) it went 13 mm in a run in a shirt
+-TLUMIENIE = .4  # of the critical one: a push dies away within two swings
+-BIEG = 14.0  # m/s^2: the chest's and the hips' quickest way up and down in the engine's run (5 m/s), measured on the eight bodies of E3c
+-KROK = 17.6  # rad/s: the steps of that run, 2.8 a second
+-NAJWIECEJ_MM = 14.0  # without clothes, never shown; a garment's `podtrzymanie` p leaves (1 - p) of it: 11.2 in a shirt, 5.6 in a jacket, 1.4 in a vest with plates.
+-# People measure much more: 42 mm in a walk and 152 mm in a run without support (Scurr, White, Hedger 2011, doi:10.1080/02640414.2010.521944); the game stays far under it.
+-NAJMNIEJ_MM = 1.0
++from tkanka import MIEJSCA, NAJWIECEJ_MM, czego, trzymaja, w_biegu
++
+ MALO = 1e-3  # a weight nobody sees
+ CZWARTA = .02  # a fourth bone this heavy at a point leaves no room for a new one: given to other bones, such a weight moved the trousers up to 5 cm in a crouch
+ 
+-# girth: what the card's girth is over (cm, from the card's numbers); per_cm: cm of girth a cm of the layer adds; r: the half width of its base (m);
+-# reach: how far the weights go, in half widths; tors/nogi: the place of the garment that holds it (`miejsce` of its card).
+-MIEJSCA = {
+-    'biust': {'obwod': lambda x: x['biust'] - x['klatka'] - 3, 'na_cm': 2.5, 'r': lambda x: .00087 * x['klatka'], 'zasieg': (1.6, 1.6, 1.9),
+-              'kosc': 'J_Bip_C_UpperChest', 'poziom': 'biust', 'przod': True, 'pary': True, 'trzyma': 'tors'},
+-    'brzuch': {'obwod': lambda x: x['talia'] - .42 * x['wzrost'], 'na_cm': 4.8, 'r': lambda x: .00125 * x['talia'], 'zasieg': (1.5, 1.25, 1.7),
+-               'kosc': 'J_Bip_C_Spine', 'poziom': 'brzuch', 'przod': True, 'pary': False, 'trzyma': 'tors'},
+-    'posladki': {'obwod': lambda x: x['biodra'] - .49 * x['wzrost'], 'na_cm': 4.8, 'r': lambda x: .0009 * x['biodra'], 'zasieg': (1.5, 1.5, 1.5),
+-                 'kosc': 'J_Bip_C_Hips', 'poziom': 'posladki', 'przod': False, 'pary': True, 'trzyma': 'nogi'},
+-}
+-
+-
+-def tkanka(x, m):
+-    """The layer of the place `m` on a body of the numbers `x`: thickness (m), mass (kg), stiffness (N/m), damping (Ns/m); None without one."""
+-    h = m['obwod'](x) / m['na_cm'] / 100
+-    if h <= .002:
+-        return None
+-    mass = GESTOSC * 2 / 3 * math.pi * m['r'](x) ** 2 * h
+-    w = math.pi / 2 / h * math.sqrt(SCINANIE * (.7 + x['umiesnienie']) / GESTOSC)  # muscle holds it firmer; at the template's 0.3 as it is
+-    return {'grubosc': h, 'masa': mass, 'sztywnosc': mass * w * w, 'tlumienie': 2 * TLUMIENIE * mass * w}
+-
+-
+-def w_biegu(t, trzyma):
+-    """How far (mm) the layer goes in a run in a garment that holds `trzyma` (0-1) of it: a steady swing in time with the steps, then the limit the engine eases into."""
+-    w2 = t['sztywnosc'] / t['masa'] / (1 - trzyma)
+-    far = 1000 * BIEG / math.hypot(w2 - KROK ** 2, 2 * TLUMIENIE * math.sqrt(w2) * KROK)
+-    most = NAJWIECEJ_MM * (1 - trzyma)
+-    return far / math.hypot(1, far / most)
+-
+-
+-def trzymaja(garments):
+-    """{place: how much of its movement the garments worn there take away}: the firmest of them holds."""
+-    return {k: max([g['podtrzymanie'] for g in garments if g['miejsce'] == k], default=0) for k in ('tors', 'nogi')}
+-
+-
+-def czego(card, garments):
+-    """{place: its layer} of those that would move in a run in these garments; a card of a child is an error."""
+-    age = card.get('wiek')
+-    age = age.get('lata') if isinstance(age, dict) else age
+-    if not isinstance(age, (int, float)) or not age >= karta.DOROSLY:
+-        raise ValueError(f'tkanki: {age} lat; ruch tkanek mają tylko dorośli')
+-    x, hold = karta.wymiary(card['cialo']), trzymaja(garments)
+-    out = {k: tkanka(x, m) for k, m in MIEJSCA.items()}
+-    return {k: t for k, t in out.items() if t and w_biegu(t, hold[MIEJSCA[k]['trzyma']]) >= NAJMNIEJ_MM}, x
+-
+ 
+ def srodki(points, y, m):
+     """The farthest point of the layer on each side it has, and the way out of the body."""
+diff --git a/tools/blender/garments/test/test_gcard.py b/tools/blender/garments/test/test_gcard.py
+index a82a868cd..1bc3c0d26 100644
+--- a/tools/blender/garments/test/test_gcard.py
++++ b/tools/blender/garments/test/test_gcard.py
+@@ -85,6 +85,13 @@ class Cards(unittest.TestCase):
+                     self.assertEqual(gcard.element_faults('klamra', {**ELEMENTS['klamra'], name: value}) == [], good)
+         self.assertEqual((gcard.THICK_MM, gcard.LOOSE_MM), ENDS)
+ 
++    def test_a_garment_holds_from_nothing_to_less_than_all_of_the_tissue_under_it(self):
++        """E3d: all of it would leave the engine's spring without an end."""
++        for value, good in ((0, True), (.99, True), (1, False), (1.01, False), (-.01, False)):
++            with self.subTest(value=value):
++                self.assertEqual(faults(garments={**GARMENTS, 'koszula': {**GARMENTS['koszula'], 'podtrzymanie': value}}) == [], good)
++        self.assertTrue(faults(garments={**GARMENTS, 'koszula': {k: v for k, v in GARMENTS['koszula'].items() if k != 'podtrzymanie'}}))
++
+     def test_the_materials_of_the_first_wardrobe_are_there(self):
+         self.assertEqual(set(MATERIALS), {'bawelna', 'dzins', 'plotno', 'skora', 'guma', 'welna'})
+         for key, m in MATERIALS.items():
+diff --git a/tools/blender/test/character-card.test.ts b/tools/blender/test/character-card.test.ts
+index b8a3cff74..d1912848b 100644
+--- a/tools/blender/test/character-card.test.ts
++++ b/tools/blender/test/character-card.test.ts
+@@ -44,6 +44,11 @@ describe.skipIf(!ready)("a character's card (ADR-0132 E3)", () => {
+     expect(run.status, run.stderr).toBe(0);
+   });
+ 
++  it("the soft tissue: what each card gives, how far it goes in a run, and none for a child (E3d)", () => {
++    const run = python([join(DIR, "test", "test_tkanka.py")]);
++    expect(run.status, run.stderr).toBe(0);
++  });
++
+   it.each(ids)("%s: quotes on their lines, numbers that fit together", (id) => {
+     const run = python([join(DIR, "card.py"), join(DIR, "chars", id, "karta.json")]);
+     expect(run.status, run.stdout + run.stderr).toBe(0);
+diff --git a/tools/blender/test/whole-figure.test.ts b/tools/blender/test/whole-figure.test.ts
+index 7747df019..2f39e7814 100644
+--- a/tools/blender/test/whole-figure.test.ts
++++ b/tools/blender/test/whole-figure.test.ts
+@@ -17,6 +17,11 @@ describe.skipIf(!scipy)("a whole figure of the generator (Python with scipy and
+     expect(done.status, done.stderr).toBe(0);
+   });
+ 
++  it("the weights of the soft tissue's bones (E3d), on points of a made-up body", () => {
++    const done = spawnSync("python3", ["-I", fileURLToPath(new URL("../characters/test/test_tkanki.py", import.meta.url)), "Numbers"], { encoding: "utf8" });
++    expect(done.status, done.stderr).toBe(0);
++  });
++
+   it.skipIf(!process.env.SEKI_GLOWA)("the hands, the neck and the boots on Mori's card, as in the engine's file", () => {
+     const done = run("test_whole.py", "Steps");
+     expect(done.status, done.stderr).toBe(0);
+diff --git a/tools/character-preview/test/film.test.ts b/tools/character-preview/test/film.test.ts
+index 5ade1cf4c..43a260059 100644
+--- a/tools/character-preview/test/film.test.ts
++++ b/tools/character-preview/test/film.test.ts
+@@ -1,5 +1,5 @@
+ import { describe, expect, it } from "vitest";
+-import { SEAT, clothShots, doingAt, seatAt } from "../src/film-shots.ts";
++import { SEAT, bodyShots, clothShots, doingAt, seatAt } from "../src/film-shots.ts";
+ 
+ describe("the film of clothes in movement", () => {
+   const shots = clothShots();
+@@ -40,3 +40,33 @@ describe("the film of clothes in movement", () => {
+     expect(SEAT.size.y).toBeLessThan(0.54); // the hips come down to 0.53 m
+   });
+ });
++
++describe("the film of whole figures, for soft tissue (ADR-0132 E3d)", () => {
++  const shots = bodyShots();
++
++  it("shows a walk, a run and a jump from 3 m, the run from 10 m too, in under 20 seconds", () => {
++    expect(shots.map((s) => s.name)).toEqual(["chód, z przodu, 3 m", "chód, z boku, 3 m", "bieg, z przodu, 3 m", "bieg, z boku, 3 m", "skok i lądowanie, z boku, 3 m", "bieg, z boku, 10 m"]);
++    expect(shots.reduce((sum, s) => sum + s.seconds, 0)).toBeLessThan(20);
++    for (const s of shots) expect(s.camera.from[2], s.name).toBe(s.name.endsWith("10 m") ? 10 : 3);
++  });
++
++  it("holds the whole figure, feet to crown, also at the top of the jump", () => {
++    for (const s of shots) {
++      const { from, to, fov } = s.camera;
++      const high = Math.max(...Array.from({ length: 61 }, (_, i) => doingAt(s, (i / 60) * s.seconds).at?.[1] ?? 0));
++      const axis = Math.atan2(to[1] - from[1], from[2]);
++      for (const y of [0, high + 1.7]) expect(Math.abs(Math.atan2(y - from[1], from[2]) - axis), `${s.name}: ${y}`).toBeLessThan(fov / 2);
++    }
++  });
++
++  it("jumps as the game does: 7 m/s up, 1.2 m high, down again after 0.7 s", () => {
++    const shot = shots.find((s) => s.name.startsWith("skok"))!;
++    const at = (t: number) => doingAt(shot, 0.3 + t);
++    expect([at(0).at, at(0).air]).toEqual([undefined, undefined]);
++    expect(at(0.35).at![1]).toBeCloseTo(1.225, 6);
++    expect(at(0.35).air).toBeCloseTo(0, 6);
++    expect(at(0.1).air).toBeCloseTo(5, 6);
++    expect(at(0.69).at![1]).toBeGreaterThan(0);
++    expect(at(0.71).at).toBeUndefined();
++  });
++});
