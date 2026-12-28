@@ -21,4 +21,4 @@ if __name__=='__main__':
             D=R+(f'm5/dzis/{k}/{u}' if os.path.isdir(R+f'm5/dzis/{k}/{u}') else f'm1/dzis/{k}/{u}')
             A=P.map(f,sorted(glob.glob(R+f'm6/po/{k}/{u}/*.a.png'))); B=P.map(f,sorted(glob.glob(D+'/*.a.png')))
             na,nb=sum(x>0 for x in A),sum(x>0 for x in B)
-            if na or nb: print(k,u,len(A),'dziura teraz',na,max(A),[i for i,x in enumerate(A) if x][:8],'dzis',nb,max(B))
+            if na or nb: print(k,u,len(A),'dziura teraz',na,max(A),[i for i,x in enumerate(A) if x][:8],'dzis',nb,max(B),flush=True)
