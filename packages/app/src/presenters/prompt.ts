@@ -1,5 +1,5 @@
 import type { Locale } from "@seki/core";
-import { GRAB_PROMPT, SEARCH_PROMPT } from "@seki/sim";
+import { DOOR_LOCKED_PROMPT, EXIT_SHUT_PROMPT, GRAB_PROMPT, NO_ROOM_PROMPT, SEARCH_PROMPT } from "@seki/sim";
 import { type UiStore, patchUi } from "@seki/ui";
 import { contentText } from "../content-text";
 import type { Presenter } from "./context";
@@ -8,6 +8,8 @@ import type { Presenter } from "./context";
 const HOLD_TEXT: Readonly<Record<string, string>> = { [GRAB_PROMPT]: "prompt.grab.kill" };
 /** What holding the interact key does, per prompt key: a body with loot in it picked up (ADR-0119 E3). */
 const LONG_TEXT: Readonly<Record<string, string>> = { [SEARCH_PROMPT]: "prompt.body.hold-carry" };
+/** The prompts that say why the key does nothing: the HUD names no key for them (G-2171). */
+const REFUSALS: ReadonlySet<string> = new Set([EXIT_SHUT_PROMPT, NO_ROOM_PROMPT, DOOR_LOCKED_PROMPT]);
 
 /** The prompt and its attack-button action in `locale`, for the UI store. */
 const promptState = (locale: Locale, key: string | null) => {
@@ -15,6 +17,7 @@ const promptState = (locale: Locale, key: string | null) => {
   const long = key === null ? undefined : LONG_TEXT[key];
   return {
     prompt: key === null ? null : contentText(locale, key),
+    promptRefused: key !== null && REFUSALS.has(key),
     promptHold: hold ? contentText(locale, hold) : null,
     promptLong: long ? contentText(locale, long) : null,
   };

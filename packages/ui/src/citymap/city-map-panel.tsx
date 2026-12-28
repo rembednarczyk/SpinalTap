@@ -4,6 +4,7 @@ import { CityLabels, type CityIndex, CityShapes, EMPTY_CITY, indexCity } from ".
 import { useT } from "../i18n/use-t";
 import type { MapLabelKind } from "../store/map-vm";
 import type { MapMarkerVm, MapPlayerVm, MapRectVm, MapVm } from "../store/ui-store";
+import { useKeptFocus } from "../menus/use-kept-focus";
 import { useMapIntents, useUi } from "../use-ui";
 import { RouteLine, RouteMetro, WaypointPin } from "../hud/gps-layer";
 import { MetroLayer } from "../metro/metro-layer";
@@ -93,7 +94,7 @@ const viewBox = (v: CityMapView) => `${(v.x - v.span / 2).toFixed(1)} ${(-v.z - 
  * The map tab of the character screen (M, ADR-0045): Lublin from the map data with its street
  * names, the districts, landmarks and metro stations, the metro line as a layer (ADR-0071), the
  * player and what is worth finding.
- * Drag to move, the wheel or the buttons to zoom; the district buttons jump there.
+ * Drag to move, the wheel or the buttons to zoom; the district buttons jump there, and the arrows and the pad walk them.
  */
 export const CityMapPanel = () => {
   const map = useUi((s) => s.map);
@@ -120,9 +121,10 @@ export const CityMapPanel = () => {
   const k = view.span / 420;
   // With the metro on, the district names make room for its stations; zoomed out, for each other (G-321).
   const named = useMemo(() => ({ ...city, labels: liftDistricts(city.labels, metro?.stations ?? [], k, size("district")) }), [city, metro, k, size]);
+  const panel = useKeptFocus();
   if (!map) return <p className="sheet__empty">{t("map.none")}</p>;
   return (
-    <div className="citymap" data-testid="city-map">
+    <div ref={panel} className="citymap" data-testid="city-map">
       <svg className="citymap__svg" viewBox={viewBox(view)} preserveAspectRatio="xMidYMid meet" role="img" aria-label={t("map.label")} {...handlers}>
         <Base map={map} city={city} />
         <CityLabels city={named} window={null} prefix="citymap" kinds={kinds} size={size} />

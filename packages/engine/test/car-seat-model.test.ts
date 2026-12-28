@@ -16,7 +16,6 @@ import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
 import { vehicleTemplates } from "../src/renderer/vehicle-models";
 import { readModelFile, serveModels } from "./game-models";
 import { cropped, depthIn, facesAt, floorUnder, seatCabins, underFloor } from "./seat-cabins";
-import { weightsOf } from "./weights-of";
 
 /*
  * Seated at a car on the game's models (ADR-0097). A dressed model hangs on the rig's body with its
@@ -211,7 +210,7 @@ const skinOf = (m: AbstractMesh): Skin => {
       // A face's shape keys change from frame to frame: read with them each frame.
       bind: m.morphTargetManager ? null : m.getVerticesData(VertexBuffer.PositionKind),
       index: m.getVerticesData(VertexBuffer.MatricesIndicesKind),
-      weight: weightsOf(m),
+      weight: m.getVerticesData(VertexBuffer.MatricesWeightsKind),
       indexExtra: extra ? m.getVerticesData(VertexBuffer.MatricesIndicesExtraKind) : null,
       weightExtra: extra ? m.getVerticesData(VertexBuffer.MatricesWeightsExtraKind) : null,
     };

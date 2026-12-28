@@ -54,7 +54,7 @@ export const CharacterPanel = () => {
   const off = new Set(capacity?.inactive ?? []);
 
   return (
-    <div className="sheet" data-testid="character-panel">
+    <div className="sheet" data-testid="character-panel" data-pad-scroll tabIndex={0}>
       <h2 className="sheet__name">{alias ?? t("character.unknown")}</h2>
       <div className="sheet__sub">{t("character.contracts", { count: contractsDone })}</div>
       <LevelSummary />

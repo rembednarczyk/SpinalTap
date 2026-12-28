@@ -3,7 +3,6 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { Vector3 } from "../src/babylon";
 import { setWeaponDrawn } from "../src/renderer/characters";
 import { type Doing, CAST, armScene, worldOf } from "./arm-scene";
-import { ownArms } from "./own-arms";
 
 /* What the hands carry (G-1399) and what the figure has put on (G-2098), against its arms and legs. */
 
@@ -132,7 +131,7 @@ describe("the arms of a carrier (G-1399)", () => {
 
 describe("a crate put down on the way", () => {
   it.each(["hana", "kurosawa"])("%s: the arms let go of it at once, and in one move", async (who) => {
-    const d = ownArms(await scene.dressed(who));
+    const d = await scene.dressed(who);
     scene.go(d, { activity: "carry_box" }, 60);
     scene.go(d, { speed: 1.4 }, 1);
     // Hana's wrists went 51 and 59 mm in a frame, and 74 with no easing at all.
@@ -155,7 +154,7 @@ describe("a jacket put on in the game (G-2098)", () => {
     const bare = await scene.dressed("seki");
     const without = bare.rig.armsOut;
     await wear(bare, look);
-    const d = ownArms(scene.look(bare));
+    const d = scene.look(bare);
     setWeaponDrawn(d.rig, false, true);
     for (const speed of [1.4, 5.95]) {
       scene.go(d, { speed }, 60);

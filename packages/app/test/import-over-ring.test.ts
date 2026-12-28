@@ -228,7 +228,7 @@ describe("the game started over the tiles round its start or a save (ADR-0115 B3
     const d = deps();
     const s = new Over({ ...d, tiles: stream });
     s.newGame();
-    return { s, ui: d.ui, stream, reads };
+    return { s, ui: d.ui, stream, reads, render: d.render, registry: held.registry };
   };
 
   it("holds the game while the tiles round the player come in, and plays on over them", async () => {
@@ -341,5 +341,47 @@ describe("the game started over the tiles round its start or a save (ADR-0115 B3
     expect(reads).toEqual([]);
     s.intents.quitToTitle();
     expect(s.screen).toBe("title");
+  });
+
+  it("draws behind the title the city of the tiles there are, and the rest once its tile comes (G-2166)", async () => {
+    const down = { tile: "9_0" };
+    const { s, ui, reads, render, registry } = await overStart(diskPort(down));
+    const slots = () => (s as unknown as { loop: { deps: { renderSync: { scenerySlots(): readonly string[] } } } }).loop.deps.renderSync.scenerySlots();
+    const chunks = () => [...new Set(slots().map((k) => k.split("|")[0]!))];
+    const onScreen = new Set<number>();
+    const spawn = render.spawn.bind(render);
+    render.spawn = (id, view, at) => (onScreen.add(id), spawn(id, view, at));
+    render.clear = () => onScreen.clear();
+    const frames = async (until: () => boolean) => {
+      for (let i = 0; i < 400 && !until(); i++) {
+        s.render(0);
+        await new Promise((r) => setTimeout(r, 0));
+      }
+    };
+    // On the way from the Old Town to the quay: the city behind her is in, a tile of the quay ahead is not.
+    const at = { x: 1700, z: 0 };
+    const p = s.sim.player()!;
+    p.position = p.prevPosition = { x: at.x, y: 0, z: at.z };
+    await frames(() => s.screen === "loading");
+    expect(ui.getState().loading.failed).toEqual(["9_0"]);
+    s.intents.quitToTitle();
+    // The way to the title cleared the game's picture (G-2043).
+    expect(onScreen.size).toBe(0);
+    s.render(0);
+    expect(onScreen.has(p.id)).toBe(true);
+    const behind = chunks();
+    expect(behind.length).toBeGreaterThan(5);
+    expect(behind.filter((c) => !registry.holdsChunk(c))).toEqual([]);
+    // Nothing more comes while the tile does not, and the frames read none of it.
+    s.render(0);
+    expect(chunks()).toEqual(behind);
+    expect(reads).toEqual([]);
+    // The tile in after all (the loading screen's ask): the city whole again behind the title.
+    down.tile = "";
+    await s.tiles!.bring(at);
+    await frames(() => chunks().some((c) => registry.tilesOfChunks([c]).includes("9_0")));
+    expect(chunks().length).toBeGreaterThan(behind.length);
+    expect(s.screen).toBe("title");
+    expect(reads).toEqual([]);
   });
 });
