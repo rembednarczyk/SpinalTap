@@ -29,6 +29,8 @@ export interface AutosaveView {
   failed(error: unknown): void;
   /** An autosave is due, but the game may be damaged (`broken`): the last good one is kept instead. */
   held(): void;
+  /** The same with autosave off: there is no save of its own to hold, only the player's to choose well. */
+  damaged(): void;
 }
 
 export interface AutosaveControllerDeps {
@@ -83,7 +85,7 @@ export class AutosaveController {
   private failedTick: number | null = null;
   /** The tick the player was last told that the autosave fails; null once one worked. */
   private toldTick: number | null = null;
-  /** The tick the player was last told that the autosave is held back. */
+  /** The tick the player was last told that the game may be damaged. */
   private heldTick: number | null = null;
 
   constructor(private readonly deps: AutosaveControllerDeps) {
@@ -134,6 +136,10 @@ export class AutosaveController {
       this.district = district;
     }
     if (sim.tick - this.sinceTick >= this.interval) this.request("interval");
+    if (this.heldTick === null && !this.deps.enabled() && this.deps.broken()) {
+      this.heldTick = sim.tick;
+      this.deps.view.damaged();
+    }
     if (this.failedTick !== null && sim.tick - this.failedTick < AUTOSAVE_RETRY_TICKS) return;
     if (this.pending === null || this.inFlight || !this.deps.enabled() || !this.deps.safe() || this.deps.airborne()) return;
     if (!this.deps.broken()) void this.flush(true);

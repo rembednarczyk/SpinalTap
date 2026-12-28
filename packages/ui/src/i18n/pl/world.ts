@@ -145,6 +145,8 @@ export const plWorld = {
   "save.autosaved": "Zapisano automatycznie",
   "save.autosaveHeld": "Autozapis wstrzymany",
   "save.autosaveHeldText": "Po błędzie stan gry może być uszkodzony. Zapisz ją w innym miejscu niż dotąd albo wczytaj wcześniejszy zapis.",
+  "save.damaged": "Zapisuj w innym miejscu",
+  "save.damagedText": "Po błędzie stan gry może być uszkodzony. Zachowaj wcześniejszy zapis.",
   "save.failed": "Zapis nieudany",
   "save.refused": "Nie udało się poprawnie zapisać stanu gry. Poprzedni zapis został bez zmian, spróbuj za chwilę.",
   "save.exported": "Zapis wyeksportowany",

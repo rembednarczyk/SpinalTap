@@ -105,6 +105,22 @@ describe("the autosave after a step cut short", () => {
   });
 });
 
+describe("with autosave off (G-2190)", () => {
+  it.each(["en", "pl"] as const)("the player is told once that the game may be damaged: %s", async (locale) => {
+    const g = await playing();
+    patchUi(g.ui, { settings: { ...g.ui.getState().settings, autosave: false, locale } });
+    const told = () => g.ui.getState().toasts.filter((t) => t.title === translate(locale, "save.damaged"));
+    await g.play(1);
+    expect(told()).toHaveLength(0);
+    g.cutShort();
+    await g.play(1);
+    expect(told()).toMatchObject([{ text: translate(locale, "save.damagedText"), keep: true }]);
+    await g.play(INTERVAL * 2);
+    expect(told()[0]!.count ?? 1).toBe(1);
+    expect(g.store.autos).toBe(1);
+  });
+});
+
 describe("the autosave once no picture gets through (G-2190)", () => {
   it("the stopped game leaves the last good save as it is, as the page hides or is loaded anew", async () => {
     const g = await playing();
