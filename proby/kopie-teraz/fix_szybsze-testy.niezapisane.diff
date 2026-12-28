@@ -1,0 +1,51 @@
+diff --git a/e2e/graphics-toggles.spec.ts b/e2e/graphics-toggles.spec.ts
+index 32e0297fb..0cfa65909 100644
+--- a/e2e/graphics-toggles.spec.ts
++++ b/e2e/graphics-toggles.spec.ts
+@@ -40,7 +40,7 @@ const resumedSample = async (page: Page) => {
+ };
+ 
+ /**
+- * One game for the desktop's three checks: in one test the start, the way to the spot and five frames took up to 180 of its
++ * One game for the desktop's checks: in one test the start, the way to the spot and five frames took up to 180 of its
+  * 240 s on a slow runner (G-2000). The effects go first and leave both on, as the resolution's check found them.
+  */
+ test.describe("desktop graphics switches, one game", () => {
+@@ -48,6 +48,7 @@ test.describe("desktop graphics switches, one game", () => {
+   let page: Page;
+   let first: Awaited<ReturnType<typeof sampleNow>>;
+   let noShade: number;
++  let neither: number;
+   const errors: string[] = [];
+ 
+   test.beforeAll(async ({ browser }, info) => {
+@@ -87,13 +88,18 @@ test.describe("desktop graphics switches, one game", () => {
+     expect(errors).toEqual([]);
+   });
+ 
+-  test("desktop: bloom switches off at once, and both come back", async () => {
++  test("desktop: bloom switches off at once", async () => {
+     await openSettings(page, "click");
+     await effect(page, "Bloom", "Off").click();
+     await expect(effect(page, "Bloom", "Off")).toHaveAttribute("aria-checked", "true");
+     await shot(page, "desktop-settings-off.png");
+-    const neither = (await resumedSample(page)).drawCalls;
++    neither = (await resumedSample(page)).drawCalls;
++    // The bloom's own passes leave the chain too.
++    expect(neither).toBeLessThan(noShade);
++    expect(errors).toEqual([]);
++  });
+ 
++  test("desktop: contact shade and bloom come back at once", async () => {
+     await openSettings(page, "click");
+     await effect(page, "Contact shade", "On").click();
+     await effect(page, "Bloom", "On").click();
+@@ -101,8 +107,6 @@ test.describe("desktop graphics switches, one game", () => {
+     const calls = `on ${first.drawCalls}, no contact shade ${noShade}, neither ${neither}, back on ${last.drawCalls}`;
+     test.info().annotations.push({ type: "draw calls", description: calls });
+     console.log(`graphics toggles, draw calls: ${calls}`);
+-    // The bloom's own passes leave the chain too.
+-    expect(neither).toBeLessThan(noShade);
+     // The same meshes in the first frame and the last: the switches change the passes, not what is in view. The drones
+     // hold their time in a game stepped by hand; on the frames' clock one flew into the last frame on a runner (CI of
+     // #1382: "drones" 0 -> 1, 60 -> 62 calls), which the calls alone did not name.

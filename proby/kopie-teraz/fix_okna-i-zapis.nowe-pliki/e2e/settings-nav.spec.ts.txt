@@ -17,10 +17,6 @@ const walkTabs = (page: Page) =>
     const RELOAD = "[data-testid=settings-reload] button";
     const name = (el: Element | null | undefined) =>
       el?.matches(RELOAD) ? "RELOAD" : el?.id || `${el?.closest("[role=radiogroup]")?.getAttribute("aria-label") ?? ""}/${el?.textContent}`;
-    const y = (el: Element) => {
-      const box = el.getBoundingClientRect();
-      return box.top + box.height / 2;
-    };
     const press = (from: HTMLElement, key: string) => {
       from.focus();
       window.dispatchEvent(new KeyboardEvent("keydown", { key, code: key, bubbles: true, cancelable: true }));
@@ -37,7 +33,7 @@ const walkTabs = (page: Page) =>
         const all = [...tab.closest(".screen")!.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled])")];
         const at = all.findIndex((el) => el.matches(RELOAD));
         const [last, button, below] = [all[at - 1]!, all[at]!, all[at + 1]!];
-        const above = all.slice(0, at).filter((el) => Math.abs(y(el) - y(last)) < 4);
+        const above = all.slice(0, at).filter((el) => el.parentElement === last.parentElement);
         const onto = [...above.map((el) => [el, "ArrowDown"] as const), [below, "ArrowUp"] as const];
         out.push({
           at: `${locale}/${tab.textContent}`,
@@ -72,8 +68,9 @@ for (const [name, width, height] of [
       expect.soft(t.down, `${t.at}: down from it`).toBe(t.below);
     }
     if (process.env.SHOTS) {
-      await page.evaluate(() => {
+      await page.evaluate(async () => {
         document.querySelector<HTMLElement>("[role=tab]")!.click();
+        await new Promise((r) => setTimeout(r, 50));
         document.querySelector<HTMLElement>("[role=radiogroup][aria-label='Tekstury postaci'] button:last-child")!.focus();
         window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", code: "ArrowDown", cancelable: true }));
       });

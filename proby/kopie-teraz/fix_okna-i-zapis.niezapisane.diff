@@ -1,3 +1,54 @@
+diff --git a/packages/persistence/test/indexed-db-recovery.test.ts b/packages/persistence/test/indexed-db-recovery.test.ts
+index 668f826e3..166c305e2 100644
+--- a/packages/persistence/test/indexed-db-recovery.test.ts
++++ b/packages/persistence/test/indexed-db-recovery.test.ts
+@@ -33,15 +33,19 @@ afterEach(() => vi.restoreAllMocks());
+ 
+ const store = () => new IndexedDbSaveStore(`recovery-${dbCounter++}`);
+ 
+-/** An open that fails the way the browser's does: an error event on its request. */
+-const failingOpen = (name = "UnknownError") => (): IDBOpenDBRequest => {
++/** An open that fails the way the browser's does, an error event on its request, once `fail` is called. */
++const openToFail = (name: string) => {
+   const events = new EventTarget();
+   const request = Object.create(IDBOpenDBRequest.prototype, {
+     error: { value: new DOMException("Internal error opening backing store", name) },
+     addEventListener: { value: events.addEventListener.bind(events) },
+     removeEventListener: { value: events.removeEventListener.bind(events) },
+   }) as IDBOpenDBRequest;
+-  queueMicrotask(() => events.dispatchEvent(new Event("error")));
++  return { request, fail: () => void events.dispatchEvent(new Event("error")) };
++};
++const failingOpen = (name = "UnknownError") => (): IDBOpenDBRequest => {
++  const { request, fail } = openToFail(name);
++  queueMicrotask(fail);
+   return request;
+ };
+ 
+@@ -278,6 +282,23 @@ describe("IndexedDbSaveStore when the database does not answer (G-2003)", () =>
+     expect(opens).toHaveBeenCalledTimes(2);
+   });
+ 
++  it("the open that fails after the limit leaves no rejection unhandled", async () => {
++    const { request, fail } = openToFail("UnknownError");
++    opens.mockImplementationOnce(() => request);
++    const unhandled = vi.fn();
++    process.on("unhandledRejection", unhandled);
++    try {
++      const asked = expect(store().get("quick")).rejects.toMatchObject({ name: "TimeoutError" });
++      await vi.advanceTimersByTimeAsync(OPEN_LIMIT_MS);
++      await asked;
++      fail();
++      await turns();
++      expect(unhandled).not.toHaveBeenCalled();
++    } finally {
++      process.off("unhandledRejection", unhandled);
++    }
++  });
++
+   it("the limit is ten seconds", () => {
+     expect(OPEN_LIMIT_MS).toBe(10_000);
+   });
 diff --git a/packages/ui/src/hud/contract-card.tsx b/packages/ui/src/hud/contract-card.tsx
 index d719f0ac5..ef7476785 100644
 --- a/packages/ui/src/hud/contract-card.tsx
@@ -37,7 +88,7 @@ index d719f0ac5..ef7476785 100644
    const left = useRef(CARD_MS);
    useEffect(() => {
 diff --git a/packages/ui/src/menus/settings-panel.tsx b/packages/ui/src/menus/settings-panel.tsx
-index 9f73d3d6e..7cb0e22c2 100644
+index 9f73d3d6e..28260bee4 100644
 --- a/packages/ui/src/menus/settings-panel.tsx
 +++ b/packages/ui/src/menus/settings-panel.tsx
 @@ -133,7 +133,7 @@ const ReloadNote = ({ ref }: { ref?: Ref<HTMLDivElement> }) => {
@@ -49,22 +100,32 @@ index 9f73d3d6e..7cb0e22c2 100644
        <p>{t("settings.reload.note")}</p>
        <button type="button" className="menu__item menu__item--ghost" onClick={() => intents.reload()}>
          {t("settings.reload.now")}
+@@ -285,7 +285,7 @@ const KeyBindings = () => {
+   }, [listening, intents]);
+   return (
+     <div className="keys" data-testid="key-bindings">
+-      <ul className="keys__list">
++      <ul className="keys__list" data-pad-list>
+         {controls.map((c) => (
+           <li key={c.action} className={`keys__row${listening === c.action ? " keys__row--listening" : ""}`}>
+             <span className="keys__label">{controlName(t, c)}</span>
 diff --git a/packages/ui/src/menus/use-screen-nav.ts b/packages/ui/src/menus/use-screen-nav.ts
-index 3e2f6debc..d6b0a29e9 100644
+index 3e2f6debc..75db854da 100644
 --- a/packages/ui/src/menus/use-screen-nav.ts
 +++ b/packages/ui/src/menus/use-screen-nav.ts
-@@ -8,7 +8,9 @@ import { useEffect } from "react";
+@@ -8,7 +8,10 @@ import { useEffect } from "react";
   * A screen that reads the arrows itself (the wait window, the end screen) is marked
   * `data-own-keys` and left alone. With no screen up, a panel marked `data-pad-nav` (the shop, the
   * loot, the inventory tab and its sheets, ADR-0107 stage 3) takes the arrows the same way; the
 - * last one in the document wins, so a sheet over its tab takes them first.
 + * last one in the document wins, so a sheet over its tab takes them first. A button alone in a row
 + * as wide as the list, marked `data-pad-row`, stands in every column of it: up and down stop there
-+ * whatever side it is on (G-2047).
++ * whatever side it is on (G-2047). A list that scrolls inside the screen, marked `data-pad-list`, is
++ * entered at what it shows: its other items have places too, over whatever stands around it.
   */
  
  const FOCUSABLE = 'button:not([disabled]), [role="tab"], select, input:not([type="hidden"]):not([disabled]), a[href]';
-@@ -19,11 +21,22 @@ const DIRECTIONS: Readonly<Record<string, Direction>> = { ArrowUp: "up", ArrowDo
+@@ -19,11 +22,22 @@ const DIRECTIONS: Readonly<Record<string, Direction>> = { ArrowUp: "up", ArrowDo
  interface Box {
    readonly x: number;
    readonly y: number;
@@ -88,7 +149,7 @@ index 3e2f6debc..d6b0a29e9 100644
  };
  
  /**
-@@ -38,7 +51,7 @@ export const nearestInDirection = (from: Box, candidates: readonly Box[], dir: D
+@@ -38,7 +52,7 @@ export const nearestInDirection = (from: Box, candidates: readonly Box[], dir: D
      const dx = c.x - from.x;
      const dy = c.y - from.y;
      const along = dir === "right" ? dx : dir === "left" ? -dx : dir === "down" ? dy : -dy;
@@ -97,6 +158,31 @@ index 3e2f6debc..d6b0a29e9 100644
      if (along <= 0.5 || across > along) return;
      const score = along + 2 * across;
      if (score < bestScore) {
+@@ -61,6 +75,15 @@ const activeRegion = (): HTMLElement | null => {
+   return panels[panels.length - 1] ?? null;
+ };
+ 
++/** Is `el` scrolled out of a list (`data-pad-list`) that `focused` is outside of? Inside it the focus brings it in. */
++const scrolledAway = (el: Element, focused: Element): boolean => {
++  const list = el.closest("[data-pad-list]");
++  if (!list || list.contains(focused)) return false;
++  const { top, bottom } = list.getBoundingClientRect();
++  const { y } = centre(el);
++  return y < top || y > bottom;
++};
++
+ /** The region's buttons and fields the arrows go over. */
+ const focusables = (region: HTMLElement): HTMLElement[] => [...region.querySelectorAll<HTMLElement>(FOCUSABLE)];
+ 
+@@ -77,7 +100,7 @@ export const moveFocus = (region: HTMLElement, focused: HTMLElement | null, dir:
+     return;
+   }
+   const from = centre(focused);
+-  const others = items.filter((el) => el !== focused && !focused.contains(el));
++  const others = items.filter((el) => el !== focused && !focused.contains(el) && !scrolledAway(el, focused));
+   const boxes = others.map(centre);
+   // A page laid out without boxes (every centre the same): the next or previous in order.
+   if (boxes.every((b) => b.x === from.x && b.y === from.y)) {
 diff --git a/packages/ui/test/debrief-time.test.tsx b/packages/ui/test/debrief-time.test.tsx
 index 780df9160..0ab928773 100644
 --- a/packages/ui/test/debrief-time.test.tsx
@@ -130,10 +216,19 @@ index 780df9160..0ab928773 100644
      set({ controlBlocked: true, metroRide: { line: "M1", fromName: "Brama Krakowska", toName: "Doki", progress: 0.5, caption: null } });
      pass(SHOWN);
 diff --git a/packages/ui/test/pad-menu-nav.test.tsx b/packages/ui/test/pad-menu-nav.test.tsx
-index fb3945035..4f8ae7af9 100644
+index fb3945035..da1659294 100644
 --- a/packages/ui/test/pad-menu-nav.test.tsx
 +++ b/packages/ui/test/pad-menu-nav.test.tsx
-@@ -30,6 +30,25 @@ describe("the pad over the menus (ADR-0107)", () => {
+@@ -2,7 +2,7 @@
+ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+ import { afterEach, describe, expect, it, vi } from "vitest";
+ import { GameUi, type UiIntents, type UiState, createUiStore } from "../src";
+-import { nearestInDirection } from "../src/menus/use-screen-nav";
++import { moveFocus, nearestInDirection } from "../src/menus/use-screen-nav";
+ 
+ /** The pad in the menus (ADR-0107): arrows move the focus over a screen's buttons, the pad's Enter clicks, the brackets turn tabs. */
+ 
+@@ -30,6 +30,48 @@ describe("the pad over the menus (ADR-0107)", () => {
      expect(nearestInDirection(from, [below, above], "right")).toBe(-1);
    });
  
@@ -154,6 +249,29 @@ index fb3945035..4f8ae7af9 100644
 +    // Left and right go by the button itself.
 +    expect(nearestInDirection({ x: 600, y: 156 }, [reload], "right")).toBe(-1);
 +    expect(nearestInDirection({ x: 600, y: 156 }, [reload], "left")).toBe(0);
++  });
++
++  it("enters a list that scrolls at what it shows, and goes on past its edge inside it", () => {
++    const region = document.createElement("div");
++    // The list shows 100-160, so the keys b and c; a, d and e are scrolled away, over what stands around it.
++    region.innerHTML = "<button>head</button><ul data-pad-list><button>a</button><button>b</button><button>c</button><button>d</button><button>e</button></ul><button>reset</button><button>back</button>";
++    document.body.append(region);
++    const place = (el: Element, top: number, bottom: number) => {
++      el.getBoundingClientRect = () => ({ left: 280, right: 320, width: 40, top, bottom, height: bottom - top }) as DOMRect;
++    };
++    place(region.querySelector("ul")!, 100, 160);
++    const Y: Readonly<Record<string, number>> = { head: 60, a: 85, b: 120, c: 150, d: 185, e: 215, reset: 200, back: 240 };
++    const buttons = [...region.querySelectorAll("button")];
++    for (const el of buttons) place(el, Y[el.textContent]! - 10, Y[el.textContent]! + 10);
++    const go = (from: string, dir: "up" | "down") => {
++      const el = buttons.find((b) => b.textContent === from)!;
++      el.focus();
++      moveFocus(region, el, dir);
++      return document.activeElement?.textContent;
++    };
++    expect([go("head", "down"), go("reset", "up"), go("reset", "down"), go("back", "up")]).toEqual(["b", "c", "back", "reset"]);
++    expect([go("b", "up"), go("c", "down")]).toEqual(["a", "d"]);
++    region.remove();
 +  });
 +
    it("walks the pause menu with the arrows and confirms with the pad's Enter", () => {
