@@ -50,6 +50,28 @@ class Cards(unittest.TestCase):
             with self.subTest(name):
                 self.assertTrue(faults(garments=bad))
 
+    def test_an_element_of_a_kind_a_part_or_a_material_nobody_sews_is_refused(self):
+        for field in ('rodzaj', 'czesc', 'material'):
+            for key in ('przyszwa', 'przod'):
+                with self.subTest(element=key, field=field):
+                    self.assertTrue(gcard.element_faults(key, {**ELEMENTS[key], field: 'nie-ma'}))
+        self.assertLessEqual({'podeszwa', 'przyszwa', 'cholewka', 'gumka'}, set(gcard.KINDS))
+
+    def test_the_boots_are_as_long_and_as_high_as_they_were_looked_at(self):
+        """E4: the numbers `shoes.py` cuts them by, in millimetres, points of the net and shares of the length; the picture was accepted with these."""
+        self.assertEqual({k: ELEMENTS[k]['kroj'] for k in ('podeszwa', 'przyszwa', 'cholewka', 'gumka')}, {
+            'podeszwa': {'nad_podloga_mm': 20, 'rant_mm': 4, 'grubosc_mm': 20, 'obcas_mm': 25, 'nad_obcasem_mm': 9, 'obcas_od_piety': .32},
+            'przyszwa': {'dlugosc_mm': 285, 'pieta_za_kostka_mm': 48, 'kolumny': 22, 'kolumn_od_nosa': 6, 'nosek_rzad': 4},
+            'cholewka': {}, 'gumka': {'od_rzedu': 3, 'kolumn': 2}})
+        sole, vamp, gore = (ELEMENTS[k]['kroj'] for k in ('podeszwa', 'przyszwa', 'gumka'))
+        self.assertGreater(sole['obcas_mm'], sole['grubosc_mm'])  # a heel under the slab, not in it
+        self.assertLess(sole['nad_obcasem_mm'], sole['grubosc_mm'])
+        self.assertLessEqual(vamp['kolumn_od_nosa'] + gore['kolumn'], vamp['kolumny'] // 2)  # the elastic ends before the heel's seam
+        boots = GARMENTS['buty']
+        self.assertEqual((boots['limit_trojkatow'], boots['warstwa']), (1400, 15))
+        self.assertTrue(GARMENTS['koszula']['warstwa'] < boots['warstwa'] < GARMENTS['spodnie']['warstwa'])  # a trouser leg falls over the shaft
+        self.assertEqual({e['id'][:-2] for e in boots['elementy']}, set(('podeszwa', 'przyszwa', 'cholewka', 'gumka')))
+
     def test_a_thickness_and_a_room_are_taken_to_their_ends_and_no_further(self):
         for name, (low, high) in (('grubosc_mm', gcard.THICK_MM), ('luz_mm', gcard.LOOSE_MM)):
             for value, good in ((low, True), (high, True), (low - .01, False), (high + .01, False)):

@@ -136,8 +136,8 @@ describe("a whole figure of the generator, its file", () => {
 
   it("the head's skin and the body's are one at the neck: the same places, normals and weights, from the throat round to the nape", () => {
     const [head, skin] = [part("Face_primitive0"), part("Body_primitive0")];
-    const [p, q] = [head, skin].map((m) => m.getVerticesData(VertexBuffer.PositionKind)!) as [ArrayLike<number>, ArrayLike<number>];
-    const [n, o] = [head, skin].map((m) => m.getVerticesData(VertexBuffer.NormalKind)!) as [ArrayLike<number>, ArrayLike<number>];
+    const [p, q] = [head, skin].map((m) => m.getVerticesData(VertexBuffer.PositionKind)!) as unknown as [ArrayLike<number>, ArrayLike<number>];
+    const [n, o] = [head, skin].map((m) => m.getVerticesData(VertexBuffer.NormalKind)!) as unknown as [ArrayLike<number>, ArrayLike<number>];
     const [w, u] = [weightsOf(head), weightsOf(skin)];
     const key = (a: ArrayLike<number>, i: number): string => `${a[i * 3]},${a[i * 3 + 1]},${a[i * 3 + 2]}`;
     const there = new Map(w.map((_, i) => [key(p, i), i]));

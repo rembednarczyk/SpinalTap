@@ -17,7 +17,7 @@ STRAIGHT, DOWN = .2, .013  # the share of the tube that first goes straight down
 REACH = .72  # how much of the way to the shoulders the head's own rows go
 WIDE = .115  # metres from the middle past which the belt is left out: there it lies over the arm's joint, where the shirt sits close and a lifted arm pushed it through
 CLEAR = .005  # metres they keep under the cloth
-THROAT = .030, .115  # metres from the middle over which, and above the seam to which, the front of the neck is lit as a plain round one
+THROAT = .046, .06325  # metres above `TOP` up to which the front of the neck is lit as a plain round one, and from which on as it is
 PLAIN = .8  # how far
 
 
@@ -70,7 +70,7 @@ def rounded(p, n, axis):
     out = (p - axis) * [1, 0, 1]
     out /= np.linalg.norm(out, axis=1, keepdims=True) + 1e-12
     front = ss(.15, .55, -out[:, 2])
-    k = (PLAIN * front * ss(TOP + THROAT[1] * .55, TOP + THROAT[1] * .4, p[:, 1]))[:, None]
+    k = (PLAIN * front * ss(TOP + THROAT[1], TOP + THROAT[0], p[:, 1]))[:, None]
     m = n * (1 - k) + (out + [0, -.12, 0]) * k
     return m / (np.linalg.norm(m, axis=1, keepdims=True) + 1e-12)
 
@@ -135,8 +135,6 @@ def sewn(glb, body, face, cloth):
     return {'head': (out[here], n, carry[here]), 'low': low_rows[here],
             'body': (points, np.concatenate([n_ring[ring], fresh[len(one) + hole]]), np.concatenate([carry[ring], body_w[own]]), np.concatenate([calm, uv]), belt),
             'loop': [np.flatnonzero(there == k) for k in hole], 'normal': fresh[len(one) + hole]}
-
-
 
 
 def smooth(ring, rounds=3):

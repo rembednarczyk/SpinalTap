@@ -1,0 +1,792 @@
+{
+ "opis": "ADR-0132 E4, krój szyi, dłoni i butów (Python z scipy): progi w obie strony i miejsca podłączenia. Lokalnie, bo maszyny GitHuba nie mają scipy: SEKI_GLOWA=<plik z head.py --hair A> pnpm mutate <ten plik>",
+ "testy": [
+  "tools/blender/test/whole-figure.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "LENGTH .108 -> .054",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "LENGTH, BREADTH = .108, .0453  # a man's hand from the wrist to the middle finger's tip and across its four knuckles, as shares of his height (ANSUR II: 19.3 and 9.0 cm of 175.6, a slim man's breadth, less the thumb's root)",
+   "zamiana": "LENGTH, BREADTH = .054, .0453  # a man's hand from the wrist to the middle finger's tip and across its four knuckles, as shares of his height (ANSUR II: 19.3 and 9.0 cm of 175.6, a slim man's breadth, less the thumb's root)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LENGTH .108 -> .324",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "LENGTH, BREADTH = .108, .0453  # a man's hand from the wrist to the middle finger's tip and across its four knuckles, as shares of his height (ANSUR II: 19.3 and 9.0 cm of 175.6, a slim man's breadth, less the thumb's root)",
+   "zamiana": "LENGTH, BREADTH = .324, .0453  # a man's hand from the wrist to the middle finger's tip and across its four knuckles, as shares of his height (ANSUR II: 19.3 and 9.0 cm of 175.6, a slim man's breadth, less the thumb's root)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LENGTH .0453 -> .02265",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "LENGTH, BREADTH = .108, .0453  # a man's hand from the wrist to the middle finger's tip and across its four knuckles, as shares of his height (ANSUR II: 19.3 and 9.0 cm of 175.6, a slim man's breadth, less the thumb's root)",
+   "zamiana": "LENGTH, BREADTH = .108, .02265  # a man's hand from the wrist to the middle finger's tip and across its four knuckles, as shares of his height (ANSUR II: 19.3 and 9.0 cm of 175.6, a slim man's breadth, less the thumb's root)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LENGTH .0453 -> .1359",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "LENGTH, BREADTH = .108, .0453  # a man's hand from the wrist to the middle finger's tip and across its four knuckles, as shares of his height (ANSUR II: 19.3 and 9.0 cm of 175.6, a slim man's breadth, less the thumb's root)",
+   "zamiana": "LENGTH, BREADTH = .108, .1359  # a man's hand from the wrist to the middle finger's tip and across its four knuckles, as shares of his height (ANSUR II: 19.3 and 9.0 cm of 175.6, a slim man's breadth, less the thumb's root)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "WRIST -.030 -> -.015",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "WRIST = -.030, .006  # metres from the wrist's joint between which the forearm passes to the hand's own size",
+   "zamiana": "WRIST = -.015, .006  # metres from the wrist's joint between which the forearm passes to the hand's own size",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "WRIST -.030 -> -.090",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "WRIST = -.030, .006  # metres from the wrist's joint between which the forearm passes to the hand's own size",
+   "zamiana": "WRIST = -.090, .006  # metres from the wrist's joint between which the forearm passes to the hand's own size",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "WRIST .006 -> .003",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "WRIST = -.030, .006  # metres from the wrist's joint between which the forearm passes to the hand's own size",
+   "zamiana": "WRIST = -.030, .003  # metres from the wrist's joint between which the forearm passes to the hand's own size",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "WRIST .006 -> .018",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "WRIST = -.030, .006  # metres from the wrist's joint between which the forearm passes to the hand's own size",
+   "zamiana": "WRIST = -.030, .018  # metres from the wrist's joint between which the forearm passes to the hand's own size",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "PALM .085 -> .0425",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "PALM = .085  # and where the hand is as broad as it gets: the knuckles",
+   "zamiana": "PALM = .0425  # and where the hand is as broad as it gets: the knuckles",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "PALM .085 -> .255",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "PALM = .085  # and where the hand is as broad as it gets: the knuckles",
+   "zamiana": "PALM = .255  # and where the hand is as broad as it gets: the knuckles",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ASIDE .004 -> .002",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "ASIDE = .004  # metres the knuckles lie further from the thumb's side: what the game puts in a fist (`holdInRightHand`) is laid for the template's narrower hand, and the first knuckle came up through a phone",
+   "zamiana": "ASIDE = .002  # metres the knuckles lie further from the thumb's side: what the game puts in a fist (`holdInRightHand`) is laid for the template's narrower hand, and the first knuckle came up through a phone",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ASIDE .004 -> .012",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "ASIDE = .004  # metres the knuckles lie further from the thumb's side: what the game puts in a fist (`holdInRightHand`) is laid for the template's narrower hand, and the first knuckle came up through a phone",
+   "zamiana": "ASIDE = .012  # metres the knuckles lie further from the thumb's side: what the game puts in a fist (`holdInRightHand`) is laid for the template's narrower hand, and the first knuckle came up through a phone",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "SEAM .012 -> .006",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "SEAM = .012  # metres round the wrist in which the points of the forearm's mesh and of the hand's are the same ones",
+   "zamiana": "SEAM = .006  # metres round the wrist in which the points of the forearm's mesh and of the hand's are the same ones",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "SEAM .012 -> .036",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "SEAM = .012  # metres round the wrist in which the points of the forearm's mesh and of the hand's are the same ones",
+   "zamiana": "SEAM = .036  # metres round the wrist in which the points of the forearm's mesh and of the hand's are the same ones",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "BENT 5, 9, 6 -> 2.5, 9, 6",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "BENT = 5, 9, 6  # degrees at the knuckle and the two joints after it",
+   "zamiana": "BENT = 2.5, 9, 6  # degrees at the knuckle and the two joints after it",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "BENT 5, 9, 6 -> 15, 9, 6",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "BENT = 5, 9, 6  # degrees at the knuckle and the two joints after it",
+   "zamiana": "BENT = 15, 9, 6  # degrees at the knuckle and the two joints after it",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "BENT 9, 6 -> 4.5, 6",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "BENT = 5, 9, 6  # degrees at the knuckle and the two joints after it",
+   "zamiana": "BENT = 5, 4.5, 6  # degrees at the knuckle and the two joints after it",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "BENT 9, 6 -> 27, 6",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "BENT = 5, 9, 6  # degrees at the knuckle and the two joints after it",
+   "zamiana": "BENT = 5, 27, 6  # degrees at the knuckle and the two joints after it",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "BENT  6  # ->  3  #",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "BENT = 5, 9, 6  # degrees at the knuckle and the two joints after it",
+   "zamiana": "BENT = 5, 9, 3  # degrees at the knuckle and the two joints after it",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "BENT  6  # ->  18  #",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "BENT = 5, 9, 6  # degrees at the knuckle and the two joints after it",
+   "zamiana": "BENT = 5, 9, 18  # degrees at the knuckle and the two joints after it",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "MORE 'Index': .7 -> 'Index': .35",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "MORE = {'Index': .7, 'Middle': 1.0, 'Ring': 1.15, 'Little': 1.3}  # a resting hand's little finger lies the furthest in",
+   "zamiana": "MORE = {'Index': .35, 'Middle': 1.0, 'Ring': 1.15, 'Little': 1.3}  # a resting hand's little finger lies the furthest in",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "MORE 'Index': .7 -> 'Index': 2.1",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "MORE = {'Index': .7, 'Middle': 1.0, 'Ring': 1.15, 'Little': 1.3}  # a resting hand's little finger lies the furthest in",
+   "zamiana": "MORE = {'Index': 2.1, 'Middle': 1.0, 'Ring': 1.15, 'Little': 1.3}  # a resting hand's little finger lies the furthest in",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "MORE 'Middle': 1.0 -> 'Middle': .5",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "MORE = {'Index': .7, 'Middle': 1.0, 'Ring': 1.15, 'Little': 1.3}  # a resting hand's little finger lies the furthest in",
+   "zamiana": "MORE = {'Index': .7, 'Middle': .5, 'Ring': 1.15, 'Little': 1.3}  # a resting hand's little finger lies the furthest in",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "MORE 'Middle': 1.0 -> 'Middle': 3.0",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "MORE = {'Index': .7, 'Middle': 1.0, 'Ring': 1.15, 'Little': 1.3}  # a resting hand's little finger lies the furthest in",
+   "zamiana": "MORE = {'Index': .7, 'Middle': 3.0, 'Ring': 1.15, 'Little': 1.3}  # a resting hand's little finger lies the furthest in",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "MORE 'Ring': 1.15 -> 'Ring': .575",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "MORE = {'Index': .7, 'Middle': 1.0, 'Ring': 1.15, 'Little': 1.3}  # a resting hand's little finger lies the furthest in",
+   "zamiana": "MORE = {'Index': .7, 'Middle': 1.0, 'Ring': .575, 'Little': 1.3}  # a resting hand's little finger lies the furthest in",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "MORE 'Ring': 1.15 -> 'Ring': 3.45",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "MORE = {'Index': .7, 'Middle': 1.0, 'Ring': 1.15, 'Little': 1.3}  # a resting hand's little finger lies the furthest in",
+   "zamiana": "MORE = {'Index': .7, 'Middle': 1.0, 'Ring': 3.45, 'Little': 1.3}  # a resting hand's little finger lies the furthest in",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "MORE 'Little': 1.3 -> 'Little': .65",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "MORE = {'Index': .7, 'Middle': 1.0, 'Ring': 1.15, 'Little': 1.3}  # a resting hand's little finger lies the furthest in",
+   "zamiana": "MORE = {'Index': .7, 'Middle': 1.0, 'Ring': 1.15, 'Little': .65}  # a resting hand's little finger lies the furthest in",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "MORE 'Little': 1.3 -> 'Little': 3.9",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "MORE = {'Index': .7, 'Middle': 1.0, 'Ring': 1.15, 'Little': 1.3}  # a resting hand's little finger lies the furthest in",
+   "zamiana": "MORE = {'Index': .7, 'Middle': 1.0, 'Ring': 1.15, 'Little': 3.9}  # a resting hand's little finger lies the furthest in",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "knykiec .016 -> .008",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "    knuckle = body.joints['J_Bip_R_Middle1'][0] + .016",
+   "zamiana": "    knuckle = body.joints['J_Bip_R_Middle1'][0] + .008",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "knykiec .016 -> .048",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "    knuckle = body.joints['J_Bip_R_Middle1'][0] + .016",
+   "zamiana": "    knuckle = body.joints['J_Bip_R_Middle1'][0] + .048",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "nadgarstek 1.19 -> .595",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "    return at, long, broad, min(depth(at[0] - .035) * 1.19 / depth(at[0] + .001), 1.0)",
+   "zamiana": "    return at, long, broad, min(depth(at[0] - .035) * .595 / depth(at[0] + .001), 1.0)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "nadgarstek 1.19 -> 3.57",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "    return at, long, broad, min(depth(at[0] - .035) * 1.19 / depth(at[0] + .001), 1.0)",
+   "zamiana": "    return at, long, broad, min(depth(at[0] - .035) * 3.57 / depth(at[0] + .001), 1.0)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "nadgarstek .035 -> .0175",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "    return at, long, broad, min(depth(at[0] - .035) * 1.19 / depth(at[0] + .001), 1.0)",
+   "zamiana": "    return at, long, broad, min(depth(at[0] - .0175) * 1.19 / depth(at[0] + .001), 1.0)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "nadgarstek .035 -> .105",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "    return at, long, broad, min(depth(at[0] - .035) * 1.19 / depth(at[0] + .001), 1.0)",
+   "zamiana": "    return at, long, broad, min(depth(at[0] - .105) * 1.19 / depth(at[0] + .001), 1.0)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "nadgarstek bez granicy 1",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "    return at, long, broad, min(depth(at[0] - .035) * 1.19 / depth(at[0] + .001), 1.0)",
+   "zamiana": "    return at, long, broad, min(depth(at[0] - .035) * 1.19 / depth(at[0] + .001), 9.0)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "nadgarstek granica 0,5",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "    return at, long, broad, min(depth(at[0] - .035) * 1.19 / depth(at[0] + .001), 1.0)",
+   "zamiana": "    return at, long, broad, min(depth(at[0] - .035) * 1.19 / depth(at[0] + .001), .5)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szew nadgarstka .02) -> .01)",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "    q, m = welded(p, n, body.t, at[0] - .02)",
+   "zamiana": "    q, m = welded(p, n, body.t, at[0] - .01)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szew nadgarstka .02) -> .06)",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "    q, m = welded(p, n, body.t, at[0] - .02)",
+   "zamiana": "    q, m = welded(p, n, body.t, at[0] - .06)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "TOP 1.409 -> 1.399",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "TOP = 1.409  # metres of the file: the neck's row at which the tube starts to taper; above it no point moves",
+   "zamiana": "TOP = 1.399  # metres of the file: the neck's row at which the tube starts to taper; above it no point moves",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "TOP 1.409 -> 1.419",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "TOP = 1.409  # metres of the file: the neck's row at which the tube starts to taper; above it no point moves",
+   "zamiana": "TOP = 1.419  # metres of the file: the neck's row at which the tube starts to taper; above it no point moves",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "SAG .016 -> .008",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "SAG = .016  # metres the spread rows hang under the straight way to the shoulder, below the flat yoke",
+   "zamiana": "SAG = .008  # metres the spread rows hang under the straight way to the shoulder, below the flat yoke",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "SAG .016 -> .048",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "SAG = .016  # metres the spread rows hang under the straight way to the shoulder, below the flat yoke",
+   "zamiana": "SAG = .048  # metres the spread rows hang under the straight way to the shoulder, below the flat yoke",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "STRAIGHT .2, -> .1,",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "STRAIGHT, DOWN = .2, .013  # the share of the tube that first goes straight down through the yoke, and how far (m): spread at once, it lay over the yoke",
+   "zamiana": "STRAIGHT, DOWN = .1, .013  # the share of the tube that first goes straight down through the yoke, and how far (m): spread at once, it lay over the yoke",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "STRAIGHT .2, -> .6,",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "STRAIGHT, DOWN = .2, .013  # the share of the tube that first goes straight down through the yoke, and how far (m): spread at once, it lay over the yoke",
+   "zamiana": "STRAIGHT, DOWN = .6, .013  # the share of the tube that first goes straight down through the yoke, and how far (m): spread at once, it lay over the yoke",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "STRAIGHT .013 -> .0065",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "STRAIGHT, DOWN = .2, .013  # the share of the tube that first goes straight down through the yoke, and how far (m): spread at once, it lay over the yoke",
+   "zamiana": "STRAIGHT, DOWN = .2, .0065  # the share of the tube that first goes straight down through the yoke, and how far (m): spread at once, it lay over the yoke",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "STRAIGHT .013 -> .039",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "STRAIGHT, DOWN = .2, .013  # the share of the tube that first goes straight down through the yoke, and how far (m): spread at once, it lay over the yoke",
+   "zamiana": "STRAIGHT, DOWN = .2, .039  # the share of the tube that first goes straight down through the yoke, and how far (m): spread at once, it lay over the yoke",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "REACH .72 -> .36",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "REACH = .72  # how much of the way to the shoulders the head's own rows go",
+   "zamiana": "REACH = .36  # how much of the way to the shoulders the head's own rows go",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "REACH .72 -> 1.0",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "REACH = .72  # how much of the way to the shoulders the head's own rows go",
+   "zamiana": "REACH = 1.0  # how much of the way to the shoulders the head's own rows go",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "WIDE .115 -> .0575",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "WIDE = .115  # metres from the middle past which the belt is left out: there it lies over the arm's joint, where the shirt sits close and a lifted arm pushed it through",
+   "zamiana": "WIDE = .0575  # metres from the middle past which the belt is left out: there it lies over the arm's joint, where the shirt sits close and a lifted arm pushed it through",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "WIDE .115 -> .345",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "WIDE = .115  # metres from the middle past which the belt is left out: there it lies over the arm's joint, where the shirt sits close and a lifted arm pushed it through",
+   "zamiana": "WIDE = .345  # metres from the middle past which the belt is left out: there it lies over the arm's joint, where the shirt sits close and a lifted arm pushed it through",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "CLEAR .005 -> .0025",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "CLEAR = .005  # metres they keep under the cloth",
+   "zamiana": "CLEAR = .0025  # metres they keep under the cloth",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "CLEAR .005 -> .015",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "CLEAR = .005  # metres they keep under the cloth",
+   "zamiana": "CLEAR = .015  # metres they keep under the cloth",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "THROAT .046 -> .023",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "THROAT = .046, .06325  # metres above `TOP` up to which the front of the neck is lit as a plain round one, and from which on as it is",
+   "zamiana": "THROAT = .023, .06325  # metres above `TOP` up to which the front of the neck is lit as a plain round one, and from which on as it is",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "THROAT .046 -> .0600",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "THROAT = .046, .06325  # metres above `TOP` up to which the front of the neck is lit as a plain round one, and from which on as it is",
+   "zamiana": "THROAT = .0600, .06325  # metres above `TOP` up to which the front of the neck is lit as a plain round one, and from which on as it is",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "THROAT .06325 -> .0500",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "THROAT = .046, .06325  # metres above `TOP` up to which the front of the neck is lit as a plain round one, and from which on as it is",
+   "zamiana": "THROAT = .046, .0500  # metres above `TOP` up to which the front of the neck is lit as a plain round one, and from which on as it is",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "THROAT .06325 -> .18975",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "THROAT = .046, .06325  # metres above `TOP` up to which the front of the neck is lit as a plain round one, and from which on as it is",
+   "zamiana": "THROAT = .046, .18975  # metres above `TOP` up to which the front of the neck is lit as a plain round one, and from which on as it is",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "PLAIN .8 -> .4",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "PLAIN = .8  # how far",
+   "zamiana": "PLAIN = .4  # how far",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "PLAIN .8 -> 1.0",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "PLAIN = .8  # how far",
+   "zamiana": "PLAIN = 1.0  # how far",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "front .15 -> .075",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "    front = ss(.15, .55, -out[:, 2])",
+   "zamiana": "    front = ss(.075, .55, -out[:, 2])",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "front .15 -> .45",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "    front = ss(.15, .55, -out[:, 2])",
+   "zamiana": "    front = ss(.45, .55, -out[:, 2])",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "front .55 -> .275",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "    front = ss(.15, .55, -out[:, 2])",
+   "zamiana": "    front = ss(.15, .275, -out[:, 2])",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "front .55 -> .95",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "    front = ss(.15, .55, -out[:, 2])",
+   "zamiana": "    front = ss(.15, .95, -out[:, 2])",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "daleka tkanina < .05 -> < .025",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "        p = p - n * np.maximum(((p - at) * n).sum(1) + CLEAR, 0)[:, None] * (np.linalg.norm(p - at, axis=1) < .05)[:, None]",
+   "zamiana": "        p = p - n * np.maximum(((p - at) * n).sum(1) + CLEAR, 0)[:, None] * (np.linalg.norm(p - at, axis=1) < .025)[:, None]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "daleka tkanina < .05 -> < .15",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "        p = p - n * np.maximum(((p - at) * n).sum(1) + CLEAR, 0)[:, None] * (np.linalg.norm(p - at, axis=1) < .05)[:, None]",
+   "zamiana": "        p = p - n * np.maximum(((p - at) * n).sum(1) + CLEAR, 0)[:, None] * (np.linalg.norm(p - at, axis=1) < .15)[:, None]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "SHAFT buta -.0385 -> -.01925",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "SHAFT = -.0385, .0785, .0355  # metres: the shaft's front edge along z from the ankle's joint, its back edge's place, half its width",
+   "zamiana": "SHAFT = -.01925, .0785, .0355  # metres: the shaft's front edge along z from the ankle's joint, its back edge's place, half its width",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "SHAFT buta -.0385 -> -.1155",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "SHAFT = -.0385, .0785, .0355  # metres: the shaft's front edge along z from the ankle's joint, its back edge's place, half its width",
+   "zamiana": "SHAFT = -.1155, .0785, .0355  # metres: the shaft's front edge along z from the ankle's joint, its back edge's place, half its width",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "SHAFT buta .0785 -> .03925",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "SHAFT = -.0385, .0785, .0355  # metres: the shaft's front edge along z from the ankle's joint, its back edge's place, half its width",
+   "zamiana": "SHAFT = -.0385, .03925, .0355  # metres: the shaft's front edge along z from the ankle's joint, its back edge's place, half its width",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "SHAFT buta .0785 -> .2355",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "SHAFT = -.0385, .0785, .0355  # metres: the shaft's front edge along z from the ankle's joint, its back edge's place, half its width",
+   "zamiana": "SHAFT = -.0385, .2355, .0355  # metres: the shaft's front edge along z from the ankle's joint, its back edge's place, half its width",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "SHAFT buta .0355 -> .01775",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "SHAFT = -.0385, .0785, .0355  # metres: the shaft's front edge along z from the ankle's joint, its back edge's place, half its width",
+   "zamiana": "SHAFT = -.0385, .0785, .01775  # metres: the shaft's front edge along z from the ankle's joint, its back edge's place, half its width",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "SHAFT buta .0355 -> .1065",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "SHAFT = -.0385, .0785, .0355  # metres: the shaft's front edge along z from the ankle's joint, its back edge's place, half its width",
+   "zamiana": "SHAFT = -.0385, .0785, .1065  # metres: the shaft's front edge along z from the ankle's joint, its back edge's place, half its width",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "SIDES .002 -> .001",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "SIDES = .002  # metres the sole's sides under the ball are off the ground its tip and heel stand on: the clip that sits down leans the boots outwards",
+   "zamiana": "SIDES = .001  # metres the sole's sides under the ball are off the ground its tip and heel stand on: the clip that sits down leans the boots outwards",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "SIDES .002 -> .006",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "SIDES = .002  # metres the sole's sides under the ball are off the ground its tip and heel stand on: the clip that sits down leans the boots outwards",
+   "zamiana": "SIDES = .006  # metres the sole's sides under the ball are off the ground its tip and heel stand on: the clip that sits down leans the boots outwards",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "PLAIN gumki .02 -> .01",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "PLAIN = .02  # the elastic's points as far from a seam as this: the leather beside it has the seams' shadow, and on so narrow a piece it would lie on the whole",
+   "zamiana": "PLAIN = .01  # the elastic's points as far from a seam as this: the leather beside it has the seams' shadow, and on so narrow a piece it would lie on the whole",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "PLAIN gumki .02 -> .06",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "PLAIN = .02  # the elastic's points as far from a seam as this: the leather beside it has the seams' shadow, and on so narrow a piece it would lie on the whole",
+   "zamiana": "PLAIN = .06  # the elastic's points as far from a seam as this: the leather beside it has the seams' shadow, and on so narrow a piece it would lie on the whole",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "CALM 3 -> 2",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "CALM = 3  # rounds the upper's normals are evened",
+   "zamiana": "CALM = 2  # rounds the upper's normals are evened",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "CALM 3 -> 9",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "CALM = 3  # rounds the upper's normals are evened",
+   "zamiana": "CALM = 9  # rounds the upper's normals are evened",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "OFF_SKIN .005 -> .0025",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "OFF_SKIN, FROM = .005, .100  # metres the leather lies off the skin, and how high over the file's floor skin is asked: lower down it is left out of the file",
+   "zamiana": "OFF_SKIN, FROM = .0025, .100  # metres the leather lies off the skin, and how high over the file's floor skin is asked: lower down it is left out of the file",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "OFF_SKIN .005 -> .015",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "OFF_SKIN, FROM = .005, .100  # metres the leather lies off the skin, and how high over the file's floor skin is asked: lower down it is left out of the file",
+   "zamiana": "OFF_SKIN, FROM = .015, .100  # metres the leather lies off the skin, and how high over the file's floor skin is asked: lower down it is left out of the file",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "OFF_SKIN .100 -> .050",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "OFF_SKIN, FROM = .005, .100  # metres the leather lies off the skin, and how high over the file's floor skin is asked: lower down it is left out of the file",
+   "zamiana": "OFF_SKIN, FROM = .005, .050  # metres the leather lies off the skin, and how high over the file's floor skin is asked: lower down it is left out of the file",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "OFF_SKIN .100 -> .300",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "OFF_SKIN, FROM = .005, .100  # metres the leather lies off the skin, and how high over the file's floor skin is asked: lower down it is left out of the file",
+   "zamiana": "OFF_SKIN, FROM = .005, .300  # metres the leather lies off the skin, and how high over the file's floor skin is asked: lower down it is left out of the file",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "WAIST .42 -> .21",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "WAIST = .42, .64  # the shares of the length between which the slab climbs from the ball onto the heel's block",
+   "zamiana": "WAIST = .21, .64  # the shares of the length between which the slab climbs from the ball onto the heel's block",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "WAIST .42 -> .60",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "WAIST = .42, .64  # the shares of the length between which the slab climbs from the ball onto the heel's block",
+   "zamiana": "WAIST = .60, .64  # the shares of the length between which the slab climbs from the ball onto the heel's block",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "WAIST .64 -> .45",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "WAIST = .42, .64  # the shares of the length between which the slab climbs from the ball onto the heel's block",
+   "zamiana": "WAIST = .42, .45  # the shares of the length between which the slab climbs from the ball onto the heel's block",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "WAIST .64 -> .95",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "WAIST = .42, .64  # the shares of the length between which the slab climbs from the ball onto the heel's block",
+   "zamiana": "WAIST = .42, .95  # the shares of the length between which the slab climbs from the ball onto the heel's block",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "palce buta + .022 -> + .011",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "    toes = ss(at['ToeBase'][2] + .022, at['ToeBase'][2] - .018, p[:, 2])",
+   "zamiana": "    toes = ss(at['ToeBase'][2] + .011, at['ToeBase'][2] - .018, p[:, 2])",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "palce buta + .022 -> + .066",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "    toes = ss(at['ToeBase'][2] + .022, at['ToeBase'][2] - .018, p[:, 2])",
+   "zamiana": "    toes = ss(at['ToeBase'][2] + .066, at['ToeBase'][2] - .018, p[:, 2])",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "palce buta - .018 -> - .009",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "    toes = ss(at['ToeBase'][2] + .022, at['ToeBase'][2] - .018, p[:, 2])",
+   "zamiana": "    toes = ss(at['ToeBase'][2] + .022, at['ToeBase'][2] - .009, p[:, 2])",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "palce buta - .018 -> - .054",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "    toes = ss(at['ToeBase'][2] + .022, at['ToeBase'][2] - .018, p[:, 2])",
+   "zamiana": "    toes = ss(at['ToeBase'][2] + .022, at['ToeBase'][2] - .054, p[:, 2])",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "golen buta - .012 -> - .006",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "    shin = ss(at['Foot'][1] - .012, at['Foot'][1] + .045, p[:, 1])",
+   "zamiana": "    shin = ss(at['Foot'][1] - .006, at['Foot'][1] + .045, p[:, 1])",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "golen buta - .012 -> - .036",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "    shin = ss(at['Foot'][1] - .012, at['Foot'][1] + .045, p[:, 1])",
+   "zamiana": "    shin = ss(at['Foot'][1] - .036, at['Foot'][1] + .045, p[:, 1])",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "golen buta + .045 -> + .0225",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "    shin = ss(at['Foot'][1] - .012, at['Foot'][1] + .045, p[:, 1])",
+   "zamiana": "    shin = ss(at['Foot'][1] - .012, at['Foot'][1] + .0225, p[:, 1])",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "golen buta + .045 -> + .135",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "    shin = ss(at['Foot'][1] - .012, at['Foot'][1] + .045, p[:, 1])",
+   "zamiana": "    shin = ss(at['Foot'][1] - .012, at['Foot'][1] + .135, p[:, 1])",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "uniesienie .025 -> .0125",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "    lift = SIDES * ss(0, .025, along / long) * (1 - ss(.35, .55, along / long))",
+   "zamiana": "    lift = SIDES * ss(0, .0125, along / long) * (1 - ss(.35, .55, along / long))",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "uniesienie .025 -> .075",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "    lift = SIDES * ss(0, .025, along / long) * (1 - ss(.35, .55, along / long))",
+   "zamiana": "    lift = SIDES * ss(0, .075, along / long) * (1 - ss(.35, .55, along / long))",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "uniesienie .35, .55 -> .175, .55",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "    lift = SIDES * ss(0, .025, along / long) * (1 - ss(.35, .55, along / long))",
+   "zamiana": "    lift = SIDES * ss(0, .025, along / long) * (1 - ss(.175, .55, along / long))",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "uniesienie .35, .55 -> .50, .55",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "    lift = SIDES * ss(0, .025, along / long) * (1 - ss(.35, .55, along / long))",
+   "zamiana": "    lift = SIDES * ss(0, .025, along / long) * (1 - ss(.50, .55, along / long))",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "uniesienie .55, along -> .40, along",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "    lift = SIDES * ss(0, .025, along / long) * (1 - ss(.35, .55, along / long))",
+   "zamiana": "    lift = SIDES * ss(0, .025, along / long) * (1 - ss(.35, .40, along / long))",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "uniesienie .55, along -> .95, along",
+   "plik": "tools/blender/garments/shoes.py",
+   "tekst": "    lift = SIDES * ss(0, .025, along / long) * (1 - ss(.35, .55, along / long))",
+   "zamiana": "    lift = SIDES * ss(0, .025, along / long) * (1 - ss(.35, .95, along / long))",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "SHAFT ciecia .02  -> .01 ",
+   "plik": "tools/blender/garments/garmentbuild.py",
+   "tekst": "SHAFT = .02  # metres under a boot's upper edge from which on down its foot is out of sight",
+   "zamiana": "SHAFT = .01  # metres under a boot's upper edge from which on down its foot is out of sight",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "SHAFT ciecia .02  -> .06 ",
+   "plik": "tools/blender/garments/garmentbuild.py",
+   "tekst": "SHAFT = .02  # metres under a boot's upper edge from which on down its foot is out of sight",
+   "zamiana": "SHAFT = .06  # metres under a boot's upper edge from which on down its foot is out of sight",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "WHOLE 20000 -> 19000",
+   "plik": "tools/blender/garments/garmentbuild.py",
+   "tekst": "WHOLE = {'razem': 20000}  # triangles of a whole figure (ADR-0132)",
+   "zamiana": "WHOLE = {'razem': 19000}  # triangles of a whole figure (ADR-0132)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "WHOLE 20000 -> 60000",
+   "plik": "tools/blender/garments/garmentbuild.py",
+   "tekst": "WHOLE = {'razem': 20000}  # triangles of a whole figure (ADR-0132)",
+   "zamiana": "WHOLE = {'razem': 60000}  # triangles of a whole figure (ADR-0132)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "suma wag 1e-4 -> 5e-5",
+   "plik": "tools/blender/garments/finish.py",
+   "tekst": "            if 'WEIGHTS_1' not in q['attributes'] and np.abs(w.sum(1) - 1).max() > 1e-4:",
+   "zamiana": "            if 'WEIGHTS_1' not in q['attributes'] and np.abs(w.sum(1) - 1).max() > 5e-5:",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "suma wag 1e-4 -> 3e-4",
+   "plik": "tools/blender/garments/finish.py",
+   "tekst": "            if 'WEIGHTS_1' not in q['attributes'] and np.abs(w.sum(1) - 1).max() > 1e-4:",
+   "zamiana": "            if 'WEIGHTS_1' not in q['attributes'] and np.abs(w.sum(1) - 1).max() > 3e-4:",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "lewa dlon zgina sie w gore",
+   "plik": "tools/blender/characters/hands.py",
+   "tekst": "    for side, way in (('L', 1), ('R', -1)):",
+   "zamiana": "    for side, way in (('L', 1), ('R', 1)):",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pas bez granicy barkow",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "    belt = belt[np.abs(points[belt][:, :, 0]).max(1) < WIDE]",
+   "zamiana": "    belt = belt[np.abs(points[belt][:, :, 0]).max(1) < 9]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szew nie bierze tych samych punktow",
+   "plik": "tools/blender/characters/neckseam.py",
+   "tekst": "    points = np.concatenate([out[ring], body.points[own]])",
+   "zamiana": "    points = np.concatenate([out[ring] + .001, body.points[own]])",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "stopa zostaje w bucie",
+   "plik": "tools/blender/garments/garmentbuild.py",
+   "tekst": "        left = [t[(p[t][:, :, 1] > max(q[:, 1].max() for q in boots) - SHAFT).any(1)] for t in left]",
+   "zamiana": "        left = [t[(p[t][:, :, 1] > max(q[:, 1].max() for q in boots) - 9).any(1)] for t in left]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "--cale bez butow",
+   "plik": "tools/blender/garments/garmentbuild.py",
+   "tekst": "    if a.cale and not (a.baza and card.get('glowa') and 'buty' in names and 'koszula' in names):",
+   "zamiana": "    if a.cale and not (a.baza and card.get('glowa') and 'koszula' in names):",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "--cale bez koszuli",
+   "plik": "tools/blender/garments/garmentbuild.py",
+   "tekst": "    if a.cale and not (a.baza and card.get('glowa') and 'buty' in names and 'koszula' in names):",
+   "zamiana": "    if a.cale and not (a.baza and card.get('glowa') and 'buty' in names):",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "--cale bez glowy",
+   "plik": "tools/blender/garments/garmentbuild.py",
+   "tekst": "    if a.cale and not (a.baza and card.get('glowa') and 'buty' in names and 'koszula' in names):",
+   "zamiana": "    if a.cale and not (card.get('glowa') and 'buty' in names and 'koszula' in names):",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "--cale na karcie bez glowy",
+   "plik": "tools/blender/garments/garmentbuild.py",
+   "tekst": "    if a.cale and not (a.baza and card.get('glowa') and 'buty' in names and 'koszula' in names):",
+   "zamiana": "    if a.cale and not (a.baza and 'buty' in names and 'koszula' in names):",
+   "oczekiwanie": "pada"
+  }
+ ]
+}
