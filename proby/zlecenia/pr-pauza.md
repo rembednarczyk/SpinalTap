@@ -1,22 +1,24 @@
 Naprawia: G-1941, G-2091, G-2036, G-2037
 
-W pauzie i w oknach, które zatrzymują grę, obraz stoi, a kroki milkną. Reflektor drona gaśnie razem z dronami. Do tego dwie brakujące sceny testów ruchu i trafniejszy wybór testów przy zmianie ruchu.
+W pauzie i w oknach, które zatrzymują grę, postacie, auta, drony i kamera stoją, a kroki milkną. Reflektor drona gaśnie razem z dronami. Do tego dwie brakujące sceny testów ruchu i trafniejszy wybór testów przy zmianie ruchu.
 
 ## Pauza (G-1941)
 **Przyczyna.** Pętla rysowała obraz między dwoma ostatnimi krokami symulacji także wtedy, gdy symulacja stała, więc wszystko drżało o ułamek kroku. Zegary rendererów szły dalej, a dźwięk pamiętał ostatnią prędkość bohaterki.
 
-**Zmiana.** O tym, czy świat stoi, mówi jedno miejsce: `SessionLoop.running` i `still`. Korzystają z niego pętla, zegar świata w rendererze i dźwięk, więc nowy widok nie potrzebuje własnego wyjątku.
+**Zmiana.** O tym, czy świat stoi, mówi jedno miejsce: `SessionLoop.running` i `still`. Korzystają z niego pętla, zegar świata w rendererze i dźwięk, więc nowy widok na tym zegarze nie potrzebuje własnego wyjątku.
 - Obejmuje menu pauzy, okna zatrzymujące grę, menu postaci, ekran końca i czekanie na kafle mapy.
-- Stoją ludzie, auta, drony, metro, kamera, cząstki, smugi, błyski i ostrzegawcze lasery snajperów.
+- Stoją ludzie, auta, drony, metro, ramiona linii W-3, kamera, cząstki walki, smugi, błyski i ostrzegawcze lasery snajperów.
 - Pojedyncze dźwięki rzeczy (przejeżdżające auto, ramiona i para W-3, krople) czekają i nie są nadrabiane.
-- Po wznowieniu obraz rusza z tego samego miejsca, bez skoku.
+- Po wznowieniu obraz rusza z tego samego miejsca, bez skoku. Pierwsza klatka po wznowieniu nie posuwa jeszcze świata.
 
 | 144 Hz, sprint, symulacja stoi | Przed | Po |
 | --- | --- | --- |
 | Ruch postaci na klatkę, średnio | 4,8 cm | 0 |
 | Ruch postaci na klatkę, najwięcej | 5,8 cm | 0 |
 
-**Bez zmian w pauzie:** pogoda, neony, szyldy, światła dalekiego miasta, chmury i grzmoty idą dalej jak dotąd, muzyka i pętle tła też. Kamera w pauzie się nie obraca, a zmiana wielkości okna dalej poprawia kadr. Tytuł i ekran śmierci chodzą jak dotąd.
+**Bez zmian w pauzie:** pogoda, neony, szyldy, światła dalekiego miasta, chmury i grzmoty idą dalej jak dotąd, muzyka i pętle tła też. Dalej idą też para z ulicznych włazów i wyciągów oraz para i iskry spawania W-3: to systemy cząstek Babylona na zegarze silnika, którego ta zmiana nie rusza. W W-3 ramiona stoją więc, a iskry lecą dalej z tych samych dwóch punktów. Kamera w pauzie się nie obraca, a zmiana wielkości okna dalej poprawia kadr. Tytuł i ekran śmierci chodzą jak dotąd.
+
+**Dźwięk przy czekaniu na kafle:** czekanie na mapę liczy się teraz jak postój, więc silnik jej auta i szum aut na repulsorach milkną także wtedy, a dotąd grały dalej. Silnik gaśnie w 0,25 s i startuje od nowa. Przy szybkiej jeździe na wolnym łączu może być słychać przerwy; nikt tego nie odsłuchał.
 
 **Do decyzji:** drony stoją teraz w pauzie. G-254 zamknięto 18.11 decyzją, że mogą w niej latać. Zlecenie tej paczki kazało je zatrzymać.
 
@@ -48,7 +50,7 @@ Kod ruchu bez zmian.
 W próbie 199 modułów średnia urosła z 20,21 do 20,34 testu na zmianę i żaden test nie wypadł. Testy bez zdarzenia klaksonu (np. `kairos-traffic`, `traffic-appear-*` z G-1650) dalej nie wchodzą do wyboru przy tych modułach.
 
 ## Testy
-- **Mutacje** (`docs/mutacje/pauza.json`): 45 z 45 padają. W pierwszym przebiegu dwie przeszły (kadr drona, plama na stopniu), testy poprawiono i puszczono je ponownie. Stałych do `--auto-progi` zmiana nie ma.
+- **Mutacje** (`docs/mutacje/pauza.json`): 45 z 45 padają. W pierwszym przebiegu dwie przeszły (kadr drona, plama na stopniu), testy poprawiono i puszczono je ponownie. Stałych do `--auto-progi` zmiana nie ma. Bez testu jest filtr `owners` w `select.ts`: jego usunięcie przechodzi testy. Wyniku nie zmienia, bo `eventsOf` i tak pomija zdarzenia, które nadaje sam zmieniony plik.
 - **`pnpm dowod`:** testy G-1941, G-2091 i G-2037 padają z plikami z main i przechodzą ze zmianą. G-2036 to same testy, ich dowodem są dwie mutacje z wpisu.
 - **`pnpm gates`:** typy, lint, zależności, testy powiązane, hashe i build zielone. `code-health` w pierwszym przebiegu padł na za długiej pomocy `test:related` (16 linii, limit 15). Pomoc skrócono, a bramkę puszczono drugi raz: zielona.
 - **Wszystkie testy `packages/app`:** 1568 z 1568.
@@ -56,6 +58,7 @@ W próbie 199 modułów średnia urosła z 20,21 do 20,34 testu na zmianę i ża
 
 ## Nie sprawdzono
 - Prawdziwej przeglądarki i telefonu: pomiar i testy idą bez karty graficznej, dźwięku nikt nie słuchał.
+- Pary i iskier spawania W-3 w pauzie: opis wynika z kodu. Para z włazu i z wyciągu kuchni jest zmierzona, idzie dalej.
 - Testów e2e, w tym migawek NPR; puści je CI.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

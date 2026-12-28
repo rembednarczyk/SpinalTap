@@ -1,0 +1,197 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-pauza-mut.json",
+ "ref": "HEAD",
+ "sha": "74a09e8684c79a1a1efeadb7186d210a1f8d388d",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "v1 smierc tez stoi",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/pause-still-session.test.ts > the picture while the simulation stands (G-1941) leaves the title's city and her fall in death on the frames' clock, with no footstep heard: AssertionError: dead: expected { dt: 0.006944444444444444, …(2) } to deeply equal { dt: 0.006944444444444444, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "06d25e95573d5e9c"
+  },
+  {
+   "name": "v2 still tylko pauza",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/pause-still-session.test.ts > the picture while the simulation stands (G-1941) holds in tiles on their way: every view where it was drawn last, the world's clocks at nothing, no step heard: AssertionError: expected [ …(20) ] to deeply equal [ …(20) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "f4d719587196ba3b"
+  },
+  {
+   "name": "v3 stop w kroku dogania po wznowieniu",
+   "file": "packages/sim/src/loop/fixed-step-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/sim/test/loop-and-render.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/loop-and-render.test.ts > FixedStepLoop ends the step it was in when the world stops within an update, and starts the next when it goes on within one: AssertionError: expected 0.1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/loop-and-render.test.ts"
+   ],
+   "key": "f2577fb9cba5126f"
+  },
+  {
+   "name": "v4 kroki pod menu postaci",
+   "file": "packages/app/src/main.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/pause-still-session.test.ts > the page's loop moves and hears the world through the session's one word on it, under the menu too: AssertionError: expected -1 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "c81913e015ba254a"
+  },
+  {
+   "name": "v5 swiatlo wraca bez ponownego ustawienia",
+   "file": "packages/engine/src/renderer/drones/drone-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/drone-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/drone-in-view.test.ts > the searchlight's light in the scene (G-2091) goes out with the last drone, indoors or after a jump to streets without any, and comes back with the next: AssertionError: expected 7 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts"
+   ],
+   "key": "3a4d95421b689f4b"
+  },
+  {
+   "name": "v6 rebuild bez czyszczenia przybylych",
+   "file": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) sends its own geometry and no other's, into the buffers that are there: AssertionError: expected 246136 to be less than or equal to 28344"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "8e60f028b37bfac6"
+  },
+  {
+   "name": "v7 hold nie dociera do zegara",
+   "file": "packages/engine/src/audio/synth-audio.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/world-sounds-stand.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/world-sounds-stand.test.ts > the world's sounds while it stands (G-1941) puts off the street's cars: AssertionError: expected [ 37.25000000000002, …(3) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/world-sounds-stand.test.ts"
+   ],
+   "key": "c5008aeaf2d8a5a9"
+  },
+  {
+   "name": "v8 wlasciciel bez wlasnych glosow przerywa",
+   "file": "tools/test-related/src/select.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "tools/test-related/test/select.test.ts"
+   ],
+   "key": "770bef721644b164"
+  }
+ ],
+ "stopped": null
+}

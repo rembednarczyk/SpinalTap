@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "74a09e8684c79a1a1efeadb7186d210a1f8d388d",
+ "baseline": {
+  "files": 4,
+  "tests": 38,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "v1 smierc tez stoi",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/pause-still-session.test.ts > the picture while the simulation stands (G-1941) leaves the title's city and her fall in death on the frames' clock, with no footstep heard: AssertionError: dead: expected { dt: 0.006944444444444444, …(2) } to deeply equal { dt: 0.006944444444444444, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "06d25e95573d5e9c"
+  },
+  {
+   "name": "v3 stop w kroku dogania po wznowieniu",
+   "file": "packages/sim/src/loop/fixed-step-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/sim/test/loop-and-render.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/loop-and-render.test.ts > FixedStepLoop ends the step it was in when the world stops within an update, and starts the next when it goes on within one: AssertionError: expected 0.1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/loop-and-render.test.ts"
+   ],
+   "key": "f2577fb9cba5126f"
+  },
+  {
+   "name": "v5 swiatlo wraca bez ponownego ustawienia",
+   "file": "packages/engine/src/renderer/drones/drone-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/drone-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/drone-in-view.test.ts > the searchlight's light in the scene (G-2091) goes out with the last drone, indoors or after a jump to streets without any, and comes back with the next: AssertionError: expected 7 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/drone-in-view.test.ts"
+   ],
+   "key": "3a4d95421b689f4b"
+  },
+  {
+   "name": "v7 hold nie dociera do zegara",
+   "file": "packages/engine/src/audio/synth-audio.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/world-sounds-stand.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/world-sounds-stand.test.ts > the world's sounds while it stands (G-1941) puts off the street's cars: AssertionError: expected [ 37.25000000000002, …(3) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/world-sounds-stand.test.ts"
+   ],
+   "key": "c5008aeaf2d8a5a9"
+  }
+ ],
+ "stopped": null
+}

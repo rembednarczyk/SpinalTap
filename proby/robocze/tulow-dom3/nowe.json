@@ -1,0 +1,58 @@
+{
+  "opis": "Tułów i ręce z klipu, ustępujące ubranie i ukryta skóra (G-2110): progi w obie strony i miejsca podłączenia.",
+  "testy": [
+    "packages/engine/test/upper-fit.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "model-dress plecak dwa razy",
+      "plik": "packages/engine/src/renderer/model-dress.ts",
+      "tekst": "[\"chest\", name, v.accessories.filter((a) => a.id !== \"bag\")],",
+      "zamiana": "[\"chest\", name, v.accessories],",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-fit.test.ts"
+      ]
+    },
+    {
+      "nazwa": "upper-fit ubranie zostaje wgniecione po zatrzymaniu",
+      "plik": "packages/engine/src/renderer/upper-fit.ts",
+      "tekst": "if (turned <= 0 && pressed.get(rig) === 0) return;",
+      "zamiana": "if (turned <= 0) return;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-fit.test.ts"
+      ]
+    },
+    {
+      "nazwa": "spine-bend pamięta kości po wyprostowaniu",
+      "plik": "packages/engine/src/renderer/spine-bend.ts",
+      "tekst": "      this.bent = null;\n      return;",
+      "zamiana": "      return;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-clips.test.ts"
+      ]
+    },
+    {
+      "nazwa": "upper-fit ręce wszystkich dopasowane na klipie mężczyzn",
+      "plik": "packages/engine/src/renderer/upper-fit.ts",
+      "tekst": "const mix = legWeights(0, run, 0, rig.masculine ?? false);",
+      "zamiana": "const mix = legWeights(0, run, 0, true);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-clip.test.ts"
+      ]
+    },
+    {
+      "nazwa": "upper-fit ręce wszystkich dopasowane na klipie kobiet: znana wada trójki znika",
+      "plik": "packages/engine/src/renderer/upper-fit.ts",
+      "tekst": "const mix = legWeights(0, run, 0, rig.masculine ?? false);",
+      "zamiana": "const mix = legWeights(0, run, 0, false);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-clip.test.ts"
+      ]
+    }
+  ]
+}
