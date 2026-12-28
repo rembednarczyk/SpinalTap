@@ -81,6 +81,13 @@ describe("the lanes by them, made here from the whole city", () => {
     expect(Math.min(...by.map((p) => Math.hypot(p.x - x, p.z - z)))).toBeLessThan(0.9);
   });
 
+  it("a piece of furniture counts, far from any wall", () => {
+    // The lane's line on Niecała before G-2163, 0.97 m off the trunk at (63.5; 313.5), and half a metre further off it.
+    expect(nearestWall(63.6, 314.8).d).toBeGreaterThan(PASS_ROOM);
+    expect(clearOfSolids(63.6, 314.8)).toBe(false);
+    expect(clearOfSolids(63.6, 315.3)).toBe(true);
+  });
+
   it("a wall counts by its nearest point, with no furniture there", () => {
     // 1.2 m off the house's wall on Cicha and a step either way, by the wall's own index of the map.
     const from = nearestWall(-182.2, 204.2);
