@@ -2,7 +2,7 @@ import { type AbstractMesh, Color3, Matrix, type Mesh, type Scene, type Texture,
 import type { ToonMaterials } from "../npr/toon-material";
 import type { ActivityId } from "@seki/core";
 import type { CharacterRig } from "./character-rig";
-import { CAP, SCARF, buildAccessories, buildCane, buildSkirt, isHat } from "./model-accessories";
+import { buildAccessories, buildCane, buildSkirt, isHat, SCARF } from "./model-accessories";
 import { HairUnderHats } from "./hair-under";
 import { fitHat } from "./hat-shell";
 import { buildApron, buildVest } from "./model-apron";
@@ -37,7 +37,6 @@ export interface Donors {
 
 /** A variant's own cap or headscarf, which makes room for a helmet (G-2027). */
 export interface VariantHat {
-  readonly mesh: Mesh;
   /** Puts it on or takes it off; gives the meshes that draw the hair cut to it. */
   show(on: boolean): readonly Mesh[];
 }
@@ -158,13 +157,12 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
     mesh.material = ctx.materials.get("charVertexColor");
     worn.push(mesh);
     if (items === hats) {
-      const head = fitHat(anchor, hats.some((a) => a.id === "headscarf") ? SCARF : CAP, meshes, fit);
-      mesh.scaling.setAll(head.size);
+      const scarf = hats.some((a) => a.id === "headscarf") ? fitHat(anchor, SCARF, meshes, fit) : null;
+      if (scarf) mesh.scaling.setAll(scarf.size);
       hat = {
-        mesh,
         show: (on) => {
           mesh.setEnabled(on);
-          return hair.sync(mesh, on ? head : null, meshes);
+          return hair.sync(mesh, on ? scarf : null, meshes);
         },
       };
       hat.show(true);

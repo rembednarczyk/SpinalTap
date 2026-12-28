@@ -95,11 +95,6 @@ export class GarmentDresser {
     this.wear.drop(rig);
   }
 
-  /** The hats a character wears of its look: a helmet. */
-  hats(rig: CharacterRig): Mesh[] {
-    return (this.attached.get(rig) ?? []).filter((a) => ADD_ONS[a.id as keyof typeof ADD_ONS].hat).map((a) => a.mesh);
-  }
-
   /** Garment add-ons on a character, and whether they hang on the imported model's bones. */
   attachments(rig: CharacterRig): { id: GarmentMeshId; onModel: boolean }[] {
     return (this.attached.get(rig) ?? []).map(({ id, onModel }) => ({ id, onModel }));

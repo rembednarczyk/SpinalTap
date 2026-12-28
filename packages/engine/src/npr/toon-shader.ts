@@ -2,6 +2,7 @@ import { CUT_EDGE } from "./cut-outs";
 import { KIT_DETAIL_GLSL } from "./detail-kit";
 import { DETAIL_GLSL } from "./detail-layers";
 import { DUSK_GLSL, DUSK_KEPT_GLSL, DUSK_WALL_GLSL, duskLamp } from "./dusk-look";
+import { FIGURE_NEON_CLOTH_GLSL, FIGURE_NEON_GLSL, FIGURE_NEON_MAIN_GLSL, FIGURE_NEON_VERTEX } from "./figure-neon";
 import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
 import { PANES_GLSL, PANES_KEPT_GLSL, PANES_MAIN_GLSL, PANES_PAINT_GLSL, PANES_UP_GLSL } from "./toon-panes";
 import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
@@ -59,7 +60,7 @@ uniform mat4 shadowMatrix;
 varying vec3 vWorldPos;
 varying vec3 vNormal;
 varying vec4 vShadowPos;
-${STEPS_VERTEX_GLSL}
+${STEPS_VERTEX_GLSL}${FIGURE_NEON_VERTEX.declare}
 
 void main(void) {
   // Face expressions of imported models (blink, mouth) move positions only.
@@ -87,7 +88,7 @@ void main(void) {
   wp = vec4(onRamp, wp.w);
 #endif
   vWorldPos = wp.xyz;
-  vNormal = normalize(nw);
+${FIGURE_NEON_VERTEX.main}  vNormal = normalize(nw);
   vShadowPos = shadowMatrix * wp;
 #ifdef UV1
   vUV = uv;
@@ -223,7 +224,7 @@ ${WATER_GLSL}${WET_REFLECTION_GLSL}
 ${SETT_JOINT_GLSL}
 ${LAMP_STREAK_GLSL}
 #endif
-${WET_LITE_GLSL}${SURFACE_GLSL}${MOON_SHADOW_GLSL}
+${WET_LITE_GLSL}${SURFACE_GLSL}${MOON_SHADOW_GLSL}${FIGURE_NEON_GLSL}
 void main(void) {
   // Dots of a 4 px grid grow with the fade and are left out (G-275): screen-door, no blending.
   if (dither > 0.0 && length(fract(gl_FragCoord.xy * 0.25) - 0.5) < dither * 0.71) discard;
@@ -416,7 +417,7 @@ ${WET_STREAKS_GLSL}
   vec3 paint = mix(albedo * shadeColor, albedo, clamp(moon, 0.0, 1.0));
   vec3 color = paint * lit + spec + emissiveColor;
 
-  float fres = 1.0 - max(dot(n, v), 0.0);
+${FIGURE_NEON_CLOTH_GLSL}  float fres = 1.0 - max(dot(n, v), 0.0);
 #ifdef DUSK
   // In the dark a character's rim is painted, below, not added: added, it turns white on a light cloth.
   if (fill > 0.0) fres *= 1.0 - duskNow.x;
@@ -426,7 +427,7 @@ ${WET_STREAKS_GLSL}
   // What the city's surfaces mirror keeps its colour.
   color = fill > 0.0 ? duskRim(color, rimTint.rgb, dot(n, v), dist) : duskCold(color - spec, fogColor) + spec;
 #endif
-
+${FIGURE_NEON_MAIN_GLSL}
   if (windows > 0.5 && abs(n.y) < 0.5) {
     float u = abs(n.x) > 0.5 ? vWorldPos.z : vWorldPos.x;
     vec2 g = vec2(u / 2.4, (vWorldPos.y - 3.2) / 3.2);
