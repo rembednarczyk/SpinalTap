@@ -133,6 +133,27 @@ describe("a car that comes to a fleet or goes from it (G-2148)", () => {
     expect(drawn()).toEqual(one);
   });
 
+  it("a smaller fleet laid out after a load has no places of the one before", () => {
+    const { fleet, spawn, frame, drawn } = fleetOf(row(SPARE.from + 4));
+    fleet.clear();
+    for (const c of row(3)) spawn(c);
+    frame();
+    spawn(carOf(4));
+    frame();
+    expect(drawn()).toEqual(fleetOf(row(4)).drawn());
+  });
+
+  it("those that came with one too many go to the card once, with all the others", () => {
+    const { spawn, frame, mesh, card } = fleetOf(row(SPARE.from));
+    const buffer = mesh().getVertexBuffer("position");
+    const all = row(SPARE.from + 3 * SPARE.cars);
+    for (const c of all.slice(SPARE.from)) spawn(c);
+    card.floats = 0;
+    frame();
+    expect(mesh().getVertexBuffer("position") === buffer, "laid out anew").toBe(false);
+    expect(card.floats).toBe(fleetOf(all).card.floats);
+  });
+
   it("a fleet the bounds no longer reach past: those of the cars left", () => {
     const { fleet, frame, mesh } = fleetOf([carOf(1), carOf(10)]);
     const reach = () => mesh().subMeshes[0]!.getBoundingInfo().boundingBox.maximumWorld.x;
