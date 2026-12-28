@@ -25,7 +25,7 @@ Koszt poświat, sam czas JS w przeglądarce bez GPU. „Plama na gruncie” to p
 | start gry, obie budowy razem | 18 ms | 347 ms | 284 ms |
 | siatka `props-halo`: wierzchołki / trójkąty | 11,4 / 5,7 tys. | 48,8 / 61,6 tys. | 48,8 / 61,6 tys. |
 
-Na starcie liczą się arkusze wszystkich lamp naraz, za ekranem ładowania. Pojedyncze budowy w przejeździe sięgały 24,6 ms (przed zmianą 11,9 ms).
+Po jednym przebiegu na wersję, na maszynie dzielonej z innymi pracami. Na starcie liczą się arkusze wszystkich lamp naraz, za ekranem ładowania. Pojedyncze budowy w przejeździe sięgały 24,6 ms (przed zmianą 11,9 ms).
 
 Spokojna klatka w pomiarze aut trwa 7 do 11 ms. Bufory floty są większe o 1,3% (zapas na osiem aut).
 
@@ -38,7 +38,7 @@ Spokojna klatka w pomiarze aut trwa 7 do 11 ms. Bufory floty są większe o 1,3%
 ## Testy
 `pnpm dowod` dla każdego wpisu: pada bez zmiany, przechodzi z nią. Mutacje `docs/mutacje/lampa-kontekst-flota.json` z progami: 48 z 48. `pnpm gates`: zielone. `e2e/npr-perf`: 17 z 17 lokalnie. Złote hashe, migawki i schemat zapisu bez zmian.
 
-Zrzuty obejrzane: utrata kontekstu we wnętrzu i na Wodopojnej w bezchmurną i deszczową noc, w zwykłym wyglądzie i w `?look=full` (obrys, cienie i odbicia w mokrej jezdni wracają; na ulicy różnią się migające szyldy w tle); latarnie na Wodopojnej i w pięciu innych kadrach; parking z 50 autami przed zmianą i po niej, także po odjeździe i powrocie sześciu z nich.
+Zrzuty obejrzane: utrata kontekstu we wnętrzu i na Wodopojnej w bezchmurną i deszczową noc, w zwykłym wyglądzie i w `?look=full` (obrys, cienie i odbicia w mokrej jezdni wracają; na ulicy różnią się migające szyldy w tle); latarnie na Wodopojnej i w pięciu innych kadrach; parking z 50 autami przed zmianą i po niej, także po odjeździe i powrocie sześciu z nich. Zrzuty powstały przed przyspieszeniem przebudowy poświat; siatka poświat całego miasta była po nim bajt w bajt taka sama (porównanie w Node na b250c1e88; późniejszy commit zmienia tylko to, które lampy liczą się od nowa).
 
 Nie sprawdzono: prawdziwego telefonu i karty graficznej (pomiary i zrzuty są bez GPU).
 

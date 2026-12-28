@@ -1,0 +1,4 @@
+S=/tmp/claude-0/s/999399459739/scratchpad
+for v in base head; do ( cd $S/v-rad5-$v; cp $S/rad5-scene-tr.ts packages/sim/test/zz-rad2-scene.ts; cp $S/rad2-run.test.ts packages/sim/test/zz-rad2-run.test.ts
+ sed -i 's/\.filter((x) => x.r < 25)\.map((x) => x\.s);/.filter((x) => x.r < 25).map((x) => x.s).concat(all().filter((x) => x.parkedCar \&\& Math.hypot(x.position.x - b.position.x, x.position.z - b.position.z) < 9).map((x) => { const dx = x.position.x - b.position.x, dz = x.position.z - b.position.z; return `PARK ${x.parkedCar.model} f${(dx * f + dz * g).toFixed(1)} r${(dx * g - dz * f).toFixed(1)} y${(x.parkedCar.yaw - b.yaw).toFixed(2)} st${u.stuck.toFixed(1)} gh${u.ghost.toFixed(1)}`; }));/' packages/sim/test/zz-rad2-scene.ts
+ rm -f $S/v-rad5-e-$v.*; TR=$S/v-rad5-e-$v.tr IN=$S/v-rad5-e.in OUT=$S/v-rad5-e-$v.out timeout 300 pnpm exec vitest run packages/sim/test/zz-rad2-run.test.ts > $S/v-rad5-e-$v.log 2>&1; echo $v rc $? ) & done; wait
