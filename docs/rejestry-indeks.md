@@ -5,13 +5,10 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (8):
+Glitche w naprawie i w PR (5):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2180 · S2 · w naprawie · app · Wyjątek w jednej klatce zatrzymuje rysowanie na stałe, a komunikat mówi, że gra…
-- G-2181 · S4 · w naprawie · sim · Auto z fizyką przepycha Seki przez cienką ścianę: partFrom sprawdza tylko konie…
-- G-2182 · S4 · w naprawie · ui · Komunikat o nowej mapie i karta rozliczenia bez strzałek i pada
 - G-2190 · S2 · w naprawie · packages/ui, packages/app · Błąd w rysowaniu interfejsu usuwa cały HUD, menu i komunikaty, a gra idzie dalej
 - G-2191 · S4 · w naprawie · packages/ui · Strzałki i pad nie dochodzą do komunikatu o nowej mapie z rozmowy, metra, czeka…
 
@@ -106,7 +103,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (931: ID · ważność · status · pakiet · tytuł)
+## Glitche (928: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1026,9 +1023,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2177 · S4 · zgłoszone · engine · Obrys skanera zalewa wskazaną postać jednym kolorem i pomija dodatki ubrania (k…
 - G-2178 · S4 · później · sim · Radiowóz na Rondzie Mohyły zwalnia do ok. 1,5 m/s na ciasnych łukach
 - G-2179 · S4 · zgłoszone · engine · Dłoń wroga Hebi, fixera i felczera wchodzi w chodzie do 6 mm w udo
-- G-2180 · S2 · w naprawie · app · Wyjątek w jednej klatce zatrzymuje rysowanie na stałe, a komunikat mówi, że gra…
-- G-2181 · S4 · w naprawie · sim · Auto z fizyką przepycha Seki przez cienką ścianę: partFrom sprawdza tylko konie…
-- G-2182 · S4 · w naprawie · ui · Komunikat o nowej mapie i karta rozliczenia bez strzałek i pada
 - G-2184 · S4 · zgłoszone · tools/osm-import, tools/orto (szerokośc… · Jezdnia Cichej i Dolnej Panny Marii szersza niż w Lublinie: ściana i słupki sto…
 - G-2185 · S3 · potwierdzone · packages/sim · Radiowóz zjeżdżający do krawężnika na wezwaniu uderza w drzewo
 - G-2186 · S4 · zgłoszone · packages/sim · Radiowóz na wezwaniu na Cichej uderza w bryłę przy zakręcie
