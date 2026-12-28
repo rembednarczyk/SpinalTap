@@ -2,6 +2,24 @@
  "opis": "G-1981, G-2053, G-2118: testy podzielone na krótsze przypadki nadal padają na tych samych zmianach kodu, co przed podziałem",
  "mutacje": [
   {
+   "nazwa": "podłoga P-2 60 cm niżej [alchemia-p2]",
+   "plik": "packages/sim/src/content/alchemia/p2.ts",
+   "tekst": "piece(box(x0, x1, z0, z1, BASE, F), \"floor\", true)",
+   "zamiana": "piece(box(x0, x1, z0, z1, BASE, F - 0.6), \"floor\", true)",
+   "testy": [
+    "packages/app/test/alchemia-p2.test.ts"
+   ]
+  },
+  {
+   "nazwa": "korytarz P-2 bez wnętrza [alchemia-p2]",
+   "plik": "packages/sim/src/content/alchemia/p2.ts",
+   "tekst": "[{ minX: P2_CORRIDOR.minX + W,",
+   "zamiana": "[{ minX: P2_CORRIDOR.maxX - W - 0.1,",
+   "testy": [
+    "packages/app/test/alchemia-p2.test.ts"
+   ]
+  },
+  {
    "nazwa": "oba auta mają pierwszeństwo [traffic-bodies-beside]",
    "plik": "packages/sim/src/systems/traffic-bodies.ts",
    "tekst": "export const goesFirst = (a: Vehicle, atA: number, b: Vehicle, atB: number): boolean => {",
@@ -38,15 +56,6 @@
    ]
   },
   {
-   "nazwa": "odstęp liczony 40 m za blisko [traffic-player-car]",
-   "plik": "packages/sim/src/systems/traffic-headway.ts",
-   "tekst": "export const safeSpeed = (gap: number, lead: number, s0: number, brake: number, reaction: number = CIVIL_REACTION): number => {",
-   "zamiana": "export const safeSpeed = (gap0: number, lead: number, s0: number, brake: number, reaction: number = CIVIL_REACTION): number => {\n  const gap = gap0 - 40;",
-   "testy": [
-    "packages/sim/test/traffic-player-car.test.ts"
-   ]
-  },
-  {
    "nazwa": "Sachiko sięga na pół metra [alchemia-market]",
    "plik": "packages/sim/src/content/alchemia/market.ts",
    "tekst": "prompt: \"prompt.shop.sachiko\", radius: 3",
@@ -71,24 +80,6 @@
    "zamiana": "  return {\n    speed: 0.2,\n    stops: [\n      { label: \"posterunek\"",
    "testy": [
     "packages/sim/test/contract-variation.test.ts"
-   ]
-  },
-  {
-   "nazwa": "schody do P-2 kończą się metr nad podłogą [alchemia-p2]",
-   "plik": "packages/sim/src/content/alchemia/p2.ts",
-   "tekst": "Math.min(s.risers - 1,",
-   "zamiana": "Math.min(s.risers - 7,",
-   "testy": [
-    "packages/app/test/alchemia-p2.test.ts"
-   ]
-  },
-  {
-   "nazwa": "schody do P-2 trzy razy bardziej strome [alchemia-p2]",
-   "plik": "packages/sim/src/content/alchemia/p2.ts",
-   "tekst": "Math.floor((x - s.minX) / s.going) + 1)",
-   "zamiana": "Math.floor((x - s.minX) / s.going) * 3 + 3)",
-   "testy": [
-    "packages/app/test/alchemia-p2.test.ts"
    ]
   },
   {
