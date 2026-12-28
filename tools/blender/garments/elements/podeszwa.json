@@ -1,0 +1,21 @@
+{
+  "klucz": "podeszwa",
+  "opis": "Gumowa podeszwa z rantem i osobnym blokiem obcasa; w śródstopiu odchodzi od podłogi.",
+  "czesc": "stopa",
+  "rodzaj": "podeszwa",
+  "kroj": {
+    "nad_podloga_mm": 20,
+    "rant_mm": 4,
+    "grubosc_mm": 20,
+    "obcas_mm": 25,
+    "nad_obcasem_mm": 9,
+    "obcas_od_piety": 0.32
+  },
+  "luz_mm": 0,
+  "brzeg": "cięty",
+  "szew": {
+    "rodzaj": "brak"
+  },
+  "rola": "guma_podeszwy",
+  "material": "Shoes"
+}

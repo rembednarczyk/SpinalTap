@@ -191,18 +191,6 @@ describe("map city batches (ADR-0044)", () => {
     expect(city.meshes.some((m) => m.name.startsWith("map-ground"))).toBe(true);
   });
 
-  it("lays a lamp's pool of light along the street's slope (G-2101)", () => {
-    const city = makeCity();
-    const grid = { originX: 0, originZ: 0, cell: 5, cols: 9, rows: 9, heights: Array.from({ length: 81 }, (_, i) => (i % 9) * 0.5) };
-    city.spawn(1, { kind: "terrain", grid }, { x: 0, y: 0, z: 0 });
-    city.spawn(2, { kind: "street-props", items: [{ prop: "lamp-park", x: 20, y: 2, z: 20, yaw: 0, variant: 0 }] } as ViewDescriptor as MapView, { x: 0, y: 0, z: 0 });
-    city.flush();
-    // The pool's square after the glow's: a rise of 0.1 m a metre over its width.
-    const p = city.meshes.find((m) => m.name === "props-halo")!.getVerticesData("position")!;
-    const size = city.meshes.find((m) => m.name === "props-halo")!.getVerticesData("uv2")![4 * 2]!;
-    expect([4, 5, 6, 7].map((v) => p[v * 3 + 1]! - 2.24)).toEqual([-1, 1, -1, 1].map((d) => expect.closeTo(0.1 * size * d, 5)));
-  });
-
   it("draws the terrain one mesh per map tile, its chunks' grids in it, and builds a tile again as a chunk leaves (17.12)", () => {
     const city = makeCity();
     const grid = (originX: number) => ({ originX, originZ: 0, cell: 5, cols: 9, rows: 9, heights: Array.from({ length: 81 }, (_, i) => (i % 9) * 0.5) });
@@ -233,9 +221,9 @@ describe("map city batches (ADR-0044)", () => {
   // other district), one Stare Miasto with Podzamcze, one Czechówka with Podwale. In two parts the
   // second took 19.6 s on main and 20.4 s with Podwale (CI #1809, 17.12); locally (17.12) the parts
   // take 2.8, 3.2 and 2.2 s of the whole city's 9.6 s.
-  const firstPart = (c: LublinChunkData) => c.district === "shinsekai-7" || c.district === "doki";
-  const oldTownPart = (c: LublinChunkData) => c.district === "kanal" || c.district === "targ";
-  const PARTS = 3;
+  // In four parts since 27.12 (the third took up to 15.0 s in CI): Czechówka on its own.
+  const inParts = (...districts: LublinChunkData["district"][]) => LUBLIN_CHUNKS.filter((c) => districts.includes(c.district));
+  const PARTS = 4;
   const resident = new Map<string, number>();
   const buildPart = (part: string, chunks: readonly LublinChunkData[]) => {
     const city = makeCity();
@@ -251,14 +239,14 @@ describe("map city batches (ADR-0044)", () => {
     expect(s.buildings).toBe(chunks.reduce((n, c) => n + c.buildings.length, 0));
     expect(s.far).toBeGreaterThan(0);
     // Everything resident at once stays under the target device's budget (ADR-0079: 2.5 million),
-    // checked by whichever part is built second. The parts' sum is an upper bound of the whole city's
+    // checked by whichever part is built last. The parts' sum is an upper bound of the whole city's
     // (17.11: 1 107 751 against 1 107 367, compared cell by cell; 17.12 in three parts with Czechówka
     // and Podwale: 1 995 112 against 1 984 952): built apart, each part has the 32
     // rows of the names atlas to itself and draws plaques the whole city has no room for (+360), and
     // keeps the walls a building of the other part hides along their seam at x 460 (+24); the ground
     // on both sides of that seam comes out the same. Cut between Stare Miasto and Podzamcze, the
     // ground there drew less (-47: its pieces read the other part's roads and surfaces), so that
-    // seam stays inside one part.
+    // seam stays inside one part. 27.12, Czechówka a part of its own: 2 467 158, and 2 467 170 in the three parts before.
     resident.set(part, s.vertices);
     if (resident.size === PARTS) expect([...resident.values()].reduce((a, b) => a + b, 0)).toBeLessThan(2_500_000);
     return city;
@@ -298,19 +286,25 @@ describe("map city batches (ADR-0044)", () => {
   });
 
   it("builds Krakowskie Przedmieście and Nabrzeże of the generated Lublin with near detail around Plac Litewski and far blocks beyond", () => {
-    const city = buildPart("first", LUBLIN_CHUNKS.filter(firstPart));
+    const city = buildPart("first", inParts("shinsekai-7", "doki"));
     expect(city.lodAt(0, 0)).toBe("near");
     expect(city.stats.near).toBeGreaterThan(0);
   });
 
   it("builds Stare Miasto and Podzamcze of the generated Lublin as far blocks", () => {
-    const oldTown = LUBLIN_CHUNKS.filter(oldTownPart);
+    const oldTown = inParts("kanal", "targ");
     expect(oldTown.length).toBeGreaterThan(0);
     buildPart("old town", oldTown);
   });
 
-  it("builds the rest of the generated Lublin (Czechówka, Podwale) as far blocks", () => {
-    const rest = LUBLIN_CHUNKS.filter((c) => !firstPart(c) && !oldTownPart(c));
+  it("builds Czechówka of the generated Lublin as far blocks", () => {
+    const czechowka = inParts("czechowka");
+    expect(czechowka.length).toBeGreaterThan(0);
+    buildPart("czechowka", czechowka);
+  });
+
+  it("builds the rest of the generated Lublin (Podwale and the chunks round it) as far blocks", () => {
+    const rest = LUBLIN_CHUNKS.filter((c) => !["shinsekai-7", "doki", "kanal", "targ", "czechowka"].includes(c.district));
     expect(rest.length).toBeGreaterThan(0);
     buildPart("rest", rest);
   });

@@ -303,16 +303,20 @@ const pairSamples = (pieces: readonly DrawnPiece[], index: BinIndex, boxes: read
  * `cells` "boxes" (before G-1483), in those meeting the boxes it shares and read at every sample
  * of the box, to check the samples against: the drape lays a cell alike whatever others it lays.
  */
-export const pairSteps = ({ pieces, index }: { pieces: readonly DrawnPiece[]; index: BinIndex }, cells: "near" | "boxes" = "near"): PairStep[] => {
+export const pairSteps = (drawn: { pieces: readonly DrawnPiece[]; index: BinIndex }, cells: "near" | "boxes" = "near"): PairStep[] => stepsOf(drawn.pieces, laidPairs(drawn, cells));
+
+/** The pairs of drawn pieces with their samples and their triangles laid round them: what `stepsOf` reads. */
+export const laidPairs = ({ pieces, index }: { pieces: readonly DrawnPiece[]; index: BinIndex }, cells: "near" | "boxes" = "near") => {
+  const { pairs, within } = pairSamples(pieces, index, pieces.map((p) => boundsOf(p.ring)), cells);
+  const laid = new Map<number, ReadonlyMap<number, readonly Tri[]>>();
+  for (const i of new Set(pairs.flatMap((p) => [p.i, p.j]))) laid.set(i, pieces[i]!.cellsWithin(within[i]!));
+  return { pairs, laid };
+};
+
+const stepsOf = (pieces: readonly DrawnPiece[], { pairs, laid }: ReturnType<typeof laidPairs>): PairStep[] => {
   const out: PairStep[] = [];
   const boxes = pieces.map((p) => boundsOf(p.ring));
-  const { pairs, within } = pairSamples(pieces, index, boxes, cells);
-  const laid = new Map<number, ReadonlyMap<number, readonly Tri[]>>();
-  const cellsOf = (i: number) => {
-    let laidOf = laid.get(i);
-    if (!laidOf) laid.set(i, (laidOf = pieces[i]!.cellsWithin(within[i]!)));
-    return laidOf;
-  };
+  const cellsOf = (i: number) => laid.get(i)!;
   for (const { i, j, samples } of pairs) {
     const [a, b] = [pieces[i]!, pieces[j]!];
     const [ca, cb] = [cellsOf(i), cellsOf(j)];
@@ -357,7 +361,7 @@ const everySample = (ba: Box2, bb: Box2, ca: ReadonlyMap<number, unknown>, cb: R
  * `paving-overlap-step`: pairs of drawn pieces whose heights over the ground differ by more than
  * `OVERLAP_STEP` somewhere they overlap (`pairSteps`). One per pair, at its widest step.
  */
-export const pavingOverlapSteps = (drawn: { pieces: readonly DrawnPiece[]; index: BinIndex }): Finding[] =>
-  pairSteps(drawn)
+export const pavingOverlapSteps = (drawn: { pieces: readonly DrawnPiece[]; index: BinIndex }, laid = laidPairs(drawn)): Finding[] =>
+  stepsOf(drawn.pieces, laid)
     .filter((w) => w.step > OVERLAP_STEP)
     .map(({ i, j, step, x, z }) => ({ at: `${drawn.pieces[i]!.surface} and ${drawn.pieces[j]!.surface} at ${x.toFixed(1)},${z.toFixed(1)}`, what: `${(step * 100).toFixed(1)} cm apart over the ground` }));
