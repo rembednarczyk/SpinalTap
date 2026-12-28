@@ -2,6 +2,25 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2148 Każdy zaparkowany samochód, który przybywa albo odjeżdża, układa całą flotę aut od nowa
+- Ważność: S4 · Zasięg: ulice z parkingami, chwilowe zacięcie
+- Opis: Zgłosił autor paczki G-2139: przybycie i odjazd zaparkowanego auta budują bufory całej floty od nowa, 130-300 ms w Node (bez karty graficznej); w przeglądarce niezmierzone. Miejsce: packages/engine/src/renderer/vehicle-fleet.ts.
+- Status: naprawione (28.12, 2146 scalony); wcześniej: w PR (#2146); wcześniej: w naprawie (28.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: packages/engine/src/renderer
+- 27.12: potwierdzone w kodzie także przez niezależną kontrolę G-2139; ok. 680 aut, czasu w grze i na telefonie nie mierzono.
+
+### G-2101 Plama lampy na jezdni Wodopojnej ma prostą, ostrą krawędź przez całą szerokość ulicy
+- Ważność: S3 · Zasięg: ul. Wodopojna (466; 232), noc 22:00 w deszczu, także bez parametrów w adresie
+- Opis: Światło latarni na jezdni urywa się prostą linią w poprzek ulicy zamiast łagodnie gasnąć. Zauważone przy kontroli etapu P1b (ADR-0143); wygląda tak samo na main bez parametru, więc nie jest skutkiem mroku. Podejrzenie do sprawdzenia: granica kawałka jezdni albo limit lamp na kawałek.
+- Status: naprawione (28.12, 2146 scalony); wcześniej: w PR (#2146); wcześniej: w naprawie (28.12); wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2126 Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
+- Ważność: S3 · Zasięg: renderer, telefon po powrocie z tła
+- Opis: Zgłoszone przez kontrolę tańszej kreski (#2117): w grze po utracie i przywróceniu kontekstu zniknął gruby obrys Seki (OutlineRenderer), a cień kontaktowy i kreska wróciły. Niesprawdzone, czy na main było tak samo wcześniej; #2117 nie dotyka obrysu. Najpierw odtworzyć na main.
+- Status: naprawione (28.12, 2146 scalony); wcześniej: w PR (#2146); wcześniej: w naprawie (28.12); wcześniej: zgłoszone (27.12)
+- Pakiet właściciela: rendering
+
 ### G-1872 file-times.json: baked-terrain 32 ms w CI wobec 26 s lokalnie, zły podział testów na shardy
 - Ważność: S3 · Zasięg: CI, podział testów na shardy
 - Opis: Według file-times.json baked-terrain.test.ts trwa w CI 32 ms, lokalnie 26 s. Albo pomiar w CI jest błędny (np. test pominięty albo czas modułu zamiast testów), albo test w CI nie robi tego co lokalnie; w obu przypadkach zaburza wyważenie shardów. Znalazł autor G-1862.
