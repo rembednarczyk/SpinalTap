@@ -198,13 +198,17 @@ describe("the places without plaster", () => {
     expect([bare([0.4, 4.67], 0.5), bare([3, 7], 0.5, 1.2)]).toEqual([1, 0]);
     expect([bare([0.4, 4.67], 1), bare([3, 7], 1, 1.2)]).toEqual([0, 1]);
     expect(bare([3, 7], 0.875, 1.2)).toBe(0);
-    // Its share of a front: two to four hundredths.
+    // Their share of a front: 0.40 to 1.17 hundredths of each of the fourteen, none on a wall under 4 m.
+    const shares: number[] = [];
     walls(({ id, state, length }, c, w) => {
-      const g = wallGrid(c.f, w)!;
-      const area = wornSpots(c.f, w, g, WINDOW_RECT[c.f.style.window]!).reduce((s, x) => s + (Math.PI / 4) * (x.u1 - x.u0) * (x.y1 - x.y0), 0);
-      expect(area / (length * (c.f.eave - c.f.b.base)), id).toBeLessThan(0.04);
+      const area = wornSpots(c.f, w, wallGrid(c.f, w)!, WINDOW_RECT[c.f.style.window]!).reduce((s, x) => s + (Math.PI / 4) * (x.u1 - x.u0) * (x.y1 - x.y0), 0);
+      if (length < WORN_SPOTS.short) expect(area, id).toBe(0);
+      else shares.push((100 * area) / (length * (c.f.eave - c.f.b.base)));
       expect(state).toBeGreaterThanOrEqual(0.5);
     });
+    expect(shares).toHaveLength(15);
+    expect(Math.min(...shares)).toBeCloseTo(0.4, 1);
+    expect(Math.max(...shares)).toBeCloseTo(1.17, 1);
   });
 
   it("begin at once: a metre of place is 0.6 of the loss, so the edge is no wider than a pixel", () => {

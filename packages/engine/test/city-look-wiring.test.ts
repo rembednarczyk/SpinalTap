@@ -90,6 +90,8 @@ describe("the trial look on its way to the programs", () => {
       expect([wear.getSize().width, wear.wrapU, wear.wrapV, wear.anisotropicFilteringLevel], quality).toEqual([size, 1, 1, 4]);
       // The strokes are in the paint's texture, which comes along without the paint.
       expect(own[PAINT_SAMPLER]!.getSize().width, quality).toBe(256);
+      // Both with their mipmaps: without them the patterns flicker from afar.
+      expect([wear, own[PAINT_SAMPLER]!].map((t) => t.getInternalTexture()!.generateMipMaps), quality).toEqual([true, true]);
       expect(textures(m.materials.get("mapGround"))[WEAR_SAMPLER]).toBeUndefined();
       expect(textures(m.materials.get("mapGround"))[PAINT_SAMPLER]).toBeUndefined();
     }

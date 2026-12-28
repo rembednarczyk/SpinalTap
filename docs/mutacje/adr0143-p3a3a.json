@@ -9176,6 +9176,66 @@
     "packages/engine/test/wall-net.test.ts",
     "packages/engine/test/wall-inserts.test.ts"
    ]
+  },
+  {
+   "nazwa": "pociągnięcia nie trafiają do alfy tekstury farby",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "Math.round(coat[i]! * 255)",
+   "zamiana": "255",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "w alfie tekstury farby inny wzór",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "Math.round(coat[i]! * 255)",
+   "zamiana": "Math.round(body[i]! * 255)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tekstura farby bez mipmap",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "Constants.TEXTUREFORMAT_RGBA, scene, true, false",
+   "zamiana": "Constants.TEXTUREFORMAT_RGBA, scene, false, false",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wzór zużycia bez mipmap",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "Constants.TEXTUREFORMAT_RGBA, scene, true, false",
+   "zamiana": "Constants.TEXTUREFORMAT_RGBA, scene, false, false",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ubytki domu o połowę węższe",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/spots.ts",
+   "tekst": "u0: u - half[0], u1: u + half[0]",
+   "zamiana": "u0: u - half[0] * 0.5, u1: u + half[0] * 0.5",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-inserts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ubytki domu o jedną piątą szersze",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/spots.ts",
+   "tekst": "u0: u - half[0], u1: u + half[0]",
+   "zamiana": "u0: u - half[0] * 1.2, u1: u + half[0] * 1.2",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-inserts.test.ts"
+   ]
   }
  ]
 }
