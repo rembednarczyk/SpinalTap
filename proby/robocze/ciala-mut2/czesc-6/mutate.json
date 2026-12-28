@@ -1,0 +1,337 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "28eb388cf530d21975b029735d503f69bd8a38dd",
+ "baseline": {
+  "files": 10,
+  "tests": 92,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-1152 krawędź nie liczy się",
+   "file": "packages/engine/src/renderer/body-lay.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/death-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-walls.test.ts > a figure shot down by a wall (G-1152) at the edge of a roof it lies on the roof, whatever the way it was hit: AssertionError: hit front, facing 1.67: expected 0.596399672627449 to be less than 0.46"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/death-walls.test.ts"
+   ],
+   "key": "9c9dca6928d09c68"
+  },
+  {
+   "name": "G-1301a zawsze prawe biodro",
+   "file": "packages/engine/src/renderer/dropped-weapons.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/dropped-weapons-place.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/dropped-weapons-place.test.ts > the weapon of a dead one (G-1301) (a) loaded, a baton lies on the ground by the hip it is carried on: AssertionError: expected 0.4648927493009649 to be close to 0.3, received difference is 0.16489274930096492, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/dropped-weapons-place.test.ts"
+   ],
+   "key": "836f33add44de326"
+  },
+  {
+   "name": "WAYS 12: grubszy obrót, ten sam wynik przy ścianach",
+   "file": "packages/engine/src/renderer/clips/death-reach.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 2,
+    "tests": 25,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/corpse-hold.test.ts"
+   ],
+   "key": "03eac79ee3ad1d52"
+  },
+  {
+   "name": "PROBE_HEIGHT ×0,5",
+   "file": "packages/engine/src/renderer/body-lay.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 55,
+    "failedFiles": [
+     "packages/engine/test/death-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-walls.test.ts > a figure shot down by a wall (G-1152) at the edge of a roof it lies on the roof, whatever the way it was hit: AssertionError: hit front, facing 1.67: expected 0.596399672627449 to be less than 0.46"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/death-clips.test.ts"
+   ],
+   "key": "4bb218643c358d71",
+   "auto": {
+    "constant": "PROBE_HEIGHT",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "GROUND_WITHIN ×0,5",
+   "file": "packages/engine/src/renderer/character-deaths.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 79,
+    "failedFiles": [
+     "packages/engine/test/death-drop.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-drop.test.ts > killed off the ground (G-481) over no ground known within 60 m it lies where it died: AssertionError: expected 50 to be close to 0.12, received difference is 49.88, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/death-clips.test.ts"
+   ],
+   "key": "285df6d4cdd8eca3",
+   "auto": {
+    "constant": "GROUND_WITHIN",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "DEATH_CARRY ×0,5",
+   "file": "packages/engine/src/renderer/clips/death-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/death-from-here.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-from-here.test.ts > killed, he falls from the pose he was in (G-2071) gone with its view: nothing jumps and the hips never rise over where they were, whatever he did: AssertionError: crouched, hit front, frame 10: expected 0.15501780627513617 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/death-clips.test.ts"
+   ],
+   "key": "3aab5556bc144447",
+   "auto": {
+    "constant": "DEATH_CARRY",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "STOOD ×0,5",
+   "file": "packages/engine/src/renderer/clips/death-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 73,
+    "failedFiles": [
+     "packages/engine/test/death-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-feet.test.ts > the feet of a figure shot down (G-1153) hit front in a run, 16 frames on, it stands from where it came down: AssertionError: expected 0.1416178990883519 to be less than 0.12"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/death-clips.test.ts"
+   ],
+   "key": "a504b15dc91c2e25",
+   "auto": {
+    "constant": "STOOD",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "CALF ×0,5",
+   "file": "packages/engine/src/renderer/clips/death-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 59,
+    "failedFiles": [
+     "packages/engine/test/death-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-feet.test.ts > the feet of a figure shot down (G-1153) the legs lie on the ground and the feet are on it as he stands yet: neither in it nor off it: AssertionError: back, 1.10 s: expected -0.012354009502266873 to be greater than -0.012"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/death-clips.test.ts"
+   ],
+   "key": "7452b22903eae84f",
+   "auto": {
+    "constant": "CALF",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "MAX_FLIGHT ×0,5",
+   "file": "packages/engine/src/renderer/dropped-weapons.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 92,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/death-clips.test.ts"
+   ],
+   "key": "cbcd0ff4f7f3a26f",
+   "auto": {
+    "constant": "MAX_FLIGHT",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "ABOUT ×0,5",
+   "file": "packages/engine/src/renderer/wall-probe.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 92,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/death-clips.test.ts"
+   ],
+   "key": "a8c68cebcd404a00",
+   "auto": {
+    "constant": "ABOUT",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}

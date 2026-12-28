@@ -1,0 +1,50 @@
+// G-2190 w Chromium: błąd w komunikatach, HUD, ekwipunku i sklepie; potem pauza, zapis, nowa gra, okno zatrzymania. node … <dist>
+import { createRequire } from 'node:module';
+import { execSync } from 'node:child_process';
+import { join } from 'node:path';
+import { serwer } from './pm/lib.mjs';
+const [dist, pre = 'po'] = process.argv.slice(2);
+const { chromium } = createRequire(join(execSync('npm root -g').toString().trim(), 'x.js'))('playwright');
+const s = await serwer(dist);
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-watchdog'] });
+const page = await b.newPage({ viewport: { width: 960, height: 540 } });
+const bledy = [];
+page.on('pageerror', (e) => bledy.push(e.message));
+page.on('console', (m) => m.type() === 'error' && bledy.push(`console: ${m.text().slice(0, 120)}`));
+const lap = async (n) => { try { await page.screenshot({ path: `${s1}${pre}-${n}.png`, timeout: 20000 }); } catch { console.log('brak zrzutu', n); } };
+const s1 = new URL('./pm/interfejs/bledy-', import.meta.url).pathname;
+await page.goto(`${s.url}?seed=3&crowd=off&traffic=off&quality=low&models=off&audio=off`);
+const wejdz = async () => { await page.evaluate(() => window.__seki.session.newGame()); await page.waitForFunction(() => window.__seki.state().screen === 'playing', null, { timeout: 200000, polling: 500 }); };
+await page.waitForSelector('[data-testid="title-screen"] button', { timeout: 200000 });
+await wejdz();
+await page.evaluate(() => {
+  window.ui = window.__seki.session.loop.deps.ui;
+  window.zly = (n) => new Proxy({}, { get: () => { throw new Error(`próba: ${n}`); } });
+  window.stan = () => ({ hud: !!document.querySelector('[data-testid=hud]'), komunikaty: [...document.querySelectorAll('.toast__title')].map((e) => e.textContent), lista: !!document.querySelector('.toasts'), pauza: !!document.querySelector('[data-testid=pause-menu]'), zatrzymana: !!document.querySelector('[data-testid=stopped-screen]'), steruje: window.__seki.session.inControl, biegnie: window.__seki.session.running, ekwipunek: !!document.querySelector('.cscreen'), sklep: !!document.querySelector('.shop'), root: document.getElementById('ui-root').childElementCount });
+});
+const stan = async (n) => console.log(n, JSON.stringify(await page.evaluate(() => window.stan())), 'błędy strony:', bledy.splice(0).join(' | ') || '0');
+const psuj = async (nazwa, f, arg) => { await page.waitForTimeout(10500); bledy.splice(0); await page.evaluate(f, arg); await page.waitForTimeout(300); await stan(`${nazwa}, 0,3 s:`); await page.waitForTimeout(1500); await stan(`${nazwa}, 1,8 s:`); };
+await stan('przed:');
+if (!process.env.KONIEC) {
+await psuj('komunikaty=null', () => window.ui.setState({ toasts: null })); await lap('komunikaty');
+await psuj('HUD', () => { const { buffs } = window.ui.getState(); window.ui.setState({ buffs: window.zly('HUD') }); setTimeout(() => window.ui.setState({ buffs }), 500); }); await lap('hud');
+await page.evaluate(() => window.__seki.session.intents.openCharacterScreen('inventory')); await page.waitForTimeout(500); await stan('ekwipunek otwarty:');
+await psuj('ekwipunek', () => { const { inventory } = window.ui.getState(); window.ui.setState({ inventory: window.zly('ekwipunek') }); setTimeout(() => window.ui.setState({ inventory }), 100); }); await lap('ekwipunek');
+await page.keyboard.press('KeyI'); await page.waitForTimeout(700); await stan('klawisz I:'); await page.keyboard.press('Escape'); await page.waitForTimeout(500); await stan('Esc:');
+await page.evaluate(() => { const c = window.__seki.session.c; c.shop.open('clinic', 'mori'); }); await page.waitForTimeout(500); await stan('sklep otwarty:');
+await psuj('sklep', () => { const { reputation } = window.ui.getState(); window.ui.setState({ reputation: window.zly('sklep') }); setTimeout(() => window.ui.setState({ reputation }), 100); }); await lap('sklep');
+}
+await page.evaluate(() => { window.__seki.session.c.shop.open('clinic', 'mori'); }); await page.waitForTimeout(500); await stan('sklep znowu:'); await page.keyboard.press('Escape');
+await page.waitForTimeout(700); await page.evaluate(() => window.__seki.session.pause()); await page.waitForTimeout(700); await stan('pauza:'); await lap('pauza');
+await page.locator('[data-testid=pause-menu] .menu__item').nth(2).click(); await page.waitForTimeout(500);
+await page.locator('.slots button').first().click(); await page.waitForTimeout(1500);
+console.log('zapisy:', await page.evaluate(() => window.ui.getState().slots.map((x) => x.slot).join()));
+await page.evaluate(() => window.__seki.session.resume()); await wejdz(); await page.waitForTimeout(500); await stan('nowa gra:');
+const auto = () => page.evaluate(async () => { const r = await window.__seki.session.c.saves.deps.persistence.store.get('auto'); return r === null ? null : `${r.length}:${[...r].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)}`; });
+await page.evaluate(() => { window.__seki.step(30); window.__seki.session.pageHidden(); }); await page.waitForTimeout(1000);
+const przed = await auto();
+await page.evaluate(() => { window.ui.setState({ toasts: null, buffs: window.zly('HUD na stałe') }); const l = window.__seki.session.loop; l.render = () => { throw new Error('próba: obraz'); }; });
+await page.waitForSelector('[data-testid=stopped-screen]', { timeout: 60000 }); await page.waitForTimeout(300); await stan('stały błąd obrazu:'); await lap('zatrzymanie');
+await page.evaluate(() => { window.dispatchEvent(new Event('pagehide')); }); await page.waitForTimeout(1500);
+console.log('autozapis przed i po ukryciu ten sam:', przed !== null && przed === (await auto()), przed);
+await b.close(); s.stop();
