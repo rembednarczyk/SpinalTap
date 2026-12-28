@@ -89,7 +89,7 @@ describe("the trial look on its way to the programs", () => {
       const wear = own[WEAR_SAMPLER]!;
       expect([wear.getSize().width, wear.wrapU, wear.wrapV, wear.anisotropicFilteringLevel], quality).toEqual([size, 1, 1, 4]);
       // The strokes are in the paint's texture, which comes along without the paint.
-      expect(own[PAINT_SAMPLER], quality).toBeDefined();
+      expect(own[PAINT_SAMPLER]!.getSize().width, quality).toBe(256);
       expect(textures(m.materials.get("mapGround"))[WEAR_SAMPLER]).toBeUndefined();
       expect(textures(m.materials.get("mapGround"))[PAINT_SAMPLER]).toBeUndefined();
     }

@@ -118,6 +118,9 @@ describe("the electronics let into the fronts", () => {
       const pier = (run.u0 + run.u1) / 2 - (0.32 - 0.22) / 2;
       expect(straight.map((b) => cm((b.u0 + b.u1) / 2 - pier)).sort((a, b) => a - b)).toEqual([-0.1, 0.2]);
       for (const b of lit) expect(b.to).toBeCloseTo(0.02, 6);
+      // It begins at its node's ring, 13 cm and a node's own 3.5 off the field.
+      const first = straight.find((b) => (b.u0 + b.u1) / 2 > pier)!;
+      expect(Math.min(first.y0 - run.y0, run.y1 - first.y1), c.d.id).toBeCloseTo(0.165, 6);
     }
   });
 
@@ -275,6 +278,21 @@ describe("the marks of a worn wall", () => {
       }
       expect(n).toBeGreaterThan(100);
     }
+  });
+
+  it("are on the stucco of the built front as on its walls, near and far, and tell a stretch of the wall with tracks", () => {
+    const far = new MeshSink();
+    planFarSolids(far, clinicCell().frames, true);
+    const { sink } = built();
+    const count = (s: MeshSink, marks: readonly number[]) => Array.from({ length: s.vertexCount }, (_, i) => i).filter((i) => metaStorey(s.uvs2[2 * i]!) === 0 && marks.includes(markOf(s, i))).length;
+    expect(count(sink, [1, 2])).toBeGreaterThan(1000);
+    expect(count(far, [1, 2])).toBeGreaterThan(100);
+    const alphas = Array.from({ length: sink.vertexCount }, (_, i) => sink.colors[4 * i + 3]!);
+    expect(alphas).not.toContain(TRACKS);
+    const codes = new Set(clinicCell().fronts.map(({ f, d }) => wallAlpha({ state: wallState(f), ...fieldPlan(d), floors: Math.max(0, ...f.walls.map((v) => wallGrid(f, v)?.rows ?? 0)), tracks: true })));
+    const runs = built().all.flatMap((b) => b.blocks.filter((x) => x.part === "tracks")).length;
+    expect(runs).toBeGreaterThan(8);
+    expect(alphas.filter((a) => codes.has(a))).toHaveLength(4 * runs);
   });
 
   it("are on no house off the table and on no monument, and on none without the fronts", () => {
