@@ -34,6 +34,8 @@ const CLIPS: Partial<Readonly<Record<ActivityId, readonly BodyClip[]>>> = {
   lean: [BODY_CLIPS.idleShift],
 };
 
+const chosen = (clips: readonly BodyClip[], seed: number): BodyClip => clips[Math.floor(seed * clips.length)]!;
+
 /** A talk's gestures, played one after another in the figure's own order. */
 const GESTURES: readonly BodyClip[] = [
   BODY_CLIPS.talkHappy,
@@ -108,6 +110,9 @@ const smokeFrame = (t: number): BodyFrame => {
   return k > 0 ? mixFrames(sampleBody(clip, at, false), sampleBody(clip, SMOKE_SEAM.to, false), k * k * (3 - 2 * k)) : sampleBody(clip, down, false);
 };
 
+/** Whether the clip a figure has on the phone types on it before the eyes; the others hold it at the ear. */
+export const typesOnPhone = (rig: CharacterRig): boolean => chosen(CLIPS.phone!, figureSeed(rig)) === BODY_CLIPS.phoneText;
+
 /** The frame of `activity` for this figure at `t` seconds into it, or null when it has no clip. */
 export const activityFrame = (rig: CharacterRig, activity: ActivityId, t: number): BodyFrame | null => {
   const seed = figureSeed(rig);
@@ -119,7 +124,7 @@ export const activityFrame = (rig: CharacterRig, activity: ActivityId, t: number
   }
   const choices = CLIPS[activity];
   if (!choices) return null;
-  const clip = choices[Math.floor(seed * choices.length)]!;
+  const clip = chosen(choices, seed);
   if (clip === BODY_CLIPS.smoke) return smokeFrame(t + seed * clip.cycle);
   const f = sampleBody(clip, t + seed * clip.cycle, true);
   if (clip !== BODY_CLIPS.phonePace) return f;
