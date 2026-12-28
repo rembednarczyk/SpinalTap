@@ -24,9 +24,9 @@ describe("the coat", () => {
     const screen = [0.84, 1.12, PLAIN, 2.12].map((x) => x ** (1.9 / 2.2));
     for (let i = 1; i < 4; i++) expect(screen[i]! / screen[i - 1]!).toBeLessThan(1.33);
     // The later half of the strokes there is thin: 0.45 of its tone.
-    expect(coat({ v: -0.15 })[0]).toBeCloseTo(PLAIN - 0.45 * (PLAIN - 1.12), 6);
+    expect(coat({ v: -0.12 })[0]).toBeCloseTo(PLAIN - 0.45 * (PLAIN - 1.12), 6);
     expect(coat({ pale: -0.2 })[0]).toBeCloseTo(PLAIN + 0.45 * (2.12 - PLAIN), 6);
-    expect([-0.09, -0.11].map((v) => coat({ v })[0]! < 1.13)).toEqual([true, false]);
+    expect([-0.07, -0.09].map((v) => coat({ v })[0]! < 1.13)).toEqual([true, false]);
     // How deep in the wall's own colour: the pale none of it, the darkest all.
     expect([coat({ pale: 0 }), coat({ v: 0 }), coat({ v: 0, places: [1, 0] })].map((c) => Number(c[1]!.toFixed(3)))).toEqual([0, 0.8, 1]);
   });
@@ -43,11 +43,11 @@ describe("the coat", () => {
     return lo;
   };
 
-  it("has a fifth of the dark strokes on the open wall, two fifths more where they hang, gathered by the coarse noise", () => {
-    expect(share(1.12, {})).toBeCloseTo(0.2, 2);
-    expect(share(1.12, { places: [0.4, 0] })).toBeCloseTo(0.368, 2);
-    expect(share(1.12, { gather: 0.7 })).toBeCloseTo(0.34, 2);
-    expect(share(1.12, { gather: 0.3 })).toBeCloseTo(0.06, 2);
+  it("has a sixth of the dark strokes on the open wall, two fifths more where they hang, gathered by the coarse noise", () => {
+    expect(share(1.12, {})).toBeCloseTo(0.16, 2);
+    expect(share(1.12, { places: [0.4, 0] })).toBeCloseTo(0.312, 2);
+    expect(share(1.12, { gather: 0.7 })).toBeCloseTo(0.29, 2);
+    expect(share(1.12, { gather: 0.3 })).toBeCloseTo(0.03, 2);
     expect(share(1.12, { places: [1, 0], gather: 1.2 })).toBeCloseTo(0.95, 2);
   });
 
@@ -68,9 +68,9 @@ describe("the coat", () => {
 
   it("has an edge of a pixel and a half, and goes into its mean from 3 to 7.5 cm to a pixel", () => {
     // Under it no harder than two thousandths of the pattern.
-    expect(coat({ v: -0.1 + 0.074, steep: 0.1 })[0]).toBeCloseTo(1.12, 2);
-    expect(coat({ v: -0.1 + 0.05, steep: 0.1 })[0]).toBeGreaterThan(1.13);
-    expect(coat({ v: -0.1 + 0.0025 })[0]).toBeCloseTo(1.12, 6);
+    expect(coat({ v: -0.08 + 0.074, steep: 0.1 })[0]).toBeCloseTo(1.12, 2);
+    expect(coat({ v: -0.08 + 0.05, steep: 0.1 })[0]).toBeGreaterThan(1.13);
+    expect(coat({ v: -0.08 + 0.0025 })[0]).toBeCloseTo(1.12, 6);
     const left = (px: number) => (PLAIN - coat({ v: 0, px })[0]!) / (PLAIN - 1.12);
     expect([0.029, 0.0525, 0.076].map((x) => Number(left(x).toFixed(3)))).toEqual([1, 0.5, 0]);
     expect(coat({ v: 0, px: 0.08 })[1]).toBeCloseTo(0.45, 6);
@@ -95,8 +95,8 @@ describe("the coat", () => {
   });
 
   it("finds those places on the wall itself: 10 cm over the last storey, at a sill, a jamb and both ends", () => {
-    // A stroke that is thick where 0.4 of them are there: past 0.48 of a place.
-    const dark = (x: number, y: number, o: Partial<WallAt> = {}) => (wall({ q: [x, y], drawn: { coat: inside(-0.2) }, ...o }).out["wearDeep"] as number) > 0.7;
+    // A stroke that is thick where 0.34 of them are there: past 0.48 of a place.
+    const dark = (x: number, y: number, o: Partial<WallAt> = {}) => (wall({ q: [x, y], drawn: { coat: inside(-0.17) }, ...o }).out["wearDeep"] as number) > 0.7;
     // Storeys of 3 m over 3.75: the cornice is at 12.85, its place ends half way down to 1.5 m under it.
     expect([dark(3, 12.1), dark(3, 11.9)]).toEqual([true, false]);
     expect([dark(3, 9.1, { code: { floors: 2 } }), dark(3, 8.9, { code: { floors: 2 } })]).toEqual([true, false]);

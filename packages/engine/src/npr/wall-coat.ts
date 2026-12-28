@@ -13,7 +13,7 @@ export const WALL_COAT = {
   thin: 0.45,
   thick: 0.5,
   /** The share of the strokes that are there: on the open wall, how much more at the places they hang by, how much the coarse noise gathers them; and at which places the darkest are. */
-  dark: [0.2, 0.42, 0.7],
+  dark: [0.16, 0.38, 0.65],
   deep: 0.34,
   light: [0.26, 0.3, 0.3],
   /** How far the places reach (m): down from the cornice, down from a sill, off a frame, off a corner; and how much each counts. */
