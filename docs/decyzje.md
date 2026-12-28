@@ -825,3 +825,5 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 **Karp nad Neon Koi (użytkownik, 28.12):** „Ryba neon koi: wariant A, a z niego co jakiś czas "wypływa" w stronę deptaku hologramowa ryba”, po trzech szkicach w scenie gry. Wariant A to rzeźba z blachy i neonu; hologram odrywa się od niej, płynie nad deptak i rozprasza się (ADR-0143 P4). Patronka i akwarium czekają na osobną odpowiedź.
 
 **Patronka na klinice (użytkownik, 28.12):** „Patronka - do przerobienia na mniej bajkową (bardziej jak postać z gry) i z modyfikacjami w ciele”, po pierwszych szkicach (płaskorzeźba i hologram). Nowe szkice bierze się z postaci i modyfikacji generatora (ADR-0132, katalog K1), w proporcjach i kresce postaci gry; budowa po wyborze użytkownika.
+
+**Akwarium i szyld Neon Koi (użytkownik, 28.12):** „Akwarium jaśniejsze, oraz trzeba podnieść szyld "Neon Koi" i najlepiej dopasować go wizualnie”, po szkicu akwarium. Akwarium w trzech oknach wchodzi do budowy, jaśniejsze niż na szkicu i z turkusowym odbiciem na mokrym bruku. Szyld ma wisieć nad oknami, żeby nie zasłaniał akwarium, i pasować do karpia z blachy i neonu (ADR-0143 P4).
