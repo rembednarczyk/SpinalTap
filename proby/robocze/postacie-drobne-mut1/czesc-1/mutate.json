@@ -1,0 +1,130 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "e90123f6dbadc03ae9e0771bbf2a6f80b77b28fe",
+ "baseline": {
+  "files": 4,
+  "tests": 59,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2014: reszta bez strony",
+   "file": "packages/engine/src/renderer/garment-cover.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/garment-assets.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/garment-assets.test.ts > garment assets (ADR-0086) seki.vrm: the skin and the cloth left under the jacket show their outer side, as the model does (G-2014): AssertionError: c-Body_primitive0-jacket-techwear-rest: expected 0 to be greater than 0.99"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "49a4fcde9bf48666"
+  },
+  {
+   "name": "G-2034: punkt obok czaszy daje 0",
+   "file": "packages/engine/src/renderer/hat-shell.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 37,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/hair-under.test.ts"
+   ],
+   "key": "8eecd7ff8985542f"
+  },
+  {
+   "name": "G-2033: każdy dodatek to nakrycie",
+   "file": "packages/engine/src/renderer/garment-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts"
+   ],
+   "key": "71b9ee0e8488ee8c"
+  },
+  {
+   "name": "G-2032: THUMB 0.25",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) keeps the thumb's movement as far as the screen: AssertionError: expected 0.25 to be close to 0.5, received difference is 0.25, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "919a585b3b3c4b83"
+  },
+  {
+   "name": "G-2032: środek dalej od dłoni",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) akane: lies on the fingers, the thumb over its screen: AssertionError: expected 2.075521533168029 to be less than 0.6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "5698bb669f4aecef"
+  }
+ ],
+ "stopped": null
+}

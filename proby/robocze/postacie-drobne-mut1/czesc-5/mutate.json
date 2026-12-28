@@ -1,0 +1,138 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "e90123f6dbadc03ae9e0771bbf2a6f80b77b28fe",
+ "baseline": {
+  "files": 3,
+  "tests": 44,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2034: włosy nie cięte pod czapką",
+   "file": "packages/engine/src/renderer/model-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 37,
+    "failedFiles": [
+     "packages/engine/test/hats-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hats-in-view.test.ts > a cap of the model's variant on the skull (G-2034) sits on the head of sabu, with no hair drawn through it: AssertionError: expected 0.10536420224908447 to be less than 0.002"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/hair-under.test.ts"
+   ],
+   "key": "a23672bd6147b6c1"
+  },
+  {
+   "name": "G-2033: czapka schowana pod hełmem też świeci",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/hats-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hats-in-view.test.ts > the scanner on what is worn on the head (G-2033) lights a cap and the helmet over it, each only while it is worn: AssertionError: expected [ Array(2) ] to deeply equal [ Mesh{ _isDirty: true, …(120) } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts"
+   ],
+   "key": "7e5a7054e4ea1b92"
+  },
+  {
+   "name": "G-2032: LIFT 0.0162",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) akane: lies on the fingers, the thumb over its screen: AssertionError: expected 5.998920942265723 to be less than 0.6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "44f652e269e4c7fc"
+  },
+  {
+   "name": "G-2032: środek bliżej nadgarstka",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) akane: lies on the fingers, the thumb over its screen: AssertionError: expected 5.998626207539543 to be less than 0.6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "ff056852540bf4f1"
+  },
+  {
+   "name": "G-2032: palce lewej dłoni",
+   "file": "packages/engine/src/renderer/character-activities.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) akane: lies on the fingers, the thumb over its screen: AssertionError: expected 5.996145183557061 to be less than 0.6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts"
+   ],
+   "key": "e4bb9039f1eb93fc"
+  }
+ ],
+ "stopped": null
+}

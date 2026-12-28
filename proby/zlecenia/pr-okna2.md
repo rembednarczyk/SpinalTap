@@ -26,7 +26,12 @@ Tab: 40 naciśnięć na okno w Chromium, 8 okien (kiosk tylko w teście jednostk
 
 Koszt pytania o miejsce: 6–48 µs na krok w mieście, 0,13 ms w aucie zamurowanym. Bez szybszego sprawdzania drogi przez ścianę byłoby 1,5 ms.
 
-@@TESTY@@
+## Testy
+`pnpm dowod` dla nawigacji, pułapki Tab i podpowiedzi wysiadania: test pada bez zmiany, przechodzi z nią. Dla G-2050, gdzie kod się nie zmienia, dowodem są mutacje z wpisu. Mutacje `docs/mutacje/okna-pad-klawiatura.json`: 39 z 39. `pnpm gates` zielone, złote hashe bez zmian. Wszystkie testy `packages/ui`: 580 z 580.
+
+`e2e/settings-nav` sprawdza dodatkowo, że z każdej zakładki ustawień strzałka w dół nie mija wiersza i że strzałki sięgają wszystkiego (dwa rozmiary, dwa języki); lokalnie zielony. Tej rozszerzonej wersji nie uruchomiono na kodzie sprzed zmiany. Pełne e2e robi CI.
+
+Jedna zmiana w starszym teście: `car-boarding-limits` pyta o `exitPrompt` zamiast usuniętego `canGetOut`, z tymi samymi progami 2,9 i 3,1 m/s.
 
 ## Do wiadomości
 - `pushPlayerOut` może przenieść Seki przez cienką ścianę, gdy stoi głęboko w obrysie pojazdu: sprawdzany jest tylko koniec odsunięcia. Zauważone przy testach do G-2050, bez poprawki tutaj.
