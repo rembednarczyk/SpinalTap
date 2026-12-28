@@ -33,7 +33,7 @@ const inTrouble = () => {
   session.newGame();
   steps(session, 1);
   const save = session.saves.snapshot();
-  session.bus.emit("HeatChanged", { ...chase, previous: 0 });
+  session.bus.emit("HeatChanged", { level: 2, previous: 0, searching: false, lastKnown: null, searchLeft: 30 });
   render.playEffect({ kind: "overdrive", active: true });
   const me = session.sim.player()!.id;
   session.bus.emit("DamageDealt", { sourceId: 999, targetId: me, amount: 20, critical: false, zone: "torso", at: { x: 0, y: 1, z: 0 } } as unknown as Parameters<typeof session.bus.emit<"DamageDealt">>[1]);
