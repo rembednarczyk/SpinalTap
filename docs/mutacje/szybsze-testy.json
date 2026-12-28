@@ -254,6 +254,15 @@
    ]
   },
   {
+   "nazwa": "przechodnie o 4% za wolni [crowd]",
+   "plik": "packages/sim/src/systems/ai/crowd-walk.ts",
+   "tekst": "const max = w.speed * HURRY;",
+   "zamiana": "const max = w.speed * 0.96;",
+   "testy": [
+    "packages/sim/test/crowd.test.ts"
+   ]
+  },
+  {
    "nazwa": "Goro z podpisem Sachiko [alchemia-market]",
    "plik": "packages/sim/src/content/alchemia/market.ts",
    "tekst": "prompt: \"prompt.shop.goro\"",

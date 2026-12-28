@@ -315,8 +315,9 @@ describe("the crowd in the simulation", () => {
   });
 
   describe("a shot", () => {
-    // One run over three tests, each playing it on from where the last left it, or from the start on its own (the whole
-    // in one took 93% of 20 s in CI). Measured: all calm within 8 s, all back on their routes within 16 s.
+    // One run over four tests, each playing it on from where the last left it, or from the start on its own or when the
+    // run is already past it (the whole in one took 93% of 20 s in CI). Measured: all calm within 8 s, all back on their
+    // routes within 16 s.
     const scene = () => {
       const sim = armedSim({ seed: 8, crowd: "high" });
       teleportPlayer(sim, DEPTAK, Math.PI / 2);
@@ -332,7 +333,7 @@ describe("the crowd in the simulation", () => {
     };
     let shot: ReturnType<typeof scene> | undefined;
     const after = (seconds: number) => {
-      shot ??= scene();
+      if (!shot || shot.played > seconds) shot = scene();
       run(shot.sim, (seconds - shot.played) * SIM_HZ);
       shot.played = seconds;
       return shot;
@@ -354,8 +355,12 @@ describe("the crowd in the simulation", () => {
       for (const r of all) expect(r.civilian?.crowd?.state ?? "calm").toBe("calm");
     });
 
-    it("20 s later they are back on their routes and carry on", () => {
-      const { sim } = after(20);
+    // On them at 20 s, and still at 40 s: a walker a little too slow falls behind its place only by then.
+    it.each([
+      ["back on their routes", 20],
+      ["carrying on along them", 40],
+    ] as const)("has them %s %i s later", (_, seconds) => {
+      const { sim } = after(seconds);
       let walking = 0;
       for (const r of residents(sim, S7)) {
         expect(r.civilian?.crowd?.state ?? "calm").toBe("calm");
