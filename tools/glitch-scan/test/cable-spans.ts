@@ -58,11 +58,9 @@ const lowest = (sink: MeshSink): { x: number; z: number; clearance: number } => 
 
 let memo: { readonly spans: number; readonly low: LowCable[] } | null = null;
 
-let laid: { readonly spans: number; readonly drawn: readonly { readonly building: string; readonly sink: MeshSink }[] } | null = null;
-
-/** The spans of the whole city as the renderer draws their cables and lanterns, laid once: a fixture for the tests that ask how low they hang. */
-export const laidCables = (): NonNullable<typeof laid> => {
-  if (laid) return laid;
+/** The spans of the whole city and those whose cables come within `under` metres of the paving. */
+export const lowCables = (under = 2.5): { spans: number; low: LowCable[] } => {
+  if (memo) return { spans: memo.spans, low: memo.low.filter((l) => l.clearance < under) };
   const data = MAP_CHUNKS.flatMap((c) => c.buildings.filter((b) => !clearedBuilding(b)).map((b) => ({ b, district: c.district })));
   const sources = data.map(({ b, district }): BuildingSource => {
     const view = buildingView(b, district) as BuildingSource["view"];
@@ -84,7 +82,7 @@ export const laidCables = (): NonNullable<typeof laid> => {
     return { id: o, top: s.at.y + s.view.height, clutter: s.view.vertical?.clutter ?? 0 };
   };
   let spans = 0;
-  const drawn: { building: string; sink: MeshSink }[] = [];
+  const low: LowCable[] = [];
   sources.forEach((s, i) => {
     const built = mapBuilding(i, s, groundY, [...index.within(boundsOf(s.ring))].map((o) => sources[o]!));
     const f = withLandmark(facadeFrame(built, neighbour, near), landmarkAt(s.at.x, s.at.z, s.view.outline.length));
@@ -93,15 +91,11 @@ export const laidCables = (): NonNullable<typeof laid> => {
       // Not a main span: its billboard and footbridge stay out, only the cables and lanterns are drawn.
       const sink = new MeshSink();
       planNearCanyon(sink, [{ ...span, main: false }], false, surfaceY);
-      if (!sink.empty) drawn.push({ building: data[i]!.b.id, sink });
+      if (sink.empty) continue;
+      const l = lowest(sink);
+      low.push({ ...l, building: data[i]!.b.id });
     }
   });
-  return (laid = { spans, drawn });
-};
-
-/** The spans of the whole city and those whose cables come within `under` metres of the paving. */
-export const lowCables = (under = 2.5): { spans: number; low: LowCable[] } => {
-  const { spans, drawn } = laidCables();
-  memo ??= { spans, low: drawn.map(({ building, sink }) => ({ ...lowest(sink), building })) };
-  return { spans, low: memo.low.filter((l) => l.clearance < under) };
+  memo = { spans, low };
+  return { spans, low: low.filter((l) => l.clearance < under) };
 };

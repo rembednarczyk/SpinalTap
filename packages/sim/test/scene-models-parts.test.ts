@@ -198,18 +198,11 @@ const outdoors = () =>
   );
 
 describe("every part of the scenes' models out of doors standing on something (G-1517)", () => {
-  // The placements in two halves, each a test, read once for the lists' own test after them (all in one took up to 73% of
-  // the limit in CI).
-  type Worst = Map<string, { hang: number; gap: number; at: string }>;
-  const HALVES = [0, 1] as const;
-  const read = new Map<number, { worst: Worst; feet: Map<string, number>; placed: number; models: Map<string, ReturnType<typeof modelOf>> }>();
-  const half = (from: number) => {
-    const known = read.get(from);
-    if (known) return known;
-    const placed = outdoors().filter((_, k) => k % 2 === from);
+  it("stands every part on the paving, on a solid or on a part of its model that stands, but the listed ones", () => {
+    const placed = outdoors();
     const meshes = modelMeshes(new Set(placed.map(({ i }) => keyOf(i))));
     const models = new Map([...meshes].map(([key, mesh]) => [key, modelOf(key, mesh)]));
-    const [worst, feet]: [Worst, Map<string, number>] = [new Map(), new Map()];
+    const [worst, feet] = [new Map<string, { hang: number; gap: number; at: string }>(), new Map<string, number>()];
     for (const { scene, i } of placed) {
       for (const { name, hang, gap, stands } of standing(i, models.get(keyOf(i))!)) {
         feet.set(name, Math.max(feet.get(name) ?? -Infinity, hang));
@@ -218,23 +211,13 @@ describe("every part of the scenes' models out of doors standing on something (G
         worst.set(id, { hang, gap, at: `${i.x.toFixed(1)},${i.z.toFixed(1)}` });
       }
     }
-    return read.set(from, { worst, feet, placed: placed.length, models }).get(from)!;
-  };
-
-  it.each(HALVES)("stands every part on the paving, on a solid or on a part of its model that stands, but the listed ones (every other model from %i)", (from) => {
-    const hung = [...half(from).worst]
+    const hung = [...worst]
       .filter(([id, { hang }]) => hang > (PART_DEBT.get(id) ?? -Infinity))
       .map(([id, { hang, gap, at }]) => `${id} at ${at}: its foot ${(hang * 100).toFixed(1)} cm over what is under it, ${(gap * 100).toFixed(0)} cm off a solid`);
-    expect(hung).toEqual([]);
-  });
-
-  it("lists no part that stands now or no longer hangs past `HANG` anywhere", () => {
-    const all = HALVES.map(half);
-    const hangs = (name: string) => Math.max(...all.map(({ feet }) => feet.get(name) ?? -Infinity));
-    const stale = [...[...PART_DEBT.keys()].filter((id) => !all.some(({ worst }) => worst.has(id))), ...[...HANG_OFF.keys()].filter((n) => !(hangs(n) > HANG))];
-    expect(stale).toEqual([]);
-    expect(all.reduce((n, { placed }) => n + placed, 0)).toBeGreaterThan(350);
-    const models = new Map(all.flatMap((h) => [...h.models]));
+    // A listed part that stands now, or no longer hangs past `HANG` anywhere, comes off its list.
+    const stale = [...[...PART_DEBT.keys()].filter((id) => !worst.has(id)), ...[...HANG_OFF.keys()].filter((n) => !((feet.get(n) ?? -Infinity) > HANG))];
+    expect({ hung, stale }).toEqual({ hung: [], stale: [] });
+    expect(placed.length).toBeGreaterThan(350);
     expect([...models.values()].reduce((n, m) => n + m.parts.length, 0)).toBeGreaterThan(2500);
   });
 });

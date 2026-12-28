@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { type AudioPort, EMPTY_INPUT, type EntityId, type InputFrame, type Transform, VEHICLE_SIZE, type ViewDescriptor } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
@@ -7,7 +7,7 @@ import { createUiStore } from "@seki/ui";
 import { BREAK_IN_PROMPT, type Entity, PARKED_CARS, TAKE_CAR_PROMPT, ground } from "@seki/sim";
 import { mergeCityProps, parseCityKit, parseCityProps, pickVehicleVariant } from "@seki/engine";
 import { GameSession } from "../src/game-session";
-import { CITY_BUILD_MS, FakeRender, teleport } from "./story-helpers";
+import { FakeRender, teleport } from "./story-helpers";
 
 /**
  * A car keeps its look through her taking it (4.12, "option 3": each look its own close-up with its seat,
@@ -89,12 +89,6 @@ const getOut = (session: GameSession) => {
   settle(session, false);
 };
 
-// The city's first build and the rush hour's are the file's fixture, not the first look's (as `buildCity`; the first took up to 81% of the limit in CI).
-beforeAll(() => {
-  const { session } = start("high");
-  for (let i = 0; i < 60; i++) step(session);
-}, CITY_BUILD_MS);
-
 describe.each(LOOKS)("a $name's look through her taking it (4.12)", (look) => {
   const hiKey = `${look.key}-hi`;
   const worn = { name: hiKey, wheels: 4, door: true };
@@ -144,9 +138,7 @@ describe.each(LOOKS)("a $name's look through her taking it (4.12)", (look) => {
     expect([...session.sim.world].some((e: Entity) => e.id === mine && e.car !== undefined)).toBe(true);
   });
 
-  // Taking a street car, in two tests over one game (in one they took up to 81% of the limit in CI): the second goes on
-  // from the car stopped before her, or plays up to it itself when it runs alone.
-  const stopCar = () => {
+  it("keeps a street car's look when she takes it from the traffic and leaves it", () => {
     const { session, render } = start("high");
     // Rush hour on Aleja Tysiąclecia at 8:03 (as the carjacking's own test): a car of the look driving there.
     // At 8:00 the one picked turned off at a junction before her since the stops of Niecała's import (#1859).
@@ -173,21 +165,10 @@ describe.each(LOOKS)("a $name's look through her taking it (4.12)", (look) => {
     teleport(session, car!.position.x + Math.sin(car!.yaw) * ahead, car!.position.z + Math.cos(car!.yaw) * ahead, car!.yaw + Math.PI, 0, car!.position.y);
     for (let i = 0; i < 300 && session.sim.session.focusPrompt !== TAKE_CAR_PROMPT; i++) step(session);
     expect(session.sim.session.focusPrompt).toBe(TAKE_CAR_PROMPT);
-    return { session, render, car: car!, street };
-  };
-  let stopped: ReturnType<typeof stopCar> | undefined;
-
-  it("shows a street car in its look, and it stops for her", () => {
-    stopped = stopCar();
-    expect(stopped.render.views.get(stopped.car.id)?.at(-1)).toMatchObject(stopped.street);
-  });
-
-  it("keeps a street car's look when she takes it from the traffic and leaves it", () => {
-    const { session, render, car, street } = stopped ?? stopCar();
     step(session, press({ interact: true }));
     settle(session, true);
     const mine = session.sim.session.driving! as EntityId;
-    expect(mine).not.toBe(car.id);
+    expect(mine).not.toBe(car!.id);
     for (let i = 0; i < 240; i++) step(session, press({ moveZ: -0.3 }));
     getOut(session);
     const views = render.views.get(mine)!;
