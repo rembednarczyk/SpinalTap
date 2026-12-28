@@ -51,6 +51,15 @@ type Holder = { [SLOT]?: LublinTables };
 /** Whether the content round the chunk `id` is in (`LublinTables.holdsChunk`, ADR-0115 B3c6d3b); always for the whole city. */
 export const mapChunkHeld = (id: string): boolean => lublinTables().holdsChunk?.(id) ?? true;
 
+/**
+ * Whether the content of a chunk of the world's table may be read now (G-2166): a map chunk as `mapChunkHeld`, one off the
+ * tiles (W-3's, Trasa Podziemna's) while the tiles its content reads are in (`keptSince` this moment); always for the whole city.
+ */
+export const worldChunkHeld = (id: string): boolean => {
+  const t = lublinTables();
+  return t.keptSince ? t.keptSince(id, t.left?.() ?? 0) : (t.holdsChunk?.(id) ?? true);
+};
+
 /** How many map tiles came in so far (`LublinTables.entered`): the renderer's readers part by chunk look again when it grows. */
 export const mapTilesEntered = (): number => lublinTables().entered?.() ?? 0;
 

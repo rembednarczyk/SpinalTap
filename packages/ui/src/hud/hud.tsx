@@ -152,6 +152,7 @@ export const Hud = ({ touch }: { touch?: TouchPadSink | undefined } = {}) => {
   const alias = useUi((s) => s.alias);
   const cameraMode = useUi((s) => s.cameraMode);
   const prompt = useUi((s) => s.prompt);
+  const refused = useUi((s) => s.promptRefused);
   const promptHold = useUi((s) => s.promptHold);
   const promptLong = useUi((s) => s.promptLong);
   const vehicle = useUi((s) => s.vehicle);
@@ -206,9 +207,9 @@ export const Hud = ({ touch }: { touch?: TouchPadSink | undefined } = {}) => {
       {/* At the wheel (ADR-0097 §3): the speed, the gear, the revs and the assists. */}
       {vehicle && <VehicleDash vehicle={vehicle} />}
       {prompt && (
-        <div className="hud__prompt" data-testid="prompt">
+        <div className={`hud__prompt${refused ? " hud__prompt--refused" : ""}`} data-testid="prompt">
           <span className="hud__prompt-action" data-testid="prompt-main">
-            {!touch && <kbd>{keyOf(controls, "interact", "E", t)}</kbd>} {prompt}
+            {!touch && !refused && <kbd>{keyOf(controls, "interact", "E", t)}</kbd>} {prompt}
           </span>
           {promptHold && (
             // A second action on the same target (ADR-0075), the attack button's: as loud as the first.

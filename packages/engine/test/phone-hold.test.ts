@@ -132,15 +132,17 @@ const callOf = (id: number, seconds: number): Call => {
   };
 };
 
-beforeAll(async () => {
+beforeAll(() => {
   stage = fingerStage(() => 999);
   stage.cam.set(0, 1.5, 2);
-  for (const [id, cast] of WHO) {
+});
+// One by one: the first look of a figure at its file measures its clothes, and all of them in one hook ran past its 10 s in CI.
+for (const [id, cast] of WHO)
+  beforeAll(async () => {
     stage.views.spawn(id, { kind: "npc", preset: "civilian", cast } as CharacterDescriptor, STAND);
     stage.acts.set(id, "phone");
-  }
-  await stage.ready();
-});
+    await stage.ready();
+  });
 afterAll(() => {
   stage.scene.dispose();
   vi.unstubAllGlobals();
