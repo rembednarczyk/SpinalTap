@@ -5346,7 +5346,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1891 Gang dalej proponuje robotę przy przestępstwie ulicznym, które się skończyło
 - Ważność: S3 · Zasięg: zdarzenia uliczne z propozycją dołączenia, po wyniku failed i assisted
 - Opis: close() w micro-events.ts zdejmuje klucz i ai.victim, zostawia interactable i ai.crime; przyjęcie nic nie robi, lidera nie da się obezwładnić, a zranienie go nie jest napaścią. Źródło: audyt kodu 22.12 (A3, docs/plany/audyt-kodu-22-12-ai-policja.md).
-- Status: w naprawie (27.12); wcześniej: zgłoszone
+- Status: w PR (#2142); wcześniej: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1894 Przy trzymanym skanerze pościg wygasa w czasie rzeczywistym, a ścigający zwalniają
@@ -5653,7 +5653,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1989 Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
 - Ważność: S3 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
 - Opis: Toasty rysuje tylko HUD (packages/ui/src/hud/hud.tsx:236), a HUD nie jest montowany na ekranach title i loading (packages/ui/src/game-ui.tsx:62). loadAsync i importAsync zgłaszają wynik wyłącznie toastem (packages/app/src/controllers/save-controller.ts:90-95, 181-184). Dotyczy też komunikatu o udanym imporcie. Nieodtworzone. Osobne zlecenie obok H1 (plan, tabela C).
-- Status: w naprawie (27.12); wcześniej: zgłoszone
+- Status: w PR (#2142); wcześniej: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: ui, app
 
 ### G-1995 Kolory skanera zostają na ekranie tytułowym po wyjściu z gry z włączonym skanerem
@@ -5707,7 +5707,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2003 Zapis gry: otwarcie bazy bez odpowiedzi blokuje autozapis do przeładowania strony
 - Ważność: S3 · Zasięg: przeglądarki, w których openDB nie kończy się wcale (np. druga karta ze starą wersją)
 - Opis: Z czytania kodu przy G-1878, nieodtworzone: gdy openDB nie odpowie ani błędem, ani sukcesem (blocked), flaga inFlight w autosave-controller.ts zostaje i kolejne autozapisy nie ruszają. Naprawa zaczyna od testu z otwarciem, które nie kończy się nigdy; możliwe rozwiązanie: limit czasu próby. Pokrewne: G-1878, G-1881, G-1994.
-- Status: w naprawie (27.12); wcześniej: zgłoszone
+- Status: w PR (#2142); wcześniej: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: persistence, app
 
 ### G-2004 „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak śladu po kolejnej porażce
@@ -5768,13 +5768,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2018 Spotkanie uliczne otwiera rozmowę nad otwartym telefonem
 - Ważność: S3 · Zasięg: spotkania uliczne w czasie, gdy gracz ma otwarty telefon
 - Opis: Znalezisko autora paczki G-1982 (22.12, packages/app/src, compose.ts, onEncounter): spotkanie nie sprawdza otwartych okien, więc rozmowa pojawia się nad telefonem. Z odczytu kodu, nieodtworzone w grze.
-- Status: w naprawie (27.12); wcześniej: zgłoszone
+- Status: w PR (#2142); wcześniej: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: app
 
 ### G-2019 Licznik 15 s karty kontraktu biegnie pod oknem czekania
 - Ważność: S3 · Zasięg: oferta kontraktu przyjęta w czasie czekania
 - Opis: Znalezisko autora paczki G-1982 (22.12): karta oferty odlicza 15 s także wtedy, gdy zasłania ją okno czekania, więc oferta może przepaść niezauważona. Z odczytu kodu, nieodtworzone w grze.
-- Status: w naprawie (27.12); wcześniej: zgłoszone
+- Status: w PR (#2142); wcześniej: w naprawie (27.12); wcześniej: zgłoszone
 - Pakiet właściciela: ui
 
 ### G-2020 Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
@@ -5874,7 +5874,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2047 Komunikat o przeładowaniu w ustawieniach leży pod ekranem telefonu
 - Ważność: S3 · Zasięg: ustawienia ogólne na 667 × 375, po zmianie jakości grafiki albo tekstur postaci
 - Opis: Komunikat i przycisk „Przeładuj teraz” są na samym dole długiej listy, więc po wyborze gracz ich nie widzi, dopóki nie przewinie. Zachowanie sprzed #2051, znalazł weryfikator tej zmiany. Propozycja: komunikat pod zmienionym wierszem albo przyklejony do dołu panelu.
-- Status: w naprawie (27.12); wcześniej: potwierdzone
+- Status: w PR (#2142); wcześniej: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: packages/ui
 
 ### G-2048 Padem w dół z lewej zakładki ustawień fokus przeskakuje język i jakość
@@ -5882,6 +5882,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Stożek 45° w packages/ui/src/menus/use-screen-nav.ts pomija wiersze języka i jakości i staje na „Tekstury postaci”. Do jakości da się wrócić w górę. Znalazł weryfikator #2051.
 - Status: potwierdzone
 - Pakiet właściciela: packages/ui
+- 28.12, kontrola #2142: gdy ustawienie czeka na przeładowanie, strzałka w dół z części zakładek („Dostępność” po polsku, „Controls” po angielsku, karta „Dotyk i pad”) trafia od razu na „Przeładuj teraz” i mija wiersze pod zakładką; są osiągalne innymi strzałkami.
 
 ### G-2049 Podpowiedź wysiadania pokazuje się, gdy obok auta nie ma miejsca
 - Ważność: S4 · Zasięg: auto zastawione z obu stron
@@ -6015,7 +6016,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2101 Plama lampy na jezdni Wodopojnej ma prostą, ostrą krawędź przez całą szerokość ulicy
 - Ważność: S3 · Zasięg: ul. Wodopojna (466; 232), noc 22:00 w deszczu, także bez parametrów w adresie
 - Opis: Światło latarni na jezdni urywa się prostą linią w poprzek ulicy zamiast łagodnie gasnąć. Zauważone przy kontroli etapu P1b (ADR-0143); wygląda tak samo na main bez parametru, więc nie jest skutkiem mroku. Podejrzenie do sprawdzenia: granica kawałka jezdni albo limit lamp na kawałek.
-- Status: zgłoszone
+- Status: w naprawie (28.12); wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-2102 Auto rzucone zderzeniem w zwolnieniu jedzie dalej i mocniej rani leżącego niż bez zwolnienia
@@ -6126,7 +6127,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2126 Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
 - Ważność: S3 · Zasięg: renderer, telefon po powrocie z tła
 - Opis: Zgłoszone przez kontrolę tańszej kreski (#2117): w grze po utracie i przywróceniu kontekstu zniknął gruby obrys Seki (OutlineRenderer), a cień kontaktowy i kreska wróciły. Niesprawdzone, czy na main było tak samo wcześniej; #2117 nie dotyka obrysu. Najpierw odtworzyć na main.
-- Status: zgłoszone (27.12)
+- Status: w naprawie (28.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: rendering
 
 ### G-2132 Start gry ma zadanie głównego wątku trwające ponad 2 s
@@ -6171,7 +6172,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2148 Każdy zaparkowany samochód, który przybywa albo odjeżdża, układa całą flotę aut od nowa
 - Ważność: S4 · Zasięg: ulice z parkingami, chwilowe zacięcie
 - Opis: Zgłosił autor paczki G-2139: przybycie i odjazd zaparkowanego auta budują bufory całej floty od nowa, 130-300 ms w Node (bez karty graficznej); w przeglądarce niezmierzone. Miejsce: packages/engine/src/renderer/vehicle-fleet.ts.
-- Status: zgłoszone (27.12)
+- Status: w naprawie (28.12); wcześniej: zgłoszone (27.12)
 - Pakiet właściciela: packages/engine/src/renderer
 - 27.12: potwierdzone w kodzie także przez niezależną kontrolę G-2139; ok. 680 aut, czasu w grze i na telefonie nie mierzono.
 
@@ -6204,6 +6205,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Różnice wobec wizji po przyjętym P1c (27.12): próg NEON KOI L 0,12 h286 zamiast h325-335; cztery turkusowe szyby zlewają się w jedną taflę; p90 bruku przed kliniką 0,62 wobec 0,36 we wzorze; Rynek nas. 0,14 (cel 0,25); środek deptaka od strony KOI L 0,20 (cel 0,16); lila plama przed OBRĄCZKAMI; zielonkawy ślad przed SIECIĄ PLASTER; czarna kropkowana linia 1 px przez odbicia; mgła na low L 0,37 (cel 0,30). Zmierzyć ponownie w ocenie wzorcowego fragmentu klinika-Neon Koi.
 - Status: później
 - Pakiet właściciela: engine (npr/wet-*, neon-field, neon-air)
+
+### G-2154 Rozmowa z liderem gangu otwarta w chwili końca przestępstwa zostaje, a przyjęcie roboty nic nie robi
+- Ważność: S4 · Zasięg: przestępstwa uliczne z propozycją gangu
+- Opis: Kradzież drona, rozmowa z liderem otwarta, dron odlatuje, wynik failed: rozmowa zostaje otwarta, przyjęcie roboty nic nie robi (0 zł), a odpowiedź lidera brzmi „Minuta i już go nie ma”. Znalezione w kontroli G-1891 (#2142). Przy okazji: warunek g.ai.turf w sparesUnarmed (packages/sim/src/systems/ai/ganger-restraint.ts) nie ma testu; dopisać przypadek albo usunąć warunek.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
