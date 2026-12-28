@@ -27,6 +27,8 @@ export const FIGURE_NEON_LOOK = {
   weakest: 0.22,
   /** A sign is seen burnt out, its middle channel brighter by this than its paint: the turquoise of a green one. */
   burn: 1.1,
+  /** The colour is asked of the sources again after so many metres or seconds: it costs ten times the rest. */
+  again: { way: 0.25, time: 0.5 },
   /** Seconds in which the light follows the figure past the signs; a step longer than `jump` (m) is a teleport: at once. */
   settle: 0.35,
   jump: 4,
@@ -147,8 +149,18 @@ export interface FigureLight {
 type Read = readonly [number, number, number, number];
 const DARK: Read = [0, 0, 0, 0];
 
-/** The light in the air round a figure standing at `at`, off the grid: seven readings of it, and its colour off the sources. */
-export const figureLightAt = (field: Pick<NeonField, "lightAt" | "signAt">, at: Place): FigureLight => {
+type Hue = readonly [number, number, number];
+
+/** The colour of the light on a figure standing at `at`, off the sources: the screen's, the brightest channel 1. */
+export const figureHueAt = (field: Pick<NeonField, "signAt">, at: Place): Hue => {
+  // The strongest sign gives the colour, all of its hue: the grid's mix of two signs and a lamp is a grey.
+  const c = field.signAt(at.x, at.y + L.read.up, at.z).map((v) => v ** (1 / FILM.gamma));
+  const [low, top] = [Math.min(...c), Math.max(...c)];
+  return c.map((v) => (top > low ? L.weakest + (1 - L.weakest) * Math.min(1, (L.burn * (v - low)) / (top - low)) : 1)) as [number, number, number];
+};
+
+/** The light in the air round a figure standing at `at`, off the grid: seven readings of it; `hue` = its colour. */
+export const figureLightAt = (field: Pick<NeonField, "lightAt">, at: Place, hue: Hue): FigureLight => {
   const { up, round, over } = L.read;
   const y = at.y + up;
   const read = (dx: number, dy: number, dz: number): Read => field.lightAt(at.x + dx, y + dy, at.z + dz) ?? DARK;
@@ -158,10 +170,7 @@ export const figureLightAt = (field: Pick<NeonField, "lightAt" | "signAt">, at: 
   const slope = ([a, b]: readonly [Read, Read]): number => (a[3] > 0 && b[3] > 0 ? a[3] - b[3] : a[3] > 0 ? 2 * (a[3] - mid[3]) : 2 * (mid[3] - b[3]));
   const [x, h, z] = [slope(ways[0]), L.tall * (Math.max(0, slope(ways[1])) + 0.2 * mid[3]), slope(ways[2])];
   const len = Math.hypot(x, h, z) || 1;
-  // The strongest sign gives the colour, all of its hue: the grid's mix of two signs and a lamp is a grey.
-  const c = field.signAt(at.x, y, at.z).map((v) => v ** (1 / FILM.gamma));
-  const [low, top] = [Math.min(...c), Math.max(...c)];
-  const [r, g, b] = c.map((v) => (top > low ? L.weakest + (1 - L.weakest) * Math.min(1, (L.burn * (v - low)) / (top - low)) : 1)) as [number, number, number];
+  const [r, g, b] = hue;
   const t = Math.min(1, Math.max(0, (mid[3] - L.strength[0]) / (L.strength[1] - L.strength[0])));
   return { x: x / len, y: h / len, z: z / len, s: t * t * (3 - 2 * t), r, g, b };
 };
@@ -169,6 +178,9 @@ export const figureLightAt = (field: Pick<NeonField, "lightAt" | "signAt">, at: 
 interface Followed {
   readonly now: FigureLight;
   at: { x: number; z: number };
+  /** Its colour, where it was asked for and how long ago (s). */
+  hue: Hue;
+  asked: { x: number; z: number; ago: number };
 }
 
 interface Node {
@@ -195,10 +207,17 @@ export class FigureNeon {
   follow(who: object, at: Place, dt: number): FigureLight {
     const was = this.lit.get(who);
     const night = this.night();
-    const to = night > 0 && !this.indoors(at) ? figureLightAt(this.field, at) : { ...(was?.now ?? NONE), s: 0 };
+    const out = night > 0 && !this.indoors(at);
+    const asked = was ? was.asked : { x: at.x, z: at.z, ago: 0 };
+    asked.ago += dt;
+    const stale = !was || dt <= 0 || asked.ago > L.again.time || Math.hypot(at.x - asked.x, at.z - asked.z) > L.again.way;
+    const hue = out && stale ? figureHueAt(this.field, at) : (was?.hue ?? [0, 0, 0]);
+    if (out && stale) Object.assign(asked, { x: at.x, z: at.z, ago: 0 });
+    if (was) was.hue = hue;
+    const to = out ? figureLightAt(this.field, at, hue) : { ...(was?.now ?? NONE), s: 0 };
     to.s *= night;
     if (!was) {
-      this.lit.set(who, { now: to, at: { x: at.x, z: at.z } });
+      this.lit.set(who, { now: to, at: { x: at.x, z: at.z }, hue, asked: { ...asked, ago: out ? 0 : Infinity } });
       return to;
     }
     const { now } = was;
