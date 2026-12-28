@@ -6054,6 +6054,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie (27.12), cała obsada; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (brief gotowy, start po scaleniu paczki rąk G-2104)
 - Pakiet właściciela: engine (renderer/clips, model-rig), tools/animations
 - 27.12, użytkownik: ręce zostają w naturalnym położeniu dla modelu, a ubranie ugina się pod nimi. Próba razem z tułowiem na Seki, Hanie i Kurosawie; zapis w docs/decyzje.md.
+- 28.12: wąska runda ubrań usunęła oba przebicia (Kurosawa bieg, przechodząca chód od tyłu) i klin skóry przy obojczyku Hany; 15 z 17 postaci czystych. Zostaje Sachiko i słabiej Ume od tyłu: krótka spódnica z pliku wychodzi przez długą, u Sachiko w 60 z 63 klatek chodu (dziś 22), do 47 px. Czeka na decyzję użytkownika.
 
 ### G-2111 Testy generatora fartucha (test_chains.py, test_garments.py) nie są w bramkach ani w CI
 - Ważność: S3 · Zasięg: tools/blender/garments/test
