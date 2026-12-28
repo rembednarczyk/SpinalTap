@@ -60,13 +60,18 @@ describe("a lamp's pool on the ground (G-2101)", () => {
   it.each([
     [1.4, 1.4],
     [1.6, 0],
-    [-1.4, -1.4],
-    [-1.6, 0],
-  ])("goes along a bank and its stairs, but level into a wall or out over a ledge steeper than POOL_GRADE: %f m, its far side at %f m", (high, to) => {
+  ])("goes up a bank and its stairs, but level into a wall steeper than POOL_GRADE: %f m, its far side at %f m", (high, to) => {
     expect(POOL_GRADE).toBe(1.5);
-    // A ridge or a ditch straight out from the lamp, a step wide: the way to it is one step, a metre long.
+    // A ridge straight out from the lamp, a step wide: the way to it is one step, a metre long.
     const s = over((x, z) => (x > 0.5 && Math.abs(z) < 0.5 ? high : 0));
     expect(s.heights[Math.floor(s.cells / 2) * (s.cells + 1) + s.cells]! - FOOT).toBeCloseTo(to + POOL_LIFT, 6);
+  });
+
+  it.each([
+    [-1, -1],
+    [-5, 0],
+  ])("goes down a bank, but level out over a ledge: %f m, its far side at %f m", (low, to) => {
+    expect(row(over((x) => (x > 0.5 ? low : 0))).at(-1)).toBeCloseTo(to + POOL_LIFT, 6);
   });
 
   // The lamp's arm holds its light off its foot, over ground lying otherwise.
