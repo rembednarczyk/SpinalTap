@@ -209,6 +209,7 @@ describe("the water behind the panes", () => {
       return told;
     };
     const ways = new Set<number>();
+    const lap = 5 + 2 * POND.past;
     const speeds = [0, 1, 2].flatMap((id) => {
       const [here, beside, later] = [own(0, 7.3, id), own(0.1, 7.3, id), own(0, 7.4, id)];
       expect(here).toHaveLength(7);
@@ -216,7 +217,9 @@ describe("the water behind the panes", () => {
         // Its own x grows along the pane where its nose points; a still point falls back along it as it swims on.
         const nose = (beside[i]! - x) / 0.1;
         ways.add(Math.sign(nose));
-        return (x - later[i]!) / 0.1 / Math.abs(nose);
+        const swum = (x - later[i]!) / Math.abs(nose);
+        // One that came in again at the other edge meanwhile swam a lap less than it seems.
+        return (swum - lap * Math.round(swum / lap)) / 0.1;
       });
     });
     expect(ways).toEqual(new Set([-1, 1]));
