@@ -40,7 +40,7 @@ export const FIGURE_NEON_LOOK = {
    * into dots there; from there on it is softer, too, by so much of a pixel (`soft`).
    * A chest or a back seen from aside is a plane, all of it turned so far: it has a turn of its own (`broad`), and close by only its far end is the edge, from so far `behind` the middle of the figure (m).
    * `bend` tells what is broad from what is round as a head or a leg: how far its normal turns in a metre (from, to). The crowd, of boxes, has no edge, only sides: so much on them (`side`), and on its
-   * faces. `gain`: how much brighter than a light paint; its share, and that on skin and on a light cloth (`pale`).
+   * faces. `gain`: how much brighter than the cloth, before what passes white is cut; its share, and that on skin and on a light cloth (`pale`).
    */
   rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 },
   /** What is painted this clear (its chroma, its brightness: from, to) keeps its own colour but for `share`: a bow, not cloth. */
@@ -123,7 +123,7 @@ vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float d
 #endif
   // A pixel soft from afar, or a rim a pixel wide would flicker with the hair.
   float rim = smoothstep(edge.x - ${f(L.rim.soft)} * px * away, edge.y + ${f(L.rim.soft)} * px * away + 0.001, 1.0 - toEye) * step(${f(DUSK_LOOK.rim.back)}, toEye) * whole;
-  // Never darker than the edge was: the figure stands off the dark by it.
+  // Made up to the brightness of a light cloth and over it, before what passes white is cut: a strong pink or red may still end a tenth darker than the cloth.
   vec3 light = figureNeonHue * max(mix(${pair(L.rim.light)}, smoothstep(${pair(L.rim.toward)}, toward)), dot(cloth, eye) * ${f(L.rim.gain)} / max(dot(figureNeonHue, eye), 0.35));
   return mix(color, mix(lit, min(light, vec3(1.0)), rim * held * ${f(L.rim.share)}), s);
 }

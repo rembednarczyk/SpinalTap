@@ -220,6 +220,20 @@ describe("the light that follows a figure", () => {
     expect(last).toBeCloseTo(0.36, 1);
   });
 
+  it("goes on to the next sign's colour in the steps between two askings too", () => {
+    const { now, neon } = street();
+    neon.follow(HER, ORIGIN, 0.016);
+    now.sign = [0, 1, 0];
+    // Walking on at 1.4 m/s: a step long enough to ask, then five of 2 cm that do not.
+    neon.follow(HER, { ...ORIGIN, x: 0.26 }, 1 / 60);
+    const asked = now.signs;
+    for (let i = 1; i <= 5; i++) {
+      const left = Math.exp(-(i + 1) / 60 / 0.35);
+      expect(neon.follow(HER, { ...ORIGIN, x: 0.26 + 0.02 * i }, 1 / 60)).toMatchObject({ r: near(0.36 + 0.64 * left), g: near(1 - 0.64 * left) });
+    }
+    expect(now.signs).toBe(asked);
+  });
+
   it("comes out of the dark in its own colour, not out of the last sign's", () => {
     const { now, neon } = street();
     neon.follow(HER, ORIGIN, 0.016);

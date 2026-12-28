@@ -81,7 +81,7 @@ describe("the light on its way to a figure", () => {
     written(materials);
     return { scene, materials };
   };
-  const at = (x: number, z: number) => ({ position: { x, y: 0, z }, yaw: 0, pitch: 0, speed: 0 });
+  const at = (x: number, z: number, y = 0) => ({ position: { x, y, z }, yaw: 0, pitch: 0, speed: 0 });
 
   it("is read for each character in sight as it is posed, and given to its materials mesh by mesh", () => {
     const { scene, materials } = city();
@@ -111,6 +111,11 @@ describe("the light on its way to a figure", () => {
     expect(light(1)["figureNeonFrom"]![3]! / near["figureNeonFrom"]![3]!).toBeCloseTo(Math.exp(-1), 3);
     for (let i = 0; i < 8; i++) views.update(0.35);
     expect(light(1)["figureNeonFrom"]![3]).toBe(0);
+    // Read as high as it stands: with light over 4 m alone, the one on a terrace has it.
+    materials.neon.field!.lightAt = (_, y) => [0, 0, 0, y > 4 ? 1 : 0];
+    views.spawn(3, { kind: "npc", preset: "civilian", umbrella: false }, at(0.5, 0.5, 5));
+    views.update(0.016);
+    expect([light(1), light(3)].map((l) => l["figureNeonFrom"]![3])).toEqual([0, 1]);
   });
 
   it("is read for the residents near enough to be drawn, and given to the crowd's mesh with their places", () => {
@@ -137,6 +142,32 @@ describe("the light on its way to a figure", () => {
     crowd.update(0.016);
     expect(given()["crowdNeonAt"]!.slice(0, 2)).toEqual([2.5, 1.5]);
     expect(given()["crowdNeonAt"]![4]!).toBeGreaterThan(1e5);
+  });
+
+  it("goes out for the residents over the frames, and is read as high as each stands", () => {
+    const { scene, materials } = city();
+    const crowd = new CrowdViews({ scene, materials, eye: () => ({ x: 0, z: 0 }), drawDistance: 30, lift: () => 0 });
+    crowd.spawn(1, { kind: "crowd", look: 11, umbrella: false }, at(0.5, 0.5));
+    crowd.update(0.016);
+    const mesh = crowd.meshOrNull!;
+    const first = () => {
+      const { crowdNeonAt, crowdNeonHue } = drawn(mesh.material as ShaderMaterial, mesh);
+      return { x: crowdNeonAt![0]!, green: crowdNeonHue![1]! };
+    };
+    const { green } = first();
+    expect(green).toBeGreaterThan(0.5);
+    materials.neon.field!.give("sign", []);
+    written(materials);
+    crowd.update(0.35);
+    expect(first().green / green).toBeCloseTo(Math.exp(-1), 3);
+    for (let i = 0; i < 8; i++) crowd.update(0.35);
+    expect(first().green).toBe(0);
+    // With light over 4 m alone, only the one on a terrace has it.
+    materials.neon.field!.lightAt = (_, y) => [0, 0, 0, y > 4 ? 1 : 0];
+    crowd.spawn(2, { kind: "crowd", look: 11, umbrella: false }, at(2.5, 1.5, 5));
+    crowd.update(0.016);
+    const { crowdNeonAt } = drawn(crowd.meshOrNull!.material as ShaderMaterial, crowd.meshOrNull!);
+    expect([crowdNeonAt!.slice(0, 2), crowdNeonAt![4]! > 1e5]).toEqual([[2.5, 1.5], true]);
   });
 
   it("is none in a house and none by day, and on its roof there is", () => {
