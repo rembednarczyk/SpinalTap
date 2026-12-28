@@ -14,15 +14,19 @@ describe("the coat", () => {
   const coat = (o: { v?: number; pale?: number; places?: readonly number[]; gather?: number; px?: number; steep?: number }): number[] =>
     wear("wallCoat", [[0.5, 0], [...(o.places ?? [0, 0])], 0, o.gather ?? 0.5, o.px ?? 0.001, 1], { steep: o.steep ?? 0, drawn: (u) => ({ coat: inside(u > 0.3 ? (o.pale ?? -1.1) : (o.v ?? -1.1)) }) }).value as number[];
 
-  it("has four flat tones, each under a quarter lighter than the one before it on the screen", () => {
+  it("has four flat tones, each under a third lighter than the one before it on the screen, and thin strokes between them", () => {
     expect(coat({})).toEqual([PLAIN, 0.45]);
-    expect(coat({ pale: 0 })[0]).toBeCloseTo(1.98, 6);
-    expect(coat({ v: 0 })[0]).toBeCloseTo(1.2, 6);
-    expect(coat({ v: 0, places: [1, 0] })[0]).toBeCloseTo(0.94, 6);
+    expect(coat({ pale: 0 })[0]).toBeCloseTo(2.12, 6);
+    expect(coat({ v: 0 })[0]).toBeCloseTo(1.12, 6);
+    expect(coat({ v: 0, places: [1, 0] })[0]).toBeCloseTo(0.84, 6);
     // The dark ones lie over the pale.
-    expect(coat({ v: 0, pale: 0 })[0]).toBeCloseTo(1.2, 6);
-    const screen = [0.94, 1.2, PLAIN, 1.98].map((x) => x ** (1.9 / 2.2));
-    for (let i = 1; i < 4; i++) expect(screen[i]! / screen[i - 1]!).toBeLessThan(1.25);
+    expect(coat({ v: 0, pale: 0 })[0]).toBeCloseTo(1.12, 6);
+    const screen = [0.84, 1.12, PLAIN, 2.12].map((x) => x ** (1.9 / 2.2));
+    for (let i = 1; i < 4; i++) expect(screen[i]! / screen[i - 1]!).toBeLessThan(1.33);
+    // The later half of the strokes there is thin: 0.45 of its tone.
+    expect(coat({ v: -0.15 })[0]).toBeCloseTo(PLAIN - 0.45 * (PLAIN - 1.12), 6);
+    expect(coat({ pale: -0.2 })[0]).toBeCloseTo(PLAIN + 0.45 * (2.12 - PLAIN), 6);
+    expect([-0.09, -0.11].map((v) => coat({ v })[0]! < 1.13)).toEqual([true, false]);
     // How deep in the wall's own colour: the pale none of it, the darkest all.
     expect([coat({ pale: 0 }), coat({ v: 0 }), coat({ v: 0, places: [1, 0] })].map((c) => Number(c[1]!.toFixed(3)))).toEqual([0, 0.8, 1]);
   });
@@ -33,41 +37,41 @@ describe("the coat", () => {
     for (let i = 0; i < 14; i++) {
       const s = (lo + hi) / 2;
       const c = coat({ ...o, ...(o.pale ? { pale: -s, v: -1.1 } : { v: -s, pale: -1.1 }) } as never)[0]!;
-      if (Math.abs(c - PLAIN) > Math.abs(tone - PLAIN) / 2) lo = s;
+      if (Math.abs(c - PLAIN) > Math.abs(tone - PLAIN) / 5) lo = s;
       else hi = s;
     }
     return lo;
   };
 
-  it("has an eighth of the dark strokes on the open wall, half more where they hang, gathered by the coarse noise", () => {
-    expect(share(1.2, {})).toBeCloseTo(0.13, 2);
-    expect(share(1.2, { places: [0.4, 0] })).toBeCloseTo(0.33, 2);
-    expect(share(1.2, { gather: 0.7 })).toBeCloseTo(0.3, 2);
-    expect(share(1.2, { gather: 0.3 })).toBeCloseTo(0, 2);
-    expect(share(1.2, { places: [1, 0], gather: 1 })).toBeCloseTo(0.95, 2);
+  it("has a fifth of the dark strokes on the open wall, two fifths more where they hang, gathered by the coarse noise", () => {
+    expect(share(1.12, {})).toBeCloseTo(0.2, 2);
+    expect(share(1.12, { places: [0.4, 0] })).toBeCloseTo(0.368, 2);
+    expect(share(1.12, { gather: 0.7 })).toBeCloseTo(0.34, 2);
+    expect(share(1.12, { gather: 0.3 })).toBeCloseTo(0.06, 2);
+    expect(share(1.12, { places: [1, 0], gather: 1.2 })).toBeCloseTo(0.95, 2);
   });
 
-  it("has a third of the deepest ones there, from a third of a place on, and a fifth of the pale ones, where the dark are not", () => {
+  it("has a third of the deepest ones there, from a third of a place on, and a quarter of the pale ones, where the dark are not", () => {
     const deep = (places: number) => {
       let s = 0;
-      while (s < 1 && Math.abs(coat({ v: -s, places: [places, 0] })[0]! - 0.94) < 0.13) s += 0.005;
+      while (s < 1 && Math.abs(coat({ v: -s, places: [places, 0] })[0]! - 0.84) < 0.14) s += 0.005;
       return s;
     };
     expect(deep(1)).toBeCloseTo(0.34, 1);
     expect(deep(1)).toBeGreaterThan(0.32);
     expect(deep(0.675)).toBeCloseTo(0.17, 1);
     expect(deep(0.34)).toBe(0);
-    expect(share(1.98, { pale: true })).toBeCloseTo(0.2, 2);
-    expect(share(1.98, { pale: true, places: [0, 1] })).toBeCloseTo(0.56, 2);
-    expect(share(1.98, { pale: true, gather: 0.8 })).toBeCloseTo(0.11, 2);
+    expect(share(2.12, { pale: true })).toBeCloseTo(0.26, 2);
+    expect(share(2.12, { pale: true, places: [0, 1] })).toBeCloseTo(0.56, 2);
+    expect(share(2.12, { pale: true, gather: 0.8 })).toBeCloseTo(0.17, 2);
   });
 
   it("has an edge of a pixel and a half, and goes into its mean from 3 to 7.5 cm to a pixel", () => {
     // Under it no harder than two thousandths of the pattern.
-    expect(coat({ v: -0.13 + 0.074, steep: 0.1 })[0]).toBeCloseTo(1.2, 2);
-    expect(coat({ v: -0.13 + 0.05, steep: 0.1 })[0]).toBeGreaterThan(1.21);
-    expect(coat({ v: -0.13 + 0.0025 })[0]).toBeCloseTo(1.2, 6);
-    const left = (px: number) => (PLAIN - coat({ v: 0, px })[0]!) / (PLAIN - 1.2);
+    expect(coat({ v: -0.1 + 0.074, steep: 0.1 })[0]).toBeCloseTo(1.12, 2);
+    expect(coat({ v: -0.1 + 0.05, steep: 0.1 })[0]).toBeGreaterThan(1.13);
+    expect(coat({ v: -0.1 + 0.0025 })[0]).toBeCloseTo(1.12, 6);
+    const left = (px: number) => (PLAIN - coat({ v: 0, px })[0]!) / (PLAIN - 1.12);
     expect([0.029, 0.0525, 0.076].map((x) => Number(left(x).toFixed(3)))).toEqual([1, 0.5, 0]);
     expect(coat({ v: 0, px: 0.08 })[1]).toBeCloseTo(0.45, 6);
   });
@@ -91,8 +95,8 @@ describe("the coat", () => {
   });
 
   it("finds those places on the wall itself: 10 cm over the last storey, at a sill, a jamb and both ends", () => {
-    // A stroke that shows where 0.35 of them are there: past 0.44 of a place.
-    const dark = (x: number, y: number, o: Partial<WallAt> = {}) => (wall({ q: [x, y], drawn: { coat: inside(-0.35) }, ...o }).out["wearDeep"] as number) > 0.6;
+    // A stroke that is thick where 0.4 of them are there: past 0.48 of a place.
+    const dark = (x: number, y: number, o: Partial<WallAt> = {}) => (wall({ q: [x, y], drawn: { coat: inside(-0.2) }, ...o }).out["wearDeep"] as number) > 0.7;
     // Storeys of 3 m over 3.75: the cornice is at 12.85, its place ends half way down to 1.5 m under it.
     expect([dark(3, 12.1), dark(3, 11.9)]).toEqual([true, false]);
     expect([dark(3, 9.1, { code: { floors: 2 } }), dark(3, 8.9, { code: { floors: 2 } })]).toEqual([true, false]);
@@ -105,12 +109,12 @@ describe("the coat", () => {
     expect([dark(0.05, 7, calm), dark(8.95, 7, calm), dark(0.42, 7, calm)]).toEqual([true, true, false]);
   });
 
-  it("is a little stronger by day and three fifths as light, and a little weaker on an ochre house", () => {
+  it("is a little stronger by day and three fifths as light, and a fifth stronger on an ochre house", () => {
     const k = (o: Partial<WallAt>) => wall({ q: [3, 7], ...o, drawn: { coat: inside(0) } }).k[0]! / wall({ q: [3, 7], ...o }).k[0]!;
-    const dark = 1.2 / PLAIN;
+    const dark = 1.12 / PLAIN;
     expect(k({})).toBeCloseTo(dark, 4);
     expect(k({ night: 0 })).toBeCloseTo(dark ** 1.12, 4);
-    expect(k({ hue: [0.5, 0.49, 0.2] })).toBeCloseTo(dark ** 0.95, 4);
+    expect(k({ hue: [0.5, 0.49, 0.2] })).toBeCloseTo(dark ** 1.2, 4);
     expect(wall({ q: [3, 7], night: 0 }).k[0]).toBeCloseTo(PLAIN * 0.62, 4);
   });
 
@@ -148,12 +152,12 @@ describe("the strokes", () => {
   };
 
   it("cover what they are asked to, by their number and their size", () => {
-    expect([0.13, 0.35, 0.63, 0.95].map((s) => Number(covered(s).toFixed(2)))).toEqual([0.14, 0.27, 0.5, 0.67]);
+    expect([0.13, 0.35, 0.63, 0.95].map((s) => Number(covered(s).toFixed(2)))).toEqual([0.36, 0.5, 0.7, 0.84]);
   });
 
-  it("are 0.28 to 0.72 m long and 10 to 27 cm wide, most of them upright", () => {
-    expect([run(0.13, false), run(0.13, true)].map((x) => Number(x.toFixed(2)))).toEqual([0.38, 0.12]);
-    expect(run(0.13, false)).toBeGreaterThan(2 * run(0.13, true));
+  it("are 0.3 to 0.9 m long and 9 to 35 cm wide, three in ten of them laid across, most of those one way", () => {
+    expect([run(0.13, false), run(0.13, true)].map((x) => Number(x.toFixed(2)))).toEqual([0.43, 0.27]);
+    expect(run(0.13, false)).toBeGreaterThan(1.4 * run(0.13, true));
     // Leaning a little: how much of a stroke is still there a hand's breadth up, straight and aslant.
     const is = on(0.13);
     const kept = (dx: number, dy: number) => {
@@ -165,7 +169,7 @@ describe("the strokes", () => {
       }
       return n / all;
     };
-    expect([kept(0, 16), kept(5, 16), kept(-5, 16), kept(10, 0)].map((x) => Number(x.toFixed(2)))).toEqual([0.56, 0.39, 0.39, 0.27]);
+    expect([kept(0, 16), kept(5, 16), kept(-5, 16), kept(10, 0)].map((x) => Number(x.toFixed(2)))).toEqual([0.63, 0.58, 0.6, 0.66]);
   });
 
   it("tile without a seam, and are the same on every run", () => {
