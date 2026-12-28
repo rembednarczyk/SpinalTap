@@ -21,13 +21,19 @@ const clipLacking = (a: readonly number[], at: number, out: number): number => {
   return leanLacking((at === 0 ? -1 : 1) * x, y, z, out);
 };
 
+/** The turns of an arm's joints along the clip's directions of it (left at 0, right at 9), each in the frame of the one before. */
+export const armTurns = (a: readonly number[], at: number): { readonly upper: Quaternion; readonly lower: Quaternion; readonly hand: Quaternion } => {
+  const upper = swing(dir(a, at));
+  const toUpper = Quaternion.Inverse(upper);
+  const lower = swing(dir(a, at + 3).applyRotationQuaternion(toUpper));
+  return { upper, lower, hand: swing(dir(a, at + 6).applyRotationQuaternion(toUpper).applyRotationQuaternion(Quaternion.Inverse(lower))) };
+};
+
 /** One arm along the clip's upper arm, forearm and hand (directions in the chest's frame), `w` of the way; hanging, leant out at least `out` radians. */
 const poseArm = (arm: CharacterRig["armL"], elbow: CharacterRig["elbowL"], wrist: CharacterRig["wristL"], a: readonly number[], at: number, w: number, out: number): void => {
   if (w <= 0) return;
-  let upper = swing(dir(a, at));
-  const toUpper = Quaternion.Inverse(upper);
-  const lower = swing(dir(a, at + 3).applyRotationQuaternion(toUpper));
-  const hand = swing(dir(a, at + 6).applyRotationQuaternion(toUpper).applyRotationQuaternion(Quaternion.Inverse(lower)));
+  const { upper: along, lower, hand } = armTurns(a, at);
+  let upper = along;
   if (out > 0) upper = Quaternion.RotationAxis(Vector3.Forward(), (at === 0 ? -1 : 1) * clipLacking(a, at, out)).multiply(upper);
   turnTowards(arm, upper, w);
   turnTowards(elbow, lower, w);

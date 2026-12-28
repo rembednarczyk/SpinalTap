@@ -158,11 +158,6 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
   - **Gdzie go nie ma**: w dzień, pod dachem domu i przy zgaszonym szyldzie.
   - **Nieruchomi ludzie z siatki mebli** (`bakeFigure`) go nie mają: leżą w jednej siatce z meblami i programem mebli, bez własnego środka, a krawędzi w barwie dzielnicy też nie dostają.
   - Pomiary i testy są w opisie PR. Telefon i prawdziwa karta graficzna nie były mierzone.
-- **Stan P4, porcja koi-witryna (28.12), akwarium i szyld Neon Koi, za `?look=okna` i w `?look=full`; obraz przyjęty 28.12.** Rzeźba karpia, hologram i patronka idą w następnych porcjach.
-  - **Akwarium** (`npr/koi-pond.ts`, gałąź w `facadeRoom`): trzy pierwsze okna ściany pokazują wodę z siedmioma karpiami zamiast wnętrza baru, bez nowych brył i tekstur. Ścianę poznaje `mapcity/koi-wall.ts`, a shader czyta ją ze środka przedziału ziarna w `uv2.y` (0,25 zamiast 0,5), więc ziarno, światło i roleta innych okien się nie zmieniają. Jasność szyb na procesorze ok. 0,61 w nocy i 0,65 tego w dzień. Ruch cały do 70 m, od 120 m płaska woda. Zegar postaci: w pauzie i w zatrzymanej grze ryby stoją.
-  - **Szyld** (`renderer/koi-sign-plan.ts`): litery i mały karp z rurek w koralu i różu na blasze z łuską. Dwie wersje, `scales` (w grze) i `wave`, za stałą `KOI_SIGN` do wyboru użytkownika. Rurki 1,45 i 1,73 m², z karpiem A (3,6 m²) 1,9 i 2,0% ściany.
-  - **Miejsce szyldu jest w danych gry** (`interiors.ts`): między łukami nad oknami a parapetami piętra, więc zwykły wygląd też ma go wyżej, ze starą tablicą. Tablica banku (`venue-plan.ts`) wisi nad oknem banku.
-  - Pomiary i testy są w opisie PR. Telefon i prawdziwa karta graficzna nie były mierzone.
 - `?look=elewacje` zostaje po P2, dopóki P3a nie wejdzie dla gracza.
 
 **Nadbudowy 2077 (użytkownik, 22.12):** „Obecne nadbudowy nie do końca mi się podobają więc masz tam swobodę twórczą aby dopasować to klimatem - niektóre z nich kończyły się jako nieforemne nakładki brył - klimat z wizji znacznie bardziej mi odpowiada i ma wpasowane nadbudowy, również te "przytłaczające"”.

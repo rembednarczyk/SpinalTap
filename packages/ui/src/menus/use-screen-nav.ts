@@ -14,7 +14,8 @@ import { SCROLLER, inSight, pastStep, scrollStep, scrollsOn } from "./pad-scroll
  * whatever side it is on (G-2047). A list that scrolls inside the screen, marked `data-pad-list`, is
  * entered at what it shows: its other items have places too, over whatever stands around it. Text that scrolls
  * (`data-pad-scroll`, `pad-scroll.ts`) is read by up and down on the way to the next button (G-2170).
- * Up and down miss no row (`nextRow`, G-2048, G-2165).
+ * Up and down miss no row (`nextRow`, G-2048, G-2165). A notice drawn over every window (`data-over-windows`, the city's
+ * new map) is one more place to go from the one on top, as by Tab; with none up the arrows are the game's (G-2182).
  */
 
 const FOCUSABLE = 'button:not([disabled]), [role="tab"], select, input:not([type="hidden"]):not([disabled]), a[href]';
@@ -91,6 +92,12 @@ const isStop = (el: HTMLElement): boolean =>
 
 /** The region's buttons, fields and texts the arrows go over. */
 const focusables = (region: HTMLElement): HTMLElement[] => [...region.querySelectorAll<HTMLElement>(`${FOCUSABLE}, ${SCROLLER}`)].filter(isStop);
+
+/** The notices over every window. */
+const overWindows = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>("[data-over-windows]")];
+
+/** Is `el` in the region, or in a notice over it? */
+const inReach = (region: HTMLElement, el: Element): boolean => region.contains(el) || overWindows().some((n) => n.contains(el));
 
 const isSlider = (el: Element | null): el is HTMLInputElement => el instanceof HTMLInputElement && el.type === "range";
 
@@ -182,8 +189,8 @@ const enter = (region: HTMLElement, first: HTMLElement | undefined, dir: Directi
  * with nothing to go over.
  */
 export const moveFocus = (region: HTMLElement, focused: HTMLElement | null, dir: Direction, native = false): boolean => {
-  const items = focusables(region);
-  if (!focused || !region.contains(focused) || focused === region) {
+  const items = [region, ...overWindows()].flatMap(focusables);
+  if (!focused || !inReach(region, focused) || focused === region) {
     enter(region, items[0], dir);
     return items.length > 0;
   }
@@ -260,7 +267,7 @@ export const useScreenNav = (): void => {
       const region = activeRegion();
       if (!region) return;
       const focused = document.activeElement;
-      const inside = focused instanceof HTMLElement && region.contains(focused) && focused !== region;
+      const inside = focused instanceof HTMLElement && inReach(region, focused) && focused !== region;
       // A part with keys of its own (the inventory grid) has the focus: the keys are its.
       const own = inside ? focused.closest("[data-own-keys]") : null;
       if (own && region.contains(own)) return;
