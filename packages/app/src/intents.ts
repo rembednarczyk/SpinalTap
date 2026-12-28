@@ -28,9 +28,6 @@ import type { SimRef } from "./controllers/shared";
 /** Every method name of an intents interface, once: the compiler checks the list is complete. */
 type Keys<I> = { readonly [K in keyof I]-?: true };
 
-/** The intents the controllers implement: all of `UiIntents` but the session's own and the parts' of the page (ADR-0031). */
-export type ControllerIntents = Omit<UiIntents, keyof SessionIntents | keyof PartIntents>;
-
 /** The methods of `impl` named in `keys`, bound to it: one controller's part of the intents. */
 const part = <I extends object>(impl: I, keys: Keys<I>): I => {
   const out: Partial<I> = {};
@@ -40,6 +37,13 @@ const part = <I extends object>(impl: I, keys: Keys<I>): I => {
   }
   return out as I;
 };
+
+/** Runs a command to the game (`SessionLoop.command`). */
+export type RunCommand = <T>(work: () => T) => T;
+
+/** `intents` whose every call is a command to the game: one an error cuts short leaves it known to be half done (G-2190). */
+const commands = <I extends object>(run: RunCommand, intents: I): I =>
+  Object.fromEntries(Object.entries(intents).map(([name, call]) => [name, (...args: unknown[]) => run(() => (call as (...args: unknown[]) => unknown)(...args))])) as I;
 
 /** The session's intents in two parts: the course of the game (`SessionFlow`) and the saves (`SaveController`). */
 export type SaveIntents = Pick<SessionIntents, "save" | "load" | "exportSave" | "importSave" | "refreshSlots">;
@@ -61,12 +65,12 @@ const SHOP: Keys<ShopIntents> = {
   talkToShopkeeper: true,
 };
 const LOOT: Keys<LootIntents> = { takeLoot: true, closeLoot: true, carryBody: true };
-const CHARACTER: Keys<CharacterIntents> = {
+type PreviewIntents = Pick<CharacterIntents, "setPreviewViewport" | "rotatePreview" | "resetPreview">;
+const PREVIEW: Keys<PreviewIntents> = { setPreviewViewport: true, rotatePreview: true, resetPreview: true };
+type MenuIntents = Omit<CharacterIntents, keyof PreviewIntents>;
+const CHARACTER: Keys<MenuIntents> = {
   openCharacterScreen: true,
   closeCharacterScreen: true,
-  setPreviewViewport: true,
-  rotatePreview: true,
-  resetPreview: true,
   equip: true,
   unequip: true,
   useItem: true,
@@ -95,33 +99,46 @@ const journalIntents = (sim: SimRef): JournalIntents => ({
   trackCrime: (id) => sim().enqueue({ type: "track-street-crime", id }),
 });
 
-/** Each controller's part of the UI intents, spread into one object. */
-export const controllerIntents = (c: Controllers, sim: SimRef): ControllerIntents => ({
+/** The controllers' intents that change the game: its commands. */
+const gameIntents = (c: Controllers, sim: SimRef) => ({
   ...part<DialogueIntents>(c.dialogue, DIALOGUE),
   ...part<ShopIntents>(c.shop, SHOP),
   ...part<LootIntents>(c.loot, LOOT),
-  ...part<CharacterIntents>(c.character, CHARACTER),
+  ...part<MenuIntents>(c.character, CHARACTER),
   ...part<ProgressionIntents>(c.progression, PROGRESSION),
-  ...part<SettingsIntents>(c.settings, SETTINGS),
-  ...part<CameraIntents>(c.settings, CAMERA),
-  ...part<GraphicsIntents>(c.graphics, GRAPHICS),
   ...part<DifficultyIntents>(c.difficulty, DIFFICULTY),
   ...part<PhoneIntents>(c.phone, PHONE),
   ...part<ContractIntents>(c.hud, CONTRACT),
   ...journalIntents(sim),
-  ...part<MapIntents>(c.gps, MAP),
   ...part<HackIntents>(c.hack, HACK),
   ...part<MetroIntents>(c.metro, METRO),
-  ...part<RadioIntents>(c.radio, RADIO),
   ...part<WaitIntents>(c.wait, WAIT),
   ...part<EndScreenIntents>(c.endScreen, END),
+});
+
+/** And those of the page and the player's settings, which leave the game as it is. */
+const pageIntents = (c: Controllers) => ({
+  ...part<PreviewIntents>(c.character, PREVIEW),
+  ...part<SettingsIntents>(c.settings, SETTINGS),
+  ...part<CameraIntents>(c.settings, CAMERA),
+  ...part<GraphicsIntents>(c.graphics, GRAPHICS),
+  ...part<MapIntents>(c.gps, MAP),
+  ...part<RadioIntents>(c.radio, RADIO),
   ...part<StartSaveIntents>(c.starts, STARTS),
 });
 
-/** What the UI gets (`GameUi`'s `intents`): the session's own intents and the controllers' parts. */
-export const composeIntents = (flow: FlowIntents, saves: SaveIntents, parts: PartIntents, controllers: ControllerIntents): UiIntents => ({
+/** The session's own parts of the intents, and how it runs a command. */
+export interface SessionPartsOfIntents {
+  readonly flow: FlowIntents;
+  readonly saves: SaveIntents;
+  readonly parts: PartIntents;
+  readonly run: RunCommand;
+}
+
+/** What the UI gets (`GameUi`'s `intents`): the session's own intents and each controller's part, the commands to the game through `run`. */
+export const composeIntents = ({ flow, saves, parts, run }: SessionPartsOfIntents, c: Controllers, sim: SimRef): UiIntents => ({
   ...part<FlowIntents>(flow, FLOW),
   ...part<SaveIntents>(saves, SAVES),
-  ...part<PartIntents>(parts, PARTS),
-  ...controllers,
+  ...commands(run, { ...part<PartIntents>(parts, PARTS), ...gameIntents(c, sim) }),
+  ...pageIntents(c),
 });

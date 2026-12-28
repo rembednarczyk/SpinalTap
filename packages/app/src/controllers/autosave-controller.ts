@@ -49,7 +49,7 @@ export interface AutosaveControllerDeps {
    */
   readonly airborne: () => boolean;
   /**
-   * An error cut a step of this game short (`SessionLoop.broken`, G-2180): nobody knows what of it is half done, and a
+   * An error cut a step of this game or a command to it short (`SessionLoop.broken`, G-2180): nobody knows what of it is half done, and a
    * good step after it mends nothing. The slot keeps the last whole game until a new one or a load.
    */
   readonly broken: () => boolean;

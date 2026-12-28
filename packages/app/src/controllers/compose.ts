@@ -56,7 +56,7 @@ export interface SessionHooks {
   askStart(): () => boolean;
   /** For work of the running game that ends later: the answer tells whether that game still runs (`SessionFlow.thisGame`). */
   thisGame(): () => boolean;
-  /** An error cut a step of the running game short (`SessionLoop.broken`, G-2180). */
+  /** An error cut a step of the running game or a command to it short (`SessionLoop.broken`, G-2180). */
   broken(): boolean;
   /** The last frame threw (`GameSession.pictureLost`). */
   pictureLost(): boolean;

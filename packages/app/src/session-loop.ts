@@ -29,7 +29,7 @@ export interface SessionLoopDeps {
 export class SessionLoop {
   /** Frames the picture held for tiles round the player not in yet (`holding`): the browser's check of the hysteresis band, v1657 (ADR-0115 B3c8d3). */
   heldFrames = 0;
-  /** The last game a step of which was cut short by an error (`broken`). */
+  /** The last game a step or a command of which was cut short by an error (`broken`). */
   private failed: Simulation | null = null;
 
   constructor(private readonly deps: SessionLoopDeps) {}
@@ -42,9 +42,14 @@ export class SessionLoop {
     if (!screen.inControl) session.bodyHold = null;
     session.street2.panelUp = !screen.inControl;
     if (!this.running) return;
+    this.command(() => this.play(input));
+  }
+
+  /** Runs `work` on the running game: a step, or a command of the UI between two (G-2190). Cut short by an error, it leaves that game `broken`. */
+  command<T>(work: () => T): T {
     const simulation = this.deps.sim();
     try {
-      this.play(input);
+      return work();
     } catch (e) {
       this.failed = simulation;
       throw e;
@@ -52,7 +57,7 @@ export class SessionLoop {
   }
 
   /**
-   * An error cut a step of the running game short (G-2180): its systems, the conversation or the controllers may have
+   * An error cut a step of the running game or a command to it short (G-2180, G-2190): its systems, the conversation or the controllers may have
    * done half of it, and the steps after it go on from there. It holds until another game takes this one's place.
    */
   get broken(): boolean {
