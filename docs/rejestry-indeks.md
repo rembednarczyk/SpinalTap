@@ -5,7 +5,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (8):
+Glitche w naprawie i w PR (10):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
@@ -14,6 +14,8 @@ Glitche w naprawie i w PR (8):
 - G-2180 · S2 · w naprawie · app · Wyjątek w jednej klatce zatrzymuje rysowanie na stałe, a komunikat mówi, że gra…
 - G-2181 · S4 · w naprawie · sim · Auto z fizyką przepycha Seki przez cienką ścianę: partFrom sprawdza tylko konie…
 - G-2182 · S4 · w naprawie · ui · Komunikat o nowej mapie i karta rozliczenia bez strzałek i pada
+- G-2190 · S2 · w naprawie · packages/ui, packages/app · Błąd w rysowaniu interfejsu usuwa cały HUD, menu i komunikaty, a gra idzie dalej
+- G-2191 · S4 · w naprawie · packages/ui · Strzałki i pad nie dochodzą do komunikatu o nowej mapie z rozmowy, metra, czeka…
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
@@ -106,7 +108,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (928: ID · ważność · status · pakiet · tytuł)
+## Glitche (931: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1035,6 +1037,9 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2187 · S4 · zgłoszone · packages/sim · Zwykły ruch zahacza nadwoziem o bryły na Dolnej Panny Marii i Cichej
 - G-2188 · S4 · zgłoszone · packages/sim · Radiowóz na trzech ciasnych skrętach zjeżdża z osi łuku i ociera się o latarnię
 - G-2189 · S4 · zgłoszone · packages/engine · Figury z oplotem ubrań wczytują się dłużej: pomiar ubrania przy każdym pliku
+- G-2190 · S2 · w naprawie · packages/ui, packages/app · Błąd w rysowaniu interfejsu usuwa cały HUD, menu i komunikaty, a gra idzie dalej
+- G-2191 · S4 · w naprawie · packages/ui · Strzałki i pad nie dochodzą do komunikatu o nowej mapie z rozmowy, metra, czeka…
+- G-2192 · S4 · zgłoszone · packages/sim · Seki przesunięta obok końca cienkiej ściany, gdy środek mija go o 2,5 cm
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

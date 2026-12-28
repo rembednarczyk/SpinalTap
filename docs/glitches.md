@@ -6144,6 +6144,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
+### G-2190 Błąd w rysowaniu interfejsu usuwa cały HUD, menu i komunikaty, a gra idzie dalej
+- Ważność: S2 · Zasięg: każdy wyjątek w renderowaniu Reacta; zwykłej drogi gracza dziś nie znamy
+- Opis: Kontrola G-2180 (28.12), Chromium: toasts=null opróżnia #ui-root, gra idzie bez interfejsu; gdy dojdzie stały błąd rysowania, okna zatrzymania też nie widać. Nie ma error boundary w packages/ui ani packages/app. Pokrewne: ukrycie strony po zatrzymaniu nadpisuje autozapis stanem z błędu; wyjątek w poleceniu z interfejsu nie wstrzymuje autozapisu.
+- Status: w naprawie (fix/interfejs-po-bledzie)
+- Pakiet właściciela: packages/ui, packages/app
+
+### G-2191 Strzałki i pad nie dochodzą do komunikatu o nowej mapie z rozmowy, metra, czekania i ekranu końca; karta rozliczenia bez miejsca na treść w niskim oknie z myszą
+- Ważność: S4 · Zasięg: układ z myszą, okno do 390 px wysokości: treść karty 0 px, przycisk obcięty; w swobodnej grze pad nie zamyka karty
+- Opis: Reszta po G-2182 (28.12).
+- Status: w naprawie (fix/interfejs-po-bledzie)
+- Pakiet właściciela: packages/ui
+
+### G-2192 Seki przesunięta obok końca cienkiej ściany, gdy środek mija go o 2,5 cm
+- Ważność: S4 · Zasięg: slides w beside-car.ts, 1 z 238 układów
+- Opis: Reszta po G-2181 (28.12). Ta sama reguła przepuszcza ją obok słupka, więc poprawka wymaga nowego progu w regułach ruchu.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
