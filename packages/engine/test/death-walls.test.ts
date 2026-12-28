@@ -102,12 +102,10 @@ describe("where a body is laid", () => {
   const lay = (boxes: readonly Box[], reach: Reach) => layOffset(ORIGIN, 0, boxProbe(boxes), 1, reach);
 
   it("a step down of 0.4 m carries it, one of 0.6 m is an edge", () => {
-    const step = (down: number): Box[] => [box(-9, 9, -3, 0, -9, 0.8), box(-9, 9, -4, -down, -9, 9)];
+    const step = (down: number): Box[] => [box(-9, 9, -3, 0, -9, 0.87), box(-9, 9, -4, -down, -9, 9)];
     expect(lay(step(0.4), ahead(1))).toEqual({ turn: 0, x: 0, z: 0 });
-    // Told to a tenth of a metre.
-    const off = lay(step(0.6), ahead(1)).z;
-    expect(off).toBeLessThan(-0.19);
-    expect(off).toBeGreaterThan(-0.31);
+    // Told to a tenth of a metre: 0.87 m is 0.8.
+    expect(lay(step(0.6), ahead(1)).z).toBeCloseTo(-0.2, 5);
   });
 
   it("a probe that knows no ground knows no edge", () => {
@@ -120,6 +118,25 @@ describe("where a body is laid", () => {
     expect(corner.z).toBeCloseTo(-0.2, 5);
     expect(corner.x).toBeCloseTo(-0.3, 5);
     expect(lay([GROUND, wall(0.5), box(-9, 9, 0, 4, -0.2, -0.18)], ahead(0.7))).toEqual({ turn: 0, x: 0, z: 0 });
+  });
+
+  it("is moved half a metre at the most, and four times", () => {
+    expect(lay([GROUND, wall(0.5)], ahead(0.9)).z).toBeCloseTo(-0.4, 5);
+    expect(lay([GROUND, wall(0.5)], ahead(1.2)).z).toBeCloseTo(-0.5, 5);
+    // Two walls at 60 degrees, half a metre off: off one it comes a little nearer the other each time.
+    const ways = [0, (2 * Math.PI) / 3];
+    const far = (p: Vec3, way: number): number => 0.5 - p.x * Math.sin(way) - p.z * Math.cos(way);
+    const wedge = layOffset(ORIGIN, 0, (o, d, max) => {
+      const hits = ways.map((w) => far(o, w) / (d.x * Math.sin(w) + d.z * Math.cos(w))).filter((t) => t >= 0 && t <= max);
+      return hits.length ? Math.min(...hits) : null;
+    }, 1, { sides: ways.map((way) => ({ way, need: 0.7, high: 0.3 })), turns: [0] });
+    const short = 0.7 - Math.min(...ways.map((w) => far({ ...wedge, y: 0 }, w)));
+    expect(short).toBeLessThan(0.08);
+    expect(short).toBeGreaterThan(0.01);
+  });
+
+  it("a knocked-out body takes notice of a wall half a metre high", () => {
+    expect(layOffset(ORIGIN, 0, boxProbe([GROUND, box(-9, 9, 0, 0.5, 0.8, 1)])).turn).not.toBe(0);
   });
 
   it("keeps the hips within reach of its place", () => {

@@ -7,6 +7,7 @@ import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { setWeaponDrawn } from "../src/renderer/characters";
 import { CharacterViews } from "../src/renderer/character-views";
+import { noteHit } from "../src/renderer/clips/death-clips";
 import { type Box, GROUND, box, boxProbe } from "./box-world";
 import { weaponUrl } from "./weapon-files";
 
@@ -24,7 +25,7 @@ const armed = (look: "pistol" | "baton" | "rifle"): AppearanceDescriptor => {
 const at = (x: number, z: number, yaw = 0, y = 0): Transform => ({ position: { x, y, z }, yaw, pitch: 0, speed: 0 });
 const dead = (t: Transform): Transform => ({ ...t, unconscious: true, dead: true });
 
-const viewsIn = (boxes: readonly Box[] = [GROUND]) => {
+const viewsIn = (boxes: readonly Box[] = [GROUND], ground?: () => number) => {
   const scene = new Scene(new NullEngine());
   const views = new CharacterViews({
     scene,
@@ -34,6 +35,7 @@ const viewsIn = (boxes: readonly Box[] = [GROUND]) => {
     cameraTarget: () => 1,
     lift: () => 0,
     wall: boxProbe(boxes),
+    ...(ground ? { ragdolls: { ground } } : {}),
   });
   return { scene, views };
 };
@@ -161,6 +163,44 @@ describe("the weapon of a dead one (G-1301)", () => {
     const loaded = viewsIn([box(-9, 9, -6, 0, -9, 0.35), box(-50, 50, -7, -6, -50, 50)]);
     spawn(loaded.views, dead(at(0, 0, yaw)));
     expect(named(loaded.scene, "e7-hand-pistol")[0]!.position.z).toBeLessThan(0.35);
+  });
+
+  it("(c) loaded with its place over a hole, it lies a tenth of a metre back from it", () => {
+    const free = viewsIn();
+    spawn(free.views, dead(at(0, 0)));
+    const { x, z } = named(free.scene, "e7-hand-pistol")[0]!.position;
+    // A hole 0.1 m wide: the body lies over it as it did.
+    const holed = viewsIn([box(-9, x - 0.05, -6, 0, -9, 9), box(x + 0.05, 9, -6, 0, -9, 9), box(-9, 9, -6, 0, -9, z - 0.05), box(-9, 9, -6, 0, z + 0.05, 9)]);
+    spawn(holed.views, dead(at(0, 0)));
+    const back = named(holed.scene, "e7-hand-pistol")[0]!.position;
+    expect(Math.hypot(back.x - x, back.z - z)).toBeCloseTo(0.1, 2);
+  });
+
+  it("(c) from 8 m up it falls to the ground, no jump down to it, and no further than 1.6 m off along it", () => {
+    const { scene, views } = viewsIn();
+    const t = at(0, 0, 0, 8);
+    spawn(views, t);
+    setWeaponDrawn(views.rigOf(7)!, true);
+    watch(views, { ...t, air: -1 }, 1);
+    noteHit(views.rigOf(7)!, { x: 0, y: 9.2, z: 0.3 }, false);
+    const gun = named(scene, "e7-hand-pistol")[0]!;
+    let [was, most] = [gun.getAbsolutePosition().y, 0];
+    for (let i = 0; i < 90; i++) {
+      watch(views, dead(t), DT);
+      most = Math.max(most, was - gun.getAbsolutePosition().y);
+      was = gun.getAbsolutePosition().y;
+    }
+    expect(was).toBeCloseTo(0.014, 3);
+    expect(most).toBeLessThan(0.5);
+    const off = Math.hypot(gun.position.x, gun.position.z);
+    expect(off).toBeGreaterThan(1.3);
+    expect(off).toBeLessThan(1.61);
+  });
+
+  it.each([[0.3, 0.3], [0.4, 0]])("(c) the drawn ground %f m over the feet: the weapon lies %f m over them", (drawn, lies) => {
+    const { scene, views } = viewsIn([GROUND], () => drawn);
+    killed(views, at(0, 0), true);
+    expect(named(scene, "e7-hand-pistol")[0]!.position.y).toBeCloseTo(lies + 0.014, 4);
   });
 
   it("(c) of one killed in a jump it lies on the ground under it", () => {
