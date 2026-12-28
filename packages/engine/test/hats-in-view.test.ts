@@ -169,6 +169,17 @@ describe("the scanner on what is worn on the head (G-2033)", () => {
     }
   });
 
+  it("adds the hat alone of what hangs on a figure", async () => {
+    const { views } = stage(wearer("cap"));
+    await spawn(views, WHO, { kind: "enemy", preset: "ganger" });
+    const bare = scan(views, new ScanHighlight()).filter((m) => !HEAD.test(m.name)).length;
+    const attachments = [{ point: "head", mesh: "helmet" }, { point: "eyes", mesh: "visor" }] as const;
+    views.setAppearance(WHO, { ...wearing(), garments: { head: { attachments }, torso: { attachments: [{ point: "chest", mesh: "vest-plate" }] } } });
+    const lights = scan(views, new ScanHighlight()).map((m) => m.name);
+    expect(lights.filter((n) => /-(helmet|visor|vest-plate)$/.test(n))).toEqual([expect.stringMatching(/-helmet$/)]);
+    expect(lights).toHaveLength(bare + 1);
+  });
+
   it("lights the helmet on the rig of one without a model", () => {
     const { views } = stage({});
     views.spawn(WHO, { kind: "enemy", preset: "ganger" }, STAND);
