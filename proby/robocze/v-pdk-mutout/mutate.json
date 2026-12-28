@@ -1,0 +1,152 @@
+{
+ "spec": "../v-pdk-mut.json",
+ "ref": "HEAD",
+ "sha": "112f975b4e6710307d25bfa090e06314726b904a",
+ "baseline": {
+  "files": 4,
+  "tests": 61,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "rozmowa 5 mm dalej od nadgarstka",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 2, hana, who talks: the phone and the fingers are as before: AssertionError: expected 4.98191016422692 to be less than 0.2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts",
+    "packages/engine/test/phone-arm.test.ts",
+    "packages/engine/test/finger-pose.test.ts",
+    "packages/engine/test/hats-in-view.test.ts"
+   ],
+   "key": "adc9604de6c6af05"
+  },
+  {
+   "name": "chodzenie z telefonem dostaje chwyt pisania",
+   "file": "packages/engine/src/renderer/clips/activity-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 7, hana, who paces: the phone and the fingers are as before: AssertionError: expected 58.24982236475452 to be less than 0.2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts",
+    "packages/engine/test/phone-arm.test.ts",
+    "packages/engine/test/finger-pose.test.ts",
+    "packages/engine/test/hats-in-view.test.ts"
+   ],
+   "key": "369c16e7d8fd4be3"
+  },
+  {
+   "name": "rozmowa: telefon obrocony w dloni",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 2, hana, who talks: the phone and the fingers are as before: AssertionError: expected 0.05037552141597543 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts",
+    "packages/engine/test/phone-arm.test.ts",
+    "packages/engine/test/finger-pose.test.ts",
+    "packages/engine/test/hats-in-view.test.ts"
+   ],
+   "key": "f1ad81ab3c0007e6"
+  },
+  {
+   "name": "rozmowa: piesc 0.1 na telefonie",
+   "file": "packages/engine/src/renderer/activity-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/phone-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/phone-hold.test.ts > the phone in the hand (G-2032) 1, akane, who types: it lies on the fingers, the thumb over its screen: AssertionError: expected 14.260074775032118 to be less than 2.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts",
+    "packages/engine/test/phone-arm.test.ts",
+    "packages/engine/test/finger-pose.test.ts",
+    "packages/engine/test/hats-in-view.test.ts"
+   ],
+   "key": "0656be7221b117b1"
+  },
+  {
+   "name": "skaner: bez modelu nic",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 43,
+    "failedFiles": [
+     "packages/engine/test/hats-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hats-in-view.test.ts > the scanner on what is worn on the head (G-2033) lights the helmet on the rig of one without a model: AssertionError: e8-outlined: expected [ Mesh{ _isDirty: true, …(120) } ] to include Mesh{ _isDirty: true, …(119) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/phone-hold.test.ts",
+    "packages/engine/test/phone-arm.test.ts",
+    "packages/engine/test/finger-pose.test.ts",
+    "packages/engine/test/hats-in-view.test.ts"
+   ],
+   "key": "deb99657f070ca31"
+  }
+ ],
+ "stopped": null
+}

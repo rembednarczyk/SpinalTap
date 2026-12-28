@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "4b88da5d6b6ee685fd1382ac625a0352f57bca75",
+ "baseline": {
+  "files": 1,
+  "tests": 9,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "noc z miasta nie dochodzi",
+   "file": "packages/engine/src/npr/toon-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/figure-neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon-wiring.test.ts > the light on its way to a figure is none in a house and none by day, and on its roof there is: AssertionError: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ],
+   "key": "752228cd591c3ef5"
+  },
+  {
+   "name": "domyślnie włączone",
+   "file": "packages/engine/src/npr/city-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/figure-neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon-wiring.test.ts > the programs with the neons' light on the people are none in the player's game, nor a uniform or a reader of the light: AssertionError: expected [ 'FIGURE_NEON' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ],
+   "key": "91c2a4d1fb850915"
+  },
+  {
+   "name": "tłum jak postać",
+   "file": "packages/engine/src/npr/toon-material-factory.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/figure-neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon-wiring.test.ts > the programs with the neons' light on the people are those of the figures and of the crowd, on a phone too, and not the eyes, the lips, the city or what is held: AssertionError: expected [ true, false ] to deeply equal [ true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ],
+   "key": "453def51c4b00f11"
+  },
+  {
+   "name": "mieszkańcy: bez nowego kadru",
+   "file": "packages/engine/src/renderer/crowd-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/figure-neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon-wiring.test.ts > the light on its way to a figure is read for the residents near enough to be drawn, and given to the crowd's mesh with their places: AssertionError: expected [ 0.5, 0.5 ] to deeply equal [ 2.5, 1.5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ],
+   "key": "f9be0824aa7a1f62"
+  }
+ ],
+ "stopped": null
+}
