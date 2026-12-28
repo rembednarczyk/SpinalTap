@@ -1,0 +1,65 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/mut-tlum.json",
+ "ref": "HEAD",
+ "sha": "3f878edbd944307580a4eb574d6c776648ff1436",
+ "baseline": {
+  "files": 1,
+  "tests": 11,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "tłum: jedno światło dla wszystkich mieszkańców",
+   "file": "packages/engine/src/renderer/crowd-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/figure-neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon-wiring.test.ts > the light on its way to a figure is each resident's own: two under signs of two colours, on either side, the nearer to the eye first: AssertionError: expected [ -1, -1 ] to deeply equal [ -1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ],
+   "key": "691953777f65ceeb"
+  },
+  {
+   "name": "tłum: najbliżsi liczeni bez osi z",
+   "file": "packages/engine/src/renderer/crowd-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/figure-neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon-wiring.test.ts > the light on its way to a figure is each resident's own: two under signs of two colours, on either side, the nearer to the eye first: AssertionError: expected [ [ 1.5, 6 ], [ -7.5, 0.5 ] ] to deeply equal [ [ -7.5, 0.5 ], [ 1.5, 6 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ],
+   "key": "0158536571d960b7"
+  }
+ ],
+ "stopped": null
+}

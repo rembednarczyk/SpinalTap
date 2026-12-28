@@ -71,12 +71,14 @@ To szum: ta sama wersja różniła się między przebiegami o 1–7%. Wywołania
 - **Obraz bez `postacie`**, main i gałąź, 6 kadrów z Seki (gra gracza, `?look=full`, `low`): najwyżej 0,09% pikseli różni się o więcej niż 8 z 255. Trzy z tych kadrów zrobione dwa razy na samym main różnią się o 0,01–0,15%, więc to ruchome szyldy i odblaski. W czterech kadrach na Seki nie ma żadnej różnicy. W piątym różni się 6 pikseli na krawędzi uda, ale to zdjęcie z main było wyjątkiem: 8 powtórek na main jest w tym miejscu takich samych jak gałąź. W szóstym (`?look=full`, kamera gracza) Seki przecinają ruchome kręgi światła, więc tam porównania nie ma.
 - **Obraz z `postacie`** jest przyjęty na a24ab89a0. Od tamtej pory w `packages/engine/src` zmieniły się tylko dwa komentarze w `figure-neon.ts`.
 - **Progi** z obu stron: `figure-neon.test.ts` (odczyt, barwa, wygładzanie), `figure-neon-pixel.test.ts` (krawędź i odcień policzone na procesorze), `figure-neon-wiring.test.ts` (które programy i kto podaje światło).
-- **Mutacje** (`docs/mutacje/adr0143-p1d2c.json`): 158 z 158 zgodnych. 157 ma paść i pada, a jedna jest równoważna (wcześniejsze wyjście z funkcji przy braku światła). Cztery doszły po kontroli i szły osobnym przebiegiem (pozostałych 154 nie powtarzano, bo w kodzie zmieniły się od tamtej pory tylko komentarze): barwa zapamiętana między pytaniami, wygładzanie u mieszkańców oraz wysokość, na której stoi mieszkaniec i postać z siatką. Stałych do `--auto-progi` zmiana nie ma.
+- **Mutacje** (`docs/mutacje/adr0143-p1d2c.json`): 160 z 160 zgodnych. 159 ma paść i pada, a jedna jest równoważna (wcześniejsze wyjście z funkcji przy braku światła). Cztery doszły po kontroli i szły osobnym przebiegiem (pozostałych 154 nie powtarzano, bo w kodzie zmieniły się od tamtej pory tylko komentarze): barwa zapamiętana między pytaniami, wygładzanie u mieszkańców oraz wysokość, na której stoi mieszkaniec i postać z siatką. Stałych do `--auto-progi` zmiana nie ma.
 - **`pnpm dowod`:** testy padają z plikami z main i przechodzą ze zmianą.
 - **`pnpm gates`:** 0 z 7 padło. Złote hashe, budżety, schemat zapisu i migawki NPR bez zmian.
 - **Zmienione istniejące testy:** `boot-params`, `city-look-wiring` i `paint-pass` mają w spisie części wyglądu nową pozycję `figures`. Żaden próg się nie zmienił.
 
 ## Nie sprawdzono
+- Dłoni w widoku z pierwszej osoby: z kodu światła najpewniej nie dostają, na obrazie nie oglądane.
+- Kontrastu z 30 m z szumem kadru: jedno zdjęcie na wersję pokazało spadek o 5% (0,170 na 0,162). Do powtórzenia przed włączeniem dla gracza.
 - Telefonu i prawdziwej karty graficznej.
 - Kontrastu sylwetki policjanta; pozostałe liczby są z jednego zdjęcia na wersję.
 - Skanera i obrysu wroga na zdjęciu z włączonym światłem. Z kodu: ustawiają je `scan-highlight.ts` i osobna nakładka, których ta zmiana nie dotyka.

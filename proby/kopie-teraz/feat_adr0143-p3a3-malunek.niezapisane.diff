@@ -1,0 +1,496 @@
+diff --git a/packages/app/src/boot-params.ts b/packages/app/src/boot-params.ts
+index b1b0402a0..ed5eb09a5 100644
+--- a/packages/app/src/boot-params.ts
++++ b/packages/app/src/boot-params.ts
+@@ -50,7 +50,7 @@ export interface BootParams {
+    * the ink, the rooms behind the windows, the skyline's towers, the dusk, the neons' light on the walls, the paint and the fronts of 2077. `full` leaves out the
+    * paint until it is decided on with the whole look in place, and the fronts until P3a is accepted. Null: the player's look.
+    */
+-  readonly look: { readonly ink: boolean; readonly rooms: boolean; readonly towers: boolean; readonly dusk: boolean; readonly paint: boolean; readonly facades: boolean; readonly neons: boolean; readonly wet: boolean } | null;
++  readonly look: { readonly ink: boolean; readonly rooms: boolean; readonly towers: boolean; readonly dusk: boolean; readonly paint: boolean; readonly facades: boolean; readonly neons: boolean; readonly wet: boolean; /** `?sciany=0|0.5`: how worn the fronts of 2077 are, two trials side by side until the user picks one. */ readonly walls?: number } | null;
+   /**
+    * `?tekstury=ktx2|zwykle`: the characters' textures, compressed in the graphics card or as they are (ADR-0076); wins over
+    * the saved setting. The crowd trial without it takes them as they are, so its measurements compare whatever is saved.
+@@ -103,11 +103,11 @@ const MODELS_MANIFEST = "./models/manifest.json";
+ const texturesOf = (value: string | null): CharacterTextures | null => (value === "ktx2" ? "light" : value === "zwykle" ? "standard" : null);
+ 
+ /** The trial look's parts in `?look=`, or null when it names none. */
+-const lookOf = (value: string | null): BootParams["look"] => {
++const lookOf = (value: string | null, walls: string | null): BootParams["look"] => {
+   const parts = value?.split(",") ?? [];
+   const on = (part: string) => parts.includes(part) || parts.includes("full");
+   const look = { ink: on("kreska"), rooms: on("okna"), towers: on("wieze"), dusk: on("mrok"), paint: parts.includes("farba"), facades: parts.includes("elewacje"), neons: on("neony"), wet: on("mokro") };
+-  return look.ink || look.rooms || look.towers || look.dusk || look.paint || look.facades || look.neons || look.wet ? look : null;
++  return look.ink || look.rooms || look.towers || look.dusk || look.paint || look.facades || look.neons || look.wet ? { ...look, ...(walls === "0" || walls === "0.5" ? { walls: Number(walls) } : {}) } : null;
+ };
+ 
+ /**
+@@ -164,7 +164,7 @@ export const bootParams = (search: string): BootParams => {
+     cover: oneOf(["low", "high"], params.get("cover")),
+     telemetry: params.get("telemetry") === "1",
+     models: models !== "off" && (models || !reference) ? (models ?? MODELS_MANIFEST) : null,
+-    look: lookOf(params.get("look")),
++    look: lookOf(params.get("look"), params.get("sciany")),
+     textures: texturesOf(params.get("tekstury")) ?? (crowdTrial ? "standard" : null),
+     crowdTrial,
+     cost,
+diff --git a/packages/engine/src/npr/city-look.ts b/packages/engine/src/npr/city-look.ts
+index 085cfe1fc..57f6e0ff5 100644
+--- a/packages/engine/src/npr/city-look.ts
++++ b/packages/engine/src/npr/city-look.ts
+@@ -19,6 +19,8 @@ export interface CityLook {
+   readonly neons: boolean;
+   /** The wet street mirrors what stands over it, and takes the light of the neons as the vision has it (P1c); only on top of `ink` (whose marks and depth its passes read), `dusk` and `neons`. */
+   readonly wet: boolean;
++  /** TRIAL (P3a-3): how worn the fronts of 2077 are (`facade2077/state.ts`). */
++  readonly walls?: number;
+ }
+ 
+ /** The player's game. */
+diff --git a/packages/engine/src/npr/wall-wear-pattern.ts b/packages/engine/src/npr/wall-wear-pattern.ts
+index 9b5fdd90d..21d8a3b57 100644
+--- a/packages/engine/src/npr/wall-wear-pattern.ts
++++ b/packages/engine/src/npr/wall-wear-pattern.ts
+@@ -6,15 +6,15 @@ import { octaves, patternHash } from "./wall-paint";
+  */
+ 
+ type Point = readonly [number, number];
+-interface Line { readonly p: readonly Point[]; readonly closed: boolean; readonly wide: number; readonly high: number }
++interface Line { readonly p: readonly Point[]; readonly closed: boolean; readonly wide: number }
+ /** A boss where ribs meet: its place, its radius and its kind (a rose of eight petals, of five, a bead). */
+ interface Boss { readonly x: number; readonly y: number; readonly r: number; readonly kind: 0 | 1 | 2 }
+ interface Tile { readonly lines: readonly Line[]; readonly bosses: readonly Boss[] }
+ 
+ const TURN = Math.PI * 2;
+-const line = (p: readonly Point[], closed = false, wide = 1, high = 1): Line => ({ p, closed, wide, high });
++const line = (p: readonly Point[], closed = false, wide = 1): Line => ({ p, closed, wide });
+ const round = (n: number, at: (a: number, i: number) => Point): readonly Point[] => Array.from({ length: n }, (_, i) => at((i / n) * TURN, i));
+-const oval = (x: number, y: number, r: number, ry = r, thin = false): Line => line(round(40, (a) => [x + Math.cos(a) * r, y + Math.sin(a) * ry]), true, thin ? 0.72 : 1, thin ? 0.8 : 1);
++const oval = (x: number, y: number, r: number, ry = r, thin = false): Line => line(round(40, (a) => [x + Math.cos(a) * r, y + Math.sin(a) * ry]), true, thin ? 0.72 : 1);
+ const spoke = (a: number, from: number, to: number, wide = 1): Line => line([[Math.cos(a) * from, Math.sin(a) * from], [Math.cos(a) * to, Math.sin(a) * to]], false, wide);
+ const four = <T>(make: (a: number) => T): T[] => [0, 1, 2, 3].map((i) => make((i * TURN) / 4));
+ /** The ring at a tile's corner, and where the diagonals end on it. */
+@@ -34,7 +34,7 @@ const boss = (a: number, d: number, r: number): Boss => ({ x: Math.cos(a) * d, y
+ /** The net's tiles on [-1, 1]: a star, four hearts and a ring. */
+ const STAR: Tile = { lines: [line(round(16, (a, i) => [Math.cos(a) * (i % 2 ? 0.53 : 0.88), Math.sin(a) * (i % 2 ? 0.53 : 0.88)]), true), oval(0, 0, 0.34, 0.34, true), ...four((a) => spoke(a, 0.88, 1)), ...four((a) => spoke(a + TURN / 8, 0.88, DIAGONAL, 0.8))], bosses: [{ x: 0, y: 0, r: 0.21, kind: 0 }] };
+ const HEARTS: Tile = { lines: [...four((a) => heart(0.2, 0.7, 0.74, a)), oval(0, 0, 0.2, 0.2, true), ...four((a) => spoke(a, 0.2 + 0.7 * NOTCH, 1)), ...four((a) => spoke(a + TURN / 8, 0.2, DIAGONAL, 0.72))], bosses: [{ x: 0, y: 0, r: 0.15, kind: 1 }, ...four((a) => boss(a + TURN / 8, 0.8, 0.09))] };
+-const RING: Tile = { lines: [oval(0, 0, 0.84), line(round(4, (a) => [Math.cos(a) * 0.84, Math.sin(a) * 0.84]), true, 0.72, 0.8), oval(0, 0, 0.3, 0.3, true), ...four((a) => spoke(a, 0.3, 0.84, 0.6)), ...four((a) => spoke(a, 0.84, 1)), ...four((a) => spoke(a + TURN / 8, 0.84, DIAGONAL, 0.8))], bosses: [{ x: 0, y: 0, r: 0.19, kind: 0 }, ...four((a) => boss(a, 0.84, 0.085))] };
++const RING: Tile = { lines: [oval(0, 0, 0.84), line(round(4, (a) => [Math.cos(a) * 0.84, Math.sin(a) * 0.84]), true, 0.72), oval(0, 0, 0.3, 0.3, true), ...four((a) => spoke(a, 0.3, 0.84, 0.6)), ...four((a) => spoke(a, 0.84, 1)), ...four((a) => spoke(a + TURN / 8, 0.84, DIAGONAL, 0.8))], bosses: [{ x: 0, y: 0, r: 0.19, kind: 0 }, ...four((a) => boss(a, 0.84, 0.085))] };
+ /** Two by two tiles to the pattern, as the vision lays them: by the diagonal. */
+ const TILES = [STAR, HEARTS, RING] as const;
+ 
+@@ -42,33 +42,23 @@ const smooth = (from: number, to: number, x: number): number => {
+   const t = Math.max(0, Math.min(1, (x - from) / (to - from)));
+   return t * t * (3 - 2 * t);
+ };
+-/** A rib across: a roll on a fillet, d = 0 its middle .. 1 its edge. */
+-const profile = (d: number): number => {
+-  if (d >= 1) return 0;
+-  const roll = d < 0.62 ? Math.sqrt(1 - (d / 0.62) ** 2) : 0;
+-  return Math.max(roll * 0.95 + 0.05, d > 0.6 ? 0.4 * (1 - smooth(0.9, 1, d)) * smooth(0.6, 0.7, d) : 0);
+-};
+-/** A boss's height at so much of its radius q and at the angle a, 0 outside it. */
+-const bossHigh = (kind: 0 | 1 | 2, q: number, a: number): number => {
+-  if (q > 1) return 0;
+-  if (kind === 2) return 0.7 + 0.6 * Math.sqrt(1 - q * q);
+-  const petals = kind === 1 ? 5 : 8;
+-  const c = Math.abs(Math.cos((a * petals) / 2));
+-  const edge = 0.72 + 0.28 * c ** 0.45;
+-  if (q > edge) return 0;
+-  if (q < 0.24) return 0.8 + 0.7 * Math.sqrt(1 - (q / 0.25) ** 2);
+-  if (q < 0.58) return 0.8 + 0.6 * Math.sin(((q - 0.24) / 0.34) * Math.PI) * (0.4 + 0.6 * Math.abs(Math.sin((a * petals) / 2)));
+-  return 0.8 + 0.55 * Math.sin(Math.min(1, ((edge - q) / (edge - 0.58)) * 0.85 + 0.1) * Math.PI * 0.7) * (0.4 + 0.6 * c);
++/** How far inside a boss a point is, in the net's units: at so far from its middle and at the angle a; a rose is a bead in a gap and petals round it. */
++const bossDeep = (b: Boss, d: number, a: number): number => {
++  if (b.kind === 2) return b.r - d;
++  const petals = b.kind === 1 ? 5 : 8;
++  const edge = b.r * (0.72 + 0.28 * Math.abs(Math.cos((a * petals) / 2)) ** 0.45);
++  return Math.max(0.3 * b.r - d, Math.min(edge - d, d - 0.5 * b.r));
+ };
+ 
+-/** A rib's width in tiles of the net. */
+-const RIB = 0.085;
++/** Half a rib's width in half tiles of the net. */
++export const RIB = 0.085;
+ 
+-/** How high the net stands, `size` texels to a side, 0..1.5. */
+-export const netHeights = (size: number): Float32Array => {
++/** How far inside the net's ribs and bosses each point is, `size` texels to a side: 0.5 on an edge, 1 half a rib in, 0 as far out: cut at a half its edge is sharp at any distance, and a rib is one flat shape. */
++export const netDepths = (size: number): Float32Array => {
+   const out = new Float32Array(size * size);
+   // In half tiles: the pattern is 4 of them wide.
+   const k = size / 4;
++  const deep = (inside: number): number => Math.max(0, Math.min(1, 0.5 + inside / (2 * RIB)));
+   const at = (x: number, y: number): number => (((y % size) + size) % size) * size + (((x % size) + size) % size);
+   const box = (x0: number, x1: number, y0: number, y1: number, height: (x: number, y: number) => number): void => {
+     for (let y = Math.floor(y0 * k); y <= Math.ceil(y1 * k); y++) for (let x = Math.floor(x0 * k); x <= Math.ceil(x1 * k); x++) {
+@@ -79,20 +69,21 @@ export const netHeights = (size: number): Float32Array => {
+   };
+   const draw = (l: Line, cx: number, cy: number): void => {
+     const half = RIB * l.wide;
++    const reach = half + RIB;
+     const p = l.closed ? [...l.p, l.p[0]!] : l.p;
+     for (let i = 0; i + 1 < p.length; i++) {
+       const [ax, ay, bx, by] = [p[i]![0] + cx, p[i]![1] + cy, p[i + 1]![0] + cx, p[i + 1]![1] + cy];
+       const [dx, dy] = [bx - ax, by - ay];
+       const long = dx * dx + dy * dy;
+-      box(Math.min(ax, bx) - half, Math.max(ax, bx) + half, Math.min(ay, by) - half, Math.max(ay, by) + half, (x, y) => {
++      box(Math.min(ax, bx) - reach, Math.max(ax, bx) + reach, Math.min(ay, by) - reach, Math.max(ay, by) + reach, (x, y) => {
+         const t = long > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / long)) : 0;
+-        return profile(Math.hypot(x - ax - dx * t, y - ay - dy * t) / half) * l.high;
++        return deep(half - Math.hypot(x - ax - dx * t, y - ay - dy * t));
+       });
+     }
+   };
+   const stud = (b: Boss, cx: number, cy: number): void => {
+     const [x0, y0] = [b.x + cx, b.y + cy];
+-    box(x0 - b.r, x0 + b.r, y0 - b.r, y0 + b.r, (x, y) => bossHigh(b.kind, Math.hypot(x - x0, y - y0) / b.r, Math.atan2(y - y0, x - x0)));
++    box(x0 - b.r - RIB, x0 + b.r + RIB, y0 - b.r - RIB, y0 + b.r + RIB, (x, y) => deep(bossDeep(b, Math.hypot(x - x0, y - y0), Math.atan2(y - y0, x - x0))));
+   };
+   for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) {
+     const [cx, cy] = [2 * i + 1, 2 * j + 1];
+@@ -131,10 +122,10 @@ const cracks = (size: number): Float32Array => {
+ 
+ const level = (x: number): number => Math.round(Math.max(0, Math.min(1, x)) * 255);
+ 
+-/** The bytes of the pattern, `size` texels to a side: r the noise of 4 cells, g that of 14, b the cracks, a the net's height over 1.5. */
++/** The bytes of the pattern, `size` texels to a side: r the noise of 4 cells, g that of 14, b the cracks, a how far inside the net's ribs. */
+ export const wearPattern = (size: number): Uint8Array => {
+-  const [coarse, fine, crack, net] = [octaves(size, 4, 0, patternHash), octaves(size, 14, 0.5, patternHash), cracks(size), netHeights(size)];
++  const [coarse, fine, crack, net] = [octaves(size, 4, 0, patternHash), octaves(size, 14, 0.5, patternHash), cracks(size), netDepths(size)];
+   const out = new Uint8Array(4 * size * size);
+-  for (let i = 0; i < size * size; i++) out.set([level((coarse[i]! - 0.22) * 1.75), level((fine[i]! - 0.22) * 1.75), level(crack[i]!), level(net[i]! / 1.5)], 4 * i);
++  for (let i = 0; i < size * size; i++) out.set([level((coarse[i]! - 0.22) * 1.75), level((fine[i]! - 0.22) * 1.75), level(crack[i]!), level(net[i]!)], 4 * i);
+   return out;
+ };
+diff --git a/packages/engine/src/npr/worn-mark.ts b/packages/engine/src/npr/worn-mark.ts
+index 62bbe7a3d..f8e9238ad 100644
+--- a/packages/engine/src/npr/worn-mark.ts
++++ b/packages/engine/src/npr/worn-mark.ts
+@@ -1,10 +1,49 @@
+ /**
+  * Over the style in uv2.y, above the monuments' 32: a worn wall. More of it tells on a wall how many bays long it is and where
+  * its drainpipe runs down: 1 + 3 for a bay (none past `WORN_BAYS`), + 1 for a pipe at the wall's start, + 2 at its end; on a
+- * trim 2 is a stucco darker than its plaster (`FacadeDesign.overlit`), 3 the plinth band, 4 the metal under the shop windows.
++ * trim 2 is a stucco darker than its plaster (`FacadeDesign.overlit`), 3 the plinth band, 4 the metal under the shop windows,
++ * 5 to 7 the electronics let into the wall (`INSERT_MARK`).
+  */
+ export const WORN_MARK = 64;
+ /** The longest wall whose length the mark tells. */
+ export const WORN_BAYS = 20;
+ /** What is over the marks is a pane of the superstructures (`toon-panes.ts`). */
+ export const WORN_TOP = 4096;
++/** The marks of the electronics (`facade2077/inserts.ts`): a service panel, a conduit's channel, a sensor's face; their uv are metres from their own middle (`INSERT_UV`). */
++export const INSERT_MARK = { panel: 5, channel: 6, sensor: 7 } as const;
++/** The corner of an insert's own metres in its uv: whole steps of it along the wall, and high enough up for no damp of the street. */
++export const INSERT_UV = { step: 10, high: 40 } as const;
++
++/**
++ * The state of a worn wall and where its ornament is, in the colour's alpha: uv2.y is full (the longest wall with a pipe at its end
++ * is 63 of its 64 marks, and past 4096 are the panes). A plain wall's alpha is 1; nothing reads one between the superstructures'
++ * 0.83 and the characters' 0.97 (`PERSON_FLAG`), so a worn wall has `from` less a step for each of its code, 0.945 down to 0.882.
++ */
++export const WALL_CODE = { from: 0.945, steps: 16384, states: 32, state: 8, rows: 8, most: 1023 } as const;
++
++export interface WallCode {
++  /** How worn: 0 kept, 1 as the vision has it, 2 neglected; in eighths, up to 2. */
++  readonly state: number;
++  /** Which storeys over the ground floor have fields of the net, a bit each (1, 2, 4). */
++  readonly rows: number;
++  /** Where in a storey: between the windows, or under their sills. */
++  readonly under: boolean;
++  /** A stretch with metal tracks from a field to a panel. */
++  readonly tracks?: boolean;
++}
++
++export const wallAlpha = (c: WallCode): number => {
++  const state = Math.max(0, Math.min(2 * WALL_CODE.state, Math.round(c.state * WALL_CODE.state)));
++  return WALL_CODE.from - (state + WALL_CODE.states * (c.rows + WALL_CODE.rows * ((c.under ? 1 : 0) + (c.tracks ? 2 : 0)))) / WALL_CODE.steps;
++};
++
++/** The fields of the net (m): how high at least a motif is, how far a field keeps off the middle between two windows' edges, its frame and the gap inside it; under a sill how wide of its bay, from and to by the storey's floor. The shader and the plan both read it. */
++export const NET_FIELD = { least: 0.58, off: 0.75, frame: 0.05, gap: 0.016, share: 0.36, sill: 0.17, head: 0.27 } as const;
++
++/** Sizes of the electronics (m), one source for the plan and the shader: a panel's halves and how far it stands out; a channel's half; a sensor's halves, how far it stands out and its lead's half; how far before the wall the tracks lie, the room they need, a line's half, how far they step aside and where. */
++export const INSERT = {
++  panel: { half: 0.2, high: 0.3, out: 0.035 },
++  channel: { half: 0.075, out: 0.045 },
++  sensor: { half: 0.09, high: 0.065, out: 0.11, lead: 0.012 },
++  tracks: { out: 0.014, half: 0.17, least: 0.2, most: 0.46, line: 0.0125, bend: 0.1, at: 0.16, apart: 0.06 },
++} as const;
+diff --git a/packages/engine/src/renderer/babylon-renderer.ts b/packages/engine/src/renderer/babylon-renderer.ts
+index d12541580..b1e9e0534 100644
+--- a/packages/engine/src/renderer/babylon-renderer.ts
++++ b/packages/engine/src/renderer/babylon-renderer.ts
+@@ -26,6 +26,7 @@ import { CityKitLoader } from "./city-kit-loader";
+ import { CrowdViews } from "./crowd-views";
+ import { DroneViews } from "./drones/drone-views";
+ import { siteDroneLanes } from "./mapcity/construction/site-drones";
++import { setCenterState } from "./mapcity/facade2077/state";
+ import { LanePlanner } from "./drones/lane-planner";
+ import { CapsuleRoomView } from "./rooms/capsule-room-view";
+ import { RoomsInterior } from "./rooms/room-interior";
+@@ -213,6 +214,7 @@ export class BabylonRenderer implements RenderPort {
+   ) {
+     const { scene } = stage;
+     const tier = qualityTier(stage.options.quality);
++    setCenterState(options.look?.walls ?? 0.5);
+     this.materials = new ToonMaterials(scene, NIGHT_RIG, options.detailTextures ?? null, options.look, tier.lineArt);
+     const high = tier.shadowMap > 1024;
+     // Before any material: the wet presets compile with the probe in them.
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/assigned.ts b/packages/engine/src/renderer/mapcity/facade2077/assigned.ts
+index 2e16664f2..fee103da0 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/assigned.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/assigned.ts
+@@ -21,7 +21,7 @@ const DESIGNS: readonly FacadeDesign[] = [
+   { id: "w67499278", family: "wave", layout: 0, accent: "#7fe9ff", metal: "#3a4654", doors: [{ front: 0, u: 6.7, width: 2.5, height: 3.66, foot: -0.12 }], fixtures: [{ front: 0, u0: 1.53, u1: 2.13, y0: -0.3, y1: 0.2 }, { front: 0, u0: 2.53, u1: 2.62, y0: 0.2, y1: 1.35 }] },
+   { id: "w67498732", family: "lace", layout: 7, accent: "#ffd9a0", metal: "#33262e", doors: [] },
+   // The south side, from the west.
+-  { id: "w67504364", family: "order", layout: 0, accent: "#7fe9ff", doors: [{ front: 0, u: 9.41, width: 2.5, height: 2.68, foot: -0.14 }] },
++  { id: "w67504364", family: "order", layout: 0, accent: "#7fe9ff", backed: true, doors: [{ front: 0, u: 9.41, width: 2.5, height: 2.68, foot: -0.14 }] },
+   { id: "w66330642", family: "lace", layout: 8, accent: "#c79bff", metal: "#2a2434", herbs: true, doors: [] },
+   // Neon Koi: the shelf of its bar on the street runs back to the wall.
+   { id: "w66330644", family: "wave", layout: 5, accent: "#ff3d8b", doors: [], fixtures: [{ front: 0, u0: 7.5, u1: 9.31, y0: -1, y1: 0.35 }] },
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/family.ts b/packages/engine/src/renderer/mapcity/facade2077/family.ts
+index 2dfc94270..f6d32b86f 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/family.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/family.ts
+@@ -29,6 +29,8 @@ export interface FacadeDesign {
+   readonly metal?: string;
+   /** A neon burns its wall white at night: its stucco is darker than the plaster (`OVERLIT`), and its shop's board has a dark plate behind it. */
+   readonly overlit?: true;
++  /** Its shop's board is of glass over a wall of blocks: it has the dark plate too. */
++  readonly backed?: true;
+   /** Dried herbs hang from its balconies, not vines. */
+   readonly herbs?: true;
+   /** The doors on its fronts by the front's index among them (in the outline's order). */
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/front.ts b/packages/engine/src/renderer/mapcity/facade2077/front.ts
+index cf8513f74..8af1c9d39 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/front.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/front.ts
+@@ -1,6 +1,6 @@
+ import { WALL_DETAIL } from "../../../npr/detail-layers";
+ import type { MeshSink, Rgba } from "../../mesh-sink";
+-import { type FacadeFrame, type Wall, trimMeta, wallMeta } from "../facade-frame";
++import { type FacadeFrame, type Wall, frameWallMeta, trimMeta, wallMeta } from "../facade-frame";
+ import { type Uv, face } from "../sink-ops";
+ import { groundGlass } from "../door-slots";
+ import type { Taken } from "./taken";
+@@ -52,6 +52,8 @@ export class Front {
+   private readonly smooth: Uv;
+   /** The grooves of sheet metal, for the big plates (`face`'s `paint`). */
+   readonly grooved: Uv;
++  /** The wall's own, for a stretch of it drawn again. */
++  readonly wallMeta: Uv;
+ 
+   constructor(
+     private readonly sink: MeshSink,
+@@ -63,6 +65,7 @@ export class Front {
+     this.dz = (w.b.z - w.a.z) / w.length;
+     this.smooth = trimMeta(f.style.seed);
+     this.grooved = wallMeta(0, 0, 0, f.style.seed, WALL_DETAIL.metal);
++    this.wallMeta = frameWallMeta(f, w);
+     this.upper = upperGlass(f, w);
+     this.ground = groundGlass(f, w).flatMap((g) => (g.u0 < w.length - 0.1 ? [{ u0: g.u0, u1: Math.min(g.u1, w.length), y0: g.y0, y1: g.y1, gate: g.gate === true, cut: g.u1 > w.length }] : []));
+   }
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/openings.ts b/packages/engine/src/renderer/mapcity/facade2077/openings.ts
+index 47edb1da4..8beb9caf7 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/openings.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/openings.ts
+@@ -1,4 +1,4 @@
+-import type { Rgba } from "../../mesh-sink";
++import { type Rgba, hexColor } from "../../mesh-sink";
+ import { doorwaysOn } from "../facade-plan";
+ import type { FacadeDesign, Family, FrontColors, FrontDoor } from "./family";
+ import { type Front, shaded } from "./front";
+@@ -99,16 +99,16 @@ const groundFrames = (fr: Front, color: Rgba): void => {
+   }
+ };
+ 
+-/** The wall under a shop window, from the paving to its glass: what stands nearest to a player's feet. One plate, its fins for the comb. */
+-const risers = (fr: Front, family: Family, colors: FrontColors): void => {
++/** The wall under a shop window, from the paving to its glass: what stands nearest to a player's feet. Blocks of the plinth's stone (the shader's) under a lighter edge. */
++const risers = (fr: Front): void => {
+   if (!fr.f.style.shopfront) return;
+   const y0 = footOf(fr);
+-  const metal = family === "comb" || family === "capsule";
++  const [stone, edge] = [hexColor(fr.f.style.plinth), hexColor(fr.f.style.trim)];
+   for (const g of fr.ground) {
+     const top = g.y0 - 0.01;
+     for (const [a, b] of fr.taken.stretches(g.u0, g.u1, 0.05, top, REACH.low, 0.35)) {
+-      fr.box("riser", a, b, y0, top, 0.085, metal ? colors.metal : colors.stucco, { faces: "lr" });
+-      if (family === "comb") ribs(fr, "fin", a + 0.1, b - 0.1, y0, top - 0.04, REACH.low, 0.6, colors.light);
++      fr.box("riser", a, b, y0, top - 0.04, 0.085, stone, { faces: "" });
++      fr.box("riser", a, b, top - 0.04, top, 0.1, edge, { faces: "t" });
+     }
+   }
+ };
+@@ -152,7 +152,7 @@ const awning = (fr: Front, u0: number, u1: number, cloth: Rgba, dark: Rgba): voi
+   hold(fr, "awning", u0, u1, low, y1, CLOTH.depth);
+ };
+ 
+-/** The board of a shop under a neon that burns the wall white: a dark plate behind it, to read it on. */
++/** The board of a shop under a neon that burns the wall white, or of glass over a wall of blocks: a dark plate behind it, to read it on. */
+ const backings = (fr: Front, colors: FrontColors): void => {
+   for (const h of fr.taken.all) if (h.what === "board") fr.box("backing", Math.max(h.u0 - 0.06, 0.02), Math.min(h.u1 + 0.06, fr.w.length - 0.02), Math.max(h.y0 - 0.04, ...fr.ground.map((g) => g.y1 + FRAME_GAP)), h.y1 + 0.04, DOORWAY.plate, colors.dark, { faces: "" });
+ };
+@@ -210,7 +210,7 @@ export const groundFloor = (fr: Front, d: FacadeDesign, bay: number, colors: Fro
+   // The wave's doors wear metal: in stucco they were lost between its plates of stucco under the windows.
+   for (const o of openings) portal(fr, o, family === "wave" ? colors.metal : color, color);
+   groundFrames(fr, color);
+-  risers(fr, family, colors);
++  risers(fr);
+   for (const o of openings) {
+     if (family === "order" || family === "comb") {
+       // A hood over the door instead of the canopy, where it clears people's heads.
+@@ -221,7 +221,7 @@ export const groundFloor = (fr: Front, d: FacadeDesign, bay: number, colors: Fro
+     }
+     canopy(fr, o, colors);
+   }
+-  if (d.overlit) backings(fr, colors);
++  if (d.overlit || d.backed) backings(fr, colors);
+   fascia(fr, family, colors, cloth);
+   if (family === "lace") ironBrackets(fr, bay, colors);
+ };
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/parts.ts b/packages/engine/src/renderer/mapcity/facade2077/parts.ts
+index d59cad41c..a9ae82418 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/parts.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/parts.ts
+@@ -1,4 +1,4 @@
+-import { type Rgba, hexColor } from "../../mesh-sink";
++import type { Rgba } from "../../mesh-sink";
+ import { type FrontColors, STONE, scaled } from "./family";
+ import { type Front, shaded } from "./front";
+ import type { UpperGlass } from "./window-grid";
+@@ -106,19 +106,6 @@ export const ribs = (fr: Front, part: string, u0: number, u1: number, y0: number
+   }
+ };
+ 
+-/** What tells a patch from a board: cold metal whatever the building's own, dark rivets at its corners, rust run down from the upper two. */
+-const PATCH = { steel: hexColor("#6f7f8c"), rust: hexColor("#7a4526"), rivet: 0.05 } as const;
+-
+-/** A sheet of steel riveted onto the plaster. */
+-export const patch = (fr: Front, u0: number, u1: number, y0: number, y1: number, colors: FrontColors): void => {
+-  fr.box("patch", u0, u1, y0, y1, 0.035, PATCH.steel, { faces: "lrtb" });
+-  const { rivet: r } = PATCH;
+-  for (const u of [u0 + 0.06, u1 - 0.06 - r]) {
+-    fr.box("patch", u + 0.01, u + r - 0.01, y1 - 0.45, y1 - 0.06 - r, 0.042, PATCH.rust, { from: 0.035, faces: "" });
+-    for (const y of [y0 + 0.06, y1 - 0.06 - r]) fr.box("patch", u, u + r, y, y + r, 0.05, colors.dark, { from: 0.035, faces: "" });
+-  }
+-};
+-
+ /** A conduit up the wall with its junction box at the foot: `REACH.low` at most, as people pass it. */
+ export const conduit = (fr: Front, u: number, y0: number, y1: number, colors: FrontColors): void => {
+   fr.box("conduit", u - 0.035, u + 0.035, y0, y1, 0.09, colors.dark, { faces: "lr" });
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/plan-near.ts b/packages/engine/src/renderer/mapcity/facade2077/plan-near.ts
+index 1ac81a171..7e8734f21 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/plan-near.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/plan-near.ts
+@@ -8,8 +8,9 @@ import { crown } from "./crown";
+ import { crownOutline } from "./crown-outline";
+ import { type FacadeDesign, type FrontColors, frontColors } from "./family";
+ import { type Block, Front } from "./front";
++import { inserts } from "./inserts";
+ import { groundFloor } from "./openings";
+-import { type FrameSize, type Hood, conduit, cornerPilaster, frameBounds, hood, hoodTop, junction, patch, pilaster, ribs, windowFrame } from "./parts";
++import { type FrameSize, type Hood, conduit, cornerPilaster, frameBounds, hood, hoodTop, junction, pilaster, ribs, windowFrame } from "./parts";
+ import { STORY } from "./story";
+ import { flue, openPane } from "./story-parts";
+ import { NO_FRONT, type Overhead, Taken } from "./taken";
+@@ -198,7 +199,7 @@ const capsuleSpot = (k: Work): CapsuleSpot | null => {
+   return null;
+ };
+ 
+-/** The capsule: a metal bay off the axis, conduits up to it, sheets of metal over the plaster; the rest of the wall plain. */
++/** The capsule: a metal bay off the axis, conduits up to it; the rest of the wall plain. */
+ const capsuleFront = (k: Work): void => {
+   const { fr, d, colors } = k;
+   const spot = capsuleSpot(k);
+@@ -216,22 +217,6 @@ const capsuleFront = (k: Work): void => {
+     }
+   }
+   const piers = Array.from({ length: k.bays - 1 }, (_, c) => (c + 1) * k.bay);
+-  for (const [n, u] of piers.entries()) {
+-    const row = 1 + ((n + d.layout) % k.rows);
+-    const [y0, y1] = [k.floor(row) + 0.16 * k.storey, k.floor(row) + (n % 2 ? 0.62 : 0.88) * k.storey];
+-    const half = Math.min(0.45, 0.14 * k.bay);
+-    if (fr.open(u - half, u + half, y0, y1, 0.05)) {
+-      patch(fr, u - half, u + half, y0, y1, colors);
+-      fr.taken.hold({ what: "patch", u0: u - half, u1: u + half, y0, y1, from: 0, to: 0.05 });
+-    }
+-    // Up the wall beside it to the eave, broken by nothing: a run of conduit with its box.
+-    const c = u - half - 0.07;
+-    const [c0, c1] = [k.floor(1) + LEDGE.top + 0.05, fr.f.eave - fr.f.b.base - TUBE_CLEAR];
+-    if (n % 2 === d.layout % 2 && fr.open(c - 0.05, c + 0.05, c0, c1, 0.1)) {
+-      conduit(fr, c, c0, c1, colors);
+-      if (fr.open(c - 0.2, c + 0.14, c0 + 0.2, c0 + 0.7, 0.12)) junction(fr, c - 0.18, c + 0.12, c0 + 0.22, c0 + 0.66, colors);
+-    }
+-  }
+   // A box of cables on the street, where the panes leave it a pier.
+   for (const u of [0.5, ...piers, fr.w.length - 0.5]) {
+     if (!fr.open(u - 0.17, u + 0.17, 0.9, 1.75, 0.12)) continue;
+@@ -282,6 +267,7 @@ const planFront = (sink: MeshSink, f: FacadeFrame, w: Wall, d: FacadeDesign, ind
+   if (!lite) groundFloor(fr, d, g.bay, colors, cloth, doors);
+   if (story?.flue) flue(fr, story.flue, colors, lite);
+   if (story?.open) openPane(fr, story.open.u);
++  if (!lite) inserts(fr, g, d, colors);
+   (lite ? crownOutline : crown)(fr, f, d, colors, g.bay);
+   return fr.blocks;
+ };
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/worn.ts b/packages/engine/src/renderer/mapcity/facade2077/worn.ts
+index 693e49d22..4c09dd193 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/worn.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/worn.ts
+@@ -1,10 +1,13 @@
+-import { WORN_BAYS, WORN_MARK } from "../../../npr/worn-mark";
++import { WORN_BAYS, WORN_MARK, wallAlpha } from "../../../npr/worn-mark";
+ import { type MeshSink, type Rgba, hexColor } from "../../mesh-sink";
+ import { type FacadeFrame, type Wall, metaStorey } from "../facade-frame";
+ import { drainpipes } from "../wall-clutter";
+ import { designOf } from "./assigned";
+ import { frontColors } from "./family";
++import { fieldPlan } from "./fields";
+ import { shaded } from "./front";
++import { TRACKS } from "./inserts";
++import { wallState } from "./state";
+ 
+ /** How near two paints are one, and how near a wall's plane a vertex of it lies (m). */
+ const NEAR = { paint: 0.004, plane: 0.03 } as const;
+@@ -20,7 +23,8 @@ const within = (w: Wall, x: number, z: number): boolean => {
+ /**
+  * Marks the vertices from `from` on of a house with a front of 2077 for the shader's wear (`npr/wall-wear.ts`): its plaster and
+  * its stucco, by their paint, for nothing else tells the stucco from the iron. On a wall the mark says how long it is and where its
+- * drainpipe runs down, on a stucco darker than the plaster that it is so (`WORN_MARK`). A house off the table is left alone.
++ * drainpipe runs down, on a stucco darker than the plaster that it is so (`WORN_MARK`); its colour's alpha how worn it is and
++ * where its fields of the net are (`wallAlpha`). What has a mark already, the electronics, keeps it. A house off the table is left alone.
+  */
+ export const wornWalls = (sink: MeshSink, from: number, f: FacadeFrame): void => {
+   const d = designOf(f);
+@@ -29,6 +33,8 @@ export const wornWalls = (sink: MeshSink, from: number, f: FacadeFrame): void =>
+   const own: readonly Rgba[] = [stucco, stone, shaded(stucco), shaded(stone)];
+   const plain: readonly Rgba[] = [hexColor(f.style.plaster), hexColor(f.style.trim)];
+   const paint = (i: number, c: Rgba): boolean => c.every((x, k) => Math.abs(x - sink.colors[4 * i + k]!) < NEAR.paint);
++  const code = { state: wallState(f), ...fieldPlan(d) };
++  const [open, tracked] = [wallAlpha(code), wallAlpha({ ...code, tracks: true })];
+   const plinth = hexColor(f.style.plinth);
+   const pipes = drainpipes(f);
+   /** The mark of the wall a vertex lies on: its length and its pipe. */
+@@ -43,9 +49,16 @@ export const wornWalls = (sink: MeshSink, from: number, f: FacadeFrame): void =>
+     return 1 + 3 * bays + (!pipe ? 0 : pipe.u < w.length / 2 ? 1 : 2);
+   };
+   for (let i = from; i < sink.vertexCount; i++) {
++    if (sink.uvs2[2 * i + 1]! >= WORN_MARK) continue;
+     const wall = metaStorey(sink.uvs2[2 * i]!) > 0;
+-    if (own.some((c) => paint(i, c))) sink.uvs2[2 * i + 1]! += WORN_MARK * (d.overlit ? 2 : 1);
+-    else if (plain.some((c) => paint(i, c))) sink.uvs2[2 * i + 1]! += WORN_MARK * (wall ? wallMark(i) : 1);
++    if (wall && plain.some((c) => paint(i, [c[0], c[1], c[2], TRACKS]))) {
++      sink.uvs2[2 * i + 1]! += WORN_MARK * wallMark(i);
++      sink.colors[4 * i + 3] = tracked;
++    } else if (own.some((c) => paint(i, c))) sink.uvs2[2 * i + 1]! += WORN_MARK * (d.overlit ? 2 : 1);
++    else if (plain.some((c) => paint(i, c))) {
++      sink.uvs2[2 * i + 1]! += WORN_MARK * (wall ? wallMark(i) : 1);
++      if (wall) sink.colors[4 * i + 3] = open;
++    }
+     else if (!wall && paint(i, plinth)) sink.uvs2[2 * i + 1]! += WORN_MARK * 3;
+   }
+   // By the triangle: a portal's metal reaches from the ground to over the door, and a mark goes over a whole face.
