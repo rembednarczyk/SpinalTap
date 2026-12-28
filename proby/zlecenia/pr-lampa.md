@@ -25,18 +25,19 @@ Koszt poświat, sam czas JS w przeglądarce bez GPU. „Plama na gruncie” to p
 | start gry, obie budowy razem | 18 ms | 347 ms | 284 ms |
 | siatka `props-halo`: wierzchołki / trójkąty | 11,4 / 5,7 tys. | 48,8 / 61,6 tys. | 48,8 / 61,6 tys. |
 
-Po jednym przebiegu na wersję, na maszynie dzielonej z innymi pracami. Na starcie liczą się arkusze wszystkich lamp naraz, za ekranem ładowania. Pojedyncze budowy w przejeździe sięgały 24,6 ms (przed zmianą 11,9 ms).
+Pomiary na maszynie dzielonej z innymi pracami, po jednym przebiegu na wersję; „przed” miało dwa i w tabeli jest szybszy. Na starcie liczą się arkusze wszystkich lamp naraz, za ekranem ładowania. Pojedyncze budowy w przejeździe sięgały 24,6 ms (przed zmianą 11,9 ms).
 
 Spokojna klatka w pomiarze aut trwa 7 do 11 ms. Bufory floty są większe o 1,3% (zapas na osiem aut).
 
 ## Do wiadomości
 - Cztery plamy, które zostały, leżą na placu Litewskim pod powierzchnią misy podniesioną 32 cm nad grunt, wyżej niż plama. Dwie z nich (`lamp-modern-pole` przy -17,7; 56,9 i -18,9; 58,1) przed zmianą nie były ucięte: tracą 6% i 4% światła, a na zrzucie krawędzi nie widać.
 - Commit 81e707deb ma jeden czerwony przypadek testu, naprawiony w d79b313dd. `git bisect` może się na nim zatrzymać.
+- Lampa, pod którą później pojawi się pomost mostu, nie policzy swojej plamy od nowa. W dzisiejszym mieście niezależna kontrola nie znalazła takiego miejsca.
 - Gdy zapas ośmiu miejsc się skończy, jedno auto znów układa całą flotę i ta klatka trwa tyle co dawniej.
 - Limit pól klasy `Fleet` w `tools/code-health` spada z 25 do 23.
 
 ## Testy
-`pnpm dowod` dla każdego wpisu: pada bez zmiany, przechodzi z nią. Mutacje `docs/mutacje/lampa-kontekst-flota.json` z progami: 48 z 48. `pnpm gates`: zielone. `e2e/npr-perf`: 17 z 17 lokalnie. Złote hashe, migawki i schemat zapisu bez zmian.
+`pnpm dowod` dla każdego wpisu: pada bez zmiany, przechodzi z nią. Mutacje `docs/mutacje/lampa-kontekst-flota.json` z progami: 48 z 48, a do tego jedna dopisana po kontroli (latarnia na słupie gaśnie), sprawdzona lokalnie. `pnpm gates`: zielone. `e2e/npr-perf`: 17 z 17 lokalnie. Złote hashe, migawki i schemat zapisu bez zmian.
 
 Zrzuty obejrzane: utrata kontekstu we wnętrzu i na Wodopojnej w bezchmurną i deszczową noc, w zwykłym wyglądzie i w `?look=full` (obrys, cienie i odbicia w mokrej jezdni wracają; na ulicy różnią się migające szyldy w tle); latarnie na Wodopojnej i w pięciu innych kadrach; parking z 50 autami przed zmianą i po niej, także po odjeździe i powrocie sześciu z nich. Zrzuty powstały przed przyspieszeniem przebudowy poświat; siatka poświat całego miasta była po nim bajt w bajt taka sama (porównanie w Node na b250c1e88; późniejszy commit zmienia tylko to, które lampy liczą się od nowa).
 

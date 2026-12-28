@@ -1,0 +1,30 @@
+{
+ "palety": [
+  "skora-zloto",
+  "skora-zloto-2"
+ ],
+ "domyslne": {
+  "kolnierz": {
+   "boki": 11,
+   "styk": "bizuteria",
+   "ile": 0,
+   "wystep": 0.004,
+   "szerokosc": 0.014,
+   "rola": "zloto"
+  },
+  "skorupa": {
+   "odsuniecie": 0.002,
+   "fasety": 12,
+   "rola": "skora"
+  },
+  "plyta": {
+   "faza": 0.0008
+  },
+  "kabel": {
+   "rola": "rdzen"
+  },
+  "oprawa": {
+   "rola": "zloto"
+  }
+ }
+}

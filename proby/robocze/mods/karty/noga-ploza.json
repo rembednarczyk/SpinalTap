@@ -1,0 +1,474 @@
+{
+ "id": "noga-ploza",
+ "nazwa": {
+  "pl": "Noga z płozą",
+  "en": "Running blade leg"
+ },
+ "gniazdo": "srodek-podudzia",
+ "strona": "L",
+ "ubranie": {
+  "nogawka": 0.19,
+  "podwiniecie_mm": 12
+ },
+ "roznica_bryly": {
+  "1-2": {
+   "parametr": "druga_blacha_mm",
+   "mm": 160
+  },
+  "2-3": {
+   "parametr": "szerokosc_mm",
+   "mm": 28
+  },
+  "prog_mm": 26
+ },
+ "px_3m": [
+  145,
+  23
+ ],
+ "px_10m": [
+  43.5,
+  6.9
+ ],
+ "proteza": true,
+ "styk_z_podloga": {
+  "srodek_przed_kostka_mm": 60,
+  "dlugosc_mm": 90
+ },
+ "czesci": [
+  {
+   "id": "lej",
+   "rodzaj": "skorupa",
+   "na": "cialo",
+   "odcinek": [
+    0.28,
+    0.58
+   ],
+   "ciecie": 0.33,
+   "ciecie_skory": 0.288,
+   "dol": 0.033,
+   "tyl_do": 0.0377,
+   "tyl_na": 0.1,
+   "polka": 0.026,
+   "grubosc": 0.004,
+   "kolej": 0
+  },
+  {
+   "id": "kolnierz",
+   "rodzaj": "kolnierz",
+   "na": "lej",
+   "u": 0.28,
+   "kolej": 10
+  },
+  {
+   "id": "listwa",
+   "na": "lej",
+   "znak": true,
+   "rola_brzegu": "rdzen2",
+   "otwor": {
+    "odcinek": [
+     0.36363636363636365,
+     0.6363636363636364
+    ],
+    "szerokosc": 0
+   },
+   "rodzaj": "kabel",
+   "przekroj": "listwa",
+   "tor": "resor",
+   "resor": {
+    "u0": 0.44,
+    "gora": 0.492,
+    "przylega_do": 0.56,
+    "promien_u0": 0.0372,
+    "cofniecie": 0.09,
+    "wys_cofniecia": 0.52,
+    "styk": 0.06,
+    "dlugosc_styku": 0.09,
+    "pieta": 0.078,
+    "zakret": 0.2,
+    "luk_styku": 0.26,
+    "grubosc": 0.016,
+    "guma": 0.01,
+    "nosek": 0.045
+   },
+   "odcinki": 13,
+   "odcinki_dal": 3,
+   "faza": 0.003,
+   "grubosc": 0.016,
+   "szerokosc": "@szerokosc_mm",
+   "zwezenie": [
+    [
+     0,
+     0.15,
+     0.45,
+     0.9,
+     1
+    ],
+    [
+     0.78,
+     0.8,
+     1,
+     1,
+     0.8
+    ]
+   ],
+   "kolej": 20
+  },
+  {
+   "id": "zacisk",
+   "rodzaj": "oprawa",
+   "typ": "zacisk",
+   "na": "lej",
+   "przy": "listwa",
+   "na_leju": [
+    0.507,
+    0.558
+   ],
+   "od_gory": 0.45,
+   "szer": 0.056,
+   "wys": 0.0175,
+   "do_osi": 0.022,
+   "za": 0.009,
+   "od_gestosci": 0.1,
+   "kolej": 30
+  },
+  {
+   "id": "sruby",
+   "rodzaj": "oprawa",
+   "typ": "sruba",
+   "na": "zacisk",
+   "przy": "listwa",
+   "na_leju": [
+    0.507,
+    0.558
+   ],
+   "od_gory": 0.45,
+   "w_poprzek": [
+    -0.019,
+    0.019
+   ],
+   "nad": 0.009,
+   "srednica": 0.011,
+   "wys": 0.0025,
+   "rola": "stal",
+   "od_gestosci": 0.3,
+   "kolej": 40
+  },
+  {
+   "id": "guma",
+   "rodzaj": "kabel",
+   "przekroj": "listwa",
+   "na": "listwa",
+   "tor": "resor",
+   "resor": {
+    "u0": 0.44,
+    "gora": 0.492,
+    "przylega_do": 0.56,
+    "promien_u0": 0.0372,
+    "cofniecie": 0.09,
+    "wys_cofniecia": 0.52,
+    "styk": 0.06,
+    "dlugosc_styku": 0.09,
+    "pieta": 0.078,
+    "zakret": 0.2,
+    "luk_styku": 0.26,
+    "grubosc": 0.016,
+    "guma": 0.01,
+    "nosek": 0.045
+   },
+   "od": "styk",
+   "odcinki": 5,
+   "najmniej": 1,
+   "odsuniecie": 0.013,
+   "grubosc": 0.01,
+   "szerokosc": "@szerokosc_mm",
+   "zwezenie": [
+    [
+     0,
+     0.9,
+     1
+    ],
+    [
+     1.04,
+     1.04,
+     0.84
+    ]
+   ],
+   "rola": "guma",
+   "od_gestosci": 0.1,
+   "kolej": 50
+  }
+ ],
+ "poziomy": {
+  "odzysk": {
+   "parametry": {
+    "listwy": 2,
+    "szerokosc_mm": 60,
+    "otwor": 0,
+    "brzeg": "zadzior",
+    "druga_blacha_mm": 160
+   },
+   "spodziewane_trojkaty": 1010,
+   "czesci": {
+    "listwa": {
+     "panel": "rdza"
+    },
+    "lej": {
+     "rozrzut": {
+      "obrot": [
+       -6,
+       6
+      ]
+     }
+    }
+   },
+   "dodatkowe": [
+    {
+     "id": "druga-blacha",
+     "rodzaj": "kabel",
+     "przekroj": "listwa",
+     "na": "listwa",
+     "kolej": 31,
+     "tor": "resor",
+     "resor": {
+      "u0": 0.44,
+      "gora": 0.492,
+      "przylega_do": 0.56,
+      "promien_u0": 0.0372,
+      "cofniecie": 0.09,
+      "wys_cofniecia": 0.52,
+      "styk": 0.06,
+      "dlugosc_styku": 0.09,
+      "pieta": 0.078,
+      "zakret": 0.2,
+      "luk_styku": 0.26,
+      "grubosc": 0.016,
+      "guma": 0.01,
+      "nosek": 0.045
+     },
+     "gdy": "@druga_blacha_mm",
+     "dlugosc": "@druga_blacha_mm",
+     "od": 0.19,
+     "do": 0.53,
+     "odcinki": 5,
+     "odsuniecie": 0.0135,
+     "grubosc": 0.011,
+     "faza": 0.002,
+     "szerokosc": 0.05,
+     "zwezenie": [
+      [
+       0,
+       0.9,
+       1
+      ],
+      [
+       1,
+       1,
+       0.7
+      ]
+     ],
+     "rola": "rdzen",
+     "rola_brzegu": "stal",
+     "od_gestosci": 0.1
+    },
+    {
+     "id": "sruby-blachy",
+     "rodzaj": "oprawa",
+     "typ": "sruba",
+     "na": "druga-blacha",
+     "gdy": "@druga_blacha_mm",
+     "kolej": 32,
+     "przy": "druga-blacha",
+     "gdzie": [
+      [
+       0.258,
+       0
+      ],
+      [
+       0.462,
+       0
+      ]
+     ],
+     "nad": 0.0055,
+     "srednica": 0.018,
+     "wys": 0.009,
+     "rola": "stal",
+     "od_gestosci": 0.3
+    },
+    {
+     "id": "tabliczka",
+     "rodzaj": "plyta",
+     "typ": "naklejka",
+     "na": "lej",
+     "kolej": 33,
+     "przy": "lej",
+     "katy": [
+      95,
+      165
+     ],
+     "odcinek": [
+      0.36,
+      0.46
+     ],
+     "panel": "tabliczka",
+     "rola": "stal"
+    }
+   ]
+  },
+  "seryjny": {
+   "parametry": {
+    "listwy": 1,
+    "szerokosc_mm": 60,
+    "otwor": 0,
+    "brzeg": "gladki",
+    "druga_blacha_mm": 0
+   },
+   "spodziewane_trojkaty": 900,
+   "czesci": {
+    "zacisk": {
+     "szer": 0.06,
+     "wys": 0.019,
+     "za": 0.009
+    },
+    "sruby": {
+     "nad": 0.009
+    }
+   },
+   "dodatkowe": [
+    {
+     "id": "marka",
+     "rodzaj": "plyta",
+     "typ": "naklejka",
+     "na": "lej",
+     "kolej": 33,
+     "przy": "lej",
+     "katy": [
+      95,
+      160
+     ],
+     "odcinek": [
+      0.38,
+      0.47
+     ],
+     "panel": "marka",
+     "rola": "oslona"
+    }
+   ]
+  },
+  "sluzbowy": {
+   "parametry": {
+    "listwy": 1,
+    "szerokosc_mm": 88,
+    "otwor": 1,
+    "brzeg": "gladki",
+    "druga_blacha_mm": 0
+   },
+   "spodziewane_trojkaty": 700,
+   "czesci": {
+    "listwa": {
+     "odcinki": 12,
+     "otwor": {
+      "szerokosc": 0.034
+     },
+     "rola": "oslona2",
+     "rola_brzegu": "oslona"
+    },
+    "zacisk": {
+     "rola": "rdzen2",
+     "szer": 0.073,
+     "wys": 0.054,
+     "na_leju": [
+      0.512
+     ],
+     "do_osi": 0.026,
+     "za": 0.0125
+    },
+    "sruby": {
+     "na_leju": [
+      0.494,
+      0.533
+     ],
+     "w_poprzek": [
+      0
+     ],
+     "nad": 0.0125,
+     "srednica": 0.014
+    },
+    "lej": {
+     "polka": 0.03
+    }
+   },
+   "dodatkowe": [
+    {
+     "id": "numer",
+     "rodzaj": "plyta",
+     "typ": "naklejka",
+     "na": "lej",
+     "kolej": 33,
+     "przy": "lej",
+     "katy": [
+      75,
+      185
+     ],
+     "odcinek": [
+      0.35,
+      0.5
+     ],
+     "panel": "numer-lej",
+     "rola": "akcent"
+    }
+   ]
+  },
+  "na-miare": {
+   "parametry": {
+    "listwy": 1,
+    "szerokosc_mm": 56,
+    "otwor": 0,
+    "brzeg": "zloty",
+    "druga_blacha_mm": 0
+   },
+   "spodziewane_trojkaty": 530,
+   "czesci": {
+    "listwa": {
+     "rola": "oslona",
+     "rola_brzegu": "zloto",
+     "faza": 0.0045,
+     "od": 0.215,
+     "odcinki": 10,
+     "konce_schowane": 1
+    },
+    "zacisk": null,
+    "sruby": null,
+    "lej": {
+     "polka": 0,
+     "tyl_na": 0.34,
+     "rola_brzegu": "skora",
+     "splyw": {
+      "od": 0.43,
+      "lej_do": 0.7,
+      "do": 0.25,
+      "resor": {
+       "u0": 0.44,
+       "gora": 0.492,
+       "przylega_do": 0.56,
+       "promien_u0": 0.0372,
+       "cofniecie": 0.09,
+       "wys_cofniecia": 0.52,
+       "styk": 0.06,
+       "dlugosc_styku": 0.09,
+       "pieta": 0.078,
+       "zakret": 0.2,
+       "luk_styku": 0.26,
+       "grubosc": 0.016,
+       "guma": 0.01,
+       "nosek": 0.045
+      },
+      "pol_szer": 0.0225,
+      "pol_grub": 0.008,
+      "zapas": 0.004,
+      "rola_konca": "zloto"
+     }
+    }
+   }
+  }
+ }
+}

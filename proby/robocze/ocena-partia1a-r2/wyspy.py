@@ -22,15 +22,24 @@ def wyspy(P,T):
 w=Warsztat(('m','k'))
 for i in KARTY:
     for kto in 'mk':
-        cz=scena.Scena(w.czysta(kto)); u=scena.Scena(w.ubrana(i,polacz.POZIOMY[0],kto))
+        o=w.ubrana(i,polacz.POZIOMY[1],kto); o.prym=[q for q in o.prym if 'Mech' not in q['mat']]; s=scena.Scena(o)
+        m=w.buduj(i,polacz.POZIOMY[0],kto)[0]; lo,hi=m['P'].min(0)-.05,m['P'].max(0)+.05
+        on=((s.p[s.t].max(1)>lo)&(s.p[s.t].min(1)<hi)).all(1); cialo=cKDTree(probki(s.p,s.t[on],.004))
         for p in polacz.POZIOMY:
-            m,_,G,_,_=w.buduj(i,p,kto); P=m['P'].astype(float); T=m['T']; W=wyspy(P,T)
-            o=w.ubrana(i,p,kto); o.prym=[q for q in o.prym if 'Mech' not in q['mat']]; s=scena.Scena(o)
-            lo,hi=P.min(0)-.05,P.max(0)+.05
-            on=((s.p[s.t].max(1)>lo)&(s.p[s.t].min(1)<hi)).all(1); cialo=cKDTree(probki(s.p,s.t[on],.003))
-            pr={k:probki(P,T[W==k],.0015) for k in np.unique(W)}
-            for k in pr:
-                r=np.concatenate([pr[j] for j in pr if j!=k]) if len(pr)>1 else np.full((1,3),9.)
-                d=cKDTree(r).query(pr[k])[0].min()*1e3; e=cialo.query(pr[k])[0].min()*1e3
-                if min(d,e)>1.5: print(i,p,kto,m['id'][m['cz'][T[W==k][0,0]]],'do reszty %.1f mm, do ciala %.1f mm'%(d,e),'srodek',pr[k].mean(0).round(3),len(pr[k]))
+            m,_,G,_,_=w.buduj(i,p,kto); P=m['P'].astype(float); T=m['T']; W=wyspy(P,T); ks=np.unique(W)
+            pr=[probki(P,T[W==k],.003) for k in ks]; tr=[cKDTree(x) for x in pr]
+            naz=[m['id'][m['cz'][T[W==k][0,0]]] for k in ks]
+            A=np.full((len(ks),)*2,99.)
+            for a in range(len(ks)):
+                for b in range(a+1,len(ks)):
+                    if (pr[a].min(0)-.02>pr[b].max(0)).any() or (pr[b].min(0)-.02>pr[a].max(0)).any(): continue
+                    A[a,b]=A[b,a]=tr[a].query(pr[b],distance_upper_bound=.05)[0].min()*1e3
+            e=[cialo.query(x,distance_upper_bound=.2)[0].min()*1e3 for x in pr]
+            # spójność: od brył dotykających ciała (do 5 mm) po stykach do 2.5 mm
+            ok={a for a in range(len(ks)) if e[a]<5}
+            while True:
+                n={b for a in ok for b in range(len(ks)) if A[a,b]<2.5}-ok
+                if not n: break
+                ok|=n
+            print(i,p,kto,len(ks),'brył; odczepione:',[(naz[a],'do bryly %.1f'%A[a].min(),'do ciala %.1f'%e[a],pr[a].mean(0).round(3).tolist()) for a in range(len(ks)) if a not in ok],flush=True)
 print('koniec')

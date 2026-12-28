@@ -1,6 +1,6 @@
 import numpy as np,glob
 from PIL import Image
-for x in ['ser-m-dzis','ser-m-latka','miara-m-dzis','odz-k-dzis']:
+for x in ['zdrowy-m','odz-k-latka']:
   for r in ['chod-nisko','bieg-nisko']:
     o=[]
     for f in sorted(glob.glob(f'kl/{x}/{r}/*.jpg')):
