@@ -20,7 +20,10 @@ const FILE = (readFileSync as (u: URL) => Uint8Array<ArrayBuffer>)(new URL("./wh
 const [WHOLE, CLOTHED, HANDS] = [20_000, 9500, 2134];
 /** A hand or a forearm in the body or the clothes (m); measured 0 standing, walking, running and in a straight. */
 const DEEP = 0.01;
-/** The same of one who falls and lies dead: 11.9 mm measured, his left hand in the apron's sheet, over ADR-0132's 1 cm. On the donor's body it was 12.6. */
+/**
+ * The same of one who ran before he falls and lies dead: over ADR-0132's 1 cm, his left hand in the apron's sheet. 11.9 mm here, where he stands a while
+ * in between; shot within 5 s of a run it is 21-25 mm, and on the donor's body it was 16-21 (28.12). From standing and walking it is 0.
+ */
 const DEAD = 0.0125;
 /** How far from the floor the lower boot's sole may be (m), ADR-0132. */
 const FLOOR = 0.02;
@@ -186,7 +189,12 @@ describe("a whole figure of the generator in the game's clips", () => {
     expect(seen.depth, seen.where).toBeLessThan(DEEP);
   });
 
-  it("falls and lies dead with a hand no deeper in the apron than on the donor's body", () => {
+  it("falls dead from standing: the hands out of the body and the clothes", () => {
+    const seen = deepest(BRAWLER, { unconscious: true, dead: true } as Partial<Transform>, 90, 3);
+    expect(seen.depth, seen.where).toBeLessThan(DEEP);
+  });
+
+  it("falls dead after a run: a hand in the apron no deeper than it is known to be", () => {
     const seen = deepest(HE, { unconscious: true, dead: true } as Partial<Transform>, 90, 3);
     expect(seen.depth, seen.where).toBeLessThan(DEAD);
   });
