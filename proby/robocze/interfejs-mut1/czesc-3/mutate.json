@@ -1,0 +1,153 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "7c7da95183be6a3fe4491e613d7a5069de394105",
+ "baseline": {
+  "files": 3,
+  "tests": 50,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2190: odstęp prób ×0,5",
+   "file": "packages/ui/src/parts/part.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ],
+   "key": "b0ad97610b91aa13"
+  },
+  {
+   "name": "G-2190: przeładowanie zostaje po ekranie",
+   "file": "packages/ui/src/parts/part.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/app/test/ui-part-session.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/ui-part-session.test.tsx > a part of the UI that throws as it draws (G-2190) the title: its list of saves that will not draw leads back to it, and after the tries to the page's reload: AssertionError: expected <div …(5)><h2 …(2)></h2>"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ],
+   "key": "0774e5bfacebd556"
+  },
+  {
+   "name": "G-2190: wpis w konsoli ×0,5",
+   "file": "packages/app/src/crash-watch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/app/test/ui-part-session.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/ui-part-session.test.tsx > the error of a part, told one entry in the console per ten seconds, whatever part it is from: AssertionError: expected [ 'a', 'b' ] to deeply equal [ 'a' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ],
+   "key": "05bd14fb4bc62873"
+  },
+  {
+   "name": "G-2190: przerwana gra liczona po podmianie",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/app/test/broken-step-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/broken-step-session.test.ts > the autosave after a step cut short goes on in a game that took the place of the broken one before the error came out: AssertionError: expected 1 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/broken-step-session.test.ts"
+   ],
+   "key": "80b816a15a5e71db"
+  },
+  {
+   "name": "G-2191: strzałki w grze biorą komunikat",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 32,
+   "tests": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ],
+   "key": "ed11b0858a4b82ed"
+  },
+  {
+   "name": "G-2191: rozmowa oddaje górę",
+   "file": "packages/ui/src/dialogue/dialogue-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/app/test/panel-keys-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/panel-keys-ui.test.tsx > the arrows and the pad come to what stands beside the windows (G-2182) the answers keep up and down, round both ends, with the notice up (G-2191): AssertionError: expected <button type=\"button\" …(1)></button> to be <body><div>…(5)</div></body> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ],
+   "key": "447c02dee70658a3"
+  }
+ ],
+ "stopped": null
+}

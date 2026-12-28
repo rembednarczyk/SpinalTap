@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "c3cd54160bad6f31f6100cbd769954d61f1110b7",
+ "baseline": {
+  "files": 2,
+  "tests": 43,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2190: okno nie wraca po zamknięciu",
+   "file": "packages/ui/src/parts/part.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/app/test/ui-part-session.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/ui-part-session.test.tsx > a part of the UI that throws as it draws (G-2190) shop: closes and gives back the controls, the clock and its keys: AssertionError: expected null not to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ],
+   "key": "760c8077a5eb3648"
+  },
+  {
+   "name": "G-2190: ekwipunek: karta w magazynie zostaje",
+   "file": "packages/app/src/session-screen.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/app/test/ui-part-session.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/ui-part-session.test.tsx > a part of the UI that throws as it draws (G-2190) the bag that will not draw at all: every opening is a new try, and none holds the game: AssertionError: expected 'inventory' to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ],
+   "key": "df5c18713929b43c"
+  },
+  {
+   "name": "G-2190: wpis w konsoli ×3",
+   "file": "packages/app/src/crash-watch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/app/test/ui-part-session.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/ui-part-session.test.tsx > the error of a part, told one entry in the console per ten seconds, whatever part it is from: AssertionError: expected [ 'a' ] to deeply equal [ 'a', 'c' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ],
+   "key": "ad54233786242a97"
+  },
+  {
+   "name": "G-2191: kiosk oddaje strzałkę przed przewinięciem",
+   "file": "packages/ui/src/metro/use-metro-kiosk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/app/test/panel-keys-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/panel-keys-ui.test.tsx > the arrows and the pad come to what stands beside the windows (G-2182) the kiosk scrolled down is read back up first, then comes the notice (G-2191): AssertionError: expected 40 to be less than 40"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ],
+   "key": "6325275f1ce66623"
+  }
+ ],
+ "stopped": null
+}

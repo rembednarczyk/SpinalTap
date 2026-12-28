@@ -39,6 +39,9 @@ Pojedynczy błąd w klatce nie zatrzymuje już obrazu. Gdy błąd wraca bez prze
 - **Zegar dźwięku w karcie w tle:** sam test, kod bez zmian.
 - Złoty hash i schemat zapisu bez zmian. Zapadka `code-health` dla `main.tsx` spadła ze 144 na 133.
 
+## Czas testów w CI (część G-2002)
+`arm-clip.test.ts` z #2162 trwał w CI 492 s i nie miał zapisanego czasu, więc podział kładł go na końcu części z drugim najdłuższym plikiem i ta część przekraczała 20 minut. Teraz są trzy pliki (ciało, ubrania, przejścia między tempami) z tymi samymi 142 przypadkami i progami, a `file-times.json` ma zmierzone czasy nowych i wyraźnie wolniejszych plików.
+
 ## Nie sprawdzono
 - Prawdziwego telefonu, prawdziwego pada (próba szła na podstawionym) i dźwięku.
 - Karty rozliczenia w metrze w prawdziwym układzie strony (nad rozmową sprawdziła ją niezależna kontrola).

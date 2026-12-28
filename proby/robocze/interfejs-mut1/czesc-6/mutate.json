@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "7c7da95183be6a3fe4491e613d7a5069de394105",
+ "baseline": {
+  "files": 4,
+  "tests": 64,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2190: okno nie wraca po zamknięciu",
+   "file": "packages/ui/src/parts/part.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/app/test/ui-part-session.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/ui-part-session.test.tsx > a part of the UI that throws as it draws (G-2190) shop: closes and gives back the controls, the clock and its keys: AssertionError: expected null not to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ],
+   "key": "760c8077a5eb3648"
+  },
+  {
+   "name": "G-2190: komunikaty zostają",
+   "file": "packages/app/src/session-screen.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/app/test/ui-part-session.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/ui-part-session.test.tsx > a part of the UI that throws as it draws (G-2190) the messages: only they go, and come back with room for the notice: Error: part broke"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ],
+   "key": "54ba0bfc5f06f730"
+  },
+  {
+   "name": "G-2190: autozapis bez całej klatki",
+   "file": "packages/app/src/controllers/compose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/app/test/broken-step-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/broken-step-session.test.ts > the autosave once no picture gets through (G-2190) before it stops too: while the frames throw nothing is written, and what was due goes out after the first whole one: AssertionError: expected 3 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/broken-step-session.test.ts"
+   ],
+   "key": "96c18a5de2fcb160"
+  },
+  {
+   "name": "G-2190: komunikat bez autozapisu bez błędu",
+   "file": "packages/app/src/controllers/autosave-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/app/test/autosave-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/autosave-retry.test.ts > a game an error may have damaged (G-2180, G-2190) with autosave off: told once in the game, at the first step after, and never of a hold: AssertionError: expected \"vi.fn()\" to not be called at all, but actually been called 1 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/autosave-retry.test.ts"
+   ],
+   "key": "36616af2fae50b85"
+  },
+  {
+   "name": "G-2191: kiosk nie oddaje strzałki",
+   "file": "packages/ui/src/metro/use-metro-kiosk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/app/test/panel-keys-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/panel-keys-ui.test.tsx > the arrows and the pad come to what stands beside the windows (G-2182) the notice of a new map: from every window the arrows walk, back into it, and A reloads: AssertionError: expected { metro: false, ride: true, …(8) } to deeply equal { metro: true, ride: true, …(8) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ],
+   "key": "749c15179cb80a0b"
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,147 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "c3cd54160bad6f31f6100cbd769954d61f1110b7",
+ "baseline": {
+  "files": 7,
+  "tests": 90,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2190: odstęp prób ×3",
+   "file": "packages/ui/src/parts/part.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/app/test/ui-part-session.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/ui-part-session.test.tsx > a part of the UI that throws as it draws (G-2190) three tries a second apart: past what is gone with its message, and no blink of the HUD at every error: AssertionError: expected [ 3, 3000 ] to deeply equal [ 3, 1000 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ],
+   "key": "465cc2a61119c5a7"
+  },
+  {
+   "name": "G-2190: przeładowanie zostaje po ekranie",
+   "file": "packages/ui/src/parts/part.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/app/test/ui-part-session.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/ui-part-session.test.tsx > a part of the UI that throws as it draws (G-2190) the title: its list of saves that will not draw leads back to it, and after the tries to the page's reload: AssertionError: expected <div …(5)><h2 …(2)></h2>"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ],
+   "key": "0774e5bfacebd556"
+  },
+  {
+   "name": "G-2190: rozmowa pod kartą nie zamyka się",
+   "file": "packages/app/src/controllers/dialogue-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/app/test/ui-part-session.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/ui-part-session.test.tsx > a part of the UI that throws as it draws (G-2190) the card of a paid job over the talk that paid it: only the card goes, and the talk under it can be closed with its own: Error: part broke"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ],
+   "key": "d8529d90f636aba1"
+  },
+  {
+   "name": "G-2191: ekran końca nie oddaje strzałki",
+   "file": "packages/ui/src/ending/end-screen.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/app/test/panel-keys-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/panel-keys-ui.test.tsx > the arrows and the pad come to what stands beside the windows (G-2182) the notice of a new map: from every window the arrows walk, back into it, and A reloads: AssertionError: expected { metro: true, ride: true, …(8) } to deeply equal { metro: true, ride: true, …(8) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ],
+   "key": "f6d865e9c66b6fe8"
+  },
+  {
+   "name": "CRASH_NOTICE_MS ×0,5",
+   "file": "packages/app/src/crash-watch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 62,
+    "failedFiles": [
+     "packages/app/test/ui-part-session.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/ui-part-session.test.tsx > the error of a part, told one entry in the console per ten seconds, whatever part it is from: AssertionError: expected [ 'a', 'b' ] to deeply equal [ 'a' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/app/test/ui-part-session.test.tsx",
+    "packages/app/test/panel-keys-ui.test.tsx",
+    "packages/app/test/broken-command-session.test.ts",
+    "packages/app/test/broken-step-session.test.ts",
+    "packages/app/test/autosave-retry.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/ui/test/debrief-over-dialogue.test.tsx"
+   ],
+   "key": "621cc70d9f83b465",
+   "auto": {
+    "constant": "CRASH_NOTICE_MS",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,334 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "03eb542f370e51b356bde98647469d1457fc51b3",
+ "baseline": {
+  "files": 12,
+  "tests": 101,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2155 nogi nie kładą się na ziemi",
+   "file": "packages/engine/src/renderer/clips/death-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/death-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-feet.test.ts > the feet of a figure shot down (G-1153) the legs lie on the ground and the feet are on it as he stands yet: neither in it nor off it: AssertionError: front, 0.00 s: expected -0.016338749138202407 to be greater than -0.012"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/death-legs-model.test.ts",
+    "packages/engine/test/death-feet.test.ts"
+   ],
+   "key": "5c915c3ede904fc1"
+  },
+  {
+   "name": "G-1301b nie znika z daleka",
+   "file": "packages/engine/src/renderer/dropped-weapons.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/dropped-weapons-place.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/dropped-weapons-place.test.ts > the weapon of a dead one (G-1301) (b) the weapon left behind goes once it is out of sight: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/dropped-weapons-place.test.ts"
+   ],
+   "key": "7605d5591167764f"
+  },
+  {
+   "name": "MAX_SHIFT ×3",
+   "file": "packages/engine/src/renderer/body-lay.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 87,
+    "failedFiles": [
+     "packages/engine/test/death-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-walls.test.ts > where a body is laid goes off one wall and off the next, never through one behind it: AssertionError: expected { turn: +0, x: +0, …(1) } to deeply equal { turn: +0, x: +0, z: +0 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/wall-probe.test.ts"
+   ],
+   "key": "bc8bfc390a0ad4d7",
+   "auto": {
+    "constant": "MAX_SHIFT",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "MOVES ×3",
+   "file": "packages/engine/src/renderer/body-lay.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 69,
+    "failedFiles": [
+     "packages/engine/test/corpse-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/corpse-hold.test.ts > a shot body kept in the simulation (ADR-0119 E0) twelve shot at once by a wall all lie off it, no more than two of them looking for it in a frame (G-1152): AssertionError: expected 1850 to be less than 1000"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/wall-probe.test.ts"
+   ],
+   "key": "cbf4461d01e78423",
+   "auto": {
+    "constant": "MOVES",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "LOOKS ×3",
+   "file": "packages/engine/src/renderer/character-deaths.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 75,
+    "failedFiles": [
+     "packages/engine/test/corpse-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/corpse-hold.test.ts > a shot body kept in the simulation (ADR-0119 E0) twelve shot at once by a wall all lie off it, no more than two of them looking for it in a frame (G-1152): AssertionError: expected [ 2142, 2142 ] to have a length of 6 but got 2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/wall-probe.test.ts"
+   ],
+   "key": "85a221be69ed46fe",
+   "auto": {
+    "constant": "LOOKS",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "GIVES ×3",
+   "file": "packages/engine/src/renderer/clips/death-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/death-from-here.test.ts",
+     "packages/engine/test/death-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-from-here.test.ts > killed, he falls from the pose he was in (G-2071) gone with its view: nothing jumps and the hips never rise over where they were, whatever he did: AssertionError: crouched, hit front, frame 17: expected 0.15919389055756625 to be less than 0.15",
+     "packages/engine/test/death-walls.test.ts > a figure shot down by a wall (G-1152) a corner: falls clear of it, and lies clear: AssertionError: hit head, facing 1.67: in a frame: expected 0.2233560617768249 to be less than 0.22"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/wall-probe.test.ts"
+   ],
+   "key": "24fcecfec87765d4",
+   "auto": {
+    "constant": "GIVES",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "CLEAR ×3",
+   "file": "packages/engine/src/renderer/clips/death-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 69,
+    "failedFiles": [
+     "packages/engine/test/death-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-feet.test.ts > the feet of a figure shot down (G-1153) hit front as it stands, a foot stays where the clip has it stand: AssertionError: expected 0.13894208928663612 to be less than 0.09"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/wall-probe.test.ts"
+   ],
+   "key": "8c20da75e5dcdcae",
+   "auto": {
+    "constant": "CLEAR",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "GRAVITY ×3 (packages/engine/src/renderer/dropped-weapons.ts)",
+   "file": "packages/engine/src/renderer/dropped-weapons.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/dropped-weapons-place.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/dropped-weapons-place.test.ts > the weapon of a dead one (G-1301) (c) from 14 m up it falls to the ground in 1.7 s, no jump down to it, and no further than 1.6 m off along it: AssertionError: expected 0.9616332650184631 to be less than 0.65"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/wall-probe.test.ts"
+   ],
+   "key": "40aaf0e8243e8e0c",
+   "auto": {
+    "constant": "GRAVITY",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "ABOUT ×3",
+   "file": "packages/engine/src/renderer/wall-probe.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 95,
+    "failedFiles": [
+     "packages/engine/test/wall-probe.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-probe.test.ts > wall probe (G-458) looks the blockers out of the scene once for the rays round one place, again for one further off and in the next frame: AssertionError: expected 2 to be 4 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/wall-probe.test.ts"
+   ],
+   "key": "c82cdc742a2f8a54",
+   "auto": {
+    "constant": "ABOUT",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

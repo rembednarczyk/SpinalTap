@@ -40,8 +40,8 @@ try {
       globalThis.__kadr = { fov: u.fov * Math.PI / 180, przes: 0 };
       s.view({ x: oko.x, y: yy + u.oko[1], z: oko.z }, { x: cel.x, y: yy + u.cel[1], z: cel.z });
       const od = s.frames(); while (!(s.frames() > od + 2 && s.citySettled() && s.modelsLoading() === 0)) await kl();
-      const cz = []; for (let i = 0; i < 9; i++) { const o = s.frames(); while (s.frames() <= o) await kl(); cz.push(s.perf().frameTimeMs); }
-      const p = s.perf(); return [await s.capture(), { draws: p.drawCalls, tri: p.activeTriangles, meshes: p.activeMeshes, tex: p.textures, mat: p.materials, ms: cz.sort((a, b) => a - b)[4] }];
+      const cz = []; for (let i = 0; i < 31; i++) { const o = s.frames(); while (s.frames() <= o) await kl(); cz.push(s.perf().frameTimeMs); }
+      const p = s.perf(); return [await s.capture(), { draws: p.drawCalls, tri: p.activeTriangles, meshes: p.activeMeshes, tex: p.textures, mat: p.materials, ms: cz.sort((a, b) => a - b)[15] }];
     }, u);
     writeFileSync(`${out}/${k}-${godz}.png`, Buffer.from(png.slice(png.indexOf(',') + 1), 'base64'));
     console.log(k, ((Date.now() - t) / 1000).toFixed(0), 's', JSON.stringify(perf));

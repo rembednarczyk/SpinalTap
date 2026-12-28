@@ -1,5 +1,5 @@
-- fix/ciala-po-smierci: 03eb542f370e51b356bde98647469d1457fc51b3, worktree ciala, odtworzenie: git fetch <plik> fix/ciala-po-smierci:fix/ciala-po-smierci
-- fix/interfejs-po-bledzie: 7c7da95183be6a3fe4491e613d7a5069de394105, worktree interfejs, odtworzenie: git fetch <plik> fix/interfejs-po-bledzie:fix/interfejs-po-bledzie
+- fix/ciala-po-smierci: 41e0b4c14fdfa0e2175cad948a8c61698f7b7552, worktree ciala, odtworzenie: git fetch <plik> fix/ciala-po-smierci:fix/ciala-po-smierci
+- fix/interfejs-po-bledzie: 84ae4e906bf2d6f849b302afc4117cb423b417da, worktree interfejs, odtworzenie: git fetch <plik> fix/interfejs-po-bledzie:fix/interfejs-po-bledzie
 - feat/adr0143-p4-koi-witryna: 60d845cc88c8ec15246a946fdd2b171bad900c9c, worktree koi, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-witryna:feat/adr0143-p4-koi-witryna
 - feat/adr0143-p3a3-malunek: 6d1e7f79a8486116fb2d7000b48063bb5f8fd1e4, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
 - fix/petla-klatki: 3391394c1e4fff6cec943a98bccebda03931aa45, worktree petla, odtworzenie: git fetch <plik> fix/petla-klatki:fix/petla-klatki
