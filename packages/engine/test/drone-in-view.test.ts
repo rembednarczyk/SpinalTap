@@ -11,6 +11,7 @@ import { parseCityKit } from "../src/renderer/city-kit-data";
 import { mergeCityProps, parseCityProps } from "../src/renderer/city-props";
 import type { DroneLane, DroneWorld } from "../src/renderer/drones/drone-lanes";
 import { DroneViews, type DroneViewsDeps } from "../src/renderer/drones/drone-views";
+import { reachOf } from "../src/renderer/drones/drone-slots";
 import { PatrolAir } from "../src/renderer/drones/patrol-air";
 import { PATROL_CEILING, type PatrolLane } from "../src/renderer/drones/patrol-flight";
 import type { PatrolWorld } from "../src/renderer/drones/patrol-lanes";
@@ -31,6 +32,7 @@ const kitData = parseCityKit(file("city-kit.glb"));
 const props = mergeCityProps(parseCityProps(file("city-props.glb")), parseCityProps(file("drone-props.glb")));
 /** The patrol's near model, its pool's vertices after its body's. */
 const PATROL = patrolTemplates(kitData, props).near;
+const REACH = reachOf(PATROL);
 
 /** Paving at 0, and 3 m lower past x = 1: a pool over the edge lies on both. */
 const surfaceAt = (x: number): number => (x > 1 ? -3 : 0);
@@ -253,43 +255,43 @@ describe("the drones in the view (ADR-0079, stage 4)", () => {
     expect(last).toBeLessThan(69);
   });
 
-  it("keeps a drone whose top alone is in: the city's, one by one under a frame cut level", () => {
-    // Looking up by half the frame, its lower side lies level at the eye: over the plane only what is higher than the eye. The
-    // tall ones (a screen's drone) fill their reach upwards within 0.2 m, so a frame tighter by 0.3 m drops their strobe.
-    const [seen, every] = [setup({ deps: city }), setup({ deps: city, camera: false })];
-    const views = [seen, every];
-    for (const s of views) s.eye.set(0, 14, -40);
-    for (const s of views) s.views.update(0, true);
-    const tops = every.views.poses().map(({ kind, pose }) => ({ kind, y: pose.y }));
-    expect(new Set(tops.map((t) => t.kind))).toContain("ad");
-    let left = 0;
-    let before = Infinity;
-    for (let y = Math.min(...tops.map((t) => t.y)); y < Math.max(...tops.map((t) => t.y)) + 4; y += 0.05) {
-      for (const s of views) {
-        s.eye.y = y;
-        s.views.update(0, true);
+  it("keeps a drone whose outermost lamp alone is in, however it is turned", () => {
+    // Turned by half its width, the frame's left side runs straight ahead of the eye: in are only the vertices right of
+    // it. Far off the lamps are drawn at their largest: those at the tips end within 0.3 m of the drone's reach. Its pool
+    // lies far under the frame.
+    const [seen, every] = [setup(), setup({ camera: false })];
+    for (const s of [seen, every]) s.eye.set(0, 100, 0);
+    const half = Math.atan(2 * Math.tan(0.4));
+    let edges = 0;
+    for (let yaw = 0; yaw < Math.PI; yaw += Math.PI / 16) {
+      for (let out = REACH - 0.35; out < REACH; out += out < REACH - 0.25 ? 0.005 : 0.05) {
+        for (const s of [seen, every]) {
+          s.views.scout(1, at(-out, 100, 150, yaw), true);
+          s.views.update(1 / 60, false);
+        }
+        seen.look(half, 0);
+        seen.draw();
+        const all = picture(every, seen.planes()).size;
+        expect(picture(seen, seen.planes()).size, `${out.toFixed(3)} m out, turned ${yaw.toFixed(2)}`).toBe(all);
+        if (all > 0) edges = Math.max(edges, out);
       }
-      seen.look(0, -0.4);
-      seen.draw();
-      const [a, b] = [picture(seen, seen.planes()).size, picture(every, seen.planes()).size];
-      expect(a, `eye at ${y.toFixed(2)}`).toBe(b);
-      if (b === 0 && before > 0) left++;
-      before = b;
     }
-    expect(left).toBe(1);
+    expect(edges, "a lamp's side in the frame").toBeGreaterThan(REACH - 0.3);
+    expect(edges).toBeLessThan(REACH);
   });
 
-  it("shows the pool where it lies on a step, over the frame's lower side while the paving below is under it", () => {
+  it("shows the pool on a step when the paving below it is under the frame and the drone over it", () => {
     const step = (x: number): number => (x > 1 ? 1.2 : 0);
     const raised: Partial<DroneViewsDeps> = { patrolWorld: () => world };
     const world: PatrolWorld = { ...patrolWorld, surfaceAt: step };
     const [seen, every] = [setup({ deps: raised }), setup({ deps: raised, camera: false })];
     for (const s of [seen, every]) {
-      s.views.scout(1, at(0.6, 6, 4), true);
+      s.eye.set(0, 0.6, 0);
+      s.views.scout(1, at(0.6, 6, 2), true);
       s.views.update(1 / 60, false);
     }
-    // Level from 2 m: 4 m on the frame begins 0.3 m over the street, and ends under the drone.
-    seen.look(0, 0);
+    // Up by half its height, the frame's lower side lies level at the eye: over the street, under the step's top.
+    seen.look(0, -0.4);
     expect(seen.draw()).toBe(true);
     const all = picture(every, seen.planes()).size;
     expect(all).toBeGreaterThan(0);
