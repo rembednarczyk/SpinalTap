@@ -1,6 +1,6 @@
 import { type Contract, type EntityId, contractAlarmFlag, contractItemKey, contractKind, contractTerminalKey, takenFlag } from "@seki/core";
 import { TAKE_CAR_PROMPT, carToTake, ownCarToEnter } from "../world/vehicle/car-boarding";
-import { EXIT_CAR_PROMPT, canGetOut } from "../world/vehicle/car-seat";
+import { exitPrompt } from "../world/vehicle/car-seat";
 import { BREAK_IN_PROMPT, parkedCarToBreak } from "../world/vehicle/break-in";
 import { TAKE_POLICE_PROMPT, policeCarToTake } from "../world/vehicle/police-car";
 import { BREACH_DAEMONS } from "../world/street";
@@ -220,10 +220,10 @@ export const interactionSystem: System = {
     if (session.dialogueActive || session.gameOver) return;
     const player = world.with("player").first;
     if (!player) return;
-    // At the wheel (ADR-0097) only the car listens to the key: "Get out" while she can, and the
+    // At the wheel (ADR-0097) only the car listens to the key: "Get out" while she can, or that there is no room, and the
     // vehicle system gets her out (on a phone the prompt is what puts up the "Use" button).
     if (session.driving !== null) {
-      const prompt = canGetOut(ctx) ? EXIT_CAR_PROMPT : null;
+      const prompt = exitPrompt(ctx);
       const focusId = prompt ? session.driving : null;
       if (focusId !== session.focusId || prompt !== session.focusPrompt) {
         setFocus(session, focusId, prompt);

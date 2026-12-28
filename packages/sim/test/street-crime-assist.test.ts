@@ -19,7 +19,7 @@ import { type BoardCrime, DISTRICT_BANDS, type Entity, SIM_HZ, type SimContext, 
 import { takedownDistance } from "../src/systems/takedown-system";
 import { GETAWAY_LEAVE_SECONDS } from "../src/world/crime-scenes";
 import { noteViolence } from "../src/world/street";
-import { run, teleportPlayer } from "./helpers";
+import { collect, input, run, teleportPlayer } from "./helpers";
 
 /*
  * The gang's side of the street's crimes (ADR-0091 stage 5c, dark jobs): one of a gang's crime in
@@ -220,5 +220,81 @@ describe("a gang's crime that is over, its people still about (G-1891)", () => {
     expect(people[0]!.interactable?.dialogueId).toBe("crime_assist_extortion");
     expect(mayTakeDown(sim, people[0]!)).toBe(false);
     expect(people.flatMap((e) => blow(sim, e))).toEqual([]);
+  });
+});
+
+describe("a talk with the gang's lead open when the crime ends (G-2154)", () => {
+  /** She has walked up to the lead and opened the offer with the key; `ended`: the outcomes from then on, with the talk's state at that moment. */
+  const talking = (kind: BoardCrime["kind"]) => {
+    const s = started(kind);
+    const lead = byId(s.sim, s.run.attackers[0]!)!;
+    const { x, z } = lead.position;
+    // From outside the ring they stand in, facing him.
+    const [dx, dz] = [x - s.crime.at.x, z - s.crime.at.z];
+    const d = Math.hypot(dx, dz);
+    teleportPlayer(s.sim, ground(x + (dx / d) * 1.2, z + (dz / d) * 1.2), Math.atan2(-dx, -dz));
+    run(s.sim, 1);
+    run(s.sim, 1, input({ interact: true }));
+    expect(s.sim.session).toMatchObject({ dialogueActive: true, talkingTo: lead.id });
+    const ended: { outcome: string; talking: boolean }[] = [];
+    s.sim.bus.on("EncounterEnded", (e) => ended.push({ outcome: e.outcome, talking: s.sim.session.dialogueActive }));
+    return { ...s, lead, ended };
+  };
+  /** The drone or the van is gone on the next step. */
+  const gone = (sim: Simulation): void => {
+    const micro = sim.session.street2.micro!;
+    sim.session.street2.micro = { ...micro, since: sim.tick - (CRIME_GETAWAY_SECONDS.droneTheft + GETAWAY_LEAVE_SECONDS) * SIM_HZ };
+  };
+
+  it("goes on while the crime does, to the last step", () => {
+    const { sim, ended } = talking("droneTheft");
+    gone(sim);
+    const micro = sim.session.street2.micro!;
+    sim.session.street2.micro = { ...micro, since: micro.since! + 2 };
+    run(sim, 1);
+    expect(ended).toEqual([]);
+    expect(sim.session.dialogueActive).toBe(true);
+    run(sim, 2);
+    expect(ended).toHaveLength(1);
+  });
+
+  it("ends with it when the drone is away, before the app hears of the end, and the job is not to be taken any more", () => {
+    const { sim, ended } = talking("droneTheft");
+    const { eddies } = sim.domain.wallet;
+    const cut = collect(sim, "DialogueInterrupted");
+    gone(sim);
+    run(sim, 1);
+    expect(ended).toEqual([{ outcome: "failed", talking: false }]);
+    expect(sim.session).toMatchObject({ dialogueActive: false, talkingTo: null });
+    // No violence: nothing to say of it.
+    expect(cut).toEqual([]);
+    sim.enqueue({ type: "assist-street-crime" });
+    run(sim, 2);
+    expect(sim.domain.wallet.eddies).toBe(eddies);
+  });
+
+  it("ends with it for a job taken in it, paid once, and when the victim is down", () => {
+    const job = talking("droneTheft");
+    const { eddies } = job.sim.domain.wallet;
+    job.sim.enqueue({ type: "assist-street-crime" });
+    gone(job.sim);
+    run(job.sim, 1);
+    expect(job.ended).toEqual([{ outcome: "assisted", talking: false }]);
+    expect(job.sim.domain.wallet.eddies - eddies).toBe(gangPay(job.sim, job.crime));
+
+    const squeeze = talking("extortion");
+    byId(squeeze.sim, squeeze.run.victim!)!.health = { current: 0, max: 60 };
+    run(squeeze.sim, 1);
+    expect(squeeze.ended).toEqual([{ outcome: "failed", talking: false }]);
+  });
+
+  it("a talk with anybody else goes on", () => {
+    const { sim, ended } = talking("droneTheft");
+    const other = -22 as Entity["id"];
+    sim.session.talkingTo = other;
+    gone(sim);
+    run(sim, 1);
+    expect(ended).toEqual([{ outcome: "failed", talking: true }]);
+    expect(sim.session).toMatchObject({ dialogueActive: true, talkingTo: other });
   });
 });

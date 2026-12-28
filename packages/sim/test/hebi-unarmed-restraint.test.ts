@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { type ItemInstance, NO_HEAT, QUICKHACKS, changeReputation, createDomainState, newInstance, quickhacksFor } from "@seki/core";
 import { EYE_HEIGHT, SIM_HZ, Simulation, ground } from "../src";
-import { carriesGun } from "../src/systems/ai/ganger-restraint";
+import { SPARES_UNARMED_UNTIL, carriesGun } from "../src/systems/ai/ganger-restraint";
 import { syncPlayerWeapon } from "../src/world/player-weapon";
+import { STREET_OPEN_FLAG } from "../src/world/street-scenes";
 import { arm, byKey, collect, input, run, teleportPlayer } from "./helpers";
 import { patchDomain } from "./perk-scenes";
 import { takeDown } from "./takedown-scenes";
@@ -78,6 +79,12 @@ describe("G-1120: Hebi off their ground spare the unarmed Seki before she meets 
         sim.player()!.combatant!.holstered = true;
       }),
     ).toBeGreaterThan(10);
+  });
+});
+
+describe("G-2154: the men of a street crime that is over", () => {
+  it("need no exception: the street has its crimes only from the flag that ends their gang's restraint", () => {
+    expect(SPARES_UNARMED_UNTIL).toEqual({ hebi: STREET_OPEN_FLAG });
   });
 });
 

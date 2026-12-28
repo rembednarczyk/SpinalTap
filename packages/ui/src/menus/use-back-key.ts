@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { giveBack } from "./focus-trap";
 import { focusPanelStart } from "./use-screen-nav";
 
 /**
@@ -7,10 +8,7 @@ import { focusPanelStart } from "./use-screen-nav";
  * first button of the panel under the sheet. Focus the player already put elsewhere stays.
  */
 const returnFocus = (opener: Element | null): void => {
-  const at = document.activeElement;
-  if (at && at !== document.body && at.isConnected) return;
-  if (opener instanceof HTMLElement && opener !== document.body && opener.isConnected) opener.focus();
-  else focusPanelStart();
+  if (!giveBack(opener)) focusPanelStart();
 };
 
 /**
