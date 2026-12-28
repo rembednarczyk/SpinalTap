@@ -1,0 +1,24 @@
+// @ts-nocheck
+import { readFileSync } from "node:fs";
+import { expect, it, vi } from "vitest";
+import { ArmClearance } from "./arm-clearance";
+import { STAND, fingerStage } from "./finger-measure";
+it("fall", async () => {
+  const FILE = readFileSync(process.env.ZZ);
+  const URLS = { url: "f.glb" };
+  const stage = fingerStage(() => 999, { civilian: URLS, ganger: URLS }, 12);
+  vi.stubGlobal("fetch", () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new Uint8Array(FILE).buffer) }));
+  const out = [];
+  for (let id = 1; id <= 8; id++) stage.views.spawn(id, { kind: "npc", preset: "civilian" }, STAND);
+  await stage.ready();
+  for (let id = 1; id <= 8; id++) {
+    const arms = ArmClearance.of(stage.scene.meshes.filter((m) => m.name.startsWith(`e${id}-m-`) && m.getTotalVertices() > 0 && m.isEnabled()), `e${id}-m-`);
+    stage.cam.set(0, 1.6, -4);
+    const step = (d) => { stage.views.move(id, { ...STAND, ...d }); stage.views.update(1 / 30); };
+    for (let i = 0; i < id * 17; i++) step({});
+    let best = { d: 0 };
+    for (let i = 0; i < 90; i++) { step({ unconscious: true, dead: true }); if (i % 3) continue; const n = arms.read(); for (const k of ["hand", "fore"]) for (const r of n[k]) if (r.depth > best.d) best = { d: r.depth, w: r.into, i }; }
+    out.push(`${(best.d * 1000).toFixed(1)}@${best.i} ${String(best.w).split("_").pop()}`);
+  }
+  console.log("FALL", process.env.ZZ.split("/").pop(), out.join(" | "));
+}, 120000);

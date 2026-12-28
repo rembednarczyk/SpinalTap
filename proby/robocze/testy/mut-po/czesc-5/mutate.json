@@ -1,0 +1,489 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "5c265cea1cdf7bd1cc0fa8f95adbd323333a7bd8",
+ "baseline": {
+  "files": 11,
+  "tests": 463,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "schody bez progu [bank-between]",
+   "file": "packages/sim/src/systems/ai/straight-walk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/sim/test/bank-between.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/bank-between.test.ts > the walk's test for a bank between two points (G-886) gives what the slope at every sample gives, over the city, its bridges, flights, shafts and vaults, reach Infinity: AssertionError: 723.6709676275209, 162.57999009260115 to 736.2859032207162, 162.57999009260115, reach Infinity: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/bank-between.test.ts"
+   ],
+   "key": "a31d4386c107145a"
+  },
+  {
+   "name": "podłoga P-1 metr niżej [player-car-p1-ramp]",
+   "file": "packages/sim/src/content/alchemia/parking.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/sim/test/player-car-p1-ramp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/player-car-p1-ramp.test.ts > the player's car on Alchemia's ramp and P-1 (G-1016) drives down the ramp at half throttle onto P-1's floor and stops there: AssertionError: the floor under the ramp's surface: expected 0.6116443325176206 to be less than 0.6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/player-car-p1-ramp.test.ts"
+   ],
+   "key": "fd5749f55aacf9e2"
+  },
+  {
+   "name": "zabrane auto w innym kolorze [vehicle-look-session]",
+   "file": "packages/sim/src/world/vehicle/car-boarding.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/app/test/vehicle-look-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/vehicle-look-session.test.ts > a Porsche's look through her taking it (4.12) keeps a parked car's look when she breaks into it, drives it and leaves it: AssertionError: expected 'veh-koziol' to be 'veh-porsche' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/vehicle-look-session.test.ts"
+   ],
+   "key": "9b2d6a097199a53e"
+  },
+  {
+   "name": "Kurosawa z pliku Kaito [model-kurosawa]",
+   "file": "packages/engine/src/renderer/model-cast.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/engine/test/model-kurosawa.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-kurosawa.test.ts > Kurosawa's model (ADR-0076 stage 3) is a VRoid M00 figure with his own face and hair, not Kaito's, in the game's cast: AssertionError: hair: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-kurosawa.test.ts"
+   ],
+   "key": "e4cff31df8dee249"
+  },
+  {
+   "name": "grunt 20 cm niżej [scene-models-parts]",
+   "file": "packages/sim/src/content/lublin/terrain.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/sim/test/scene-models-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/scene-models-parts.test.ts > every part of the scenes' models out of doors standing on something (G-1517) stands every part on the paving, on a solid or on a part of its model that stands, but the listed ones (every other model from 0): AssertionError: expected [ …(26) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/scene-models-parts.test.ts"
+   ],
+   "key": "c985581a0600d657"
+  },
+  {
+   "name": "nawierzchnie układane z innej siatki [glitch-scan]",
+   "file": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 358,
+    "failedFiles": [
+     "tools/glitch-scan/test/glitch-scan.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/glitch-scan/test/glitch-scan.test.ts > the glitch scan against its baseline (ADR-0054) finds no new place of alchemia-off-ground (baseline/alchemia-off-ground.txt): AssertionError: alchemia-off-ground: sum 0 -> 1, +1 new key(s), 0 grown, -0 gone or fewer"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "tools/glitch-scan/test/glitch-scan.test.ts"
+   ],
+   "key": "4c095a4ffab3465d"
+  },
+  {
+   "name": "adr0133-p2a: GAIN ×3 (przechodzi: próg sprzed zmiany, jego linia dotknięta tylko zamianą zasięgu (reach na far) albo dopisaniem CITY_LIMIT; wejście bez zmiany, test poza zakresem P2a)",
+   "file": "packages/sim/src/systems/traffic-drive.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/traffic-player-car.test.ts"
+   ],
+   "key": "a749fdb707a08de3"
+  },
+  {
+   "name": "adr0133-p2b1: beside do reach ×0,5",
+   "file": "packages/sim/src/systems/traffic-yield.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/sim/test/traffic-wreck.test.ts"
+   ],
+   "key": "6c1c5b9c47c78f3a"
+  },
+  {
+   "name": "adr0133-p2b2: MAX_ASIDE ×0,5",
+   "file": "packages/sim/src/systems/traffic-drive.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/sim/test/traffic-wreck.test.ts"
+   ],
+   "key": "02fa0ab8406c22f3"
+  },
+  {
+   "name": "adr0136-e1: G-1088: przy ścianie auto nie staje",
+   "file": "packages/sim/src/world/vehicle/push-player.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/sim/test/vehicle-carjack.test.ts"
+   ],
+   "key": "de6b9fd477a4bc4a"
+  },
+  {
+   "name": "adr0136-e1: G-1088: ruch, piętro ×0,5",
+   "file": "packages/sim/src/systems/traffic-push.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/sim/test/vehicle-carjack.test.ts"
+   ],
+   "key": "9a51b06c22e1efa6"
+  },
+  {
+   "name": "adr0136-e1: G-1972: przez ścianę",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/sim/test/vehicle-carjack.test.ts"
+   ],
+   "key": "8fd4f3a10b3c2b23"
+  },
+  {
+   "name": "adr0136-e1: TOUCH ×3 (zaokrąglenie)",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/sim/test/vehicle-carjack.test.ts"
+   ],
+   "key": "477f4ef7b78a7d33"
+  },
+  {
+   "name": "g1826: PAIR_FRICTION ×3",
+   "file": "packages/sim/src/world/vehicle/car-pair.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "packages/sim/test/determinism-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/determinism-cars.test.ts > determinism of cars with physics on the road (G-1826) a whole PIT on Grafa, the two bodies' crash in it, ends at the recorded hash: Error: Snapshot `determinism of cars with physics on the road (G-1826) > a whole PIT on Grafa, the two bodies' crash in it, ends at the recorded hash 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/determinism-cars.test.ts"
+   ],
+   "key": "0f9d32d3a3ffedce"
+  },
+  {
+   "name": "g1829: limit przebiegów ×3 (3 (n - 1))",
+   "file": "packages/sim/src/world/vehicle/car-pair.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/determinism-cars.test.ts"
+   ],
+   "key": "94601edf9f749777"
+  },
+  {
+   "name": "g2024-cudzy-strzal: trop na miejscu x0,5",
+   "file": "packages/sim/src/world/look-around.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/sim/test/look-on-the-spot.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/look-on-the-spot.test.ts > looking around on the spot (G-2066) a lead within 0.3 m of its post tells no way to look; farther off it looks that way: AssertionError: expected [ false, false ] to deeply equal [ true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/look-on-the-spot.test.ts"
+   ],
+   "key": "94817139c571d8bf"
+  },
+  {
+   "name": "g2068-trop-seki: udział kroku bez sekund z search",
+   "file": "packages/sim/src/systems/ai/ganger-ai-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/sim/test/look-on-the-spot.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/look-on-the-spot.test.ts > done looking around, it faces as it did before (G-2069) come to a lead at its post or told by a shot: AssertionError: expected 0.04885929538350142 to be less than 0.001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/look-on-the-spot.test.ts"
+   ],
+   "key": "baaa9703ad43ab63"
+  },
+  {
+   "name": "g2078-wzrok: zobaczenie Seki: bez zapamiętania kierunku",
+   "file": "packages/sim/src/systems/ai/ganger-perception.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/sim/test/look-on-the-spot.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/look-on-the-spot.test.ts > broken off as it looks around, it turns back in the end to where it faced (G-2079) a friend facing 2 rad that sees her looks for no one any more: it watches her, and turns back once she is gone: AssertionError: expected +0 to be close to 0.1, received difference is 0.1, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/look-on-the-spot.test.ts"
+   ],
+   "key": "324f5d743d06cc8d"
+  },
+  {
+   "name": "g2078-wzrok: nowy trop gdzie indziej: bez zapamiętania kierunku",
+   "file": "packages/sim/src/systems/ai/ganger-perception.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/sim/test/look-on-the-spot.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/look-on-the-spot.test.ts > broken off as it looks around, it turns back in the end to where it faced (G-2079) sent off in the middle of its sweep, it looks there at once, and turns back at its post: AssertionError: expected 0.6240460145491943 to be less than 0.001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/sim/test/look-on-the-spot.test.ts"
+   ],
+   "key": "b841d9ab2445f930"
+  },
+  {
+   "name": "g2078-wzrok: wraca skokiem",
+   "file": "packages/sim/src/systems/ai/ganger-ai-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/sim/test/look-on-the-spot.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/look-on-the-spot.test.ts > broken off as it looks around, it turns back in the end to where it faced (G-2079) a friend facing 2 rad that sees her looks for no one any more: it watches her, and turns back once she is gone: AssertionError: expected 1.6228993532094593 to be close to 0.1, received difference is 1.5228993532094592, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/look-on-the-spot.test.ts"
+   ],
+   "key": "647f5c29a1d7b271"
+  },
+  {
+   "name": "g2078-wzrok: nowy trop w miejscu: szuka o okres za krótko",
+   "file": "packages/sim/src/systems/ai/ganger-perception.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/sim/test/look-on-the-spot.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/look-on-the-spot.test.ts > broken off as it looks around, it turns back in the end to where it faced (G-2079) sent 0.4 s into its sweep to look where it stands, it goes on with it, about where it faced (keeps its floor: undefined): AssertionError: expected 5.600000000000001 to be close to 8.6, received difference is 2.9999999999999982, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/sim/test/look-on-the-spot.test.ts"
+   ],
+   "key": "e9f20d6bd1d119cc"
+  }
+ ],
+ "stopped": null
+}

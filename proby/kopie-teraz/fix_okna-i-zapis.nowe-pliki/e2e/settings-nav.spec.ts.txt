@@ -1,6 +1,5 @@
 import { join } from "node:path";
 import { type Page, expect, test } from "@playwright/test";
-import { waitForGame } from "./helpers";
 
 /**
  * The arrows and the pad reach the options' "Reload now" (G-2047), on every tab, from the row above it and from the
@@ -33,7 +32,8 @@ const walkTabs = (page: Page) =>
         const all = [...tab.closest(".screen")!.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled])")];
         const at = all.findIndex((el) => el.matches(RELOAD));
         const [last, button, below] = [all[at - 1]!, all[at]!, all[at + 1]!];
-        const above = all.slice(0, at).filter((el) => el.parentElement === last.parentElement);
+        // Options that do not fit in one line go on in the next: the last line is the row above.
+        const above = all.slice(0, at).filter((el) => el.parentElement === last.parentElement && Math.abs(el.getBoundingClientRect().top - last.getBoundingClientRect().top) < 4);
         const onto = [...above.map((el) => [el, "ArrowDown"] as const), [below, "ArrowUp"] as const];
         out.push({
           at: `${locale}/${tab.textContent}`,
@@ -49,32 +49,55 @@ const walkTabs = (page: Page) =>
     return out;
   });
 
-for (const [name, width, height] of [
-  ["phone", 667, 375],
-  ["desktop", 1280, 720],
-] as const) {
-  test(`${name}: the arrows reach "Reload now" from the rows around it on every tab`, async ({ page }) => {
+/**
+ * The options from the title, opened in the page as soon as it has them, and no frame drawn after that: only the
+ * layout counts here, and the city behind the title costs seconds a frame under SwiftShader (G-1166).
+ */
+const openSettings = (page: Page) =>
+  page.evaluate(async () => {
+    const end = performance.now() + 60_000;
+    while (performance.now() < end) {
+      const button = [...document.querySelectorAll<HTMLButtonElement>("[data-testid=title-screen] button")].find((b) => b.textContent === "Settings");
+      if (button && window.__seki?.session) {
+        window.requestAnimationFrame = () => 0;
+        return button.click();
+      }
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    throw new Error("no Settings on the title screen");
+  });
+
+/** For the picture: the button with the focus, come to with the arrow from the row above it. */
+const focusReload = (page: Page) =>
+  page.evaluate(async () => {
+    document.querySelector<HTMLElement>("[role=tab]")!.click();
+    await new Promise((r) => setTimeout(r, 50));
+    document.querySelector<HTMLElement>("[role=radiogroup][aria-label='Tekstury postaci'] button:last-child")!.focus();
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", code: "ArrowDown", cancelable: true }));
+  });
+
+test("the arrows reach \"Reload now\" from the rows around it on every tab, on a phone and on a desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 667, height: 375 });
+  await page.goto("/?seed=3&models=off&city=off");
+  await openSettings(page);
+  await expect(page.getByTestId("settings")).toBeVisible();
+  for (const [name, width, height] of [
+    ["phone", 667, 375],
+    ["desktop", 1280, 720],
+  ] as const) {
     await page.setViewportSize({ width, height });
-    await page.goto("/?seed=3&models=off&city=off");
-    await waitForGame(page);
-    await page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".screen button")].find((b) => b.textContent === "Settings")!.click());
-    await expect(page.getByTestId("settings")).toBeVisible();
     const tabs = await walkTabs(page);
     expect(tabs).toHaveLength(10);
     for (const t of tabs) {
-      expect.soft(t.onto.length, t.at).toBeGreaterThan(1);
-      expect.soft(t.missed, t.at).toEqual([]);
-      expect.soft(t.above, `${t.at}: up from it`).toContain(t.up);
-      expect.soft(t.down, `${t.at}: down from it`).toBe(t.below);
+      const at = `${name}, ${t.at}`;
+      expect.soft(t.onto.length, at).toBeGreaterThan(1);
+      expect.soft(t.missed, at).toEqual([]);
+      expect.soft(t.above, `${at}: up from it`).toContain(t.up);
+      expect.soft(t.down, `${at}: down from it`).toBe(t.below);
     }
     if (process.env.SHOTS) {
-      await page.evaluate(async () => {
-        document.querySelector<HTMLElement>("[role=tab]")!.click();
-        await new Promise((r) => setTimeout(r, 50));
-        document.querySelector<HTMLElement>("[role=radiogroup][aria-label='Tekstury postaci'] button:last-child")!.focus();
-        window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", code: "ArrowDown", cancelable: true }));
-      });
+      await focusReload(page);
       await page.screenshot({ path: join(process.env.SHOTS, `settings-nav-${name}.png`) });
     }
-  });
-}
+  }
+});

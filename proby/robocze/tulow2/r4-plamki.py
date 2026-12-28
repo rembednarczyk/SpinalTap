@@ -48,4 +48,5 @@ if __name__=='__main__':
         f=sorted(glob.glob(f'{R}/{u}/*.jpg'));w={}
         for p,z in zip(f,P.map(klatka,[p[:-4] for p in f])):
             for n,s,x,y in z: w.setdefault(n,{}).setdefault(int(p[-8:-4]),[]).append((s,x,y))
+        json.dump([u,len(f),w],open(f'{R}/{u}/plamki.json','w'),default=int)
         print(u,len(f),' | '.join(f"{n}: {len(v)} kl, max {max(max(v[k])[0] for k in v)}, najg. {sorted(v,key=lambda k:-max(v[k])[0])[:6]}" for n,v in sorted(w.items())) or 'czysto',flush=True)
