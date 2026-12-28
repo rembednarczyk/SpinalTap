@@ -6,10 +6,6 @@ import { type WallAt, wall, wear } from "./worn-wall";
 /** The coat of the worn walls (ADR-0143 P3a-3): single strokes of a brush in flat tones, most of them where a painter's brush ends. */
 
 const PLAIN = 1.55;
-const ss = (from: number, to: number, x: number): number => {
-  const t = Math.min(Math.max((x - from) / (to - from), 0), 1);
-  return t * t * (3 - 2 * t);
-};
 /** The strokes' texture that puts a point so far inside a stroke once `share` of them are there. */
 const inside = (v: number): number => (v + 1.1) / 1.4;
 
@@ -162,7 +158,11 @@ describe("the strokes", () => {
     const is = on(0.13);
     const kept = (dx: number, dy: number) => {
       let [n, all] = [0, 0];
-      for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) if (is(x, y)) (all++, is(x + dx, y + dy) && n++);
+      for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
+        if (!is(x, y)) continue;
+        all++;
+        if (is(x + dx, y + dy)) n++;
+      }
       return n / all;
     };
     expect([kept(0, 16), kept(5, 16), kept(-5, 16), kept(10, 0)].map((x) => Number(x.toFixed(2)))).toEqual([0.56, 0.39, 0.39, 0.27]);
