@@ -2,19 +2,127 @@
  "opis": "G-1981, G-2053, G-2118: testy podzielone na krótsze przypadki nadal padają na tych samych zmianach kodu, co przed podziałem",
  "mutacje": [
   {
-   "nazwa": "brak czytania brył z boku: BODY_GAP -3 [traffic-bodies-beside]",
+   "nazwa": "oba auta mają pierwszeństwo [traffic-bodies-beside]",
    "plik": "packages/sim/src/systems/traffic-bodies.ts",
-   "tekst": "const BODY_GAP = 0.1;",
-   "zamiana": "const BODY_GAP = -3;",
+   "tekst": "export const goesFirst = (a: Vehicle, atA: number, b: Vehicle, atB: number): boolean => {",
+   "zamiana": "export const goesFirst = (a: Vehicle, atA: number, b: Vehicle, atB: number): boolean => {\n  if (atA < 1e9) return true;",
    "testy": [
     "packages/sim/test/traffic-bodies-beside.test.ts"
    ]
   },
   {
-   "nazwa": "dalsze auto ma pierwszeństwo [traffic-bodies-beside]",
+   "nazwa": "brak czytania brył: BODY_GAP -3 [traffic-bodies-shifted]",
    "plik": "packages/sim/src/systems/traffic-bodies.ts",
-   "tekst": "if (Math.abs(atA - atB) > HOLD) return atA < atB;",
-   "zamiana": "if (Math.abs(atA - atB) > HOLD) return atA > atB;",
+   "tekst": "const BODY_GAP = 0.1;",
+   "zamiana": "const BODY_GAP = -3;",
+   "testy": [
+    "packages/sim/test/traffic-bodies-shifted.test.ts"
+   ]
+  },
+  {
+   "nazwa": "oba auta mają pierwszeństwo [traffic-bodies-shifted]",
+   "plik": "packages/sim/src/systems/traffic-bodies.ts",
+   "tekst": "export const goesFirst = (a: Vehicle, atA: number, b: Vehicle, atB: number): boolean => {",
+   "zamiana": "export const goesFirst = (a: Vehicle, atA: number, b: Vehicle, atB: number): boolean => {\n  if (atA < 1e9) return true;",
+   "testy": [
+    "packages/sim/test/traffic-bodies-shifted.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odstęp liczony 12 m za daleko [traffic-player-car]",
+   "plik": "packages/sim/src/systems/traffic-headway.ts",
+   "tekst": "export const safeSpeed = (gap: number, lead: number, s0: number, brake: number, reaction: number = CIVIL_REACTION): number => {",
+   "zamiana": "export const safeSpeed = (gap0: number, lead: number, s0: number, brake: number, reaction: number = CIVIL_REACTION): number => {\n  const gap = gap0 + 12;",
+   "testy": [
+    "packages/sim/test/traffic-player-car.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odstęp liczony 40 m za blisko [traffic-player-car]",
+   "plik": "packages/sim/src/systems/traffic-headway.ts",
+   "tekst": "export const safeSpeed = (gap: number, lead: number, s0: number, brake: number, reaction: number = CIVIL_REACTION): number => {",
+   "zamiana": "export const safeSpeed = (gap0: number, lead: number, s0: number, brake: number, reaction: number = CIVIL_REACTION): number => {\n  const gap = gap0 - 40;",
+   "testy": [
+    "packages/sim/test/traffic-player-car.test.ts"
+   ]
+  },
+  {
+   "nazwa": "Sachiko sięga na pół metra [alchemia-market]",
+   "plik": "packages/sim/src/content/alchemia/market.ts",
+   "tekst": "prompt: \"prompt.shop.sachiko\", radius: 3",
+   "zamiana": "prompt: \"prompt.shop.sachiko\", radius: 0.5",
+   "testy": [
+    "packages/app/test/alchemia-market.test.ts"
+   ]
+  },
+  {
+   "nazwa": "Hideo wprost z Bramowej na przystanek [w5-street-life]",
+   "plik": "packages/sim/src/content/schedules.ts",
+   "tekst": "path: [bramowa, ...GRODZKA_WALK, HIDEO_BUS_STOP]",
+   "zamiana": "path: [bramowa, HIDEO_BUS_STOP]",
+   "testy": [
+    "packages/sim/test/w5-street-life.test.ts"
+   ]
+  },
+  {
+   "nazwa": "do baru osiem razy wolniej [contract-variation]",
+   "plik": "packages/sim/src/content/contract-plans.ts",
+   "tekst": "  return {\n    speed: 1.6,\n    stops: [\n      { label: \"posterunek\"",
+   "zamiana": "  return {\n    speed: 0.2,\n    stops: [\n      { label: \"posterunek\"",
+   "testy": [
+    "packages/sim/test/contract-variation.test.ts"
+   ]
+  },
+  {
+   "nazwa": "schody do P-2 kończą się metr nad podłogą [alchemia-p2]",
+   "plik": "packages/sim/src/content/alchemia/p2.ts",
+   "tekst": "Math.min(s.risers - 1,",
+   "zamiana": "Math.min(s.risers - 7,",
+   "testy": [
+    "packages/app/test/alchemia-p2.test.ts"
+   ]
+  },
+  {
+   "nazwa": "schody do P-2 trzy razy bardziej strome [alchemia-p2]",
+   "plik": "packages/sim/src/content/alchemia/p2.ts",
+   "tekst": "Math.floor((x - s.minX) / s.going) + 1)",
+   "zamiana": "Math.floor((x - s.minX) / s.going) * 3 + 3)",
+   "testy": [
+    "packages/app/test/alchemia-p2.test.ts"
+   ]
+  },
+  {
+   "nazwa": "grunt 20 cm niżej na północy [scene-models-parts]",
+   "plik": "packages/sim/src/content/lublin/terrain.ts",
+   "tekst": "return deckGroundAt(x, z, terrainHeightAt(g, x, z));\n  }\n  return 0;\n};",
+   "zamiana": "return deckGroundAt(x, z, terrainHeightAt(g, x, z)) - (z > 1 ? 0.2 : 0);\n  }\n  return 0;\n};",
+   "testy": [
+    "packages/sim/test/scene-models-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kabel metr nad jezdnią [glitch-scan]",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "const CABLE_CLEARANCE = 3.5;",
+   "zamiana": "const CABLE_CLEARANCE = 1;",
+   "testy": [
+    "tools/glitch-scan/test/glitch-scan.test.ts"
+   ]
+  },
+  {
+   "nazwa": "inne światła Tessena niż na skórkach [glitch-scan]",
+   "plik": "packages/engine/src/renderer/faction-colors.ts",
+   "tekst": "[\"#ff3030\", \"#45e8ff\"]",
+   "zamiana": "[\"#000001\", \"#000002\"]",
+   "testy": [
+    "tools/glitch-scan/test/glitch-scan.test.ts"
+   ]
+  },
+  {
+   "nazwa": "brak czytania brył z boku: BODY_GAP -3 [traffic-bodies-beside]",
+   "plik": "packages/sim/src/systems/traffic-bodies.ts",
+   "tekst": "const BODY_GAP = 0.1;",
+   "zamiana": "const BODY_GAP = -3;",
    "testy": [
     "packages/sim/test/traffic-bodies-beside.test.ts"
    ]
@@ -155,28 +263,10 @@
    ]
   },
   {
-   "nazwa": "powrót na trasę wolniej [crowd]",
-   "plik": "packages/sim/src/systems/ai/civilian-ai-system.ts",
-   "tekst": "export const CIVILIAN_WALK_SPEED = 1.4;",
-   "zamiana": "export const CIVILIAN_WALK_SPEED = 0.7;",
-   "testy": [
-    "packages/sim/test/crowd.test.ts"
-   ]
-  },
-  {
    "nazwa": "Goro z podpisem Sachiko [alchemia-market]",
    "plik": "packages/sim/src/content/alchemia/market.ts",
    "tekst": "prompt: \"prompt.shop.goro\"",
    "zamiana": "prompt: \"prompt.shop.sachiko\"",
-   "testy": [
-    "packages/app/test/alchemia-market.test.ts"
-   ]
-  },
-  {
-   "nazwa": "bar Fumiko sprzedaje towar Oyajiego [alchemia-market]",
-   "plik": "packages/sim/src/content/alchemia/market.ts",
-   "tekst": "shopId: \"yatai\", dialogueId: \"fumiko\"",
-   "zamiana": "shopId: \"oyaji\", dialogueId: \"fumiko\"",
    "testy": [
     "packages/app/test/alchemia-market.test.ts"
    ]
@@ -299,15 +389,6 @@
    ]
   },
   {
-   "nazwa": "Hideo wychodzi dwie minuty później [w5-street-life]",
-   "plik": "packages/sim/src/content/schedules.ts",
-   "tekst": "{ label: \"do pracy\", at: hm(7, 30), path: [bramowa,",
-   "zamiana": "{ label: \"do pracy\", at: hm(7, 32), path: [bramowa,",
-   "testy": [
-    "packages/sim/test/w5-street-life.test.ts"
-   ]
-  },
-  {
    "nazwa": "zapis nie wraca losowości [m4-contracts]",
    "plik": "packages/sim/src/simulation.ts",
    "tekst": "sim.rng.setState(snapshot.rngState);",
@@ -335,15 +416,6 @@
    ]
   },
   {
-   "nazwa": "do baru dopiero o 23:30 [contract-variation]",
-   "plik": "packages/sim/src/content/contract-plans.ts",
-   "tekst": "export const DRINKER_FROM = 22 * 60;",
-   "zamiana": "export const DRINKER_FROM = 23 * 60 + 30;",
-   "testy": [
-    "packages/sim/test/contract-variation.test.ts"
-   ]
-  },
-  {
    "nazwa": "do baru o połowę wolniej [contract-variation]",
    "plik": "packages/sim/src/content/contract-plans.ts",
    "tekst": "  return {\n    speed: 1.6,\n    stops: [\n      { label: \"posterunek\"",
@@ -362,15 +434,6 @@
    ]
   },
   {
-   "nazwa": "schody do P-2 na opak [alchemia-p2]",
-   "plik": "packages/sim/src/content/alchemia/p2.ts",
-   "tekst": "  if (x < s.minX) return P1.floor;",
-   "zamiana": "  if (x < s.minX) return F;",
-   "testy": [
-    "packages/app/test/alchemia-p2.test.ts"
-   ]
-  },
-  {
    "nazwa": "gzyms metr niżej [glitch-scan]",
    "plik": "packages/engine/src/renderer/mapcity/facade-frame.ts",
    "tekst": "{ out: 0.42, bottom: f.eave - 0.3, top: f.eave }",
@@ -384,15 +447,6 @@
    "plik": "packages/engine/src/renderer/mapcity/facade-frame.ts",
    "tekst": "{ out: 0.42, bottom: f.eave - 0.3, top: f.eave }",
    "zamiana": "{ out: 0.9, bottom: f.eave - 0.3, top: f.eave }",
-   "testy": [
-    "tools/glitch-scan/test/glitch-scan.test.ts"
-   ]
-  },
-  {
-   "nazwa": "kabel zwisa dwa razy niżej [glitch-scan]",
-   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
-   "tekst": "- Math.sin(t * Math.PI) * sag, z:",
-   "zamiana": "- Math.sin(t * Math.PI) * sag * 5, z:",
    "testy": [
     "tools/glitch-scan/test/glitch-scan.test.ts"
    ]
