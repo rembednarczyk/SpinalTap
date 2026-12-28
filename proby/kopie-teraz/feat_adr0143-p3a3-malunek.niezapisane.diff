@@ -1,0 +1,35 @@
+diff --git a/packages/engine/src/npr/wall-wear.ts b/packages/engine/src/npr/wall-wear.ts
+index 3f8be2376..62f48a6fc 100644
+--- a/packages/engine/src/npr/wall-wear.ts
++++ b/packages/engine/src/npr/wall-wear.ts
+@@ -27,7 +27,7 @@ export const WALL_WEAR = {
+   /** Metres of a tile of the cracks, how dark they are, and from which sum of the brick's noise they open. */
+   crack: { size: 3, dark: 0.8, from: [0.5, 0.62] },
+   /** The coat of the plaster, laid on with a trowel: metres of a tile of the strokes (0.4 m wide, 1 m long) and how soft they are read, the weights of the strokes, of the two noises and of the runs in it, from, whole, its dark and its light, and how much of it there is by day and on a trim. */
+-  coat: { size: 3.4, soft: 1, weight: [0.5, 0.25, 0.15, 0.1], from: 0.26, to: 0.72, dark: 0.68, light: 1.36, day: 0.45, trim: 0.5 },
++  coat: { size: 3.4, soft: 1.7, weight: [0.5, 0.25, 0.15, 0.1], from: 0.26, to: 0.72, dark: 0.77, light: 1.46, day: 0.45, trim: 0.5 },
+   /** The ochre of the deepest houses (blue over red in their paint, from and from which on not), which the neons turn to a dark red: a calm wall, with so much of the net and of the coat, so much less of its brick bare, and that brick so dark. */
+   calm: { from: [0.5, 0.55], net: 0.25, coat: 0.65, less: 0.045, brick: 0.75 },
+   /** The damp: how much of the light it takes and in which colours; at the foot its ragged edge (m, and how ragged) and how high its haze goes; down the pipe the same from its middle; and from the ends of the sills: past the jamb, how far its edge wanders, the width it fades over, its length (m). */
+@@ -40,9 +40,9 @@ export const WALL_WEAR = {
+    * a worn ghost of itself: it shows in patches (their two noises, how far a stroke of the coat wipes their edge, from, whole),
+    * soft by so many mipmaps, and ends before a window's frame (m from the glass; `hood` higher over the first storey's).
+    */
+-  net: { size: 2.3, up: [4.4, 4.8], none: 0.2, rib: 1.13, field: 0.94, relief: 0.6, reach: 0.008, soft: 2.6, patch: [0.55, 0.45], wipe: 0.5, shown: [0.5, 0.6], keep: [0.2, 0.42], hood: 0.4, night: 1.9, seen: [1.2, 3], wide: 0.098 },
+-  /** The blocks of the ground floor and of the corners over it: a course and a block (m), the joint's half width and how far it wanders, its shade, the light of a block's upper edge and the shade of its lower one, how far apart the blocks' own tones are, how big a corner is knocked off (m), the tone of all, from how far they show, and to which height a jamb has them (m); how much of them is left where the shops' boards hang; and the corner's long and short stones (m). */
+-  block: { high: 0.42, long: 0.84, joint: 0.0125, wander: 0.014, dark: 0.55, edge: 0.035, light: 1.18, shade: 0.86, own: 0.2, chip: [0.03, 0.085], tone: 0.98, seen: [2, 5], sight: 0.19, foot: 2.3, board: 0.7, quoin: [0.34, 0.54] },
++  net: { size: 2.3, up: [4.4, 4.8], none: 0.2, rib: 1.2, field: 0.91, relief: 0.8, reach: 0.008, soft: 2, patch: [0.55, 0.45], wipe: 0.5, shown: [0.46, 0.56], keep: [0.2, 0.42], hood: 0.4, night: 1.9, seen: [1.2, 3], wide: 0.098 },
++  /** The blocks of the ground floor and of the corners over it: a course and a block (m), the joint's half width and how far it wanders, its shade, the light of a block's upper edge and the shade of its lower one, how far apart the blocks' own tones are, how big a corner is knocked off (m), the tone of all, from how far they show, and to which height a jamb has them (m); how much of them is left where the shops' boards hang; and the corner's long and short stones (m), and how much lighter they are than the wall. */
++  block: { high: 0.42, long: 0.84, joint: 0.0125, wander: 0.007, dark: 0.55, edge: 0.035, light: 1.18, shade: 0.86, own: 0.2, chip: [0.03, 0.085], tone: 0.98, seen: [2, 5], sight: 0.19, foot: 2.3, board: 0.7, quoin: [0.34, 0.54], proud: 1.14 },
+   /** The stucco: how much of a grey as bright as the house is in it, how much of the noise, and how much lighter it is by night; the plinth band by `band`. On a phone a frame is painted round a window: the wear keeps so far off the pane (m). */
+   stucco: { grey: 0.35, from: 0.82, more: 0.36, size: 6, night: 1.55, band: 1.2, keep: 0.19 },
+   /** By day the sun burns plaster and stucco to one white: the plaster a tone down, the stucco less; and what brings a stucco darker than its wall back over it. In the shade the plaster keeps its tone, and the stucco and the brick are lighter: a brick so much of the plaster at the least. */
+@@ -235,7 +235,7 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, vec3 n, float night, vec3 hue, ino
+     k *= ${f(W.block.tone)} * wearBlock(vec2((0.5 - abs(fract(b.x) - 0.5)) * ${f(W.block.long)}, jy), floor(b), s2.g, max(px.x, px.y), drawn);
+     albedo = wearStucco(albedo);
+   } else if (quoin > 0.0) {
+-    k *= mix(1.0, wearBlock(vec2(max(stone - fromEnd, 0.0), jy), vec2(floor(q.x / bay + 0.5), course), s2.g, max(px.x, px.y), drawn), quoin);
++    k *= mix(1.0, ${f(W.block.proud)} * wearBlock(vec2(max(stone - fromEnd, 0.0), jy), vec2(floor(q.x / bay + 0.5), course), s2.g, max(px.x, px.y), drawn), quoin);
+     albedo = mix(albedo, wearStucco(albedo), quoin);
+   }
+ 
