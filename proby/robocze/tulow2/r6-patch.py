@@ -22,7 +22,7 @@ for w,base in (("miara5",0),):
         s=s.replace(b,b+'''
       const act = (shot as { act?: { at: number; effect: string } }).act;
       if (act && i === Math.round(act.at * 30)) {
-        if (act.effect === "die") renderer.despawn(ids.get(who)!, "killed");
+        if (act.effect === "die") renderer.despawn(ids.get(who)!);
         else renderer.playEffect({ ...JSON.parse(act.effect), entityId: ids.get(who)! });
       }''')
         open(p,"w").write(s)

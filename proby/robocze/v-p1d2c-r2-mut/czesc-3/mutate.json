@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "baabbf34c68a14547963d24d3f20f04c306ed246",
+ "baseline": {
+  "files": 3,
+  "tests": 62,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "tłum: wszyscy jednym światłem",
+   "file": "packages/engine/src/renderer/crowd-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 62,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/figure-neon.test.ts",
+    "packages/engine/test/figure-neon-pixel.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ],
+   "key": "6d46a6a86a65c079"
+  },
+  {
+   "name": "barwa: miejsce pytania bez z",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 62,
+    "failedFiles": [
+     "packages/engine/test/figure-neon.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon.test.ts > the light that follows a figure asks for the colour again after a quarter of a metre or half a second, and at once in a still: AssertionError: expected [ 1, 1, 1 ] to deeply equal [ +0, +0, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/figure-neon.test.ts",
+    "packages/engine/test/figure-neon-pixel.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ],
+   "key": "fa7944980529c153"
+  },
+  {
+   "name": "shader: zgięcie tylko wzdłuż ekranu",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 62,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/figure-neon.test.ts",
+    "packages/engine/test/figure-neon-pixel.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ],
+   "key": "deea111b5cd0c926"
+  },
+  {
+   "name": "barwa znaku: bez rodzaju źródła",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 62,
+    "failedFiles": [
+     "packages/engine/test/figure-neon.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon.test.ts > the colour of the signs at a place counts a sign of the game's own over a board, and a board over a street lamp: AssertionError: expected [ 1, 1 ] to deeply equal [ NumberCloseTo{…}, …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/figure-neon.test.ts",
+    "packages/engine/test/figure-neon-pixel.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ],
+   "key": "823f6aa0c4e104fe"
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,139 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "baabbf34c68a14547963d24d3f20f04c306ed246",
+ "baseline": {
+  "files": 3,
+  "tests": 62,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "postać: martwe ciało w kadrze bez światła",
+   "file": "packages/engine/src/renderer/character-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 62,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/figure-neon.test.ts",
+    "packages/engine/test/figure-neon-pixel.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ],
+   "key": "f3299eb227031330"
+  },
+  {
+   "name": "barwa: czas od pytania nie wraca do zera",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 62,
+    "failedFiles": [
+     "packages/engine/test/figure-neon.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon.test.ts > the light that follows a figure asks for the colour again after a quarter of a metre or half a second, and at once in a still: AssertionError: expected [ +0, 1, 1 ] to deeply equal [ +0, +0, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/figure-neon.test.ts",
+    "packages/engine/test/figure-neon-pixel.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ],
+   "key": "cb77b11d30382470"
+  },
+  {
+   "name": "siła liniowo, nie łagodnie",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 62,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/figure-neon.test.ts",
+    "packages/engine/test/figure-neon-pixel.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ],
+   "key": "c5708f19b8052133"
+  },
+  {
+   "name": "shader: za środkiem bez wyrównania drogi do oka",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 62,
+    "failedFiles": [
+     "packages/engine/test/figure-neon-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon-pixel.test.ts > the rim on a chest or a back seen from aside is on that end alone, close by: from 6 cm before the figure's middle on, whole 4.6 cm before it: AssertionError: expected 0 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/figure-neon.test.ts",
+    "packages/engine/test/figure-neon-pixel.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ],
+   "key": "2b56d171e44dacc8"
+  },
+  {
+   "name": "dom: dach o metr niżej",
+   "file": "packages/engine/src/npr/toon-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 62,
+    "failedFiles": [
+     "packages/engine/test/figure-neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-neon-wiring.test.ts > the light on its way to a figure is none in a house and none by day, and on its roof there is: AssertionError: expected [ 1, 1 ] to deeply equal [ +0, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/figure-neon.test.ts",
+    "packages/engine/test/figure-neon-pixel.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts"
+   ],
+   "key": "4c8e98e5c6f3104f"
+  }
+ ],
+ "stopped": null
+}

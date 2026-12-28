@@ -25,12 +25,12 @@ Bryłę robi generator w Pythonie, Blender tylko wczytał wszystkie 20 plików G
 | Odstające paski | pasek kieszeni 1,5 mm nad klapką, za jej brzegiem schodzi na kieszeń, sprzączka 3 mm | bez widocznej szczeliny; z boku wierzch paska klapy nadal łapie jasny brzeg światła |
 | Płytkie fałdy | dolina od klapy (17 mm) do góry kieszeni (ok. 12,5 mm), fałdy także na bokach | czytelne od tyłu, skosem i z boku; sam obrys boku pozostaje gładki |
 | Rwana linia lamówki | lamówka dna 1,5 mm nad workiem, punkty tam, gdzie kolumny worka | ciągła jasna lamówka, bez czarnych kropek; czarnej linii przy niej nie ma |
-| Mori, ręka ze skrętem | dół 24,6 → 22 cm | 46,5 → 37,9 mm (wersja 1: 51,6) |
+| Mori, ręka ze skrętem | dół 24,6 → 22 cm | 46,5 → 37,9 mm (wersja 1: 51,6); **poprawione częściowo**, rękaw nadal wchodzi w worek |
 | Dorosły civilian, ręka | dół 26,4 → 25,6 cm | 6,6 → 2,2 mm (wersja 1: 3,2) |
 | Szelki civilian | odsunięcie 3 → 3,8 mm | 3,2 → 2,2 mm (próg 3) |
 | Lędźwie Hiny | ściana od pleców wchodzi w rowek kręgosłupa | dziś 7,3 → 3,2 mm (wersja 1: 3,6), ze skrętem 10,8 → 8,7 (8,8) |
 | Włosy Hiny | dolny łuk klapy 2,3 cm niżej, góra bez zmian | widać dół klapy z łukiem i sprzączką; naszywka nadal pod włosami |
-| Grafitowy jak granatowy | neutralny szary, jasna srebrzysta lamówka i szwy | odróżnia się na arkuszu kolorów; wybór należy do użytkownika |
+| Grafitowy jak granatowy | neutralny szary, jasna srebrzysta lamówka i szwy | od granatowego odróżnia się wyraźnie, ale w świetle gry jest teraz blisko czarnego; wybór należy do użytkownika |
 
 ## Pomiary, wersja 1 → wersja 2
 Największa wartość w mm z sześciu klipów, co trzecia klatka. „Dziś”: ruch z obecnej gry. „Skręt”: gałąź ze skrętem tułowia.
@@ -59,9 +59,9 @@ Progi (szpara 20 mm, szelki 3 mm) spełnione wszędzie. Ręka: głębokość w w
 Zmiana wersji: progi 14, 32 i 63 m, największy skok konturu 0,91 px.
 
 ## Wady, które zostają
-- Mori: ręka w chodzie ze skrętem nadal wchodzi w obrys o 37,9 mm. To miara wypukłego obrysu; na najgorszej klatce (arkusz 4) przejścia nie widać.
+- **Mori, chód ze skrętem: szeroki rękaw naprawdę wchodzi w worek, do 25 mm, w 13 z 20 klatek.** Zmierzone na samej bryle worka i kieszeni (`mods/pomiar/reka_w_bryle.py`), nie na wypukłym obrysie (tam 37,9 mm). W dzisiejszym ruchu i u pozostałych ciał: 0 mm. Wersji 1 tą miarą nie liczono. Do decyzji przed wpięciem gałęzi ze skrętem: mori bez plecaka albo mniejszy ruch ręki.
 - Włosy Hiny zakrywają górę klapy i naszywkę z X.
-- Nocą z 10 m pas pod klapą jest ciemny: 47 % pikseli poniżej 20 (było 72 %), bo cały plecak ma wtedy średnią 26.
+- Nocą z 10 m pas pod klapą jest ciemny: 45 % pikseli poniżej 20 (było 72 %), bo cały plecak ma wtedy średnią 26.
 - Worek dziecka wchodzi w ubranie do 4,2 mm (runda 1: 3,8, wersja 1: 9,3).
 - L0 waży dwa razy tyle co w wersji 1.
 
