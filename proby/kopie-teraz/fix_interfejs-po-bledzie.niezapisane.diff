@@ -1,499 +1,64 @@
-diff --git a/packages/app/src/controllers/dialogue-controller.ts b/packages/app/src/controllers/dialogue-controller.ts
-index d529c1bc5..dda672147 100644
---- a/packages/app/src/controllers/dialogue-controller.ts
-+++ b/packages/app/src/controllers/dialogue-controller.ts
-@@ -1,6 +1,6 @@
- import type { DomainEvents, EntityId, EventBus, RenderPort, AudioPort, ShopId } from "@seki/core";
- import type { DialogueLine, DialogueView, NarrativeRuntime } from "@seki/narrative";
--import { SIM_HZ } from "@seki/sim";
-+import { SIM_HZ, type Simulation } from "@seki/sim";
- import { type DialogueIntents, type UiStore, patchUi } from "@seki/ui";
- import { LinePacer, lineSeconds } from "./line-pace";
- import type { Focus, SimRef } from "./shared";
-@@ -44,6 +44,10 @@ export class DialogueController implements DialogueIntents {
-   private view: DialogueView | null = null;
-   private pacer = new LinePacer([]);
+diff --git a/packages/app/test/broken-step-session.test.ts b/packages/app/test/broken-step-session.test.ts
+index c8718b488..ebca9f111 100644
+--- a/packages/app/test/broken-step-session.test.ts
++++ b/packages/app/test/broken-step-session.test.ts
+@@ -92,6 +92,18 @@ describe("the autosave after a step cut short", () => {
+     expect(g.held()).toHaveLength(0);
+   });
  
-+  /** The talk on screen, and the last one of a game that would not draw (`closeFailed`). */
-+  private knot = "";
-+  private undrawn: { readonly knot: string; readonly sim: Simulation } | null = null;
-+
-   constructor(private readonly deps: DialogueControllerDeps) {
-     // Subscribed before the event presenter, which opens the conversation on the same event.
-     deps.bus.on("InteractionStarted", (e) => {
-@@ -70,6 +74,7 @@ export class DialogueController implements DialogueIntents {
-   open(dialogueId: string): void {
-     const sim = this.deps.sim();
-     this.dialogueOpen = true;
-+    this.knot = dialogueId;
-     this.followLanguage();
-     const view = this.deps.narrative.start(dialogueId, sim.domain, { tick: sim.tick, ticksPerSecond: SIM_HZ });
-     if (this.toCounter(view)) return;
-@@ -160,7 +165,27 @@ export class DialogueController implements DialogueIntents {
-   }
- 
-   closeDialogue(): void {
--    if (!this.dialogueOpen || this.held) return;
-+    if (this.held) return;
-+    this.end();
-+  }
-+
-+  /**
-+   * The panel would not draw (G-2190): the talk ends, whatever lies over it, and starts over with the next one. A scene
-+   * that opens by itself does not come back in this game (`isUndrawn`): it would take the controls at every step.
-+   */
-+  closeFailed(): void {
-+    this.undrawn = { knot: this.knot, sim: this.deps.sim() };
-+    this.interrupt();
-+    this.end();
-+  }
-+
-+  /** Did the panel fail on this talk in the running game? */
-+  isUndrawn(dialogueId: string): boolean {
-+    return this.undrawn?.knot === dialogueId && this.undrawn.sim === this.deps.sim();
-+  }
-+
-+  private end(): void {
-+    if (!this.dialogueOpen) return;
-     this.closeSilently();
-     this.deps.sim().enqueue({ type: "end-dialogue" });
-     this.deps.focus.settle();
-diff --git a/packages/app/src/crash-watch.ts b/packages/app/src/crash-watch.ts
-index 1ffb1d6e2..cf0dfe3c5 100644
---- a/packages/app/src/crash-watch.ts
-+++ b/packages/app/src/crash-watch.ts
-@@ -64,3 +64,27 @@ export const crashNotice = (ui: UiStore, version: string): ((r: CrashReport) =>
-   else if (r.kind === "context-lost") pushToastTimed(ui, "system", translate(locale, "crash.contextLost"), translate(locale, "crash.contextLostText"), true);
-   else pushToastTimed(ui, "system", translate(locale, "crash.contextRestored"));
- };
-+
-+/**
-+ * Hands an error to the page as one nobody caught: the browser writes it to the console with its stack, and the crash
-+ * watch and the browser tests hear of it the way they hear of every other.
-+ */
-+export const throwLater = (error: unknown): void =>
-+  queueMicrotask(() => {
-+    throw error;
++  it("goes on in a game that took the place of the broken one before the error came out", async () => {
++    const g = await playing();
++    const cut = () => g.session["loop"].command(() => {
++      g.session.newGame();
++      throw new Error("boom");
++    });
++    expect(cut).toThrow("boom");
++    await g.play(INTERVAL + 1);
++    expect(g.store.autos).toBe(2);
++    expect(g.held()).toHaveLength(0);
 +  });
 +
-+/**
-+ * Errors in the UI's drawing (G-2190), for React's root: caught by the part they broke (`Part`), they would go no
-+ * further than React's own entry in the console. Handed to the page they reach the console with their stack and the
-+ * player as every other error; one per `CRASH_NOTICE_MS`, a part drawn again and again would say the same.
-+ */
-+export const uiErrors = (now: () => number, report: (error: unknown) => void = throwLater): ((error: unknown) => void) => {
-+  let last = Number.NEGATIVE_INFINITY;
-+  return (error) => {
-+    const at = now();
-+    if (at - last < CRASH_NOTICE_MS) return;
-+    last = at;
-+    report(error);
+   it("is written as ever after an error in the picture, the step before it whole", async () => {
+     const g = await playing();
+     await g.play(1);
+diff --git a/packages/ui/src/hud/contract-card.tsx b/packages/ui/src/hud/contract-card.tsx
+index 8b022d3e3..ab368d53b 100644
+--- a/packages/ui/src/hud/contract-card.tsx
++++ b/packages/ui/src/hud/contract-card.tsx
+@@ -188,7 +188,7 @@ export const DebriefCard = () => {
+           </div>
+         )}
+       </header>
+-      <div className="debrief__body" data-pad-scroll tabIndex={-1}>
++      <div className="debrief__body">
+         {debrief.variation && (
+           <p className="debrief__variation" data-testid="debrief-variation">
+             {debrief.variation.labels.join(" · ")}
+diff --git a/packages/ui/test/debrief-over-dialogue.test.tsx b/packages/ui/test/debrief-over-dialogue.test.tsx
+index 7fae04f15..44de0558c 100644
+--- a/packages/ui/test/debrief-over-dialogue.test.tsx
++++ b/packages/ui/test/debrief-over-dialogue.test.tsx
+@@ -125,3 +125,23 @@ describe("the job's card over the conversation (G-1116)", () => {
+     expect(dismissDebrief).toHaveBeenCalledTimes(1);
+   });
+ });
++
++describe("the card's text longer than the card (G-2182)", () => {
++  /** jsdom has no layout: the text's height and what of it is in view. */
++  const long = (body: HTMLElement) => {
++    Object.defineProperties(body, { scrollHeight: { value: 300 }, clientHeight: { value: 100 } });
++    return body;
 +  };
-+};
-diff --git a/packages/app/src/frame-guard.ts b/packages/app/src/frame-guard.ts
-index d53fcfa16..3aa6bb3d7 100644
---- a/packages/app/src/frame-guard.ts
-+++ b/packages/app/src/frame-guard.ts
-@@ -69,12 +69,3 @@ export const guardFrames = (frame: () => void, { now, mend, report, stop }: Fram
-     }
-   };
- };
--
--/**
-- * Hands an error to the page as one nobody caught: the browser writes it to the console with its stack, and the crash
-- * watch and the browser tests hear of it the way they hear of every other.
-- */
--export const throwLater = (error: unknown): void =>
--  queueMicrotask(() => {
--    throw error;
--  });
-diff --git a/packages/app/src/game-session.ts b/packages/app/src/game-session.ts
-index c47fcd377..c01eea11b 100644
---- a/packages/app/src/game-session.ts
-+++ b/packages/app/src/game-session.ts
-@@ -109,7 +109,7 @@ export class GameSession {
-     this.saves = c.saves;
-     this.starts = c.starts;
-     this.debug = { openBreach: (key, daemons) => c.hack.openBreach(key, daemons), openMetro: (from) => c.metro.open(from, false), showActivity: (id, activity) => deps.render.setActivity?.(id, activity) };
--    this.intents = composeIntents(this.flow, c.saves, controllerIntents(c, () => this.flow.sim));
-+    this.intents = composeIntents(this.flow, c.saves, view, controllerIntents(c, () => this.flow.sim));
-     void c.saves.refreshSlots();
-   }
- 
-diff --git a/packages/app/src/game-stop.ts b/packages/app/src/game-stop.ts
-index 03f1022d4..205d75477 100644
---- a/packages/app/src/game-stop.ts
-+++ b/packages/app/src/game-stop.ts
-@@ -1,6 +1,7 @@
- import type { BrowserInput, MenuKey, Stage, SynthAudio } from "@seki/engine";
- import { type UiStore, patchUi } from "@seki/ui";
--import { guardFrames, throwLater } from "./frame-guard";
-+import { throwLater } from "./crash-watch";
-+import { guardFrames } from "./frame-guard";
- import { pictureKeeper } from "./frame-mend";
- import { type PadMenuTarget, feedPadMenu } from "./pad-menu-feed";
- import { errorWords } from "./presenters/save-error";
-diff --git a/packages/app/src/intents.ts b/packages/app/src/intents.ts
-index f557fc361..4685360f7 100644
---- a/packages/app/src/intents.ts
-+++ b/packages/app/src/intents.ts
-@@ -11,6 +11,7 @@ import type {
-   LootIntents,
-   MapIntents,
-   MetroIntents,
-+  PartIntents,
-   PhoneIntents,
-   ProgressionIntents,
-   RadioIntents,
-@@ -27,8 +28,8 @@ import type { SimRef } from "./controllers/shared";
- /** Every method name of an intents interface, once: the compiler checks the list is complete. */
- type Keys<I> = { readonly [K in keyof I]-?: true };
- 
--/** The intents the controllers implement: all of `UiIntents` but the session's own (ADR-0031). */
--export type ControllerIntents = Omit<UiIntents, keyof SessionIntents>;
-+/** The intents the controllers implement: all of `UiIntents` but the session's own and the parts' of the page (ADR-0031). */
-+export type ControllerIntents = Omit<UiIntents, keyof SessionIntents | keyof PartIntents>;
- 
- /** The methods of `impl` named in `keys`, bound to it: one controller's part of the intents. */
- const part = <I extends object>(impl: I, keys: Keys<I>): I => {
-@@ -43,6 +44,7 @@ const part = <I extends object>(impl: I, keys: Keys<I>): I => {
- /** The session's intents in two parts: the course of the game (`SessionFlow`) and the saves (`SaveController`). */
- export type SaveIntents = Pick<SessionIntents, "save" | "load" | "exportSave" | "importSave" | "refreshSlots">;
- export type FlowIntents = Omit<SessionIntents, keyof SaveIntents>;
-+const PARTS: Keys<PartIntents> = { partFailed: true };
- const FLOW: Keys<FlowIntents> = { newGame: true, retryLoading: true, resume: true, pause: true, quitToTitle: true };
- const SAVES: Keys<SaveIntents> = { save: true, load: true, exportSave: true, importSave: true, refreshSlots: true };
- const DIALOGUE: Keys<DialogueIntents> = { choose: true, closeDialogue: true, skipLine: true, skipLines: true };
-@@ -117,8 +119,9 @@ export const controllerIntents = (c: Controllers, sim: SimRef): ControllerIntent
- });
- 
- /** What the UI gets (`GameUi`'s `intents`): the session's own intents and the controllers' parts. */
--export const composeIntents = (flow: FlowIntents, saves: SaveIntents, controllers: ControllerIntents): UiIntents => ({
-+export const composeIntents = (flow: FlowIntents, saves: SaveIntents, parts: PartIntents, controllers: ControllerIntents): UiIntents => ({
-   ...part<FlowIntents>(flow, FLOW),
-   ...part<SaveIntents>(saves, SAVES),
-+  ...part<PartIntents>(parts, PARTS),
-   ...controllers,
- });
-diff --git a/packages/app/src/main.tsx b/packages/app/src/main.tsx
-index c54097187..adfc22cb4 100644
---- a/packages/app/src/main.tsx
-+++ b/packages/app/src/main.tsx
-@@ -20,7 +20,7 @@ import { bindGameplayFx } from "./presenters/gameplay-fx";
- import { hearHovers } from "./presenters/hover-audio";
- import { buttonModesFor, keymapFor } from "./controls";
- import { bindAudioMix } from "./controllers/audio-mix";
--import { bindCrashWatch, crashNotice } from "./crash-watch";
-+import { bindCrashWatch, crashNotice, uiErrors } from "./crash-watch";
- import { gameRendererOptions } from "./game-renderer";
- import { bindHotkeys } from "./hotkeys";
- import { bindPageHidden } from "./page-lifecycle";
-@@ -259,7 +259,7 @@ if (!reference) bindPageHidden(document, window, () => session.pageHidden());
- // A broken frame or a lost GPU context gets a notice instead of a silent black screen (gap audit).
- bindCrashWatch(window, canvas, () => performance.now(), crashNotice(ui, __APP_VERSION__));
- 
--createRoot(uiRoot).render(<GameUi store={ui} intents={session.intents} touch={touchDevice ? input.virtualPad : undefined} version={__APP_VERSION__} />);
-+createRoot(uiRoot, { onCaughtError: uiErrors(() => performance.now()) }).render(<GameUi store={ui} intents={session.intents} touch={touchDevice ? input.virtualPad : undefined} version={__APP_VERSION__} />);
- 
- const debug = wireDebug({ session, ui, loop, stage, renderer, preview, probe, frames, reference });
- window.__seki = debug;
-diff --git a/packages/app/src/session-loop.ts b/packages/app/src/session-loop.ts
-index da8adb11c..297bf574c 100644
---- a/packages/app/src/session-loop.ts
-+++ b/packages/app/src/session-loop.ts
-@@ -153,7 +153,7 @@ export class SessionLoop {
-     if (!this.deps.screen.inControl || simulation.session.gameOver) return;
-     const scene = pendingScene(simulation.domain);
-     const player = simulation.player();
--    if (!scene || !player || !isCalm(simulation) || !freeHands(simulation, player)) return;
-+    if (!scene || !player || this.deps.controllers().dialogue.isUndrawn(scene) || !isCalm(simulation) || !freeHands(simulation, player)) return;
-     // A talk with nobody: whoever is in focus does not play it, nor does their prompt come back after it (G-2128).
-     openTalk(simulation.session);
-     simulation.bus.emit("InteractionFocusChanged", { targetId: null, prompt: null });
-diff --git a/packages/app/src/session-screen.ts b/packages/app/src/session-screen.ts
-index 31aec5f6f..c7c4c8469 100644
---- a/packages/app/src/session-screen.ts
-+++ b/packages/app/src/session-screen.ts
-@@ -1,6 +1,45 @@
--import { type Screen, type UiStore, patchUi } from "@seki/ui";
-+import { type PartIntents, type Screen, type UiPartId, type UiStore, characterTabState, patchUi } from "@seki/ui";
- import type { Controllers } from "./controllers/compose";
- 
-+/** What the player had up in a part that an error took off the page (G-2190); null: nothing that holds the game. */
-+type Shown = ((c: Controllers, ui: UiStore, resume: () => void) => void) | null;
 +
-+/** How each part's window closes: by its own way out, the controls, the clock and the pointer given back with it. */
-+const CLOSE: Readonly<Record<UiPartId, Shown>> = {
-+  dialogue: (c) => c.dialogue.closeFailed(),
-+  shop: (c) => c.shop.closeShop(),
-+  loot: (c) => c.loot.closeLoot(),
-+  character: (c, ui) => {
-+    c.character.closeCharacterScreen();
-+    // The UI turns to the tab first and tells the controller once it is drawn: it may never have been.
-+    patchUi(ui, characterTabState(null));
-+  },
-+  debrief: (c) => c.hud.dismissDebrief(),
-+  phone: (c) => c.phone.closePhone(),
-+  // Nothing won and nothing sent: an answer with no daemons would use up the terminal's one try.
-+  breach: (c) => {
-+    c.hack.closeSilently();
-+    c.focus.settle();
-+  },
-+  metro: (c) => c.metro.closeMetro(),
-+  wait: (c) => c.wait.closeWait(),
-+  endScreen: (c) => c.endScreen.closeEndScreen(),
-+  // The one that broke the column goes, so the notice of the error is seen in it.
-+  toasts: (_c, ui) => patchUi(ui, { toasts: [] }),
-+  // Back to the game, from where the next press opens it anew.
-+  pause: (_c, _ui, resume) => resume(),
-+  hud: null,
-+  touch: null,
-+  notice: null,
-+  ride: null,
-+  radio: null,
-+  loading: null,
-+  look: null,
-+  keys: null,
-+  title: null,
-+  dead: null,
-+};
-+
- export interface SessionScreenDeps {
-   readonly ui: UiStore;
-   /** The session's controllers; created after this part, so read when needed. */
-@@ -11,7 +50,7 @@ export interface SessionScreenDeps {
-  * The screen of the session and the panels over it (ADR-0031, a part of `GameSession`): who
-  * has the controls, whether the clock runs, the screen change and closing every panel at once.
-  */
--export class SessionScreen {
-+export class SessionScreen implements PartIntents {
-   constructor(private readonly deps: SessionScreenDeps) {}
- 
-   get screen(): Screen {
-@@ -40,6 +79,11 @@ export class SessionScreen {
-     c.focus.settle();
-   }
- 
-+  /** An error took a part of the UI off the page: what was up in it closes as usual, and the game goes on (G-2190). */
-+  partFailed(part: UiPartId): void {
-+    CLOSE[part]?.(this.deps.controllers(), this.deps.ui, () => this.set("playing"));
-+  }
-+
-   /**
-    * The sim ended the conversation or the shop because the player came under fire (ADR-0016):
-    * close the panel, give the controls back, and let ink drop the half-finished talk so it
-diff --git a/packages/app/test/frame-guard.test.ts b/packages/app/test/frame-guard.test.ts
-index 46804b6e4..a9eaf6355 100644
---- a/packages/app/test/frame-guard.test.ts
-+++ b/packages/app/test/frame-guard.test.ts
-@@ -1,7 +1,7 @@
- import { readFileSync } from "node:fs";
- import { afterEach, describe, expect, it, vi } from "vitest";
--import { CRASH_NOTICE_MS } from "../src/crash-watch";
--import { STOP_AFTER_FRAMES, STOP_AFTER_MS, guardFrames, throwLater } from "../src/frame-guard";
-+import { CRASH_NOTICE_MS, throwLater } from "../src/crash-watch";
-+import { STOP_AFTER_FRAMES, STOP_AFTER_MS, guardFrames } from "../src/frame-guard";
- 
- /** The page's frames past an error (G-2180): the clock and what each frame does by hand. */
- const guarded = () => {
-diff --git a/packages/ui/src/game-ui.tsx b/packages/ui/src/game-ui.tsx
-index 582e1a958..abc5ea2e7 100644
---- a/packages/ui/src/game-ui.tsx
-+++ b/packages/ui/src/game-ui.tsx
-@@ -19,6 +19,7 @@ import { UiContext, useUi } from "./use-ui";
- import { BreachPanel } from "./breach/breach-panel";
- import { DebriefCard, DebriefTimer } from "./hud/contract-card";
- import { Toasts } from "./hud/toasts";
-+import { Part } from "./parts/part";
- import { PhonePanel } from "./phone/phone";
- import { MetroMap, MetroRide } from "./metro/metro-panel";
- import { RadioKey } from "./radio/radio";
-@@ -56,34 +57,41 @@ const Screens = ({ touch, version }: { touch: TouchPadSink | undefined; version:
-   const blocked = useUi((s) => s.controlBlocked);
-   // The character screen covers the whole game; the HUD under it would only show through.
-   const menu = useUi((s) => s.characterTab !== null) && screen === "playing";
-+  const playing = screen === "playing";
-   const t = useT();
-+  // A screen that covers the page and will not draw leaves the player the page's reload.
-+  const stopped = (error: unknown) => <StoppedScreen error={String(error)} version={version} />;
-   return (
-     <>
--      {touch && screen === "playing" && !blocked && !menu && <TouchControls pad={touch} />}
-+      <Part id="touch">{touch && playing && !blocked && !menu && <TouchControls pad={touch} />}</Part>
-       {touch && <div className="rotate-hint">{t("touch.rotate")}</div>}
--      {screen !== "title" && screen !== "loading" && !menu && <Hud touch={touch} />}
--      {!menu && <Toasts />}
--      {screen === "playing" && <DialoguePanel />}
--      {screen === "playing" && <ShopPanel />}
--      {screen === "playing" && <LootPanel />}
--      {screen === "playing" && <CharacterScreen />}
--      {screen === "playing" && !menu && (
--        <div className="ui-layer">
--          <DebriefCard />
--        </div>
--      )}
--      {screen === "playing" && <PhonePanel touch={touch !== undefined} />}
--      {screen === "playing" && <BreachPanel />}
--      {screen === "playing" && <MetroMap />}
--      {screen === "playing" && <MetroRide />}
--      {screen === "playing" && <RadioKey />}
--      {screen === "playing" && <WaitPanel />}
--      {screen === "playing" && <EndScreen />}
--      {screen === "title" && <TitleScreen version={version} />}
--      {screen === "loading" && <LoadingScreen />}
--      {screen === "paused" && <PauseMenu />}
--      {screen === "dead" && <DeathScreen />}
--      <MapUpdatedNotice />
-+      <Part id="hud">{screen !== "title" && screen !== "loading" && !menu && <Hud touch={touch} />}</Part>
-+      <Part id="toasts">{!menu && <Toasts />}</Part>
-+      <Part id="dialogue">{playing && <DialoguePanel />}</Part>
-+      <Part id="shop">{playing && <ShopPanel />}</Part>
-+      <Part id="loot">{playing && <LootPanel />}</Part>
-+      <Part id="character">{playing && <CharacterScreen />}</Part>
-+      <Part id="debrief">
-+        {playing && !menu && (
-+          <div className="ui-layer">
-+            <DebriefCard />
-+          </div>
-+        )}
-+      </Part>
-+      <Part id="phone">{playing && <PhonePanel touch={touch !== undefined} />}</Part>
-+      <Part id="breach">{playing && <BreachPanel />}</Part>
-+      <Part id="metro">{playing && <MetroMap />}</Part>
-+      <Part id="ride">{playing && <MetroRide />}</Part>
-+      <Part id="radio">{playing && <RadioKey />}</Part>
-+      <Part id="wait">{playing && <WaitPanel />}</Part>
-+      <Part id="endScreen">{playing && <EndScreen />}</Part>
-+      <Part id="title" instead={stopped}>{screen === "title" && <TitleScreen version={version} />}</Part>
-+      <Part id="loading" instead={stopped}>{screen === "loading" && <LoadingScreen />}</Part>
-+      <Part id="pause">{screen === "paused" && <PauseMenu />}</Part>
-+      <Part id="dead" instead={stopped}>{screen === "dead" && <DeathScreen />}</Part>
-+      <Part id="notice">
-+        <MapUpdatedNotice />
-+      </Part>
-     </>
-   );
- };
-@@ -111,12 +119,18 @@ export const GameUi = ({ store, intents, touch, version }: { store: UiStore; int
-   }, [touch]);
-   return (
-     <UiContext.Provider value={value}>
--      <Accessibility />
--      <UiGlitch />
--      <UiScaleRoot touch={!!touch} />
-+      <Part id="look">
-+        <Accessibility />
-+        <UiGlitch />
-+        <UiScaleRoot touch={!!touch} />
-+      </Part>
-       <Page touch={touch} version={version} />
--      <DebriefTimer />
--      <ScreenNav />
-+      <Part id="debrief">
-+        <DebriefTimer />
-+      </Part>
-+      <Part id="keys">
-+        <ScreenNav />
-+      </Part>
-     </UiContext.Provider>
-   );
- };
-diff --git a/packages/ui/src/index.ts b/packages/ui/src/index.ts
-index 3bfa18203..9ad6b0969 100644
---- a/packages/ui/src/index.ts
-+++ b/packages/ui/src/index.ts
-@@ -6,6 +6,7 @@ import "./scale/zones.css";
- export * from "./store/ui-store";
- export * from "./intents";
- export { GameUi } from "./game-ui";
-+export { PART_RETRIES, PART_RETRY_MS, type UiPartId } from "./parts/part";
- export { AUTOSAVE_SLOT, SAVE_SLOTS, W3_SLICE_SLOT } from "./menus/save-slots";
- export { quickhacksFor } from "./hud/scanner";
- export { BADGE_ICON } from "./hud/contract-card";
-diff --git a/packages/ui/src/intents.ts b/packages/ui/src/intents.ts
-index d79ef8757..4f8f3f165 100644
---- a/packages/ui/src/intents.ts
-+++ b/packages/ui/src/intents.ts
-@@ -1,4 +1,5 @@
- import type { AttributeId, BreachDaemonId, CyberwareId, CyberwareSlot, DifficultyProfile, EquipSlot, ItemRef, MetroStationId, ModSlot, PerkId, QuickhackSlotInput, ShopItemId } from "@seki/core";
-+import type { UiPartId } from "./parts/part";
- import type { CharacterTab, GraphicsEffectId, RadioStationId, SettingsVm } from "./store/ui-store";
- 
- /** Where the 3D preview of the character screen is drawn, in CSS pixels of the page. */
-@@ -28,6 +29,12 @@ export interface SessionIntents {
-   quitToTitle(): void;
- }
- 
-+/** The parts of the page, each behind its own error boundary (G-2190). */
-+export interface PartIntents {
-+  /** An error took `part` off the page: what it showed closes, so nothing out of sight keeps the controls or the clock. */
-+  partFailed(part: UiPartId): void;
-+}
-+
- /** The start saves of the new game's setup (ADR-0082): a game begun further on than a new one. */
- export interface StartSaveIntents {
-   /** W-3's vertical slice on `difficulty`: Seki at level 12 by Genzō, the AR-5 loaded in hand. */
-@@ -181,6 +188,7 @@ export interface HackIntents {
-  * Implemented by the app composition root; components take only their part (ADR-0031).
-  */
- export type UiIntents = SessionIntents &
-+  PartIntents &
-   StartSaveIntents &
-   DialogueIntents &
-   ShopIntents &
-diff --git a/packages/ui/src/use-ui.ts b/packages/ui/src/use-ui.ts
-index d9202371d..ea00e9cee 100644
---- a/packages/ui/src/use-ui.ts
-+++ b/packages/ui/src/use-ui.ts
-@@ -13,6 +13,7 @@ import type {
-   LootIntents,
-   MapIntents,
-   MetroIntents,
-+  PartIntents,
-   PhoneIntents,
-   ProgressionIntents,
-   RadioIntents,
-@@ -39,6 +40,7 @@ export const useUi = <T,>(selector: (s: UiState) => T): T => useStore(useUiConte
- export const useIntents = (): UiIntents => useUiContext().intents;
- 
- export const useSessionIntents = (): SessionIntents => useUiContext().intents;
-+export const usePartIntents = (): PartIntents => useUiContext().intents;
- export const useStartSaveIntents = (): StartSaveIntents => useUiContext().intents;
- export const useDialogueIntents = (): DialogueIntents => useUiContext().intents;
- export const useShopIntents = (): ShopIntents => useUiContext().intents;
-diff --git a/packages/ui/test/shop-trade.test.tsx b/packages/ui/test/shop-trade.test.tsx
-index a13a361c1..158126d5b 100644
---- a/packages/ui/test/shop-trade.test.tsx
-+++ b/packages/ui/test/shop-trade.test.tsx
-@@ -5,6 +5,7 @@ import { createReputation } from "@seki/core";
- import { GameUi, type TradeItemVm, type TradeVm, type UiIntents, type UiState, createUiStore } from "../src";
- 
- const intents = (): UiIntents => ({
-+  partFailed: vi.fn(),
-   newGame: vi.fn(),
-   retryLoading: vi.fn(),
-   resume: vi.fn(),
-diff --git a/packages/ui/test/ui.test.tsx b/packages/ui/test/ui.test.tsx
-index 717c6aeb2..daef61ccb 100644
---- a/packages/ui/test/ui.test.tsx
-+++ b/packages/ui/test/ui.test.tsx
-@@ -6,6 +6,7 @@ import { NORMAL_DIFFICULTY } from "@seki/core";
- import { HUD_CAMERA_FOV, spreadToScreen } from "../src/hud/hud";
- 
- const intents = (): UiIntents => ({
-+  partFailed: vi.fn(),
-   newGame: vi.fn(),
-   retryLoading: vi.fn(),
-   resume: vi.fn(),
-diff --git a/packages/ui/test/weapon-loot.test.tsx b/packages/ui/test/weapon-loot.test.tsx
-index 6574c56b6..727ebaa54 100644
---- a/packages/ui/test/weapon-loot.test.tsx
-+++ b/packages/ui/test/weapon-loot.test.tsx
-@@ -5,6 +5,7 @@ import { HOLSTER_NOTE_MS } from "../src/hud/weapon-strip";
- import { GameUi, type TouchPadSink, type UiIntents, type UiState, type WeaponStripVm, createUiStore, patchUi } from "../src";
- 
- const intents = (): UiIntents => ({
-+  partFailed: vi.fn(),
-   newGame: vi.fn(),
-   retryLoading: vi.fn(),
-   resume: vi.fn(),
++  it("takes the focus and is read by the arrows, a pad's too", () => {
++    const { store } = mount();
++    act(() => patchUi(store, { controlBlocked: true }));
++    const body = long(screen.getByTestId("debrief").querySelector<HTMLElement>(".debrief__body")!);
++    fireEvent.keyDown(window, { key: "ArrowDown", code: "ArrowDown" });
++    expect(document.activeElement).toBe(body);
++    expect(body.scrollTop).toBeGreaterThan(0);
++    const { scrollTop } = body;
++    fireEvent.keyDown(body, { key: "ArrowDown", code: "ArrowDown" });
++    expect(body.scrollTop).toBeGreaterThan(scrollTop);
++  });
++});
