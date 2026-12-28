@@ -13,6 +13,7 @@ import pieces
 from apron import apron
 from coat import coat
 from panels import Element, cut_out, four, lent, loops, placed, rims, sewn, split
+from shoes import shoes
 import basewear  # noqa: E402  (panels.py has put characters/ on the path)
 import collar  # noqa: E402
 from bodywarp import ss  # noqa: E402
@@ -345,6 +346,8 @@ def dress(who, garment, elements, materials, card, worn):
         made = shirt(who, {**garment['kroj'], 'kolnierz': next(e['kroj'] for _, e in build if e['rodzaj'] == 'kolnierz')}, build)
     elif 'nogawki' in kinds:
         made = trousers(who, build)
+    elif 'przyszwa' in kinds:
+        made = shoes(who, build)
     else:
         made = apron(who, card, build, worn)
     for name in {n for j in garment['polaczenia'] for n in (j['a'], j['b'])}:
