@@ -5675,6 +5675,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: częściowo (28.12, #2143); wcześniej: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: tools, .github
 - 28.12, #2143: pierwszy przebieg z nowym podziałem: części 13, 14, 17, 11, 10 i 10 min z 20. Część 3 nadal sięga 85% limitu; sprawdzić po kilku przebiegach main i odświeżyć file-times.
+- 28.12: arm-clip (492 s, bez zapisanego czasu) przerywał część 1 w #2166 po 20 minutach; podzielony na trzy pliki, czasy nowych plików dopisane ręcznie z przebiegu #2165. Po kilku pełnych przebiegach main odświeżyć test-time:refresh; traffic-junction-drive (460-661 s) to następny kandydat do podziału.
 
 ### G-2004 „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak śladu po kolejnej porażce
 - Ważność: S4 · Zasięg: telefon; nieodczytana lista zapisów
@@ -6041,19 +6042,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
-### G-2163 Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
-- Ważność: S3 · Zasięg: Niecała, trasa 28, S 372 (62; 315,3), wezwanie S 300, 7 z 8 ziaren
-- Opis: Radiowóz jadący po swojej linii uderza w przeszkodę mapy z energią 12,6 do 20,4 kJ. Tak samo na main przed poprawką G-2150. Sonda niezależnej kontroli paczki radiowozów (28.12), ziarna 731-738.
-- Status: w naprawie (28.12, fix/pas-ruchu); wcześniej: potwierdzone (28.12, wymaga poprawki mapy z kuratorem); wcześniej: w naprawie (28.12, fix/radiowoz-zakrety); wcześniej: potwierdzone
-- Pakiet właściciela: packages/sim
-- 28.12, kontrole #2158: właściwe miejsce to trasa 29 (Niecała), S ok. 111. Oś pasa mija środek pnia drzewa (63,5; 313,5) o 1,26 m, zostaje 0,94 m przy połowie wozu 1,12 m. Tak samo za blisko osi pasa: Dolna Panny Marii S 70-76, Bajkowskiego S 0-3, Szkolna S 138.
-
-### G-2168 Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
-- Ważność: S4 · Zasięg: łącznik z trasy 101 na 96, hatchback w (2381, 422)
-- Opis: Znalezione przy G-2150 (28.12). Żaden patrol z dojazdem do 400 m tamtędy nie jechał; gdyby jechał, stanąłby przed autem. Do poprawy w danych mapy.
-- Status: w naprawie (28.12, fix/pas-ruchu); wcześniej: zgłoszone
-- Pakiet właściciela: dane mapy
-
 ### G-2169 Drugi radiowóz pojawia się tuż przy autobusie trasy 13 i w niego uderza
 - Ważność: S4 · Zasięg: wezwanie na trasie 70, ziarno 11, mały ruch; S 1627
 - Opis: Kontrola #2149 (28.12): jedna scena z 93, 13,2 kJ, na bazie jej nie ma.
@@ -6102,24 +6090,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-2180 Wyjątek w jednej klatce zatrzymuje rysowanie na stałe, a komunikat mówi, że gra działa dalej
-- Ważność: S2 · Zasięg: każdy nieobsłużony wyjątek w pętli klatki; zwykłej drogi gracza dziś nie znamy
-- Opis: Kontrola G-2166 (28.12): w Chromium po wyjątku licznik klatek stoi, powrót danych nic nie daje, Nowa gra zostaje na ekranie ładowania, a toast mówi „Coś poszło nie tak. Gra działa dalej”. Do ustalenia: pętla idzie dalej po pojedynczym wyjątku, a gdy powtarza się klatka po klatce, okno mówi prawdę i proponuje zapis oraz przeładowanie.
-- Status: potwierdzone
-- Pakiet właściciela: app
-
-### G-2181 Auto z fizyką przepycha Seki przez cienką ścianę: partFrom sprawdza tylko koniec drogi
-- Ważność: S4 · Zasięg: push-player.ts, auta z fizyką
-- Opis: Z kodu, przy G-2172 (28.12), bez próby w grze. Pokrewne: slides w beside-car.ts przesuwa Seki obok końca cienkiej ściany, gdy środek mija go o 2,5 cm (1 z 238 układów).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-
-### G-2182 Komunikat o nowej mapie i karta rozliczenia bez strzałek i pada
-- Ważność: S4 · Zasięg: okno Przeładuj po zmianie mapy: tylko mysz, palec, Tab; karta rozliczenia: tylko Enter
-- Opis: Znalezione przy G-2170 (28.12).
-- Status: zgłoszone
-- Pakiet właściciela: ui
-
 ### G-2184 Jezdnia Cichej i Dolnej Panny Marii szersza niż w Lublinie: ściana i słupki stoją w asfalcie
 - Ważność: S4 · Zasięg: Cicha (x −184…−175, z 203…230), Dolna Panny Marii (z −199…−194); T-447
 - Opis: Cicha: gra rysuje 6,0 m (po 3,0 m od osi OSM), a ściana w55897112 stoi 2,1-2,2 m od osi, więc budynek zachodzi na jezdnię o ok. 0,8 m. BDOT10k ma tu 3 m z osią ok. 0,5-0,9 m na zachód od osi OSM, a asfalt w klasach ortofoto przy z 211-227 kończy się ok. 0,2-1,2 m na wschód od osi. OSM ma lanes=2 bez szerokości, a pomiar w300663409 jest wstrzymany (HELD w tools/orto/src/widths-city.ts, G-802), więc 6 m nie pochodzi z pomiaru. Dolna Panny Marii: gra rysuje 7,2 m jak BDOT10k, do 3,6 m od osi, a słupki OSM n12997741709 i n12997741710 stoją 2,6 i 2,5 m od osi, ok. 1 m w asfalcie. Na ortofoto 2025-04 asfalt kończy się ok. 2,3 m na wschód od osi, zgodnie ze słupkami. Tak było przed G-2163; pasy ruchu omijają te bryły od G-2163 (T-446).
@@ -6133,6 +6103,48 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone (28.12, kontrola G-2163)
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: radiowóz na wezwaniu na Szkolnej S 142 i Niecałej S 116 (ziarna 941 i 957) staje przy krawężniku bez uderzenia w pień; pullOver z pniem przy końcu drogi zsuwa się tylko tyle, ile pień zostawia miejsca
+
+### G-2186 Radiowóz na wezwaniu na Cichej uderza w bryłę przy zakręcie
+- Ważność: S4 · Zasięg: Cicha, trasa 27, wezwanie S 185-192, bryły przy (-108,5; 147,5) i (-110,3; 146,3)
+- Opis: Kontrola G-2163 (28.12), ziarna 941 i 957: 1,5-3,2 kJ przed zmianą i 1,5-8,8 kJ po niej.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2187 Zwykły ruch zahacza nadwoziem o bryły na Dolnej Panny Marii i Cichej
+- Ważność: S4 · Zasięg: Dolna Panny Marii przy (327,0; -171,2) i (329,0; -171,7); Cicha przy ścianie w55897112
+- Opis: Dolna: 0,08-0,15 m w bryle, tak samo przed G-2163 i po nim. Cicha: hatchback 0,43-0,51 m w ścianie (przed G-2163 0,98-0,99). Przyczyna na Cichej pokrewna G-2184 (za szeroka jezdnia).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2188 Radiowóz na trzech ciasnych skrętach zjeżdża z osi łuku i ociera się o latarnię
+- Ważność: S4 · Zasięg: Łączniki 51 na 104 przy (522,3; 390,9), 81 na 84 przy (583,0; 645,8), 74 na 82 przy (875,9; 631,5) i (883,0; 628,2)
+- Opis: Oś ma 1,12-1,20 m odstępu, ale wóz odchodzi od niej o 0,9-1,0 m. Energie po G-2168: 1,1 i 2,1 kJ (przed 3,1 i 3,3), 2,2 i 0,9 (bez zmian), 1,3-2,0 (bez zmian).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2189 Figury z oplotem ubrań wczytują się dłużej: pomiar ubrania przy każdym pliku
+- Ważność: S4 · Zasięg: cloth-room.ts, skin-under.ts; pierwsze pojawienie się postaci
+- Opis: Po G-2110 każde wczytanie pliku postaci mierzy ubranie 0,1-0,25 s (bez GPU). Kandydat: zapamiętać wynik na plik albo policzyć go w narzędziu.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2190 Błąd w rysowaniu interfejsu usuwa cały HUD, menu i komunikaty, a gra idzie dalej
+- Ważność: S2 · Zasięg: każdy wyjątek w renderowaniu Reacta; zwykłej drogi gracza dziś nie znamy
+- Opis: Kontrola G-2180 (28.12), Chromium: toasts=null opróżnia #ui-root, gra idzie bez interfejsu; gdy dojdzie stały błąd rysowania, okna zatrzymania też nie widać. Nie ma error boundary w packages/ui ani packages/app. Pokrewne: ukrycie strony po zatrzymaniu nadpisuje autozapis stanem z błędu; wyjątek w poleceniu z interfejsu nie wstrzymuje autozapisu.
+- Status: w naprawie (fix/interfejs-po-bledzie)
+- Pakiet właściciela: packages/ui, packages/app
+
+### G-2191 Strzałki i pad nie dochodzą do komunikatu o nowej mapie z rozmowy, metra, czekania i ekranu końca; karta rozliczenia bez miejsca na treść w niskim oknie z myszą
+- Ważność: S4 · Zasięg: układ z myszą, okno do 390 px wysokości: treść karty 0 px, przycisk obcięty; w swobodnej grze pad nie zamyka karty
+- Opis: Reszta po G-2182 (28.12).
+- Status: w naprawie (fix/interfejs-po-bledzie)
+- Pakiet właściciela: packages/ui
+
+### G-2192 Seki przesunięta obok końca cienkiej ściany, gdy środek mija go o 2,5 cm
+- Ważność: S4 · Zasięg: slides w beside-car.ts, 1 z 238 układów
+- Opis: Reszta po G-2181 (28.12). Ta sama reguła przepuszcza ją obok słupka, więc poprawka wymaga nowego progu w regułach ruchu.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
