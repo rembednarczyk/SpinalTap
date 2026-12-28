@@ -32,3 +32,6 @@ Testy progów z obu stron, test dzieci, mutacje docs/mutacje/adr0132-e3d.json `-
 - „dist-po” nie jest potrzebny, gdy obraz powstaje w narzędziu podglądu: podaj wtedy polecenie, które go odtwarza.
 - E3d nie wchodzi do gry: w grze nikt tych kości jeszcze nie ma. Merge dopiero po obejrzeniu filmu przez użytkownika.
 - Baza origin/main 74f9f91e5 lub nowsza; worktree jest gotowy.
+
+## Dopisek 28.12, 08:55: wznowienie (użytkownik)
+Użytkownik po filmie: „Niech wróci jak zwolni się slot”. Wielkość ruchu zostaje jak na filmie, nie powiększaj jej. Zrobione przed wstrzymaniem: obraz przyjęty, testy, mutacje 73/73, scalony main, opis S/pr-0132-e3d.md. Zostały: `pnpm gates` do końca, testy Pythona brył, poprawa opisu według wyników, kontrola kodu.

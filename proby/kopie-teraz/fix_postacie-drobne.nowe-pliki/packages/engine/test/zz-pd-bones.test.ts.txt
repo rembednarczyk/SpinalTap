@@ -1,0 +1,22 @@
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import type { TransformNode } from "../src/babylon";
+import type { CharacterDescriptor } from "../src/renderer/character-views";
+import { STAND, fingerStage } from "./finger-measure";
+it("bones", async () => {
+  const stage = fingerStage(() => 999); stage.cam.set(0, 1.5, 2);
+  const cast = JSON.parse(process.env.PD_CAST!) as string[];
+  cast.forEach((c, i) => { stage.views.spawn(i + 1, { kind: "npc", preset: "civilian", cast: c } as CharacterDescriptor, STAND); });
+  await stage.ready();
+  const out: Record<string, number[]> = {};
+  for (let k = 0; k < 40 * 30; k++) {
+    if (k === 15) cast.forEach((_, i) => stage.acts.set(i + 1, "phone"));
+    if (k === 1080) cast.forEach((_, i) => stage.acts.set(i + 1, null));
+    stage.views.update(1 / 30);
+    if (k % 10 === 0 || (k > 14 && k < 60) || k > 1079) cast.forEach((c, i) => {
+      const nodes = stage.views.rigOf(i + 1)!.root.getDescendants(false).filter((n): n is TransformNode => "rotation" in n && /J_Bip/.test(n.name) && !/R_(Thumb|Index|Middle|Ring|Little)/.test(n.name));
+      for (const n of nodes) (out[`${c}|${n.name}`] ??= []).push(...[...n.computeWorldMatrix(true).m].map((x) => Math.round(x * 1e6) / 1e6));
+    });
+  }
+  writeFileSync(process.env.PD_OUT!, JSON.stringify(out));
+}, 200_000);

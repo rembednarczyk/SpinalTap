@@ -1,0 +1,218 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-okna2c/mut.json",
+ "ref": "HEAD",
+ "sha": "914cfcb1928fab546387e5a3fa42304b1469a7a8",
+ "baseline": {
+  "files": 7,
+  "tests": 87,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "c1 obok siebie bez drugiego kierunku",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 28,
+    "failedFiles": [
+     "packages/ui/test/pad-menu-nav.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-menu-nav.test.tsx > the pad over the menus (ADR-0107) enters a list that scrolls at what it shows, and goes on past its edge inside it: AssertionError: expected [ 'b', 'head', 'back', 'head' ] to deeply equal [ 'b', 'c', 'back', 'reset' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "key": "c6cc87e2523830ab"
+  },
+  {
+   "name": "c2 obok siebie bez pierwszego kierunku",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 28,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > the settings on a phone, 667 × 375, a change waiting for a reload (G-2048) goes down from a tab at the left to the first row, not past it: AssertionError: expected 'reload' to be 'en' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "key": "a81fb47f540270b5"
+  },
+  {
+   "name": "c3 wlasna kolumna tylko na wprost",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 28,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > the settings on a phone, 667 × 375, a change waiting for a reload (G-2048) goes down from a tab at the left to the first row, not past it: AssertionError: expected 'reload' to be 'en' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "key": "942ee0484de65fb4"
+  },
+  {
+   "name": "c4 w bok takze rzad nizej",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 28,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > a shop's lines, a quantity beside its button (854 × 480) everything is reached: a slider takes left and right, so down goes on to the button on its right: AssertionError: expected [ 'sell2', 'all2', 'all2' ] to deeply equal [ 'sell2', 'all2', 'all' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "key": "988af6687d2a0ec4"
+  },
+  {
+   "name": "c5 w bok takze rzad wyzej",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 28,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > left and right go along the row, not to a nearer middle in the next one (the credits, 667 × 375): AssertionError: expected [ 'cc0', 'sirens', 'cc0', 'cc0' ] to deeply equal [ 'cc0', 'sirens', 'cc0 b', …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx"
+   ],
+   "key": "1989a98948f0cc8d"
+  },
+  {
+   "name": "c6 oddaje odlaczonemu",
+   "file": "packages/ui/src/menus/focus-trap.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 29,
+    "failedFiles": [
+     "packages/ui/test/sheet-focus.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/sheet-focus.test.tsx > a sheet whose opener went away hands the focus to the first button of the panel under it, not the body: AssertionError: expected <body><div>…(1)</div></body> to be <button type=\"button\"></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/ui/test/focus-trap.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx",
+    "packages/ui/test/sheet-focus.test.tsx"
+   ],
+   "key": "f6f0cbfd1e15303b"
+  },
+  {
+   "name": "c7 szukanie w zla strone",
+   "file": "packages/sim/src/world/vehicle/door-approach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/vehicle-exit-prompt.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/vehicle-exit-prompt.test.ts > the prompt at the wheel (G-2049) says there is no room behind walls all round, and the key does nothing: AssertionError: expected 'prompt.car.exit' to be 'prompt.car.no-room' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/vehicle-exit-prompt.test.ts"
+   ],
+   "key": "85228fee6344d936"
+  },
+  {
+   "name": "c8 podpowiedz w trakcie wsiadania",
+   "file": "packages/sim/src/world/vehicle/car-seat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 36,
+    "failedFiles": [
+     "packages/sim/test/vehicle-carjack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/vehicle-carjack.test.ts > taking a car from the traffic (ADR-0097) offers to get out while the car is slow (the phone's Use button), not at speed nor while getting in or out: AssertionError: expected 'prompt.car.exit' to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 42,
+   "tests": [
+    "packages/sim/test/vehicle-exit-prompt.test.ts",
+    "packages/sim/test/vehicle-carjack.test.ts",
+    "packages/sim/test/car-boarding-limits.test.ts"
+   ],
+   "key": "3d8b3f7e34c06317"
+  }
+ ],
+ "stopped": null
+}

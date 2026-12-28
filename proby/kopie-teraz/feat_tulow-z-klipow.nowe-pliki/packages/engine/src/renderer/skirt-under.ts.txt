@@ -1,0 +1,90 @@
+import { type AbstractMesh, type Mesh, type Skeleton, VertexBuffer } from "../babylon";
+import { armBoneOf } from "./model-rig";
+import { toonSourceOf } from "./model-library";
+
+/*
+ * What lies under the long skirt of an older figure (`buildSkirt`) is not drawn (G-2110): the file's own short skirt and
+ * the top of the thighs came out through it at every step. The files' geometry is shared, also with those who wear no
+ * long skirt, so nothing is cut of it: the triangles under the skirt go last in its list, and a figure in a long skirt
+ * draws the list up to them, by its own sub-mesh. Skirt off (seated, falling), it draws the whole list again.
+ */
+
+/** So far under the long skirt's waist what is there is still drawn, and so far over its hem (the file's metres). */
+const WAIST = 0.02;
+const HEM = 0.05;
+/** The thighs are left out down to this much of the way from the hips to the knees: lower a stride brings them out of the skirt whole, cut across. */
+const THIGH = 0.3;
+
+/** How high the long skirt is on a figure (m), and how high its head's bone. */
+export interface SkirtHeights {
+  readonly waist: number;
+  readonly hem: number;
+  readonly head: number;
+}
+
+const heightOf = (skeleton: Skeleton, bone: RegExp): number | null =>
+  skeleton.bones.find((b) => bone.test(b.name))?.getAbsoluteInverseBindMatrix().clone().invert().getTranslation().y ?? null;
+
+const ARM = 0.05;
+/** Whether `v` hangs on an arm: hands may be as high as the hips. */
+const onArm = (bones: ArrayLike<number>, weights: ArrayLike<number>, arm: readonly boolean[], v: number): boolean =>
+  [0, 1, 2, 3].reduce((sum, k) => sum + (arm[bones[v * 4 + k]!] ? weights[v * 4 + k]! : 0), 0) > ARM;
+
+/** How many of its indices each file's geometry draws under a long skirt: all heads are as high in the file, so one number does. */
+const known = new WeakMap<object, number>();
+
+/** Puts what the long skirt covers of `mesh` last in its geometry's list, once; gives how many indices are before it. */
+const drawnUnder = (mesh: Mesh, { waist, hem, head }: SkirtHeights): number => {
+  const geometry = mesh.geometry!;
+  const had = known.get(geometry);
+  if (had !== undefined) return had;
+  const list = mesh.getIndices()!;
+  known.set(geometry, list.length);
+  const { skeleton } = mesh;
+  const part = toonSourceOf(mesh)?.source.part;
+  const [at, bones, weights] = [VertexBuffer.PositionKind, VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind].map((k) => mesh.getVerticesData(k));
+  const [top, hips, knees] = [/_C_Head$/, /_Bip_L_UpperLeg$/, /_Bip_L_LowerLeg$/].map((b) => (skeleton ? heightOf(skeleton, b) : null));
+  if (!skeleton || !at || !bones || !weights || !top || !hips || !knees) return list.length;
+  const size = top / head;
+  const from = waist * size - WAIST;
+  const lowest = Array.from(list).reduce((low, v) => Math.min(low, at[v * 3 + 1]!), Infinity);
+  // A short skirt is under it whole; trousers go on under the hem, as the legs do.
+  const to = part === "legs" && lowest > hem * size + HEM ? -Infinity : hips - (hips - knees) * THIGH;
+  const arm = skeleton.bones.map((b) => armBoneOf(b.name) !== null);
+  const under = (v: number): boolean => at[v * 3 + 1]! < from && at[v * 3 + 1]! > to && !onArm(bones, weights, arm, v);
+  const [drawn, covered]: [number[], number[]] = [[], []];
+  for (let i = 0; i < list.length; i += 3) {
+    const t = [list[i]!, list[i + 1]!, list[i + 2]!];
+    (t.every(under) ? covered : drawn).push(...t);
+  }
+  if (covered.length === 0) return list.length;
+  mesh.setIndices([...drawn, ...covered], mesh.getTotalVertices());
+  known.set(geometry, drawn.length);
+  return drawn.length;
+};
+
+/** The meshes of one figure in a long skirt that have something under it. */
+export class UnderSkirt {
+  private readonly parts: readonly (readonly [Mesh, number])[];
+
+  constructor(meshes: readonly AbstractMesh[], heights: SkirtHeights) {
+    this.parts = meshes.flatMap((m) => {
+      const part = toonSourceOf(m)?.source.part;
+      if ((part !== "skin" && part !== "legs") || !(m as Mesh).geometry || !m.getIndices()) return [];
+      const drawn = drawnUnder(m as Mesh, heights);
+      return drawn < m.getTotalIndices() ? [[m as Mesh, drawn] as const] : [];
+    });
+  }
+
+  /** Whether the long skirt is on now: what is under it is left out, or drawn. */
+  sync(on: boolean): void {
+    for (const [mesh, drawn] of this.parts) {
+      const sub = mesh.subMeshes?.[0];
+      const count = on ? drawn : mesh.getTotalIndices();
+      if (!sub || sub.indexCount === count) continue;
+      sub.indexCount = count;
+      // Not all of the mesh, it has bounds of its own: the whole mesh's.
+      sub.setBoundingInfo(mesh.getBoundingInfo());
+    }
+  }
+}

@@ -58,3 +58,38 @@ Trzecia ocena: ubytki 7, dzień 7, ruch 7, faktura 6, sieć 6, zgodność 6. Tyl
 1. Ciemne partie tynku w barwie domu, bez szarości i brązu: nasycenie co najmniej 0,48, B/R co najmniej 1,7 na klinice i Plastrze (dziś 0,31-0,40 i 1,2-1,5). Jasny ton: nasycenie co najmniej 0,42, mediana jasności 80-90. Brudu jak sadza ma nie być, użytkownik go nie chce.
 2. Płaskie pociągnięcia pędzla: 3 równe tony, krawędź 1-2 px, 0,3-0,8 m, bez miękkiego szumu 1-2 m.
 3. Sieć jak na telefonie: jeden jaśniejszy ton, płaska, krawędź 1-2 px, żebro 5-7 cm, 1,25-1,35 do tła z 8-15 m, na 40-60 % wolnego tynku, bez podwójnych żeber.
+
+## Dopisek 28.12, 09:05: runda 4 po decyzji użytkownika (MA PIERWSZEŃSTWO, zastępuje dopisek z 06:25 tam, gdzie się różnią)
+Użytkownik: „Ściany do wąskiej poprawki tak jak pisałeś - w centrum mniej zniszczeń i dodatkowe cybernetyczne/elektroniczne wstawki, obecne uszkodzenia w innych rejonach/mniej zadbanych dzielnicach. Tekstury na ścianach/wzorki bardziej wypukłe? Widziałem, że sam miałeś uwagi”.
+Dzisiejsze 14 domów z elewacją 2077 (`assigned.ts`) stoi w całości na Krakowskim, czyli w centrum. Reszta miasta nie ma jeszcze tych ścian (tabela przychodzi w P3b). Uwagi z trzech ocen: S/pm/p3a3a/uwagi-ocen.md, najważniejsze z ostatniej: 1, 2, 3, 6, 8, 9, 10.
+
+### Część A: centrum (porcja p3a3-a2)
+1. **Kolor i pędzel** jak w dopisku z 06:25, punkty 1 i 2: ciemne partie w barwie domu (nasycenie co najmniej 0,48, B/R co najmniej 1,7), jasny ton co najmniej 0,42 i mediana jasności 80-90, trzy równe tony z krawędzią 1-2 px, 0,3-0,8 m. Neon Koi: std/średnia 0,20-0,24 nocą.
+2. **Mniej zniszczeń:** stan ściany to jedna liczba na dom (0 zadbany, 1 dzisiejszy, 2 zaniedbany), z której wynikają próg ubytku, spękania, wilgoć i zacieki. Dzisiejsze wzory i liczby zostają bez zmian jako stan 1. Centrum dostaje 0-0,25: goła cegła najwyżej na 1 % ściany (jeden, dwa małe ubytki przy cokole albo rynnie, a na połowie domów żaden), spękania tylko przy ubytku, zacieki pod parapetem wyłączone, wilgoć przy cokole o połowę słabsza. Liczbę niesie wzorzec w `uv2.y` albo jednostka domu; opisz miejsce w `worn-mark.ts`, sprawdź zakres liczb (znak koduje też długość ściany do 20 przęseł) i test z obu stron.
+3. **Wzory wypukłe.** Płaska sieć z dopisku 06:25 odpada. Skoro ściana jest zadbana, sieć nie jest startym śladem w plamach: siedzi w całych, prostokątnych **polach w ramce między oknami** i w pasie nad parterem, tak jak we wzorze (klinika, Plaster; pole przejęte z p3a3-c), a reszta tynku jest czysta. Żebro wystaje 2-3 cm i widać to rysunkiem: płaskie lico w jednym jaśniejszym tonie (1,3-1,45 do tła z 8-15 m), jasna górna krawędź 1-1,5 cm, ciemna dolna i cień 2-3 cm na tynku, wszystko z ostrą krawędzią 1-2 px, bez rozmycia, poświaty i podwójnych żeber (przyczyna oceny 6: miękki relief z `net.soft`). W dzień jasna i ciemna krawędź idą za słońcem, nocą światło z góry od lampionów. Ramka pola ma ten sam profil. Tak samo wypukłe bonie i narożniki (uwaga 8) i cokół z blokami bez pionowych pasków (uwaga 9); fugi gasną w obrysie szyldu z marginesem 5 cm (uwaga 10). Koi zostaje najspokojniejszy.
+   Najpierw rysunek w shaderze. Jeśli z 3 m pod ostrym kątem nie czyta się jako wypukły, dodaj krótkie przesunięcie odczytu wzoru względem oka (jeden, dwa odczyty, tylko high i medium, do 12 m). Brył siatki na wzór nie buduj.
+4. **Wstawki elektroniczne** wpuszczone w stiuk, zrobione starannie, jak część domu, a nie łata. Na dom 2-4 sztuki z czterech rodzajów, dobrane do rodziny, bez powtórki obok siebie:
+   a) pionowy kanał instalacyjny w ścianie: metalowa listwa 12-18 cm od parteru do gzymsu, z klapkami co piętro i równą wiązką przewodów widoczną w jednym oknie rewizyjnym;
+   b) panel serwisowy 40 × 60 cm: ramka, siatka chłodząca, mały ciemny wyświetlacz, 2-3 diody;
+   c) ścieżki obwodu: cienkie metalowe linie 2-3 cm pod kątem 45 stopni z węzłami, które wychodzą z pola sieci i łączą je z panelem; jedna ścieżka na dom może świecić akcentem rodziny;
+   d) czujnik lub przekaźnik nad oknem pierwszego piętra: mała skrzynka z soczewką i krótkim przewodem.
+   Metal w kolorze `metal` domu. Są gotowe części `conduit`, `junction`, `patch` w `facade2077/parts.ts`: rozwiń je. Płaskie rzeczy rób malunkiem w shaderze, bryły tylko dla a), b) i d): do 120 trójkątów na sztukę, wysięg do 0,12 m poniżej 2,5 m. Miejsca przez `Taken`: nie wchodzą na okna, drzwi, neony gry, szyldy, tablice nazw, rynny, kable, pole hologramu kliniki (`clear`) ani na pole sieci. Bez napisów i znaków firm.
+   **Światło:** wspólny limit 2 % ściany frontu zostaje (dziś 1,989 %). Diody i ścieżka mieszczą się w nim przez zabranie światła z żaru lub żeber tego samego domu; limitu nie podnosisz. Stałe światło, bez migania. Wstawki nie udają urządzenia do włamania: gracz nie może ich mylić z celem quickhacka, więc skaner ich nie podświetla.
+5. **Bez zmian:** okna, bryły, światło, grunt, `farba`. Bez `elewacje` 0 różnych pikseli. Zabytki nie dostają nic.
+
+### Część B: mniej zadbane rejony (porcja p3a3-w, po przyjęciu części A)
+Dzisiejszy, przyjęty na 7 wygląd ubytków (stan 1) i mocniejszy stan 2 trafiają na zwykłe kamienice i bloki poza centrum, bez brył elewacji (te przychodzą w P3b): sam malunek ściany.
+- Stan z dzielnicy: Krakowskie Przedmieście 0-0,25; Niecała i Chopina 0,25-0,5; Stare Miasto 0,5 (stare, ale zadbane; zabytki 0); Podwale i Podzamcze 1; Nabrzeże Bystrzycy i Dolina Czechówki 1,25-2. Do tego stałe losowanie domu ±0,25 z jego `look`. Granica dzielnic nie może ciąć jednej pierzei: licz ze środka domu i złagodź w pasie 60 m.
+- Zabytki, świątynie i miejsca pamięci: 0, bez wyjątków (`docs/topografia.md`, ADR-0143).
+- Bez brudu jak sadza i bez plam farby. Bez wstawek z części A: tam pasują rzeczy doraźne, najwyżej istniejące łaty blachy i skrzynki.
+- Koszt: malunek na wszystkich domach w kadrze zamiast czternastu, więc zmierz czas i pobrania tekstur na high, medium i low, nocą na Podzamczu i Nabrzeżu.
+
+### Arkusze
+Dla użytkownika: wzór | poprzednia wersja | teraz, z podpisem; kadry zdobienia, ściana z 3 m, ta sama ściana pod ostrym kątem (wypukłość), jedno zbliżenie na każdy rodzaj wstawki, dzień 13:00. Kadr główny `?look=full,elewacje` bez farby.
+
+## Dopisek 28.12, 09:10: uszkodzenia w centrum w dwóch wariantach (ma pierwszeństwo przed punktem 2 części A)
+Użytkownik po chwili dopisał: „A może i te uszkodzenia dobrze wyglądają?”. Decyzja o centrum jest więc otwarta i zapadnie na obrazie. Stan ściany to jedna liczba na dom, więc zbuduj oba warianty z jednego kodu i pokaż te same kadry obok siebie:
+- **wariant 1, zadbany:** stan 0-0,25 jak w punkcie 2;
+- **wariant 2, ślady wieku:** stan ok. 0,5, czyli mniej więcej połowa dzisiejszych ubytków (goła cegła 2-4 % ściany, kilka wyraźnych miejsc z ostrą krawędzią i spękaniem przy cokole, narożniku i rynnie, nigdy na polach sieci ani przy wstawkach).
+Szare, chmurne plamy tynku znikają w obu: to one wyglądały jak brud, ubytki do cegły dostały ocenę 7. Wybór wariantu w trakcie pracy: `?sciany=0|0.5` (tylko do porównania, wyleci przy domykaniu). Domyślny do czasu odpowiedzi użytkownika: wariant 2. Arkusz dla użytkownika S/pm/p3a3a/warianty.png: noc z ulicy, ściana z 3 m i dzień, po jednym wierszu, kolumny: poprzednio | wariant 1 | wariant 2.
+Ocena obrazu: `malo_zniszczen` oznacza, że ubytki są celowe i nieliczne w obu wariantach. Część B zostaje bez zmian.

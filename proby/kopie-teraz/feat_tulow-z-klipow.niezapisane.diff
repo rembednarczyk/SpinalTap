@@ -1,0 +1,43 @@
+diff --git a/packages/engine/src/renderer/model-dress.ts b/packages/engine/src/renderer/model-dress.ts
+index afdbd229b..3baa96ff0 100644
+--- a/packages/engine/src/renderer/model-dress.ts
++++ b/packages/engine/src/renderer/model-dress.ts
+@@ -12,6 +12,7 @@ import { leggingsOn } from "./model-coverings";
+ import { type ModelCloth, type ModelPart, toonSourceOf } from "./model-library";
+ import { type AnchorBone, type HumanoidRetarget, normaliseBoneName } from "./model-rig";
+ import type { ModelVariant, Worn } from "./model-variant";
++import { UnderSkirt } from "./skirt-under";
+ 
+ /**
+  * Puts a variant (ADR-0076 §3) on an instance of an imported model: other materials for its
+@@ -190,11 +191,14 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
+   if (cane) worn.push(cane.mesh);
+   const long = v.accessories.find((a) => a.id === "skirt");
+   let skirt: Mesh | null = null;
++  let under: UnderSkirt | null = null;
+   if (long && on.rig) {
+     skirt = buildSkirt(ctx.scene, `${name}-skirt`, on.retarget.headHeight / HEAD_OF_HEIGHT, v.figure.build, long.color);
+     skirt.material = ctx.materials.get("charVertexColor");
+     skirt.parent = on.rig.body;
+     worn.push(skirt);
++    const { minimum, maximum } = skirt.getBoundingInfo();
++    under = new UnderSkirt(meshes, { waist: maximum.y, hem: minimum.y, head: on.retarget.headHeight });
+   }
+   const rig = on.rig;
+   const follow = () => {
+@@ -202,6 +206,7 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
+     cane?.mesh.setEnabled(caneShows(rig));
+     if (cane?.mesh.isEnabled(false)) cane.place();
+     skirt?.setEnabled(skirtShows(rig));
++    under?.sync(skirtShows(rig));
+     if (pack) restPack(rig, pack, fit);
+   };
+   follow();
+@@ -220,6 +225,7 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
+       for (const [mesh, material] of own) mesh.material = material;
+       for (const m of worn) hair.drop(m);
+       if (observer) ctx.scene.onBeforeRenderObservable.remove(observer);
++      under?.sync(false);
+       for (const m of worn) m.dispose();
+       for (const a of anchors) a.dispose();
+       figure?.undo();

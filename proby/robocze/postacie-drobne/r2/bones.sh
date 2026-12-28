@@ -1,0 +1,1 @@
+cd $1; PD_OUT=$2 PD_CAST="$(node -e 'console.log(JSON.stringify(Object.keys(JSON.parse(require("fs").readFileSync("packages/app/public/models/manifest.json")).cast)))')" timeout 110 pnpm exec vitest run packages/engine/test/zz-pd-bones.test.ts </dev/null 2>&1 | grep -E "Error|passed|Dur"
