@@ -20,13 +20,15 @@ export const FIGURE_NEON_LOOK = {
   read: { up: 1.4, round: 1.5, over: 1.6 },
   /** The light in the air from which on a figure has any of it, and all of it. */
   strength: [0.2, 1.1],
+  /** The signs hang high: so much of the way up counts, or the light would lie on the head and the shoulders alone. */
+  tall: 0.5,
   /** The light's colour is made this much clearer, over the greys several signs mix to: so much of its weakest channel goes. */
   pure: 0.7,
   /** Seconds in which the light follows the figure past the signs; a step longer than `jump` (m) is a teleport: at once. */
   settle: 0.35,
   jump: 4,
-  /** The rim: the turn from the eye where it begins and is whole, from close by and from afar (m), its brightness at the least, how much brighter than the paint, and its share. */
-  rim: { near: [0.5, 0.56], far: [0.4, 0.52], over: [4, 14], light: 0.55, gain: 1.12, share: 0.9 },
+  /** The rim: the turn from the eye where it begins and is whole, from close by and from afar (m), the brightest channel of its colour there and on its outer `line` (from which turn on), and at the least, how much brighter than the paint, and its share. */
+  rim: { near: [0.5, 0.56], far: [0.4, 0.52], over: [4, 14], light: [0.7, 1], line: [0.7, 0.76], gain: 1.12, share: 0.9 },
   /** The planes facing the light: from which turn to it on, how strong, and between which brightnesses of the paint it goes out (skin, light hair). */
   plane: { from: [0.3, 0.42], gain: 0.5, paint: [0.22, 0.5] },
   /** Residents whose light the crowd's program takes, the nearest to the eye. */
@@ -89,7 +91,7 @@ vec3 figureNeon(vec3 color, vec3 paint, vec3 n, float toEye, float dist) {
   vec2 edge = mix(vec2(${pair(L.rim.near)}), vec2(${pair(L.rim.far)}), away);
   float rim = smoothstep(edge.x, edge.y, 1.0 - toEye) * step(-0.2, toEye) * smoothstep(0.0, 0.12, toward);
   // Never darker than the edge was: the figure stands off the dark by it.
-  vec3 light = figureNeonHue * max(${f(L.rim.light)}, seen * ${f(L.rim.gain)}) / max(dot(figureNeonHue, vec3(${pair(SEEN)})), 0.35);
+  vec3 light = figureNeonHue * max(mix(${pair(L.rim.light)}, smoothstep(${pair(L.rim.line)}, 1.0 - toEye)), seen * ${f(L.rim.gain)} / max(dot(figureNeonHue, vec3(${pair(SEEN)})), 0.35));
   return mix(color, min(light, vec3(1.0)), rim * s * ${f(L.rim.share)});
 }
 #endif
@@ -130,7 +132,7 @@ export const figureLightAt = (field: Pick<NeonField, "lightAt">, at: Place): Fig
   const ways = [[read(round, 0, 0), read(-round, 0, 0)], [read(0, over, 0), read(0, -over / 2, 0)], [read(0, 0, round), read(0, 0, -round)]] as const;
   // In a wall there is no light, which says nothing of where it comes from: the other side against the middle then.
   const slope = ([a, b]: readonly [Read, Read]): number => (a[3] > 0 && b[3] > 0 ? a[3] - b[3] : a[3] > 0 ? 2 * (a[3] - mid[3]) : 2 * (mid[3] - b[3]));
-  const [x, h, z] = [slope(ways[0]), Math.max(0, slope(ways[1])) + 0.2 * mid[3], slope(ways[2])];
+  const [x, h, z] = [slope(ways[0]), L.tall * (Math.max(0, slope(ways[1])) + 0.2 * mid[3]), slope(ways[2])];
   const len = Math.hypot(x, h, z) || 1;
   // The strongest light round gives the colour, or two signs would be one grey.
   const sum = [0, 0, 0];
