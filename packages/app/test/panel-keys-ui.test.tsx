@@ -211,12 +211,16 @@ describe("the arrows and the pad come to what stands beside the windows (G-2182)
   it("the notice of a new map: from every window the arrows walk, back into it, and A reloads", () => {
     const game = start();
     run(() => patchUi(game.ui, { mapUpdated: true }));
-    const reached = overEach(game, () => comes("ArrowDown", reload));
+    const reached = overEach(game, () => comes("ArrowUp", reload));
     // A talk and the ride have the stick or no keys at all; the kiosk, the wait and the end have arrows of their own. Tab and a click go there.
     expect(reached).toEqual(answers((p) => !["ride", "dialogue", "metro", "wait", "endScreen"].includes(p)));
     run(() => game.session.intents.openPhone());
-    expect(comes("ArrowDown", reload)).toBe(true);
-    pad("ArrowUp");
+    // Down ends at the window's last button.
+    expect(comes("ArrowDown", reload)).toBe(false);
+    expect(comes("ArrowUp", reload)).toBe(true);
+    for (const code of ["ArrowUp", "ArrowLeft", "ArrowRight"]) pad(code);
+    expect(document.activeElement).toBe(reload());
+    pad("ArrowDown");
     expect(screen.getByTestId("phone").contains(document.activeElement)).toBe(true);
   });
 
@@ -228,7 +232,7 @@ describe("the arrows and the pad come to what stands beside the windows (G-2182)
     const screens = ["title", "paused", "dead", "loading"] as const;
     for (const at of screens) {
       run(() => patchUi(game.ui, { screen: at }));
-      expect(comes("ArrowDown", reload), at).toBe(true);
+      expect(comes("ArrowUp", reload), at).toBe(true);
       pad("Enter");
     }
     expect(reloads).toEqual(screens);

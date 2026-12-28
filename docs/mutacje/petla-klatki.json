@@ -383,24 +383,6 @@
    ]
   },
   {
-   "nazwa": "G-2182: strzałki nie idą do komunikatu",
-   "plik": "packages/ui/src/menus/use-screen-nav.ts",
-   "tekst": "[region, ...overWindows()].flatMap(focusables)",
-   "zamiana": "focusables(region)",
-   "testy": [
-    "packages/app/test/panel-keys-ui.test.tsx"
-   ]
-  },
-  {
-   "nazwa": "G-2182: A nie naciska w komunikacie",
-   "plik": "packages/ui/src/menus/use-screen-nav.ts",
-   "tekst": "region.contains(el) || overWindows().some((n) => n.contains(el))",
-   "zamiana": "region.contains(el)",
-   "testy": [
-    "packages/app/test/panel-keys-ui.test.tsx"
-   ]
-  },
-  {
    "nazwa": "G-2182: karta bez strzałek",
    "plik": "packages/ui/src/hud/contract-card.tsx",
    "tekst": " data-pad-nav={arrows || undefined}",
@@ -497,6 +479,51 @@
    "zamiana": "export const CRASH_NOTICE_MS = 30_000;",
    "testy": [
     "packages/app/test/crash-watch.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2182: strzałki nie idą do komunikatu",
+   "plik": "packages/ui/src/menus/use-screen-nav.ts",
+   "tekst": "(to ?? (dir === \"up\" ? notice : undefined))?.focus();",
+   "zamiana": "to?.focus();",
+   "testy": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2182: do komunikatu idzie każdy kierunek bez drogi",
+   "plik": "packages/ui/src/menus/use-screen-nav.ts",
+   "tekst": "(to ?? (dir === \"up\" ? notice : undefined))?.focus();",
+   "zamiana": "(to ?? notice)?.focus();",
+   "testy": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2182: A nie naciska w komunikacie",
+   "plik": "packages/ui/src/menus/use-screen-nav.ts",
+   "tekst": "region.contains(el) || overWindows().includes(el)",
+   "zamiana": "region.contains(el)",
+   "testy": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2182: z komunikatu nie ma powrotu do okna",
+   "plik": "packages/ui/src/menus/use-screen-nav.ts",
+   "tekst": "    if (dir === \"down\") enter(region, items[0], dir);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2182: okno bez przycisków nie oddaje strzałki komunikatowi",
+   "plik": "packages/ui/src/menus/use-screen-nav.ts",
+   "tekst": "items[0] ?? notice;",
+   "zamiana": "items[0];",
+   "testy": [
+    "packages/app/test/panel-keys-ui.test.tsx"
    ]
   }
  ]

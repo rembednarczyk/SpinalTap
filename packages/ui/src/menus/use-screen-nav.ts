@@ -15,7 +15,8 @@ import { SCROLLER, inSight, pastStep, scrollStep, scrollsOn } from "./pad-scroll
  * entered at what it shows: its other items have places too, over whatever stands around it. Text that scrolls
  * (`data-pad-scroll`, `pad-scroll.ts`) is read by up and down on the way to the next button (G-2170).
  * Up and down miss no row (`nextRow`, G-2048, G-2165). A notice drawn over every window (`data-over-windows`, the city's
- * new map) is one more place to go from the one on top, as by Tab; with none up the arrows are the game's (G-2182).
+ * new map) stands over the top of the one the arrows walk, wherever it is drawn: up from its first row comes to the notice,
+ * down goes back in. With no window up the arrows are the game's (G-2182).
  */
 
 const FOCUSABLE = 'button:not([disabled]), [role="tab"], select, input:not([type="hidden"]):not([disabled]), a[href]';
@@ -93,11 +94,11 @@ const isStop = (el: HTMLElement): boolean =>
 /** The region's buttons, fields and texts the arrows go over. */
 const focusables = (region: HTMLElement): HTMLElement[] => [...region.querySelectorAll<HTMLElement>(`${FOCUSABLE}, ${SCROLLER}`)].filter(isStop);
 
-/** The notices over every window. */
-const overWindows = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>("[data-over-windows]")];
+/** The buttons of the notices over every window. */
+const overWindows = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>("[data-over-windows]")].flatMap(focusables);
 
 /** Is `el` in the region, or in a notice over it? */
-const inReach = (region: HTMLElement, el: Element): boolean => region.contains(el) || overWindows().some((n) => n.contains(el));
+const inReach = (region: HTMLElement, el: HTMLElement): boolean => region.contains(el) || overWindows().includes(el);
 
 const isSlider = (el: Element | null): el is HTMLInputElement => el instanceof HTMLInputElement && el.type === "range";
 
@@ -189,10 +190,16 @@ const enter = (region: HTMLElement, first: HTMLElement | undefined, dir: Directi
  * with nothing to go over.
  */
 export const moveFocus = (region: HTMLElement, focused: HTMLElement | null, dir: Direction, native = false): boolean => {
-  const items = [region, ...overWindows()].flatMap(focusables);
-  if (!focused || !inReach(region, focused) || focused === region) {
-    enter(region, items[0], dir);
-    return items.length > 0;
+  const items = focusables(region);
+  const notice = overWindows()[0];
+  if (focused && focused === notice) {
+    if (dir === "down") enter(region, items[0], dir);
+    return true;
+  }
+  if (!focused || !region.contains(focused) || focused === region) {
+    const first = items[0] ?? notice;
+    enter(region, first, dir);
+    return first !== undefined;
   }
   const text = focused.closest<HTMLElement>(SCROLLER);
   const to = target(items, focused, dir, text);
@@ -200,7 +207,7 @@ export const moveFocus = (region: HTMLElement, focused: HTMLElement | null, dir:
     if (!native) scrollStep(text, dir);
     return !native;
   }
-  to?.focus();
+  (to ?? (dir === "up" ? notice : undefined))?.focus();
   return items.length > 0;
 };
 
