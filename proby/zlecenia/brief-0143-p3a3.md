@@ -53,7 +53,7 @@ Użytkownik 27.12: „Tak, zacznij od ścian, światło na postaciach potem”. 
 - Tułów (worktree tulow) ma zmiany w `npr/{presets,quality,toon-material,toon-material-factory}.ts`: nie przebudowuj ich, dopisuj najwyżej kilka linii.
 - Miejsca na dysku jest ok. 16 GB: trzymaj najwyżej dwa katalogi dist i usuwaj własne klatki po złożeniu arkusza.
 
-## Dopisek 28.12, 06:40: wąska runda 4 (START DOPIERO ZA ZGODĄ UŻYTKOWNIKA)
+## Dopisek 28.12, 06:25: wąska runda 4 (START DOPIERO ZA ZGODĄ UŻYTKOWNIKA)
 Trzecia ocena: ubytki 7, dzień 7, ruch 7, faktura 6, sieć 6, zgodność 6. Tylko trzy rzeczy, reszta wad zostaje na p3a3-c:
 1. Ciemne partie tynku w barwie domu, bez szarości i brązu: nasycenie co najmniej 0,48, B/R co najmniej 1,7 na klinice i Plastrze (dziś 0,31-0,40 i 1,2-1,5). Jasny ton: nasycenie co najmniej 0,42, mediana jasności 80-90. Brudu jak sadza ma nie być, użytkownik go nie chce.
 2. Płaskie pociągnięcia pędzla: 3 równe tony, krawędź 1-2 px, 0,3-0,8 m, bez miękkiego szumu 1-2 m.
