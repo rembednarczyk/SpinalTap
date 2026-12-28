@@ -1,0 +1,142 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "7d120ef42a0bad61aabe087729a45e98876c08c1",
+ "baseline": {
+  "files": 2,
+  "tests": 18,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "LINE_ROOM: 0,24 zamiast 0,08",
+   "file": "packages/sim/src/content/lane-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/sim/test/lane-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lane-room.test.ts > the room a lane's line keeps from the map's solids (G-2163) is half a patrol car and a hand's breadth: AssertionError: expected 1.36 to be close to 1.2, received difference is 0.16000000000000014, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts"
+   ],
+   "key": "d79f2db55d687e6e"
+  },
+  {
+   "name": "OVER w górę",
+   "file": "packages/sim/src/content/lane-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/sim/test/lane-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lane-room.test.ts > the room a lane's line keeps from the map's solids (G-2163) reads a piece to its side, at the height of a car: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts"
+   ],
+   "key": "c29bd12136bc4d88"
+  },
+  {
+   "name": "pas nie ustępuje",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/sim/test/lane-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lane-room.test.ts > the lanes by them, made here from the whole city Niecała goes by the tree at (63.5; 313.5), on the carriageway's own side: AssertionError: expected [ { x: 63.63891717594977, …(3) } ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts"
+   ],
+   "key": "0c9d193cbc212536"
+  },
+  {
+   "name": "auto na placu: tylko nos",
+   "file": "packages/sim/src/content/parked-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/sim/test/lane-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lane-room.test.ts > the lanes by them, made here from the whole city a car across the lane keeps the corners of its nose and of its tail off it: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts"
+   ],
+   "key": "ad7e4ad6012ef69f"
+  },
+  {
+   "name": "SAMPLE ×3",
+   "file": "packages/sim/src/content/lane-graph-make.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 18,
+    "failedFiles": [
+     "packages/sim/test/police-lanes-clear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-lanes-clear.test.ts > the patrol cars' links by the solids (G-2168) is none where every arc meets one, and none more than before: 405 less the two of Podzamcze another link stands in for: AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/lane-room.test.ts",
+    "packages/sim/test/police-lanes-clear.test.ts"
+   ],
+   "key": "3e422a3ff3a087a1",
+   "auto": {
+    "constant": "SAMPLE",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

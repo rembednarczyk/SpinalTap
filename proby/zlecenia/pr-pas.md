@@ -35,12 +35,12 @@ Na Cichej radiowóz zawraca w ślepym końcu o rozstawie pasów 2,4 m zamiast 3,
 `tools/glitch-scan/test/lane-clear.test.ts` pada, gdy oś pasa albo łącznika ma mniej niż 1,12 m do przeszkody. Zostawione celowo są w tabeli `LEFT` z liczbą i powodem: 27 przeszkód na sześciu trasach dostawczych deptaków (Krakowskie Przedmieście, Karmelicka, Jezuicka, Szambelańska, Archidiakońska, Grodzka) i dwie kabiny na P-1 Alchemii.
 
 ## Sprawdzone
-- `pnpm gates`: 7 z 7 zielone, testy powiązane też.
+- `pnpm gates`: 7 z 7 zielone na 0a8213709. Po nim doszły tylko dwa testy i mutacje; ich pliki, typy, lint i `code-health` puszczone osobno, zielone.
 - Oba testy reguł padają bez poprawki (`pnpm dowod`), strażnik pada na main.
-- Skan glitchy: 358 z 358, bez nowych wpisów w bazie; jeden wpis ubył (drzewo na Szkolnej).
+- Skan glitchy na f9686ba5a: 358 z 358, bez nowych wpisów w bazie; jeden wpis ubył (drzewo na Szkolnej).
 - Złoty hash determinizmu stoi. Zmieniły się złote ślady ruchu (10 scen) i radiowozu (1 scena), bo przesunęły się cztery trasy i ubyło jedno auto; kod ruchu i kierowcy jest bez zmian.
-- Próbne scalenie z main po #2161 i #2163: złote ślady i testy tej zmiany zielone.
-MUTACJE
+- Próbne scalenie 0a8213709 z main po #2161 i #2163: złote ślady i testy tej zmiany zielone.
+- Mutacje `docs/mutacje/pas-ruchu.json` z progami w obie strony: 40 z 40.
 
 ## Nie sprawdzono
 - Dolnej Panny Marii w jeździe: na wezwanie w tym miejscu radiowóz nie przyjeżdża ani przed, ani po. Odległość osi jest zmierzona.
