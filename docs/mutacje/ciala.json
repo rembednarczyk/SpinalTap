@@ -11,7 +11,8 @@
   "packages/engine/test/death-from-here.test.ts",
   "packages/engine/test/body-lay.test.ts",
   "packages/engine/test/death-clips.test.ts",
-  "packages/engine/test/wall-probe.test.ts"
+  "packages/engine/test/wall-probe.test.ts",
+  "packages/engine/test/death-hands-model.test.ts"
  ],
  "mutacje": [
   {
@@ -35,7 +36,7 @@
   {
    "nazwa": "G-2155 nogi nie kładą się na ziemi",
    "plik": "packages/engine/src/renderer/clips/death-clips.ts",
-   "tekst": "  legsOnGround(rig);\n",
+   "tekst": "  legsOnGround(rig, lifts);\n",
    "zamiana": "",
    "testy": [
     "packages/engine/test/death-legs-model.test.ts",
@@ -45,7 +46,7 @@
   {
    "nazwa": "G-2160 ręka nie omija uda",
    "plik": "packages/engine/src/renderer/clips/death-clips.ts",
-   "tekst": "    clearFallingArms(rig);\n",
+   "tekst": "  if (cut && rig.dying < GONE) clearFallingArms(rig, 1 - smooth((rig.dying - FROM_HERE) / (GONE - FROM_HERE)), dt);\n",
    "zamiana": "",
    "testy": [
     "packages/engine/test/death-hands-model.test.ts"
@@ -54,8 +55,8 @@
   {
    "nazwa": "G-1153 stopy bez planu",
    "plik": "packages/engine/src/renderer/clips/death-clips.ts",
-   "tekst": "  plantDying(rig,",
-   "zamiana": "  if (rig.dying < 0) plantDying(rig,",
+   "tekst": "  const lifts = plantDying(rig,",
+   "zamiana": "  const lifts = rig.dying >= 0 ? ([0, 0] as const) : plantDying(rig,",
    "testy": [
     "packages/engine/test/death-feet.test.ts"
    ]
@@ -325,6 +326,150 @@
    "testy": [
     "packages/engine/test/death-walls.test.ts",
     "packages/engine/test/corpse-hold.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2160 ręka omija udo, zanim staną stopy",
+   "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+   "tekst": "  const lifts = plantDying(rig, { clip, leg: legOf(stand), share: carryShare(clip, stand) }, feet, ((rig.dying + skip) / clip.cycle) * clip.frames, own, died?.feet ?? NOWHERE, cut?.w ?? 0);\n  legsOnGround(rig, lifts);\n  // Last: put where the feet stand, a thigh comes into a hand turned out of it before (G-2160).\n  // It has the arms while the pose it died in goes, then lets them go: at once, a hand went 17 cm in a frame.\n  if (cut && rig.dying < GONE) clearFallingArms(rig, 1 - smooth((rig.dying - FROM_HERE) / (GONE - FROM_HERE)), dt);\n",
+   "zamiana": "  if (cut && rig.dying < GONE) clearFallingArms(rig, 1 - smooth((rig.dying - FROM_HERE) / (GONE - FROM_HERE)), dt);\n  const lifts = plantDying(rig, { clip, leg: legOf(stand), share: carryShare(clip, stand) }, feet, ((rig.dying + skip) / clip.cycle) * clip.frames, own, died?.feet ?? NOWHERE, cut?.w ?? 0);\n  legsOnGround(rig, lifts);\n  // Last: put where the feet stand, a thigh comes into a hand turned out of it before (G-2160).\n  // It has the arms while the pose it died in goes, then lets them go: at once, a hand went 17 cm in a frame.\n",
+   "testy": [
+    "packages/engine/test/death-hands-model.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2160 ręka puszczona od razu",
+   "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+   "tekst": "clearFallingArms(rig, 1 - smooth((rig.dying - FROM_HERE) / (GONE - FROM_HERE)), dt)",
+   "zamiana": "clearFallingArms(rig, rig.dying < FROM_HERE ? 1 : 0, 9)",
+   "testy": [
+    "packages/engine/test/death-hands-model.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2160 ręka wychodzi najbliższą drogą",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "off: 0, aside: true,",
+   "zamiana": "off: 0,",
+   "testy": [
+    "packages/engine/test/death-hands-model.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2160 ręka wraca w jednej klatce",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "const LETS_BACK = 6;",
+   "zamiana": "const LETS_BACK = 600;",
+   "testy": [
+    "packages/engine/test/death-hands-model.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2160 zapas dłoni 0",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "const FALLS = 0.03;",
+   "zamiana": "const FALLS = 0;",
+   "testy": [
+    "packages/engine/test/death-hands-model.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1153 stopa ślizga się zamiast kroku",
+   "plik": "packages/engine/src/renderer/clips/death-feet.ts",
+   "tekst": "lifts[side] - boot)",
+   "zamiana": "-boot)",
+   "testy": [
+    "packages/engine/test/death-feet.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1153 wysokość kroku ×0,5",
+   "plik": "packages/engine/src/renderer/clips/death-feet.ts",
+   "tekst": "from: 0.5, high: 0.08",
+   "zamiana": "from: 0.5, high: 0.04",
+   "testy": [
+    "packages/engine/test/death-feet.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1153 wysokość kroku ×3",
+   "plik": "packages/engine/src/renderer/clips/death-feet.ts",
+   "tekst": "from: 0.5, high: 0.08",
+   "zamiana": "from: 0.5, high: 0.24",
+   "testy": [
+    "packages/engine/test/death-feet.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1153 próg kroku ×0,5",
+   "plik": "packages/engine/src/renderer/clips/death-feet.ts",
+   "tekst": "from: 0.5, high: 0.08",
+   "zamiana": "from: 0.25, high: 0.08",
+   "testy": [
+    "packages/engine/test/death-feet.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1153 próg kroku ×3",
+   "plik": "packages/engine/src/renderer/clips/death-feet.ts",
+   "tekst": "from: 0.5, high: 0.08",
+   "zamiana": "from: 1.5, high: 0.08",
+   "testy": [
+    "packages/engine/test/death-feet.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1169 różnica kąta bez zawinięcia",
+   "plik": "packages/engine/src/renderer/character-deaths.ts",
+   "tekst": "turn: wrap(rig.root.rotation.y - t.yaw)",
+   "zamiana": "turn: rig.root.rotation.y - t.yaw",
+   "testy": [
+    "packages/engine/test/corpse-hold.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1169 martwy na ramieniu leży",
+   "plik": "packages/engine/src/renderer/character-views.ts",
+   "tekst": "if (t.dead && !shoulder) this.deaths.lay",
+   "zamiana": "if (t.dead) this.deaths.lay",
+   "testy": [
+    "packages/engine/test/corpse-hold.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1301 ciało zapomina, że broń ma symulacja",
+   "plik": "packages/engine/src/renderer/character-views.ts",
+   "tekst": "        if (rig && loose) this.deaths.corpses.disarmed(rig);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/dropped-weapons-place.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1152 środkowa wysokość 0,3 m",
+   "plik": "packages/engine/src/renderer/clips/death-reach.ts",
+   "tekst": "[0.9, 1.2]",
+   "zamiana": "[0.3, 1.2]",
+   "testy": [
+    "packages/engine/test/death-walls.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1152 długi promień zapisuje bryły",
+   "plik": "packages/engine/src/renderer/wall-probe.ts",
+   "tekst": "    if (max <= ABOUT) [about",
+   "zamiana": "    [about",
+   "testy": [
+    "packages/engine/test/wall-probe.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-1152 promień 4 m nic nie zapisuje",
+   "plik": "packages/engine/src/renderer/wall-probe.ts",
+   "tekst": "    if (max <= ABOUT) [about",
+   "zamiana": "    if (max < ABOUT) [about",
+   "testy": [
+    "packages/engine/test/wall-probe.test.ts"
    ]
   }
  ]
