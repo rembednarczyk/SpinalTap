@@ -11,6 +11,8 @@ const inside = ([x, y]: Pair, o: Partial<At> = {}, state = 0.75, ragged = 0.5): 
   const a = { ...A, ...o };
   return wear("wearSpots", [[x, a.ground + y], ragged, state, a.bays, a.bay, a.ground, a.storey, a.floors, a.pipe, a.seed, 0.9, a.sill, a.head]).value as number;
 };
+/** A window of the shader's styles, in shares of its bay and its storey: half its width, its foot and its head (`wallWear`). */
+const PANE: Readonly<Record<number, readonly [number, number, number]>> = { 1: [0.2, 0.24, 0.8], 2: [0.4, 0.25, 0.84], 3: [0.22, 0.2, 0.86] };
 /** A broad place: its middle, its halves, how far it leans. */
 interface Broad { readonly mid: Pair; readonly half: Pair; readonly lean: number }
 /** A point of it in its own halves; one that leans back is the mirror of the rest. */
@@ -116,12 +118,84 @@ describe("the edge of a place on a kept wall", () => {
     expect(top((_, v) => (v >= 18 ? { fine: 1 } : {}))).toBeCloseTo(by(0.125), 2);
   });
 
-  it("keeps 12 cm off a field of the net and 4 off a frame, on a phone 19", () => {
+  it("keeps 12 cm off a field of the net, on a phone too, and 4 off a frame, on a phone 19", () => {
     // The place under the sill at the other end, at its most ragged, by a field whose edge is at 6.486.
-    const field = (x: number) => wall({ q: [x, 10.42], pipe: 1, code: { state: 0.5, rows: 4 }, drawn: { coarse: 1, fine: 1 } }).bare > 0.5;
-    expect([field(6.59), field(6.62)]).toEqual([false, true]);
+    const field = (x: number, lite = false) => wall({ q: [x, 10.42], pipe: 1, code: { state: 0.5, rows: 4 }, lite, drawn: { coarse: 1, fine: 1 } }).bare > 0.5;
+    for (const lite of [false, true]) expect([field(6.59, lite), field(6.62, lite)], String(lite)).toEqual([false, true]);
     // Under the sill at 10.47, at its most ragged.
     const sill = (y: number, lite = false) => wall({ q: [7, y], pipe: 1, code: { state: 0.5 }, lite, drawn: { coarse: 1, fine: 1 } }).bare > 0.5;
     expect([sill(10.42), sill(10.44), sill(10.27, true), sill(10.29, true)]).toEqual([true, false, true, false]);
+  });
+
+  it("ends 4 mm over the ledge at the least, however ragged", () => {
+    // A house of one storey with a low sill: the place under it goes down past the ledge, which is 31 cm over the ground floor.
+    const low = (over: number, ragged: number) => inside([6.92, 0.31 + over], { floors: 1, sill: 0.62 }, 0.5, ragged) > 0;
+    expect([low(-0.004, 0.5), low(0.004, 0.5)]).toEqual([false, true]);
+    // Two fifths of the edge's noise move that line: 4 cm up at 0.25 of it, as much down at 0.75.
+    expect([low(0.038, 0.25), low(0.046, 0.25), low(-0.046, 0.75), low(-0.038, 0.75)]).toEqual([false, true, false, true]);
+  });
+});
+
+describe("the places on the wall itself", () => {
+  /** Houses whose windows, storeys, pipes and seeds are not alike. */
+  const HOUSES: readonly { state: number; style: number; pipe: 0 | 1 | 2; seed: number; floors: number }[] = [
+    { state: 0.75, style: 1, pipe: 1, seed: 102, floors: 3 }, { state: 0.75, style: 3, pipe: 2, seed: 102, floors: 2 }, { state: 0.75, style: 2, pipe: 0, seed: 103, floors: 1 },
+    { state: 0.5, style: 1, pipe: 2, seed: 102, floors: 3 }, { state: 0.5, style: 3, pipe: 0, seed: 103, floors: 2 }, { state: 0.5, style: 2, pipe: 0, seed: 102, floors: 1 },
+  ];
+  /** Every edge of a place met on the way up a house, a column each 21 cm: `see` is called at it, y over the ground floor. */
+  const edges = (h: (typeof HOUSES)[number], see: (x: number, y: number, spot: (y: number) => number) => void): void => {
+    const [half, foot, head] = PANE[h.style]!;
+    for (let x = 0.05; x < 9; x += 0.21) {
+      const spot = (y: number) => wear("wearSpots", [[x, 3.75 + y], 0.5, h.state, 3, 3, 3.75, 3, h.floors, h.pipe, h.seed, (0.5 - half) * 3, foot * 3, head * 3]).value as number;
+      const beside = Math.abs((x / 3) % 1 - 0.5) > half + 0.03;
+      let was = spot(0.2);
+      for (let y = 0.3; y < 3 * h.floors + 0.2; y += 0.1) {
+        const now = spot(y);
+        if (was > 0 !== now > 0) {
+          let [a, b] = [y - 0.1, y];
+          for (let i = 0; i < 8; i++) [a, b] = spot((a + b) / 2) > 0 === was > 0 ? [(a + b) / 2, b] : [a, (a + b) / 2];
+          // Off the frames, whose own margin is another test's: 5 cm, and the hood over a window.
+          const up = (a / 3) % 1;
+          if (beside || (up < foot - 0.04 && up > 0.04)) see(x, a, spot);
+        }
+        was = now;
+      }
+    }
+  };
+  const at = (h: (typeof HOUSES)[number], x: number, y: number, lite = false) => wall({ q: [x, 3.75 + y], style: h.style, pipe: h.pipe, seed: (h.seed + 0.5) / 256, code: { state: h.state, floors: h.floors }, lite });
+
+  it("are where they are by its own windows, storeys, pipe and seed", () => {
+    for (const h of HOUSES) {
+      let n = 0;
+      edges(h, (x, y, spot) => {
+        for (const v of [y - 0.02, y + 0.02]) {
+          if (Math.abs(spot(v)) < 0.002) continue;
+          expect(at(h, x, v).bare > 0.5, `${JSON.stringify(h)} ${x.toFixed(2)}, ${v.toFixed(3)}`).toBe(spot(v) > 0);
+          n++;
+        }
+      });
+      expect(n, JSON.stringify(h)).toBeGreaterThan(10);
+    }
+  });
+
+  it("have 4.5 cm of shade on their brick under the plaster's upper edge, all along it, and none lower", () => {
+    for (const h of HOUSES) {
+      let n = 0;
+      edges(h, (x, y, spot) => {
+        // The upper edges: brick under it, whole plaster over it. A phone's brick has no shade.
+        if (!(spot(y - 0.08) > 0.002 && spot(y - 0.03) > 0.002 && spot(y + 0.015) < -0.002)) return;
+        const shade = (v: number) => { const [full, lite] = [at(h, x, v), at(h, x, v, true)]; return lite.bare > 0.99 ? full.paint[0]! / lite.paint[0]! : null; };
+        const [near, off] = [shade(y - 0.03), shade(y - 0.08)];
+        if (near === null || off === null) return;
+        expect([near, off].map((k) => Number(k.toFixed(2))), `${JSON.stringify(h)} ${x.toFixed(2)}, ${y.toFixed(3)}`).toEqual([0.55, 1]);
+        n++;
+      });
+      expect(n, JSON.stringify(h)).toBeGreaterThan(0);
+    }
+  });
+
+  it("are no wall for the hues of the night, their plaster's edge is", () => {
+    expect(wall({ q: [0.6, 4.67], pipe: 1, code: { state: 0.5 } }).out["wearWall"]).toBe(0);
+    expect(wall({ q: [0.6, 4.67 + 0.45], pipe: 1, code: { state: 0.5 } }).out["wearWall"]).toBe(1);
   });
 });

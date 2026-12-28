@@ -206,7 +206,7 @@ describe("the places without plaster", () => {
     expect([bare([0.6, 4.67], 0.5), bare([3, 7], 0.5, 1.2)]).toEqual([1, 0]);
     expect([bare([0.6, 4.67], 1), bare([3, 7], 1, 1.2)]).toEqual([0, 1]);
     expect(bare([3, 7], 0.875, 1.2)).toBe(0);
-    // Their share of a front: 0.40 to 1.17 hundredths of each of the fourteen, 2.2 to 2.6 of the three bare ones, none on a wall under 4 m.
+    // The plan's ovals of them, without the shader's ragged edge, which adds up to half: 0.40 to 1.17 hundredths of a front, 2.2 to 2.6 of the three bare ones, none on a wall under 4 m.
     const [shares, bare3]: [number[], number[]] = [[], []];
     walls(({ id, state, length }, c, w) => {
       const area = wornSpots(c.f, w, wallGrid(c.f, w)!, WINDOW_RECT[c.f.style.window]!).reduce((s, x) => s + (Math.PI / 4) * (x.u1 - x.u0) * (x.y1 - x.y0), 0);

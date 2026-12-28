@@ -11719,6 +11719,346 @@
    "testy": [
     "packages/engine/test/wall-inserts.test.ts"
    ]
+  },
+  {
+   "nazwa": "ubytek w ścianie: głowa okna ×0.8",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, 0.8 * pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ubytek w ścianie: głowa okna ×1.2",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, 1.2 * pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ubytek w ścianie: parapet ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, x0, 0.5 * pane.y * storey, pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ubytek w ścianie: parapet ×1.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, x0, 1.5 * pane.y * storey, pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ubytek w ścianie: początek okna ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, 0.5 * x0, pane.y * storey, pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ubytek w ścianie: początek okna ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, 3.0 * x0, pane.y * storey, pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ubytek w ścianie: ziarno domu zero",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, 0.0, x0, pane.y * storey, pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ubytek w ścianie: bez rury",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(q, ragged, state, bays, bay, ground, storey, floors, 0.0, seed0, x0, pane.y * storey, pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ubytek w ścianie: zawsze trzy piętra",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(q, ragged, state, bays, bay, ground, storey, 3.0, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ubytek w ścianie: zawsze jedno piętro",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(q, ragged, state, bays, bay, ground, storey, 1.0, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ubytek w ścianie: jedno przęsło mniej",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(q, ragged, state, bays - 1.0, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ubytek w ścianie: stan połowy",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(q, ragged, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(q, ragged, 0.5, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień cegły w ścianie: głowa okna ×0.8",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, 0.8 * pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień cegły w ścianie: głowa okna ×1.2",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, 1.2 * pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień cegły w ścianie: parapet ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, x0, 0.5 * pane.y * storey, pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień cegły w ścianie: parapet ×1.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, x0, 1.5 * pane.y * storey, pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień cegły w ścianie: początek okna ×0.5",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, 0.5 * x0, pane.y * storey, pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień cegły w ścianie: początek okna ×3",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, 3.0 * x0, pane.y * storey, pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień cegły w ścianie: ziarno domu zero",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, 0.0, x0, pane.y * storey, pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień cegły w ścianie: bez rury",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, 0.0, seed0, x0, pane.y * storey, pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień cegły w ścianie: zawsze trzy piętra",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(lip, ragged2, state, bays, bay, ground, storey, 3.0, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień cegły w ścianie: zawsze jedno piętro",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(lip, ragged2, state, bays, bay, ground, storey, 1.0, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień cegły w ścianie: jedno przęsło mniej",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(lip, ragged2, state, bays - 1.0, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień cegły w ścianie: stan połowy",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "wearSpots(lip, ragged2, state, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "zamiana": "wearSpots(lip, ragged2, 0.5, bays, bay, ground, storey, floors, ends, seed0, x0, pane.y * storey, pane.z * storey)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pas: środek po złej stronie",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "vec3(-n.z, 0.0, n.x) * at.x",
+   "zamiana": "vec3(n.z, 0.0, -n.x) * at.x",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-net.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pas: piksel miejsca zamiast środka wzdłuż pasa",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": " - vec3(-n.z, 0.0, n.x) * at.x",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-net.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pas: piksel miejsca zamiast środka w pionie",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": " - vec3(0.0, at.y, 0.0)",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-net.test.ts"
+   ]
+  },
+  {
+   "nazwa": "telefon: ubytek wchodzi w pole sieci",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "min(off2 - ${f(W.kept.off)}, open - ${f(W.stucco.keep)})",
+   "zamiana": "open - ${f(W.stucco.keep)}",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "telefon: ubytek ×0.5 od pola sieci",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "min(off2 - ${f(W.kept.off)}, open - ${f(W.stucco.keep)})",
+   "zamiana": "min(off2 - ${f(0.5 * W.kept.off)}, open - ${f(W.stucco.keep)})",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "telefon: ubytek ×3 od pola sieci",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "min(off2 - ${f(W.kept.off)}, open - ${f(W.stucco.keep)})",
+   "zamiana": "min(off2 - ${f(3 * W.kept.off)}, open - ${f(W.stucco.keep)})",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cegła zostaje ścianą dla barw nocy",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "  wearWall *= 1.0 - off;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zwykły ubytek nad półką bez granicy",
+   "plik": "packages/engine/src/npr/wall-spots.ts",
+   "tekst": "  return min(d + rag, over + 0.4 * rag);",
+   "zamiana": "  return d + rag;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zwykły ubytek: poszarpanie granicy półki ×0.5",
+   "plik": "packages/engine/src/npr/wall-spots.ts",
+   "tekst": "  return min(d + rag, over + 0.4 * rag);",
+   "zamiana": "  return min(d + rag, over + 0.2 * rag);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zwykły ubytek: poszarpanie granicy półki ×3",
+   "plik": "packages/engine/src/npr/wall-spots.ts",
+   "tekst": "  return min(d + rag, over + 0.4 * rag);",
+   "zamiana": "  return min(d + rag, over + 1.2 * rag);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-spots.test.ts"
+   ]
   }
  ]
 }

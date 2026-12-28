@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { RIB, netDepths, wearPattern } from "../src/npr/wall-wear-pattern";
-import { INSERT, NET_FIELD } from "../src/npr/worn-mark";
+import { INSERT, INSERT_MARK, INSERT_UV, NET_FIELD, WORN_MARK } from "../src/npr/worn-mark";
 import { WINDOW_RECT } from "../src/renderer/mapcity/door-slots";
+import { metaStorey } from "../src/renderer/mapcity/facade-frame";
 import { fieldPlan, fieldsOn } from "../src/renderer/mapcity/facade2077/fields";
+import { planFronts2077 } from "../src/renderer/mapcity/facade2077/plan-near";
 import { wallGrid } from "../src/renderer/mapcity/facade2077/window-grid";
 import { clinicCell } from "./facade2077-fixture";
 import { front } from "./facade2077-mesh";
@@ -294,6 +296,40 @@ describe("the belt from afar", () => {
     for (const px of [0.029, 0.034, 0.046, 0.051]) expect(power(px), String(px)).toBeCloseTo(1 + 0.6 * ss(0.03, 0.05, px), 4);
     // Twice as far from the eye as its middle is, a point has twice the pixel; the belt fades by its middle's.
     expect(tone(0.04, { globals: { cameraPosition: [0, 0, 5], vWorldPos: [0, 0, -5] } })).toBeCloseTo(tone(0.04), 6);
+    // From a metre under it, 5 cm up from its middle.
+    expect(tone(0.04 * 1.05, { q: [16 * 3 + 8, 40.05], globals: { cameraPosition: [0, -1, 0], vWorldPos: [0, 0.05, 0] } })).toBeCloseTo(tone(0.04), 6);
+  });
+
+  it("fades at one go all along itself, seen aslant from either end, by the metres the plan lays on it", () => {
+    // A front of the clinic with its belt as the plan lays it: which way along the wall its metres run is told by the mesh.
+    const { frames, over } = clinicCell();
+    const s = planFronts2077(frames, false, over).sink;
+    const v3 = (a: ArrayLike<number>, i: number) => [a[3 * i]!, a[3 * i + 1]!, a[3 * i + 2]!];
+    const met = new Set<number>();
+    for (let i = 0; i < s.vertexCount; i++) {
+      const [m0, m1, n] = [s.uvs2[2 * i]!, s.uvs2[2 * i + 1]!, v3(s.normals, i)];
+      if (metaStorey(m0) !== 0 || Math.floor(m1 / WORN_MARK) !== INSERT_MARK.belt || Math.abs(n[1]!) > 0.5) continue;
+      const [ax, ay] = [s.uvs[2 * i]! - (Math.floor(s.uvs[2 * i]! / INSERT_UV.step) + 0.5) * INSERT_UV.step, s.uvs[2 * i + 1]! - INSERT_UV.high];
+      // Its corners round the same middle, by the mesh alone: the other end of it has the other sign.
+      const j = Array.from({ length: s.vertexCount }, (_, k) => k).find((k) => s.uvs2[2 * k] === m0 && s.uvs2[2 * k + 1] === m1 && Math.abs(s.uvs[2 * k]! - s.uvs[2 * i]! + 2 * ax) < 1e-3 && Math.abs(s.uvs[2 * k + 1]! - s.uvs[2 * i + 1]!) < 1e-3);
+      if (j === undefined || met.has(m0)) continue;
+      met.add(m0);
+      const [here, there] = [v3(s.positions, i), v3(s.positions, j)];
+      const along = here.map((x, k) => (x - there[k]!) / (2 * ax));
+      const mid = here.map((x, k) => x - along[k]! * ax - (k === 1 ? ay : 0));
+      for (const side of [14, -14]) {
+        const eye = mid.map((x, k) => x + 6 * n[k]! + side * along[k]! - (k === 1 ? 2.5 : 0));
+        // Down where no edge of the frame nor its shade is, on a net with no ribs however wide they blur: those go by the pixel itself.
+        const tone = (x: number, y = -0.06) => {
+          const pos = mid.map((c, k) => c + along[k]! * x + (k === 1 ? y : 0));
+          const px = 0.0043 * Math.hypot(...pos.map((c, k) => c - eye[k]!));
+          return wall({ q: [INSERT_UV.step * 3.5 + x, INSERT_UV.high + y], meta: [m0, m1], n, px, drawn: { net: -9 }, globals: { cameraPosition: eye, vWorldPos: pos } }).k[0]!;
+        };
+        const half = Math.abs(ax) - 0.5;
+        for (const x of [-half, -half / 2, half / 2, half]) expect(tone(x), `${m0} ${side} ${x}`).toBeCloseTo(tone(0), 4);
+      }
+    }
+    expect(met.size).toBeGreaterThan(1);
   });
 
   it("stands 3.8 m over the street for the shop fronts' light, and is turned to the hue those spill, but on the silver house", () => {
