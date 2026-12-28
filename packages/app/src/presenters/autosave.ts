@@ -9,7 +9,7 @@ import { saveErrorText } from "./save-error";
  * with the save click. A failure says why, so a full or blocked storage does not go unnoticed.
  */
 export const autosaveView = (ui: UiStore, audio: AudioPort): AutosaveView => {
-  const t = (key: "save.autosaved" | "save.failed") => translate(ui.getState().settings.locale, key);
+  const t = (key: "save.autosaved" | "save.failed" | "save.autosaveHeld" | "save.autosaveHeldText") => translate(ui.getState().settings.locale, key);
   return {
     saved() {
       audio.play("save");
@@ -17,6 +17,9 @@ export const autosaveView = (ui: UiStore, audio: AudioPort): AutosaveView => {
     },
     failed(error) {
       pushToastTimed(ui, "system", t("save.failed"), saveErrorText(ui.getState().settings.locale, error));
+    },
+    held() {
+      pushToastTimed(ui, "system", t("save.autosaveHeld"), t("save.autosaveHeldText"), true);
     },
   };
 };
