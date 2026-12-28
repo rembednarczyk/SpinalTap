@@ -297,10 +297,10 @@ const koiBack = (): StaticProp[] => {
  */
 export const KOI_BACK_ROOM_PROPS: readonly StaticProp[] = [...indoor([...koiBack().map((p) => turnProp(KOI, p)), koiBackRamp()]), ...doorParts(KOI_STAFF_DOOR), ...doorParts(KOI_BACK_DOOR)];
 
-/** Signs on the street: over the clinic's door and over the bar's, facing the deptak. */
+/** Signs on the street: over the clinic's door, and over the bar's windows between their tops and the first floor's sills, in place of a stretch of the ledge there; facing the deptak. */
 const signs = (): StaticProp[] => [
   turnProp(CLINIC, neon(-6.9, 3.4, 2.4, v(0.15, 0.9, 3.4), "#39ffd0", "KLINIKA")),
-  turnProp(KOI, neon(6.9, 3.5, 1.5, v(0.15, 1.2, 6), "#ff2e88", "NEON KOI")),
+  turnProp(KOI, neon(6.8, 5.47, 1.5, v(0.15, 0.82, 7), "#ff2e88", "NEON KOI")),
 ];
 
 /** Every door of Krakowskie Przedmieście. */
