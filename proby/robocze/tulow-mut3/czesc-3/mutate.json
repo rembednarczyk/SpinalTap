@@ -1,0 +1,138 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "2bdcbef21fd8a1d76918756fa06ecfa2991071d9",
+ "baseline": {
+  "files": 2,
+  "tests": 20,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "cloth-dent DENT_SCALE x0,5",
+   "file": "packages/engine/src/npr/cloth-dent.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/cloth-dent.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-dent.test.ts > the engine's skinning has the dent written into it once, for a cloth whose weights sum up to 2 and 10 for each metre: AssertionError: expected '#ifndef BAKED_VERTEX_ANIMATION_TEXTUR…' to contain '(influence[3][3] - 2.0000) / 10.0000'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "44a720f61fded9a2"
+  },
+  {
+   "name": "cloth-dent HANGS x0,5",
+   "file": "packages/engine/src/npr/cloth-dent.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/cloth-dent.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-dent.test.ts > cloth beside an arm goes along further under it, for cloth hangs: AssertionError: expected [ 70, 50, 50, 44, 33.1 ] to deeply equal [ 70, 50, 35.4, 17.1, 2.4 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/cloth-dent.test.ts"
+   ],
+   "key": "4c1628eaeeb7a46f"
+  },
+  {
+   "name": "cloth-dent TURNED_LESS x0,5",
+   "file": "packages/engine/src/npr/cloth-dent.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/cloth-dent.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-dent.test.ts > the light on the edges of a dent is a tenth of it where it is pressed in, half on a turned chest, all of it on the rest: AssertionError: expected [ 0.09999999999999998, 0.75, …(3) ] to deeply equal [ NumberCloseTo 0.1 (6 digits), …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/cloth-dent.test.ts"
+   ],
+   "key": "d01b465509fc7dcf"
+  },
+  {
+   "name": "cloth-dent HEM głębokość w dół",
+   "file": "packages/engine/src/npr/cloth-dent.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/cloth-dent.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-dent.test.ts > cloth beside an arm goes along less and less, to nothing some 25 cm ahead of it: AssertionError: expected [ 70, 70, 65.7, 41.6, 20.1, 5.7, …(2) ] to deeply equal [ Array(8) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/cloth-dent.test.ts"
+   ],
+   "key": "d7dd592a6b4cb403"
+  },
+  {
+   "name": "cloth-dent REACH w dół",
+   "file": "packages/engine/src/npr/cloth-dent.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/cloth-dent.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-dent.test.ts > cloth under an arm no longer beside an arm that is 16 to 24 cm through it: AssertionError: expected -0 to be close to 70, received difference is 70, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/cloth-dent.test.ts"
+   ],
+   "key": "fe71ed6add1e752d"
+  }
+ ],
+ "stopped": null
+}

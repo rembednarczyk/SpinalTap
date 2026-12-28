@@ -1,0 +1,2 @@
+cd /home/user/SpinalTap/.claude/worktrees/tulow
+VITEST_MAX_WORKERS=2 timeout 2400 pnpm exec vitest run --reporter=json --outputFile=/tmp/claude-0/s/999399459739/scratchpad/tulow-dom/t2.json $(ls packages/engine/test/{arm,body,character,model,clip,pose,cloth,skirt,skin,upper}-*.test.ts) > /tmp/claude-0/s/999399459739/scratchpad/tulow-dom/t2.log 2>&1; echo "kod $?" >> /tmp/claude-0/s/999399459739/scratchpad/tulow-dom/t2.log
