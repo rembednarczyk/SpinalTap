@@ -4,7 +4,7 @@ import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES, TRAFFIC_ROWS } from "../src/content/traffic";
 import { SIM_DT } from "../src/step-rate";
 import { stopWay } from "../src/systems/traffic-headway";
-import { lanePose, timetable, vehicleCount, vehicleId, vehiclePlan } from "../src/world/traffic";
+import { halfSize, lanePose, timetable, vehicleCount, vehicleId, vehiclePlan } from "../src/world/traffic";
 import { teleportPlayer } from "./helpers";
 
 /*
@@ -74,5 +74,61 @@ describe("appearing behind a vehicle standing in its lane (ADR-0133 P2b2, art. 1
     expect(came, "the lane's cars came in round her").toBe(true);
     expect(sim.world.has(blocker)).toBe(true);
     expect(blocker.vehicle.v).toBe(0);
+  });
+});
+
+/*
+ * A wreck by the place another comes in at (ADR-0130 §3, G-2036): stood across from its own, oncoming lane into the side
+ * margin of the other's way, as it was hit going round something. No rule of the vehicle ahead reads it (it faces the
+ * other way) nor of lanes and bodies (they pass 0.3 m apart): only the wrecks' own check keeps the place empty. She
+ * comes to the street at once and looks at the wreck, so it stays and the street round it fills in the same step.
+ */
+describe("appearing by a wreck of the oncoming lane (ADR-0130 §3)", () => {
+  const mine = TRAFFIC_ROWS.findIndex((r) => r.id.startsWith("Zesłańców Sybiru#krakowskie-0-0.7:f"));
+  const theirs = TRAFFIC_ROWS.findIndex((r) => r.id.endsWith("Zesłańców Sybiru#krakowskie-0-0.7:b"));
+
+  /** Does the lane's car between 250 and 330 m come in with a wreck of the lane beside `ahead` m further on, their sides `apart` m from each other? */
+  const comesIn = (ahead: number, apart: number): boolean => {
+    const sim = Simulation.create({ seed: SEED, crowd: "off", traffic: "high" });
+    const now = Math.floor((sim.clock.seconds % 86400) / 60);
+    sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
+    sim.step();
+    const [way, beside] = [TRAFFIC_ROUTES[mine]!, TRAFFIC_ROUTES[theirs]!];
+    const due = (i: number) => timetable(vehiclePlan(SEED, mine, i), sim.clock).s;
+    const i = Array.from({ length: vehicleCount(SEED, mine, "high", sim.clock) }, (_, k) => k).find((k) => due(k) > 250 && due(k) < 330)!;
+    expect(i, "a car of the lane between 250 and 330 m").toBeDefined();
+    const wreck = vehicles(sim).find((v) => !v.vehicle.patrol && v.vehicle.route !== mine)!;
+    expect(wreck, "a vehicle to wreck").toBeDefined();
+    for (const v of vehicles(sim)) if (v !== wreck) sim.world.remove(v);
+    // Along and across as the car coming in has it ahead of it.
+    const from = lanePose(way, due(i));
+    const off = (s: number, aside = 0) => {
+      const p = lanePose(beside, s, aside);
+      const [dx, dz] = [p.x - from.x, p.z - from.z];
+      return { fwd: dx * from.tx + dz * from.tz, side: Math.abs(dx * from.tz - dz * from.tx) };
+    };
+    const least = (n: number, of: (k: number) => number): number => Array.from({ length: n }, (_, k) => k).reduce((a, b) => (of(b) < of(a) ? b : a));
+    const s = least(beside.length * 4, (k) => Math.abs(off(k / 4).fwd - ahead) + off(k / 4).side) / 4;
+    const side = halfSize(vehiclePlan(SEED, mine, i).model).w + wreck.vehicle.half.w + apart;
+    const aside = least(400, (k) => Math.abs(off(s, k / 100 - 2).side - side)) / 100 - 2;
+    expect(off(s, aside).side, "the wreck's side").toBeCloseTo(side, 1);
+    const p = lanePose(beside, s, aside);
+    Object.assign(wreck.vehicle, { route: theirs, index: 0, s, v: 0, aside, blocked: 0, panic: null, damage: 1, guest: false });
+    wreck.position = wreck.prevPosition = { x: p.x, y: wreck.position.y, z: p.z };
+    wreck.yaw = wreck.prevYaw = p.yaw;
+    const her = lanePose(way, due(i), 15);
+    teleportPlayer(sim, ground(her.x, her.z), Math.atan2(p.x - her.x, p.z - her.z));
+    sim.step();
+    expect(sim.world.has(wreck), "the wreck in her sight stands").toBe(true);
+    return vehicles(sim).some((v) => v.id === vehicleId(mine, i));
+  };
+
+  it.each([
+    ["beside the place", 3, 0.3, false],
+    ["within its stopping way", 12.5, 0.3, false],
+    ["past its stopping way", 15, 0.3, true],
+    ["further off its side than the margin (0.35 m)", 3, 0.45, true],
+  ] as const)("%s: comes in or not", (_, ahead, apart, comes) => {
+    expect(comesIn(ahead, apart)).toBe(comes);
   });
 });

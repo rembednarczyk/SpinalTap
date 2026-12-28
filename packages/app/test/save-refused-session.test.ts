@@ -147,3 +147,34 @@ describe("a database that does not answer (G-2003)", () => {
     expect(toasts(game, "Save failed")).toEqual(["QuotaExceededError: full"]);
   });
 });
+
+describe("a save read whole that no game comes of (G-2008)", () => {
+  /** The ways it breaks past the file's own checks: the ink, and the simulation (`replace-failed-session`). */
+  const BROKEN = { "ink of no known version": { narrative: "{}" }, "ink cut short": { narrative: '{"inkSaveVersion":10' }, "a simulation that cannot be built": { cars: [null] } };
+
+  it.each(Object.entries(BROKEN))("%s: told in the player's language, the reason only in the console, the game on", async (_, broken) => {
+    const game = playing();
+    const sim = game.session.sim;
+    const snapshot = { ...game.session.saves.snapshot(), ...broken } as never;
+    vi.spyOn(SavePersistence.prototype, "load").mockResolvedValue(snapshot);
+    for (const [locale, title, text] of [["en", "Couldn't load the game", "The game can't restore this save."], ["pl", "Nie udało się wczytać", "Gra nie umie odtworzyć tego zapisu."]] as const) {
+      game.session.intents.changeSettings({ locale });
+      errors.mockClear();
+      expect(await game.session.saves.loadAsync("quick")).toBe(false);
+      expect(toasts(game, title), locale).toEqual([text]);
+      expect(errors.mock.calls, locale).toEqual([[expect.any(Error)]]);
+      expect(game.ui.getState().busy).toBe(false);
+    }
+    expect(game.session.sim).toBe(sim);
+    expect(game.session.screen).toBe("playing");
+  });
+
+  it("a file damaged itself says so, and a storage that cannot be read keeps its own words", async () => {
+    const game = playing();
+    for (const [error, text] of [[new CorruptSaveError("quick", "x"), "The save file is corrupted."], [new DOMException("gone", "UnknownError"), "UnknownError: gone"]] as const) {
+      vi.spyOn(SavePersistence.prototype, "load").mockRejectedValue(error);
+      expect(await game.session.saves.loadAsync("quick")).toBe(false);
+      expect(toasts(game, "Couldn't load the game").at(-1)).toBe(text);
+    }
+  });
+});

@@ -13,8 +13,8 @@ import { type CarState, forwardSpeed } from "./vehicle/state";
 
 /**
  * The room it keeps from a parked car on its way (m), where `SIDE_ROOM` is kept from the others: with that much it stood behind
- * every row by the kerb. Of the map's 711 all but two stand 1.4 m or more off the lines of the lanes, 0.28 m beside a unit in its lane;
- * nearer are one on 3 Maja (1.26 m) and one on Plac Zamkowy (1.36 m). None is laid nearer than `LINE_ROOM` (G-2163).
+ * every row by the kerb. Of the map's 712 all but three stand 1.4 m or more off the lines of the lanes (`LANE_CLEAR`), 0.28 m beside
+ * a unit in its lane; nearer are one on 3 Maja (1.26 m) and two on Plac Zamkowy (1.36 and 1.08 m, 1.05 m off a way out of it).
  */
 export const PARKED_ROOM = 0.05;
 /** On another level than this (m) it is not on the unit's street. */
@@ -56,8 +56,8 @@ export const clearOfThem = (car: CarState, path: LanePath, along: number, parked
 
 /**
  * How far aside of its way (m, negative to its left) `car` keeps to be clear of the `parked` ones (`clearOfThem`): 0 with none that
- * near its line, or where moving over in its lane does not do (it stops short of that one, `gapAhead`). One 1.08 m off its
- * line, as on Plac Zamkowy before G-2163, stands 4 cm into a unit's car: it stopped behind it for as long as she was near.
+ * near its line, or where moving over in its lane does not do (it stops short of that one, `gapAhead`). The one 1.08 m off its
+ * line on Plac Zamkowy stands 4 cm into a unit's car there: it stopped behind it for as long as she was near.
  */
 export const overForParked = (car: CarState, path: LanePath, along: number, parked: readonly Obstacle[]): number => {
   if (clearOfThem(car, path, along, parked)) return 0;

@@ -1303,7 +1303,7 @@ Decyzje z 7 dni do 20.12 (76):
 - ? · Wzrok policji (G-1390)
 - ? · Cel paranoid (G-1851)
 
-## Topografia (442: ID · miejsce · status)
+## Topografia (441: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1746,4 +1746,3 @@ Decyzje z 7 dni do 20.12 (76):
 - T-443 · Krakowskie Przedmieście i inne dzielnice, 74 punkty pasa ruchu pieszego · celowe
 - T-444 · Krakowskie Przedmieście (−66,4; 61) · do poprawy, S4 → G-1861
 - T-445 · Stare Miasto, Brama Krakowska r7224409 (472,6; −91,2), w617597406, w617597407,… · do poprawy
-- T-446 · Osie pasów: Niecała (63,5; 313,5), Dolna Panny Marii (333,5; −197,5), Szkolna (… · celowe
