@@ -79,6 +79,10 @@ vec3 facadePaint(vec3 albedo, vec2 q, vec2 meta, vec3 n, vec3 p, float dist) {
   k *= detailK(wt, wm, wl.y * fade);
 #endif
   if (q.y < 0.55) k *= 0.7;
+#ifdef WORN
+  // A worn wall has its own streaks, blocks and sills (\`wall-wear.ts\`).
+  if (meta.y > ${WORN_MARK - 0.5} && meta.y < ${WORN_TOP}.0) return albedo * k;
+#endif
   k -= 0.09 * step(0.6, vnoise(vec2(q.x * 0.7 + seed * 40.0, q.y * 0.07)));
   if (storey < 0.05) return albedo * k;
   float ground = storey * 1.25;

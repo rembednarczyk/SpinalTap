@@ -106,7 +106,7 @@ export class ToonMaterials {
     return this.cached(preset, () => {
       const p: ToonPreset = PRESETS[preset];
       const city = p.city !== undefined;
-      const paint = this.cityLook.paint && city ? [[PAINT_SAMPLER, (this.patterns ??= paintTexture(this.scene))] as const] : [];
+      const paint = city && (this.cityLook.paint || (this.cityLook.facades && p.city === "facade")) ? [[PAINT_SAMPLER, (this.patterns ??= paintTexture(this.scene))] as const] : [];
       // The wear of the fronts of 2077 (P3a-3): one material has it, so its texture is made with it.
       const wear = this.cityLook.facades && p.city === "facade" ? [[WEAR_SAMPLER, wearTexture(this.scene, this.mirrorsItself)] as const] : [];
       const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? [...this.detail.binding, ...paint, ...wear] : null, look: this.cityLook, mirrorsItself: this.mirrorsItself });

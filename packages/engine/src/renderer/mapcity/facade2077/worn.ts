@@ -1,6 +1,6 @@
-import { WORN_MARK } from "../../../npr/worn-mark";
+import { WORN_BAYS, WORN_MARK } from "../../../npr/worn-mark";
 import { type MeshSink, type Rgba, hexColor } from "../../mesh-sink";
-import { type FacadeFrame, metaStorey } from "../facade-frame";
+import { type FacadeFrame, type Wall, metaStorey } from "../facade-frame";
 import { drainpipes } from "../wall-clutter";
 import { designOf } from "./assigned";
 import { frontColors } from "./family";
@@ -11,10 +11,16 @@ const NEAR = { paint: 0.004, plane: 0.03 } as const;
 /** How high over the ground floor's line the metal under the shop windows ends at the most (m): of the rest of the metal nothing is damp. */
 const RISER = 1.1;
 
+/** Whether a point over a wall's line is between its ends. */
+const within = (w: Wall, x: number, z: number): boolean => {
+  const u = ((x - w.a.x) * (w.b.x - w.a.x) + (z - w.a.z) * (w.b.z - w.a.z)) / w.length;
+  return u > -NEAR.plane && u < w.length + NEAR.plane;
+};
+
 /**
  * Marks the vertices from `from` on of a house with a front of 2077 for the shader's wear (`npr/wall-wear.ts`): its plaster and
- * its stucco, by their paint, for nothing else tells the stucco from the iron. On a wall the mark says where its drainpipe
- * runs down, on a stucco darker than the plaster that it is so (`WORN_MARK`). A house off the table is left alone.
+ * its stucco, by their paint, for nothing else tells the stucco from the iron. On a wall the mark says how long it is and where its
+ * drainpipe runs down, on a stucco darker than the plaster that it is so (`WORN_MARK`). A house off the table is left alone.
  */
 export const wornWalls = (sink: MeshSink, from: number, f: FacadeFrame): void => {
   const d = designOf(f);
@@ -25,18 +31,21 @@ export const wornWalls = (sink: MeshSink, from: number, f: FacadeFrame): void =>
   const paint = (i: number, c: Rgba): boolean => c.every((x, k) => Math.abs(x - sink.colors[4 * i + k]!) < NEAR.paint);
   const plinth = hexColor(f.style.plinth);
   const pipes = drainpipes(f);
-  /** The part of the mark for the wall a vertex lies on: 1 without a pipe. */
-  const pipeOn = (i: number): number => {
+  /** The mark of the wall a vertex lies on: its length and its pipe. */
+  const wallMark = (i: number): number => {
     const [x, z] = [sink.positions[3 * i]!, sink.positions[3 * i + 2]!];
     const [nx, nz] = [sink.normals[3 * i]!, sink.normals[3 * i + 2]!];
-    const on = pipes.find(({ wall: w }) => w.nx * nx + w.nz * nz > 0.999 && Math.abs((x - w.a.x) * w.nx + (z - w.a.z) * w.nz) < NEAR.plane);
-    if (!on) return 1;
-    return on.u < on.wall.length / 2 ? 2 : 2 + Math.round(on.wall.length / on.wall.bay);
+    const lies = (w: Wall): boolean => w.nx * nx + w.nz * nz > 0.999 && Math.abs((x - w.a.x) * w.nx + (z - w.a.z) * w.nz) < NEAR.plane;
+    const w = f.walls.find((v) => lies(v) && within(v, x, z));
+    const bays = w && Number.isFinite(w.length / w.bay) ? Math.round(w.length / w.bay) : 0;
+    if (!w || bays > WORN_BAYS) return 1;
+    const pipe = pipes.find((p) => p.wall === w);
+    return 1 + 3 * bays + (!pipe ? 0 : pipe.u < w.length / 2 ? 1 : 2);
   };
   for (let i = from; i < sink.vertexCount; i++) {
     const wall = metaStorey(sink.uvs2[2 * i]!) > 0;
     if (own.some((c) => paint(i, c))) sink.uvs2[2 * i + 1]! += WORN_MARK * (d.overlit ? 2 : 1);
-    else if (plain.some((c) => paint(i, c))) sink.uvs2[2 * i + 1]! += WORN_MARK * (wall ? pipeOn(i) : 1);
+    else if (plain.some((c) => paint(i, c))) sink.uvs2[2 * i + 1]! += WORN_MARK * (wall ? wallMark(i) : 1);
     else if (!wall && paint(i, plinth)) sink.uvs2[2 * i + 1]! += WORN_MARK * 3;
   }
   // By the triangle: a portal's metal reaches from the ground to over the door, and a mark goes over a whole face.
