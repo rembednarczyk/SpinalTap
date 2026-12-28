@@ -17,6 +17,11 @@ describe.skipIf(!scipy)("a whole figure of the generator (Python with scipy and 
     expect(done.status, done.stderr).toBe(0);
   });
 
+  it("the weights of the soft tissue's bones (E3d), on points of a made-up body", () => {
+    const done = spawnSync("python3", ["-I", fileURLToPath(new URL("../characters/test/test_tkanki.py", import.meta.url)), "Numbers"], { encoding: "utf8" });
+    expect(done.status, done.stderr).toBe(0);
+  });
+
   it.skipIf(!process.env.SEKI_GLOWA)("the hands, the neck and the boots on Mori's card, as in the engine's file", () => {
     const done = run("test_whole.py", "Steps");
     expect(done.status, done.stderr).toBe(0);

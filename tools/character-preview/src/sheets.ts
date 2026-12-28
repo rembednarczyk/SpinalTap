@@ -16,6 +16,8 @@ export interface Stance {
   /** Metres a second: the walk's and the run's clips. */
   readonly speed?: number;
   readonly crouch?: number;
+  /** The speed upwards of one off the ground (m/s). */
+  readonly air?: number;
   readonly hurt?: number;
   readonly activity?: "talk" | "sit" | "phone";
 }

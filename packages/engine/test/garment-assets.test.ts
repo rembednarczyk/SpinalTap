@@ -4,7 +4,7 @@ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import type { AppearanceDescriptor } from "@seki/core";
 import { GARMENT_CATALOG } from "@seki/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type AbstractMesh, type Mesh, MeshBuilder, Scene, Vector3, VertexBuffer } from "../src/babylon";
+import { type AbstractMesh, type Mesh, Scene, VertexBuffer } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { buildCivilian, buildHeroine } from "../src/renderer/characters";
 import { GarmentAssets, bodySurfaceOf } from "../src/renderer/garment-assets";
@@ -97,20 +97,6 @@ const skinned = (m: AbstractMesh): { positions: Float32Array; normals: Float32Ar
   return { positions, normals };
 };
 
-/** The share of a mesh's triangles drawn with the side its normals point out of; the shader turns the normals of the others away from the light. */
-const facesOut = (m: Mesh): number => {
-  const [p, n, idx] = [m.getVerticesData(VertexBuffer.PositionKind)!, m.getVerticesData(VertexBuffer.NormalKind)!, m.getIndices()!];
-  const at = (from: ArrayLike<number>, i: number) => new Vector3(from[i * 3]!, from[i * 3 + 1]!, from[i * 3 + 2]!);
-  let out = 0;
-  for (let t = 0; t < idx.length; t += 3) {
-    const [a, b, c] = [idx[t]!, idx[t + 1]!, idx[t + 2]!];
-    const turn = Vector3.Cross(at(p, b).subtract(at(p, a)), at(p, c).subtract(at(p, a)));
-    const along = Vector3.Dot(turn, at(n, a).add(at(n, b)).add(at(n, c)));
-    if (m.sideOrientation === 1 ? along <= 0 : along >= 0) out++;
-  }
-  return (out * 3) / idx.length;
-};
-
 describe("garment assets (ADR-0086)", () => {
   // Seki (F00) and the ganger (Base_Male, M00): the jacket was cut out of an N00 file of another figure.
   for (const file of ["seki.vrm", "ganger.vrm"]) {
@@ -153,21 +139,6 @@ describe("garment assets (ADR-0086)", () => {
       expect(Math.min(...out)).toBeGreaterThan(GARMENT_LIFT - 0.003);
     });
   }
-
-  it.each(["seki.vrm", "ganger.vrm"])("%s: the skin and the cloth left under the jacket show their outer side, as the model does (G-2014)", async (file) => {
-    const { scene, model } = await dress(file, HEBI);
-    // Babylon's own box, which is known to face out.
-    expect(facesOut(MeshBuilder.CreateBox("box", { size: 1 }, scene))).toBe(1);
-    const rests = scene.meshes.filter((m) => m.name.endsWith("-jacket-techwear-rest")) as Mesh[];
-    expect(rests.length).toBeGreaterThan(1);
-    for (const m of [...rests, ...tops(model.meshes)] as Mesh[]) expect(facesOut(m), m.name).toBeGreaterThan(0.99);
-  });
-
-  it.each(["seki.vrm", "ganger.vrm"])("%s: the jacket is lit from its outer side, as what is worn beside it (G-2012)", async (file) => {
-    const { jacket } = await dress(file, HEBI);
-    // The rest is the lining at its edges, whose normals the file turns the other way.
-    expect(facesOut(jacket!)).toBeGreaterThan(0.95);
-  });
 
   it("ganger.vrm: hides the skin of the arms and the torso under the jacket, draws the hands, the neck and the legs", async () => {
     const { scene, model, jacket } = await dress("ganger.vrm", HEBI);

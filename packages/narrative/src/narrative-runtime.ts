@@ -51,6 +51,20 @@ export interface NarrativeOptions {
 
 export class InkCompileError extends Error {}
 
+/** What ink reads of a saved state without a word when it is missing or no number, and then forgets what she saw, or counts from no number. */
+const INK_COUNTS = ["visitCounts", "turnIndices"] as const;
+const INK_NUMBERS = ["turnIdx", "storySeed", "previousRandom"] as const;
+
+/** Throws at a state without one of its counts or numbers (G-2010); every version of the game has written them all. */
+const assertCounts = (json: string): void => {
+  const state = JSON.parse(json) as Readonly<Record<string, unknown>>;
+  for (const key of INK_COUNTS) {
+    const counts = state[key];
+    if (typeof counts !== "object" || counts === null || !Object.values(counts).every(Number.isInteger)) throw new Error(`ink state without "${key}"`);
+  }
+  for (const key of INK_NUMBERS) if (!Number.isInteger(state[key])) throw new Error(`ink state without "${key}"`);
+};
+
 /** Simulation time for a conversation (narrative does not depend on sim, so the rate comes along). */
 export interface ConversationClock {
   readonly tick: number;
@@ -251,6 +265,7 @@ export class NarrativeRuntime {
 
   /** Takes over a saved ink state, or throws and stays where it was: ink reads piece by piece, so a state cut short is half in (G-1991). */
   loadState(json: string): void {
+    assertCounts(json);
     const before = this.story.state.toJson();
     try {
       this.story.state.LoadJson(json);

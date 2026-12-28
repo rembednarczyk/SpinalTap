@@ -8,7 +8,7 @@ import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
 import { mirrorFrame, sampleBody } from "../src/renderer/clips/body-sample";
 import { FIST_DEGREES } from "../src/renderer/clips/finger-table";
 import { FingerCurl } from "../src/renderer/finger-curl";
-import { AT_EASE, FingersShown, LIMP, RUNNING, closeHand, easeHands, fingerShown, fingerTarget, gripFlat, layFingers, mixFingers, slackHands } from "../src/renderer/finger-pose";
+import { AT_EASE, FingersShown, LIMP, RUNNING, closeHand, easeHands, fingerTarget, layFingers, mixFingers, slackHands } from "../src/renderer/finger-pose";
 
 /* The rules of a figure's fingers, apart from the models (G-2017): 0 straight .. 1 a fist, thumb to little finger, left then right. */
 
@@ -84,29 +84,6 @@ describe("a clip's fingers and a grip", () => {
     expect([rig.hands.fist[1], rig.hands.hold[1]]).toEqual([0, 0]);
     closeHand(rig, 1, 0.8, 0.5);
     expect([rig.hands.fist[1], rig.hands.hold[1]]).toEqual([0.8, 0.5]);
-  });
-
-  it("goes round a flat thing as drawn alone, the thumb's movement kept between two bends, under a hold", () => {
-    const rig = hands();
-    layFingers(rig, CLIP, 1, 1);
-    const drawn = () => rig.hands.fingers.map((_, i) => fingerShown(rig, i));
-    near(drawn(), CLIP);
-    const round = (thumb: readonly [number, number], w = 1) => gripFlat(rig, { fingers: [0.7, 0.1, 0.8, null], thumb: [thumb, [0, 1]] }, w);
-    round([0, 0.1]);
-    near(drawn(), [...CLIP.slice(0, 6), 0.1, 0.2, 0.7, 0.1, 0.8, 0.6]);
-    round([0.5, 0.9]);
-    expect(drawn()[6]).toBeCloseTo(0.5, 9);
-    round([0.1, 0.9]);
-    expect(drawn()[6]).toBeCloseTo(CLIP[6]!, 9);
-    round([0, 0.05], 0.25);
-    near(drawn().slice(6), [0.2, 0.2, 0.4, 0.325, 0.575, 0.6]);
-    // What the arm goes by, and what the hand closes on.
-    near(shown(rig), CLIP);
-    round([0, 0.1]);
-    closeHand(rig, 1, 0.6, 1);
-    near(drawn().slice(6), [0.6, 0.6, 0.6, 0.6, 0.6, 0.6]);
-    easeHands(rig);
-    near(drawn(), AT_EASE);
   });
 
   it("mixes two clips' fingers as far as the clips are mixed, one without its own at ease", () => {

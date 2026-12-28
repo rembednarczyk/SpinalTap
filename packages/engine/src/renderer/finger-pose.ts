@@ -1,4 +1,4 @@
-import type { CharacterRig, Grip } from "./character-rig";
+import type { CharacterRig } from "./character-rig";
 import { BOTH_HANDS, FIST_DEGREES } from "./clips/finger-table";
 
 /*
@@ -26,7 +26,6 @@ const toward = (rig: CharacterRig, side: 0 | 1, to: readonly number[], w: number
 export const easeHands = (rig: CharacterRig, run = 0): void => {
   rig.hands.fist[0] = rig.hands.fist[1] = 0;
   rig.hands.hold[0] = rig.hands.hold[1] = 0;
-  rig.hands.flat = null;
   for (let i = 0; i < BOTH_HANDS; i++) rig.hands.fingers[i] = AT_EASE[i]! + (RUNNING[i]! - AT_EASE[i]!) * run;
 };
 
@@ -43,11 +42,6 @@ export const closeHand = (rig: CharacterRig, side: 0 | 1, fist: number, w: numbe
   const hold = kept + w;
   rig.hands.fist[side] = (rig.hands.fist[side] * kept + fist * w) / hold;
   rig.hands.hold[side] = hold;
-};
-
-/** The right hand's free fingers go `w` of the way to `grip`, only as drawn (`fingerShown`): the arm keeps clear of the body by the clip's (`handSpots`), or it would move with them (G-2032). */
-export const gripFlat = (rig: CharacterRig, grip: Grip, w: number): void => {
-  rig.hands.flat = w > 0 ? { grip, w } : null;
 };
 
 /** Both hands go slack, `w` of the way, and let go of what they held. */
@@ -71,17 +65,6 @@ export const fingerTarget = (rig: CharacterRig, i: number): number => {
   return rig.hands.fingers[i]! + (rig.hands.fist[side] - rig.hands.fingers[i]!) * rig.hands.hold[side];
 };
 
-/** As `fingerTarget`, round the flat thing in the right hand (`gripFlat`): what the model shows. */
-export const fingerShown = (rig: CharacterRig, i: number): number => {
-  const to = fingerTarget(rig, i);
-  const flat = rig.hands.flat;
-  const at = i - HAND;
-  if (!flat || at < 0) return to;
-  const kept = flat.grip.thumb[at];
-  const bend = kept ? Math.min(kept[1], Math.max(kept[0], to)) : flat.grip.fingers[at - 2] ?? to;
-  return to + (bend - to) * flat.w * (1 - rig.hands.hold[1]);
-};
-
 /** Fastest a finger bends, in degrees a second (its joints summed): 22 a frame at 60 a second (25 is the most, and `FingerCurl` rounds by 2), a hand closes in some 0.17 s. */
 export const FINGER_SPEED = 1320;
 /** Degrees each value's whole finger bends at a full fist: the thumb's root and its outer joints share its speed. */
@@ -94,7 +77,7 @@ export class FingersShown {
   /** `dt` seconds on; Infinity: there at once (a model just dressed, or just come into sight). */
   follow(rig: CharacterRig, dt: number): void {
     for (let i = 0; i < BOTH_HANDS; i++) {
-      const to = fingerShown(rig, i);
+      const to = fingerTarget(rig, i);
       const at = this.values[i];
       const most = (FINGER_SPEED / WHOLE_DEGREES[i % HAND]!) * dt;
       this.values[i] = at === undefined || Math.abs(to - at) <= most ? to : at + Math.sign(to - at) * most;
