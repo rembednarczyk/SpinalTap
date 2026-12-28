@@ -1,19 +1,20 @@
 async function x(){
 const meta = {
-  name: 'lokiec-3dbuilds',
-  description: 'Próba 3D Builds na jednej protezie łokcia: budowa bez podglądania wersji z Blendera, potem ślepe porównanie obu wersji',
-  phases: [{ title: 'Budowa' }, { title: 'Kadry' }, { title: 'Ocena' }],
+  name: 'radiowoz-zakrety',
+  description: 'Radiowóz na wezwaniu nie wychodzi za szeroko z zakrętu i nie uderza w ściany ani zaparkowane auta; niezależna kontrola',
+  phases: [{ title: 'Naprawa' }, { title: 'Kontrola' }],
 }
 const S = '/tmp/claude-0/s/999399459739/scratchpad'
-const O = `${S}/lokiec-3dbuilds`
-const ZAS = `Zlecenie: ${S}/brief-lokiec-3dbuilds.md (przeczytaj całe). Przedmiot to proteza łokcia dla postaci w grze i nic poza nią: żadnej broni, jej części, akcesoriów, replik ani rekwizytów, w żadnej skali. Pracujesz poza repozytorium, wyniki w ${O}. Nie kończ tury z czekaniem na wynik.`
-phase('Budowa')
-const a = await agent(`Budujesz protezę łokcia w 3D Builds: część A zlecenia. ${ZAS} Nie otwieraj żadnego pliku wersji z Blendera wymienionego w punkcie A2 i napisz w raporcie, które pliki czytałeś. Jeśli narzędzie czegoś nie potrafi albo odmawia, zapisz dokładny komunikat i oddaj to, co powstało, bez obchodzenia odmowy. Raport do 1500 znaków po polsku: co powstało, trójkąty, zgodność z kartą, kolizje do 105°, czas i praca ręczna, czego nie sprawdzono.`, { label: 'budowa łokcia', phase: 'Budowa' })
-if (!a) return { gotowe: false, a }
-const K = { type: 'object', required: ['gotowe', 'arkusz', 'klucz', 'liczby', 'uwagi'], properties: { gotowe: { type: 'boolean' }, arkusz: { type: 'string' }, klucz: { type: 'string' }, liczby: { type: 'string' }, uwagi: { type: 'string' } } }
-const k = await agent(`Przygotowujesz ślepe porównanie dwóch wersji protezy łokcia: część B zlecenia, bez samej oceny. ${ZAS} Raport budowy (twierdzenia do sprawdzenia, zmierz sam trójkąty, wymiary i kolizje):\n${a}\nZrób te same kadry obu wersji w tym samym świetle i pozach: z 10 m, 3 m i 0,5 m, ręka prosta i zgięta do 105°, z boku i od tyłu. Przeglądarka pojedynczo przez /home/user/bin/seki-heavy. Pliki dla oceniających w ${O}/slepe/ tylko z nazwami X i Y, bez śladu pochodzenia w nazwach i na obrazach; klucz w ${O}/klucz.txt; arkusz X | Y w ${O}/arkusz.png. Obejrzyj arkusz przed oddaniem. gotowe=false, gdy któraś wersja się nie wczytuje albo kadry nie są porównywalne.`, { label: 'kadry X i Y', phase: 'Kadry', schema: K })
-if (!k?.gotowe) return { gotowe: false, a, k }
-const V = { type: 'object', required: ['X', 'Y', 'lepsza', 'uzasadnienie'], properties: { X: { type: 'object', required: ['czytelnosc', 'staw', 'wykonczenie'], properties: { czytelnosc: { type: 'number' }, staw: { type: 'number' }, wykonczenie: { type: 'number' } } }, Y: { type: 'object', required: ['czytelnosc', 'staw', 'wykonczenie'], properties: { czytelnosc: { type: 'number' }, staw: { type: 'number' }, wykonczenie: { type: 'number' } } }, lepsza: { type: 'string', enum: ['X', 'Y', 'remis'] }, uzasadnienie: { type: 'string' } } }
-const o = await parallel([1, 2].map((i) => () => agent(`Oceniasz na ślepo dwie wersje, X i Y, tej samej protezy łokcia dla postaci w grze w stylu cyberpunkowego anime. Otwórz obrazy z ${O}/slepe/ (tylko ten katalog, żadnych innych plików ani kluczy)${i === 2 ? ', zaczynając od Y' : ''}. Oceń każdą od 0 do 10: czytelnosc (z 3 i 10 m widać, że to proteza stawu), staw (wiarygodność mechaniczna przy ręce prostej i zgiętej), wykonczenie (z 0,5 m: krawędzie, przebicia, przyleganie do ciała, spójność z rysunkiem gry). Wskaż lepszą i uzasadnij konkretami z obrazów, do 900 znaków po polsku.`, { label: `ocena ${i}`, phase: 'Ocena', schema: V })))
-return { gotowe: true, a, k, oceny: o }
+const W = '/home/user/SpinalTap/.claude/worktrees/radiowoz4'
+const V = { type: 'object', required: ['przyjete', 'uwagi', 'sprawdzone'], properties: { przyjete: { type: 'boolean' }, uwagi: { type: 'array', items: { type: 'string' } }, sprawdzone: { type: 'string' } } }
+const hist = []
+let uwagi = null
+for (let i = 1; i <= 2; i++) {
+  const r = await agent(`Naprawiasz paczkę glitchy z briefu w Seki Senshi. Pracujesz tylko w ${W}, małymi commitami, bez pusha. Zlecenie: ${S}/brief-radiowoz4.md (przeczytaj całe), zasady: ${S}/brief-rules.md.${uwagi ? `\nTo runda ${i}. Niezależna kontrola nie przyjęła poprzedniej wersji. Napraw uwagi blokujące, z każdą się rozlicz:\n- ${uwagi.join('\n- ')}\nPoprzedni raport:\n${hist.at(-1).r}` : ''}\nNie kończ tury z czekaniem na wynik. Raport do 1500 znaków po polsku.`, { label: `naprawa ${i}`, phase: 'Naprawa', agentType: 'glitch-fixer' })
+  const v = await agent(`Niezależnie sprawdzasz paczkę poprawek z briefu w Seki Senshi i szukasz powodów, by jej nie przyjąć. Worktree autora ${W} (tylko odczyt; własne próby w osobnym worktree w ${S}, usuń go po pracy). Zlecenie: ${S}/brief-radiowoz4.md, zasady: ${S}/brief-rules.md. Raport autora to twierdzenia do sprawdzenia:\n${r}\n\nOsobny werdykt na glitch. Sprawdź: (1) czy test pada bez poprawki i przechodzi z nią; (2) własna sonda na 8 innych ziarnach niż u autora, przed i po, we wszystkich miejscach z briefu i na dwóch ulicach z ostrym zakrętem, których autor nie pokazał: zderzenia z energią i miejscem, dojazdy, czas, postoje ponad 60 s, sekundy poza jezdnią; (3) bez pogorszenia: objazd wraku (Grafa S 290), jazda po łuku i zaparkowane auta (Biernackiego, Narutowicza, 3 Maja), a radiowóz nie wlecze się w łagodnych łukach; (4) pościg za Seki i zwykły ruch bez radiowozu identyczne jak na bazie krok po kroku; (5) własne mutacje, najwyżej 8; (6) opis PR bez fałszywych zdań. Bramek autora nie powtarzaj, czytaj wyniki. Uwagi blokujące zacznij od „BLOKUJE”. przyjete=true tylko bez uwag blokujących.`, { label: `kontrola ${i}`, phase: 'Kontrola', schema: V, agentType: 'change-verifier' })
+  hist.push({ r, v })
+  if (v?.przyjete) return { przyjete: true, hist }
+  uwagi = v?.uwagi ?? ['Kontrola nie oddała wyniku; sprawdź pracę sam jeszcze raz.']
+}
+return { przyjete: false, hist }
 }

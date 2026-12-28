@@ -1,0 +1,74 @@
+diff --git a/packages/engine/src/renderer/model-dress.ts b/packages/engine/src/renderer/model-dress.ts
+index 12338d600..46f580a2e 100644
+--- a/packages/engine/src/renderer/model-dress.ts
++++ b/packages/engine/src/renderer/model-dress.ts
+@@ -138,6 +138,7 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
+     mesh.material = material;
+   }
+   const worn: Mesh[] = [];
++  const shells: Mesh[] = [];
+   const anchors: TransformNode[] = [];
+   const hair = new HairUnderHats(ctx.scene);
+   let hat: VariantHat | null = null;
+@@ -186,6 +187,7 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
+     if (!shell) continue;
+     shell.material = ctx.materials.get("charVertexColor");
+     worn.push(shell);
++    shells.push(shell);
+   }
+   const cane = holdCane(ctx, name, on, v);
+   if (cane) worn.push(cane.mesh);
+@@ -198,7 +200,7 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
+     skirt.parent = on.rig.body;
+     worn.push(skirt);
+     const { minimum, maximum } = skirt.getBoundingInfo();
+-    under = new UnderSkirt(meshes, { waist: maximum.y, hem: minimum.y, head: on.retarget.headHeight });
++    under = new UnderSkirt(meshes, shells, { waist: maximum.y, hem: minimum.y, head: on.retarget.headHeight });
+   }
+   const rig = on.rig;
+   const follow = () => {
+diff --git a/packages/engine/src/renderer/skirt-under.ts b/packages/engine/src/renderer/skirt-under.ts
+index e6d9e1048..1995756bd 100644
+--- a/packages/engine/src/renderer/skirt-under.ts
++++ b/packages/engine/src/renderer/skirt-under.ts
+@@ -5,7 +5,8 @@ import { toonSourceOf } from "./model-library";
+ 
+ /*
+  * The file's own short skirt under the long one of an older figure (`buildSkirt`) is not drawn, nor the skin it covers
+- * (G-2110): it came out through the long skirt at every step. The files' geometry is shared, also with those who wear no
++ * (G-2110): it came out through the long skirt at every step. Nor is the end of the top, which hangs on under the long
++ * skirt's waist and came out right under it wherever an arm pressed the skirt in. The files' geometry is shared, also with those who wear no
+  * long skirt, so nothing is cut of it: the triangles under the skirt go last in its list, and a figure in a long skirt
+  * draws the list up to them, by its own sub-mesh. Skirt off (seated, falling), it draws the whole list again, and
+  * always into its shadow: the long skirt casts none, and between the top and the legs the shadow came apart.
+@@ -70,14 +71,15 @@ export class UnderSkirt {
+   private readonly parts: readonly { readonly mesh: Mesh; readonly drawn: number; forget(): void }[];
+   private on = false;
+ 
+-  constructor(meshes: readonly AbstractMesh[], { waist, hem, head }: SkirtHeights) {
++  /** `over`: what is worn over the file's top and hangs on under the skirt's waist with it (a vest). */
++  constructor(meshes: readonly AbstractMesh[], over: readonly Mesh[], { waist, hem, head }: SkirtHeights) {
+     const worn = (part: string): Mesh[] => (meshes as readonly Mesh[]).filter((m) => toonSourceOf(m)?.source.part === part && m.skeleton && m.geometry && m.getTotalIndices() > 0);
+     const legs = worn("legs");
+     const top = legs[0] ? headIn(legs[0].skeleton!) : null;
+     const size = (top ?? 0) / head;
+     // Trousers go on under the hem as the legs do: they are not under the skirt whole.
+     const short = Math.min(...legs.map(lowestOf));
+-    const under = top !== null && short > hem * size + HEM ? [...legs, ...worn("skin")] : [];
++    const under = top !== null && short > hem * size + HEM ? [...legs, ...worn("skin"), ...worn("torso"), ...over] : [];
+     this.parts = under.flatMap((mesh) => {
+       const drawn = known.get(mesh.geometry!) ?? putLast(mesh, mesh.skeleton!, waist * size - WAIST, short);
+       known.set(mesh.geometry!, drawn);
+diff --git a/packages/engine/test/skirt-under.test.ts b/packages/engine/test/skirt-under.test.ts
+index 7d15e91a0..14044b6bc 100644
+--- a/packages/engine/test/skirt-under.test.ts
++++ b/packages/engine/test/skirt-under.test.ts
+@@ -140,7 +140,7 @@ describe("the file's short skirt under a long one", () => {
+     const head = 1.388;
+     const hem = Math.min(...allOf(meshes.find((m) => partOf(m) === "legs")!).flatMap((t) => heights(meshes.find((m) => partOf(m) === "legs")!, t)));
+     const under = (over: number): boolean => {
+-      const u = new UnderSkirt(meshes, { waist: 0.936, hem: hem - over, head });
++      const u = new UnderSkirt(meshes, [], { waist: 0.936, hem: hem - over, head });
+       u.sync(true);
+       const cut = !whole(meshes);
+       u.undo();
