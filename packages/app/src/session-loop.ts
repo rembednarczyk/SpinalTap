@@ -39,7 +39,7 @@ export class SessionLoop {
     const { session } = this.deps.sim();
     if (!screen.inControl) session.bodyHold = null;
     session.street2.panelUp = !screen.inControl;
-    if (!screen.running || this.holding()) return;
+    if (!this.running) return;
     const c = this.deps.controllers();
     // While she wakes (a new game's first seconds) the player waits for her to stand.
     const frame = screen.inControl && !c.wake.holding ? c.hack.withTouchScan(input) : EMPTY_INPUT;
@@ -73,6 +73,20 @@ export class SessionLoop {
     if (at) this.pump(at, !holding);
     c.weather.frame();
     c.hud.frame();
+  }
+
+  /** The simulation steps: playing, no panel up that stands the clock, and the tiles round her in. */
+  get running(): boolean {
+    return this.deps.screen.running && !this.holding();
+  }
+
+  /**
+   * The world on the screen stands (G-1941): a game under way that does not step, whatever stops it. Not the title,
+   * whose city goes on behind it (G-2043), nor death, where she still falls.
+   */
+  get still(): boolean {
+    const { screen } = this.deps.screen;
+    return (screen === "playing" || screen === "paused") && !this.running;
   }
 
   /** Asks for the tiles round `at`; one that would not come stops the game on the loading screen, which names it, instead of a picture that holds without a word. */
