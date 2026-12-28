@@ -10,6 +10,7 @@
  "mutacje": [
   {"nazwa": "efekt: porzucony kompiluje się po czasie", "plik": "packages/engine/src/renderer/effect-sources.ts", "tekst": "if (!this.isDisposed) prepare", "zamiana": "prepare"},
   {"nazwa": "efekt: nic się nie kompiluje", "plik": "packages/engine/src/renderer/effect-sources.ts", "tekst": "if (!this.isDisposed) prepare", "zamiana": "if (this.isDisposed) prepare"},
+  {"nazwa": "efekt: scena bez strażnika", "plik": "packages/engine/src/renderer/stage.ts", "tekst": "    dropLateCompiles();\n", "zamiana": ""},
   {"nazwa": "plama: wysokość w dół", "plik": "packages/engine/src/renderer/mapcity/lamp-pool.ts", "tekst": "POOL_LIFT = 0.24", "zamiana": "POOL_LIFT = 0.12"},
   {"nazwa": "plama: wysokość w górę", "plik": "packages/engine/src/renderer/mapcity/lamp-pool.ts", "tekst": "POOL_LIFT = 0.24", "zamiana": "POOL_LIFT = 0.72"},
   {"nazwa": "plama: luz w dół", "plik": "packages/engine/src/renderer/mapcity/lamp-pool.ts", "tekst": "cells) <= POOL_SLACK", "zamiana": "cells) <= POOL_SLACK * 0.5"},
