@@ -5962,12 +5962,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/blender/garments
 - Test przyjęcia: test_wzor.py Kneel
 
-### G-2101 Plama lampy na jezdni Wodopojnej ma prostą, ostrą krawędź przez całą szerokość ulicy
-- Ważność: S3 · Zasięg: ul. Wodopojna (466; 232), noc 22:00 w deszczu, także bez parametrów w adresie
-- Opis: Światło latarni na jezdni urywa się prostą linią w poprzek ulicy zamiast łagodnie gasnąć. Zauważone przy kontroli etapu P1b (ADR-0143); wygląda tak samo na main bez parametru, więc nie jest skutkiem mroku. Podejrzenie do sprawdzenia: granica kawałka jezdni albo limit lamp na kawałek.
-- Status: w PR (#2146); wcześniej: w naprawie (28.12); wcześniej: zgłoszone
-- Pakiet właściciela: engine
-
 ### G-2102 Auto rzucone zderzeniem w zwolnieniu jedzie dalej i mocniej rani leżącego niż bez zwolnienia
 - Ważność: S4 · Zasięg: radiowóz albo auto uderzone autem Seki w skanerze lub przyspieszeniu (ADR-0136 etap 4b)
 - Opis: Skutek przyjętej reguły: auto trzyma prędkość widoczną, więc wolniej ją traci. Bok 25 m/s, 3 s przyspieszenia: 44 zamiast 10 m drogi. Leżący 1,2 m przed sedanem uderzonym z 10 m/s ginie, bez zwolnienia zostaje mu 46 HP (na main było 19 HP w skanerze i śmierć w przyspieszeniu). Wyrównanie wymagałoby nagłego hamowania na oczach gracza. Do etapu 5, razem z lotem pieszego w czasie gracza. Tam też luki w testach z kontroli: vehicle-system.ts counts w kroku uderzenia pary, world-car.ts contactOf przy pieszym w ruchu, strike.ts carVel.x i uszkodzenie auta, run-over.ts droga koła, saved-cars.ts pionowa składowa vel.
@@ -6067,12 +6061,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools, engine
 - 27.12: arkusz ciala z sześcioma postaciami naraz (Seki, Hana, Kaito, Tetsu, Mei, Hina) ma dobre tekstury przed poprawką #2140 i po niej, więc błędu nie odtwarza; pilnuje go test model-textures. Zamknąć po obejrzeniu kolejnych wczytań w jednej otwartej stronie podglądu.
 
-### G-2126 Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
-- Ważność: S3 · Zasięg: renderer, telefon po powrocie z tła
-- Opis: Zgłoszone przez kontrolę tańszej kreski (#2117): w grze po utracie i przywróceniu kontekstu zniknął gruby obrys Seki (OutlineRenderer), a cień kontaktowy i kreska wróciły. Niesprawdzone, czy na main było tak samo wcześniej; #2117 nie dotyka obrysu. Najpierw odtworzyć na main.
-- Status: w PR (#2146); wcześniej: w naprawie (28.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: rendering
-
 ### G-2132 Start gry ma zadanie głównego wątku trwające ponad 2 s
 - Ważność: S3 · Zasięg: każde wejście do gry; na telefonie niezmierzone
 - Opis: Profil z G-622 (Chromium bez GPU, start 13,4 s): najdłuższe zadanie 2,1 s, w tym wypiek rekwizytów ulicy 0,76 s i programy karty ok. 0,5 s; dalej klik Start 1,2 s oraz grunt i bufory aut 0,8 s. Kierunek: podzielić wypiek rekwizytów na klatki albo wypiec go wcześniej.
@@ -6111,13 +6099,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Zostaje po #2136 (tabele w opisie PR, sekcja Znane): but, który stoi, sunie przy szybkim zatrzymaj-ruszaj do 121 cm bez broni (main 88), średnio z biegu 35 cm; cios w klatce zatrzymania: kostka 15-25 cm (main 67-77); prosty klatkę po ruszeniu do 18,6 cm (main 37); prędkość drgająca do 25 cm (main 33). Bez testu: drugie puszczenie w tym samym przejściu (offAgain), feet > 0.99 przy throughTo, gait w strikes.
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: packages/engine/src/renderer/clips
-
-### G-2148 Każdy zaparkowany samochód, który przybywa albo odjeżdża, układa całą flotę aut od nowa
-- Ważność: S4 · Zasięg: ulice z parkingami, chwilowe zacięcie
-- Opis: Zgłosił autor paczki G-2139: przybycie i odjazd zaparkowanego auta budują bufory całej floty od nowa, 130-300 ms w Node (bez karty graficznej); w przeglądarce niezmierzone. Miejsce: packages/engine/src/renderer/vehicle-fleet.ts.
-- Status: w PR (#2146); wcześniej: w naprawie (28.12); wcześniej: zgłoszone (27.12)
-- Pakiet właściciela: packages/engine/src/renderer
-- 27.12: potwierdzone w kodzie także przez niezależną kontrolę G-2139; ok. 680 aut, czasu w grze i na telefonie nie mierzono.
 
 ### G-2149 Plecak dzieci i przechodniów to sztywne pudełko: odstaje dołem w biegu, szelki i uchwyt sterczą nad barkami
 - Ważność: S4 · Zasięg: Hina, Nao i przechodnie z dodatkiem bag
