@@ -7,6 +7,7 @@ import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { sampleBody } from "./body-sample";
 import { type Cut, cutHere, stepCut } from "./cut-blow";
+import { legsOnGround } from "./death-feet";
 import { hipsAt } from "./ground";
 import { diedDown } from "./knockdown-clips";
 import { RIG_LEG, poseLeg } from "./leg-pose";
@@ -77,9 +78,16 @@ const GIVES = 0.5;
 /** Seconds into the clip its hips have come down to `hips` (m over the ground, `stand` upright). */
 const downTo = (clip: BodyClip, hips: number, stand: number): number => {
   let f = 0;
-  while (f < clip.frames - 1 && stand + clip.hips[f * 3 + 1]! * RIG_LEG > hips) f++;
+  while (f < clip.frames - 1 && hipsOver(clip.hips[f * 3 + 1]!, stand) > hips) f++;
   return (f * clip.cycle) / clip.frames;
 };
+
+/** The hips over the ground (m) of the build the clips are made for (`body-clip.ts`: legs of `RIG_LEG`), standing, and of any build lying: a body is as thick on short legs as on long ones. */
+const [CLIP_STAND, LYING_HIPS] = [0.92, 0.11];
+/** The hips' height a clip's `y` (leg lengths under standing) gives a build that stands `stand` high: as far down for its legs, and lying on the ground, not in it (G-2155). */
+const hipsOver = (y: number, stand: number): number => LYING_HIPS + ((CLIP_STAND + y * RIG_LEG - LYING_HIPS) * (stand - LYING_HIPS)) / (CLIP_STAND - LYING_HIPS);
+/** Metres of one leg length of the clip on a build that stands `stand` high. */
+const legOf = (stand: number): number => (RIG_LEG * stand) / CLIP_STAND;
 
 interface Fall {
   readonly clip: BodyClip;
@@ -101,8 +109,8 @@ const endCarry = (clip: BodyClip): number => {
   return Math.hypot(clip.hips[k]!, clip.hips[k + 2]!);
 };
 
-/** The share of the clip's carry along the ground kept: all of it up to `DEATH_CARRY`. */
-export const deathCarryShare = (clip: BodyClip): number => Math.min(1, DEATH_CARRY / (endCarry(clip) * RIG_LEG));
+/** The share of the clip's carry along the ground kept by a build that stands `stand` high: all of it up to `DEATH_CARRY`. */
+const carryShare = (clip: BodyClip, stand: number): number => Math.min(1, DEATH_CARRY / (endCarry(clip) * legOf(stand)));
 
 /** Seconds from the death to the last frame of the rig's death clip, the pose it died in gone (shorter than the linger: nothing has sunk yet). */
 export const deathClipEnd = (rig: CharacterRig): number => {
@@ -130,16 +138,17 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
   }
   const { clip, skip } = fall;
   const f = sampleBody(clip, rig.dying + skip, false);
-  const share = deathCarryShare(clip);
+  const stand = rig.legL.position.y;
+  const along = carryShare(clip, stand) * legOf(stand);
   // The root stays upright: the clip turns the body down instead of the procedural tip of the root,
   // and lies on the ground without the lift that tip needed.
   rig.root.rotation.x = 0;
   rig.root.position.y -= deathLift(rig.dying);
   const b = rig.body;
-  const hip = new Vector3(0, rig.legL.position.y, 0);
+  const hip = new Vector3(0, stand, 0);
   b.rotation.copyFrom(f.chest.toEulerAngles());
   // About the hips, carried as far as the clip carries them.
-  const carry = new Vector3(f.hips.x * share, f.hips.y, f.hips.z * share).scale(RIG_LEG);
+  const carry = new Vector3(f.hips.x * along, hipsOver(f.hips.y, stand) - stand, f.hips.z * along);
   b.position.copyFrom(hip.subtract(hip.applyRotationQuaternion(f.chest)).add(carry));
   rig.head.rotation.copyFrom(f.head.toEulerAngles());
   const unlean = Quaternion.Inverse(f.chest);
@@ -150,4 +159,5 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
   putOnToes(rig, 0);
   const cut = from.get(rig)?.cut;
   if (cut && cut.w > 0) stepCut(rig, cut, dt);
+  legsOnGround(rig);
 };
