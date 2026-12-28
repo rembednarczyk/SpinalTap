@@ -1,0 +1,157 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "665504731355d1813e9b438c0d16ec0a3b06e8dd",
+ "baseline": {
+  "files": 5,
+  "tests": 51,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "efekt: porzucony kompiluje się po czasie",
+   "file": "packages/engine/src/renderer/effect-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/effect-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/effect-sources.test.ts > the shaders' sources (G-2126) the next effect of the name of one given up before its file came has its own source: AssertionError: expected '' to contain 'gl_Position'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "ed8bdc440201c7b1"
+  },
+  {
+   "name": "plama: ramię w dół",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) starts on the ground under the light where a road lamp's arm reaches at that grade: 3.7 m, at 3.7 m: AssertionError: expected [ 0.2400000000000002, …(1) ] to deeply equal [ NumberCloseTo{…}, NumberCloseTo{…} ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "6efb6fde946d0c77"
+  },
+  {
+   "name": "plama: bez pomostów",
+   "file": "packages/engine/src/renderer/mapcity/map-entries.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) lies on a bridge's deck for the lamp on it and on the terrain for the one under it: AssertionError: expected [ 1, 1, 1, null ] to deeply equal [ 7, 1, 1, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "5dc80c2684fc425c"
+  },
+  {
+   "name": "flota: odjazd nie zwalnia miejsca",
+   "file": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 51,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) leaves the picture of the same cars laid out at once, whoever came, went and came back in whose place: AssertionError: expected VertexBuffer{ …(15) } to be { Object (_isDisposed, engine, ...) } // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 201,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "9351f929179bdacf"
+  },
+  {
+   "name": "miejsca: nie najciaśniejsze",
+   "file": "packages/engine/src/renderer/vertex-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 51,
+    "failedFiles": [
+     "packages/engine/test/vertex-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vertex-room.test.ts > the room in a shared mesh's buffers (G-2148) gives the tightest place that fits: AssertionError: expected [ +0, 20, null, 12 ] to deeply equal [ 12, 20, +0, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "b6185789d56b29de"
+  }
+ ],
+ "stopped": null
+}

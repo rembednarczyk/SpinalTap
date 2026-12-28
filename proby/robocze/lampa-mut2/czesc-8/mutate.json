@@ -1,0 +1,161 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "665504731355d1813e9b438c0d16ec0a3b06e8dd",
+ "baseline": {
+  "files": 5,
+  "tests": 51,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "plama: stromizna w górę",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 43,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) goes up a bank and its stairs, but level into a wall steeper than POOL_GRADE: 1.6 m, its far side at 0 m: AssertionError: expected 1.8399999999999999 to be close to 0.24, received difference is 1.5999999999999999, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "148379acc873f379"
+  },
+  {
+   "name": "plama: miasto nie podaje gruntu",
+   "file": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 51,
+    "failedFiles": [
+     "packages/engine/test/map-city.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/map-city.test.ts > map city batches (ADR-0044) lays a lamp's pool of light along the street's slope (G-2101): AssertionError: expected [ +0, +0, +0, +0 ] to deeply equal [ NumberCloseTo{…}, …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "10e0f457deb2fcbc"
+  },
+  {
+   "name": "flota: bez miejsca nie układa od nowa",
+   "file": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 51,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) a fleet of 15 has room to spare for 0 of its largest: AssertionError: expected 39 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "016b2d239a1b828d"
+  },
+  {
+   "name": "miejsca: o jeden za ciasne",
+   "file": "packages/engine/src/renderer/vertex-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 51,
+    "failedFiles": [
+     "packages/engine/test/vertex-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vertex-room.test.ts > the room in a shared mesh's buffers (G-2148) gives places one after another till none is wide enough, the last to the vertex: AssertionError: expected +0 to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "e0a6a04011717500"
+  },
+  {
+   "name": "STEPS ×3",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 43,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) goes up a bank and its stairs, but level into a wall steeper than POOL_GRADE: 1.4 m, its far side at 1.4 m: AssertionError: expected 0.2400000000000002 to be close to 1.64, received difference is 1.3999999999999997, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "2301cbf596b41fc8",
+   "auto": {
+    "constant": "STEPS",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

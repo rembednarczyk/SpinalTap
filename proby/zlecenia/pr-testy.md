@@ -61,7 +61,7 @@ Podział na sześć części, najdłuższa część w pięciu przebiegach main (
 - Kolejność: dziewięć plików, w których testy dzielą jedną grę, przechodzi w dwóch losowych kolejnościach, a tłum i targ także w odwrotnej.
 - Ze 121 istniejących mutacji dla zmienionych plików 75 daje oczekiwany wynik (68 pada, 7 ma przechodzić). Pozostałych 46 te same testy nie łapały też na main; na swoich listach mają one jeszcze inne testy, których tu nie puszczałem.
 - Skan: pod tymi samymi zmianami kodu sześć skróconych kontroli daje przed i po ten sam komunikat, znak w znak.
-- `pnpm gates` zielone na af4890c09; późniejszy commit zmienia tylko listę mutacji. Pełne testy pakietów (`test:rerun`) zostają dla CI. Złote hashe bez zmian.
+- `pnpm gates` zielone na 6886c0956. Pełne testy pakietów (`test:rerun`) zostają dla CI. Złote hashe bez zmian.
 - `graphics-toggles` lokalnie 5 z 5.
 
 ## Czego nie ma

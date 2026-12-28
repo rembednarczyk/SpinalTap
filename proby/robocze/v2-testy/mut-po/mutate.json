@@ -1,0 +1,181 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v2-testy/mut.json",
+ "ref": "6886c0956",
+ "sha": "6886c0956db1bfbeb37a6f7d517edaf0663fdf2c",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "w1 objazd wraku bez pytania o jezdnie [traffic-wreck]",
+   "file": "packages/sim/src/systems/traffic-wrecks.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/sim/test/traffic-wreck.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-wreck.test.ts > the traffic behind a wreck (ADR-0130 stage 4) on a narrow street of one lane (seed 1): waits behind it in its lane, sounding the horn: AssertionError: never steps aside: expected 1148 to be -1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/sim/test/traffic-wreck.test.ts"
+   ],
+   "key": "197803d0ec908b85"
+  },
+  {
+   "name": "w2 oba auta maja pierwszenstwo [traffic-bodies-bend]",
+   "file": "packages/sim/src/systems/traffic-bodies.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/traffic-bodies-bend.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-bodies-bend.test.ts > bodies of a street's two lanes at a sharp bend, at right angles (G-1578) by Karłowicza's bend, seed 12, its first 30 s: no two vehicles meet: AssertionError: expected 3 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/traffic-bodies-bend.test.ts"
+   ],
+   "key": "64ef052f60ea7613"
+  },
+  {
+   "name": "w3 pietro nizej zaczyna przeglad od nowa [look-on-the-spot]",
+   "file": "packages/sim/src/systems/ai/ganger-perception.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/sim/test/look-on-the-spot.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/look-on-the-spot.test.ts > broken off as it looks around, it turns back in the end to where it faced (G-2079) sent 0.4 s into its sweep to look where it stands, it goes on with it, about where it faced (keeps its floor: true): AssertionError: expected +0 to be close to 8.6, received difference is 8.6, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/sim/test/look-on-the-spot.test.ts"
+   ],
+   "key": "534cb2dd2d5a145b"
+  },
+  {
+   "name": "w4 dogania plan dnia 1,39 m na s [w5-street-life]",
+   "file": "packages/sim/src/systems/ai/civilian-ai-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/w5-street-life.test.ts"
+   ],
+   "key": "25b7cd55b40a024e"
+  },
+  {
+   "name": "w5 wczytana fala gubi trop [m4-contracts]",
+   "file": "packages/sim/src/simulation.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/sim/test/m4-contracts.test.ts"
+   ],
+   "key": "50324cdf399f48df"
+  },
+  {
+   "name": "w6 do baru wolniej o cwierc [contract-variation]",
+   "file": "packages/sim/src/content/contract-plans.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 26,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/contract-variation.test.ts"
+   ],
+   "key": "fe87bae308e5fba2"
+  },
+  {
+   "name": "w7 blad kafla bez nazwy chunku [places-ghosts]",
+   "file": "packages/sim/src/content/lublin/tile-registry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/places-ghosts.test.ts"
+   ],
+   "key": "3682489ff7707b3d"
+  },
+  {
+   "name": "w8 schody nie zatrzymuja drogi wprost [bridge-edges-ai]",
+   "file": "packages/sim/src/systems/ai/straight-walk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/bridge-edges-ai.test.ts"
+   ],
+   "key": "35499de0474121fe"
+  }
+ ],
+ "stopped": null
+}

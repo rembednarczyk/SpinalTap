@@ -1,0 +1,101 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "6886c0956db1bfbeb37a6f7d517edaf0663fdf2c",
+ "baseline": {
+  "files": 4,
+  "tests": 65,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "w2 oba auta maja pierwszenstwo [traffic-bodies-bend]",
+   "file": "packages/sim/src/systems/traffic-bodies.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/traffic-bodies-bend.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-bodies-bend.test.ts > bodies of a street's two lanes at a sharp bend, at right angles (G-1578) by Karłowicza's bend, seed 12, its first 30 s: no two vehicles meet: AssertionError: expected 3 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/traffic-bodies-bend.test.ts"
+   ],
+   "key": "64ef052f60ea7613"
+  },
+  {
+   "name": "w4 dogania plan dnia 1,39 m na s [w5-street-life]",
+   "file": "packages/sim/src/systems/ai/civilian-ai-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/w5-street-life.test.ts"
+   ],
+   "key": "25b7cd55b40a024e"
+  },
+  {
+   "name": "w6 do baru wolniej o cwierc [contract-variation]",
+   "file": "packages/sim/src/content/contract-plans.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 26,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/contract-variation.test.ts"
+   ],
+   "key": "fe87bae308e5fba2"
+  },
+  {
+   "name": "w8 schody nie zatrzymuja drogi wprost [bridge-edges-ai]",
+   "file": "packages/sim/src/systems/ai/straight-walk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/bridge-edges-ai.test.ts"
+   ],
+   "key": "35499de0474121fe"
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,105 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "6886c0956db1bfbeb37a6f7d517edaf0663fdf2c",
+ "baseline": {
+  "files": 4,
+  "tests": 95,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "w1 objazd wraku bez pytania o jezdnie [traffic-wreck]",
+   "file": "packages/sim/src/systems/traffic-wrecks.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/sim/test/traffic-wreck.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-wreck.test.ts > the traffic behind a wreck (ADR-0130 stage 4) on a narrow street of one lane (seed 1): waits behind it in its lane, sounding the horn: AssertionError: never steps aside: expected 1148 to be -1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/sim/test/traffic-wreck.test.ts"
+   ],
+   "key": "197803d0ec908b85"
+  },
+  {
+   "name": "w3 pietro nizej zaczyna przeglad od nowa [look-on-the-spot]",
+   "file": "packages/sim/src/systems/ai/ganger-perception.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/sim/test/look-on-the-spot.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/look-on-the-spot.test.ts > broken off as it looks around, it turns back in the end to where it faced (G-2079) sent 0.4 s into its sweep to look where it stands, it goes on with it, about where it faced (keeps its floor: true): AssertionError: expected +0 to be close to 8.6, received difference is 8.6, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/sim/test/look-on-the-spot.test.ts"
+   ],
+   "key": "534cb2dd2d5a145b"
+  },
+  {
+   "name": "w5 wczytana fala gubi trop [m4-contracts]",
+   "file": "packages/sim/src/simulation.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/sim/test/m4-contracts.test.ts"
+   ],
+   "key": "50324cdf399f48df"
+  },
+  {
+   "name": "w7 blad kafla bez nazwy chunku [places-ghosts]",
+   "file": "packages/sim/src/content/lublin/tile-registry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/places-ghosts.test.ts"
+   ],
+   "key": "3682489ff7707b3d"
+  }
+ ],
+ "stopped": null
+}

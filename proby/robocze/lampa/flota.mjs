@@ -22,7 +22,7 @@ const w = await page.evaluate(async ({ x, z }) => {
   globalThis.__reb = [];
   f.despawn(id); render(); f.spawn(id, v, t); render();
   wynik.przebudowy = globalThis.__reb.map(([n, k, ms]) => [n, k, +ms.toFixed(1)]);
-  wynik.auta = f.stats; wynik.wierzcholki = f.positions.length / 3;
+  wynik.auta = f.stats; wynik.wierzcholki = (f.positions ?? f.buffers.positions).length / 3;
   return wynik;
 }, { x: Number(X), z: Number(Z) });
 console.log(JSON.stringify(w, null, 1));
