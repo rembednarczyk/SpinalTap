@@ -1,0 +1,118 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "01dbbea73c3e802e045b3ecea1cf4746a2a1e603",
+ "baseline": {
+  "files": 5,
+  "tests": 42,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "pullUp: porzucone w trzech",
+   "file": "packages/sim/src/systems/police-dispatch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 42,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 40,
+   "tests": [
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/traffic-standing-swing.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "d5dfa8017732944a"
+  },
+  {
+   "name": "zaparkowane: obrót pominięty",
+   "file": "packages/sim/src/world/police-parked.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 19,
+    "failedFiles": [
+     "packages/sim/test/police-parked-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-parked-cars.test.ts > the cars parked by the street as a unit's driver reads them (G-2150) is one of the map's within reach on its level, a standing box to keep 5 cm from, not to go round: AssertionError: expected [ { x: 5000, z: 5006, vx: +0, …(5) } ] to deeply equal [ { x: 5000, z: 5006, vx: +0, …(5) } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/traffic-standing-swing.test.ts"
+   ],
+   "key": "1f519782796078d0"
+  },
+  {
+   "name": "zjazd: nos nie wystaje za koniec",
+   "file": "packages/sim/src/world/police-kerb.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 19,
+    "failedFiles": [
+     "packages/sim/test/police-parked-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-parked-cars.test.ts > a unit pulling over at its way's end with a car parked there (G-2150) one before its nose counts up to 0.4 m of it, one behind the stretch it moves over in does not: AssertionError: expected 2.3999999999999986 to be less than 2.3999999999999986"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/traffic-standing-swing.test.ts"
+   ],
+   "key": "fd6d61fb736683ae"
+  },
+  {
+   "name": "stojące: odległość tylko do połowy",
+   "file": "packages/sim/src/systems/traffic-player-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 26,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/traffic-standing-swing.test.ts"
+   ],
+   "key": "e0626ef1d4b5352b"
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,25 @@
+diff --git a/packages/engine/src/npr/wall-wear.ts b/packages/engine/src/npr/wall-wear.ts
+index 5fc78cae7..5eaadd1f5 100644
+--- a/packages/engine/src/npr/wall-wear.ts
++++ b/packages/engine/src/npr/wall-wear.ts
+@@ -21,7 +21,7 @@ export const WEAR_SAMPLER = "wearSampler";
+ 
+ export const WALL_WEAR = {
+   /** The bare brick: metres of a tile of the two noises, their weights, how much more there is at the foot (to so high), and the edge; before it the plaster darkens from. Under the neons how much of their hue a brick takes, and how much lighter it is than they leave it; a red house, whose brick is near its plaster, loses more of it by `red`. The mist of an amber lantern over a dark red is olive: a bare brick keeps so much of its own hue through it, up to so far (m). */
+-  brick: { size: [11, 2.7], weight: [0.66, 0.28], foot: 0.13, footTo: 2.6, less: 0.05, red: 0.045, redFrom: [1.1, 1.2], edge: [0.735, 0.741], from: 0.71, dark: 0.5, dim: "#5a2f33", pale: "#8a4a3e", joint: "#6d6470", tile: [0.26, 0.075], gap: [0.003, 0.009], lit: 0.1, night: 1.5, air: 0.9, airFar: [70, 130] },
++  brick: { size: [11, 2.7], weight: [0.66, 0.28], foot: 0.13, footTo: 2.6, less: 0.05, red: 0.045, redFrom: [1.1, 1.2], edge: [0.735, 0.741], from: 0.71, dark: 0.5, dim: "#5a2f33", pale: "#8a4643", joint: "#70606c", tile: [0.26, 0.075], gap: [0.003, 0.009], lit: 0.1, night: 1.5, air: 0.9, airFar: [70, 130] },
+   /** The plaster's thickness: the shadow of its upper edge on the brick, metres and how dark. */
+   lip: { high: 0.045, dark: 0.45 },
+   /** Metres of a tile of the cracks, how dark they are, and from which sum of the brick's noise they open. */
+@@ -37,9 +37,9 @@ export const WALL_WEAR = {
+   /** The blocks of the ground floor: a course and a block (m), the joint's half width, its shade, the light of a block's upper edge and the shade of its lower one, the tone, and to which height a jamb has them (m); and how much of them is left where the shops' boards hang. */
+   block: { high: 0.42, long: 0.84, joint: 0.024, dark: 0.75, edge: 0.07, light: 1.6, shade: 0.62, tone: 0.92, seen: [2, 5], foot: 2.3, board: 0.4 },
+   /** The stucco: how much of a grey as bright as the house is in it, how much of the noise, and how much lighter it is by night; the plinth band by `band`. On a phone a frame is painted round a window: the wear keeps so far off the pane (m). */
+-  stucco: { grey: 0.35, from: 0.82, more: 0.36, size: 6, night: 1.25, band: 1.2, keep: 0.19 },
++  stucco: { grey: 0.35, from: 0.82, more: 0.36, size: 6, night: 1.55, band: 1.2, keep: 0.19 },
+   /** By day the sun burns plaster and stucco to one white: the plaster a tone down, the stucco less; and what brings a stucco darker than its wall back over it. In the shade the plaster keeps its tone, and the stucco and the brick are lighter: a brick so much of the plaster at the least. */
+-  day: { plaster: 0.8, stucco: 1, overlit: 3, shade: { plaster: 1, stucco: 1.75, brick: 1.05 } },
++  day: { plaster: 0.8, stucco: 1, overlit: 3, shade: { plaster: 1, stucco: 1.9, brick: 1.05 } },
+ } as const;
+ 
+ const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));
