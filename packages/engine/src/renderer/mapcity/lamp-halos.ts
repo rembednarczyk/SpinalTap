@@ -2,25 +2,25 @@ import type { StreetPropKind } from "@seki/core";
 import { type Mesh, type Scene, Vector3 } from "../../babylon";
 import type { RenderQuality } from "../../npr/quality";
 import type { ToonMaterials } from "../../npr/toon-material";
-import { sinkToMesh } from "../dressing";
-import { MeshSink } from "../mesh-sink";
+import { type HaloPart, HaloParts, haloMesh } from "./halo-parts";
 import { LampStreakFeed, type StreakLamp } from "./lamp-streak-feed";
 import { lampSources } from "./neon-sources";
 import { WetPaneFeed } from "./wet-pane-feed";
-import { type PoolGround, PoolSheets } from "./lamp-pool";
+import type { PoolGround } from "./lamp-pool";
 import { planHalos, poolLights } from "./prop-batch";
 import { type PropBlock, sortedPieces } from "./prop-block";
 import { PropHaloMaterial } from "./prop-halo";
+import type { PropLight } from "./prop-lamps";
 import { propModel } from "./prop-models";
 import type { PropPoles } from "./prop-poles";
-import { planSceneHalos } from "./scene-lamp-halos";
+import { glowingLamps, planSceneHalo } from "./scene-lamp-halos";
 import { poleLights } from "./utility-poles";
 
 /** The kinds that light the street at night and get halos. */
 const LIT = (kind: StreetPropKind): boolean => kind.startsWith("lamp-") || kind === "floodlight";
 
 /**
- * The halos of every lamp of the city (ADR-0047) and of the scenes' lights (`planSceneHalos`) in one additive mesh, outside the G-buffer,
+ * The halos of every lamp of the city (ADR-0047) and of the scenes' lights (`glowingLamps`) in one additive mesh, outside the G-buffer,
  * shadow and glow: built from the blocks, shown at night, faded by day and into the fog.
  */
 export class LampHalos {
@@ -32,8 +32,11 @@ export class LampHalos {
   private readonly streaks: LampStreakFeed;
   /** The lit panes a phone's wet street mirrors (ADR-0143 P1c); null where a pass does. */
   private readonly panes: WetPaneFeed | null;
-  /** How the lamps' pools lie on the ground (G-2101). */
-  private readonly sheets: PoolSheets;
+  /** Each lamp's halos, its pool on the ground (G-2101), from one build to the next. */
+  private readonly parts: HaloParts;
+  /** The lights of the utility poles the lamps were made with: other ones when the props file comes. */
+  private poleLit: readonly PropLight[] = [];
+  private pole: PropPoles["pole"] = null;
 
   constructor(
     private readonly scene: Scene,
@@ -43,7 +46,7 @@ export class LampHalos {
     ground: PoolGround = () => null,
   ) {
     this.halo = new PropHaloMaterial(scene, materials.cityLook.neons);
-    this.sheets = new PoolSheets(ground);
+    this.parts = new HaloParts(ground);
     this.streaks = new LampStreakFeed(materials.wet, quality);
     this.panes = materials.cityLook.wet && materials.mirrorsItself ? new WetPaneFeed(materials.wet) : null;
   }
@@ -76,28 +79,33 @@ export class LampHalos {
     this.streaks.setNight(this.night);
   }
 
-  /** Builds the halos again for the lamps of the blocks, in the order of their keys, then the scenes' lights in them. */
+  /**
+   * Puts the mesh together again for the lamps of the blocks, in the order of their keys, then the scenes' lights in them.
+   * Only the lamps that came are planned.
+   */
   build(blocks: ReadonlyMap<string, PropBlock>, poles: PropPoles): void {
     this.haloMesh?.dispose(false, false);
     this.haloMesh = null;
-    const sink = new MeshSink();
-    const pole = poles.pole;
-    const poleLit = pole ? poleLights(pole) : [];
+    if (poles.pole !== this.pole) {
+      this.pole = poles.pole;
+      this.poleLit = this.pole ? poleLights(this.pole) : [];
+      this.parts.forget();
+    }
+    const parts: HaloPart[] = [];
     const lamps: StreakLamp[] = [];
     for (const key of [...blocks.keys()].sort()) {
       for (const p of sortedPieces(blocks.get(key)!)) {
         if (!LIT(p.prop)) continue;
-        const lights = poles.isPole(p) ? poleLit : propModel(p.prop, p.shape).lights;
-        planHalos(sink, p, lights, this.sheets.of);
+        const lights = poles.isPole(p) ? this.poleLit : propModel(p.prop, p.shape).lights;
+        parts.push(this.parts.of(p, (sink, sheetOf) => planHalos(sink, p, lights, sheetOf)));
         for (const l of poolLights(p, lights)) lamps.push({ ...l, seed: lamps.length % 97 });
       }
     }
-    planSceneHalos(sink, (key) => (blocks.get(key)?.pieces.size ?? 0) > 0, undefined, this.sheets.of);
-    this.sheets.built();
+    for (const l of glowingLamps((key) => (blocks.get(key)?.pieces.size ?? 0) > 0)) parts.push(this.parts.of(l, (sink, sheetOf) => planSceneHalo(sink, l, sheetOf)));
     this.streaks.setLamps(lamps);
     this.materials.neon.field?.give("lamps", lampSources(lamps));
-    if (sink.empty) return;
-    this.haloMesh = sinkToMesh(this.scene, "props-halo", sink, true);
+    this.haloMesh = haloMesh(this.scene, "props-halo", parts);
+    if (!this.haloMesh) return;
     this.haloMesh.material = this.halo.material;
     this.haloMesh.setEnabled(false);
   }

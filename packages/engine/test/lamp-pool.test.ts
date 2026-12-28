@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { WORLD_STREET_PROPS, groundY, surfaceY } from "@seki/sim";
 import { MeshSink } from "../src/renderer/mesh-sink";
 import { MapEntries } from "../src/renderer/mapcity/map-entries";
-import { POOL_GRADE, POOL_LIFT, POOL_SLACK, type PoolSheet, PoolSheets, levelAt, poolSheet } from "../src/renderer/mapcity/lamp-pool";
+import { POOL_GRADE, POOL_LIFT, POOL_SLACK, type PoolSheet, levelAt, poolSheet } from "../src/renderer/mapcity/lamp-pool";
 import { HALO_KIND, planHalo, planHalos, toWorld } from "../src/renderer/mapcity/prop-batch";
 import { propModel } from "../src/renderer/mapcity/prop-models";
 
@@ -67,6 +67,15 @@ describe("a lamp's pool on the ground (G-2101)", () => {
     expect(s.heights[Math.floor(s.cells / 2) * (s.cells + 1) + s.cells]! - FOOT).toBeCloseTo(to + POOL_LIFT, 6);
   });
 
+  // A step on the diagonal is longer, so more of a rise is of the same grade.
+  it.each([
+    [2, 2],
+    [2.2, 0],
+  ])("takes the way across the diagonal for the grade as long as it is: %f m, its far corner at %f m", (high, to) => {
+    expect(POOL_GRADE * Math.SQRT2).toBeCloseTo(2.12, 2);
+    expect(over((x, z) => (x > 0.5 && Math.abs(x - z) < 0.5 ? high : 0)).heights.at(-1)! - FOOT).toBeCloseTo(to + POOL_LIFT, 6);
+  });
+
   it.each([
     [-1, -1],
     [-5, 0],
@@ -85,23 +94,6 @@ describe("a lamp's pool on the ground (G-2101)", () => {
   it("is lifted over ground that comes up inside a cell", () => {
     // A low hump at 1 m, between the corners at 0 and 2 m.
     expect(row(over((x) => (Math.abs(x - 1) < 0.5 ? 0.3 : 0))).slice(3, 7)).toEqual(near([0, 0.3, 0.3, 0].map((y) => y + POOL_LIFT)));
-  });
-
-  it("keeps a lamp's sheet from one build to the next, but not one over ground still to come", () => {
-    let reads = 0;
-    let held = false;
-    const sheets = new PoolSheets((x) => (reads++, held || x < 1 ? FOOT : null));
-    const build = () => {
-      const before = reads;
-      sheets.of(0, 0, SIZE, FOOT);
-      sheets.built();
-      return reads > before;
-    };
-    expect([build(), build()]).toEqual([true, true]);
-    held = true;
-    expect([build(), build(), build()]).toEqual([true, false, false]);
-    sheets.built();
-    expect(build()).toBe(true);
   });
 
   it("draws the sheet's cells that reach into the circle, each where it lies on the ground", () => {

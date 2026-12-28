@@ -18,8 +18,6 @@ export const POOL_SLACK = 0.06;
 export const POOL_GRADE = 1.5;
 /** How far from its lamp's foot a pool's middle lies at most (m): a road lamp's arm. */
 const ARM = 2.5;
-/** The sheet's cells a side, from the plain square on level or evenly sloping ground to the finest. */
-const CUTS = [1, 2, 4, 8] as const;
 /** Steps a side the ground is read in. */
 const STEPS = 16;
 
@@ -29,48 +27,71 @@ export interface PoolSheet {
   readonly heights: readonly number[];
 }
 
-/** The sheet's height at a step, on the two triangles its cell is drawn as (`planPool`). */
-const sheetAt = (heights: readonly number[], cells: number, i: number, k: number): number => {
+/** A sheet's cells on the steps the ground is read at, the same for every lamp: worked out once. */
+interface Cut {
+  readonly cells: number;
+  /** The step at each corner of the sheet, and of each cell the steps in it and on its edges. */
+  readonly corners: readonly number[];
+  readonly inCell: readonly (readonly number[])[];
+  /** Of each step the corners of the triangle it lies on (`planHalo`: near, side, far) and the shares of the last two. */
+  readonly on: Uint16Array;
+  readonly shares: Float64Array;
+}
+
+const range = (n: number): number[] => Array.from({ length: n }, (_, i) => i);
+
+const cutOf = (cells: number): Cut => {
   const wide = STEPS / cells;
-  const [a, b] = [Math.min(cells - 1, Math.floor(i / wide)), Math.min(cells - 1, Math.floor(k / wide))];
-  const [u, v] = [i / wide - a, k / wide - b];
-  const at = b * (cells + 1) + a;
-  const [near, far] = [heights[at]!, heights[at + cells + 2]!];
-  const side = u >= v ? heights[at + 1]! : heights[at + cells + 1]!;
-  return near + (side - near) * Math.abs(u - v) + (far - near) * Math.min(u, v);
+  const row = cells + 1;
+  const on = new Uint16Array((STEPS + 1) ** 2 * 3);
+  const shares = new Float64Array((STEPS + 1) ** 2 * 2);
+  for (const n of range((STEPS + 1) ** 2)) {
+    const [i, k] = [n % (STEPS + 1), Math.floor(n / (STEPS + 1))];
+    const [a, b] = [Math.min(cells - 1, Math.floor(i / wide)), Math.min(cells - 1, Math.floor(k / wide))];
+    const [u, v] = [i / wide - a, k / wide - b];
+    const near = b * row + a;
+    on.set([near, u >= v ? near + 1 : near + row, near + row + 1], n * 3);
+    shares.set([Math.abs(u - v), Math.min(u, v)], n * 2);
+  }
+  return {
+    cells,
+    corners: range(row ** 2).map((n) => Math.floor(n / row) * wide * (STEPS + 1) + (n % row) * wide),
+    inCell: range(cells ** 2).map((c) => range((wide + 1) ** 2).map((n) => (Math.floor(c / cells) * wide + Math.floor(n / (wide + 1))) * (STEPS + 1) + (c % cells) * wide + (n % (wide + 1)))),
+    on,
+    shares,
+  };
+};
+/** From the plain square on level or evenly sloping ground to the finest. */
+const CUTS = [1, 2, 4, 8].map(cutOf);
+
+/** The steps in the pool's circle. */
+const LIT = range((STEPS + 1) ** 2).filter((n) => Math.hypot((2 * (n % (STEPS + 1))) / STEPS - 1, (2 * Math.floor(n / (STEPS + 1))) / STEPS - 1) < 1);
+
+/** How far the ground read at step `n` lies over the sheet of those corners. */
+const overBy = (read: Float64Array, heights: readonly number[], { on, shares }: Cut, n: number): number => {
+  const near = heights[on[n * 3]!]!;
+  return read[n]! - (near + (heights[on[n * 3 + 1]!]! - near) * shares[n * 2]! + (heights[on[n * 3 + 2]!]! - near) * shares[n * 2 + 1]!);
 };
 
-/** The heights at a sheet's corners, of those read at every step. */
-const cornersOf = (read: readonly number[], cells: number): number[] => {
-  const wide = STEPS / cells;
-  return Array.from({ length: (cells + 1) ** 2 }, (_, n) => read[Math.floor(n / (cells + 1)) * wide * (STEPS + 1) + (n % (cells + 1)) * wide]!);
-};
-
-/** How far the ground read is off the sheet at most, over it or under, in the pool's circle. */
-const offBy = (read: readonly number[], heights: readonly number[], cells: number): number => {
-  let off = 0;
-  for (let k = 0; k <= STEPS; k++)
-    for (let i = 0; i <= STEPS; i++) {
-      if (Math.hypot((2 * i) / STEPS - 1, (2 * k) / STEPS - 1) >= 1) continue;
-      off = Math.max(off, Math.abs(read[k * (STEPS + 1) + i]! - sheetAt(heights, cells, i, k)));
-    }
-  return off;
+/** Whether the ground read is off the sheet by `POOL_SLACK` at most, over it or under, all over the pool's circle. */
+const keepsTo = (read: Float64Array, heights: readonly number[], cut: Cut): boolean => {
+  for (const n of LIT) if (Math.abs(overBy(read, heights, cut, n)) > POOL_SLACK) return false;
+  return true;
 };
 
 /** The finest sheet, each cell lifted over the ground that comes up in it. */
-const lifted = (read: readonly number[]): PoolSheet => {
-  const cells = CUTS[CUTS.length - 1]!;
-  const wide = STEPS / cells;
-  const corners = cornersOf(read, cells);
+const lifted = (read: Float64Array): PoolSheet => {
+  const cut = CUTS[CUTS.length - 1]!;
+  const { cells } = cut;
+  const corners = cut.corners.map((n) => read[n]!);
   const heights = [...corners];
-  for (let b = 0; b < cells; b++)
-    for (let a = 0; a < cells; a++) {
-      let under = 0;
-      for (let k = b * wide; k <= (b + 1) * wide; k++)
-        for (let i = a * wide; i <= (a + 1) * wide; i++) under = Math.max(under, read[k * (STEPS + 1) + i]! - sheetAt(corners, cells, i, k));
-      const first = b * (cells + 1) + a;
-      for (const n of [first, first + 1, first + cells + 1, first + cells + 2]) heights[n] = Math.max(heights[n]!, corners[n]! + under);
-    }
+  for (const [c, steps] of cut.inCell.entries()) {
+    let under = 0;
+    for (const n of steps) under = Math.max(under, overBy(read, corners, cut, n));
+    if (under === 0) continue;
+    const first = c + Math.floor(c / cells);
+    for (const n of [first, first + 1, first + cells + 1, first + cells + 2]) heights[n] = Math.max(heights[n]!, corners[n]! + under);
+  }
   return { cells, heights };
 };
 
@@ -88,15 +109,15 @@ const OUTWARDS = Array.from({ length: (STEPS + 1) ** 2 }, (_, n) => {
  */
 export const poolSheet = (x: number, z: number, size: number, foot: number, ground: PoolGround): PoolSheet => {
   const step = (2 * size) / STEPS;
-  const read = new Array<number>((STEPS + 1) ** 2);
+  const read = new Float64Array((STEPS + 1) ** 2);
   for (const { n, i, k, from, way } of OUTWARDS) {
     const before = from < 0 ? foot + POOL_LIFT : read[from]!;
     const y = (ground(x + i * step, z + k * step, foot) ?? foot) + POOL_LIFT;
     read[n] = Math.abs(y - before) <= POOL_GRADE * (from < 0 ? ARM : way * step) ? y : before;
   }
-  for (const cells of CUTS) {
-    const heights = cornersOf(read, cells);
-    if (offBy(read, heights, cells) <= POOL_SLACK) return { cells, heights };
+  for (const cut of CUTS) {
+    const heights = cut.corners.map((n) => read[n]!);
+    if (keepsTo(read, heights, cut)) return { cells: cut.cells, heights };
   }
   return lifted(read);
 };
@@ -106,37 +127,3 @@ export type SheetOf = (x: number, z: number, size: number, foot: number) => Pool
 
 /** A level sheet, for ground that is not known. */
 export const levelAt: SheetOf = (_x, _z, _size, foot) => ({ cells: 1, heights: Array.from({ length: 4 }, () => foot + POOL_LIFT) });
-
-/**
- * The pools' sheets from one build of the halos to the next: the halos are built again whenever a block of furniture comes or
- * goes, and the lamps that stayed keep theirs. A sheet over ground not held yet is made again.
- */
-export class PoolSheets {
-  private held = new Map<string, PoolSheet>();
-  private used = new Map<string, PoolSheet>();
-
-  constructor(private readonly ground: PoolGround) {}
-
-  readonly of: SheetOf = (x, z, size, foot) => {
-    const key = `${x},${z},${size},${foot}`;
-    const had = this.held.get(key);
-    if (had) {
-      this.used.set(key, had);
-      return had;
-    }
-    let whole = true;
-    const made = poolSheet(x, z, size, foot, (px, pz, under) => {
-      const y = this.ground(px, pz, under);
-      whole &&= y !== null;
-      return y;
-    });
-    if (whole) this.used.set(key, made);
-    return made;
-  };
-
-  /** The halos are built: the sheets not asked for since the last time go. */
-  built(): void {
-    this.held = this.used;
-    this.used = new Map();
-  }
-}

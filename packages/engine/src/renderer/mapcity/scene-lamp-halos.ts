@@ -39,24 +39,22 @@ export const NO_GLOW: readonly string[] = ["kat-wash-", "po-farze-screen"];
 export const sceneLampGlow = (key: string): SceneGlow | null => GLOWS.find(([prefix]) => key.startsWith(prefix))?.[1] ?? null;
 
 /**
- * The scenes' lights shown from afar as the street lamps are (ADR-0047): a sprite at the bulb and a pool on the ground
- * under it, in the halos' one additive mesh, at night only. Near the eye the toon shader lights round them too
+ * The scenes' lights shown from afar as the street lamps are (ADR-0047). Near the eye the toon shader lights round them too
  * (`SceneLamps`); far off, where it has no slot for them, the market still glows (the user's 4.12: no light that seems
  * to switch on only as the player comes near). Only the lights in the blocks of furniture (`PROP_BLOCK` cells) `held`
  * says stand; a group none of whose blocks within `SCENE_LAMP_SPREAD` of its centre stands is skipped with its lights
  * unread (ADR-0115 B3c3: a scene off the furniture held round the player is not worked out).
  */
-export const planSceneHalos = (sink: MeshSink, held: (block: string) => boolean, groups: readonly SceneLampGroup[] = SCENE_LAMP_GROUPS, sheetOf: SheetOf = levelAt): SceneLamp[] => {
-  const planned: SceneLamp[] = [];
-  for (const g of groups) {
+export const glowingLamps = (held: (block: string) => boolean, groups: readonly SceneLampGroup[] = SCENE_LAMP_GROUPS): SceneLamp[] =>
+  groups.flatMap((g) => {
     const spread: Box2 = { minX: g.centre.x - SCENE_LAMP_SPREAD, maxX: g.centre.x + SCENE_LAMP_SPREAD, minZ: g.centre.z - SCENE_LAMP_SPREAD, maxZ: g.centre.z + SCENE_LAMP_SPREAD };
-    if (!cellsOf(spread, PROP_BLOCK).some(held)) continue;
-    for (const l of g.lamps) {
-      const glow = sceneLampGlow(l.key);
-      if (!glow || !held(cellKey(l.at.x, l.at.z, PROP_BLOCK))) continue;
-      planHalo(sink, l.at, l.color, glow.size, glow.pool === null ? null : { size: glow.pool, sheet: sheetOf(l.at.x, l.at.z, glow.pool, groundY(l.at.x, l.at.z)) });
-      planned.push(l);
-    }
-  }
-  return planned;
+    if (!cellsOf(spread, PROP_BLOCK).some(held)) return [];
+    return g.lamps.filter((l) => sceneLampGlow(l.key) && held(cellKey(l.at.x, l.at.z, PROP_BLOCK)));
+  });
+
+/** One's halo in the halos' one additive mesh, at night only: a sprite at the bulb and a pool on the ground under it. */
+export const planSceneHalo = (sink: MeshSink, l: SceneLamp, sheetOf: SheetOf = levelAt): void => {
+  const glow = sceneLampGlow(l.key);
+  if (!glow) return;
+  planHalo(sink, l.at, l.color, glow.size, glow.pool === null ? null : { size: glow.pool, sheet: sheetOf(l.at.x, l.at.z, glow.pool, groundY(l.at.x, l.at.z)) });
 };
