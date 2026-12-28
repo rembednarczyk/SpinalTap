@@ -52,3 +52,9 @@ Użytkownik 27.12: „Tak, zacznij od ścian, światło na postaciach potem”. 
 - Równolegle trwa lekka paczka G-2126/G-2101/G-2148 (worktree lampa): krawędź światła latarni na jezdni, obrys po utracie kontekstu, flota aut. Nie ruszaj tych plików; gdy w `mapcity/*` spotkasz tę samą funkcję, zmień jak najmniej i podaj to w raporcie.
 - Tułów (worktree tulow) ma zmiany w `npr/{presets,quality,toon-material,toon-material-factory}.ts`: nie przebudowuj ich, dopisuj najwyżej kilka linii.
 - Miejsca na dysku jest ok. 16 GB: trzymaj najwyżej dwa katalogi dist i usuwaj własne klatki po złożeniu arkusza.
+
+## Dopisek 28.12, 06:40: wąska runda 4 (START DOPIERO ZA ZGODĄ UŻYTKOWNIKA)
+Trzecia ocena: ubytki 7, dzień 7, ruch 7, faktura 6, sieć 6, zgodność 6. Tylko trzy rzeczy, reszta wad zostaje na p3a3-c:
+1. Ciemne partie tynku w barwie domu, bez szarości i brązu: nasycenie co najmniej 0,48, B/R co najmniej 1,7 na klinice i Plastrze (dziś 0,31-0,40 i 1,2-1,5). Jasny ton: nasycenie co najmniej 0,42, mediana jasności 80-90. Brudu jak sadza ma nie być, użytkownik go nie chce.
+2. Płaskie pociągnięcia pędzla: 3 równe tony, krawędź 1-2 px, 0,3-0,8 m, bez miękkiego szumu 1-2 m.
+3. Sieć jak na telefonie: jeden jaśniejszy ton, płaska, krawędź 1-2 px, żebro 5-7 cm, 1,25-1,35 do tła z 8-15 m, na 40-60 % wolnego tynku, bez podwójnych żeber.
