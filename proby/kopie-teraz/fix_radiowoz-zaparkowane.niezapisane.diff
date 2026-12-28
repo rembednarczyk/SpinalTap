@@ -1,0 +1,258 @@
+diff --git a/packages/sim/src/systems/traffic-bodies.ts b/packages/sim/src/systems/traffic-bodies.ts
+index 4264d0cb7..726b2c6d3 100644
+--- a/packages/sim/src/systems/traffic-bodies.ts
++++ b/packages/sim/src/systems/traffic-bodies.ts
+@@ -12,7 +12,7 @@ import { mayMeet } from "./traffic-body-stretches";
+  * go along their lanes, not their lanes alone.
+  */
+ 
+-type Vehicle = Entity & { vehicle: VehicleState };
++export type Vehicle = Entity & { vehicle: VehicleState };
+ 
+ /** Room the bodies leave each other (m): rule of the game, the bodies' own touch (art. 19 ust. 2 pkt 3 PoRD keeps the gap). */
+ const BODY_GAP = 0.1;
+@@ -195,6 +195,16 @@ export const bodiesMeet = (a: Vehicle, reachA: number, b: Vehicle, reachB: numbe
+   return atA === Infinity ? null : { a: atA, b: atB };
+ };
+ 
++/**
++ * Where the body of `v` driving up to `reach` ahead would first meet a car standing at (x, z) heading `yaw` (m along its way), or
++ * null: it does not, or it is that near it already and drives on out of there (G-2151).
++ */
++export const bodyMeetsCar = (v: Vehicle, reach: number, car: { readonly x: number; readonly z: number; readonly yaw: number; readonly half: Half }): number | null => {
++  const box: Body = { at: 0, x: car.x, z: car.z, fx: Math.sin(car.yaw), fz: Math.cos(car.yaw), more: 0 };
++  const met = bodiesAhead(v, reach).bodies.find((b) => overlap(b, v.vehicle.half, box, car.half));
++  return met && met.at > 0 ? met.at : null;
++};
++
+ /** Hardest a vehicle brakes (m/s²): as `drive` lets it (rule of the game, art. 19 ust. 2 pkt 2 PoRD gives no number). */
+ const HARD_BRAKE = 9;
+ /**
+diff --git a/packages/sim/src/systems/traffic-player-cars.ts b/packages/sim/src/systems/traffic-player-cars.ts
+index 48c13aca2..a254f4aa4 100644
+--- a/packages/sim/src/systems/traffic-player-cars.ts
++++ b/packages/sim/src/systems/traffic-player-cars.ts
+@@ -1,6 +1,7 @@
+ import { bodySpec } from "@seki/core";
+ import type { SimContext } from "../world/context";
+ import { tessenHunts } from "../world/police-chase";
++import { type Vehicle, bodyMeetsCar } from "./traffic-bodies";
+ import { CIVIL_REACTION, safeSpeed, stopWay } from "./traffic-headway";
+ 
+ type Pose = { readonly x: number; readonly z: number; readonly tx: number; readonly tz: number };
+@@ -66,6 +67,35 @@ export const roomBeforePlayerCars = (ctx: SimContext, y: number, pose: Pose, hal
+   return allowed;
+ };
+ 
++/** Slower than this (m/s) a car with physics is about to stand: a vehicle's body is read against where it comes to rest. */
++const COMING_TO_REST = 3;
++/** Short of where its body would meet the car it stops this much (m), as before another's body (`giveWayToBody`). */
++const SHORT = 1;
++
++/**
++ * The most the vehicle `self` may drive to stop short of where its body would meet a car with physics standing beside its lane,
++ * or coming to rest there (m/s; Infinity with none), within `reach` m (G-2151). `roomBeforePlayerCars` reads its lane's line and
++ * width; round a sharp corner its nose swings out by its half length, as `bodiesMeet` reads it for the traffic's own: into
++ * Turystyczna one ran its nose into a unit standing 4.7 m off its lane's line to let it by (18 kJ). Hers left there, one
++ * abandoned and a unit parked alike; Tessen's on its hunt as ever.
++ */
++export const roomBeforeStanding = (ctx: SimContext, self: Vehicle, reach: number, brake: number): number => {
++  let allowed = Infinity;
++  const hunt = tessenHunts(ctx.state.domain.heat);
++  for (const c of ctx.world.with("car")) {
++    if (Math.abs(c.position.y - self.position.y) > 2 || (c.police && hunt)) continue;
++    const { x: vx, z: vz } = c.car.vel;
++    const v = Math.hypot(vx, vz);
++    const h = bodySpec(c.car.model).half;
++    const far = reach + self.vehicle.half.l + h.z + 2;
++    if (v >= COMING_TO_REST || Math.abs(c.position.x - self.position.x) > far || Math.abs(c.position.z - self.position.z) > far) continue;
++    const rest = v / (2 * brake);
++    const at = bodyMeetsCar(self, reach, { x: c.position.x + vx * rest, z: c.position.z + vz * rest, yaw: c.yaw, half: { l: h.z, w: h.x } });
++    if (at !== null) allowed = Math.min(allowed, Math.sqrt(2 * brake * Math.max(0, at - SHORT)));
++  }
++  return allowed;
++};
++
+ /**
+  * Is the place where a vehicle of the traffic appears or jumps back onto its timetable (`pose`,
+  * driving at `v`) clear of the cars with physics: hers, standing or driven, and Tessen's on a call
+diff --git a/packages/sim/src/systems/traffic-yield.ts b/packages/sim/src/systems/traffic-yield.ts
+index 9664af311..57b098eed 100644
+--- a/packages/sim/src/systems/traffic-yield.ts
++++ b/packages/sim/src/systems/traffic-yield.ts
+@@ -7,7 +7,7 @@ import { reactionOf } from "../world/driver-profile";
+ import { lanePose } from "../world/traffic";
+ import { bodiesMeet, bodySpan, goesFirst } from "./traffic-bodies";
+ import { creepBy, safeSpeed } from "./traffic-headway";
+-import { roomBeforePlayerCars } from "./traffic-player-cars";
++import { roomBeforePlayerCars, roomBeforeStanding } from "./traffic-player-cars";
+ import { apart, clearOfAll, waysMeet } from "./traffic-ways";
+ import { type WreckRules, isWreck, roundWreck, wreckAllowed, wreckInWay, wreckSide } from "./traffic-wrecks";
+ 
+@@ -317,5 +317,6 @@ export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<Enti
+   }
+   // The cars with physics, the player's left standing or driven and Tessen's on a call: as the vehicle ahead.
+   hold(out, roomBeforePlayerCars(ctx, self.position.y, pose, st.half, far, BRAKE, FOLLOW_GAP, SIDE_MARGIN, t, { points: mine, step: WAY_STEP }));
++  hold(out, roomBeforeStanding(ctx, self, far, BRAKE));
+   return out;
+ };
+diff --git a/packages/sim/test/police-abandoned.test.ts b/packages/sim/test/police-abandoned.test.ts
+index 5d68bb154..da666af12 100644
+--- a/packages/sim/test/police-abandoned.test.ts
++++ b/packages/sim/test/police-abandoned.test.ts
+@@ -1,15 +1,23 @@
+ import type { HeatState } from "@seki/core";
+ import { describe, expect, it } from "vitest";
+-import { TRAFFIC_ROUTES } from "../src/content/traffic";
++import { TRAFFIC_ROUTES, TRAFFIC_ROWS } from "../src/content/traffic";
+ import { CHASE_UNITS, allOut, chaseLacks, keptOnHunt } from "../src/world/police-chase";
+ import { blockRank } from "../src/world/police-block";
+-import { patrolBeats } from "../src/world/police-patrol";
++import { patrolBeats, patrolId } from "../src/world/police-patrol";
+ import { crewSeats } from "../src/world/police-seats";
+-import type { PoliceDispatch, PoliceUnit } from "../src/world/police-unit";
++import { PARKED_INPUT, type PoliceDispatch, type PoliceUnit } from "../src/world/police-unit";
+ import { lanePose } from "../src/world/traffic";
+-import { ground } from "../src";
+-import { carOf, hunted, load, tenOClock } from "./police-crew-scene";
+-import { teleportPlayer } from "./helpers";
++import { nextCarId } from "../src/world/vehicle/saved-cars";
++import { v3 } from "../src/world/vehicle/frame";
++import { type Entity, ground } from "../src";
++import { unitRoutes } from "../src/content/police-reach";
++import { dispatch } from "../src/systems/police-dispatch";
++import { poseOn, progressOn } from "../src/world/police-driver";
++import { nearestLanePoint } from "../src/world/police-lanes";
++import { afterHerCar } from "../src/world/police-pursuit";
++import { carOf, ctxOf, hunted, load, tenOClock } from "./police-crew-scene";
++import { morningOnGrafa, way } from "./police-way-scene";
++import { carAt, teleportPlayer } from "./helpers";
+ 
+ /*
+  * A patrol car nobody is left to drive (G-2007): it stands on the street, abandoned, till she looks away, and is none of the
+@@ -46,6 +54,52 @@ describe("a car with its crew dead in the hunt's count (G-2007)", () => {
+   });
+ });
+ 
++describe("a car with its crew dead beside those that go on (G-2007)", () => {
++  /** A unit on its way along Grafa's 170 m from 190 m along it. */
++  const PATH = way(190);
++  const on = (id: number, dead = false): PoliceUnit => ({ ...unit(id, dead ? "dead" : "manned", dead ? "engage" : "respond"), path: PATH, along: 20, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, acts: [] });
++
++  it("the next one drives up behind her car itself, not a place further back for the dead", () => {
++    /** How far along Grafa the way after her car ends for the unit 9, `others` out with it. */
++    const ends = (...others: PoliceUnit[]): number => {
++      const sim = morningOnGrafa();
++      const p = poseOn(PATH, 100);
++      const [spot, yaw] = [ground(p.x, p.z, 0.05), Math.atan2(p.tx, p.tz)];
++      teleportPlayer(sim, spot, yaw);
++      const hers = sim.world.add({ id: nextCarId(sim.world), position: { ...spot }, prevPosition: { ...spot }, yaw, prevYaw: yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car: carAt(sim, "sedan", spot.x, spot.z, yaw) } as Entity);
++      hers.car!.vel = v3(p.tx * 6, 0, p.tz * 6);
++      sim.session.driving = hers.id;
++      hunted(sim, spot, 2);
++      const u = on(9);
++      sim.session.police.units.push(...others, u);
++      const ctx = { ...ctxOf(sim), tick: 0 };
++      expect(afterHerCar(ctx, ctx.world.with("player").first!, u, poseOn(PATH, 20), 10)).toBe(true);
++      const end = poseOn(u.path, u.path.length);
++      return progressOn(PATH, end.x, end.z, 100, 100, 100);
++    };
++    const alone = ends();
++    expect(ends(on(5, true))).toBeCloseTo(alone, 6);
++    expect(alone - ends(on(5))).toBeGreaterThan(9);
++  });
++
++  it("with more out than three for them, the next is of a beat her ring of lanes holds, or none comes", () => {
++    const sim = morningOnGrafa();
++    const p = poseOn(PATH, 100);
++    teleportPlayer(sim, ground(p.x, p.z, 0.05), 0);
++    sim.step();
++    const near = nearestLanePoint(p.x, p.z)!;
++    const held = unitRoutes(TRAFFIC_ROWS, patrolBeats(), sim.player()!.position.x, sim.player()!.position.z, 0, () => false);
++    const [inRing, beyond] = [patrolBeats().filter((b) => held.has(b.route)), patrolBeats().filter((b) => !held.has(b.route))];
++    expect([inRing.length > 3, beyond.length > 0]).toEqual([true, true]);
++    const next = (dead: readonly { unit: number }[]): PoliceUnit | null => {
++      sim.session.police.units = dead.map((b) => ({ ...on(patrolId(b.unit), true), unit: b.unit }));
++      return dispatch(ctxOf(sim), sim.player()!, { at: { x: p.x, y: 0, z: p.z }, kind: "secure", seconds: 10 }, near);
++    };
++    expect(held.has(patrolBeats()[next(inRing.slice(0, 3))!.unit]!.route)).toBe(true);
++    expect(next(inRing)).toBeNull();
++  });
++});
++
+ describe("the hunt's next car for one with its crew dead (G-2007)", () => {
+   const GRAFA = TRAFFIC_ROUTES[patrolBeats().find((b) => TRAFFIC_ROUTES[b.route]!.street === "Emanuela Grafa")!.route]!;
+ 
+diff --git a/packages/sim/test/police-parked-cars.test.ts b/packages/sim/test/police-parked-cars.test.ts
+index ab6171610..dde8e6fe2 100644
+--- a/packages/sim/test/police-parked-cars.test.ts
++++ b/packages/sim/test/police-parked-cars.test.ts
+@@ -1,6 +1,7 @@
+ import { VEHICLE_SIZE } from "@seki/core";
+ import { describe, expect, it } from "vitest";
+-import type { Entity, Simulation } from "../src";
++import { type Entity, type Simulation, ground } from "../src";
++import { dispatch } from "../src/systems/police-dispatch";
+ import { parkedProp } from "../src/content/parked-cars";
+ import { stepStage } from "../src/systems/police-stages";
+ import { embody } from "../src/systems/police-unit-body";
+@@ -8,13 +9,15 @@ import { besideSpeed } from "../src/world/police-beside";
+ import { driveHeightAt } from "../src/world/drive-surface";
+ import { type Obstacle, gapAhead, meets, offWay, poseOn } from "../src/world/police-driver";
+ import { pullOver } from "../src/world/police-kerb";
++import type { LanePath } from "../src/world/police-lanes";
+ import { parkedAhead, parkedNear } from "../src/world/police-parked";
+ import { propEntity } from "../src/world/factory";
+ import { crewSeats } from "../src/world/police-seats";
+ import { PARKED_INPUT, type PoliceUnit } from "../src/world/police-unit";
+ import { solidIndexOf } from "../src/world/solid-index";
+ import { carOn, corner } from "./police-corner-scene";
+-import { ctxOf } from "./police-crew-scene";
++import { ctxOf, hunted } from "./police-crew-scene";
++import { teleportPlayer } from "./helpers";
+ import { HALF_L, HALF_W, driveWay, morningOnGrafa, way } from "./police-way-scene";
+ 
+ /*
+@@ -121,10 +124,11 @@ describe("a unit pulling over at its way's end with a car parked there (G-2150)"
+ 
+ describe("a unit on its call by a street of parked cars (G-2150)", () => {
+   /** The unit's step 40 m along Grafa at 8 m/s, `lat` m right of its line: the most throttle and brake it gives. */
+-  const steps = (put: (sim: Simulation) => void, lat = 0, over: Partial<PoliceUnit> = {}): { throttle: number; brake: number; steer: number } => {
++  const steps = (put: (sim: Simulation) => void, lat = 0, over: Partial<PoliceUnit> = {}, heat = false): { throttle: number; brake: number; steer: number } => {
+     const sim = morningOnGrafa();
+     put(sim);
+     const u: PoliceUnit = { unit: 0, id: 3978000, call: { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, stage: "respond", path: PATH, along: 60, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [], ...over };
++    if (heat) hunted(sim, { x: 0, y: 0, z: 0 });
+     const ctx = ctxOf(sim);
+     const body = embody(ctx, u, 0);
+     u.aside = over.aside ?? 0;
+@@ -140,6 +144,29 @@ describe("a unit on its call by a street of parked cars (G-2150)", () => {
+     expect(steps((sim) => [66, 72, 78].forEach((at) => void parkBy(sim, at, 1.4)))).toEqual(free);
+   });
+ 
++  it("on Tessen's hunt, or on its way round something, it drives as ever", () => {
++    const put = (sim: Simulation): void => void parkBy(sim, 70, 0.6);
++    expect(steps(put, 0, {}, true)).toEqual(steps(() => {}, 0, {}, true));
++    expect(steps(put, -1, { aside: -1 })).toEqual(steps(() => {}, -1, { aside: -1 }));
++  });
++
++  it("sent on a call it pulls over clear of one 12 m short of its way's end, on Tessen's hunt as ever", () => {
++    const call = (hunt: boolean, spot?: { x: number; z: number; tx: number; tz: number }): LanePath => {
++      const sim = morningOnGrafa();
++      const p = poseOn(PATH, 100);
++      teleportPlayer(sim, ground(p.x, p.z, 0.05), 0);
++      sim.step();
++      if (spot) park(sim, spot.x, spot.z, Math.atan2(spot.tx, spot.tz));
++      if (hunt) hunted(sim, { x: 0, y: 0, z: 0 });
++      return dispatch(ctxOf(sim), sim.player()!, { at: { x: p.x, y: 0, z: p.z }, kind: "secure", seconds: 60 })!.path;
++    };
++    const free = call(false);
++    const spot = offWay(free, free.length - 12, HALF_W + 0.1 + CAR.w);
++    const [clear, hunt] = [call(false, spot), call(true, spot)];
++    expect(Math.hypot(...(["x", "z"] as const).map((k) => poseOn(clear, clear.length)[k] - poseOn(free, free.length)[k]))).toBeGreaterThan(0.15);
++    expect(poseOn(hunt, hunt.length)).toEqual(poseOn(free, free.length));
++  });
++
+   it("a row by the kerb on both sides of its lane all along its way: it gets there in the same time", () => {
+     // As the map parks them: past the junction, 1.4 m off the lane's line at the least, in its bends too.
+     const clear = (at: number, side: number): boolean => {
