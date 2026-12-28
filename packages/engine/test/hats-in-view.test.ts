@@ -6,8 +6,8 @@ import { ditherOf, fadeFigure } from "../src/npr/body-dither";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CharacterViews } from "../src/renderer/character-views";
-import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
-import { SCARF } from "../src/renderer/model-accessories";
+import { type CharacterModelManifest, type CharacterModelSpec, toonSourceOf } from "../src/renderer/model-library";
+import { CAP, SCARF } from "../src/renderer/model-accessories";
 import { backgroundLookOf, backgroundVariantOf } from "../src/renderer/model-variant";
 import { ScanHighlight } from "../src/renderer/scan-highlight";
 import { disposeModelScenes, modelScene, readModelFile, serveModels } from "./game-models";
@@ -196,39 +196,39 @@ describe("a cap of the model's variant under a helmet (G-2027)", () => {
   });
 });
 
-describe("a headscarf over the hair (G-2028)", () => {
-  const ID = 11;
-  const shown = (views: CharacterViews) => views.rigOf(ID)!.root.getChildMeshes(false).filter((m) => m.isEnabled() && m.getTotalVertices() > 0);
-  const scarfOf = (views: CharacterViews) => shown(views).find((m) => /-hat-head$/.test(m.name))!;
+const ID = 11;
+const shown = (views: CharacterViews) => views.rigOf(ID)!.root.getChildMeshes(false).filter((m) => m.isEnabled() && m.getTotalVertices() > 0);
+const hatOf = (views: CharacterViews) => shown(views).find((m) => /-hat-head$/.test(m.name))!;
 
-  /** Of the skin and the hair a character draws over the scarf's rim: how far out each point is, 1 on the shell, and how high the hair goes. */
-  const under = (views: CharacterViews) => {
-    const scarf = scarfOf(views);
-    const fresh = (n: TransformNode): Matrix => {
-      if (n.parent) fresh(n.parent as TransformNode);
-      return n.computeWorldMatrix(true);
-    };
-    const toScarf = Matrix.Invert(fresh(scarf));
-    const { at, half, tilt, slice } = SCARF;
-    const rim = half[1] * Math.cos(Math.PI * slice);
-    const read = (part: string) =>
-      shown(views)
-        .filter((m) => toonSourceOf(m)?.source.part === part)
-        .flatMap((m) => {
-          const place = fresh(m).multiply(toScarf);
-          m.skeleton?.prepare(true);
-          const v = m.getPositionData(true, false)!;
-          return [...new Set(m.getIndices()!)].map((i) => {
-            const p = Vector3.TransformCoordinates(new Vector3(v[i * 3]!, v[i * 3 + 1]!, v[i * 3 + 2]!), place).subtractFromFloats(...at);
-            const [y, z] = [p.y * Math.cos(tilt) + p.z * Math.sin(tilt), p.z * Math.cos(tilt) - p.y * Math.sin(tilt)];
-            return { over: y - rim, out: Math.hypot(p.x / half[0], y / half[1], z / half[2]) };
-          });
-        });
-    const [skin, hair] = [read("skin").filter((p) => p.over > 0), read("hair")];
-    expect(skin.length).toBeGreaterThan(100);
-    return { skin: Math.max(...skin.map((p) => p.out)), hair: Math.max(...hair.map((p) => p.over)) };
+/** Of the skin and the hair a character draws over the rim of its cap or scarf: how far out each point is, 1 on the shell, and how high the hair goes. */
+const under = (views: CharacterViews, shell = SCARF) => {
+  const hat = hatOf(views);
+  const fresh = (n: TransformNode): Matrix => {
+    if (n.parent) fresh(n.parent as TransformNode);
+    return n.computeWorldMatrix(true);
   };
+  const toHat = Matrix.Invert(fresh(hat));
+  const { at, half, tilt, slice } = shell;
+  const rim = half[1] * Math.cos(Math.PI * slice);
+  const read = (part: string) =>
+    shown(views)
+      .filter((m) => toonSourceOf(m)?.source.part === part)
+      .flatMap((m) => {
+        const place = fresh(m).multiply(toHat);
+        m.skeleton?.prepare(true);
+        const v = m.getPositionData(true, false)!;
+        return [...new Set(m.getIndices()!)].map((i) => {
+          const p = Vector3.TransformCoordinates(new Vector3(v[i * 3]!, v[i * 3 + 1]!, v[i * 3 + 2]!), place).subtractFromFloats(...at);
+          const [y, z] = [p.y * Math.cos(tilt) + p.z * Math.sin(tilt), p.z * Math.cos(tilt) - p.y * Math.sin(tilt)];
+          return { over: y - rim, out: Math.hypot(p.x / half[0], y / half[1], z / half[2]) };
+        });
+      });
+  const [skin, hair] = [read("skin").filter((p) => p.over > 0), read("hair")];
+  expect(skin.length).toBeGreaterThan(100);
+  return { skin: Math.max(...skin.map((p) => p.out)), hair: Math.max(...hair.map((p) => p.over)) };
+};
 
+describe("a headscarf over the hair (G-2028)", () => {
   it.each(["kiku", "setsuko"])("holds the head of %s, with no hair drawn over its rim", async (cast) => {
     const { scene, views } = stage();
     await spawn(views, ID, { kind: "npc", preset: "civilian", umbrella: false, cast } as Parameters<CharacterViews["spawn"]>[1]);
@@ -252,13 +252,35 @@ describe("a headscarf over the hair (G-2028)", () => {
     const scarf = drawn();
     for (let i = 0; i < 2; i++) {
       views.setAppearance(ID, wearing("helmet"));
-      expect(scarfOf(views)).toBeUndefined();
+      expect(hatOf(views)).toBeUndefined();
       const helmet = drawn();
       expect(helmet).toHaveLength(scarf.length);
       expect(helmet).not.toEqual(scarf);
       views.setAppearance(ID, wearing());
-      expect(scarfOf(views)).toBeDefined();
+      expect(hatOf(views)).toBeDefined();
       expect(drawn()).toEqual(scarf);
     }
+  });
+});
+
+describe("a cap of the model's variant on the skull (G-2034)", () => {
+  const cap = (spec: CharacterModelSpec | undefined): CharacterModelManifest =>
+    ({ ...GAME, cast: { ...GAME.cast, hana: { ...spec, dress: { accessories: ["cap"] } } } }) as CharacterModelManifest;
+
+  it.each([
+    ["sabu", GAME],
+    ["genzo", GAME],
+    ["tomo", GAME],
+    ["gull-guard", GAME],
+    // The women's heads of the crowd, whose looks draw caps too.
+    ["hana", cap(GAME.civilian)],
+    ["hana", cap(GAME.cast?.hana)],
+  ])("sits on the head of %s, with no hair drawn through it", async (cast, manifest) => {
+    const { views } = stage(manifest);
+    await spawn(views, ID, { kind: "npc", preset: "civilian", umbrella: false, cast } as Parameters<CharacterViews["spawn"]>[1]);
+    const { skin, hair } = under(views, CAP);
+    expect(skin).toBeLessThan(0.985);
+    expect(skin).toBeGreaterThan(0.96);
+    expect(hair).toBeLessThan(0.002);
   });
 });
