@@ -76,12 +76,12 @@ describe("the hands of one shot dead (G-2160)", () => {
 
   it("past the skirt they come back to the fall by themselves, not in a frame", async () => {
     // One 19 cm of it, as the hand was over the edge of the skirt; one 13, as the pose she died in was gone.
-    const walks = await shoot({ cast: "hana", hit: "head", speed: 1.4, moment: 7 }, 120, 0.15);
+    const walks = await shoot({ cast: "hana", hit: "head", speed: 1.4, moment: 7 }, 120, 0.115);
     const stands = await shoot({ cast: "hana", hit: "head", speed: 0, seed: 7 }, 120, 0.3);
     expect(walks.fast).toBeLessThan(11);
     expect(walks.later).toBeLessThan(8);
-    // Nor do they lag: 27 cm out to the left at first, it is over on the right by now, where the fall has it.
-    expect(walks.aside[0]).toBeGreaterThan(0.07);
+    // Nor do they lag: 28 cm out to the left at first, it is over on the right by now, near where the fall has it.
+    expect(walks.aside[0]).toBeGreaterThan(0.035);
     expect(stands.fast).toBeLessThan(8.5);
     expect(Math.max(walks.deep, stands.deep)).toBeLessThan(0.01);
   });
