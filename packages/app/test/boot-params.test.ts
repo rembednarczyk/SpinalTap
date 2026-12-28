@@ -80,7 +80,7 @@ describe("bootParams", () => {
     expect(bootParams("?tlum=probka").textures).toBeNull();
   });
 
-  it("compiles in the parts of the trial look the address names, all but the paint and the fronts with full (ADR-0143)", () => {
+  it("compiles in the parts of the trial look the address names, all but the paint, the fronts and the light on the people with full (ADR-0143)", () => {
     const today = { ink: false, rooms: false, towers: false, facades: false, dusk: false, paint: false, neons: false, wet: false, figures: false };
     expect(bootParams("?look=kreska").look).toEqual({ ...today, ink: true });
     expect(bootParams("?look=okna").look).toEqual({ ...today, rooms: true });
@@ -98,6 +98,9 @@ describe("bootParams", () => {
     expect(bootParams("?look=full,farba,elewacje").look).toEqual({ ...full, paint: true, facades: true });
     expect(bootParams("?reference&look=full").look).toEqual(full);
     // Nothing it knows is the player's look, with no trial program at all.
+    // The neons' light on the people is the user's to turn on, once seen (28.12).
+    expect(bootParams("?look=postacie").look).toEqual({ ...today, figures: true });
+    expect(bootParams("?look=full,postacie").look).toEqual({ ...full, figures: true });
     for (const none of ["?look=", "?look=off", "?look=FULL", "?look=kreskaokna"]) expect(bootParams(none).look).toBeNull();
   });
 
