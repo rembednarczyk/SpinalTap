@@ -78,12 +78,10 @@ export interface Solid {
   readonly building: string;
   readonly part: string;
   readonly bounds: Box2;
-  /** Its lowest and highest point: a piece all under or over it has no point in it. */
-  readonly y: readonly [number, number];
   readonly inside: (x: number, y: number, z: number) => boolean;
 }
 
-export const boxSolid = (b: SolidBox): Solid => ({ building: b.building, part: b.part, bounds: footprint(b), y: [b.c.y - b.h / 2, b.c.y + b.h / 2], inside: (x, y, z) => inSolid(b, x, y, z) });
+export const boxSolid = (b: SolidBox): Solid => ({ building: b.building, part: b.part, bounds: footprint(b), inside: (x, y, z) => inSolid(b, x, y, z) });
 
 /** The trim bands round the outlines (`trimBands`) as solids: between the outline and the band's face, past a touch (as `platesInTrim`). */
 export const trimSolids = (shells: readonly TrimShell[], part = "trim"): Solid[] =>
@@ -92,7 +90,7 @@ export const trimSolids = (shells: readonly TrimShell[], part = "trim"): Solid[]
       const ring = offsetRing(s.ring, band.out - TOUCH.out);
       if (ring === null) return [];
       const face = band.gaps ? offsetRing(s.ring, band.out) : null;
-      return [{ building: s.building, part, bounds: boundsOf(ring), y: [band.bottom, band.top], inside: (x: number, y: number, z: number) => y > band.bottom + TOUCH.y && y < band.top - TOUCH.y && pointInRing({ x, z }, ring) && !inBandGap(band, face, x, z) }];
+      return [{ building: s.building, part, bounds: boundsOf(ring), inside: (x: number, y: number, z: number) => y > band.bottom + TOUCH.y && y < band.top - TOUCH.y && pointInRing({ x, z }, ring) && !inBandGap(band, face, x, z) }];
     }),
   );
 
@@ -157,18 +155,6 @@ const first = (ids: Iterable<number>, pass: (id: number) => boolean): number | u
   return undefined;
 };
 
-/** The bounds of flat points (`Piece`). */
-const boxOf = (points: Float64Array): Box2 & { readonly minY: number; readonly maxY: number } => {
-  const [lo, hi] = [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]];
-  for (let i = 0; i < points.length; i++) {
-    const v = points[i]!;
-    const k = i % 3;
-    if (v < lo[k]!) lo[k] = v;
-    if (v > hi[k]!) hi[k] = v;
-  }
-  return { minX: lo[0]!, minY: lo[1]!, minZ: lo[2]!, maxX: hi[0]!, maxY: hi[1]!, maxZ: hi[2]! };
-};
-
 /** Each piece with a point in a solid, out of every outline in `rings`. */
 export const piecesInSolids = (pieces: readonly Piece[], solids: readonly Solid[], rings: readonly (readonly P2[])[]): PlateInSolid[] => {
   const index = new BinIndex();
@@ -177,9 +163,6 @@ export const piecesInSolids = (pieces: readonly Piece[], solids: readonly Solid[
   rings.forEach((r, i) => walls.add(i, boundsOf(r)));
   const out: PlateInSolid[] = [];
   for (const p of pieces) {
-    // Its points looked up one by one only where a solid's bounds meet the piece's: most of the city's pieces have none.
-    const b = boxOf(p.points);
-    if (![...index.within(b)].some((i) => solids[i]!.y[1] >= b.minY && solids[i]!.y[0] <= b.maxY)) continue;
     let hit: Solid | null = null;
     let points = 0;
     let low = Infinity;

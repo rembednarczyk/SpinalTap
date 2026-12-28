@@ -5,17 +5,22 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (10):
+Glitche w naprawie i w PR (15):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
-- G-2007 · S4 · w naprawie · packages/sim (systems/ai: policja) · Radiowóz z martwą załogą zajmuje miejsce w pościgu
-- G-2101 · S3 · w naprawie · engine · Plama lampy na jezdni Wodopojnej ma prostą, ostrą krawędź przez całą szerokość…
+- G-1891 · S3 · w naprawie · sim · Gang dalej proponuje robotę przy przestępstwie ulicznym, które się skończyło
+- G-1981 · S3 · w naprawie · testy · traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runne…
+- G-1989 · S3 · w naprawie · ui, app · Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
+- G-2000 · S3 · w naprawie · e2e (QA) · e2e models.spec: test VRoid blisko limitu 150 s, a shard 2 blisko limitu 25 min
+- G-2002 · S3 · w naprawie · tools, .github · CI: Unit tests (2) dobija do 20 minut limitu zadania
+- G-2003 · S3 · w naprawie · persistence, app · Zapis gry: otwarcie bazy bez odpowiedzi blokuje autozapis do przeładowania stro…
+- G-2016 · S3 · w naprawie · e2e · Test graphics-toggles.spec.ts:29 zajmuje 60 % limitu i na wolnym runnerze zatrz…
+- G-2018 · S3 · w naprawie · app · Spotkanie uliczne otwiera rozmowę nad otwartym telefonem
+- G-2019 · S3 · w naprawie · ui · Licznik 15 s karty kontraktu biegnie pod oknem czekania
+- G-2047 · S3 · w naprawie · packages/ui · Komunikat o przeładowaniu w ustawieniach leży pod ekranem telefonu
+- G-2053 · S4 · w naprawie · tools/test-time, packages/sim (testy) · Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
 - G-2110 · S3 · w naprawie · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2126 · S3 · w naprawie · rendering · Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
-- G-2148 · S4 · w naprawie · packages/engine/src/renderer · Każdy zaparkowany samochód, który przybywa albo odjeżdża, układa całą flotę aut…
-- G-2150 · S3 · w naprawie · sim (systems/police-stages) · Radiowóz na wezwaniu nie widzi aut zaparkowanych z kafli mapy i w nie wjeżdża
-- G-2151 · S3 · w naprawie · sim (systems/traffic-drive, police-unit… · Auto ruchu wjeżdża z pełną prędkością w stojący radiowóz przy włączaniu się na…
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
@@ -108,7 +113,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (936: ID · ważność · status · pakiet · tytuł)
+## Glitche (939: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -900,6 +905,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1867 · S4 · zgłoszone · tools · Porsche: odłamek ciemnej listwy na oparciu fotela widoczny przez szybę z boku
 - G-1869 · S3 · zgłoszone · sim · Obława W-3: graczka za kierownicą bez heat odjeżdża, a załoga obławy wysiada
 - G-1871 · S3 · zgłoszone · tools · test:related: resolveImport nie rozwiązuje podścieżek eksportów pakietu (@seki/…
+- G-1872 · S3 · zgłoszone · tools · file-times.json: baked-terrain 32 ms w CI wobec 26 s lokalnie, zły podział test…
 - G-1879 · S3 · zgłoszone · engine (audio) · iOS: po rozmowie lub Siri gra zostaje bez dźwięku (AudioContext „interrupted”)
 - G-1880 · S4 · zgłoszone · sim · Wyciek nasłuchu Disturbance systemu ruchu przy każdym wczytaniu
 - G-1882 · S4 · zgłoszone · app · Komunikat „wczytano” ginie, gdy kafle mapy dochodzą asynchronicznie
@@ -907,6 +913,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1886 · S4 · zgłoszone · app · Eksport zapisu może się urwać w Safari (revokeObjectURL po 0 ms)
 - G-1887 · S4 · zgłoszone · sim · Wczytanie w aucie zmienia obrót gracza, a w trakcie wsiadania pozycję o 1–3 m
 - G-1888 · S3 · zgłoszone · tools · test:related nie wybiera testów, które składają nazwę pliku w czasie działania…
+- G-1891 · S3 · w naprawie · sim · Gang dalej proponuje robotę przy przestępstwie ulicznym, które się skończyło
 - G-1894 · S4 · zgłoszone · sim · Przy trzymanym skanerze pościg wygasa w czasie rzeczywistym, a ścigający zwalni…
 - G-1897 · S4 · zgłoszone · sim · Patrol bez drogi do graczki szuka jej od nowa w każdym kroku
 - G-1899 · S4 · zgłoszone · engine · Cały atlas nazw 1024×2048 idzie do karty graficznej przy każdej nowej nazwie
@@ -955,23 +962,29 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1963 · S4 · zgłoszone · engine · Kamera po wczytaniu trzyma przeładowanie, odrzut i drgania z poprzedniej gry
 - G-1970 · S3 · zgłoszone · sim · Radiowóz na końcu trasy patrolu obraca się w miejscu, gdy Seki patrzy
 - G-1971 · S4 · zgłoszone · sim · Wzorzec police-lanes-main bierze denser z kodu, który sprawdza
+- G-1981 · S3 · w naprawie · testy · traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runne…
 - G-1986 · S3 · potwierdzone · tools, .github · Odświeżenie mapy kończy się na zielono, choć żadne źródło nie dało świeżych dan…
+- G-1989 · S3 · w naprawie · ui, app · Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
 - G-1995 · S4 · zgłoszone · app · Kolory skanera zostają na ekranie tytułowym po wyjściu z gry z włączonym skaner…
 - G-1996 · S4 · zgłoszone · ui · Czerwona winieta i znacznik trafienia migają po każdym zamontowaniu HUD-u, takż…
 - G-1997 · S4 · zgłoszone · app · Toasty z pierwszej klatki po wczytaniu gasną pod ekranem ładowania
 - G-1998 · S4 · zgłoszone · engine, audio · Muzyka walki z poprzedniej gry gra do 7 s po wczytaniu
 - G-1999 · S4 · zgłoszone · engine, camera · Raster postaci przed kamerą TPP nie wraca po wczytaniu w to samo miejsce
-- G-2000 · S3 · częściowo · e2e (QA) · e2e models.spec: test VRoid blisko limitu 150 s, a shard 2 blisko limitu 25 min
+- G-2000 · S3 · w naprawie · e2e (QA) · e2e models.spec: test VRoid blisko limitu 150 s, a shard 2 blisko limitu 25 min
 - G-2001 · S3 · zgłoszone · sim (content) · Alchemia, dach pawilonu: torba Hebi obok Rena jest poza zasięgiem gracza
-- G-2002 · S3 · częściowo · tools, .github · CI: Unit tests (2) dobija do 20 minut limitu zadania
+- G-2002 · S3 · w naprawie · tools, .github · CI: Unit tests (2) dobija do 20 minut limitu zadania
+- G-2003 · S3 · w naprawie · persistence, app · Zapis gry: otwarcie bazy bez odpowiedzi blokuje autozapis do przeładowania stro…
 - G-2004 · S4 · potwierdzone · ui, app · „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak ś…
-- G-2007 · S4 · w naprawie · packages/sim (systems/ai: policja) · Radiowóz z martwą załogą zajmuje miejsce w pościgu
+- G-2007 · S4 · zgłoszone · packages/sim (systems/ai: policja) · Radiowóz z martwą załogą zajmuje miejsce w pościgu
 - G-2008 · S4 · zgłoszone · packages/app (controllers) · Po braku kafli ekran ładowania ma tylko Przeładuj
 - G-2009 · S4 · zgłoszone · packages/app (session-parts, panels) · Panel bez wpisu w PANEL_TRAITS nie zamyka się przy nowej grze
 - G-2010 · S4 · zgłoszone · packages/narrative · Stan rozmów bez visitCounts albo turnIdx wczytuje się bez błędu
 - G-2012 · S3 · zgłoszone · engine · Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
 - G-2013 · S4 · zgłoszone · tools · Miernik pól klas nie liczy pól odziedziczonych
 - G-2014 · S3 · potwierdzone · engine · Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
+- G-2016 · S3 · w naprawie · e2e · Test graphics-toggles.spec.ts:29 zajmuje 60 % limitu i na wolnym runnerze zatrz…
+- G-2018 · S3 · w naprawie · app · Spotkanie uliczne otwiera rozmowę nad otwartym telefonem
+- G-2019 · S3 · w naprawie · ui · Licznik 15 s karty kontraktu biegnie pod oknem czekania
 - G-2020 · S3 · zgłoszone · engine · Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
 - G-2021 · S4 · zgłoszone · ui · Drobiazgi po zmianie klawisza radia i Entera w oknach
 - G-2032 · S3 · zgłoszone · engine · Telefon leży na krawędzi dłoni, a kciuk przebija ekran
@@ -987,10 +1000,11 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2043 · S4 · zgłoszone · packages/app · Poświata pościgu zostaje na ekranie tytułowym po wyjściu w trakcie pościgu
 - G-2044 · S4 · potwierdzone · packages/app · Ręczny zapis starej gry melduje „zapisano” w nowej grze
 - G-2045 · S4 · zgłoszone · packages/app · Drugi bilet kupiony przed dojściem kafli pokazuje odmowę kiosku w trakcie jazdy
+- G-2047 · S3 · w naprawie · packages/ui · Komunikat o przeładowaniu w ustawieniach leży pod ekranem telefonu
 - G-2048 · S4 · potwierdzone · packages/ui · Padem w dół z lewej zakładki ustawień fokus przeskakuje język i jakość
 - G-2049 · S4 · zgłoszone · packages/sim · Podpowiedź wysiadania pokazuje się, gdy obok auta nie ma miejsca
 - G-2050 · S4 · potwierdzone · packages/sim · Trzy mutacje dosuwania Seki do ściany przechodzą testy
-- G-2053 · S4 · częściowo · tools/test-time, packages/sim (testy) · Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
+- G-2053 · S4 · w naprawie · tools/test-time, packages/sim (testy) · Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
 - G-2054 · S3 · zgłoszone · packages/engine/src/renderer/clips · Klip postoju idleM3 zgina postać i odwraca głowę
 - G-2055 · S3 · zgłoszone · packages/engine/src/renderer/clips · Ogłuszenie bez ciosu w toku szarpie stawami
 - G-2056 · S3 · zgłoszone · packages/engine/src/renderer/clips · Postawa z pałką i ostrzem wisi 12-14 cm nad ziemią
@@ -1009,7 +1023,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2091 · S4 · zgłoszone · Rendering / NPR · Światło reflektora drona zostaje w scenie po ukryciu dronów
 - G-2099 · S4 · później · packages/sim · Blokada policji liczy w zwolnieniu dojazd bez skali czasu
 - G-2100 · S4 · zgłoszone · tools/blender/garments · Opadanie płachty (cel nauki fartucha) wchodzi w spodnie pod paskiem
-- G-2101 · S3 · w naprawie · engine · Plama lampy na jezdni Wodopojnej ma prostą, ostrą krawędź przez całą szerokość…
+- G-2101 · S3 · zgłoszone · engine · Plama lampy na jezdni Wodopojnej ma prostą, ostrą krawędź przez całą szerokość…
 - G-2102 · S4 · później · sim · Auto rzucone zderzeniem w zwolnieniu jedzie dalej i mocniej rani leżącego niż b…
 - G-2103 · S3 · potwierdzone · engine · Na telefonie co najmniej co dwudziesta klatka trwa trzy odświeżenia (p95 52 ms)…
 - G-2108 · S4 · potwierdzone · engine · Pręty kurtyn neonów wiszą w bryle budynku
@@ -1022,29 +1036,23 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2115 · S4 · potwierdzone · engine · Farba: brak testów kolejności malunku i zakresu sterczyn zamku
 - G-2116 · S3 · potwierdzone · Rendering / NPR · Ciosy wręcz trafiają, choć pięść albo pałka zatrzymuje się w powietrzu przed ce…
 - G-2117 · S4 · potwierdzone · Rendering / NPR · Przedramię Hiny i Nao w biegu oraz ręce rannej Hany idącej bokiem wchodzą w ubr…
+- G-2118 · S4 · częściowo · Infra / Build · Cztery testy trwają w CI 9-11 s i na wolnej maszynie GitHuba przekraczają limit…
 - G-2121 · S4 · potwierdzone · engine, sim · Kucający za murkiem wystaje głową nad jego górę
 - G-2122 · S4 · potwierdzone · engine · Seki kuca w symulacji cztery razy szybciej niż na obrazie
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2126 · S3 · w naprawie · rendering · Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
+- G-2126 · S3 · zgłoszone · rendering · Obrys Seki może znikać po utracie i odzyskaniu kontekstu WebGL
 - G-2132 · S3 · częściowo · engine · Start gry ma zadanie głównego wątku trwające ponad 2 s
 - G-2133 · S4 · zgłoszone · engine · Teren wczytany po świetle neonów zostawia bruk bez światła
 - G-2134 · S4 · zgłoszone · engine · Światło neonów na pomostach mostów bierze wysokość terenu
 - G-2142 · S3 · odłożone · engine · Próbny płaszcz: kreska w kucaniu, koszt i wrażliwość pół na chwilę startu, do z…
 - G-2143 · S4 · częściowo · sim · Radiowóz na wezwaniu stoi za przeszkodą na Grafa przy dużym ruchu, choć objazd…
 - G-2147 · S4 · zgłoszone · packages/engine/src/renderer/clips · Ślizg buta i resztki przeskoków przy puszczaniu gałki i ciosie w klatce zatrzym…
-- G-2148 · S4 · w naprawie · packages/engine/src/renderer · Każdy zaparkowany samochód, który przybywa albo odjeżdża, układa całą flotę aut…
+- G-2148 · S4 · zgłoszone · packages/engine/src/renderer · Każdy zaparkowany samochód, który przybywa albo odjeżdża, układa całą flotę aut…
 - G-2149 · S4 · później · tools/blender, engine (renderer/model-a… · Plecak dzieci i przechodniów to sztywne pudełko: odstaje dołem w biegu, szelki…
-- G-2150 · S3 · w naprawie · sim (systems/police-stages) · Radiowóz na wezwaniu nie widzi aut zaparkowanych z kafli mapy i w nie wjeżdża
-- G-2151 · S3 · w naprawie · sim (systems/traffic-drive, police-unit… · Auto ruchu wjeżdża z pełną prędkością w stojący radiowóz przy włączaniu się na…
+- G-2150 · S3 · zgłoszone · sim (systems/police-stages) · Radiowóz na wezwaniu nie widzi aut zaparkowanych z kafli mapy i w nie wjeżdża
+- G-2151 · S3 · zgłoszone · sim (systems/traffic-drive, police-unit… · Auto ruchu wjeżdża z pełną prędkością w stojący radiowóz przy włączaniu się na…
 - G-2152 · S3 · zgłoszone · engine (npr/wet-mirror) · Odbicia lampionów i kurtyn w mokrym bruku gasną przy kamerze pochylonej o 14-22…
 - G-2153 · S4 · później · engine (npr/wet-*, neon-field, neon-air) · Mokra ulica w pełnej mocy: brak różu przed NEON KOI, mało odbić na Rynku, odbic…
-- G-2154 · S4 · zgłoszone · packages/sim · Rozmowa z liderem gangu otwarta w chwili końca przestępstwa zostaje, a przyjęci…
-- G-2155 · S3 · zgłoszone · packages/engine/src/renderer · Po upadku z biegu nogawka zwęża się w szpic, a but wygląda na oderwany od nogi
-- G-2156 · S4 · zgłoszone · packages/engine/src/renderer · Przechodzień po ciosie bez pozycji pięści trzyma dłoń w spodniach
-- G-2157 · S3 · potwierdzone · tools/blender · Testy ciał generatora test_body_poses.py i test_body_end_poses.py są czerwone n…
-- G-2158 · S4 · zgłoszone · tools · Skan vehicle-skin-remnant bierze skórkę auta z pamięci po samej nazwie
-- G-2159 · S4 · zgłoszone · packages/sim, packages/app · Luki w testach znalezione przy skracaniu wolnych testów: trzynaście mutacji, kt…
-- G-2160 · S4 · zgłoszone · packages/engine (renderer/arm-clear, bo… · Pierwsza klatka upadku z biegu lub chodu wkłada prawą dłoń w spodnie
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

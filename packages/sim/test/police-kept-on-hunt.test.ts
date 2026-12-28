@@ -1,11 +1,10 @@
 import { type HeatLevel, type HeatState, NO_HEAT } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { keptOnHunt } from "../src/world/police-chase";
-import { crewSeats } from "../src/world/police-seats";
 import type { PoliceDispatch, PoliceUnit } from "../src/world/police-unit";
 
 // G-1619: the contract of `keptOnHunt` alone; only the stage and id of a unit count in it.
-const unit = (id: number, stage: PoliceUnit["stage"]): PoliceUnit => ({ id, stage, seats: crewSeats() }) as PoliceUnit;
+const unit = (id: number, stage: PoliceUnit["stage"]): PoliceUnit => ({ id, stage }) as PoliceUnit;
 const heat = (level: HeatLevel): HeatState => ({ ...NO_HEAT, level });
 const kept = (d: PoliceDispatch, level: HeatLevel, joined: readonly number[] = []): number[] =>
   d.units.filter((u) => keptOnHunt(d, u, heat(level), joined)).map((u) => u.id);

@@ -46,9 +46,7 @@ const DOWN_AND_OUT = [
 ] as const;
 
 describe("P-2 under Alchemia's P-1 (ADR-0074 stage 5a)", () => {
-  // The way down and out in two tests over one game (in one they took up to 68% of the limit in CI): the second goes on
-  // from the store, or walks down to it itself when it runs alone.
-  const downToStore = () => {
+  it("takes her from P-1's floor by the hall's door down the flight into the store, along the corridor and out of the cutting onto T2", () => {
     const session = start();
     // By the door from the food hall onto P-1.
     teleport(session, 411.4, 30.6, Math.PI / 2, 0, P1.floor);
@@ -56,7 +54,7 @@ describe("P-2 under Alchemia's P-1 (ADR-0074 stage 5a)", () => {
     expect(session.sim.session.interior).toBe("alchemia-parking");
     const me = session.sim.player()!;
     const hp = me.health!.current;
-    const [landing, foot] = DOWN_AND_OUT;
+    const [landing, foot, corridor, end, out] = DOWN_AND_OUT;
     walkAt(session, landing, 300);
     expect(at(session).y).toBeCloseTo(P1.floor, 1);
     walkAt(session, foot, 600);
@@ -64,19 +62,6 @@ describe("P-2 under Alchemia's P-1 (ADR-0074 stage 5a)", () => {
     expect(at(session).y).toBeCloseTo(P2.floor, 1);
     steps(session, 2);
     expect(session.sim.session.interior).toBe("alchemia-p2");
-    expect(me.health!.current).toBe(hp);
-    return { session, me, hp };
-  };
-  let store: ReturnType<typeof downToStore> | undefined;
-
-  it("takes her from P-1's floor by the hall's door down the flight into the store", () => {
-    store = downToStore();
-    expect(at(store.session).y).toBeCloseTo(P2.floor, 1);
-  });
-
-  it("takes her from the store along the corridor and out of the cutting onto T2", () => {
-    const { session, me, hp } = store ?? downToStore();
-    const [, , corridor, end, out] = DOWN_AND_OUT;
     walkAt(session, corridor, 300);
     walkAt(session, end, 2400);
     expect(flat(at(session), end)).toBeLessThan(0.5);

@@ -1,9 +1,9 @@
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import type { ContractBadge } from "@seki/core";
 import { money, moneyDelta, useLocale } from "../i18n/number";
 import { useT, useText } from "../i18n/use-t";
 import type { ContractIntents } from "../intents";
-import type { ContractDebriefVm, UiState } from "../store/ui-store";
+import type { ContractDebriefVm } from "../store/ui-store";
 import { useContractIntents, useUi } from "../use-ui";
 
 /** Icon (24 px SVG path) of each badge; the name and the meaning are `badge.<id>` and `badge.<id>.hint` (ADR-0056). */
@@ -28,8 +28,8 @@ export const formatSeconds = (s: number): string => {
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
 };
 
-/** How long the card stays in sight when nobody closes it, ms. */
-const CARD_MS = 15_000;
+/** Seconds the card stays up when nobody closes it. */
+const CARD_SECONDS = 15;
 
 /**
  * What the card says was paid: what the giver reports as paid, or the rate and the bonuses less
@@ -88,50 +88,18 @@ const DebriefPay = ({ debrief }: { debrief: ContractDebriefVm }) => {
 /** Keys that close the card over a conversation: the wheel's confirm, and a pad's confirm (Enter) and back (Escape). */
 const MODAL_CLOSE_KEYS = new Set(["Enter", "NumpadEnter", "Space", "Escape"]);
 
-/** A window over the game that takes the controls; the metro ride does too but is none: a strip with no keys, beside the card. */
-const isCovered = (s: UiState): boolean => s.controlBlocked && s.metroRide === null;
-
-const onPageSeen = (changed: () => void) => {
-  document.addEventListener("visibilitychange", changed);
-  return () => document.removeEventListener("visibilitychange", changed);
-};
-/** Is the page itself in sight? A phone that switched apps pauses nothing: the game has no mouse to lose there. */
-const isPageSeen = () => document.visibilityState !== "hidden";
-
 /**
- * Closes the card once it was in sight for its time. A window over it, a conversation, the character menu, the pause and
- * a page in the background stop the time, and it goes on from there (G-2019): the menu and the pause take the card down,
- * so the time is kept apart from it, in a component that is always there.
- */
-export const DebriefTimer = () => {
-  const debrief = useUi((s) => s.debrief);
-  const pageSeen = useSyncExternalStore(onPageSeen, isPageSeen);
-  const uncovered = useUi((s) => s.debrief !== null && s.screen === "playing" && s.characterTab === null && s.dialogue === null && !isCovered(s));
-  const seen = uncovered && pageSeen;
-  const intents = useContractIntents();
-  const left = useRef(CARD_MS);
-  useEffect(() => {
-    left.current = CARD_MS;
-  }, [debrief]);
-  useEffect(() => {
-    if (!seen) return;
-    const since = performance.now();
-    const timer = setTimeout(() => intents.dismissDebrief(), left.current);
-    return () => {
-      clearTimeout(timer);
-      left.current -= performance.now() - since;
-    };
-  }, [debrief, seen, intents]);
-  return null;
-};
-
-/**
- * The card's keys. Over a conversation it is the top layer of a modal stack (G-1116): it hears its
- * keys first (capture) and stops them there, so neither the wheel nor the pause takes the same press,
- * and it waits for the player. Out of one, Enter closes it, or its time (`DebriefTimer`); under a
- * window (`covered`) Enter is the window's, not the card's below it (G-1984).
+ * The card's keys and its timer. Over a conversation it is the top layer of a modal stack
+ * (G-1116): it hears its keys first (capture) and stops them there, so neither the wheel nor the
+ * pause takes the same press, and it waits for the player. Out of one, Enter or 15 s close it;
+ * under a window (`covered`) Enter is the window's, not the card's below it (G-1984).
  */
 const useDebriefClose = (shown: boolean, modal: boolean, covered: boolean, intents: ContractIntents) => {
+  useEffect(() => {
+    if (!shown || modal) return;
+    const timer = setTimeout(() => intents.dismissDebrief(), CARD_SECONDS * 1000);
+    return () => clearTimeout(timer);
+  }, [shown, modal, intents]);
   useEffect(() => {
     if (!shown || (covered && !modal)) return;
     const onKey = (e: KeyboardEvent) => {
@@ -159,7 +127,8 @@ const useDebriefClose = (shown: boolean, modal: boolean, covered: boolean, inten
 export const DebriefCard = () => {
   const debrief = useUi((s) => s.debrief);
   const modal = useUi((s) => s.dialogue !== null);
-  const covered = useUi(isCovered);
+  // The metro ride takes the controls but is no window: a strip with no keys, beside the card.
+  const covered = useUi((s) => s.controlBlocked && s.metroRide === null);
   const intents = useContractIntents();
   const shown = debrief !== null;
   const t = useT();

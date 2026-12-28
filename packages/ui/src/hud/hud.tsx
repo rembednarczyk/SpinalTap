@@ -7,6 +7,7 @@ import { useT } from "../i18n/use-t";
 import { useUi, useWaitIntents } from "../use-ui";
 import { AbilityWidget } from "./ability-widget";
 import { Minimap } from "./minimap";
+import { Toasts } from "./toasts";
 import { WeaponStrip } from "./weapon-strip";
 import type { TouchPadSink } from "../touch/touch-pad-sink";
 import { DamageNumbers } from "./damage-numbers";
@@ -233,6 +234,7 @@ export const Hud = ({ touch }: { touch?: TouchPadSink | undefined } = {}) => {
       <Hint />
       <ScannerHud touch={!!touch} />
       <PhoneNotice touch={!!touch} />
+      <Toasts />
     </div>
   );
 };

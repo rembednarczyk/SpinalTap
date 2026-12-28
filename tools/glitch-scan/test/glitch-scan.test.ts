@@ -23,7 +23,7 @@ import { droneChecks } from "./drone-pieces";
 import { airMesh, scanProps } from "./patrol-mesh";
 import { patrolChecks } from "./patrol-pieces";
 import { deckPaint, mapGround } from "./deck-paint";
-import { drawnPieces, laidPairs, pavingOverlapSteps } from "./paving-overlap";
+import { drawnPieces, pavingOverlapSteps } from "./paving-overlap";
 import { grassUnderPavingFindings } from "./grass-under-paving";
 import { cityStreamWorld, cityWaterWorld, streamHidden, waterUnderGrass } from "./water-under-grass";
 import { groundRingSelfCross, groundStripGap, groundStripOverlap, stripRaster } from "./ground-strips";
@@ -64,11 +64,11 @@ import { levelExitsInGame, undergroundLevelExits } from "./level-exit-checks";
 import { cutOnRoadInGame } from "./cut-on-road";
 import { contractApproaches, contractSpawnsInSight } from "./contract-world";
 import { signsInNeighbours } from "./sign-neighbours";
-import { cityTrim, signsInCornice } from "./sign-cornice";
+import { signsInCornice } from "./sign-cornice";
 import { propsInBalconies, propsInCornice, propsInDoorFrames } from "./facade-solids";
 import { DRAWN_WALLS, inBuilding, nearestWall } from "./drawn-walls";
 import { neonsOffWall } from "./neon-off-wall";
-import { laidCables, lowCables } from "./cable-spans";
+import { lowCables } from "./cable-spans";
 import { type CoverageRegister, hitsPerCell, registerProblems } from "../src/map-coverage.ts";
 import { type FoundKey, type KindDiff, accepted, describeKey, diffKind, fails, formatDiff, keysOf, pruned } from "../src/scan-keys.ts";
 import { baseKinds, dropKind, readKind, writeKind } from "../src/scan-base.ts";
@@ -282,11 +282,6 @@ const once = <T>(f: () => T): (() => T) => {
 const LANDUSE_WORLD = once(() => cityLanduseWorld(SOURCE_OSM));
 const LANDUSE_BARE = once(() => landuseBare(LANDUSE_WORLD()));
 const KERB_GAP_BARE = once(() => kerbGapBare(cityKerbWorld(SOURCE_OSM, LANDUSE_WORLD())));
-/** The city's paving as drawn, and its overlapping pairs laid where they meet (`paving-overlap-step`). */
-const PAVING_LAID = once(() => {
-  const drawn = drawnPieces(WORLD_SCENERY, groundY);
-  return { drawn, laid: laidPairs(drawn) };
-});
 const GROUND_STRIP_GAP = once(() => groundStripGap(STRIP_RASTERS(), inBuilding));
 /** The deptaki the game made of car streets (`CAR_FREE_WAYS`), as the map draws them, with their carriageway's width. */
 const DEPTAKS = once(() => deptaksOf(CAR_FREE_WAYS, extractFeatures(SOURCE_OSM).lines, (l) => roadWidth(correctedLine(l).tags)));
@@ -2815,7 +2810,7 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   /** A low patrol's searchlight pool, laid where the views lay it (`cityPatrolWorld`), sinking into the drawn paving: a dark middle (G-293). */
   "drone-low-pool-sunk": () => poolSunk(PATROL_LANES(), cityPatrolWorld().surfaceAt, DRAWN_PAVING()),
   /** Two overlapping pieces of the drawn paving at different heights over the ground where they meet: a step, patches and the depth flickering (G-301, `paving-overlap.ts`). */
-  "paving-overlap-step": () => pavingOverlapSteps(PAVING_LAID().drawn, PAVING_LAID().laid),
+  "paving-overlap-step": () => pavingOverlapSteps(drawnPieces(WORLD_SCENERY, groundY)),
   /** An outline of the ground in the tables, off the bridges, two of whose edges cross, adjacent ones aside (G-659; ADR-0078 stage 2 takes it to 0, `ground-strips.ts`). */
   "ground-ring-self-cross": () => groundRingSelfCross(MAP_CHUNKS),
   /** A m² of the tables' ground under two pieces or more, on a 0.25 m raster: the strips laid over each other in draw order (ADR-0078 stage 3 takes it to about 0, `ground-strips.ts`). */
@@ -3421,20 +3416,6 @@ describe("the glitch scan against its baseline (ADR-0054)", () => {
     for (const k of CITY_KINDS) if (!(k in CHECKS)) throw new Error(`no kind ${k} in the scan`);
     if (CITY_KINDS.some(runs)) generatedCity();
   }, 20_000);
-  // The same for what one slow kind (or a few) reads of the whole city, each table in a hook of its own, so it leaves the
-  // kind's test only its own check (G-2118: laid in the test, these took it past 60% of the limit on slow CI runners).
-  const PREPARED: readonly (readonly [readonly string[], () => unknown])[] = [
-    [["sign-in-cornice", "prop-in-cornice", "prop-in-door-frame", "prop-in-balcony"], cityTrim],
-    [["cable-low"], laidCables],
-    [["paving-overlap-step"], PAVING_LAID],
-  ];
-  for (const [kinds, prepare] of PREPARED) {
-    for (const k of kinds) if (!(k in CHECKS)) throw new Error(`no kind ${k} in the scan`);
-    // eslint-disable-next-line no-empty-pattern
-    beforeAll(({}, suite) => {
-      if (suite.tasks.some((t) => kinds.some((k) => t.name === title(k)) && t.mode === "run")) prepare();
-    }, 20_000);
-  }
   for (const [k, check] of Object.entries(CHECKS)) {
     it(title(k), async () => {
       found[k] = await check();
