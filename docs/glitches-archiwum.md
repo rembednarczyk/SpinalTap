@@ -2,6 +2,85 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2050 Trzy mutacje dosuwania Seki do ściany przechodzą testy
+- Ważność: S4 · Zasięg: testy packages/sim, vehicle-push-player i vehicle-wedge
+- Opis: Weryfikacja #2052: ześlizg zawsze włączony (slides = true w traffic-push.ts), zasięg szukania ścian bez głębokości odsunięcia (BODY zamiast BODY + depth) i powrót na start, gdy środek ciała był w aucie już na początku kroku (koniec wedged w beside-car.ts). Dopisać testy przy następnej zmianie w tym miejscu.
+- Status: naprawione (28.12, 2151 scalony); wcześniej: w PR (#2151); wcześniej: w naprawie (28.12, fix/okna-pad-klawiatura); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2049 Podpowiedź wysiadania pokazuje się, gdy obok auta nie ma miejsca
+- Ważność: S4 · Zasięg: auto zastawione z obu stron
+- Opis: canGetOut nie pyta o wolne miejsce, więc podpowiedź obiecuje wysiadanie, którego sim odmawia. Znalezisko autora i weryfikatora ADR-0136 E1 (#2052).
+- Status: naprawione (28.12, 2151 scalony); wcześniej: w PR (#2151); wcześniej: w naprawie (28.12, fix/okna-pad-klawiatura); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2064 Klawisz Tab wychodzi z okna czekania na elementy HUD pod spodem
+- Ważność: S4 · Zasięg: okno czekania, komputer
+- Opis: Okno ma aria-modal, a Tab przenosi zaznaczenie na zegar gry i dziennik pod oknem. Zauważone przy ocenie #2058; nie sprawdzono, czy było tak wcześniej ani czy dotyczy innych okien.
+- Status: naprawione (28.12, 2151 scalony); wcześniej: w PR (#2151); wcześniej: w naprawie (28.12, fix/okna-pad-klawiatura); wcześniej: zgłoszone
+- Pakiet właściciela: ui
+
+### G-2165 Strzałka w dół z pierwszych dwóch pól górnego rzędu Breacha nic nie robi
+- Ważność: S4 · Zasięg: okno Breach, pad i klawiatura
+- Opis: Zauważone przy pracy nad Breachem na padzie, z zachowania w teście; ponownie nieodtworzone. packages/ui/src/breach/breach-panel.tsx, use-screen-nav.ts. Pokrewne: G-2048.
+- Status: naprawione (28.12, 2151 scalony); wcześniej: w PR (#2151); wcześniej: w naprawie (28.12, fix/okna-pad-klawiatura)
+- Pakiet właściciela: packages/ui
+
+### G-2048 Padem w dół z lewej zakładki ustawień fokus przeskakuje język i jakość
+- Ważność: S4 · Zasięg: panel ustawień, pad, 667 × 375
+- Opis: Stożek 45° w packages/ui/src/menus/use-screen-nav.ts pomija wiersze języka i jakości i staje na „Tekstury postaci”. Do jakości da się wrócić w górę. Znalazł weryfikator #2051.
+- Status: naprawione (28.12, 2151 scalony); wcześniej: w PR (#2151); wcześniej: w naprawie (28.12, fix/okna-pad-klawiatura); wcześniej: potwierdzone
+- Pakiet właściciela: packages/ui
+- 28.12, kontrola #2142: gdy ustawienie czeka na przeładowanie, strzałka w dół z części zakładek („Dostępność” po polsku, „Controls” po angielsku, karta „Dotyk i pad”) trafia od razu na „Przeładuj teraz” i mija wiersze pod zakładką; są osiągalne innymi strzałkami.
+
+### G-2007 Radiowóz z martwą załogą zajmuje miejsce w pościgu
+- Ważność: S4 · Zasięg: pościg z wymuszonym heat, do 192 s w sondzie; widoczne na main
+- Opis: Auto, którego cała załoga nie żyje, stoi w etapie engage i liczy się do puli jednostek, dopóki trwa kontakt z graczką, więc nowe wsparcie przyjeżdża później. Znalezione sondą weryfikatora paczki G-1391 (22.12), zachowanie sprzed paczki.
+- Status: naprawione (28.12, 2149 scalony); wcześniej: w PR (#2149); wcześniej: w naprawie (28.12, fix/radiowoz-zaparkowane); wcześniej: zgłoszone (22.12, weryfikator G-1391)
+- Pakiet właściciela: packages/sim (systems/ai: policja)
+
+### G-2151 Auto ruchu wjeżdża z pełną prędkością w stojący radiowóz przy włączaniu się na Turystycznej
+- Ważność: S3 · Zasięg: Turystyczna, trasy 94 i 95, S 330
+- Opis: Wezwanie na trasie 94, ziarno 608, mały ruch: radiowóz stoi i przepuszcza, a auto trasy 95 uderza w niego z 10,6 m/s, 18,3 kJ. Na bazie ta scena nie ma zderzenia. Znalezione w kontroli paczki G-1803 27.12.
+- Status: naprawione (28.12, 2149 scalony); wcześniej: w PR (#2149); wcześniej: w naprawie (28.12, fix/radiowoz-zaparkowane); wcześniej: zgłoszone
+- Pakiet właściciela: sim (systems/traffic-drive, police-unit-body)
+
+### G-2154 Rozmowa z liderem gangu otwarta w chwili końca przestępstwa zostaje, a przyjęcie roboty nic nie robi
+- Ważność: S4 · Zasięg: przestępstwa uliczne z propozycją gangu
+- Opis: Kradzież drona, rozmowa z liderem otwarta, dron odlatuje, wynik failed: rozmowa zostaje otwarta, przyjęcie roboty nic nie robi (0 zł), a odpowiedź lidera brzmi „Minuta i już go nie ma”. Znalezione w kontroli G-1891 (#2142). Przy okazji: warunek g.ai.turf w sparesUnarmed (packages/sim/src/systems/ai/ganger-restraint.ts) nie ma testu; dopisać przypadek albo usunąć warunek.
+- Status: naprawione (28.12, 2148 scalony); wcześniej: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2045 Drugi bilet kupiony przed dojściem kafli pokazuje odmowę kiosku w trakcie jazdy
+- Ważność: S4 · Zasięg: dwa szybkie zakupy biletu przy kiosku metra
+- Opis: Gracz płaci i jedzie raz, ale drugi bilet pokazuje odmowę i przez letGoOfStop puszcza kafle trzymane dla trwającej jazdy (packages/app/src/controllers/metro-controller.ts). Z kodu, weryfikator H1 P3+P4.
+- Status: naprawione (28.12, 2148 scalony); wcześniej: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone
+- Pakiet właściciela: packages/app
+
+### G-2044 Ręczny zapis starej gry melduje „zapisano” w nowej grze
+- Ważność: S4 · Zasięg: ręczny zapis, który kończy się po starcie nowej gry
+- Opis: saveAsync (packages/app/src/controllers/save-controller.ts) po podmianie sesji pokazuje komunikat i gra dźwięk zapisu w nowej grze. Pokrewne: G-1994 (to samo naprawione w autozapisie). Potwierdzone sondą weryfikatora H1 P3+P4.
+- Status: naprawione (28.12, 2148 scalony); wcześniej: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: potwierdzone
+- Pakiet właściciela: packages/app
+
+### G-2043 Poświata pościgu zostaje na ekranie tytułowym po wyjściu w trakcie pościgu
+- Ważność: S4 · Zasięg: wyjście do tytułu w trakcie pościgu, także po wczytaniu takiego zapisu
+- Opis: quitToTitle (packages/app/src/session-flow.ts) nie czyści renderera, a tło tytułu jest półprzezroczyste (0,72), więc czerwona poświata zostaje. Znalezisko weryfikatora H1 P3+P4, sonda zdarzeń, bez zrzutu. Pokrewne: G-1995.
+- Status: naprawione (28.12, 2148 scalony); wcześniej: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone
+- Pakiet właściciela: packages/app
+
+### G-2010 Stan rozmów bez visitCounts albo turnIdx wczytuje się bez błędu
+- Ważność: S4 · Zasięg: uszkodzony zapis; w zwykłej grze nie widziane
+- Opis: NarrativeRuntime.loadState przyjmuje stan ink bez pól visitCounts albo turnIdx i zostawia uszkodzoną historię zamiast odrzucić zapis. Weryfikator H1 P1 (22.12).
+- Status: naprawione (28.12, 2148 scalony); wcześniej: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone (22.12, weryfikator H1 P1)
+- Pakiet właściciela: packages/narrative
+
+### G-2009 Panel bez wpisu w PANEL_TRAITS nie zamyka się przy nowej grze
+- Ważność: S4 · Zasięg: dopiero przy dodaniu nowego panelu; dziś żaden
+- Opis: Kontroler z closeSilently pominięty w PANEL_TRAITS kompiluje się jako zwykły panel, więc nikt go nie zamknie przy podmianie gry. Naprawa: typ albo test, który wymaga wpisu. Weryfikator H1 P1 (22.12).
+- Status: naprawione (28.12, 2148 scalony); wcześniej: w PR (#2148); wcześniej: w naprawie (28.12, fix/drobne-sesja-metro); wcześniej: zgłoszone (22.12, weryfikator H1 P1)
+- Pakiet właściciela: packages/app (session-parts, panels)
+
 ### G-2148 Każdy zaparkowany samochód, który przybywa albo odjeżdża, układa całą flotę aut od nowa
 - Ważność: S4 · Zasięg: ulice z parkingami, chwilowe zacięcie
 - Opis: Zgłosił autor paczki G-2139: przybycie i odjazd zaparkowanego auta budują bufory całej floty od nowa, 130-300 ms w Node (bez karty graficznej); w przeglądarce niezmierzone. Miejsce: packages/engine/src/renderer/vehicle-fleet.ts.

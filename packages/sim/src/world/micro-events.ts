@@ -4,6 +4,7 @@ import type { Entity } from "./components";
 import type { MicroEventRun, SimContext } from "./context";
 import { lowerFlag } from "./domain-ops";
 import { GANGER_MAX_HP, gangerEntity, toughen } from "./factory";
+import { finishTalk } from "./end-talk";
 import { clearFocus } from "./focus";
 import { enemyScalingIn } from "./enemy-scaling";
 import { passerBy, payReward, thankedByStreet } from "./street-scenes";
@@ -76,6 +77,15 @@ const leaveCrime = (ctx: SimContext, e: Entity): void => {
   e.ai = { ...ai, turf: crime };
 };
 
+/**
+ * A talk with one of the crime's gang ends with the crime, as a street scene's with its scene (G-2154): there is no job
+ * left to take. The app hears of it by `EncounterEnded` and closes the conversation.
+ */
+const endCrimeTalk = (ctx: SimContext, run: MicroEventRun): void => {
+  const { dialogueActive, talkingTo } = ctx.session;
+  if (dialogueActive && talkingTo != null && run.attackers.includes(talkingTo)) finishTalk(ctx);
+};
+
 /** Ends the micro-event: its people go (the living ones), the dead leave no flag behind. */
 const close = (ctx: SimContext, run: MicroEventRun, outcome: "won" | "helped" | "assisted" | "failed" | "left"): void => {
   // The crate, the drone or the van goes with the crime.
@@ -104,6 +114,7 @@ const close = (ctx: SimContext, run: MicroEventRun, outcome: "won" | "helped" | 
   // The gang's pay; the street's opinion of it is in `closeCrime`.
   if (outcome === "assisted") payReward(ctx, { eddies });
   ctx.session.street2.micro = null;
+  endCrimeTalk(ctx, run);
   ctx.bus.emit("EncounterEnded", { encounterId: run.id, outcome });
 };
 
