@@ -109,7 +109,7 @@ export class GameSession {
     this.saves = c.saves;
     this.starts = c.starts;
     this.debug = { openBreach: (key, daemons) => c.hack.openBreach(key, daemons), openMetro: (from) => c.metro.open(from, false), showActivity: (id, activity) => deps.render.setActivity?.(id, activity) };
-    this.intents = composeIntents(this.flow, c.saves, controllerIntents(c, () => this.flow.sim));
+    this.intents = composeIntents(this.flow, c.saves, view, controllerIntents(c, () => this.flow.sim));
     void c.saves.refreshSlots();
   }
 

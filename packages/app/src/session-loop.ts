@@ -153,7 +153,7 @@ export class SessionLoop {
     if (!this.deps.screen.inControl || simulation.session.gameOver) return;
     const scene = pendingScene(simulation.domain);
     const player = simulation.player();
-    if (!scene || !player || !isCalm(simulation) || !freeHands(simulation, player)) return;
+    if (!scene || !player || this.deps.controllers().dialogue.isUndrawn(scene) || !isCalm(simulation) || !freeHands(simulation, player)) return;
     // A talk with nobody: whoever is in focus does not play it, nor does their prompt come back after it (G-2128).
     openTalk(simulation.session);
     simulation.bus.emit("InteractionFocusChanged", { targetId: null, prompt: null });

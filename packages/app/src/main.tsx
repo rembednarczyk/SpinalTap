@@ -20,7 +20,7 @@ import { bindGameplayFx } from "./presenters/gameplay-fx";
 import { hearHovers } from "./presenters/hover-audio";
 import { buttonModesFor, keymapFor } from "./controls";
 import { bindAudioMix } from "./controllers/audio-mix";
-import { bindCrashWatch, crashNotice } from "./crash-watch";
+import { bindCrashWatch, crashNotice, uiErrors } from "./crash-watch";
 import { gameRendererOptions } from "./game-renderer";
 import { bindHotkeys } from "./hotkeys";
 import { bindPageHidden } from "./page-lifecycle";
@@ -259,7 +259,7 @@ if (!reference) bindPageHidden(document, window, () => session.pageHidden());
 // A broken frame or a lost GPU context gets a notice instead of a silent black screen (gap audit).
 bindCrashWatch(window, canvas, () => performance.now(), crashNotice(ui, __APP_VERSION__));
 
-createRoot(uiRoot).render(<GameUi store={ui} intents={session.intents} touch={touchDevice ? input.virtualPad : undefined} version={__APP_VERSION__} />);
+createRoot(uiRoot, { onCaughtError: uiErrors(() => performance.now()) }).render(<GameUi store={ui} intents={session.intents} touch={touchDevice ? input.virtualPad : undefined} version={__APP_VERSION__} />);
 
 const debug = wireDebug({ session, ui, loop, stage, renderer, preview, probe, frames, reference });
 window.__seki = debug;

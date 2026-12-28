@@ -19,6 +19,7 @@ import { UiContext, useUi } from "./use-ui";
 import { BreachPanel } from "./breach/breach-panel";
 import { DebriefCard, DebriefTimer } from "./hud/contract-card";
 import { Toasts } from "./hud/toasts";
+import { Part } from "./parts/part";
 import { PhonePanel } from "./phone/phone";
 import { MetroMap, MetroRide } from "./metro/metro-panel";
 import { RadioKey } from "./radio/radio";
@@ -56,34 +57,41 @@ const Screens = ({ touch, version }: { touch: TouchPadSink | undefined; version:
   const blocked = useUi((s) => s.controlBlocked);
   // The character screen covers the whole game; the HUD under it would only show through.
   const menu = useUi((s) => s.characterTab !== null) && screen === "playing";
+  const playing = screen === "playing";
   const t = useT();
+  // A screen that covers the page and will not draw leaves the player the page's reload.
+  const stopped = (error: unknown) => <StoppedScreen error={String(error)} version={version} />;
   return (
     <>
-      {touch && screen === "playing" && !blocked && !menu && <TouchControls pad={touch} />}
+      <Part id="touch">{touch && playing && !blocked && !menu && <TouchControls pad={touch} />}</Part>
       {touch && <div className="rotate-hint">{t("touch.rotate")}</div>}
-      {screen !== "title" && screen !== "loading" && !menu && <Hud touch={touch} />}
-      {!menu && <Toasts />}
-      {screen === "playing" && <DialoguePanel />}
-      {screen === "playing" && <ShopPanel />}
-      {screen === "playing" && <LootPanel />}
-      {screen === "playing" && <CharacterScreen />}
-      {screen === "playing" && !menu && (
-        <div className="ui-layer">
-          <DebriefCard />
-        </div>
-      )}
-      {screen === "playing" && <PhonePanel touch={touch !== undefined} />}
-      {screen === "playing" && <BreachPanel />}
-      {screen === "playing" && <MetroMap />}
-      {screen === "playing" && <MetroRide />}
-      {screen === "playing" && <RadioKey />}
-      {screen === "playing" && <WaitPanel />}
-      {screen === "playing" && <EndScreen />}
-      {screen === "title" && <TitleScreen version={version} />}
-      {screen === "loading" && <LoadingScreen />}
-      {screen === "paused" && <PauseMenu />}
-      {screen === "dead" && <DeathScreen />}
-      <MapUpdatedNotice />
+      <Part id="hud">{screen !== "title" && screen !== "loading" && !menu && <Hud touch={touch} />}</Part>
+      <Part id="toasts">{!menu && <Toasts />}</Part>
+      <Part id="dialogue">{playing && <DialoguePanel />}</Part>
+      <Part id="shop">{playing && <ShopPanel />}</Part>
+      <Part id="loot">{playing && <LootPanel />}</Part>
+      <Part id="character">{playing && <CharacterScreen />}</Part>
+      <Part id="debrief">
+        {playing && !menu && (
+          <div className="ui-layer">
+            <DebriefCard />
+          </div>
+        )}
+      </Part>
+      <Part id="phone">{playing && <PhonePanel touch={touch !== undefined} />}</Part>
+      <Part id="breach">{playing && <BreachPanel />}</Part>
+      <Part id="metro">{playing && <MetroMap />}</Part>
+      <Part id="ride">{playing && <MetroRide />}</Part>
+      <Part id="radio">{playing && <RadioKey />}</Part>
+      <Part id="wait">{playing && <WaitPanel />}</Part>
+      <Part id="endScreen">{playing && <EndScreen />}</Part>
+      <Part id="title" instead={stopped}>{screen === "title" && <TitleScreen version={version} />}</Part>
+      <Part id="loading" instead={stopped}>{screen === "loading" && <LoadingScreen />}</Part>
+      <Part id="pause">{screen === "paused" && <PauseMenu />}</Part>
+      <Part id="dead" instead={stopped}>{screen === "dead" && <DeathScreen />}</Part>
+      <Part id="notice">
+        <MapUpdatedNotice />
+      </Part>
     </>
   );
 };
@@ -111,12 +119,18 @@ export const GameUi = ({ store, intents, touch, version }: { store: UiStore; int
   }, [touch]);
   return (
     <UiContext.Provider value={value}>
-      <Accessibility />
-      <UiGlitch />
-      <UiScaleRoot touch={!!touch} />
+      <Part id="look">
+        <Accessibility />
+        <UiGlitch />
+        <UiScaleRoot touch={!!touch} />
+      </Part>
       <Page touch={touch} version={version} />
-      <DebriefTimer />
-      <ScreenNav />
+      <Part id="debrief">
+        <DebriefTimer />
+      </Part>
+      <Part id="keys">
+        <ScreenNav />
+      </Part>
     </UiContext.Provider>
   );
 };

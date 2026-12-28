@@ -69,12 +69,3 @@ export const guardFrames = (frame: () => void, { now, mend, report, stop }: Fram
     }
   };
 };
-
-/**
- * Hands an error to the page as one nobody caught: the browser writes it to the console with its stack, and the crash
- * watch and the browser tests hear of it the way they hear of every other.
- */
-export const throwLater = (error: unknown): void =>
-  queueMicrotask(() => {
-    throw error;
-  });

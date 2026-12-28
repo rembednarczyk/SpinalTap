@@ -11,6 +11,7 @@ import type {
   LootIntents,
   MapIntents,
   MetroIntents,
+  PartIntents,
   PhoneIntents,
   ProgressionIntents,
   RadioIntents,
@@ -27,8 +28,8 @@ import type { SimRef } from "./controllers/shared";
 /** Every method name of an intents interface, once: the compiler checks the list is complete. */
 type Keys<I> = { readonly [K in keyof I]-?: true };
 
-/** The intents the controllers implement: all of `UiIntents` but the session's own (ADR-0031). */
-export type ControllerIntents = Omit<UiIntents, keyof SessionIntents>;
+/** The intents the controllers implement: all of `UiIntents` but the session's own and the parts' of the page (ADR-0031). */
+export type ControllerIntents = Omit<UiIntents, keyof SessionIntents | keyof PartIntents>;
 
 /** The methods of `impl` named in `keys`, bound to it: one controller's part of the intents. */
 const part = <I extends object>(impl: I, keys: Keys<I>): I => {
@@ -43,6 +44,7 @@ const part = <I extends object>(impl: I, keys: Keys<I>): I => {
 /** The session's intents in two parts: the course of the game (`SessionFlow`) and the saves (`SaveController`). */
 export type SaveIntents = Pick<SessionIntents, "save" | "load" | "exportSave" | "importSave" | "refreshSlots">;
 export type FlowIntents = Omit<SessionIntents, keyof SaveIntents>;
+const PARTS: Keys<PartIntents> = { partFailed: true };
 const FLOW: Keys<FlowIntents> = { newGame: true, retryLoading: true, resume: true, pause: true, quitToTitle: true };
 const SAVES: Keys<SaveIntents> = { save: true, load: true, exportSave: true, importSave: true, refreshSlots: true };
 const DIALOGUE: Keys<DialogueIntents> = { choose: true, closeDialogue: true, skipLine: true, skipLines: true };
@@ -117,8 +119,9 @@ export const controllerIntents = (c: Controllers, sim: SimRef): ControllerIntent
 });
 
 /** What the UI gets (`GameUi`'s `intents`): the session's own intents and the controllers' parts. */
-export const composeIntents = (flow: FlowIntents, saves: SaveIntents, controllers: ControllerIntents): UiIntents => ({
+export const composeIntents = (flow: FlowIntents, saves: SaveIntents, parts: PartIntents, controllers: ControllerIntents): UiIntents => ({
   ...part<FlowIntents>(flow, FLOW),
   ...part<SaveIntents>(saves, SAVES),
+  ...part<PartIntents>(parts, PARTS),
   ...controllers,
 });

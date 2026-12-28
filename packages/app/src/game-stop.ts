@@ -1,6 +1,7 @@
 import type { BrowserInput, MenuKey, Stage, SynthAudio } from "@seki/engine";
 import { type UiStore, patchUi } from "@seki/ui";
-import { guardFrames, throwLater } from "./frame-guard";
+import { throwLater } from "./crash-watch";
+import { guardFrames } from "./frame-guard";
 import { pictureKeeper } from "./frame-mend";
 import { type PadMenuTarget, feedPadMenu } from "./pad-menu-feed";
 import { errorWords } from "./presenters/save-error";
