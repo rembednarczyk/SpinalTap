@@ -1,5 +1,4 @@
-import { type AbstractMesh, type AssetContainer, LoadAssetContainerAsync, type Mesh, MeshClass, type Scene, VertexBuffer } from "../babylon";
-import { roomAsOf, roomToMove } from "./pose-room";
+import { type AbstractMesh, type AssetContainer, type BoundingInfo, LoadAssetContainerAsync, type Mesh, MeshClass, type Scene, VertexBuffer } from "../babylon";
 
 /**
  * The boxes round the meshes of a skinned file (G-622). Babylon measures one by skinning every vertex on the processor,
@@ -8,15 +7,6 @@ import { roomAsOf, roomToMove } from "./pose-room";
  */
 
 const refreshOf = (): Mesh["refreshBoundingInfo"] => MeshClass.prototype.refreshBoundingInfo;
-
-let filesOfBytes = 0;
-
-/**
- * Where a file's textures are kept in Babylon's cache, which a file given as bytes has no address for. Babylon makes one up
- * by `Math.random`, and a page that starts its chance over (the character preview, the arena) got the last file's textures
- * for the next one's (G-2123); so the files are counted.
- */
-const addressOf = (source: string | Uint8Array): { rootUrl?: string } => (typeof source === "string" ? {} : { rootUrl: `bytes-${++filesOfBytes}/` });
 
 /** Loads a glTF file without the boxes of its skinned meshes: `boxSkinnedMeshes` measures them when they are wanted. */
 export const loadUnboxed = async (source: string | Uint8Array, scene: Scene, pluginExtension: string | undefined): Promise<AssetContainer> => {
@@ -27,7 +17,7 @@ export const loadUnboxed = async (source: string | Uint8Array, scene: Scene, plu
       return this.skeleton ? this : refreshOf().apply(this, of);
     };
   };
-  const container = await LoadAssetContainerAsync(source, scene, { ...addressOf(source), pluginExtension, pluginOptions: { gltf: { onMeshLoaded: hold } } });
+  const container = await LoadAssetContainerAsync(source, scene, { pluginExtension, pluginOptions: { gltf: { onMeshLoaded: hold } } });
   for (const mesh of held) Reflect.deleteProperty(mesh, "refreshBoundingInfo");
   return container;
 };
@@ -45,25 +35,21 @@ const isMorphed = (mesh: AbstractMesh): boolean => {
   return !!morphs && Array.from({ length: morphs.numTargets }, (_, i) => morphs.getTarget(i).influence).some((v) => v !== 0);
 };
 
-/** Measures the boxes of a loaded file's skinned meshes as they stand, with room for their poses, once for all that share their vertices. */
+/** Measures the boxes of a loaded file's skinned meshes as they stand, once for all that share their vertices. */
 export const boxSkinnedMeshes = (meshes: readonly AbstractMesh[]): void => {
   const ids = new Map<unknown, number>();
   const idOf = (of: unknown): number => ids.get(of) ?? (ids.set(of, ids.size), ids.size - 1);
-  const measured = new Map<string, AbstractMesh>();
+  const boxes = new Map<string, BoundingInfo>();
   for (const mesh of meshes) {
     if (!mesh.skeleton || mesh.getTotalVertices() === 0) continue;
     // A mesh with a blend shape on stands by itself: the shapes are each mesh's own.
     const key = [mesh.skeleton, isMorphed(mesh) ? mesh : null, ...SKINNED_BY.map((kind) => (mesh as Mesh).getVertexBuffer(kind))].map(idOf).join();
-    const same = measured.get(key);
-    if (same) {
-      const { minimum, maximum } = same.getBoundingInfo();
-      mesh.buildBoundingInfo(minimum, maximum, mesh.worldMatrixFromCache);
-      roomAsOf(mesh, same);
-    } else {
+    const box = boxes.get(key);
+    if (box) mesh.buildBoundingInfo(box.minimum, box.maximum, mesh.worldMatrixFromCache);
+    else {
       // Without the vertices kept as vectors, which only picking reads.
       mesh.refreshBoundingInfo({ applySkeleton: true, applyMorph: true, updatePositionsArray: false });
-      roomToMove(mesh);
-      measured.set(key, mesh);
+      boxes.set(key, mesh.getBoundingInfo());
     }
   }
 };
@@ -82,10 +68,7 @@ export const cloneBoxed = (container: AssetContainer, nameOf: (name: string) => 
     return this;
   };
   try {
-    const figure = container.instantiateModelsToScene(nameOf, false, { doNotInstantiate: true });
-    // Its own skeletons are hung on the meshes only after they are cloned.
-    for (const mesh of figure.rootNodes.flatMap((n) => n.getChildMeshes(false)) as Mesh[]) if (mesh.skeleton && mesh.source) roomAsOf(mesh, mesh.source);
-    return figure;
+    return container.instantiateModelsToScene(nameOf, false, { doNotInstantiate: true });
   } finally {
     MeshClass.prototype.refreshBoundingInfo = refresh;
   }

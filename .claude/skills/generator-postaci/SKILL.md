@@ -59,11 +59,6 @@ Biblioteka i budowa: `tools/blender/garments/README.md`. Kolejność: karta elem
 
 Płaszcz (`--ubrania koszula,spodnie,plaszcz`) jest próbny i zamknięty decyzją użytkownika z 27.12: nie wkładaj go do manifestu ani obsady przed gotową postacią (E8b). Oglądaj go na filmie (`tools/character-preview/src/film.ts`), także od tyłu i ze skosa, bo tam wychodzą rozcięcie i światło brzegowe. Co zostaje świadomie, wylicza ADR-0132, „Płaszcz próbny”.
 
-## Cała postać (E4)
-1. `head.py --card … --hair A --out glowa.vrm`, potem `garmentbuild.py --ubrania koszula,buty,spodnie,fartuch --baza glowa.vrm --cale --out postac.vrm` (razem ok. 30 s). Kroki i moduły: `tools/blender/garments/README.md`, „Cała postać”.
-2. Obejrzyj w podglądzie szyję od przodu i od tyłu, dłoń z boku i z telefonem, buty od spodu i w siadzie. Porównuj z dzisiejszym plikiem (`--dzis`).
-3. `python3 -I tools/blender/garments/test/test_whole.py` (ok. 3 min) i `test_built.py` obok. Gdy zmienił się kształt, `--zapisz` odnawia mały plik testu silnika, potem `pnpm exec vitest run packages/engine/test/whole-figure.test.ts`.
-
 ## Podgląd w stylu gry i raport liczbowy (E2b)
 1. `pnpm podglad:postac <plik.vrm|klucz obsady> --out <scratchpad>/<zadanie>-podglad` (ok. 10–20 s): sześć ujęć w prawdziwym rendererze gry i `raport.json`. Pozostałe arkusze: `--arkusze obrot,pozy,miny,rozmowa,odleglosci,szereg`, dziś i nowy obok siebie `--dzis mori`, do ośmiu ciał w jednej skali `--ciala a.vrm,b.vrm`. Opis: `tools/character-preview/README.md`.
 2. Raport: wzrost i obwody w cm (z ubraniem i sama skóra), przenikanie części w pozach, normalne, stopy. Pliki z gry mają dziś wady (dłoń w udzie w chodzie, rękaw w pasze), więc nowy plik porównuj z dzisiejszym (`--dzis`), a nie z zerem.
@@ -72,6 +67,6 @@ Płaszcz (`--ubrania koszula,spodnie,plaszcz`) jest próbny i zamknięty decyzj�
 5. **Warunek wyjścia:** arkusze obejrzane, każda wada z raportu, której dzisiejszy plik nie ma, wyjaśniona albo poprawiona.
 
 ## Elementy modelu
-W E2 (`build.py`, `parts.glb`) włosy, dłonie, ubranie, buty i twarz są prostymi bryłami zastępczymi; dłonie, szyja i buty prawdziwej postaci są w rozdziale „Cała postać (E4)”. Element dostanie tu rozdział, gdy jego etap z ADR-0132 („Etapy”) wejdzie do main.
+W E2 włosy, dłonie, ubranie, buty i twarz są prostymi bryłami zastępczymi. Element dostanie tu rozdział, gdy jego etap z ADR-0132 („Etapy”) wejdzie do main.
 
 Wyniki (raporty, maski, `scene.blend`, `parts.glb`) trzymaj w scratchpadzie, nie w repo.

@@ -2,8 +2,6 @@ import { type EntityId, PATROL_SIGHT, bodySpec } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext } from "../world/context";
 import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
-import { besideSpeed, takenBeside } from "../world/police-beside";
-import { KEEPS_ON, keepsLine } from "../world/police-one-way";
 import { gapRound, goRound, mayRound } from "../world/police-round";
 import { oneCall, rowPlace } from "../world/police-row";
 import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/police-crew";
@@ -139,13 +137,8 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
   // steers to close in on her car (G-1588); within it, and on a call, it keeps to them (the column of stage 6c; a call's
   // junctions it takes on the carriageway).
   const far = player !== null && flat(car.pos, player.position) > PATROL_SIGHT;
-  const hunt = tessenHunts(ctx.state.domain.heat);
-  const chord = far && ctx.session.driving !== null && hunt ? CHASE_CHORD : undefined;
-  // On a call and in its lane, not on its way round something, it slows down for what stands beside it (G-1803) and keeps to
-  // its line where they come the other way there (G-2137) or one is there.
-  const call = !hunt && u.aside === 0;
-  const beside = call ? besideSpeed(car, u.path, u.along, u.aside, near) : Infinity;
-  u.input = pursue(car, u.path, u.along, Math.min(most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, u.aside, chord, call && (keepsLine(u.path, u.along) || takenBeside(u.path, u.along, KEEPS_ON, near)));
+  const chord = far && ctx.session.driving !== null && tessenHunts(ctx.state.domain.heat) ? CHASE_CHORD : undefined;
+  u.input = pursue(car, u.path, u.along, Math.min(most, speedOn(u.path, u.along) * paceOf(u)), gap, u.aside, chord);
   if (place < u.path.length && place - u.along <= ARRIVED.gap && Math.abs(forwardSpeed(car)) < ARRIVED.speed) return true;
   const v = forwardSpeed(car);
   // Stuck: standing short of the end of its way (a thing on it it does not get by or round: a car across it, a body where there is no room).

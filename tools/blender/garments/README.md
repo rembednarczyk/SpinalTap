@@ -1,4 +1,4 @@
-# tools/blender/garments: ubrania z elementów i materiałów (ADR-0132 E3e, E3f, E4)
+# tools/blender/garments: ubrania z elementów i materiałów (ADR-0132 E3e, E3f)
 
 Ubranie składa się z elementów krawieckich, a postać z warstw ubrań. Pliki trafiają dziś tylko do podglądu i testów: gra ich nie bierze (podpięcie: E10).
 
@@ -6,7 +6,6 @@ Ubranie składa się z elementów krawieckich, a postać z warstw ubrań. Pliki 
 python3 -I tools/blender/garments/gcard.py                      # karty biblioteki, zwykły Python, także w CI
 python3 -I tools/blender/garments/garmentbuild.py --card tools/blender/characters/chars/<id>/karta.json \
     --ubrania koszula,spodnie[,fartuch|,plaszcz] --out postac.vrm [--baza glowa.vrm] [--polaczone] [--bez-wyciec] [--plachta lancuszki-rzad|stala]
-python3 -I tools/blender/garments/garmentbuild.py --card …/mori/karta.json --ubrania koszula,buty,spodnie,fartuch --baza glowa.vrm --cale --out mori.vrm   # cała postać (E4)
 python3 -I tools/blender/garments/garmentcheck.py --pozy pozy.json postac.vrm …
 python3 -I tools/blender/garments/garmentsheet.py --out katalog --card … --ubrania … [--pozy pozy.json] postac.vrm …
 python3 -I tools/blender/garments/test/test_garments.py [Corner|Sewn|Poses]   # numpy, scipy, Pillow, Node; 10–25 min
@@ -14,15 +13,13 @@ python3 -I tools/blender/garments/wzor.py --card … --baza glowa.vrm --out wzor
 python3 -I tools/blender/garments/test/test_wzor.py [Settings|Measures|Cloth|Hanging|Stride|Kneel]   # dwie pierwsze klasy bez Blendera; Hanging, Stride i Kneel ok. minuty na krok
 python3 -I tools/blender/garments/test/test_chains.py [Numbers|Files]   # pierwsza klasa w sekundę, druga buduje trzy pliki, ok. minuty
 python3 -I tools/blender/garments/test/test_coat.py [--zapisz]   # próbny płaszcz na dwóch ciałach, pół minuty; --zapisz odnawia dane pół dla testów silnika
-python3 -I tools/blender/garments/test/test_whole.py [Numbers|Steps|Files|Poses] [--zapisz]   # cała postać; pierwsza klasa w sekundę, razem ok. 3 min; --zapisz odnawia plik testu silnika
-python3 -I tools/blender/garments/test/test_built.py   # czego budowa całej postaci odmawia i jaki obrazek mają buty
 python3 -I tools/blender/garments/ruch.py wzor|miara …   # łańcuszki w ruchu gry wobec tkaniny z Blendera, niżej
 ```
 
 ## Karty
 
 - **Materiał** `materials/<klucz>.json` (E3f): bawełna, dżins, płótno, skóra, guma, wełna płaszczowa. `grubosc_mm` jednej warstwy, `ciezar_g_m2`, `zgiecie_uNm` (sztywność na zgięciu), `tarcie` (współczynnik), `luz_mm` od warstwy pod spodem, `luz_w_ruchu_mm` (tyle płachta trzyma się od nóg w ruchu) i `brzeg_mm`: jak grubo rysuje się brzeg wszyty, cięty, złożony i podwinięty. Brzegu, którego tkanina nie ma, nie da się uszyć. Ubranie wskazuje materiał polem `tkanina`, a element może mieć własny (pasek spodni jest ze skóry).
-- **Element** `elements/<klucz>.json`: część ciała, rodzaj (jak się go szyje), krój w milimetrach, brzeg, szew (`sciegi_mm`: odległość ściegu od brzegu), rola koloru i materiał `Tops`, `Bottoms` albo `Shoes`. Grubość bierze z materiału według brzegu, a własną ma tylko metal (klamra). Własny `luz_mm` mają tylko elementy naszyte na tkaninie; przód, plecy, rękaw i nogawki wiszą z luzem materiału. W koszuli i spodniach ta liczba jest na razie opisem: ich kształt daje `basewear.ROOM` i krój spodni, a luz materiału czyta dopiero fartuch. Luz bawełny i `basewear.ROOM` muszą być równe; pilnuje tego `test_gcard.py`. `grubosc_mm` tkaniny służy tylko jako dolna granica grubości brzegów, a ciężar, zgięcie i tarcie bawełny i dżinsu nie zmieniają jeszcze żadnego ubrania, bo opada tylko płócienna płachta fartucha. Czternaście elementów: przód, plecy, rękaw, mankiet, kołnierz, kieszeń, listwa, pasek, klamra, nogawki oraz cztery elementy buta: podeszwa, przyszwa, cholewka, gumka.
+- **Element** `elements/<klucz>.json`: część ciała, rodzaj (jak się go szyje), krój w milimetrach, brzeg, szew (`sciegi_mm`: odległość ściegu od brzegu), rola koloru i materiał `Tops` albo `Bottoms`. Grubość bierze z materiału według brzegu, a własną ma tylko metal (klamra). Własny `luz_mm` mają tylko elementy naszyte na tkaninie; przód, plecy, rękaw i nogawki wiszą z luzem materiału. W koszuli i spodniach ta liczba jest na razie opisem: ich kształt daje `basewear.ROOM` i krój spodni, a luz materiału czyta dopiero fartuch. Luz bawełny i `basewear.ROOM` muszą być równe; pilnuje tego `test_gcard.py`. `grubosc_mm` tkaniny służy tylko jako dolna granica grubości brzegów, a ciężar, zgięcie i tarcie bawełny i dżinsu nie zmieniają jeszcze żadnego ubrania, bo opada tylko płócienna płachta fartucha. Dziesięć elementów: przód, plecy, rękaw, mankiet, kołnierz, kieszeń, listwa, pasek, klamra, nogawki.
 - **Ubranie** `garments/<klucz>.json`: miejsce w ekwipunku (`glowa`, `tors`, `nogi`), numer warstwy, elementy z własnymi zmianami, połączenia (`szew`, `zakladka`, `zapiecie`), kolory ról i limit trójkątów. Kolory z tego pliku są barwą biblioteczną dla każdego ciała. Strój Moriego bierze je bez zmian (decyzja użytkownika 24.12: jaśniejsza koszula i spodnie jaśniejsze o jeden stopień), a jego `paleta` ma te same wartości; pilnuje tego `test_gcard.py`.
 - **Postać** może zmienić krój elementu u siebie: `postac.ubranie.kroj` w `karta.json`, klucz `<ubranie>.<element>` (Mori: `koszula.kolnierz` z fasonem `mori`, czyli kołnierz z E3b).
 
@@ -34,17 +31,6 @@ python3 -I tools/blender/garments/ruch.py wzor|miara …   # łańcuszki w ruchu
 4. Fartuch (`apron.py`): dolna część płachty uczy się ruchu przy budowie (`drape.py`), bo w grze nie ma fizyki tkaniny. Płachta opada jak jej materiał (`drape.sukno`: ciężar, tarcie i zgięcie z karty) w czternastu krokach (skłon, chód, bieg, klęk, siad, postawa wyprostowana) i trzyma się spodni tam, gdzie na nich leży (tarcie): bez tego ścieka między uda i rąbek dostaje ząb długości 6 cm. Potem jeden zestaw wag bioder, ud i podudzi oraz jeden kształt spoczynkowy szuka najmniejszej sumy błędów we wszystkich krokach naraz. Najdroższe jest wejście w spodnie (`OUT`), liczone w punktach oraz w środkach krawędzi i trójkątów. Z tyłu płachta ma tylko podwinięty brzeg, ułożony w stronę, która w każdym kroku zostaje za płachtą.
 5. `layers.py` wycina to, czego nie widać: skórę pod ubraniem z zapasem 6,5 cm od dekoltu, 14 cm od mankietu i 32 cm od nogawki (w głąb rury widać dalej), wyspy skóry zamknięte tkaniną z czterech stron, koszulę pod karczkiem fartucha oraz płachtę pod kieszenią. Spodni pod fartuchem nie wycina, bo płachta odchodzi od nóg.
 6. Kolory i ściegi rysuje jeden obrazek 128 × 128, kolumna na rolę. Wysokość w kolumnie to odległość od brzegu, a w poprzek kolumny tkanina ciemnieje: punkt leżący blisko wyższej części (kołnierza, mankietu, paska, płachty) dostaje ciemniejsze miejsce. Renderer gry nie rzuca takich cieni sam.
-
-## Cała postać (`--cale`, E4)
-
-Jeden plik bez ubrania i butów dawcy: skóra zszyta z głową E3b, dłonie, koszula, buty, spodnie i fartuch. Na razie tylko Mori, bo tylko on ma głowę z generatora. `--cale` wymaga `--baza` z `head.py`, koszuli (chowa szew szyi) i butów (skóry stóp w pliku nie ma). Bez `--cale` wszystkie pliki są bajt w bajt takie jak przedtem.
-
-1. **Dłonie** (`characters/hands.py`): dłonie szablonu w rozmiarze mężczyzny z karty. Długość i szerokość to udziały wzrostu (`LENGTH`, `BREADTH`), a nadgarstek pasuje do przedramienia. Palce są w spoczynku lekko zgięte, najmocniej mały. Mocniej nie wolno: gra sama zgina palce i liczy od pozy pliku.
-2. **Buty** (`shoes.py`): kopyto rysowane od stawów kostki i palców. Podeszwa z obcasem, przyszwa, cholewka i gumka z boków leżą na jednej siatce, więc schodzą się punkt w punkt. But zgina się w śródstopiu, a góra cholewki idzie z golenią.
-3. **Szyja** (`characters/neckseam.py`): dolne rzędy szyi rozchodzą się pod karczkiem koszuli do otworu w skórze barków, a pas trójkątów łączy je z ciałem. Punkty na granicy głowy i ciała mają to samo miejsce, normalną i wagi, więc szew nie otwiera się w żadnej pozie. Porty i kabel się nie ruszają.
-4. **Plik** (`finish.py`): bez siatek, tekstur i liczb dawcy, których nic nie używa; odmowa, gdy trójkątów jest ponad 20 000 (`garmentbuild.WHOLE`) albo wagi punktu nie sumują się do 1.
-
-Po zmianie, którą widać, `test_whole.py` powie, że `packages/engine/test/whole-figure.glb` jest nieaktualny; `--zapisz` pisze go od nowa. To plik Moriego bez obrazków, UV i mimiki (`test/engine_file.py`, 0,72 MB), na którym test silnika sprawdza w CI kości, wagi, trójkąty i ręce w klipach. Progi szyi, dłoni i butów pilnuje `docs/mutacje/adr0132-e4-kroje.json`, puszczane lokalnie, bo maszyny GitHuba nie mają scipy: `SEKI_GLOWA=<plik z head.py --hair A> pnpm mutate docs/mutacje/adr0132-e4-kroje.json --czesc 1/3`.
 
 ## Miary
 

@@ -10,11 +10,11 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SLOTS = ('glowa', 'tors', 'nogi')  # `GarmentSlot` of the game: the places do not multiply, the layers are for looks
-KINDS = ('panel', 'mankiet', 'kolnierz', 'kieszen', 'listwa', 'pasek', 'klamra', 'nogawki', 'fartuch', 'podeszwa', 'przyszwa', 'cholewka', 'gumka')
+KINDS = ('panel', 'mankiet', 'kolnierz', 'kieszen', 'listwa', 'pasek', 'klamra', 'nogawki', 'fartuch')
 HANGING = ('panel', 'nogawki')  # what hangs off the layer under it with the room of its material; the rest is sewn onto cloth
 JOINS = ('szew', 'zakladka', 'zapiecie')
-MATERIALS = ('Tops', 'Bottoms', 'Shoes')
-BODY = ('tulow', 'reka', 'szyja', 'nogi', 'stopa')
+MATERIALS = ('Tops', 'Bottoms')
+BODY = ('tulow', 'reka', 'szyja', 'nogi')
 THICK_MM, LOOSE_MM = (1, 12), (0, 40)
 SPAN = {'grubosc_mm': (.1, 4), 'ciezar_g_m2': (30, 2500), 'zgiecie_uNm': (.5, 2000), 'tarcie': (0, 1), 'luz_mm': LOOSE_MM, 'luz_w_ruchu_mm': LOOSE_MM}  # silk to thick rubber
 EDGES = ('wszyty', 'cięty', 'złożony', 'podwinięty', 'podwinięty dwa razy')  # how an edge of cloth is finished; `metal` is no cloth and has a thickness of its own

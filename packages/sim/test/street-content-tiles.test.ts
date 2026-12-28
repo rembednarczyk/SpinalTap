@@ -77,53 +77,70 @@ describe("the street's content by map tile (ADR-0115 B3b2)", () => {
     }
   });
 
-  it("answers from the cells near a place as from the whole map's lists", () => {
-    // The references: each function over the whole map's list, in its order, as before B3b2.
-    const kerbs = MAP_CHUNKS.flatMap((c) => KERB_PARKS_LISTED.own(c));
-    const strips = kerbs.filter((p) => p.kind === "lane" || p.kind === "street_side").map(stripOf);
-    const ways = MAP_CHUNKS.flatMap((c) => keptWaysOf(c));
-    const rings = kerbs.map(kerbRingOf);
-    let [onStrip, pushed, byWay] = [0, 0, 0];
-    for (const c of MAP_CHUNKS) {
-      const b = c.bounds;
-      for (let x = b.minX - 1.1; x <= b.maxX + 1.1; x += 4.1) {
-        for (let z = b.minZ - 1.1; z <= b.maxZ + 1.1; z += 4.1) {
-          const on = onKerbParkAmong(x, z, strips);
-          if (onKerbPark(x, z) !== on) expect(onKerbPark(x, z), `${x},${z}`).toBe(on);
-          if (on) onStrip++;
-          const loop: [number, number][] = [[x, z], [x + 0.3, z + 0.1], [x, z + 0.3]];
-          const want = offKerbParks(loop, (p) => pushOffAmong(p, strips));
-          if (want[0]![0] !== x || want[0]![1] !== z) pushed++;
-          expect(offKerbParks(loop), `${x},${z}`).toEqual(want);
-          const yaw = (x * 7 + z * 13) % 6.28;
-          const clear = clearOfWaysAmong(x, z, yaw, "delivery", ways);
-          if (!clear) byWay++;
-          if (clearOfKeptWays(x, z, yaw, "delivery") !== clear) expect(clearOfKeptWays(x, z, yaw, "delivery"), `${x},${z}`).toBe(clear);
-        }
+  describe("answers from the cells near a place as from the whole map's lists", () => {
+    // The references: each function over the whole map's list, in its order, as before B3b2. Read once for the tests below
+    // (one test asked all of them of the whole lattice and took up to 87% of the limit in CI).
+    const listed = () => {
+      const kerbs = MAP_CHUNKS.flatMap((c) => KERB_PARKS_LISTED.own(c));
+      return {
+        strips: kerbs.filter((p) => p.kind === "lane" || p.kind === "street_side").map(stripOf),
+        ways: MAP_CHUNKS.flatMap((c) => keptWaysOf(c)),
+        rings: kerbs.map(kerbRingOf),
+      };
+    };
+    let kept: ReturnType<typeof listed> | undefined;
+    const whole = () => (kept ??= listed());
+    /** A lattice of points 4.1 m apart over the whole map, 1.1 m past every chunk's bounds. */
+    const lattice = (at: (x: number, z: number) => void): void => {
+      for (const { bounds: b } of MAP_CHUNKS) for (let x = b.minX - 1.1; x <= b.maxX + 1.1; x += 4.1) for (let z = b.minZ - 1.1; z <= b.maxZ + 1.1; z += 4.1) at(x, z);
+    };
+    /** At (x, z) both functions of the kerb strips give what the whole list gives. */
+    const strip = (x: number, z: number): { on: boolean; pushed: boolean } => {
+      const { strips } = whole();
+      const on = onKerbParkAmong(x, z, strips);
+      if (onKerbPark(x, z) !== on) expect(onKerbPark(x, z), `${x},${z}`).toBe(on);
+      const loop: [number, number][] = [[x, z], [x + 0.3, z + 0.1], [x, z + 0.3]];
+      const want = offKerbParks(loop, (p) => pushOffAmong(p, strips));
+      expect(offKerbParks(loop), `${x},${z}`).toEqual(want);
+      return { on, pushed: want[0]![0] !== x || want[0]![1] !== z };
+    };
+
+    it("the kerb strips, over the whole map", () => {
+      let [onStrip, pushed] = [0, 0];
+      lattice((x, z) => {
+        const at = strip(x, z);
+        if (at.on) onStrip++;
+        if (at.pushed) pushed++;
+      });
+      // The lattice meets the strips and pushes points off them.
+      expect([onStrip > 100, pushed > 100]).toEqual([true, true]);
+    });
+
+    it("the kept ways, over the whole map", () => {
+      const { ways } = whole();
+      let byWay = 0;
+      lattice((x, z) => {
+        const yaw = (x * 7 + z * 13) % 6.28;
+        const clear = clearOfWaysAmong(x, z, yaw, "delivery", ways);
+        if (!clear) byWay++;
+        if (clearOfKeptWays(x, z, yaw, "delivery") !== clear) expect(clearOfKeptWays(x, z, yaw, "delivery"), `${x},${z}`).toBe(clear);
+      });
+      // It stands cars across the ways.
+      expect(byWay).toBeGreaterThan(1000);
+    });
+
+    it("the kerb strips round their corners, and the roads' shift by the parking", () => {
+      const { strips, rings } = whole();
+      // Out to its reach: the points a cell finds the strip for by its margin, not its outline.
+      for (const s of strips) for (const [vx, vz] of s.ring) for (const d of [0.5, 0.95, 1.5, 1.95]) for (const [x, z] of [[vx + d, vz], [vx - d, vz], [vx, vz + d], [vx, vz - d]] as const) strip(x, z);
+      let shifted = 0;
+      for (const r of ROAD_CHAINS) {
+        const want = shiftAmong(r.points, 3, 2.5, rings);
+        if (want !== 0) shifted++;
+        expect(parkingShift(r.points, 3, 2.5), r.name).toBe(want);
       }
-    }
-    // The lattice meets the strips, pushes points off them and stands cars across the ways.
-    expect([onStrip > 100, pushed > 100, byWay > 1000]).toEqual([true, true, true]);
-    // Round each strip's corners, out to its reach: the points a cell finds the strip for by its margin, not its outline.
-    for (const s of strips) {
-      for (const [vx, vz] of s.ring) {
-        for (const d of [0.5, 0.95, 1.5, 1.95]) {
-          for (const [x, z] of [[vx + d, vz], [vx - d, vz], [vx, vz + d], [vx, vz - d]] as const) {
-            const on = onKerbParkAmong(x, z, strips);
-            if (onKerbPark(x, z) !== on) expect(onKerbPark(x, z), `${x},${z}`).toBe(on);
-            const loop: [number, number][] = [[x, z], [x + 0.3, z + 0.1], [x, z + 0.3]];
-            expect(offKerbParks(loop), `${x},${z}`).toEqual(offKerbParks(loop, (p) => pushOffAmong(p, strips)));
-          }
-        }
-      }
-    }
-    let shifted = 0;
-    for (const r of ROAD_CHAINS) {
-      const want = shiftAmong(r.points, 3, 2.5, rings);
-      if (want !== 0) shifted++;
-      expect(parkingShift(r.points, 3, 2.5), r.name).toBe(want);
-    }
-    expect(shifted).toBeGreaterThan(3);
+      expect(shifted).toBeGreaterThan(3);
+    });
   });
 
   it("keeps the map's car parks, ways and stones within the reaches they are found by", () => {
