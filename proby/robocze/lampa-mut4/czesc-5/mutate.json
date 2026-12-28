@@ -1,0 +1,161 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "c5ae089705ec8af3bb02cf49df73acde01133b02",
+ "baseline": {
+  "files": 5,
+  "tests": 53,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "plama: wysokość w górę",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 44,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) is nowhere cut by the ground on Wodopojna, as the level ones were: AssertionError: expected 0 to be greater than 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "ee438a11312eacb0"
+  },
+  {
+   "name": "plama: arkusz nad nieznanym gruntem zostaje",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 44,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) keeps a lamp's sheet from one build to the next, but not one over ground still to come: AssertionError: expected [ true, false ] to deeply equal [ true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "34cea47f5c172d0e"
+  },
+  {
+   "name": "flota: zapas od liczby aut w górę",
+   "file": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 44,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) sends its own geometry and no other's, into the buffers that are there: AssertionError: expected 246136 to be less than or equal to 28344"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "c01e58753aafb282"
+  },
+  {
+   "name": "flota: odjechał przed pokazaniem, a przybywa",
+   "file": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 47,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) gone before it was ever drawn, takes no place from those that come: AssertionError: the buffers that were there: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "9b9dee4d7b5dea31"
+  },
+  {
+   "name": "POOL_SLACK ×3",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 44,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) is cut finer where one square would lie more than POOL_SLACK off the ground: 0.055 m deep, 1 cells: AssertionError: expected 0.18 to be 0.06 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "dcae395996214263",
+   "auto": {
+    "constant": "POOL_SLACK",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

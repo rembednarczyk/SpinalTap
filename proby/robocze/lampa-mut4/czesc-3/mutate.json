@@ -1,0 +1,157 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "c5ae089705ec8af3bb02cf49df73acde01133b02",
+ "baseline": {
+  "files": 5,
+  "tests": 53,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "efekt: scena bez strażnika",
+   "file": "packages/engine/src/renderer/stage.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 47,
+    "failedFiles": [
+     "packages/engine/test/effect-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/effect-sources.test.ts > the shaders' sources (G-2126) the game's stage guards them before its engine is made: AssertionError: expected \"vi.fn()\" to be called once, but got 0 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "67398bc59d5ef194"
+  },
+  {
+   "name": "plama: ramię w górę",
+   "file": "packages/engine/src/renderer/mapcity/lamp-pool.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 47,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) starts on the ground under the light where a road lamp's arm reaches at that grade: 3.8 m, at 0 m: AssertionError: expected [ Array(2) ] to deeply equal [ NumberCloseTo 0.24 (6 digits), …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "5fb27ead08e65e36"
+  },
+  {
+   "name": "plama: pomost także nad lampą",
+   "file": "packages/engine/src/renderer/mapcity/map-entries.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 47,
+    "failedFiles": [
+     "packages/engine/test/lamp-pool.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lamp-pool.test.ts > a lamp's pool on the ground (G-2101) lies on a bridge's deck for the lamp on it and on the terrain for the one under it: AssertionError: expected [ 7, 7, 1, null ] to deeply equal [ 7, 1, 1, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "d1077c9f21d79100"
+  },
+  {
+   "name": "flota: odjazd zostawia trójkąty",
+   "file": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 53,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) the last to go leaves no picture, and the next to come has one: AssertionError: expected [ …(2032) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "a2081263e90095d5"
+  },
+  {
+   "name": "miejsca: nie łączy z poprzednim",
+   "file": "packages/engine/src/renderer/vertex-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 53,
+    "failedFiles": [
+     "packages/engine/test/vertex-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vertex-room.test.ts > the room in a shared mesh's buffers (G-2148) joins a place given back with the free ones before it: AssertionError: expected null to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/effect-sources.test.ts",
+    "packages/engine/test/lamp-pool.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts",
+    "packages/engine/test/vertex-room.test.ts"
+   ],
+   "key": "8f0531c9ffeccc32"
+  }
+ ],
+ "stopped": null
+}

@@ -1,2 +1,1 @@
-2143|/home/user/SpinalTap/.claude/worktrees/testy|/tmp/claude-0/s/999399459739/scratchpad/pr-testy.md
 2144|/home/user/SpinalTap/.claude/worktrees/mori-cialo|/tmp/claude-0/s/999399459739/scratchpad/pr-0132-e4.md
