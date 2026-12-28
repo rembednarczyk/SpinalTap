@@ -182,6 +182,7 @@ export class CharacterViews implements FxActors {
     },
     (rig, dt) => this.ragdolls.hold(rig, dt),
     (rig) => this.ragdolls.modeOf(rig) !== "live",
+    (from, way, most) => this.deps.wall?.(from, way, most) ?? null,
   );
   /** The character the followed one holds in a takedown grab, kept while her clip eases out. */
   private held: EntityId | null = null;

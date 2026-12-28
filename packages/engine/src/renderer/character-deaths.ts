@@ -1,7 +1,10 @@
 import { deathSink } from "./character-animation";
+import type { Transform } from "@seki/core";
+import { type WallProbe, layBody } from "./body-lay";
 import { type CharacterRig, animateRig, deathFinished, startDeath } from "./characters";
 import { slackHands } from "./finger-pose";
 import { deathPosed, dieFromHere, poseDeathFromClip } from "./clips/death-clips";
+import { deathReach } from "./clips/death-reach";
 import { endKnockdown, poseKnockdown } from "./clips/knockdown-clips";
 
 /**
@@ -42,11 +45,15 @@ export class CharacterDeaths {
   /** Corpses cleared away, sinking, and for how long yet (s). */
   private readonly sinking = new Map<CharacterRig, number>();
 
-  /** `hold` runs a dead one's ragdoll on and lays the rig on it (false: it has none); `asleep`: its ragdoll lies still. */
+  /** Where each fell with the clip: it is laid off the walls from there (G-1152). */
+  private readonly places = new WeakMap<CharacterRig, Transform>();
+
+  /** `hold` runs a dead one's ragdoll on and lays the rig on it (false: it has none); `asleep`: its ragdoll lies still; `wall`: the walls round a fall. */
   constructor(
     private readonly dispose: (rig: CharacterRig) => void,
     private readonly hold: (rig: CharacterRig, dt: number) => boolean = () => false,
     private readonly asleep: (rig: CharacterRig) => boolean = () => true,
+    private readonly wall?: WallProbe,
   ) {}
 
   /** The rigs still falling after their removal, oldest first. */
@@ -55,8 +62,7 @@ export class CharacterDeaths {
   }
 
   fall(rig: CharacterRig): void {
-    dieFromHere(rig);
-    startDeath(rig);
+    this.die(rig);
     this.dying.push(rig);
   }
 
@@ -69,9 +75,15 @@ export class CharacterDeaths {
   /** Dead and kept in its view (ADR-0119 E0): it falls, or lies on its ragdoll when `ragdoll`, then holds the pose. */
   keep(rig: CharacterRig, ragdoll: boolean): void {
     if (ragdoll) this.onRagdoll(rig);
+    this.die(rig);
+    this.kept.set(rig, false);
+  }
+
+  private die(rig: CharacterRig): void {
     dieFromHere(rig);
     startDeath(rig);
-    this.kept.set(rig, false);
+    const { x, y, z } = rig.root.position;
+    this.places.set(rig, { position: { x, y, z }, yaw: rig.root.rotation.y, pitch: 0, speed: 0, unconscious: true, dead: true });
   }
 
   /** The ragdoll has the body from now on: a knockdown it was in does not come back when she picks it up (G-1366). */
@@ -143,8 +155,20 @@ export class CharacterDeaths {
     animateRig(rig, 0, dt);
     // Killed while knocked down (ADR-0125 etap 3b): it lies on from the knockdown's pose, the death clip only straightens the root.
     poseKnockdown(rig);
+    this.layFall(rig, dt);
     poseDeathFromClip(rig, dt);
     slackHands(rig, slackOf(rig.dying ?? 0));
     return false;
+  }
+  /** Turns the falling body and moves it off the walls as it goes down, so that it lies clear of them (`layBody`, G-1152). */
+  private layFall(rig: CharacterRig, dt: number): void {
+    const place = this.places.get(rig);
+    const reach = place && this.wall && deathReach(rig);
+    if (!reach) return;
+    const lay = layBody(rig, dt, place, false, this.wall, false, () => reach);
+    if (!lay) return;
+    rig.root.position.x = place.position.x + lay.x;
+    rig.root.position.z = place.position.z + lay.z;
+    rig.root.rotation.y = place.yaw + lay.turn;
   }
 }

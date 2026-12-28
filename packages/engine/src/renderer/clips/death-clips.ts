@@ -124,29 +124,18 @@ export const deathClipEnd = (rig: CharacterRig): number => {
 /** The death clip has played to its last frame: the body lies still in it (ADR-0119 E0 holds it there). */
 export const deathPosed = (rig: CharacterRig): boolean => rig.dying !== null && rig.dying >= deathClipEnd(rig);
 
-/** Lays the death clip on a dying rig, after `animateRig` (which played the procedural fall). */
-export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
-  if (rig.dying === null) return;
-  dropUpper(rig, dt);
-  // Killed while knocked down (ADR-0125 etap 3b): it lies as the knockdown laid it (`poseKnockdown`), upright root and no lift.
-  if (diedDown(rig)) {
-    rig.root.rotation.x = 0;
-    rig.root.position.y -= deathLift(rig.dying);
-    return;
-  }
-  let fall = chosen.get(rig);
-  if (!fall) {
-    fall = fallOf(rig);
-    chosen.set(rig, fall);
-  }
-  const { clip, skip } = fall;
-  const f = sampleBody(clip, rig.dying + skip, false);
+/** The clip the figure falls with, chosen as its fall is first asked for; null for one killed while knocked down. */
+export const fallClipOf = (rig: CharacterRig): BodyClip | null => {
+  if (diedDown(rig)) return null;
+  if (!chosen.has(rig)) chosen.set(rig, fallOf(rig));
+  return chosen.get(rig)!.clip;
+};
+
+/** The whole figure as `clip` has it `t` seconds in, for its build: nothing of the pose it died in, the feet with the hips. */
+export const layDeathClip = (rig: CharacterRig, clip: BodyClip, t: number): void => {
+  const f = sampleBody(clip, t, false);
   const stand = rig.legL.position.y;
   const [share, leg] = [carryShare(clip, stand), legOf(stand)];
-  // The root stays upright: the clip turns the body down instead of the procedural tip of the root,
-  // and lies on the ground without the lift that tip needed.
-  rig.root.rotation.x = 0;
-  rig.root.position.y -= deathLift(rig.dying);
   const b = rig.body;
   const hip = new Vector3(0, stand, 0);
   b.rotation.copyFrom(f.chest.toEulerAngles());
@@ -160,6 +149,26 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
   for (const e of [rig.elbowL, rig.elbowR]) e.rotation.y = e.rotation.z = 0;
   poseArms(rig, f, 1, 1);
   putOnToes(rig, 0);
+};
+
+/** Lays the death clip on a dying rig, after `animateRig` (which played the procedural fall). */
+export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
+  if (rig.dying === null) return;
+  dropUpper(rig, dt);
+  // Killed while knocked down (ADR-0125 etap 3b): it lies as the knockdown laid it (`poseKnockdown`), upright root and no lift.
+  if (diedDown(rig)) {
+    rig.root.rotation.x = 0;
+    rig.root.position.y -= deathLift(rig.dying);
+    return;
+  }
+  const clip = fallClipOf(rig)!;
+  const { skip, feet } = chosen.get(rig)!;
+  const stand = rig.legL.position.y;
+  // The root stays upright: the clip turns the body down instead of the procedural tip of the root,
+  // and lies on the ground without the lift that tip needed.
+  rig.root.rotation.x = 0;
+  rig.root.position.y -= deathLift(rig.dying);
+  layDeathClip(rig, clip, rig.dying + skip);
   const own = ankles(rig);
   const died = from.get(rig);
   const cut = died?.cut;
@@ -167,6 +176,6 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
     stepCut(rig, cut, dt);
     clearFallingArms(rig);
   }
-  plantDying(rig, { clip, leg, share }, fall.feet, ((rig.dying + skip) / clip.cycle) * clip.frames, own, died?.feet ?? NOWHERE, cut?.w ?? 0);
+  plantDying(rig, { clip, leg: legOf(stand), share: carryShare(clip, stand) }, feet, ((rig.dying + skip) / clip.cycle) * clip.frames, own, died?.feet ?? NOWHERE, cut?.w ?? 0);
   legsOnGround(rig);
 };

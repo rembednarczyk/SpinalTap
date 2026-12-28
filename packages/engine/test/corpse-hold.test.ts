@@ -28,8 +28,9 @@ const DT = 1 / 30;
 const WATCH = 8;
 const NEAR_HIPS = 0.6;
 
-const viewsOn = (scene: Scene) =>
+const viewsOn = (scene: Scene, wall?: WallProbe) =>
   new CharacterViews({
+    ...(wall ? { wall } : {}),
     scene,
     materials: new ToonMaterials(scene),
     shadow: { addCaster: () => undefined } as unknown as MoonShadow,
@@ -85,6 +86,20 @@ describe("a shot body kept in the simulation (ADR-0119 E0)", () => {
       expect(apart(hips, at), `hit ${i}: hips`).toBeLessThanOrEqual(NEAR_HIPS);
       expect(moved, `hit ${i}: held`).toBeLessThan(1e-6);
     }
+  });
+
+  it("shot with its back to a wall 0.6 m behind it, it lies off the wall (G-1152)", () => {
+    const lies = (wall?: WallProbe): number => {
+      const views = viewsOn(new Scene(new NullEngine()), wall);
+      const alive: Transform = { position: { x: 0, y: 0, z: 0 }, yaw: Math.PI, pitch: 0, speed: 0 };
+      views.spawn(7, { kind: "enemy", preset: "ganger" }, alive);
+      watch(views, 7, alive, 0.2);
+      watch(views, 7, deadOf(alive), 4);
+      const rig = views.rigOf(7)!;
+      return Math.max(...[rig.head, rig.kneeL, rig.kneeR, rig.wristL, rig.wristR].map((n) => worldAt(rig, n).z));
+    };
+    expect(lies()).toBeGreaterThan(0.9);
+    expect(lies(wallTo({ x: 0, z: 1 }, 0.6))).toBeLessThan(0.5);
   });
 
   it("falling, picked up it is a body on the shoulder; despawned off it (into a hiding place) it goes at once", () => {
