@@ -12,31 +12,67 @@ import { armScene, worldOf } from "./arm-scene";
 const s = armScene();
 beforeAll(s.warm, 20_000);
 
-/** Moments of his walk (frames of 1/60 s in) when the right hand comes ahead past the thigh. */
+const HITS = { front: [1.2, 0.3, false], back: [1.2, -0.3, false], head: [1.6, 0.2, true] } as const;
+interface Shot {
+  readonly cast: string;
+  readonly hit: keyof typeof HITS;
+  readonly speed: number;
+  /** Frames of 1/60 s further on in the stride. */
+  readonly moment?: number;
+  readonly seed?: number;
+}
+/** Shot dead and watched for `seconds` at `fps`: how deep a hand was in the clothes at the most, and how fast a wrist went (m/s). */
+const shoot = async ({ cast, hit, speed, moment = 0, seed = 1 }: Shot, fps: number, seconds: number) => {
+  const dt = 1 / fps;
+  const d = await s.dressed(cast, seed);
+  s.go(d, { speed }, 30);
+  s.go(d, { speed, dt: 1 / 60 }, moment);
+  s.go(d, { speed, dt }, 2);
+  const { x, z } = d.rig.root.position;
+  const [y, ahead, head] = HITS[hit];
+  noteHit(d.rig, { x, y, z: z + ahead }, head);
+  let [was, deep, fast] = [d.bones.map((b) => worldOf(b.wrist).clone()), 0, 0];
+  for (let k = 0; k < fps * seconds; k++) {
+    s.go(d, { dt, with: { unconscious: true, dead: true } }, 1);
+    const { hand } = d.arms.read();
+    deep = Math.max(deep, hand[0].depth, hand[1].depth);
+    const now = d.bones.map((b) => worldOf(b.wrist).clone());
+    fast = Math.max(fast, ...now.map((p, i) => Vector3.Distance(p, was[i]!) * fps));
+    was = now;
+  }
+  s.leave(d);
+  return { deep, fast };
+};
+
+/** Moments of a walk when the right hand comes ahead past the thigh. */
 const MOMENTS = [0, 5, 10];
 
-describe("the hands of one shot as it walks (G-2160)", () => {
-  it.each([30, 60, 120])("at %i frames a second they are not a centimetre in the clothes, and go no further in a frame than before", async (fps) => {
-    const dt = 1 / fps;
+describe("the hands of one shot dead (G-2160)", () => {
+  // Turned out of the thigh the nearest way, before it and then behind it, a hand went 13 cm in a frame of 1/120 s.
+  it.each([30, 60, 120])("as it walks, at %i frames a second: not a centimetre in the clothes, and no wrist jumps", async (fps) => {
     for (const cast of ["mori", "kaito"])
       for (const moment of MOMENTS) {
-        const d = await s.dressed(cast);
-        s.go(d, { speed: 1.4 }, 30);
-        s.go(d, { speed: 1.4, dt: 1 / 60 }, moment);
-        s.go(d, { speed: 1.4, dt }, 2);
-        const { x, z } = d.rig.root.position;
-        noteHit(d.rig, { x, y: 1.2, z: z + 0.3 }, false);
-        let was = d.bones.map((b) => worldOf(b.wrist).clone());
-        for (let k = 0; k < fps / 15; k++) {
-          s.go(d, { dt, with: { unconscious: true, dead: true } }, 1);
-          const at = `${cast}, ${moment} frames on, frame ${k}`;
-          const { hand } = d.arms.read();
-          expect(Math.max(hand[0].depth, hand[1].depth), at).toBeLessThan(0.01);
-          const now = d.bones.map((b) => worldOf(b.wrist).clone());
-          if (fps === 60) expect(Math.max(...now.map((p, i) => Vector3.Distance(p, was[i]!))), at).toBeLessThan(0.18);
-          was = now;
-        }
-        s.leave(d);
+        const { deep, fast } = await shoot({ cast, hit: "front", speed: 1.4, moment }, fps, 1 / 15);
+        expect(deep, `${cast}, ${moment} frames on`).toBeLessThan(0.01);
+        expect(fast, `${cast}, ${moment} frames on`).toBeLessThan(fps === 120 ? 10 : 10.8);
       }
+  });
+
+  // The feet were put where they stand after the hands were clear, and a thigh came into the hand.
+  it.each([["kaito", 60, [4, 7, 10]], ["mori", 30, [2, 5]], ["mori", 60, [2, 5]], ["mori", 120, [2, 5]], ["tetsu", 60, [3, 6]]] as const)("%s on its feet, hit from behind, at %i frames a second: not a centimetre in the clothes", async (cast, fps, seeds) => {
+    for (const seed of seeds) expect((await shoot({ cast, hit: "back", speed: 0, seed }, fps, 1 / 15)).deep, `seed ${seed}`).toBeLessThan(0.01);
+  });
+
+  it.each([["hana", "head", 14], ["hana", "back", 21], ["kaito", "head", 42], ["mori", "head", 42]] as const)("%s in mid stride, hit %s: not a centimetre in the clothes, a wide skirt's too", async (cast, hit, moment) => {
+    expect((await shoot({ cast, hit, speed: 1.4, moment }, 60, 1 / 10)).deep).toBeLessThan(0.01);
+  });
+
+  it("past the skirt they come back to the fall by themselves, not in a frame", async () => {
+    // One 19 cm of it, as the hand was over the edge of the skirt; one 13, as the pose she died in was gone.
+    const walks = await shoot({ cast: "hana", hit: "head", speed: 1.4, moment: 7 }, 120, 0.12);
+    const stands = await shoot({ cast: "hana", hit: "head", speed: 0, seed: 7 }, 120, 0.3);
+    expect(walks.fast).toBeLessThan(11);
+    expect(stands.fast).toBeLessThan(8.5);
+    expect(Math.max(walks.deep, stands.deep)).toBeLessThan(0.01);
   });
 });

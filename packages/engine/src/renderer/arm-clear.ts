@@ -105,6 +105,8 @@ interface Side {
   readonly folds: number;
   /** The room its hand has to the clothes, hanging (m). */
   readonly off: number;
+  /** It comes out of the body to its own side, not the nearest way. */
+  readonly aside?: boolean;
   /** The room a forearm that does not hang has to the clothes (m). */
   readonly pad: number;
   /** How far it is hurt (0..1). */
@@ -141,9 +143,11 @@ const lackAt = ({ room, hipY, side, sign, build, down, ahead }: Side, x: number,
   const bent = Math.min(1, Math.max(0, -y / hipY));
   return thick - distanceNow(side, room.arm.shoulder * sign + x / build, down * bent - y, ahead * bent + z / build) * build;
 };
+/** Turned aside only, a spot goes out of the body by no less than this share of its way. */
+const LEAST_ACROSS = 0.35;
 /** The turn that moves a spot so far out that lacks `lack`, held `lever` under the joint. Aside only: past the edge of the body before it or behind it, by more. */
 const turnFor = (lack: number, sign: number, lever: number): number => {
-  const across = Math.max(0.35, (sign * away[0]!) / (Math.sqrt(away[0]! ** 2 + away[1]! ** 2 + away[2]! ** 2) || 1));
+  const across = Math.max(LEAST_ACROSS, (sign * away[0]!) / (Math.sqrt(away[0]! ** 2 + away[1]! ** 2 + away[2]! ** 2) || 1));
   return lack / (across * Math.max(0.1, lever));
 };
 
@@ -279,8 +283,14 @@ const turnOut = (s: Side, to: number, pivot: Vector3, sweeps: number, hung: numb
       if (lacks <= 0) continue;
       clear = false;
       // The least turn that moves the spot that far that way.
-      Vector3.CrossToRef(p.subtractToRef(pivot, way), outward.set(away[0]!, away[1]!, away[2]!).normalize(), axis);
-      const lever = axis.length();
+      outward.set(away[0]!, away[1]!, away[2]!).normalize();
+      let lies = 1;
+      if (s.aside) {
+        lies = Math.max(LEAST_ACROSS, s.sign * outward.x);
+        outward.set(s.sign, 0, 0);
+      }
+      Vector3.CrossToRef(p.subtractToRef(pivot, way), outward, axis);
+      const lever = axis.length() * lies;
       if (lever < 0.05) continue;
       Quaternion.RotationAxisToRef(axis, Math.min(MOST_TURN, lacks / lever), turn);
       for (const q of points) q.subtractInPlace(pivot).rotateByQuaternionToRef(turn, q).addInPlace(pivot);
@@ -385,19 +395,32 @@ const readFigure = (rig: CharacterRig, room: BodyRoom, reach: NonNullable<Charac
   return { size, hipY, build: figure?.build ?? 1, down: (figure?.down ?? 0) * size, ahead: (figure?.ahead ?? 0) * size };
 };
 
+/** So much more room has a hand of one falling (m): beside a thigh in mid stride the table has the cloth up to 3 cm too thin. */
+const FALLS = 0.03;
+/** An arm it let go of comes back by so much a second (radians): past the edge of a skirt all at once, a hand went 19 cm in a frame. */
+const LETS_BACK = 6;
+/** The turns out of the body the arms of the falling have: about the shoulders, left and right, and the elbows. */
+const falling = new WeakMap<CharacterRig, readonly Quaternion[]>();
+const letBack = (shown: Quaternion, to: Quaternion, dt: number): Quaternion => {
+  const apart = to.w < shown.w ? 0 : 2 * Math.acos(Math.min(1, Math.abs(Quaternion.Dot(shown, to))));
+  return Quaternion.SlerpToRef(shown, to, Math.min(1, (dt * LETS_BACK) / Math.max(1e-6, apart)), shown);
+};
 const NO_DRAG: DragOf = { out: 0, opens: 0, closes: 0 };
 /**
- * Turns the arms of one falling dead out of its body and clothes, all of the way and at once: between the pose it
+ * Turns the arms of one falling dead out of its body and clothes, `w` of the way and at once: between the pose it
  * died in and its fall a hand swinging back went through the thigh coming ahead, up to 8 cm for a frame or three (G-2160).
+ * Aside only: out the nearest way it stayed before the thigh and was behind it a frame later, 13 cm on.
  */
-export const clearFallingArms = (rig: CharacterRig): void => {
+export const clearFallingArms = (rig: CharacterRig, w: number, dt: number): void => {
   const { room } = rig.armsOut;
   if (!room || !rig.reach) return;
   const { hipY, build, down, ahead } = readFigure(rig, room, rig.reach);
+  let shown = falling.get(rig);
+  if (!shown) falling.set(rig, (shown = Array.from({ length: 4 }, () => Quaternion.Identity())));
   for (const side of [0, 1] as const) {
-    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), off: 0, pad: TOUCH.fore * room.arm.loose, hurt: 0, limp: 0, drags: NO_DRAG, bag: false, hand: handSpots(rig, side, room.arm.hand, spots) };
-    readTurns(s, 1, 0);
-    layTurns(s, whole, folded);
+    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side) + FALLS, off: 0, aside: true, pad: TOUCH.fore * room.arm.loose, hurt: 0, limp: 0, drags: NO_DRAG, bag: false, hand: handSpots(rig, side, room.arm.hand, spots) };
+    readTurns(s, w, 0);
+    layTurns(s, letBack(shown[side]!, whole, dt), letBack(shown[side + 2]!, folded, dt));
   }
 };
 

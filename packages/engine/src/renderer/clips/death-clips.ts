@@ -11,6 +11,7 @@ import { type Cut, cutHere, stepCut } from "./cut-blow";
 import { type Feet, type Stands, ankles, legsOnGround, plantDying, standsAt } from "./death-feet";
 import { hipsAt } from "./ground";
 import { diedDown } from "./knockdown-clips";
+import { smooth } from "./lay-frame";
 import { RIG_LEG, poseLeg } from "./leg-pose";
 import { poseArms } from "./pose-lay";
 import { dropUpper } from "./upper-clips";
@@ -172,10 +173,10 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
   const own = ankles(rig);
   const died = from.get(rig);
   const cut = died?.cut;
-  if (cut && cut.w > 0) {
-    stepCut(rig, cut, dt);
-    clearFallingArms(rig);
-  }
+  if (cut && cut.w > 0) stepCut(rig, cut, dt);
   plantDying(rig, { clip, leg: legOf(stand), share: carryShare(clip, stand) }, feet, ((rig.dying + skip) / clip.cycle) * clip.frames, own, died?.feet ?? NOWHERE, cut?.w ?? 0);
   legsOnGround(rig);
+  // Last: put where the feet stand, a thigh comes into a hand turned out of it before (G-2160).
+  // It has the arms while the pose it died in goes, then lets them go: at once, a hand went 17 cm in a frame.
+  if (cut && rig.dying < GONE) clearFallingArms(rig, 1 - smooth((rig.dying - FROM_HERE) / (GONE - FROM_HERE)), dt);
 };
