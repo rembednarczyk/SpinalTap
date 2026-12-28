@@ -186,6 +186,11 @@ export const layBody = (rig: CharacterRig, dt: number, t: Transform, carried: bo
   return s;
 };
 
+/** The body lies turned and moved by `lay` already (`layBody` did not see it go down): it comes round from there when it is picked up. */
+export const laidAt = (rig: CharacterRig, lay: LayOffset): void => {
+  lays.set(rig, { turn: lay.turn, x: lay.x, z: lay.z, target: lay, lying: true });
+};
+
 /** Puts the root of a lying body where `lay` has it, over the simulation's place (`t`, lifted `lift`). */
 export const placeLaid = (rig: CharacterRig, t: Transform, lift: number, lay: LayOffset): void => {
   rig.root.position.set(t.position.x + lay.x, t.position.y + lift, t.position.z + lay.z);

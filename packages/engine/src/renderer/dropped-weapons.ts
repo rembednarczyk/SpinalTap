@@ -2,6 +2,7 @@ import type { Transform, WeaponLook } from "@seki/core";
 import { Quaternion, type TransformNode, Vector3 } from "../babylon";
 import type { WallProbe } from "./body-lay";
 import type { CharacterRig } from "./character-rig";
+import type { Lying } from "./corpse-memory";
 import { withinDrawDistance } from "./character-lod";
 import { lastHitOf } from "./clips/death-clips";
 
@@ -128,8 +129,8 @@ export class DroppedWeapons {
     this.weapons.set(rig, { node, look, half, feet, from: { x: root.x, z: root.z }, vel, turn: { from: rot, to, over }, t: 0, landed: false });
   }
 
-  /** A body made dead (a load, a chunk back): its weapon lies beside it, flat, with no flight. */
-  lay(rig: CharacterRig, loose: LooseWeapon): void {
+  /** A body made dead (a load, a chunk back): its weapon lies where it lay (`was`), else beside it, flat, with no flight. */
+  lay(rig: CharacterRig, loose: LooseWeapon, was: Lying | null = null): void {
     const { node, look } = loose;
     const root = rig.root.position;
     const yaw = rig.root.rotation.y;
@@ -141,7 +142,7 @@ export class DroppedWeapons {
     const at = root.add(right.scale(side)).addInPlace(ahead.scale(BESIDE.ahead));
     at.y = this.groundAt(at.x, at.z, root.y) + HALF_THICK[look];
     const barrel = ahead.applyRotationQuaternion(Quaternion.RotationAxis(Vector3.Up(), BESIDE.turn));
-    this.unhook(node, at, lying(barrel, 1), Vector3.One());
+    this.unhook(node, was?.at ?? at, was?.turn ?? lying(barrel, 1), Vector3.One());
     this.weapons.set(rig, { node, look, half: HALF_THICK[look], feet: root.y, from: { x: root.x, z: root.z }, vel: Vector3.Zero(), turn: { from: node.rotationQuaternion!, to: node.rotationQuaternion!, over: 1 }, t: 0, landed: true });
   }
 

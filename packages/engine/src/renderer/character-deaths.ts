@@ -1,9 +1,10 @@
 import { deathSink } from "./character-animation";
 import type { Transform } from "@seki/core";
-import { type WallProbe, layBody } from "./body-lay";
+import { type WallProbe, laidAt, layBody } from "./body-lay";
 import { type CharacterRig, animateRig, deathFinished, startDeath } from "./characters";
+import { type Corpse, layCorpse } from "./corpse-memory";
 import { slackHands } from "./finger-pose";
-import { deathPosed, dieFromHere, poseDeathFromClip } from "./clips/death-clips";
+import { deathClipEnd, deathPosed, dieFromHere, poseDeathFromClip } from "./clips/death-clips";
 import { deathReach } from "./clips/death-reach";
 import { endKnockdown, poseKnockdown } from "./clips/knockdown-clips";
 
@@ -33,7 +34,7 @@ const slackOf = (dying: number): number => Math.min(1, dying / SLACK_SECONDS);
  * A body the simulation keeps (`Transform.dead`, ADR-0119 E0) stays in its view: the fall or the
  * ragdoll plays to its end and the rig then holds that last pose, unanimated, for as long as the
  * view is there (hold last frame); nothing sinks and nothing is disposed here. A view made dead
- * (a load, a chunk back) is not one of these: it lies in the knockout's pose off the walls (G-458).
+ * (a load, a chunk back) lies in that last pose from the start (`lay`, G-1169).
  * Once the simulation clears a corpse away (E2), its rig sinks into the ground and then goes.
  */
 export class CharacterDeaths {
@@ -45,7 +46,7 @@ export class CharacterDeaths {
   /** Corpses cleared away, sinking, and for how long yet (s). */
   private readonly sinking = new Map<CharacterRig, number>();
 
-  /** Where each fell with the clip: it is laid off the walls from there (G-1152). */
+  /** Where each fell with the clip. */
   private readonly places = new WeakMap<CharacterRig, Transform>();
 
   /** `hold` runs a dead one's ragdoll on and lays the rig on it (false: it has none); `asleep`: its ragdoll lies still; `wall`: the walls round a fall. */
@@ -79,9 +80,31 @@ export class CharacterDeaths {
     this.kept.set(rig, false);
   }
 
+  /** A corpse's view made (a load, a chunk back; `t` its transform): it lies still in the pose it `was` left in, not known, in the death clip's last, off the walls and on the ground. */
+  lay(rig: CharacterRig, t: Transform, was: Corpse | null): void {
+    startDeath(rig);
+    this.fellAt(rig);
+    if (was) {
+      layCorpse(rig, was);
+      laidAt(rig, { turn: rig.root.rotation.y - t.yaw, x: rig.root.position.x - t.position.x, z: rig.root.position.z - t.position.z });
+    } else this.play(rig, deathClipEnd(rig), false);
+    this.kept.set(rig, true);
+  }
+
+  /** A kept body still falling with the clip is down at once. */
+  settle(rig: CharacterRig): void {
+    if (this.kept.get(rig) !== false || this.lying.has(rig)) return;
+    this.play(rig, Math.max(0, deathClipEnd(rig) - (rig.dying ?? 0)), false);
+    this.kept.set(rig, true);
+  }
+
   private die(rig: CharacterRig): void {
     dieFromHere(rig);
     startDeath(rig);
+    this.fellAt(rig);
+  }
+
+  private fellAt(rig: CharacterRig): void {
     const { x, y, z } = rig.root.position;
     this.places.set(rig, { position: { x, y, z }, yaw: rig.root.rotation.y, pitch: 0, speed: 0, unconscious: true, dead: true });
   }
