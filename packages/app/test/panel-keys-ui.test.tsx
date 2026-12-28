@@ -263,6 +263,23 @@ describe("the arrows and the pad come to what stands beside the windows (G-2182)
     expect(document.activeElement).toBe(document.body);
   });
 
+  it("the kiosk scrolled down is read back up first, then comes the notice (G-2191)", () => {
+    const game = start();
+    run(() => patchUi(game.ui, { mapUpdated: true }));
+    run(() => game.session["c"].metro.open("doki", false));
+    const first = game.ui.getState().metroMap!.stops.find((stop) => !stop.here)!.id;
+    run(() => game.session.intents.selectMetroStop(first));
+    const scroll = screen.getByTestId("metro-scroll");
+    Object.defineProperties(scroll, { scrollHeight: { value: 300 }, clientHeight: { value: 100 } });
+    scroll.scrollTop = 40;
+    pad("ArrowUp");
+    expect(scroll.scrollTop).toBeLessThan(40);
+    expect(document.activeElement).not.toBe(reload());
+    scroll.scrollTop = 0;
+    pad("ArrowUp");
+    expect(document.activeElement).toBe(reload());
+  });
+
   it("the hours: up goes to the notice, the others pick them; without one up does too (G-2191)", () => {
     const game = start();
     run(() => game.session.intents.openWait());
