@@ -99,24 +99,44 @@ const under = (a: DOMRect, b: DOMRect): boolean => b.top + b.height / 2 > a.bott
 /** How far apart two boxes stand sideways, and their middles where that is the same. */
 const aside = (a: DOMRect, b: DOMRect): readonly [number, number] => [Math.max(0, b.left - a.right, a.left - b.right), Math.abs(a.left + a.width / 2 - b.left - b.width / 2)];
 
+/** The part of the smallest one holding both `a` and `b` that `a` stands in: `a` itself, or what is round it. */
+const partOf = (a: HTMLElement, b: HTMLElement): HTMLElement => {
+  let part = a;
+  while (part.parentElement && !part.parentElement.contains(b)) part = part.parentElement;
+  return part;
+};
+
 /**
- * Up and down stop at every row: the element of the nearest row that way that stands least aside. Where the cone
- * found one (`pick`), rows of another part of the window are no rows of this one: down a column beside another, from
- * a slot to the next, what the smallest part with both of them does not hold is passed by.
+ * Do `a` and `b` stand in parts side by side (two cards of a shop, the slots and the bag)? What is in one is then no
+ * row over or under what is in the other, however their lines lie. A part without a box of its own is its element.
+ */
+const sideBySide = (a: HTMLElement, b: HTMLElement): boolean => {
+  const [p, q] = [[a, b], [b, a]].map(([el, other]) => {
+    const box = partOf(el!, other!).getBoundingClientRect();
+    return box.width > 0 ? box : el!.getBoundingClientRect();
+  }) as [DOMRect, DOMRect];
+  return !under(p, q) && !under(q, p);
+};
+
+/**
+ * Up and down stop at every row: of the elements that way with no row before them, the one that stands least aside.
+ * What stands beside has rows of its own (a card's quantity may lie a line lower than the next card's), so the way
+ * goes down its own column first and over to another only where that has no more. Where the cone found one (`pick`),
+ * what the smallest part with both of them does not hold is passed by: a scrolled list's rows run on behind a button
+ * under it.
  */
 const nextRow = (focused: HTMLElement, pick: HTMLElement | undefined, others: readonly HTMLElement[], dir: "up" | "down"): HTMLElement | undefined => {
-  let part = pick && focused.parentElement;
-  while (part && !part.contains(pick!)) part = part.parentElement;
+  const part = pick && partOf(focused, pick).parentElement;
   const from = focused.getBoundingClientRect();
   const ahead = (a: DOMRect, b: DOMRect) => (dir === "down" ? under(a, b) : under(b, a));
-  const rows = boxed(others.filter((el) => !part || part.contains(el))).filter(({ box }) => ahead(from, box));
-  const first = rows.find((a) => rows.every((b) => !ahead(b.box, a.box)))?.box;
-  if (!first) return undefined;
+  const all = boxed(others.filter((el) => !part || part.contains(el))).filter(({ box }) => ahead(from, box));
+  const own = all.filter(({ el, box }) => aside(from, box)[0] === 0 || !sideBySide(focused, el));
+  const rows = own.length > 0 ? own : all;
   const least = (a: DOMRect, b: DOMRect) => {
     const [[gapA, midA], [gapB, midB]] = [aside(from, a), aside(from, b)];
     return gapA - gapB || midA - midB;
   };
-  return rows.filter(({ box }) => !ahead(first, box)).sort((a, b) => least(a.box, b.box))[0]?.el;
+  return rows.filter((b) => rows.every((a) => !ahead(a.box, b.box) || sideBySide(a.el, b.el))).sort((a, b) => least(a.box, b.box))[0]?.el;
 };
 
 /** Neighbours in a row may overlap by a pixel's rounding (px). */

@@ -58,8 +58,8 @@ describe("the prompt at the wheel (G-2049)", () => {
     expect(told).toEqual([SHUT, EXIT]);
   });
 
-  it("says nothing of the room at a speed she cannot get out at", () => {
-    for (const [v, prompt] of [[2.8, SHUT], [3.4, null]] as const) {
+  it("says nothing of the room at a speed she cannot get out at, backwards too", () => {
+    for (const [v, prompt] of [[2.8, SHUT], [3.4, null], [-2.8, SHUT], [-3.4, null]] as const) {
       const s = besideCar();
       const { x } = s.half;
       s.wall([-x - 0.5, -x - 0.3], [-30, 30]);
@@ -103,5 +103,12 @@ describe("a way through a footprint", () => {
     expect(by).toBeGreaterThan(200);
     // The full search looks 83 times each.
     expect(asked / 2000).toBeLessThan(7);
+  });
+  it("touches it with either end alone: slantwise off a side, or up to it", () => {
+    const { g } = box({ x: 0, z: 0 }, 0.5, 1);
+    const [side, off] = [{ x: 0.5, z: 0 }, { x: 3.5, z: 0.9 }];
+    expect([leastAlong(g, side, off), leastAlong(g, off, side)]).toEqual([0, 0]);
+    expect([goesThrough(g, side, off), goesThrough(g, off, side)]).toEqual([true, true]);
+    expect(goesThrough(g, { x: 0.51, z: 0 }, off)).toBe(false);
   });
 });

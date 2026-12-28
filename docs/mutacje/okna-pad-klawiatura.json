@@ -54,15 +54,15 @@
     {
       "nazwa": "G-2165: rzędy tylko, gdy stożek coś znalazł",
       "plik": "packages/ui/src/menus/use-screen-nav.ts",
-      "tekst": "const first = rows.find(",
-      "zamiana": "const first = !pick ? undefined : rows.find(",
+      "tekst": "const rows = own.length > 0 ? own : all;",
+      "zamiana": "const rows = !pick ? [] : own.length > 0 ? own : all;",
       "testy": [
         "packages/ui/test/pad-rows.test.tsx"
       ],
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "G-2048: rzędy innej kolumny też zatrzymują",
+      "nazwa": "G-2048: rzędy innej części okna też zatrzymują",
       "plik": "packages/ui/src/menus/use-screen-nav.ts",
       "tekst": "boxed(others.filter((el) => !part || part.contains(el)))",
       "zamiana": "boxed(others)",
@@ -84,8 +84,8 @@
     {
       "nazwa": "G-2048: dowolny dalszy rząd",
       "plik": "packages/ui/src/menus/use-screen-nav.ts",
-      "tekst": "rows.filter(({ box }) => !ahead(first, box))",
-      "zamiana": "rows",
+      "tekst": "rows.filter((b) => rows.every((a) => !ahead(a.box, b.box) || sideBySide(a.el, b.el)))",
+      "zamiana": "[...rows]",
       "testy": [
         "packages/ui/test/pad-rows.test.tsx"
       ],
@@ -408,6 +408,126 @@
       "zamiana": ";",
       "testy": [
         "packages/ui/test/pad-rows.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2048: karta obok jest rzędem jak każdy (runda 1)",
+      "plik": "packages/ui/src/menus/use-screen-nav.ts",
+      "tekst": "!ahead(a.box, b.box) || sideBySide(a.el, b.el)",
+      "zamiana": "!ahead(a.box, b.box)",
+      "testy": [
+        "packages/ui/test/pad-rows.test.tsx",
+        "packages/ui/test/pad-menu-nav.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2048: w górę i w dół też przez kartę obok",
+      "plik": "packages/ui/src/menus/use-screen-nav.ts",
+      "tekst": "const rows = own.length > 0 ? own : all;",
+      "zamiana": "const rows = all;",
+      "testy": [
+        "packages/ui/test/pad-rows.test.tsx",
+        "packages/ui/test/pad-menu-nav.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2048: z końca kolumny nigdzie",
+      "plik": "packages/ui/src/menus/use-screen-nav.ts",
+      "tekst": "const rows = own.length > 0 ? own : all;",
+      "zamiana": "const rows = own;",
+      "testy": [
+        "packages/ui/test/pad-rows.test.tsx",
+        "packages/ui/test/pad-menu-nav.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2048: leżące na wprost w części obok nie liczy się",
+      "plik": "packages/ui/src/menus/use-screen-nav.ts",
+      "tekst": "aside(from, box)[0] === 0 || !sideBySide(focused, el)",
+      "zamiana": "!sideBySide(focused, el)",
+      "testy": [
+        "packages/ui/test/pad-rows.test.tsx",
+        "packages/ui/test/pad-menu-nav.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2048: obok siebie tylko same elementy, nie ich karty",
+      "plik": "packages/ui/src/menus/use-screen-nav.ts",
+      "tekst": "return box.width > 0 ? box : el!.getBoundingClientRect();",
+      "zamiana": "return el!.getBoundingClientRect();",
+      "testy": [
+        "packages/ui/test/pad-rows.test.tsx",
+        "packages/ui/test/pad-menu-nav.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2048: część bez własnego miejsca",
+      "plik": "packages/ui/src/menus/use-screen-nav.ts",
+      "tekst": "return box.width > 0 ? box : el!.getBoundingClientRect();",
+      "zamiana": "return box;",
+      "testy": [
+        "packages/ui/test/pad-rows.test.tsx",
+        "packages/ui/test/pad-menu-nav.test.tsx",
+        "packages/ui/test/pad-settings.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2048: remis bez środków",
+      "plik": "packages/ui/src/menus/use-screen-nav.ts",
+      "tekst": "return gapA - gapB || midA - midB;",
+      "zamiana": "return gapA - gapB;",
+      "testy": [
+        "packages/ui/test/pad-rows.test.tsx",
+        "packages/ui/test/pad-menu-nav.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2048: w rzędzie nie najbliższy",
+      "plik": "packages/ui/src/menus/use-screen-nav.ts",
+      "tekst": ".sort((a, b) => gap(a.box) - gap(b.box))[0]?.el;",
+      "zamiana": "[0]?.el;",
+      "testy": [
+        "packages/ui/test/pad-rows.test.tsx",
+        "packages/ui/test/pad-menu-nav.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2048: bez zapasu ze stożka",
+      "plik": "packages/ui/src/menus/use-screen-nav.ts",
+      "tekst": "nextRow(focused, pick, others, dir))) ?? pick;",
+      "zamiana": "nextRow(focused, pick, others, dir)));",
+      "testy": [
+        "packages/ui/test/pad-rows.test.tsx",
+        "packages/ui/test/pad-menu-nav.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2049: jazda do tyłu bez progu",
+      "plik": "packages/sim/src/world/vehicle/car-seat.ts",
+      "tekst": "Math.abs(forwardSpeed(car.car)) >= EXIT_SPEED",
+      "zamiana": "forwardSpeed(car.car) >= EXIT_SPEED",
+      "testy": [
+        "packages/sim/test/vehicle-exit-prompt.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2049: goesThrough bez końców drogi",
+      "plik": "packages/sim/src/world/vehicle/door-approach.ts",
+      "tekst": "return Math.min(at(0), at(1), at((lo + hi) / 2)) === 0;",
+      "zamiana": "return false;",
+      "testy": [
+        "packages/sim/test/vehicle-exit-prompt.test.ts"
       ],
       "oczekiwanie": "pada"
     }
