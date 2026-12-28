@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { money, useLocale } from "../i18n/number";
 import { useT, useText } from "../i18n/use-t";
 import { rarityLabel } from "../inventory/item-text";
-import { TrapWindow } from "../menus/focus-trap";
 import { useLootIntents, useUi } from "../use-ui";
 
 /**
@@ -31,7 +30,7 @@ export const LootPanel = () => {
 
   if (!loot) return null;
   return (
-    <TrapWindow className="loot" data-testid="loot" role="dialog" aria-label={t("loot.label")} data-pad-nav>
+    <div className="loot" data-testid="loot" role="dialog" aria-label={t("loot.label")} data-pad-nav>
       <header className="loot__head">
         <div className="loot__eyebrow">{t(loot.owner === "body" ? "loot.eyebrow.body" : "loot.eyebrow")}</div>
         <h2 className="loot__title">{t(`loot.title.${loot.owner}`)}</h2>
@@ -65,6 +64,6 @@ export const LootPanel = () => {
           <span className="dialogue__key">E</span> {t("loot.takeAll")}
         </button>
       </div>
-    </TrapWindow>
+    </div>
   );
 };

@@ -55,7 +55,6 @@ export const enContent = {
   "prompt.car.take": "Take the car",
   "prompt.car.takePolice": "Take the patrol car",
   "prompt.car.exit": "Get out",
-  "prompt.car.no-room": "No room to get out",
   "prompt.car.break": "Break into the car",
   "prompt.grab": "Knock out",
   "prompt.grab.kill": "Kill",

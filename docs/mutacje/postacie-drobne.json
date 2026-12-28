@@ -1,0 +1,460 @@
+{
+  "opis": "Paczka postacie-drobne (G-2012, G-2014, G-2032, G-2033, G-2034): strona trójkątów ubrania, czapka z czaszki, nakrycia głowy w skanerze, telefon w dłoni",
+  "testy": [
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/phone-hold.test.ts",
+    "packages/engine/test/phone-arm.test.ts",
+    "packages/engine/test/finger-pose.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "G-2014: reszta bez strony",
+      "plik": "packages/engine/src/renderer/garment-cover.ts",
+      "tekst": "  mesh.sideOrientation = (cloth as Mesh).sideOrientation;\n",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/garment-assets.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2012: kurtka bez strony",
+      "plik": "packages/engine/src/renderer/garment-assets.ts",
+      "tekst": "mesh.sideOrientation = (anchor as Mesh).sideOrientation;",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/garment-assets.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2034: czapka mierzona jak chusta",
+      "plik": "packages/engine/src/renderer/model-dress.ts",
+      "tekst": "? SCARF : CAP,",
+      "zamiana": "? SCARF : SCARF,",
+      "testy": [
+        "packages/engine/test/hats-in-view.test.ts",
+        "packages/engine/test/hair-under.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2034: rozmiar bez czaszki",
+      "plik": "packages/engine/src/renderer/model-dress.ts",
+      "tekst": "mesh.scaling.setAll(head.size);",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/hats-in-view.test.ts",
+        "packages/engine/test/hair-under.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2034: włosy nie cięte pod czapką",
+      "plik": "packages/engine/src/renderer/model-dress.ts",
+      "tekst": "on ? head : null",
+      "zamiana": "on && hats.some((a) => a.id === \"headscarf\") ? head : null",
+      "testy": [
+        "packages/engine/test/hats-in-view.test.ts",
+        "packages/engine/test/hair-under.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2034: punkt obok czaszy daje 0",
+      "plik": "packages/engine/src/renderer/hat-shell.ts",
+      "tekst": "far / near : Infinity;",
+      "zamiana": "far / near : 0;",
+      "testy": [
+        "packages/engine/test/hats-in-view.test.ts",
+        "packages/engine/test/hair-under.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2034: punkt obok czaszy bez strażnika",
+      "plik": "packages/engine/src/renderer/hat-shell.ts",
+      "tekst": "return near > 0 ? far / near : Infinity;",
+      "zamiana": "return far / near;",
+      "testy": [
+        "packages/engine/test/hats-in-view.test.ts",
+        "packages/engine/test/hair-under.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2033: skaner bez hełmu",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": " ...hats,",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/hats-in-view.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2033: skaner bez czapki",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "...(cap?.isEnabled(false) ? [cap] : [])",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/hats-in-view.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2033: czapka schowana pod hełmem też świeci",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "cap?.isEnabled(false) ?",
+      "zamiana": "cap ?",
+      "testy": [
+        "packages/engine/test/hats-in-view.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2033: skaner bierze wszystko, co wisi na postaci",
+      "plik": "packages/engine/src/renderer/garment-dress.ts",
+      "tekst": ".filter((a) => ADD_ONS[a.id as keyof typeof ADD_ONS].hat)",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/hats-in-view.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: HAND 0.0277",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "const HAND = 0.0553",
+      "zamiana": "const HAND = 0.0277",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: HAND 0.1659",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "const HAND = 0.0553",
+      "zamiana": "const HAND = 0.1659",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: pisanie, środek bliżej nadgarstka",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "typing: { hand: [-0.027, -0.108, 0], phone: [0, 0, -0.0054]",
+      "zamiana": "typing: { hand: [-0.027, -0.054, 0], phone: [0, 0, -0.0054]",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: pisanie, środek dalej od dłoni",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "typing: { hand: [-0.027, -0.108, 0], phone: [0, 0, -0.0054]",
+      "zamiana": "typing: { hand: [-0.054, -0.108, 0], phone: [0, 0, -0.0054]",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: pisanie, odstęp 0,5",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "typing: { hand: [-0.027, -0.108, 0], phone: [0, 0, -0.0054]",
+      "zamiana": "typing: { hand: [-0.027, -0.108, 0], phone: [0, 0, -0.0027]",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: pisanie, odstęp x3",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "typing: { hand: [-0.027, -0.108, 0], phone: [0, 0, -0.0054]",
+      "zamiana": "typing: { hand: [-0.027, -0.108, 0], phone: [0, 0, -0.0162]",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: pisanie, ekran wprost od dłoni",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "screen: [-0.89, 0.29, 0.36]",
+      "zamiana": "screen: [-1, 0, 0]",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: pisanie, palce 0,5",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "fingers: [0.14, 0.2, 0.3, 0.32]",
+      "zamiana": "fingers: [0.07, 0.1, 0.15, 0.16]",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: pisanie, palce x3",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "fingers: [0.14, 0.2, 0.3, 0.32]",
+      "zamiana": "fingers: [0.42, 0.6, 0.9, 0.96]",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: pisanie, nasada kciuka 0,25",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "thumb: [[0, 0.5], [0, 1]]",
+      "zamiana": "thumb: [[0, 0.25], [0, 1]]",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: pisanie, nasada kciuka 1",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "thumb: [[0, 0.5], [0, 1]]",
+      "zamiana": "thumb: [[0, 1], [0, 1]]",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: rozmowa, miejsce w dłoni 0,5",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "call: { hand: [-0.0164, -0.0696, 0.0115], phone: [-0.0441, -0.0436, -0.0057]",
+      "zamiana": "call: { hand: [-0.0082, -0.0348, 0.0058], phone: [-0.0441, -0.0436, -0.0057]",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: rozmowa, miejsce w dłoni x1,5",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "call: { hand: [-0.0164, -0.0696, 0.0115], phone: [-0.0441, -0.0436, -0.0057]",
+      "zamiana": "call: { hand: [-0.0246, -0.1044, 0.0172], phone: [-0.0441, -0.0436, -0.0057]",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: rozmowa, telefon bliżej głowy",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "call: { hand: [-0.0164, -0.0696, 0.0115], phone: [-0.0441, -0.0436, -0.0057]",
+      "zamiana": "call: { hand: [-0.0164, -0.0696, 0.0115], phone: [-0.0441, -0.0436, -0.0114]",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: rozmowa, telefon w dłoń",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "call: { hand: [-0.0164, -0.0696, 0.0115], phone: [-0.0441, -0.0436, -0.0057]",
+      "zamiana": "call: { hand: [-0.0164, -0.0696, 0.0115], phone: [-0.0441, -0.0436, 0.0057]",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: rozmowa, trzymany w środku",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "call: { hand: [-0.0164, -0.0696, 0.0115], phone: [-0.0441, -0.0436, -0.0057]",
+      "zamiana": "call: { hand: [-0.0164, -0.0696, 0.0115], phone: [0, 0, -0.0057]",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: rozmowa, trzymany poza brzegiem",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "call: { hand: [-0.0164, -0.0696, 0.0115], phone: [-0.0441, -0.0436, -0.0057]",
+      "zamiana": "call: { hand: [-0.0164, -0.0696, 0.0115], phone: [-0.0882, -0.0872, -0.0057]",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: rozmowa, palec wskazujący 0,5",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "fingers: [0.21, null",
+      "zamiana": "fingers: [0.1, null",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: rozmowa, palec wskazujący x3",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "fingers: [0.21, null",
+      "zamiana": "fingers: [0.63, null",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: rozmowa, kciuk z klipu",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "thumb: [[0.03, 0.03], [0, 0]]",
+      "zamiana": "thumb: [[0, 1], [0, 1]]",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: rozmowa trzymana jak pisanie",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "typesOnPhone(rig) ? \"typing\" : \"call\"",
+      "zamiana": "typesOnPhone(rig) ? \"typing\" : \"typing\"",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: pisanie trzymane jak rozmowa",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "typesOnPhone(rig) ? \"typing\" : \"call\"",
+      "zamiana": "typesOnPhone(rig) ? \"call\" : \"call\"",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: telefon bez skali dłoni",
+      "plik": "packages/engine/src/renderer/activity-props.ts",
+      "tekst": "retarget.palmLength / HAND",
+      "zamiana": "1",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: dłoń z pliku, bez budowy",
+      "plik": "packages/engine/src/renderer/model-rig.ts",
+      "tekst": "(this.reach.palm.length() * Math.abs(this.root.scaling.x)) / this.measuredAt",
+      "zamiana": "this.reach.palm.length()",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: palce z klipu",
+      "plik": "packages/engine/src/renderer/character-activities.ts",
+      "tekst": "if (activity === \"phone\" && model) gripFlat",
+      "zamiana": "if (activity === \"drink\" && model) gripFlat",
+      "testy": [
+        "packages/engine/test/phone-hold.test.ts",
+        "packages/engine/test/phone-arm.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: chwyt od razu cały",
+      "plik": "packages/engine/src/renderer/character-activities.ts",
+      "tekst": "gripFlat(rig, phoneHoldOf(rig), w * share)",
+      "zamiana": "gripFlat(rig, phoneHoldOf(rig), 1)",
+      "testy": [
+        "packages/engine/test/phone-arm.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: chwyt nie ustępuje innej czynności",
+      "plik": "packages/engine/src/renderer/character-activities.ts",
+      "tekst": "gripFlat(rig, phoneHoldOf(rig), w * share)",
+      "zamiana": "gripFlat(rig, phoneHoldOf(rig), w)",
+      "testy": [
+        "packages/engine/test/phone-arm.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: chwyt po czynności od razu znika",
+      "plik": "packages/engine/src/renderer/character-activities.ts",
+      "tekst": "gripFlat(rig, phoneHoldOf(rig), w * share)",
+      "zamiana": "gripFlat(rig, phoneHoldOf(rig), w < 1 ? 0 : share)",
+      "testy": [
+        "packages/engine/test/phone-arm.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: ramię liczone z palców na telefonie",
+      "plik": "packages/engine/src/renderer/finger-pose.ts",
+      "tekst": "  return rig.hands.fingers[i]! + (rig.hands.fist[side] - rig.hands.fingers[i]!) * rig.hands.hold[side];",
+      "zamiana": "  const own = rig.hands.fingers[i]! + (rig.hands.fist[side] - rig.hands.fingers[i]!) * rig.hands.hold[side];\n  const bend = i > 7 ? rig.hands.flat?.grip.fingers[i - 8] : null;\n  return bend == null ? own : own + (bend - own) * rig.hands.flat!.w;",
+      "testy": [
+        "packages/engine/test/phone-arm.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: broń w dłoni nie ma pierwszeństwa",
+      "plik": "packages/engine/src/renderer/finger-pose.ts",
+      "tekst": "flat.w * (1 - rig.hands.hold[1])",
+      "zamiana": "flat.w",
+      "testy": [
+        "packages/engine/test/finger-pose.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: chwyt zostaje na zawsze",
+      "plik": "packages/engine/src/renderer/finger-pose.ts",
+      "tekst": "  rig.hands.flat = null;\n",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/finger-pose.test.ts",
+        "packages/engine/test/phone-arm.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: nasada kciuka bez dolnej granicy",
+      "plik": "packages/engine/src/renderer/finger-pose.ts",
+      "tekst": "Math.min(kept[1], Math.max(kept[0], to))",
+      "zamiana": "Math.min(kept[1], to)",
+      "testy": [
+        "packages/engine/test/finger-pose.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2032: nasada kciuka bez górnej granicy",
+      "plik": "packages/engine/src/renderer/finger-pose.ts",
+      "tekst": "Math.min(kept[1], Math.max(kept[0], to))",
+      "zamiana": "Math.max(kept[0], to)",
+      "testy": [
+        "packages/engine/test/finger-pose.test.ts",
+        "packages/engine/test/phone-hold.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    }
+  ]
+}

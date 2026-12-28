@@ -2,13 +2,13 @@ import type { ActivityId, ActivityOptions, EntityId } from "@seki/core";
 import type { Mesh, Scene, TransformNode } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
 import { ACTIVITY_BLEND_SECONDS, type ActivityBlend, type ActivityProp, activityJoints, blendJoints, blendWeight, freshBlend, isCarry, isSeated, propsOf, setBlendTarget, stepBlend } from "./activity-poses";
-import { ActivityProps, PROP_DRAW_DISTANCE, PROP_FIST, isLoad } from "./activity-props";
+import { ActivityProps, PROP_DRAW_DISTANCE, PROP_FIST, isLoad, phoneHoldOf } from "./activity-props";
 import { applyActivityPose } from "./activity-rig";
 import { handAtLips, layActivityClip, layCarryClip } from "./clips/activity-clips";
 import { poseWake } from "./clips/wake-clip";
 import { leaveBag } from "./carried-load";
 import type { CharacterRig } from "./character-rig";
-import { closeHand } from "./finger-pose";
+import { closeHand, gripFlat } from "./finger-pose";
 import { seatHands } from "./hands-on-thighs";
 import type { HumanoidRetarget } from "./model-rig";
 
@@ -162,7 +162,7 @@ export class CharacterActivities {
     applyActivityPose(rig, joints ?? zeroJoints, showing && joints ? w * (isCarry(b.current) ? 1 - d.stride : 1) : 0, showing && joints ? own * (isCarry(b.current) ? 1 - d.stride : 1) : 0);
     // The activity's Mixamo clip over its pose (ADR-0090), as it blends in from the walk or the one before.
     if (showing) layClips(rig, b, w, own, d.stride);
-    if (showing) holdThings(rig, b, w);
+    if (showing) holdThings(rig, b, w, retarget);
     // Off the lap before the thighs drop from under the hands.
     const seat = showing ? w * w * seatedShare(b) : 0;
     if (seat > 0) seatHands(rig, seat);
@@ -192,7 +192,7 @@ export class CharacterActivities {
     for (const h of d.props) {
       if (h.node.isEnabled() !== near) h.node.setEnabled(near);
       if (!near) leaveBag(rig, h.node);
-      if (retarget && h.hand === "right" && h.onModel !== retarget && this.props.holdOnModel(h.node, retarget)) h.onModel = retarget;
+      if (retarget && h.hand === "right" && h.onModel !== retarget && this.props.holdOnModel(rig, h.node, h.kind, h.meshes, retarget)) h.onModel = retarget;
       // A load is placed between the hands only where it is drawn (G-1401: three world matrices a frame).
       if (near && isLoad(h.kind)) this.props.holdLoad(rig, h.node, h.kind);
       // The cigarette glows as the hand brings it to the lips (the smoking clip's drags).
@@ -241,11 +241,12 @@ const seatedShare = (b: ActivityBlend): number => {
   return (b.current !== null && isSeated(b.current) ? cross : 0) + (b.from !== null && isSeated(b.from) ? 1 - cross : 0);
 };
 
-/** The hands close on the things of the blend's activities (`PROP_FIST`); one on a weapon or its fore-end keeps that. */
-const holdThings = (rig: CharacterRig, b: ActivityBlend, w: number): void => {
+/** The hands close on the things of the blend's activities (`PROP_FIST`, `phoneHoldOf`); one on a weapon or its fore-end keeps that. */
+const holdThings = (rig: CharacterRig, b: ActivityBlend, w: number, model: HumanoidRetarget | null): void => {
   const cross = smoothstep(b.cross);
   const armed = rig.hands.hold.map((h) => h > 0);
   for (const [activity, share] of [[b.from, 1 - cross], [b.current, cross]] as const) {
+    if (activity === "phone" && model) gripFlat(rig, phoneHoldOf(rig), w * share);
     const fist = activity && PROP_FIST[activity];
     if (!fist) continue;
     for (const side of [0, 1] as const) if (fist[side] > 0 && !armed[side]) closeHand(rig, side, fist[side], w * share);
