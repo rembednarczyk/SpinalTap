@@ -1,8 +1,8 @@
 diff --git a/docs/mutacje/okna-pad-klawiatura.json b/docs/mutacje/okna-pad-klawiatura.json
-index a9ee2f8e3..822d6851a 100644
+index a9ee2f8e3..e4ae1483e 100644
 --- a/docs/mutacje/okna-pad-klawiatura.json
 +++ b/docs/mutacje/okna-pad-klawiatura.json
-@@ -1,9 +1,272 @@
+@@ -1,9 +1,262 @@
  {
    "opis": "Okna na padzie i klawiaturze, wysiadanie: G-2048, G-2064, G-2165, G-2049, G-2050. Każda poprawka cofnięta osobno, progi w obie strony.",
    "mutacje": [
@@ -53,7 +53,7 @@ index a9ee2f8e3..822d6851a 100644
 +    {
 +      "nazwa": "G-2048: bez rzędów pomiędzy",
 +      "plik": "packages/ui/src/menus/use-screen-nav.ts",
-+      "tekst": "besideSlider(focused, others, dir) ?? rowBetween(focused, pick, others, dir)",
++      "tekst": "besideSlider(focused, others, dir) ?? nextRow(focused, pick, others, dir)",
 +      "zamiana": "besideSlider(focused, others, dir)",
 +      "testy": [
 +        "packages/ui/test/pad-rows.test.tsx"
@@ -75,16 +75,6 @@ index a9ee2f8e3..822d6851a 100644
 +      "plik": "packages/ui/src/menus/use-screen-nav.ts",
 +      "tekst": ".filter((el) => !part || part.contains(el))",
 +      "zamiana": "",
-+      "testy": [
-+        "packages/ui/test/pad-rows.test.tsx"
-+      ],
-+      "oczekiwanie": "pada"
-+    },
-+    {
-+      "nazwa": "G-2048: rzędy za celem też",
-+      "plik": "packages/ui/src/menus/use-screen-nav.ts",
-+      "tekst": "&& (!to || ahead(box, to))",
-+      "zamiana": "&& true",
 +      "testy": [
 +        "packages/ui/test/pad-rows.test.tsx"
 +      ],
@@ -153,8 +143,8 @@ index a9ee2f8e3..822d6851a 100644
 +    {
 +      "nazwa": "G-2048: suwak bez sąsiada w linii",
 +      "plik": "packages/ui/src/menus/use-screen-nav.ts",
-+      "tekst": "(besideSlider(focused, others, dir) ?? rowBetween(focused, pick, others, dir))",
-+      "zamiana": "rowBetween(focused, pick, others, dir)",
++      "tekst": "(besideSlider(focused, others, dir) ?? nextRow(focused, pick, others, dir))",
++      "zamiana": "nextRow(focused, pick, others, dir)",
 +      "testy": [
 +        "packages/ui/test/pad-rows.test.tsx"
 +      ],
@@ -279,19 +269,44 @@ index a9ee2f8e3..822d6851a 100644
 +    }
    ]
  }
+diff --git a/packages/sim/src/world/vehicle/door-approach.ts b/packages/sim/src/world/vehicle/door-approach.ts
+index ef3732e49..cc9ca6e9a 100644
+--- a/packages/sim/src/world/vehicle/door-approach.ts
++++ b/packages/sim/src/world/vehicle/door-approach.ts
+@@ -84,7 +84,7 @@ export const goesThrough = (g: (p: P2) => number, a: P2, b: P2): boolean => {
+     const [g1, g2] = [at(m1), at(m2)];
+     if (g1 === 0 || g2 === 0) return true;
+     // Every point left is within two thirds of what is left of the way from either.
+-    if (Math.max(g1, g2) > ((hi - lo) * length * 2) / 3) return false;
++    if (Math.max(g1, g2) > ((hi - lo) * length * 6) / 3) return false;
+     if (g1 < g2) hi = m2;
+     else lo = m1;
+   }
+diff --git a/packages/sim/test/vehicle-exit-prompt.test.ts b/packages/sim/test/vehicle-exit-prompt.test.ts
+index 9eb6a44c5..5299ef711 100644
+--- a/packages/sim/test/vehicle-exit-prompt.test.ts
++++ b/packages/sim/test/vehicle-exit-prompt.test.ts
+@@ -102,6 +102,7 @@ describe("a way through a footprint", () => {
+     expect(through).toBeGreaterThan(200);
+     expect(by).toBeGreaterThan(200);
+     // The full search looks 83 times each.
++    console.log('asked', asked / 2000);
+     expect(asked / 2000).toBeLessThan(12);
+   });
+ });
 diff --git a/packages/ui/src/menus/use-screen-nav.ts b/packages/ui/src/menus/use-screen-nav.ts
-index 75db854da..09b84b709 100644
+index 75db854da..abefa79fb 100644
 --- a/packages/ui/src/menus/use-screen-nav.ts
 +++ b/packages/ui/src/menus/use-screen-nav.ts
 @@ -12,6 +12,7 @@ import { useEffect } from "react";
   * as wide as the list, marked `data-pad-row`, stands in every column of it: up and down stop there
   * whatever side it is on (G-2047). A list that scrolls inside the screen, marked `data-pad-list`, is
   * entered at what it shows: its other items have places too, over whatever stands around it.
-+ * Up and down miss no row (`rowBetween`, G-2048, G-2165).
++ * Up and down miss no row (`nextRow`, G-2048, G-2165).
   */
  
  const FOCUSABLE = 'button:not([disabled]), [role="tab"], select, input:not([type="hidden"]):not([disabled]), a[href]';
-@@ -87,6 +88,67 @@ const scrolledAway = (el: Element, focused: Element): boolean => {
+@@ -87,6 +88,65 @@ const scrolledAway = (el: Element, focused: Element): boolean => {
  /** The region's buttons and fields the arrows go over. */
  const focusables = (region: HTMLElement): HTMLElement[] => [...region.querySelectorAll<HTMLElement>(FOCUSABLE)];
  
@@ -304,21 +319,19 @@ index 75db854da..09b84b709 100644
 +const aside = (a: DOMRect, b: DOMRect): readonly [number, number] => [Math.max(0, b.left - a.right, a.left - b.right), Math.abs(a.left + a.width / 2 - b.left - b.width / 2)];
 +
 +/**
-+ * Up and down stop at every row: the element of the nearest row between `focused` and `pick`, the one the cone
-+ * chose, that stands least aside; with nothing in the cone (`pick` undefined) of the nearest row there is that way.
-+ * Undefined when `pick` skips none. The rows of another part of the window are no rows of this one: down a column
-+ * beside another, from a slot to the next, what the smallest part with both of them does not hold is passed by.
++ * Up and down stop at every row: the element of the nearest row that way that stands least aside. Where the cone
++ * found one (`pick`), rows of another part of the window are no rows of this one: down a column beside another, from
++ * a slot to the next, what the smallest part with both of them does not hold is passed by.
 + */
-+const rowBetween = (focused: HTMLElement, pick: HTMLElement | undefined, others: readonly HTMLElement[], dir: "up" | "down"): HTMLElement | undefined => {
++const nextRow = (focused: HTMLElement, pick: HTMLElement | undefined, others: readonly HTMLElement[], dir: "up" | "down"): HTMLElement | undefined => {
 +  let part = pick && focused.parentElement;
 +  while (part && !part.contains(pick!)) part = part.parentElement;
 +  const from = focused.getBoundingClientRect();
-+  const to = pick?.getBoundingClientRect();
 +  const ahead = (a: DOMRect, b: DOMRect) => (dir === "down" ? under(a, b) : under(b, a));
 +  const rows = others
 +    .filter((el) => !part || part.contains(el))
 +    .map((el) => ({ el, box: el.getBoundingClientRect() }))
-+    .filter(({ box }) => ahead(from, box) && (!to || ahead(box, to)));
++    .filter(({ box }) => ahead(from, box));
 +  const first = rows.find((a) => rows.every((b) => !ahead(b.box, a.box)))?.box;
 +  if (!first) return undefined;
 +  const least = (a: DOMRect, b: DOMRect) => {
@@ -354,12 +367,12 @@ index 75db854da..09b84b709 100644
 +
 +/** Where `dir` goes from `focused` among `others`: along its row, to the next row, else the nearest that way. */
 +const nextOne = (focused: HTMLElement, others: readonly HTMLElement[], pick: HTMLElement | undefined, dir: Direction): HTMLElement | undefined =>
-+  (dir === "left" || dir === "right" ? besideInRow(focused, others, dir) : (besideSlider(focused, others, dir) ?? rowBetween(focused, pick, others, dir))) ?? pick;
++  (dir === "left" || dir === "right" ? besideInRow(focused, others, dir) : (besideSlider(focused, others, dir) ?? nextRow(focused, pick, others, dir))) ?? pick;
 +
  /**
   * Moves the focus from `focused` to the region's nearest focusable in direction `dir`; with
   * nothing focused in it, to the one marked `data-pad-first` or the first. A part of the region
-@@ -109,7 +171,7 @@ export const moveFocus = (region: HTMLElement, focused: HTMLElement | null, dir:
+@@ -109,7 +169,7 @@ export const moveFocus = (region: HTMLElement, focused: HTMLElement | null, dir:
      (at < 0 ? undefined : items[at + step])?.focus();
      return;
    }
@@ -368,7 +381,7 @@ index 75db854da..09b84b709 100644
  };
  
  /** Focuses where the first arrow would: the region on top's `data-pad-first`, else its first button. */
-@@ -129,8 +191,6 @@ const stepSlider = (el: HTMLInputElement, dir: "left" | "right"): void => {
+@@ -129,8 +189,6 @@ const stepSlider = (el: HTMLInputElement, dir: "left" | "right"): void => {
    el.dispatchEvent(new Event("input", { bubbles: true }));
  };
  

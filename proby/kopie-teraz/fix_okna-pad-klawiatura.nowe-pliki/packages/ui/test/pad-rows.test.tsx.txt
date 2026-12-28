@@ -136,6 +136,13 @@ describe("left and right", () => {
   });
 });
 
+describe("a tall box beside a low one", () => {
+  it("is in its row from either, though the middle of one is past the other", () => {
+    const { go } = layOut(buttons("tall", "low", "next"), { tall: [0, 0, 60, 200], low: [80, 150, 120, 190], next: [0, 220, 60, 260] });
+    expect([go("tall", "right"), go("low", "left"), go("tall", "down"), go("low", "up")]).toEqual(["low", "tall", "next", "low"]);
+  });
+});
+
 describe("Breach on a desktop, 1280 × 720 (G-2165)", () => {
   it("down from any cell of the top row goes to the buttons under the matrix, and up comes back", () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
