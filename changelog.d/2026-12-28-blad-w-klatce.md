@@ -1,1 +1,0 @@
-Pojedynczy błąd nie zatrzymuje już obrazu: gra idzie dalej, a komunikat mówi prawdę. Gdy błąd wraca bez przerwy, okno mówi, że gra się zatrzymała, i daje przeładowanie strony klawiaturą, padem albo dotykiem. Po błędzie w środku kroku gry autozapis czeka, żeby nie nadpisać dobrego zapisu (G-2180).

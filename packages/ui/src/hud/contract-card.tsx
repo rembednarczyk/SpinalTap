@@ -154,15 +154,12 @@ const useDebriefClose = (shown: boolean, modal: boolean, covered: boolean, inten
  * End-of-contract card (ADR-0028): rank, the badges earned (with the fixer's style marked),
  * the pay split into the rate, the condition bonus and the style bonus, and the time. Comes up
  * the moment the job is paid; in the conversation that paid it, over the wheel, which waits till
- * the card is closed (G-1116). The button or Enter close it, over a talk also Space and Escape; with the controls taken
- * (a talk, the metro) the arrows and the pad read it and come to the button.
+ * the card is closed (G-1116). The button or Enter close it, over a talk also Space and Escape.
  */
 export const DebriefCard = () => {
   const debrief = useUi((s) => s.debrief);
   const modal = useUi((s) => s.dialogue !== null);
   const covered = useUi(isCovered);
-  // With the controls hers the arrows walk her, and under a window they are the window's (G-2182).
-  const arrows = useUi((s) => s.controlBlocked) && (modal || !covered);
   const intents = useContractIntents();
   const shown = debrief !== null;
   const t = useT();
@@ -172,7 +169,7 @@ export const DebriefCard = () => {
   if (!shown) return null;
   const total = debriefTotal(debrief);
   const card = (
-    <section className="debrief" data-testid="debrief" aria-label={t("debrief.label")} data-pad-nav={arrows || undefined}>
+    <section className="debrief" data-testid="debrief" aria-label={t("debrief.label")}>
       <header className="debrief__head">
         <div>
           <div className="debrief__eyebrow">
@@ -188,7 +185,7 @@ export const DebriefCard = () => {
           </div>
         )}
       </header>
-      <div className="debrief__body" data-pad-scroll tabIndex={-1}>
+      <div className="debrief__body">
         {debrief.variation && (
           <p className="debrief__variation" data-testid="debrief-variation">
             {debrief.variation.labels.join(" · ")}
