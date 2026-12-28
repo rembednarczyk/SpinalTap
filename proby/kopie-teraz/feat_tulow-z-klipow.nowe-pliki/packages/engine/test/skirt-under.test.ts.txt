@@ -1,0 +1,128 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { type Mesh, VertexBuffer } from "../src/babylon";
+import { ToonMaterials } from "../src/npr/toon-material";
+import { CharacterModels } from "../src/renderer/character-models";
+import type { CharacterRig } from "../src/renderer/character-rig";
+import { buildCivilian } from "../src/renderer/characters";
+import { Loadouts } from "../src/renderer/loadout";
+import { ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
+import { UnderSkirt } from "../src/renderer/skirt-under";
+import { WeaponMounts } from "../src/renderer/weapon-mount";
+import { GAME } from "./boots-cast";
+import { modelScene, serveModels } from "./game-models";
+import { until } from "./two-hand-cast";
+
+/* The file's own short skirt under an older figure's long one (G-2110): not drawn on her, drawn on all others. */
+
+type Who = keyof typeof GAME.cast & string;
+const LONG = ["ume", "sachiko", "kiku", "setsuko"] as readonly Who[];
+
+const stage = () => {
+  serveModels();
+  const scene = modelScene();
+  const materials = new ToonMaterials(scene);
+  const library = new ModelLibrary(scene, materials);
+  const models = new CharacterModels({ library, loadouts: new Loadouts(scene, materials, new WeaponMounts(library, {}), () => {}), addCaster: () => {}, scene, materials });
+  models.setManifest(GAME);
+  let count = 0;
+  const dress = async (who: Who): Promise<CharacterRig> => {
+    const rig = buildCivilian(scene, materials, `${who}-${count++}`);
+    models.dress(rig, { fallback: "civilian", cast: who } as never, rig.root.name);
+    await until(() => models.loadingCount === 0);
+    return rig;
+  };
+  const meshes = (rig: CharacterRig): Mesh[] => (models.of(rig)!.model.meshes as Mesh[]).filter((m) => m.getTotalIndices() > 0);
+  return { scene, models, dress, meshes, frame: () => scene.onBeforeRenderObservable.notifyObservers(scene) };
+};
+
+const partOf = (m: Mesh) => toonSourceOf(m)?.source.part ?? "";
+/** The triangles a mesh draws, by its own sub-meshes. */
+const drawn = (m: Mesh): string[] => {
+  const ix = m.getIndices()!;
+  return m.subMeshes.flatMap((s) => Array.from({ length: s.indexCount / 3 }, (_, i) => [0, 1, 2].map((k) => ix[s.indexStart + i * 3 + k]!).join()));
+};
+const allOf = (m: Mesh): string[] => Array.from({ length: m.getTotalIndices() / 3 }, (_, i) => Array.from(m.getIndices()!.slice(i * 3, i * 3 + 3)).join()).sort();
+const heights = (m: Mesh, triangle: string): number[] => triangle.split(",").map((v) => m.getVerticesData(VertexBuffer.PositionKind)![Number(v) * 3 + 1]!);
+const whole = (meshes: Mesh[]): boolean => meshes.every((m) => drawn(m).length === m.getTotalIndices() / 3);
+
+describe("the file's short skirt under a long one", () => {
+  const s = stage();
+  let file: Map<string, string[]>;
+  let plain: CharacterRig;
+  const old = new Map<Who, CharacterRig>();
+  beforeAll(async () => {
+    // The same file without a long skirt, dressed first: what it draws is the file's.
+    plain = await s.dress("archivist" as Who);
+    file = new Map(s.meshes(plain).map((m) => [m.name.replace(/^.*?-m-/, ""), allOf(m)]));
+    for (const who of LONG) old.set(who, await s.dress(who));
+    s.frame();
+  }, 20_000);
+
+  it.each(LONG)("%s draws neither the skirt nor the thighs under it, and her legs from its hem down", (who) => {
+    const meshes = s.meshes(old.get(who)!);
+    const legs = meshes.find((m) => partOf(m) === "legs")!;
+    const all = allOf(legs).flatMap((t) => heights(legs, t));
+    const [hem, belt] = [all.reduce((a, b) => Math.min(a, b)), all.reduce((a, b) => Math.max(a, b))];
+    const left = drawn(legs);
+    // The belt stays, under the top's hem: the long skirt begins there.
+    expect(left.length).toBeGreaterThan(0);
+    expect(left.length).toBeLessThan(allOf(legs).length / 2);
+    for (const t of left) expect(Math.max(...heights(legs, t))).toBeGreaterThan(belt - 0.08);
+    const skin = meshes.find((m) => partOf(m) === "skin" && drawn(m).length < m.getTotalIndices() / 3)!;
+    const on = new Set(drawn(skin));
+    const gone = allOf(skin).filter((t) => !on.has(t));
+    expect(gone.length).toBeGreaterThan(100);
+    // None that goes on under the hem of the short skirt, none over the long one's waist.
+    for (const t of gone) {
+      expect(Math.min(...heights(skin, t))).toBeGreaterThanOrEqual(hem);
+      expect(Math.max(...heights(skin, t))).toBeLessThan(belt - 0.05);
+    }
+    expect(meshes.filter((m) => !["legs", "skin"].includes(partOf(m))).every((m) => drawn(m).length === m.getTotalIndices() / 3)).toBe(true);
+  });
+
+  it("leaves the file's geometry whole, and who shares it draws all of it", () => {
+    const own = s.meshes(plain);
+    expect(own.some((m) => m.geometry === s.meshes(old.get("ume" as Who)!).find((o) => partOf(o) === "legs")!.geometry)).toBe(true);
+    expect(whole(own)).toBe(true);
+    for (const m of own) expect(drawn(m).sort()).toEqual(file.get(m.name.replace(/^.*?-m-/, "")));
+  });
+
+  it("is drawn while the long skirt is off, seated or falling, and gone when she is up again", () => {
+    const rig = old.get("kiku" as Who)!;
+    const seen = (): boolean => (s.frame(), whole(s.meshes(rig)));
+    expect(seen()).toBe(false);
+    rig.doing = ["sit"];
+    expect(seen()).toBe(true);
+    rig.doing = [];
+    expect(seen()).toBe(false);
+    rig.knockout = 1;
+    expect(seen()).toBe(true);
+    rig.knockout = 0;
+    expect(seen()).toBe(false);
+  });
+
+  it("is drawn again when the look is taken off", () => {
+    const rig = old.get("setsuko" as Who)!;
+    const meshes = s.meshes(rig);
+    expect(whole(meshes)).toBe(false);
+    s.models.release(rig);
+    expect(whole(meshes)).toBe(true);
+    s.frame();
+    expect(whole(meshes)).toBe(true);
+  });
+
+  it("leaves what goes on under the hem alone, as trousers do", () => {
+    const meshes = s.meshes(plain);
+    const head = 1.388;
+    const hem = Math.min(...allOf(meshes.find((m) => partOf(m) === "legs")!).flatMap((t) => heights(meshes.find((m) => partOf(m) === "legs")!, t)));
+    const under = (over: number): boolean => {
+      const u = new UnderSkirt(meshes, { waist: 0.936, hem: hem - over, head });
+      u.sync(true);
+      const cut = !whole(meshes);
+      u.sync(false);
+      return cut;
+    };
+    expect(under(0.055)).toBe(true);
+    expect(under(0.045)).toBe(false);
+  });
+});

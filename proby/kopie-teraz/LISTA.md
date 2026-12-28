@@ -1,6 +1,6 @@
 - feat/adr0143-p3a3-malunek: 63fea594a0af64b861ca2ee38be34b21546417c1, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
-- fix/okna-pad-klawiatura: 914cfcb1928fab546387e5a3fa42304b1469a7a8, worktree okna2, odtworzenie: git fetch <plik> fix/okna-pad-klawiatura:fix/okna-pad-klawiatura
-- fix/postacie-drobne: e35adfa420e2f9e9cb980e88a27d8a31aa7ec966, worktree postacie-drobne, odtworzenie: git fetch <plik> fix/postacie-drobne:fix/postacie-drobne
+- fix/okna-pad-klawiatura: 41dbdc328b0e63e90c1be5e135298422d722fcf9, worktree okna2, odtworzenie: git fetch <plik> fix/okna-pad-klawiatura:fix/okna-pad-klawiatura
+- fix/postacie-drobne: 6a2cf01a8740fe92340a6c55fd26c80e108dd14c, worktree postacie-drobne, odtworzenie: git fetch <plik> fix/postacie-drobne:fix/postacie-drobne
 - feat/adr0143-p1d2-postacie: bbaf37a554151d0b7d6e3cbea5dee0175084f3fc, worktree swiatlo-postaci, odtworzenie: git fetch <plik> feat/adr0143-p1d2-postacie:feat/adr0143-p1d2-postacie
 - feat/adr0132-e3d-tkanki: f58af8ce22e9844a3237cbac2c8fd163f8f3282c, worktree tkanki, odtworzenie: git fetch <plik> feat/adr0132-e3d-tkanki:feat/adr0132-e3d-tkanki
 - feat/tulow-z-klipow: 43a4010d01e5d00bc09a488a5e3ad6cac0330b0f, worktree tulow, odtworzenie: git fetch <plik> feat/tulow-z-klipow:feat/tulow-z-klipow

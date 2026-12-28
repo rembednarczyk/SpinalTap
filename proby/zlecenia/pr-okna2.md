@@ -39,7 +39,7 @@ Jedna zmiana w starszym teście: `car-boarding-limits` pyta o `exitPrompt` zamia
 
 ## Do wiadomości
 - Na klawiaturze podpowiedź o braku miejsca ma przed sobą klawisz („[E] Brak miejsca, by wysiąść”), bo HUD dokłada go do każdej podpowiedzi. Bez poprawki tutaj.
-- Telefon oraz zakładki mapa, dziennik, karta i postępy nie mają wspólnej nawigacji strzałkami, tak samo jak przed zmianą. Wniosek z kodu, bez próby w przeglądarce.
+- Telefon, kiosk metra oraz zakładki mapa, dziennik, karta i postępy nie mają wspólnej nawigacji strzałkami, tak samo jak przed zmianą. Wniosek z kodu, bez próby w przeglądarce.
 - `pushPlayerOut` może przenieść Seki przez cienką ścianę, gdy stoi głęboko w obrysie pojazdu: sprawdzany jest tylko koniec odsunięcia. Zauważone przy testach do G-2050, bez poprawki tutaj.
 
 Nie sprawdzono: prawdziwego pada, telefonu ani czytnika ekranu.
