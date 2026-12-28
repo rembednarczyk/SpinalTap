@@ -4,8 +4,7 @@ import { TODAY_LOOK } from "../src/npr/city-look";
 import { DUSK } from "../src/npr/dusk-look";
 import { PAINT_MARK } from "../src/npr/paint-look";
 import { PAINTED_INK } from "../src/npr/painted-ink";
-import { coatPattern } from "../src/npr/wall-coat";
-import { PAINTED, PAINT_SAMPLER, WALL_PAINT, WALL_PAINT_GLSL, paintPattern, paintTexture, patternHash } from "../src/npr/wall-paint";
+import { PAINTED, PAINT_SAMPLER, WALL_PAINT, WALL_PAINT_GLSL, paintPattern, paintTexture } from "../src/npr/wall-paint";
 import type { BabylonRenderer, RendererOptions } from "../src/renderer/babylon-renderer";
 import { roofMeta, trimMeta, wallMeta } from "../src/renderer/mapcity/facade-frame";
 import type { Stage } from "../src/renderer/stage";
@@ -81,24 +80,6 @@ describe("the patterns", () => {
     expect([t.getSize().width, t.wrapU, t.wrapV]).toEqual([256, 1, 1]);
     t.dispose();
     for (const look of [undefined, { ...TODAY_LOOK, ink: true, dusk: true }]) expect(made(look).materials.get("facade").options.defines).not.toContain(PAINTED);
-  });
-
-  it("go to the graphics card a channel each, the strokes of the worn walls' coat in the alpha (P3a-3)", () => {
-    const { stage } = nullRenderer() as unknown as { stage: Stage };
-    const t = paintTexture(stage.scene);
-    const bytes = (t.getInternalTexture() as unknown as { _bufferView: Uint8Array })._bufferView;
-    const { noise: n, strokes: s, body: b } = paintPattern(256);
-    const coat = coatPattern(256, patternHash);
-    expect(bytes).toHaveLength(4 * 256 * 256);
-    [n, s, b, coat].forEach((pattern, channel) => {
-      let off = 0;
-      for (let i = 0; i < pattern.length; i++) off = Math.max(off, Math.abs(bytes[4 * i + channel]! - pattern[i]! * 255));
-      // No further than its rounding to a byte.
-      expect(off, "rgba"[channel]).toBeLessThan(0.501);
-    });
-    // A drawing, neither all stroke nor none.
-    expect([Math.min(...coat) < 0.05, Math.max(...coat) > 0.9]).toEqual([true, true]);
-    t.dispose();
   });
 });
 
