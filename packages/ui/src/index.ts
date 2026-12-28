@@ -6,6 +6,8 @@ import "./scale/zones.css";
 export * from "./store/ui-store";
 export * from "./intents";
 export { GameUi } from "./game-ui";
+export { PART_RETRIES, PART_RETRY_MS } from "./parts/part";
+export type { UiPartId } from "./parts/part-ids";
 export { AUTOSAVE_SLOT, SAVE_SLOTS, W3_SLICE_SLOT } from "./menus/save-slots";
 export { quickhacksFor } from "./hud/scanner";
 export { BADGE_ICON } from "./hud/contract-card";
