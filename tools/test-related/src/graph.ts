@@ -108,6 +108,34 @@ export const relatedTests = (
   return { tests, hubs: [...hubs].sort() };
 };
 
+type Users = (file: string) => readonly string[];
+
+/**
+ * Whether `file` is a part of `whole` (G-2037): every way up from it by `usersOf` (its importers other
+ * than tests) leads through `whole`, none past a hub or to a source nothing imports. Pattern: a
+ * dominator of the import graph, as a bundler finds what a chunk alone needs.
+ */
+export const isPartOf = (file: string, whole: string, usersOf: Users, isHub: (file: string) => boolean): boolean => {
+  if (file === whole) return false;
+  const seen = new Set([file]);
+  let reached = false;
+  for (const f of seen) {
+    const users = usersOf(f);
+    if (users.length === 0 || isHub(f)) return false;
+    for (const u of users) {
+      if (u === whole) reached = true;
+      else seen.add(u);
+    }
+  }
+  return reached;
+};
+
+/** The one source `file` belongs to: its only user, or the user whose parts all the others are; undefined for a library. */
+export const ownerOf = (file: string, usersOf: Users, isHub: (file: string) => boolean): string | undefined => {
+  const users = usersOf(file);
+  return users.find((u) => users.every((v) => v === u || isPartOf(v, u, usersOf, isHub)));
+};
+
 /** A golden value: 8 hex digits quoted, alone or after a count (`"6 408ae390"`), as `pnpm hashes:check` reads it. */
 const GOLDEN = /["'`](?:-?\d+(?:\.\d+)? )?[0-9a-f]{8}["'`]/;
 /** One kept beside the test, in a file: the traces of `police-unit-golden.test.ts` (G-2088). */
