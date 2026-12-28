@@ -120,8 +120,9 @@ export class RoomScape {
     if (this.nodes) this.apply(this.nodes, now);
   }
 
-  /** One scheduler step: build near an emitter, tear down far from all, the drips ahead. */
-  tick(g: Graph, now: number): void {
+  /** One scheduler step: build near an emitter, tear down far from all, the drips ahead; they wait out the `held` seconds. */
+  tick(g: Graph, now: number, held = 0): void {
+    this.nextDrip += held;
     // A sound heard that is not built (she walked on to a room of other things): built anew with it.
     if (this.nodes && ROOM_SOUNDS.some((sound) => this.last.layers[sound].gain > 0 && !this.nodes?.layers[sound])) this.stop(now);
     if (!this.nodes && this.last.nearest < ROOM_SOUND_NEAR) {
