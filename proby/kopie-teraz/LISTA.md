@@ -1,3 +1,4 @@
+- fix/drobne-sesja-metro: a1c26da09d2f8ad763d9b2be60d948fba1ef51dd, worktree aplikacja3, odtworzenie: git fetch <plik> fix/drobne-sesja-metro:fix/drobne-sesja-metro
 - fix/lampa-kontekst-flota: 19f10eabb6132d1339f8bd6456350bafa0d24043, worktree lampa, odtworzenie: git fetch <plik> fix/lampa-kontekst-flota:fix/lampa-kontekst-flota
 - feat/adr0143-p3a3-malunek: 2bc72607dbbcb0a8f801f13d34437113df8245df, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
 - fix/radiowoz-zaparkowane: 095f6d2d4f82c3064c3f8b601b1fed639028313b, worktree radiowoz3, odtworzenie: git fetch <plik> fix/radiowoz-zaparkowane:fix/radiowoz-zaparkowane
