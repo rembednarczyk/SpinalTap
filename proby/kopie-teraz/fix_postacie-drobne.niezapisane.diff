@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/renderer/activity-props.ts b/packages/engine/src/renderer/activity-props.ts
-index 4d333cf2f..fc18e54b3 100644
+index 4d333cf2f..7acb40cf4 100644
 --- a/packages/engine/src/renderer/activity-props.ts
 +++ b/packages/engine/src/renderer/activity-props.ts
 @@ -3,7 +3,8 @@ import { Color3, type Mesh, MeshBuilder, Quaternion, type Scene, StandardMateria
@@ -12,13 +12,13 @@ index 4d333cf2f..fc18e54b3 100644
  import type { HumanoidRetarget } from "./model-rig";
  
  /** Forearm plus hand over upper arm, from the humanoid build (0.305 s over 0.28 s). */
-@@ -12,21 +13,29 @@ const HAND_REACH = 0.305 / 0.28;
+@@ -12,21 +13,36 @@ const HAND_REACH = 0.305 / 0.28;
  /** How far each hand closes on the thing of an activity whose clip does not show it (the procedural poses'; G-2017), left then right. */
  export const PROP_FIST: Partial<Readonly<Record<ActivityId, readonly [number, number]>>> = { drink: [0, 0.5], eat: [0.35, 0], sweep: [0.85, 0.85], carry_bag: [0, 0.8], carry_box: [0.12, 0.12] };
  
 +/** Where a phone lies in a model's right hand, and how the hand goes round it. */
 +export interface PhoneHold extends Grip {
-+  /** The phone's middle for a hand whose `reach.palm` is `HAND`: it goes with the hand's size, the phone does not. */
++  /** The phone's middle for a hand whose `palmLength` is `HAND`: it goes with the hand's size, the phone does not. */
 +  readonly middle: readonly [number, number, number];
 +  /** So far from there out of its screen, whatever the hand's size: a bigger hand is not as much thicker. */
 +  readonly lift: number;
@@ -28,15 +28,18 @@ index 4d333cf2f..fc18e54b3 100644
 +}
 +
 +const HAND = 0.0553;
++/** A hand smaller than this (`palmLength`, m), a child's or an old woman's, comes nearer to the cheek than a phone laid along its fingers is thick. */
++const SMALL = 0.053;
  /**
   * How a model's right hand holds its phone (G-2032), in the forearm's axes from the wrist (-Y to the fingers, -X out of the palm, +Z to the
 - * thumb), in metres. The phone's middle is for a hand whose `reach.palm` is `HAND` and goes with its size; the phone does not. Its back lies,
 - * `LIFT` off, across the fingers bent as `FINGERS` (index to little); its screen looks at the eyes of one who types and at the ear of one who
 - * talks. The thumb keeps the clip's movement over the screen, its root folded no further than `THUMB`: past that it goes into the screen.
-+ * thumb), in metres: on the back of the fingers, the thumb over the screen as the clip moves it, not into it. One who types has the screen
-+ * before the eyes, the phone across the fingers; in a call it lies along them, between the hand and the ear, clear of the head in both clips.
++ * thumb), in metres: before the fingers, never through the hand or the head. One who types has it across them, the screen before the eyes and
++ * the thumb over it as the clip moves it. In a call it lies slantwise along them, the thumb at its edge; a small hand holds it by its upper
++ * half, against the closed fingers, down along the jaw.
   */
--export const PHONE_HOLD = {
+ export const PHONE_HOLD = {
 -  HAND: 0.0553,
 -  MIDDLE: [-0.027, -0.108, 0],
 -  LIFT: 0.0054,
@@ -45,16 +48,19 @@ index 4d333cf2f..fc18e54b3 100644
 -  FINGERS: [0.14, 0.2, 0.3, 0.32],
 -  THUMB: 0.5,
 -} as const;
-+export const PHONE_HOLD: Readonly<Record<"typing" | "call", PhoneHold>> = {
-+  typing: { middle: [-0.027, -0.108, 0], lift: 0.0054, wide: [0.29, 0.96, -0.06], screen: [-0.89, 0.29, 0.36], fingers: [0.14, 0.2, 0.3, 0.32], thumb: 0.5 },
-+  call: { middle: [-0.0058, -0.1133, 0.0334], lift: -0.0342, wide: [0.27, -0.72, 0.64], screen: [-0.96, -0.27, 0.10], fingers: [0.27, 0.13, 0.05, 0], thumb: 1 },
++  typing: { middle: [-0.027, -0.108, 0], lift: 0.0054, wide: [0.29, 0.96, -0.06], screen: [-0.89, 0.29, 0.36], fingers: [0.14, 0.2, 0.3, 0.32], thumb: [[0, 0.5], [0, 1]] },
++  call: { middle: [-0.0115, -0.0562, 0.0186], lift: 0.0136, wide: [0.114, -0.74, 0.663], screen: [-0.952, -0.273, -0.14], fingers: [0.14, 0.03, 0.02, 0], thumb: [[0.07, 0.07], [0.73, 0.73]] },
++  smallCall: { middle: [-0.0261, -0.0039, 0.0367], lift: 0.0067, wide: [0.09, 0.708, 0.701], screen: [-0.989, -0.02, 0.147], fingers: [0.79, 0.92, 1, 1], thumb: [[0.93, 0.93], [0.6, 0.6]] },
++} as const satisfies Readonly<Record<string, PhoneHold>>;
++/** The hold for the clip a figure has on the phone and for its model's hand. */
++export const phoneHoldOf = (rig: CharacterRig, model: HumanoidRetarget): PhoneHold => {
++  if (typesOnPhone(rig)) return PHONE_HOLD.typing;
++  return model.palmLength() < SMALL ? PHONE_HOLD.smallCall : PHONE_HOLD.call;
 +};
-+/** The hold of the clip a figure has on the phone. */
-+export const phoneHoldOf = (rig: CharacterRig): PhoneHold => PHONE_HOLD[typesOnPhone(rig) ? "typing" : "call"];
  
  /** Beyond this distance from the camera the held things are not drawn (a few pixels each). */
  export const PROP_DRAW_DISTANCE = 16;
-@@ -111,13 +120,14 @@ export class ActivityProps {
+@@ -111,13 +127,14 @@ export class ActivityProps {
    }
  
    /** Moves a right-hand prop into an imported model's hand (it follows the rig forearm's turn). */
@@ -63,18 +69,18 @@ index 4d333cf2f..fc18e54b3 100644
      if (kind !== "phone") return retarget.holdInRightHand(node, new Vector3(0, -0.05, 0));
 -    const screen = new Vector3(...PHONE_HOLD.SCREEN).normalize();
 -    const long = Vector3.Cross(screen, new Vector3(...PHONE_HOLD.WIDE)).normalize();
-+    const hold = phoneHoldOf(rig);
++    const hold = phoneHoldOf(rig, retarget);
 +    const screen = new Vector3(...hold.screen).normalize();
 +    const long = Vector3.Cross(screen, new Vector3(...hold.wide)).normalize();
      const [phone] = meshes;
      phone!.rotationQuaternion = Quaternion.RotationQuaternionFromAxis(Vector3.Cross(long, screen), long, screen);
 -    phone!.position.set(...PHONE_HOLD.MIDDLE).scaleInPlace(retarget.reach.palm.length() / PHONE_HOLD.HAND).addInPlace(screen.scale(PHONE_HOLD.LIFT));
-+    phone!.position.set(...hold.middle).scaleInPlace(retarget.reach.palm.length() / HAND).addInPlace(screen.scale(hold.lift));
++    phone!.position.set(...hold.middle).scaleInPlace(retarget.palmLength() / HAND).addInPlace(screen.scale(hold.lift));
      return retarget.holdInRightHand(node, Vector3.Zero());
    }
  
 diff --git a/packages/engine/src/renderer/character-activities.ts b/packages/engine/src/renderer/character-activities.ts
-index df6b6139b..dac0e576e 100644
+index df6b6139b..66d15d91b 100644
 --- a/packages/engine/src/renderer/character-activities.ts
 +++ b/packages/engine/src/renderer/character-activities.ts
 @@ -2,13 +2,13 @@ import type { ActivityId, ActivityOptions, EntityId } from "@seki/core";
@@ -93,6 +99,15 @@ index df6b6139b..dac0e576e 100644
  import { seatHands } from "./hands-on-thighs";
  import type { HumanoidRetarget } from "./model-rig";
  
+@@ -162,7 +162,7 @@ export class CharacterActivities {
+     applyActivityPose(rig, joints ?? zeroJoints, showing && joints ? w * (isCarry(b.current) ? 1 - d.stride : 1) : 0, showing && joints ? own * (isCarry(b.current) ? 1 - d.stride : 1) : 0);
+     // The activity's Mixamo clip over its pose (ADR-0090), as it blends in from the walk or the one before.
+     if (showing) layClips(rig, b, w, own, d.stride);
+-    if (showing) holdThings(rig, b, w);
++    if (showing) holdThings(rig, b, w, retarget);
+     // Off the lap before the thighs drop from under the hands.
+     const seat = showing ? w * w * seatedShare(b) : 0;
+     if (seat > 0) seatHands(rig, seat);
 @@ -192,7 +192,7 @@ export class CharacterActivities {
      for (const h of d.props) {
        if (h.node.isEnabled() !== near) h.node.setEnabled(near);
@@ -107,13 +122,14 @@ index df6b6139b..dac0e576e 100644
  };
  
 -/** The hands close on the things of the blend's activities (`PROP_FIST`, `PHONE_HOLD`); one on a weapon or its fore-end keeps that. */
+-const holdThings = (rig: CharacterRig, b: ActivityBlend, w: number): void => {
 +/** The hands close on the things of the blend's activities (`PROP_FIST`, `phoneHoldOf`); one on a weapon or its fore-end keeps that. */
- const holdThings = (rig: CharacterRig, b: ActivityBlend, w: number): void => {
++const holdThings = (rig: CharacterRig, b: ActivityBlend, w: number, model: HumanoidRetarget | null): void => {
    const cross = smoothstep(b.cross);
    const armed = rig.hands.hold.map((h) => h > 0);
    for (const [activity, share] of [[b.from, 1 - cross], [b.current, cross]] as const) {
 -    if (activity === "phone") bendFingers(rig, 1, PHONE_HOLD.FINGERS, PHONE_HOLD.THUMB, w * share);
-+    if (activity === "phone") gripFlat(rig, phoneHoldOf(rig), w * share);
++    if (activity === "phone" && model) gripFlat(rig, phoneHoldOf(rig, model), w * share);
      const fist = activity && PROP_FIST[activity];
      if (!fist) continue;
      for (const side of [0, 1] as const) if (fist[side] > 0 && !armed[side]) closeHand(rig, side, fist[side], w * share);
@@ -131,17 +147,17 @@ index 804040309..ee186537a 100644
      drawTarget: true,
      handsBusy: false,
 diff --git a/packages/engine/src/renderer/character-rig.ts b/packages/engine/src/renderer/character-rig.ts
-index 8f4ae537b..d822a8fa2 100644
+index 8f4ae537b..3c6e76fd3 100644
 --- a/packages/engine/src/renderer/character-rig.ts
 +++ b/packages/engine/src/renderer/character-rig.ts
 @@ -131,6 +131,12 @@ export interface CharacterRig {
    ladder: LadderRungs | null;
  }
  
-+/** How the right hand goes round a flat thing: its fingers' bends, index to little; the thumb keeps its movement, its root folded no further than `thumb`. */
++/** How the right hand goes round a flat thing: its fingers' bends, index to little, and the thumb's movement kept from .. to: its root's, its own. */
 +export interface Grip {
 +  readonly fingers: readonly number[];
-+  readonly thumb: number;
++  readonly thumb: readonly [root: readonly [number, number], thumb: readonly [number, number]];
 +}
 +
  /** What the two hands do (G-2017), the left first; the rules are `finger-pose.ts`'s. */
@@ -189,7 +205,7 @@ index 896484451..0562e11b0 100644
    const f = sampleBody(clip, t + seed * clip.cycle, true);
    if (clip !== BODY_CLIPS.phonePace) return f;
 diff --git a/packages/engine/src/renderer/finger-pose.ts b/packages/engine/src/renderer/finger-pose.ts
-index f9cae42e3..8e2bc6553 100644
+index f9cae42e3..ef073d2f9 100644
 --- a/packages/engine/src/renderer/finger-pose.ts
 +++ b/packages/engine/src/renderer/finger-pose.ts
 @@ -1,4 +1,4 @@
@@ -222,7 +238,7 @@ index f9cae42e3..8e2bc6553 100644
  };
  
  /** Both hands go slack, `w` of the way, and let go of what they held. */
-@@ -73,6 +71,16 @@ export const fingerTarget = (rig: CharacterRig, i: number): number => {
+@@ -73,6 +71,17 @@ export const fingerTarget = (rig: CharacterRig, i: number): number => {
    return rig.hands.fingers[i]! + (rig.hands.fist[side] - rig.hands.fingers[i]!) * rig.hands.hold[side];
  };
  
@@ -231,15 +247,16 @@ index f9cae42e3..8e2bc6553 100644
 +  const to = fingerTarget(rig, i);
 +  const flat = rig.hands.flat;
 +  const at = i - HAND;
-+  if (!flat || at < 0 || at === 1) return to;
-+  const bend = at === 0 ? Math.min(flat.grip.thumb, to) : flat.grip.fingers[at - 2]!;
++  if (!flat || at < 0) return to;
++  const kept = flat.grip.thumb[at];
++  const bend = kept ? Math.min(kept[1], Math.max(kept[0], to)) : flat.grip.fingers[at - 2]!;
 +  return to + (bend - to) * flat.w * (1 - rig.hands.hold[1]);
 +};
 +
  /** Fastest a finger bends, in degrees a second (its joints summed): 22 a frame at 60 a second (25 is the most, and `FingerCurl` rounds by 2), a hand closes in some 0.17 s. */
  export const FINGER_SPEED = 1320;
  /** Degrees each value's whole finger bends at a full fist: the thumb's root and its outer joints share its speed. */
-@@ -85,7 +93,7 @@ export class FingersShown {
+@@ -85,7 +94,7 @@ export class FingersShown {
    /** `dt` seconds on; Infinity: there at once (a model just dressed, or just come into sight). */
    follow(rig: CharacterRig, dt: number): void {
      for (let i = 0; i < BOTH_HANDS; i++) {
@@ -248,6 +265,51 @@ index f9cae42e3..8e2bc6553 100644
        const at = this.values[i];
        const most = (FINGER_SPEED / WHOLE_DEGREES[i % HAND]!) * dt;
        this.values[i] = at === undefined || Math.abs(to - at) <= most ? to : at + Math.sign(to - at) * most;
+diff --git a/packages/engine/src/renderer/model-rig.ts b/packages/engine/src/renderer/model-rig.ts
+index d668e68bf..3330ef6d9 100644
+--- a/packages/engine/src/renderer/model-rig.ts
++++ b/packages/engine/src/renderer/model-rig.ts
+@@ -34,6 +34,8 @@ const HAND = { L: ["lhand", "lefthand", "handl"], R: ["rhand", "righthand", "han
+ const FOOT = { L: ["lfoot", "leftfoot", "footl"], R: ["rfoot", "rightfoot", "footr"] } as const;
+ /** The right middle finger's knuckle under the hand: where the palm ends. */
+ const RIGHT_MIDDLE_KNUCKLE = ["rmiddle1", "righthandmiddle1"];
++/** How far down the hand its middle is, over the wrist to that knuckle. */
++const PALM = 0.85;
+ 
+ /** Upper torso bones, best first: garment add-ons on the chest hang from the first one found. */
+ const CHEST = ["cupperchest", "upperchest", "spine2", "cchest", "chest", "spine1"];
+@@ -157,6 +159,7 @@ export class HumanoidRetarget {
+   private readonly memo = new Map<TransformNode, Matrix>();
+   private readonly held: { node: TransformNode; hand: TransformNode; joints: TransformNode[]; offset: Vector3 }[] = [];
+   private rightHand: TransformNode | null = null;
++  private knuckle: TransformNode | null = null;
+   private rightForearm: TransformNode[] = [];
+   private readonly fingers: { side: 0 | 1; curl: FingerCurl }[] = [];
+   private readonly shown = new FingersShown();
+@@ -252,8 +255,9 @@ export class HumanoidRetarget {
+     const handRest = hands.R ? self.bones.find((b) => b.node === hands.R)?.rest : undefined;
+     const palm =
+       knuckle && handRest
+-        ? Vector3.TransformNormal(Vector3.TransformNormal(knuckle.position, handRest), self.toBody).scale(0.85 * scale)
++        ? Vector3.TransformNormal(Vector3.TransformNormal(knuckle.position, handRest), self.toBody).scale(PALM * scale)
+         : new Vector3(0, -0.07 * scale, 0);
++    self.knuckle = knuckle ?? null;
+     self.armReach = {
+       shoulderL: self.bodyPosition(found.upperArmL!).scale(scale),
+       shoulderR: self.bodyPosition(found.upperArmR!).scale(scale),
+@@ -365,6 +369,12 @@ export class HumanoidRetarget {
+     return this.armReach!;
+   }
+ 
++  /** From the right wrist to the hand's middle as the figure wears it, in metres: `reach.palm` is the file's, and a build makes a hand bigger or smaller. */
++  palmLength(): number {
++    const { rightHand: hand, knuckle } = this;
++    return hand && knuckle ? PALM * Vector3.TransformNormal(knuckle.position, hand.computeWorldMatrix(true)).length() : this.reach.palm.length();
++  }
++
+   /** How far the shoulders have gone down and ahead from where the file has them: a bent back's (`wearFigure`), in the rig body's metres. */
+   shouldersMoved(): { readonly down: number; readonly ahead: number } {
+     this.updateFrame();
 diff --git a/packages/engine/test/phone-hold.test.ts b/packages/engine/test/phone-hold.test.ts
 index 7b10fb937..c02d70f42 100644
 --- a/packages/engine/test/phone-hold.test.ts
