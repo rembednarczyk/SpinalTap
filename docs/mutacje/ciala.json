@@ -19,7 +19,7 @@
    "tekst": "const [CLIP_STAND, LYING_HIPS] = [0.92, 0.11];",
    "zamiana": "const [CLIP_STAND, LYING_HIPS] = [0.92, -0.03];",
    "testy": [
-    "packages/engine/test/death-legs-model.test.ts"
+    "packages/engine/test/death-feet.test.ts"
    ]
   },
   {
@@ -28,7 +28,6 @@
    "tekst": "const [CLIP_STAND, LYING_HIPS] = [0.92, 0.11];",
    "zamiana": "const [CLIP_STAND, LYING_HIPS] = [0.92, 0.25];",
    "testy": [
-    "packages/engine/test/death-legs-model.test.ts",
     "packages/engine/test/death-feet.test.ts"
    ]
   },
@@ -85,15 +84,6 @@
    "plik": "packages/engine/src/renderer/body-lay.ts",
    "tekst": "if (edges && high",
    "zamiana": "if (!edges && high",
-   "testy": [
-    "packages/engine/test/death-walls.test.ts"
-   ]
-  },
-  {
-   "nazwa": "G-1152 przesuw przez ścianę z tyłu",
-   "plik": "packages/engine/src/renderer/body-lay.ts",
-   "tekst": "way + 0.1) !== null) break;",
-   "zamiana": "way + 0.1) === undefined) break;",
    "testy": [
     "packages/engine/test/death-walls.test.ts"
    ]
@@ -255,8 +245,8 @@
   {
    "nazwa": "G-1301c w skoku zostaje w górze",
    "plik": "packages/engine/src/renderer/dropped-weapons.ts",
-   "tekst": "root.y - under > ON_STEP ? under : root.y",
-   "zamiana": "root.y - under > ON_STEP ? root.y : root.y",
+   "tekst": "root.y - under > GROUND_TRUST ? under : root.y",
+   "zamiana": "root.y - under > GROUND_TRUST ? root.y : root.y",
    "testy": [
     "packages/engine/test/dropped-weapons-place.test.ts"
    ]
@@ -268,6 +258,72 @@
    "zamiana": "",
    "testy": [
     "packages/engine/test/dropped-weapons-place.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WAYS 12: grubszy obrót, ten sam wynik przy ścianach",
+   "plik": "packages/engine/src/renderer/clips/death-reach.ts",
+   "tekst": "const WAYS = 24;",
+   "zamiana": "const WAYS = 12;",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/corpse-hold.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WAYS 72: za dużo promieni",
+   "plik": "packages/engine/src/renderer/clips/death-reach.ts",
+   "tekst": "const WAYS = 24;",
+   "zamiana": "const WAYS = 72;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/corpse-hold.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FROM 0: ręce pierwszej klatki",
+   "plik": "packages/engine/src/renderer/clips/death-reach.ts",
+   "tekst": "const FROM = 0.05;",
+   "zamiana": "const FROM = 0;",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/corpse-hold.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FROM 0,5: bez początku upadku",
+   "plik": "packages/engine/src/renderer/clips/death-reach.ts",
+   "tekst": "const FROM = 0.05;",
+   "zamiana": "const FROM = 0.5;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/corpse-hold.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FRAMES 6: rzadsze klatki klipu",
+   "plik": "packages/engine/src/renderer/clips/death-reach.ts",
+   "tekst": "const FRAMES = 11;",
+   "zamiana": "const FRAMES = 6;",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/corpse-hold.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FRAMES 33: gęstsze klatki klipu",
+   "plik": "packages/engine/src/renderer/clips/death-reach.ts",
+   "tekst": "const FRAMES = 11;",
+   "zamiana": "const FRAMES = 33;",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/corpse-hold.test.ts"
    ]
   }
  ]

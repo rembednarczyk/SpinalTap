@@ -185,7 +185,8 @@ export class CharacterDeaths {
     for (const [rig, still] of this.kept) {
       if (still) continue;
       const ragdoll = this.play(rig, dt, false);
-      if (ragdoll ? this.asleep(rig) || (rig.dying ?? 0) > RAGDOLL_HOLD : deathPosed(rig) && (rig.dying ?? 0) >= this.downAfter(rig)) this.kept.set(rig, true);
+      if (!ragdoll && (rig.dying ?? 0) < this.downAfter(rig)) continue;
+      if (ragdoll ? this.asleep(rig) || (rig.dying ?? 0) > RAGDOLL_HOLD : deathPosed(rig)) this.kept.set(rig, true);
     }
     for (let i = this.dying.length - 1; i >= 0; i--) {
       const rig = this.dying[i];

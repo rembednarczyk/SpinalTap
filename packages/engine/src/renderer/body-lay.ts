@@ -121,10 +121,8 @@ export const layOffset = (at: Vec3, yaw: number, probe: WallProbe, scale = 1, re
     const [toX, toZ] = [on.x - tight.out.x * tight.room, on.z - tight.out.z * tight.room];
     const share = Math.min(1, shareWithin(toX, toZ, MAX_SHIFT), reach.hips ? hipsShare(reach.hips, heading, toX, toZ) : 1);
     on = { x: toX * share, z: toZ * share };
-    const way = Math.hypot(on.x, on.z);
-    // Not to the other side of a wall behind it.
-    if (way < 1e-6 || probe({ x: at.x, y: at.y + PROBE_HEIGHT, z: at.z }, { x: on.x / way, y: 0, z: on.z / way }, way + 0.1) !== null) break;
-    // Off one wall and as deep in the next, it goes on: the place with the most room of those it came to stays.
+    // Off one wall and as deep in the next, it goes on: the place with the most room of those it came to stays. A wall it
+    // went through is in the way it was moved off, and leaves it less.
     tight = roomFor(reach, heading, lookRound({ x: at.x + on.x, y: at.y, z: at.z + on.z }, probe, far));
     if (tight.room <= most) continue;
     most = tight.room;

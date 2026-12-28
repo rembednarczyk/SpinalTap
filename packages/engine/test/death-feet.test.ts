@@ -70,6 +70,17 @@ describe("the feet of a figure shot down (G-1153)", () => {
     expect(legs).toBeLessThan(0.15);
   });
 
+  it("the hips lie as high over the ground on long legs as on short ones (G-2155)", () => {
+    for (const hit of Object.keys(HITS) as Hit[])
+      for (const stand of [0.952, 0.793]) {
+        const f = moving(0, 0);
+        f.rig.legL.position.y = f.rig.legR.position.y = stand;
+        slide(f, hit);
+        expect(hipsAt(f.rig), `${hit}, ${stand}`).toBeGreaterThan(hit === "back" ? 0.15 : 0.08);
+        expect(hipsAt(f.rig), `${hit}, ${stand}`).toBeLessThan(hit === "back" ? 0.22 : 0.14);
+      }
+  });
+
   it("the legs lie on the ground and the feet are on it as he stands yet: neither in it nor off it", () => {
     for (const hit of Object.keys(HITS) as Hit[]) {
       const f = moving(0, 0);
