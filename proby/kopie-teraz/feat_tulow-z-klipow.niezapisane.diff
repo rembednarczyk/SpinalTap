@@ -156,3 +156,73 @@ index 50a70e898..f92232662 100644
    };
  };
  
+diff --git a/packages/engine/test/skirt-under.test.ts b/packages/engine/test/skirt-under.test.ts
+index 7d15e91a0..58c073a7f 100644
+--- a/packages/engine/test/skirt-under.test.ts
++++ b/packages/engine/test/skirt-under.test.ts
+@@ -1,9 +1,11 @@
+ import { beforeAll, describe, expect, it } from "vitest";
+ import { type Camera, FreeCamera, type Mesh, Vector3, VertexBuffer } from "../src/babylon";
+ import { ToonMaterials } from "../src/npr/toon-material";
++import { DENT_FLAG, DENT_SCALE } from "../src/npr/cloth-dent";
+ import { CharacterModels } from "../src/renderer/character-models";
+ import type { CharacterRig } from "../src/renderer/character-rig";
+ import { buildCivilian } from "../src/renderer/characters";
++import { Skin, middleOf } from "../src/renderer/cloth-room";
+ import { Loadouts } from "../src/renderer/loadout";
+ import { ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
+ import { UnderSkirt } from "../src/renderer/skirt-under";
+@@ -125,6 +127,53 @@ describe("the file's short skirt under a long one", () => {
+     s.scene.activeCamera = picture;
+   });
+ 
++  it.each(LONG)("%s has the end of her top under the long skirt also where an arm presses that in", (who) => {
++    const rig = old.get(who)!;
++    const { model, retarget, worn } = s.models.of(rig)!;
++    const skirt = worn.skirt!;
++    const size = rig.upper!.bare.arm.upper / rig.reach!.upper;
++    const top = (model.meshes as Mesh[]).filter((m) => partOf(m) === "torso");
++    const middle = middleOf(top[0]!.skeleton!);
++    const [at, weights] = [VertexBuffer.PositionKind, VertexBuffer.MatricesWeightsKind].map((k) => skirt.getVerticesData(k)!) as [Float32Array, Float32Array];
++    const [rest, pressed] = [new Float32Array(at.length), new Float32Array(at.length)];
++    const rooms: [height: number, room: number][] = [];
++    const p = new Vector3();
++    for (let i = 0; i < at.length / 3; i++) {
++      retarget.toModel(p.set(at[i * 3]!, at[i * 3 + 1]!, at[i * 3 + 2]!).scaleInPlace(size), p);
++      p.toArray(rest, i * 3);
++      const room = ((weights[i * 4]! - DENT_FLAG) / DENT_SCALE) * size;
++      rooms.push([p.y, room]);
++      const long = Math.hypot(p.x - middle[0], p.z - middle[1]);
++      p.x -= ((p.x - middle[0]) / long) * room;
++      p.z -= ((p.z - middle[1]) / long) * room;
++      p.toArray(pressed, i * 3);
++    }
++    const [still, dented] = [rest, pressed].map((points) => {
++      const cloth = new Skin();
++      cloth.add({ at: points, bones: [], weights: [], triangles: skirt.getIndices()! });
++      return cloth;
++    }) as [Skin, Skin];
++    const waist = Math.max(...rooms.map(([y]) => y));
++    let under = 0;
++    for (const m of [...top, ...worn.shells]) {
++      const points = m.getVerticesData(VertexBuffer.PositionKind)!;
++      for (const v of new Set(m.getIndices()!)) {
++        const [x, y, z] = [points[v * 3]!, points[v * 3 + 1]!, points[v * 3 + 2]!];
++        const long = Math.hypot(x - middle[0], z - middle[1]);
++        // A shell's inner side goes in to the middle.
++        if (y >= waist || long < 0.05) continue;
++        const [dx, dz] = [(x - middle[0]) / long, (z - middle[1]) / long];
++        // In front the top hangs over the skirt; `from` still takes 5 mm so for under it.
++        if (still.from(x + dx * 0.005, y, z + dz * 0.005, dx, dz, 1) > 0.5) continue;
++        under++;
++        expect(dented.from(x, y, z, dx, dz, 1)).toBeLessThan(0.5);
++      }
++    }
++    expect(under).toBeGreaterThan(10);
++    // Under the top's end the skirt gives way to the hands as before.
++    expect(Math.max(...rooms.filter(([y]) => y < waist - 0.12).map(([, room]) => room))).toBeGreaterThan(0.03);
++  });
++
+   it("is drawn again when the look is taken off", () => {
+     const rig = old.get("setsuko")!;
+     const meshes = s.meshes(rig);
