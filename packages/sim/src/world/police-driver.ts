@@ -48,8 +48,19 @@ export const SIDE_ROOM = 0.4;
 /** The pursuit's gains on the speed: throttle and brake per m/s off. */
 const THROTTLE_GAIN = 0.5;
 const BRAKE_GAIN = 0.35;
-/** The car's turn rate at full stick with the assist (rad/s) and the share of it it has at a standstill, full from `FULL_AT` (m/s): `TESSEN_HOVER`'s yaw. */
-const TURN = { rate: 1.5, grip: 0.85 * 8.5, still: 0.35, fullAt: 12 } as const;
+/**
+ * The car's turn rate at full stick with the assist (rad/s) and the share of it it has at a standstill, full from `FULL_AT` (m/s): `TESSEN_HOVER`'s yaw.
+ * `slide`: how fast its side force stops a slide (1/s, its `lateral.grip`).
+ */
+const TURN = { rate: 1.5, grip: 0.85 * 8.5, still: 0.35, fullAt: 12, slide: 3.2 } as const;
+/**
+ * The share of its turn rate the car has at `speed` (m/s), as its yaw gives it (`yawTorque`, `hover.ts`): no more than at a
+ * standstill up to 4.2 m/s. Read growing evenly from there (`everAuthority`) it counted on 0.57 of it at 4 m/s, where it has
+ * 0.35, turned too little and ran up to 3.8 m wide out of a corner (G-2164, G-2167).
+ */
+const turnAuthority = (speed: number): number => Math.min(1, Math.max(TURN.still, speed / TURN.fullAt));
+/** The share its driver counts on on Tessen's hunt and going round something, as ever: its column, its PIT and the way round are tuned to it. */
+const everAuthority = (speed: number): number => TURN.still + (1 - TURN.still) * Math.min(1, speed / TURN.fullAt);
 
 /** How fast it goes by what it goes round (m/s, `police-round.ts`), and how near it then looks along its way (m). */
 export const PASS_SPEED = 2;
@@ -197,23 +208,27 @@ export const progressOn = (path: LanePath, x: number, z: number, from: number, b
 };
 
 /** On a call it takes a turn at this share of the turn rate its stick has (`TURN`): the rest straightens it out of the turn. */
-const TURN_SHARE = 0.7;
+const TURN_SHARE = 0.9;
 /** The slowest it takes a turn (m/s), however sharp. */
 const CREEP = 1;
 /**
- * The fastest it turns along an arc of `curve` (1/m) at `TURN_SHARE` of its turn rate, which grows with its speed; Infinity on one wide enough.
+ * The fastest it turns along an arc of `curve` (1/m) at `TURN_SHARE` of its turn rate (`turnAuthority`); Infinity on one wide enough
+ * that it turns along it at any speed.
  * Never under `CREEP`: aiming at a speed `speedTo` stands at, it stood for good at a turn back within 3 m (Lubartowska, S 621).
  */
 const turnSpeed = (curve: number): number => {
-  const [still, grows] = [TURN_SHARE * TURN.rate * TURN.still, (TURN_SHARE * TURN.rate * (1 - TURN.still)) / TURN.fullAt];
-  return curve > grows ? Math.max(CREEP, still / (curve - grows)) : Infinity;
+  const most = TURN_SHARE * TURN.rate;
+  return curve > most / TURN.fullAt ? Math.max(CREEP, (most * TURN.still) / curve) : Infinity;
 };
 
 /** The fastest it may drive now and still take the bends ahead, each read over `chord`, at `LATERAL` and stop at the way's end. */
 export const bendSpeed = (path: LanePath, along: number, v: number, chord: number, call: boolean): number => {
   let most = Math.sqrt(2 * BRAKE * Math.max(0, path.length - along - PLACE_SHORT));
   const reach = Math.min(path.length - along, 10 + (v * v) / (2 * BRAKE));
-  for (let d = BEND_STEP; d <= reach; d += BEND_STEP) {
+  // On a call from the arc it is on, half behind it and half ahead: driving off as soon as the way ahead was straight, still turning,
+  // it ran half a metre wide into the pole by Hipoteczna's corner (G-2167).
+  for (let k = call ? 0 : 1; k * BEND_STEP <= reach; k++) {
+    const d = k === 0 ? BEND_STEP / 2 : k * BEND_STEP;
     // The turn over the chord ending `d` ahead; near the car it reaches back past it, over the arc it is on.
     const prev = poseOn(path, Math.max(0, along + d - chord));
     const p = poseOn(path, along + d);
@@ -303,16 +318,25 @@ export const lookOn = (car: CarState, path: LanePath, along: number): number => 
   return least;
 };
 
-/** The wheel to `target` (pure pursuit, Coulter), within the turn the car has at its speed; also its angle off it (rad). */
-export const steerAt = (car: CarState, target: { readonly x: number; readonly z: number }): { steer: number; alpha: number } => {
+/** The way's curve at `along`, half of `BEND_STEP` behind it and half ahead (1/m, to the right). */
+const curveAt = (path: LanePath, along: number): number => {
+  const [a, b] = [poseOn(path, along - BEND_STEP / 2), poseOn(path, along + BEND_STEP / 2)];
+  return Math.atan2(b.tx * a.tz - b.tz * a.tx, a.tx * b.tx + a.tz * b.tz) / BEND_STEP;
+};
+
+/**
+ * The wheel to `target` (pure pursuit, Coulter), within the turn the car has at its speed; also its angle off it (rad). On a
+ * call in its lane, on a way of `curve` there (1/m, to the right), it reckons with the turn it has (`turnAuthority`) and with its slide: turning
+ * it drives outward of where its nose points, by its turn rate over `TURN.slide` (0.16 rad at 0.5 rad/s).
+ */
+export const steerAt = (car: CarState, target: { readonly x: number; readonly z: number }, curve: number | null = null): { steer: number; alpha: number } => {
   const speed = Math.abs(forwardSpeed(car));
-  const yaw = attitude(car.q).yaw;
+  const yaw = attitude(car.q).yaw - (speed * (curve ?? 0)) / TURN.slide;
   const want = Math.atan2(target.x - car.pos.x, target.z - car.pos.z);
   const alpha = Math.atan2(Math.sin(want - yaw), Math.cos(want - yaw));
   const dist = Math.max(1, Math.hypot(target.x - car.pos.x, target.z - car.pos.z));
   const rate = (2 * Math.max(speed, 2) * Math.sin(alpha)) / dist;
-  const authority = TURN.still + (1 - TURN.still) * Math.min(1, speed / TURN.fullAt);
-  const most = Math.min(TURN.rate, TURN.grip / Math.max(3, speed)) * authority;
+  const most = Math.min(TURN.rate, TURN.grip / Math.max(3, speed)) * (curve === null ? everAuthority : turnAuthority)(speed);
   // Positive steer turns left, which lowers the heading.
   return { steer: Math.max(-1, Math.min(1, -rate / most)), alpha };
 };
@@ -336,8 +360,9 @@ export const speedTo = (v: number, goal: number, steer: number): DriveInput => {
  * speed by the least of `cruise`, the bends ahead (read over `chord`), the way's end and the gap ahead (Gipps: it stops
  * `STOP_GAP` short), by throttle and brake; the air brake on once it should stand. On a `call`, in its lane, it keeps to its
  * line and takes a sharp corner as slowly as it turns (G-1803, G-2137); on the hunt and going round something it drives as ever.
+ * On a call in its lane it steers by the way's `curve` (`steerAt`), its line kept or not (`exact`).
  */
-export const pursue = (car: CarState, path: LanePath, along: number, cruise: number, gap: number, aside = 0, chord = BEND_STEP, call = false): DriveInput => {
+export const pursue = (car: CarState, path: LanePath, along: number, cruise: number, gap: number, aside = 0, chord = BEND_STEP, call = false, exact = call): DriveInput => {
   const v = forwardSpeed(car);
   const speed = Math.abs(v);
   // Going round a body it looks nearer, to be off its way within the room it stopped short of it.
@@ -346,7 +371,7 @@ export const pursue = (car: CarState, path: LanePath, along: number, cruise: num
   // On a call it aims on past its way's end the way it runs there, to come to rest straight in its lane, not turned at that point.
   const past = call ? Math.max(0, along + look - path.length) : 0;
   const to = { ...end, x: end.x + end.tx * past, z: end.z + end.tz * past };
-  const { steer, alpha } = steerAt(car, to);
+  const { steer, alpha } = steerAt(car, to, exact ? curveAt(path, along) : null);
   let goal = Math.min(cruise, bendSpeed(path, along, speed, chord, call), Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
   // Facing away from its way (a sharp turn from a standstill): round slowly.
   if (Math.abs(alpha) > 1.2) goal = Math.min(goal, 3);
