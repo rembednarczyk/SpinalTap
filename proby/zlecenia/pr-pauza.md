@@ -50,7 +50,9 @@ W próbie 199 modułów średnia urosła z 20,21 do 20,34 testu na zmianę i ża
 ## Testy
 - **Mutacje** (`docs/mutacje/pauza.json`): 45 z 45 padają. W pierwszym przebiegu dwie przeszły (kadr drona, plama na stopniu), testy poprawiono i puszczono je ponownie. Stałych do `--auto-progi` zmiana nie ma.
 - **`pnpm dowod`:** testy G-1941, G-2091 i G-2037 padają z plikami z main i przechodzą ze zmianą. G-2036 to same testy, ich dowodem są dwie mutacje z wpisu.
-@BRAMKI@
+- **`pnpm gates`:** typy, lint, zależności, testy powiązane, hashe i build zielone. `code-health` w pierwszym przebiegu padł na za długiej pomocy `test:related` (16 linii, limit 15). Pomoc skrócono, a bramkę puszczono drugi raz: zielona.
+- **Wszystkie testy `packages/app`:** 1568 z 1568.
+- Złoty hash i schemat zapisu bez zmian. Zapadka `code-health` dla `main.tsx` spadła ze 147 na 144.
 
 ## Nie sprawdzono
 - Prawdziwej przeglądarki i telefonu: pomiar i testy idą bez karty graficznej, dźwięku nikt nie słuchał.
