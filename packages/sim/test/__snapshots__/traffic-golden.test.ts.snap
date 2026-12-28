@@ -14,7 +14,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > a load, and her jum
 {
   "cars": "33 at most, 56 came, 56 went",
   "events": "CyberwareCapacityChanged 1",
-  "hashes": "3d70531a9d87",
+  "hashes": "817a32d248ba",
   "seen": "stood 0, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
   "steps": 300,
 }
@@ -42,9 +42,9 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > a siren coming thro
 
 exports[`the traces of the street's traffic (ADR-0133, H5) > a wreck, a lane beside to go round by (seed 1) 1`] = `
 {
-  "cars": "73 at most, 90 came, 17 went",
+  "cars": "73 at most, 91 came, 18 went",
   "events": "VehicleHorned 1",
-  "hashes": "7f61da927ea8 828457ff8bd1",
+  "hashes": "97702e674d06 26870bd0c84e",
   "seen": "stood 746, held 290, stopped by a shot 0, fleeing 0, guests 510, aside 2.68 left 0.00 right",
   "steps": 510,
 }
@@ -74,7 +74,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > her car left in its
 {
   "cars": "65 at most, 67 came, 3 went",
   "events": "CyberwareCapacityChanged 1, InteriorLeft 1",
-  "hashes": "c2798d91cee5",
+  "hashes": "4da3ff0a0f28",
   "seen": "stood 13, held 0, stopped by a shot 0, fleeing 0, guests 240, aside 0.00 left 0.00 right",
   "steps": 241,
 }
@@ -84,7 +84,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > lanes side by side 
 {
   "cars": "22 at most, 1212 came, 1210 went",
   "events": "",
-  "hashes": "ecea8a44ed25 6905c4226a8d c27eb1bf6dfa",
+  "hashes": "11dad8d2d4ac 5d4eb053d033 cc73883540e2",
   "seen": "stood 413, held 0, stopped by a shot 0, fleeing 0, guests 1800, aside 0.00 left 0.00 right",
   "steps": 900,
 }
@@ -94,7 +94,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > passers-by before i
 {
   "cars": "87 at most, 93 came, 6 went",
   "events": "CyberwareCapacityChanged 1, InteriorLeft 1, Landed 1",
-  "hashes": "bb10680be088",
+  "hashes": "09cf63567a9b",
   "seen": "stood 101, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
   "steps": 240,
 }
@@ -102,9 +102,9 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > passers-by before i
 
 exports[`the traces of the street's traffic (ADR-0133, H5) > she between two cars stood nose to tail (seed 1) 1`] = `
 {
-  "cars": "8 at most, 137 came, 129 went",
+  "cars": "9 at most, 141 came, 134 went",
   "events": "InteractionFocusChanged 2, VehicleHorned 1",
-  "hashes": "a7ff125ceb46",
+  "hashes": "bff799acce9f",
   "seen": "stood 480, held 181, stopped by a shot 240, fleeing 0, guests 480, aside 0.00 left 0.00 right",
   "steps": 240,
 }
@@ -112,9 +112,9 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > she between two car
 
 exports[`the traces of the street's traffic (ADR-0133, H5) > she in its lane, then beside it (seed 1) 1`] = `
 {
-  "cars": "8 at most, 561 came, 558 went",
+  "cars": "9 at most, 519 came, 516 went",
   "events": "InteractionFocusChanged 6, VehicleHit 4, VehicleHorned 3",
-  "hashes": "7ffc965556f3 292d8bca90a1 b8113f710f52 68eaee778aa2 394b6a4a7b4d",
+  "hashes": "cb034162ab58 4292c3751dc1 4f6ab7a63ca8 656c812c411a 4854b940123e",
   "seen": "stood 956, held 622, stopped by a shot 0, fleeing 0, guests 4320, aside 2.59 left 0.00 right",
   "steps": 1440,
 }
@@ -154,7 +154,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > the rush in a queue
 {
   "cars": "85 at most, 90 came, 5 went",
   "events": "CyberwareCapacityChanged 1, InteriorLeft 1",
-  "hashes": "8e83e9570835",
+  "hashes": "b5e275f3ccb4",
   "seen": "stood 0, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
   "steps": 180,
 }
@@ -194,7 +194,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > the rush where two 
 {
   "cars": "38 at most, 41 came, 3 went",
   "events": "CyberwareCapacityChanged 1, InteriorLeft 1",
-  "hashes": "bc83719dfda5",
+  "hashes": "7558b61a9fa7",
   "seen": "stood 0, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
   "steps": 300,
 }
@@ -212,9 +212,9 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > the street filling 
 
 exports[`the traces of the street's traffic (ADR-0133, H5) > the world slowed and the catching up (seed 1) 1`] = `
 {
-  "cars": "40 at most, 56 came, 19 went",
+  "cars": "40 at most, 55 came, 19 went",
   "events": "AbilityActivated 1, AbilityEnded 1, InteractionFocusChanged 2, VehicleHorned 1",
-  "hashes": "f66bfe96ab86 2850a1dd4e1b 9fea48a5bbe5",
+  "hashes": "5d9f659384f2 36e0ac515922 134b0588e9aa",
   "seen": "stood 174, held 265, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.93 right",
   "steps": 900,
 }
