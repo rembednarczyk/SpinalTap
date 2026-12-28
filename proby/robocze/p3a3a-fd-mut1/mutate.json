@@ -1,0 +1,825 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/p3a3a-fd-nowe.json",
+ "ref": "HEAD",
+ "sha": "6bafa02a6380a3981a54513a1988da113d3fc1d6",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "ubytek w ścianie: głowa okna ×0.8",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself are where they are by its own windows, storeys, pipe and seed: AssertionError: {\"state\":0.75,\"style\":1,\"pipe\":1,\"seed\":102,\"floors\":3} 2.36, 5.723: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "c61fa75945437ba3"
+  },
+  {
+   "name": "ubytek w ścianie: głowa okna ×1.2",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself are where they are by its own windows, storeys, pipe and seed: AssertionError: {\"state\":0.75,\"style\":1,\"pipe\":1,\"seed\":102,\"floors\":3} 2.36, 5.763: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "2e539de9b7f2c177"
+  },
+  {
+   "name": "ubytek w ścianie: parapet ×0.5",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the edge of a place on a kept wall keeps 12 cm off a field of the net, on a phone too, and 4 off a frame, on a phone 19: AssertionError: false: expected [ false, false ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "b6c6a987325e7873"
+  },
+  {
+   "name": "ubytek w ścianie: parapet ×1.5",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself are where they are by its own windows, storeys, pipe and seed: AssertionError: {\"state\":0.75,\"style\":1,\"pipe\":1,\"seed\":102,\"floors\":3} 2.36, 5.763: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "4b5e6d044b7f99bf"
+  },
+  {
+   "name": "ubytek w ścianie: początek okna ×0.5",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself are where they are by its own windows, storeys, pipe and seed: AssertionError: {\"state\":0.5,\"style\":1,\"pipe\":2,\"seed\":102,\"floors\":3} 1.73, 6.313: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "17fc2843f21273c3"
+  },
+  {
+   "name": "ubytek w ścianie: początek okna ×3",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the edge of a place on a kept wall keeps 12 cm off a field of the net, on a phone too, and 4 off a frame, on a phone 19: AssertionError: false: expected [ false, false ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "2ff4f4208003fc68"
+  },
+  {
+   "name": "ubytek w ścianie: ziarno domu zero",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself are where they are by its own windows, storeys, pipe and seed: AssertionError: {\"state\":0.75,\"style\":2,\"pipe\":0,\"seed\":103,\"floors\":1} 7.19, 0.518: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "758aba5de86870e3"
+  },
+  {
+   "name": "ubytek w ścianie: bez rury",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the edge of a place on a kept wall is a pale line 2 cm wide, 1.6 as light as the wall: AssertionError: expected [ 1, 1 ] to deeply equal [ 1.6, 1.6 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "49774b70c2794b10"
+  },
+  {
+   "name": "ubytek w ścianie: zawsze trzy piętra",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself are where they are by its own windows, storeys, pipe and seed: AssertionError: {\"state\":0.75,\"style\":3,\"pipe\":2,\"seed\":102,\"floors\":2} 2.36, 2.936: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "347c5e87f82ac037"
+  },
+  {
+   "name": "ubytek w ścianie: zawsze jedno piętro",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the edge of a place on a kept wall keeps 12 cm off a field of the net, on a phone too, and 4 off a frame, on a phone 19: AssertionError: false: expected [ false, false ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "a1adb66ab8f5e455"
+  },
+  {
+   "name": "ubytek w ścianie: jedno przęsło mniej",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the edge of a place on a kept wall keeps 12 cm off a field of the net, on a phone too, and 4 off a frame, on a phone 19: AssertionError: false: expected [ false, false ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "42567608dd300f43"
+  },
+  {
+   "name": "ubytek w ścianie: stan połowy",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself are where they are by its own windows, storeys, pipe and seed: AssertionError: {\"state\":0.75,\"style\":1,\"pipe\":1,\"seed\":102,\"floors\":3} 0.26, 1.152: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "0bbee3294026c877"
+  },
+  {
+   "name": "cień cegły w ścianie: głowa okna ×0.8",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself have 4.5 cm of shade on their brick under the plaster's upper edge, all along it, and none lower: AssertionError: {\"state\":0.75,\"style\":1,\"pipe\":1,\"seed\":102,\"floors\":3} 2.36, 6.084: expected [ 0.55, 0.55 ] to deeply equal [ 0.55, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "9a6a1a95bbc812c7"
+  },
+  {
+   "name": "cień cegły w ścianie: głowa okna ×1.2",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself have 4.5 cm of shade on their brick under the plaster's upper edge, all along it, and none lower: AssertionError: {\"state\":0.75,\"style\":1,\"pipe\":1,\"seed\":102,\"floors\":3} 2.36, 6.084: expected [ 0.55, 0.55 ] to deeply equal [ 0.55, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "7ed529d0780c8947"
+  },
+  {
+   "name": "cień cegły w ścianie: parapet ×0.5",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself have 4.5 cm of shade on their brick under the plaster's upper edge, all along it, and none lower: AssertionError: {\"state\":0.75,\"style\":1,\"pipe\":1,\"seed\":102,\"floors\":3} 2.57, 6.132: expected [ 0.55, 0.55 ] to deeply equal [ 0.55, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "1bda52d9c4ccaf43"
+  },
+  {
+   "name": "cień cegły w ścianie: parapet ×1.5",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself have 4.5 cm of shade on their brick under the plaster's upper edge, all along it, and none lower: AssertionError: {\"state\":0.75,\"style\":1,\"pipe\":1,\"seed\":102,\"floors\":3} 2.36, 6.084: expected [ 1, 1 ] to deeply equal [ 0.55, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "0bafd0b996510901"
+  },
+  {
+   "name": "cień cegły w ścianie: początek okna ×0.5",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself have 4.5 cm of shade on their brick under the plaster's upper edge, all along it, and none lower: AssertionError: {\"state\":0.5,\"style\":1,\"pipe\":2,\"seed\":102,\"floors\":3} 1.73, 6.487: expected [ 0.55, 0.55 ] to deeply equal [ 0.55, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "8c0357e9dd22a68d"
+  },
+  {
+   "name": "cień cegły w ścianie: początek okna ×3",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself have 4.5 cm of shade on their brick under the plaster's upper edge, all along it, and none lower: AssertionError: {\"state\":0.5,\"style\":1,\"pipe\":2,\"seed\":102,\"floors\":3} 1.73, 6.487: expected [ 0.55, 0.55 ] to deeply equal [ 0.55, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "de089af575b467d9"
+  },
+  {
+   "name": "cień cegły w ścianie: ziarno domu zero",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself have 4.5 cm of shade on their brick under the plaster's upper edge, all along it, and none lower: AssertionError: {\"state\":0.75,\"style\":2,\"pipe\":0,\"seed\":103,\"floors\":1} 7.61, 0.540: expected [ 0.55, 0.55 ] to deeply equal [ 0.55, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "a9248f8e435ee118"
+  },
+  {
+   "name": "cień cegły w ścianie: bez rury",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself have 4.5 cm of shade on their brick under the plaster's upper edge, all along it, and none lower: AssertionError: {\"state\":0.75,\"style\":1,\"pipe\":1,\"seed\":102,\"floors\":3} 0.26, 1.586: expected [ 1, 1 ] to deeply equal [ 0.55, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "1ae6c81e06cf93b5"
+  },
+  {
+   "name": "cień cegły w ścianie: zawsze trzy piętra",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself have 4.5 cm of shade on their brick under the plaster's upper edge, all along it, and none lower: AssertionError: {\"state\":0.75,\"style\":3,\"pipe\":2,\"seed\":102,\"floors\":2} 2.36, 3.108: expected [ 0.55, 0.55 ] to deeply equal [ 0.55, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "2a03c840829cce28"
+  },
+  {
+   "name": "cień cegły w ścianie: zawsze jedno piętro",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself have 4.5 cm of shade on their brick under the plaster's upper edge, all along it, and none lower: AssertionError: {\"state\":0.75,\"style\":1,\"pipe\":1,\"seed\":102,\"floors\":3} 2.36, 6.084: expected [ 0.55, 0.55 ] to deeply equal [ 0.55, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "a1d4a1c4871e7a58"
+  },
+  {
+   "name": "cień cegły w ścianie: jedno przęsło mniej",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself have 4.5 cm of shade on their brick under the plaster's upper edge, all along it, and none lower: AssertionError: {\"state\":0.75,\"style\":3,\"pipe\":2,\"seed\":102,\"floors\":2} 8.45, 2.200: expected [ 0.55, 0.55 ] to deeply equal [ 0.55, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "fb50baa326a98d77"
+  },
+  {
+   "name": "cień cegły w ścianie: stan połowy",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself have 4.5 cm of shade on their brick under the plaster's upper edge, all along it, and none lower: AssertionError: {\"state\":0.75,\"style\":1,\"pipe\":1,\"seed\":102,\"floors\":3} 0.26, 1.586: expected [ 0.55, 0.55 ] to deeply equal [ 0.55, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "7ea0ef718a891cf7"
+  },
+  {
+   "name": "pas: środek po złej stronie",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/wall-net.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-net.test.ts > the belt from afar fades at one go all along itself, seen aslant from either end, by the metres the plan lays on it: AssertionError: 0.5 14 -2.195999999999998: expected 2.217580859847273 to be close to 1.2063696968586632, received difference is 1.0112111629886096, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-net.test.ts"
+   ],
+   "key": "68615ee78af55a3b"
+  },
+  {
+   "name": "pas: piksel miejsca zamiast środka wzdłuż pasa",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/wall-net.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-net.test.ts > the belt from afar fades at one go all along itself, seen aslant from either end, by the metres the plan lays on it: AssertionError: 0.5 14 -2.195999999999998: expected 1.7196545561897778 to be close to 1.2063696968586632, received difference is 0.5132848593311146, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-net.test.ts"
+   ],
+   "key": "c3c05495507a84d2"
+  },
+  {
+   "name": "pas: piksel miejsca zamiast środka w pionie",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/wall-net.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-net.test.ts > the belt from afar is drawn bolder from 3 to 5 cm to a pixel, for the pixels wash it out, and by the pixel of its middle: AssertionError: expected 0.5635137488353167 to be close to 0.5845634846932669, received difference is 0.021049735857950225, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-net.test.ts"
+   ],
+   "key": "223d7478b775b27f"
+  },
+  {
+   "name": "telefon: ubytek wchodzi w pole sieci",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the edge of a place on a kept wall keeps 12 cm off a field of the net, on a phone too, and 4 off a frame, on a phone 19: AssertionError: true: expected [ true, true ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "6130c153e5ae66ae"
+  },
+  {
+   "name": "telefon: ubytek ×0.5 od pola sieci",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the edge of a place on a kept wall keeps 12 cm off a field of the net, on a phone too, and 4 off a frame, on a phone 19: AssertionError: true: expected [ true, true ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "c3b7f91d60c2c1a8"
+  },
+  {
+   "name": "telefon: ubytek ×3 od pola sieci",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the edge of a place on a kept wall keeps 12 cm off a field of the net, on a phone too, and 4 off a frame, on a phone 19: AssertionError: true: expected [ false, false ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "c13fae3ed695de3a"
+  },
+  {
+   "name": "cegła zostaje ścianą dla barw nocy",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself are no wall for the hues of the night, their plaster's edge is: AssertionError: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "25e74489d98e8e93"
+  },
+  {
+   "name": "zwykły ubytek nad półką bez granicy",
+   "file": "packages/engine/src/npr/wall-spots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the edge of a place on a kept wall ends 4 mm over the ledge at the least, however ragged: AssertionError: expected [ true, true ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "beca339ef8805958"
+  },
+  {
+   "name": "zwykły ubytek: poszarpanie granicy półki ×0.5",
+   "file": "packages/engine/src/npr/wall-spots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the edge of a place on a kept wall ends 4 mm over the ledge at the least, however ragged: AssertionError: expected [ true, true, false, false ] to deeply equal [ false, true, false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "61bca10a1c625a8f"
+  },
+  {
+   "name": "zwykły ubytek: poszarpanie granicy półki ×3",
+   "file": "packages/engine/src/npr/wall-spots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the edge of a place on a kept wall ends 4 mm over the ledge at the least, however ragged: AssertionError: expected [ false, false, true, true ] to deeply equal [ false, true, false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "fb8997fd988c6c96"
+  }
+ ],
+ "stopped": null
+}

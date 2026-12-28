@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "6bafa02a6380a3981a54513a1988da113d3fc1d6",
+ "baseline": {
+  "files": 1,
+  "tests": 14,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "ubytek w ścianie: głowa okna ×1.2",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself are where they are by its own windows, storeys, pipe and seed: AssertionError: {\"state\":0.75,\"style\":1,\"pipe\":1,\"seed\":102,\"floors\":3} 2.36, 5.763: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "2e539de9b7f2c177"
+  },
+  {
+   "name": "ubytek w ścianie: zawsze trzy piętra",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself are where they are by its own windows, storeys, pipe and seed: AssertionError: {\"state\":0.75,\"style\":3,\"pipe\":2,\"seed\":102,\"floors\":2} 2.36, 2.936: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "347c5e87f82ac037"
+  },
+  {
+   "name": "cień cegły w ścianie: parapet ×1.5",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself have 4.5 cm of shade on their brick under the plaster's upper edge, all along it, and none lower: AssertionError: {\"state\":0.75,\"style\":1,\"pipe\":1,\"seed\":102,\"floors\":3} 2.36, 6.084: expected [ 1, 1 ] to deeply equal [ 0.55, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "0bafd0b996510901"
+  },
+  {
+   "name": "cień cegły w ścianie: jedno przęsło mniej",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself have 4.5 cm of shade on their brick under the plaster's upper edge, all along it, and none lower: AssertionError: {\"state\":0.75,\"style\":3,\"pipe\":2,\"seed\":102,\"floors\":2} 8.45, 2.200: expected [ 0.55, 0.55 ] to deeply equal [ 0.55, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "fb50baa326a98d77"
+  },
+  {
+   "name": "telefon: ubytek ×3 od pola sieci",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the edge of a place on a kept wall keeps 12 cm off a field of the net, on a phone too, and 4 off a frame, on a phone 19: AssertionError: true: expected [ false, false ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "c13fae3ed695de3a"
+  }
+ ],
+ "stopped": null
+}

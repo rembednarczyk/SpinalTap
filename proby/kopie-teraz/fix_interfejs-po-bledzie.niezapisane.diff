@@ -1,0 +1,107 @@
+diff --git a/packages/app/src/main.tsx b/packages/app/src/main.tsx
+index e896fc681..a5158845b 100644
+--- a/packages/app/src/main.tsx
++++ b/packages/app/src/main.tsx
+@@ -33,7 +33,7 @@ import { feedTelemetry } from "./telemetry-feed";
+ import { feedLookTuning, viewLook } from "./look-tuning";
+ import { type SettingsStorage, applyEffects, applyVolumes, defaultAimMode, defaultRenderResolution, loadHintsSeen, loadSettings, saveHintsSeen, saveSettings, settingsInForce, settingsToSave } from "./settings";
+ import { webHaptics } from "./haptics";
+-import { type PadMenuTarget, createPadAimFeed, feedPadMenu } from "./pad-menu-feed";
++import { type PadMenuTarget, createPadAimFeed, feedPadMenu, pressPadKey } from "./pad-menu-feed";
+ import { bindBackdrop, startReference } from "./reference-mode";
+ import { bootParams } from "./boot-params";
+ import { bootMapUpdated, bootTiles } from "./boot-tiles";
+@@ -178,7 +178,7 @@ const padMenu: PadMenuTarget = {
+   paused: () => session.screen === "paused",
+   pause: () => session.pause(),
+   resume: () => session.resume(),
+-  press: (key, code) => window.dispatchEvent(new KeyboardEvent("keydown", { key, code, bubbles: true, cancelable: true })),
++  press: pressPadKey,
+ };
+ /** The stick's angle for the dialogue wheel (ADR-0107 stage 2), as an event on the window. */
+ const padAim = createPadAimFeed((angle) => window.dispatchEvent(new CustomEvent(PAD_AIM_EVENT, { detail: angle })));
+diff --git a/packages/app/src/pad-menu-feed.ts b/packages/app/src/pad-menu-feed.ts
+index 68fa9b372..20ea5ed2b 100644
+--- a/packages/app/src/pad-menu-feed.ts
++++ b/packages/app/src/pad-menu-feed.ts
+@@ -25,10 +25,17 @@ export interface PadMenuTarget {
+   paused(): boolean;
+   pause(): void;
+   resume(): void;
+-  /** Sends one key press to the page (`keydown` on the window). */
++  /** Sends one key press to the page (`pressPadKey`). */
+   press(key: string, code: string): void;
+ }
+ 
++/**
++ * One press as a `keydown` on its way down through the window. Sent to the window itself, Chromium runs its listeners
++ * in the order they were added, not the capturing ones first: A on a notice over the wait window waited an hour as
++ * well (G-2191), for that window hears its keys before the notice can keep them.
++ */
++export const pressPadKey = (key: string, code: string): void => void document.dispatchEvent(new KeyboardEvent("keydown", { key, code, bubbles: true, cancelable: true }));
++
+ /** A turn of the stick smaller than this (degrees) is no new aim: the wheel hears steady pushes once. */
+ const AIM_STEP = 3;
+ 
+diff --git a/packages/app/test/breach-keys-session.test.tsx b/packages/app/test/breach-keys-session.test.tsx
+index 8f1b1905a..e4bcdaf47 100644
+--- a/packages/app/test/breach-keys-session.test.tsx
++++ b/packages/app/test/breach-keys-session.test.tsx
+@@ -3,7 +3,7 @@ import { act, fireEvent, screen } from "@testing-library/react";
+ import type { MenuKey } from "@seki/engine";
+ import { afterEach, describe, expect, it, vi } from "vitest";
+ import { bindHotkeys } from "../src/hotkeys";
+-import { type PadMenuTarget, feedPadMenu } from "../src/pad-menu-feed";
++import { type PadMenuTarget, feedPadMenu, pressPadKey } from "../src/pad-menu-feed";
+ import { type Game, mountGame, run, unmountGame } from "./game-ui";
+ 
+ /**
+@@ -45,7 +45,7 @@ const pad = (game: Game, ...keys: MenuKey[]) => {
+     paused: () => game.session.screen === "paused",
+     pause: () => game.session.pause(),
+     resume: () => game.session.resume(),
+-    press: (key, code) => window.dispatchEvent(new KeyboardEvent("keydown", { key, code, bubbles: true, cancelable: true })),
++    press: pressPadKey,
+   };
+   act(() => feedPadMenu(keys, target));
+ };
+diff --git a/packages/app/test/panel-keys-ui.test.tsx b/packages/app/test/panel-keys-ui.test.tsx
+index 4f7a9ce43..085034a4c 100644
+--- a/packages/app/test/panel-keys-ui.test.tsx
++++ b/packages/app/test/panel-keys-ui.test.tsx
+@@ -2,6 +2,7 @@
+ import { fireEvent, screen } from "@testing-library/react";
+ import { afterEach, beforeAll, describe, expect, it } from "vitest";
+ import { patchUi } from "@seki/ui";
++import { pressPadKey } from "../src/pad-menu-feed";
+ import { PANEL_TRAITS, type PanelId } from "../src/panels";
+ import { type Game, mountGame, run, unmountGame } from "./game-ui";
+ import { JOB_CARD, fillBag, openPanel } from "./open-panel";
+@@ -197,8 +198,8 @@ describe("the touch pad under every panel (G-1978)", () => {
+ });
+ 
+ describe("the arrows and the pad come to what stands beside the windows (G-2182)", () => {
+-  /** A key as the app sends the pad's: untrusted, on the window. */
+-  const pad = (code: string) => run(() => void window.dispatchEvent(new KeyboardEvent("keydown", { key: code, code, bubbles: true, cancelable: true })));
++  /** A key as the app sends the pad's. */
++  const pad = (code: string) => run(() => pressPadKey(code, code));
+   /** Presses `code` till the focus is on `to`, over every button there may be. */
+   const comes = (code: string, to: () => Element | null): boolean => {
+     (document.activeElement as HTMLElement | null)?.blur();
+@@ -208,6 +209,16 @@ describe("the arrows and the pad come to what stands beside the windows (G-2182)
+   const reload = () => screen.getByTestId("map-updated").querySelector("button");
+   const next = () => screen.queryByTestId("debrief")?.querySelector("button") ?? null;
+ 
++  it("the pad's press goes down through the window, so what keeps a key for itself hears it first (G-2191)", () => {
++    // Asked by the phase: jsdom runs the capturing listeners first on the window as the target too, Chromium does not.
++    const phases: number[] = [];
++    const hear = (e: KeyboardEvent) => void phases.push(e.eventPhase);
++    for (const capture of [false, true]) window.addEventListener("keydown", hear, capture);
++    pad("Enter");
++    for (const capture of [false, true]) window.removeEventListener("keydown", hear, capture);
++    expect(phases).toEqual([Event.CAPTURING_PHASE, Event.BUBBLING_PHASE]);
++  });
++
+   it("the notice of a new map: from every window the arrows walk, back into it, and A reloads", () => {
+     const game = start();
+     run(() => patchUi(game.ui, { mapUpdated: true }));

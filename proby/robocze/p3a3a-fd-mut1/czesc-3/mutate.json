@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "6bafa02a6380a3981a54513a1988da113d3fc1d6",
+ "baseline": {
+  "files": 1,
+  "tests": 14,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "ubytek w ścianie: parapet ×0.5",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the edge of a place on a kept wall keeps 12 cm off a field of the net, on a phone too, and 4 off a frame, on a phone 19: AssertionError: false: expected [ false, false ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "b6c6a987325e7873"
+  },
+  {
+   "name": "ubytek w ścianie: zawsze jedno piętro",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the edge of a place on a kept wall keeps 12 cm off a field of the net, on a phone too, and 4 off a frame, on a phone 19: AssertionError: false: expected [ false, false ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "a1adb66ab8f5e455"
+  },
+  {
+   "name": "cień cegły w ścianie: początek okna ×0.5",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself have 4.5 cm of shade on their brick under the plaster's upper edge, all along it, and none lower: AssertionError: {\"state\":0.5,\"style\":1,\"pipe\":2,\"seed\":102,\"floors\":3} 1.73, 6.487: expected [ 0.55, 0.55 ] to deeply equal [ 0.55, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "8c0357e9dd22a68d"
+  },
+  {
+   "name": "cień cegły w ścianie: stan połowy",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself have 4.5 cm of shade on their brick under the plaster's upper edge, all along it, and none lower: AssertionError: {\"state\":0.75,\"style\":1,\"pipe\":1,\"seed\":102,\"floors\":3} 0.26, 1.586: expected [ 0.55, 0.55 ] to deeply equal [ 0.55, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "7ea0ef718a891cf7"
+  },
+  {
+   "name": "cegła zostaje ścianą dla barw nocy",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the places on the wall itself are no wall for the hues of the night, their plaster's edge is: AssertionError: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "25e74489d98e8e93"
+  }
+ ],
+ "stopped": null
+}

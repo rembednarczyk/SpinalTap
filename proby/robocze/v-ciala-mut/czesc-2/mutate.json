@@ -1,0 +1,181 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "41e0b4c14fdfa0e2175cad948a8c61698f7b7552",
+ "baseline": {
+  "files": 19,
+  "tests": 164,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "zabrana broń nie zapamiętana",
+   "file": "packages/engine/src/renderer/character-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 19,
+    "tests": 164,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/death-legs-model.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/weapon-retry.test.ts",
+    "packages/engine/test/fpp-weapon-model.test.ts",
+    "packages/engine/test/weapon-mount.test.ts",
+    "packages/engine/test/melee-weapons.test.ts",
+    "packages/engine/test/weapon-instant.test.ts",
+    "packages/engine/test/weapon-clips.test.ts",
+    "packages/engine/test/fallen-weapons.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/weapon-stance.test.ts",
+    "packages/engine/test/death-clips.test.ts"
+   ],
+   "key": "63e404a145ab5f6c"
+  },
+  {
+   "name": "stopa stojąca przy śmierci nie zapamiętana",
+   "file": "packages/engine/src/renderer/clips/death-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 19,
+    "tests": 129,
+    "failedFiles": [
+     "packages/engine/test/death-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-feet.test.ts > the feet of a figure shot down (G-1153) hit back as it stands, a foot stays where the clip has it stand: AssertionError: expected 0.09785588391666958 to be less than 0.09"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/death-legs-model.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/weapon-retry.test.ts",
+    "packages/engine/test/fpp-weapon-model.test.ts",
+    "packages/engine/test/weapon-mount.test.ts",
+    "packages/engine/test/melee-weapons.test.ts",
+    "packages/engine/test/weapon-instant.test.ts",
+    "packages/engine/test/weapon-clips.test.ts",
+    "packages/engine/test/fallen-weapons.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/weapon-stance.test.ts",
+    "packages/engine/test/death-clips.test.ts"
+   ],
+   "key": "851947a7da32d9d7"
+  },
+  {
+   "name": "spoczynek przed dotknięciem gruntu",
+   "file": "packages/engine/src/renderer/character-deaths.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 19,
+    "tests": 156,
+    "failedFiles": [
+     "packages/engine/test/death-drop.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-drop.test.ts > killed off the ground (G-481) over no ground known within 60 m it lies where it died: AssertionError: expected 12.454950000000132 to be close to 0.12, received difference is 12.334950000000132, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/death-legs-model.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/weapon-retry.test.ts",
+    "packages/engine/test/fpp-weapon-model.test.ts",
+    "packages/engine/test/weapon-mount.test.ts",
+    "packages/engine/test/melee-weapons.test.ts",
+    "packages/engine/test/weapon-instant.test.ts",
+    "packages/engine/test/weapon-clips.test.ts",
+    "packages/engine/test/fallen-weapons.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/weapon-stance.test.ts",
+    "packages/engine/test/death-clips.test.ts"
+   ],
+   "key": "96d29799b7ef54dd"
+  },
+  {
+   "name": "biodra: droga bez skracania",
+   "file": "packages/engine/src/renderer/clips/death-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 19,
+    "tests": 64,
+    "failedFiles": [
+     "packages/engine/test/death-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-walls.test.ts > a figure shot down by a wall (G-1152) a wall at its back or its face: falls clear of it, and lies clear: AssertionError: hit front, facing 0.1: lying: expected 0.031120830665834653 to be less than 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/death-legs-model.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/weapon-retry.test.ts",
+    "packages/engine/test/fpp-weapon-model.test.ts",
+    "packages/engine/test/weapon-mount.test.ts",
+    "packages/engine/test/melee-weapons.test.ts",
+    "packages/engine/test/weapon-instant.test.ts",
+    "packages/engine/test/weapon-clips.test.ts",
+    "packages/engine/test/fallen-weapons.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/weapon-stance.test.ts",
+    "packages/engine/test/death-clips.test.ts"
+   ],
+   "key": "4cc6d4d0abb78938"
+  }
+ ],
+ "stopped": null
+}

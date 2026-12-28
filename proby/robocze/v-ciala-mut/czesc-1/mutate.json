@@ -1,0 +1,177 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "41e0b4c14fdfa0e2175cad948a8c61698f7b7552",
+ "baseline": {
+  "files": 19,
+  "tests": 164,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wezwanie: dwie wysokości zamiast trzech",
+   "file": "packages/engine/src/renderer/clips/death-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 19,
+    "tests": 164,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/death-legs-model.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/weapon-retry.test.ts",
+    "packages/engine/test/fpp-weapon-model.test.ts",
+    "packages/engine/test/weapon-mount.test.ts",
+    "packages/engine/test/melee-weapons.test.ts",
+    "packages/engine/test/weapon-instant.test.ts",
+    "packages/engine/test/weapon-clips.test.ts",
+    "packages/engine/test/fallen-weapons.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/weapon-stance.test.ts",
+    "packages/engine/test/death-clips.test.ts"
+   ],
+   "key": "df14cf36629c3e15"
+  },
+  {
+   "name": "widok martwego na ramieniu jak leżący",
+   "file": "packages/engine/src/renderer/character-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 19,
+    "tests": 164,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/death-legs-model.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/weapon-retry.test.ts",
+    "packages/engine/test/fpp-weapon-model.test.ts",
+    "packages/engine/test/weapon-mount.test.ts",
+    "packages/engine/test/melee-weapons.test.ts",
+    "packages/engine/test/weapon-instant.test.ts",
+    "packages/engine/test/weapon-clips.test.ts",
+    "packages/engine/test/fallen-weapons.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/weapon-stance.test.ts",
+    "packages/engine/test/death-clips.test.ts"
+   ],
+   "key": "254bf8128aa6201d"
+  },
+  {
+   "name": "broń symulacji bez podmiany modelu",
+   "file": "packages/engine/src/renderer/character-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 19,
+    "tests": 147,
+    "failedFiles": [
+     "packages/engine/test/dropped-weapons-place.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/dropped-weapons-place.test.ts > the weapon of a dead one (G-1301) (d) let fall before the weapon models were known, it takes its model once they are, the simulation's too: AssertionError: expected [ false, true ] to deeply equal [ false, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/death-legs-model.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/weapon-retry.test.ts",
+    "packages/engine/test/fpp-weapon-model.test.ts",
+    "packages/engine/test/weapon-mount.test.ts",
+    "packages/engine/test/melee-weapons.test.ts",
+    "packages/engine/test/weapon-instant.test.ts",
+    "packages/engine/test/weapon-clips.test.ts",
+    "packages/engine/test/fallen-weapons.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/weapon-stance.test.ts",
+    "packages/engine/test/death-clips.test.ts"
+   ],
+   "key": "3767d485d502aa4b"
+  },
+  {
+   "name": "ręce: tylko pierwsza klatka",
+   "file": "packages/engine/src/renderer/clips/death-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 19,
+    "tests": 39,
+    "failedFiles": [
+     "packages/engine/test/death-hands-model.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-hands-model.test.ts > the hands of one shot as it walks (G-2160) at 30 frames a second they are not a centimetre in the clothes, and go no further in a frame than before: AssertionError: mori, 0 frames on, frame 0: expected 0.023136607372287444 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/corpse-memory.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/death-legs-model.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/weapon-retry.test.ts",
+    "packages/engine/test/fpp-weapon-model.test.ts",
+    "packages/engine/test/weapon-mount.test.ts",
+    "packages/engine/test/melee-weapons.test.ts",
+    "packages/engine/test/weapon-instant.test.ts",
+    "packages/engine/test/weapon-clips.test.ts",
+    "packages/engine/test/fallen-weapons.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/weapon-stance.test.ts",
+    "packages/engine/test/death-clips.test.ts"
+   ],
+   "key": "3b1a5e173d4374d0"
+  }
+ ],
+ "stopped": null
+}
