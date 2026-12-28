@@ -6120,6 +6120,30 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie (28.12, fix/petla-klatki); wcześniej: zgłoszone
 - Pakiet właściciela: ui
 
+### G-2186 Radiowóz na wezwaniu na Cichej uderza w bryłę przy zakręcie
+- Ważność: S4 · Zasięg: Cicha, trasa 27, wezwanie S 185-192, bryły przy (-108,5; 147,5) i (-110,3; 146,3)
+- Opis: Kontrola G-2163 (28.12), ziarna 941 i 957: 1,5-3,2 kJ przed zmianą i 1,5-8,8 kJ po niej.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2187 Zwykły ruch zahacza nadwoziem o bryły na Dolnej Panny Marii i Cichej
+- Ważność: S4 · Zasięg: Dolna Panny Marii przy (327,0; -171,2) i (329,0; -171,7); Cicha przy ścianie w55897112
+- Opis: Dolna: 0,08-0,15 m w bryle, tak samo przed G-2163 i po nim. Cicha: hatchback 0,43-0,51 m w ścianie (przed G-2163 0,98-0,99). Przyczyna na Cichej pokrewna G-2184 (za szeroka jezdnia).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2188 Radiowóz na trzech ciasnych skrętach zjeżdża z osi łuku i ociera się o latarnię
+- Ważność: S4 · Zasięg: Łączniki 51 na 104 przy (522,3; 390,9), 81 na 84 przy (583,0; 645,8), 74 na 82 przy (875,9; 631,5) i (883,0; 628,2)
+- Opis: Oś ma 1,12-1,20 m odstępu, ale wóz odchodzi od niej o 0,9-1,0 m. Energie po G-2168: 1,1 i 2,1 kJ (przed 3,1 i 3,3), 2,2 i 0,9 (bez zmian), 1,3-2,0 (bez zmian).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2189 Figury z oplotem ubrań wczytują się dłużej: pomiar ubrania przy każdym pliku
+- Ważność: S4 · Zasięg: cloth-room.ts, skin-under.ts; pierwsze pojawienie się postaci
+- Opis: Po G-2110 każde wczytanie pliku postaci mierzy ubranie 0,1-0,25 s (bez GPU). Kandydat: zapamiętać wynik na plik albo policzyć go w narzędziu.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
