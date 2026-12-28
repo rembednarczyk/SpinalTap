@@ -2,6 +2,7 @@ import { type TrafficRoute, pointAt, projectOn, slice } from "../../src/content/
 import type { Pt } from "../../src/content/lublin/roads";
 import { LINK_SPEED, type LaneEdge, type LanePoint, drivable } from "../../src/content/lane-graph";
 import { makeLaneGraph } from "../../src/content/lane-graph-make";
+import { clearOfParked } from "../../src/content/parked-cars";
 import { denser, lanePath } from "../../src/world/police-lanes";
 import type { LanePath } from "../../src/world/components/police";
 
@@ -23,7 +24,7 @@ export interface MainGraph {
 
 /** Main's `laneGraph()` over `routes`. */
 export const mainGraph = (all: readonly TrafficRoute[]): MainGraph => {
-  const { nodes, out } = makeLaneGraph(all);
+  const { nodes, out } = makeLaneGraph(all, clearOfParked);
   const routes = all.flatMap((r, i) => (drivable(r) ? [i] : []));
   const along = new Map<number, number[]>(routes.map((i) => [i, nodes.flatMap((n, k) => (n.route === i ? [k] : []))]));
   const into: LaneEdge[][] = nodes.map(() => []);

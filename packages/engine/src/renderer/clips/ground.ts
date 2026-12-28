@@ -2,7 +2,7 @@ import { Quaternion, Vector3 } from "../../babylon";
 import { CROUCH_LEAN, fullCrouchDrop } from "../character-animation";
 import type { CharacterRig } from "../character-rig";
 import { type Sole, type Soles, solesOf } from "../soles";
-import { onToes, putOnToes, toesUp, turnToes } from "../toes-up";
+import { onToes, putOnToes, turnToes } from "../toes-up";
 import { turnTowards } from "./leg-pose";
 import { keepLegs, rotationOf, turnAboutHips } from "./pose-lay";
 
@@ -88,13 +88,6 @@ export const footUnder = (rig: CharacterRig): number => {
   const left = foot.high;
   readFoot(rig, soles, 1);
   return -Math.min(left, foot.high);
-};
-
-/** How high over the ground the ankle of a leg is, the lowest point of its boot as it is turned now (m), and how far its shin lies down, 0 upright to 1 along the ground. */
-export const legOver = (rig: CharacterRig, side: 0 | 1): { readonly ankle: number; readonly boot: number; readonly lies: number } => {
-  const s = solesOf(rig).feet[side];
-  readFoot(rig, solesOf(rig), side);
-  return { ankle: foot.ankle, boot: foot.ankle + bootUnder(s, toesUp(rig)[side]), lies: Math.hypot(up.x, up.z) / (up.length() || 1) };
 };
 
 /**

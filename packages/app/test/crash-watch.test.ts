@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CRASH_NOTICE_MS, type CrashReport, bindCrashWatch } from "../src/crash-watch";
+import { createUiStore, patchUi, translate } from "@seki/ui";
+import { CRASH_NOTICE_MS, type CrashReport, bindCrashWatch, crashNotice } from "../src/crash-watch";
 
 /** A target that keeps its listeners, so a test can fire them and see the unbinding. */
 const target = () => {
@@ -28,6 +29,18 @@ describe("crash watch (gap audit: errors shown to the player)", () => {
     expect(reports.at(-1)).toEqual({ kind: "error", message: "no network" });
   });
 
+  it("tells of an error every ten seconds, neither sooner nor much later", () => {
+    const win = target();
+    let t = 0;
+    const reports: CrashReport[] = [];
+    bindCrashWatch(win, target(), () => t, (r) => reports.push(r));
+    for (const [at, told] of [[0, 1], [9_900, 1], [10_100, 2]] as const) {
+      t = at;
+      win.fire("error", { error: new Error("boom") });
+      expect(reports, `${at} ms`).toHaveLength(told);
+    }
+  });
+
   it("reports the WebGL context lost and restored every time", () => {
     const win = target();
     const canvas = target();
@@ -45,5 +58,22 @@ describe("crash watch (gap audit: errors shown to the player)", () => {
     const unbind = bindCrashWatch(win, canvas, () => 0, () => undefined);
     unbind();
     expect([...win.listeners.values(), ...canvas.listeners.values()].every((s) => s.size === 0)).toBe(true);
+  });
+});
+
+describe("the notices", () => {
+  it("say that the game goes on, or what became of the graphics, and nothing more once it has stopped (G-2180)", () => {
+    const ui = createUiStore();
+    const notice = crashNotice(ui, "v1");
+    notice({ kind: "error", message: "boom" });
+    notice({ kind: "context-lost" });
+    notice({ kind: "context-restored" });
+    const titles = () => ui.getState().toasts.map((t) => t.title);
+    expect(titles()).toEqual((["crash.error", "crash.contextLost", "crash.contextRestored"] as const).map((k) => translate("en", k)));
+    expect(ui.getState().toasts[0]!.text).toBe(translate("en", "crash.errorText", { message: "boom", version: "v1" }));
+    patchUi(ui, { toasts: [], stopped: "boom" });
+    notice({ kind: "error", message: "again" });
+    notice({ kind: "context-lost" });
+    expect(titles()).toEqual([]);
   });
 });

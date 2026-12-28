@@ -101,17 +101,11 @@ export class CharacterKit {
   /** A weapon of `look` on no one: one lying on the ground with no body drawn to fall from (ADR-0119 E3). */
   looseWeapon(look: WeaponLook, name: string): TransformNode {
     const holder = new TransformNode(name, this.deps.scene);
-    this.redress(holder, look);
-    return holder;
-  }
-
-  /** What `holder` has under it gives way to the weapon of `look` as it is made now. */
-  redress(holder: TransformNode, look: WeaponLook): void {
-    for (const n of holder.getChildren()) n.dispose();
     const onMeshes = (meshes: AbstractMesh[]): void => {
       for (const m of meshes) this.deps.shadow.addCaster(m);
     };
     dressWeapon(holder, look, { scene: this.deps.scene, materials: this.deps.materials, mounts: this.weapons, onMeshes });
+    return holder;
   }
 
   /** Weapons in hand, holster and on the back, garment add-ons, for a rig that can aim. */
