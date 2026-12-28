@@ -147,3 +147,91 @@ Wniosek: sama bryła jednej pozycji z czterema poziomami to 2 do 5 minut, K0 12 
 - Płozę kobiety w ruchu widać tylko na arkuszach, film pokazuje mężczyznę.
 - Ślepa ocena: zestaw 10 obrazów po zmianach czeka w `slepa/`, klucz w `slepa-klucz.json`; ocenia ktoś inny, próg 7 z 10.
 - `plecak-szkolny` i `lokiec-krazkowy` to część B, nieruszane.
+
+# Partia 1, część B: plecak szkolny i łokieć krążkowy
+
+## Plecak szkolny
+
+Zwykła rzecz, bez poziomów i bez danych rozgrywki. Zastępuje dodatek `bag` (G-2149). Dwa warianty kształtu (dorosły, dziecko) i cztery kolory z dzisiejszej puli. Bryła: korpus z zaokrąglonymi krawędziami, klapa z dwoma paskami, kieszeń, uchwyt, dwie szelki od górnej krawędzi przez barki, pod pachami do dna.
+
+Trójkąty: dorosły 1370 / 508 / 122 / 32, dziecko 1374 / 508 / 122 / 32. Zmiana wersji przy 10, 28 i 63 m, największy skok konturu 0,94 piksela (limit 1).
+
+Największe wartości z co trzeciej klatki, dzisiejszy dodatek z co dziewiątej (mm), mediana szpary w strefie; limit szpary 20, szelek 3. Ręka w plecaku nie ma limitu w zleceniu, więc jest tylko podana. Klipy: stanie, chód, bieg, zwrot w biegu, siad, kucanie.
+
+| Kto i silnik | szpara barki, nowy | szpara pas, nowy | szelki pod ubraniem | ręka w plecaku | szpara barki / pas, dziś | ręka w plecaku, dziś |
+|---|---|---|---|---|---|---|
+| dziecko civilian, dzisiejsza gra | 7,9 | 3,6 | 0,3 | 3,6 | 45,5 / 12,5 | 4,7 |
+| dziecko civilian, gałąź ze skrętem tułowia | 11,2 | 8,8 | 2,3 | 11,9 | 45,7 / 68,9 | 8,5 |
+| dorosly civilian, dzisiejsza gra | 7,2 | 3,4 | 0,3 | 0,0 | 45,5 / 12,5 | 4,7 |
+| dorosly civilian, gałąź ze skrętem tułowia | 9,4 | 9,1 | 2,3 | 0,3 | 45,7 / 68,9 | 8,5 |
+| dorosly mori, dzisiejsza gra | 5,6 | 13,4 | 2,4 | 22,7 | 49,8 / 15,1 | 29,7 |
+| dorosly mori, gałąź ze skrętem tułowia | 8,3 | 17,1 | 1,9 | 49,0 | 50,1 / 71,2 | 42,7 |
+| dorosly ganger, dzisiejsza gra | 3,8 | 6,8 | 0,0 | 8,4 | 51,5 / 28,5 | 0,0 |
+| dorosly ganger, gałąź ze skrętem tułowia | 8,0 | 10,3 | 0,0 | 3,2 | 52,1 / 73,9 | 0,0 |
+| dorosly kaito, dzisiejsza gra | 3,8 | 6,5 | 0,0 | 5,6 | 51,5 / 28,6 | 0,0 |
+| dorosly kaito, gałąź ze skrętem tułowia | 7,9 | 10,0 | 0,0 | 3,3 | 52,2 / 73,6 | 0,0 |
+
+- Złe przykłady: dzisiejszy dodatek pada w każdym z dziesięciu przebiegów, szelki bez zaczepu też (koniec 15 mm od dna).
+- Ręka przecina bok plecaka u kobiety w sukni z pasami (do 23 mm dziś, do 49 mm po zmianie ruchu tułowia) i u dziecka po tej zmianie (12 mm). Dzisiejsze pudełko ma u tej kobiety 30 i 43 mm, więc w nowym ruchu nowy plecak jest o 6 mm gorszy. U mężczyzn ręka zahacza o nowy plecak do 8 mm w dzisiejszej grze, a o pudełko wcale, bo nowy leży bliżej ciała. Przyczyna: jej ramiona wiszą bliżej pleców niż u innych; dalsze zwężanie robi z plecaka walizkę. Do poprawienia odsunięciem ramion w ruchu. Klatki ruchu ze skrętem tułowia pochodzą z gałęzi `feat/tulow-z-klipow` (43a4010d0) i są zapisane w `ruch/przechodnie-skret-tulowia.json`; samą kopię gałęzi usunąłem.
+- Kolory: dzisiejszy `bag` podaje wartości z `BAGS` jako kolor wierzchołków bez przeliczenia sRGB, więc gra pokazuje je jaśniej, niż mówi zapis. Paleta plecaka jest przeliczona tak, żeby w grze wyglądał jak dziś.
+- Nao nosi w `manifest.json` kolor `#2a2f3a`, spoza czterech kolorów `BAGS`. Paleta go nie ma, więc PR wejścia musi dodać piąty wiersz albo wybrać granatowy.
+- Rozbłysk na ścianie plecaka: w ujęciach z tyłu jasność ściany zmienia się między klatkami najwyżej o 1,9 z 255 (dziś 2,7), jasnych pikseli jest do 0,4%. Ten pomiar nie ma złego przykładu, więc rozstrzyga film.
+- Włosy Hiny wchodzą końcami w górę plecaka, tak samo jak w dzisiejsze pudełko. Kolizja w pliku nic nie da: `spring-bones.ts` pomija kolizje, w których koniec włosów leży już w pozie spoczynkowej.
+
+### Wejście do gry (osobny PR)
+
+1. Zamiast kształtu `bag` w `model-accessories.ts` siatka z pliku `glb/plecak-szkolny-<wariant>-<ciało>-L0..3.glb`: wczytana raz na ciało i wariant, przypięta do szkieletu postaci (plecak ugina się razem z tułowiem, nie wisi na jednej kości klatki).
+2. Kolor: numer z `BAGS` to przesunięcie v o 16 px atlasu, jeden materiał i jeden atlas z częścią A.
+3. Dziecko używa wariantu „dziecko” i skali postaci, jak dziś. Gdy ciało nie ma swojego pliku, zostaje `bag`.
+4. Wersje na odległość z progami z karty i test, że plecak nie zostaje na postaci po zmianie zestawu.
+
+## Łokieć krążkowy, poziom seryjny
+
+Cięcie 45 mm nad i 55 mm pod osią, dłoń zdrowa. Bęben zmierzony na gotowej siatce: średnica 64,0 mm, długość 58,1 mm. Zewnętrzne krążki trzymają ramię, środkowy przedramię, dwie obejmy na skórze (szczelina 0 mm), pomarańczowe zaślepki w osi.
+
+Trójkąty 744 / 340 / 110 / 36 (karta: ok. 770), pliki 28 / 14 / 7 / 4 kB. Zmiana wersji przy 8, 20 i 45 m, skok do 0,62 piksela.
+
+- Zgięcie 0, 60 i 97° (największe w klipach gry): części się nie przecinają.
+- Styk obejm: 117° u kobiet, jak w karcie, ale 106° u mężczyzn, bo mają grubszą rękę. Przy 120° obejmy zachodzą na siebie 3,9 mm (kobiety) i 12,5 mm (mężczyźni). Trzeba ograniczyć zgięcie do 105° albo zrobić węższą obejmę dla grubych rąk.
+- W klipach łokieć gry skręca się też wokół innych osi, więc środkowy krążek przechyla się między zewnętrznymi do 9 mm w biegu i 16 mm w kucaniu. Ocena „zdany” w ruchu dotyczy tylko obejm, przechył nie jest do niej wliczony. Z zewnątrz go nie widać, zrobiony mechanizm by się zaciął.
+- Złe przykłady: zgięcie 130°, oś pochylona o 40° i obejma o 15% za szeroka padają.
+
+### Porównanie z drugą wersją
+
+Własny plik VRM z łokciem na ciele `base-female` w tych samych kadrach:
+
+`cd W/tmp/b/gra && /home/user/bin/seki-heavy timeout 900 node W/gra/lokiec.ts <katalog wyników> <nazwa>=<plik.vrm>`, gdzie W to katalog partii. Wynik: cztery obrazy po trzy pola 640 × 640 (0, 60, 120°). Mój plik: `podglad/lokiec-krazkowy-seryjny-k.vrm`. Katalog `tmp/b/gra` to kopia repozytorium z jednym dopiskiem w podglądzie (zgięcie łokcia), więc musi zostać.
+
+## Film
+
+`filmy/plecak-szkolny.mp4`, 18 s: dziecko i dorosły, dziś obok nowego, chód, bieg i zatrzymanie, z boku i z tyłu, w silniku z dzisiejszej gry. Nowy leży na plecach i nie faluje; czubki włosów Hiny znikają w klapie. Przyszły ruch ze skrętem tułowia jest zmierzony i na arkuszach, bez filmu.
+
+## Czasy części B
+
+Koniec bryły plecaka i początek łokcia są podane z dokładnością do ok. minuty.
+
+- B: plecak-szkolny, czytanie zlecenia, bryła i pierwsze oglądanie: 14,8 min
+- B: lokiec-krazkowy, od zera do pliku gotowego do gry (najkrótsza wersja): 7,0 min
+- B: lokiec-krazkowy, obrazy w rendererze gry: 2,0 min
+- B: plecak i łokieć razem, pomiary i poprawki (z czekaniem w kolejce): 12,0 min
+- B: arkusze, film, testy, raport (z czekaniem w kolejce): 11,7 min
+
+## Co wygląda źle, arkusz po arkuszu
+
+- Plecak, dziecko: końce włosów przecinają górną krawędź klapy i robią z niej postrzępioną linię; dolny pasek szelki załamuje się przy biodrze.
+- Plecak, dorosły: z boku między przodem szelki a klatką piersiową widać wąski pasek światła, a w dole pleców plecak odstaje klinem.
+- Osoby i kolory: u kobiety brązowy plecak przebija pasmami włosów przez klapę; czarny jest w praktyce szary.
+- W ruchu, dziecko: przy pochyleniu w biegu włosy idą sztywno za głową (tak robi arkusz, w grze się kołyszą).
+- W ruchu, dorosły: w biegu między plecakiem a lędźwiami jest wąski klin światła.
+- Wersje: czwarta wersja łokcia jest z bliska kanciasta, a obejma ma poszarpaną krawędź na skórze (z 45 m niewidoczne).
+- Łokieć, bryła: ramiona widełek są proste i cienkie jak na wielkość bębna.
+- Łokieć w grze z 0,5 m: bęben w cieniu jest prawie czarny, a obejma w słońcu zlewa się ze skórą i rękawem.
+- Łokieć w grze z daleka: z 10 m zostaje pomarańczowa kropka i ciemna przerwa w ręce, czyli to, co zapowiada karta.
+
+## Czego nie sprawdzono
+
+- Prawdziwy telefon, pełne bramki repozytorium, e2e, ślepa ocena.
+- Wejście plecaka do gry i zużycie pamięci w tłumie.
+- Nao i dzieci z puli: w grze mają ten sam plik ciała co Hina (`civilian.vrm`, skala 0,74–0,76), ale obejrzana jest tylko Hina.
+- Długie włosy innych fryzur na plecaku, płaszcze i kurtki, siedzenie na krześle z oparciem.
+- Łokieć pod długim rękawem, w walce i na filmie: obrazy są nieruchome, ruch tylko zmierzony.

@@ -1,0 +1,2 @@
+import { readFileSync } from "node:fs"; const r = JSON.parse(readFileSync(process.argv[2])); const [size, loc, name, n] = process.argv.slice(3);
+for (const x of r) if ((size === "*" || x.size === size) && (loc === "*" || x.locale === loc) && x.name.startsWith(name)) { console.log("##", x.size, x.locale, x.name, "BRAK:", x.missing?.join("; "), "MARTWE v:", x.dead?.join("; ")); console.log("  " + (x.skips ?? []).slice(0, +n).map((s) => s.slice(0, 210)).join("\n  ")); }

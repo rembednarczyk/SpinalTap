@@ -23,7 +23,7 @@ const W = [
   { name: "pauza trudność", state: P, steps: [menu(5)] },
   { name: "śmierć", state: { screen: "dead", hasSaves: true }, steps: [] },
   { name: "ładowanie, błąd", state: { screen: "loading", loading: { progress: 0, stage: "tiles", failed: ["9_0"] } }, steps: [] },
-  ...["oyaji", "ripper", "wiktor"].flatMap((shopId) => [0, 1].map((k) => ({ name: `sklep ${shopId} ${k ? "sprzedaż" : "kupno"}`, state: { ...G, shopOpen: true, shopId, eddies: 100000, trade: true, bag: true }, steps: [click("[role=tab]", k)] }))),
+  ...["oyaji", "clinic", "yatai"].flatMap((shopId) => (shopId === "yatai" ? [0] : [0, 1]).map((k) => ({ name: `sklep ${shopId} ${k ? "sprzedaż" : "kupno"}`, state: { ...G, shopOpen: true, shopId, eddies: 100000, trade: true, bag: true }, steps: [click("[role=tab]", k)] }))),
   { name: "łup", state: { ...G, loot: true }, steps: [] },
   { name: "ekwipunek", state: { ...G, characterTab: "inventory", bag: true }, steps: [] },
   { name: "ekwipunek, wybrany SMG", state: { ...G, characterTab: "inventory", bag: true }, steps: [click("[data-def=hebi_smg]")] },
@@ -36,31 +36,31 @@ const W = [
 ].filter((w) => w.name.includes(filter));
 const browser = await chromium.launch({ executablePath: process.env.CHROME });
 const page = await browser.newPage(); page.on("pageerror", (e) => console.log("BŁĄD", e.message.slice(0, 200)));
-await page.addInitScript(() => { window.nap = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 15))); });
+await page.addInitScript(() => { window.requestAnimationFrame = () => 0; window.nap = () => new Promise((r) => setTimeout(r, 25)); });
 await page.goto(`http://127.0.0.1:${srv.address().port}/`); await page.waitForFunction(() => window.H);
 const res = [];
 for (const [w, h] of [[667, 375], [854, 480], [1280, 720]]) {
   await page.setViewportSize({ width: w, height: h });
   for (const locale of ["pl", "en"]) for (const win of W) {
-    const r = await page.evaluate(async ({ win, locale, touch }) => {
+    const t0 = Date.now(); const r = await page.evaluate(async ({ win, locale, touch }) => {
       H.mount(win.state, locale, touch); await nap(); await nap(); await document.fonts.ready;
       for (const s of win.steps) { const all = [...document.querySelectorAll(s.sel)]; const el = all.at(s.i); if (!el) return { error: `brak ${s.sel} ${s.i}` }; el.click(); await nap(); }
       await nap();
       const FOC = 'button:not([disabled]), [role="tab"], select, input:not([type="hidden"]):not([disabled]), a[href]';
       const reg = () => { const s = [...document.querySelectorAll(".screen")].at(-1); if (s) return s; return [...document.querySelectorAll("[data-pad-nav]")].at(-1); };
-      const vis = (el) => { const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
+      const vis = (el) => { const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0 && true; };
       const items = () => [...reg().querySelectorAll(FOC)].filter(vis);
-      const label = (el) => { const all = items(); const n = (el.closest("[role=radiogroup]")?.getAttribute("aria-label") ? el.closest("[role=radiogroup]").getAttribute("aria-label") + "/" : "") + (el.getAttribute("aria-label") || el.id || el.textContent || el.tagName).slice(0, 40); return `${all.indexOf(el)}:${n}`; };
+      const names = new WeakMap(); const label = (el) => { if (names.has(el)) return names.get(el); const v = label0(el); names.set(el, v); return v; }; const label0 = (el) => { const all = [...reg().querySelectorAll(FOC)]; const n = (el.closest("[role=radiogroup]")?.getAttribute("aria-label") ? el.closest("[role=radiogroup]").getAttribute("aria-label") + "/" : "") + (el.getAttribute("aria-label") || el.id || el.textContent || el.tagName).slice(0, 40); return `${all.indexOf(el)}:${n}`; };
       const press = (dir) => (document.activeElement && document.activeElement !== document.body ? document.activeElement : window).dispatchEvent(new KeyboardEvent("keydown", { key: dir, code: dir, bubbles: true, cancelable: true }));
       if (!reg()) return { error: "brak okna" };
       document.activeElement?.blur(); press("ArrowDown"); await nap();
-      const at0 = document.activeElement; if (!reg().contains(at0)) return { error: "strzałka nic nie zaznacza", items: items().map(label) };
+      items().forEach(label); const at0 = document.activeElement; if (!reg().contains(at0)) return { error: "strzałka nic nie zaznacza", items: items().map(label) };
       const seen = new Map([[label(at0), at0]]); const queue = [at0]; const edges = [], skips = [];
       while (queue.length) {
         const from = queue.shift(); if (!from.isConnected) continue;
         for (const dir of ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"]) {
-          from.focus(); const A = from.getBoundingClientRect(); const la = label(from);
-          const rects = items().filter((e) => e !== from).map((e) => [label(e), e.getBoundingClientRect(), e]);
+          from.focus(); const A = from.getBoundingClientRect(); const la = label(from); const its = items();
+          const rects = its.filter((e) => e !== from).map((e) => [label(e), e.getBoundingClientRect(), e]);
           const list = from.closest("[data-pad-list]");
           press(dir); const to = document.activeElement; const lb = to && reg()?.contains(to) ? label(to) : "-";
           if (to === from) { edges.push([la, dir, null]); }
@@ -77,7 +77,7 @@ for (const [w, h] of [[667, 375], [854, 480], [1280, 720]]) {
       const dead = edges.filter(([a, d, b]) => d === "ArrowDown" && b === null).map((e) => e[0]);
       return { n: items().length, missing: items().map(label).filter((l) => !seen.has(l)), skips, dead, edges };
     }, { win, locale, touch: w < 1000 });
-    res.push({ size: `${w}x${h}`, locale, name: win.name, ...r });
+    if (process.env.T) console.log(w, locale, win.name, Date.now() - t0, r.n, r.error ?? ""); res.push({ size: `${w}x${h}`, locale, name: win.name, ...r });
   }
 }
 await browser.close(); srv.close(); writeFileSync(out, JSON.stringify(res));

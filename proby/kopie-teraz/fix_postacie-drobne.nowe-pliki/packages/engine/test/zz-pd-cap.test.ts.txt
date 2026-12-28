@@ -1,0 +1,44 @@
+import { appendFileSync } from "node:fs";
+import { afterEach, beforeAll, it } from "vitest";
+import { Matrix, type TransformNode, Vector3 } from "../src/babylon";
+import type { CameraRig } from "../src/camera/camera-rig";
+import type { MoonShadow } from "../src/npr/moon-shadow";
+import { ToonMaterials } from "../src/npr/toon-material";
+import { CharacterViews } from "../src/renderer/character-views";
+import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
+import { disposeModelScenes, modelScene, readModelFile, serveModels } from "./game-models";
+const say = (...a: unknown[]) => appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/postacie-drobne/cap.txt", a.join(" ") + "\n");
+const GAME = JSON.parse(new TextDecoder().decode(readModelFile("manifest.json"))) as CharacterModelManifest;
+const CAP = { at: [0, 0.13, -0.01], half: [0.125, 0.1, 0.135], tilt: -0.12 };
+beforeAll(serveModels); afterEach(disposeModelScenes);
+const fresh = (n: TransformNode): Matrix => { if (n.parent) fresh(n.parent as TransformNode); return n.computeWorldMatrix(true); };
+const cast = (GAME as any).cast; const pools = (GAME as any).pools;
+const heads: [string, any][] = [...["sabu", "genzo", "tomo", "gull-guard"].map((k) => [k, cast[k]] as [string, any]),
+  ...[...pools.civilian, ...pools.ganger, ...pools.corpo, ...pools.driver].map((s: any) => [`${s.url}@${s.scale}`, { ...s, dress: { accessories: [{ id: "cap", color: "#2e4a2e" }] } }] as [string, any])];
+it("caps", async () => {
+  say("\nhead | size | skull out max | gap mm min/p50 (over rim) | hair out n, max mm | hair drawn over rim");
+  const seen = new Set<string>();
+  for (const [name, spec] of heads) {
+    if (seen.has(name)) continue; seen.add(name);
+    const scene = modelScene();
+    const views = new CharacterViews({ scene, materials: new ToonMaterials(scene), shadow: { addCaster: () => undefined } as unknown as MoonShadow,
+      camera: { camera: { position: new Vector3(2, 1.6, 2) }, setHeldWeapon: () => undefined, setPlaceholders: () => undefined } as unknown as CameraRig, cameraTarget: () => 1, lift: () => 0 });
+    views.setCharacterModels({ ...GAME, cast: { ...cast, hana: spec } } as never);
+    views.spawn(2, { kind: "npc", preset: "civilian", umbrella: false, cast: "hana" } as never, { position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, speed: 0 });
+    for (let k = 0; k < 4000 && views.modelCounts.loading > 0; k++) await new Promise((ok) => setTimeout(ok, 0));
+    const shown = views.rigOf(2)!.root.getChildMeshes(false).filter((m) => m.isEnabled() && m.getTotalVertices() > 0);
+    const hat = shown.find((m) => /-hat-head$/.test(m.name))!;
+    const w = fresh(hat); const inv = Matrix.Invert(w); const mm = hat.scaling.x * 1000;
+    const read = (part: string) => shown.filter((m) => toonSourceOf(m)?.source.part === part).flatMap((m) => {
+      const place = fresh(m).multiply(inv); m.skeleton?.prepare(true); const v = m.getPositionData(true, false)!;
+      return [...new Set(m.getIndices()!)].map((i) => {
+        const p = Vector3.TransformCoordinates(new Vector3(v[i * 3]!, v[i * 3 + 1]!, v[i * 3 + 2]!), place).subtractFromFloats(CAP.at[0]!, CAP.at[1]!, CAP.at[2]!);
+        const [y, z] = [p.y * Math.cos(CAP.tilt) + p.z * Math.sin(CAP.tilt), p.z * Math.cos(CAP.tilt) - p.y * Math.sin(CAP.tilt)];
+        const out = Math.hypot(p.x / CAP.half[0]!, y / CAP.half[1]!, z / CAP.half[2]!);
+        return { y, out, gap: p.length() * (1 / out - 1) * mm };
+      }); });
+    const skin = read("skin").filter((p) => p.y > 0); const hair = read("hair").filter((p) => p.y > 0.002);
+    const gaps = skin.map((p) => p.gap).sort((a, b) => a - b); const outs = hair.filter((p) => p.out > 1);
+    say(name, "|", hat.scaling.x.toFixed(3), "|", Math.max(...skin.map((p) => p.out)).toFixed(3), "|", gaps[0]!.toFixed(1), gaps[gaps.length >> 1]!.toFixed(1), "|", outs.length, "/", hair.length, Math.max(0, ...outs.map((p) => -p.gap)).toFixed(1), "| n skin", skin.length);
+  }
+}, 100000);
