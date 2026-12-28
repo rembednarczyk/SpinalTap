@@ -63,6 +63,9 @@ Chód wybiera silnik: rozstaw barków do rozstawu bioder powyżej 1,58 (`MASCULI
 
 Źródło zakresów: ANSUR II (2012, U.S. Army Natick Soldier Research, Development and Engineering Center; 4082 mężczyzn i 1986 kobiet, 17–58 lat), dane udostępnione publicznie w 2017, pobrane 23.12 ze strony Open Design Lab, Penn State (https://www.openlab.psu.edu/ansur2/). W repo są tylko liczby: 1. centyl kobiet, 99. centyl mężczyzn i przyrosty obwodu na kilogram. Dolne końce schodzą niżej, do szablonów, które są szczuplejsze niż 1. centyl. Górna granica BMI 38,5 to 99. centyl mężczyzn (38,2).
 
+## Tkanki miękkie (E3d, wersja do obejrzenia)
+`garmentbuild.py … --tkanki` dokłada kości i wagi z `tkanki.py`: warstwa to obwód z karty ponad szczupły (biust, brzuch, pośladki), z niej masa, sztywność i tłumienie. Warstwa, która w biegu ruszyłaby się o mniej niż 1 mm, nie dostaje kości. Karta poniżej 18 lat jest odrzucana. Ile ruchu zabiera ubranie, mówi `podtrzymanie` w jego karcie (0 do 1), a w pliku stoi `extras.tissue`, które czyta `tissue-bones.ts`. Pomiar: `tkankicheck.py` (polecenia w nagłówku). Film i arkusz robi się na plikach z głową manekina (`manekin.py`): `film.ts --zestaw cialo`.
+
 Testy (ręcznie, przez `python3 -I`, z `test/`, każdy osobno): `test_body_file.py` (bajty, obwody, wagi wszystkich siatek, normalne, granice punktów, miny twarzy, macierze kości, jedno pole), `test_body_wear.py` (luz i krój ubrania, dekolt bez ząbków), `test_body_ends.py` (końce wszystkich zakresów na obu szablonach), `test_body_poses.py` (stanie, chód i bieg z silnika: skóra pod ubraniem, spodnie pod koszulką, ręce, podeszwy), `test_body_end_poses.py` (ubranie w klipach na końcach zakresów), `test_body_head.py` (głowa z E3b na ciele z karty), `test_clothcheck.py` (sekunda). Trwają po 1–2,5 min przy obciążonej maszynie. W CI działa `test_karta.py`.
 
 ## Części (E2)

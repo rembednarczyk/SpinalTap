@@ -52,7 +52,6 @@ export const plContent = {
   "prompt.car.take": "Przejmij auto",
   "prompt.car.takePolice": "Przejmij radiowóz",
   "prompt.car.exit": "Wysiądź",
-  "prompt.car.no-room": "Brak miejsca, by wysiąść",
   "prompt.car.break": "Włam się do auta",
   "prompt.grab": "Ogłusz",
   "prompt.grab.kill": "Zabij",

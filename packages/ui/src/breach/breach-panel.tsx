@@ -1,10 +1,9 @@
-import { type KeyboardEvent, useEffect, useMemo, useState } from "react";
+import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import type { BreachDaemonId } from "@seki/core";
 import { useHackIntents, useUi } from "../use-ui";
 import { ONE_DECIMAL, formatNumber, useLocale } from "../i18n/number";
 import { useT } from "../i18n/use-t";
 import { useBackKey } from "../menus/use-back-key";
-import { useFocusTrap } from "../menus/focus-trap";
 import { moveFocus } from "../menus/use-screen-nav";
 import { BREACH_SECONDS, type BreachCell, DAEMON_INFO, autoSolve, bufferOf, generateBreach, isFinished, isLegal, nextCell, solvedDaemons } from "./breach-logic";
 
@@ -55,7 +54,7 @@ const ignoreHeldPress = (e: KeyboardEvent): void => {
  * change at the end, so a focus lost that way moves to `data-pad-first`, else to the first button.
  */
 const useKeptFocus = (free: boolean, picks: number, done: boolean) => {
-  const panel = useFocusTrap(free);
+  const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!free || !panel.current) return;
     const at = document.activeElement;

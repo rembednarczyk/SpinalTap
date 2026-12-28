@@ -3,7 +3,6 @@ import { SHOPS, type ShopId, type ShopTerms, fullService, offersEntry, shopTerms
 import { money, useLocale } from "../i18n/number";
 import type { Translate } from "../i18n/t";
 import { useT } from "../i18n/use-t";
-import { TrapWindow } from "../menus/focus-trap";
 import { useShopIntents, useUi } from "../use-ui";
 import { BuyTab, ImplantsTab, RepairTab, SellTab } from "./trade-tabs";
 
@@ -65,7 +64,7 @@ const ShopCounter = ({ shopId }: { readonly shopId: ShopId }) => {
   const terms = shopTerms(rep);
   const note = termsNote(t, terms, shopId);
   return (
-    <TrapWindow className={`shop shop--${shopId}`} data-testid="shop" role="dialog" aria-label={t(`shop.${shopId}.label`)} data-pad-nav>
+    <div className={`shop shop--${shopId}`} data-testid="shop" role="dialog" aria-label={t(`shop.${shopId}.label`)} data-pad-nav>
       <header className="shop__head">
         <div>
           <div className="shop__eyebrow">{t(`shop.${shopId}.eyebrow`)}</div>
@@ -113,6 +112,6 @@ const ShopCounter = ({ shopId }: { readonly shopId: ShopId }) => {
           <span className="dialogue__key">E</span> {t(`shop.${shopId}.leave`)}
         </button>
       </div>
-    </TrapWindow>
+    </div>
   );
 };
