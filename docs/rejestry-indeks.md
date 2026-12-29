@@ -5,13 +5,14 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (6):
+Glitche w naprawie i w PR (7):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2041 · S4 · w PR #2201 · packages/engine · Podgląd postaci w menu trzyma drugą kopię tekstur Seki (33,3 MiB)
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - G-2249 · S3 · w PR #2201 · packages/engine · Zapas miejsc floty aut i kilka nowych postaci w jednej klatce
 - G-2252 · S3 · w naprawie · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
+- G-2265 · S3 · w naprawie · packages/engine/src/renderer · Wnętrze Alchemii powstaje w jednej klatce, ok. 400 ms
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
@@ -103,7 +104,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (970: ID · ważność · status · pakiet · tytuł)
+## Glitche (971: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1073,7 +1074,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2262 · S4 · zgłoszone · packages/engine/src/renderer/clips · Mutacja podniesienia Moriego przy leżeniu przeżywa
 - G-2263 · S4 · zgłoszone · packages/engine/src/renderer · Blask neonów słabo prześwituje przez koronę drzewa
 - G-2264 · S4 · zgłoszone · packages/engine/src/renderer · Blask torby z łupem i środka szyldu bez testu
-- G-2265 · S3 · potwierdzone · packages/engine/src/renderer · Wnętrze Alchemii powstaje w jednej klatce, ok. 400 ms
+- G-2265 · S3 · w naprawie · packages/engine/src/renderer · Wnętrze Alchemii powstaje w jednej klatce, ok. 400 ms
+- G-2266 · S4 · zgłoszone · packages/sim · Skok gracza ponad 30 m sprawdzony testem tylko wzdłuż jednej osi
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
