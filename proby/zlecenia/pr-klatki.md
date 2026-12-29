@@ -22,4 +22,4 @@ Część G-2249
 
 **Cel 30% spełnia marsz, jazda nie:** jej najdłuższą klatkę daje budowa wnętrza Alchemii za jednym razem i odśmiecanie, osobna sprawa. Mediany biegów różnią się o ok. 10-20%, więc progu 2% nie da się nimi potwierdzić; sama kolejka kosztuje 4 µs na obraz.
 
-**Dowód.** MUTACJE. Menu: 15 szybkich otwarć i utrata kontekstu w grze i w menu obejrzane. BRAMKI.
+**Dowód.** Testy postaci, tekstur i mebli padają bez zmiany; 53 mutacje z 53 wykryte (`S/klatki/mut2-*`). Menu: szybkie otwieranie i utrata kontekstu obejrzane. `loop-and-render` czeka teraz na dalekie postacie, bo wchodzą po jednej. Złote hashe bez zmian.
