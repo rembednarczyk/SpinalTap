@@ -47,7 +47,7 @@ const killed = (high: number, more: Partial<Transform>, boxes: readonly Box[] = 
   const rig = spawned(alive);
   const run = (t: Transform, seconds: number): number[] =>
     Array.from({ length: Math.round(seconds / DT) }, (_, i) => {
-      views.move(7, t.dead ? fallen(t, i * DT) : t);
+      expect(views.move(7, t.dead ? fallen(t, i * DT) : t), "it has a view, dead or alive").toBe(true);
       views.update(DT);
       return rig.root.position.y;
     });

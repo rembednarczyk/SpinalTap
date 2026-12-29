@@ -8,8 +8,12 @@ import { type AbstractMesh, Vector3 } from "../src/babylon";
 import { startStagger } from "../src/renderer/characters";
 import { noteHit } from "../src/renderer/clips/death-clips";
 import { LYING_LIFTS } from "../src/renderer/clips/lying-lift.generated";
-import { LYING_WAYS, type LyingWay } from "../src/renderer/clips/lying-lift";
+import { hipsAt } from "../src/renderer/clips/ground";
+import { LYING_WAYS, type LyingWay, raiseLying, wearLying } from "../src/renderer/clips/lying-lift";
+import { animateKnockout } from "../src/renderer/knockout-pose";
+import { toesUp } from "../src/renderer/toes-up";
 import { armScene } from "./arm-scene";
+import { figure } from "./stance-rig";
 
 /*
  * G-2193: a figure lying dead or knocked out has its skin on the ground: on its face the chest, the thighs and the hands
@@ -102,4 +106,40 @@ describe("the skin of one lying is on the ground (G-2193)", () => {
     const head = "/** Millimetres each figure of the manifest is raised lying each of `LYING_WAYS`: written by `LYING_LIFT=write pnpm exec vitest run packages/engine/test/lying-skin.test.ts`. */";
     writeFileSync(fileURLToPath(new URL("../src/renderer/clips/lying-lift.generated.ts", import.meta.url)), `${head}\nexport const LYING_LIFTS: Readonly<Record<string, readonly number[]>> = {\n${rows.join("\n")}\n};\n`);
   }, 600_000);
+});
+
+describe("how far one is raised (G-2193)", () => {
+  it("not at all on his feet, half way at two fifths of his standing hips, all of it lying", () => {
+    const { rig } = figure("man", 0, "nothing", 0.1);
+    wearLying(rig, "genzo");
+    const whole = LYING_LIFTS.genzo![LYING_WAYS.indexOf("back")]! / 1000;
+    const raised = (hips: number, w?: number): number => {
+      rig.body.position.y += hips * rig.legL.position.y - hipsAt(rig);
+      const { y } = rig.body.position;
+      raiseLying(rig, "back", w);
+      return (rig.body.position.y - y) / whole;
+    };
+    expect(raised(0.56)).toBe(0);
+    expect(raised(0.4)).toBeCloseTo(0.5, 3);
+    expect(raised(0.24)).toBeCloseTo(1, 6);
+    expect(raised(0.24, 0.5)).toBeCloseTo(0.5, 6);
+  });
+
+  it("picked up knocked out he is let go of as she swings him up: boots and height as he hangs", () => {
+    const hung = (who: string): readonly [boots: number, height: number][] => {
+      const { rig, frame } = figure("man", 0, "nothing", 0.1);
+      wearLying(rig, who);
+      const step = (up: boolean): void => {
+        frame();
+        animateKnockout(rig, 1 / 60, true, up ? { x: 0.2, y: 1.45, z: 0 } : null);
+      };
+      for (let i = 0; i < 90; i++) step(false);
+      return Array.from({ length: 40 }, () => (step(true), [toesUp(rig)[0], rig.body.position.y]));
+    };
+    const [none, genzo] = [hung("nobody"), hung("genzo")];
+    expect(genzo[0]![0]).toBeLessThan(-0.9);
+    genzo.slice(1).forEach(([boots], i) => expect(boots).toBeGreaterThanOrEqual(genzo[i]![0]));
+    expect(genzo.at(-1)![0]).toBeCloseTo(0, 6);
+    expect(genzo.at(-1)![1]).toBeCloseTo(none.at(-1)![1], 6);
+  });
 });

@@ -107,6 +107,21 @@ describe("a figure shot down by a wall (G-1152)", () => {
 /** Killed down on his back, sitting up and nearly on his feet again (s into the knockdown). */
 const DOWN = [1.2, 2.4, 3.6];
 
+/** Killed `down` seconds into it, in the open: where his joints were alive, and the deaths that have him. */
+const killed = (down: number) => {
+  const { rig, frame } = figure("man", 0, "fists", 0.5);
+  startStagger(rig, MELEE_KNOCKDOWN);
+  for (let t = 0; t < down; t += DT) {
+    frame();
+    poseKnockdown(rig);
+  }
+  const alive = joints(rig);
+  const deaths = new CharacterDeaths(() => undefined);
+  deaths.keep(rig, false);
+  deaths.update(1e-6);
+  return { rig, alive, deaths };
+};
+
 describe("killed while knocked down by a wall (G-2194)", () => {
   it.each(Object.keys(SCENES).flatMap((name) => DOWN.map((down) => [name, down] as const)))("%s, %s s into it: he comes to lie clear of it", (name, down) => {
     for (const yaw of YAWS) {
@@ -120,21 +135,6 @@ describe("killed while knocked down by a wall (G-2194)", () => {
     const { turn, off } = fall([], "front", 0.7, [GROUND], down);
     expect(Math.abs(turn) + off).toBe(0);
   });
-
-  /** Killed `down` seconds into it, in the open: where his joints were alive, and the deaths that have him. */
-  const killed = (down: number) => {
-    const { rig, frame } = figure("man", 0, "fists", 0.5);
-    startStagger(rig, MELEE_KNOCKDOWN);
-    for (let t = 0; t < down; t += DT) {
-      frame();
-      poseKnockdown(rig);
-    }
-    const alive = joints(rig);
-    const deaths = new CharacterDeaths(() => undefined);
-    deaths.keep(rig, false);
-    deaths.update(1e-6);
-    return { rig, alive, deaths };
-  };
 
   it.each(DOWN)("%s s into it, he goes on from the pose he was in, and so does the room looked over for him", (down) => {
     const { rig, alive } = killed(down);
@@ -170,6 +170,8 @@ describe("the room a fall takes", () => {
     const reach = deathReach(dying(1.02));
     expect(deathReach(dying(1.02))).toBe(reach);
     expect(deathReach(dying(1.04))).not.toBe(reach);
+    const { rig } = killed(1.2);
+    expect(deathReach(rig), "killed while down, once for him").toBe(deathReach(rig));
   });
 
   it("is looked over in a dozen poses, from a twentieth of the fall on: before it he is on his feet, and the frame he dies in waits for it", () => {
