@@ -6,7 +6,7 @@ import { WALL_WEAR, WALL_WEAR_GLSL, WORN, WORN_LITE } from "../src/npr/wall-wear
 import { type SuperType, rgb, superColors } from "../src/renderer/mapcity/superstructure/colors";
 import { type Value, functionText, glslProgram } from "./glsl-functions";
 import { built, houses } from "./superstructure-kinds";
-import { drawn } from "./superstructure-load";
+import { drawn, testSite } from "./superstructure-load";
 import { toonPixel } from "./toon-pixel";
 
 /** The painted walls of the superstructures of 2077 (`npr/super-skin.ts`, ADR-0143 P3a-3), their shader run on the CPU, the wear's noises made up by the test. */
@@ -406,6 +406,18 @@ describe("the plates on a body", () => {
       expect(f.v[0]).toBe(f.v[1]);
       expect(f.v[2]!).toBeGreaterThan(f.v[1]!);
     });
+  });
+
+  it("count their rows from the street, on a wall and round a tank", () => {
+    for (const over of [17, 34]) {
+      const { solid } = drawn({ ...testSite(8), over }, "full", (fr) => {
+        fr.part("wall").box(1, 7, 1, 6, -5, -1, paint, "f");
+        fr.part("great tank").tube(4, -3, 1, 6, 2, 2, 8, paint);
+      });
+      const rows = (from: number, to: number) => Math.min(...Array.from({ length: to - from }, (_, i) => solid.uvs[2 * (from + i) + 1]!)) / HIGH;
+      expect(rows(0, 4)).toBeCloseTo(Math.round((over + 1) / HIGH), 4);
+      expect(rows(4, solid.vertexCount)).toBeCloseTo(Math.round((over + 1) / HIGH), 4);
+    }
   });
 
   it("are asked for: cabinets on a front too, or on none", () => {
