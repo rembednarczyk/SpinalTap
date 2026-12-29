@@ -846,8 +846,8 @@
   {
    "nazwa": "rzędy nie z ulicy",
    "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
-   "tekst": "Math.round((this.site.over + v0) / PLATE_HIGH)]",
-   "zamiana": "(this.site.over + v0) / PLATE_HIGH]",
+   "tekst": "Math.round((over + v0) / PLATE_HIGH)]",
+   "zamiana": "(over + v0) / PLATE_HIGH]",
    "oczekiwanie": "pada"
   },
   {
@@ -941,22 +941,22 @@
   {
    "nazwa": "rdza w barwie domu",
    "plik": "packages/engine/src/npr/super-skin.ts",
-   "tekst": "wearBare = rust * near;",
-   "zamiana": "wearBare = 0.0;",
+   "tekst": ", rust * near, ${f(K.night.kept)}",
+   "zamiana": ", 0.0, ${f(K.night.kept)}",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "barwa rdzy bez gaśnięcia",
    "plik": "packages/engine/src/npr/super-skin.ts",
-   "tekst": "wearBare = rust * near;",
-   "zamiana": "wearBare = rust;",
+   "tekst": ", rust * near, ${f(K.night.kept)}",
+   "zamiana": ", rust, ${f(K.night.kept)}",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "barwa rdzy inna",
    "plik": "packages/engine/src/npr/super-skin.ts",
-   "tekst": "wearBrick = ${vec(rgbOf(K.rust))};",
-   "zamiana": "wearBrick = vec3(0.5);",
+   "tekst": "wearKeep(${vec(rgbOf(K.rust))},",
+   "zamiana": "wearKeep(vec3(0.5),",
    "oczekiwanie": "pada"
   },
   {

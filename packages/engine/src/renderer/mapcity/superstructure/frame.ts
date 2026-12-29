@@ -71,6 +71,16 @@ const [PLATE_WIDE, PLATE_HIGH] = SUPER_SKIN.plate;
 /** How many plates a face so long takes: whole ones, so both its ends are seams. */
 const platesOf = (length: number, plate: number): number => Math.max(1, Math.round(length / plate));
 
+/**
+ * The plates of an upright face from its lower left corner round, on a roof `over` the street: whole ones along it and up it,
+ * so a corner of the body is a seam on both its sides, their rows meet there, and its top is one too. Each side has plates of its own.
+ */
+const platesFrom = (over: number, side: number, length: number, v0: number, v1: number): Required<Pick<FaceOptions, "uv" | "top">> => {
+  const [n, high] = [platesOf(length, PLATE_WIDE), platesOf(v1 - v0, PLATE_HIGH)];
+  const [x, y] = [side * 40 * PLATE_WIDE, Math.round((over + v0) / PLATE_HIGH)];
+  return { uv: [[x, y * PLATE_HIGH], [x + n * PLATE_WIDE, y * PLATE_HIGH], [x + n * PLATE_WIDE, (y + high) * PLATE_HIGH], [x, (y + high) * PLATE_HIGH]], top: y + high };
+};
+
 /** The longest front of a building on Krakowskie, or null. */
 export const superFront = (f: FacadeFrame): Wall | null => f.walls.filter((w) => isFront(f, w)).reduce<Wall | null>((best, w) => (best && best.length >= w.length ? best : w), null);
 
@@ -174,23 +184,13 @@ export class SuperFrame {
   /** A box; `faces`: f its front, b its back, l and r its ends, t and d its top and its underside. Faces nobody sees are left out by the caller. */
   box(u0: number, u1: number, v0: number, v1: number, w0: number, w1: number, paint: Paint, faces = "fblrt", options?: FaceOptions): void {
     const plates = !options?.meta && PLATED.has(this.piece) && v1 - v0 >= PLATED_FROM;
-    const laid = (side: number, length: number): FaceOptions | undefined => (plates ? { ...options, ...this.plates(side, length, v0, v1), gear: options?.gear ?? side > 0 } : options);
+    const laid = (side: number, length: number): FaceOptions | undefined => (plates ? { ...options, ...platesFrom(this.site.over, side, length, v0, v1), gear: options?.gear ?? side > 0 } : options);
     if (faces.includes("f")) this.quad([u0, v0, w1], [u1, v0, w1], [u1, v1, w1], [u0, v1, w1], paint, laid(0, u1 - u0));
     if (faces.includes("b")) this.quad([u1, v0, w0], [u0, v0, w0], [u0, v1, w0], [u1, v1, w0], paint, laid(1, u1 - u0));
     if (faces.includes("l")) this.quad([u0, v0, w0], [u0, v0, w1], [u0, v1, w1], [u0, v1, w0], paint, laid(2, w1 - w0));
     if (faces.includes("r")) this.quad([u1, v0, w1], [u1, v0, w0], [u1, v1, w0], [u1, v1, w1], paint, laid(3, w1 - w0));
     if (faces.includes("t")) this.quad([u0, v1, w1], [u1, v1, w1], [u1, v1, w0], [u0, v1, w0], paint, options);
     if (faces.includes("d")) this.quad([u0, v0, w0], [u1, v0, w0], [u1, v0, w1], [u0, v0, w1], paint, options);
-  }
-
-  /**
-   * The plates of an upright face from its lower left corner round: whole ones along it and up it, so a corner of the body is a
-   * seam on both its sides, their rows meet there, and its top is one too. Each side has plates of its own.
-   */
-  private plates(side: number, length: number, v0: number, v1: number): FaceOptions {
-    const [n, high] = [platesOf(length, PLATE_WIDE), platesOf(v1 - v0, PLATE_HIGH)];
-    const [x, y] = [side * 40 * PLATE_WIDE, Math.round((this.site.over + v0) / PLATE_HIGH)];
-    return { uv: [[x, y * PLATE_HIGH], [x + n * PLATE_WIDE, y * PLATE_HIGH], [x + n * PLATE_WIDE, (y + high) * PLATE_HIGH], [x, (y + high) * PLATE_HIGH]], top: y + high };
   }
 
   /** A bar from p to q, `a` wide and `b` high across, its ends open: eight triangles. */
@@ -219,14 +219,14 @@ export class SuperFrame {
       const l = Math.hypot(run, high);
       return [(Math.cos(a) * high) / l, run / l, (-Math.sin(a) * high) / l];
     };
-    const laid = plated ? this.plates(0, 2 * Math.PI * r0, v0, v1) : null;
+    const laid = plated ? platesFrom(this.site.over, 0, 2 * Math.PI * r0, v0, v1) : null;
     const back = Math.round((0.25 - turn / (2 * Math.PI)) * n);
     const options = (i: number): FaceOptions | undefined => {
       if (!laid) return undefined;
-      const [wide, low, high] = [laid.uv![1]![0], laid.uv![0]![1], laid.uv![2]![1]];
+      const [wide, low, high] = [laid.uv[1]![0], laid.uv[0]![1], laid.uv[2]![1]];
       const k = (((i - back) % n) + n) % n;
       const [x0, x1] = [(k / n) * wide, ((k + 1) / n) * wide];
-      return { top: laid.top!, uv: [[x0, low], [x1, low], [x1, high], [x0, high]], round: r1 < 0.01 ? [across(i), across(i + 1), across(i + 0.5)] : [across(i), across(i + 1), across(i + 1), across(i)] };
+      return { top: laid.top, uv: [[x0, low], [x1, low], [x1, high], [x0, high]], round: r1 < 0.01 ? [across(i), across(i + 1), across(i + 0.5)] : [across(i), across(i + 1), across(i + 1), across(i)] };
     };
     for (let i = 0; i < n; i++) {
       if (r1 < 0.01) this.fan([at(r0, v0, i), at(r0, v0, i + 1), [u, v1, w]], paint, options(i));

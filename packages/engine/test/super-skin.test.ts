@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PLATE_MARK, SUPER_SKIN, SUPER_SKIN_GLSL, plateMark } from "../src/npr/super-skin";
 import { PANES, PANE_MARK, SUPER_MARK } from "../src/npr/toon-panes";
 import { ROOMS_GLSL } from "../src/npr/toon-rooms";
-import { WALL_WEAR, WORN, WORN_LITE } from "../src/npr/wall-wear";
+import { WALL_WEAR, WALL_WEAR_GLSL, WORN, WORN_LITE } from "../src/npr/wall-wear";
 import { type SuperType, rgb, superColors } from "../src/renderer/mapcity/superstructure/colors";
 import { type Value, functionText, glslProgram } from "./glsl-functions";
 import { built, houses } from "./superstructure-kinds";
@@ -22,7 +22,7 @@ const extern = {
 };
 /** The skin, and what it leaves for the neons and the mist (`wearLit`): how much of the wall has a hue of its own, that hue and its light over the wall's. */
 const KEEPS = `\nfloat keepsShare(vec3 paint, vec2 q, vec2 meta, float dist, float night, float sun) {\n  superSkin(paint, q, meta, dist, night, sun);\n  return wearBare;\n}\nvec4 keepsHue(vec3 paint, vec2 q, vec2 meta, float dist, float night, float sun) {\n  superSkin(paint, q, meta, dist, night, sun);\n  return vec4(wearBrick, wearKiln);\n}\n`;
-const HELPERS = `float wearBare = 0.0;\nvec3 wearBrick = vec3(1.0);\nfloat wearKiln = 1.0;\nfloat hash(vec2 p) {\n  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);\n}\n${["float cut(", "float span(", "float clear(", "float calm("].map((s) => functionText(ROOMS_GLSL, s)).join("\n")}\n`;
+const HELPERS = `float wearBare = 0.0;\nvec3 wearBrick = vec3(1.0);\nfloat wearKiln = 1.0;\n${functionText(WALL_WEAR_GLSL, "void wearKeep(")}\nfloat hash(vec2 p) {\n  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);\n}\n${["float cut(", "float span(", "float clear(", "float calm("].map((s) => functionText(ROOMS_GLSL, s)).join("\n")}\n`;
 const programs = { plain: [], worn: [WORN], lite: [WORN, WORN_LITE] } as const;
 const ran = Object.fromEntries(Object.entries(programs).map(([name, defines]) => [name, glslProgram(HELPERS + SUPER_SKIN_GLSL + KEEPS, defines, extern)]));
 

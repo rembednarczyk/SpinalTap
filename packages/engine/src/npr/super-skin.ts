@@ -1,4 +1,4 @@
-import { WALL_WEAR, WEAR_SAMPLER } from "./wall-wear";
+import { WEAR_SAMPLER } from "./worn-mark";
 
 /**
  * The walls of the superstructures of 2077 (ADR-0143 P3a-3, `?look=elewacje`): sheet metal and concrete in plates, their seams and
@@ -104,11 +104,7 @@ vec3 superSkin(vec3 paint, vec2 q, vec2 meta, float dist, float night, float sun
   float rust = cut(${f(S.from)}, sum, soft);
   skin = mix(skin, ${vec(RUST)} * mix(vec3(${f(K.night.rustDay)}), ${vec(K.night.rust)} * (paint.r > paint.b ? ${f(K.night.onPlum)} : 1.0), night) * mix(1.0, ${f(K.old)}, cut(${f(S.old)}, sum, soft)), rust * near);
   // The neons paint a wall in the one hue of its house, a rust on a navy one lilac: it keeps its own, as the bare brick does (\`wearLit\`).
-  if (rust * near > 0.0) {
-    wearBare = rust * near;
-    wearBrick = ${vec(rgbOf(K.rust))};
-    wearKiln = ${f(K.night.kept / WALL_WEAR.brick.night)};
-  }
+  if (rust * near > 0.0) wearKeep(${vec(rgbOf(K.rust))}, rust * near, ${f(K.night.kept)});
 #endif
   skin *= mix(1.0, pow(plateDrawn(in2, off, px), power), near);
 #if defined(WORN) && !defined(WORN_LITE)
