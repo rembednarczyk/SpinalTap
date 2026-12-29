@@ -1,5 +1,3 @@
-feat: Seki rusza całym ciałem w chodzie, biegu, ciosach, przewrocie i wstawaniu (ADR-0145)
-
 **Co widać:** barki, plecy, dłonie i stopy Seki idą jak w oryginalnych animacjach. Głębiej ugina kolana, więc głowa jest średnio o 11,5 cm niżej w biegu i 6 cm niżej w chodzie (`ruch/seki/obsada-seki.json`). Wstając, opiera się na płaskiej dłoni. `?ruch=dawny` pokazuje stary ruch.
 
 **Bez zmian:** reszta ruchów Seki bit w bit (`full-motion.test.ts`); Kaito i Mei do 2 mm, ten sam test przechodzi na plikach z main (`ruch/seki/dowod-reszta2.log`).

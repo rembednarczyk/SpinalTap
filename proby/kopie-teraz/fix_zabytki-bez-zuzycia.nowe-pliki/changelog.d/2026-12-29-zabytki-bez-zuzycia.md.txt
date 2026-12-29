@@ -1,1 +1,0 @@
-Pod ?look=elewacje domy z rejestru zabytków przy Grodzkiej, Rybnej, Rynku, Lubartowskiej i Krakowskim Przedmieściu, których mapa nie oznaczała, nie mają już odpadającego tynku, spękań, zacieków i rdzy; fronty 2077 na Krakowskim zostają bez zmian (G-2253).
