@@ -80,6 +80,13 @@ describe("which piece is worn", () => {
     expect([of("civilian.vrm", true), of("ganger.vrm", true)]).toEqual(["child", "child"]);
   });
 
+  it("a model written into its address, as the tests load them, is read at once", () => {
+    const [url, start] = [`data:model/gltf-binary;base64,${"AbC9".repeat(20_000)}`, performance.now()];
+    expect(packBodyOf(url, false)).toBe("ganger");
+    // Under 1 ms; a pattern tried from every letter took some seconds.
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
   it("the level changes at 14, 32 and 63 m, not a centimetre sooner", () => {
     expect(PACK_LEVELS).toEqual([14, 32, 63]);
     expect([0, 13.99, 14, 31.99, 32, 62.99, 63, 500].map(packLevelAt)).toEqual([0, 0, 1, 1, 2, 2, 3, 3]);
