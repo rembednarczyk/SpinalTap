@@ -143,7 +143,7 @@ describe("boxSkinnedMeshes", () => {
     const meshes = [body, face, lock, collar, fringe];
     boxSkinnedMeshes(meshes);
     const wide = [[0.45, 0.45, 1.15], [0.1, 0.12, 0.25], [0.25, 0.2, 0.35], [0.45, 0.45, 1.15], [0.25, 0.2, 0.35]];
-    const easy = [[0.05, 0.1, 0.85], [0.07, 0.08, 0.165], [0.25, 0.2, 0.35], [0.05, 0.1, 0.85], [0.25, 0.2, 0.35]];
+    const easy = [[0.05, 0.1, 0.85], [0.05, 0.08, 0.165], [0.25, 0.2, 0.35], [0.05, 0.1, 0.85], [0.25, 0.2, 0.35]];
     expect(meshes.map(roomOf)).toEqual(wide);
     for (let i = 0; i < 3; i++) {
       setRoom(skeleton, true);
@@ -155,18 +155,20 @@ describe("boxSkinnedMeshes", () => {
     }
   });
 
-  it("gives the body and its clothes one box for all of them, the head's and another figure's their own, in the smaller room too (ADR-0132 E7)", () => {
+  it("gives the body and all on its skeleton one box, what is on another its own, in the smaller room too (ADR-0132 E7)", () => {
     const scene = modelScene();
     const { skeleton, body, face } = figure(scene);
-    const [boots, other] = [triangle(scene, skeleton, 0), triangle(scene, skeletonOf(scene), 0)];
+    const [boots, apart, none] = [triangle(scene, skeleton, 0), figure(scene), triangle(scene, null, 0)];
     boots.setVerticesData(VertexBuffer.PositionKind, [0, -3, 0, 5, 0, 0, 0, 0, 2]);
-    boxSkinnedMeshes([body, face, boots, other]);
-    shareBodyBox([body, face, boots, other]);
+    const { face: head, lock } = apart;
+    const meshes = [face, body, boots, head, lock, none];
+    boxSkinnedMeshes(meshes);
+    shareBodyBox(meshes);
     const box = (m: Mesh): number[] => [m.getBoundingInfo().minimum, m.getBoundingInfo().maximum].flatMap((v) => v.asArray()).map((v) => Math.round(v * 1e3) / 1e3);
-    const [mine, theirs] = [[-0.1, -0.12, -0.25, 1.1, 1.12, 0.25], [-0.45, -0.45, -1.15, 1.45, 1.45, 1.15]];
-    expect([body, boots, face, other].map(box)).toEqual([[-0.45, -3.45, -1.15, 5.45, 1.45, 3.15], [-0.45, -3.45, -1.15, 5.45, 1.45, 3.15], mine, theirs]);
+    const [whole, less] = [[-0.45, -3.45, -1.15, 5.45, 1.45, 3.15], [-0.05, -3.1, -0.85, 5.05, 1.1, 2.85]];
+    expect(meshes.map(box)).toEqual([whole, whole, whole, [-0.1, -0.12, -0.25, 1.1, 1.12, 0.25], [-0.25, -0.2, -0.35, 1.25, 1.2, 0.35], [0, 0, 0, 1, 1, 0]]);
     setRoom(skeleton, true);
-    expect([body, boots].map(box)).toEqual([[-0.05, -3.1, -0.85, 5.05, 1.1, 2.85], [-0.05, -3.1, -0.85, 5.05, 1.1, 2.85]]);
+    expect([face, body, boots].map(box)).toEqual([less, less, less]);
   });
 
   it("gives the figure built of parts its own, and a garment put on meanwhile what the figure has", () => {

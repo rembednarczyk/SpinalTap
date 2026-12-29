@@ -202,21 +202,6 @@ it.each(Object.values(WEARERS).concat("setsuko"))("%s stands, walks, runs, turns
   scene.leave(d);
 });
 
-it("a head has no more room aside than its figure's day takes (G-2131)", async () => {
-  const d = await scene.dressed("mori");
-  let left = Infinity;
-  for (const does of Object.values(AFOOT)) {
-    play(d, does, () => {
-      const hair = drawnNow(d).find((m) => /-m-Body_primitive1$/.test(m.name))!;
-      const [{ minimum, maximum }, points] = [hair.getBoundingInfo(), posed(hair).map((p) => p.x)];
-      left = Math.min(left, maximum.x - Math.max(...points), Math.min(...points) - minimum.x);
-    });
-  }
-  expect(left).toBeGreaterThan(0);
-  expect(left).toBeLessThan(0.03);
-  scene.leave(d);
-});
-
 const BUILT = { seki: { kind: "heroine" }, "a civilian with an umbrella": { kind: "npc", preset: "civilian" }, "an elder": { kind: "npc", preset: "elder" }, "a ganger": { kind: "enemy" } };
 /** What swings a thing in the hand the furthest, of all that people do by day. */
 const BUSY = Object.fromEntries((["phone", "smoke", "carry_box"] as const).map((activity): [string, Play] => [activity, { doing: { activity }, at: [10, 40, 80, 120] }]));
@@ -281,7 +266,7 @@ it.each(Object.entries(WEARERS))("%s: %s is drawn at the edges of the screen, ea
         return own ? [{ m, own: new BoundingInfo(own.minimum, own.maximum, m.getWorldMatrix()), points: outermost(posed(m).map((p) => Vector3.TransformCoordinates(p, m.getWorldMatrix()))) }] : [];
       });
       expect(pairs.length).toBeGreaterThan(drawsOver(cast, 10));
-      // Only see-through meshes are sorted: the generator's files have none, and their body and clothes share a box (`shareBodyBox`).
+      // Only see-through meshes are sorted: the generator's files have none, and all their meshes share a box (`shareBodyBox`).
       expect(pairs.some(({ m }) => m.material!.needAlphaBlending())).toBe(!isGenerated(url));
       const at = d.rig.root.getAbsolutePosition().add(new Vector3(0, 0.9, 0));
       let [some, none] = [0, 0];

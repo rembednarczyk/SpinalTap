@@ -50,12 +50,9 @@ describe("the boxes of a character's meshes (G-622)", () => {
     const shared = new Set(babylons.map((m) => (m as Mesh).getVertexBuffer(VertexBuffer.PositionKind))).size;
     const today = new Map(babylons.map((m) => [m.name, boxOf(m)]));
 
-    // The generator's body and clothes are meshes of their own vertices: one box for all of them, or the boots leave theirs (ADR-0132 E7).
-    const body = [...today].filter(([name]) => isGenerated(url) && !OWN_HAIR.test(name));
-    if (body.length > 0) {
-      const all = Array.from({ length: 6 }, (_, i) => (i < 3 ? Math.min : Math.max)(...body.map(([, box]) => box[i]!)));
-      for (const [name] of body) today.set(name, all);
-    }
+    const own = new Map([...today].map(([name, box]) => [name, roomy(box, name, url)]));
+    // The generator's body, clothes and hair are meshes of their own vertices on one skeleton: one box for all of them, or the boots leave theirs (ADR-0132 E7).
+    const all = Array.from({ length: 6 }, (_, i) => (i < 3 ? Math.min : Math.max)(...[...own.values()].map((box) => box[i]!)));
 
     const measured = measures();
     const scene = modelScene();
@@ -68,7 +65,7 @@ describe("the boxes of a character's meshes (G-622)", () => {
     for (const { meshes, prefix } of [{ meshes: library.templateMeshes(), prefix: "" }, ...figures]) {
       const skinned = meshes.filter(isSkinned);
       expect(skinned.length).toBeGreaterThan(isGenerated(url) ? 7 : 10);
-      for (const m of skinned) expect([m.name, rounded(boxOf(m))]).toEqual([m.name, rounded(roomy(today.get(m.name.slice(prefix.length))!, m.name, url))]);
+      for (const m of skinned) expect([m.name, rounded(boxOf(m))]).toEqual([m.name, rounded(isGenerated(url) ? all : own.get(m.name.slice(prefix.length))!)]);
     }
     // Each figure's are its own: they follow it, not the other.
     const [a, b] = figures.map((f) => f.meshes.find(isSkinned)!);

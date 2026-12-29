@@ -1,31 +1,11 @@
 {
- "opis": "ADR-0132 E7, runda 2: wspólne pudło ciała i ubrań z pliku generatora, zapas głowy w bok",
+ "opis": "ADR-0132 E7, runda 2: wspólne pudło ciała, ubrań i włosów z pliku generatora",
  "testy": [
   "packages/engine/test/model-bounds-parts.test.ts",
   "packages/engine/test/model-bounds.test.ts",
   "packages/engine/test/model-bounds-poses.test.ts"
  ],
  "mutacje": [
-  {
-   "nazwa": "głowa w bok ×0,5",
-   "plik": "packages/engine/src/renderer/pose-room.ts",
-   "tekst": "easy: new Vector3(0.07, 0.08, 0.165)",
-   "zamiana": "easy: new Vector3(0.035, 0.08, 0.165)",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/model-bounds-poses.test.ts"
-   ]
-  },
-  {
-   "nazwa": "głowa w bok ×3",
-   "plik": "packages/engine/src/renderer/pose-room.ts",
-   "tekst": "easy: new Vector3(0.07, 0.08, 0.165)",
-   "zamiana": "easy: new Vector3(0.21, 0.08, 0.165)",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/model-bounds-poses.test.ts"
-   ]
-  },
   {
    "nazwa": "buty i spodnie dalej we własnych pudłach (pozy)",
    "plik": "packages/engine/src/renderer/model-library.ts",
@@ -47,14 +27,24 @@
    ]
   },
   {
-   "nazwa": "włosy też w pudle ciała",
+   "nazwa": "głowa bez ciała też wspólna",
    "plik": "packages/engine/src/renderer/pose-room.ts",
-   "tekst": "of === \"body\" ? mesh : []",
-   "zamiana": "mesh",
+   "tekst": " || ![...on.values()].includes(\"body\")",
+   "zamiana": "",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/model-bounds-parts.test.ts",
     "packages/engine/test/model-bounds.test.ts"
+   ]
+  },
+  {
+   "nazwa": "włosy z zapasem głowy po zmianie zapasu",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "      on.set(mesh, \"body\");\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
    ]
   },
   {
