@@ -1,6 +1,6 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
-import { RawTexture, Scene } from "../src/babylon";
+import { type DynamicTexture, FreeCamera, RawTexture, Scene, Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { MapCity, type MapView } from "../src/renderer/mapcity/map-city";
 import { MapSignMaterial, NAME_SLOTS } from "../src/renderer/mapcity/map-signs";
@@ -73,6 +73,34 @@ describe("the names atlas when the city streams (G-916)", () => {
     signs.release("MDCCLXXXV");
     expect(signs.slotFor("Kamienica X")).toBeNull();
     expect(signs.slotFor("MDCCLXXXV")).not.toBeNull();
+  });
+});
+
+describe("the names atlas on its way to the card (G-2042)", () => {
+  it("goes once before the next frame with every row written since the last, and not at all without a new one", () => {
+    const engine = new NullEngine();
+    // A canvas that takes any call: what is drawn on it does not matter here, only when it is sent.
+    const ctx: unknown = new Proxy({}, { get: (_, k) => (k === "getImageData" ? (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8Array(w * h * 4) }) : k === "measureText" ? () => ({ width: 1 }) : () => {}), set: () => true });
+    engine.createCanvas = (width, height) => ({ width, height, getContext: () => ctx }) as never;
+    const scene = new Scene(engine);
+    new FreeCamera("eye", Vector3.Zero(), scene);
+    const signs = new MapSignMaterial(scene);
+    const names = scene.textures.find((t) => t.name === "map-names") as DynamicTexture;
+    let sent = 0;
+    names.update = () => void sent++;
+    scene.render();
+    // The landmarks' texts, written as the material was made.
+    expect(sent).toBe(1);
+    scene.render();
+    expect(sent).toBe(1);
+    for (const name of ["Hotel Europa", "Pałac Parysów", "Hotel Europa"]) signs.slotFor(name);
+    expect(sent).toBe(1);
+    scene.render();
+    expect(sent).toBe(2);
+    // A name with a row already: nothing new to send.
+    signs.slotFor("Pałac Parysów");
+    scene.render();
+    expect(sent).toBe(2);
   });
 });
 

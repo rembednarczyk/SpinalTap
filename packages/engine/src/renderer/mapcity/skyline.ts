@@ -1,13 +1,13 @@
 import type { Vec3 } from "@seki/core";
 import type { RenderQuality } from "../../npr/quality";
-import { Color3, Constants, type Mesh, type Scene, ShaderMaterial, Vector3, VertexData } from "../../babylon";
+import { Color3, Constants, type Mesh, type Scene, ShaderMaterial, Vector3 } from "../../babylon";
 import type { LightingRig } from "../../npr/lighting";
 import { mixHex } from "../../npr/lighting";
 import { DUSK, DUSK_NEON_UNIFORMS } from "../../npr/dusk-look";
 import { PAINTED_INK } from "../../npr/painted-ink";
 import type { ToonDusk } from "../../npr/toon-dusk";
 import { prng } from "../city-kit-data";
-import { sinkToMesh } from "../dressing";
+import { sinkData, sinkToMesh } from "../dressing";
 import { CITY_GLOW } from "../atmosphere";
 import { LIGHTS_FRAGMENT } from "../far-city";
 import { MeshSink, type Rgba, type Vec } from "../mesh-sink";
@@ -406,14 +406,7 @@ export class MapSkyline {
     [plan.towers, plan.lights].forEach((sink, i) => {
       const mesh = this.meshes[i];
       if (!mesh) return;
-      const data = new VertexData();
-      data.positions = sink.positions;
-      data.normals = sink.normals;
-      data.colors = sink.colors;
-      data.uvs = sink.uvs;
-      data.uvs2 = sink.uvs2;
-      data.indices = sink.indices;
-      data.applyToMesh(mesh, false);
+      sinkData(sink, true).applyToMesh(mesh, false);
     });
   }
 

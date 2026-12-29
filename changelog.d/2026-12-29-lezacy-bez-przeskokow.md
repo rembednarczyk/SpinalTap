@@ -1,1 +1,0 @@
-Wróg zabity, powalony drugi raz albo obudzony na ziemi rusza dalej z pozy, w której był, zamiast przeskakiwać; skóra nóg prawie nie wychodzi mu przez spodnie, a w kopnięciu uda nie mają szarych plam (G-2236, G-2237, G-2238, G-2020).

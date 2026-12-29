@@ -34,9 +34,8 @@ export interface Dressed {
 
 let stage: { scene: Scene; materials: ToonMaterials; models: CharacterModels } | null = null;
 const stageOf = () => {
+  if (stage) return stage;
   serveModels();
-  // Files of one worker share this module, and the one before may have closed every scene (`disposeModelScenes`).
-  if (stage && !stage.scene.isDisposed) return stage;
   const scene = modelScene();
   const materials = new ToonMaterials(scene);
   const library = new ModelLibrary(scene, materials);

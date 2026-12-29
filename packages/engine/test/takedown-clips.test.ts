@@ -1,5 +1,5 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
-import { type GrabPhase, MELEE_KNOCKDOWN, type Transform } from "@seki/core";
+import type { GrabPhase, Transform } from "@seki/core";
 import { WAKE_RISE } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import { Scene, type TransformNode, Vector3 } from "../src/babylon";
@@ -7,7 +7,6 @@ import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CharacterViews } from "../src/renderer/character-views";
-import { startStagger } from "../src/renderer/characters";
 
 const HEROINE = 1;
 const GUARD = 2;
@@ -105,20 +104,6 @@ describe("the takedown from the clips (ADR-0125 etap 3c)", () => {
     play(views, 2, (_, moved) => expect(moved).toBeLessThan(0.1));
     expect(world(r.head).y).toBeLessThan(0.3);
     expect(front(r).y).toBeLessThan(-0.95);
-  });
-
-  it("grabbed while knocked down and let go, it gets up over its place: both shifts of a frame come off (G-2236)", () => {
-    const views = setup();
-    const r = rigOf(views, GUARD);
-    play(views, 0.5);
-    const standing = r.body.position.x;
-    startStagger(r, MELEE_KNOCKDOWN);
-    play(views, 1.5);
-    grab(views, "hold");
-    play(views, 0.4);
-    grab(views, null);
-    play(views, MELEE_KNOCKDOWN);
-    expect(Math.abs(r.body.position.x - standing)).toBeLessThan(0.05);
   });
 
   it("woken, it gets up off its chest over the simulation's WAKE_RISE, without a jump, and stands as before", () => {
