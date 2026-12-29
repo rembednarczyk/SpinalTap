@@ -8,10 +8,10 @@ Część G-1169: po otwarciu strony od nowa zwłoki leżą w ostatniej klatce kl
 
 Tylko `packages/engine`; złote hashe bez zmian.
 
-**Dowód:** te same 840 upadków przed i po (10 postaci, trzy strzały, stanie, chód, bieg, 30/60/120 kl./s), wyniki `ciala3/baza*.jsonl` i `ciala3/bez*.jsonl`. Testy patrzą na dłonie i nogi przez cały upadek.
+**Dowód:** te same 840 upadków przed i po (10 postaci, trzy strzały, stanie, chód, bieg, 30/60/120 kl./s), `ciala3/baza*.jsonl` i `bez*.jsonl`; na ostatnim commicie powtórzone 90 (`final60.jsonl`). Testy patrzą na dłonie i nogi przez cały upadek.
 
 **Ograniczenia**
-- Później dłoń bywa w spódnicy do 7 cm, jak przed zmianą (w 2 próbach o 7 mm głębiej). Hana w biegu w jednej próbie kontroli miała 21 mm zaraz po strzale. Nogi Ume mijają się o 9 cm (było 11).
+- Później dłoń bywa w spódnicy do 7 cm, jak przed zmianą (w 2 próbach o 7 mm głębiej). Hana w biegu: raz 21 mm zaraz po strzale. Nogi Ume mijają się o 9–10 cm (było 11).
 - Na samym narożniku dachu (0,25 m od obu krawędzi) kończyna wystaje do 0,7 m (przed zmianą do 1,4 m), a 0,15 m od prostej krawędzi do 0,27 m (przed zmianą do 1,5 m).
 - Ogłuszony przy krawędzi dachu i w rogu też układa się inaczej: nie wystaje już za krawędź (przed zmianą do 0,5 m), a w rogu wchodzi w ścianę do 6 cm zamiast 21.
 

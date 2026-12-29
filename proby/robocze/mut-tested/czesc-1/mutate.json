@@ -1,0 +1,181 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "a6c1d5858d0f7236a9d6d29804ffc4dde81fda05",
+ "baseline": {
+  "files": 1,
+  "tests": 6,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "lekki przebieg liczy się jak pełny",
+   "file": "tools/test-time/src/tested.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "tools/test-time/test/tested.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/tested.test.ts > the pull request's run that stands for a merge is the newest full one on the main before the merge: AssertionError: expected 2 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/tested.test.ts"
+   ],
+   "key": "44f0e7f5d8e98eff"
+  },
+  {
+   "name": "dowolna baza",
+   "file": "tools/test-time/src/tested.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/test-time/test/tested.test.ts"
+   ],
+   "key": "b0c8f61a9623abbb"
+  },
+  {
+   "name": "pusta baza",
+   "file": "tools/test-time/src/tested.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "tools/test-time/test/tested.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/tested.test.ts > the pull request's run that stands for a merge is told by the whole base at the end of the title: AssertionError: expected [ 1 ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/test-time/test/tested.test.ts"
+   ],
+   "key": "1621582fadec43b0"
+  },
+  {
+   "name": "bez rodzica pyta dalej",
+   "file": "tools/test-time/src/tested.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "tools/test-time/test/tested.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/tested.test.ts > the pull request's run that stands for a merge is none on another base, light alone, of no pull request or of a commit without a parent: AssertionError: repos/o/r/commits/8ea14899e: expected [ …(3) ] to have a length of 2 but got 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/test-time/test/tested.test.ts"
+   ],
+   "key": "d733ecc66459ca34"
+  },
+  {
+   "name": "nocny przebieg szuka PR-a",
+   "file": "tools/test-time/src/tested.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "tools/test-time/test/tested.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/tested.test.ts > the times of a run of main of the nightly run are only its own: AssertionError: expected 'tested' to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/test-time/test/tested.test.ts"
+   ],
+   "key": "0ad2a8c0fe6c6d95"
+  },
+  {
+   "name": "własne czasy pominięte",
+   "file": "tools/test-time/src/tested.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "tools/test-time/test/tested.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/tested.test.ts > the times of a run of main are its own, and no pull request is asked for: AssertionError: expected null to be 'own' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/test-time/test/tested.test.ts"
+   ],
+   "key": "d48c2b4e7813abe2"
+  },
+  {
+   "name": "błąd API przerywa",
+   "file": "tools/test-time/src/tested.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "tools/test-time/test/tested.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/tested.test.ts > the times of a run of main are its pull request's when it ran nothing again; none when neither has any or the API fails: Error: 403"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/test-time/test/tested.test.ts"
+   ],
+   "key": "c27a1f4fad69e3c3"
+  }
+ ],
+ "stopped": null
+}
