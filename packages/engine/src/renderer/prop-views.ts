@@ -334,6 +334,7 @@ export class PropViews {
     if (e.lightKey) this.forgetLight(e.lightKey);
     for (const m of e.decor.meshes) atmosphere.removeDecoration(m);
     if (e.decor.flicker) atmosphere.removeFlicker(e.decor.flicker);
+    for (const m of e.prop.glowing) this.deps.stage.glow.removeIncludedOnlyMesh(m);
     // Glowing parts (neon faces, lamp bulbs) own their material and texture; the rest share toon presets.
     for (const m of e.prop.glowing) m.material?.dispose(false, true);
     e.prop.root.dispose(false, false);
