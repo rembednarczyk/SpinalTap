@@ -1,0 +1,386 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-poscig-mut.json",
+ "ref": "HEAD",
+ "sha": "a17897c33fb008d147b1a8485d564267d568e54e",
+ "baseline": {
+  "files": 4,
+  "tests": 48,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "nowa droga: miejsce bez kierunku wozu",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 48,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/tessen-hunt-parked.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "38158295340be230"
+  },
+  {
+   "name": "nowa droga: miejsce nie liczone od nowa",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 48,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/tessen-hunt-parked.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "3dfb208fd35ad718"
+  },
+  {
+   "name": "cofanie nie widzi zaparkowanych z tylu",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 48,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/tessen-hunt-parked.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "9dfe7c7d13d2f37d"
+  },
+  {
+   "name": "cofanie nie widzi ruchu z tylu",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 48,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/tessen-hunt-parked.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "c010a9d532542223"
+  },
+  {
+   "name": "poscig nie hamuje przed zaparkowanym na drodze",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 48,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/tessen-hunt-parked.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "cb9b2128a59c1141"
+  },
+  {
+   "name": "poscig nie odsuwa sie w pasie",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 48,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 33,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/tessen-hunt-parked.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "2931159e002dca1a"
+  },
+  {
+   "name": "poscig przy zaparkowanym bez trzymania linii",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 48,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 89,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/tessen-hunt-parked.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "9e26a297f8d9a893"
+  },
+  {
+   "name": "cofanie nie prostuje do linii",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 48,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/tessen-hunt-parked.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "4c5b02f81cc4a407"
+  },
+  {
+   "name": "obrot liczony w zla strone",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 32,
+    "failedFiles": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-by-her.test.ts > somebody come up to where a unit turns back, its car there already (G-2235) with no room behind it, it stands where it would sweep them along: AssertionError: expected [ +0, +0 ] to deeply equal [ +0, -1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/tessen-hunt-parked.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "85c84c43ca56adff"
+  },
+  {
+   "name": "dotkniety juz nie zatrzymuje obrotu",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 48,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/tessen-hunt-parked.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "79a7b6ee3ed90c27"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola G-2225, G-2235",
+  "mutacje": [
+   {
+    "nazwa": "nowa droga: miejsce bez kierunku wozu",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "progressOn(way, car.pos.x, car.pos.z, u.along, undefined, undefined, attitude(car.q).yaw)",
+    "zamiana": "progressOn(way, car.pos.x, car.pos.z, u.along)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/tessen-hunt-parked.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nowa droga: miejsce nie liczone od nowa",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "[way, progressOn(way, car.pos.x, car.pos.z, u.along, undefined, undefined, attitude(car.q).yaw)]",
+    "zamiana": "[way, u.along]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/tessen-hunt-parked.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "cofanie nie widzi zaparkowanych z tylu",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "backUp(car, u.path, u.along, [...round, ...parked])",
+    "zamiana": "backUp(car, u.path, u.along, round)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/tessen-hunt-parked.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "cofanie nie widzi ruchu z tylu",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "backUp(car, u.path, u.along, [...round, ...parked])",
+    "zamiana": "backUp(car, u.path, u.along, parked)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/tessen-hunt-parked.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "poscig nie hamuje przed zaparkowanym na drodze",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "gapAhead(car, u.path, u.along, parked, aside, BRAKE_LAG)",
+    "zamiana": "gapAhead(car, u.path, u.along, call ? parked : [], aside, BRAKE_LAG)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/tessen-hunt-parked.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "poscig nie odsuwa sie w pasie",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "const over = overForParked(car, u.path, u.along, parked) ||",
+    "zamiana": "const over = (call ? overForParked(car, u.path, u.along, parked) : 0) ||",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/tessen-hunt-parked.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "poscig przy zaparkowanym bez trzymania linii",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "call || beside < Infinity)",
+    "zamiana": "call)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/tessen-hunt-parked.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "cofanie nie prostuje do linii",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "const off = 2 *",
+    "zamiana": "const off = 0.1 *",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/tessen-hunt-parked.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "obrot liczony w zla strone",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "side > 0 ? left : 2 * Math.PI - left",
+    "zamiana": "side < 0 ? left : 2 * Math.PI - left",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/tessen-hunt-parked.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dotkniety juz nie zatrzymuje obrotu",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "o, SWEEP.room) ? 0 : SWEEP.room",
+    "zamiana": "o, SWEEP.room) ? -1 : SWEEP.room",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/tessen-hunt-parked.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ]
+   }
+  ]
+ }
+}
