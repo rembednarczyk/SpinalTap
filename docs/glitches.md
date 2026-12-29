@@ -6358,6 +6358,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine + tools/blender
 
+### G-2255 Klękająca kobieta z bronią ma but 14 mm w ziemi przy niektórych chwytach broni
+- Ważność: S4 · Zasięg: mieszkańcy na base-female.vrm, wzrost 0,87
+- Opis: Test boots-ground (G-2061) przechodził, bo numer postaci w obsadzie testu dawał jej inny chwyt. Kontrola #2195 dodała plik i wyszło 14 mm przy progu 10, tak samo ze źródłami silnika z main. Naprawa: klęk liczony dla każdego chwytu broni, test niezależny od kolejności obsady.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2256 Siedzący, który traci przytomność, leżałby ze stopami 25 cm nad ziemią
+- Ważność: S4 · Zasięg: dziś nieosiągalne: siedzących z imieniem nie da się obezwładnić
+- Opis: Symulacja zostawia zajęcie sit po obezwładnieniu, bo interrupted w packages/sim/src/world/activity.ts nie sprawdza unconscious. Z groundFeet z #2195 stopy leżącego są ok. 25 cm nad ziemią, w upadku do 52 cm (na main 0-5 cm). Naprawa: interrupted uwzględnia nieprzytomność albo groundFeet nie działa przy rig.knockout > 0.
+- Status: zgłoszone
+- Pakiet właściciela: sim + engine
+
+### G-2257 Zabity na stojąco, podniesiony i odłożony, ma dłonie do 8,5 cm w ziemi
+- Ważność: S4 · Zasięg: każde ciało zabite na stojąco, potem przeniesione; także wczytane i przeniesione
+- Opis: Zmierzone w #2196 na 39 postaciach. Zgody z 29.12 objęły tylko osuwającego się jak ogłuszony i zabitego w chwycie. Naprawa tą samą regułą hands-over-ground po odłożeniu ciała.
+- Status: zablokowane: wymaga zgody użytkownika na zmianę rąk
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
