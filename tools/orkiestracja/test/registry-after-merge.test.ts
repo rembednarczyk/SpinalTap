@@ -278,6 +278,16 @@ describe("after-merge.sh: glitches from the PR, several maps, night log, board",
     expect(none.stdout.split("\n")[1]).toBe("after-merge: rejestr: bez archiwum, PR #42 nie ma G-NNN z docs/glitches.md w nawiasie tytułu ani w linii „Naprawia:” (z PR-a)");
   });
 
+  it("leaves the entry of a partial fix open: „część G-NNN” in the title or on a „Naprawia:” line (29.12, #2189)", () => {
+    const fx = registry();
+    titled(fx, "perf: coś (G-1460, część G-1459)", "Naprawia: część G-1458");
+    github(fx, [], ["docs/a.md"]);
+    const r = after(fx, ["--registry", fx.reg, "42"]);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout.split("\n")[1]).toMatch(/^after-merge: rejestr G-1460 \(z PR-a\): /);
+    expect(readFileSync(join(fx.reg, "docs/glitches.md"), "utf8")).toContain("### G-1459");
+  });
+
   it("archives the PR's glitches found in the registry and drops the PR from every map", () => {
     const fx = registry();
     titled(fx);
