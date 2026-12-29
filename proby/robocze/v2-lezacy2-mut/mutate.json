@@ -1,0 +1,198 @@
+{
+ "spec": "docs/mutacje/v2-lezacy2.json",
+ "ref": "HEAD",
+ "sha": "7a7e365fa3810670897a3aaa62a5540cf3910bbf",
+ "baseline": {
+  "files": 4,
+  "tests": 168,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wstawanie nie zapisuje przesunięcia w bok",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 131,
+    "failedFiles": [
+     "packages/engine/test/takedown-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/takedown-clips.test.ts > the takedown from the clips (ADR-0125 etap 3c) woken, it gets up off its chest over the simulation's WAKE_RISE, without a jump, and stands as before: ReferenceError: layFrame is not defined"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "41e5b9affc12e7ce"
+  },
+  {
+   "name": "chwyt: połowa przesunięcia niezapisana",
+   "file": "packages/engine/src/renderer/grab-clip.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/takedown-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/takedown-clips.test.ts > the takedown from the clips (ADR-0125 etap 3c) a choke cut short (Quick Takedown, 0.72 s) falls on from where it was, without a jump: AssertionError: expected 0.11911442676137951 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/takedown-clips.test.ts"
+   ],
+   "key": "d4580768ce02eee9"
+  },
+  {
+   "name": "ogłuszony znowu: wstawanie od razu znika",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 131,
+    "failedFiles": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-jump.test.ts > cut short on the ground or on the way up, it goes on from there (G-2237) seki, killed 0.4 s into getting up off its chest: AssertionError: in a frame: expected 0.25650929428556707 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/takedown-clips.test.ts"
+   ],
+   "key": "39955b3fbfc41287"
+  },
+  {
+   "name": "stopy drugiego powalenia od zera",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 135,
+    "failedFiles": [
+     "packages/engine/test/knockdown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/knockdown.test.ts > knocked down by a blow (ADR-0125 etap 3b) knocked down again from the ground, it is there whole at once, its feet down (G-2237): AssertionError: expected [ 1, +0 ] to deeply equal [ 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/knockdown.test.ts"
+   ],
+   "key": "1bbdda7a18bfc6d0"
+  },
+  {
+   "name": "po kopnięciu wiersz zostaje",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure are told of a kick, in and out of it, and of no other blow (G-2020): AssertionError: expected 0.061913904889111485 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "377c49fc93cff1c9"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikacja 2 lezacy2",
+  "mutacje": [
+   {
+    "nazwa": "wstawanie nie zapisuje przesunięcia w bok",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "  layOver(rig, riseFrame(rise.e), rise.w);",
+    "zamiana": "  layFrame(rig, riseFrame(rise.e), rise.w, \"mix\");",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ]
+   },
+   {
+    "nazwa": "chwyt: połowa przesunięcia niezapisana",
+    "plik": "packages/engine/src/renderer/grab-clip.ts",
+    "tekst": "if (c.weight > 0) layOver(rig, heldFrame(rig, c.clip, c.last === \"kill\" ? snapOf(c.time) : 0), smooth(c.weight));",
+    "zamiana": "if (c.weight > 0) { const x = rig.body.position.x; layOver(rig, heldFrame(rig, c.clip, c.last === \"kill\" ? snapOf(c.time) : 0), smooth(c.weight)); rig.body.position.x += (rig.body.position.x - x) * 0.5; }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/takedown-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ogłuszony znowu: wstawanie od razu znika",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "if (unconscious) rise.w = 1 - withKnockout(1 - rise.w, before, rig.knockout);",
+    "zamiana": "if (unconscious) rise.w = 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts",
+     "packages/engine/test/takedown-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "stopy drugiego powalenia od zera",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "footing: was ? 1 : smooth(",
+    "zamiana": "footing: smooth(",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts",
+     "packages/engine/test/knockdown.test.ts"
+    ]
+   },
+   {
+    "nazwa": "po kopnięciu wiersz zostaje",
+    "plik": "packages/engine/src/renderer/upper-fit.ts",
+    "tekst": "  pressed.set(rig, written);",
+    "zamiana": "  pressed.set(rig, turned);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/upper-fit.test.ts"
+    ]
+   }
+  ]
+ }
+}

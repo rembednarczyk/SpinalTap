@@ -19,3 +19,5 @@ Tabela 39 postaci przed i po; test pada bez poprawki; pętle jako `it.each`, ka�
 
 ## Z paczki lezacy2 (29.12)
 Goro powalony drugi raz w 3,3 s (w trakcie wstawania) ma palce 9,6 cm w ziemi (przed paczką 3,8). Należy do tego zlecenia: ten sam cel 2 cm.
+
+Kontrola #2187 zmierzyła szerzej: drugie powalenie w 3,3 s, przez ok. 0,3 s palce w ziemi: Goro 9,6 cm, Genzo 9,2, Tomo 7,5, ripperdoc 6,9, Kaito i fixer 4,6. Zabity 2 s po obudzeniu osuwa się jak ogłuszony i ma lewy kciuk do 8,8 cm w ziemi (Sabu): ta sama poza osuwania, więc należy do zlecenia.
