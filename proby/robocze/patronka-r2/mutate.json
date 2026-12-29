@@ -1,0 +1,166 @@
+{
+ "spec": "/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/patronka-r2.json",
+ "ref": "HEAD",
+ "sha": "5c1bdbfaf60c5da98c87374d916ed3fd44ba1c2b",
+ "baseline": {
+  "files": 2,
+  "tests": 12,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "piksel zastępczy nieprzezroczysty",
+   "file": "packages/engine/src/npr/wall-mural.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/mural-texture.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/mural-texture.test.ts > the picture's file reaches the fronts of 2077 alone: till then one clear pixel, and no file asked for without them: AssertionError: expected [ 255, 255, 255, 255 ] to deeply equal [ +0, +0, +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts"
+   ],
+   "key": "84bb076b8bc9cb37"
+  },
+  {
+   "name": "szyba reflektorka do góry",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/facade2077-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-mural.test.ts > what hangs by the picture has the floodlight's glass where the shader's light comes from, on an arm of less than a metre: AssertionError: expected [ 1, true ] to deeply equal [ -1, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts"
+   ],
+   "key": "782770886c45b2db"
+  },
+  {
+   "name": "szyba reflektorka ciemna",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/facade2077-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-mural.test.ts > what hangs by the picture has the floodlight's glass where the shader's light comes from, on an arm of less than a metre: AssertionError: expected [] to have a length of 2 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts"
+   ],
+   "key": "165000bd45da0cfe"
+  },
+  {
+   "name": "szyba reflektorka we wnętrzu lampy",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/facade2077-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-mural.test.ts > what hangs by the picture has the floodlight's glass where the shader's light comes from, on an arm of less than a metre: AssertionError: expected [ -1, false ] to deeply equal [ -1, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts"
+   ],
+   "key": "6d058903ce4cb2e2"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Mural patronki na klinice (ADR-0143 P4): farba, światło, reflektorek, plik, znak w shaderze, linie, tynk pod fartuchem, przyciszona korona, lampiony, podłączenia",
+  "mutacje": [
+   {
+    "nazwa": "piksel zastępczy nieprzezroczysty",
+    "plik": "packages/engine/src/npr/wall-mural.ts",
+    "tekst": "new RawTexture(new Uint8Array(4), 1, 1,",
+    "zamiana": "new RawTexture(new Uint8Array(4).fill(255), 1, 1,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/facade2077-mural.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szyba reflektorka do góry",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+    "tekst": "[u - 0.1, y - 0.025, 0.9]], [0, -1, 0], LIGHT.lamp",
+    "zamiana": "[u - 0.1, y - 0.025, 0.9]], [0, 1, 0], LIGHT.lamp",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/facade2077-mural.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szyba reflektorka ciemna",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+    "tekst": "[0, -1, 0], LIGHT.lamp",
+    "zamiana": "[0, -1, 0], colors.dark",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/facade2077-mural.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szyba reflektorka we wnętrzu lampy",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+    "tekst": "[[u - 0.1, y - 0.025, 0.78], [u + 0.1, y - 0.025, 0.78], [u + 0.1, y - 0.025, 0.9], [u - 0.1, y - 0.025, 0.9]]",
+    "zamiana": "[[u - 0.1, y + 0.025, 0.78], [u + 0.1, y + 0.025, 0.78], [u + 0.1, y + 0.025, 0.9], [u - 0.1, y + 0.025, 0.9]]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/facade2077-mural.test.ts"
+    ]
+   }
+  ]
+ }
+}
