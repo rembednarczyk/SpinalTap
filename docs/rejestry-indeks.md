@@ -12,7 +12,7 @@ Glitche w naprawie i w PR (8):
 - G-2222 · S4 · w naprawie · packages/engine · Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
 - G-2225 · S3 · w PR #2209 · packages/sim · Pościg Tessen nie widzi zaparkowanych aut
 - G-2252 · S3 · w naprawie · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
-- G-2253 · S3 · w naprawie · map + engine · Ok. 70 kamienic z rejestru zabytków ma ślady zużycia jak zwykłe domy
+- G-2253 · S3 · w PR #2212 · map + engine · Ok. 70 kamienic z rejestru zabytków ma ślady zużycia jak zwykłe domy
 - G-2268 · S4 · w naprawie · packages/engine (npr) · Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa…
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
@@ -1062,7 +1062,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2250 · S4 · potwierdzone · packages/engine · Długa spódnica i laska Ume wracają, gdy wstająca jest jeszcze na czworakach
 - G-2251 · S4 · potwierdzone · packages/engine · Ogłuszony po powaleniu leży na plecach z dłońmi wysoko nad ziemią
 - G-2252 · S3 · w naprawie · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
-- G-2253 · S3 · w naprawie · map + engine · Ok. 70 kamienic z rejestru zabytków ma ślady zużycia jak zwykłe domy
+- G-2253 · S3 · w PR #2212 · map + engine · Ok. 70 kamienic z rejestru zabytków ma ślady zużycia jak zwykłe domy
 - G-2254 · S3 · potwierdzone · engine + tools/blender · Mori ma łokieć zgięty w spoczynku o 26°, więc jego ręce są źle ułożone, gdy leży
 - G-2255 · S4 · zgłoszone · engine · Klękająca kobieta z bronią ma but 14 mm w ziemi przy niektórych chwytach broni
 - G-2256 · S4 · zgłoszone · sim + engine · Siedzący, który traci przytomność, leżałby ze stopami 25 cm nad ziemią
