@@ -1,3 +1,4 @@
+import { SUPER_SKIN, plateMark } from "../../../npr/super-skin";
 import { SUPER_MARK } from "../../../npr/toon-panes";
 import { DRESS_FLAG, type MeshSink, type Rgba, type Vec } from "../../mesh-sink";
 import { type FacadeFrame, type Wall, plainMeta, trimMeta, wallMeta } from "../facade-frame";
@@ -49,15 +50,26 @@ export interface FaceOptions {
   readonly uv?: readonly Uv[];
   /** The colour's alpha in place of the flag of a painted or a self-lit face (`paneMeta`). */
   readonly alpha?: number;
+  /** A plated face: the row over its top one (none: it goes on), and whether cabinets hang on it. */
+  readonly top?: number;
+  readonly gear?: boolean;
+  /** The normal at each corner, of a round body; without them the face's own. */
+  readonly round?: readonly Pt[];
 }
 
-/** uv2 of a superstructure's wall: no storey, so no windows, and half a bay in place of none, which the shader reads as plates (`plated`). */
-const platedMeta = (seed: number): Uv => [0.5, plainMeta(seed)[1]];
+/** uv2 of a superstructure's wall: no storey, so no windows, and a mark in place of a bay, which the shader reads as plates (`superSkin`). */
+const platedMeta = (seed: number, top?: number, gear?: boolean): Uv => [plateMark(top, gear), plainMeta(seed)[1]];
 
 /** The parts made of plates. */
-const PLATED: ReadonlySet<string> = new Set(["wall", "great tank"]);
+const PLATED: ReadonlySet<string> = new Set(["wall", "great tank", "pier", "arch", "side arch", "blind arch", "saw roof", "flank", "shaft"]);
 /** The other bodies, in the walls' own skin: walls to the painted look as well, where the frames, the steel and the bands are trims. */
-const BODIES: ReadonlySet<string> = new Set(["pier", "arch", "side arch", "blind arch", "saw roof", "roof", "capsule", "flank", "shaft", "council lantern", "tank", "water main"]);
+const BODIES: ReadonlySet<string> = new Set(["roof", "capsule", "council lantern", "tank", "water main"]);
+
+/** The least height of a face laid in plates of its own, and how wide it must be (m): a rail or a slab has none. */
+const PLATED_FROM = 0.9;
+const [PLATE_WIDE, PLATE_HIGH] = SUPER_SKIN.plate;
+/** How many plates a face so long takes: whole ones, so both its ends are seams. */
+const platesOf = (length: number, plate: number): number => Math.max(1, Math.round(length / plate));
 
 /** The longest front of a building on Krakowskie, or null. */
 export const superFront = (f: FacadeFrame): Wall | null => f.walls.filter((w) => isFront(f, w)).reduce<Wall | null>((best, w) => (best && best.length >= w.length ? best : w), null);
@@ -131,7 +143,7 @@ export class SuperFrame {
   }
 
   /** A flat polygon, its corners counter-clockwise as seen from its front: a fan from the first. */
-  fan(pts: readonly Pt[], paint: Paint, { glow, meta, uv, alpha }: FaceOptions = {}): void {
+  fan(pts: readonly Pt[], paint: Paint, { glow, meta, uv, alpha, top, gear, round }: FaceOptions = {}): void {
     const n = normalOf(pts);
     if (!n) return;
     const colors = pts.map((p) => (typeof paint === "function" ? paint(p) : paint));
@@ -140,11 +152,12 @@ export class SuperFrame {
     if (!sink) return;
     const { along, out, over, seed } = this.site;
     const normal = { x: along.x * n[0] + out.x * n[2], y: n[1], z: along.z * n[0] + out.z * n[2] };
+    const turned = (m: Pt): Vec => ({ x: along.x * m[0] + out.x * m[2], y: m[1], z: along.z * m[0] + out.z * m[2] });
     const flag = alpha ?? (glow === undefined ? SUPER_MARK : DRESS_FLAG.lit);
-    const plain = PLATED.has(this.piece) ? platedMeta(seed) : BODIES.has(this.piece) ? plainMeta(seed) : trimMeta(seed);
+    const plain = PLATED.has(this.piece) ? platedMeta(seed, top, gear) : BODIES.has(this.piece) ? plainMeta(seed) : trimMeta(seed);
     const k = glow ?? 1;
     const side = Math.abs(n[0]) > 0.7 ? 2 : 0;
-    const [first] = pts.map((p, i) => vertex(sink, this.world(p), normal, [...scale(colors[i]!, k), flag] as Rgba, uv?.[i] ?? [p[side], over + p[1]], meta ?? plain));
+    const [first] = pts.map((p, i) => vertex(sink, this.world(p), round ? turned(round[i]!) : normal, [...scale(colors[i]!, k), flag] as Rgba, uv?.[i] ?? [p[side], over + p[1]], meta ?? plain));
     for (let i = 1; i + 1 < pts.length; i++) face(sink, first!, first! + i, first! + i + 1, normal);
   }
 
@@ -160,12 +173,24 @@ export class SuperFrame {
 
   /** A box; `faces`: f its front, b its back, l and r its ends, t and d its top and its underside. Faces nobody sees are left out by the caller. */
   box(u0: number, u1: number, v0: number, v1: number, w0: number, w1: number, paint: Paint, faces = "fblrt", options?: FaceOptions): void {
-    if (faces.includes("f")) this.quad([u0, v0, w1], [u1, v0, w1], [u1, v1, w1], [u0, v1, w1], paint, options);
-    if (faces.includes("b")) this.quad([u1, v0, w0], [u0, v0, w0], [u0, v1, w0], [u1, v1, w0], paint, options);
-    if (faces.includes("l")) this.quad([u0, v0, w0], [u0, v0, w1], [u0, v1, w1], [u0, v1, w0], paint, options);
-    if (faces.includes("r")) this.quad([u1, v0, w1], [u1, v0, w0], [u1, v1, w0], [u1, v1, w1], paint, options);
+    const plates = !options?.meta && PLATED.has(this.piece) && v1 - v0 >= PLATED_FROM;
+    const laid = (side: number, length: number): FaceOptions | undefined => (plates ? { ...options, ...this.plates(side, length, v0, v1), gear: options?.gear ?? side > 0 } : options);
+    if (faces.includes("f")) this.quad([u0, v0, w1], [u1, v0, w1], [u1, v1, w1], [u0, v1, w1], paint, laid(0, u1 - u0));
+    if (faces.includes("b")) this.quad([u1, v0, w0], [u0, v0, w0], [u0, v1, w0], [u1, v1, w0], paint, laid(1, u1 - u0));
+    if (faces.includes("l")) this.quad([u0, v0, w0], [u0, v0, w1], [u0, v1, w1], [u0, v1, w0], paint, laid(2, w1 - w0));
+    if (faces.includes("r")) this.quad([u1, v0, w1], [u1, v0, w0], [u1, v1, w0], [u1, v1, w1], paint, laid(3, w1 - w0));
     if (faces.includes("t")) this.quad([u0, v1, w1], [u1, v1, w1], [u1, v1, w0], [u0, v1, w0], paint, options);
     if (faces.includes("d")) this.quad([u0, v0, w0], [u1, v0, w0], [u1, v0, w1], [u0, v0, w1], paint, options);
+  }
+
+  /**
+   * The plates of an upright face from its lower left corner round: whole ones along it and up it, so a corner of the body is a
+   * seam on both its sides, their rows meet there, and its top is one too. Each side has plates of its own.
+   */
+  private plates(side: number, length: number, v0: number, v1: number): FaceOptions {
+    const [n, high] = [platesOf(length, PLATE_WIDE), platesOf(v1 - v0, PLATE_HIGH)];
+    const [x, y] = [side * 40 * PLATE_WIDE, Math.round((this.site.over + v0) / PLATE_HIGH)];
+    return { uv: [[x, y * PLATE_HIGH], [x + n * PLATE_WIDE, y * PLATE_HIGH], [x + n * PLATE_WIDE, (y + high) * PLATE_HIGH], [x, (y + high) * PLATE_HIGH]], top: y + high };
   }
 
   /** A bar from p to q, `a` wide and `b` high across, its ends open: eight triangles. */
@@ -186,9 +211,26 @@ export class SuperFrame {
       const a = turn + (i / n) * Math.PI * 2;
       return [u + Math.cos(a) * r, v, w - Math.sin(a) * r];
     };
+    // A plated tube is round: its corners' normals are the cylinder's, its plates go round it whole, from its back.
+    const plated = PLATED.has(this.piece);
+    const across = (i: number): Pt => {
+      const a = turn + (i / n) * Math.PI * 2;
+      const [run, high] = [r0 - r1, v1 - v0];
+      const l = Math.hypot(run, high);
+      return [(Math.cos(a) * high) / l, run / l, (-Math.sin(a) * high) / l];
+    };
+    const laid = plated ? this.plates(0, 2 * Math.PI * r0, v0, v1) : null;
+    const back = Math.round((0.25 - turn / (2 * Math.PI)) * n);
+    const options = (i: number): FaceOptions | undefined => {
+      if (!laid) return undefined;
+      const [wide, low, high] = [laid.uv![1]![0], laid.uv![0]![1], laid.uv![2]![1]];
+      const k = (((i - back) % n) + n) % n;
+      const [x0, x1] = [(k / n) * wide, ((k + 1) / n) * wide];
+      return { top: laid.top!, uv: [[x0, low], [x1, low], [x1, high], [x0, high]], round: r1 < 0.01 ? [across(i), across(i + 1), across(i + 0.5)] : [across(i), across(i + 1), across(i + 1), across(i)] };
+    };
     for (let i = 0; i < n; i++) {
-      if (r1 < 0.01) this.fan([at(r0, v0, i), at(r0, v0, i + 1), [u, v1, w]], paint);
-      else this.quad(at(r0, v0, i), at(r0, v0, i + 1), at(r1, v1, i + 1), at(r1, v1, i), paint);
+      if (r1 < 0.01) this.fan([at(r0, v0, i), at(r0, v0, i + 1), [u, v1, w]], paint, options(i));
+      else this.quad(at(r0, v0, i), at(r0, v0, i + 1), at(r1, v1, i + 1), at(r1, v1, i), paint, options(i));
     }
     if (cap) this.fan(Array.from({ length: n }, (_, i) => at(r1, v1, i)), paint);
   }
