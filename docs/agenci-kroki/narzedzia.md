@@ -761,15 +761,17 @@ Kody:     0 gotowe, 2 zły argument.
 ```text
 Mutacje z listy, każda na czystej kopii commita we własnym worktree, i ich testy (ADR-0122 P3).
 Użycie: pnpm mutate <plik-mutacji.json> [--ci [--maszyny 8]] [--po <mutate.json,…>] [--out <katalog>] [--only <nazwa,…>] [--ref HEAD]
-  [--no-baseline] [--timeout 900] [--no-lock] [--czesc k/n] [--auto-progi [--base origin/main] [--testy <ścieżki…>] [--lista] [--max 20]]
-  --ci: liczą maszyny GitHuba, a nie ta (26.12); tak puszczasz każdą listę dłuższą niż kilka mutacji, w tle, bez kolejki seki-heavy.
+  [--no-baseline] [--timeout 900] [--no-lock] [--czesc k/n] [--auto-progi] [--auto-linie] [--base origin/main] [--testy <ścieżki…>] [--lista] [--max <n>]
+  --ci: liczą maszyny GitHuba (każda lista dłuższa niż kilka mutacji), w tle, bez kolejki seki-heavy.
   --po: mutacja zgodna w podanym wyniku nie rusza drugi raz, gdy ona, jej plik i testy są takie same („z <sha>” zamiast czasu).
-  --auto-progi: dokłada stałe NAZWA = liczba z diffu --base...--ref, zmienione albo użyte w zmienionej linii, ×0,5 i ×3 („pada”);
-  plik mutacji jest wtedy zbędny, a --lista tylko wypisuje stałe i ich testy.
+  --auto-progi: stałe NAZWA = liczba z diffu --base...--ref, zmienione albo użyte w zmienionej linii, ×0,5 i ×3 („pada”), --max 20.
+  --auto-linie: logika zmienionych linii (warunki, wywołania, argumenty, granice, działania), najwyżej 2 na linię, --max 40, podłączenia
+    najpierw; bez tego, co odrzuca kontrola typów; linie shadera (GLSL) tylko policzone. Oba bez pliku mutacji, --lista tylko wypisuje.
 Wejście: {"opis", "testy", "mutacje": [{"nazwa", "plik", "tekst", "zamiana", "testy", "oczekiwanie": "pada|przechodzi"}]}
   (docs/agenci-kroki/dowod.md); bez testy: testy powiązane z plikiem; liczy commit --ref, niezatwierdzone zmiany nie wchodzą.
 Wyjście: przebieg bez mutacji (baza), potem tabela pada/przechodzi wobec oczekiwania; mutate.json, mutate.txt i logi w --out
-  (domyślnie reports/mutate). Automatyczna, która przechodzi: „próg NAZWA (plik) bez testu z jednej strony: ×0,5|×3”.
+  (domyślnie reports/mutate). Automatyczna, która przechodzi: „próg NAZWA (plik) bez testu z jednej strony: ×0,5|×3”
+  albo „plik:linia <było> → <jest> przeżywa”.
 Kody: 0 każdy wiersz zgodny (także brak kandydatów i --lista), 1 wiersz niezgodny, 2 zły argument, plik mutacji albo baza lub pierwsza
   mutacja bez wyniku testów (przerwanie z powodem).
 ```
