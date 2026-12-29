@@ -1,5 +1,5 @@
 import { Quaternion } from "../../babylon";
-import type { BodyClip } from "./body-clip";
+import type { BodyClip, FullClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { FULL_CLIPS } from "./full-clips.generated";
 
@@ -8,16 +8,6 @@ import { FULL_CLIPS } from "./full-clips.generated";
  * a thigh is turned about itself, and what the shoulders, the back, the feet and the toes do, is here, as
  * `tools/animations/src/full.ts` makes it. For a clip that has it, a figure with `rig.full` takes its turns from this table.
  */
-
-export interface FullClip {
-  readonly frames: number;
-  /** Per frame the turns of `FULL_BONES` in the chest's frame (`BodyClip.chest`), four bytes each, base64. */
-  readonly turns: string;
-  /** Per frame how high the left and the right foot's lowest points are over the ground, in thousandths of a leg. */
-  readonly low: readonly number[];
-  /** Per frame how much of the weight the left and the right hand carry on the ground (0..100). */
-  readonly holds?: readonly number[];
-}
 
 /** The table's order (`FULL_NODES` of the importer). Limbs are told from hanging straight down, the rest from the bind pose. */
 export const FULL_BONES = [

@@ -15,7 +15,9 @@
     "packages/app/test/game-renderer.test.ts",
     "packages/engine/test/full-motion-edges.test.ts",
     "packages/engine/test/motion-others.test.ts",
-    "packages/engine/test/rise-skin.test.ts"
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "tools/animations/test/full-math.test.ts"
   ],
   "mutacje": [
     {
@@ -55,7 +57,7 @@
     {
       "nazwa": "ruch=dawny bez skutku (adres)",
       "plik": "packages/app/src/boot-params.ts",
-      "tekst": "params.get(\"ruch\") !== \"dawny\"",
+      "tekst": "!/(^|&)ruch=dawny(&|$)/.test(params.toString())",
       "zamiana": "true",
       "oczekiwanie": "pada",
       "testy": [

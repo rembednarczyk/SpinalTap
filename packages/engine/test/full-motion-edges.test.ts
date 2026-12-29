@@ -3,6 +3,9 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import type { TransformNode } from "../src/babylon";
 import { startStagger } from "../src/renderer/characters";
 import { setWeaponDrawn } from "../src/renderer/character-animation";
+import { Quaternion } from "../src/babylon";
+import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
+import { sampleBody } from "../src/renderer/clips/body-sample";
 import { fullTurns } from "../src/renderer/clips/full-clip";
 import { fullShown } from "../src/renderer/clips/full-pose";
 import { stepsWhole } from "../src/renderer/clips/gait-uppers";
@@ -67,6 +70,19 @@ it("a fall goes over into the getting up's bones evenly", () => {
   expect(share(from + 0.2)).toBeGreaterThan(0.2);
   expect(share(from + 0.2)).toBeLessThan(0.8);
   expect(share(from + 0.5)).toBe(1);
+});
+
+it("between two pictures of a clip every bone is between them", () => {
+  const clip = BODY_CLIPS.punch;
+  const turnsAt = (f: number) => fullTurns(sampleBody(clip, (f / (clip.frames - 1)) * clip.cycle, false).full!)!.turns;
+  const apart = (a: Quaternion, b: Quaternion): number => 2 * Math.acos(Math.min(1, Math.abs(Quaternion.Dot(a, b))));
+  const at = Math.floor(clip.frames / 2);
+  const [a, m, b] = [turnsAt(at + 0.01), turnsAt(at + 0.5), turnsAt(at + 0.99)];
+  const most = a.reduce((x, q, i) => (apart(q, b[i]!) > apart(a[x]!, b[x]!) ? i : x), 0);
+  expect(apart(a[most]!, b[most]!)).toBeGreaterThan(0.05);
+  const way = apart(a[most]!, m[most]!) / apart(a[most]!, b[most]!);
+  expect(way).toBeGreaterThan(0.4);
+  expect(way).toBeLessThan(0.6);
 });
 
 it("the hips come up from the hand she leant on no faster than 5.5 cm a picture", async () => {
