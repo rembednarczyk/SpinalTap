@@ -36,7 +36,7 @@ describe("the feet of one seated", () => {
     expect(rig.body.position.y - y).toBeLessThan(0.0015);
   });
 
-  it("a boot deep in it comes all the way up, though the sole turns with the shin", () => {
+  it("a boot deep in it comes all the way up by the shin alone", () => {
     const rig = seated(0.3, 0.09);
     const { y } = rig.body.position;
     seatFeet(rig, 0, 1);

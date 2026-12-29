@@ -107,8 +107,6 @@ export const standOn = (rig: CharacterRig, before: number, w: number): void => {
 
 /** Only a shin leant ahead by more than this (radians) goes further ahead; the others fold back, which does not flip on the way down. */
 const AHEAD = 0.35;
-/** Turning the shin takes the boot's sole along, so the way up is taken a few times. */
-const TUCKS = 3;
 /**
  * The feet of one seated, whose hips stay on the seat and whose hands lie on the thighs: a shin whose boot is in the
  * ground folds back about its knee until the boot stands on it. The hips come up for what
@@ -119,24 +117,15 @@ export const seatFeet = (rig: CharacterRig, before: number, w: number): void => 
   const under = Math.max(0, before) * (1 - w);
   for (const side of [0, 1] as const) {
     const { y, z } = soles.feet[side].shin;
-    let turn = 0;
     readFoot(rig, soles, side);
-    for (let i = 0; i < TUCKS; i++) {
-      const rise = -foot.high - under;
-      if (rise <= 1e-4) break;
-      const [down, across] = [up.y * y + up.z * z, up.z * y - up.y * z];
-      const long = Math.hypot(down, across);
-      // How far ahead the shin leans; a turn about the knee's x folds it back.
-      const lean = Math.atan2(-across, -down);
-      const to = Math.acos(Math.min(1, Math.max(0, (-down - rise) / long)));
-      const by = lean - (lean > AHEAD ? to : -to);
-      turn += by;
-      const [c, s] = [Math.cos(by), Math.sin(by)];
-      up.set(up.x, up.y * c + up.z * s, up.z * c - up.y * s);
-      readBoot(soles.feet[side]);
-    }
+    const rise = -foot.high - under;
+    if (rise <= 1e-4) continue;
+    const [down, across] = [up.y * y + up.z * z, up.z * y - up.y * z];
+    // How far ahead the shin leans; a turn about the knee's x folds it back.
+    const lean = Math.atan2(-across, -down);
+    const to = Math.acos(Math.min(1, Math.max(0, (-down - rise) / Math.hypot(down, across))));
     const knee = side === 0 ? rig.kneeL : rig.kneeR;
-    if (turn !== 0) turnTowards(knee, rotationOf(knee).multiply(Quaternion.RotationAxis(Vector3.RightReadOnly, turn)), 1);
+    turnTowards(knee, rotationOf(knee).multiply(Quaternion.RotationAxis(Vector3.RightReadOnly, lean - (lean > AHEAD ? to : -to))), 1);
   }
   rig.body.position.y += Math.max(0, footUnder(rig) - under);
 };

@@ -9,7 +9,11 @@
   "packages/app/test/model-manifest.test.ts",
   "packages/app/test/model-start.test.ts",
   "packages/narrative/test/mori-opening.test.ts",
-  "packages/app/test/credits.test.ts"
+  "packages/app/test/credits.test.ts",
+  "packages/engine/test/feet-ground.test.ts",
+  "packages/engine/test/model-cast-colours.test.ts",
+  "packages/app/test/ktx2-models.test.ts",
+  "tools/mesh-tools/test/ktx2.test.ts"
  ],
  "mutacje": [
   {
@@ -24,13 +28,6 @@
    "plik": "packages/engine/src/renderer/clips/ground.ts",
    "tekst": "const AHEAD = 0.35;",
    "zamiana": "const AHEAD = 1.05;",
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "ground.ts: const TUCKS = 3; -> const TUCKS = 1;",
-   "plik": "packages/engine/src/renderer/clips/ground.ts",
-   "tekst": "const TUCKS = 3;",
-   "zamiana": "const TUCKS = 1;",
    "oczekiwanie": "pada"
   },
   {
@@ -198,6 +195,34 @@
    "plik": "packages/ui/src/credits/credits.ts",
    "tekst": "files: [\"models/ripperdoc.vrm\"]",
    "zamiana": "files: []",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wypiek nie widzi obrazu WebP",
+   "plik": "tools/mesh-tools/src/ktx2/glb.ts",
+   "tekst": "(t?.extensions?.[WEBP] as { readonly source?: number } | undefined)?.source ?? t?.source",
+   "zamiana": "t?.source",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "po wypieku plik dalej wymaga WebP",
+   "plik": "tools/mesh-tools/src/ktx2/glb.ts",
+   "tekst": "webp || name !== WEBP",
+   "zamiana": "true",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "tekstura po wypieku dalej wskazuje WebP",
+   "plik": "tools/mesh-tools/src/ktx2/glb.ts",
+   "tekst": "[WEBP]: _webp, ",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "barwa punktów w pliku VRM",
+   "plik": "packages/engine/src/renderer/model-library.ts",
+   "tekst": "!parts.vrm, parts.hung",
+   "zamiana": "true, parts.hung",
    "oczekiwanie": "pada"
   }
  ]
