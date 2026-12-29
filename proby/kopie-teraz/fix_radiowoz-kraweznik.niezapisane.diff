@@ -1,51 +1,152 @@
+diff --git a/packages/sim/src/content/barrier-index.ts b/packages/sim/src/content/barrier-index.ts
+index 22388cdc6..670575ca7 100644
+--- a/packages/sim/src/content/barrier-index.ts
++++ b/packages/sim/src/content/barrier-index.ts
+@@ -1,3 +1,4 @@
++import { BARRIER_THICKNESS } from "@seki/core";
+ import type { FurniturePiece } from "./furniture-index";
+ import { barrierPrism } from "./lublin/barriers";
+ import { TileMemo, chunksOfIds } from "./lublin/tile-memo";
+@@ -13,7 +14,7 @@ const CELL = 8;
+ /** A cell holds the pieces that reach within this of it (m): half a patrol car's diagonal and the room beside it. */
+ export const BARRIER_REACH = 3;
+ /** The thickest barrier's half (m), a city wall's: a piece reaches this far off its line. */
+-const HALF_THICK = 0.45;
++const HALF_THICK = Math.max(...Object.values(BARRIER_THICKNESS)) / 2;
+ 
+ const cells = new TileMemo<string, readonly FurniturePiece[]>();
+ 
+diff --git a/packages/sim/src/world/police-driver.ts b/packages/sim/src/world/police-driver.ts
+index bf0739752..bf6cbc527 100644
+--- a/packages/sim/src/world/police-driver.ts
++++ b/packages/sim/src/world/police-driver.ts
+@@ -393,16 +393,16 @@ export const pursue = (car: CarState, path: LanePath, along: number, cruise: num
+   const speed = Math.abs(v);
+   // Going round a body it looks nearer, to be off its way within the room it stopped short of it.
+   const look = cruise <= PASS_SPEED ? PASS_LOOK : call ? lookOn(car, path, along) : lookAhead(speed);
+-  // Where its way turns back at a point it aims at that point till it is there, then as far on from it: the one `look` ahead lies by its
+-  // car then, its way in and out being one line.
++  // Where its way turns back at a point it aims at that point till it is there: the one `look` ahead lies by its car or behind it then,
++  // its way in and out being one line. Nor is there a curve to steer by.
+   const fold = call ? foldNear(path, along, look) : null;
+   const there = fold !== null && fold - along <= FOLD.at;
+-  const aim = fold === null ? along + look : there ? Math.max(along, fold) + look : fold;
++  const aim = fold === null || there ? along + look : fold;
+   const end = offWay(path, aim, aside);
+   // On a call it aims on past its way's end the way it runs there, to come to rest straight in its lane, not turned at that point.
+   const past = call ? Math.max(0, aim - path.length) : 0;
+   const to = { ...end, x: end.x + end.tx * past, z: end.z + end.tz * past };
+-  const at = steerAt(car, to, exact && !there ? curveAt(path, along) : null);
++  const at = steerAt(car, to, exact && fold === null ? curveAt(path, along) : null);
+   const { alpha } = at;
+   // It turns there on the spot, its car turning as fast standing as driving slowly (`TURN.still`), with all its stick to a point straight
+   // behind it: driving round at 1.3 m/s it ran 4 m wide of its lane, into the bollards by Cicha's end (G-2186).
 diff --git a/packages/sim/test/police-solids.test.ts b/packages/sim/test/police-solids.test.ts
-index 51a477d8b..ee51461a3 100644
+index ee51461a3..eadc7d608 100644
 --- a/packages/sim/test/police-solids.test.ts
 +++ b/packages/sim/test/police-solids.test.ts
-@@ -1,7 +1,9 @@
-+import { BARRIER_THICKNESS, barrierLayout } from "@seki/core";
- import { describe, expect, it } from "vitest";
- import { ground } from "../src";
+@@ -4,7 +4,7 @@ import { ground } from "../src";
  import { LANE_GRAPH, TRAFFIC_ROUTES } from "../src/content/traffic";
  import { barrierPiecesNear } from "../src/content/barrier-index";
-+import { WORLD_BARRIERS } from "../src/content/world-barriers";
- import { poseOn } from "../src/world/police-driver";
+ import { WORLD_BARRIERS } from "../src/content/world-barriers";
+-import { poseOn } from "../src/world/police-driver";
++import { offWay, poseOn } from "../src/world/police-driver";
  import { type LanePath, lanePath, laneRoute } from "../src/world/police-lanes";
  import { patrolBeats } from "../src/world/police-patrol";
-@@ -28,6 +30,7 @@ describe("the room a unit's car keeps from what stands by its way (G-2188)", ()
-     expect(overAt(north(), 20, post(1.12 + 0.14, 20))).toBeCloseTo(-0.2, 6);
-     expect(overAt(north(), 20, post(-1.12 - 0.14, 20))).toBeCloseTo(0.2, 6);
-     expect(overAt(north(), 20, post(1.12 + 0.01, 20))).toBeCloseTo(-0.3, 6);
-+    expect(overAt(north(), 20, post(1.12 + 0.07, 20))).toBeCloseTo(-0.3, 6);
+ import { type clearOfMap, overAt, overForSolids } from "../src/world/police-solids";
+@@ -67,9 +67,18 @@ describe("the room a unit's car keeps from what stands by its way (G-2188)", ()
+     expect([over(12), over(13), over(23), over(23.6)].map((o) => o < 0)).toEqual([false, true, true, false]);
    });
  
-   it("over by 0.7 m at most, with less room where 0.3 m are not to be had, on its line where nothing does", () => {
-@@ -42,8 +45,9 @@ describe("the room a unit's car keeps from what stands by its way (G-2188)", ()
-   it("reads the whole of its outline: a post before its nose or by its tail, none past them", () => {
-     for (const z of [2.3 + 0.14, -2.3 - 0.14]) expect(overAt(north(), 20, post(1.1, 20 + z))).not.toBe(0);
-     for (const z of [2.3 + 0.17, -2.3 - 0.17]) expect(overAt(north(), 20, post(1.1, 20 + z))).toBe(0);
--    // Between two of the places it is read at along its side.
-+    // Between two of the places it is read at, 0.2 m apart at most: along its side, across its nose.
-     expect(overAt(north(), 20, post(1.12 + 0.02, 20.2))).not.toBe(0);
-+    for (const x of [0.93, 0.84, 0.75, 0.65]) expect(overAt(north(), 20, post(x, 20 + 2.3 + 0.1))).not.toBe(0);
-   });
- 
-   it("round a corner it keeps over for a lamp its line leaves 1.5 m", () => {
-@@ -72,6 +76,17 @@ describe("the room a unit's car keeps from what stands by its way (G-2188)", ()
-     const near = (x: number, z: number): boolean => barrierPiecesNear(x, z).some((b) => Math.hypot(b.x - 882.64, b.z - 626.9) < 0.1);
-     expect([near(882.6, 627), near(882.6 + 1.3 + 2.9, 627), near(882.6, 627 + 2.9), near(940, 627)]).toEqual([true, true, true, false]);
-   });
-+
-+  it("knows each one 3 m off its face, the thickest too", () => {
-+    const walls = Object.values(WORLD_BARRIERS).flat().filter((b) => ["city-wall", "hedge"].includes(barrierLayout(b.variant).kind));
-+    const thickest = Math.max(...walls.map((b) => BARRIER_THICKNESS[barrierLayout(b.variant).kind])) / 2;
-+    expect(thickest).toBeCloseTo(0.45, 6);
-+    const missed = walls.filter((b) => {
-+      const off = BARRIER_THICKNESS[barrierLayout(b.variant).kind] / 2 + 2.98;
-+      return [-off, off].some((d) => !barrierPiecesNear(b.x + d * Math.cos(b.yaw), b.z - d * Math.sin(b.yaw)).some((p) => p.item.x === b.x && p.item.z === b.z));
-+    });
-+    expect(missed).toEqual([]);
+-  it("reads each half metre: a place between two whole ones too", () => {
+-    const bent = overForSolids(north(), 20, (x, z, room) => Math.abs(z - 20.5) > 1e-6 + 2.3 || Math.abs(x) > 5 || room > 3 || Math.hypot(x - 1.2, z - 20.5) >= room);
+-    expect(bent).toBeLessThan(0);
++  it("goes as far over as the place that asks for most, whichever comes first", () => {
++    const two = (near: number, far: number): typeof clearOfMap => (x, z, room) => post(1.12 + near, 17)(x, z, room) && post(1.12 + far, 23)(x, z, room);
++    expect([overForSolids(north(), 18, two(0.14, 0.01)), overForSolids(north(), 18, two(0.01, 0.14))].map((o) => Math.round(o * 10))).toEqual([-3, -3]);
 +  });
- });
++
++  it("reads each half metre: round a corner its nose's corner goes by a lamp between two whole ones", () => {
++    const path = corner(4);
++    const nose = offWay(path, 42.5, 0);
++    const [w, l] = [-1.12 - 0.13, 2.3 + 0.06];
++    const lamp = post(nose.x + nose.tz * w + nose.tx * l, nose.z - nose.tx * w + nose.tz * l);
++    expect([42, 42.5, 43].map((s) => overAt(path, s, lamp) !== 0)).toEqual([false, true, false]);
++    expect(overForSolids(path, 42, lamp)).not.toBe(0);
+   });
  
- /** The way of a unit over the link from route `a` to route `b`: 25 m short of it, or from `a`'s start, to 35 m past it. */
+   it("knows the fences by the map's index, a cell off too, as many as stand there", () => {
+@@ -96,6 +105,28 @@ const over = (a: number, b: number): LanePath => {
+ };
+ 
+ describe("a unit on a call over the links by a lamp (G-2188)", () => {
++  it("on Tessen's hunt, or on its way round something, it steers as ever", () => {
++    const path = over(51, 104);
++    const at = Array.from({ length: Math.floor(path.length) }, (_, s) => s).find((s) => overForSolids(path, s) !== 0)!;
++    const steers = (hunt: boolean, aside: number): { got: number; ever: number; by: number } => {
++      const sim = morningOnGrafa();
++      if (hunt) hunted(sim, { x: 0, y: 0, z: 0 });
++      const ctx = ctxOf(sim);
++      const u = unitOf(patrolBeats()[0]!.unit, { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, "respond", at, path);
++      const body = embody(ctx, u, 0);
++      const { pos, q, vel } = carOn(path, at, 4, aside);
++      Object.assign(body.car, { pos: { ...pos, y: body.car.pos.y }, q, vel });
++      u.aside = aside;
++      stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
++      const as = (off: number): number => pursue(body.car, path, u.along, 14, Infinity, u.aside + off, undefined, false).steer;
++      return { got: u.input.steer, ever: as(0), by: as(overForSolids(path, u.along)) };
++    };
++    for (const { got, ever, by } of [steers(true, 0), steers(false, 0.5)]) {
++      expect(Math.abs(by - ever)).toBeGreaterThan(0.01);
++      expect(got).toBeCloseTo(ever, 9);
++    }
++  });
++
+   it.each([[51, 104], [81, 84], [74, 82]] as const)("from route %d into %d it brushes nothing", (a, b) => {
+     const path = over(a, b);
+     const sim = morningOnGrafa();
+diff --git a/packages/sim/test/police-turn-back.test.ts b/packages/sim/test/police-turn-back.test.ts
+index efd7d5bbc..5fa795434 100644
+--- a/packages/sim/test/police-turn-back.test.ts
++++ b/packages/sim/test/police-turn-back.test.ts
+@@ -67,10 +67,12 @@ describe("a unit on a call where its way turns back at a point (G-2186)", () =>
+   });
+ 
+   it("comes up to the point aiming at it, not at the way out beside it", () => {
+-    // 1.5 m short of it and 0.1 m left of it: 3 m on lies 1.5 m behind the point, by its car.
+     const path = back(0);
+-    const car = carOn(path, 38.5, 1, -0.1);
+-    expect(Math.abs(pursue(car, path, 38.5, 14, Infinity, 0, undefined, true).steer)).toBeLessThan(0.4);
++    const steer = (s: number, v: number, side: number): number => pursue(carOn(path, s, v, side), path, s, 14, Infinity, 0, undefined, true).steer;
++    // 3 m short of it and 0.4 m left of it: 7.8 m on lies behind its car, to be steered to with all its stick.
++    expect(Math.abs(steer(37, 3, -0.4))).toBeLessThan(0.5);
++    // 1 m short of it on its line: straight on, no curve read across the point.
++    expect(steer(39, 2, 0)).toBeCloseTo(0, 6);
+   });
+ 
+   it("tells its way in from its way out by which it faces, up to 5 m apart", () => {
+@@ -81,6 +83,24 @@ describe("a unit on a call where its way turns back at a point (G-2186)", () =>
+     expect(at(5.5, Math.PI)).toBeCloseTo(30, 6);
+   });
+ 
++  it("on a call its step reads its place by which way it faces, on Tessen's hunt by the nearest point alone", () => {
++    const out = way(190).points.slice(0, 31);
++    const path = lanePath([...out, ...out.slice(0, -1).reverse()], [...out, ...out.slice(1)].map(() => 12));
++    const along = (on: "call" | "hunt"): number => {
++      const sim = morningOnGrafa();
++      if (on === "hunt") hunted(sim, { x: 0, y: 0, z: 0 });
++      const ctx = ctxOf(sim);
++      const u = unitOf(patrolBeats()[0]!.unit, { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, "respond", 50, path);
++      const body = embody(ctx, u, 0);
++      const { pos, q, vel } = carOn(path, path.length - 52, 2);
++      Object.assign(body.car, { pos: { ...pos, y: body.car.pos.y }, q, vel });
++      stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
++      return u.along;
++    };
++    expect(along("call")).toBeCloseTo(path.length - 52, 1);
++    expect(along("hunt")).toBeCloseTo(52, 1);
++  });
++
+   it("at Cicha's end it goes by the bollards on its way to a call", () => {
+     const lane = TRAFFIC_ROUTES[27]!;
+     const sim = Simulation.fromSnapshot({ ...tenOClock(), seed: 957 }, undefined, "off", "low");

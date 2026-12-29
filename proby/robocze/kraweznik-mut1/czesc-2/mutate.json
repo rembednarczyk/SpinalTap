@@ -1,0 +1,199 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "693da03fda109420b1325de98bef1e851348f8c1",
+ "baseline": {
+  "files": 3,
+  "tests": 24,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2186: FACED 5 na 15",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/sim/test/police-turn-back.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-back.test.ts > a unit on a call where its way turns back at a point (G-2186) tells its way in from its way out by which it faces, up to 5 m apart: AssertionError: expected 55.5 to be close to 30, received difference is 25.5, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-turn-back.test.ts"
+   ],
+   "key": "a6069223ab98abf5"
+  },
+  {
+   "name": "G-2186: TURNED 0.3 na 0.9",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/sim/test/police-turn-back.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-back.test.ts > a unit on a call where its way turns back at a point (G-2186) stands and turns there till the way out is within 0.3 rad of its nose, with all its stick where it is behind it: AssertionError: expected [ Array(4) ] to deeply equal [ Array(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-turn-back.test.ts"
+   ],
+   "key": "d96d3334edc6cc03"
+  },
+  {
+   "name": "G-2186: krzywizna drogi także na punkcie",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/police-turn-back.test.ts"
+   ],
+   "key": "8c2b330db5df3f13"
+  },
+  {
+   "name": "G-2188: WANTED 0.3 na 0.9",
+   "file": "packages/sim/src/world/police-solids.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/police-solids.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-solids.test.ts > the room a unit's car keeps from what stands by its way (G-2188) goes by one 0.15 m off its side on its line, keeps over for one nearer: as little as leaves it 0.3 m: AssertionError: expected -0.1 to be close to -0.2, received difference is 0.1, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "9f600dbcee793f2b"
+  },
+  {
+   "name": "G-2188: HELD.behind 1 na 3",
+   "file": "packages/sim/src/world/police-solids.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/police-solids.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-solids.test.ts > the room a unit's car keeps from what stands by its way (G-2188) holds it from 5 m before to 1 m past the last place that asks for it: AssertionError: expected [ false, true, true, true ] to deeply equal [ false, true, true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "d87f5537dae9523c"
+  },
+  {
+   "name": "G-2188: najmniejsze zamiast największego odsunięcia",
+   "file": "packages/sim/src/world/police-solids.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "5cb5e9a5714e28f1"
+  },
+  {
+   "name": "G-2188: HALF_THICK 0.45 na 1.35 (więcej płotów w komórce, tylko koszt)",
+   "file": "packages/sim/src/content/barrier-index.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "404195a6a2c17bbc"
+  },
+  {
+   "name": "CELL ×3",
+   "file": "packages/sim/src/content/barrier-index.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 24,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-turn-back.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-kerb-solids.test.ts"
+   ],
+   "key": "3f0f7824c0cb4e29",
+   "auto": {
+    "constant": "CELL",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

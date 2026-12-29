@@ -1,0 +1,185 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "693da03fda109420b1325de98bef1e851348f8c1",
+ "baseline": {
+  "files": 6,
+  "tests": 67,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2186: FOLD.at 0.5 na 0.25",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/sim/test/police-turn-back.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-back.test.ts > a unit on a call where its way turns back at a point (G-2186) stands and turns there till the way out is within 0.3 rad of its nose, with all its stick where it is behind it: AssertionError: expected { throttle: 0.5, brake: +0, …(2) } to match object { throttle: +0, handbrake: true }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-turn-back.test.ts"
+   ],
+   "key": "a826842d20d3a443"
+  },
+  {
+   "name": "G-2186: poza wezwaniem też w miejscu",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/sim/test/police-turn-back.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-back.test.ts > a unit on a call where its way turns back at a point (G-2186) off a call it drives as ever: round it slowly: AssertionError: expected 0 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/sim/test/police-turn-back.test.ts"
+   ],
+   "key": "2deb6c07fa141a4d"
+  },
+  {
+   "name": "G-2186: kierunek także w pościgu",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 61,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/police-chase.test.ts",
+    "packages/sim/test/police-pursuit.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-turn-back.test.ts"
+   ],
+   "key": "5ef2e6f4bff1dfc7"
+  },
+  {
+   "name": "G-2188: OVER_MOST 0.7 na 0.35",
+   "file": "packages/sim/src/world/police-solids.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/police-solids.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-solids.test.ts > the room a unit's car keeps from what stands by its way (G-2188) over by 0.7 m at most, with less room where 0.3 m are not to be had, on its line where nothing does: AssertionError: expected +0 to be close to -0.7, received difference is 0.7, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "95c114a7040c0f00"
+  },
+  {
+   "name": "G-2188: obrys bez boków",
+   "file": "packages/sim/src/world/police-solids.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/police-solids.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-solids.test.ts > the room a unit's car keeps from what stands by its way (G-2188) holds it from 5 m before to 1 m past the last place that asks for it: AssertionError: expected [ false, false, false, false ] to deeply equal [ false, true, true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "108bc8e15583296b"
+  },
+  {
+   "name": "G-2188: podłączenie w police-stages",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/sim/test/police-solids.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-solids.test.ts > a unit on a call over the links by a lamp (G-2188) from route 51 into 104 it brushes nothing: AssertionError: expected [ { vehicleId: 3978000, …(3) } ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "46358e29dd5e27e2"
+  },
+  {
+   "name": "G-2185: zjazd bez brył",
+   "file": "packages/sim/src/world/police-kerb.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/sim/test/police-kerb-solids.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-kerb-solids.test.ts > a unit pulling over by what the map has at the kerb (G-2185) moves over as far as leaves it the room its lane's line keeps, none with none: AssertionError: expected 2.3999999999999986 to be close to 2.1999999999999984, received difference is 0.20000000000000018, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/sim/test/police-kerb-solids.test.ts"
+   ],
+   "key": "e2f2a4f6209d3210"
+  }
+ ],
+ "stopped": null
+}

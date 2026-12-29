@@ -1,6 +1,6 @@
 - fix/ciala-po-smierci: bdfb7900775fb87bf9f8bc91dd64d0f5a3549e46, worktree ciala, odtworzenie: git fetch <plik> fix/ciala-po-smierci:fix/ciala-po-smierci
 - fix/interfejs-po-bledzie: 8a157079b487d7c5ad03c451594a77e602640852, worktree interfejs, odtworzenie: git fetch <plik> fix/interfejs-po-bledzie:fix/interfejs-po-bledzie
-- feat/adr0143-p4-koi-witryna: b2f1256c4bf23ddc708d0680cc7ca25d5567789f, worktree koi, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-witryna:feat/adr0143-p4-koi-witryna
-- fix/radiowoz-kraweznik: acc7b35ed2ee23ad784dd2a5fecaa00f091564ef, worktree kraweznik, odtworzenie: git fetch <plik> fix/radiowoz-kraweznik:fix/radiowoz-kraweznik
+- feat/adr0143-p4-koi-witryna: 47e6266ba46654f3911224863d92c8d925f2e5bf, worktree koi, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-witryna:feat/adr0143-p4-koi-witryna
+- fix/radiowoz-kraweznik: 693da03fda109420b1325de98bef1e851348f8c1, worktree kraweznik, odtworzenie: git fetch <plik> fix/radiowoz-kraweznik:fix/radiowoz-kraweznik
 - feat/plecak-z-generatora: 2f3a91b991b415a94c1b5e1ac19c52e6f8217593, worktree plecak, odtworzenie: git fetch <plik> feat/plecak-z-generatora:feat/plecak-z-generatora
 - feat/narzedzia-tempo: 631367691359db7dd0692a51c14e5a8e5888a772, worktree tempo, odtworzenie: git fetch <plik> feat/narzedzia-tempo:feat/narzedzia-tempo
