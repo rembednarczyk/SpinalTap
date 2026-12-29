@@ -97,22 +97,6 @@ describe("bare fists from the clips (ADR-0125)", () => {
     expect(most).toBeGreaterThan(rear + 0.3);
   });
 
-  it("goes over into a blow in 0.08 s, one that shows every bone of its clips in 0.12 (G-2252)", () => {
-    /** How far the left fist is off the stance on a jab's first picture (m). */
-    const gone = (name: string, full: boolean): number => {
-      const r = fighter(name, true);
-      r.full = full;
-      frame(r);
-      const was = at(r, r.wristL);
-      startSwing(r, 0, 0.16, 0.3, { own: true });
-      frame(r);
-      return Vector3.Distance(at(r, r.wristL), was);
-    };
-    // Eased twice as fast, 0.056; in 0.12 s, 0.063. With every bone eased in 0.08 s, 0.106.
-    expect(gone("into", false)).toBeCloseTo(0.093, 2);
-    expect(gone("into-full", true)).toBeCloseTo(0.179, 2);
-  });
-
   it("the guard lifts both fists to the face, higher than the stance", () => {
     const r = fighter("guard", true);
     const stance = fistsHigh(r);

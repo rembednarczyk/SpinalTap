@@ -1,13 +1,13 @@
 import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { armsFree } from "./arms-free";
+import type { BodyClip } from "./body-clip";
+import { BODY_CLIPS } from "./body-clips.generated";
 import { sampleBody } from "./body-sample";
-import type { FullTurns } from "./full-clip";
-import { fullArm, layBack, layClavicle } from "./full-pose";
-import { UPPERS, gaitFull } from "./gait-uppers";
 import type { LegClip } from "./leg-clip";
+import { LEG_CLIPS } from "./leg-clips.generated";
 import { clipShare, gaitOf, legWeights, limpOf, runOf, turnTowards } from "./leg-pose";
-import { armTurns, rotationOf } from "./pose-lay";
+import { armTurns } from "./pose-lay";
 import { smooth } from "../character-poses";
 import { outBy } from "../arm-out";
 
@@ -17,6 +17,18 @@ import { outBy } from "../arm-out";
  * over the hips (`rig.chest`, `spine-bend.ts`), the arms swing in its frame, held out by the figure's own one turn for
  * the walk and one for the run (`upper-fit.ts`). The legs, a gun or a load in the hands, a limp and a crouch are as ever.
  */
+
+/** The torso over each gait's legs. Backwards there is none: the body goes as before. */
+const UPPERS = new Map<LegClip, BodyClip>([
+  [LEG_CLIPS.walk, BODY_CLIPS.walkUpper],
+  [LEG_CLIPS.walkLeft, BODY_CLIPS.walkLeftUpper],
+  [LEG_CLIPS.walkRight, BODY_CLIPS.walkRightUpper],
+  [LEG_CLIPS.run, BODY_CLIPS.runUpper],
+  [LEG_CLIPS.runLeft, BODY_CLIPS.runLeftUpper],
+  [LEG_CLIPS.runRight, BODY_CLIPS.runRightUpper],
+  [LEG_CLIPS.walkM, BODY_CLIPS.walkMUpper],
+  [LEG_CLIPS.runM, BODY_CLIPS.runMUpper],
+]);
 
 /** An arm with a walking stick swings so much of the clip's way: any further and the stick hung over the ground. */
 const LEANT = 0.4;
@@ -77,23 +89,12 @@ export const upperShown = (rig: CharacterRig): number => (rig.upper ? smooth(sta
 const follow = (from: number, to: number, by: number): number => Math.max(from - by, Math.min(from + by, to));
 
 /** Turns an arm along the clip's, held `out` further from the body, `w` of the way. */
-const layArm = (rig: CharacterRig, side: 0 | 1, arms: readonly number[], out: number, w: number, full: FullTurns | null): void => {
+const layArm = (rig: CharacterRig, side: 0 | 1, arms: readonly number[], out: number, w: number): void => {
   const [arm, elbow, wrist] = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
-  const along = armTurns(arms, side * 9);
-  const t = full ? fullArm(full, side, along) : along;
-  layClavicle(rig, side, full, w, rig.chest!.rotationQuaternion!);
+  const t = armTurns(arms, side * 9);
   turnTowards(arm, Quaternion.RotationAxis(Vector3.Forward(), outBy(side, out)).multiply(t.upper), w);
   turnTowards(elbow, t.lower, w);
   turnTowards(wrist, t.hand, w);
-};
-
-/** How much of what a figure leans further on than its clip each bone of the back has, the pelvis to the neck: half of what `SpineBend` shares out, under 5.5° at a run. */
-const LEAN_SHARE = [0, 0.17, 0.35, 0.5, 0.25];
-/** The back of a gait's clip, each bone as it has it; the pelvis goes with the legs, which the body's own lean leaves alone. */
-const layGaitBack = (rig: CharacterRig, full: ReturnType<typeof gaitFull>, lean: Quaternion, w: number): void => {
-  const upright = Quaternion.Inverse(rotationOf(rig.body));
-  const at = (bone: number, q: Quaternion): Quaternion => (bone === 0 ? upright : Quaternion.Slerp(Quaternion.Identity(), lean, LEAN_SHARE[bone]!)).multiply(full!.chest).multiplyInPlace(q);
-  layBack(rig, full && full.turns, w, full ? at : undefined);
 };
 
 /** Lays them over a figure under way and free (`moving`, `clips/body-pose.ts`), after its legs, its idle and its limp. */
@@ -117,12 +118,9 @@ export const poseUpper = (rig: CharacterRig, speed: number, moving: number, dt: 
   const w = smooth(s.w);
   const lean = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, upper.look.stoop, leant) - SPRINT_LEAN * Math.max(0, rig.body.rotation.x - rig.stoop));
   Quaternion.SlerpToRef(Quaternion.Identity(), lean.multiply(torso.chest), smooth(s.chest), chest.rotationQuaternion!);
-  if (rig.dying !== null) return;
-  const full = rig.full ? gaitFull(legWeights(gait?.heading ?? 0, s.run, 0, rig.masculine ?? false), gait?.phase ?? 0) : null;
-  layGaitBack(rig, full, lean, smooth(s.chest));
-  if (w <= 0 || f.share <= 0) return;
+  if (w <= 0 || f.share <= 0 || rig.dying !== null) return;
   const out = upper.out.walk + (upper.out.run - upper.out.walk) * s.run;
-  for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, upper.cane ? w * (side === 1 ? LEANT : LEANT_FREE) : w, full?.turns ?? null);
+  for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, upper.cane ? w * (side === 1 ? LEANT : LEANT_FREE) : w);
 };
 
 /** One killed under way lets the gait's clip go: the death lays its own body and arms, and the back stayed bent and turned as it was in the last step. */
