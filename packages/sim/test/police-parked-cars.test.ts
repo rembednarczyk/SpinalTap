@@ -198,6 +198,15 @@ describe("a unit on its call by a street of parked cars (G-2150)", () => {
     expect(steps(waits, 1).brake).toBeGreaterThan(steps(() => {}, 1).brake + 0.3);
   });
 
+  it("on the hunt it stops short of one, keeps over for one and by it steers as it does on a call", () => {
+    const by = (at: number, edge: number, v: number, heat = true) => steps((sim) => void parkBy(sim, at, edge), 0, {}, heat, v);
+    const free = steps(() => {}, 0, {}, true);
+    // 18 m on, beside nothing yet: on its way, and 4 cm into its car.
+    expect([free.throttle, by(78, 0.6, 8).throttle]).toEqual([1, 0]);
+    expect(by(78, 1.08, 8).steer - free.steer).toBeGreaterThan(0.01);
+    expect(by(66, 0.6, 1.5)).toEqual(by(66, 0.6, 1.5, false));
+  });
+
   it("on the hunt it keeps to its line for none in the lane beside it, nor steers by its way's curve with none there", () => {
     const hunt = (put: (sim: Simulation) => void, lat: number) => steps(put, lat, {}, true);
     const by = (lat: number, exact: boolean): number => pursue(carOn(PATH, 60, 8, lat), PATH, 60, speedOn(PATH, 60), Infinity, 0, undefined, false, exact).steer;

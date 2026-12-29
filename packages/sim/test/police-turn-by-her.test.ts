@@ -83,6 +83,8 @@ describe("somebody come up to where a unit turns back, its car there already (G-
     expect([[2.95, 40], [3, 40], [0, 42.9], [0, 43]].map(([x, z]) => by([one(x!, z!)]))).toEqual([0, -1, 0, -1]);
     // Turned so far there already, one it has swung by does not stop it; one before its nose does.
     expect([0.6, 0.7].map((x) => by([one(x, 42)], -1, 1.5))).toEqual([0, -1]);
+    // One nearer than that already, not touched yet, it does not sweep along either.
+    expect([1.25, 1.3].map((x) => by([one(x, 41)]))).toEqual([0, 0]);
     // One walking off, a car: as ever.
     expect([by([one(1.6, 42, { vz: 0.32 })]), by([one(1.6, 42, { vz: 0.28 })]), by([car(1.6, 42, { pass: true })])]).toEqual([-1, 0, -1]);
     // Driving on it does not turn on the spot.
