@@ -260,7 +260,7 @@ describe("the whole painted line art over its tiles", () => {
       reachSampler: { w: TILES[0], h: TILES[1], at: (i, j) => [...told(i, j), 0, 1], linear: false },
     };
     // With rings of a pixel and a half, five of them go past the first tile: only two tiles of one plane leave them out; the middle row shows it.
-    for (const [step, one, from, to] of [[1, 5, 0, H], [1.5, 0, 4, 8]] as const) {
+    for (const { step, one, from, to } of [{ step: 1, one: 5, from: 0, to: H }, { step: 1.5, one: 0, from: 4, to: 8 }]) {
       const inked = new Set<number>();
       for (let y = from; y < to; y++) for (let x = 0; x < W; x++) {
         const globals = { ...SAMPLERS, ...uniforms(step), vUV: [(x + 0.5) / W, (y + 0.5) / H] };
