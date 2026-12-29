@@ -1,1 +1,2 @@
 2205|/home/user/SpinalTap/.claude/worktrees/fetch
+2207|/home/user/SpinalTap/.claude/worktrees/orto

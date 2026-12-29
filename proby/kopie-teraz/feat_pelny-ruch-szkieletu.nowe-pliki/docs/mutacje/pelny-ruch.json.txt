@@ -125,14 +125,14 @@
   {
    "nazwa": "kiedy samotna dłoń puszcza w dół",
    "plik": "packages/engine/src/renderer/clips/full-lean.ts",
-   "tekst": "const LEAVES = 0.7;",
-   "zamiana": "const LEAVES = 0.35;",
+   "tekst": "const LEAVES = 0.6;",
+   "zamiana": "const LEAVES = 0.3;",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "kiedy samotna dłoń puszcza w górę",
    "plik": "packages/engine/src/renderer/clips/full-lean.ts",
-   "tekst": "const LEAVES = 0.7;",
+   "tekst": "const LEAVES = 0.6;",
    "zamiana": "const LEAVES = 0.95;",
    "oczekiwanie": "pada"
   },
@@ -181,29 +181,29 @@
   {
    "nazwa": "jak szybko puszcza dłoń w dół",
    "plik": "packages/engine/src/renderer/clips/full-lean.ts",
-   "tekst": "const [OFF, UP] = [5.5, 8] as const;",
-   "zamiana": "const [OFF, UP] = [2.7, 8] as const;",
+   "tekst": "const [OFF, UP] = [3.3, 8] as const;",
+   "zamiana": "const [OFF, UP] = [1.6, 8] as const;",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "jak szybko puszcza dłoń w górę",
    "plik": "packages/engine/src/renderer/clips/full-lean.ts",
-   "tekst": "const [OFF, UP] = [5.5, 8] as const;",
-   "zamiana": "const [OFF, UP] = [16, 8] as const;",
+   "tekst": "const [OFF, UP] = [3.3, 8] as const;",
+   "zamiana": "const [OFF, UP] = [10, 8] as const;",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "jak szybko wraca ciało w dół",
    "plik": "packages/engine/src/renderer/clips/full-lean.ts",
-   "tekst": "const [OFF, UP] = [5.5, 8] as const;",
-   "zamiana": "const [OFF, UP] = [5.5, 2.6] as const;",
+   "tekst": "const [OFF, UP] = [3.3, 8] as const;",
+   "zamiana": "const [OFF, UP] = [3.3, 2.6] as const;",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "jak szybko wraca ciało w górę",
    "plik": "packages/engine/src/renderer/clips/full-lean.ts",
-   "tekst": "const [OFF, UP] = [5.5, 8] as const;",
-   "zamiana": "const [OFF, UP] = [5.5, 24] as const;",
+   "tekst": "const [OFF, UP] = [3.3, 8] as const;",
+   "zamiana": "const [OFF, UP] = [3.3, 24] as const;",
    "oczekiwanie": "pada"
   },
   {

@@ -33,3 +33,9 @@ Zbuduj, zmierz, dopiero wtedy podnieś limit w `packages/engine/test/facade2077.
 
 ## Kolizje
 `ruch` (postacie, clips, model-rig), `alchemia` (renderer/alchemia), `poscig` (packages/sim): tych plików nie ruszasz.
+
+## Dopisek 29.12, 20:15: start i uwagi z kontroli #2204
+- #2204 jest w main (a8fdf57a8), worktree `zdobienia` stoi na nim. Biegną równolegle `ruch`, `alchemia`, `poscig`.
+- Karp i stalowe litery Neon Koi mają ten sam znak w kolorze co nadbudowy (`SUPER_MARK`), więc w dzień dostały rozjaśnienie 1,45-1,75. Porównaj w dzień karpia z przyjętym obrazem (S/pm/p3a3b/ci3/przed i po, `dzien-dach`) i przywróć mu przyjęty wygląd, jeśli różnicę widać z ulicy.
+- Dopisz trzy testy: alfa 0,8825 nie wchodzi do `superSkin` (`toon-panes.ts`), ramka i gaśnięcie skrzynki nadbudowy, oraz „far” w `it.each` w `town-walls-city.test.ts`.
+- W ADR-0143 nanieś gotowe poprawki tekstu z S/adr-p3a3b-tekst.diff (`git apply`).

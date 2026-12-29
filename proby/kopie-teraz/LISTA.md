@@ -1,4 +1,5 @@
 - perf/alchemia-po-kawalku: 4de993df39e173e66d67998098d416aa17028c7f, worktree alchemia, odtworzenie: git fetch <plik> perf/alchemia-po-kawalku:perf/alchemia-po-kawalku
 - test/fetch-po-pliku: 403c75fdebcf9af6b6ee74eaf3f75d4064424c46, worktree fetch, odtworzenie: git fetch <plik> test/fetch-po-pliku:test/fetch-po-pliku
-- fix/poscig-parkujace: ba059403bd15360642bb61bff881c55d62b4d27f, worktree poscig, odtworzenie: git fetch <plik> fix/poscig-parkujace:fix/poscig-parkujace
-- feat/pelny-ruch-szkieletu: e3a5c36e447d0c311b11df1b6f6fb6ee6a4f676a, worktree ruch, odtworzenie: git fetch <plik> feat/pelny-ruch-szkieletu:feat/pelny-ruch-szkieletu
+- feat/podglad-orto: b9871520b52a7103dd3b9a4d10177bccc7dba0a8, worktree orto, odtworzenie: git fetch <plik> feat/podglad-orto:feat/podglad-orto
+- fix/poscig-parkujace: 8d12839b6e3e8b13060574688539f08a559f8e54, worktree poscig, odtworzenie: git fetch <plik> fix/poscig-parkujace:fix/poscig-parkujace
+- feat/pelny-ruch-szkieletu: f45ea039fb9174544c6ec374f5510eafd0533ea7, worktree ruch, odtworzenie: git fetch <plik> feat/pelny-ruch-szkieletu:feat/pelny-ruch-szkieletu
