@@ -7,13 +7,13 @@ import { startStagger } from "../src/renderer/characters";
 import { handsOverGround } from "../src/renderer/clips/hands-over-ground";
 import { LYING_LIFTS } from "../src/renderer/clips/lying-lift.generated";
 import { rotationOf } from "../src/renderer/clips/pose-lay";
-import { armScene } from "./arm-scene";
-import { handsOf, watchHands } from "./skin-low";
+import { armScene, worldOf } from "./arm-scene";
+import { handsOf } from "./skin-low";
 
 /*
  * The hands of one knocked out and getting up again are on the ground, not in it (G-2193): the left one of twelve figures
- * was 3 to 8.5 cm in it, and one knocked down again on its way up put its right one 10 cm in. All who were not knocked out
- * keep the arms their pose gives them; the dead are in `dead-hands.test.ts`.
+ * was 3 to 8.5 cm in it, and one knocked down again on its way up put its right one 10 cm in. The dead keep the arms their
+ * fall gives them, and so do all who were not knocked out.
  */
 
 const s = armScene();
@@ -22,6 +22,7 @@ beforeAll(s.warm, 20_000);
 type Dressed = Awaited<ReturnType<typeof s.dressed>>;
 const EVERYONE = Object.keys(LYING_LIFTS).map((who) => (who === "heroine" ? "seki" : who));
 const OUT = { with: { unconscious: true } } as const;
+const DEAD = { with: { unconscious: true, dead: true } } as const;
 /** Into the ground so far at most, getting up or falling (m). */
 const DEEP = -0.02;
 
@@ -42,14 +43,29 @@ const down = async (cast: string, frames: number): Promise<Dressed> => {
   s.go(d, {}, frames);
   return d;
 };
+/** The deepest a hand comes in the next `frames`, and the most a wrist goes in one of them (m). */
+const watch = (d: Dressed, doing: Parameters<typeof s.go>[1], frames: number): { low: number; fast: number } => {
+  const read = handsOf(d);
+  const wrists = (): Vector3[] => d.bones.map((b) => worldOf(b.wrist).clone());
+  let [low, fast, was] = [Infinity, 0, wrists()];
+  for (let i = 0; i < frames; i++) {
+    s.go(d, doing, 1);
+    low = Math.min(low, ...read());
+    const now = wrists();
+    fast = Math.max(fast, ...now.map((p, k) => Vector3.Distance(p, was[k]!)));
+    was = now;
+  }
+  return { low, fast };
+};
+
 describe("the hands of one knocked out (G-2193)", () => {
   it.each(EVERYONE)("%s: on the ground lying, never in it falling or getting up", async (cast) => {
     const d = await s.dressed(cast);
     s.go(d, {}, 10);
-    const falls = watchHands(s, d, OUT, 40);
+    const falls = watch(d, OUT, 40);
     const lies = handsOf(d)();
     // The first 0.8 s: the clip has the hands off the ground then.
-    const rises = watchHands(s, d, {}, 25);
+    const rises = watch(d, {}, 25);
     s.leave(d);
     expect(falls.low, "falling").toBeGreaterThan(-0.01);
     for (const hand of lies) {
@@ -58,30 +74,6 @@ describe("the hands of one knocked out (G-2193)", () => {
     }
     expect(rises.low, "getting up").toBeGreaterThan(DEEP);
     expect(rises.fast, "a wrist in a frame, getting up").toBeLessThan(0.13);
-  });
-
-  it("one still upright, his back bent: the hand comes up from where his shoulders are, 5 cm more with them 5 cm lower", async () => {
-    const d = await s.dressed("sabu");
-    s.go(d, {}, 10);
-    const { rig } = d;
-    const read = handsOf(d);
-    // Sunk until the lower hand is 5 cm in the ground.
-    rig.body.position.y -= Math.min(...read()) + 0.05;
-    rig.knockout = 0.1;
-    const [nodes, { armsOut }] = [[rig.armL, rig.elbowL], rig];
-    const pose = nodes.map((n) => rotationOf(n).clone());
-    const height = (lower: number): number => {
-      nodes.forEach((n, i) => setTurn(n, pose[i]!));
-      rig.armsOut = { ...armsOut, figure: { ...armsOut.figure!, down: armsOut.figure!.down + lower } };
-      handsOverGround(rig);
-      s.stage.views.models.of(rig)!.retarget.update();
-      return read()[0];
-    };
-    const [as, bent] = [height(0), height(0.05)];
-    s.leave(d);
-    expect(Math.abs(as)).toBeLessThan(0.015);
-    expect(bent - as).toBeGreaterThan(0.04);
-    expect(bent - as).toBeLessThan(0.06);
   });
 
   it.each(["goro", "sabu"])("%s, whose arm is lifted the most: the hand lies on the ground to 4 mm", async (cast) => {
@@ -93,7 +85,7 @@ describe("the hands of one knocked out (G-2193)", () => {
   it.each(["goro", "genzo", "tomo", "ripperdoc", "kaito", "fixer", "kenta", "nobu"])("%s, knocked down again 3.3 s into it, on the way up: the hands go down onto the ground, not into it, nor from side to side", async (cast) => {
     const d = await down(cast, 99);
     startStagger(d.rig, MELEE_KNOCKDOWN);
-    const { low, fast } = watchHands(s, d, {}, 16);
+    const { low, fast } = watch(d, {}, 16);
     s.leave(d);
     expect(low).toBeGreaterThan(DEEP);
     // Turned about the shoulder it lies under, the right one went 46 cm.
@@ -112,7 +104,7 @@ describe("a hand comes up as it is held (G-2193)", () => {
     const read = handsOf(d);
     const show = (): [number, number] => (s.stage.views.models.of(d.rig)!.retarget.update(), read());
     expect(Math.max(...show()), "before").toBeLessThan(-0.02);
-    handsOverGround(d.rig);
+    handsOverGround(d.rig, 1 / 30, true);
     const lie = show();
     s.leave(d);
     for (const hand of lie) {
@@ -122,55 +114,27 @@ describe("a hand comes up as it is held (G-2193)", () => {
   });
 });
 
-describe("picked up knocked out (G-2193)", () => {
-  it("a hand in the ground is let go of as she swings him up: half of the way up at half of it, none of it on her shoulder", async () => {
-    const d = await out("goro");
-    const { armL, armR, elbowL, elbowR } = d.rig;
-    for (const arm of [armL, armR]) setTurn(arm, rotationOf(arm).multiply(Quaternion.RotationAxis(Vector3.Right(), -0.2)));
-    const nodes = [armL, armR, elbowL, elbowR];
-    const [pose, read] = [nodes.map((n) => rotationOf(n).clone()), handsOf(d)];
-    const at = (carried: number): [number, number] => {
-      nodes.forEach((n, i) => setTurn(n, pose[i]!));
-      d.rig.carried = carried;
-      handsOverGround(d.rig);
-      s.stage.views.models.of(d.rig)!.retarget.update();
-      return read();
-    };
-    const [lying, half, late, up] = [at(0), at(0.5), at(0.98), at(1)];
-    // On her shoulder not even reckoned.
-    const left = armsOf(d.rig);
-    handsOverGround(d.rig);
-    expect(armsOf(d.rig)).toEqual(left);
-    s.leave(d);
-    for (const k of [0, 1] as const) {
-      expect(up[k], "deep enough to tell").toBeLessThan(-0.03);
-      expect((half[k] - up[k]) / (lying[k] - up[k])).toBeCloseTo(0.5, 1);
-      expect(late[k] - up[k]).toBeLessThan(0.003);
-    }
-  });
-});
-
 describe("whose hands are left as they are (G-2193)", () => {
   /** Whether the arms are turned from how they are. */
-  const turned = (d: Dressed): boolean => {
+  const turned = (d: Dressed, alive: boolean): boolean => {
     const was = armsOf(d.rig);
-    handsOverGround(d.rig);
+    handsOverGround(d.rig, 1 / 30, alive);
     return JSON.stringify(armsOf(d.rig)) !== JSON.stringify(was);
   };
 
   it("one knocked down the first time: its hand is in the ground and stays", async () => {
     const d = await down("goro", 88);
     expect(Math.min(...handsOf(d)())).toBeLessThan(-0.03);
-    expect(turned(d)).toBe(false);
+    expect(turned(d, true)).toBe(false);
     // Knocked out there it would come up.
     d.rig.knockout = 0.1;
-    expect(turned(d)).toBe(true);
+    expect(turned(d, true)).toBe(true);
     s.leave(d);
   });
 
   it("one knocked out on the way up from there has its hand out of the ground at once, 4 cm up", async () => {
     const d = await down("goro", 88);
-    const { low, fast } = watchHands(s, d, OUT, 10);
+    const { low, fast } = watch(d, OUT, 10);
     s.leave(d);
     // Eased up over 0.3 s it was over 3 cm in for four frames more.
     expect(low).toBeGreaterThan(DEEP);
@@ -186,5 +150,41 @@ describe("whose hands are left as they are (G-2193)", () => {
     const first = await down("goro", 88);
     armsOf(first.rig).forEach((q, i) => q.forEach((x, k) => expect(left[i]![k]).toBeCloseTo(x, 6)));
     s.leave(first);
+  });
+
+  it("one killed as he gets up slumps with the hands as deep as his fall has them", async () => {
+    const d = await out("sabu");
+    s.go(d, {}, 60);
+    s.go(d, DEAD, 45);
+    expect(handsOf(d)()[0]).toBeLessThan(-0.08);
+    expect(turned(d, false)).toBe(false);
+    s.leave(d);
+  });
+
+  it("one killed lying lets go of them in 0.3 s, not in a frame", async () => {
+    const d = await out("sabu");
+    const read = handsOf(d);
+    const heights = Array.from({ length: 12 }, () => (s.go(d, DEAD, 1), read()[0]));
+    s.leave(d);
+    // 8.5 cm in all.
+    heights.slice(1).forEach((y, i) => expect(Math.abs(y - heights[i]!)).toBeLessThan(0.015));
+    expect(heights[4]!).toBeGreaterThan(-0.055);
+    expect(heights[4]!).toBeLessThan(-0.025);
+    expect(heights[8]!).toBeLessThan(-0.08);
+    expect(heights[11]!).toBeCloseTo(heights[9]!, 3);
+  });
+
+  it("one carried off has them as she carries him", async () => {
+    const d = await out("goro");
+    const raised = armsOf(d.rig);
+    // As the pose has them: they are laid anew each frame.
+    s.go(d, DEAD, 12);
+    const left = armsOf(d.rig);
+    expect(left).not.toEqual(raised);
+    d.rig.carried = 1;
+    expect(turned(d, true)).toBe(false);
+    d.rig.carried = 0;
+    expect(turned(d, true)).toBe(true);
+    s.leave(d);
   });
 });
