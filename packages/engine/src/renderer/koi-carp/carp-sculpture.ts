@@ -1,7 +1,6 @@
-import { SUPER_MARK } from "../../npr/toon-panes";
 import { TUBE_ROW } from "../koi-sign-plan";
 import { plainMeta } from "../mapcity/facade-frame";
-import { MeshSink, type Vec, hexColor } from "../mesh-sink";
+import { MeshSink, hexColor } from "../mesh-sink";
 import { BEAT, LONG, type Fin, type Motion, type P3, REST, add, cross, dot, finMotion, fins, half, mix, patched, restFrame, skin, sub, swayAt, unit, whiskers } from "./carp-shape";
 
 /**
@@ -20,6 +19,8 @@ const PAINT = { bone: rgb("#f4e7cf"), shade: rgb("#cdb7b4"), red: rgb("#e2401c")
 export const SHOWN = { night: 0.62, day: 1.5 } as const;
 /** The halves of its tubes (m): with the sign's they keep to 2 hundredths of the wall (247 m²). */
 const TUBE = 0.0405;
+/** Over the pink tube's texture: its core is near white, and over metal in the floodlights the whole of it looked so. */
+const ROSE: Rgb = [1, 0.6, 0.8];
 /** The floodlights on the terrace, along the front, and the size of their glass (m). */
 export const FLOODS = { x: [318.6, 315.1, 311.9], y: 12.42, z: -94.75, glass: [0.3, 0.12] } as const;
 /** How far a floodlight lights the metal well (m), and the least the metal has without them, as from the street. */
@@ -32,7 +33,6 @@ interface Joint extends Motion {
   readonly out: P3;
 }
 
-const vec = (p: P3): Vec => ({ x: p[0], y: p[1], z: p[2] });
 const META = plainMeta(0.3);
 const STILL: Motion = { sway: 0, flap: [0, 0], lag: 0 };
 
@@ -246,7 +246,7 @@ export const planCarp = (): CarpPlan => {
   const neon = (line: readonly P3[], r: number | ((q: number) => number), row: number, move: readonly Motion[] | null = null): void => {
     const wide = (i: number): number => (typeof r === "number" ? r : r(i / (line.length - 1)));
     tube(tubes, line, r, (at, n, joints, i) => {
-      tubes.flat(at, n, [1, 1, 1], joints, 1, [[0.12, row], [0.88, row], [0.88, row], [0.12, row]]);
+      tubes.flat(at, n, row === TUBE_ROW.pink ? ROSE : [1, 1, 1], joints, 1, [[0.12, row], [0.88, row], [0.88, row], [0.12, row]]);
       along.push(...[i, i, i + 1, i + 1].map((k) => line[k]![0] / LONG));
     }, move);
     for (let i = 0; i + 1 < line.length; i++) light += Math.hypot(...sub(line[i + 1]!, line[i]!)) * (wide(i) + wide(i + 1));

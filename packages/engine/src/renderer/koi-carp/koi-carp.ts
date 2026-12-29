@@ -5,16 +5,22 @@ import type { ToonMaterials } from "../../npr/toon-material";
 import { SUPER_MARK } from "../../npr/toon-panes";
 import { sinkToMesh } from "../dressing";
 import { HALO, tubeTexture } from "../koi-sign";
-import { type Flight, FLIGHT, SWIM, flightAt, neonAt, spineAt } from "./carp-flight";
+import { type Flight, FLIGHT, flightAt, neonAt, spineAt, startAt, waveAt } from "./carp-flight";
 import { HOLO_VERTEX, holoFragment, planHologram } from "./carp-hologram";
 import { type CarpPlan, SHOWN, type Part, beat, planCarp } from "./carp-sculpture";
-import { LONG } from "./carp-shape";
+import { LONG, REST } from "./carp-shape";
 
 /** From how far its fins are moved (m), and the least share of the daylight that is day for its paint. */
 const NEAR = 170;
 const DAY = 0.5;
 /** The seconds of the world's clock to one of the player's. */
 const PER_SECOND = 60;
+/** What the wave's light does to the paint of the scales it goes by: times so much more, and so much coral over it. */
+const WAVE_LIGHT = [1.1, 0.55, 0.4] as const;
+const WAVE_GLOW = [0.16, 0.045, 0.02] as const;
+/** The share of the fish at `x` of the world: it lies along the front. */
+const [NOSE_X, TAIL_X] = [REST.point(0)[0], REST.point(LONG)[0]];
+const metalAlong = (x: number): number => (NOSE_X - x) / (NOSE_X - TAIL_X);
 /** How strong the hologram is by night and by day, and its light on the street and the walls. */
 export const HOLO_POWER = { night: 1, day: 0.45, glow: 1 } as const;
 
@@ -30,10 +36,12 @@ export class KoiCarp {
   private readonly light: ShaderMaterial;
   private readonly at: { readonly metal: Float32Array; readonly tubes: Float32Array };
   private readonly spine = { at: new Array<number>(), up: new Array<number>(), out: new Array<number>() };
+  /** The metal's paint in the light of the hour, before the wave's. */
+  private painted = new Float32Array(0);
   private daylight = -1;
   private seconds = 0;
   private drawn = NaN;
-  private waving = false;
+  private waving = true;
 
   constructor(
     private readonly scene: Scene,
@@ -75,7 +83,8 @@ export class KoiCarp {
       uniforms: ["viewProjection", "cameraPosition", "spineAt", "spineUp", "spineOut", "stage", "power"],
       needAlphaBlending: true,
     });
-    m.alphaMode = Constants.ALPHA_ONEONE;
+    // Its light goes over what is behind it and covers a little of it (`COVERS`).
+    m.alphaMode = Constants.ALPHA_PREMULTIPLIED;
     m.disableDepthWrite = true;
     return m;
   }
@@ -89,7 +98,7 @@ export class KoiCarp {
     mesh.setVerticesData("mid", new Float32Array(p.mid), false, 4);
     mesh.setIndices(p.index);
     // Its vertices lie along its own spine: only the shader knows where in the street they are.
-    mesh.setBoundingInfo(new BoundingInfo(new Vector3(280, 8, -100), new Vector3(330, 20, -74)));
+    mesh.setBoundingInfo(new BoundingInfo(new Vector3(280, 8, -100), new Vector3(330, 23, -72)));
     mesh.doNotSyncBoundingInfo = true;
     mesh.isPickable = false;
     mesh.material = this.light;
@@ -110,6 +119,7 @@ export class KoiCarp {
       for (const k of [0, 1, 2] as const) colors[4 * i + k] = c[k] * lit * strong;
       colors[4 * i + 3] = night ? 0 : SUPER_MARK;
     });
+    this.painted = colors;
     this.metal.updateVerticesData("color", colors);
     this.drawn = NaN;
   }
@@ -139,8 +149,19 @@ export class KoiCarp {
     this.waving = f !== null;
     const { along } = this.plan;
     const colors = new Float32Array(along.length * 4);
-    along.forEach((a, i) => colors.fill(neonAt(f, a), 4 * i, 4 * i + 3).fill(1, 4 * i + 3, 4 * i + 4));
+    this.plan.tubes.paint.forEach(({ c }, i) => {
+      const k = neonAt(f, along[i]!);
+      colors.set([c[0] * k, c[1] * k, c[2] * k, 1], 4 * i);
+    });
     this.tubes.updateVerticesData("color", colors);
+    if (this.daylight > DAY || (f !== null && f.t > 0.5)) return;
+    // The scales the wave goes by are in its light.
+    const metal = Float32Array.from(this.painted);
+    for (let v = 0; v < metal.length / 4; v++) {
+      const k = waveAt(f, metalAlong(this.at.metal[3 * v]!));
+      if (k > 0.01) for (const c of [0, 1, 2] as const) metal[4 * v + c] = metal[4 * v + c]! * (1 + WAVE_LIGHT[c] * k) + WAVE_GLOW[c] * k;
+    }
+    this.metal.updateVerticesData("color", metal);
   }
 
   private fly(f: Flight | null): void {
@@ -161,8 +182,8 @@ export class KoiCarp {
     this.light.setArray3("spineOut", spine.out);
     this.light.setVector2("stage", { x: f.shown, y: f.apart });
     const power = HOLO_POWER.night + (HOLO_POWER.day - HOLO_POWER.night) * this.daylight;
-    this.light.setVector2("power", { x: power, y: this.materials.currentRig.fogDensity });
-    const [a, b] = [SWIM.point(f.nose - 1.5), SWIM.point(f.nose - LONG)];
+    this.light.setVector2("power", { x: power * startAt(f), y: this.materials.currentRig.fogDensity });
+    const [a, b] = [nodes[2]!.p, nodes[12]!.p];
     const left = f.shown * Math.min(1, Math.max(0, f.t + 0.4) / 1.6) * (1 - f.apart) ** 0.8;
     this.materials.neon.koi.set({ from: a, to: b, power: HOLO_POWER.glow * left });
   }

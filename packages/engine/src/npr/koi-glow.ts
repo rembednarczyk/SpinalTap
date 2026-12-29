@@ -10,8 +10,8 @@ export const KOI_GLOW = {
   define: "KOI_GLOW",
   uniforms: ["koiGlowFrom", "koiGlowTo"],
   /** How far it reaches a wall and the street (m), and how strong it is there: on a wall in the grid's light, on the stone in the picture's. */
-  wall: { reach: 14, power: 2.4 },
-  street: { reach: 9, power: 0.17 },
+  wall: { reach: 15, power: 5 },
+  street: { reach: 9.5, power: 0.42 },
   /** Its red and its ice together, linear: the sculpture's coral with some of the ice in it. */
   color: { wall: [1, 0.26, 0.2], street: [1, 0.24, 0.2], ice: [0.25, 0.75, 1] },
 } as const;

@@ -110,6 +110,10 @@ varying vec3 vPos;
 varying vec3 vNormal;
 varying vec4 vColor;
 varying float vShare;
+/** How far this scale of it has become a spark. */
+varying float vSpark;
+/** Metres along it from its nose. */
+varying float vAlong;
 
 void frame(float s, out vec3 p, out vec3 t, out vec3 up, out vec3 side) {
   float q = s / ${f1(Number(NODE_STEP.toFixed(5)))};
@@ -124,9 +128,9 @@ void frame(float s, out vec3 p, out vec3 t, out vec3 up, out vec3 side) {
 void main() {
   vec3 p; vec3 t; vec3 up; vec3 side;
   float share = clamp(mid.x / ${f1(Number((1.28 * LONG).toFixed(4)))}, 0.0, 1.0);
-  // From its tail on each scale of it leaves its place, shrinks to a spark and rises.
-  float from = 0.46 * (1.0 - share) + 0.2 * mid.w;
-  float apart = smoothstep(from, from + 0.34, stage.y);
+  // From its tail on each scale of it leaves its place, shrinks by a half to a spark and slowly rises.
+  float from = 0.36 * (1.0 - share) + 0.16 * mid.w;
+  float apart = clamp((stage.y - from) / 0.48, 0.0, 1.0);
   frame(position.x, p, t, up, side);
   vec3 at = p + up * position.y + side * position.z;
   if (apart > 0.0) {
@@ -134,15 +138,22 @@ void main() {
     frame(mid.x, mp, mt, mup, mside);
     vec3 middle = mp + mup * mid.y + mside * mid.z;
     float turn = 6.283 * mid.w;
-    at = mix(at, middle, 0.72 * apart) + apart * apart * (vec3(cos(turn) * 0.9, 0.5 + 1.3 * mid.w, sin(turn) * 0.9) + mt * 0.8);
+    at = mix(at, middle, 0.52 * smoothstep(0.0, 0.4, apart)) + apart * apart * (vec3(cos(turn) * 1.1, 0.6 + 1.2 * mid.w, sin(turn) * 1.1) + mt * 0.8);
   }
   vPos = at;
   vNormal = up * normal.y + side * normal.z + t * normal.x;
   vColor = color;
   // Out of the neon it comes as the wave goes, from the tail to the nose.
-  vShare = (1.0 - apart) * smoothstep(0.0, 0.35, stage.x * 1.35 - (1.0 - share)) * (1.0 + 1.1 * smoothstep(0.0, 0.3, apart));
+  vShare = (1.0 - smoothstep(0.45, 1.0, apart)) * smoothstep(0.0, 0.35, stage.x * 1.35 - (1.0 - share)) * (1.0 + 0.5 * smoothstep(0.0, 0.3, apart));
+  vAlong = position.x;
+  vSpark = smoothstep(0.0, 0.3, apart);
   gl_Position = viewProjection * vec4(at, 1.0);
 }`;
+
+/** The coral it goes over to far away, where its ice would pass for the lanterns' and the rods' light. */
+const FAR = { from: 46, to: 68, coral: [1, 0.56, 0.42], more: 0.9 } as const;
+/** How much of what is behind it its light covers: it stands out before a lit wall and is still seen through. */
+const COVERS = { near: 0.25, far: 0.5 } as const;
 
 /** \`lite\` leaves out the lines across it and the ink of its scales. */
 export const holoFragment = (lite: boolean): string => /* glsl */ `precision highp float;
@@ -150,18 +161,24 @@ varying vec3 vPos;
 varying vec3 vNormal;
 varying vec4 vColor;
 varying float vShare;
+varying float vSpark;
+varying float vAlong;
 uniform vec3 cameraPosition;
 /** How strong it is, and how thick the haze. */
 uniform vec2 power;
 void main() {
   vec3 v = cameraPosition - vPos;
   float dist = length(v);
-  float facing = abs(dot(normalize(vNormal), v / dist));
+  float far = smoothstep(${f1(FAR.from)}, ${f1(FAR.to)}, dist);
+  vec3 n = normalize(vNormal);
+  float facing = abs(dot(n, v / dist));
   float rim = smoothstep(0.62, 0.12, facing);
-  float a = mix(0.36 + 0.95 * rim, 1.0, vColor.a);
-${lite ? "  a *= mix(0.78, 1.0, vColor.a);" : `  float px = dist * 0.0016;
-  float bar = mix(0.72, step(0.3, fract(vPos.y / 0.11)), smoothstep(0.06, 0.02, px));
-  a *= mix(bar, 1.0, vColor.a);`}
-  a *= power.x * vShare * exp(-power.y * dist * 0.5);
-  gl_FragColor = vec4(vColor.rgb * vColor.rgb * a * 1.25 + vColor.rgb * a * 0.12, 0.0);
+  float a = mix(0.36 + 0.25 * far + 0.95 * rim, 1.0, max(vColor.a, vSpark));
+${lite ? "  a *= mix(0.78, 1.0, vColor.a);" : `  // Fine lines across the fish, a step of its own length apart: level ones were the rings of a trunk on its flat belly.
+  float px = dist * 0.0016;
+  float bar = mix(0.7, smoothstep(0.1, 0.18, abs(fract(vAlong / 0.13) - 0.5)), smoothstep(0.07, 0.03, px));
+  a *= 1.0 - 0.45 * (1.0 - bar) * smoothstep(0.15, 0.6, vAlong) * (1.0 - max(vColor.a, vSpark));`}
+  a *= power.x * vShare * mix(exp(-power.y * dist * 0.5), 1.0, far) * (1.0 + ${f1(FAR.more)} * far);
+  vec3 c = mix(vColor.rgb, vec3(${FAR.coral.map(f1).join(", ")}), far * (1.0 - 0.5 * rim) * smoothstep(0.2, 0.6, vColor.b));
+  gl_FragColor = vec4(c * c * a * 1.25 + c * a * 0.12, min(a, 1.0) * mix(${f1(COVERS.near)}, ${f1(COVERS.far)}, far) * (1.0 - 0.6 * vSpark));
 }`;
