@@ -11,6 +11,8 @@ export interface ToonPixel {
   readonly probe?: readonly number[];
   /** What the paint's patterns hold at a place (`wall-paint.ts`), r and g and maybe b; the mean without them. */
   readonly pattern?: (u: number, v: number) => readonly [number, number, number?];
+  /** What the wear's patterns hold (`wall-wear.ts`): the two noises, the cracks, the net. */
+  readonly wear?: readonly [number, number, number, number];
   /** How much a varying changes from pixel to pixel; 0 without it. */
   readonly fwidth?: number;
   /** What the neons' light in the air (`neon-field.ts`) holds at a place of its texture, wherever it is looked at; none without it. */
@@ -21,14 +23,14 @@ export interface ToonPixel {
   readonly street?: (at: readonly number[]) => readonly number[];
 }
 /** The samplers of the mist and of the street, told apart by their number. */
-const [MIST, STREET] = [10, 11];
+const [MIST, STREET, WEAR] = [10, 11, 12];
 
 const PLAIN: Record<string, unknown> = {
   vWorldPos: [0, 1, 0], vNormal: [0, 0, 1], vShadowPos: [0, 0, 0, 1], vUV: [1, 1], vUV2: [0, 0], vColor: [1, 1, 1, 1], vWater: [0, 0], cameraPosition: [0, 1, 5],
   baseColor: [0.5, 0.5, 0.5], emissiveColor: [0, 0, 0], shadeColor: [0.6, 0.6, 0.8], sunDir: [0, 0, 1], sunColor: [0.3, 0.35, 0.5], ambientColor: [0.3, 0.25, 0.4],
   rimColor: [1, 1, 1], rimStrength: 0.4, rimTint: [1, 0.54, 0.84, 0.55], gloss: 0, windows: 0, fill: 0, fillColor: [0.3, 0.3, 0.3], fogColor: [0.1, 0.09, 0.15], fogDensity: 0,
   pointPos: [], pointColor: [], pointClip: [], pointClipY: [], pointCount: 0, shadowParams: [0, 0.001, 0], flashLight: [0, 0, 0, 0], selfLit: 1, dither: 0, envStrength: 1, wetness: 1, wetTint: [1, 1, 1],
-  streakLamp: [], streakColor: [], streakCount: 0, duskNow: [0, 0, 0, 0], envSampler: 0, baseSampler: 0, paintSampler: 7, shadowSampler: 0, shadowMovingSampler: 0, neonMist: MIST, neonOnStreet: STREET, neonAir: [0, 8, 1, 96], neonAt: [0, 12, 0, 1], gl_FrontFacing: true, gl_FragCoord: [100, 100, 0, 1], gl_FragColor: [0, 0, 0, 0],
+  streakLamp: [], streakColor: [], streakCount: 0, duskNow: [0, 0, 0, 0], envSampler: 0, baseSampler: 0, paintSampler: 7, wearSampler: WEAR, shadowSampler: 0, shadowMovingSampler: 0, neonMist: MIST, neonOnStreet: STREET, neonAir: [0, 8, 1, 96], neonAt: [0, 12, 0, 1], gl_FrontFacing: true, gl_FragCoord: [100, 100, 0, 1], gl_FragColor: [0, 0, 0, 0],
 };
 const programs = new Map<string, GlslProgram>();
 /** The body of a stroke that leaves a wall's brightness alone. */
@@ -39,6 +41,7 @@ const patterned = (uv: Value): number[] => {
 };
 /** The derivatives of a pixel on its own. */
 const flat = (v: Value): Value => (Array.isArray(v) ? v.map(() => 0) : 0);
+let wear: NonNullable<ToonPixel["wear"]> = [0.5, 0.5, 0, 0];
 let probe: readonly number[] = [0, 0, 0];
 let pattern: NonNullable<ToonPixel["pattern"]> = () => [0.5, 0.5];
 let width = 0;
@@ -50,10 +53,11 @@ let street: NonNullable<ToonPixel["street"]> = dark;
 /** The colour and the alpha `main` leaves. */
 export const toonPixel = (p: ToonPixel): number[] => {
   const key = p.defines.join(" ");
-  const program = programs.get(key) ?? glslProgram(TOON_FRAGMENT, p.defines, { texture: (sampler, at) => [...(sampler === MIST ? mist : air)(at as number[])], textureCube: () => [...probe, 1], texture2D: (sampler, uv) => (sampler === STREET ? [...street(uv as number[])] : sampler === 7 ? patterned(uv) : [0.5, 0.5, 0.5, 1]), dFdx: flat, dFdy: flat, fwidth: (v) => (Array.isArray(v) ? v.map(() => width) : width) });
+  const program = programs.get(key) ?? glslProgram(TOON_FRAGMENT, p.defines, { texture: (sampler, at) => [...(sampler === MIST ? mist : air)(at as number[])], textureCube: () => [...probe, 1], textureGrad: () => [...wear], texture2D: (sampler, uv) => (sampler === WEAR ? [...wear] : sampler === STREET ? [...street(uv as number[])] : sampler === 7 ? patterned(uv) : [0.5, 0.5, 0.5, 1]), dFdx: flat, dFdy: flat, fwidth: (v) => (Array.isArray(v) ? v.map(() => width) : width) });
   programs.set(key, program);
   probe = p.probe ?? [0, 0, 0];
   pattern = p.pattern ?? (() => [0.5, 0.5]);
+  wear = p.wear ?? [0.5, 0.5, 0, 0];
   width = p.fwidth ?? 0;
   air = p.air ?? dark;
   mist = p.mist ?? dark;

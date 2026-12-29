@@ -8,13 +8,15 @@ import { crown } from "./crown";
 import { crownOutline } from "./crown-outline";
 import { type FacadeDesign, type FrontColors, frontColors } from "./family";
 import { type Block, Front } from "./front";
+import { belts, inserts } from "./inserts";
 import { groundFloor } from "./openings";
-import { type FrameSize, type Hood, conduit, cornerPilaster, frameBounds, hood, hoodTop, junction, patch, pilaster, ribs, windowFrame } from "./parts";
+import { type FrameSize, type Hood, conduit, cornerPilaster, frameBounds, hood, hoodTop, junction, pilaster, ribs, windowFrame } from "./parts";
 import { STORY } from "./story";
 import { flue, openPane } from "./story-parts";
 import { NO_FRONT, type Overhead, Taken } from "./taken";
 import { type CorniceLook, LEDGE, TUBE_CLEAR, cornice, ledge, posts } from "./trim";
 import { type UpperGlass, wallGrid } from "./window-grid";
+import { wornWalls } from "./worn";
 
 /**
  * The fronts of 2077 (ADR-0143, P3a) built onto a tenement near the camera, in its cell's own mesh: no new meshes or
@@ -197,9 +199,9 @@ const capsuleSpot = (k: Work): CapsuleSpot | null => {
   return null;
 };
 
-/** The capsule: a metal bay off the axis, conduits up to it, sheets of metal over the plaster; the rest of the wall plain. */
+/** The capsule: a metal bay off the axis, conduits up to it; the rest of the wall plain. */
 const capsuleFront = (k: Work): void => {
-  const { fr, d, colors } = k;
+  const { fr, colors } = k;
   const spot = capsuleSpot(k);
   if (spot) {
     capsule(fr, spot, colors, k.lite);
@@ -215,22 +217,6 @@ const capsuleFront = (k: Work): void => {
     }
   }
   const piers = Array.from({ length: k.bays - 1 }, (_, c) => (c + 1) * k.bay);
-  for (const [n, u] of piers.entries()) {
-    const row = 1 + ((n + d.layout) % k.rows);
-    const [y0, y1] = [k.floor(row) + 0.16 * k.storey, k.floor(row) + (n % 2 ? 0.62 : 0.88) * k.storey];
-    const half = Math.min(0.45, 0.14 * k.bay);
-    if (fr.open(u - half, u + half, y0, y1, 0.05)) {
-      patch(fr, u - half, u + half, y0, y1, colors);
-      fr.taken.hold({ what: "patch", u0: u - half, u1: u + half, y0, y1, from: 0, to: 0.05 });
-    }
-    // Up the wall beside it to the eave, broken by nothing: a run of conduit with its box.
-    const c = u - half - 0.07;
-    const [c0, c1] = [k.floor(1) + LEDGE.top + 0.05, fr.f.eave - fr.f.b.base - TUBE_CLEAR];
-    if (n % 2 === d.layout % 2 && fr.open(c - 0.05, c + 0.05, c0, c1, 0.1)) {
-      conduit(fr, c, c0, c1, colors);
-      if (fr.open(c - 0.2, c + 0.14, c0 + 0.2, c0 + 0.7, 0.12)) junction(fr, c - 0.18, c + 0.12, c0 + 0.22, c0 + 0.66, colors);
-    }
-  }
   // A box of cables on the street, where the panes leave it a pier.
   for (const u of [0.5, ...piers, fr.w.length - 0.5]) {
     if (!fr.open(u - 0.17, u + 0.17, 0.9, 1.75, 0.12)) continue;
@@ -282,6 +268,8 @@ const planFront = (sink: MeshSink, f: FacadeFrame, w: Wall, d: FacadeDesign, ind
   if (!lite) groundFloor(fr, d, g.bay, colors, cloth, doors);
   if (story?.flue) flue(fr, story.flue, colors, lite);
   if (story?.open) openPane(fr, story.open.u);
+  belts(fr, d);
+  if (!lite) inserts(fr, g, d, colors);
   (lite ? crownOutline : crown)(fr, f, d, colors, g.bay);
   return fr.blocks;
 };
@@ -322,7 +310,9 @@ export interface Fronts2077 {
 export const planFronts2077 = (frames: readonly FacadeFrame[], lite: boolean, over: Overhead): Fronts2077 => {
   const sink = new MeshSink();
   return { sink, built: new Map(frames.flatMap((f) => {
+    const from = sink.vertexCount;
     const built = planFacade2077(sink, f, lite, over);
+    wornWalls(sink, from, f);
     return built ? [[f, built] as const] : [];
   })) };
 };

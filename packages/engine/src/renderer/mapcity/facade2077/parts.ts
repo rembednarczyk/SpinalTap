@@ -1,4 +1,4 @@
-import { type Rgba, hexColor } from "../../mesh-sink";
+import type { Rgba } from "../../mesh-sink";
 import { type FrontColors, STONE, scaled } from "./family";
 import { type Front, shaded } from "./front";
 import type { UpperGlass } from "./window-grid";
@@ -103,19 +103,6 @@ export const ribs = (fr: Front, part: string, u0: number, u1: number, y0: number
   for (let k = 0; k < n; k++) {
     const u = first + k * step;
     if (fr.taken.free(u - RIB, u + RIB, y0, y1, out)) fr.box(part, u - RIB, u + RIB, y0, y1, out, color, { faces: "lr" });
-  }
-};
-
-/** What tells a patch from a board: cold metal whatever the building's own, dark rivets at its corners, rust run down from the upper two. */
-const PATCH = { steel: hexColor("#6f7f8c"), rust: hexColor("#7a4526"), rivet: 0.05 } as const;
-
-/** A sheet of steel riveted onto the plaster. */
-export const patch = (fr: Front, u0: number, u1: number, y0: number, y1: number, colors: FrontColors): void => {
-  fr.box("patch", u0, u1, y0, y1, 0.035, PATCH.steel, { faces: "lrtb" });
-  const { rivet: r } = PATCH;
-  for (const u of [u0 + 0.06, u1 - 0.06 - r]) {
-    fr.box("patch", u + 0.01, u + r - 0.01, y1 - 0.45, y1 - 0.06 - r, 0.042, PATCH.rust, { from: 0.035, faces: "" });
-    for (const y of [y0 + 0.06, y1 - 0.06 - r]) fr.box("patch", u, u + r, y, y + r, 0.05, colors.dark, { from: 0.035, faces: "" });
   }
 };
 
