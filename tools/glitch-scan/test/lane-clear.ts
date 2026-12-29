@@ -1,6 +1,7 @@
 import { type Slope, VEHICLE_SIZE } from "../../../packages/core/src";
 import { WORLD_CHUNKS } from "../../../packages/sim/src/content/world-map";
 import { WORLD_STREET_PROPS } from "../../../packages/sim/src/content/street-props";
+import { WORLD_BARRIERS } from "../../../packages/sim/src/content/world-barriers";
 import { surfaceY } from "../../../packages/sim/src/content/lublin/terrain";
 import { p1DriveFloor } from "../../../packages/sim/src/content/alchemia/parking";
 import { LANE_GRAPH, TRAFFIC_ROUTES, type TrafficRoute, pointAt } from "../../../packages/sim/src/content/traffic";
@@ -9,7 +10,7 @@ import { type Prism, closestOnPrism, makePrism, prismsAt } from "../../../packag
 
 /**
  * The axis of a lane cars drive, or of a link between two lanes the patrol cars turn off by, nearer than half a patrol
- * car's width to a solid of the map (a trunk, a post, a piece of furniture, a wall, a parked car): a car keeping its line
+ * car's width to a solid of the map (a trunk, a post, a piece of furniture, a wall, a fence, a parked car): a car keeping its line
  * hits it (G-2163, G-2168). The axis is read every metre against the simulation's own solids at the height of a car's body.
  * It asks none of the rules that lay the lanes (`lane-room.ts`): it would not see what they miss.
  */
@@ -60,10 +61,11 @@ export const solidGrid = (solids: Iterable<Solid>): ((x: number, z: number, reac
   };
 };
 
-/** Every solid of the city's chunks, named: a piece of furniture by its kind, a parked car by its model, else by its view. */
+/** Every solid of the city's chunks, named: a piece of furniture by its kind, a wall, fence or hedge as a barrier, a parked car by its model, else by its view. */
 export const citySolids = (): Solid[] => {
   // A sticker stands where its post does and has no solid of its own.
-  const named = new Map(Object.values(WORLD_STREET_PROPS).flatMap((items) => items.filter((i) => i.prop !== "sticker").map((i) => [`${i.x},${i.y},${i.z}`, i.prop] as const)));
+  const pieces = [...Object.values(WORLD_STREET_PROPS), ...Object.values(WORLD_BARRIERS)].flat();
+  const named = new Map(pieces.filter((i) => i.prop !== "sticker").map((i) => [`${i.x},${i.y},${i.z}`, i.prop] as const));
   return WORLD_CHUNKS.flatMap((c) =>
     [...c.props, ...(c.street ?? []), ...(c.rooms ?? [])].flatMap((p) => {
       if (!p.solid) return [];
