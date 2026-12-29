@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { terrainHeightAt } from "@seki/core";
+import { CASTLE_RAMPS } from "../src/content/lublin/castle-stairs";
 import { FLIGHT_CELL, STEPS_CELL, STEP_RISE, flightGrid, flightRamps, flightRampsOf, refineGrid, shapeGrid } from "../src/content/lublin/shape";
 import { underDecks } from "../src/content/lublin/abutments";
 import { breakGrid, nearBreakline } from "../src/content/lublin/breaklines";
@@ -12,8 +13,9 @@ import type { LublinChunkData, LublinFlightData } from "../src/content/lublin/ty
 
 /** The chunks' terrain after the flights' ramps and the building sites' digs (ADR-0087, on a grid refined under them), before the ground is kept under the decks (`terrain.ts`). */
 // A plain copy of the lazy list (ADR-0115 B3b1): the loops below ask it about a million points.
-const FLIGHTS = [...FLIGHT_RAMPS];
-const FLIGHTS_SHAPED = new Map(MAP_CHUNKS.map((c) => [c.id, shapeGrid(flightGrid(siteGrid(shapeGrid(w3Grid(c.terrain), PADS, RAMPS)), FLIGHT_RAMPS, STEPS_CELL), DIG_PADS, FLIGHT_RAMPS)]));
+// The castle's stairs (G-849) are laid with them, on the same finer grid.
+const FLIGHTS = [...FLIGHT_RAMPS, ...CASTLE_RAMPS];
+const FLIGHTS_SHAPED = new Map(MAP_CHUNKS.map((c) => [c.id, shapeGrid(flightGrid(siteGrid(shapeGrid(w3Grid(c.terrain), PADS, RAMPS)), FLIGHTS, STEPS_CELL), DIG_PADS, FLIGHTS)]));
 /** Then the steps under the retaining walls (T-351, `breaklines.ts`). */
 const BROKEN = new Map([...FLIGHTS_SHAPED].map(([id, g]) => [id, breakGrid(g)]));
 
