@@ -10,9 +10,8 @@ import { rotationOf } from "./pose-lay";
 /*
  * The hands of one knocked out, of one getting up again and of one knocked down anew on the way (G-2193): the poses lay the
  * arms of a slight figure, so a broad one's went by the thumb up to 9 cm into the ground. An arm whose hand is in it comes
- * up as little as gets the hand out. So do the arms of the dead who go down the knockout's way: killed knocked out, as they
- * woke or in a grab, whose fall had them 33 cm in it. The rest of the dead keep the arms their fall gives them, and one on
- * its feet, knocked down the first time or getting up from that its own.
+ * up as little as gets the hand out. The dead keep the arms their fall gives them, and one on its feet, knocked down the first
+ * time or getting up from that its own.
  */
 
 /** The lowest of the hand comes to lie so high over the ground (m). */
@@ -23,11 +22,11 @@ const [UNDER, ASIDE] = [0.1, 0.3];
 const STEPS = 4;
 /** A straight arm begins to bend the way elbows do, one bent goes on as it was: so much of the first for a radian. */
 const FLEX = 0.3;
+/** Seconds over which one killed lying has its arms back as its fall gives them. */
+const EASE = 0.3;
 
-/** Dead by a fall of their own: picked up and put down again, they lie as if knocked out, but with their arms left as they are. */
-const fell = new WeakSet<CharacterRig>();
-/** The body of one who fell dead by himself is picked up. */
-export const keepHands = (rig: CharacterRig): void => void fell.add(rig);
+/** How much of it each figure's arms have (0..1). */
+const shown = new WeakMap<CharacterRig, number>();
 
 const turned = (v: Vector3, q: Quaternion): Vector3 => v.applyRotationQuaternion(q);
 /** The least turn that brings `from` the way of `to`. */
@@ -102,14 +101,18 @@ const raiseHand = (rig: CharacterRig, side: 0 | 1, w: number): void => {
   setTurn(arm, turns.arm.multiply(own));
 };
 
-/** Lays the hands of one knocked out, killed so or getting up over the ground, after all its poses; let go of as it is swung onto a shoulder. */
-export const handsOverGround = (rig: CharacterRig): void => {
-  if (fell.has(rig) || rig.carried >= 1 || (rig.knockout <= 0 && !downAgain(rig))) return;
-  for (const side of [0, 1] as const) raiseHand(rig, side, 1 - rig.carried);
+/** Lays the hands of one knocked out or getting up over the ground, after all its poses; `alive`: not killed. */
+export const handsOverGround = (rig: CharacterRig, dt: number, alive: boolean): void => {
+  const on = alive && (rig.knockout > 0 || downAgain(rig));
+  const was = shown.get(rig) ?? (on ? 1 : 0);
+  const w = on ? Math.min(1, was + dt / EASE) : was - dt / EASE;
+  if (w <= 0) return void shown.delete(rig);
+  shown.set(rig, w);
+  if (rig.carried < 1) for (const side of [0, 1] as const) raiseHand(rig, side, w * (1 - rig.carried));
 };
 
 /** Knocked down by a blow (ADR-0125 etap 3b): the fall and the getting up over all of its poses, and the hands over the ground after them. */
-export const poseDown = (rig: CharacterRig): void => {
+export const poseDown = (rig: CharacterRig, dt: number, alive: boolean): void => {
   poseKnockdown(rig);
-  handsOverGround(rig);
+  handsOverGround(rig, dt, alive);
 };
