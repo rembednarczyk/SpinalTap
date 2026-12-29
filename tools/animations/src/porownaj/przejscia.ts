@@ -25,6 +25,9 @@ const strike = (rig: CharacterRig): void => startSwing(rig, 0, 0.16, 0.3, { own:
 const atCar = (act: CarAct, t: number): Partial<Transform> => ({ car: { act, t, yaw: 0, seat: { x: 0.6, y: 0.5, z: 0 }, floor: 0 } }) as Partial<Transform>;
 
 export const GOES: readonly Go[] = [
+  // Steady ones first: what a step itself has is no jump of the going over.
+  go("chod", 3, () => ({ speed: 1.4 })),
+  go("bieg", 3, () => ({ speed: 5 })),
   go("chod-postoj-chod", 2.6, halt(1.4)),
   go("bieg-postoj-bieg", 2.6, halt(5)),
   go("chod-bieg-chod", 2.6, (t) => ({ speed: t < 1.3 ? from(t, 0, 0.3, 1.4, 5) : from(t, 1.3, 0.3, 5, 1.4) })),

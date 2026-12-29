@@ -179,7 +179,7 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
 
 /** The feet and then the hands of a figure that shows every bone of its clip on the ground, after every pose of the frame. */
 export const plantFull = (rig: CharacterRig, dt: number): void => {
-  fullFeet(rig);
+  fullFeet(rig, dt);
   rollOnGround(rig, dt);
   fullHands(rig, dt);
 };

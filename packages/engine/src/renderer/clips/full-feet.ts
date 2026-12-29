@@ -23,6 +23,7 @@ const UPRIGHT = [0.5, 0.85] as const;
 const TIMES = 3;
 const FOOT = EXTRA.indexOf("footL");
 const TOES = EXTRA.indexOf("toesL");
+const SIDES = [0, 1] as const;
 const turn = new Quaternion();
 
 const smooth = (x: number, [from, to]: readonly [number, number]): number => {
@@ -122,12 +123,38 @@ export const rollOnGround = (rig: CharacterRig, dt: number): void => {
   rig.body.position.y -= w * low;
 };
 
+/** The hips come up again so slowly (s, the time constant) once a clip that had them lower goes: one who stops lets go of the walk's in four frames. */
+const UP_IN = 0.12;
+/** How far the feet had the hips off their pose last frame (m), how much of the clip showed then, and how much lower they still are than that. */
+const sunk = new WeakMap<CharacterRig, { by: number; w: number; over: number }>();
+const riseSlowly = (rig: CharacterRig, shown: FullShown, body: FullBody, by: number, w: number, dt: number): void => {
+  const s = sunk.get(rig) ?? { by: 0, w: 0, over: 0 };
+  sunk.set(rig, s);
+  if (w < s.w) s.over += Math.max(0, Math.min(by, 0) - s.by);
+  s.over *= Math.exp(-dt / UP_IN);
+  [s.by, s.w] = [by, w];
+  if (s.over < 1e-3) return;
+  const was = SIDES.map((side) => legAt(rig, body, shown, side).foot);
+  rig.body.position.y -= s.over;
+  for (const side of SIDES) {
+    moveAnkle(rig, side, new Vector3(0, s.over, 0));
+    // The boot stays turned as it was, however the shin has turned over it.
+    Quaternion.Inverse(legAt(rig, body, shown, side).shin).multiplyToRef(was[side]!, shown.turns[FOOT + side]!);
+    shown.w[FOOT + side] = 1;
+  }
+};
+
 /** Brings the feet to their clip's heights, after every pose of the frame and before the hands (`full-hands.ts`). */
-export const fullFeet = (rig: CharacterRig): void => {
+export const fullFeet = (rig: CharacterRig, dt: number): void => {
   const shown = fullShown(rig);
   const body = fullBodyOf(rig);
-  if (!shown || !body || rig.dying !== null) return;
+  if (!shown || !body || rig.dying !== null) return void sunk.delete(rig);
+  const high = rig.body.position.y;
   const w = Math.max(shown.w[FOOT]!, shown.w[FOOT + 1]!);
+  feetAsClip(rig, shown, body, w);
+  riseSlowly(rig, shown, body, rig.body.position.y - high, w, dt);
+};
+const feetAsClip = (rig: CharacterRig, shown: FullShown, body: FullBody, w: number): void => {
   if (w < 1e-3) return;
   const { feet } = solesOf(rig);
   const legs = [legAt(rig, body, shown, 0), legAt(rig, body, shown, 1)] as const;
