@@ -17,7 +17,8 @@
     "packages/engine/test/motion-others.test.ts",
     "packages/engine/test/rise-skin.test.ts",
     "packages/engine/test/loadout.test.ts",
-    "tools/animations/test/full-math.test.ts"
+    "tools/animations/test/full-math.test.ts",
+    "packages/engine/test/carried-bags.test.ts"
   ],
   "mutacje": [
     {
