@@ -181,9 +181,23 @@ describe("a unit on its call by a street of parked cars (G-2150)", () => {
     expect(pace((sim) => void parkBy(sim, 70, 1.08))).toEqual(pace(() => {}));
   });
 
-  it("on Tessen's hunt, or on its way round something, it drives as ever", () => {
+  it("on Tessen's hunt too it brakes for one on its way, and for one its car, off its line, would touch (G-2225)", () => {
+    const hunt = (put: (sim: Simulation) => void, lat = 0) => steps(put, lat, {}, true);
+    const free = hunt(() => {});
+    expect(hunt((sim) => void parkBy(sim, 70, 0.6)).brake).toBeGreaterThan(free.brake + 0.3);
+    expect(hunt((sim) => [66, 72, 78].forEach((at) => void parkBy(sim, at, 1.4)))).toEqual(free);
+    expect(hunt((sim) => void parkBy(sim, 68, 1.4), 1).brake).toBeGreaterThan(hunt(() => {}, 1).brake + 0.3);
+    // A vehicle of the traffic waiting beside it does not slow it: only on a call.
+    const waits = (sim: Simulation): void => {
+      const p = offWay(PATH, 68, 1.6 + CAR.w);
+      sim.world.add({ id: 9_990_003, position: { x: p.x, y: 0, z: p.z }, prevPosition: { x: p.x, y: 0, z: p.z }, yaw: Math.atan2(p.tx, p.tz), prevYaw: 0, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, vehicle: { route: 0, index: 0, guest: false, half: CAR, s: 0, v: 0, aside: 0, blocked: 0, horn: 0, panic: null, patrol: null, damage: 0 } } as never);
+    };
+    expect(hunt(waits, 1)).toEqual(hunt(() => {}, 1));
+    expect(steps(waits, 1).brake).toBeGreaterThan(steps(() => {}, 1).brake + 0.3);
+  });
+
+  it("on its way round something it drives as ever", () => {
     const put = (sim: Simulation): void => void parkBy(sim, 70, 0.6);
-    expect(steps(put, 0, {}, true)).toEqual(steps(() => {}, 0, {}, true));
     expect(steps(put, -1, { aside: -1 })).toEqual(steps(() => {}, -1, { aside: -1 }));
   });
 

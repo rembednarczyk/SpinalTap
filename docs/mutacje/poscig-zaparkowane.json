@@ -3,7 +3,8 @@
   "testy": [
     "packages/sim/test/police-turn-by-her.test.ts",
     "packages/sim/test/police-turn-short.test.ts",
-    "packages/sim/test/tessen-hunt-parked.test.ts"
+    "packages/sim/test/tessen-hunt-parked.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
   ],
   "mutacje": [
     {
