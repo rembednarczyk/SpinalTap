@@ -166,6 +166,11 @@ describe("the plates", () => {
   });
 });
 
+it("the numbers are written as the shader's language wants them", () => {
+  expect(SUPER_SKIN_GLSL).toContain("vec2(1.2, 8.0)");
+  expect(SUPER_SKIN_GLSL).not.toMatch(/undefined|NaN/);
+});
+
 describe("a wall by day", () => {
   it("is 1.45 times as light in the sun and 1.75 times turned from it, so the shade was the darkest thing of the noon, and 1.35 further from its grey", () => {
     const day = (sun: number, paint: Vec = [0.3, 0.3, 0.3]) => skin([2, 2], { meta: 0, night: 0, sun, paint });
@@ -412,6 +417,46 @@ describe("the plates on a body", () => {
     const ways = new Set(gear.map((v) => Math.sign(Math.round(s.normals[3 * v + 2]! * 2))));
     expect(gear.length).toBeGreaterThan(8);
     expect(ways.has(1) && ways.has(-1)).toBe(true);
+  });
+
+  it("are drawn on the sides asked for alone, each looking its own way, and tell the house's own number", () => {
+    const ways = (["f", "b", "l", "r"] as const).map((side) => {
+      const faces = plated("wall", (fr) => fr.box(1, 7, 1, 6, -5, -1, paint, side));
+      expect(faces, side).toHaveLength(1);
+      return faces[0]!.normals[0]!;
+    });
+    expect(ways[0]!.reduce((sum, x, k) => sum + x * ways[1]![k]!, 0)).toBeCloseTo(-1, 5);
+    expect(ways[2]!.reduce((sum, x, k) => sum + x * ways[3]![k]!, 0)).toBeCloseTo(-1, 5);
+    const { solid } = drawn(8, "full", (fr) => {
+      fr.part("wall").box(1, 7, 1, 6, -5, -1, paint, "f");
+      fr.part("roof").box(1, 7, 1, 6, -5, -1, paint, "f");
+    });
+    expect(solid.uvs2[1]).toBe(solid.uvs2[9]);
+    expect(fract(solid.uvs2[1]!)).toBeGreaterThan(0);
+  });
+
+  it("leave a face with a mark of its own, and a part that is no wall, in its metres", () => {
+    for (const [part, meta] of [["wall", [0.1, SEED]], ["roof", undefined]] as const) {
+      const f = plated(part, (fr) => fr.box(1, 7, 1, 6, -5, -1, paint, "f", meta && { meta }))[0]!;
+      expect(Math.max(...f.u) - Math.min(...f.u), part).toBeCloseTo(6, 5);
+      expect(Math.max(...f.v) - Math.min(...f.v), part).toBeCloseTo(5, 5);
+      expect(f.marks[0]!, part).toBeLessThan(0.25);
+    }
+  });
+
+  it("close to a tip over a cone, whose corners look out of its slope", () => {
+    const { solid: s } = drawn(8, "full", (fr) => fr.part("great tank").tube(4, -3, 1, 3, 2, 0, 8, paint));
+    expect(s.vertexCount).toBe(8 * 3);
+    expect(s.indices.length).toBe(8 * 3);
+    for (let i = 0; i < 8; i++) {
+      const n = [0, 1, 2].map((k) => [0, 1, 2].map((c) => s.normals[3 * (3 * i + k) + c]!));
+      for (const x of n) expect(x[1]!).toBeCloseTo(Math.SQRT1_2, 5);
+      // The tip's looks between the foot's two.
+      const between = [0, 2].map((c) => n[0]![c]! + n[1]![c]!);
+      const l = Math.hypot(...between);
+      expect((n[2]![0]! * between[0]! + n[2]![2]! * between[1]!) / l).toBeCloseTo(Math.SQRT1_2, 4);
+      expect(s.uvs[2 * (3 * i + 2) + 1]! - s.uvs[2 * (3 * i) + 1]!).toBeCloseTo(HIGH, 4);
+    }
   });
 
   it("have a scale of their own from 0.9 m of height on; a lower face goes on in metres, with no top edge", () => {
