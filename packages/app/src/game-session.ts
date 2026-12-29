@@ -18,7 +18,7 @@ import type { SaveController } from "./controllers/save-controller";
 import type { StartSaveController } from "./controllers/start-save-controller";
 import { buildCityMap } from "./city-map";
 import { narrativeNumber, narrativeText } from "./content-text";
-import { composeIntents, controllerIntents } from "./intents";
+import { composeIntents } from "./intents";
 import type { GameSessionDeps, SessionTiles } from "./session-deps";
 import { SessionFlow } from "./session-flow";
 import { SessionLoop } from "./session-loop";
@@ -109,7 +109,7 @@ export class GameSession {
     this.saves = c.saves;
     this.starts = c.starts;
     this.debug = { openBreach: (key, daemons) => c.hack.openBreach(key, daemons), openMetro: (from) => c.metro.open(from, false), showActivity: (id, activity) => deps.render.setActivity?.(id, activity) };
-    this.intents = composeIntents(this.flow, c.saves, controllerIntents(c, () => this.flow.sim));
+    this.intents = composeIntents({ flow: this.flow, saves: c.saves, parts: view, run: (work) => this.loop.command(work) }, c, () => this.flow.sim);
     void c.saves.refreshSlots();
   }
 
@@ -157,6 +157,16 @@ export class GameSession {
 
   render(alpha: number): void {
     this.loop.render(alpha);
+  }
+
+  /** The frame `render` prepared is drawn, whole (`drawPicture`). */
+  pictureDrawn(): void {
+    this.loop.pictureDrawn();
+  }
+
+  /** A frame threw, as the page's loop tells (`runFrames`). */
+  pictureLost(): void {
+    this.c.autosave.undrawn();
   }
 
   syncHud(): void {

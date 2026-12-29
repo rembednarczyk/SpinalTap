@@ -42,6 +42,19 @@ describe("a load on the end screen (G-1877)", () => {
     expect(session.sim.domain.flags).toContain(seenFlag(END_SCREEN));
   });
 
+  it("that would not draw is gone for this game alone, unseen: a load brings it up again (G-2190)", () => {
+    const { session, ui } = onEndScreen();
+    session.intents.partFailed("endScreen");
+    expect(ui.getState().endScreen).toBeNull();
+    expect(session.inControl).toBe(true);
+    steps(session, RECALL_CALM_TICKS + 1);
+    expect(ui.getState().endScreen).toBeNull();
+    expect(session.sim.domain.flags).not.toContain(seenFlag(END_SCREEN));
+    session.restore(session.saves.snapshot(), false);
+    steps(session, RECALL_CALM_TICKS + 1);
+    expect(ui.getState().endScreen).not.toBeNull();
+  });
+
   it("comes up anew over a loaded game that has the epilogue behind it and the screen not seen", () => {
     const { session, ui } = onEndScreen();
     const was = ui.getState().endScreen;
