@@ -5,7 +5,7 @@ import type { CharacterRig } from "../character-rig";
 import { CHOKE_TIME, SNAP, SNAP_TURN } from "../grab-pose";
 import { BODY_CLIPS } from "./body-clips.generated";
 import type { BodyFrame } from "./body-sample";
-import { riseOnFeet } from "./death-feet";
+import { legsOnGround, riseOnFeet } from "./death-feet";
 import { fightFrame } from "./fist-clips";
 import { lyingFromKnockdown } from "./knockdown-clips";
 import { bodyAt, layOver, legOf, smooth, withKnockout, wrap, yawFor } from "./lay-frame";
@@ -127,4 +127,6 @@ export const poseRise = (rig: CharacterRig, unconscious: boolean, before: number
   layOver(rig, riseFrame(rise.e), rise.w);
   raiseLying(rig, "woken", rise.w);
   riseOnFeet(rig, rise.w);
+  // On its feet when it was killed, it slumps to its knees: the knockout's own way there has the boots in the ground.
+  if (unconscious) legsOnGround(rig);
 };

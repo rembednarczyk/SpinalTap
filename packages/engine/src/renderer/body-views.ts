@@ -24,7 +24,7 @@ export const disposeRig = (rig: CharacterRig, kit: CharacterKit, models: Charact
 /**
  * Dead now and kept in the simulation (ADR-0119 E0, `Transform.dead`), the view standing a moment
  * ago (`was`): the fall of the death clips, or on a car's throw the ragdoll to its rest (ADR-0118),
- * then the pose held. Down already (shot while knocked out, killed in a grab): the knockout's way.
+ * then the pose held. Down already or not up yet (shot while knocked out or getting up, killed in a grab): the knockout's way.
  */
 export const dieInView = (rig: CharacterRig, was: Transform, deaths: CharacterDeaths, ragdolls: Ragdolls): void => {
   if (was.unconscious || was.grab !== undefined || inGrab(rig) || rig.knockout > 0 || (getsUp(rig) && !was.struck)) return;

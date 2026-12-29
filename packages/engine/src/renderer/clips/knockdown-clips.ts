@@ -78,8 +78,7 @@ export const knockdownFrame = (e: number, was?: Down): Down | null => {
   const fall = was ? mixFrames(was.frame, LYING, smooth(e / SETTLE)) : carried(fightFrame(KO, Math.min(KO.cycle, KO_FROM + e), false, KO_YAW), KO_SHARE);
   const k = smooth((e - FALL + MIX) / MIX);
   const frame = k <= 0 ? fall : mixFrames(fall, riseFrame(Math.max(0, e - FALL + MIX)), k);
-  const from = (had: number, k: number): number => had + (1 - had) * smooth(k);
-  return { frame, w: Math.min(from(was?.w ?? 0, e / FADE_IN), smooth((MELEE_KNOCKDOWN - e) / FADE_OUT)), lies: 0, footing: from(was?.footing ?? 0, (e - FADE_IN) / FOOTING) };
+  return { frame, w: Math.min(was ? 1 : smooth(e / FADE_IN), smooth((MELEE_KNOCKDOWN - e) / FADE_OUT)), lies: 0, footing: was ? 1 : smooth((e - FADE_IN) / FOOTING) };
 };
 
 /** How the figure was last shown alive in the knockdown of `rig.knockedAt` (`from`), `e` seconds into it, and how the one before had it when that began (`was`). */
@@ -93,12 +92,14 @@ const shown = new WeakMap<CharacterRig, Shown>();
 /** Killed or knocked out while down: how the knockdown had it, when, and the knockout's share last frame. */
 const held = new WeakMap<CharacterRig, { readonly down: Down; readonly at: number; k: number; w: number }>();
 
+/** With its hips no lower than this under where they are standing (leg lengths) it is back on its feet: knocked down again, it falls as the first time. */
+const ON_FEET = 0.1;
 /** How the knockdown before the one of `rig.knockedAt` had the figure when this one began; undefined when it was on its feet. */
 const wasDown = (rig: CharacterRig): Down | undefined => {
   const last = shown.get(rig);
   if (!last) return undefined;
   if (last.from === rig.knockedAt) return last.was;
-  return rig.knockedAt! - last.from < MELEE_KNOCKDOWN ? last.down : undefined;
+  return last.down.frame.hips.y < -ON_FEET ? last.down : undefined;
 };
 
 /**
@@ -112,7 +113,7 @@ const heldFrame = (rig: CharacterRig, e: number): Down | null => {
     // Killed by the very blow (still fading in when last seen alive, however long the frame since, G-1366): the death clip plays as from standing.
     const last = shown.get(rig);
     if (!last || last.from !== rig.knockedAt || (last.e < FADE_IN && !last.was) || e >= MELEE_KNOCKDOWN) return null;
-    held.set(rig, (h = { down: last.down, at: rig.time, k: rig.knockout, w: 1 }));
+    held.set(rig, (h = { down: knockdownFrame(e, last.was)!, at: rig.time, k: rig.knockout, w: 1 }));
   }
   const lies = smooth((rig.time - h.at) / SETTLE);
   const frame = mixFrames(h.down.frame, LYING, lies);
@@ -127,6 +128,7 @@ const heldFrame = (rig: CharacterRig, e: number): Down | null => {
 /** The knockdown is over, whatever it was at: a ragdoll has the body (killed on a car's throw, G-1366). */
 export const endKnockdown = (rig: CharacterRig): void => {
   rig.knockedAt = undefined;
+  shown.delete(rig);
   held.delete(rig);
 };
 

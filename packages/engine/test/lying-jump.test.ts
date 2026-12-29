@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { Vector3 } from "../src/babylon";
 import { startStagger } from "../src/renderer/characters";
 import { armScene, worldOf } from "./arm-scene";
+import { lowest } from "./skin-low";
 
 /*
  * The hips of a figure on the ground and getting up off it, frame by frame, when what it does there is cut short: woken,
@@ -60,7 +61,8 @@ describe("knocked out while down and woken (G-2236)", () => {
 const CUTS: readonly (readonly [string, (d: Dressed) => void, Parameters<typeof s.go>[1], number])[] = [
   ...[0.4, 0.8, 1.3, 1.8, 2.6].map((t) => [`killed ${t} s into getting up off its chest`, (d: Dressed) => (s.go(d, OUT, 45), s.go(d, {}, Math.round(t * 30))), DEAD, 1.2] as const),
   ...[0.4, 1.2].map((t) => [`killed ${t} s into getting up, knocked out on its back`, (d: Dressed) => (down(d, 1.5), s.go(d, OUT, 45), s.go(d, {}, Math.round(t * 30))), DEAD, 1.2] as const),
-  ...[1.5, 2.5, 3.3].map((t) => [`knocked down again ${t} s into it`, (d: Dressed) => (down(d, t), startStagger(d.rig, MELEE_KNOCKDOWN)), {}, MELEE_KNOCKDOWN + 0.5] as const),
+  ["killed 0.07 s into the second knockdown", (d) => (down(d, 2), down(d, 0.07)), DEAD, 1.2],
+  ...[1.5, 2.5, 3.3, 3.75].map((t) => [`knocked down again ${t} s into it`, (d: Dressed) => (down(d, t), startStagger(d.rig, MELEE_KNOCKDOWN)), {}, MELEE_KNOCKDOWN + 0.5] as const),
 ];
 
 describe("cut short on the ground or on the way up, it goes on from there (G-2237)", () => {
@@ -73,5 +75,43 @@ describe("cut short on the ground or on the way up, it goes on from there (G-223
     expect(any, "in a frame").toBeLessThan(0.1);
     if (doing === DEAD) expect(end.y, "lying").toBeLessThan(0.2);
     else expect(Math.abs(end.y - stood), "on its feet").toBeLessThan(0.1);
+  });
+});
+
+describe("cut short, it goes no deeper into the ground than it did (G-2237)", () => {
+  it.each((["seki", "ganger", "fixer"] as const).flatMap((cast) => [1.3, 1.8, 2.6].map((t) => [cast, t] as const)))("%s, killed %s s into getting up, slumps on its boots, not 10 to 18 cm under them", async (cast, t) => {
+    const d = await figure(cast);
+    s.go(d, OUT, 45);
+    s.go(d, {}, Math.round(t * 30));
+    let low = Infinity;
+    for (let i = 0; i < 36; i += 3) {
+      s.go(d, DEAD, 3);
+      low = Math.min(low, lowest(d).rest);
+    }
+    s.leave(d);
+    expect(low).toBeGreaterThan(-0.045);
+  });
+});
+
+describe("knocked down again when it is back on its feet (G-2237)", () => {
+  /** How high the hips are in every frame of the next second. */
+  const fall = async (before: (d: Dressed) => void): Promise<number[]> => {
+    const d = await figure("seki");
+    before(d);
+    startStagger(d.rig, MELEE_KNOCKDOWN);
+    const ys = Array.from({ length: 30 }, () => (s.go(d, {}, 1), hips(d).y));
+    s.leave(d);
+    return ys;
+  };
+  it.each([
+    ["3.9 s into the first one, as the first time", (d: Dressed) => down(d, 3.9), true],
+    ["3.75 s into the first one, from where it is", (d: Dressed) => down(d, 3.75), false],
+    ["knocked out in the first one, woken and up again, as the first time", (d: Dressed) => (down(d, 1.5), s.go(d, OUT, 40), s.go(d, {}, 45)), true],
+  ] as const)("%s", async (_, before, same) => {
+    const [first, again] = [await fall((d) => s.go(d, {}, 15)), await fall(before)];
+    // From a quarter of a second on: the fade in is over.
+    const off = Math.max(...first.slice(8).map((y, i) => Math.abs(y - again[i + 8]!)));
+    if (same) expect(off).toBeLessThan(0.02);
+    else expect(off).toBeGreaterThan(0.05);
   });
 });
