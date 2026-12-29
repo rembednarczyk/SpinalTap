@@ -39,3 +39,6 @@ Zbuduj, zmierz, dopiero wtedy podnieś limit w `packages/engine/test/facade2077.
 - Karp i stalowe litery Neon Koi mają ten sam znak w kolorze co nadbudowy (`SUPER_MARK`), więc w dzień dostały rozjaśnienie 1,45-1,75. Porównaj w dzień karpia z przyjętym obrazem (S/pm/p3a3b/ci3/przed i po, `dzien-dach`) i przywróć mu przyjęty wygląd, jeśli różnicę widać z ulicy.
 - Dopisz trzy testy: alfa 0,8825 nie wchodzi do `superSkin` (`toon-panes.ts`), ramka i gaśnięcie skrzynki nadbudowy, oraz „far” w `it.each` w `town-walls-city.test.ts`.
 - W ADR-0143 nanieś gotowe poprawki tekstu z S/adr-p3a3b-tekst.diff (`git apply`).
+
+## Runda 4 (wąska), TYLKO po zgodzie użytkownika: portal kliniki
+Zakres z oceny 3 (`tasks/wheygh2u1.output`, pole `wady`): 1 tarcza w zaokrąglonych zwojach, bez zębów, jasna; 2 spływy jako belki łukowe z walcami i prześwitem; 3 podwójna przerywana linia na prawej kolumnie; 4 kolumny pełne, z głowicą, pierścieniem i cokołem; 5 tył tarczy; 6 złoto; 7 ażurowa, jaśniejsza koronka na dachu; 8-9 jaśniejsza nić pól i fryzu. Do tego drzwi z szybami i krzyżami, bo stoją w środku portalu. Limit siatki 45 000 wierzchołków (dziś 41 459). Ocena ma też objąć `look=full` bez `elewacje`.
