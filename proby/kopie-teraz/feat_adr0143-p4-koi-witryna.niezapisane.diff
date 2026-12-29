@@ -1,261 +1,316 @@
-diff --git a/packages/engine/src/renderer/mapcity/cell-builder.ts b/packages/engine/src/renderer/mapcity/cell-builder.ts
-index 57fec05f4..04147b65b 100644
---- a/packages/engine/src/renderer/mapcity/cell-builder.ts
-+++ b/packages/engine/src/renderer/mapcity/cell-builder.ts
-@@ -88,7 +88,7 @@ export class CellBuilder {
-   /** The facade frames and spans of a cell, its far and sign meshes, then its ground and water. */
-   cell(cell: Cell): void {
-     const { entries } = this.deps;
--    const { facades, dusk, neons } = this.deps.materials.cityLook;
-+    const { facades, dusk, neons, rooms } = this.deps.materials.cityLook;
-     const ids = [...cell.buildings].sort((a, b) => a - b);
-     cell.frames = ids.flatMap((id) => {
-       const e = entries.buildings.get(id);
-@@ -99,7 +99,7 @@ export class CellBuilder {
-     cell.curtains = facades ? cell.frames.flatMap((f) => curtainSpans(f, findSpans(f, entries.acrossAt, entries.drawnGround), entries.acrossAt, entries.drawnGround)) : [];
-     cell.fronts = facades ? planFronts2077(cell.frames, this.deps.lite, overheadOf(cell.spans, entries.drawnGround)) : null;
-     const far = new MeshSink();
--    planFarSolids(far, cell.frames, facades, neons);
-+    planFarSolids(far, cell.frames, facades, neons, rooms);
-     planFarCanyon(far, cell.spans);
-     const field = new WaterField(entries, cell.bounds);
-     cell.far = far.empty ? null : this.mesh(`map-far-${cell.key}`, far, "facade");
-@@ -212,8 +212,8 @@ export class CellBuilder {
-     const lite = this.deps.lite;
-     const slots: PropSlot[] = [];
-     const place = facadeProps ? (s: PropSlot) => slots.push(s) > 0 : undefined;
--    const { facades, neons } = this.deps.materials.cityLook;
--    planNearFrames(sink, cell.frames, lite, place, obstacles, cell.fronts?.built, neons);
-+    const { facades, neons, rooms } = this.deps.materials.cityLook;
-+    planNearFrames(sink, cell.frames, lite, place, obstacles, cell.fronts?.built, neons, rooms);
-     if (facadeProps) bakeSlots(sink, facadeProps, slots, lite);
-     planNearCanyon(sink, cell.spans, lite, this.deps.entries.drawnGround, facades);
-     if (facades) planLanternBodies(sink, cell.spans, cell.bounds, lite, this.deps.entries.drawnGround);
-diff --git a/packages/engine/src/renderer/mapcity/cell-neon.ts b/packages/engine/src/renderer/mapcity/cell-neon.ts
-index 44c6d9aa3..cdae063be 100644
---- a/packages/engine/src/renderer/mapcity/cell-neon.ts
-+++ b/packages/engine/src/renderer/mapcity/cell-neon.ts
-@@ -3,6 +3,7 @@ import type { ToonMaterials } from "../../npr/toon-material";
- import type { MeshSink } from "../mesh-sink";
- import type { FacadeFrame } from "./facade-frame";
- import { designOf } from "./facade2077/assigned";
-+import { pondHouse } from "./koi-wall";
- import type { Cell } from "./map-cells";
- import { neonOf, shopPanes, shopSources, signSources } from "./neon-sources";
- 
-@@ -11,8 +12,8 @@ export const giveCellNeon = ({ neon, dusk, wet, cityLook }: ToonMaterials, cell:
-   if (!neon.field) return;
-   const b = cell.bounds;
-   const district = districtAt((b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2);
--  // The fronts of 2077 are counted on past a doorway (`planFarSolids`).
--  const countsOn = (f: FacadeFrame): boolean => cityLook.facades && designOf(f) !== null;
-+  // The fronts of 2077 and those of the aquarium are counted on past a doorway (`planFarSolids`).
-+  const countsOn = (f: FacadeFrame): boolean => (cityLook.facades && designOf(f) !== null) || (cityLook.rooms && pondHouse(f));
-   neon.field.give(cell.key, [...signSources(signs, dusk.on ? neonOf(district) : null), ...shopSources(cell.frames, cityLook.wet ? countsOn : null)]);
-   if (cityLook.wet) wet.givePanes(cell.key, shopPanes(cell.frames, countsOn));
- };
-diff --git a/packages/engine/src/renderer/mapcity/cell-plan.ts b/packages/engine/src/renderer/mapcity/cell-plan.ts
-index 8881954f5..55deaa451 100644
---- a/packages/engine/src/renderer/mapcity/cell-plan.ts
-+++ b/packages/engine/src/renderer/mapcity/cell-plan.ts
-@@ -4,6 +4,7 @@ import type { FacadeFrame } from "./facade-frame";
- import { type ObstacleQuery, type PropPlacer, planBladeHousings, planFacadeExtras, planShopfronts } from "./facade-props";
- import { planFarBuilding, planNearBuilding } from "./facade-plan";
- import { isLandmarkFrame, monumentLit, planFarLandmark, planLandmarkCables, planLandmarkSigns, planNearLandmark } from "./landmarks";
-+import { pondHouse } from "./koi-wall";
- import { type SignGround, planBuildingSigns } from "./sign-plan";
- import { planVenueSigns } from "./venue-plan";
- import { designOf } from "./facade2077/assigned";
-@@ -20,15 +21,15 @@ import { planWallClutter } from "./wall-clutter";
-  * (G-270), its superstructure (ADR-0051), clutter and signs.
-  */
- 
--/** The far solids of a cell's buildings; `facades` with the fronts of 2077 (ADR-0143), whose windows run on past the doorways near and far alike and whose crowns stand over the eaves, and the superstructures of 2077 (P3b); `runOn`: every other building has the windows of its upper floors run on, so none is cut in half beside a doorway and its frame of light stucco is whole (P1d-2). */
--export const planFarSolids = (far: MeshSink, frames: readonly FacadeFrame[], facades = false, runOn = false): void => {
-+/** The far solids of a cell's buildings; `facades` with the fronts of 2077 (ADR-0143), whose windows run on past the doorways near and far alike and whose crowns stand over the eaves, and the superstructures of 2077 (P3b); `runOn`: every other building has the windows of its upper floors run on, so none is cut in half beside a doorway and its frame of light stucco is whole (P1d-2); `rooms`: the windows show what is behind them, so Neon Koi's run on too, for its aquarium (P4). */
-+export const planFarSolids = (far: MeshSink, frames: readonly FacadeFrame[], facades = false, runOn = false, rooms = false): void => {
-   for (const f of frames) {
-     if (isLandmarkFrame(f)) {
-       monumentLit(far, f, () => planFarLandmark(far, f));
-       continue;
-     }
-     const from = far.vertexCount;
--    planFarBuilding(far, f, (facades && designOf(f) !== null) || (runOn && "upper"));
-+    planFarBuilding(far, f, (facades && designOf(f) !== null) || (rooms && pondHouse(f)) || (runOn && "upper"));
-     if (!facades || !planFarSuper(far, f)) planFarVertical(far, f);
-     if (facades && designOf(f)) {
-       wornWalls(far, from, f);
-@@ -57,9 +58,9 @@ export const planFrameSigns = (signs: MeshSink, frames: readonly FacadeFrame[],
- 
- /**
-  * The detailed buildings of a cell; `place` takes the facade props (none on the low quality's `lite`). `fronts`: what the
-- * fronts of 2077 built on the buildings of their table (ADR-0143), in the sink from its start (`Fronts2077`); null: none. `runOn` as in `planFarSolids`.
-+ * fronts of 2077 built on the buildings of their table (ADR-0143), in the sink from its start (`Fronts2077`); null: none. `runOn` and `rooms` as in `planFarSolids`.
-  */
--export const planNearFrames = (sink: MeshSink, frames: readonly FacadeFrame[], lite: boolean, place: PropPlacer | undefined, obstacles: ObstacleQuery, fronts: Fronts2077["built"] | null = null, runOn = false): void => {
-+export const planNearFrames = (sink: MeshSink, frames: readonly FacadeFrame[], lite: boolean, place: PropPlacer | undefined, obstacles: ObstacleQuery, fronts: Fronts2077["built"] | null = null, runOn = false, rooms = false): void => {
-   for (const f of frames) {
-     if (isLandmarkFrame(f)) {
-       monumentLit(sink, f, () => {
-@@ -70,7 +71,7 @@ export const planNearFrames = (sink: MeshSink, frames: readonly FacadeFrame[], l
-     }
-     const front = fronts?.get(f);
-     const from = sink.vertexCount;
--    planNearBuilding(sink, f, front !== undefined || (runOn && "upper"));
-+    planNearBuilding(sink, f, front !== undefined || (rooms && pondHouse(f)) || (runOn && "upper"));
-     doorwayFrames(sink, f);
-     if (front) wornWalls(sink, from, f);
-     // With a front of 2077 comes its superstructure of 2077 (P3b), on the houses of that table.
-diff --git a/packages/engine/src/renderer/mapcity/facade2077/balcony.ts b/packages/engine/src/renderer/mapcity/facade2077/balcony.ts
-index 8970a1a19..09d68f474 100644
---- a/packages/engine/src/renderer/mapcity/facade2077/balcony.ts
-+++ b/packages/engine/src/renderer/mapcity/facade2077/balcony.ts
-@@ -59,9 +59,9 @@ export const balcony = (fr: Front, u0: number, u1: number, y: number, look: Balc
-   fr.box("balcony", u0, u1, y - SLAB, y, out, colors.stucco);
-   fr.keep("balcony", u0, u1, b.y0, b.y1, 0, out);
-   if (lite) {
--    // A low dark panel and the rail over it: a full one hid the window and read as an empty board.
-+    // A low dark panel and the rail over it: a full one hid the window and read as an empty board. The rail has no top: a line 3 cm wide, for whoever looks down on it.
-     fr.box("balcony", u0, u1, y + 0.06, y + 0.6, out - 0.02, colors.dark, { from: out - 0.05, faces: "" });
--    fr.box("balcony", u0, u1, y + RAIL - 0.06, y + RAIL + 0.04, out - 0.02, colors.light, { from: out - 0.05, faces: "t" });
-+    fr.box("balcony", u0, u1, y + RAIL - 0.06, y + RAIL + 0.04, out - 0.02, colors.light, { from: out - 0.05, faces: "" });
-     return;
+diff --git a/docs/mutacje/koi-witryna.json b/docs/mutacje/koi-witryna.json
+index c2ea672af..6c4e85f47 100644
+--- a/docs/mutacje/koi-witryna.json
++++ b/docs/mutacje/koi-witryna.json
+@@ -1,5 +1,5 @@
+ {
+- "opis": "Neon Koi (ADR-0143 P4): ściana i okna akwarium, futryna drzwi, jasność w nocy i w dzień, odbicie wody na bruku, ruch i głębia karpi, zegar, tablica banku, szyld z falą: litery, opaski, karp, światło i miejsce, warunki wyglądu",
++ "opis": "Neon Koi (ADR-0143 P4): ściana i okna akwarium, futryna drzwi, jasność w nocy i w dzień, odbicie wody na bruku, ruch i głębia karpi, zegar, tablica banku, szyld z falą: litery, opaski, karp, światło i miejsce, warunki wyglądu, okna na siatce miasta z elewacjami i bez, wysokość światła szyldu",
+  "testy": [
+   "packages/engine/test/koi-pond.test.ts",
+   "packages/engine/test/koi-sign.test.ts"
+@@ -232,8 +232,8 @@
+   {
+    "nazwa": "akwarium na każdym domu",
+    "plik": "packages/engine/src/renderer/mapcity/koi-wall.ts",
+-   "tekst": "f.b.look >>> 0 === KOI_LOOK && ",
+-   "zamiana": "",
++   "tekst": "pondHouse(f) && w.nz",
++   "zamiana": "w.nz",
+    "oczekiwanie": "pada"
+   },
+   {
+@@ -1131,6 +1131,135 @@
+    "tekst": "light.thrown?.board ?? 1",
+    "zamiana": "light.thrown?.board ?? 0",
+    "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "miasto z daleka nie mówi, że okna pokazują wnętrza",
++   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
++   "tekst": "facades, neons, rooms);\n    planFarCanyon",
++   "zamiana": "facades, neons);\n    planFarCanyon",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "miasto z bliska nie mówi, że okna pokazują wnętrza",
++   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
++   "tekst": "cell.fronts?.built, neons, rooms);",
++   "zamiana": "cell.fronts?.built, neons);",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "okna Koi z daleka od nowa za drzwiami",
++   "plik": "packages/engine/src/renderer/mapcity/cell-plan.ts",
++   "tekst": "planFarBuilding(far, f, (facades && designOf(f) !== null) || (rooms && pondHouse(f)) ||",
++   "zamiana": "planFarBuilding(far, f, (facades && designOf(f) !== null) ||",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "okna Koi z bliska od nowa za drzwiami",
++   "plik": "packages/engine/src/renderer/mapcity/cell-plan.ts",
++   "tekst": "front !== undefined || (rooms && pondHouse(f)) ||",
++   "zamiana": "front !== undefined ||",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "okna Koi z daleka liczone dalej także w zwykłej grze",
++   "plik": "packages/engine/src/renderer/mapcity/cell-plan.ts",
++   "tekst": "planFarBuilding(far, f, (facades && designOf(f) !== null) || (rooms && pondHouse(f)) ||",
++   "zamiana": "planFarBuilding(far, f, (facades && designOf(f) !== null) || pondHouse(f) ||",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "okna Koi z bliska liczone dalej także w zwykłej grze",
++   "plik": "packages/engine/src/renderer/mapcity/cell-plan.ts",
++   "tekst": "front !== undefined || (rooms && pondHouse(f)) ||",
++   "zamiana": "front !== undefined || pondHouse(f) ||",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "światło okien Koi od nowa za drzwiami",
++   "plik": "packages/engine/src/renderer/mapcity/cell-neon.ts",
++   "tekst": " || (cityLook.rooms && pondHouse(f));",
++   "zamiana": ";",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "światło okien każdego domu liczone dalej",
++   "plik": "packages/engine/src/renderer/mapcity/cell-neon.ts",
++   "tekst": "(cityLook.rooms && pondHouse(f))",
++   "zamiana": "cityLook.rooms",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "światło okien Koi liczone dalej bez wnętrz",
++   "plik": "packages/engine/src/renderer/mapcity/cell-neon.ts",
++   "tekst": "(cityLook.rooms && pondHouse(f))",
++   "zamiana": "pondHouse(f)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "siatka bez znaku akwarium",
++   "plik": "packages/engine/src/renderer/mapcity/facade-plan.ts",
++   "tekst": "const meta = frameWallMeta(f, w);",
++   "zamiana": "const meta = frameWallMeta(f, w, false);",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "światło szyldu ×0,5 opuszczenia",
++   "plik": "packages/engine/src/renderer/koi-sign.ts",
++   "tekst": "KOI_LIGHT_DOWN = 2.02",
++   "zamiana": "KOI_LIGHT_DOWN = 1.01",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "światło szyldu ×3 opuszczenia",
++   "plik": "packages/engine/src/renderer/koi-sign.ts",
++   "tekst": "KOI_LIGHT_DOWN = 2.02",
++   "zamiana": "KOI_LIGHT_DOWN = 6.06",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "światło szyldu z rurek przy szyldzie",
++   "plik": "packages/engine/src/renderer/koi-sign.ts",
++   "tekst": "y: at.y - KOI_LIGHT_DOWN",
++   "zamiana": "y: at.y",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "światło zwykłej tablicy przy tablicy",
++   "plik": "packages/engine/src/renderer/props.ts",
++   "tekst": "y: at.y - lightDown",
++   "zamiana": "y: at.y",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "światło tablicy Koi nie opuszczone",
++   "plik": "packages/engine/src/renderer/prop-views.ts",
++   "tekst": "isKoiSign(view) ? KOI_LIGHT_DOWN : 0",
++   "zamiana": "0",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "światło każdej tablicy opuszczone",
++   "plik": "packages/engine/src/renderer/prop-views.ts",
++   "tekst": "isKoiSign(view) ? KOI_LIGHT_DOWN : 0",
++   "zamiana": "KOI_LIGHT_DOWN",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "blask tablicy schodzi za światłem punktowym",
++   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
++   "tekst": "y: at.y + up, z: at.z + n[2] * S.out",
++   "zamiana": "y: y + up, z: at.z + n[2] * S.out",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "poręcz balkonu na telefonie z wierzchem",
++   "plik": "packages/engine/src/renderer/mapcity/facade2077/balcony.ts",
++   "tekst": "out - 0.02, colors.light, { from: out - 0.05, faces: \"\" }",
++   "zamiana": "out - 0.02, colors.light, { from: out - 0.05, faces: \"t\" }",
++   "oczekiwanie": "pada",
++   "testy": [
++    "packages/engine/test/facade2077.test.ts"
++   ]
    }
-   const wide = u1 - u0;
-diff --git a/packages/engine/src/renderer/mapcity/koi-wall.ts b/packages/engine/src/renderer/mapcity/koi-wall.ts
-index 2c9967c11..a45fafc91 100644
---- a/packages/engine/src/renderer/mapcity/koi-wall.ts
-+++ b/packages/engine/src/renderer/mapcity/koi-wall.ts
-@@ -14,8 +14,11 @@ interface Faced {
-   readonly length: number;
+  ]
  }
+diff --git a/packages/engine/src/renderer/koi-sign.ts b/packages/engine/src/renderer/koi-sign.ts
+index 61b63b8de..5ed061dd4 100644
+--- a/packages/engine/src/renderer/koi-sign.ts
++++ b/packages/engine/src/renderer/koi-sign.ts
+@@ -15,6 +15,9 @@ const PLATE_OUT = 0.06;
+ /** Neon Koi's sign over the street, not the neons in the bar. */
+ export const isKoiSign = (v: Neon): boolean => v.label === "NEON KOI" && v.facing === "z+";
  
-+/** Is this the building with the aquarium? Where the windows show it (`?look=okna`), its shop fronts count on past the bar's door from the wall's start, or the water would begin anew behind the door. */
-+export const pondHouse = (f: Framed): boolean => f.b.look >>> 0 === KOI_LOOK;
++/** How far under the plate its light hangs (m): the plate went up over the windows from 3.50 to 5.52 m, and from there its light no longer reached the paving before the bar with its bright pool. */
++export const KOI_LIGHT_DOWN = 2.02;
 +
- /** Is this the wall with the aquarium? The building's long front, looking north over the deptak. */
--export const pondWall = (f: Framed, w: Faced): boolean => f.b.look >>> 0 === KOI_LOOK && w.nz > 0.9 && w.length > 20;
-+export const pondWall = (f: Framed, w: Faced): boolean => pondHouse(f) && w.nz > 0.9 && w.length > 20;
+ /** Of what a plate of its size throws on the street and the wall, and of the more of it right by the plate: less, or the letters drown in their own pink. */
+ const THROWN = { board: 0.55, close: 0.15 } as const;
+ /** How strong the halo round its tubes is (a plate's: 1): from 40 m the whole one lay over the wall between the letters. */
+@@ -69,6 +72,6 @@ export const buildKoiSign = (scene: Scene, materials: ToonMaterials, name: strin
+     glowing: [tubes],
+     blockers: [],
+     casters: [],
+-    light: { position: { x: at.x, y: at.y, z: at.z + 1.2 }, color: v.color, range: 11, intensity: 0.55, thrown: THROWN },
++    light: { position: { x: at.x, y: at.y - KOI_LIGHT_DOWN, z: at.z + 1.2 }, color: v.color, range: 11, intensity: 0.55, thrown: THROWN },
+   };
+ };
+diff --git a/packages/engine/src/renderer/mapcity/neon-sources.ts b/packages/engine/src/renderer/mapcity/neon-sources.ts
+index 690dd88b7..fbea50283 100644
+--- a/packages/engine/src/renderer/mapcity/neon-sources.ts
++++ b/packages/engine/src/renderer/mapcity/neon-sources.ts
+@@ -215,8 +215,8 @@ export const shopPanes = (frames: readonly FacadeFrame[], countsOn: CountsOn): W
+     return [{ x: w.a.x + (w.b.x - w.a.x) * t, z: w.a.z + (w.b.z - w.a.z) * t, y: f.b.base + 0.45, top: f.b.base + f.ground - 0.85, half, nx: w.nx, nz: w.nz, color: linear(light), seed: i % 97 }];
+   });
  
- /** How far along the wall the aquarium's panes reach (m) with shop fronts so `wide`, or null on a wall without one: no other venue's board hangs over them. */
- export const pondReach = (f: Framed, w: Faced, wide: number): number | null => (pondWall(f, w) ? (POND.panes - 0.1) * wide : null);
-diff --git a/packages/engine/test/koi-pond.test.ts b/packages/engine/test/koi-pond.test.ts
-index 5bbfa4e33..f99dfff95 100644
---- a/packages/engine/test/koi-pond.test.ts
-+++ b/packages/engine/test/koi-pond.test.ts
-@@ -1,15 +1,27 @@
-+import type { ViewDescriptor } from "@seki/core";
-+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
- import type { ShaderMaterial } from "@babylonjs/core/Materials/shaderMaterial";
-+import { RawTexture } from "@babylonjs/core/Materials/Textures/rawTexture";
-+import { Scene } from "@babylonjs/core/scene";
-+import { WORLD_SCENERY } from "@seki/sim";
- import { LUBLIN_CHUNKS, buildingView } from "@seki/sim/lublin";
- import { describe, expect, it } from "vitest";
- import { POND, POND_CLOCK, PondClock } from "../src/npr/koi-pond";
-+import { type CityLook, TODAY_LOOK } from "../src/npr/city-look";
-+import { NIGHT_RIG } from "../src/npr/lighting";
-+import { ToonMaterials } from "../src/npr/toon-material";
- import { shopWide } from "../src/npr/shop-fronts";
- import { FACADE_GLSL } from "../src/npr/toon-city";
- import { ROOMS, ROOMS_GLSL } from "../src/npr/toon-rooms";
- import { TOON_FRAGMENT } from "../src/npr/toon-shader";
- import { wetTraceFragment } from "../src/npr/wet-mirror";
- import type { BabylonRenderer, RendererOptions } from "../src/renderer/babylon-renderer";
-+import { MeshSink } from "../src/renderer/mesh-sink";
-+import { giveCellNeon } from "../src/renderer/mapcity/cell-neon";
-+import { MapCity, type MapView } from "../src/renderer/mapcity/map-city";
-+import { shopPanes } from "../src/renderer/mapcity/neon-sources";
- import { frameWallMeta, seedBin } from "../src/renderer/mapcity/facade-frame";
--import { pondReach, pondWall } from "../src/renderer/mapcity/koi-wall";
-+import { pondHouse, pondReach, pondWall } from "../src/renderer/mapcity/koi-wall";
- import type { Stage } from "../src/renderer/stage";
- import { venueBoards } from "../src/renderer/mapcity/venue-plan";
- import { find, front, near } from "./facade2077-mesh";
-@@ -141,6 +153,86 @@ describe("the wall of the aquarium", () => {
+-/** A sign or a lamp of the game's own on a wall ("RAMEN", "KLINIKA", "NEON KOI"): a board's sources along it, or a lamp's one; `light` is what it has for the point lights. */
+-export const propSources = (view: { readonly kind: string; readonly size?: { readonly x: number; readonly y: number; readonly z: number } }, light: { readonly position: { readonly x: number; readonly y: number; readonly z: number }; readonly color: string; readonly thrown?: { readonly board: number; readonly close: number } }, at: { readonly x: number; readonly z: number }): NeonSource[] => {
++/** A sign or a lamp of the game's own on a wall ("RAMEN", "KLINIKA", "NEON KOI"): a board's sources along it, wherever its point light hangs, or a lamp's one; `light` is what it has for the point lights. */
++export const propSources = (view: { readonly kind: string; readonly size?: { readonly x: number; readonly y: number; readonly z: number } }, light: { readonly position: { readonly x: number; readonly y: number; readonly z: number }; readonly color: string; readonly thrown?: { readonly board: number; readonly close: number } }, at: { readonly x: number; readonly y: number; readonly z: number }): NeonSource[] => {
+   const color = [1, 3, 5].map((i) => parseInt(light.color.slice(i, i + 2), 16) / 255) as unknown as Colour;
+   const { x, y, z } = light.position;
+   if (view.kind !== "neon" || !view.size) return lampSources([{ x, y, z, color }]);
+@@ -230,7 +230,7 @@ export const propSources = (view: { readonly kind: string; readonly size?: { rea
+   return Array.from({ length: nu * nv }, (_, i): NeonSource[] => {
+     const along = (((i % nu) + 0.5) / nu - 0.5) * wide;
+     const up = ((Math.floor(i / nu) + 0.5) / nv - 0.5) * view.size!.y;
+-    const board: NeonSource = { x: at.x + n[0] * S.out - n[2] * along, y: y + up, z: at.z + n[2] * S.out + n[0] * along, color: linear(color), power: power * (light.thrown?.board ?? 1), reach: P.own.reach, n, by: "own" };
++    const board: NeonSource = { x: at.x + n[0] * S.out - n[2] * along, y: at.y + up, z: at.z + n[2] * S.out + n[0] * along, color: linear(color), power: power * (light.thrown?.board ?? 1), reach: P.own.reach, n, by: "own" };
+     return [board, { ...board, power: power * P.close.own * (light.thrown?.close ?? 1), reach: P.close.reach }];
+   }).flat();
+ };
+diff --git a/packages/engine/src/renderer/prop-views.ts b/packages/engine/src/renderer/prop-views.ts
+index 66fcd29d0..487395683 100644
+--- a/packages/engine/src/renderer/prop-views.ts
++++ b/packages/engine/src/renderer/prop-views.ts
+@@ -7,7 +7,7 @@ import type { Atmosphere } from "./atmosphere";
+ import type { BlockView, CityKitLoader } from "./city-kit-loader";
+ import type { DressBlock } from "./dressing-plan";
+ import type { WorldDressing } from "./dressing";
+-import { buildKoiSign, isKoiSign } from "./koi-sign";
++import { KOI_LIGHT_DOWN, buildKoiSign, isKoiSign } from "./koi-sign";
+ import { propSources, signPane } from "./mapcity/neon-sources";
+ import { type PropView, buildBlock, buildLamp, buildLootBag, buildNeon, buildWater } from "./props";
+ import type { ScanVisitor } from "./screen-fx";
+@@ -181,7 +181,7 @@ export class PropViews {
+         : view.kind === "neon"
+           ? materials.cityLook.rooms && isKoiSign(view)
+             ? buildKoiSign(scene, materials, name, view, at)
+-            : buildNeon(scene, name, view, at, marksScene(materials.cityLook))
++            : buildNeon(scene, name, view, at, marksScene(materials.cityLook), isKoiSign(view) ? KOI_LIGHT_DOWN : 0)
+           : buildLamp(scene, materials, name, view.color, at, view.facing);
+     const ground = this.deps.groundAt?.(at.x, at.z) ?? null;
+     const buried = underStreet(at.y, ground);
+diff --git a/packages/engine/src/renderer/props.ts b/packages/engine/src/renderer/props.ts
+index 08e0de3bf..cf62902bf 100644
+--- a/packages/engine/src/renderer/props.ts
++++ b/packages/engine/src/renderer/props.ts
+@@ -291,8 +291,8 @@ export const NEON_BACK_UVS = new Vector4(0, 0, 0.004, 0.02);
+ const FACING_YAW: Readonly<Record<BlockFront, number>> = { "z-": 0, "z+": Math.PI, "x-": Math.PI / 2, "x+": -Math.PI / 2 };
+ const FACING_DIR: Readonly<Record<BlockFront, { readonly x: number; readonly z: number }>> = { "z-": { x: 0, z: -1 }, "z+": { x: 0, z: 1 }, "x-": { x: -1, z: 0 }, "x+": { x: 1, z: 0 } };
+ 
+-/** A neon sign; `inked` = the look's painted ink is on, so the sign says that it is a light. */
+-export const buildNeon = (scene: Scene, name: string, v: Neon, at: Vector3, inked = false): PropView => {
++/** A neon sign; `inked` = the look's painted ink is on, so the sign says that it is a light; its light hangs `lightDown` (m) under its middle. */
++export const buildNeon = (scene: Scene, name: string, v: Neon, at: Vector3, inked = false, lightDown = 0): PropView => {
+   const root = new TransformNode(name, scene);
+   root.position.copyFrom(at);
+   const thinX = v.size.x <= v.size.z && v.size.x <= v.size.y;
+@@ -331,7 +331,7 @@ export const buildNeon = (scene: Scene, name: string, v: Neon, at: Vector3, inke
+     glowing: [plane],
+     blockers: [],
+     casters: [],
+-    light: { position: { x: at.x + out.x * 1.2, y: at.y, z: at.z + out.z * 1.2 }, color: v.color, range: 11, intensity: 0.55 },
++    light: { position: { x: at.x + out.x * 1.2, y: at.y - lightDown, z: at.z + out.z * 1.2 }, color: v.color, range: 11, intensity: 0.55 },
+   };
+ };
+ 
+diff --git a/packages/engine/test/koi-sign.test.ts b/packages/engine/test/koi-sign.test.ts
+index 2974d2b3a..c1b3dbf03 100644
+--- a/packages/engine/test/koi-sign.test.ts
++++ b/packages/engine/test/koi-sign.test.ts
+@@ -301,14 +301,33 @@ describe("the sign in the game", () => {
+     const at = new Vector3(prop.center.x, prop.center.y, prop.center.z);
+     const sign = buildKoiSign(stage.scene, materials, "sign", plate, at);
+     const { thrown, ...light } = sign.light!;
+-    expect(light).toEqual(buildNeon(stage.scene, "plate", plate, at).light);
++    expect(light).toEqual(buildNeon(stage.scene, "plate", plate, at, false, 2.02).light);
+     const [own, whole] = [propSources(plate, sign.light!, at), propSources(plate, light, at)];
+     expect(whole.length).toBeGreaterThan(5);
+     own.forEach((s, i) => expect({ ...s, power: s.power / whole[i]!.power }).toEqual({ ...whole[i]!, power: expect.closeTo(s.reach < 5 ? 0.15 : 0.55, 6) }));
+     expect(thrown).toBeDefined();
++    // The board's own light stays by the board, over and under its middle alike, wherever its point light hangs.
++    expect([Math.min, Math.max].map((of) => of(...own.map((s) => s.y))).reduce((a, b) => a + b) / 2).toBeCloseTo(at.y, 6);
+     expect(sign.glowing.map((m) => m.name)).toEqual(["sign-tubes"]);
+   });
+ 
++  it("keeps the pink pool on the paving before the bar as it was under the old plate, in the player's game and in the full look alike; the clinic's light stays by its sign", () => {
++    const lit = (look: RendererOptions["look"], view: Neon, y: number) => {
++      const r = nullRenderer(look ? { look } : {});
++      r.spawn(7 as EntityId, view, { position: { ...prop.center, y }, yaw: 0, pitch: 0, speed: 0 });
++      return (r as unknown as { materials: ToonMaterials }).materials.light("e7")!;
++    };
++    // The old plate hung 3.5 m over the bar's floor, the new one 5.52 m.
++    const floor = prop.center.y - 5.52;
++    for (const look of [undefined, { ...FULL!, rooms: false }, FULL, { ...FULL!, facades: false }]) {
++      const light = lit(look, plate, prop.center.y);
++      expect(light.position.y - floor).toBeGreaterThan(3.45);
++      expect(light.position.y - floor).toBeLessThan(3.55);
++      expect([light.position.x, light.position.z - prop.center.z, light.range, light.intensity]).toEqual([prop.center.x, expect.closeTo(1.2, 6), 11, 0.55]);
++      expect(lit(look, { ...plate, label: "KLINIKA" }, floor + 3.4).position.y - floor).toBeCloseTo(3.4, 6);
++    }
++  });
++
+   it("has a hot core in its tubes, a third of their width and pink in the letters, not white, the coral on the coral's row", () => {
+     const canvases = globalThis as { OffscreenCanvas?: unknown };
+     const old = canvases.OffscreenCanvas;
+diff --git a/packages/engine/test/neon-sources.test.ts b/packages/engine/test/neon-sources.test.ts
+index 2cc504184..569afac6d 100644
+--- a/packages/engine/test/neon-sources.test.ts
++++ b/packages/engine/test/neon-sources.test.ts
+@@ -218,18 +218,18 @@ describe("the light of the game's own signs and lamps", () => {
+ 
+   it("is of a sign 5.4 times a board's and reaches 11 m, 1.8 times as strong close by, along the wall it is on", () => {
+     // 3.4 by 1 m on a wall that looks at -z: the point light is 1.2 m before it.
+-    const all = propSources({ kind: "neon", size: { x: 3.4, y: 1, z: 0.1 } }, light(10, -1.2), { x: 10, z: 0 });
++    const all = propSources({ kind: "neon", size: { x: 3.4, y: 1, z: 0.1 } }, light(10, -1.2), { x: 10, y: 4, z: 0 });
+     const power = 5.4 * 0.42 * (0.5 + 0.35 * 1.7);
+     expect(all).toHaveLength(4);
+     expect(all.map((s) => s.x).sort((a, b) => a - b)).toEqual([9.15, 9.15, 10.85, 10.85].map((x) => near(x)));
+     expect(all[0]).toEqual({ x: expect.any(Number) as number, y: 4, z: near(-0.75), color: orange, power: near(power), reach: 11, n: [0, 0, -1], by: "own" });
+     expect(all[1]).toEqual({ ...all[0]!, power: near(1.8 * power), reach: 3.2 });
+-    expect(propSources({ kind: "neon", size: { x: 0.1, y: 3.4, z: 1 } }, light(1.2, 0), { x: 0, z: 0 }).map((s) => [s.x, s.y])).toEqual([3.15, 3.15, 4.85, 4.85].map((y) => [near(0.75), near(y)]));
+-    expect(propSources({ kind: "neon", size: { x: 2.5, y: 2.5, z: 0.1 } }, light(0, -1.2), { x: 0, z: 0 })[0]!.power).toBeCloseTo(5.4 * 0.42 * 1.5, 4);
++    expect(propSources({ kind: "neon", size: { x: 0.1, y: 3.4, z: 1 } }, light(1.2, 0), { x: 0, y: 4, z: 0 }).map((s) => [s.x, s.y])).toEqual([3.15, 3.15, 4.85, 4.85].map((y) => [near(0.75), near(y)]));
++    expect(propSources({ kind: "neon", size: { x: 2.5, y: 2.5, z: 0.1 } }, light(0, -1.2), { x: 0, y: 4, z: 0 })[0]!.power).toBeCloseTo(5.4 * 0.42 * 1.5, 4);
+   });
+ 
+   it("is of a lamp a street lamp's: 0.9, for 14 m, all round", () => {
+-    expect(propSources({ kind: "lamp" }, light(3, 5), { x: 3, z: 5 })).toEqual([{ x: 3, y: 4, z: 5, color: orange, power: 0.9, reach: 14, by: "lamp" }]);
++    expect(propSources({ kind: "lamp" }, light(3, 5), { x: 3, y: 1, z: 5 })).toEqual([{ x: 3, y: 4, z: 5, color: orange, power: 0.9, reach: 14, by: "lamp" }]);
+     expect(lampSources([{ x: 1, y: 6, z: 2, color: [0.5, 1, 0] }])).toEqual([{ x: 1, y: 6, z: 2, color: [near(0.5 ** 2.2), 1, 0], power: 0.9, reach: 14, by: "lamp" }]);
    });
  });
- 
-+describe("the bar's front as the city draws it", () => {
-+  const { door } = POND;
-+  const house = WORLD_SCENERY.find(({ view }) => view.kind === "building" && pondHouse({ b: view }))!;
-+  /** The front's quads in the cell's far or near mesh: metres along it and up from the bar's floor, and what the shader is given there. */
-+  const drawn = (look: CityLook, quality: "low" | "high", mesh: "map-far" | "map-near") => {
-+    const scene = new Scene(new NullEngine());
-+    const city = new MapCity({ scene, materials: new ToonMaterials(scene, NIGHT_RIG, null, look), shadow: null, quality, signAtlas: RawTexture.CreateRGBATexture(new Uint8Array(4), 1, 1, scene) });
-+    city.spawn(1, house.view as ViewDescriptor as MapView, house.at);
-+    city.flush();
-+    city.update(0.016, { x: 315, y: 2, z: -80 }, false);
-+    const m = city.meshes.find((x) => x.name.startsWith(mesh))!;
-+    const [p, n, uv, uv2] = ["position", "normal", "uv", "uv2"].map((kind) => m.getVerticesData(kind)!) as [ArrayLike<number>, ArrayLike<number>, ArrayLike<number>, ArrayLike<number>];
-+    const quads: { readonly u: readonly [number, number]; readonly y: readonly [number, number]; readonly from: readonly [number, number]; readonly meta: readonly number[] }[] = [];
-+    for (let v = 0; v + 3 < p.length / 3; v++) {
-+      // A quad of the wall: its foot from its start on, then its top.
-+      const own = [0, 1, 2, 3].map((k) => v + k);
-+      if (!own.every((i) => Math.abs(p[3 * i + 2]! - wall.a.z) < 1e-4 && n[3 * i + 2]! > 0.99 && uv2[2 * i]! > 1)) continue;
-+      const [u, y] = [own.map((i) => wall.a.x - p[3 * i]!), own.map((i) => p[3 * i + 1]! - koi.f.b.base)];
-+      quads.push({ u: [Math.min(...u), Math.max(...u)], y: [Math.min(...y), Math.max(...y)], from: [uv[2 * own[u.indexOf(Math.min(...u))]!]! - Math.min(...u), 0], meta: [uv2[2 * v]!, uv2[2 * v + 1]!] });
-+      v += 3;
-+    }
-+    scene.dispose();
-+    return quads;
-+  };
-+  /** Asks the aquarium's own program for the number of the window it paints water in. */
-+  const asked = glslProgram(`${facade}${helpers}${ROOMS_GLSL}\nvec3 pondWater(vec2 q, vec2 s, vec2 size, float id, float px, float dist, float show) { return vec3(told(id)); }`, ["FACADE", "NEON", ROOMS], { told: (id) => ((painted = id as number), 0) });
-+  let painted: number | null = null;
-+  /** What the wall shows u metres along it and y up: a window's water by its number, the door's dark frame, another pane, or no glass. */
-+  const seen = (quads: ReturnType<typeof drawn>, u: number, y: number): number | "dark" | "pane" | "wall" => {
-+    const [q, more] = quads.filter((x) => u > x.u[0] && u < x.u[1] && y > x.y[0] && y < x.y[1]);
-+    expect([q === undefined, more], `one wall at ${u}, ${y}`).toEqual([false, undefined]);
-+    const at = [u + q!.from[0], y];
-+    const glass = asked.call("facadeGlass", [at, [...q!.meta], [0, 0, 1], [0, 0, 1], 6, 1, 0]);
-+    if ((glass.value as number[])[3]! < 0.5) return "wall";
-+    painted = null;
-+    const room = asked.call("facadeRoom", [glass.value, [0.3, 0.32, 0.36], at, [...q!.meta], [0, 0, 1], [0, 0, 1], [1, 0, 0], 6, 1, glass.out["glow"] as number], { fogColor: [0.1, 0.085, 0.15], [POND_CLOCK]: 7.3 });
-+    return painted ?? (room.out["glow"] === 0 && luma(room.value as number[]) < 0.06 ? "dark" : "pane");
-+  };
-+  const LOOKS: Readonly<Record<string, CityLook>> = {
-+    okna: { ...TODAY_LOOK, rooms: true },
-+    full: { ink: true, rooms: true, towers: true, facades: false, dusk: true, paint: false, neons: true, wet: true, figures: false },
-+    "full,elewacje": { ink: true, rooms: true, towers: true, facades: true, dusk: true, paint: false, neons: true, wet: true, figures: false },
-+  };
-+
-+  for (const [name, look] of Object.entries(LOOKS)) for (const quality of ["high", "low"] as const) for (const mesh of ["map-far", "map-near"] as const) {
-+    it(`has water in the bar's three windows alone, none in the bank's, and a dark frame over the door: ${name}, ${quality}, ${mesh}`, () => {
-+      const quads = drawn(look, quality, mesh);
-+      const places = Array.from({ length: 70 }, (_, i) => 0.15 + i * 0.3).filter((u) => Math.abs((u / WIDE) % 1 - 0.5) < 0.44);
-+      const number = (u: number) => (u < POND.panes * WIDE ? Math.floor(u / WIDE) : "pane");
-+      for (const y of [2.2, 3]) expect(places.map((u) => seen(quads, u, y))).toEqual(places.map(number));
-+      // Beside the door too, up to its frame, and no water in the frame, whose slit over the opening the doorway's lintel hides.
-+      const beside = places.filter((u) => Math.abs(u - door.u) > door.half + 0.05);
-+      expect(beside.map((u) => seen(quads, u, 1))).toEqual(beside.map(number));
-+      for (const u of [door.u - 1, door.u + 0.3, door.u + 1]) expect(seen(quads, u, door.top - 0.05), `${u}`).toBe("dark");
-+      for (const u of [door.u - door.half + 0.05, door.u + door.half - 0.05]) for (const y of [0.6, 1.5]) expect(seen(quads, u, y), `${u}`).toBe("dark");
-+    });
-+  }
-+
-+  it("has the shop fronts beside the door as they were in the player's game, whose windows show nothing behind them", () => {
-+    for (const mesh of ["map-far", "map-near"] as const) {
-+      const after = drawn(TODAY_LOOK, "high", mesh).find((q) => q.u[0] > door.u && q.y[0] < 0)!;
-+      expect(after.from[0] + after.u[0]).toBeCloseTo(0, 4);
-+    }
-+  });
-+
-+  it("lights the street from the windows where they are drawn, counted on past the door with the aquarium as with the fronts of 2077", () => {
-+    const given = (look: Partial<CityLook>, f = koi.f) => {
-+      let panes: unknown = null;
-+      giveCellNeon({ neon: { field: { give: () => undefined } }, dusk: { on: true }, wet: { givePanes: (_: string, p: unknown) => void (panes = p) }, cityLook: { ...TODAY_LOOK, wet: true, ...look } } as unknown as ToonMaterials, { key: "2:-1", bounds: { minX: 256, maxX: 384, minZ: -128, maxZ: 0 }, frames: [f] } as unknown as Parameters<typeof giveCellNeon>[1], new MeshSink());
-+      return panes;
-+    };
-+    const [on, anew] = [true, false].map((v) => shopPanes([koi.f], () => v));
-+    expect(on).not.toEqual(anew);
-+    expect([given({ rooms: true }), given({ facades: true }), given({ rooms: true, facades: true }), given({})]).toEqual([on, on, on, anew]);
-+    // Another house without a front of 2077 counts anew whatever its windows show.
-+    const other = { ...koi.f, b: { ...koi.f.b, look: koi.f.b.look ^ 1, id: 1 } };
-+    expect(given({ rooms: true }, other)).toEqual(shopPanes([other], () => false));
-+  });
-+});
-+
- describe("the frame of the bar's door", () => {
-   const { u, half, top } = POND.door;
- 

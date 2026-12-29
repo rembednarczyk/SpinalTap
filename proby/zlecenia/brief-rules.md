@@ -56,3 +56,6 @@ W nowym kontenerze doinstaluj `python3 -m pip install scipy` (generator postaci)
 
 ## Farba jest pod znakiem zapytania (użytkownik, 26.12 ok. 16:40)
 Użytkownikowi plamy farby na razie nie podobają się („pogarsza dla mnie miasto”); rozstrzygnie, gdy pełna moc będzie cała. Dlatego każdy etap P1d-2, P1c i P3a-3 działa też bez `farba` (ubytki, zacieki i światło nie mogą zależeć od WALL_PAINT ani pędzla), a arkusz dla użytkownika ma dwie wersje: z farbą i bez. Ocena obrazu dotyczy obu; ciemnych plam jak sadza na ścianach nie dokładamy.
+
+## Zdjęcia do oceny: oba adresy (29.12)
+Zmianę miasta pokazuj i oceniaj pod samym `?look=full` ORAZ pod `?look=full,elewacje`, a zmianę danych gry także bez parametru. Akwarium Neon Koi przeszło ocenę obrazu tylko z `elewacje`, a pod samym `full` było w pięciu miejscach zamiast w trzech.
