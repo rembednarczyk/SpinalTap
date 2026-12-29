@@ -2,6 +2,18 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2194 Zabity po powaleniu nie omija ścian
+- Ważność: S3 · Zasięg: śmierć w trakcie wstawania albo leżenia po powaleniu
+- Opis: Upadek z miejsca omija ściany (G-1152), a śmierć leżącego po powaleniu idzie bez tej sondy (autor paczki ciał, 28.12).
+- Status: naprawione (29.12, 2177 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2195 Ciało zabitego w skoku zostaje w symulacji w powietrzu
+- Ważność: S3 · Zasięg: NPC zabity w locie
+- Opis: Rysunek ciała spada na ziemię (G-481), ale byt w symulacji zostaje na wysokości trafienia, więc podniesienie i przeszukanie liczą od złego miejsca (autor paczki ciał, 28.12).
+- Status: naprawione (29.12, 2177 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
 ### G-2191 Strzałki i pad nie dochodzą do komunikatu o nowej mapie z rozmowy, metra, czekania i ekranu końca; karta rozliczenia bez miejsca na treść w niskim oknie z myszą
 - Ważność: S4 · Zasięg: układ z myszą, okno do 390 px wysokości: treść karty 0 px, przycisk obcięty; w swobodnej grze pad nie zamyka karty
 - Opis: Reszta po G-2182 (28.12).

@@ -6087,18 +6087,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 - 29.12 (#2177): skóra leżących 39 postaci z nazwą -3 do +2 cm. Zostają: dłonie ogłuszonych (12 postaci lewa, Goro i Sabu prawa, wymaga zgody użytkownika), przechodnie bez własnego podniesienia (do 11 cm po powaleniu), spódnice i włosy, plecak leżącego na plecach (Hina, do 12 cm), but Kiku i Sachiko 4 cm nad ziemią.
 
-### G-2194 Zabity po powaleniu nie omija ścian
-- Ważność: S3 · Zasięg: śmierć w trakcie wstawania albo leżenia po powaleniu
-- Opis: Upadek z miejsca omija ściany (G-1152), a śmierć leżącego po powaleniu idzie bez tej sondy (autor paczki ciał, 28.12).
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine
-
-### G-2195 Ciało zabitego w skoku zostaje w symulacji w powietrzu
-- Ważność: S3 · Zasięg: NPC zabity w locie
-- Opis: Rysunek ciała spada na ziemię (G-481), ale byt w symulacji zostaje na wysokości trafienia, więc podniesienie i przeszukanie liczą od złego miejsca (autor paczki ciał, 28.12).
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim
-
 ### G-2196 Skóra Moriego przebija spodnie na kolanie leżącego
 - Ważność: S4 · Zasięg: Mori po upadku
 - Opis: Widać na klatkach paczki ciał (28.12). Nowe ciało Moriego (ADR-0132 E7) może to usunąć; sprawdzić po nim.
