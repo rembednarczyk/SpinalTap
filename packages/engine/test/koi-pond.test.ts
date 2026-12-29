@@ -6,6 +6,7 @@ import { shopWide } from "../src/npr/shop-fronts";
 import { FACADE_GLSL } from "../src/npr/toon-city";
 import { ROOMS, ROOMS_GLSL } from "../src/npr/toon-rooms";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
+import { wetTraceFragment } from "../src/npr/wet-mirror";
 import type { BabylonRenderer, RendererOptions } from "../src/renderer/babylon-renderer";
 import { frameWallMeta, seedBin } from "../src/renderer/mapcity/facade-frame";
 import { pondReach, pondWall } from "../src/renderer/mapcity/koi-wall";
@@ -14,6 +15,8 @@ import { venueBoards } from "../src/renderer/mapcity/venue-plan";
 import { find, front, near } from "./facade2077-mesh";
 import { nullRenderer } from "./fixtures/null-renderer";
 import { functionText, glslProgram } from "./glsl-functions";
+import { band } from "./wet-look";
+import { WATER as PUDDLE, type WetScene, light, streetAt, traced } from "./wet-scene";
 
 /** The aquarium in Neon Koi's windows (ADR-0143 P4): its wall, its water run on the CPU (`glsl-functions.ts`), its clock. */
 
@@ -138,6 +141,46 @@ describe("the wall of the aquarium", () => {
   });
 });
 
+describe("the frame of the bar's door", () => {
+  const { u, half, top } = POND.door;
+
+  it("is as wide as between the door's jambs and as high as they stand", () => {
+    const jambs = near(koi).blocks.filter((b) => b.part === "portal" && b.y0 < 0);
+    expect(jambs).toHaveLength(2);
+    const [left, right] = jambs.sort((a, b) => a.u0 - b.u0);
+    expect([u - half, u + half]).toEqual([expect.closeTo(left!.u1, 2), expect.closeTo(right!.u0, 2)]);
+    for (const j of jambs) expect(top).toBeCloseTo(j.y1, 2);
+  });
+
+  it("is dark up to its edges, day and night, and the water starts a centimetre past them", () => {
+    const edge = [[u - half, 1.2, -1, 0], [u + half, 1.2, 1, 0], [u - 0.5, top, 0, 1], [u + 0.5, top, 0, 1]] as const;
+    for (const night of [0, 1]) for (const [x, y, dx, dy] of edge) {
+      const [inside, outside] = [-0.01, 0.01].map((d) => at([x + dx * d, y + dy * d], { night })) as [Seen, Seen];
+      expect([inside.mask > 0.5, outside.mask > 0.5]).toEqual([true, true]);
+      expect([inside.glow, outside.glow]).toEqual([0, 1]);
+      expect(luma(inside.now)).toBeLessThan(0.06);
+      expect(luma(outside.now)).toBeGreaterThan(0.15);
+    }
+  });
+
+  it("is no part of another wall, whose shop goes on there", () => {
+    const dark = at([u + 0.4, 1.2]).now;
+    for (const night of [0, 1]) expect(luma(at([u + 0.4, 1.2], { meta: PLAIN, night }).now.map((v, i) => Math.abs(v - dark[i]!)))).toBeGreaterThan(0.02);
+  });
+});
+
+/** Where in each of the seven carp's own frames, its nose at +x, the point x metres along the pane is, the farthest carp first; `slant` = metres along per metre in. */
+const own = ((): ((x: number, time: number, id: number, slant?: number) => number[]) => {
+  // Each carp's outline is asked for that point: read there instead of drawn.
+  let told: number[] = [];
+  const asked = glslProgram(`${facade}${helpers}${ROOMS_GLSL}\nfloat pondCarp(vec2 p, float beat) { return told(p); }`, ["FACADE", "NEON", ROOMS], { told: (p) => told.push((p as number[])[0]!) && 1 });
+  return (x, time, id, slant = 0) => {
+    told = [];
+    asked.call("pondWater", [[x, 0], [slant, 0], [5, 3], id, 0.01, 6, 1], { [POND_CLOCK]: time });
+    return told;
+  };
+})();
+
 describe("the water behind the panes", () => {
   it("is turquoise and about 0.6 bright at night, two thirds of it by day, in each of the three windows", () => {
     for (const c of [0, 1, 2]) {
@@ -201,15 +244,39 @@ describe("the water behind the panes", () => {
     expect(big).toBeLessThan(3);
   });
 
+  it("has carp with a pointed fin on the back, half its foot's width or less near its tip, which is under 12 hundredths of the carp's size", () => {
+    const wide = (y: number): number => Array.from({ length: 401 }, (_, i) => (i - 200) / 1000).filter((x) => (glsl.call("pondCarp", [[x, y], 0]).value as number) < 0).length / 1000;
+    // Over the body itself, which ends at 0.07.
+    expect(wide(0.075)).toBeGreaterThan(0.045);
+    expect(wide(0.075)).toBeLessThan(0.09);
+    expect(wide(0.093) / wide(0.075)).toBeGreaterThan(0.1);
+    expect(wide(0.093) / wide(0.075)).toBeLessThan(0.55);
+    expect(wide(0.118)).toBe(0);
+  });
+
+  it("has bubbles 5.6 to 6 cm across", () => {
+    // The rims alone, as `cut` is asked for them, down the middle of a string: two to a bubble, one bubble every 22 cm.
+    const rim = glslProgram(`${facade}${helpers}${ROOMS_GLSL}\nfloat cut(float e, float x, float px) { return told(e, x); }`, ["FACADE", "NEON", ROOMS], { told: (e, x) => (e === -0.006 && (x as number) > -0.006 && (hit = true), 0) });
+    let hit = false;
+    const on = Array.from({ length: 660 }, (_, i) => {
+      hit = false;
+      rim.call("pondWater", [[0.06, i / 1000], [0, 0], [5, 3], 1, 0.001, 6, 1], { [POND_CLOCK]: 0 });
+      return hit;
+    });
+    const middles: number[] = [];
+    for (let i = 1, from = -1; i < on.length; i++) {
+      if (on[i] && !on[i - 1]) from = i;
+      if (!on[i] && on[i - 1] && from > 0) middles.push((from + i - 1) / 2000);
+    }
+    const gaps = middles.slice(1).map((m, i) => m - middles[i]!);
+    expect(gaps.length).toBeGreaterThan(2);
+    const across = Math.min(...gaps);
+    expect(across).toBeGreaterThan(0.0555);
+    expect(across).toBeLessThan(0.0605);
+    expect(across + Math.max(...gaps)).toBeCloseTo(0.22, 2);
+  });
+
   it("has its carp swim nose first, both ways, at 0.18 to 0.38 metres a second", () => {
-    // Each carp's outline is asked for the point in the carp's own frame, its nose at +x: read there instead of drawn.
-    let told: number[] = [];
-    const asked = glslProgram(`${facade}${helpers}${ROOMS_GLSL}\nfloat pondCarp(vec2 p, float beat) { return told(p); }`, ["FACADE", "NEON", ROOMS], { told: (p) => told.push((p as number[])[0]!) && 1 });
-    const own = (x: number, time: number, id: number): number[] => {
-      told = [];
-      asked.call("pondWater", [[x, 0], [0, 0], [5, 3], id, 0.01, 6, 1], { [POND_CLOCK]: time });
-      return told;
-    };
     const ways = new Set<number>();
     const lap = 5 + 2 * POND.past;
     const speeds = [0, 1, 2].flatMap((id) => {
@@ -229,6 +296,87 @@ describe("the water behind the panes", () => {
     expect(Math.min(...speeds)).toBeLessThan(0.23);
     expect(Math.max(...speeds)).toBeGreaterThan(0.33);
     expect(Math.max(...speeds)).toBeLessThan(0.38);
+  });
+});
+
+describe("the depth of the water", () => {
+  it("has its carp spread along the pane, none more than a third off its even place", () => {
+    const lap = 5 + 2 * POND.past;
+    for (const id of [0, 1, 2]) {
+      const [here, beside] = [own(0, 0, id), own(0.1, 0, id)];
+      const middles = here.map((x, i) => -x / ((beside[i]! - x) / 0.1)).sort((a, b) => a - b);
+      const gaps = middles.map((m, i) => ((middles[(i + 1) % 7]! - m + lap) % lap) / (lap / 7));
+      expect(Math.min(...gaps), `${id}`).toBeGreaterThan(0.6);
+      expect(Math.max(...gaps), `${id}`).toBeLessThan(1.4);
+    }
+  });
+
+  it("shifts each carp at a slant by its own depth, 0.25 m to 1.69 m behind the pane", () => {
+    const [here, beside, slant] = [own(0, 7.3, 1), own(0.1, 7.3, 1), own(0, 7.3, 1, 1)];
+    here.forEach((x, i) => expect((slant[i]! - x) / ((beside[i]! - x) / 0.1), `${i}`).toBeCloseTo(0.25 + 0.24 * (6 - i), 6));
+  });
+
+  it("is given the slant the window is seen at, as the rooms are", () => {
+    let told: number[] = [];
+    const asked = glslProgram(`${facade}${helpers}${ROOMS_GLSL}\nvec3 pondWater(vec2 q, vec2 s, vec2 size, float id, float px, float dist, float show) { return vec3(told(s)); }`, ["FACADE", "NEON", ROOMS], { told: (s) => ((told = s as number[]), 0) });
+    for (const side of [0, 0.5, -1]) {
+      const l = Math.hypot(side, 1);
+      const v = [-side / l, 0, 1 / l];
+      const q = [WIDE + 2.4, 2.4];
+      const glass = asked.call("facadeGlass", [q, [...WATER], [0, 0, 1], v, 6, 1, 0]);
+      told = [];
+      asked.call("facadeRoom", [glass.value, [0.3, 0.32, 0.36], q, [...WATER], [0, 0, 1], v, [1, 0, 0], 6, 1, glass.out["glow"] as number], { fogColor: [0.1, 0.085, 0.15], [POND_CLOCK]: 7.3 });
+      expect(told).toEqual([expect.closeTo(side, 6), expect.closeTo(0, 6)]);
+    }
+  });
+});
+
+describe("the water in the wet street", () => {
+  const { x: [x0, x1], y: [y0, y1], z, gain } = POND.street;
+  const trace = glslProgram(wetTraceFragment("high", true), [], { texture: () => [0, 0, 0, 0] });
+  const more = (p: readonly number[], c: readonly number[] = [0.1, 0.9, 1]): number => trace.call("pondGain", [[...p], [...c]]).value as number;
+
+  it("is told from the rest by the place of the three windows on their wall", () => {
+    const { base } = koi.f.b;
+    expect(z).toBe(wall.a.z);
+    // The wall runs from its a towards -x.
+    expect(x1).toBeLessThan(wall.a.x - 0.05);
+    expect(x1).toBeGreaterThan(wall.a.x - 0.3);
+    expect(x0).toBeGreaterThan(wall.a.x - POND.panes * WIDE);
+    expect(x0).toBeLessThan(wall.a.x - POND.panes * WIDE + 0.3);
+    const [foot, head] = [base + 0.45, base + koi.f.ground - 0.79];
+    expect([Math.abs(y0 - foot), Math.abs(y1 - head)].every((d) => d < 0.11)).toBe(true);
+    const mid = [(x0 + x1) / 2, (y0 + y1) / 2, z];
+    for (const [i, lo, hi] of [[0, x0, x1], [1, y0, y1], [2, z - 0.8, z + 0.8]] as const)
+      expect([lo - 0.05, lo + 0.05, hi - 0.05, hi + 0.05].map((v) => more(mid.map((m, k) => (k === i ? v : m))))).toEqual([0, gain, gain, 0].map((v) => expect.closeTo(v, 6)));
+  });
+
+  it("is what is turquoise there: not the lantern before the windows, nor a grey thing", () => {
+    const mid = [(x0 + x1) / 2, (y0 + y1) / 2, z];
+    const red = (r: number): number => more(mid, [r, 0.9, 1]) / gain;
+    expect([red(0.9 * 0.38), red(0.9 * 0.6), red(0.9 * 0.82)]).toEqual([1, 0.5, 0].map((v) => expect.closeTo(v, 6)));
+    for (const c of [[1, 0.5, 0.1], [0.4, 0.4, 0.4], [1, 0.1, 0.4]]) expect(more(mid, c)).toBe(0);
+    // The water itself has all of it.
+    expect(more(mid, light(mean(pane(1).map((s) => s.now))))).toBeCloseTo(gain, 6);
+  });
+
+  it("shines 1.6 times as bright in the puddles under the windows by night, as it is by day, and no brighter beside them", () => {
+    const TURQUOISE = [0.13, 0.85, 0.95] as const;
+    /** The light in a puddle 12 m from a wall that is all of one colour, 2.5 m up it, over the same wall's a street farther off. */
+    const beside = (x: number, night: number, color: readonly [number, number, number] = TURQUOISE): number => {
+      const [here, there] = [z, z - 40].map((at) => {
+        const scene: WetScene = { eye: [x, 1.6, at - 12], boxes: [{ lo: [x - 90, 0, at], hi: [x + 90, 6, at + 1], color }], mark: () => PUDDLE, sky: [0, 0, 0, night] };
+        const p = streetAt(scene, 0.5, 0.204);
+        const bright = band([p[0], p[2]], Math.hypot(1.6, p[2] - at + 12), 1.6) > 0.42 ? 1.26 : 0.74;
+        return traced(scene, 0.5, 0.204)![1]! / bright;
+      }) as [number, number];
+      return here / there;
+    };
+    expect(beside(318, 1)).toBeCloseTo(1 + gain, 2);
+    expect(gain).toBe(0.6);
+    expect(beside(318, 0.5)).toBeCloseTo(1 + gain / 2, 2);
+    expect(beside(318, 0)).toBeCloseTo(1, 2);
+    expect([beside(328, 1), beside(307, 1), beside(318, 1, [1, 0.5, 0.1])]).toEqual([1, 1, 1].map((v) => expect.closeTo(v, 2)));
   });
 });
 
@@ -265,6 +413,11 @@ describe("the aquarium's clock", () => {
     expect(told(FULL, "medium", "mapGround")).toEqual([false, false]);
     expect(told(undefined, "medium", "facade")).toEqual([false, false]);
     expect(told({ ...FULL!, rooms: false }, "medium", "facade")).toEqual([false, false]);
+    // Nor is it set there as the game runs.
+    const plain = nullRenderer({ look: { ...FULL!, rooms: false } });
+    const m = parts(plain).materials.get("facade");
+    plain.frame(0.1, 0.1, 0.1);
+    expect(seconds(m)).toBeUndefined();
   });
 
   it("sets nothing on a frame with no time in it, and none without the facades", () => {

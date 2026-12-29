@@ -107,6 +107,76 @@ describe("the sign", () => {
     expect(span(metal.positions, 1)[0]).toBeLessThan(-0.33);
   });
 
+  /** The tubes' straight pieces and bends: the row of the texture, where along the sign, how far out it lies and how wide it is across. */
+  const pieces = Array.from({ length: tubes.vertexCount / 16 }, (_, i) => {
+    const p = (k: number) => [0, 1, 2].map((a) => tubes.positions[(i * 16 + k) * 3 + a]!) as [number, number, number];
+    const [a, b] = [p(0), p(15)];
+    return { row: tubes.uvs[i * 32 + 1]!, u: a[0], y: a[1], out: a[2], wide: Math.hypot(a[0] - b[0], a[1] - b[1]) };
+  });
+  const least = (list: typeof pieces): number => Math.min(...list.map((t) => t.wide));
+  const crest = pieces.filter((t) => t.out < 0.35);
+  const thick = pieces.filter((t) => t.out > 0.35);
+  /** The metal's faces: their corners, and how bright they are painted. */
+  const faces = Array.from({ length: metal.vertexCount / 4 }, (_, i) => ({
+    at: [0, 1, 2, 3].map((k) => [0, 1, 2].map((a) => metal.positions[(i * 4 + k) * 3 + a]!) as [number, number, number]),
+    bright: Math.max(...metal.colors.slice(i * 16, i * 16 + 3)),
+  }));
+
+  it("has letters, a crest and a carp of their own tubes: 78, 24, 38 and 28 mm across, up to 7 cm deep", () => {
+    const isCarp = (t: (typeof pieces)[number]) => t.u > 1.85;
+    const widths = [thick.filter((t) => !isCarp(t)), crest, thick.filter((t) => isCarp(t) && t.row === TUBE_ROW.coral), thick.filter((t) => isCarp(t) && t.row === TUBE_ROW.pink)].map(least);
+    expect(widths).toEqual([0.078, 0.024, 0.038, 0.028].map((v) => expect.closeTo(v, 3)));
+    expect(span(tubes.positions, 2)[1] - 0.36).toBeCloseTo(1.75 * 0.039, 3);
+  });
+
+  it("rides on a wave: high at its left end, low under the name, up again under the carp, its letters with it", () => {
+    const line = (u: number): number => crest.reduce((a, b) => (Math.abs(b.u - u) < Math.abs(a.u - u) ? b : a)).y;
+    expect(line(-3.4) - line(-1.2)).toBeGreaterThan(0.05);
+    expect(line(-3.4) - line(-1.2)).toBeLessThan(0.12);
+    expect(line(1.1) - line(-1.2)).toBeGreaterThan(0.05);
+    const letters = thick.filter((t) => t.u < 1.85);
+    const n = letters.filter((t) => t.u < -2.7).map((t) => t.y);
+    // The N, at most a tenth lower than the 0.56 m the user saw.
+    expect(Math.max(...n) - Math.min(...n)).toBeGreaterThan(0.5);
+    expect(Math.max(...n) - Math.min(...n)).toBeLessThan(0.6);
+    const low = Math.min(...letters.map((t) => t.y));
+    // And stand on the crest, not in it.
+    expect(low).toBeGreaterThan(Math.min(...crest.map((t) => t.y)) + 0.02);
+  });
+
+  it("has a dark band behind each tube of the letters and the carp, 4 to 5 cm past the letters' and 2 to 4 past the carp's", () => {
+    const bands = faces.filter((f) => f.at.every((c) => c[2] > 0.34));
+    expect(bands).toHaveLength(thick.length);
+    const across = (f: (typeof faces)[number]): number => Math.hypot(f.at[0]![0] - f.at[3]![0], f.at[0]![1] - f.at[3]![1]);
+    const [name, carp] = [bands.filter((f) => f.at.every((c) => c[0] < 1.8)), bands.filter((f) => f.at.some((c) => c[0] > 1.8))].map((l) => Math.max(...l.map(across)));
+    expect(name! / 2 - 0.039).toBeGreaterThan(0.04);
+    expect(name! / 2 - 0.039).toBeLessThan(0.05);
+    expect(carp! / 2 - 0.019).toBeGreaterThan(0.02);
+    expect(carp! / 2 - 0.019).toBeLessThan(0.04);
+    for (const f of bands) expect(f.bright).toBeLessThan(0.12);
+    // They end where the letters' tops do, so none reaches over the sills' three centimetres.
+    expect(Math.max(...bands.flatMap((f) => f.at.map((c) => c[1])))).toBeCloseTo(0.395, 6);
+  });
+
+  it("has its scales before the sheet behind them, each lifting at its tip", () => {
+    const sheet = 0.24;
+    const tiles = faces.filter((f) => f.at.every((c) => c[2] > sheet + 0.001 && c[2] < 0.3) && f.at[2]![2] - f.at[0]![2] > 0.001);
+    expect(tiles.length).toBeGreaterThan(60);
+    for (const f of tiles) expect(f.at[2]![1]).toBeLessThan(f.at[0]![1]);
+    expect(Math.max(...tiles.flatMap((f) => f.at.map((c) => c[2]))) - sheet).toBeCloseTo(0.055, 6);
+  });
+
+  it("has the carp leap away from the name's end: its nose to the name, its forked tail at the sign's end", () => {
+    const high = (from: number, to: number): number => {
+      const ys = thick.filter((t) => t.u >= from && t.u < to).map((t) => t.y);
+      return Math.max(...ys) - Math.min(...ys);
+    };
+    const us = thick.map((t) => t.u).filter((u) => u > 1.85);
+    const [nose, tail] = [Math.min(...us), Math.max(...us)];
+    expect(high(tail - 0.12, tail + 0.01)).toBeGreaterThan(0.3);
+    expect(high(nose, nose + 0.12)).toBeLessThan(0.22);
+  });
+
   it("costs under 1700 triangles and 3200 vertices", () => {
     expect((metal.indices.length + tubes.indices.length) / 3).toBeLessThan(1700);
     expect(metal.vertexCount + tubes.vertexCount).toBeLessThan(3200);
@@ -133,10 +203,12 @@ describe("the sign", () => {
     const letters = all.slice(0, 7);
     expect(all.length).toBeGreaterThanOrEqual(8);
     const gaps = letters.slice(1).map((l, i) => l[0] - letters[i]![1]);
-    for (const g of gaps) expect(g).toBeGreaterThan(0.08);
+    for (const [i, g] of gaps.entries()) if (i !== 3) expect(g > 0.17 && g < 0.24, `${i}: ${g}`).toBe(true);
     // Between N and K.
     expect(gaps.indexOf(Math.max(...gaps))).toBe(3);
-    expect(gaps[3]!).toBeGreaterThan(1.7 * Math.max(...gaps.filter((_, i) => i !== 3)));
+    // 0.60 m of light between the words, 0.44 m before: read apart at a slant too.
+    expect(gaps[3]!).toBeGreaterThan(0.57);
+    expect(gaps[3]!).toBeLessThan(0.65);
     // N as wide as it is, I a bare tube.
     expect(letters[0]![1] - letters[0]![0]).toBeGreaterThan(0.45);
     expect(letters[6]![1] - letters[6]![0]).toBeCloseTo(0.078, 2);
@@ -258,7 +330,7 @@ describe("the sign in the game", () => {
       expect(share(2), row).toBeLessThan(0.38);
       expect(share(0), row).toBeGreaterThan(0.3);
       expect(share(0), row).toBeLessThan(0.45);
-      expect(band[0]!.color, row).toBe(row === "coral" ? "#d61200" : "#d63d83");
+      expect([...new Set(band.map((p) => p.color))].slice(0, 3), row).toEqual(row === "coral" ? ["#d61200", "#d64111", "#d6b79f"] : ["#d63d83", "#d687b1", "#d6c5ce"]);
     }
   });
 });
