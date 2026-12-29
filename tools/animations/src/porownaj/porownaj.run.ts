@@ -7,7 +7,6 @@ import { BONE, FULL_BONES, type FullBone, fullTurns } from "../../../../packages
 import { VRM, apart, bindOf, linear } from "./kosci.ts";
 import { ArmClearance } from "../../../../packages/engine/test/arm-clearance.ts";
 import { STAND, fingerStage } from "../../../../packages/engine/test/finger-measure.ts";
-import { readModelFile } from "../../../../packages/engine/test/game-models.ts";
 import { setWeaponDrawn } from "../../../../packages/engine/src/renderer/character-animation.ts";
 import { FISTS, TAKES, UNARMED, type Take } from "./takes.ts";
 
