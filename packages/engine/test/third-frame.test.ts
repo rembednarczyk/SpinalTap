@@ -88,6 +88,15 @@ describe("the third frame in flight (ADR-0079)", () => {
     expect(g.play(61, 30, 61)).toBe(false);
   });
 
+  it("measures the first pace with two from its first frame, not from the page's start", () => {
+    const { third, play } = game();
+    // Sixty frames with two, five seconds into the page, then the first with three.
+    expect(play(60)).toBe(true);
+    // As long with three: it goes.
+    expect([play(60, 40, 60), play(1)]).toEqual([false, false]);
+    expect(third.keptUp).toBe(true);
+  });
+
   it("measures the pace with two again after 900 frames on a full queue, for the street may have changed", () => {
     const g = judged(30, 60);
     let frames = 60;
