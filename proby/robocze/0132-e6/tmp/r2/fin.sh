@@ -1,0 +1,1 @@
+bash /tmp/claude-0/s/999399459739/scratchpad/0132-e6/tmp/r2/w.sh /tmp/claude-0/s/999399459739/scratchpad/0132-e6/mori-e6.vrm fin a b > /tmp/claude-0/s/999399459739/scratchpad/0132-e6/tmp/r2/fin.log 2>&1; echo k > /tmp/claude-0/s/999399459739/scratchpad/0132-e6/tmp/r2/fin.koniec

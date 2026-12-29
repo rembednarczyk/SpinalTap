@@ -1,11 +1,11 @@
 Naprawia: G-2202, G-2203, G-2204
 
 **Dla gracza**
-- Radiowóz dojeżdża na Słowikowskiego. Stał, bo auto za nim czekało na niego tuż obok jego drogi, a on na to auto. Teraz mija je przy 2 m/s.
-- Na końcu ciasnego pasa obraca się w miejscu. Na Kościuszki uderzał tam w słupek.
+- Radiowóz dojeżdża na Słowikowskiego: mija przy 2 m/s auto, które czekało na niego tuż obok jego drogi.
+- Na końcu ciasnego pasa obraca się w miejscu (na Kościuszki uderzał w słupek).
 - Gdy ktoś stoi przy punkcie zawracania, zawraca wcześniej i go nie pcha.
 
-**Pomiar, 76 wezwań** (S/rad6/przed-*.txt, po2-*.txt)
+**Pomiar, 76 wezwań** (S/rad6/przed-*.txt, po3-*.txt)
 
 | | przed | po |
 |---|---|---|
@@ -13,15 +13,16 @@ Naprawia: G-2202, G-2203, G-2204
 | stoi ponad 10 s | 5 | 2 |
 | uderza | 2 | 1 |
 
-Zostaje uderzenie na Karłowicza, takie samo jak przed zmianą. Średni czas dojazdu 32,6 i 32,8 s. Najgorzej Kościuszki (S -6, ziarno 2311): 24 → 53 s; przedtem wóz znikał poza wzrokiem Seki i jechał bez ciała, teraz przepuszcza auta.
-Seki przy punkcie zawracania, 30 ustawień (ona0.txt, ona9.txt): przed 12 bez dojazdu i 11 z przesunięciem jej, po 0 i 0.
+Średni dojazd tych samych 63 wezwań: 32,6 → 33,1 s. Najgorzej Kościuszki (S -6, ziarno 2311): 24 → 53 s. Seki przy punkcie, 30 ustawień (ona0, ona9, przed rundą 2): bez dojazdu 12 → 0, przesunięta 11 → 0.
 
-**G-2204:** skan `lane-clear` nazywa płoty i pilnuje 1,2 m od osi. Osie bez zmian: żadna nie była za blisko. Trasa 128 S 0-6 to czoło kabiny P-1, wyjątek był już na liście.
+**Runda 2:** na szerszym łuku Bajkowskiego droga skracała się krok po kroku i blokowała drugi wóz polowania W-3 (czerwone `tessen-hunt-*`). Teraz ten łuk zostaje łukiem. Skan 222 dróg: najwięcej zmian drogi w jednym miejscu 8 → 1 (S/rad5r2).
 
-**Złoty ślad:** jeden w `police-unit-golden` (wezwanie na Szkolnej, 9 kroków szybciej), przez obrót na końcu pasa.
+**G-2204:** skan osi pasów zna płoty; osie bez zmian, żadna nie była za blisko.
 
-**Część G-2187:** Dolna Panny Marii to słupki z łańcuchem, nie płot; ta reguła ich nie obejmuje, zostaje otwarte.
+**Złoty ślad:** jeden w `police-unit-golden` (Szkolna, 9 kroków szybciej), przez obrót na końcu pasa.
 
-**Znane:** Kapucyńska S 20, Seki 2 m od punktu (216°): wóz jej nie rusza, ale przy krawężniku zahacza słupek (1,9 kJ; przed zmianą tego uderzenia nie było). Nie sprawdzono Seki podchodzącej w trakcie obrotu.
+**Część G-2187:** Dolna Panny Marii to słupki z łańcuchem, zostaje otwarte.
 
-Mutacje 93 z 93 (S/radiowoz5-mut2/mutate.txt), bramki zielone (S/radiowoz5-gates).
+**Znane:** Kapucyńska, Seki ok. 2 m od punktu: wóz zahacza słupek (ok. 2 kJ, 10 z 27 ustawień; przedtem ją pchał albo nie dojeżdżał).
+
+Nie sprawdzono: Seki podchodzącej w trakcie obrotu, e2e.
