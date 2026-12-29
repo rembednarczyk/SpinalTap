@@ -8,7 +8,6 @@ import type { BlockView, CityKitLoader } from "./city-kit-loader";
 import type { DressBlock } from "./dressing-plan";
 import type { WorldDressing } from "./dressing";
 import { KOI_LIGHT_DOWN, buildKoiSign, isKoiSign } from "./koi-sign";
-import { KoiCarp, KoiCarpPlace } from "./koi-carp/koi-carp";
 import { propSources, signPane } from "./mapcity/neon-sources";
 import { type PropView, buildBlock, buildLamp, buildLootBag, buildNeon, buildWater } from "./props";
 import type { ScanVisitor } from "./screen-fx";
@@ -98,8 +97,6 @@ export class PropViews {
 
   /** Plain interior blocks, merged (ADR-0038). */
   private readonly interiors: InteriorBatches;
-  /** The carp over Neon Koi (ADR-0143 P4), with its sign in the look that has it. */
-  readonly koi = new KoiCarpPlace();
   /** W-3's hall's doors, stairs and ladders, baked while they stand still (ADR-0082 §4). */
   private readonly w3Bake: W3PropBake;
 
@@ -201,22 +198,10 @@ export class PropViews {
     this.gallery.track(id, prop.root, at);
     const own = prop.root.getChildMeshes(true)[0] as Mesh | undefined;
     if (view.kind === "block" && own && w3Bakeable(view, at)) this.w3Bake.add(id, own, at);
-    if (view.kind === "neon" && materials.cityLook.rooms && isKoiSign(view)) this.buildCarp(prop);
     this.glowEye = null;
     if (ground === null && this.deps.groundAt) this.unsettled.set(id, { name, view, at });
     if (view.kind === "block") this.addBlock(id, view, at, prop);
     else if (view.kind === "neon") this.deps.dressing.addSign(id, view, at);
-  }
-
-  /** The carp comes and goes with its sign, and is in the glow layer whether the sign under the eaves is seen or not. */
-  private buildCarp(sign: PropView): void {
-    const { stage, materials, shadow } = this.deps;
-    const carp = this.koi.build(() => new KoiCarp(stage.scene, materials, stage.options.quality === "low"));
-    for (const m of carp.glowing) stage.glow.addIncludedOnlyMesh(m);
-    for (const m of carp.casters) shadow.addStaticCaster(m);
-    sign.root.onDisposeObservable.addOnce(() => {
-      for (const m of this.koi.drop()) stage.glow.removeIncludedOnlyMesh(m);
-    });
   }
 
   /**
@@ -252,7 +237,6 @@ export class PropViews {
     if (this.w3.update(eye)) this.w3Bake.setShown(this.w3.shown);
     this.underground.update(eye);
     this.gallery.update(eye);
-    this.koi.update(eye);
   }
 
   /** Where the glow was last judged from; null: judge again. */

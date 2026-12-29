@@ -21,7 +21,7 @@ export const KOI_LIGHT_DOWN = 2.02;
 /** Of the more that a plate of its size throws on the wall right by it: less, or the letters drown in their own pink. */
 const CLOSE = 0.15;
 /** How strong the halo round its tubes is (a plate's: 1): from 40 m the whole one lay over the wall between the letters. */
-export const HALO = 0.16;
+const HALO = 0.16;
 
 /** The tubes' colours across them, from the edge to the core: the carp's coral and its pink, which stays pink at the core: the picture's own glow lightens it, and a paler one was white. */
 const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff66ac", "#ff98cc", "#ffc4e4"] } as const;
@@ -29,7 +29,7 @@ const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff66ac", "#ff
 /** A colour without the halo's share: the material's own `HALO` goes over the texture on the picture, and through it into the glow layer. */
 const paint = (hex: string): string => `#${[1, 3, 5].map((i) => Math.max(0, parseInt(hex.slice(i, i + 2), 16) - Math.round(255 * HALO)).toString(16).padStart(2, "0")).join("")}`;
 
-export const tubeTexture = (scene: Scene, name: string): DynamicTexture => {
+const tubeTexture = (scene: Scene, name: string): DynamicTexture => {
   const [w, h] = [32, 32];
   const tex = new DynamicTexture(`${name}-tex`, { width: w, height: h }, scene, true);
   const ctx = tex.getContext() as CanvasRenderingContext2D;

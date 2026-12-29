@@ -22,8 +22,6 @@ export interface FrameSession {
 export interface WorldRenderer {
   /** The stage before Centrum Kultury (ADR-0111 stage 3a): the film's beam and picture, the light of what is on. */
   readonly ckStage: CkStageSink;
-  /** The carp over Neon Koi (ADR-0143 P4) and its hologram: by the game's clock, so they stand with it. */
-  readonly koiCarp?: { setClock(seconds: number): void };
   frame(dt: number, figures: number, world: number): void;
 }
 
@@ -37,7 +35,6 @@ export const gameLoop = (clock: ClockPort, session: Pick<FrameSession, "running"
  */
 export const moveWorld = (renderer: WorldRenderer, session: Pick<FrameSession, "still" | "sim">, dt: number, stepped: number | null = null): void => {
   feedCkStage(renderer.ckStage, session.sim);
-  renderer.koiCarp?.setClock(session.sim.clock.seconds);
   const world = session.still ? 0 : dt;
   renderer.frame(dt, stepped ?? world, world);
 };

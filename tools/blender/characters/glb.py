@@ -46,7 +46,7 @@ class Glb:
             where, what = s['indices'], s['values']
             rows = self._plain(where['componentType'], 1, s['count'], where['bufferView'], where.get('byteOffset', 0)).ravel()
             out[rows] = self._plain(a['componentType'], width, s['count'], what['bufferView'], what.get('byteOffset', 0))
-        return out
+        return out / np.float32(np.iinfo(out.dtype).max) if a.get('normalized') else out
 
     def limit(self, i):
         """The accessor's least and most, where it states them, read again from the data as it stands (glTF 2.0 asks for the exact ones)."""
