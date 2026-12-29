@@ -1,0 +1,800 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "ffc6ae9d204b0db4235d1a1391e82232d9aa5265",
+ "baseline": {
+  "files": 4,
+  "tests": 104,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "plate[0] w górę",
+   "file": "packages/engine/src/npr/super-skin.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > the plates are in three tones, three tenths dark and a quarter light, one in seven of another house's colour: AssertionError: expected 1.3596975779150018 to be close to 1.22, received difference is 0.1396975779150018, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts"
+   ],
+   "key": "10c0dd07084fe461"
+  },
+  {
+   "name": "tones[2] w górę",
+   "file": "packages/engine/src/npr/super-skin.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > the plates are in three tones, three tenths dark and a quarter light, one in seven of another house's colour: AssertionError: expected [ '0.684', '1.000', '1.992' ] to deeply equal [ '0.684', '1.000', '1.402' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts"
+   ],
+   "key": "4be213e783717b9b"
+  },
+  {
+   "name": "night.rust[0] ×1,5",
+   "file": "packages/engine/src/npr/super-skin.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > the rust is the card's brown, its oldest darker, warm by night, a fifth lighter over a plum wall, and lighter by day: AssertionError: expected 1.7876902499999998 to be close to 1.1917948235294118, received difference is 0.595895426470588, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts"
+   ],
+   "key": "c4accdcf28c7d144"
+  },
+  {
+   "name": "night.rustDay w górę",
+   "file": "packages/engine/src/npr/super-skin.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > the rust is the card's brown, its oldest darker, warm by night, a fifth lighter over a plum wall, and lighter by day: AssertionError: expected 1.2359339999999999 to be close to 0.7945298823529412, received difference is 0.44140411764705867, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts"
+   ],
+   "key": "19cbf3cf3891a421"
+  },
+  {
+   "name": "day.rich w górę",
+   "file": "packages/engine/src/npr/super-skin.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > the plates put in from another house are as much lighter by day as the wall round them: AssertionError: 1: expected 1.3790408359422444 to be close to 1.45, received difference is 0.0709591640577556, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts"
+   ],
+   "key": "6dd551fc9bc18eaa"
+  },
+  {
+   "name": "streak.size[1] ×3",
+   "file": "packages/engine/src/npr/super-skin.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > the numbers are written as the shader's language wants them: AssertionError: expected '\\n/** The plates of a superstructure\\…' to contain 'vec2(1.2, 8.0)'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts"
+   ],
+   "key": "1ed4eba14f874904"
+  },
+  {
+   "name": "streak.from w górę",
+   "file": "packages/engine/src/npr/super-skin.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > the plates lose the seams between ninety metres and a hundred and fifty, the tones at the last: AssertionError: expected 0.731934338562574 to be close to 0.5, received difference is 0.23193433856257395, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts"
+   ],
+   "key": "a45cd531d0577712"
+  },
+  {
+   "name": "streak.low w górę",
+   "file": "packages/engine/src/npr/super-skin.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > the rust is thickest under a seam, far less in the open plate, the more where it runs far: AssertionError: in the open 0.1: expected 0.969207763671875 to be close to 1.2, received difference is 0.23079223632812496, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts"
+   ],
+   "key": "a68a4c89d0c19038"
+  },
+  {
+   "name": "calm w górę",
+   "file": "packages/engine/src/npr/super-skin.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > the rust is the card's brown, its oldest darker, warm by night, a fifth lighter over a plum wall, and lighter by day: AssertionError: expected 0.8611758 to be close to 0.7945298823529412, received difference is 0.06664591764705885, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts"
+   ],
+   "key": "ef231d1645631633"
+  },
+  {
+   "name": "cabinet.light w górę",
+   "file": "packages/engine/src/npr/super-skin.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > the cabinets hang on the walls marked for them, not on a phone, 46 cm by 66: AssertionError: expected 2.5 to be close to 1.35, received difference is 1.15, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts"
+   ],
+   "key": "b14d4aa88df902c5"
+  },
+  {
+   "name": "przesunięcie także przy oknach",
+   "file": "packages/engine/src/npr/super-skin.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > a wall of windows has its seams between two windows, a bay apart, and none of the storeys' plates half a plate off: AssertionError: 2.5 2.9: expected 0.3559153296 to be less than 0.2669364972"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts"
+   ],
+   "key": "ce12027352731f9c"
+  },
+  {
+   "name": "wymieniona płyta w kolorze ściany",
+   "file": "packages/engine/src/npr/super-skin.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > the plates put in from another house are never of the wall's own colour, by night and by day: AssertionError: #3c4668 2 10 1: expected 4.789067650478389e-7 to be greater than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts"
+   ],
+   "key": "5e2beb19683f71ac"
+  },
+  {
+   "name": "PLATED_FROM w dół",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > the plates on a body have a scale of their own from 0.9 m of height on; a lower face goes on in metres, with no top edge: AssertionError: expected 5.75 to be close to 6, received difference is 0.25, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts"
+   ],
+   "key": "8008907822192046"
+  },
+  {
+   "name": "zbiornik bez normalnych",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > the plates on a body close to a tip over a cone, whose corners look out of its slope: AssertionError: expected 0.678598344545847 to be close to 0.7071067811865476, received difference is 0.028508436640700574, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts"
+   ],
+   "key": "cca21022a60bf756"
+  },
+  {
+   "name": "night.kept w górę",
+   "file": "packages/engine/src/npr/super-skin.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > the hue of the rust is its own under the neons, which paint a wall in the one hue of its house, and a little lighter than their knee leaves it: AssertionError: expected 2 to be close to 1.15, received difference is 0.8500000000000001, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts"
+   ],
+   "key": "49f6708ee7fb263f"
+  },
+  {
+   "name": "DUSK ×3",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/colors.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/engine/test/superstructure-light.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-light.test.ts > the light of the superstructures of 2077 draws every top edge and every arch's surround in a cold lilac of twice its wall's light: AssertionError: w67499274: expected 1.9852048917091965 to be close to 2, received difference is 0.01479510829080355, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 42,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "key": "e6b6915106823727",
+   "auto": {
+    "constant": "DUSK",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "super-skin.ts:44 argument 2",
+   "file": "packages/engine/src/npr/super-skin.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > the mark of a plated wall makes plates of the walls inside it alone: Error: NaN has no value"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 38,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "key": "0a00ee254a0c14b0"
+  },
+  {
+   "name": "frame.ts:167 warunek",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/engine/test/superstructure-light.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-light.test.ts > the rooms the panes are told mark every painted face for the light of its own, and lay plates on the walls and the tanks alone: AssertionError: expected 2368 to be 304 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "key": "86b00afb50f85007"
+  },
+  {
+   "name": "frame.ts:188 warunek",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 104,
+    "failedFiles": [
+     "packages/engine/test/superstructure-measures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-measures.test.ts > the measures of the superstructures of 2077 (ADR-0143, P3b) are the design's, to five centimetres: AssertionError: w67499277 pipes: expected 50 to be 44 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "key": "73c77e7c666d5e82"
+  },
+  {
+   "name": "frame.ts:222 warunek",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 104,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > the plates on a body go round a tank whole, closing at its back, its normals the cylinder's: AssertionError: expected 2 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 39,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "key": "a0d72b662f8efe3d"
+  },
+  {
+   "name": "frame.ts:233 argument",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/engine/test/superstructure-light.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-light.test.ts > the rooms the panes are told are two portholes in each of the waterworks' tanks, on two staves by the gauge and between the hoops, flat on the tank: AssertionError: expected Infinity to be less than 0.000001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "key": "7059151e96e6ad6b"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0143 P3a-3, ściany nadbudów: płyty, rdza, kolory i szyby w dzień; liczby w obie strony i miejsca podłączenia",
+  "mutacje": [
+   {
+    "nazwa": "plate[0] w górę",
+    "plik": "packages/engine/src/npr/super-skin.ts",
+    "tekst": "plate: [1.15, 1.7, 0.014]",
+    "zamiana": "plate: [2.3, 1.7, 0.014]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tones[2] w górę",
+    "plik": "packages/engine/src/npr/super-skin.ts",
+    "tekst": "tones: [0.8, 1, 1.22]",
+    "zamiana": "tones: [0.8, 1, 1.5]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "night.rust[0] ×1,5",
+    "plik": "packages/engine/src/npr/super-skin.ts",
+    "tekst": "rust: [2.7, 1.9, 0.25]",
+    "zamiana": "rust: [4.05, 1.9, 0.25]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "night.rustDay w górę",
+    "plik": "packages/engine/src/npr/super-skin.ts",
+    "tekst": "rustDay: 1.8 ",
+    "zamiana": "rustDay: 2.8 ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "day.rich w górę",
+    "plik": "packages/engine/src/npr/super-skin.ts",
+    "tekst": "rich: 1.35 }",
+    "zamiana": "rich: 2 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "streak.size[1] ×3",
+    "plik": "packages/engine/src/npr/super-skin.ts",
+    "tekst": "size: [1.2, 8]",
+    "zamiana": "size: [1.2, 24]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "streak.from w górę",
+    "plik": "packages/engine/src/npr/super-skin.ts",
+    "tekst": "from: 0.66, old",
+    "zamiana": "from: 0.75, old",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "streak.low w górę",
+    "plik": "packages/engine/src/npr/super-skin.ts",
+    "tekst": "low: -0.32, run",
+    "zamiana": "low: -0.16, run",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "calm w górę",
+    "plik": "packages/engine/src/npr/super-skin.ts",
+    "tekst": "calm: 0.76,",
+    "zamiana": "calm: 1,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "cabinet.light w górę",
+    "plik": "packages/engine/src/npr/super-skin.ts",
+    "tekst": "light: 1.35 }",
+    "zamiana": "light: 2.5 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przesunięcie także przy oknach",
+    "plik": "packages/engine/src/npr/super-skin.ts",
+    "tekst": "if (!windows) at.x += 0.5",
+    "zamiana": "at.x += 0.5",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wymieniona płyta w kolorze ściany",
+    "plik": "packages/engine/src/npr/super-skin.ts",
+    "tekst": "> 0.15 ? a : b",
+    "zamiana": "> -1.0 ? a : b",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "PLATED_FROM w dół",
+    "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+    "tekst": "const PLATED_FROM = 0.9;",
+    "zamiana": "const PLATED_FROM = 0.45;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zbiornik bez normalnych",
+    "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+    "tekst": "round ? turned(round[i]!) : normal",
+    "zamiana": "normal",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "night.kept w górę",
+    "plik": "packages/engine/src/npr/super-skin.ts",
+    "tekst": "kept: 1.15, rustDay",
+    "zamiana": "kept: 2, rustDay",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "DUSK ×3",
+    "plik": "packages/engine/src/renderer/mapcity/superstructure/colors.ts",
+    "tekst": "const DUSK = 0.5;",
+    "zamiana": "const DUSK = 1.5;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/superstructure-measures.test.ts",
+     "packages/engine/test/superstructure-light.test.ts"
+    ],
+    "auto": {
+     "constant": "DUSK",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "super-skin.ts:44 argument 2",
+    "plik": "packages/engine/src/npr/super-skin.ts",
+    "tekst": "i + 2",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/superstructure-measures.test.ts",
+     "packages/engine/test/superstructure-light.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/super-skin.ts:44 i + 2 → 0",
+     "symbol": "rgbOf"
+    }
+   },
+   {
+    "nazwa": "frame.ts:167 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+    "tekst": "    const plain = PLATED.has(this.piece) ? platedMeta(seed, top, gear) : BODIES.has(this.piece) ? plainMeta(seed) : trimMeta(seed);",
+    "zamiana": "    const plain = true ? platedMeta(seed, top, gear) : BODIES.has(this.piece) ? plainMeta(seed) : trimMeta(seed);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/superstructure-measures.test.ts",
+     "packages/engine/test/superstructure-light.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/superstructure/frame.ts:167 PLATED.has(this.piece) → true",
+     "symbol": "SuperFrame"
+    }
+   },
+   {
+    "nazwa": "frame.ts:188 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+    "tekst": "faces.includes(\"f\")",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/superstructure-measures.test.ts",
+     "packages/engine/test/superstructure-light.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/superstructure/frame.ts:188 faces.includes(\"f\") → true",
+     "symbol": "SuperFrame"
+    }
+   },
+   {
+    "nazwa": "frame.ts:222 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+    "tekst": "    const laid = plated ? platesFrom(this.site.over, 0, 2 * Math.PI * r0, v0, v1) : null;",
+    "zamiana": "    const laid = true ? platesFrom(this.site.over, 0, 2 * Math.PI * r0, v0, v1) : null;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/superstructure-measures.test.ts",
+     "packages/engine/test/superstructure-light.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/superstructure/frame.ts:222 plated → true",
+     "symbol": "SuperFrame"
+    }
+   },
+   {
+    "nazwa": "frame.ts:233 argument",
+    "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+    "tekst": "      else this.quad(at(r0, v0, i), at(r0, v0, i + 1), at(r1, v1, i + 1), at(r1, v1, i), paint, options(i));",
+    "zamiana": "      else this.quad(at(0, v0, i), at(r0, v0, i + 1), at(r1, v1, i + 1), at(r1, v1, i), paint, options(i));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/superstructure-measures.test.ts",
+     "packages/engine/test/superstructure-light.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/superstructure/frame.ts:233 r0 → 0",
+     "symbol": "SuperFrame"
+    }
+   }
+  ]
+ }
+}

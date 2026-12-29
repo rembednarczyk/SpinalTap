@@ -1,5 +1,5 @@
+- perf/alchemia-po-kawalku: 314df8c4d82db51cf106393de4efd9e2c0d4db5d, worktree alchemia, odtworzenie: git fetch <plik> perf/alchemia-po-kawalku:perf/alchemia-po-kawalku
 - perf/najdluzsze-klatki: 4a738169f8491514849f45c6959ebd9a8f6a738d, worktree klatki, odtworzenie: git fetch <plik> perf/najdluzsze-klatki:perf/najdluzsze-klatki
 - perf/kreska-poziom: 43126cef780b9f7272c73f80387a010f4292b089, worktree kreska-lod, odtworzenie: git fetch <plik> perf/kreska-poziom:perf/kreska-poziom
 - feat/adr0143-p3a3-nadbudowy: ffc6ae9d204b0db4235d1a1391e82232d9aa5265, worktree malunek-nadbudow, odtworzenie: git fetch <plik> feat/adr0143-p3a3-nadbudowy:feat/adr0143-p3a3-nadbudowy
-- feat/adr0132-e7-mori-w-grze: 4d576557ea2a722261ce65ca33824f847f7227df, worktree mori-gra, odtworzenie: git fetch <plik> feat/adr0132-e7-mori-w-grze:feat/adr0132-e7-mori-w-grze
-- feat/pelny-ruch-szkieletu: 112a0a5e66750c5da23b39d0847c6a9fc4dc0516, worktree ruch, odtworzenie: git fetch <plik> feat/pelny-ruch-szkieletu:feat/pelny-ruch-szkieletu
+- feat/pelny-ruch-szkieletu: 12edb9ecd78664684a105847aa3b2cc853927573, worktree ruch, odtworzenie: git fetch <plik> feat/pelny-ruch-szkieletu:feat/pelny-ruch-szkieletu

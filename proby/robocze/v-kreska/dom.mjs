@@ -1,0 +1,8 @@
+import { zrodlo } from './zrodlo.mjs'; import { execFileSync } from 'node:child_process'; import { writeFileSync } from 'node:fs';
+const P='/tmp/claude-0/s/999399459739/scratchpad/v-kreska/main/packages/engine/src', N='/tmp/claude-0/s/999399459739/scratchpad/v-kreska-wt/packages/engine/src';
+const cpp=(s,D)=>{writeFileSync('/tmp/claude-0/s/999399459739/scratchpad/v-kreska/x.glsl',s);return execFileSync('cpp',['-P','-undef','-nostdinc',...D.map(d=>'-D'+d+'=1'),'/tmp/claude-0/s/999399459739/scratchpad/v-kreska/x.glsl']).toString().replace(/\s+/g,' ');};
+const surowy=(s,D)=>{writeFileSync('/tmp/claude-0/s/999399459739/scratchpad/v-kreska/x.glsl',s);return execFileSync('cpp',['-P','-C','-undef','-nostdinc',...D.map(d=>'-D'+d+'=1'),'/tmp/claude-0/s/999399459739/scratchpad/v-kreska/x.glsl']).toString().split('\n').filter(l=>l.trim()).join('\n');};
+for(const [f,n] of [['npr/line-art.ts','LINE_ART_FRAGMENT'],['npr/contact-shade.ts','CONTACT_BLUR_FRAGMENT'],['npr/contact-shade.ts','CONTACT_SHADE_FRAGMENT']]){let a,b;try{a=(await zrodlo(P,f,[n]))[n];b=(await zrodlo(N,f,[n]))[n];}catch(e){console.log(n,'brak');continue;}
+if(!a)continue;
+for(const D of [[],['SHADED'],['WEBGL2'],['WEBGL2','SHADED'],['WEBGL2','SHADED','ENCODED_NORMALS'],['WEBGL2','PAINTED_INK','SHADED']]){const x=cpp(a,D),y=cpp(b,D),g=(s)=>s.length;
+console.log(n,D.join('+')||'-','identyczny kod',x===y,'z komentarzami',surowy(a,D)===surowy(b,D),g(x));if(x!==y&&!D.includes('PAINTED_INK')){const q=x.split(/(?<=[;}])/),r=y.split(/(?<=[;}])/);console.log('  te same zdania',[...q].sort().join()===[...r].sort().join(), q.filter((l,i)=>l!==r[i]).slice(0,3));}}}
