@@ -72,6 +72,8 @@ const stepQuad = (sink: MeshSink, c: readonly [Vec, Vec, Vec, Vec], facing: Vec,
 
 /** A tread no higher over the ground than this lies on it as a paving does, open at its edge (m). */
 const CHEEK_MIN = LIFT + 0.01;
+/** The slope of the normal of a side along a level stretch: next to none, but down the flight, for its shade. */
+const LEAN = 0.02;
 /** The longest piece of a flight's side (m): along a landing the ground bends under one level edge. */
 const CHEEK_STEP = 1;
 /** How far a flight's side goes into the ground (m): the terrain drawn in triangles lies off the ground read here by less. */
@@ -83,10 +85,12 @@ type FlightPoint = (t: number, v: number, y: number) => Vec;
 /**
  * The two sides of a tread from `t0` to `t1` at `y`, from its edge down into the ground (G-847):
  * a level tread stands up to 0.4 m over the ground of a steep band, and the gap was open from the
- * side. The upper edge rises with the tread's from far (`lift` at its back). Looks only: the walk
+ * side. The upper edge rises with the tread's from far (`lift` at its back). Its normal is a ramp's,
+ * as a riser's: the line art inks no edge where two strips of a wide flight stand a little apart in
+ * height, and it is shaded as a riser is. Looks only: the walk
  * stays on the ground, and no side stands where the tread lies on it as a paving (`CHEEK_MIN`).
  */
-const cheeks = (sink: MeshSink, p3: FlightPoint, h: HeightAt, w: number, tread: { readonly t0: number; readonly t1: number; readonly y: number; readonly lift: number }): void => {
+const cheeks = (sink: MeshSink, p3: FlightPoint, h: HeightAt, w: number, tread: { readonly t0: number; readonly t1: number; readonly y: number; readonly lift: number; readonly n: Vec }): void => {
   const { t0, t1, y, lift } = tread;
   const n = Math.ceil((t1 - t0) / CHEEK_STEP - 1e-9);
   for (const v of [-w, w]) {
@@ -98,7 +102,7 @@ const cheeks = (sink: MeshSink, p3: FlightPoint, h: HeightAt, w: number, tread: 
       const [ga, gb] = [h(a.x, a.z), h(b.x, b.z)];
       if (Math.max(y - ga, y - gb) <= CHEEK_MIN) continue;
       const foot = (p: Vec, g: number): Vec => ({ ...p, y: Math.min(y, g - CHEEK_SINK) });
-      stepQuad(sink, [foot(a, ga), foot(b, gb), b, a], out, out, RISER, STEP_LOOK.code.cheek, [0, 0, lift * f1, lift * f0]);
+      stepQuad(sink, [foot(a, ga), foot(b, gb), b, a], out, tread.n, RISER, STEP_LOOK.code.cheek, [0, 0, lift * f1, lift * f0]);
     }
   }
 };
@@ -164,7 +168,7 @@ export const planSteps = (sink: MeshSink, ring: readonly P2[], terrain: HeightAt
     const n = ramp(Math.min(1, lift / (t1 - t0)));
     stepQuad(sink, [p3(t0, -w, y), p3(t1, -w, y), p3(t1, w, y), p3(t0, w, y)], upN, n, TREAD, STEP_LOOK.code.tread, [0, lift, lift, 0]);
     below = n;
-    cheeks(sink, p3, h, w, { t0, t1, y, lift });
+    cheeks(sink, p3, h, w, { t0, t1, y, lift, n: lift ? n : ramp(LEAN) });
   }
   // The ends: from the ground up to the foot and the top, a kerb.
   const kerb = (t: number, to: number) => {

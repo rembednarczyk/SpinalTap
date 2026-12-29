@@ -151,6 +151,8 @@ describe("outdoor steps", () => {
       planSteps(sink, ring, ground, () => false);
       const at = new Map<string, number[]>();
       for (let v = 0; v < sink.vertexCount; v++) {
+        // Of the treads: a flight's sides (G-847) stand on the same corners with a normal of their own.
+        if (sink.uvs2[v * 2] === STEP_LOOK.code.cheek) continue;
         const key = [0, 1, 2].map((k) => (sink.positions[v * 3 + k] ?? 0).toFixed(4)).join(",");
         at.set(key, [0, 1, 2].map((k) => sink.normals[v * 3 + k] ?? 0));
       }
