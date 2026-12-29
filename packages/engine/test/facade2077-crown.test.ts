@@ -9,6 +9,7 @@ import { ARCH, patina } from "../src/renderer/mapcity/facade2077/crown-iron";
 import { RIM, RIM_LIGHT, washed } from "../src/renderer/mapcity/facade2077/crown-parts";
 import { STONE, frontColors } from "../src/renderer/mapcity/facade2077/family";
 import type { Block } from "../src/renderer/mapcity/facade2077/front";
+import { planFacade2077 } from "../src/renderer/mapcity/facade2077/plan-near";
 import { ARCH_SHARE } from "../src/renderer/mapcity/facade2077/openings";
 import { planFarFacade2077 } from "../src/renderer/mapcity/facade2077/plan-far";
 import { FLUE_TOP, STORY } from "../src/renderer/mapcity/facade2077/story";
@@ -429,6 +430,20 @@ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
     expect(seen.length).toBeGreaterThan(4);
     for (const b of seen) expect(["frame", "sill", "mural", "mural-line", "flood"], `${b.part} ${b.y0}`).toContain(b.part);
     expect(seen.filter((b) => b.part === "mural")).toHaveLength(3);
+  });
+
+  it("glow lower and thinner on the clinic, whose wall has the light of its patron saint (P4), and as ever from the far plan", () => {
+    const c = find("w67499277");
+    const tall = (blocks: readonly Block[], part: string) => [...new Set(blocks.filter((b) => b.part === part).map((b) => Number(Math.min(b.y1 - b.y0, b.u1 - b.u0).toFixed(3))))].sort();
+    const lite = [...planFacade2077(new MeshSink(), c.f, true, clinicCell().over)!.values()].flat();
+    expect([tall(near(c).blocks, "ember"), tall(lite, "ember"), tall(far(c.f).blocks, "ember")]).toEqual([[0.07, 0.08], [0.07], [0.1]]);
+    // The thread round its sign; and no embers behind that on a phone, but a stretch on either side.
+    expect(tall(near(c).blocks, "rim").filter((h) => h < 0.03)).toEqual([0.022]);
+    const [sign] = lite.filter((b) => b.part === "cross").sort((a, b) => b.u1 - b.u0 - (a.u1 - a.u0));
+    const embers = lite.filter((b) => b.part === "ember").sort((a, b) => a.u0 - b.u0);
+    expect(embers).toHaveLength(2);
+    expect([embers[0]!.u1, embers[1]!.u0]).toEqual([expect.closeTo(sign!.u0, 6), expect.closeTo(sign!.u1, 6)]);
+    expect(far(c.f).blocks.filter((b) => b.part === "ember")).toHaveLength(1);
   });
 
   it("lead the ramen's flue up before the wall and over its roof", () => {
