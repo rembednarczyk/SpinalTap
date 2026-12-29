@@ -100,7 +100,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (959: ID · ważność · status · pakiet · tytuł)
+## Glitche (960: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1013,7 +1013,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2187 · S4 · zgłoszone · packages/sim · Zwykły ruch zahacza nadwoziem o bryły na Dolnej Panny Marii i Cichej
 - G-2189 · S4 · zgłoszone · packages/engine · Figury z oplotem ubrań wczytują się dłużej: pomiar ubrania przy każdym pliku
 - G-2192 · S4 · zgłoszone · packages/sim · Seki przesunięta obok końca cienkiej ściany, gdy środek mija go o 2,5 cm
-- G-2193 · S3 · zgłoszone · packages/engine · Skóra leżącego po upadku na twarz do 8,8 cm w ziemi
+- G-2193 · S3 · częściowo · packages/engine · Skóra leżącego po upadku na twarz do 8,8 cm w ziemi
 - G-2196 · S4 · zgłoszone · packages/engine · Skóra Moriego przebija spodnie na kolanie leżącego
 - G-2198 · S4 · zgłoszone · packages/engine · Plecak grafitowy Nao w słońcu wygląda na jasnoszary
 - G-2199 · S4 · zgłoszone · packages/engine · Włosy w biegu chowają się pod plecak
@@ -1060,6 +1060,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2248 · S3 · potwierdzone · tools, packages/engine · Część testów na GitHubie kończy się tuż przed limitem 20 minut
 - G-2249 · S3 · potwierdzone · packages/engine · Zapas miejsc floty aut i kilka nowych postaci w jednej klatce
 - G-2250 · S4 · potwierdzone · packages/engine · Długa spódnica i laska Ume wracają, gdy wstająca jest jeszcze na czworakach
+- G-2251 · S4 · potwierdzone · packages/engine · Ogłuszony po powaleniu leży na plecach z dłońmi wysoko nad ziemią
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

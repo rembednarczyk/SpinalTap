@@ -6053,7 +6053,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2193 Skóra leżącego po upadku na twarz do 8,8 cm w ziemi
 - Ważność: S3 · Zasięg: zabici i ogłuszeni po upadku do przodu
 - Opis: Pomiar kontroli paczki ciał (28.12): Mori i Tetsu po ruchu 8,5–8,8 cm, Kurosawa 10,8, spódnica Hany 15 cm. Przed paczką ciał było 14–20 cm. Golenie i buty są już na ziemi (G-2155).
-- Status: zgłoszone
+- Status: częściowo (29.12, #2190): ogłuszony padający na brzuch ma dłonie najwyżej 0,3 cm w ziemi w leżeniu i wstawaniu, 1,2 cm po drugim powaleniu. W naprawie: zabity osuwający się jak ogłuszony i zabity w chwycie. Bez zgody: prawa dłoń przy zwykłym wstawaniu po powaleniu, do 4,5 cm; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 - 29.12 (#2177): skóra leżących 39 postaci z nazwą -3 do +2 cm. Zostają: dłonie ogłuszonych (12 postaci lewa, Goro i Sabu prawa, wymaga zgody użytkownika), przechodnie bez własnego podniesienia (do 11 cm po powaleniu), spódnice i włosy, plecak leżącego na plecach (Hina, do 12 cm), but Kiku i Sachiko 4 cm nad ziemią.
 - 29.12: użytkownik zgodził się unieść rękę w leżeniu po ogłuszeniu i na początku wstawania („Tak unieś rękę”); film przed scaleniem.
@@ -6318,6 +6318,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Biodra 33-51 cm w jednej klatce: poseRise w takedown-clips.ts liczy czas wstawania od pierwszego obudzenia, a zegar biegnie dalej, gdy postać leży. Zmierzone przez obie kontrole #2187; w symulacji wstającego nie da się obezwładnić, więc droga w grze nieznaleziona. Zlecone razem z G-2193.
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
+- 29.12, #2190: biodra po ponownym obudzeniu do 70 cm w klatce przed zmianą, do 7,8 cm po niej (pomiar autora); test lying-jump pilnuje 7,5 cm na swojej obsadzie.
 
 ### G-2248 Część testów na GitHubie kończy się tuż przed limitem 20 minut
 - Ważność: S3 · Zasięg: CI, część 6 z 8 (packages/engine/test/arm-clip.test.ts 377-643 s w jednym pliku)
@@ -6336,6 +6337,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2250 Długa spódnica i laska Ume wracają, gdy wstająca jest jeszcze na czworakach
 - Ważność: S4 · Zasięg: Ume wstaje po ogłuszeniu, ok. 1 s
 - Opis: Spódnica sterczy wtedy poziomo za nią, a laska stoi obok ręki (offFeet w model-dress.ts). Widać w filmie do G-2193, tak samo przed poprawką ręki.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2251 Ogłuszony po powaleniu leży na plecach z dłońmi wysoko nad ziemią
+- Ważność: S4 · Zasięg: ogłuszenie osoby już powalonej na plecy
+- Opis: Dłonie wiszą 21-51 cm nad ziemią (Goro 51 i 39, Seki 40 i 31, Hina 29 i 23). Znalezione w kontroli #2190, sprzed tej zmiany. Zmiana pozy rąk wymaga zgody użytkownika.
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine
 

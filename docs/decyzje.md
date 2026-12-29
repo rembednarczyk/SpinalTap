@@ -832,6 +832,10 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 
 **Ręka ogłuszonego po filmie i dłoń zabitego (użytkownik, 29.12):** „Tak” na pytanie, czy scalić rękę ogłuszonego (#2190) po zielonej kontroli i testach oraz czy tak samo unieść dłoń zabitego, który osuwa się jak ogłuszony (do 8,8 cm w ziemi). Druga część osobną zmianą. Pozostałe śmierci i prawa dłoń przy zwykłym wstawaniu (do 4,5 cm) bez zgody na zmianę (G-2193).
 
+**Dłonie zabitego w chwycie (użytkownik, 29.12):** „Tak” na pytanie, czy poprawić je tak samo, razem z dłonią zabitego osuwającego się jak ogłuszony (dziś w upadku do 33 cm w ziemi). Sam chwyt i cios bez zmian (G-2193).
+
+**Plan po pomiarze pełnej mocy na telefonie (użytkownik, 29.12):** „Zgoda, dobry plan”. Rynek z `look=full`: 46,4 ms na klatkę, cel 33. Najpierw kreska malowana taniej z tym samym obrazem, trzecia klatka w locie tylko tam, gdzie pomaga, i pomiar części wyglądu; ta praca idzie przed ścianami nadbudów. Mniej pikseli z wyostrzaniem zmienia obraz, więc wraca do użytkownika ze zdjęciami. Do tego czasu nowy wygląd nie wchodzi domyślnie (ADR-0079, siódmy pomiar).
+
 **Patronka na klinice (użytkownik, 28.12):** „Patronka - do przerobienia na mniej bajkową (bardziej jak postać z gry) i z modyfikacjami w ciele”, po pierwszych szkicach (płaskorzeźba i hologram). Nowe szkice bierze się z postaci i modyfikacji generatora (ADR-0132, katalog K1), w proporcjach i kresce postaci gry; budowa po wyborze użytkownika.
 
 **Akwarium i szyld Neon Koi (użytkownik, 28.12):** „Akwarium jaśniejsze, oraz trzeba podnieść szyld "Neon Koi" i najlepiej dopasować go wizualnie”, po szkicu akwarium. Akwarium w trzech oknach wchodzi do budowy, jaśniejsze niż na szkicu i z turkusowym odbiciem na mokrym bruku. Szyld ma wisieć nad oknami, żeby nie zasłaniał akwarium, i pasować do karpia z blachy i neonu (ADR-0143 P4).
