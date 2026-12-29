@@ -5,8 +5,6 @@ import type { MappedCanopy } from "./landmarks/match";
 import { ROOF_DETAIL, WALL_DETAIL } from "../../npr/detail-layers";
 import { type FacadeStyle, ROOF_STYLE, SHOPFRONT_BIT, WINDOW_STYLE, type WallMaterial, facadeStyle } from "./facade-style";
 import { type Box2, type Obb, type P2, offsetRing, orientedBox, signedArea } from "./polygon";
-import { POND } from "../../npr/koi-pond";
-import { pondWall } from "./koi-wall";
 import { type BandGap, type WallPlate, bandGaps } from "./wall-plates";
 import type { Rgba } from "../mesh-sink";
 import type { Uv } from "./sink-ops";
@@ -248,10 +246,10 @@ export const facadeFrame = (b: MapBuilding, neighbour: NeighbourAt, near: Neighb
   return { b, style, box, walls, eave, top, storey, ground: storey * 1.25, neighbour, near };
 };
 
-/** uv2 of the walls of this frame (the window style with the shop bit); `pond`: its first shop windows are the aquarium. */
-export const frameWallMeta = (f: FacadeFrame, w: Wall, pond = pondWall(f, w)): Uv => {
+/** uv2 of the walls of this frame (the window style with the shop bit). */
+export const frameWallMeta = (f: FacadeFrame, w: Wall): Uv => {
   const [x, y] = wallMeta(f.storey, w.bay, f.style.window + (f.style.shopfront ? SHOPFRONT_BIT : 0), f.style.seed, WALL_DETAIL[f.style.wallDetail]);
-  return [x, w.bay <= 0 ? y + (PLAIN_WALL - 0.5) / 256 : pond ? y + (POND.spot - 0.5) / 256 : y];
+  return [x, w.bay > 0 ? y : y + (PLAIN_WALL - 0.5) / 256];
 };
 
 /** uv2 of this frame's roof surfaces. */

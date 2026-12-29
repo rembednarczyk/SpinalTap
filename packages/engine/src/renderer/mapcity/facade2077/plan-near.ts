@@ -274,8 +274,7 @@ const planFront = (sink: MeshSink, f: FacadeFrame, w: Wall, d: FacadeDesign, ind
   const story = index === 0 ? STORY[d.id] : undefined;
   // The balconies and the bay first, then the windows' frames round them: the big pieces choose their place.
   BUILD[d.family](k);
-  // The arches over a wave's shop windows go on under a neon that breaks the ledge: no console through them.
-  ledge(fr, colors, lite, d.family !== "wave");
+  ledge(fr, colors, lite);
   cornice(fr, CORNICES[d.family], colors, lite);
   if (d.family === "order" && !lite) eaveLine(fr, colors);
   const cloth: Rgba = hexColor(CLOTHS[d.layout % CLOTHS.length]!);
