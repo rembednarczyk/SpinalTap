@@ -167,7 +167,7 @@ export const bootParams = (search: string): BootParams => {
     weather: weatherIdOf(params.get("weather")) ?? (reference || cost ? "rain" : null),
     city: params.get("city") !== "off",
     cover: oneOf(["low", "high"], params.get("cover")),
-    fullMotion: params.get("ruch") !== "dawny",
+    fullMotion: !/(^|&)ruch=dawny(&|$)/.test(params.toString()),
     clothGives: params.get("ubranie") !== "sztywne",
     telemetry: params.get("telemetry") === "1",
     models: models !== "off" && (models || !reference) ? (models ?? MODELS_MANIFEST) : null,

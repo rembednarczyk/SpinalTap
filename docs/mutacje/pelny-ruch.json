@@ -55,7 +55,7 @@
     {
       "nazwa": "ruch=dawny bez skutku (adres)",
       "plik": "packages/app/src/boot-params.ts",
-      "tekst": "params.get(\"ruch\") !== \"dawny\"",
+      "tekst": "!/(^|&)ruch=dawny(&|$)/.test(params.toString())",
       "zamiana": "true",
       "oczekiwanie": "pada",
       "testy": [
