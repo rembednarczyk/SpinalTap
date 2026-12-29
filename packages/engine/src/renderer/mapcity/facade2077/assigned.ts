@@ -15,8 +15,8 @@ const DESIGNS: readonly FacadeDesign[] = [
   { id: "w67499283", family: "comb", layout: 1, accent: "#ff7a2f", doors: [], fixtures: [{ front: 0, u0: 5.99, u1: 6.39, y0: 1.88, y1: 2.18 }] },
   { id: "w67499274", family: "order", layout: 2, accent: "#39ff8a", overlit: true, doors: [] },
   { id: "w67499276", family: "capsule", layout: 5, accent: "#ffb000", bare: true, doors: [{ front: 0, u: 3.81, width: 2.35, height: 2.58, foot: -0.29 }] },
-  // The clinic: its third bay on the second and third floors has the patron saint's picture (P4, `mural.ts`).
-  { id: "w67499277", family: "comb", layout: 6, accent: "#57f0c0", bare: true, metal: "#3f5b58", doors: [], clear: { bay: 2, rows: [2, 3] }, mural: true },
+  // The clinic: its third bay on the second and third floors waits for the patron saint's hologram (P4).
+  { id: "w67499277", family: "comb", layout: 6, accent: "#57f0c0", bare: true, metal: "#3f5b58", doors: [], clear: { bay: 2, rows: [2, 3] } },
   // Ume's bucket by its foot, and her broom leant on the pier beside the first shop window.
   { id: "w67499278", family: "wave", layout: 0, accent: "#7fe9ff", bare: true, metal: "#3a4654", doors: [{ front: 0, u: 6.7, width: 2.5, height: 3.66, foot: -0.12 }], fixtures: [{ front: 0, u0: 1.53, u1: 2.13, y0: -0.3, y1: 0.2 }, { front: 0, u0: 2.53, u1: 2.62, y0: 0.2, y1: 1.35 }] },
   { id: "w67498732", family: "lace", layout: 7, accent: "#ffd9a0", metal: "#33262e", doors: [] },

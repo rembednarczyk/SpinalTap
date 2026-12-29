@@ -215,8 +215,8 @@ export const shopPanes = (frames: readonly FacadeFrame[], countsOn: CountsOn): W
     return [{ x: w.a.x + (w.b.x - w.a.x) * t, z: w.a.z + (w.b.z - w.a.z) * t, y: f.b.base + 0.45, top: f.b.base + f.ground - 0.85, half, nx: w.nx, nz: w.nz, color: linear(light), seed: i % 97 }];
   });
 
-/** A sign or a lamp of the game's own on a wall ("RAMEN", "KLINIKA", "NEON KOI"): a board's sources along it, those of the street as high as its point light and those of the wall right by it, or a lamp's one; `light` is what it has for the point lights. */
-export const propSources = (view: { readonly kind: string; readonly size?: { readonly x: number; readonly y: number; readonly z: number } }, light: { readonly position: { readonly x: number; readonly y: number; readonly z: number }; readonly color: string; readonly close?: number }, at: { readonly x: number; readonly y: number; readonly z: number }): NeonSource[] => {
+/** A sign or a lamp of the game's own on a wall ("RAMEN", "KLINIKA", "NEON KOI"): a board's sources along it, or a lamp's one; `light` is what it has for the point lights. */
+export const propSources = (view: { readonly kind: string; readonly size?: { readonly x: number; readonly y: number; readonly z: number } }, light: { readonly position: { readonly x: number; readonly y: number; readonly z: number }; readonly color: string }, at: { readonly x: number; readonly z: number }): NeonSource[] => {
   const color = [1, 3, 5].map((i) => parseInt(light.color.slice(i, i + 2), 16) / 255) as unknown as Colour;
   const { x, y, z } = light.position;
   if (view.kind !== "neon" || !view.size) return lampSources([{ x, y, z, color }]);
@@ -231,7 +231,7 @@ export const propSources = (view: { readonly kind: string; readonly size?: { rea
     const along = (((i % nu) + 0.5) / nu - 0.5) * wide;
     const up = ((Math.floor(i / nu) + 0.5) / nv - 0.5) * view.size!.y;
     const board: NeonSource = { x: at.x + n[0] * S.out - n[2] * along, y: y + up, z: at.z + n[2] * S.out + n[0] * along, color: linear(color), power, reach: P.own.reach, n, by: "own" };
-    return [board, { ...board, y: at.y + up, power: power * P.close.own * (light.close ?? 1), reach: P.close.reach }];
+    return [board, { ...board, power: power * P.close.own, reach: P.close.reach }];
   }).flat();
 };
 

@@ -4,7 +4,6 @@ import type { FacadeFrame } from "./facade-frame";
 import { type ObstacleQuery, type PropPlacer, planBladeHousings, planFacadeExtras, planShopfronts } from "./facade-props";
 import { planFarBuilding, planNearBuilding } from "./facade-plan";
 import { isLandmarkFrame, monumentLit, planFarLandmark, planLandmarkCables, planLandmarkSigns, planNearLandmark } from "./landmarks";
-import { pondHouse } from "./koi-wall";
 import { type SignGround, planBuildingSigns } from "./sign-plan";
 import { planVenueSigns } from "./venue-plan";
 import { designOf } from "./facade2077/assigned";
@@ -21,15 +20,15 @@ import { planWallClutter } from "./wall-clutter";
  * (G-270), its superstructure (ADR-0051), clutter and signs.
  */
 
-/** The far solids of a cell's buildings; `facades` with the fronts of 2077 (ADR-0143), whose windows run on past the doorways near and far alike and whose crowns stand over the eaves, and the superstructures of 2077 (P3b); `runOn`: every other building has the windows of its upper floors run on, so none is cut in half beside a doorway and its frame of light stucco is whole (P1d-2); `rooms`: the windows show what is behind them, so Neon Koi's run on too, for its aquarium (P4). */
-export const planFarSolids = (far: MeshSink, frames: readonly FacadeFrame[], facades = false, runOn = false, rooms = false): void => {
+/** The far solids of a cell's buildings; `facades` with the fronts of 2077 (ADR-0143), whose windows run on past the doorways near and far alike and whose crowns stand over the eaves, and the superstructures of 2077 (P3b); `runOn`: every other building has the windows of its upper floors run on, so none is cut in half beside a doorway and its frame of light stucco is whole (P1d-2). */
+export const planFarSolids = (far: MeshSink, frames: readonly FacadeFrame[], facades = false, runOn = false): void => {
   for (const f of frames) {
     if (isLandmarkFrame(f)) {
       monumentLit(far, f, () => planFarLandmark(far, f));
       continue;
     }
     const from = far.vertexCount;
-    planFarBuilding(far, f, (facades && designOf(f) !== null) || (rooms && pondHouse(f)) || (runOn && "upper"));
+    planFarBuilding(far, f, (facades && designOf(f) !== null) || (runOn && "upper"));
     if (!facades || !planFarSuper(far, f)) planFarVertical(far, f);
     if (facades && designOf(f)) {
       wornWalls(far, from, f);
@@ -58,9 +57,9 @@ export const planFrameSigns = (signs: MeshSink, frames: readonly FacadeFrame[], 
 
 /**
  * The detailed buildings of a cell; `place` takes the facade props (none on the low quality's `lite`). `fronts`: what the
- * fronts of 2077 built on the buildings of their table (ADR-0143), in the sink from its start (`Fronts2077`); null: none. `runOn` and `rooms` as in `planFarSolids`.
+ * fronts of 2077 built on the buildings of their table (ADR-0143), in the sink from its start (`Fronts2077`); null: none. `runOn` as in `planFarSolids`.
  */
-export const planNearFrames = (sink: MeshSink, frames: readonly FacadeFrame[], lite: boolean, place: PropPlacer | undefined, obstacles: ObstacleQuery, fronts: Fronts2077["built"] | null = null, runOn = false, rooms = false): void => {
+export const planNearFrames = (sink: MeshSink, frames: readonly FacadeFrame[], lite: boolean, place: PropPlacer | undefined, obstacles: ObstacleQuery, fronts: Fronts2077["built"] | null = null, runOn = false): void => {
   for (const f of frames) {
     if (isLandmarkFrame(f)) {
       monumentLit(sink, f, () => {
@@ -71,7 +70,7 @@ export const planNearFrames = (sink: MeshSink, frames: readonly FacadeFrame[], l
     }
     const front = fronts?.get(f);
     const from = sink.vertexCount;
-    planNearBuilding(sink, f, front !== undefined || (rooms && pondHouse(f)) || (runOn && "upper"));
+    planNearBuilding(sink, f, front !== undefined || (runOn && "upper"));
     doorwayFrames(sink, f);
     if (front) wornWalls(sink, from, f);
     // With a front of 2077 comes its superstructure of 2077 (P3b), on the houses of that table.

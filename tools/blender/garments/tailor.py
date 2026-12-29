@@ -7,6 +7,7 @@ along the seams, tucked in, and get the collar of E3b.
 import copy
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 import gcard
 import pieces
@@ -24,6 +25,7 @@ FORK_HELD, FORK_WIDE = .35, .10  # the hips' share in the middle of the trousers
 LEVEL = 30  # rounds that even the collar round the neck, or its lower edge copies every crease of the shirt
 FALL = 4, 10, 12  # the rows of the collar's leaf: its fall starts at the fold, ends at the edge, the hem turned in follows
 OFF_SHIRT = .003  # metres the fall of a plain collar lies over the shirt
+OVER_SHIRT = .003  # and the leaf of Mori's collar, which copies the shirt: nearer, a point of the shirt came through it when he talks
 ARMHOLE = .012  # metres the sleeve's seam lies out from the shoulder's joint
 NECK_CM = 9.0  # the furthest skin round the neck's axis that is still a neck, in the collar's centimetres
 
@@ -44,7 +46,6 @@ class Postac:
     def taken(self, q, near, out, w):
         """Points `q` of the collar's centimetres on the finished body: moved by the field, and with the shirt under them (`near` its points
         there, `out` where they came to hang)."""
-        from scipy.spatial import cKDTree
         world = self.place.world
         far, k = cKDTree(near).query(q, k=6)
         share = 1 / (far + .3) ** 2
@@ -248,6 +249,24 @@ def lying(who, on, at, used, count, out, t, w, tri):
     return net[row, col]
 
 
+def smoothed_leaf(on, tri, row, out, t):
+    """(points, normals) of the leaf `on` of Mori's collar, `row`: of its net each point is in: clear of the shirt (out, t), and its hem turned in lit as the leaf's
+    edge it hangs from. With normals of its own the hem looked aside, and the engine's rim light made a bright splinter of it."""
+    fall = tri[(row[tri] > FALL[0]).all(1) & (row[tri] < FALL[1]).all(1)]
+    k, share = basewear.nearest(out, on, fall)
+    way, up = (np.einsum('nk,nkc->nc', share, x[fall[k]]) for x in (on, placed(on, tri)))
+    far = np.linalg.norm(way - out, axis=1)
+    # not the shirt beside the leaf, or its edge would run after it, nor what is through it already: nobody sees that, and it is cut away
+    under = np.intersect1d(np.flatnonzero((far < 2 * OVER_SHIRT) & (share.min(1) > .01) & (((way - out) * up).sum(1) > 0)), t)
+    clear = basewear.cleared(on, fall, out, under[:, None].repeat(3, 1), OVER_SHIRT)
+    n = placed(clear, tri[(row[tri] < FALL[1]).all(1)])
+    hem, edge = np.flatnonzero(row >= FALL[1]), np.flatnonzero(row == FALL[1] - 1)
+    above = edge[cKDTree(on[edge]).query(on[hem])[1]]
+    clear[hem] += (clear - on)[above]
+    n[hem] = n[above]
+    return clear, n
+
+
 def neck(who, cut, out, w, t, loop, name, element):
     """The collar of E3b over the shirt: cut on the template, where its numbers are, and taken to the body by the field."""
     n = evened(cut.p, t, normals(cut.p, t), 3)
@@ -273,7 +292,7 @@ def neck(who, cut, out, w, t, loop, name, element):
         o = np.argsort(a)
         level = lambda b: np.interp(b, a[o], q[ring][o, 1], period=2 * np.pi) - .3
         front, back = k['stojka_przod_mm'] / 10, k['stojka_tyl_mm'] / 10
-        shape = collar.Fason(lambda b: level(b) + front + (back - front) * collar.ss(.3, 2.2, np.abs((np.asarray(b) + np.pi) % (2 * np.pi) - np.pi)), level)
+        shape = collar.Fason(lambda b: level(b) + front + (back - front) * collar.ss(.3, 2.2, np.abs((np.asarray(b) + np.pi) % (2 * np.pi) - np.pi)), level, collar.FRONT)
     near = lt[(lp[lt][..., 1].max(1) > -20) & (np.abs(lp[lt][..., 0]).max(1) < 22)]
     p, lw, uv, tri = collar.leaf(lp, near, lw, inside, chest, shape)
     tri = collar.turned_out(p, tri, collar.AXIS + [0, -9, 0])
@@ -284,8 +303,11 @@ def neck(who, cut, out, w, t, loop, name, element):
     on = who.taken(p[used], q, out, w)
     if loop is None:
         on = lying(who, on, at, used, len(p), out, t, w, tri)
+    n = placed(on, tri)
+    if loop is not None:
+        on, n = smoothed_leaf(on, tri, used // (len(p) // FALL[2]), out, t)
     down = (uv[used, 1] * 1024 - collar.SWATCH[1] - 6) / (collar.SWATCH[3] - collar.SWATCH[1] - 12)
-    made[name] = Element(name, element['rola'], on, placed(on, tri), four(lw[used]), tri, np.abs(1 - down) * .05)
+    made[name] = Element(name, element['rola'], on, n, four(lw[used]), tri, np.abs(1 - down) * .05)
     return made
 
 

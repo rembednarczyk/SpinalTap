@@ -105,24 +105,6 @@ export class Front {
     face(s, i, i + 2, i + 3, normal);
   }
 
-  /** A flat ribbon facing the street through its pairs of corners; the pieces on both sides of a pair share its vertices. `closed`: back to the first. */
-  ribbon(pairs: readonly (readonly [Corner, Corner])[], color: Rgba, closed = false): void {
-    const { w, sink: s, dx, dz } = this;
-    const [first, n] = [s.vertexCount, { x: w.nx, y: 0, z: w.nz }];
-    for (const pair of pairs) for (const [u, y, out] of pair) {
-      s.positions.push(w.a.x + dx * u + w.nx * out, this.f.b.base + y, w.a.z + dz * u + w.nz * out);
-      s.normals.push(n.x, n.y, n.z);
-      s.colors.push(...color);
-      s.uvs.push(u, y);
-      s.uvs2.push(...this.smooth);
-    }
-    for (let k = closed ? 0 : 1; k < pairs.length; k++) {
-      const [a, b] = [first + 2 * ((k + pairs.length - 1) % pairs.length), first + 2 * k];
-      face(s, a, b, b + 1, n);
-      face(s, a, b + 1, a + 1, n);
-    }
-  }
-
   /** A block on the wall out to `to`, its back left out; kept under `part`. */
   box(part: string, u0: number, u1: number, y0: number, y1: number, to: number, color: Rgba, { from = 0, faces = "lrtb", ends = [0, 0] }: BoxOptions = {}): void {
     const [v0, v1] = [u0 - ends[0], u1 + ends[1]];
