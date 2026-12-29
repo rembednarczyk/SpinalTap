@@ -5,12 +5,11 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (8):
+Glitche w naprawie i w PR (7):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - G-2222 · S4 · w naprawie · packages/engine · Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
-- G-2225 · S3 · w PR #2209 · packages/sim · Pościg Tessen nie widzi zaparkowanych aut
 - G-2252 · S3 · w naprawie · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
 - G-2253 · S3 · w PR #2212 · map + engine · Ok. 70 kamienic z rejestru zabytków ma ślady zużycia jak zwykłe domy
 - G-2268 · S4 · w naprawie · packages/engine (npr) · Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa…
@@ -1041,7 +1040,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2222 · S4 · w naprawie · packages/engine · Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
 - G-2223 · S4 · potwierdzone · packages/engine · Kabel lampionów przechodzi przez szyję i dłoń muralu z 15 m od wschodu
 - G-2224 · S3 · potwierdzone · packages/sim · Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
-- G-2225 · S3 · w PR #2209 · packages/sim · Pościg Tessen nie widzi zaparkowanych aut
 - G-2226 · S4 · zgłoszone · packages/engine/src/renderer/clips · Seki potrącona w biegu ma tułów skręcony ok. 0,5 s
 - G-2227 · S4 · zgłoszone · packages/engine/src/renderer · Włosy Tomo wystają pod daszkiem czapki
 - G-2228 · S4 · zgłoszone · packages/engine/src/renderer · Dłoń w kurtce wchodzi do 57 mm w ubranie na low i dalej niż 16 m
@@ -1080,6 +1078,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2270 · S4 · potwierdzone · packages/engine · Trzy miejsca budowy Alchemii bez testu
 - G-2271 · S4 · potwierdzone · packages/sim · Radiowóz po cofnięciu i zawróceniu ociera auto z naprzeciwka
 - G-2272 · S4 · potwierdzone · packages/sim · Cofanie radiowozu nie ma łącznej granicy i nie czyta mapy za wozem
+- G-2273 · S3 · zgłoszone · packages/engine · Przewrót przerwany w połowie przesuwa głowę o metr w jednej klatce
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

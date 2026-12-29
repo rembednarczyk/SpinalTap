@@ -6429,6 +6429,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: packages/sim
 
+### G-2273 Przewrót przerwany w połowie przesuwa głowę o metr w jednej klatce
+- Ważność: S3 · Zasięg: packages/engine/src/renderer/clips, przewrót bez trafienia, także ?ruch=dawny
+- Opis: Kontrola #2211: gdy przewrót kończy się przed czasem bez trafienia, głowa skacze o ok. 1,05 m. Tak samo na main. Sprawdzić, kiedy w grze przewrót jest przerywany (auto, drabina, okno), i dać przejście.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
