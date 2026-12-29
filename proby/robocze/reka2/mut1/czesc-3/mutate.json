@@ -1,0 +1,168 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "edf218bd354fdeda281e54308fba574a34c4a58f",
+ "baseline": {
+  "files": 2,
+  "tests": 103,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "zabici zostają z rękami w ziemi",
+   "file": "packages/engine/src/renderer/character-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/dead-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/dead-hands.test.ts > the hands of one dead down the knockout's way (G-2193) seki: on the ground lying, never in it on the way down: AssertionError: killed lying, into it: expected -0.019590354191855924 to be greater than -0.015"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/dead-hands.test.ts"
+   ],
+   "key": "4467f8ec5148f2cc"
+  },
+  {
+   "name": "równoważna: na ramieniu liczy obrót o zero",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 2,
+    "tests": 103,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 55,
+   "tests": [
+    "packages/engine/test/dead-hands.test.ts",
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "5c96c94b34ac0a60"
+  },
+  {
+   "name": "hands-over-ground.ts:107 warunek",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 103,
+    "failedFiles": [
+     "packages/engine/test/dead-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/dead-hands.test.ts > where the hands of the dead are left (G-2193) shot on its feet, carried off and put down: its arms are left as they are, the hand in the ground: AssertionError: expected -0.0034384843136647525 to be less than -0.04"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 54,
+   "tests": [
+    "packages/engine/test/dead-hands.test.ts",
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "7d226b422b71e590"
+  },
+  {
+   "name": "hands-over-ground.ts:108 argument",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 103,
+    "failedFiles": [
+     "packages/engine/test/dead-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/dead-hands.test.ts > the hands of one dead down the knockout's way (G-2193) seki: on the ground lying, never in it on the way down: AssertionError: killed in a grab, into it: expected -0.19949170705726826 to be greater than -0.015"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/dead-hands.test.ts",
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "98a79a48d9e5ce16"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Dłonie zabitego, który osuwa się jak ogłuszony, i zabitego w chwycie (G-2193). Zasada wspólna z reka-lezacego.json.",
+  "mutacje": [
+   {
+    "nazwa": "zabici zostają z rękami w ziemi",
+    "plik": "packages/engine/src/renderer/character-views.ts",
+    "tekst": "      poseDown(v.rig);",
+    "zamiana": "      if (!t.dead) poseDown(v.rig);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/dead-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "równoważna: na ramieniu liczy obrót o zero",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": " || rig.carried >= 1",
+    "zamiana": "",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/engine/test/dead-hands.test.ts",
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "hands-over-ground.ts:107 warunek",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "fell.has(rig)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/dead-hands.test.ts",
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/hands-over-ground.ts:107 fell.has(rig) → false",
+     "symbol": "handsOverGround"
+    }
+   },
+   {
+    "nazwa": "hands-over-ground.ts:108 argument",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "  for (const side of [0, 1] as const) raiseHand(rig, side, 1 - rig.carried);",
+    "zamiana": "  for (const side of [0, 1] as const) raiseHand(rig, 0, 1 - rig.carried);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/dead-hands.test.ts",
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/hands-over-ground.ts:108 side → 0",
+     "symbol": "handsOverGround"
+    }
+   }
+  ]
+ }
+}

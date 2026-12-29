@@ -13,3 +13,7 @@ Dla gracza nic się nie zmienia.
 **Prognoza ośmiu części** (czasy z 5 przebiegów main, z przygotowaniem): zwykła maszyna 11,7 → 8,0-9,5 min, wolna (× 1,6) 18,2 → 12,3-14,7 min.
 
 **Nie sprawdzono:** czasów na GitHubie po zmianie. Prognoza zakłada, że bez pokrycia test trwa 0,5-0,65 dotychczasowego czasu. Czasy sześciu zmienionych plików w `file-times.json` to szacunki; odświeżyć po kilku przebiegach main.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01McRze6DNdAXwfbhXHmUAQM

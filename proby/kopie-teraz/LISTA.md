@@ -1,4 +1,4 @@
-- test/zapas-czasu-ci: 0a25ac3aa3212d51b4c9a203c81776bde5ebdd78, worktree czasy, odtworzenie: git fetch <plik> test/zapas-czasu-ci:test/zapas-czasu-ci
-- feat/adr0143-p3a3-dzielnice: 063da220be0492a1c54a7206d05455c11c77d231, worktree dzielnice, odtworzenie: git fetch <plik> feat/adr0143-p3a3-dzielnice:feat/adr0143-p3a3-dzielnice
-- feat/adr0132-e7-mori-w-grze: 9a94d098afb42dbf1a0056c3aeae6fdb9a2e4176, worktree mori-gra, odtworzenie: git fetch <plik> feat/adr0132-e7-mori-w-grze:feat/adr0132-e7-mori-w-grze
-- fix/reka-zabitego: edf218bd354fdeda281e54308fba574a34c4a58f, worktree reka2, odtworzenie: git fetch <plik> fix/reka-zabitego:fix/reka-zabitego
+- test/zapas-czasu-ci: b637fa8fa29ce741ec1f243211e72c49c1d53058, worktree czasy, odtworzenie: git fetch <plik> test/zapas-czasu-ci:test/zapas-czasu-ci
+- feat/adr0143-p3a3-dzielnice: f00ffbac588a1724c263e2676abad81f1a96ee7b, worktree dzielnice, odtworzenie: git fetch <plik> feat/adr0143-p3a3-dzielnice:feat/adr0143-p3a3-dzielnice
+- feat/adr0132-e7-mori-w-grze: e4e0c63644ffae36b5a77e320eddcda9a4796ba7, worktree mori-gra, odtworzenie: git fetch <plik> feat/adr0132-e7-mori-w-grze:feat/adr0132-e7-mori-w-grze
+- fix/reka-zabitego: 4ba4b5653b8709e910819646bbd5295a33529d28, worktree reka2, odtworzenie: git fetch <plik> fix/reka-zabitego:fix/reka-zabitego

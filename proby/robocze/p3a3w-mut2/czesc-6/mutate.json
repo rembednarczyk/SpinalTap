@@ -1,0 +1,1234 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "063da220be0492a1c54a7206d05455c11c77d231",
+ "baseline": {
+  "files": 5,
+  "tests": 76,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "TOWN_WEAR.near #1 (55) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > where the plaster of a city wall is off weighs a noise of 11 m, one of 2.7 and one of 0.9; a phone takes the last at its middle: AssertionError: true 0.3: expected [ false, false ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "f6f64d476dde2105"
+  },
+  {
+   "name": "TOWN_WEAR.loss.old #3 (0.03) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > where the plaster of a city wall is off goes by the wall's state: more from 0.65 to 1, a little less for a whole over 1: AssertionError: 0.75: expected 0.8971722412109375 to be close to 0.9090524781341108, received difference is 0.011880236923173304, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "b61dc3731296bd5b"
+  },
+  {
+   "name": "TOWN_WEAR.loss.place #7 (0.14) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > where the plaster of a city wall is off begins by the ends, the drainpipe, the cornice, the foot and the corners of the sills: AssertionError: end 0.14: expected 0.4199926757812501 to be close to 0.14, received difference is 0.2799926757812501, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "8374fbc3a691c266"
+  },
+  {
+   "name": "TOWN_WEAR.crumb.blur #3 (2.5) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > where the plaster of a city wall is off leaves the crumbs out from afar, by a reading of the noise blurred by 2.5 levels: AssertionError: expected [ 7.5 ] to deeply equal [ 2.5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "47b0e65b5246be4b"
+  },
+  {
+   "name": "TOWN_WEAR.plinth.reach #3 (0.4) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > the plinth of a worn wall chips from its upper edge down to 40 cm, with 0.6 of the loss of a foot: AssertionError: 0.23: expected 0.07895507812500002 to be close to 0.042, received difference is 0.03695507812500002, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "8b796e9e37c71e1a"
+  },
+  {
+   "name": "TOWN_WEAR.weight #2 (0.28) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > where the plaster of a city wall is off goes by the wall's state: more from 0.65 to 1, a little less for a whole over 1: AssertionError: 0.25: expected 0.6850006103515626 to be close to 0.965, received difference is 0.2799993896484374, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "54ddc0e28302cfe6"
+  },
+  {
+   "name": "TOWN_WEAR.pipe #1 (0.1) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > where the plaster of a city wall is off begins by the ends, the drainpipe, the cornice, the foot and the corners of the sills: AssertionError: pipe 1 0.7: expected 0.1097515869140625 to be close to 0.07, received difference is 0.0397515869140625, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "cd5c3046217e0e63"
+  },
+  {
+   "name": "TOWN_WEAR.foot #1 (0.55) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > where the plaster of a city wall is off begins by the ends, the drainpipe, the cornice, the foot and the corners of the sills: AssertionError: foot 1.325: expected 0.1400042724609375 to be close to 0.07, received difference is 0.07000427246093749, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "98142154f49a5c8a"
+  },
+  {
+   "name": "TOWN_WEAR.rim #1 (1.45) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > the marks round the brick have a lighter broken edge and cracks that run to it: AssertionError: expected 4.349993604739773 to be close to 1.45, received difference is 2.899993604739773, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "9c2e47b1b621bb35"
+  },
+  {
+   "name": "TOWN_WEAR.aged.from #1 (0.99) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > the bare patches of an old wall are 76 cm by a metre, frayed by the noise, on an old plastered wall alone: AssertionError: expected [ false, false, false, false ] to deeply equal [ true, false, true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "c2933a9e171d5224"
+  },
+  {
+   "name": "TOWN_WEAR.patch.at #3 (0.3) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > the bare patches of an old wall are one to ten metres or so of a wall, between two windows, in the middle of one of the first two storeys: AssertionError: 4 0.137: expected [] to have a length of 1 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "213e3d3d6cc69c5f"
+  },
+  {
+   "name": "TOWN_WEAR.patch.fray #7 (0.8) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > the bare patches of an old wall are 76 cm by a metre, frayed by the noise, on an old plastered wall alone: AssertionError: expected [ true, true ] to deeply equal [ true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "e2d2f4ae888ce1b1"
+  },
+  {
+   "name": "TOWN_WEAR.chip.along #4 (0.6) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > the chips of a high plinth are one to seven metres and to two of its height, 0.9 to 1.3 m under its edge: AssertionError: expected 0 to be greater than 0.13"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "1c68c9a4826ab227"
+  },
+  {
+   "name": "TOWN_WEAR.chip.half #8 (0.13) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > the chips of a high plinth are one to seven metres and to two of its height, 0.9 to 1.3 m under its edge: AssertionError: expected 0.4990234375 to be less than 0.31"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "636824ecbb8f46d3"
+  },
+  {
+   "name": "TOWN_WEAR.damp #2 (0.2) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > the plinth of a worn wall is damp to 30 cm under its edge: AssertionError: expected 0.5100003434058379 to be close to 0.6472, received difference is 0.1371996565941621, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "255bda01cda850fb"
+  },
+  {
+   "name": "TOWN_WEAR.runs.long #3 (1.6) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > the water on a city wall runs from under the cornice, 0.9 m to 2.5, an eighth stronger on an old wall, and not on a phone: AssertionError: expected 0.18441955739441007 to be close to 0.10678499999999999, received difference is 0.07763455739441008, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "e8a622b2540d90f4"
+  },
+  {
+   "name": "TOWN_WEAR.rub.state #4 (0.95) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > the marks round the brick have the paint rubbed off to 60 cm from the ends, more of it on a worn house: AssertionError: 0.775: expected 0.08608287327682929 to be close to 0.11845481049562684, received difference is 0.03237193721879755, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "47f2716d94da0e50"
+  },
+  {
+   "name": "TOWN_WEAR.rub.size #8 (1.9) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > where the plaster of a city wall is off weighs a noise of 11 m, one of 2.7 and one of 0.9; a phone takes the last at its middle: AssertionError: expected [ 11, 2.7, 1.3, 0.9, 5.7, 3 ] to deeply equal [ 11, 2.7, 1.3, 0.9, 1.9, 3 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "a11094a84201f950"
+  },
+  {
+   "name": "TOWN_WEAR.phone #2 (0.95) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > the marks round the brick have a brick a little redder on a phone, for its picture: AssertionError: expected [ 1.03, 2.85, 0.9000000000000001 ] to deeply equal [ NumberCloseTo 1.03 (5 digits), …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "5bb1fbc2fffbc5d8"
+  },
+  {
+   "name": "TOWN_WEAR.ember.turn #3 (0.86) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > the marks round the brick have another brick for a house the neons turn red: its hue, its joint, and how much lighter that is from afar: AssertionError: expected 2.58 to be close to 0.86, received difference is 1.7200000000000002, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "bd7aac2eb999724b"
+  },
+  {
+   "name": "TOWN_WEAR.ember.far #7 (0.02) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > the marks round the brick have another brick for a house the neons turn red: its hue, its joint, and how much lighter that is from afar: AssertionError: 0.016: expected 0.7164583333333333 to be close to 0.63, received difference is 0.0864583333333333, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "9fd37bb045b4d9ed"
+  },
+  {
+   "name": "TOWN_WEAR.slab.chip #3 (0.54) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > a block of slabs shows a rough concrete, darker by day and lighter by night, in a pale broken edge: AssertionError: expected 4.050301303374191 to be close to 1.015254705439995, received difference is 3.035046597934196, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "71f1ad316453e51a"
+  },
+  {
+   "name": "TOWN_WEAR.slab.rod #7 (0.21) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > a block of slabs has rods 21 cm apart in its chips, of a rust that is lighter by night: AssertionError: expected 2 to be greater than 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "05c68f75a2049c68"
+  },
+  {
+   "name": "TOWN_WEAR.slab.half #11 (0.125) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > a block of slabs chips from its own edge, sooner by the joints and the corners: AssertionError: expected 1.470263211398648 to be close to 1.45, received difference is 0.020263211398648062, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "6899778e04316977"
+  },
+  {
+   "name": "TOWN_WEAR.slab.fray #15 (0.2) ×3",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > a block of slabs has rust down its upright joints, broken by a noise of 5.5 m: AssertionError: expected [ +0, +0 ] to deeply equal [ NumberCloseTo 0.62 (5 digits), +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "d09d780ee0d886e0"
+  },
+  {
+   "name": "odprysk cokołu bez progu stanu",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > the chips of a high plinth are bare on an old plastered plinth, frayed by the noise: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "abd2d0bb52d6957c"
+  },
+  {
+   "name": "zacieki bez wzmocnienia",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > the water on a city wall runs from under the cornice, 0.9 m to 2.5, an eighth stronger on an old wall, and not on a phone: AssertionError: expected 0.18899983010584276 to be close to 0.21356999999999998, received difference is 0.024570169894157223, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "e4fdbb35ceec2ce5"
+  },
+  {
+   "name": "TURN ×0.5",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the state of a house is its district's at its middle, a quarter more or less by its look: AssertionError: expected [ 1.175, 1.425, 1.175, 1.175 ] to deeply equal [ NumberCloseTo 1.05 (9 digits), …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "3e34ba419c5e46ee"
+  },
+  {
+   "name": "zabytek zużyty",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the state of a house is 0 for every monument, church, public and listed house and by every place of remembrance, and none of them has a mark: AssertionError: expected [ 'w69672563', 'w69672570', …(138) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "7666e2969cf01c09"
+  },
+  {
+   "name": "wall-town.ts:58 argument",
+   "file": "packages/engine/src/npr/wall-town.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 76,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > the marks round the brick have every number of the shader a float, for a card takes no whole one in its place: AssertionError: expected [ '10', '10', '2', '7', '2', …(15) ] to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/sim/test/lublin-wall-state.test.ts"
+   ],
+   "key": "55c73874c3ac5025"
+  },
+  {
+   "name": "facade-frame.ts:215 argument 2",
+   "file": "packages/engine/src/renderer/mapcity/facade-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 76,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/sim/test/lublin-wall-state.test.ts"
+   ],
+   "key": "e6d42128ef8e3b1b"
+  },
+  {
+   "name": "town-walls.ts:33 warunek",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 72,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the state of a house is 0 for a church, a house on posts, a canopy and a tower, and for a kept one: AssertionError: {\"use\":\"church\"}: expected 1.061764705882353 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/sim/test/lublin-wall-state.test.ts"
+   ],
+   "key": "eba9cb507648b22e"
+  },
+  {
+   "name": "town-walls.ts:58 warunek",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 61,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls say how long the wall is and at which end its pipe runs, on its paint alone: AssertionError: 30.14796842243262: expected [ 44, 44, 44, 44, 44, 13, 13, …(57) ] to include 31"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/sim/test/lublin-wall-state.test.ts"
+   ],
+   "key": "eece87fc2dc9ffd4"
+  },
+  {
+   "name": "town-walls.ts:69 warunek",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 61,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls say how long the wall is and at which end its pipe runs, on its paint alone: AssertionError: expected 0 to be greater than 20"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/sim/test/lublin-wall-state.test.ts"
+   ],
+   "key": "ed1c6f6508cfd28c"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0143 P3a-3, ściany mniej zadbanych dzielnic: progi shadera i stanu z obu stron, podłączenia, zabytki",
+  "mutacje": [
+   {
+    "nazwa": "TOWN_WEAR.near #1 (55) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  near: [55, 90],",
+    "zamiana": "  near: [165, 90],",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.loss.old #3 (0.03) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  loss: { from: 0.99, more: 0.1, old: 0.03, oldAt: [0.65, 1], ease: 0.04, place: 0.14, shop: 0.4 },",
+    "zamiana": "  loss: { from: 0.99, more: 0.1, old: 0.09, oldAt: [0.65, 1], ease: 0.04, place: 0.14, shop: 0.4 },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.loss.place #7 (0.14) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  loss: { from: 0.99, more: 0.1, old: 0.03, oldAt: [0.65, 1], ease: 0.04, place: 0.14, shop: 0.4 },",
+    "zamiana": "  loss: { from: 0.99, more: 0.1, old: 0.03, oldAt: [0.65, 1], ease: 0.04, place: 0.42, shop: 0.4 },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.crumb.blur #3 (2.5) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  crumb: { from: [0.022, 0.03], blur: 2.5, slack: 0.012 },",
+    "zamiana": "  crumb: { from: [0.022, 0.03], blur: 7.5, slack: 0.012 },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.plinth.reach #3 (0.4) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  plinth: { top: 0.55, reach: [0.06, 0.4], loss: 0.6, brick: 0.7 },",
+    "zamiana": "  plinth: { top: 0.55, reach: [0.06, 1.2], loss: 0.6, brick: 0.7 },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.weight #2 (0.28) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  weight: [0.66, 0.28, 0.06],",
+    "zamiana": "  weight: [0.66, 0.84, 0.06],",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.pipe #1 (0.1) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  pipe: [0.1, 0.8],",
+    "zamiana": "  pipe: [0.3, 0.8],",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.foot #1 (0.55) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  foot: [0.55, 2.1],",
+    "zamiana": "  foot: [1.65, 2.1],",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.rim #1 (1.45) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  rim: 1.45,",
+    "zamiana": "  rim: 4.35,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.aged.from #1 (0.99) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  aged: { from: 0.99, runs: 1.13 },",
+    "zamiana": "  aged: { from: 2.97, runs: 1.13 },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.patch.at #3 (0.3) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  patch: { every: 10, at: [0.35, 0.3], rows: 2, size: [0.38, 0.5], fray: 0.8 },",
+    "zamiana": "  patch: { every: 10, at: [0.35, 0.9], rows: 2, size: [0.38, 0.5], fray: 0.8 },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.patch.fray #7 (0.8) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  patch: { every: 10, at: [0.35, 0.3], rows: 2, size: [0.38, 0.5], fray: 0.8 },",
+    "zamiana": "  patch: { every: 10, at: [0.35, 0.3], rows: 2, size: [0.38, 0.5], fray: 2.4 },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.chip.along #4 (0.6) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  chip: { every: [7, 2], along: [0.2, 0.6], down: [0.9, 0.4], half: [0.17, 0.13], high: 0.8, fray: 0.25 },",
+    "zamiana": "  chip: { every: [7, 2], along: [0.2, 1.8], down: [0.9, 0.4], half: [0.17, 0.13], high: 0.8, fray: 0.25 },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.chip.half #8 (0.13) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  chip: { every: [7, 2], along: [0.2, 0.6], down: [0.9, 0.4], half: [0.17, 0.13], high: 0.8, fray: 0.25 },",
+    "zamiana": "  chip: { every: [7, 2], along: [0.2, 0.6], down: [0.9, 0.4], half: [0.17, 0.39], high: 0.8, fray: 0.25 },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.damp #2 (0.2) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  damp: [0.16, 0.2, 0.5],",
+    "zamiana": "  damp: [0.16, 0.6, 0.5],",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.runs.long #3 (1.6) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  runs: { much: 0.42, long: [0.9, 1.6] },",
+    "zamiana": "  runs: { much: 0.42, long: [0.9, 4.8] },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.rub.state #4 (0.95) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  rub: { light: [0.085, 0.17], state: [0.6, 0.95], share: 0.4, reach: [0.4, 0.6], size: [1.9, 3.7] },",
+    "zamiana": "  rub: { light: [0.085, 0.17], state: [0.6, 2.85], share: 0.4, reach: [0.4, 0.6], size: [1.9, 3.7] },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.rub.size #8 (1.9) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  rub: { light: [0.085, 0.17], state: [0.6, 0.95], share: 0.4, reach: [0.4, 0.6], size: [1.9, 3.7] },",
+    "zamiana": "  rub: { light: [0.085, 0.17], state: [0.6, 0.95], share: 0.4, reach: [0.4, 0.6], size: [5.7, 3.7] },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.phone #2 (0.95) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  phone: [1.03, 0.95, 0.9],",
+    "zamiana": "  phone: [1.03, 2.85, 0.9],",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.ember.turn #3 (0.86) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  ember: { turn: [1.16, 0.77, 0.86], joint: \"#a57c62\", light: 0.53, seam: 0.72, far: [0.012, 0.02, 0.25] },",
+    "zamiana": "  ember: { turn: [1.16, 0.77, 2.58], joint: \"#a57c62\", light: 0.53, seam: 0.72, far: [0.012, 0.02, 0.25] },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.ember.far #7 (0.02) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  ember: { turn: [1.16, 0.77, 0.86], joint: \"#a57c62\", light: 0.53, seam: 0.72, far: [0.012, 0.02, 0.25] },",
+    "zamiana": "  ember: { turn: [1.16, 0.77, 0.86], joint: \"#a57c62\", light: 0.53, seam: 0.72, far: [0.012, 0.06, 0.25] },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.slab.chip #3 (0.54) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  slab: { from: 1.03, joint: 0.15, chip: [0.54, 0.36], bright: [1.1, 0.3], rod: 0.21, rust: \"#7a4436\", cover: 0.62, night: 1.47, rim: 1.75, run: { half: 0.125, tile: 5.5, from: [0.56, 0.82], fray: 0.2 } },",
+    "zamiana": "  slab: { from: 1.03, joint: 0.15, chip: [1.62, 0.36], bright: [1.1, 0.3], rod: 0.21, rust: \"#7a4436\", cover: 0.62, night: 1.47, rim: 1.75, run: { half: 0.125, tile: 5.5, from: [0.56, 0.82], fray: 0.2 } },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.slab.rod #7 (0.21) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  slab: { from: 1.03, joint: 0.15, chip: [0.54, 0.36], bright: [1.1, 0.3], rod: 0.21, rust: \"#7a4436\", cover: 0.62, night: 1.47, rim: 1.75, run: { half: 0.125, tile: 5.5, from: [0.56, 0.82], fray: 0.2 } },",
+    "zamiana": "  slab: { from: 1.03, joint: 0.15, chip: [0.54, 0.36], bright: [1.1, 0.3], rod: 0.63, rust: \"#7a4436\", cover: 0.62, night: 1.47, rim: 1.75, run: { half: 0.125, tile: 5.5, from: [0.56, 0.82], fray: 0.2 } },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.slab.half #11 (0.125) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  slab: { from: 1.03, joint: 0.15, chip: [0.54, 0.36], bright: [1.1, 0.3], rod: 0.21, rust: \"#7a4436\", cover: 0.62, night: 1.47, rim: 1.75, run: { half: 0.125, tile: 5.5, from: [0.56, 0.82], fray: 0.2 } },",
+    "zamiana": "  slab: { from: 1.03, joint: 0.15, chip: [0.54, 0.36], bright: [1.1, 0.3], rod: 0.21, rust: \"#7a4436\", cover: 0.62, night: 1.47, rim: 1.75, run: { half: 0.375, tile: 5.5, from: [0.56, 0.82], fray: 0.2 } },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOWN_WEAR.slab.fray #15 (0.2) ×3",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "  slab: { from: 1.03, joint: 0.15, chip: [0.54, 0.36], bright: [1.1, 0.3], rod: 0.21, rust: \"#7a4436\", cover: 0.62, night: 1.47, rim: 1.75, run: { half: 0.125, tile: 5.5, from: [0.56, 0.82], fray: 0.2 } },",
+    "zamiana": "  slab: { from: 1.03, joint: 0.15, chip: [0.54, 0.36], bright: [1.1, 0.3], rod: 0.21, rust: \"#7a4436\", cover: 0.62, night: 1.47, rim: 1.75, run: { half: 0.125, tile: 5.5, from: [0.56, 0.82], fray: 0.6 } },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "odprysk cokołu bez progu stanu",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "if (aged && !slab && plinth)",
+    "zamiana": "if (!slab && plinth)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zacieki bez wzmocnienia",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "${f(T.runs.much)} * (aged ? ${f(T.aged.runs)} : 1.0) * drip",
+    "zamiana": "${f(T.runs.much)} * drip",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TURN ×0.5",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "const TURN = 0.25;",
+    "zamiana": "const TURN = 0.125;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zabytek zużyty",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": " || b.mapped?.kept) return 0;",
+    "zamiana": ") return 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wall-town.ts:58 argument",
+    "plik": "packages/engine/src/npr/wall-town.ts",
+    "tekst": "const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));",
+    "zamiana": "const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(0) : String(Number(n.toFixed(6))));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/wall-town.ts:58 1 → 0",
+     "symbol": "f"
+    }
+   },
+   {
+    "nazwa": "facade-frame.ts:215 argument 2",
+    "plik": "packages/engine/src/renderer/mapcity/facade-frame.ts",
+    "tekst": "  const style = facadeStyle({ use: b.use, levels: b.levels, height: b.height, ...(b.roof !== undefined ? { roof: b.roof } : {}), look: b.look, area, width: box.halfShort * 2, ...(b.shopfront !== undefined ? { shopfront: b.shopfront } : {}), ...(b.lifted ? { lifted: true } : {}), ...(b.roofShape ? { shape: b.roofShape } : {}), ...(b.freeTower ? { tower: true } : {}), ...(b.mapped?.material ? { material: b.mapped.material } : {}), ...(b.mapped?.wallColour ? { colour: b.mapped.wallColour } : {}) });",
+    "zamiana": "  const style = facadeStyle({ use: b.use, levels: b.levels, height: 0, ...(b.roof !== undefined ? { roof: b.roof } : {}), look: b.look, area, width: box.halfShort * 2, ...(b.shopfront !== undefined ? { shopfront: b.shopfront } : {}), ...(b.lifted ? { lifted: true } : {}), ...(b.roofShape ? { shape: b.roofShape } : {}), ...(b.freeTower ? { tower: true } : {}), ...(b.mapped?.material ? { material: b.mapped.material } : {}), ...(b.mapped?.wallColour ? { colour: b.mapped.wallColour } : {}) });",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/facade-frame.ts:215 b.height → 0",
+     "symbol": "facadeFrame"
+    }
+   },
+   {
+    "nazwa": "town-walls.ts:33 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "b.use === \"church\"",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/town-walls.ts:33 b.use === \"church\" → false",
+     "symbol": "townState"
+    }
+   },
+   {
+    "nazwa": "town-walls.ts:58 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "v.nx * sink.normals[3 * i]! + v.nz * sink.normals[3 * i + 2]! > 0.999",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/town-walls.ts:58 v.nx * sink.normals[3 * i]! + v.nz * sink.normals[3 * i + 2]! > 0.999 → true",
+     "symbol": "townWalls"
+    }
+   },
+   {
+    "nazwa": "town-walls.ts:69 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "mark === 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/town-walls.ts:69 mark === 0 → true",
+     "symbol": "townWalls"
+    }
+   }
+  ]
+ }
+}
