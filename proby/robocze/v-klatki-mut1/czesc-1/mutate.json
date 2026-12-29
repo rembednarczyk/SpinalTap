@@ -1,0 +1,188 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "7d139f808eb9d469c85d45842db2720c1d70dd9e",
+ "baseline": {
+  "files": 4,
+  "tests": 51,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "flota: zapas z ostatniego auta",
+   "file": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) one large car, laid out first among small ones, has room to spare for as large ones (G-2249): AssertionError: a place for large car 3 that comes: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "e461a301531164fc"
+  },
+  {
+   "name": "flota: zapas z najmniejszego auta",
+   "file": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) one large car, laid out first among small ones, has room to spare for as large ones (G-2249): AssertionError: a place for large car 3 that comes: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "1fd2ba4002c013ff"
+  },
+  {
+   "name": "UV: ulamki obciete",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) keeps a UV of 0.5 as it is, in two bytes where they hold it (G-2249): AssertionError: expected Uint16Array[ 0, 0, 0, 0, 0, 0, 0, …(129) ] to be an instance of Float32Array"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "key": "de4d2b500c825616"
+  },
+  {
+   "name": "kolejka wczytan niezapamietana",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/engine/test/preview-textures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-textures.test.ts > Seki's textures in the game and in the menu (G-2041) a texture that fails for the game's leaves the menu to load its own, not waiting for ever: AssertionError: expected 'waits for ever' to be 'loaded' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/preview-textures.test.ts"
+   ],
+   "key": "27074d6726535b01"
+  },
+  {
+   "name": "skok tylko wzdluz z",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "c7a7f9abd2d75792"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola klatki",
+  "mutacje": [
+   {
+    "nazwa": "flota: zapas z ostatniego auta",
+    "plik": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+    "tekst": "largest = Math.max(largest, sizeOf(m.pair));",
+    "zamiana": "largest = sizeOf(m.pair);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ]
+   },
+   {
+    "nazwa": "flota: zapas z najmniejszego auta",
+    "plik": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+    "tekst": "largest = Math.max(largest, sizeOf(m.pair));",
+    "zamiana": "largest = Math.min(largest || Infinity, sizeOf(m.pair));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ]
+   },
+   {
+    "nazwa": "UV: ulamki obciete",
+    "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+    "tekst": " && Number.isInteger(v)",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kolejka wczytan niezapamietana",
+    "plik": "packages/engine/src/renderer/model-bounds.ts",
+    "tekst": "  OVER.set(engine, over);",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-textures.test.ts"
+    ]
+   },
+   {
+    "nazwa": "skok tylko wzdluz z",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "Math.hypot(at.x - was.x, at.z - was.z) > ARRIVALS_JUMP",
+    "zamiana": "Math.abs(at.z - was.z) > ARRIVALS_JUMP",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ]
+   }
+  ]
+ }
+}

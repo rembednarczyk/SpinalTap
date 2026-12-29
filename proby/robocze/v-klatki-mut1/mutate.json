@@ -1,0 +1,350 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-klatki-mut.json",
+ "ref": "HEAD",
+ "sha": "7d139f808eb9d469c85d45842db2720c1d70dd9e",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "flota: zapas z ostatniego auta",
+   "file": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) one large car, laid out first among small ones, has room to spare for as large ones (G-2249): AssertionError: a place for large car 3 that comes: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "e461a301531164fc"
+  },
+  {
+   "name": "flota: zapas z pierwszego auta",
+   "file": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) one large car, laid out last among small ones, has room to spare for as large ones (G-2249): AssertionError: a place for large car 3 that comes: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "d5a8dcad5df60fa1"
+  },
+  {
+   "name": "flota: zapas z najmniejszego auta",
+   "file": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) one large car, laid out first among small ones, has room to spare for as large ones (G-2249): AssertionError: a place for large car 3 that comes: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "1fd2ba4002c013ff"
+  },
+  {
+   "name": "UV: typ ze znakiem",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) keeps a UV of 65535 as it is, in two bytes where they hold it (G-2249): AssertionError: expected [ +0, +0, +0, +0, +0, +0, +0, …(121) ] to deeply equal [ +0, +0, +0, +0, +0, +0, +0, …(121) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "key": "ec87dea8f8b52900"
+  },
+  {
+   "name": "UV: ulamki obciete",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) keeps a UV of 0.5 as it is, in two bytes where they hold it (G-2249): AssertionError: expected Uint16Array[ 0, 0, 0, 0, 0, 0, 0, …(129) ] to be an instance of Float32Array"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "key": "de4d2b500c825616"
+  },
+  {
+   "name": "kopia bajtow bez numeru pliku",
+   "file": "packages/engine/src/renderer/model-bytes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/engine/test/preview-textures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-textures.test.ts > Seki's textures in the game and in the menu (G-2041) are in the card once, asked for at once: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/preview-textures.test.ts"
+   ],
+   "key": "4e8b75d33d0e85ef"
+  },
+  {
+   "name": "kolejka wczytan niezapamietana",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/engine/test/preview-textures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-textures.test.ts > Seki's textures in the game and in the menu (G-2041) a texture that fails for the game's leaves the menu to load its own, not waiting for ever: AssertionError: expected 'waits for ever' to be 'loaded' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/preview-textures.test.ts"
+   ],
+   "key": "27074d6726535b01"
+  },
+  {
+   "name": "wrogowie poza kolejka",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) an enemy roused is there at once, however far: AssertionError: expected [ 11, 10 ] to deeply equal [ 11 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "b7a0034aded7fd3e"
+  },
+  {
+   "name": "skok tylko wzdluz z",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "c7a7f9abd2d75792"
+  },
+  {
+   "name": "miejsce gracza zapamietane tylko raz",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > a drive down Krakowskie (G-2249) builds one character a picture, each within 10 of its coming, still past 40 m, and leaves nobody out: AssertionError: one a picture: expected 1 to be 7 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "f592fd8821d2fe4a"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola klatki",
+  "mutacje": [
+   {
+    "nazwa": "flota: zapas z ostatniego auta",
+    "plik": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+    "tekst": "largest = Math.max(largest, sizeOf(m.pair));",
+    "zamiana": "largest = sizeOf(m.pair);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ]
+   },
+   {
+    "nazwa": "flota: zapas z pierwszego auta",
+    "plik": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+    "tekst": "largest = Math.max(largest, sizeOf(m.pair));",
+    "zamiana": "largest = largest || sizeOf(m.pair);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ]
+   },
+   {
+    "nazwa": "flota: zapas z najmniejszego auta",
+    "plik": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+    "tekst": "largest = Math.max(largest, sizeOf(m.pair));",
+    "zamiana": "largest = Math.min(largest || Infinity, sizeOf(m.pair));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ]
+   },
+   {
+    "nazwa": "UV: typ ze znakiem",
+    "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+    "tekst": "VertexBuffer.UNSIGNED_SHORT",
+    "zamiana": "VertexBuffer.SHORT",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ]
+   },
+   {
+    "nazwa": "UV: ulamki obciete",
+    "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+    "tekst": " && Number.isInteger(v)",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kopia bajtow bez numeru pliku",
+    "plik": "packages/engine/src/renderer/model-bytes.ts",
+    "tekst": "numbered(b.slice(0), b)",
+    "zamiana": "numbered(b.slice(0))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-textures.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kolejka wczytan niezapamietana",
+    "plik": "packages/engine/src/renderer/model-bounds.ts",
+    "tekst": "  OVER.set(engine, over);",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-textures.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wrogowie poza kolejka",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "(e.view?.kind === \"npc\" || e.view?.kind === \"enemy\")",
+    "zamiana": "e.view?.kind === \"npc\"",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ]
+   },
+   {
+    "nazwa": "skok tylko wzdluz z",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "Math.hypot(at.x - was.x, at.z - was.z) > ARRIVALS_JUMP",
+    "zamiana": "Math.abs(at.z - was.z) > ARRIVALS_JUMP",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ]
+   },
+   {
+    "nazwa": "miejsce gracza zapamietane tylko raz",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "this.at = at && { x: at.x, z: at.z };",
+    "zamiana": "this.at = at && (was ?? { x: at.x, z: at.z });",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ]
+   }
+  ]
+ }
+}

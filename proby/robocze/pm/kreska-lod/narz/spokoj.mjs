@@ -1,0 +1,22 @@
+// spokoj.mjs <A src> <B src> <scena>: 8 kadrów co 1/8 piksela, kreska = jasność bez tuszu minus z tuszem; ile kreska skacze z kadru na kadr.
+import { readFileSync } from 'node:fs'; import { gunzipSync } from 'node:zlib'; import { createRequire } from 'node:module'; import { execSync } from 'node:child_process'; import { join } from 'node:path';
+import { zrodlo } from './zrodlo.mjs';
+const [A, B, scena] = process.argv.slice(2), W = '/tmp/claude-0/s/999399459739/scratchpad/pm/kreska-lod/ruch';
+const ink = readFileSync(new URL('./odtworz.mjs', import.meta.url), 'utf8');
+// ta sama strona co w odtworz.mjs
+const strona = ink.slice(ink.indexOf('await page.evaluate(() => {') + 'await page.evaluate('.length, ink.indexOf('const licz = (s)')).trim().replace(/\);$/, '');
+const { chromium } = createRequire(join(execSync('npm root -g').toString().trim(), 'x.js'))('playwright');
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-watchdog'] }); const page = await b.newPage(); page.on('console', (m) => /GPU stall/.test(m.text()) || console.log(m.text())); page.on('pageerror', (e) => console.log('ERR', e.message));
+await page.evaluate(`(${strona})()`);
+const conv = (s, head) => head + 'out highp vec4 glFragColor;\n' + s.replace(/precision highp float;/, '').replace(/texture2D\(/g, 'texture(').replace(/varying /g, 'in ').replace(/gl_FragColor/g, 'glFragColor');
+const src = {}; for (const [k, d] of [['A', A], ['B', B]]) { const m = await zrodlo(d, 'npr/ink-reach.ts', ['INK_FLAT_FRAGMENT', 'INK_REACH_FRAGMENT', 'INK_TILE']); src[k] = [(await zrodlo(d, 'npr/line-art.ts', ['LINE_ART_FRAGMENT'])).LINE_ART_FRAGMENT, m.INK_FLAT_FRAGMENT, m.INK_REACH_FRAGMENT, m.INK_TILE]; }
+await page.evaluate(() => { globalThis.LINIE = { A: [], B: [] }; });
+for (let i = 0; i < 8; i++) {
+  const f = (x) => `${W}/${scena}-${i}/kreska.${x}`, rec = JSON.parse(readFileSync(f('json'))); for (const t of Object.keys(rec.textures)) rec.textures[t].data = gunzipSync(readFileSync(f(`${t}.gz`))).toString('base64'); rec.out = gunzipSync(readFileSync(f('out.gz'))).toString('base64');
+  const head = rec.src.slice(0, rec.src.indexOf('in vec2 vUV')), P = Object.fromEntries(Object.entries(src).map(([k, [l, a, c, t]]) => [k, [conv(l, head), [conv(a, head), conv(c, head), t]]]));
+  await page.evaluate(([rec, P]) => { nowy(rec); const s0 = REC.uniforms.inkStrength.v; for (const k of ['A', 'B']) { delete TEX.reachSampler; maska(P[k][1]); REC.uniforms.inkStrength.v = [0]; const n = puść(P[k][0]).o; REC.uniforms.inkStrength.v = s0; const o = puść(P[k][0]).o, l = new Float32Array(o.length / 4); for (let j = 0; j < l.length; j++) l[j] = (0.299 * (n[4 * j] - o[4 * j]) + 0.587 * (n[4 * j + 1] - o[4 * j + 1]) + 0.114 * (n[4 * j + 2] - o[4 * j + 2])) / Math.max(12, 0.299 * n[4 * j] + 0.587 * n[4 * j + 1] + 0.114 * n[4 * j + 2]); LINIE[k].push(l); } }, [rec, P]);
+}
+console.log(scena, JSON.stringify(await page.evaluate(() => { const o = {}; for (const [k, L] of Object.entries(LINIE)) { const n = L[0].length; let tusz = 0, skok = 0, duze = 0, mig = 0, samot = 0; for (let j = 0; j < n; j++) { let zm = 0, prev = 0; for (let i = 0; i < 8; i++) { tusz += L[i][j] / 8; if (i) { const d = L[i][j] - L[i - 1][j]; skok += Math.abs(d) / 7; if (Math.abs(d) > 0.3) { duze++; if (prev && Math.sign(d) !== prev) zm++; prev = Math.sign(d); } } } if (zm) mig++; }
+  const w = FB.w; for (let i = 0; i < 8; i++) for (let j = w + 1; j < n - w - 1; j++) if (L[i][j] > 0.3 && Math.max(L[i][j - 1], L[i][j + 1], L[i][j - w], L[i][j + w], L[i][j - w - 1], L[i][j - w + 1], L[i][j + w - 1], L[i][j + w + 1]) < 0.1) samot++;
+  o[k] = { tuszNaKadr: Math.round(tusz), skokNaKadr: Math.round(skok), skokDoTuszu: +(100 * skok / tusz).toFixed(2), duzeSkokiNaKadr: Math.round(duze / 7), pikseleTamIZPowrotem: mig, samotneNaKadr: +(samot / 8).toFixed(1) }; } const w = FB.w, zgub = (X, Y) => { let c = 0; for (let i = 0; i < 8; i++) for (let j = w + 1; j < X[i].length - w - 1; j++) if (X[i][j] > 0.3) { let m = 0; for (const e of [-w - 1, -w, -w + 1, -1, 0, 1, w - 1, w, w + 1]) m = Math.max(m, Y[i][j + e]); if (m < 0.1) c++; } return +(c / 8).toFixed(1); }; const tus = LINIE.A.reduce((q, l) => q + l.reduce((a, v) => a + (v > 0.3 ? 1 : 0), 0), 0) / 8; o.pikseleKreskiNaKadr = Math.round(tus); o.zgubioneNaKadr = zgub(LINIE.A, LINIE.B); o.noweNaKadr = zgub(LINIE.B, LINIE.A); return o; })));
+await b.close();
