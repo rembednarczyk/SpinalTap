@@ -1,7 +1,6 @@
 import type { Transform } from "@seki/core";
 import type { WallProbe } from "../body-lay";
 import type { CharacterRig } from "../character-rig";
-import { dropFull } from "../clips/full-pose";
 import { looseToes } from "../toes-up";
 import { type Ragdoll, type RagdollMode, type RagdollWorld, advance, leadOf, ragdollOf, samePlan } from "./drive";
 import { particlesOfRig } from "./from-rig";
@@ -58,7 +57,6 @@ const smooth = (k: number): number => k * k * (3 - 2 * k);
 const lay = (rig: CharacterRig, rd: Ragdoll): void => {
   poseRig(rig, rd.p.pos, rd.build, rd.yaw, leadOf(rd));
   looseToes(rig, 1);
-  dropFull(rig);
 };
 
 export class Ragdolls {
@@ -174,7 +172,6 @@ export class Ragdolls {
     if (k < 1) {
       easeFrom(rig, e.from, smooth(k));
       looseToes(rig, 1 - smooth(k));
-      dropFull(rig, 1 - smooth(k));
     }
     particlesOfRig(rig, e.rd.build, (e.shown ??= new Float64Array(PARTICLES * 3)));
   }

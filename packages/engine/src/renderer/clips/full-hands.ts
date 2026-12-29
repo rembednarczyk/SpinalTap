@@ -56,13 +56,13 @@ const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 export interface Leaning {
   /** How much of the hand lies down (0..1), as it goes there evenly in time. */
   k: number;
-  /** The arm got too short: off the ground until the clip has no weight on the hand either. */
+  /** It has let go: off the ground until the clip has no weight on the hand either. */
   gone: boolean;
   /** Where the wrist is on the ground and how the hand is turned lying flat there; it stays so once the hand is all down (`lies`). */
   readonly at: Vector3;
   readonly flat: Quaternion;
   lies: boolean;
-  /** Has had all its weight since it came to lie: only then does less of it mean it goes. */
+  /** Has had all the weight alone since it came to lie: only then does less of it mean it goes. */
   bore: boolean;
   /** It was put down anew once: a hand is not picked up again and again. */
   moved: boolean;
@@ -159,11 +159,11 @@ const longOf = (rig: CharacterRig): number => REACH * (rig.reach!.upper + rig.re
 /** How much too high the shoulder is for a wrist `high` over its place or `nearer` to under the shoulder (m, negative: it reaches). */
 const over = (rig: CharacterRig, shoulder: Vector3, on: Leaning, high: number, nearer: number): number =>
   shoulder.y - high - Math.sqrt(Math.max(0, longOf(rig) ** 2 - Math.max(0, Math.hypot(on.at.x - shoulder.x, on.at.z - shoulder.z) - nearer) ** 2));
-/** How much too high the shoulder is for the hand to lie flat, how much of that its heel makes up for, and how much a slide of the hand. */
-export const shortOf = (rig: CharacterRig, side: 0 | 1, shoulder: Vector3, on: Leaning): { readonly short: number; readonly heel: number; readonly slide: number } => {
+/** How much too high the shoulder is for the hand to lie flat, and how much of that its heel makes up for. */
+export const shortOf = (rig: CharacterRig, side: 0 | 1, shoulder: Vector3, on: Leaning): { readonly short: number; readonly heel: number } => {
   const flat = highOf(rig, side, on.flat);
   const short = over(rig, shoulder, on, flat, NEARER[on.lies ? 1 : 0]);
-  return { short, heel: highOf(rig, side, heelUp(on.flat, on.heel)) - flat, slide: short - over(rig, shoulder, on, flat, NEARER[0]) };
+  return { short, heel: highOf(rig, side, heelUp(on.flat, on.heel)) - flat };
 };
 
 /** With the clip's hand so far from where hers lies (m) hers is put down anew towards it, no further than so (m: the wrist would bend too far), over so many seconds and so high over the ground at the most (m). */

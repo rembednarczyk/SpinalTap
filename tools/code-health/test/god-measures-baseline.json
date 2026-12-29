@@ -11,7 +11,7 @@
   "interfaceFields": {
     "packages/ui/src/store/ui-store.ts#UiState": 113,
     "packages/sim/src/world/components/entity.ts#Entity": 78,
-    "packages/engine/src/renderer/character-rig.ts#CharacterRig": 70,
+    "packages/engine/src/renderer/character-rig.ts#CharacterRig": 67,
     "packages/ui/src/intents.ts#UiIntents": 70,
     "packages/ui/src/store/ui-vm.ts#SettingsVm": 48,
     "packages/app/src/debug-api.ts#DebugApi": 36,

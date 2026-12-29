@@ -1,4 +1,4 @@
-import { type AppearanceDescriptor, type GrabPhase, MELEE_KNOCKDOWN, type Transform } from "@seki/core";
+import { type ActivityId, type AppearanceDescriptor, type GrabPhase, MELEE_KNOCKDOWN, type Transform } from "@seki/core";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import type { TransformNode } from "../src/babylon";
 import { setWeaponDrawn } from "../src/renderer/character-animation";
@@ -34,6 +34,7 @@ const REST: Readonly<Record<string, Play>> = {
   "kicking": [(rig) => startSwing(rig, 0, 0.35, 0.5, { move: "kick", own: true }), more({ guard: 1 }), 24],
   "at a car": [null, more({ car: { act: "enter", t: 0.6, yaw: 0, seat: { x: 0.4, y: 0.33, z: 0 }, floor: 0 } } as Partial<Transform>), 10],
   "in a grab": [null, more({ grab: "hold" as GrabPhase }), 15],
+  "waking for the first time": [null, { activity: "wake" as ActivityId }, 45],
   "knocked out": [null, more({ unconscious: true }), 45],
 };
 /** Those that have, for the others. */
