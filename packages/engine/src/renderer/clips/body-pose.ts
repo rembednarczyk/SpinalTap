@@ -13,7 +13,7 @@ import { fightWeight, poseFists, punchTaken } from "./fist-clips";
 import { poseMelee } from "./melee-clips";
 import { ladderOutFrame } from "./ladder-clips";
 import { poseDodge, poseNpcBlow, poseMove } from "./move-clips";
-import { footUnder, levelToes, plantFeet, standOn, standOnToes, treadGround, turnOverFeet } from "./ground";
+import { footUnder, levelToes, plantFeet, standOn, standOnToes, turnOverFeet } from "./ground";
 import { rollFrame } from "./roll-clips";
 import { poseTaunt } from "./taunt-clip";
 import { turnFrame } from "./turn-clips";
@@ -51,8 +51,6 @@ const IDLE_EASE = 3;
  * torso and 60° of the thighs from one frame to the next.
  */
 const FIGHT_STILL_EASE = 0.2;
-/** Speeds (m/s) the feet of a figure with a blade begin to come down to the ground of a run at, and do wholly. */
-const RUNS = [2, 3.2] as const;
 
 interface BodyState {
   idle: number;
@@ -73,15 +71,13 @@ interface BodyState {
   fightStill: number;
   /** How far it is up and about on its feet, no activity or death having the legs, eased as the idle: the boots go by the ground (`levelToes`). */
   onFeet: number;
-  /** How far it runs (0..1), eased as the idle: with a blade a run's feet come down to the ground (`treadGround`). */
-  run: number;
 }
 const states = new WeakMap<CharacterRig, BodyState>();
 /** A figure first seen standing stands in the idle from the start (the reference still, G-030, is posed the same however long it took). */
 const stateOf = (rig: CharacterRig, idle: number, move: number, fightStill: number, onFeet: number): BodyState => {
   let s = states.get(rig);
   if (!s) {
-    s = { idle, move, offset: figureSeed(rig), flinch: rig.flinch, hit: null, hitAmount: 0, punched: false, heavy: false, shift: 0, fightStill, onFeet, run: 0 };
+    s = { idle, move, offset: figureSeed(rig), flinch: rig.flinch, hit: null, hitAmount: 0, punched: false, heavy: false, shift: 0, fightStill, onFeet };
     states.set(rig, s);
   }
   return s;
@@ -388,8 +384,5 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
   rig.body.position.x += shift - s.shift;
   s.shift = shift + easeCuts(rig, dt, crouchShown(rig) > 0, speed, alive ? feet : 0);
   s.onFeet += (free - s.onFeet) * Math.min(1, dt * IDLE_EASE);
-  // Only a figure with a blade: it goes where the boot in its place would, and in a run both feet come down to the ground (body mods, `noga-ploza`).
-  s.run += (Math.min(1, Math.max(0, (speed - RUNS[0]) / (RUNS[1] - RUNS[0]))) - s.run) * Math.min(1, dt * IDLE_EASE);
-  if (alive) treadGround(rig, s.run, s.onFeet * feet * (1 - crouchShown(rig)));
   if (alive) levelToes(rig, s.onFeet * feet);
 };

@@ -4,6 +4,7 @@ import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { MELEE_KNOCKDOWN } from "@seki/core";
 import { beforeAll, describe, expect, it } from "vitest";
+import { type AbstractMesh, Vector3 } from "../src/babylon";
 import { startStagger } from "../src/renderer/characters";
 import { noteHit } from "../src/renderer/clips/death-clips";
 import { LYING_LIFTS } from "../src/renderer/clips/lying-lift.generated";
@@ -12,7 +13,6 @@ import { LYING_WAYS, type LyingWay, raiseLying, wearLying } from "../src/rendere
 import { animateKnockout } from "../src/renderer/knockout-pose";
 import { toesUp } from "../src/renderer/toes-up";
 import { armScene } from "./arm-scene";
-import { RISES, type Rise, lowest, rising } from "./skin-low";
 import { figure } from "./stance-rig";
 
 /*
@@ -27,12 +27,38 @@ const s = armScene();
 beforeAll(s.warm, 20_000);
 
 type Dressed = Awaited<ReturnType<typeof s.dressed>>;
-/** The ways of the lifts one lies still in; in the others it is getting up. */
-type Lying = Exclude<LyingWay, Rise>;
-const LIES = LYING_WAYS.filter((way): way is Lying => !(RISES as readonly string[]).includes(way));
+const HANGS = /skirt|sleeve|hair|coat|tie/i;
+const TRUNK = /Hips|Spine|Chest|UpperLeg/;
+const LEFT_BOOT = /L_(Foot|Toe)/;
+const LEFT_HAND = /L_(Hand|Thumb|Index|Middle|Ring|Little)/;
+/** The lowest point of the skin and the clothes on it, of all but the left hand, of the trunk and the thighs, and of the left boot (m). */
+const lowest = (d: Dressed): { low: number; rest: number; trunk: number; boot: number; of: string } => {
+  let [low, rest, trunk, boot, name] = [Infinity, Infinity, Infinity, Infinity, ""];
+  const p = new Vector3();
+  for (const m of d.meshes as AbstractMesh[]) {
+    const bones = m.skeleton?.bones;
+    // The backpack (G-2149) goes into the ground under a back that lies on it: raised by its depth the figure would hang over it.
+    if (!bones || m.metadata?.toonSource?.source?.part === "hair" || m.name.endsWith("-pack")) continue;
+    m.skeleton!.prepare(true);
+    const [at, world, of, share] = [m.getPositionData(true)!, m.computeWorldMatrix(true), m.getVerticesData("matricesIndices")!, m.getVerticesData("matricesWeights")!];
+    for (const i of new Set(m.getIndices()!)) {
+      let most = i * 4;
+      for (let k = most + 1; k < i * 4 + 4; k++) if (share[k]! > share[most]!) most = k;
+      const bone = bones[of[most]!]!.name;
+      if (HANGS.test(bone)) continue;
+      const { y } = Vector3.TransformCoordinatesFromFloatsToRef(at[i * 3]!, at[i * 3 + 1]!, at[i * 3 + 2]!, world, p);
+      if (y < low) [low, name] = [y, bone];
+      if (!LEFT_HAND.test(bone)) rest = Math.min(rest, y);
+      if (TRUNK.test(bone)) trunk = Math.min(trunk, y);
+      if (LEFT_BOOT.test(bone)) boot = Math.min(boot, y);
+    }
+  }
+  return { low, rest, trunk, boot, of: name };
+};
+
 const HITS = { front: [0.3, false], back: [-0.3, false], head: [0.3, true] } as const;
 /** `cast` lying `way`, once it is still. */
-const lying = async (cast: string, way: Lying): Promise<Dressed> => {
+const lying = async (cast: string, way: LyingWay): Promise<Dressed> => {
   const d = await s.dressed(cast);
   s.go(d, {}, 10);
   if (way === "down") {
@@ -48,7 +74,7 @@ const lying = async (cast: string, way: Lying): Promise<Dressed> => {
 };
 
 describe("the skin of one lying is on the ground (G-2193)", () => {
-  it.each(["mori", "tetsu", "kaito", "kurosawa", "hana", "hina", "mei", "ume", "ganger", "fixer"].flatMap((cast) => LIES.map((way) => [cast, way] as const)))("%s, %s", async (cast, way) => {
+  it.each(["mori", "tetsu", "kaito", "kurosawa", "hana", "hina", "mei", "ume", "ganger", "fixer"].flatMap((cast) => LYING_WAYS.map((way) => [cast, way] as const)))("%s, %s", async (cast, way) => {
     const d = await lying(cast, way);
     const { low, rest, trunk, boot, of } = lowest(d);
     expect(rest, `into it, ${of}`).toBeGreaterThan(-0.03);
@@ -67,20 +93,13 @@ describe("the skin of one lying is on the ground (G-2193)", () => {
     const rows: string[] = [];
     for (const cast of ["heroine", "ganger", "fixer", "ripperdoc", ...Object.keys(manifest.cast)]) {
       const lifts: number[] = [];
-      for (const [i, way] of LIES.entries()) {
+      for (const [i, way] of LYING_WAYS.entries()) {
         const d = await lying(cast === "heroine" ? "seki" : cast, way);
         const { low: l, trunk: t, of } = lowest(d);
         const [low, trunk] = [Math.round(l * 1000), Math.round(t * 1000)];
         if (env.LYING_LOG) appendFileSync(env.LYING_LOG, `${cast} ${way} ${low} ${trunk} ${of}\n`);
         s.leave(d);
         lifts.push((LYING_LIFTS[cast]?.[i] ?? 0) + (low < -25 ? Math.max(0, Math.min(-20 - low, 30 - trunk)) : trunk > 30 ? -Math.max(0, Math.min(low + 20, trunk - 30)) : 0));
-      }
-      for (const way of RISES) {
-        const had = LYING_LIFTS[cast]?.[LYING_WAYS.indexOf(way)] ?? 0;
-        const { rest, all } = await rising(s, cast === "heroine" ? "seki" : cast, way, 1);
-        const low = Math.round(Math.min(rest, all) * 1000);
-        if (env.LYING_LOG) appendFileSync(env.LYING_LOG, `${cast} ${way} ${low}\n`);
-        lifts.push(low < -45 || low > -35 ? Math.max(0, had - 40 - low) : had);
       }
       rows.push(`  ${/^\w+$/.test(cast) ? cast : JSON.stringify(cast)}: [${lifts.join(", ")}],`);
     }

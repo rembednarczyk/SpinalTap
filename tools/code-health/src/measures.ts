@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import ts from "typescript";
 import { parseSource, sources } from "./classes";
-import { type Repo, classMembers, diskRepo, inheritedFields, literalMembers, repoOf } from "./inherited";
 
 /**
  * Where responsibilities gather once the methods of a class are held (ADR-0031, the hunt of 22.12): the fields of
@@ -10,9 +9,9 @@ import { type Repo, classMembers, diskRepo, inheritedFields, literalMembers, rep
  * parse of a file gives all four; `compareBaseline` holds them to `test/god-measures-baseline.json`.
  */
 
-/** Fields of a class: its properties, but those holding a function, and the constructor's `private x: X`; with those of its base classes of the repository (`inherited.ts`, G-2013). */
+/** Fields of a class: its properties, but those holding a function, and the constructor's `private x: X`. */
 export const CLASS_FIELD_LIMIT = 20;
-/** Members of an interface or of an intersection of types with those of its bases of the repository (`inherited.ts`, G-2013), or of the literal of a type alias. A name of one type alone (`type A = B`) has none of its own. */
+/** Members written in an interface or in the literal of a type alias itself, not the inherited ones. */
 export const INTERFACE_FIELD_LIMIT = 25;
 /** Lines a module runs at its top level: no imports, declarations, functions and data (`runs`). */
 export const MODULE_LINE_LIMIT = 120;
@@ -43,6 +42,20 @@ export const DATA_INTERFACES: readonly string[] = [
 /** Tables of data built by calls (`yard(…)`, `lazyArray(…)`): the places of the city and the corrections of its map. */
 export const DATA_MODULES = /^(packages\/sim\/src\/content\/|tools\/osm-import\/src\/corrections[^/]*\.ts$)/;
 
+const isFunction = (e: ts.Expression | undefined): boolean => !!e && (ts.isArrowFunction(e) || ts.isFunctionExpression(e));
+
+const classFields = (c: ts.ClassLikeDeclaration): number => {
+  const own = c.members.filter((m) => ts.isPropertyDeclaration(m) && !isFunction(m.initializer)).length;
+  return own + (c.members.find(ts.isConstructorDeclaration)?.parameters.filter((p) => p.modifiers?.length).length ?? 0);
+};
+
+/** Members of a type written in place: a literal, or the literals of an intersection. */
+const literalFields = (t: ts.TypeNode): number => {
+  if (ts.isTypeLiteralNode(t)) return t.members.length;
+  if (ts.isParenthesizedTypeNode(t)) return literalFields(t.type);
+  return ts.isIntersectionTypeNode(t) ? t.types.reduce((n, u) => n + literalFields(u), 0) : 0;
+};
+
 /** Whether an initializer runs something as the module loads: a call or `new` outside a function, a class, an object, an array and a template, which are declarations and data. */
 const runs = (e: ts.Node): boolean => {
   if (ts.isFunctionLike(e) || ts.isClassExpression(e) || ts.isObjectLiteralExpression(e) || ts.isArrayLiteralExpression(e) || ts.isTemplateExpression(e)) return false;
@@ -68,26 +81,25 @@ const importOf = (n: ts.Node): ts.Node | undefined => {
   return ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword ? n.arguments[0] : undefined;
 };
 
-/** All four measures of one file's text, small values too; bases in other files count when `repo` has them. */
-export const measureFile = (path: string, text: string, repo: Repo = repoOf(new Map([[path, text]]))): Sizes => {
+/** All four measures of one file's text, small values too. */
+export const measureFile = (path: string, text: string): Sizes => {
   const source = parseSource(path, text);
   const classes: Record<string, number> = {};
   const interfaces: Record<string, number> = {};
   const imports = new Set<string>();
   // An interface declared in two parts is one interface.
-  const parts = new Map<string, (ts.InterfaceDeclaration | ts.TypeAliasDeclaration)[]>();
+  const add = (to: Record<string, number>, name: string, n: number): void => {
+    to[`${path}#${name}`] = (to[`${path}#${name}`] ?? 0) + n;
+  };
   const visit = (n: ts.Node): void => {
-    if (ts.isClassLike(n) && n.name) classes[`${path}#${n.name.text}`] = (classes[`${path}#${n.name.text}`] ?? 0) + classMembers(n).length + inheritedFields(repo, path, [n]).size;
-    if (ts.isInterfaceDeclaration(n) || ts.isTypeAliasDeclaration(n)) parts.set(n.name.text, [...(parts.get(n.name.text) ?? []), n]);
+    if (ts.isClassLike(n) && n.name) add(classes, n.name.text, classFields(n));
+    if (ts.isInterfaceDeclaration(n)) add(interfaces, n.name.text, n.members.length);
+    if (ts.isTypeAliasDeclaration(n)) add(interfaces, n.name.text, literalFields(n.type));
     const module = importOf(n);
     if (module && ts.isStringLiteralLike(module)) imports.add(module.text);
     ts.forEachChild(n, visit);
   };
   visit(source);
-  for (const [name, all] of parts) {
-    const own = all.reduce((n, p) => n + (ts.isInterfaceDeclaration(p) ? p.members : literalMembers(p.type)).length, 0);
-    interfaces[`${path}#${name}`] = own + inheritedFields(repo, path, all).size;
-  }
   const lines = source.statements.flatMap(running).reduce((sum, n) => sum + codeLines(text.slice(n.getStart(source), n.end)), 0);
   return { classFields: classes, interfaceFields: interfaces, moduleLines: { [path]: lines }, imports: { [path]: imports.size } };
 };
@@ -105,8 +117,8 @@ export const overLimits = (files: readonly Sizes[]): Sizes =>
   build((m) => files.flatMap((f) => Object.entries(f[m])).filter(([key, n]) => n > LIMITS[m] && !isData(m, key)));
 
 /** What is over its limit under these directories (paths from `root`). */
-export const measureDirs = (root: string, dirs: readonly string[], repo = diskRepo(root)): Sizes =>
-  overLimits(dirs.flatMap((dir) => sources(join(root, dir))).map((file) => measureFile(relative(root, file).split(sep).join("/"), readFileSync(file, "utf8"), repo)));
+export const measureDirs = (root: string, dirs: readonly string[]): Sizes =>
+  overLimits(dirs.flatMap((dir) => sources(join(root, dir))).map((file) => measureFile(relative(root, file).split(sep).join("/"), readFileSync(file, "utf8"))));
 
 /** Every difference between what was found and the baseline, one line each; none when they are the same. */
 export const compareBaseline = (found: Sizes, baseline: Sizes): string[] =>

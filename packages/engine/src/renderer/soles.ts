@@ -10,10 +10,7 @@ import type { CharacterRig } from "./character-rig";
 
 /** The points a boot of a file can stand on, x y z in its foot bone's frame, as the file has it. */
 export type FileSole = Float32Array;
-export type FileSoles = readonly [FileSole, FileSole] & {
-  /** The side that has a blade on the shin and no boot. */
-  readonly blade?: 0 | 1;
-};
+export type FileSoles = readonly [FileSole, FileSole];
 
 /** One leg down to the sole, as it hangs at rest in the rig's joints (metres). */
 export interface Sole {
@@ -31,11 +28,6 @@ export interface Sole {
   readonly heel: number;
   /** How high over the ground the ankle is with the boot lying flat. */
   readonly ankle: number;
-  /**
-   * A blade in place of the foot (the prosthetic leg of the body mods): it is stiff on the shin, so `points` stand as the shin does.
-   * The points of the boot that would be there, the other foot's mirrored, tell how high a healthy foot goes; null for a boot.
-   */
-  readonly boot: Float32Array | null;
 }
 export interface Soles {
   readonly feet: readonly [Sole, Sole];
@@ -94,34 +86,19 @@ const lowestOf = (boot: readonly number[], turn: Matrix): FileSole => {
  * tells the left and the right foot's bone by its name.
  */
 export const readSoles = (meshes: readonly AbstractMesh[], isFoot: (name: string, side: 0 | 1) => boolean): FileSoles | null => {
-  const read = (side: 0 | 1, bladed: boolean): FileSole | null => {
+  const soles = ([0, 1] as const).map((side) => {
     const boot: number[] = [];
     let turn: Matrix | null = null;
     for (const mesh of meshes) {
       const bones = mesh.skeleton?.bones;
       const foot = bones?.find((b) => isFoot(b.name, side));
       if (!bones || !foot) continue;
-      const shin = foot.getParent();
-      bootOf(mesh, foot, bladed && shin ? new Set([bones.indexOf(shin)]) : footBones(bones, foot), boot);
+      bootOf(mesh, foot, footBones(bones, foot), boot);
       turn ??= foot.getAbsoluteInverseBindMatrix().clone().invert();
     }
     return turn && boot.length > 0 ? lowestOf(boot, turn) : null;
-  };
-  const soles = [read(0, false), read(1, false)] as const;
-  if (soles[0] && soles[1]) return [soles[0], soles[1]];
-  // One boot and a shin with a blade on it: what the shin's own mesh comes down to is what it stands on.
-  const blade = soles[0] ? 1 : 0;
-  const [other, at] = [soles[1 - blade], soles[1 - blade] && read(blade, true)];
-  if (!other || !at) return null;
-  return Object.assign(blade === 0 ? ([at, other] as const) : ([other, at] as const), { blade } as const);
-};
-
-/** Of a file with a `blade` on one shin: it reaches as far as the boot on the other foot, whose points mirrored are the boot that would be there. */
-export const withBlade = ([left, right]: Soles["feet"], blade?: 0 | 1): Soles["feet"] => {
-  if (blade === undefined) return [left, right];
-  const [on, other] = blade === 0 ? [left, right] : [right, left];
-  const bladed: Sole = { ...on, toe: other.toe, heel: other.heel, boot: other.points.map((v, i) => (i % 3 === 0 ? -v : v)) };
-  return blade === 0 ? [bladed, right] : [left, bladed];
+  });
+  return soles[0] && soles[1] ? [soles[0], soles[1]] : null;
 };
 
 const worn = new WeakMap<CharacterRig, Soles>();
@@ -160,7 +137,6 @@ const ownSoles = (rig: CharacterRig): Soles => {
     toe: TOE,
     heel: HEEL,
     ankle,
-    boot: null,
   });
   const soles: Soles = { feet: [foot(rig.legL), foot(rig.legR)], wide: 1 };
   own.set(rig, { hip: rig.legL.position.y, soles });
