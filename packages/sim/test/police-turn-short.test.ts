@@ -79,6 +79,16 @@ describe("somebody standing where a unit's way turns back at a point (G-2202)", 
     expect([3.5, 3.6].map((x) => turned([her(0, 43.3)], { parked: [parked(x)] }) === 39.5)).toEqual([false, true]);
   });
 
+  it("the same on a lane that runs east, and with a second one standing behind it", () => {
+    const flip = ([x, z]: readonly [number, number]): [number, number] => [z, x];
+    const east = lanePath(PATH.points.map(flip), [...PATH.speeds], PATH.cost);
+    const to = turnShort(carOn(east, 29, 0), east, 29, [her(43.3, 0)], () => [], () => true);
+    const north = turnShort(carOn(PATH, 29, 0), PATH, 29, [her(0, 43.3)], () => [], () => true);
+    expect(to.points.length).toBe(north.points.length);
+    north.points.forEach((p, k) => expect(Math.hypot(to.points[k]![0] - p[1], to.points[k]![1] - p[0])).toBeLessThan(1e-6));
+    expect(turned([her(0, 43.3), her(0, 20)])).toBe(39.5);
+  });
+
   it("not across by a second one standing in the other lane: sooner still", () => {
     expect([her(6, 32), her(3, 32)].map((o) => turned([her(0, 43.3), o]))).toEqual([39.5, 30]);
   });
@@ -173,8 +183,8 @@ describe("a lane that turns round in an arc tighter than a unit's car turns (G-2
   it("only one of a lane's end: 120 degrees within 4 m, not a wider one, nor a corner, nor one its top turns by less", () => {
     expect([1.8, 2].map((r) => top(round(r)) !== null)).toEqual([true, false]);
     expect([110, 135, 150].map((deg) => top(round(1.2, deg)) !== null)).toEqual([false, false, true]);
-    // 109 degrees within 4 m, by its top 123.
-    expect(top(round(2.1, 240))).toBeNull();
+    // 115 degrees within 4 m, by its top 129.
+    expect(top(round(2, 270))).toBeNull();
   });
 
   it("with 5 m of its way left past the arc's top", () => {
