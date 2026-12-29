@@ -1,0 +1,154 @@
+{
+ "spec": "docs/mutacje/poscig-zaparkowane.json",
+ "ref": "HEAD",
+ "sha": "26068a991188ce25e9fc74a6eb882019695747b7",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "STANDS ×3",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 32,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/tessen-hunt-parked.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "ccbc4a953e64f635",
+   "auto": {
+    "constant": "STANDS",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "SWING_CLEAR ×3",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 32,
+    "failedFiles": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-by-her.test.ts > somebody come up to where a unit turns back, its car there already (G-2235) it turns back behind it, at the first place its car swings clear of them, and no farther back than it may: AssertionError: expected [ 38.5, 37, null, null ] to deeply equal [ 38.5, 37, 34, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/tessen-hunt-parked.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "79dd6bd774ea6d92",
+   "auto": {
+    "constant": "SWING_CLEAR",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "STEP ×3",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 32,
+    "failedFiles": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-by-her.test.ts > somebody come up to where a unit turns back, its car there already (G-2235) it turns back behind it, at the first place its car swings clear of them, and no farther back than it may: AssertionError: expected [ null, null ] to deeply equal [ 33, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/tessen-hunt-parked.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "df1c816fc2b5cdd6",
+   "auto": {
+    "constant": "STEP",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2225, G-2235: pościg Tessen widzi zaparkowane auta; radiowóz cofa i zawraca obok osoby, która staje przy punkcie zawracania",
+  "mutacje": [
+   {
+    "nazwa": "STANDS ×3",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "const STANDS = 0.3;",
+    "zamiana": "const STANDS = 0.9;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/tessen-hunt-parked.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ],
+    "auto": {
+     "constant": "STANDS",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "SWING_CLEAR ×3",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "const SWING_CLEAR = 0.1;",
+    "zamiana": "const SWING_CLEAR = 0.3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/tessen-hunt-parked.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ],
+    "auto": {
+     "constant": "SWING_CLEAR",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "STEP ×3",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "const STEP = 0.5;",
+    "zamiana": "const STEP = 1.5;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/tessen-hunt-parked.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ],
+    "auto": {
+     "constant": "STEP",
+     "side": "×3"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,394 @@
+diff --git a/packages/engine/src/npr/super-skin.ts b/packages/engine/src/npr/super-skin.ts
+index 58bffe3b4..056f9c129 100644
+--- a/packages/engine/src/npr/super-skin.ts
++++ b/packages/engine/src/npr/super-skin.ts
+@@ -57,6 +57,8 @@ float plateDrawn(vec2 in2, vec2 off, float px) {
+ 
+ /** A superstructure's wall as it is painted: its own paint in, sun the cosine between it and the sun, the plates, the odd ones and the rust out. The windows' walls (a storey in meta.x) have a seam between two windows and none through one. */
+ vec3 superSkin(vec3 paint, vec2 q, vec2 meta, float dist, float night, float sun) {
++  // No wall at all, with no seed of a house: the carp of Neon Koi and its steel letters keep their paint.
++  if (meta.x + meta.y < 0.0001) return paint;
+   float storey = floor(meta.x + 0.0005) / 10.0;
+   bool windows = storey > 0.05;
+   float noon = mix(mix(${f(K.day.shade)}, ${f(K.day.sun)}, smoothstep(${f(K.day.turn[0])}, ${f(K.day.turn[1])}, sun)), 1.0, night);
+diff --git a/packages/engine/src/npr/wall-inserts.ts b/packages/engine/src/npr/wall-inserts.ts
+index af73b56fb..4d490bbc1 100644
+--- a/packages/engine/src/npr/wall-inserts.ts
++++ b/packages/engine/src/npr/wall-inserts.ts
+@@ -23,6 +23,9 @@ export const WALL_INSERTS = {
+   glint: "#8fd8ff",
+   /** From how many pixels to a centimetre the small things are drawn. */
+   sight: [0.25, 0.7],
++  /** The cables' one tone from afar, and by the same measure from where to where their own colours come in. */
++  bundle: "#5f6a88",
++  near: [0.45, 0.8],
+ } as const;
+ 
+ const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));
+@@ -140,6 +143,8 @@ void wearInsert(vec2 q, float more, float storey, float night, float px, out flo
+       float i = clamp(floor(k), 0.0, 4.0);
+       vec3 c = i < 0.5 ? ${screen(I.cables[0])} : i < 1.5 ? ${screen(I.cables[1])} : i < 2.5 ? ${screen(I.cables[2])} : i < 3.5 ? ${screen(I.cables[3])} : ${screen(I.cables[4])};
+       float round2 = abs(fract(k) - 0.5);
++      // From across the street the bundle is of one tone: its colours were a row of odd pixels.
++      c = mix(${screen(I.bundle)}, c, smoothstep(${two(I.near)}, 0.01 / px));
+       c *= mix(0.75, round2 > 0.4 ? 0.15 : fract(k) < 0.38 ? 1.25 : 0.85, seen);
+       // A strap round the bundle, and the shade of the window's head.
+       c = mix(c, vec3(0.16, 0.17, 0.2), insertIn(w, vec2(0.0, 0.02), vec2(0.06, 0.014), s));
+diff --git a/packages/engine/src/npr/wall-net.ts b/packages/engine/src/npr/wall-net.ts
+index 235143f0e..385c0d49f 100644
+--- a/packages/engine/src/npr/wall-net.ts
++++ b/packages/engine/src/npr/wall-net.ts
+@@ -23,7 +23,7 @@ export const WALL_NET = {
+   sight: [0.7, 1.5],
+   mean: 1.0,
+   /** The belt over the shop fronts, by metres to a pixel of its middle, all of it at once: until when its ribs are whole and when they are gone, and the same of its frame, which is no thinner than so many pixels; and from where to where its drawing gets how much bolder, for the pixels wash it out. */
+-  belt: { sight: [0.062, 0.085], frame: [0.07, 0.1], least: 1.3, from: [0.03, 0.05], bold: 1.6 },
++  belt: { sight: [0.062, 0.085], frame: [0.07, 0.1], least: 1.3, from: [0.02, 0.042], bold: 2.1 },
+   /** How much of all of it the calm houses have. */
+   calm: 1.2,
+   /** The tracks: their steel, how bright, a node's ring (m). */
+diff --git a/packages/engine/src/npr/wall-wear.ts b/packages/engine/src/npr/wall-wear.ts
+index da55b71bd..3f89a2fb4 100644
+--- a/packages/engine/src/npr/wall-wear.ts
++++ b/packages/engine/src/npr/wall-wear.ts
+@@ -38,13 +38,13 @@ export const WALL_WEAR = {
+   /** A kept wall (state under 1) is bare in few places (`wall-spots.ts`): how fast the loss rises into one (of the noise to a metre), of which noises its edge is ragged (that of 67 cm, that of 19 and that of 6), how wide the broken plaster is pale round it (m) and how light, from how far outside a crack runs to it (m) and how wide and dark it is; how much of the damp is left at state 0, and how far a place keeps off a field of the net (m). */
+   kept: { rise: 0.6, ragged: [0.5, 0.25, 0.25], rim: 0.02, bright: 1.6, crack: [-0.3, -0.12], line: 0.45, ink: 0.5, damp: 0.45, off: 0.12 },
+   /** A warm plaster (blue over red in its paint, from and from which on not): by night so much of the light of the others, and its hue by lower powers, for the light tone and the dark. Under a green or an amber sign it turned to olive: from how much green over red on it goes back to its own hue, how much of it, and the power of that hue; and how dark its brick is, near its plaster in hue. */
+-  warm: { from: [0.66, 0.72], tone: 0.68, hue: [1.1, 1.4], olive: [0.62, 0.86], back: 0.92, own: [1.4, 2.1], red: [1.14, 0.93, 0.84], brick: 0.57 },
++  warm: { from: [0.66, 0.72], tone: 0.68, hue: [1.1, 1.4], olive: [0.62, 0.86], back: 0.92, own: [1.4, 2.1], red: [1.14, 0.93, 0.84], brick: 0.7 },
+   /** From how much red over blue under the neons a house of the city is a red one, and whole. */
+   ember: [0.85, 1.15],
+   /** A grey plaster (green over red in its paint, from and whole, and over which it is a bluish one) is the silver house: its hue by night, light and dark, and by day, or by day it was a grey green. By a violet light it was the violet of its neighbour: under so much green over red it goes back to its own by so much. */
+   silver: { from: [0.88, 0.93], until: [1.02, 1.06], night: [0.86, 1.07, 1.0], light: "#6e7ab4", dark: "#2d3464", cold: [1, 1.14], back: 0.8, noon: [0.86, 0.98, 1.16] },
+   /** The ochre of the deepest houses (blue over red in their paint, from and from which on not), which the neons turn to a dark red: a calm wall, with so much of the coat in its light strokes and in its dark ones, and by night so much darker, so much less of its brick bare, and that brick so dark. */
+-  calm: { from: [0.5, 0.55], coat: [1.2, 0.9], tone: 0.55, less: 0.045, brick: 0.65 },
++  calm: { from: [0.5, 0.55], coat: [0.84, 0.63], tone: 0.55, less: 0.045, brick: 0.65 },
+   /** The damp: how much of the light it takes and in which colours; at the foot its ragged edge (m, and how ragged) and how high its haze goes; down the pipe the same from its middle; and from the ends of the sills: past the jamb, how far its edge wanders, the width it fades over, its length (m). */
+   damp: { tint: [0.98, 1.04, 0.86], foot: 0.6, edge: [0.85, 1.2], ragged: 0.9, haze: 2.2, pipe: 0.65, pipeEdge: [0.2, 0.3], pipeHaze: 0.75, pipeOff: 0.25, sill: 0.42, sillOff: 0.12, sillWander: 0.3, sillWide: 0.22, sillLong: [0.6, 1.2] },
+   /** The streaks of the stucco: metres of a tile along and up, from, whole, paint, and how much of them a trim has: whole, a front of pilasters was all icicles. */
+@@ -61,8 +61,8 @@ export const WALL_WEAR = {
+   beltAt: 3.8,
+   /** And its hue by night, turned by what those windows spill on the blocks round it: without it it was bluer than its house; the silver one has its own. */
+   beltHue: [1.2, 0.95, 1],
+-  /** The stucco: how much of a grey as bright as the house is in it, how much of the noise, and how much lighter it is by night; the plinth band by `band`. On a phone a frame is only painted round a window, by the neons: the wear keeps so far off the pane (m), and by night the frame has this light in place of the coat (`phone`). */
+-  stucco: { grey: 0.35, from: 0.82, more: 0.36, size: 6, night: 1.55, phone: 1.65, band: 1.2, keep: 0.19 },
++  /** The stucco: how much of a grey as bright as the house is in it, how much of the noise, and how much lighter it is by night; the plinth band by `band`. On a phone a frame is only painted round a window, by the neons: the wear keeps so far off the pane (m), and by night the frame has this light in place of the coat (`phone`), and under the cornice so much of the dark strokes (`eaves`). */
++  stucco: { grey: 0.35, from: 0.82, more: 0.36, size: 6, night: 1.55, phone: 1.65, eaves: 0.72, band: 1.2, keep: 0.19 },
+   /** By day the sun burns plaster and stucco to one white: the plaster a tone down, the stucco less; and what brings a stucco darker than its wall back over it; the brick a tone down too. In the shade the plaster keeps its tone, and the stucco and the brick are lighter: a brick so much of the plaster at the least, `warm` of a warm one, its joints lighter by as much as the brick is. */
+   day: { plaster: 0.8, stucco: 1, overlit: 3, brick: 0.68, shade: { plaster: 1, stucco: 1.9, brick: 0.82, warm: 0.72 } },
+ } as const;
+@@ -310,6 +310,10 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+   // The coat: strokes under the cornice, the sills, by the frames and the corners, few between.
+   float below = windows && abs(fract(cell.x) - 0.5) < pane.x + 0.12 / bay ? (pane.y - fract(cell.y)) * storey : 9.0;
+   vec2 hang = coatPlaces(windows ? ground + max(floors, 1.0) * storey + ${f(EAVES)} - q.y : 9.0, below < 0.0 ? 9.0 : below, max(open, 0.0), windows ? fromEnd : 9.0);
++#ifdef ${WORN_LITE}
++  // On a phone the strokes under the cornice ran into one dark blot.
++  hang.x *= mix(1.0, ${f(W.stucco.eaves)}, windows ? 1.0 - smoothstep(0.1, ${f(WALL_COAT.reach[0])}, ground + max(floors, 1.0) * storey + ${f(EAVES)} - q.y) : 0.0);
++#endif
+   vec2 laid = wallCoat(q, hang, house, s1.r, max(px.x, px.y), night);
+   float coat = plain * mix(1.0, pow(laid.x / ${f(WALL_COAT.tone[2])}, mix(${f(WALL_COAT.day)}, 1.0, night) * mix(1.0, laid.x > ${f(WALL_COAT.tone[2])} ? ${f(W.calm.coat[0])} : ${f(W.calm.coat[1])}, calm)), 1.0 - blocks);
+ #ifdef ${WORN_LITE}
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/cartouche.ts b/packages/engine/src/renderer/mapcity/facade2077/cartouche.ts
+index db8f508eb..a6834d9b2 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/cartouche.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/cartouche.ts
+@@ -6,11 +6,11 @@ import { type Joint, cushion, limb, scroll } from "./relief";
+ /**
+  * The cartouche over a door (ADR-0143 P3a-3), as the vision's kit makes it (`kit/ornament/detale.js`, `koziol.js`): a shield on a
+  * wavy ground, a gilt rim, scrolls and a shell round it. Over the clinic's portal the goat of Lublin's arms climbs a vine in it, his
+- * horns and hooves gilt, with vines by its sides and two runs of a broken gable; on the other fronts a gilt rose.
++ * horns and hooves gilt, between the two runs of a broken gable; on the other fronts a gilt rose.
+  */
+-export const GILT: Rgba = hexColor("#e0a850");
+-/** The whole of it to the vision's height h: half its width with the vines and without, over its middle and under it, how far out (shares of h). */
+-export const CREST = { vines: 0.6, plain: 0.36, up: 0.48, down: 0.45, out: 0.3 } as const;
++export const GILT: Rgba = hexColor("#ffcf3a");
++/** The whole of it to the vision's height h: half its width with the gable's runs and without, over its middle and under it (shares of h); how far out over its foot (of h / 2) and how far that stands out, past the string course (m). */
++export const CREST = { runs: 0.6, plain: 0.36, up: 0.48, down: 0.45, out: 0.3, stand: 0.13 } as const;
+ 
+ /** The goat, one unit high, facing left: his limbs' joints from the vision's skeleton. */
+ const GOAT: readonly (readonly Joint[])[] = [
+@@ -32,8 +32,11 @@ const GOAT_GILT: readonly (readonly Joint[])[] = [
+   ...([[0.132, 0.03, 0.128, -0.005, 0.03], [0.264, 0.03, 0.259, -0.005, 0.01], [-0.305, 0.601, -0.335, 0.592, 0.03], [-0.236, 0.4, -0.24, 0.372, 0.01]] as const).map(([a, b, c, d, z]): Joint[] => [[a, b, z, 0.019], [c, d, z, 0.026]]),
+ ];
+ 
++/** How much thicker his limbs are than the skeleton's: his shins were a pixel wide from the street. */
++const THICK = 0.006;
++
+ const goat = (fr: Front, u: number, y: number, h: number, foot: number, color: Rgba): void => {
+-  const at = (l: readonly Joint[]): Joint[] => l.map(([x, v, z, r]) => [u + (x + 0.035) * h, y + v * h, z * h, r * h]);
++  const at = (l: readonly Joint[]): Joint[] => l.map(([x, v, z, r]) => [u + (x + 0.035) * h, y + v * h, z * h, (r + (r > 0.01 ? THICK : 0)) * h]);
+   for (const l of GOAT) limb(fr, at(l), foot, color);
+   for (const l of GOAT_GILT) limb(fr, at(l), foot + 0.01 * h, GILT);
+   // The vine he climbs, its leaves by turns.
+@@ -48,66 +51,73 @@ const leaf = (fr: Front, u: number, y: number, turn: number, long: number, foot:
+   limb(fr, [[u, y, 0.01, 0.003], [u + 0.45 * c, y + 0.45 * s, 0.012, 0.42 * long], [u + c, y + s, 0, 0.003]], foot, color, 0.35);
+ };
+ 
++/** One side of the broken gable, `l` its side: a stone run down and out from beside the shield's shoulder, thick as a cornice, a volute at its head. */
++const run = (fr: Front, u: number, y: number, s: number, l: -1 | 1, foot: number, color: Rgba): void => {
++  const way = [[0.8, 0.44], [0.98, 0.3], [1.02, 0], [1.02, -0.36], [1.06, -0.62], [1.12, -0.84]] as const;
++  const [half, high] = [0.075 * s, 0.17 * s];
++  fr.shell(way.map(([x, v], i): Corner[] => {
++    const [p, q] = [way[Math.max(i - 1, 0)]!, way[Math.min(i + 1, way.length - 1)]!];
++    const d = Math.hypot(q[0] - p[0], q[1] - p[1]);
++    const [nx, ny] = [(l * -(q[1] - p[1]) / d) * half, ((q[0] - p[0]) / d) * half];
++    const [cu, cy] = [u + l * x * s, y + v * s];
++    return [[cu + nx, cy + ny, 0], [cu + nx, cy + ny, foot + high], [cu - nx, cy - ny, foot + 0.7 * high], [cu - nx, cy - ny, 0]];
++  }), color, false, fr.carved);
++  cushion(fr, u + l * 0.8 * s, y + 0.36 * s, 0.15 * s, 0.15 * s, foot + 0.1 * s, 0.12 * s, color, 8, 3);
++};
++
++const dimmed = (c: Rgba, k: number): Rgba => [c[0] * k, c[1] * k, c[2] * k, c[3]];
++/** How much of the stucco's light its ground and the shield's field keep: the vision tells them from the carving by its shades and its pen, here a relief of one tone was lost on the wall. */
++const DEPTH = { ground: 0.6, field: 0.2 } as const;
++
+ /** The cartouche with its middle at (u, y), as high as the vision's `h`. */
+ export const cartouche = (fr: Front, u: number, y: number, h: number, colors: FrontColors, rich: boolean, lite = false): void => {
+   const s = h / 2;
+   const [a, b] = [0.4 * s, 0.52 * s];
+   const color = colors.stucco;
+-  const ground = colors.stone;
+-  // The ground: the skin's wavy edge, its rim rounded over.
+-  const n = lite ? 10 : rich ? 28 : 16;
++  const [ground, field] = [dimmed(color, DEPTH.ground), dimmed(color, DEPTH.field)];
++  // The ground: the skin's wavy edge, its rim rounded over; before the old string course, which cut it in two.
++  const n = lite ? 8 : rich ? 28 : 16;
++  const base = CREST.stand;
+   const edge = (k: number, out: number): Corner[] => Array.from({ length: n }, (_, i) => {
+     const t = (2 * Math.PI * i) / n;
+     const [c, q, f] = [Math.cos(t), Math.sin(t), 1 + 0.07 * Math.cos(4 * t) - 0.04 * Math.cos(8 * t)];
+     return [u + Math.sign(c) * Math.abs(c) ** 0.8 * 0.64 * s * f * k, y + Math.sign(q) * Math.abs(q) ** 0.85 * 0.78 * s * f * k, out];
+   });
+-  fr.shell(lite ? [edge(1, 0.09 * s), edge(0.02, 0.1 * s)] : [edge(1, 0), edge(1, 0.08 * s), edge(0.93, 0.11 * s), edge(0.4, 0.11 * s)], ground, true);
+-  const foot = 0.11 * s;
++  fr.shell(lite ? [edge(1, 0), edge(1, base + 0.09 * s), edge(0, base + 0.1 * s)] : [edge(1, 0), edge(1, base + 0.08 * s), edge(0.93, base + 0.11 * s), edge(0.4, base + 0.11 * s)], ground, true, fr.carved);
++  const foot = base + 0.11 * s;
+   if (lite) {
+     cushion(fr, u, y, a * 1.12, b * 1.12, foot, 0.04 * s, GILT, 8, 2);
+-    cushion(fr, u, y, a * 0.96, b * 0.96, foot + 0.05 * s, 0.05 * s, color, 8, 2);
+-    if (rich) for (const l of [GOAT[2]!, GOAT[3]!, GOAT[6]!, GOAT[7]!, GOAT_GILT[0]!]) fr.ribbon(l.filter((_, i) => i % 2 === 0 || i === l.length - 1).map(([x, v, , r]) => [[u + (x + 0.035 - r) * 1.72 * b, y + (v - 0.5) * 1.72 * b, foot + 0.14 * s], [u + (x + 0.035 + r) * 1.72 * b, y + (v - 0.5) * 1.72 * b, foot + 0.14 * s]] as const), l === GOAT_GILT[0] ? GILT : colors.dark);
+-    fr.keep("crest", u - 0.66 * s, u + 0.66 * s, y - 0.8 * s, y + 0.8 * s, 0, 0.3 * s);
++    cushion(fr, u, y, a * 0.96, b * 0.96, foot + 0.05 * s, 0.05 * s, field, 8, 2);
++    if (rich) for (const l of [GOAT[2]!, GOAT[3]!, GOAT[6]!, GOAT[7]!, GOAT_GILT[0]!]) fr.ribbon(l.filter((_, i) => i % 2 === 0 || i === l.length - 1).map(([x, v, , r]) => [[u + (x + 0.035 - r) * 1.72 * b, y + (v - 0.5) * 1.72 * b, foot + 0.14 * s], [u + (x + 0.035 + r) * 1.72 * b, y + (v - 0.5) * 1.72 * b, foot + 0.14 * s]] as const), l === GOAT_GILT[0] ? GILT : color, false, fr.carved);
++    fr.keep("crest", u - 0.66 * s, u + 0.66 * s, y - 0.8 * s, y + 0.8 * s, 0, base + CREST.out * s);
+     return;
+   }
+   const [sides, steps] = rich ? [20, 5] : [12, 3];
+-  cushion(fr, u, y, a * 0.97, b * 0.97, foot, 0.09 * s, color, sides, rich ? 4 : 3);
++  cushion(fr, u, y, a * 0.97, b * 0.97, foot, 0.05 * s, field, sides, 3);
+   const ring = (k: number, out: number): Corner[] => Array.from({ length: sides }, (_, i) => [u + a * k * Math.cos((2 * i * Math.PI) / sides), y + b * k * Math.sin((2 * i * Math.PI) / sides), out]);
+-  fr.shell([ring(1.12, foot), ring(1.04, foot + 0.09 * s), ring(0.94, foot + 0.02 * s)], GILT, true);
++  fr.shell([ring(1.14, foot), ring(1.04, foot + 0.1 * s), ring(0.93, foot + 0.02 * s)], GILT, true, fr.carved);
+   for (const l of [-1, 1] as const) {
+     const p = (x: number, v: number): readonly [number, number] => [u + l * x * s, y + v * s];
+-    scroll(fr, p(0.52, 0.5), p(0.52, -0.46), { side: l < 0 ? 1 : -1, curl: 0.12 * s, bulge: 0.1 * s, wide: 0.06 * s, foot: 0.09 * s, steps }, color);
+-    scroll(fr, p(0.17, 0.83), p(0.5, 0.72), { side: l < 0 ? 1 : -1, s: true, curl: 0.09 * s, bulge: 0.03 * s, wide: 0.05 * s, foot: 0.1 * s, steps }, color);
+-    scroll(fr, p(0.12, -0.82), p(0.48, -0.7), { side: l < 0 ? -1 : 1, s: true, curl: 0.09 * s, bulge: 0.03 * s, wide: 0.05 * s, foot: 0.09 * s, steps }, color);
+-    if (!rich) continue;
+-    // The vine by its side: a stem, leaves to either side of it by turns, two gilt bunches.
+-    const stem = [[0.72, 0.62], [0.96, 0.34], [0.98, 0], [0.92, -0.34], [0.7, -0.72]] as const;
+-    limb(fr, stem.map(([x, v]) => [...p(x, v), 0, 0.02 * s] as const), 0, color);
+-    for (let k = 0; k < 9; k++) {
+-      const t = (k / 8) * 3.98;
+-      const i = Math.floor(t);
+-      const [q, r] = [stem[i]!, stem[i + 1]!];
+-      const at = p(q[0] + (r[0] - q[0]) * (t - i), q[1] + (r[1] - q[1]) * (t - i));
+-      const way = Math.atan2(r[1] - q[1], l * (r[0] - q[0])) + (k % 2 ? 1 : -1) * 1.1;
+-      if (k % 4 === 2) cushion(fr, at[0] + Math.cos(way) * 0.1 * s, at[1] + Math.sin(way) * 0.1 * s, 0.065 * s, 0.09 * s, 0, 0.07 * s, GILT, 6, 2);
+-      else leaf(fr, ...at, way, 0.23 * s, 0, color);
+-    }
++    scroll(fr, p(0.52, 0.5), p(0.52, -0.46), { side: l < 0 ? 1 : -1, curl: 0.12 * s, bulge: 0.1 * s, wide: 0.06 * s, foot: foot - 0.02 * s, steps }, color);
++    scroll(fr, p(0.17, 0.83), p(0.5, 0.72), { side: l < 0 ? 1 : -1, s: true, curl: 0.09 * s, bulge: 0.03 * s, wide: 0.05 * s, foot: foot - 0.01 * s, steps }, color);
++    scroll(fr, p(0.12, -0.82), p(0.48, -0.7), { side: l < 0 ? -1 : 1, s: true, curl: 0.09 * s, bulge: 0.03 * s, wide: 0.05 * s, foot: foot - 0.02 * s, steps }, color);
++    if (rich) run(fr, u, y, s, l, base, color);
+   }
+   // The shell over it, its ribs fanned, a gilt bead at their foot.
+   const fan = (r: number, high: number): Corner[] => Array.from({ length: 13 }, (_, i) => {
+     const t = Math.PI * (0.02 + (0.96 * i) / 12);
+-    return [u + Math.cos(t) * r * s, y + 0.68 * s + Math.sin(t) * r * s, 0.1 * s + (i % 2 ? 1 : 0.3) * high * s];
++    return [u + Math.cos(t) * r * s, y + 0.68 * s + Math.sin(t) * r * s, base + 0.1 * s + (i % 2 ? 1 : 0.3) * high * s];
+   });
+-  fr.shell([fan(0.05, 0.02), fan(0.2, 0.09), fan(0.26, 0.03)], color);
+-  cushion(fr, u, y + 0.69 * s, 0.055 * s, 0.055 * s, 0.14 * s, 0.05 * s, GILT, 8, 2);
+-  if (rich) goat(fr, u, y - 0.86 * b, 1.72 * b, foot + 0.07 * s, color);
++  fr.shell([fan(0.05, 0.02), fan(0.2, 0.09), fan(0.26, 0.03)], color, false, fr.carved);
++  cushion(fr, u, y + 0.69 * s, 0.055 * s, 0.055 * s, base + 0.14 * s, 0.05 * s, GILT, 8, 2);
++  if (rich) goat(fr, u, y - 0.86 * b, 1.72 * b, foot + 0.05 * s, color);
+   else {
+     // A rose of eight petals.
+-    fr.shell([0.27, 0.14].map((r, j) => Array.from({ length: 16 }, (_, i): Corner => [u + Math.cos((i * Math.PI) / 8) * r * s * (j || i % 2 ? 1 : 0.68), y + Math.sin((i * Math.PI) / 8) * r * s * (j || i % 2 ? 1 : 0.68), foot + (j ? 0.13 : 0.075) * s])), GILT, true);
++    fr.shell([0.27, 0.14].map((r, j) => Array.from({ length: 16 }, (_, i): Corner => [u + Math.cos((i * Math.PI) / 8) * r * s * (j || i % 2 ? 1 : 0.68), y + Math.sin((i * Math.PI) / 8) * r * s * (j || i % 2 ? 1 : 0.68), foot + (j ? 0.13 : 0.075) * s])), GILT, true, fr.carved);
+     cushion(fr, u, y, 0.11 * s, 0.11 * s, foot + 0.09 * s, 0.07 * s, GILT, 8, 2);
+   }
+-  const wide = (rich ? CREST.vines : CREST.plain) * h;
+-  fr.keep("crest", u - wide, u + wide, y - CREST.down * h, y + CREST.up * h, 0, CREST.out * s);
++  const wide = (rich ? CREST.runs : CREST.plain) * h;
++  fr.keep("crest", u - wide, u + wide, y - CREST.down * h, y + CREST.up * h, 0, base + CREST.out * s);
+ };
+ 
+ /** A door the cartouche goes over: its opening's sides and what stands over it already ends. */
+@@ -117,12 +127,12 @@ export interface CrestDoor { readonly u0: number; readonly u1: number; readonly
+ export const crestOver = (fr: Front, d: CrestDoor, colors: FrontColors, rich: boolean, lite: boolean): boolean => {
+   const mid = (d.u0 + d.u1) / 2;
+   for (const h of rich ? [1.06, 0.94, 0.82, 0.7] : [0.94, 0.8, 0.68]) {
+-    const half = (rich ? CREST.vines : CREST.plain) * h;
++    const half = (rich ? CREST.runs : CREST.plain) * h;
+     const [up, down] = [CREST.up * h, CREST.down * h];
+     for (let k = 0; k < 29; k++) {
+       const u = mid + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.05;
+       const y = d.over + 0.04 + down;
+-      if (u - half < 0.1 || u + half > fr.w.length - 0.1 || !fr.open(u - half, u + half, y - down, y + up, CREST.out * h * 0.5)) continue;
++      if (u - half < 0.1 || u + half > fr.w.length - 0.1 || !fr.open(u - half, u + half, y - down, y + up, CREST.stand + CREST.out * h * 0.5)) continue;
+       // Nor over the sill of the window over it.
+       if (fr.upper.some((g) => g.u0 - 0.25 < u + half && g.u1 + 0.25 > u - half && g.y0 - 0.12 < y + up && g.y1 > y - down)) continue;
+       cartouche(fr, u, y, h, colors, rich, lite);
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/crown.ts b/packages/engine/src/renderer/mapcity/facade2077/crown.ts
+index 075269fb3..2cdff9902 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/crown.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/crown.ts
+@@ -81,7 +81,7 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }): void => {
+     const [u0, u1] = [posts[k]! + COMB.post, posts[k + 1]! - COMB.post];
+     fr.box("crown-curb", u0, u1, foot, curb, EMBER.out + 0.02, colors.metal, { from: 0, faces: "tk" });
+     if (c.net !== undefined && k <= c.net) {
+-      lattice(fr, "crown-net", u0, u1, curb, rail, EMBER.out + LIFT, NET.thread, colors.glow, colors.light, k, false);
++      lattice(fr, "crown-net", u0, u1, curb, rail, EMBER.out + LIFT, NET.thread, colors.glow, [colors.glow[0], colors.glow[1], colors.glow[2], 1], k, false);
+       fr.box("crown-rail", u0, u1, rail, rail + 0.1, COMB.out + 0.03, colors.light, { from: EMBER.out - 0.02, faces: "tbk" });
+       continue;
+     }
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/front.ts b/packages/engine/src/renderer/mapcity/facade2077/front.ts
+index 9b2876142..4909b7f7d 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/front.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/front.ts
+@@ -1,4 +1,5 @@
+ import { WALL_DETAIL } from "../../../npr/detail-layers";
++import { WORN_MARK } from "../../../npr/worn-mark";
+ import type { MeshSink, Rgba } from "../../mesh-sink";
+ import { type FacadeFrame, type Wall, frameWallMeta, trimMeta, wallMeta } from "../facade-frame";
+ import { type Uv, face } from "../sink-ops";
+@@ -50,6 +51,8 @@ export class Front {
+   private readonly dz: number;
+   /** The surface of all that is built: smooth, stucco and metal told apart by their colour. Corrugated iron on a narrow piece read as old boards. */
+   private readonly smooth: Uv;
++  /** A smooth surface the wear leaves in its own colour, without the stucco's grey and streaks: carving and gilding (`WORN_MARK`'s 4). */
++  readonly carved: Uv;
+   /** The grooves of sheet metal, for the big plates (`face`'s `paint`). */
+   readonly grooved: Uv;
+   /** The wall's own, for a stretch of it drawn again. */
+@@ -64,6 +67,7 @@ export class Front {
+     this.dx = (w.b.x - w.a.x) / w.length;
+     this.dz = (w.b.z - w.a.z) / w.length;
+     this.smooth = trimMeta(f.style.seed);
++    this.carved = [this.smooth[0], this.smooth[1] + WORN_MARK * 4];
+     this.grooved = wallMeta(0, 0, 0, f.style.seed, WALL_DETAIL.metal);
+     this.wallMeta = frameWallMeta(f, w);
+     this.upper = upperGlass(f, w);
+@@ -106,7 +110,7 @@ export class Front {
+   }
+ 
+   /** A flat ribbon facing the street through its pairs of corners; the pieces on both sides of a pair share its vertices. `closed`: back to the first. */
+-  ribbon(pairs: readonly (readonly [Corner, Corner])[], color: Rgba, closed = false): void {
++  ribbon(pairs: readonly (readonly [Corner, Corner])[], color: Rgba, closed = false, meta: Uv = this.smooth): void {
+     const { w, sink: s, dx, dz } = this;
+     const [first, n] = [s.vertexCount, { x: w.nx, y: 0, z: w.nz }];
+     for (const pair of pairs) for (const [u, y, out] of pair) {
+@@ -114,7 +118,7 @@ export class Front {
+       s.normals.push(n.x, n.y, n.z);
+       s.colors.push(...color);
+       s.uvs.push(u, y);
+-      s.uvs2.push(...this.smooth);
++      s.uvs2.push(...meta);
+     }
+     for (let k = closed ? 0 : 1; k < pairs.length; k++) {
+       const [a, b] = [first + 2 * ((k + pairs.length - 1) % pairs.length), first + 2 * k];
+@@ -123,8 +127,8 @@ export class Front {
+     }
+   }
+ 
+-  /** A rounded sheet through its rows of corners, as many in each; its normals are its own at every corner, so the light turns on it. `closed`: each row back to its first. */
+-  shell(rows: readonly (readonly Corner[])[], color: Rgba, closed = false): void {
++  /** A rounded sheet through its rows of corners, as many in each; its normals are its own at every corner, so the light turns on it. `closed`: each row back to its first. `meta`: another surface than the smooth one. */
++  shell(rows: readonly (readonly Corner[])[], color: Rgba, closed = false, meta: Uv = this.smooth): void {
+     const { w, sink: s, dx, dz } = this;
+     const [first, m, last] = [s.vertexCount, rows[0]!.length, rows.length - 1];
+     const normals: { x: number; y: number; z: number }[] = [];
+@@ -141,7 +145,7 @@ export class Front {
+       s.normals.push(n.x, n.y, n.z);
+       s.colors.push(...color);
+       s.uvs.push(u, y);
+-      s.uvs2.push(...this.smooth);
++      s.uvs2.push(...meta);
+     }
+     for (let j = 0; j < last; j++) for (let i = 0; i < (closed ? m : m - 1); i++) {
+       const e = (i + 1) % m;
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/ornament.ts b/packages/engine/src/renderer/mapcity/facade2077/ornament.ts
+index bdadba0c4..083a903ef 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/ornament.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/ornament.ts
+@@ -47,10 +47,11 @@ export const volutes = (fr: Front, u0: number, u1: number, y: number, out: numbe
+   fr.keep("volute", u0 - r * 0.2, u1 + r * 0.2, y - r, y + r, 0, out + 0.04);
+ };
+ 
+-/** The net of Lublin as a lattice of light over the clinic's roof: a star, hearts and a ring by turns, one to a square: their outlines lit in `color`, the spokes and the inner rings of metal (`thin`). `lite`: half the corners, no spokes. */
++/** The net of Lublin as a lattice of light over the clinic's roof: a star, hearts and a ring by turns, one to a square: their outlines lit in `color`, the spokes and the inner rings and the two lines the squares hang between of metal in its colour (`thin`). `lite`: half the corners, no spokes. */
+ export const lattice = (fr: Front, part: string, u0: number, u1: number, y0: number, y1: number, out: number, thread: number, color: Rgba, thin: Rgba, first: number, lite: boolean): void => {
+   const n = Math.max(1, Math.round((u1 - u0) / (y1 - y0)));
+   const [hu, hy] = [(u1 - u0) / (2 * n), (y1 - y0) / 2];
++  for (const y of [y0 + 0.02, y1 - 0.02]) fr.ribbon([[[u0, y - 0.014, out], [u0, y + 0.014, out]], [[u1, y - 0.014, out], [u1, y + 0.014, out]]], thin);
+   for (let k = 0; k < n; k++) {
+     const [cu, cy] = [u0 + (2 * k + 1) * hu, y0 + hy];
+     let lit = 0;
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/relief.ts b/packages/engine/src/renderer/mapcity/facade2077/relief.ts
+index 19ea8f3f0..88b81f3a0 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/relief.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/relief.ts
+@@ -14,7 +14,7 @@ export const limb = (fr: Front, joints: readonly Joint[], foot: number, color: R
+     const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+     const [su, sy] = [(-(b[1] - a[1]) / l) * r, ((b[0] - a[0]) / l) * r];
+     return [[u + su, y + sy, foot + Math.max(0, z)], [u, y, foot + Math.max(0, z) + high * r], [u - su, y - sy, foot + Math.max(0, z)]];
+-  }), color);
++  }), color, false, fr.carved);
+ };
+ 
+ /** A curl's turns and how small it ends, in shares of its first radius. */
+@@ -47,4 +47,4 @@ export const cushion = (fr: Front, u: number, y: number, a: number, b: number, f
+   fr.shell(Array.from({ length: rings }, (_, j) => {
+     const q = 1 - j / (rings - 1);
+     return Array.from({ length: sides }, (_, i): Corner => [u + a * q * Math.cos((2 * Math.PI * i) / sides), y + b * q * Math.sin((2 * Math.PI * i) / sides), foot + high * Math.sqrt(1 - 0.98 * q * q)]);
+-  }), color, true);
++  }), color, true, fr.carved);
+diff --git a/packages/engine/src/renderer/mapcity/superstructure/frame.ts b/packages/engine/src/renderer/mapcity/superstructure/frame.ts
+index 0b074ee81..66a318f88 100644
+--- a/packages/engine/src/renderer/mapcity/superstructure/frame.ts
++++ b/packages/engine/src/renderer/mapcity/superstructure/frame.ts
+@@ -221,12 +221,14 @@ export class SuperFrame {
+     };
+     const laid = plated ? platesFrom(this.site.over, 0, 2 * Math.PI * r0, v0, v1) : null;
+     const back = Math.round((0.25 - turn / (2 * Math.PI)) * n);
++    const round = (i: number): readonly Pt[] => (r1 < 0.01 ? [across(i), across(i + 1), across(i + 0.5)] : [across(i), across(i + 1), across(i + 1), across(i)]);
+     const options = (i: number): FaceOptions | undefined => {
+-      if (!laid) return undefined;
++      // A tank's hoop is as round as the tank, or it was a nut on it.
++      if (!laid) return this.piece === "hoop" ? { round: round(i) } : undefined;
+       const [wide, low, high] = [laid.uv[1]![0], laid.uv[0]![1], laid.uv[2]![1]];
+       const k = (((i - back) % n) + n) % n;
+       const [x0, x1] = [(k / n) * wide, ((k + 1) / n) * wide];
+-      return { top: laid.top, uv: [[x0, low], [x1, low], [x1, high], [x0, high]], round: r1 < 0.01 ? [across(i), across(i + 1), across(i + 0.5)] : [across(i), across(i + 1), across(i + 1), across(i)] };
++      return { top: laid.top, uv: [[x0, low], [x1, low], [x1, high], [x0, high]], round: round(i) };
+     };
+     for (let i = 0; i < n; i++) {
+       if (r1 < 0.01) this.fan([at(r0, v0, i), at(r0, v0, i + 1), [u, v1, w]], paint, options(i));
+diff --git a/packages/engine/test/wall-wear.test.ts b/packages/engine/test/wall-wear.test.ts
+index 0ea757574..dfaa54968 100644
+--- a/packages/engine/test/wall-wear.test.ts
++++ b/packages/engine/test/wall-wear.test.ts
+@@ -154,7 +154,7 @@ describe("the light of the brick", () => {
+ 
+   it("is darker on a warm house, and its joints are lighter by night, most on a warm one", () => {
+     const kiln = (hue: readonly number[]) => at({ hue, drawn: { coarse: 1.2 } }).out["wearKiln"];
+-    expect(kiln([0.6, 0.45, 0.36])).toBeCloseTo(0.57, 6);
++    expect(kiln([0.6, 0.45, 0.36])).toBeCloseTo(0.7, 6);
+     // On a joint: a course begins at every 7.5 cm.
+     const tone = (hue: readonly number[], y: number) => (at({ q: [3.02, y], hue, drawn: { coarse: 1.2 }, neon: true }).out["wearTone"] as number[])[0]!;
+     expect([tone([0.5, 0.4, 0.5], 6.975), tone([0.6, 0.45, 0.36], 6.975)].map((x) => Number(x.toFixed(3)))).toEqual([1.3, 2.2]);

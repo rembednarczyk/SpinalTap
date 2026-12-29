@@ -1,0 +1,328 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "892dd34ad545b7a5b09ccc8134aab77d01d09041",
+ "baseline": {
+  "files": 4,
+  "tests": 48,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "BACK_UP.from 0.25",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 47,
+    "failedFiles": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-by-her.test.ts > somebody come up to where a unit turns back, its car there already (G-2235) back to that place at 1.5 m/s, its nose out to the side it is off its lane to, and it stands for one behind it: AssertionError: expected [ true, true ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/tessen-hunt-parked.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "c559ee04d5bf9c5a"
+  },
+  {
+   "name": "STANDS ×3",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 32,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/tessen-hunt-parked.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "ccbc4a953e64f635",
+   "auto": {
+    "constant": "STANDS",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "police-stages.ts:142 warunek",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 47,
+    "failedFiles": [
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-by-her.test.ts > somebody come up to where a unit turns back, its car there already (G-2235) on Kapucyńska it gets to its call by her, not pushing her: AssertionError: expected [ true, false ] to deeply equal [ true, true ]",
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) on a call its car keeps clear of the cars parked there as it turns back sooner, and so its way across: AssertionError: expected [ null, null, null ] to deeply equal [ 39.5, 39.5, 36 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/tessen-hunt-parked.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "a61428c9ac306619"
+  },
+  {
+   "name": "police-stages.ts:170 warunek",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 47,
+    "failedFiles": [
+     "packages/sim/test/police-parked-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-parked-cars.test.ts > a unit on its call by a street of parked cars (G-2150) on the hunt it keeps to its line for none in the lane beside it, nor steers by its way's curve with none there: AssertionError: expected { throttle: 0.5715227550111166, …(3) } to deeply equal { throttle: 1, brake: +0, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/tessen-hunt-parked.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "a8ad7dc4a7ef7ad7"
+  },
+  {
+   "name": "police-turn.ts:150 argument",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 47,
+    "failedFiles": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-by-her.test.ts > somebody come up to where a unit turns back, its car there already (G-2235) not with something behind it: a car waiting, one parked, somebody: AssertionError: expected [ 36.5, 36.5 ] to deeply equal [ 36.5, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/tessen-hunt-parked.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "2405ef2226988ca8"
+  },
+  {
+   "name": "police-turn.ts:180 argument",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 47,
+    "failedFiles": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-by-her.test.ts > somebody come up to where a unit turns back, its car there already (G-2235) back to that place at 1.5 m/s, its nose out to the side it is off its lane to, and it stands for one behind it: AssertionError: expected [ false, false ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/tessen-hunt-parked.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "faf6d85f913e605b"
+  },
+  {
+   "name": "police-turn.ts:203 argument",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 47,
+    "failedFiles": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-by-her.test.ts > somebody come up to where a unit turns back, its car there already (G-2235) with no room behind it, it stands where it would sweep them along: AssertionError: expected [ -1, -1 ] to deeply equal [ +0, -1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/tessen-hunt-parked.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "40126b857827a9a4"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2225, G-2235: pościg Tessen widzi zaparkowane auta; radiowóz cofa i zawraca obok osoby, która staje przy punkcie zawracania",
+  "mutacje": [
+   {
+    "nazwa": "BACK_UP.from 0.25",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "const BACK_UP = { most: 6, speed: 1.5, from: 0.5, facing: 0.5 }",
+    "zamiana": "const BACK_UP = { most: 6, speed: 1.5, from: 0.25, facing: 0.5 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/tessen-hunt-parked.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "STANDS ×3",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "const STANDS = 0.3;",
+    "zamiana": "const STANDS = 0.9;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/tessen-hunt-parked.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ],
+    "auto": {
+     "constant": "STANDS",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "police-stages.ts:142 warunek",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "way !== u.path",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/tessen-hunt-parked.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/police-stages.ts:142 way !== u.path → false",
+     "symbol": "drive"
+    }
+   },
+   {
+    "nazwa": "police-stages.ts:170 warunek",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "  const input = pursue(car, u.path, u.along, Math.min(most, by.most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, aside, chord, call && (keepsLine(u.path, u.along) || takenBeside(u.path, u.along, KEEPS_ON, near)), call || beside < Infinity);",
+    "zamiana": "  const input = pursue(car, u.path, u.along, Math.min(most, by.most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, aside, chord, true && (keepsLine(u.path, u.along) || takenBeside(u.path, u.along, KEEPS_ON, near)), call || beside < Infinity);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/tessen-hunt-parked.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/police-stages.ts:170 call → true",
+     "symbol": "drive"
+    }
+   },
+   {
+    "nazwa": "police-turn.ts:150 argument",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "    return Math.sin(yaw) * p.tx + Math.cos(yaw) * p.tz >= BACK_UP.facing && !blockedBehind(car, far, half, [...obstacles, ...cars]);",
+    "zamiana": "    return Math.sin(yaw) * p.tx + Math.cos(yaw) * p.tz >= BACK_UP.facing && !blockedBehind(car, 0, half, [...obstacles, ...cars]);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/tessen-hunt-parked.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-turn.ts:150 far → 0",
+     "symbol": "turnShort"
+    }
+   },
+   {
+    "nazwa": "police-turn.ts:180 argument",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "  if (blockedBehind(car, STEP, bodySpec(car.model).half, obstacles)) return speedTo(v, 0, 0);",
+    "zamiana": "  if (blockedBehind(car, 0, bodySpec(car.model).half, obstacles)) return speedTo(v, 0, 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/tessen-hunt-parked.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-turn.ts:180 STEP → 0",
+     "symbol": "backUp"
+    }
+   },
+   {
+    "nazwa": "police-turn.ts:203 argument",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "      const room = touches(car.pos, yaw, half, o, SWEEP.room) ? 0 : SWEEP.room;",
+    "zamiana": "      const room = touches(car.pos, 0, half, o, SWEEP.room) ? 0 : SWEEP.room;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/tessen-hunt-parked.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-turn.ts:203 yaw → 0",
+     "symbol": "sweepClear"
+    }
+   }
+  ]
+ }
+}

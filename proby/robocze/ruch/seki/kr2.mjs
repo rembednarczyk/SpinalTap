@@ -1,0 +1,2 @@
+import fs from "fs";const [f,t,s,a,b]=process.argv.slice(2);const d=JSON.parse(fs.readFileSync(f))[t+"|nowe"];const k=s==="0"?"L":"R";let p;
+console.log(d.rows.filter(r=>r.t>=a&&r.t<=b).map(r=>{const h=r.at[k+"_Hand"];const m=p?Math.hypot(h[0]-p[0],h[2]-p[2]):0;p=h;return `${r.t.toFixed(2)} h${(r.holds?.[+s]??0).toFixed(2)} x${h[0]} z${h[2]} d${m.toFixed(1)} low${r.hands[+s][1]} palm${r.palm[+s]} w${r.wrist[+s]}`}).join("\n"));

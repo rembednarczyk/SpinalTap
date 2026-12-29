@@ -1,12 +1,16 @@
-Część G-2267. Tylko testy, bez zmian w grze.
+**Naprawia:** G-2267 (podmieniony `fetch` zostawał po pliku testowym, tylko na GitHubie).
 
-Na CI testowy `fetch` zostaje w procesie po niektórych plikach (`backpack-fit`, `shadow-figure-reach`, `lying-jump` w biegu #2201), choć `free-engines.ts` zdejmuje go po każdym. To samo sprzątanie zwalnia silniki Babylona, więc warto wiedzieć, czy tam w ogóle działa.
+## Przyczyna
+W PR-ach testy biegną przez `vitest related`. Vitest 5.0.5 przed każdym plikiem usuwa pliki `setupFiles` z pamięci procesu po krótkim adresie (`/packages/…`), a `related` wczytał je pod pełną ścieżką. Nic nie znajdował, więc setup i jego `afterAll` działały tylko dla pierwszego pliku procesu. Podmieniony `fetch` i silniki Babylona zostawały dla wszystkich dalszych plików. Przy `vitest run` (main, praca lokalna) błędu nie ma, dlatego nie dało się go odtworzyć.
 
-Plik przygotowujący wypisuje teraz w dzienniku, czy plik testów zaczął z cudzą podmianą, czy jego własne sprzątanie jej nie zdjęło. Gdy wszystko działa, milczy.
+## Zmiana
+- `tools/test-time/src/runner.ts`: runner Vitesta, który unieważnia plik setup po jego ścieżce; włączony w projektach `shared` i `shared-plain`.
+- `tools/test-time/test/runner.test.ts`: trzy małe pliki w jednym procesie przez `vitest related`. Bez runnera trzeci plik zastaje wartość po drugim (1 z 3 pada), z nim przechodzą wszystkie.
+- Komunikaty diagnostyczne z pierwszej wersji tego PR-a usunięte.
 
-**Sprawdzone:** oba komunikaty na dwóch próbnych plikach; 205 testów w czterech plikach z podmianą bez komunikatu; cały fragment 4/8 z poleceniem CI (264 pliki) lokalnie bez ani jednej pozostałej podmiany.
+## Sprawdzone
+Testy `tools/test-time` 107/107, typy i eslint. Kod gry bez zmian.
 
-**Nie wiadomo:** dlaczego na CI jest inaczej. Odpowie dziennik następnych biegów.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

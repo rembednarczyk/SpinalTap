@@ -1,0 +1,24 @@
+# E8s: nowa Seki z generatora według wzoru użytkownika z 29.12 (ADR-0132)
+Zasady: S/brief-rules.md. S=/tmp/claude-0/s/999399459739/scratchpad. Worktree /home/user/SpinalTap/.claude/worktrees/seki-gra, gałąź feat/adr0132-e8s-seki z origin/main PO scaleniu pełnego ruchu Seki. Praca CIĘŻKA.
+
+## Wzór
+`/root/wzor-seki/cialo.jpg` i `/root/wzor-seki/glowa.jpg` (obejrzyj oba w całości), opis i pomiar: `docs/plany/seki-wzor-29-12.md`. Grafiki tylko do patrzenia i mierzenia: nie trafiają do repo, gałęzi, PR-a, na GitHub ani do S (S jest kopiowane do publicznej gałęzi). Arkusze „wzór | model” też trzymasz w `/root/wzor-seki/arkusze/`.
+Decyzje użytkownika 29.12: nowy wygląd i strój według wzoru; „Drugi od początku, to modyfikacje po wypadku na samym starcie”: pełen zestaw wszczepów z arkusza głowy od początku gry, jedna wersja głowy i szyi. Wszczepy są wyglądem, bez premii i puli cyberware.
+**Do gry model wchodzi dopiero po zgodzie użytkownika na arkusz wzór | model.** Ten brief obejmuje tylko obraz.
+
+## Porcja 1 (obraz, kolejność)
+1. **Ciało** z siatki generatora jak Mori, dorosła kobieta 27 lat, wzrost dzisiejszy. Szerokości z tabeli pomiaru ±1 punkt procentowy: szyja, barki, talia, biodra, uda, łydki. Granice ADR-0132 i decyzji 22.12: naturalna dorosła sylwetka w ubraniu roboczym, bez obcisłości i bez kadrów skupionych na ciele.
+2. **Głowa:** twarz, szare oczy, brwi, włosy i spinka według arkusza 2. Punkt wyjścia S/gen22/seki/blisko-dzis (malowanie, porty, sprężyny włosów). Miny i sylaby działają jak dziś.
+3. **Wszczepy głowy i szyi:** czujniki nad uszami, listwy na policzkach, płyta krtani, porty po bokach szyi, trzy pary portów na karku ze ścieżkami, płyta kręgosłupa, szwy na obojczykach. Kształt własny, bez kopiowania istniejących postaci. Kark ma czytać się z kamery gry (3 m za plecami).
+4. **Strój:** kurtka z S/gen22/stroj/talia-3 (krój, znak, odblaski, rozdarcia); nowe spodnie, ochraniacze kolan i buty według arkusza 1. Elementy ubrań przez wspólny moduł `garments/`, każdy osobną warstwą; `GarmentSlot` zostaje.
+5. Kołnierz odsłania kark. Hełm, kaptur, plecak v2, maska i okulary z ekwipunku nie przecinają czujników ani płyty kręgosłupa (pokaż po jednym kadrze).
+
+## Miary
+Do 20 000 trójkątów (limit jak Mori; dzisiejsza Seki 34 395), do 5 materiałów, plik do 2 MiB, ≥500 tekseli na metr, wersja KTX2 w budżecie pamięci. Łatki silnika S/gen22/stroj/spodnie-2/{obrys_po,ramiona_po}.diff (obrys, `armsOut` 12) oceń, czy dalej potrzebne po pełnym ruchu.
+Bez zmiany poz rąk i klipów: pełny ruch Seki jest świeżo przyjęty. Pokaż przenikanie i odległość dłoni od ciała w klipach przed i po.
+
+## Obraz do oceny
+`pnpm podglad:postac <vrm> --arkusze orto` (dołóż widok z góry i z dołu, żeby było siedem jak we wzorze; osobny commit narzędzia), zbliżenia głowy z arkusza 2, kadry gry: 3 i 10 m od tyłu i z przodu, dzień i noc, `?look=full` i bez, `high` i `low`. Arkusz „wzór | dziś | nowy” dla użytkownika. Cel oceny ≥8/10 za zgodność ze wzorem, osobno głowa, sylwetka, strój.
+
+## Potem, w osobnej porcji (nie teraz)
+Wejście do gry: `models/seki.vrm`, manifest, `credits.ts`, ikona, ekran nowej gry, tabele dłoni i leżenia przeliczone dla nowego pliku, migawka NPR, testy z listy E7 (S/brief-0132-e7.md, „Dopisane 29.12”), propozycja 1–2 kwestii Moriego o wszczepach (PL i EN) do zgody użytkownika.
