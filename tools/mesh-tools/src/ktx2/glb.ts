@@ -11,7 +11,8 @@ export const BASISU = "KHR_texture_basisu";
 export interface Gltf {
   readonly asset: object;
   readonly materials?: readonly { readonly name?: string; readonly pbrMetallicRoughness?: { readonly baseColorTexture?: { readonly index: number } } }[];
-  readonly textures?: readonly { readonly source?: number; readonly extensions?: Readonly<Record<string, unknown>> }[];
+  readonly samplers?: readonly { readonly minFilter?: number }[];
+  readonly textures?: readonly { readonly source?: number; readonly sampler?: number; readonly extensions?: Readonly<Record<string, unknown>> }[];
   readonly images?: readonly { readonly name?: string; readonly bufferView?: number; readonly mimeType?: string }[];
   readonly bufferViews?: readonly { readonly byteOffset?: number; readonly byteLength: number }[];
   readonly buffers?: readonly { readonly byteLength: number }[];
@@ -67,6 +68,10 @@ export const keptImages = (gltf: Gltf): number[] => {
   }
   return [...kept].sort((a, b) => a - b);
 };
+
+/** Whether a texture of the image is drawn with mipmaps: its sampler asks for them (from NEAREST_MIPMAP_NEAREST up). */
+export const mipmapped = (gltf: Gltf, image: number): boolean =>
+  (gltf.textures ?? []).some((t) => t.source === image && t.sampler !== undefined && (gltf.samplers?.[t.sampler]?.minFilter ?? 0) >= 9984);
 
 /** The file with the given images (by index) as KTX2: required, as no PNG of them stays beside. */
 export const withKtx2 = (glb: Glb, encoded: ReadonlyMap<number, Uint8Array>): Glb => {

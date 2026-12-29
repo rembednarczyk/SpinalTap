@@ -1,6 +1,6 @@
 import type { DomainEvents, EntityId, EventBus, RenderPort, AudioPort, ShopId } from "@seki/core";
 import type { DialogueLine, DialogueView, NarrativeRuntime } from "@seki/narrative";
-import { SIM_HZ, type Simulation } from "@seki/sim";
+import { SIM_HZ } from "@seki/sim";
 import { type DialogueIntents, type UiStore, patchUi } from "@seki/ui";
 import { LinePacer, lineSeconds } from "./line-pace";
 import type { Focus, SimRef } from "./shared";
@@ -44,10 +44,6 @@ export class DialogueController implements DialogueIntents {
   private view: DialogueView | null = null;
   private pacer = new LinePacer([]);
 
-  /** The talk on screen, and the last one of a game that would not draw (`closeFailed`). */
-  private knot = "";
-  private undrawn: { readonly knot: string; readonly sim: Simulation } | null = null;
-
   constructor(private readonly deps: DialogueControllerDeps) {
     // Subscribed before the event presenter, which opens the conversation on the same event.
     deps.bus.on("InteractionStarted", (e) => {
@@ -74,7 +70,6 @@ export class DialogueController implements DialogueIntents {
   open(dialogueId: string): void {
     const sim = this.deps.sim();
     this.dialogueOpen = true;
-    this.knot = dialogueId;
     this.followLanguage();
     const view = this.deps.narrative.start(dialogueId, sim.domain, { tick: sim.tick, ticksPerSecond: SIM_HZ });
     if (this.toCounter(view)) return;
@@ -165,27 +160,7 @@ export class DialogueController implements DialogueIntents {
   }
 
   closeDialogue(): void {
-    if (this.held) return;
-    this.end();
-  }
-
-  /**
-   * The panel would not draw (G-2190): the talk ends, whatever lies over it, and starts over with the next one. A scene
-   * that opens by itself does not come back in this game (`isUndrawn`): it would take the controls at every step.
-   */
-  closeFailed(): void {
-    this.undrawn = { knot: this.knot, sim: this.deps.sim() };
-    this.interrupt();
-    this.end();
-  }
-
-  /** Did the panel fail on this talk in the running game? */
-  isUndrawn(dialogueId: string): boolean {
-    return this.undrawn?.knot === dialogueId && this.undrawn.sim === this.deps.sim();
-  }
-
-  private end(): void {
-    if (!this.dialogueOpen) return;
+    if (!this.dialogueOpen || this.held) return;
     this.closeSilently();
     this.deps.sim().enqueue({ type: "end-dialogue" });
     this.deps.focus.settle();

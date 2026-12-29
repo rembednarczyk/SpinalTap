@@ -29,10 +29,8 @@ export interface SessionLoopDeps {
 export class SessionLoop {
   /** Frames the picture held for tiles round the player not in yet (`holding`): the browser's check of the hysteresis band, v1657 (ADR-0115 B3c8d3). */
   heldFrames = 0;
-  /** The last game a step or a command of which was cut short by an error (`broken`). */
+  /** The last game a step of which was cut short by an error (`broken`). */
   private failed: Simulation | null = null;
-  /** The last frame prepared shows the world as it is, not the one held for tiles on their way. */
-  private current = false;
 
   constructor(private readonly deps: SessionLoopDeps) {}
 
@@ -44,14 +42,9 @@ export class SessionLoop {
     if (!screen.inControl) session.bodyHold = null;
     session.street2.panelUp = !screen.inControl;
     if (!this.running) return;
-    this.command(() => this.play(input));
-  }
-
-  /** Runs `work` on the running game: a step, or a command of the UI between two (G-2190). Cut short by an error, it leaves that game `broken`. */
-  command<T>(work: () => T): T {
     const simulation = this.deps.sim();
     try {
-      return work();
+      this.play(input);
     } catch (e) {
       this.failed = simulation;
       throw e;
@@ -59,7 +52,7 @@ export class SessionLoop {
   }
 
   /**
-   * An error cut a step of the running game or a command to it short (G-2180, G-2190): its systems, the conversation or the controllers may have
+   * An error cut a step of the running game short (G-2180): its systems, the conversation or the controllers may have
    * done half of it, and the steps after it go on from there. It holds until another game takes this one's place.
    */
   get broken(): boolean {
@@ -92,7 +85,6 @@ export class SessionLoop {
     const at = this.focus();
     // The picture holds while the tiles round her come in: the scenery would read the chunks of those not in yet.
     const holding = this.holding();
-    this.current = !holding;
     if (holding) this.heldFrames++;
     if (!holding) drawWorld(this.deps.renderSync, this.deps.sim(), alpha);
     // Behind the title there is no picture to hold, the way there cleared it (G-2043): the city of the tiles there are (G-2166).
@@ -102,11 +94,6 @@ export class SessionLoop {
     if (at) this.pump(at, !holding);
     c.weather.frame();
     c.hud.frame();
-  }
-
-  /** The frame `render` prepared is on the screen, whole: the autosave's moment. */
-  pictureDrawn(): void {
-    if (this.current) this.deps.controllers().autosave.drawn(this.running);
   }
 
   /** The simulation steps: playing, no panel up that stands the clock, and the tiles round her in. */
@@ -166,7 +153,7 @@ export class SessionLoop {
     if (!this.deps.screen.inControl || simulation.session.gameOver) return;
     const scene = pendingScene(simulation.domain);
     const player = simulation.player();
-    if (!scene || !player || this.deps.controllers().dialogue.isUndrawn(scene) || !isCalm(simulation) || !freeHands(simulation, player)) return;
+    if (!scene || !player || !isCalm(simulation) || !freeHands(simulation, player)) return;
     // A talk with nobody: whoever is in focus does not play it, nor does their prompt come back after it (G-2128).
     openTalk(simulation.session);
     simulation.bus.emit("InteractionFocusChanged", { targetId: null, prompt: null });

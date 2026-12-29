@@ -41,6 +41,7 @@ export { ShaderStore } from "@babylonjs/core/Engines/shaderStore";
 export { outlinePixelShader } from "@babylonjs/core/Shaders/outline.fragment";
 export { GeometryBufferRenderer } from "@babylonjs/core/Rendering/geometryBufferRenderer";
 export { Mesh as MeshClass } from "@babylonjs/core/Meshes/mesh";
+export { Geometry as GeometryClass } from "@babylonjs/core/Meshes/geometry";
 export { MultiMaterial } from "@babylonjs/core/Materials/multiMaterial";
 export type { Material } from "@babylonjs/core/Materials/material";
 export { MaterialPluginBase } from "@babylonjs/core/Materials/materialPluginBase";

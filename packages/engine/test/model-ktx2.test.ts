@@ -1,3 +1,4 @@
+import { PACK_URL } from "../src/renderer/backpack";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { keptImages, readGlb, withKtx2, writeGlb } from "../../../tools/mesh-tools/src/ktx2/glb";
@@ -59,10 +60,11 @@ afterEach(() => {
 });
 
 describe("which file the characters get", () => {
-  it("looks for the twin of a .vrm in the ktx2 folder beside it, and for no other file's", () => {
+  it("looks for the twin of a .vrm and of the backpack in the ktx2 folder beside it, and for no other file's", () => {
     expect(ktx2UrlOf("https://gra/models/seki.vrm")).toBe("https://gra/models/ktx2/seki.vrm");
     expect(ktx2UrlOf("seki.vrm?v=2")).toBe("ktx2/seki.vrm?v=2");
-    for (const none of ["weapons/pistol.glb", "models/ktx2/seki.vrm", "data:model/gltf-binary;base64,AA.vrm"]) expect(ktx2UrlOf(none)).toBeNull();
+    expect(ktx2UrlOf(PACK_URL)).toBe("./garments/ktx2/backpack.glb");
+    for (const none of ["weapons/pistol.glb", "./garments/jacket-techwear.glb", "./weapons/backpack.glb", "./garments/ktx2/backpack.glb", "models/ktx2/seki.vrm", "data:model/gltf-binary;base64,AA.vrm"]) expect(ktx2UrlOf(none)).toBeNull();
   });
 
   it("takes the transcoder of the format Babylon picks: ASTC first, then BC7, none for a card without both", () => {

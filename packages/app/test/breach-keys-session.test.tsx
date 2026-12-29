@@ -3,7 +3,7 @@ import { act, fireEvent, screen } from "@testing-library/react";
 import type { MenuKey } from "@seki/engine";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bindHotkeys } from "../src/hotkeys";
-import { type PadMenuTarget, feedPadMenu, pressPadKey } from "../src/pad-menu-feed";
+import { type PadMenuTarget, feedPadMenu } from "../src/pad-menu-feed";
 import { type Game, mountGame, run, unmountGame } from "./game-ui";
 
 /**
@@ -45,7 +45,7 @@ const pad = (game: Game, ...keys: MenuKey[]) => {
     paused: () => game.session.screen === "paused",
     pause: () => game.session.pause(),
     resume: () => game.session.resume(),
-    press: pressPadKey,
+    press: (key, code) => window.dispatchEvent(new KeyboardEvent("keydown", { key, code, bubbles: true, cancelable: true })),
   };
   act(() => feedPadMenu(keys, target));
 };

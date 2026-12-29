@@ -2,7 +2,6 @@ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { Matrix, Quaternion, Scene, TransformNode, Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { restPack } from "../src/renderer/back-pack";
 import { type CharacterRig, buildCivilian } from "../src/renderer/characters";
 import { armsFree } from "../src/renderer/clips/arms-free";
 import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
@@ -214,29 +213,5 @@ describe("the back", () => {
     const went = straight.carry(rest, chest, new Vector3());
     expect(Vector3.Distance(went, b.shoulder.getAbsolutePosition())).toBeLessThan(1e-5);
     expect(Vector3.Distance(went, rest)).toBeGreaterThan(0.05);
-  });
-});
-
-describe("a backpack on a back that bends", () => {
-  it("leans half as far as the chest, turns three quarters as far, and hangs from the same place on the shoulders", () => {
-    const rig = figure();
-    const pack = new TransformNode("pack", scene);
-    const total = (): Quaternion => rig.chest!.rotationQuaternion!.multiply(pack.rotationQuaternion!);
-    const fit = 1.2;
-    const lie = (chest: Quaternion): void => {
-      rig.chest!.rotationQuaternion = chest;
-      restPack(rig, pack, fit);
-      const strap = new Vector3(0, 0.04, -0.06).scaleInPlace(fit);
-      expect(Vector3.Distance(strap.applyRotationQuaternion(pack.rotationQuaternion!).add(pack.position), strap)).toBeLessThan(1e-7);
-    };
-    lie(Quaternion.RotationAxis(Vector3.Right(), 30 * DEG));
-    expect(angle(total(), Quaternion.RotationAxis(Vector3.Right(), 15 * DEG))).toBeLessThan(1e-3);
-    lie(Quaternion.RotationAxis(Vector3.Up(), 40 * DEG));
-    expect(angle(total(), Quaternion.RotationAxis(Vector3.Up(), 30 * DEG))).toBeLessThan(1e-3);
-    lie(Quaternion.Identity());
-    expect(pack.position.length()).toBeLessThan(1e-9);
-    const bare = figure();
-    bare.chest = undefined;
-    expect(() => restPack(bare, pack, 1)).not.toThrow();
   });
 });
