@@ -120,6 +120,9 @@ const aim = (camera: Cell["camera"]): void => {
     const turn = (camera.angle * Math.PI) / 180;
     // A little over the bone: the middle of the face.
     renderer.rig.setReferenceView(point([x + Math.sin(turn) * camera.distance, y + 0.07, z + Math.cos(turn) * camera.distance]), point([x, y + 0.07, z]));
+  } else if ("ortho" in camera && camera.from !== undefined) {
+    // A hair off the vertical, on the front's side: straight down there is no telling which way is up in the picture.
+    renderer.rig.setReferenceView(point([0, camera.from === "above" ? 4 : -4, 0.004]), point([0, 0, 0]));
   } else if ("ortho" in camera) renderer.rig.setReferenceView(point([0, camera.height / 2 - 0.05, 4]), point([0, camera.height / 2 - 0.05, 0]));
   else renderer.rig.setReferenceView(point(camera.from), point(camera.to));
   renderer.frame(0);
@@ -212,7 +215,7 @@ const preview = {
         g.drawImage(canvas, (w - cw) / 2, (h - ch) / 2, cw, ch, x, y, sheet.width, sheet.height);
       } else g.drawImage(canvas, x, y);
       if (captions) caption(g, cell.label, x, y);
-      if (captions && "ortho" in cell.camera) heights(g, cell.camera, sheet, x, y);
+      if (captions && "ortho" in cell.camera && cell.camera.from === undefined) heights(g, cell.camera, sheet, x, y);
     }
     return out.toDataURL("image/png");
   },
