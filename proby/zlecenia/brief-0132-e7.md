@@ -24,3 +24,6 @@ Zmiana `reka` (G-2193, dłoń leżącego) i `lezacy2` dotykają `renderer/clips`
 
 ## Z kontroli E6 (29.12)
 Przed budową: `test_built.py` trwa ok. minuty i przez vitest z `SEKI_GLOWA` przekracza limit 20 s (rozbij albo podaj gotowy plik), a `Out.moved` w `whole.py` bez zabezpieczenia `on if len(on) else np.array([0])` nie ma testu (mina, która nic nie rusza). Osobny commit „test”.
+
+## Stan 29.12, 11:30
+E6 scalone (c935cb438). Czekają na scalenie #2186 (karp: `prop-views.ts`, `toon-material-factory.ts`) i #2187 (leżący: `clips/{knockdown-clips,takedown-clips,lay-frame}.ts`, `skin-under.ts`; od #2187 skóra nóg i bioder pod spodniami nie jest rysowana: sprawdź na nowym Morim). Scal main przed domknięciem.

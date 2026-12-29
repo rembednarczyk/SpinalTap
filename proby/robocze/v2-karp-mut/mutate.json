@@ -1,0 +1,422 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v2-karp-mut.json",
+ "ref": "HEAD",
+ "sha": "85efde64ece6276ee61c1085d93e97f1d9215845",
+ "baseline": {
+  "files": 4,
+  "tests": 74,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "rurki zostają w warstwie blasku",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 74,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > its place in the game is in the glow layer and among what throws a shadow, and goes with the sign and all it had: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts"
+   ],
+   "key": "d1cfcf4bb5fcd525"
+  },
+  {
+   "name": "poświata nigdy nie gaśnie",
+   "file": "packages/engine/src/npr/koi-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > the carp by the game's clock swims for 14 s of the player's and is not drawn at all between two flights: AssertionError: expected 0.04844376166517855 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts"
+   ],
+   "key": "ee4a3d9779c990e5"
+  },
+  {
+   "name": "ogon poświaty niezapisany",
+   "file": "packages/engine/src/npr/koi-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 74,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > its light on the walls and the street is written to each program that shows it, to one made while it swims at once, and once more when it is gone: AssertionError: expected [] to deeply equal [ +0, 4, 4, 4, 4 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts"
+   ],
+   "key": "d16e99faf9016a4e"
+  },
+  {
+   "name": "neon nie wraca po locie",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 74,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > the wave in the neon goes through the tubes, dims them while the fish is out and leaves them as they were: AssertionError: expected 0.751632571220398 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts"
+   ],
+   "key": "b914c52ca4808c46"
+  },
+  {
+   "name": "miejsce nie pamięta dnia",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 74,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > its place in the game knows the hour it comes at, takes the game's clock from the renderer and is moved in its frame: AssertionError: expected 1 to be close to 0.5, received difference is 0.5, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts"
+   ],
+   "key": "57e911fdb1a9c8b4"
+  },
+  {
+   "name": "hologram po rozsypaniu",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > the carp by the game's clock swims for 14 s of the player's and is not drawn at all between two flights: AssertionError: expected [ Array(6) ] to deeply equal [ Array(6) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts"
+   ],
+   "key": "ce1d46b412a86122"
+  },
+  {
+   "name": "materiał hologramu niezwolniony",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 74,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > its place in the game is in the glow layer and among what throws a shadow, and goes with the sign and all it had: AssertionError: expected [ null, ShaderMaterial{ …(107) } ] to deeply equal [ null, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts"
+   ],
+   "key": "6257298b13165ac5"
+  },
+  {
+   "name": "karp zostawia poświatę przy zdjęciu",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 74,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > its light on the walls and the street reaches the walls' programs through the neons' own: AssertionError: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts"
+   ],
+   "key": "77987c6443d67aa0"
+  },
+  {
+   "name": "tekstura rurek niezwolniona",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 74,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > its place in the game is in the glow layer and among what throws a shadow, and goes with the sign and all it had: AssertionError: expected DynamicTexture{ _wrapU: +0, …(92) } to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts"
+   ],
+   "key": "e1d8eb779488097e"
+  },
+  {
+   "name": "znak nadbudowy w nocy zamiast w dzień",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 60,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > the hours of the hologram has the paint in the floodlights' light by night, 0.62, and in the day's, 1.5, where the ink and the sky's shade are drawn on it: AssertionError: expected [ 0.027824964374303818, …(3) ] to deeply equal [ NumberCloseTo{…}, …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts"
+   ],
+   "key": "56854b12d3ef40ac"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikator runda 2: miejsca bez mutacji autora",
+  "mutacje": [
+   {
+    "nazwa": "rurki zostają w warstwie blasku",
+    "plik": "packages/engine/src/renderer/prop-views.ts",
+    "tekst": "for (const m of this.koi.drop()) stage.glow.removeIncludedOnlyMesh(m);",
+    "zamiana": "this.koi.drop();",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ]
+   },
+   {
+    "nazwa": "poświata nigdy nie gaśnie",
+    "plik": "packages/engine/src/npr/koi-glow.ts",
+    "tekst": "if (!at && this.from.w === 0) return;",
+    "zamiana": "if (!at) return;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ogon poświaty niezapisany",
+    "plik": "packages/engine/src/npr/koi-glow.ts",
+    "tekst": "    m.setVector4(\"koiGlowTo\", this.to);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ]
+   },
+   {
+    "nazwa": "neon nie wraca po locie",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "if (f || this.waving) this.wave(f);",
+    "zamiana": "if (f) this.wave(f);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ]
+   },
+   {
+    "nazwa": "miejsce nie pamięta dnia",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "    this.daylight = daylight;\n    this.carp?.setDaylight",
+    "zamiana": "    this.carp?.setDaylight",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ]
+   },
+   {
+    "nazwa": "hologram po rozsypaniu",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": " && f.t < FLIGHT.swim",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ]
+   },
+   {
+    "nazwa": "materiał hologramu niezwolniony",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "    this.light.dispose();\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ]
+   },
+   {
+    "nazwa": "karp zostawia poświatę przy zdjęciu",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "  dispose(): void {\n    this.materials.neon.koi.set(null);\n",
+    "zamiana": "  dispose(): void {\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tekstura rurek niezwolniona",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "this.tubes.material?.dispose(false, true)",
+    "zamiana": "this.tubes.material?.dispose(false, false)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ]
+   },
+   {
+    "nazwa": "znak nadbudowy w nocy zamiast w dzień",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "night ? 0 : SUPER_MARK",
+    "zamiana": "night ? SUPER_MARK : 0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ]
+   }
+  ]
+ }
+}

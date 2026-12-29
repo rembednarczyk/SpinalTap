@@ -1,0 +1,420 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-lezacy2-mut.json",
+ "ref": "HEAD",
+ "sha": "695f94ada17f54929d787e192ab6cfa77d2184d3",
+ "baseline": {
+  "files": 8,
+  "tests": 201,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "dwie warstwy klatki: liczy się tylko ostatnie przesunięcie",
+   "file": "packages/engine/src/renderer/clips/lay-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 151,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/takedown-clips.test.ts"
+   ],
+   "key": "9f79a62fe4f4afa8"
+  },
+  {
+   "name": "zabity w drugim powaleniu układa się od pierwszego",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 151,
+    "failedFiles": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-jump.test.ts > cut short on the ground or on the way up, it goes on from there (G-2237) seki, killed 0.07 s into the second knockdown: AssertionError: in a frame: expected 1.0949274731653282 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/takedown-clips.test.ts"
+   ],
+   "key": "a843785c6196b876"
+  },
+  {
+   "name": "miara ogłuszenia z poprzedniej klatki nie idzie dalej",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 151,
+    "failedFiles": [
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/knockdown.test.ts > knocked down by a blow (ADR-0125 etap 3b) knocked out while down and woken, it gives way to the getting up as the knockout does, without a jump at its end: AssertionError: expected 0.5647827954021823 to be less than 0.06",
+     "packages/engine/test/lying-jump.test.ts > knocked out while down and woken (G-2236) seki gets up over where it stands, not a metre to the side and back: AssertionError: to the side in a frame: expected 0.6047658678144217 to be less than 0.06"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/takedown-clips.test.ts"
+   ],
+   "key": "70be5d38152b213c"
+  },
+  {
+   "name": "waga leżącego to sama miara ogłuszenia",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 146,
+    "failedFiles": [
+     "packages/engine/test/knockdown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/knockdown.test.ts > knocked down by a blow (ADR-0125 etap 3b) killed or knocked out while down, it does not get up: it settles on its back from where it was: AssertionError: knocked out at 1.5 s: expected 1.5157415866851807 to be less than 0.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/takedown-clips.test.ts"
+   ],
+   "key": "331bfff277cf13ab"
+  },
+  {
+   "name": "drugie powalenie bez wygaszenia na końcu",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 151,
+    "failedFiles": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-jump.test.ts > cut short on the ground or on the way up, it goes on from there (G-2237) goro, knocked down again 1.5 s into it: AssertionError: in a frame: expected 0.15705217260566734 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/takedown-clips.test.ts"
+   ],
+   "key": "49002ecbcb6bc84d"
+  },
+  {
+   "name": "zabity we wstawaniu: zegar wstawania biegnie dalej",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 151,
+    "failedFiles": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-jump.test.ts > cut short on the ground or on the way up, it goes on from there (G-2237) seki, killed 2.6 s into getting up off its chest: AssertionError: in a frame: expected 0.3052816010593509 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/takedown-clips.test.ts"
+   ],
+   "key": "e931ff6cafe5c034"
+  },
+  {
+   "name": "światło po kopnięciu wraca od razu",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 50,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure are told of a kick, in and out of it, and of no other blow (G-2020): AssertionError: expected 1 to be less than 0.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/leg-skin.test.ts",
+    "packages/engine/test/character-inspect.test.ts"
+   ],
+   "key": "bd83227151c78f99"
+  },
+  {
+   "name": "brzeg skóry szukany w jednym plastrze",
+   "file": "packages/engine/src/renderer/skin-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 42,
+    "failedFiles": [
+     "packages/engine/test/skin-under.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/skin-under.test.ts > the skin of the back under the top is gone where cloth lies within 4 cm on it, on from 3.5 cm off the bare: AssertionError: expected 1.0199999809265137 to be close to 1.03, received difference is 0.010000019073486355, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/leg-skin.test.ts",
+    "packages/engine/test/character-inspect.test.ts"
+   ],
+   "key": "c71478f609b69b75"
+  },
+  {
+   "name": "skóra nogi: wszystko zakryte, nie tylko nogi i biodra",
+   "file": "packages/engine/src/renderer/skin-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 42,
+    "failedFiles": [
+     "packages/engine/test/skin-under.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/skin-under.test.ts > the skin of the legs in trousers (G-2238) is gone from 3.5 cm inside the leg's end up to the back: AssertionError: expected 1 to be close to 0.8, received difference is 0.19999999999999996, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/leg-skin.test.ts",
+    "packages/engine/test/character-inspect.test.ts"
+   ],
+   "key": "992be7de0eb500ea"
+  },
+  {
+   "name": "plecy z materiału już schowanego pod górą",
+   "file": "packages/engine/src/renderer/skin-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 46,
+    "failedFiles": [
+     "packages/engine/test/leg-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/leg-skin.test.ts > the skin of the legs under the trousers (G-2238) kurosawa: in a kick none of it is out through them, down and getting up next to none: AssertionError: getting up, look 0: expected 9 to be less than 4"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/leg-skin.test.ts",
+    "packages/engine/test/character-inspect.test.ts"
+   ],
+   "key": "841f4e1b04f8239b"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola lezacy2",
+  "mutacje": [
+   {
+    "nazwa": "dwie warstwy klatki: liczy się tylko ostatnie przesunięcie",
+    "plik": "packages/engine/src/renderer/clips/lay-frame.ts",
+    "tekst": "laidX.set(rig, (laidX.get(rig) ?? 0) + layFrame(rig, f, w, \"mix\"))",
+    "zamiana": "laidX.set(rig, layFrame(rig, f, w, \"mix\"))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts",
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/takedown-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zabity w drugim powaleniu układa się od pierwszego",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "down: knockdownFrame(e, last.was)!",
+    "zamiana": "down: knockdownFrame(e)!",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts",
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/takedown-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "miara ogłuszenia z poprzedniej klatki nie idzie dalej",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "  h.k = rig.knockout;\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts",
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/takedown-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "waga leżącego to sama miara ogłuszenia",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "h.w = withKnockout(h.w, h.k, rig.knockout)",
+    "zamiana": "h.w = rig.knockout",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts",
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/takedown-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "drugie powalenie bez wygaszenia na końcu",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "w: Math.min(was ? 1 : smooth(e / FADE_IN), smooth((MELEE_KNOCKDOWN - e) / FADE_OUT))",
+    "zamiana": "w: was ? 1 : Math.min(smooth(e / FADE_IN), smooth((MELEE_KNOCKDOWN - e) / FADE_OUT))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts",
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/takedown-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zabity we wstawaniu: zegar wstawania biegnie dalej",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "  if (unconscious) rise.w = 1 - withKnockout(1 - rise.w, before, rig.knockout);\n  else {\n    rise.e = rig.time - rise.at;\n",
+    "zamiana": "  rise.e = rig.time - rise.at;\n  if (unconscious) rise.w = 1 - withKnockout(1 - rise.w, before, rig.knockout);\n  else {\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts",
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/takedown-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "światło po kopnięciu wraca od razu",
+    "plik": "packages/engine/src/renderer/upper-fit.ts",
+    "tekst": "npcBlowEase(rig.swing.elapsed, rig.swing.windup, rig.swing.recovery)",
+    "zamiana": "1",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/leg-skin.test.ts",
+     "packages/engine/test/character-inspect.test.ts"
+    ]
+   },
+   {
+    "nazwa": "brzeg skóry szukany w jednym plastrze",
+    "plik": "packages/engine/src/renderer/skin-under.ts",
+    "tekst": "![-1, 0, 1].some",
+    "zamiana": "![0].some",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/leg-skin.test.ts",
+     "packages/engine/test/character-inspect.test.ts"
+    ]
+   },
+   {
+    "nazwa": "skóra nogi: wszystko zakryte, nie tylko nogi i biodra",
+    "plik": "packages/engine/src/renderer/skin-under.ts",
+    "tekst": "(v) => share(v, IN_TROUSERS) >= LIMBS : null",
+    "zamiana": "() => true : null",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/leg-skin.test.ts",
+     "packages/engine/test/character-inspect.test.ts"
+    ]
+   },
+   {
+    "nazwa": "plecy z materiału już schowanego pod górą",
+    "plik": "packages/engine/src/renderer/skin-under.ts",
+    "tekst": "[filedOf(m).at, filedOf(m).triangles]",
+    "zamiana": "[m.getVerticesData(VertexBuffer.PositionKind), m.getIndices()]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/leg-skin.test.ts",
+     "packages/engine/test/character-inspect.test.ts"
+    ]
+   }
+  ]
+ }
+}
