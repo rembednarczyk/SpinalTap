@@ -9,7 +9,7 @@ Część G-2193: skóra leżącego na ziemi. Zostają: lewa dłoń ogłuszonego 
 
 **Dowód**
 - `corpse-in-air.test.ts`, `death-drop.test.ts`, `death-walls.test.ts`: `pnpm dowod` pada bez zmiany, przechodzi z nią.
-- `lying-skin.test.ts`: 10 postaci × 5 sposobów leżenia; bez podniesień 28 z 51 pada.
+- `lying-skin.test.ts`: 10 postaci × 5 sposobów leżenia; pada, gdy podniesienie wyłączyć (mutacja „leżący bez podniesienia”).
 - `death-drop.test.ts`: ciało symulacji w teście teraz spada, jak w grze (wcześniej stało w powietrzu); progi bez zmian.
 
 **Nie sprawdzono**: podglądu na żywo i zdjęć, ciał fabularnych wracających z kaflem.
