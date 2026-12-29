@@ -104,7 +104,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (971: ID · ważność · status · pakiet · tytuł)
+## Glitche (972: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1063,7 +1063,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2251 · S4 · potwierdzone · packages/engine · Ogłuszony po powaleniu leży na plecach z dłońmi wysoko nad ziemią
 - G-2252 · S3 · w naprawie · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
 - G-2253 · S3 · zgłoszone · map + engine · Ok. 70 kamienic z rejestru zabytków ma ślady zużycia jak zwykłe domy
-- G-2254 · S3 · zgłoszone · engine + tools/blender · Mori ma łokieć zgięty w spoczynku o 26°, więc jego ręce są źle ułożone, gdy leży
+- G-2254 · S3 · potwierdzone · engine + tools/blender · Mori ma łokieć zgięty w spoczynku o 26°, więc jego ręce są źle ułożone, gdy leży
 - G-2255 · S4 · zgłoszone · engine · Klękająca kobieta z bronią ma but 14 mm w ziemi przy niektórych chwytach broni
 - G-2256 · S4 · zgłoszone · sim + engine · Siedzący, który traci przytomność, leżałby ze stopami 25 cm nad ziemią
 - G-2257 · S4 · zablokowane · engine · Zabity na stojąco, podniesiony i odłożony, ma dłonie do 8,5 cm w ziemi
@@ -1076,6 +1076,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2264 · S4 · zgłoszone · packages/engine/src/renderer · Blask torby z łupem i środka szyldu bez testu
 - G-2265 · S3 · w naprawie · packages/engine/src/renderer · Wnętrze Alchemii powstaje w jednej klatce, ok. 400 ms
 - G-2266 · S4 · zgłoszone · packages/sim · Skok gracza ponad 30 m sprawdzony testem tylko wzdłuż jednej osi
+- G-2267 · S4 · potwierdzone · packages/engine (testy) · Testowy fetch zostaje w procesie dla następnych plików testów
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
