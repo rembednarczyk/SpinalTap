@@ -130,17 +130,19 @@ export class Front {
     }
   }
 
-  /** A rounded sheet through its rows of corners, as many in each; its normals are its own at every corner, so the light turns on it. `closed`: each row back to its first. `meta`: another surface than the smooth one. */
-  shell(rows: readonly (readonly Corner[])[], color: Rgba, closed = false, meta: Uv = this.smooth): void {
+  /** A rounded sheet through its rows of corners, as many in each; its normals are its own at every corner, so the light turns on it. `closed`: each row back to its first. `meta`: another surface than the smooth one. `turned`: it goes on round to its back, so all of it faces the way the middle of its first row does. */
+  shell(rows: readonly (readonly Corner[])[], color: Rgba, closed = false, meta: Uv = this.smooth, turned = false): void {
     const { w, sink: s, dx, dz } = this;
     const [first, m, last] = [s.vertexCount, rows[0]!.length, rows.length - 1];
     const normals: { x: number; y: number; z: number }[] = [];
+    const mid = m >> 1;
+    const way = turned && (rows[0]![mid + 1]![0] - rows[0]![mid - 1]![0]) * (rows[last]![0]![1] - rows[0]![0]![1]) < 0 ? -1 : 1;
     for (const [j, row] of rows.entries()) for (const [i, [u, y, out]] of row.entries()) {
       const [a, b] = closed ? [row[(i + m - 1) % m]!, row[(i + 1) % m]!] : [row[Math.max(i - 1, 0)]!, row[Math.min(i + 1, m - 1)]!];
       const [c, d] = [rows[Math.max(j - 1, 0)]![i]!, rows[Math.min(j + 1, last)]![i]!];
       const [p, q] = [[b[0] - a[0], b[1] - a[1], b[2] - a[2]], [d[0] - c[0], d[1] - c[1], d[2] - c[2]]] as const;
       const k = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]] as const;
-      const l = (k[2] < 0 ? -1 : 1) * (Math.hypot(...k) || Infinity);
+      const l = (turned ? way : k[2] < 0 ? -1 : 1) * (Math.hypot(...k) || Infinity);
       const [nu, ny, no] = l === Infinity || l === -Infinity ? [0, 0, 1] : [k[0] / l, k[1] / l, k[2] / l];
       const n = { x: dx * nu + w.nx * no, y: ny, z: dz * nu + w.nz * no };
       normals.push(n);

@@ -4,6 +4,7 @@ import { planFarSolids, planNearFrames } from "../src/renderer/mapcity/cell-plan
 import { type PropSlot, wallOut, wallPoint } from "../src/renderer/mapcity/facade-props";
 import { type FacadeFrame, type Wall, frameWallMeta, metaStorey, seedBin, trimBands } from "../src/renderer/mapcity/facade-frame";
 import { designOf, isFront } from "../src/renderer/mapcity/facade2077/assigned";
+import { PORTAL_REACH } from "../src/renderer/mapcity/facade2077/portal";
 import { facade2077Boxes } from "../src/renderer/mapcity/facade2077/boxes";
 import { capsuleSeed, litAtNight } from "../src/renderer/mapcity/facade2077/capsule";
 import { doorwaysOn } from "../src/renderer/mapcity/facade-plan";
@@ -355,7 +356,9 @@ describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
     let lowest = Infinity;
     each((c, _, blocks) => {
       for (const b of blocks) {
-        expect(b.to, say(c, b)).toBeLessThanOrEqual(b.y0 < REACH.under ? REACH.low : REACH.high);
+        // The clinic's turned columns alone stand farther out, on both sides of its door (ADR-0143 P3a-3 c).
+        const low = b.part === "portal" && c.d.id === "w67499277" ? PORTAL_REACH : REACH.low;
+        expect(b.to, say(c, b)).toBeLessThanOrEqual(b.y0 < REACH.under ? low : REACH.high);
         if ((b.part === "balcony" || b.part === "capsule") && b.to > 0.3) {
           over++;
           lowest = Math.min(lowest, b.y0);
@@ -368,6 +371,7 @@ describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
     const low = clinicCell().fronts.find((x) => x.d.id === "w67499295")!.f;
     expect(lowest).toBeCloseTo(low.ground + LEDGE.top + 0.01, 6);
     expect(REACH.low).toBeLessThanOrEqual(0.12);
+    expect(PORTAL_REACH).toBeLessThanOrEqual(0.3);
     expect(REACH.under).toBeGreaterThanOrEqual(2.5);
     expect(REACH.high).toBeLessThanOrEqual(0.95);
     expect(OVERHEAD).toBeGreaterThanOrEqual(2.9);

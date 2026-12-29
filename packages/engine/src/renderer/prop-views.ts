@@ -7,6 +7,7 @@ import type { Atmosphere } from "./atmosphere";
 import type { BlockView, CityKitLoader } from "./city-kit-loader";
 import type { DressBlock } from "./dressing-plan";
 import type { WorldDressing } from "./dressing";
+import { buildClinicDoor, isClinicDoor } from "./clinic-door";
 import { CLINIC_SIGN, isClinicSign } from "./clinic-sign";
 import { KOI_LIGHT_DOWN, buildKoiSign, isKoiSign } from "./koi-sign";
 import { KoiCarp, KoiCarpPlace } from "./koi-carp/koi-carp";
@@ -194,7 +195,9 @@ export class PropViews {
     const { materials, shadow } = this.deps;
     const prop =
       view.kind === "block"
-        ? buildBlock(scene, materials, name, view, at)
+        ? materials.cityLook.facades && isClinicDoor(view, at)
+          ? buildClinicDoor(scene, materials, name, view, at)
+          : buildBlock(scene, materials, name, view, at)
         : view.kind === "neon"
           ? materials.cityLook.rooms && isKoiSign(view)
             ? buildKoiSign(scene, materials, name, view, at)

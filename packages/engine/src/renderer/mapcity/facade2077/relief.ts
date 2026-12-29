@@ -22,14 +22,14 @@ export const limb = (fr: Front, joints: readonly Joint[], foot: number, color: R
 const CURL = { turns: 1.15, least: 0.3, steps: 5 } as const;
 
 /** A scroll from `a` to `b`, curled in at both ends: to one side (a C) or to either (an S). `bulge`: how far its back stands off the straight line, `wide` half its width at the middle. */
-export const scroll = (fr: Front, a: readonly [number, number], b: readonly [number, number], o: { readonly side: -1 | 1; readonly s?: boolean; readonly curl: number; readonly bulge: number; readonly wide: number; readonly foot: number; readonly steps?: number }, color: Rgba): void => {
+export const scroll = (fr: Front, a: readonly [number, number], b: readonly [number, number], o: { readonly side: -1 | 1; readonly s?: boolean; readonly curl: number; readonly bulge: number; readonly wide: number; readonly foot: number; readonly steps?: number; readonly turns?: number }, color: Rgba, meta?: Uv): void => {
   const steps = o.steps ?? CURL.steps;
   const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const d = [(b[0] - a[0]) / long, (b[1] - a[1]) / long] as const;
   const n = [-d[1], d[0]] as const;
   const end = (p: readonly [number, number], side: number, sense: number): Joint[] => Array.from({ length: steps }, (_, k) => {
     const t = (k + 1) / steps;
-    const turn = sense * t * CURL.turns * 2 * Math.PI;
+    const turn = sense * t * (o.turns ?? CURL.turns) * 2 * Math.PI;
     const r = o.curl * (1 - (1 - CURL.least) * t);
     const [x, y] = [-side * n[0], -side * n[1]];
     return [p[0] + side * n[0] * o.curl + r * (x * Math.cos(turn) - y * Math.sin(turn)), p[1] + side * n[1] * o.curl + r * (x * Math.sin(turn) + y * Math.cos(turn)), 0, o.wide * (1 - 0.45 * t)];
@@ -40,7 +40,7 @@ export const scroll = (fr: Front, a: readonly [number, number], b: readonly [num
     const off = -o.bulge * (o.s ? Math.sin(2 * Math.PI * t) : Math.sin(Math.PI * t)) * o.side;
     return [a[0] + (b[0] - a[0]) * t + n[0] * off, a[1] + (b[1] - a[1]) * t + n[1] * off, 0, o.wide * (1 + 0.25 * Math.sin(Math.PI * t))];
   });
-  limb(fr, [...end(a, sa, -sa).reverse(), ...back, ...end(b, sb, sb)], o.foot, color);
+  limb(fr, [...end(a, sa, -sa).reverse(), ...back, ...end(b, sb, sb)], o.foot, color, 0.8, meta);
 };
 
 /** An oval cushion: rings from its edge at `foot` in to its middle, `high` over it. */
@@ -49,3 +49,10 @@ export const cushion = (fr: Front, u: number, y: number, a: number, b: number, f
     const q = 1 - j / (rings - 1);
     return Array.from({ length: sides }, (_, i): Corner => [u + a * q * Math.cos((2 * Math.PI * i) / sides), y + b * q * Math.sin((2 * Math.PI * i) / sides), foot + high * Math.sqrt(1 - 0.98 * q * q)]);
   }), color, true, meta);
+
+/** A turned piece standing on `y`, its axis `out` from the wall: its radius at each height over its foot; from `back` behind its sides round its front, for from along the wall one sees past them. */
+export const turnedPiece = (fr: Front, u: number, y: number, out: number, rows: readonly (readonly [number, number])[], sides: number, back: number, color: Rgba): void =>
+  fr.shell(rows.map(([r, up]): Corner[] => Array.from({ length: sides + 1 }, (_, i) => {
+    const t = Math.PI + back - ((Math.PI + 2 * back) * i) / sides;
+    return [u + Math.cos(t) * r, y + up, out + Math.sin(t) * r];
+  })), color, false, fr.clean, true);

@@ -85,3 +85,7 @@ export const MURAL_PLAIN = { at: [323.885, 7, -72.6], half: [0.715, 1.5, 0.6] } 
 /** In GLSL: whether this place of the wall is there. */
 export const muralPlain = (pos: string): string =>
   `(${(["x", "y", "z"] as const).map((k, i) => `abs(${pos}.${k} - ${MURAL_PLAIN.at[i]!.toFixed(3)}`.replace("- -", "+ ") + `) < ${MURAL_PLAIN.half[i]!.toFixed(3)}`).join(" && ")})`;
+/** The clinic's front (world m: its middle along the street, half its length, its face): its net is paler than its neighbours'. */
+export const CLINIC_WALL = { x: 322.35, half: 4.66, z: -72.5, off: 0.3 } as const;
+/** In GLSL: whether this place of a wall is on it. */
+export const clinicWall = (pos: string): string => `(abs(${pos}.x - ${CLINIC_WALL.x.toFixed(2)}) < ${CLINIC_WALL.half.toFixed(2)} && abs(${pos}.z + ${(-CLINIC_WALL.z).toFixed(2)}) < ${CLINIC_WALL.off.toFixed(2)})`;

@@ -8,21 +8,21 @@ import { INSERT_UV, TEETH } from "./worn-mark";
 export const LATTICE = {
   /** How deep in a rib of the net's texture the lacquer and the thread begin, 0.5 on its edge, 1 in its middle. */
   band: 0.66,
-  thread: 0.93,
+  thread: 0.905,
   /** The share of a tile the thread covers. */
-  share: 0.062,
+  share: 0.081,
   /** How high the sheet is, its rails with it (m). */
   high: 1.15,
   /** The rail round it, how far in from the edge the thread in it lies, for the ink takes the edge itself, and that thread (m). */
   rail: 0.1,
   core: 0.062,
-  line: 0.026,
+  line: 0.024,
   /** The lacquer's light by night and by day, of the thread's, as the screen has it: half of its luminance; and how much of the paler hue is in it, the vision's icy one; the ground's hue by day, and by night how much of the light is on it and how little of the street's own: the lamps made it as light as the ribs. */
-  lacquer: [0.72, 0.72],
-  pale: 0.45,
+  lacquer: [0.86, 0.72],
+  pale: 0.6,
   ice: [0.8, 1, 1.02],
-  ground: "#26384a",
-  haze: 0.22,
+  ground: "#1a2638",
+  haze: 0.09,
   breath: [0.82, 0.05],
   /** How dark a rib's shade on the ground is and how far it falls (m). */
   shade: 0.45,
