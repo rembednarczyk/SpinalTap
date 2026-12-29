@@ -6320,14 +6320,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 - 29.12, #2190: biodra po ponownym obudzeniu do 70 cm w klatce przed zmianą, do 7,8 cm po niej (pomiar autora); test lying-jump pilnuje 7,5 cm na swojej obsadzie.
 
-### G-2248 Część testów na GitHubie kończy się tuż przed limitem 20 minut
-- Ważność: S3 · Zasięg: CI, część 6 z 8 (packages/engine/test/arm-clip.test.ts 377-643 s w jednym pliku)
-- Opis: 29.12: #2189 przerwany po 20 min 18 s, brakowało 3 z 257 plików; ten sam zestaw na main trwał 18,5 min, zwykle 9-15. Maszyny GitHuba różnią się ok. 1,6 raza. Podzielić arm-clip na kilka plików i skrócić go bez utraty przypadków; sprawdzić, czy najdłuższe pliki startują pierwsze.
-- Status: potwierdzone
-- Pakiet właściciela: tools, packages/engine
-- Test przyjęcia: najdłuższy plik testów najwyżej 180 s na GitHubie, żadna część ponad 15 min na wolnej maszynie
-- 29.12: kontrola #2189 ustaliła, że brakowało jednego pliku, traffic-junction-drive.test.ts (207 s na main), nie trzech.
-
 ### G-2249 Zapas miejsc floty aut i kilka nowych postaci w jednej klatce
 - Ważność: S3 · Zasięg: marsz i jazda po Krakowskim, najdłuższe klatki po #2189 (201 ms pracy na maszynie bez karty)
 - Opis: Po #2189 najdłuższą klatkę daje tworzenie kilku postaci naraz (buildCivilian, buildGanger, skinCharacter): rozłożyć na klatki. Zostają też bufory mebli ulic 381 MB. Bez testu: zapas miejsc w FleetBuffers liczony z największego auta (z średniego tylko częstszy układ od nowa).
@@ -6349,9 +6341,40 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2252 Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
 - Ważność: S3 · Zasięg: wstawanie po ogłuszeniu (klip gettingUp) i po powaleniu (standUp), wszystkie postacie
 - Opis: Pytanie użytkownika 29.12. Palce działają: klip gettingUp ma w fazie podparcia palce na 0 % (proste, jak przy dłoni płasko na ziemi), ale nadgarstek zgięty tylko 1-49 stopni zamiast ok. 90, więc dłoń zwisa w dół. Import zgięcie nadgarstka przenosi (hardLanding do 89, dodgeRoll do 93 stopni), czyli brak jest najpewniej w samym klipie; pliku źródłowego nie sprawdzono, bo nie ma go w kontenerze. standUp: najwyżej 56 stopni. Kierunek: gdy dłoń niesie ciężar na ziemi, kładzie się płasko, nadgarstek się zgina, palce lekko ugięte. Ten sam ruch powinien zdjąć 4,5 cm prawej dłoni w ziemi przy zwykłym wstawaniu (G-2193). Zmienia ruch rąk: zgoda użytkownika i film przed scaleniem.
-- Status: zablokowane
+- Status: zgłoszone, zgoda użytkownika 29.12 na próbę na Seki; wcześniej: zablokowane
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: dłoń niosąca ciężar leży płasko do 15 stopni od gruntu, nadgarstek do 90 stopni, bez skoku, 39 postaci
+- Źródło sprawdzone 29.12 (Getting Up.fbx z Dysku): w samej animacji lewa dłoń przy podparciu stoi 75-78 stopni od płaskiej, prawa 38-48, więc wierny przekaz jej nie poprawi i płaską dłoń trzeba dodać w grze. W Stand Up leżące dłonie są w źródle 41-65 stopni od płaskiej, a po naszym zapisie 84-90: klip trzyma tylko kierunki ramienia, przedramienia i dłoni, bez obrotu dłoni wokół własnej osi. Obliczenie na 31 klipach Mixamo według wzorów gry: błąd obrotu dłoni mediana 21, co dziesiąta próbka ponad 74, najwyżej 134 stopnie; obojczyki (gra ich nie rusza) mediana 14, najwyżej 46; palce stóp najwyżej 63. Modele mają wszystkie te kości (54, sprawdzone 7 plików vrm). Propozycja pełnego przekazu kości czeka na decyzję użytkownika.
+
+### G-2253 Ok. 70 kamienic z rejestru zabytków ma ślady zużycia jak zwykłe domy
+- Ważność: S3 · Zasięg: Grodzka, Rynek, Rybna, Krakowskie Przedmieście, tylko ?look=elewacje
+- Opis: Reguła P3a-3 mówi: na zabytkach stan ściany 0, bez wyjątków. Znacznik zabytku w danych mapy ma tylko część domów, a ok. 70 innych ma adres w rejestrze NID (dopasowanie skryptem autora #2194, przybliżone). Rynek 8 i Archidiakońska 3 są już poprawione w #2194. Naprawa: kurator potwierdza listę adresów, znacznik trafia do danych, test listy. Dwa domy do sprawdzenia: w66286367 (kamienica cukierników) i w66335142 (Dom Słów).
+- Status: zgłoszone
+- Pakiet właściciela: map + engine
+
+### G-2254 Mori ma łokieć zgięty w spoczynku o 26°, więc jego ręce są źle ułożone, gdy leży
+- Ważność: S3 · Zasięg: Doktor Mori z modelem z generatora: ogłuszony, martwy, trafiony od tyłu
+- Opis: Plik ripperdoc.vrm ma łokieć zgięty w spoczynku o ok. 26° (inni mężczyźni ok. 3°), a gra dodaje ten kąt do każdej pozy. Ogłuszony: dłoń 5 cm nad ziemią (próg 2,5). Martwy na plecach: lewa do 7 cm w ziemi (próg 3). Trafiony od tyłu: prawa 7 mm w fartuchu przez dwie klatki (próg 5 mm). Telefon: 22,4 cm od głowy (próg 22), w grze nie dzwoni. Cztery testy (lying-hands, lying-skin, death-hands-model, idle-hands-model) mają za zgodą użytkownika z 29.12 tymczasowy wyjątek tylko dla Moriego. Naprawa po próbie pełnego ruchu (G-2252): jeśli nowe przenoszenie klipu usuwa przyczynę, wyjątki znikają razem z nim; inaczej prosty łokieć w pliku generatora i nowe zdjęcia. Próba tylko w model-rig.ts: ogłuszony 1,8 cm nad ziemią, ale 12 innych testów pada (S/0132-e7/lokiec-proba.patch).
+- Status: zgłoszone
+- Pakiet właściciela: engine + tools/blender
+
+### G-2255 Klękająca kobieta z bronią ma but 14 mm w ziemi przy niektórych chwytach broni
+- Ważność: S4 · Zasięg: mieszkańcy na base-female.vrm, wzrost 0,87
+- Opis: Test boots-ground (G-2061) przechodził, bo numer postaci w obsadzie testu dawał jej inny chwyt. Kontrola #2195 dodała plik i wyszło 14 mm przy progu 10, tak samo ze źródłami silnika z main. Naprawa: klęk liczony dla każdego chwytu broni, test niezależny od kolejności obsady.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2256 Siedzący, który traci przytomność, leżałby ze stopami 25 cm nad ziemią
+- Ważność: S4 · Zasięg: dziś nieosiągalne: siedzących z imieniem nie da się obezwładnić
+- Opis: Symulacja zostawia zajęcie sit po obezwładnieniu, bo interrupted w packages/sim/src/world/activity.ts nie sprawdza unconscious. Z groundFeet z #2195 stopy leżącego są ok. 25 cm nad ziemią, w upadku do 52 cm (na main 0-5 cm). Naprawa: interrupted uwzględnia nieprzytomność albo groundFeet nie działa przy rig.knockout > 0.
+- Status: zgłoszone
+- Pakiet właściciela: sim + engine
+
+### G-2257 Zabity na stojąco, podniesiony i odłożony, ma dłonie do 8,5 cm w ziemi
+- Ważność: S4 · Zasięg: każde ciało zabite na stojąco, potem przeniesione; także wczytane i przeniesione
+- Opis: Zmierzone w #2196 na 39 postaciach. Zgody z 29.12 objęły tylko osuwającego się jak ogłuszony i zabitego w chwycie. Naprawa tą samą regułą hands-over-ground po odłożeniu ciała.
+- Status: zablokowane: wymaga zgody użytkownika na zmianę rąk
+- Pakiet właściciela: engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
