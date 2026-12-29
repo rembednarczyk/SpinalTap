@@ -8,6 +8,7 @@ import { type CharacterRig, animateRig, buildCivilian } from "../src/renderer/ch
 import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
 import * as ground from "../src/renderer/clips/ground";
 import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
+import { toesUp } from "../src/renderer/toes-up";
 
 /* When an activity puts the boots on the ground, and how far of the way (ADR-0132 E7); what it does then: `seat-feet`, `activity-feet`. */
 
@@ -83,19 +84,18 @@ describe("an activity puts the boots on the ground (ADR-0132 E7)", () => {
     expect(f.frames(1)).toEqual({ stand: null, seat: null });
   });
 
-  it("the clips under it lay the feet as on an idle one, but not under one waking on the chair", () => {
-    const height = (a: ActivityId | null): number => {
-      count = 100;
-      const f = figure();
-      f.does(a);
-      f.frames(40);
-      animateRig(f.rig, 0, DT);
-      poseLegsFromClips(f.rig, { x: 0, z: 0 }, 0, DT, 0);
-      poseBodyFromClips(f.rig, 0, DT, 0);
-      return f.rig.body.position.y;
+  it("the clips under it level the boots of one busy, but not of one waking on the chair", () => {
+    const turned = (a: ActivityId): number => {
+      const { rig } = figure();
+      for (let i = 0; i < 150; i++) {
+        rig.doing = [a];
+        animateRig(rig, 0, DT);
+        poseLegsFromClips(rig, { x: 0, z: 0 }, 0, DT, 0);
+        poseBodyFromClips(rig, 0, DT, 0);
+      }
+      return Math.max(...toesUp(rig).map(Math.abs));
     };
-    const idle = height(null);
-    for (const a of ["talk", "terminal", "sit"] as const) expect(height(a)).toBeCloseTo(idle, 6);
-    expect(Math.abs(height("wake") - idle)).toBeGreaterThan(0.002);
+    expect(turned("talk")).toBeGreaterThan(0.01);
+    expect(turned("wake")).toBeLessThan(0.001);
   });
 });
