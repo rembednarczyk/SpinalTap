@@ -15,6 +15,8 @@ Naprawia: G-2225
 
 **Testy zmienione:** `police-turn-short` (wóz może cofnąć, gdy już nie wyhamuje), `police-parked-cars` (wymagał, by pościg nie widział zaparkowanych). Złote ślady i hash bez zmian.
 
+**Czas kroku na wezwaniu** (20 prób na zmianę, S/poscig/czas2.txt): najmniejszy 554,9 → 557,8 µs, mediana 696 → 665 µs.
+
 **Zostaje:** w pościgu wozy dalej wychodzą szeroko z zakrętów i biją w ściany (112 → 106 uderzeń).
 
 Nie sprawdzono: gry w przeglądarce, e2e.
