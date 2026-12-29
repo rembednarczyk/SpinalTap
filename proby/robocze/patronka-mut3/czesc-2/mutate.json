@@ -1,0 +1,482 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "2729450cd890b559b8ffb1f123a4c34b7a95c74d",
+ "baseline": {
+  "files": 7,
+  "tests": 111,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "reflektorek: moc w górę",
+   "file": "packages/engine/src/npr/wall-mural.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 111,
+    "failedFiles": [
+     "packages/engine/test/wall-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-mural.test.ts > the floodlight over the picture falls off to nothing ten metres away, and lights a wall that faces it even where the light only grazes it: AssertionError: expected 1.102674418114624 to be close to 0.3675581393715413, received difference is 0.7351162787430827, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "7cba1993ed96a5af"
+  },
+  {
+   "name": "jasność farby w górę",
+   "file": "packages/engine/src/npr/wall-mural.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 64,
+    "failedFiles": [
+     "packages/engine/test/wall-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-mural.test.ts > the light of the picture's paint is three quarters by night near, and its own from forty metres, evenly between: AssertionError: expected [ 1.5, 1.5 ] to deeply equal [ NumberCloseTo 0.78 (6 digits), …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "ecd8a6d8f5dc60ef"
+  },
+  {
+   "name": "do ilu metrów jaśnieje w górę",
+   "file": "packages/engine/src/npr/wall-mural.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 64,
+    "failedFiles": [
+     "packages/engine/test/wall-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-mural.test.ts > the light of the picture's paint is three quarters by night near, and its own from forty metres, evenly between: AssertionError: expected 0.8013108368526796 to be close to 0.915, received difference is 0.11368916314732047, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "db082d688e363e8e"
+  },
+  {
+   "name": "dziura w farbie w górę",
+   "file": "packages/engine/src/npr/wall-mural.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 64,
+    "failedFiles": [
+     "packages/engine/test/wall-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-mural.test.ts > the picture on the wall leaves the wall in sight where its paint is off by half and more: Error: discard has no value"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "5ee5e56ee8fa56d5"
+  },
+  {
+   "name": "po zamknięciu sceny wciąż pyta",
+   "file": "packages/engine/src/npr/wall-mural.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 102,
+    "failedFiles": [
+     "packages/engine/test/mural-texture.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/mural-texture.test.ts > the picture's file is asked for again after it failed, and the failed one is let go of: AssertionError: expected [ …(2) ] to have a length of 1 but got 2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "e64c0d4fcc80d1e5"
+  },
+  {
+   "name": "pole sieci pod fartuchem wraca",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 111,
+    "failedFiles": [
+     "packages/engine/test/facade2077-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-mural.test.ts > the patron saint's picture on the clinic stands on plain plaster below her apron: no field of the net there, and the others as they were: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "927092353264032c"
+  },
+  {
+   "name": "shader bez reflektorka",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 47,
+    "failedFiles": [
+     "packages/engine/test/wall-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-mural.test.ts > the floodlight over the picture lights the picture in the game's own shader, and no wall without the fronts of 2077: AssertionError: expected 0.8967477987729877 to be greater than 1.3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "45e97d3b3fbb4e50"
+  },
+  {
+   "name": "bez linii ARM",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 76,
+    "failedFiles": [
+     "packages/engine/test/facade2077-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-mural.test.ts > the lines of light on it are drawn at their widths where the picture is, a line's pieces sharing their corners, and none on a phone, whose picture has them: AssertionError: expected [ { part: 'mural-line', …(7) }, …(84) ] to have a length of 90 but got 85"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "ecd28dfd64d6f95f"
+  },
+  {
+   "name": "wstążka zawsze zamknięta",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/front.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 76,
+    "failedFiles": [
+     "packages/engine/test/facade2077-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-mural.test.ts > a ribbon of a front shares its corners between its pieces, faces the street, and closes on itself when asked: AssertionError: false: expected [ 10, 24 ] to deeply equal [ 10, 18 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "df6905374cde6f40"
+  },
+  {
+   "name": "stary hak przed twarzą",
+   "file": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 76,
+    "failedFiles": [
+     "packages/engine/test/facade2077-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-mural.test.ts > what hangs by the picture is no cable and no lantern before her face, her lens or her arm from ten metres, from the pavement and from forty: AssertionError: cable 323.95 from 326.6: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "133a7cbcbd89d2d6"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Mural patronki na klinice (ADR-0143 P4): farba, światło, reflektorek, plik, znak w shaderze, linie, tynk pod fartuchem, przyciszona korona, lampiony, podłączenia",
+  "mutacje": [
+   {
+    "nazwa": "reflektorek: moc w górę",
+    "plik": "packages/engine/src/npr/wall-mural.ts",
+    "tekst": "power: 0.7,",
+    "zamiana": "power: 2.1,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/lantern-lines.test.ts",
+     "packages/engine/test/city-look-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "jasność farby w górę",
+    "plik": "packages/engine/src/npr/wall-mural.ts",
+    "tekst": "paint: 0.78,",
+    "zamiana": "paint: 1.5,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/lantern-lines.test.ts",
+     "packages/engine/test/city-look-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "do ilu metrów jaśnieje w górę",
+    "plik": "packages/engine/src/npr/wall-mural.ts",
+    "tekst": "far: [1.05, 18, 38]",
+    "zamiana": "far: [1.05, 18, 76]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/lantern-lines.test.ts",
+     "packages/engine/test/city-look-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dziura w farbie w górę",
+    "plik": "packages/engine/src/npr/wall-mural.ts",
+    "tekst": "if (picture.a < 0.5) discard;",
+    "zamiana": "if (picture.a < 0.9) discard;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/lantern-lines.test.ts",
+     "packages/engine/test/city-look-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "po zamknięciu sceny wciąż pyta",
+    "plik": "packages/engine/src/npr/wall-mural.ts",
+    "tekst": "() => !scene.isDisposed",
+    "zamiana": "() => true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/lantern-lines.test.ts",
+     "packages/engine/test/city-look-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pole sieci pod fartuchem wraca",
+    "plik": "packages/engine/src/npr/wall-wear.ts",
+    "tekst": " && !${muralPlain(\"vWorldPos\")}",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/lantern-lines.test.ts",
+     "packages/engine/test/city-look-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "shader bez reflektorka",
+    "plik": "packages/engine/src/npr/toon-shader.ts",
+    "tekst": "${MURAL_LAMP_GLSL}",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/lantern-lines.test.ts",
+     "packages/engine/test/city-look-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez linii ARM",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+    "tekst": "  for (const own of MURAL_ARM) ",
+    "zamiana": "  for (const own of MURAL_ARM.slice(1)) ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/lantern-lines.test.ts",
+     "packages/engine/test/city-look-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wstążka zawsze zamknięta",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/front.ts",
+    "tekst": "k = closed ? 0 : 1",
+    "zamiana": "k = 0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/lantern-lines.test.ts",
+     "packages/engine/test/city-look-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "stary hak przed twarzą",
+    "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+    "tekst": "[322.79, 6.3, -72.5,",
+    "zamiana": "[323.95, 8.5, -72.5,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/lantern-lines.test.ts",
+     "packages/engine/test/city-look-wiring.test.ts"
+    ]
+   }
+  ]
+ }
+}

@@ -15,13 +15,13 @@ R=[('Rzeźba, 22:00, ?look=full,elewacje: wzór A, przed, po',[(A['10'],'wzór A
 ('Rzeźba, 22:00, samo ?look=full: przed, po, po',[(o(pf+'k10-22.png'),'przed, 10 m'),(o('p5/k10-1320.png'),'po, 10 m'),(o('p5/k40-1320.png'),'po, 40 m')]),
 ('Rzeźba, 13:00 i telefon (low)',[(A['dzien'],'wzór A, 13:00'),(o('e2/k10-780.png'),'po, 13:00, 10 m'),(o('e2/dach-780.png'),'po, 13:00, z dachu')]),
 ('',[(o('p5low/k10-1320.png'),'low, 22:00, 10 m'),(o('p5low/dach-1320.png'),'low, 22:00, z dachu'),(o('e5/k10-780.png'),'low, 13:00, 10 m')]),
-('Przelot, 22:00, ?look=full,elewacje: start, lot, rozproszenie',[(o('e1/l10-1335.png'),'start, 10 m'),(o('e4/l10-1340.png'),'lot, 10 m'),(o('e1/l10-1345.3.png'),'rozproszenie, 10 m')]),
+('Przelot, 22:00, ?look=full,elewacje: start, lot, rozproszenie',[(o('e1/l10-1335.png'),'start, 10 m'),(o('e4/l10-1340.png'),'lot, 10 m'),(o('e6/l10r-1345.3.png'),'rozproszenie, 10 m')]),
 ('',[(o('e1/l40-1335.png'),'start, 40 m'),(o('e1/l40-1340.png'),'lot, 40 m'),(o('e1/l40-1345.3.png'),'rozproszenie, 40 m')]),
-('',[(o('e4/l80-1335.png'),'start, 80 m'),(o('e1/l80-1340.png'),'lot, 80 m'),(o('e4/l80-1345.3.png'),'rozproszenie, 80 m')]),
+('',[(o('e6/l80-1335.png'),'start, 80 m'),(o('e6/l80-1340.png'),'lot, 80 m'),(o('e6/l80-1345.3.png'),'rozproszenie, 80 m')]),
 ('Kształt hologramu (wzór C) i poświata na bruku',[(Cc['40'],'wzór C, 40 m'),(o('e4/bruk-1330.png'),'bruk bez ryby'),(o('e4/bruk-1341.png'),'bruk z rybą')]),
-('Przelot, samo ?look=full, 22:00',[(o('e3/l10-1340.png'),'lot, 10 m'),(o('e3/l10-1345.3.png'),'rozproszenie, 10 m'),(o('e3/l80-1340.png'),'lot, 80 m')]),
+('Przelot, samo ?look=full, 22:00',[(o('e3/l10-1340.png'),'lot, 10 m'),(o('e7/l10r-1345.3.png'),'rozproszenie, 10 m'),(o('e7/l80-1340.png'),'lot, 80 m')]),
 ('Dzień: wersja słaba i co trzecia godzina gry (druga wersja: w dzień sama rzeźba, jak wyżej 13:00)',[(Cc['dzien'],'wzór C, 13:00'),(o('e2/l10-801.png'),'po, 13:00, 10 m'),(o('e2/l40-801.png'),'po, 13:00, 40 m')]),
-('Telefon (low), przelot, 22:00',[(o('e5/l10-1335.png'),'start, 10 m'),(o('e5/l10-1340.png'),'lot, 10 m'),(o('e5/l10-1345.3.png'),'rozproszenie, 10 m')])]
+('Telefon (low), przelot, 22:00',[(o('e5/l10-1335.png'),'start, 10 m'),(o('e5/l10-1340.png'),'lot, 10 m'),(o('e8/l10r-1345.3.png'),'rozproszenie, 10 m')])]
 paski=[('Film 1 z deptaka, 17 s, co 1,1 s (film1.mp4)','film-pasek1.png'),('Film 2 z dachu, 17 s (film2.mp4)','film-pasek2.png')]
 H=70+sum((34 if t else 6)+h+cap for t,_ in R)
 P=[]

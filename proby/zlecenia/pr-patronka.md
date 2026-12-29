@@ -19,6 +19,6 @@ Zapas jest mały: 88 wierzchołków i 2 trójkąty na telefonie. #2173 zmienia f
 
 Czas klatki w SwiftShaderze (bez karty graficznej) nie wyszedł poza szum: z 10 m 2280 ms na main i 2360 ms teraz, z bliska 2437 i 2289 (mediana z 24 klatek, `pm/patronka/koszt.log`). Tekstura: 1024 px z mipmapami, na telefonie 512 px, w plikach 541 i 191 kB.
 
-**Dowód:** `wall-mural`, `mural-texture`, `facade2077-mural`, `facade2077-crown`. MUTACJE
+**Dowód:** `wall-mural`, `mural-texture`, `facade2077-mural`, `facade2077-crown`. Mutacje na GitHubie: z listy `docs/mutacje/patronka.json` i progów zostały tylko równoważne (`patronka-mut3/mutate.txt`).
 
 **Nie sprawdzono:** prawdziwego telefonu i karty graficznej.

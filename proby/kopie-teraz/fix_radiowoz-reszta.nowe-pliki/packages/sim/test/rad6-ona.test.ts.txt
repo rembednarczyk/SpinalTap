@@ -1,0 +1,25 @@
+import { appendFileSync } from "node:fs";
+import { it } from "vitest";
+import { Simulation, ground } from "../src";
+import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { lanePose } from "../src/world/traffic";
+import { hitsOf } from "./crash-pace-scene";
+import { carOf, tenOClock, unitOf } from "./police-crew-scene";
+import { teleportPlayer } from "./helpers";
+// kto stoi przy punkcie zawracania: ona | odchodzi (ona, w polowie obrotu)
+const P: [string, number, number, number, number][] = [["Zamkowy", 60, 735.3, 285.9, 2311], ["Kapucynska", 9, 164, -211.1, 2101], ["Szewska", 105, 428.4, 199.2, 2203]];
+const who = process.env.V_KTO ?? "ona"; const only = process.env.V_TYLKO; const [cr, tr] = (process.env.V_RUCH ?? "off,off").split(",");
+for (const [n, route, x, z, seed] of P) for (const deg of (process.env.V_KATY ?? "0,72,144,216,288").split(",").map(Number)) for (const d of (process.env.V_ODL ?? "2,3").split(",").map(Number)) if (!only || only.split(";").includes(`${n} ${deg} ${d}`)) it(`${n} ${deg} ${d}`, () => {
+  const lane = TRAFFIC_ROUTES[route]!; const sim = Simulation.fromSnapshot({ ...tenOClock(), seed }, undefined, cr as any, tr as any);
+  const far = lanePose(lane, lane.length - 25, 8); teleportPlayer(sim, ground(far.x, far.z, 0.05), 0); for (let i = 0; i < 180; i++) sim.step();
+  const at = lanePose(lane, 20, 6); sim.session.police.calls.push({ at: { x: at.x, y: 0, z: at.z }, kind: "secure", seconds: 60 });
+  const spot = ground(x + d * Math.sin(deg / 57.3), z + d * Math.cos(deg / 57.3), 0.05); let id: any, near = 99, push = 0, arrive = -1, stood = 0, most = 0, wide = 0, gone = false; let hit = ""; let placed = false; const hits = hitsOf(sim); const o: string[] = []; const hp0 = (sim.world.with("player").first as any).health?.current ?? 0;
+  for (let i = 0; i < 3300; i++) { const c: any = carOf(sim); const away = !c || Math.hypot(c.position.x - x, c.position.z - z) > 14; if (away && !placed) teleportPlayer(sim, spot, c ? Math.atan2(c.position.x - x, c.position.z - z) : 0); else placed = true;
+    const u0: any = unitOf(sim); if (who === "odchodzi" && placed && c && !gone && u0?.stage === "respond" && Math.hypot(c.car.vel.x, c.car.vel.z) < .3 && Math.abs(c.yaw - (c.prevYaw ?? c.yaw)) * 60 > .3) { stood += 1 / 60; if (stood > Number(process.env.V_PO ?? 2)) { gone = true; teleportPlayer(sim, ground(far.x, far.z, 0.05), 0); } }
+    sim.step(); const u: any = unitOf(sim); if (u) id = u.id; else if (id) break; const me: any = sim.world.with("player").first;
+    if (u && u.stage !== "respond" && arrive < 0) arrive = i; if (c && u?.stage === "respond" && who === "ona") { const v = Math.hypot(c.car.vel.x, c.car.vel.z); stood = v < .5 ? stood + 1 / 60 : 0; most = Math.max(most, stood); }
+    if (c && placed && !gone && u?.stage === "respond") { const [dx, dz] = [me.position.x - c.position.x, me.position.z - c.position.z], [s, q] = [Math.sin(c.yaw), Math.cos(c.yaw)]; near = Math.min(near, Math.hypot(Math.max(0, Math.abs(dx * s + dz * q) - 2.3), Math.max(0, Math.abs(dx * q - dz * s) - 1.12))); push = Math.max(push, Math.hypot(me.position.x - spot.x, me.position.z - spot.z)); }
+    if (only && c && i % 30 === 0 && Math.hypot(c.position.x - x, c.position.z - z) < 14) o.push(`   t${(i / 60).toFixed(1)} s${u?.along.toFixed(1)}/${u?.path.length.toFixed(0)} ${u?.stage} (${(c.position.x - x).toFixed(2)},${(c.position.z - z).toFixed(2)}) y${c.yaw.toFixed(2)} v${Math.hypot(c.car.vel.x, c.car.vel.z).toFixed(2)} st${u?.input.steer.toFixed(2)} g${u?.input.throttle.toFixed(2)} bok${u?.aside.toFixed(2)} ona ${(me.position.x - x).toFixed(2)},${(me.position.z - z).toFixed(2)}`); }
+  for (const h of hits) if (h.vehicleId === id || h.other === id) hit += ` ${Math.round(h.energy)}J ${h.at.x.toFixed(1)},${h.at.z.toFixed(1)}`;
+  const me: any = sim.world.with("player").first;
+  appendFileSync(process.env.V_OUT!, `${n} kat ${deg} ${d}m: przyjazd ${arrive} najblizej ${near.toFixed(2)} przesunieta ${push.toFixed(2)} zdrowie ${hp0}->${me.health?.current ?? 0} stoi ${most.toFixed(1)} uderzen${hit || " 0"}${gone ? " odeszla" : ""}\n${o.length ? o.join("\n") + "\n" : ""}`); }, 200000);
