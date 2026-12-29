@@ -1026,11 +1026,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 · Zasięg: widoczne na zrzucie niesienia (`4-niesienie-bok.png`); wygląda na nakrycie głowy albo dodatek stroju korpo (`garment-addons.ts`), który nie idzie za niesionym ciałem; prawdopodobnie sprzed etapu 2
 - Pakiet właściciela: packages/engine (renderer)
 
-### G-481 Postać zabita w skoku albo na drabinie leży w powietrzu
-- Status: zgłoszone (7.11, weryfikator #370)
-- Ważność: S4 · Zasięg: po G-457 zwłoki opadają z wysokości korzenia w chwili śmierci, więc przy śmierci w locie albo na drabinie ciało zostaje na tej wysokości (wcześniej spadało na y = 0); poprawka: grunt z terenu pod postacią bez części lotnej albo ragdoll (ADR-0075 etap 5)
-- Pakiet właściciela: packages/engine (renderer)
-
 ### G-482 Z perkiem Quick Takedown klip duszenia urywa się w 60%
 - Status: zgłoszone (7.11, weryfikator #371)
 - Ważność: S4 · Zasięg: renderer liczy czas klipu od zmiany fazy (1,2 s), a perk skraca duszenie do 0,72 s; upadek zaczyna się z głową na 1,41 m zamiast 1,28 m (bez skoku, krok 0,074 m/klatkę); poprawka: czas fazy w widoku (`Transform`, zmiana portu) albo skalowanie klipu
@@ -2638,12 +2633,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
-### G-1152 Poza śmierci nie omija ścian
-- Ważność: S3 · Zasięg: zwłoki przy ścianie (dziś upadek po despawn i zwłoki po wczytaniu; od ADR-0119 E1 każda śmierć)
-- Opis: Upadek z klipu ADR-0090 i poza zwłok trzymana od ADR-0119 E0 (#1461) nie sprawdzają ścian: głowa leży do ok. 1,2 m od bytu i może wejść w ścianę. G-458 (layBody) obraca tylko ciało ogłuszonego.
-- Status: zgłoszone
-- Pakiet właściciela: engine
-
 ### G-1153 Stopy suną po ziemi w upadku z klipu śmierci po skróceniu bioder (DEATH_CARRY)
 - Ważność: S3 · Zasięg: każdy upadek z klipu Death i Death From The Back (strzał w stojącego NPC), całe miasto
 - Opis: Od ADR-0119 E0 (#1461) poseDeathFromClip skraca poziome niesienie bioder do DEATH_CARRY 0,5 m (współczynnik 0,45 i 0,44), a nogi zostają względem bioder, więc stopy przesuwają się po ziemi do ok. 0,6 m w trakcie upadku. Poprawka: trzymać stopy na miejscu (IK nóg w klipie śmierci) i skracać tylko tułów, albo przesunąć byt w symulacji (ADR-0119, Poza E0). Znalezione przy weryfikacji v1461b.
@@ -3093,13 +3082,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (13.12)
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: zwłoki uśpione ze starego zapisu wczytane i liczone do puli, forget zwalnia miejsce; komentarz crowd opisuje pulę zwłok
-
-### G-1301 Broń przy śmierci: po wczytaniu kafla leży z prawej także z kabury, ciało w kryjówce zabiera cudzą broń, broń wisi nad krawędzią dachu, broń zrzucona przed modelem zostaje prostopadłościanem
-- Ważność: S3 · Zasięg: po scaleniu #1731/#1730: broń upuszczana przy śmierci (packages/engine)
-- Opis: Po scaleniu #1731/#1730 (kod broni i E2 jest jeszcze w otwartych PR, nie w main). (a) po wczytaniu albo powrocie kafla broń leży z prawej strony ciała także gdy była w kaburze (character-views.ts:401, letGo(rig,true)); (b) ciało w kryjówce (despawn(false)) zabiera broń leżącą gdzie indziej; (c) broń przy krawędzi dachu może wisieć w powietrzu (dropped-weapons.ts groundAt/REACH); (d) broń zrzucona przed doczytaniem modelu zostaje prostopadłościanem, bo remountAll jej nie podmienia.
-- Status: zgłoszone (13.12)
-- Pakiet właściciela: packages/engine
-- Test przyjęcia: cztery sceny (a-d): broń z kabury leży przy kaburze po powrocie kafla; ciało w kryjówce nie zabiera cudzej broni; broń przy krawędzi dachu leży na dachu; po doczytaniu modelu broń ma model
 
 ### G-1302 Nabrzeże, narożnik Grafa i ronda Cybulskiego: kawałek chodnika ok. 4 m² zamieniony w trawę do krawężnika
 - Ważność: S4 · Zasięg: nabrzeze-0-0 (2493,5–2495,9; 212,3–215,3), po sieci ulic per dzielnica (E4 cz.3)
@@ -5993,12 +5975,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: później
 - Pakiet właściciela: engine (npr/wet-*, neon-field, neon-air)
 
-### G-2155 Po upadku z biegu nogawka zwęża się w szpic, a but wygląda na oderwany od nogi
-- Ważność: S3 · Zasięg: Mori, ok. 110 klatek po upadku z biegu; inne postacie niesprawdzone
-- Opis: Znalezione 28.12 w kontroli E4 na starym i nowym pliku Moriego tak samo, więc to klip albo silnik. Możliwe zanurzenie nogi w podłodze, przyczyna nieustalona. Zrzut v-e4-kadry3.png w katalogu roboczym.
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine/src/renderer
-
 ### G-2156 Przechodzień po ciosie bez pozycji pięści trzyma dłoń w spodniach
 - Ważność: S4 · Zasięg: przechodnie po uderzeniu, do 37 mm (ganger 20 mm)
 - Opis: Zgłosił autor E4 28.12, z testu pozycji rąk; w kontroli niepowtórzone. Przed poprawką sprawdzić miernikiem, który czyta wszystkie osiem wag punktu.
@@ -6023,12 +5999,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Mutacje przechodzące na main i po #2143: dalsze auto z pierwszeństwem na sąsiednich pasach, powrót przechodniów na trasę wolniej, bar Fumiko z towarem Oyajiego, Hideo wychodzący dwie minuty później, wyjście do baru dopiero o 23:30, schody do P-2 na opak, odstęp za autem gracza 40 m za blisko, schody do P-2 metr nad podłogą i trzy razy bardziej strome; z kontroli: doganianie planu dnia 1,39 zamiast 1,6 m/s (w5-street-life), lastKnown wyzerowane przy wczytaniu (m4-contracts, mogła niczego nie zmienić), cel idący do baru 1,2 zamiast 1,6 m/s (contract-variation), błąd kafla bez nazwy chunku (places-ghosts).
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim, packages/app
-
-### G-2160 Pierwsza klatka upadku z biegu lub chodu wkłada prawą dłoń w spodnie
-- Ważność: S4 · Zasięg: każda postać, która pada w ruchu; jedna klatka
-- Opis: Przy 60 klatkach/s prawa dłoń wchodzi w spodnie do 23 mm z biegu 5,5 m/s (3 z 24 faz ponad 1 cm) i do 15,2 mm z chodu; przy 120 do 28,3 mm przez dwie klatki, przy 30 najwyżej 8,6 mm. Klatkę wcześniej i później jest 0. Tak samo na ciele dawcy (21,6 mm). Zmierzone na Morim w kontroli E4 (28.12). Testy rąk w klipach chodzą tylko przy 30 klatkach/s, więc tego nie widzą; ta sama luka dotyczy każdej wady trwającej jedną klatkę.
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine (renderer/arm-clear, body-now)
 
 ### G-2161 Lampa, pod którą później pojawi się pomost mostu, zostawia plamę światła na terenie
 - Ważność: S4 · Zasięg: 3 z 1337 lamp stoją przy pomoście z innego kawałka mapy; dziś bez widocznego skutku

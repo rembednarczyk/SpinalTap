@@ -2,6 +2,36 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2160 Pierwsza klatka upadku z biegu lub chodu wkłada prawą dłoń w spodnie
+- Ważność: S4 · Zasięg: każda postać, która pada w ruchu; jedna klatka
+- Opis: Przy 60 klatkach/s prawa dłoń wchodzi w spodnie do 23 mm z biegu 5,5 m/s (3 z 24 faz ponad 1 cm) i do 15,2 mm z chodu; przy 120 do 28,3 mm przez dwie klatki, przy 30 najwyżej 8,6 mm. Klatkę wcześniej i później jest 0. Tak samo na ciele dawcy (21,6 mm). Zmierzone na Morim w kontroli E4 (28.12). Testy rąk w klipach chodzą tylko przy 30 klatkach/s, więc tego nie widzą; ta sama luka dotyczy każdej wady trwającej jedną klatkę.
+- Status: naprawione (29.12, 2172 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine (renderer/arm-clear, body-now)
+
+### G-2155 Po upadku z biegu nogawka zwęża się w szpic, a but wygląda na oderwany od nogi
+- Ważność: S3 · Zasięg: Mori, ok. 110 klatek po upadku z biegu; inne postacie niesprawdzone
+- Opis: Znalezione 28.12 w kontroli E4 na starym i nowym pliku Moriego tak samo, więc to klip albo silnik. Możliwe zanurzenie nogi w podłodze, przyczyna nieustalona. Zrzut v-e4-kadry3.png w katalogu roboczym.
+- Status: naprawione (29.12, 2172 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-1301 Broń przy śmierci: po wczytaniu kafla leży z prawej także z kabury, ciało w kryjówce zabiera cudzą broń, broń wisi nad krawędzią dachu, broń zrzucona przed modelem zostaje prostopadłościanem
+- Ważność: S3 · Zasięg: po scaleniu #1731/#1730: broń upuszczana przy śmierci (packages/engine)
+- Opis: Po scaleniu #1731/#1730 (kod broni i E2 jest jeszcze w otwartych PR, nie w main). (a) po wczytaniu albo powrocie kafla broń leży z prawej strony ciała także gdy była w kaburze (character-views.ts:401, letGo(rig,true)); (b) ciało w kryjówce (despawn(false)) zabiera broń leżącą gdzie indziej; (c) broń przy krawędzi dachu może wisieć w powietrzu (dropped-weapons.ts groundAt/REACH); (d) broń zrzucona przed doczytaniem modelu zostaje prostopadłościanem, bo remountAll jej nie podmienia.
+- Status: naprawione (29.12, 2172 scalony); wcześniej: zgłoszone (13.12)
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: cztery sceny (a-d): broń z kabury leży przy kaburze po powrocie kafla; ciało w kryjówce nie zabiera cudzej broni; broń przy krawędzi dachu leży na dachu; po doczytaniu modelu broń ma model
+
+### G-481 Postać zabita w skoku albo na drabinie leży w powietrzu
+- Status: naprawione (29.12, 2172 scalony); wcześniej: zgłoszone (7.11, weryfikator #370)
+- Ważność: S4 · Zasięg: po G-457 zwłoki opadają z wysokości korzenia w chwili śmierci, więc przy śmierci w locie albo na drabinie ciało zostaje na tej wysokości (wcześniej spadało na y = 0); poprawka: grunt z terenu pod postacią bez części lotnej albo ragdoll (ADR-0075 etap 5)
+- Pakiet właściciela: packages/engine (renderer)
+
+### G-1152 Poza śmierci nie omija ścian
+- Ważność: S3 · Zasięg: zwłoki przy ścianie (dziś upadek po despawn i zwłoki po wczytaniu; od ADR-0119 E1 każda śmierć)
+- Opis: Upadek z klipu ADR-0090 i poza zwłok trzymana od ADR-0119 E0 (#1461) nie sprawdzają ścian: głowa leży do ok. 1,2 m od bytu i może wejść w ścianę. G-458 (layBody) obraca tylko ciało ogłuszonego.
+- Status: naprawione (29.12, 2172 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
 ### G-2197 Bramka czasu testów porównuje z main sprzed wielu scaleń
 - Ważność: S3 · Zasięg: job Unit test time w ci.yml
 - Opis: 29.12: wśród 100 przebiegów main tylko 5 ma czasy, najnowszy ed805b2 (#2150). Przebieg main po scaleniu nie liczy testów od nowa i nie zostawia unit-times-*, więc test z późniejszych PR-ów uchodzi za nowy (próg 50%). Skutek: przypadek z #2162 zatrzymał #2169. Czasy są w przebiegu PR-a, z którego main bierze wynik. Dotyczy też fresh.ts z #2170.
