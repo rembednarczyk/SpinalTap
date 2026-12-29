@@ -1,0 +1,340 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "1dfb784f15fd720bd78ff58a3b2bc3bf765b73dc",
+ "baseline": {
+  "files": 1,
+  "tests": 11,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "EYE_JUMP 15",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "5af6765ba16ea313"
+  },
+  {
+   "name": "dispose zostawia towar",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia-build.test.ts > Alchemia built over frames (G-2265) lets go of all it has under way or made, and can start anew: AssertionError: expected [ 1, 1, undefined ] to deeply equal [ +0, +0, undefined ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "18bc4d6d60a29101"
+  },
+  {
+   "name": "LIT_GLASS ×0,5",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "11e05dd998a383f6",
+   "auto": {
+    "constant": "LIT_GLASS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "FRONT_INSIDE_DRAW ×0,5",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia-build.test.ts > Alchemia built over frames (G-2265) bakes the shops' goods after the rest in slices, from their reach on, whole before the inside is drawn: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "6a6e91645477a521",
+   "auto": {
+    "constant": "FRONT_INSIDE_DRAW",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "alchemia-geometry.ts:250 warunek",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "ac25986a614eac7c"
+  },
+  {
+   "name": "alchemia-geometry.ts:264 warunek",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "c1003ec0d534f423"
+  },
+  {
+   "name": "gallery-detail-view.ts:58 wywołanie",
+   "file": "packages/engine/src/renderer/alchemia/gallery-detail-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "32670e7e469e634d"
+  },
+  {
+   "name": "sliced-mesh.ts:60 warunek",
+   "file": "packages/engine/src/renderer/alchemia/sliced-mesh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "5c493235b8802c36"
+  },
+  {
+   "name": "sliced-mesh.ts:79 warunek",
+   "file": "packages/engine/src/renderer/alchemia/sliced-mesh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia-build.test.ts > Alchemia built over frames (G-2265) does a slice of the work a frame, none before it is near, and is whole before it is drawn: TypeError: Cannot destructure property 'key' of 'KINDS[(this.kinds++)]' as it is undefined."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "83cd1fba3040074d"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Alchemia budowana po kawałku (G-2265): zasięgi i skok z obu stron, podłączenie do klatki, dokończenie, gdy ją widać, dispose i nowy zestaw miasta",
+  "mutacje": [
+   {
+    "nazwa": "EYE_JUMP 15",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+    "tekst": "EYE_JUMP = 30;",
+    "zamiana": "EYE_JUMP = 15;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dispose zostawia towar",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+    "tekst": "    this.goods.dispose();\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ]
+   },
+   {
+    "nazwa": "LIT_GLASS ×0,5",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts",
+    "tekst": "const LIT_GLASS = 3.4;",
+    "zamiana": "const LIT_GLASS = 1.7;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "auto": {
+     "constant": "LIT_GLASS",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "FRONT_INSIDE_DRAW ×0,5",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+    "tekst": "const FRONT_INSIDE_DRAW = 75;",
+    "zamiana": "const FRONT_INSIDE_DRAW = 38;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "auto": {
+     "constant": "FRONT_INSIDE_DRAW",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "alchemia-geometry.ts:250 warunek",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts",
+    "tekst": "  if (tierSet().has(p) && p.kind === \"led\" && ledOfSlab(b, slabs)) return;",
+    "zamiana": "  if (true && p.kind === \"led\" && ledOfSlab(b, slabs)) return;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts:250 tierSet().has(p) → true",
+     "symbol": "addPiece"
+    }
+   },
+   {
+    "nazwa": "alchemia-geometry.ts:264 warunek",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts",
+    "tekst": "outlinedPiece(sink, data, p)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts:264 outlinedPiece(sink, data, p) → true",
+     "symbol": "addPiece"
+    }
+   },
+   {
+    "nazwa": "gallery-detail-view.ts:58 wywołanie",
+    "plik": "packages/engine/src/renderer/alchemia/gallery-detail-view.ts",
+    "tekst": "this.dispose();",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/alchemia/gallery-detail-view.ts:58 this.dispose(); → (usunięte)",
+     "symbol": "GalleryDetailView"
+    }
+   },
+   {
+    "nazwa": "sliced-mesh.ts:60 warunek",
+    "plik": "packages/engine/src/renderer/alchemia/sliced-mesh.ts",
+    "tekst": "    return this.done ? this.made : null;",
+    "zamiana": "    return true ? this.made : null;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/alchemia/sliced-mesh.ts:60 this.done → true",
+     "symbol": "SlicedMesh"
+    }
+   },
+   {
+    "nazwa": "sliced-mesh.ts:79 warunek",
+    "plik": "packages/engine/src/renderer/alchemia/sliced-mesh.ts",
+    "tekst": "this.kinds < KINDS.length",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/alchemia/sliced-mesh.ts:79 this.kinds < KINDS.length → true",
+     "symbol": "SlicedMesh"
+    }
+   }
+  ]
+ }
+}

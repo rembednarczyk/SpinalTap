@@ -1,0 +1,352 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "1dfb784f15fd720bd78ff58a3b2bc3bf765b73dc",
+ "baseline": {
+  "files": 1,
+  "tests": 11,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "EYE_JUMP 90",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "7d67f62f34d4809e"
+  },
+  {
+   "name": "dispose zostawia lampę",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia-build.test.ts > Alchemia built over frames (G-2265) lets go of all it has under way or made, and can start anew: AssertionError: expected [ +0, +0, { color: '#ffd2a0', …(4) } ] to deeply equal [ +0, +0, undefined ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "9b402cd06473799d"
+  },
+  {
+   "name": "LIT_GLASS ×3",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "a0152db5433253f1",
+   "auto": {
+    "constant": "LIT_GLASS",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "FRONT_INSIDE_DRAW ×3",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia-build.test.ts > Alchemia built over frames (G-2265) does a slice of the work a frame, none before it is near, and is whole before it is drawn: AssertionError: expected 4097 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "09049e7188ad86a9",
+   "auto": {
+    "constant": "FRONT_INSIDE_DRAW",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "alchemia-geometry.ts:251 warunek",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "2dcaf30de4a965cc"
+  },
+  {
+   "name": "alchemia-view.ts:184 warunek",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia-build.test.ts > Alchemia built over frames (G-2265) is built by hand's steps only when it is drawn, then all of it: AssertionError: expected [ …(3) ] to have a length of +0 but got 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "38f6b3b29eee8638"
+  },
+  {
+   "name": "gallery-detail-view.ts:60 argument",
+   "file": "packages/engine/src/renderer/alchemia/gallery-detail-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia-build.test.ts > Alchemia built over frames (G-2265) bakes the shops' goods after the rest in slices, from their reach on, whole before the inside is drawn: AssertionError: positions: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "95324698515cb986"
+  },
+  {
+   "name": "sliced-mesh.ts:65 warunek",
+   "file": "packages/engine/src/renderer/alchemia/sliced-mesh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia-build.test.ts > Alchemia built over frames (G-2265) does a slice of the work a frame, none before it is near, and is whole before it is drawn: AssertionError: expected 200 to be less than 200"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "06c8e7037e47b0cb"
+  },
+  {
+   "name": "sliced-mesh.ts:83 wywołanie",
+   "file": "packages/engine/src/renderer/alchemia/sliced-mesh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia-build.test.ts > Alchemia built over frames (G-2265) makes the same meshes as all of it at once: names, material, bounds, every vertex and index: TypeError: object null is not iterable (cannot read property Symbol(Symbol.iterator))"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "e4e93e7bfdd6f5dd"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Alchemia budowana po kawałku (G-2265): zasięgi i skok z obu stron, podłączenie do klatki, dokończenie, gdy ją widać, dispose i nowy zestaw miasta",
+  "mutacje": [
+   {
+    "nazwa": "EYE_JUMP 90",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+    "tekst": "EYE_JUMP = 30;",
+    "zamiana": "EYE_JUMP = 90;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dispose zostawia lampę",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+    "tekst": "  dispose(): void {\n    this.show(false, false);",
+    "zamiana": "  dispose(): void {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ]
+   },
+   {
+    "nazwa": "LIT_GLASS ×3",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts",
+    "tekst": "const LIT_GLASS = 3.4;",
+    "zamiana": "const LIT_GLASS = 10.2;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "auto": {
+     "constant": "LIT_GLASS",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "FRONT_INSIDE_DRAW ×3",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+    "tekst": "const FRONT_INSIDE_DRAW = 75;",
+    "zamiana": "const FRONT_INSIDE_DRAW = 225;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "auto": {
+     "constant": "FRONT_INSIDE_DRAW",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "alchemia-geometry.ts:251 warunek",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts",
+    "tekst": "  if (tierSet().has(p) && ofGreenSlope(p)) return;",
+    "zamiana": "  if (true && ofGreenSlope(p)) return;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts:251 tierSet().has(p) → true",
+     "symbol": "addPiece"
+    }
+   },
+   {
+    "nazwa": "alchemia-view.ts:184 warunek",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+    "tekst": "slice === Infinity",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/alchemia/alchemia-view.ts:184 slice === Infinity → false",
+     "symbol": "AlchemiaView"
+    }
+   },
+   {
+    "nazwa": "gallery-detail-view.ts:60 argument",
+    "plik": "packages/engine/src/renderer/alchemia/gallery-detail-view.ts",
+    "tekst": "      const parts = toWorld([...GALLERY_DETAIL, ...FRONT_SHOP_DETAIL], { x: 0, y: 0, z: 0 }).map((p) => (sink: MeshSink) => bakeRoomDetail(sink, props, p, this.deps.quality));",
+    "zamiana": "      const parts = toWorld([...GALLERY_DETAIL, ...FRONT_SHOP_DETAIL], { x: 1, y: 0, z: 0 }).map((p) => (sink: MeshSink) => bakeRoomDetail(sink, props, p, this.deps.quality));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/alchemia/gallery-detail-view.ts:60 0 → 1",
+     "symbol": "GalleryDetailView"
+    }
+   },
+   {
+    "nazwa": "sliced-mesh.ts:65 warunek",
+    "plik": "packages/engine/src/renderer/alchemia/sliced-mesh.ts",
+    "tekst": "!this.done",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/alchemia/sliced-mesh.ts:65 !this.done → false",
+     "symbol": "SlicedMesh"
+    }
+   },
+   {
+    "nazwa": "sliced-mesh.ts:83 wywołanie",
+    "plik": "packages/engine/src/renderer/alchemia/sliced-mesh.ts",
+    "tekst": "this.made.setVerticesData(kind, this.join(key, new Float32Array(this.vertices * size)), false, size);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/alchemia/sliced-mesh.ts:83 this.made.setVerticesData(kind, this.join(key, new Float32Array(this.v… → (usunięte)",
+     "symbol": "SlicedMesh"
+    }
+   }
+  ]
+ }
+}

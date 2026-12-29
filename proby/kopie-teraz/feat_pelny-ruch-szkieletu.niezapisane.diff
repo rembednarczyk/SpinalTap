@@ -1,31 +1,30 @@
 diff --git a/packages/engine/src/renderer/clips/full-feet.ts b/packages/engine/src/renderer/clips/full-feet.ts
-index a99953350..1176cdbec 100644
+index a99953350..c4b77f59c 100644
 --- a/packages/engine/src/renderer/clips/full-feet.ts
 +++ b/packages/engine/src/renderer/clips/full-feet.ts
-@@ -147,6 +147,22 @@ const riseSlowly = (rig: CharacterRig, shown: FullShown, body: FullBody, by: num
+@@ -147,6 +147,21 @@ const riseSlowly = (rig: CharacterRig, shown: FullShown, body: FullBody, by: num
    }
  };
  
 +/** Boots both higher than from the first to the second (m) have nothing to stand on: a run between two steps. */
 +const FLIES = [0.01, 0.04] as const;
-+/** There the body keeps as far off its clip as it was, on a run's ground it goes after its feet: how slowly (s, the time constants). How long after a flight a step is still a run's (s). */
-+const [HOVERS, STEPS, RUNS] = [0.25, 0.03, 0.4];
++/** Running, the body goes after its feet so slowly (s, the time constant), more than a step, and goes up and down as its clip does: the knees take the rest. How long after a flight a step is still a run's (s). */
++const [EVENS, RUNS] = [0.5, 0.4];
 +/** How far the feet had the body off its pose (m), and how much of a run it is (0..1): none for one who walks, whose boots never both leave the ground. */
 +const strides = new WeakMap<CharacterRig, { by: number; run: number }>();
-+/** How far off its pose the body of one who steps goes for its feet, `want` the way they ask at once, `flies` how much of a flight it is: at the feet's word alone the head nodded twice in a flight. */
++/** How far off its pose the body of one who steps goes for its feet, `want` the way they ask at once, `flies` how much of a flight it is: at the feet's word alone the head nodded once more in every flight. */
 +const evenly = (rig: CharacterRig, want: number, flies: number, dt: number): number => {
 +  const s = strides.get(rig) ?? { by: want, run: 0 };
 +  strides.set(rig, s);
 +  s.run = Math.max(flies, s.run * Math.exp(-dt / RUNS));
-+  const slow = s.run * (STEPS + (HOVERS - STEPS) * flies);
-+  s.by += (want - s.by) * (slow < 1e-4 ? 1 : 1 - Math.exp(-dt / slow));
++  s.by += (want - s.by) * (s.run < 1e-4 ? 1 : 1 - Math.exp(-dt / (EVENS * s.run)));
 +  return s.by;
 +};
 +
  /** Brings the feet to their clip's heights, after every pose of the frame and before the hands (`full-hands.ts`). */
  export const fullFeet = (rig: CharacterRig, dt: number): void => {
    const shown = fullShown(rig);
-@@ -154,11 +170,11 @@ export const fullFeet = (rig: CharacterRig, dt: number): void => {
+@@ -154,11 +169,11 @@ export const fullFeet = (rig: CharacterRig, dt: number): void => {
    if (!shown || !body || rig.dying !== null) return void sunk.delete(rig);
    const high = rig.body.position.y;
    const w = Math.max(shown.w[FOOT]!, shown.w[FOOT + 1]!);
@@ -40,7 +39,7 @@ index a99953350..1176cdbec 100644
    const { feet } = solesOf(rig);
    const legs = [legAt(rig, body, shown, 0), legAt(rig, body, shown, 1)] as const;
    const want = shown.low.map((low, i) => low * (feet[i]!.thigh + feet[i]!.shin.length())) as [number, number];
-@@ -170,15 +186,23 @@ const feetAsClip = (rig: CharacterRig, shown: FullShown, body: FullBody, w: numb
+@@ -170,13 +185,18 @@ const feetAsClip = (rig: CharacterRig, shown: FullShown, body: FullBody, w: numb
    }) as [number, number];
    const stands = smooth(Vector3.Up().applyRotationQuaternion(rotationOf(rig.body)).y, UPRIGHT) * w;
    const both = near[0] ** 2 + near[1] ** 2;
@@ -50,7 +49,6 @@ index a99953350..1176cdbec 100644
 +  const steps = rig.roll === null && !getsUp(rig) && rig.knockedAt === undefined;
 +  const flies = steps ? w * smooth(Math.min(want[0], want[1]), FLIES) : 0;
 +  if (!steps) strides.delete(rig);
-+  const high = rig.body.position.y;
 +  rig.body.position.y += steps ? evenly(rig, asked, flies, dt) : asked;
    for (let i = 0; i < TIMES; i++) {
      let short = 0;
@@ -60,18 +58,71 @@ index a99953350..1176cdbec 100644
 -      short = Math.max(short, near[side] * (legAt(rig, body, shown, side).low - to[side]));
 +      short = Math.max(short, (1 - flies) * near[side] * (legAt(rig, body, shown, side).low - to[side]));
      }
--    if (short < 1e-3) return;
-+    if (short < 1e-3) break;
+     if (short < 1e-3) return;
      rig.body.position.y -= stands * short;
-   }
-+  const stride = strides.get(rig);
-+  if (stride) stride.by = rig.body.position.y - high;
+diff --git a/packages/engine/src/renderer/clips/full-hands.ts b/packages/engine/src/renderer/clips/full-hands.ts
+index f80eeb53b..e58b13ef4 100644
+--- a/packages/engine/src/renderer/clips/full-hands.ts
++++ b/packages/engine/src/renderer/clips/full-hands.ts
+@@ -28,7 +28,7 @@ const [ROUND, STEP] = [(130 * Math.PI) / 180, (5 * Math.PI) / 180];
+ /** The forearm's share of the turn a hand is laid down by. */
+ const FORE = 0.6;
+ /** The heel of a hand that carries weight comes up so far as the arm gets too short, or its wrist bends more than `WRIST` (radians). */
+-const HEEL = (17 * Math.PI) / 180;
++export const HEEL = (17 * Math.PI) / 180;
+ const WRIST = (76 * Math.PI) / 180;
+ /** A hand coming down goes so much nearer to under the shoulder to lie flat, one that lies so much (m). */
+ const NEARER = [0.12, 0.02] as const;
+@@ -68,6 +68,8 @@ export interface Leaning {
+   step: number | null;
+   readonly from: Vector3;
+   readonly fromFlat: Quaternion;
++  /** How far its heel may come up (radians): `HEEL`, further as a hand that leans alone gives up its weight. */
++  heel: number;
+   /** How far round the elbow has gone, and how far the hand is wound against the arm (radians); null: from anywhere. */
+   round: number | null;
+   wound: number | null;
+@@ -159,7 +161,7 @@ const over = (rig: CharacterRig, shoulder: Vector3, on: Leaning, high: number, n
+ export const shortOf = (rig: CharacterRig, side: 0 | 1, shoulder: Vector3, on: Leaning): { readonly short: number; readonly heel: number; readonly slide: number } => {
+   const flat = highOf(rig, side, on.flat);
+   const short = over(rig, shoulder, on, flat, NEARER[on.lies ? 1 : 0]);
+-  return { short, heel: highOf(rig, side, heelUp(on.flat, HEEL)) - flat, slide: short - over(rig, shoulder, on, flat, NEARER[0]) };
++  return { short, heel: highOf(rig, side, heelUp(on.flat, on.heel)) - flat, slide: short - over(rig, shoulder, on, flat, NEARER[0]) };
  };
+ 
+ /** With the clip's hand so far from where hers lies (m) hers is put down anew towards it, no further than so (m: the wrist would bend too far), over so many seconds and so high over the ground at the most (m). */
+@@ -206,7 +208,7 @@ export const layHand = (rig: CharacterRig, hold: Hand, on: Leaning, seat: Seat,
+   let up = 0;
+   if (w > 0) {
+     const { short, heel } = shortOf(rig, side, shoulder, on);
+-    up = Math.min(HEEL, Math.max(0, (HEEL * short) / Math.max(1e-6, heel)));
++    up = Math.min(on.heel, Math.max(0, (on.heel * short) / Math.max(1e-6, heel)));
+   }
+   let laid = wristFor(rig, hold, on, w, up);
+   if (w <= 0 && laid.to.y - wrist.y < 1e-4) return;
+@@ -217,7 +219,7 @@ export const layHand = (rig: CharacterRig, hold: Hand, on: Leaning, seat: Seat,
+     const along = laid.to.subtract(bends.at(on.round * w)).normalize();
+     const over = Math.acos(Math.min(1, Math.max(-1, Vector3.Dot(along, by(DOWN, on.flat))))) - up - WRIST;
+     if (over > 0) {
+-      laid = wristFor(rig, hold, on, w, Math.min(HEEL, up + over));
++      laid = wristFor(rig, hold, on, w, Math.min(on.heel, up + over));
+       bends = elbowOf(laid);
+     }
+   }
 diff --git a/packages/engine/src/renderer/clips/full-lean.ts b/packages/engine/src/renderer/clips/full-lean.ts
-index 588fc4934..8cd95778b 100644
+index 588fc4934..b4998c4a4 100644
 --- a/packages/engine/src/renderer/clips/full-lean.ts
 +++ b/packages/engine/src/renderer/clips/full-lean.ts
-@@ -20,15 +20,19 @@ const [EASES, LETS, BACK, ROUND] = [5, 4, 2.6, 5];
+@@ -3,7 +3,7 @@ import type { CharacterRig } from "../character-rig";
+ import { layFingers } from "../finger-pose";
+ import { type FullBody, fullBodyOf, hipJoint, shoulderJoint } from "./full-body";
+ import { fullFeet, kneeOf, rollOnGround, sinkHips } from "./full-feet";
+-import { type Hand, HIGH, type Leaning, by, flatOf, handAt, layHand, shortOf, smooth, stepHand } from "./full-hands";
++import { type Hand, HEEL, HIGH, type Leaning, by, flatOf, handAt, layHand, shortOf, smooth, stepHand } from "./full-hands";
+ import { EXTRA, type FullShown, fullShown } from "./full-pose";
+ import { rotationOf } from "./pose-lay";
+ 
+@@ -20,15 +20,23 @@ const [EASES, LETS, BACK, ROUND] = [5, 4, 2.6, 5];
  /** The deepest the hips sink, and how high the knees and the hips stay (m). */
  const [SINK, KNEE, HIP] = [0.12, 0.08, 0.165];
  /** With the back level a hand comes down so far in to between the shoulders (of the way): her shorter arms reach it there the whole time. */
@@ -88,21 +139,55 @@ index 588fc4934..8cd95778b 100644
  const LOSES = 0.04;
 +/** One that leans alone lets go once the clip has less than this of the weight on it (0..1), as the other side of the body comes up: any longer and it held the head down. */
 +const LEAVES = 0.7;
++/** It and the body go so fast then (of their way a second), or the shoulder goes down after a hand the hips go away from. */
++const [OFF, UP] = [5.5, 8] as const;
++/** ... its heel coming up so far as that weight goes from the first to the second (radians, 0..1), on to its fingertips as the original, and the hips sink no deeper for it (m). */
++const [PEELS, PEEL, SINK_ALONE] = [(50 * Math.PI) / 180, [0.98, 0.75], 0.08] as const;
 +/** The fingers of a hand that is leant on go so far apart (0..1 of `FAN`, `finger-curl.ts`). */
 +const SPREAD = 0.6;
  /** A shoulder under weight stays this near to how it is bound on the chest (radians), or the vest gapes off the sleeve. */
  const SHRUG = (13 * Math.PI) / 180;
  /** ... and this near with the chest let down between the shoulder blades. */
-@@ -161,14 +165,15 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
+@@ -45,7 +53,7 @@ interface Lean {
+ }
+ const [spot, flat] = [new Vector3(), new Quaternion()];
+ const leans = new WeakMap<CharacterRig, Lean>();
+-const free = (): Leaning => ({ k: 0, gone: false, at: new Vector3(), flat: new Quaternion(), lies: false, moved: false, step: null, from: new Vector3(), fromFlat: new Quaternion(), round: null, wound: null });
++const free = (): Leaning => ({ k: 0, gone: false, at: new Vector3(), flat: new Quaternion(), lies: false, moved: false, step: null, from: new Vector3(), fromFlat: new Quaternion(), heel: HEEL, round: null, wound: null });
+ const goTo = (now: number, to: number, most: number): number => now + Math.min(most, Math.max(-most, to - now));
+ 
+ /** Turns the back on over the hips by `turn` radians about `axis` of the body's frame, `up` of the way from level to sitting. */
+@@ -84,7 +92,8 @@ const reachDown = (rig: CharacterRig, shown: FullShown, body: FullBody, arms: re
+     return { ...l, short: l.short - HEELS * l.heel, heel: (1 - HEELS) * l.heel };
+   };
+   const lacks = SIDES.map((side) => lackOf(side));
+-  const room = Math.min(SINK, rig.body.position.y + by(body.hips, rotationOf(rig.body)).y - HIP, ...SIDES.map((side) => kneeOf(rig, body, side).y - KNEE));
++  const alone = arms.some((a) => a.k <= 0);
++  const room = Math.min(alone ? SINK_ALONE : SINK, rig.body.position.y + by(body.hips, rotationOf(rig.body)).y - HIP, ...SIDES.map((side) => kneeOf(rig, body, side).y - KNEE));
+   const sinks = lacks.map(({ short }) => Math.max(0, Math.min(short, room)));
+   const sunk = Math.max(...sinks.map((s, i) => s * ready[i]!));
+   sinkHips(rig, shown, sunk);
+@@ -158,17 +167,24 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
+   }
+   if (some) {
+     leans.set(rig, lean);
++    for (const side of SIDES) {
++      const arm = arms[side];
++      const peels = arm.lies && arms[side === 0 ? 1 : 0].k <= 0 ? smooth((PEEL[0] - shown.holds[side]!) / (PEEL[0] - PEEL[1])) : 0;
++      arm.heel = HEEL + (PEELS - HEEL) * peels;
++    }
      const lost = reachDown(rig, shown, body, arms, lean.body.map(smooth));
      for (const side of SIDES) {
        const arm = arms[side];
 -      if (lost[side]! > LOSES && arm.lies) arm.gone = true;
 +      const alone = arms[side === 0 ? 1 : 0].k <= 0;
-+      if (arm.lies && (lost[side]! > LOSES || (alone && holds[side]! > 0 && shown.holds[side]! < LEAVES))) arm.gone = true;
++      const leaves = alone && arm.lies && shown.holds[side]! < LEAVES;
++      if (leaves || (arm.lies && lost[side]! > LOSES)) arm.gone = true;
        const to = arm.gone ? 0 : holds[side]!;
-       arm.k = goTo(arm.k, to, (to > arm.k ? EASES : LETS) * dt);
-       lean.body[side] = goTo(lean.body[side], to, (to > lean.body[side] ? EASES : BACK) * dt);
+-      arm.k = goTo(arm.k, to, (to > arm.k ? EASES : LETS) * dt);
+-      lean.body[side] = goTo(lean.body[side], to, (to > lean.body[side] ? EASES : BACK) * dt);
++      arm.k = goTo(arm.k, to, (to > arm.k ? EASES : leaves ? OFF : LETS) * dt);
++      lean.body[side] = goTo(lean.body[side], to, (to > lean.body[side] ? EASES : leaves ? UP : BACK) * dt);
      }
      const [left, right] = arms.map((a) => smooth(a.k)) as [number, number];
      layFingers(rig, [...LEANT, ...LEANT], left, right);
@@ -111,27 +196,6 @@ index 588fc4934..8cd95778b 100644
    } else leans.delete(rig);
    const hips = by(body.hips, rotationOf(rig.body)).addInPlace(rig.body.position);
    for (const side of SIDES) {
-diff --git a/tools/animations/src/porownaj/film/page/main.ts b/tools/animations/src/porownaj/film/page/main.ts
-index 62910925e..c1bc3d8b0 100644
---- a/tools/animations/src/porownaj/film/page/main.ts
-+++ b/tools/animations/src/porownaj/film/page/main.ts
-@@ -14,6 +14,7 @@ import type { BodyClip } from "../../../../../../packages/engine/src/renderer/cl
- import { sampleBody } from "../../../../../../packages/engine/src/renderer/clips/body-sample.ts";
- import { GOES, type Go } from "../../przejscia.ts";
- import { FISTS, TAKES, UNARMED } from "../../takes.ts";
-+import { lowest } from "../../stopy.ts";
- import type { Skin } from "../xbot.ts";
- import { type Mark, type Place, SIZE, type Shot, picturesOf } from "../shots.ts";
- 
-@@ -82,6 +83,8 @@ const game = async (heroine: { readonly url: string }) => {
-       aim();
-       stage.scene.render();
-       pictures.push(canvas.toDataURL("image/jpeg", 0.92));
-+      if (i % 2 === 0 && i > 38) console.error("STOPY", t.toFixed(3), JSON.stringify(["L", "R"].map((k) => lowest(stage.scene.meshes.filter((m) => m.name.startsWith(`e${id}-m-`) && m.getTotalVertices() > 0 && m.isEnabled()) as never, "foot", k as "L")[1])), "root", rig.root.getAbsolutePosition().y.toFixed(3), "body", rig.body.position.y.toFixed(3), "glowa", stage.scene.getTransformNodeByName(`e${id}-m-J_Bip_C_Head`)!.computeWorldMatrix(true).getTranslation().y.toFixed(3));
-+      if (i === 47) { const at = (["L", "R"] as const).map((k) => lowest(stage.scene.meshes.filter((m) => m.name.startsWith(`e${id}-m-`) && m.getTotalVertices() > 0 && m.isEnabled()) as never, "foot", k)); console.error("NISKO", JSON.stringify(at), JSON.stringify(stage.scene.meshes.filter((m) => m.name.startsWith(`e${id}-m-`) && m.getTotalVertices() > 0 && m.isEnabled()).map((m) => [m.name, m.isVisible, m.visibility, lowest([m] as never, "foot", "L")[1], lowest([m] as never, "foot", "R")[1]]).filter((x) => x[3] < 1e6))); for (const m of stage.scene.meshes) m.skeleton?.prepare(true); stage.scene.render(); pictures.push(canvas.toDataURL("image/jpeg", 0.92)); for (const [k, v] of at.entries()) { const n = renderer.rig.camera; void n; void k; void v; } }
-       const s = take.source(t, rig);
-       if (!s) {
-         marks.push(null);
 diff --git a/tools/animations/src/porownaj/porownaj.run.ts b/tools/animations/src/porownaj/porownaj.run.ts
 index 79e6700ed..a8d9f7e3b 100644
 --- a/tools/animations/src/porownaj/porownaj.run.ts

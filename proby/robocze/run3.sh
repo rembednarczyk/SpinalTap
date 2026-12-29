@@ -1,0 +1,6 @@
+export VITEST_MAX_WORKERS=2
+cd /tmp/claude-0/s/999399459739/scratchpad/v-p3a3b-wt
+timeout 500 pnpm dowod packages/engine/test/superstructure-panes.test.ts --files packages/engine/src/npr/toon-panes.ts --base origin/main --out /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/v-dow1 > /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/dow1.log 2>&1
+timeout 500 pnpm dowod packages/engine/test/super-skin.test.ts packages/engine/test/superstructure-measures.test.ts packages/engine/test/town-walls-city.test.ts --files packages/engine/src/renderer/mapcity/superstructure/frame.ts packages/engine/src/renderer/mapcity/superstructure/types/jarzmo.ts packages/engine/src/renderer/mapcity/superstructure/colors.ts --base origin/main --out /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/v-dow2 > /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/dow2.log 2>&1
+timeout 1500 pnpm mutate /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/v-p3a3b-mut.json --out /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/v-mut > /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/mut.log 2>&1
+echo KONIEC >> /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/mut.log
