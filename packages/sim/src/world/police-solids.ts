@@ -57,12 +57,6 @@ export const overAt = (path: LanePath, s: number, clear: typeof clearOfMap = cle
   return 0;
 };
 
-/** Does the car, kept `over` m aside of its way from `along` on for `ahead` m, go by what the map has there without touching it? */
-export const overIsClear = (path: LanePath, along: number, ahead: number, over: number, clear: typeof clearOfMap = clearOfMap): boolean => {
-  for (let s = along; s <= Math.min(path.length, along + ahead); s += 0.5) if (!outlineClear(path, s, over, TOUCH, clear)) return false;
-  return true;
-};
-
 /** `overAt` of each half metre of a way, read once: a metre apart the nose's corner went by a lamp between two of them. */
 const ways = new WeakMap<LanePath, Map<number, number>>();
 

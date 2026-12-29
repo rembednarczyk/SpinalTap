@@ -1,0 +1,105 @@
+{
+  "opis": "Stopy na ziemi (G-2056, G-2211, płoza): postawa z bronią białą, wstawanie po ogłuszeniu i po powaleniu, noga z płozą",
+  "testy": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "G-2056: postawa z bronią białą nie staje na ziemi",
+      "plik": "packages/engine/src/renderer/clips/melee-clips.ts",
+      "tekst": "  standOn(rig, under, w * still);",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/boots-ground.test.ts"
+      ]
+    },
+    {
+      "nazwa": "G-2211: biodra od stawu rigu, nie modelu",
+      "plik": "packages/engine/src/renderer/clips/lay-frame.ts",
+      "tekst": "const own = solesOf(rig).feet[0].hip.y;",
+      "zamiana": "const own = stand;"
+    },
+    {
+      "nazwa": "G-2211: biodra od stałej długości nóg",
+      "plik": "packages/engine/src/renderer/clips/lay-frame.ts",
+      "tekst": "by.y = hipsOver(f.hips.y, own)",
+      "zamiana": "by.y = own + f.hips.y * RIG_LEG"
+    },
+    {
+      "nazwa": "G-2211: wstający nie staje na nogach",
+      "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+      "tekst": "  riseOnFeet(rig, w);\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "G-2211: wstający bez podniesienia",
+      "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+      "tekst": "  raiseLying(rig, \"woken\", w);\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "G-2211: powalony bez podniesienia",
+      "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+      "tekst": "  raiseLying(rig, \"knocked\", k.w * (1 - k.lies));\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "G-2211: powalony i zabity bez swojego podniesienia",
+      "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+      "tekst": "  raiseLying(rig, \"down\", k.w * k.lies);\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "G-2211: nogi powalonego w ziemi",
+      "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+      "tekst": "  legsOnGround(rig, k.w);\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "G-2211: niższy but nie schodzi na ziemię",
+      "plik": "packages/engine/src/renderer/clips/death-feet.ts",
+      "tekst": "* carry * w;",
+      "zamiana": "* 0;"
+    },
+    {
+      "nazwa": "G-2211: ręce puszczają za wcześnie",
+      "plik": "packages/engine/src/renderer/clips/death-feet.ts",
+      "tekst": "hands: 0.7, feet: 0.9",
+      "zamiana": "hands: 0.35, feet: 0.45"
+    },
+    {
+      "nazwa": "G-2211: nogi niosą za późno",
+      "plik": "packages/engine/src/renderer/clips/death-feet.ts",
+      "tekst": "hands: 0.7, feet: 0.9",
+      "zamiana": "hands: 2.1, feet: 2.7"
+    },
+    {
+      "nazwa": "płoza: bez dociągania",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "  if (alive) treadGround(rig,",
+      "zamiana": "  if (!alive) treadGround(rig,",
+      "testy": [
+        "packages/engine/test/blade-ground.test.ts"
+      ]
+    },
+    {
+      "nazwa": "płoza: dociągane są też dwa buty",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "(!soles.feet[0].boot && !soles.feet[1].boot)",
+      "zamiana": "false",
+      "testy": [
+        "packages/engine/test/blade-ground.test.ts"
+      ]
+    },
+    {
+      "nazwa": "płoza: but w jej miejscu nieodbity",
+      "plik": "packages/engine/src/renderer/soles.ts",
+      "tekst": "(i % 3 === 0 ? -v : v)",
+      "zamiana": "v",
+      "testy": [
+        "packages/engine/test/blade-ground.test.ts"
+      ]
+    }
+  ]
+}
