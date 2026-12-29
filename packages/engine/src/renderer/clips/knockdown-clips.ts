@@ -1,9 +1,9 @@
 import { MELEE_KNOCKDOWN } from "@seki/core";
 import { Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
-import { looseToes } from "../toes-up";
 import { BODY_CLIPS } from "./body-clips.generated";
 import type { BodyFrame } from "./body-sample";
+import { legsOnGround } from "./death-feet";
 import { fightFrame } from "./fist-clips";
 import { layFrame, mixFrames, smooth, wayOf, wrap, yawFor } from "./lay-frame";
 import { RIG_LEG } from "./leg-pose";
@@ -57,13 +57,13 @@ const riseFrame = (rise: number): BodyFrame => {
   return { ...f, hips: f.hips.add(off) };
 };
 
-/** The knockdown `e` seconds in: the frame and how much of it shows; null outside one. */
-export const knockdownFrame = (e: number): { readonly frame: BodyFrame; readonly w: number } | null => {
+/** The knockdown `e` seconds in: the frame, how much of it shows and how far it has settled for good (not at all: it gets up); null outside one. */
+export const knockdownFrame = (e: number): { readonly frame: BodyFrame; readonly w: number; readonly lies: number } | null => {
   if (e < 0 || e >= MELEE_KNOCKDOWN) return null;
   const fall = carried(fightFrame(KO, Math.min(KO.cycle, KO_FROM + e), false, KO_YAW), KO_SHARE);
   const k = smooth((e - FALL + MIX) / MIX);
   const frame = k <= 0 ? fall : mixFrames(fall, riseFrame(Math.max(0, e - FALL + MIX)), k);
-  return { frame, w: smooth(Math.min(e / FADE_IN, (MELEE_KNOCKDOWN - e) / FADE_OUT)) };
+  return { frame, w: smooth(Math.min(e / FADE_IN, (MELEE_KNOCKDOWN - e) / FADE_OUT)), lies: 0 };
 };
 
 /** The body's sideways shift laid on last frame, taken off first (nothing else sets the body's x). */
@@ -73,8 +73,8 @@ const laidX = new WeakMap<CharacterRig, number>();
 const SETTLE = 0.8;
 /** On its back at the fall's end: where a figure killed or knocked out while down settles. */
 const LYING = carried(KO_END, KO_SHARE);
-/** Killed or knocked out `e` seconds into the knockdown, `k` of the way from there onto its back. */
-const settling = (e: number, k: number): BodyFrame => mixFrames(knockdownFrame(e)!.frame, LYING, smooth(k));
+/** Killed or knocked out `e` seconds into the knockdown, `lies` of the way from there onto its back. */
+const settling = (e: number, lies: number): BodyFrame => mixFrames(knockdownFrame(e)!.frame, LYING, lies);
 /** How far into the knockdown of `rig.knockedAt` (`from`) the figure was last shown alive. */
 const shown = new WeakMap<CharacterRig, { readonly from: number; readonly e: number }>();
 /** Killed or knocked out while down: how far into the knockdown, when, and the knockout's share last frame. */
@@ -85,7 +85,7 @@ const held = new WeakMap<CharacterRig, { readonly e: number; readonly at: number
  * its back from the knockdown's pose and lies there (no death clip from standing, `poseDeathFromClip`
  * leaves it). A knockout gives way to the carry and to the getting up when woken. Null: not down.
  */
-const heldFrame = (rig: CharacterRig, e: number): { readonly frame: BodyFrame; readonly w: number } | null => {
+const heldFrame = (rig: CharacterRig, e: number): { readonly frame: BodyFrame; readonly w: number; readonly lies: number } | null => {
   let h = held.get(rig);
   if (!h) {
     // Killed by the very blow (still fading in when last seen alive, however long the frame since, G-1366): the death clip plays as from standing.
@@ -93,12 +93,13 @@ const heldFrame = (rig: CharacterRig, e: number): { readonly frame: BodyFrame; r
     if (!last || last.from !== rig.knockedAt || last.e < FADE_IN || e >= MELEE_KNOCKDOWN) return null;
     held.set(rig, (h = { e, at: rig.time, k: rig.knockout }));
   }
-  const frame = settling(h.e, (rig.time - h.at) / SETTLE);
-  if (rig.dying !== null) return { frame, w: 1 };
+  const lies = smooth((rig.time - h.at) / SETTLE);
+  const frame = settling(h.e, lies);
+  if (rig.dying !== null) return { frame, w: 1, lies };
   // Knocked out: all of it while it slumps, then as far as it lies (woken, it rises with the knockout).
   const rising = rig.knockout >= h.k;
   h.k = rig.knockout;
-  return { frame, w: (rising ? 1 : rig.knockout) * (1 - rig.carried) };
+  return { frame, w: (rising ? 1 : rig.knockout) * (1 - rig.carried), lies };
 };
 
 /** The knockdown is over, whatever it was at: a ragdoll has the body (killed on a car's throw, G-1366). */
@@ -114,7 +115,10 @@ export const lyingFromKnockdown = (rig: CharacterRig): boolean => held.has(rig);
 export const diedDown = (rig: CharacterRig): boolean => rig.dying !== null && held.has(rig);
 
 /** Lays one killed while down (`diedDown`) as it lies `k` of the way to where it settles: the room it takes on the way is looked over by it (G-2194). */
-export const layDiedDown = (rig: CharacterRig, k: number): void => void layFrame(rig, settling(held.get(rig)!.e, k), 1, "set");
+export const layDiedDown = (rig: CharacterRig, k: number): void => {
+  layFrame(rig, settling(held.get(rig)!.e, smooth(k)), 1, "set");
+  legsOnGround(rig);
+};
 
 /**
  * Lays the knockdown over a rig after its other poses (the hit, a parry, the fists, a knockout), as
@@ -136,7 +140,8 @@ export const poseKnockdown = (rig: CharacterRig): void => {
   // In the place of the pose under it: the stance's bent knees have the hips down already.
   // Dead, nothing sets the body anew each frame (`animateRig` stops at the procedural fall): laid whole, as the death clips do.
   const dx = layFrame(rig, k.frame, k.w, rig.dying !== null ? "set" : "mix");
-  raiseLying(rig, "down", k.w);
-  looseToes(rig, k.w);
+  raiseLying(rig, "knocked", k.w * (1 - k.lies));
+  raiseLying(rig, "down", k.w * k.lies);
+  legsOnGround(rig, k.w);
   if (rig.dying === null) laidX.set(rig, dx);
 };
