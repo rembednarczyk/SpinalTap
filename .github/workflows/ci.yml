@@ -53,6 +53,8 @@ jobs:
       # full, related (the files in unit_files, a JSON array) or none.
       unit: ${{ steps.diff.outputs.unit }}
       unit_files: ${{ steps.diff.outputs.unit_files }}
+      # The newest times of the test files, packed: one value, so every shard splits alike. Empty: the committed ones.
+      times: ${{ steps.times.outputs.times }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -105,6 +107,19 @@ jobs:
           fi
           cat "$RUNNER_TEMP/changed"
           node tools/ci-scope/src/cli.ts $mode < "$RUNNER_TEMP/changed"
+      # 28.12 (decision of the user): the shards split by the times of main's newest runs and of this
+      # pull request's earlier ones, a shard cancelled at its limit included (tools/test-time/src/fresh.ts),
+      # without a commit of a robot. About 10 s; when it fails or takes over a minute the output stays
+      # empty and every shard splits by tools/test-time/data/file-times.json.
+      - name: Newest times of the test files (the split of the unit shards)
+        id: times
+        if: steps.diff.outputs.code == 'true' && steps.diff.outputs.unit != 'none'
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_BRANCH: ${{ github.head_ref }}
+        run: node tools/test-time/src/fresh.ts "$RUNNER_TEMP/changed"
       - name: Mark a full run (a later push of the same code to main runs nothing again)
         if: steps.diff.outputs.full == 'true'
         run: echo "${{ github.event_name }} ${{ github.sha }}" > "$RUNNER_TEMP/ci-full-run.txt"
@@ -192,6 +207,8 @@ jobs:
   # 500 s more of file time (12700 to 13200 on mixed runners); its shard 1 was cancelled at 20 min on a
   # 7763 and shards 3 and 6 took 18.5-19 min there. The times were those of #2143, with model-bounds-poses
   # at 22 s for 190; refreshed here.
+  # 28.12: the committed times are the start of the split, corrected in every run by the newest ones
+  # (job What changed, step "Newest times of the test files"; ADR-0109, addendum of 28.12).
   unit:
     # No matrix value in the name, as with the e2e shards.
     name: Unit tests
@@ -239,6 +256,7 @@ jobs:
           TEST_TIME_OUTPUT: reports/unit-times/unit-times-${{ matrix.shard }}.json
           UNIT: ${{ needs.changes.outputs.unit }}
           UNIT_FILES: ${{ needs.changes.outputs.unit_files }}
+          TEST_TIME_FRESH: ${{ needs.changes.outputs.times }}
         run: |
           reporters=(--reporter=default --reporter=blob --reporter=github-actions --reporter=./tools/test-time/src/reporter.ts --shard=${{ matrix.shard }}/${{ strategy.job-total }})
           if [ "$UNIT" = "full" ]; then
@@ -250,8 +268,9 @@ jobs:
           echo "$line"; echo "$line" >> "$GITHUB_STEP_SUMMARY"
           pnpm exec vitest related --run --passWithNoTests "${reporters[@]}" "${files[@]}"
       # Only a passing shard: a red shard's times are no reference (a run red elsewhere, by the time
-      # gate, coverage or e2e, still is: reference.ts). On main the times are the reference for
-      # the pull requests that follow, so they stay longer than the copy of a pull request.
+      # gate, coverage or e2e, still is: reference.ts). They are the reference for the pull requests
+      # that follow, a pull request's too: once merged on the base it ran on, its run stands for
+      # main's, which runs nothing again (tools/test-time/src/tested.ts, G-2197).
       # The attempt in the name of a shard's artifacts (G-1261): a re-run shard uploads them again
       # beside the first attempt's, and download-artifact alone keeps one of a name, not the newest;
       # the jobs that read them keep the newest attempt of each shard (tools/test-time/src/attempts.ts).
@@ -259,7 +278,16 @@ jobs:
         with:
           name: unit-times-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
           path: reports/unit-times
-          retention-days: ${{ github.event_name == 'push' && 30 || 3 }}
+          retention-days: 30
+      # A red or cancelled shard's times (the files it finished) are no reference for the time gate,
+      # so they have a name of their own; the next run of the same pull request splits by them.
+      - uses: actions/upload-artifact@v4
+        if: failure() || cancelled()
+        with:
+          name: split-times-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
+          path: reports/unit-times/*.json
+          if-no-files-found: ignore
+          retention-days: 3
       # The blob reports feed only the coverage of a full run (job checks).
       - uses: actions/upload-artifact@v4
         if: always() && needs.changes.outputs.unit == 'full'
@@ -334,6 +362,7 @@ jobs:
     permissions:
       actions: read
       contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -351,8 +380,10 @@ jobs:
       # median over them. Any run of main's code (a push or the nightly run) among the last 100,
       # green or red: only a passing shard uploads its times, and a run red by this gate, coverage
       # or e2e still timed main's code (tools/test-time/src/reference.ts; ADR-0083, 6.12: green
-      # runs alone left a red main with no reference). A docs-only run has none. Reading
-      # artifacts of other runs needs only the run's own token with actions: read.
+      # runs alone left a red main with no reference). A docs-only run has none; a merge that ran
+      # nothing again has its pull request's (tested.ts). Reading
+      # artifacts of other runs needs only the run's own token with actions: read, the pull request
+      # of a merge also pull-requests: read.
       - name: Download the times of the last runs of main
         id: main
         continue-on-error: true

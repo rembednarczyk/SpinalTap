@@ -61,9 +61,9 @@ export const baselineFailsOf = (baseline: Outcome | null, tests: readonly string
 /** A run with no test result: no report, a failure outside the files, no test, or no test file that loaded. */
 export const noTestResult = (o: Outcome): boolean => o.result === "błąd" || o.result === "brak-testów" || (o.result === "pada" && o.loadOnly && o.tests === 0);
 
-/** The constants of the automatic mutations among `ms`: their users' tests hold them too (G-1814). */
+/** The constants and declarations of the automatic mutations among `ms`: their users' tests hold them too (G-1814). */
 const constantsOf = (ms: readonly Mutation[]): Constant[] => {
-  const keys = new Set(ms.flatMap((m) => (m.auto ? [`${m.file}\n${m.auto.constant}`] : [])));
+  const keys = new Set(ms.flatMap((m) => [m.auto?.constant, m.line?.symbol].flatMap((n) => (n ? [`${m.file}\n${n}`] : []))));
   return [...keys].map((k) => ({ file: k.split("\n")[0]!, name: k.split("\n")[1]! }));
 };
 
