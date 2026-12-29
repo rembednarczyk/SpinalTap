@@ -1,171 +1,469 @@
-diff --git a/packages/app/test/fixtures/phone.ts b/packages/app/test/fixtures/phone.ts
-index b783f0a2c..bc93a3c40 100644
---- a/packages/app/test/fixtures/phone.ts
-+++ b/packages/app/test/fixtures/phone.ts
-@@ -40,6 +40,8 @@ export interface PhoneWindow {
-   readonly queue: number;
-   /** From a move of the stick to its picture, on average (ms). */
-   readonly stick: number;
-+  /** Frames the third in flight still rests at the window's end (`GpuPacer`). */
-+  readonly rest: number;
+diff --git a/packages/app/src/boot-params.ts b/packages/app/src/boot-params.ts
+index 8f5a92b5a..6e3e02a44 100644
+--- a/packages/app/src/boot-params.ts
++++ b/packages/app/src/boot-params.ts
+@@ -91,11 +91,11 @@ const COST_WORDS = {
+ export type CostSwitch = (typeof COST_WORDS)[keyof typeof COST_WORDS];
+ 
+ export interface CityCostParams {
+-  /** `miasto`: the parts one after another; `karta`: what holds the frame, the screen, the card or the pacer; `wyglad`: the looks of `?look=`, a page each; `panel`: by hand, for as long as one likes. */
+-  readonly run: "city" | "look" | "panel" | "card";
++  /** `miasto`: the parts one after another; `karta`: what holds the frame, the screen, the card or the pacer; `wyglad`: the looks of `?look=`, a page each; `moc`: the parts of `?look=full`, the ones compiled in a page each; `panel`: by hand, for as long as one likes. */
++  readonly run: "city" | "look" | "power" | "panel" | "card";
+   /** What is out for the whole of a `panel`. */
+   readonly off: readonly CostSwitch[];
+-  /** `&krok=<n>`: the page of the run of looks, which it writes itself. */
++  /** `&krok=<n>`: the window a page of `wyglad` or `moc` begins with, which the run writes itself. */
+   readonly step: number;
  }
  
- const observable = () => {
-@@ -146,7 +148,7 @@ export const runOnPhone = (times: PhoneTimes, variants: readonly CostVariant[] =
-       Object.assign(stick, { waits: 0, over: 0 });
-     },
-     close: (variant) => {
--      perWindow[variant] = { ...seen, stick: stick.waits / stick.over };
-+      perWindow[variant] = { ...seen, stick: stick.waits / stick.over, rest: pacer["rest"] };
-       windows.push({ ...meter.sample(), variant, pace: null, calls: 364, triangles: 5_190_000, image: "1833x616" });
-     },
-     stop: () => {},
-diff --git a/packages/app/test/frames-in-flight.test.ts b/packages/app/test/frames-in-flight.test.ts
-index f88157a32..9c3b4fbaf 100644
---- a/packages/app/test/frames-in-flight.test.ts
-+++ b/packages/app/test/frames-in-flight.test.ts
-@@ -6,9 +6,11 @@ import { type PhoneTimes, type PhoneWindow, runOnPhone } from "./fixtures/phone"
-  * The third frame in flight (ADR-0079 C1) on a phone of the test's own. `STREET` and `SQUARE` come nearest to what the user's
-  * phone measured on 26.12 (Krakowskie Przedmieście, the Rynek): the frame with two and three frames in flight and with the
-  * pacer asked first, and the processor's time in the turns that drew nothing.
-+ * `FULL`: the seventh measurement (29.12, the Rynek with `?look=full`), where the card holds the frame.
-  */
- const STREET: PhoneTimes = { hz: 61, step: 1.5, prepare: 6, draw: 12, pixels: 22, late: 30, spread: 0.4 };
- const SQUARE: PhoneTimes = { hz: 61, step: 1.5, prepare: 4, draw: 10, pixels: 16, late: 20, spread: 0.4 };
-+const FULL: PhoneTimes = { hz: 63, step: 1.5, prepare: 8, draw: 15, pixels: 46, spread: 0.4 };
- /** A card that holds the frame by itself. */
- const BOUND: PhoneTimes = { hz: 61, step: 1.5, prepare: 6, draw: 12, pixels: 45 };
- const SEEDS = [1, 2, 3].map((n) => n * 7919);
-@@ -30,6 +32,19 @@ describe("three frames in flight", () => {
-     }
-   });
+@@ -127,7 +127,7 @@ const crowdTrialOf = (value: string | null): CrowdTrialParams | null => {
+   return { people, shadow: !rest.includes("bez-cienia"), outline: !rest.includes("bez-obrysu"), panel: rest.includes("panel") };
+ };
  
-+  it("stay on the street and on the square, and go within a few seconds where the card holds the frame, which is no longer for it (ADR-0079)", () => {
-+    for (const seed of SEEDS) {
-+      for (const times of [STREET, SQUARE]) expect(on(times, seed).game.rest).toBe(0);
-+      for (const times of [FULL, BOUND]) {
-+        const { game, two } = on(times, seed);
-+        expect(game.rest).toBeGreaterThan(0);
-+        expect(Math.abs(game.mean - two.mean)).toBeLessThan(1.5);
+-/** `?koszt=miasto`, `?koszt=karta`, `?koszt=wyglad` or `?koszt=panel[,bez-cienia,…]`; null for anything else, one unknown word included. */
++/** `?koszt=miasto`, `?koszt=karta`, `?koszt=wyglad`, `?koszt=moc` or `?koszt=panel[,bez-cienia,…]`; null for anything else, one unknown word included. */
+ const costOf = (value: string | null, step: string | null): CityCostParams | null => {
+   const [first, ...rest] = value?.split(",") ?? [];
+   const off = rest.flatMap((word) => {
+@@ -139,7 +139,8 @@ const costOf = (value: string | null, step: string | null): CityCostParams | nul
+   if (rest.length > 0 && value !== "karta,ulica") return null;
+   if (first === "miasto") return { run: "city", off, step: 0 };
+   if (first === "karta") return { run: "card", off, step: 0 };
+-  return first === "wyglad" ? { run: "look", off, step: /^\d+$/.test(step ?? "") ? Number(step) : 0 } : null;
++  const run = first === "wyglad" ? "look" : first === "moc" ? "power" : null;
++  return run && { run, off, step: /^\d+$/.test(step ?? "") ? Number(step) : 0 };
+ };
+ 
+ const TRIAL_SEED = 3;
+diff --git a/packages/app/src/city-cost-report.ts b/packages/app/src/city-cost-report.ts
+index 23b161102..06a060c5b 100644
+--- a/packages/app/src/city-cost-report.ts
++++ b/packages/app/src/city-cost-report.ts
+@@ -2,6 +2,7 @@ import { DRAW_PARTS, type FrameWork, REST_PARTS, type WorkPart, workOf } from "@
+ import type { Translate } from "@seki/ui";
+ import type { CityCostParams } from "./boot-params";
+ import { type CostSample, type LongFrame, meanWork } from "./city-cost-meter";
++import { powerRows } from "./city-cost-power";
+ import { type CostVariant, againstBase, baseSpread, cpuAtFirstPace, signed } from "./city-cost-run";
+ import { savingRows, verdictRows } from "./city-cost-verdict";
+ import { sameRefresh } from "./screen-period";
+@@ -175,5 +176,6 @@ export const costLine = (machine: CostMachine, windows: readonly CostWindow[], h
+     ...hitchRows(hitches, t),
+     ...verdictRows(windows, t),
+     ...savingRows(windows, t),
++    ...powerRows(windows, t),
+   ].join(" | ");
+ };
+diff --git a/packages/app/src/city-cost-run.ts b/packages/app/src/city-cost-run.ts
+index 6017c0e32..1e508ea02 100644
+--- a/packages/app/src/city-cost-run.ts
++++ b/packages/app/src/city-cost-run.ts
+@@ -3,9 +3,11 @@ import { sameRefresh } from "./screen-period";
+ 
+ /** A look of `?look=` in its run. */
+ export type CostLook = "full-look" | "ink-look" | "rooms-look" | "towers-look";
++/** The full look less a part (`?koszt=moc`); the last two less the wet street as well, which needs them (`shownLook`). */
++export type CostLess = "no-rooms-look" | "dry-look" | "no-dusk-look" | "no-neons-look";
+ /** What `?koszt=karta` does to the graphics card and to the pacer. */
+ export type CostProbe = "still" | "tiles" | "read" | "two" | "first" | "even";
+-export type CostVariant = "base" | CostSwitch | CostLook | CostProbe;
++export type CostVariant = "base" | CostSwitch | CostLook | CostLess | CostProbe;
+ 
+ /** The first frames of a variant are its switch's (programs, targets): the measurement begins this much later. */
+ export const SETTLE_MS = 12_000;
+@@ -44,21 +46,54 @@ export const CARD_RUN: readonly CostVariant[] = ["base", "tiles", "base", "resol
+ /** `?koszt=wyglad`: the looks of ADR-0143, compiled in, so each is a page of its own. 7 windows, 3 min 9 s and the loadings. */
+ export const LOOK_RUN: readonly CostVariant[] = ["base", "full-look", "ink-look", "base", "rooms-look", "towers-look", "base"];
+ 
+-const LOOK_WORD: Readonly<Record<CostLook, string>> = { "full-look": "full", "ink-look": "kreska", "rooms-look": "okna", "towers-look": "wieze" };
++/**
++ * `?koszt=moc`: what each part of the full look costs, between two windows of the look with it. The ink goes out on its page,
++ * the others are compiled in. The dusk and the neons' light are held against the full look without the wet street, for that
++ * goes with either. 11 windows, 3 min 2 s, and eight loadings: within five minutes where one takes under 15 s.
++ */
++export const POWER_RUN: readonly CostVariant[] = ["base", "ink", "base", "no-rooms-look", "base", "dry-look", "no-dusk-look", "dry-look", "no-neons-look", "dry-look", "base"];
++
++/** The runs that load a page for a look, with the word of each window's look; without one it is today's. */
++const PAGED = {
++  look: { variants: LOOK_RUN, words: { "full-look": "full", "ink-look": "kreska", "rooms-look": "okna", "towers-look": "wieze" } },
++  power: {
++    variants: POWER_RUN,
++    words: {
++      base: "full", ink: "full", "no-rooms-look": "kreska,wieze,mrok,neony,mokro", "dry-look": "kreska,okna,wieze,mrok,neony",
++      "no-dusk-look": "kreska,okna,wieze,neony", "no-neons-look": "kreska,okna,wieze,mrok",
++    },
++  },
++} as const satisfies Record<string, { readonly variants: readonly CostVariant[]; readonly words: Partial<Record<CostVariant, string>> }>;
++export type PagedRun = keyof typeof PAGED;
++
++export const isPaged = (run: string): run is PagedRun => run in PAGED;
++
++const wordOf = (run: PagedRun, step: number): string | undefined => {
++  const { variants, words }: { readonly variants: readonly CostVariant[]; readonly words: Partial<Record<CostVariant, string>> } = PAGED[run];
++  return words[variants[step]!];
++};
+ 
+-/** The address of page `step` of the run of looks. */
+-export const lookPage = (href: string, step: number): string => {
++/** The address of the page that window `step` of a run is measured on; the painted fronts, no part of any look, stay with `moc`. */
++export const lookPage = (href: string, step: number, run: PagedRun = "look"): string => {
+   const url = new URL(href);
+-  const look = LOOK_WORD[LOOK_RUN[step] as CostLook];
++  const look = wordOf(run, step);
++  const fronts = run === "power" && url.searchParams.get("look")?.split(",").includes("elewacje") ? ",elewacje" : "";
+   url.searchParams.set("krok", String(step));
+-  if (look) url.searchParams.set("look", look);
++  if (look) url.searchParams.set("look", look + fronts);
+   else url.searchParams.delete("look");
+   return url.href;
+ };
+ 
+-/** The page at `href` draws the look of page `step`: a mistyped one must not be measured under another's name. */
+-export const drawsPage = (href: string, step: number): boolean =>
+-  new URL(href).searchParams.get("look") === new URL(lookPage(href, step)).searchParams.get("look");
++/** The page at `href` draws the look of window `step`: a mistyped one must not be measured under another's name. */
++export const drawsPage = (href: string, step: number, run: PagedRun = "look"): boolean =>
++  new URL(href).searchParams.get("look") === new URL(lookPage(href, step, run)).searchParams.get("look");
++
++/** The first window after `step` that needs another page, or the run's length. */
++export const pageEnd = (run: PagedRun, step: number): number => {
++  let end = step + 1;
++  while (end < PAGED[run].variants.length && wordOf(run, end) === wordOf(run, step)) end++;
++  return end;
++};
+ 
+ /** A download that never ends must not hold the run for ever. */
+ export const LOAD_MS = 60_000;
+@@ -117,8 +152,9 @@ export class CostRun {
+   leftOfAll(now: number, between = 0): number {
+     const { settle, measure } = this.times;
+     const whole = settle + measure;
+-    const after = (this.variants.length - this.index - 1) * (whole + between);
+-    if (this.phase === "done") return (this.variants.length - this.to) * (whole + between);
++    const loadings = (this.variants.length - this.to) * between;
++    if (this.phase === "done") return (this.variants.length - this.to) * whole + loadings;
++    const after = (this.variants.length - this.index - 1) * whole + loadings;
+     return after + (this.phase === "waiting" ? whole : this.left(now) + (this.phase === "settle" ? measure : 0));
+   }
+ 
+@@ -164,6 +200,9 @@ export class CostRun {
+   }
+ }
+ 
++/** What a window is held against where that is not the whole frame. */
++const AGAINST: Partial<Record<CostVariant, CostVariant>> = { "no-dusk-look": "dry-look", "no-neons-look": "dry-look" };
++
+ /**
+  * Each measured window's mean against the whole frame's at its place in the run, drawn straight between the bases round it; null
+  * of a base, "refresh" where one of them was measured on another refresh rate: the difference would be the screen's.
+@@ -172,8 +211,9 @@ export const againstBase = (windows: readonly { readonly variant: CostVariant; r
+   windows.map(({ variant, mean, period }, i) => {
+     if (variant === "base") return null;
+     const order = windows.map((w) => w.variant);
+-    const before = order.lastIndexOf("base", i);
+-    const after = order.indexOf("base", i);
++    const like = AGAINST[variant] ?? "base";
++    const before = order.lastIndexOf(like, i);
++    const after = order.indexOf(like, i);
+     if (before < 0) return null;
+     if (![before, after].every((b) => sameRefresh(windows[b]?.period ?? null, period))) return "refresh";
+     const from = windows[before]!.mean;
+diff --git a/packages/app/src/city-cost-verdict.ts b/packages/app/src/city-cost-verdict.ts
+index ec41cc7ce..06f9cdd9f 100644
+--- a/packages/app/src/city-cost-verdict.ts
++++ b/packages/app/src/city-cost-verdict.ts
+@@ -42,11 +42,11 @@ export interface CardEvidence {
+ 
+ export type Holder = "nothing" | "screen" | "card" | "both" | "pacer" | "unknown";
+ 
+-const meanOf = (all: readonly number[]): number => all.reduce((a, b) => a + b, 0) / all.length;
++export const meanOf = (all: readonly number[]): number => all.reduce((a, b) => a + b, 0) / all.length;
+ 
+-/** The furthest a base stands from the line between the two round it, each at its place in the run: the same line the parts are held against. */
+-const noiseOf = (windows: readonly { readonly variant: CostVariant; readonly mean: number }[]): number => {
+-  const bases = windows.flatMap(({ variant, mean }, at) => (variant === "base" ? [{ at, mean }] : []));
++/** The furthest a base (`of`: the windows others are held against) stands from the line between the two round it, each at its place in the run: the same line the parts are held against. */
++export const noiseOf = (windows: readonly { readonly variant: CostVariant; readonly mean: number }[], of: CostVariant = "base"): number => {
++  const bases = windows.flatMap(({ variant, mean }, at) => (variant === of ? [{ at, mean }] : []));
+   return Math.max(0, ...bases.slice(1, -1).map(({ at, mean }, i) => {
+     const [from, to] = [bases[i]!, bases[i + 2]!];
+     return Math.abs(mean - from.mean - ((to.mean - from.mean) * (at - from.at)) / (to.at - from.at));
+diff --git a/packages/app/src/city-cost.ts b/packages/app/src/city-cost.ts
+index af05d0069..27b1b3ab8 100644
+--- a/packages/app/src/city-cost.ts
++++ b/packages/app/src/city-cost.ts
+@@ -4,8 +4,9 @@ import { translator } from "@seki/ui";
+ import type { CityCostParams } from "./boot-params";
+ import { browserName } from "./browser-name";
+ import { CostMeter, LONG_KEPT, type LongFrame } from "./city-cost-meter";
++import { powerRows } from "./city-cost-power";
+ import { type CostHitches, type CostMachine, type CostWindow, costLine, costRows, hitchRows, manualText, partName, spreadRow, workRows } from "./city-cost-report";
+-import { CARD_RUN, CARD_TIMES, CITY_RUN, CostRun, type CostVariant, LOOK_RUN, drawsPage, loadedBy, lookPage } from "./city-cost-run";
++import { CARD_RUN, CARD_TIMES, CITY_RUN, CostRun, type CostVariant, LOOK_RUN, POWER_RUN, type PagedRun, drawsPage, isPaged, loadedBy, lookPage, pageEnd } from "./city-cost-run";
+ import { savingRows, verdictRows } from "./city-cost-verdict";
+ import { HudSync } from "./controllers/hud-sync";
+ import { type CrowdTrialHost, playOnSpot } from "./crowd-trial";
+@@ -18,7 +19,7 @@ import { restPeriod } from "./screen-period";
+ export type CityCostHost = Omit<CrowdTrialHost, "params"> & { readonly params: CityCostParams };
+ 
+ /** The windows of each run that is not by hand. */
+-const RUNS = { city: CITY_RUN, card: CARD_RUN, look: LOOK_RUN } as const;
++const RUNS = { city: CITY_RUN, card: CARD_RUN, look: LOOK_RUN, power: POWER_RUN } as const;
+ 
+ /** The screen's beat the running turn began on (ms): the time `requestAnimationFrame` hands all of its calls. */
+ const beatNow = (): number => Number(document.timeline.currentTime);
+@@ -26,8 +27,8 @@ const beatNow = (): number => Number(document.timeline.currentTime);
+ /** `,ulica`: on Krakowskie Przedmieście, looking east between the tenements, the heaviest of the perf scenes (`krakowskie-tpp`), with parked cars within the draw distance. */
+ const STREET = { x: 274, z: -81, yaw: Math.PI / 2 } as const;
+ 
+-/** What the pages of the run of looks hand on. */
+-const KEPT = "seki-koszt";
++/** What the pages of a run hand on, each run its own. */
++const KEPT = { look: "seki-koszt", power: "seki-koszt-moc" } as const;
+ 
+ interface Kept {
+   readonly windows: readonly CostWindow[];
+@@ -68,9 +69,9 @@ const holdScreen = (): void => {
+   ask();
+ };
+ 
+-const readKept = (): Kept => {
++const readKept = (run: PagedRun): Kept => {
+   try {
+-    return (JSON.parse(sessionStorage.getItem(KEPT) ?? "null") as Kept | null) ?? NOTHING;
++    return (JSON.parse(sessionStorage.getItem(KEPT[run]) ?? "null") as Kept | null) ?? NOTHING;
+   } catch {
+     return NOTHING;
+   }
+@@ -90,11 +91,11 @@ export const restForWindow = async (engine: Parameters<typeof restPeriod>[0], me
+ /** What the city costs on this machine (ADR-0079 E3b, `?koszt=`): the crowd trial's place, one part or look out at a time. */
+ export const startCityCost = async (host: CityCostHost): Promise<void> => {
+   const { params, stage, renderer, session } = host;
+-  const look = params.run === "look";
+-  const kept = look ? readKept() : NOTHING;
++  const paged = isPaged(params.run) ? params.run : null;
++  const kept = paged ? readKept(paged) : NOTHING;
+   // A page past the run's end, or one whose pages before it are not measured, starts the run again.
+-  const page = look && params.step < LOOK_RUN.length && params.step <= kept.windows.length ? params.step : 0;
+-  if (look && !(page === params.step && drawsPage(location.href, page))) return location.replace(lookPage(location.href, page));
++  const page = paged && params.step < RUNS[paged].length && params.step <= kept.windows.length ? params.step : 0;
++  if (paged && !(page === params.step && drawsPage(location.href, page, paged))) return location.replace(lookPage(location.href, page, paged));
+   await playOnSpot(host, params.off.includes("street") ? STREET : undefined);
+   // The wait for the hour is a command: done in this step, before the clock is held.
+   host.debug.step(1);
+@@ -118,6 +119,7 @@ export const startCityCost = async (host: CityCostHost): Promise<void> => {
+   const variants = RUNS[params.run];
+   const before = page > 0 ? kept : NOTHING;
+   const windows = before.windows.slice(0, page);
++  const end = paged ? pageEnd(paged, page) : variants.length;
+   let pace: number | null = null;
+   const paced = () => paceNow(() => performance.now());
+   const run = new CostRun(variants, {
+@@ -140,13 +142,13 @@ export const startCityCost = async (host: CityCostHost): Promise<void> => {
+     stop: () => {
+       tag.now = null;
+     },
+-  }, page, look ? page + 1 : variants.length, params.run === "card" ? CARD_TIMES : undefined);
++  }, page, end, params.run === "card" || params.run === "power" ? CARD_TIMES : undefined);
+   const hitches = (): CostHitches => ({ count: before.count + meter.longCount, long: [...before.long, ...meter.long].slice(-LONG_KEPT) });
+-  showRun(host, { run, of: variants.length, windows, hitches, gpuTime: gl.gpuAvailable, between: look ? loaded : 0 }, () => {
++  showRun(host, { run, of: variants.length, windows, hitches, gpuTime: gl.gpuAvailable, between: paged ? loaded : 0 }, () => {
+     apply([]);
+-    if (!look || page + 1 === LOOK_RUN.length) return;
+-    sessionStorage.setItem(KEPT, JSON.stringify({ windows, ...hitches() } satisfies Kept));
+-    location.replace(lookPage(location.href, page + 1));
++    if (!paged || end === variants.length) return;
++    sessionStorage.setItem(KEPT[paged], JSON.stringify({ windows, ...hitches() } satisfies Kept));
++    location.replace(lookPage(location.href, end, paged));
+   });
+ };
+ 
+@@ -233,7 +235,7 @@ const showRun = (host: CityCostHost, { run, of, windows, hitches, gpuTime, betwe
+     // and one picture of the screen has them.
+     if (run.phase === "done") {
+       const verdict = verdictRows(windows, t);
+-      return [t("cityCost.done"), ...verdict.slice(-1), ...savingRows(windows, t), ...verdict.slice(0, -1), ...costRows(windows, t), ...workRows(windows, t), spreadRow(windows, t), hitchRows(hitches(), t)[0]!].join("\n");
++      return [t("cityCost.done"), ...verdict.slice(-1), ...savingRows(windows, t), ...powerRows(windows, t), ...verdict.slice(0, -1), ...costRows(windows, t), ...workRows(windows, t), spreadRow(windows, t), hitchRows(hitches(), t)[0]!].join("\n");
+     }
+     const where = { at: run.at, of, name: partName(run.variant, t), left: Math.ceil(run.left(now) / 1000) };
+     return [t("cityCost.hold"), t(`cityCost.${run.phase}`, where), t("cityCost.left", { time: minutes(run.leftOfAll(now, between)) })].join("\n");
+diff --git a/packages/app/test/city-cost-start.test.ts b/packages/app/test/city-cost-start.test.ts
+index 0e8875e16..8d87e38ed 100644
+--- a/packages/app/test/city-cost-start.test.ts
++++ b/packages/app/test/city-cost-start.test.ts
+@@ -2,15 +2,17 @@
+ import { FixedStepLoop } from "@seki/sim";
+ import { GpuPacer } from "@seki/engine";
+ import { afterEach, describe, expect, it, vi } from "vitest";
++import { bootParams } from "../src/boot-params";
+ import { type CityCostHost, startCityCost } from "../src/city-cost";
+ import { playOnSpot } from "../src/crowd-trial";
+-import { CARD_RUN, CARD_TIMES } from "../src/city-cost-run";
++import { CARD_RUN, CARD_TIMES, POWER_RUN } from "../src/city-cost-run";
+ import { PANEL_MS } from "../src/measure-panel";
+ 
+ /** `?koszt=karta` from its start to the line to copy: the trial's own wiring, on a page, a clock and a card of the test's. */
+ 
+ vi.mock("../src/crowd-trial", () => ({ playOnSpot: vi.fn(async () => {}) }));
+-vi.mock("../src/pace", () => ({ paceNow: () => 2 }));
++const pace = vi.hoisted(() => ({ ms: 2 }));
++vi.mock("../src/pace", () => ({ paceNow: () => pace.ms }));
+ 
+ const PERIOD = 16;
+ const [STEP, PREPARE, DRAW] = [1, 3, 8];
+@@ -23,6 +25,8 @@ const observable = () => {
+ afterEach(() => {
+   vi.restoreAllMocks();
+   vi.unstubAllGlobals();
++  sessionStorage.clear();
++  pace.ms = 2;
+   document.body.replaceChildren();
+ });
+ 
+@@ -54,7 +58,7 @@ const page = (period = PERIOD) => {
+ };
+ 
+ /** A game whose card needs `card` ms a frame, whatever its pixels. */
+-const game = ({ at }: ReturnType<typeof page>, card: number, period = PERIOD) => {
++const game = ({ at }: ReturnType<typeof page>, card: number | (() => number), period = PERIOD) => {
+   let cardFree = 0;
+   const fences = new Map<object, number>();
+   const pacer = new GpuPacer({
+@@ -87,7 +91,7 @@ const game = ({ at }: ReturnType<typeof page>, card: number, period = PERIOD) =>
+       if (!pacer.canDraw) return;
+       before.run();
+       at.now += DRAW;
+-      cardFree = Math.max(cardFree, at.now) + card;
++      cardFree = Math.max(cardFree, at.now) + (typeof card === "number" ? card : card());
+       after.run();
+       pacer.drawn();
+     },
+@@ -157,3 +161,59 @@ describe("the run of the card on the page", () => {
+     expect(of("równe 30 kl./s")).toMatch(/^równe 30 kl\.\/s 35\.0 /);
+   });
+ });
++
++describe("the run of the full look's parts on its pages", () => {
++  /** Follows the run from page to page, each a new game on `address`; the card's work is the sum of the look's parts. */
++  const runPages = async (search: string, slower = 0) => {
++    const pages: string[] = [];
++    let next: string | null = `https://x.test/${search}`;
++    let shown: string[] = [];
++    let line: string[] = [];
++    while (next !== null && pages.length < 20) {
++      const href: string = next;
++      next = null;
++      vi.restoreAllMocks();
++      document.body.replaceChildren();
++      const p = page();
++      vi.stubGlobal("location", { href, replace: (to: string) => void (next = to) });
++      const { cost, look } = bootParams(new URL(href).search);
++      const panel = () => document.querySelector<HTMLElement>('[data-testid="city-cost"]');
++      const works = () => 20 + (look?.rooms ? 2 : 0) + (look?.dusk ? 3 : 0) + (look?.neons ? 4 : 0) + (look?.wet ? 5 : 0) + (panel()?.textContent?.includes("bez kreski") ? 0 : 12);
++      const { host, draw } = game(p, works);
++      await startCityCost({ ...host, params: cost } as CityCostHost);
++      if (next !== null) continue;
++      pages.push(`${cost!.step} ${new URL(href).searchParams.get("look")}`);
++      while (p.timers.size > 0 && p.at.now < 100_000) {
++        await p.turn();
++        draw();
++        await Promise.resolve();
 +      }
++      pace.ms += slower;
++      shown = panel()!.querySelector("pre")!.textContent!.split("\n");
++      line = panel()!.dataset.line!.split(" | ");
 +    }
-+    // The model is near what the phone showed: 45.7 ms with two in flight, 93 ms and more for one frame in twenty aside.
-+    expect(Math.abs(on(FULL).two.mean - 46)).toBeLessThan(2);
++    return { pages, shown, line };
++  };
++
++  it("measures the ink without a loading, then a page a look, and tells what each part costs", async () => {
++    const { pages, shown, line } = await runPages("?koszt=moc");
++    const dry = "kreska,okna,wieze,mrok,neony";
++    expect(pages).toEqual(["0 full", "3 kreska,wieze,mrok,neony,mokro", "4 full", `5 ${dry}`, "6 kreska,okna,wieze,neony", `7 ${dry}`, "8 kreska,okna,wieze,mrok", `9 ${dry}`, "10 full"]);
++    expect(shown[1]).toBe("W pełnej mocy kosztują: kreska 12.0 ms, mokra ulica 5.0 (5.0 / 5.0 / 5.0), światło neonów 4.0, mrok 3.0, okna 2.0 (szum 1.6); neony i mrok liczone bez mokrej ulicy.");
++    expect(shown[2]).toBe(`tempo pętli przed oknami: ${POWER_RUN.map(() => "2.00").join(" / ")}`);
++    expect(line.slice(-2)).toEqual(shown.slice(1, 3));
++    expect(line[1]).toMatch(/^baza ×4 46\.0 /);
 +  });
 +
-   it("leave asking the pacer first nothing to win: it stays out of the game", () => {
-     for (const times of [STREET, SQUARE]) for (const seed of SEEDS) {
-       const { game, first } = on(times, seed);
-diff --git a/packages/engine/src/renderer/gpu-pacer.ts b/packages/engine/src/renderer/gpu-pacer.ts
-index 04f638981..826994605 100644
---- a/packages/engine/src/renderer/gpu-pacer.ts
-+++ b/packages/engine/src/renderer/gpu-pacer.ts
-@@ -17,6 +17,12 @@ export const SLOW_IN_FLIGHT = 2;
- export const KEEPS_UP_MS = 300;
- /** So many frames in a row, one or two seconds of play: a single quick frame, before the city is in it, says nothing of the next ones. */
- export const KEPT_UP_FRAMES = 60;
-+/** The third frame is judged over so many drawn frames, two or three seconds. */
-+export const JUDGED_FRAMES = 60;
-+/** It stays while no more of them than a fifth came back from the processor to a queue still full. */
-+export const MOST_HELD = 12;
-+/** After it went, so many frames with two before it is tried again: half a minute, for the player walks to another street. */
-+export const REST_FRAMES = 900;
- 
- /**
-  * Keeps the GPU at most `maxInFlight` drawn frames behind the page (G-029). A slow GPU (Chrome's
-@@ -29,15 +35,26 @@ export const KEPT_UP_FRAMES = 60;
-  * Three in flight where the last `KEPT_UP_FRAMES` finished frames were each done within `KEEPS_UP_MS` of their drawing
-  * (ADR-0079 C1): with two the user's phone waited for the page after many frames. Two anywhere else, so also while
-  * the title starts under SwiftShader (some 30 frames). The time is measured, not told by the card's name: it covers a weak
-- * phone too, and a fence is only ever seen late. A card of 95 to 145 ms a frame goes to and fro: two of its frames fit in the
-- * time and three do not, so the third comes in and goes again, for a tenth of the frames. Two at least, because Chrome may
-- * report a fence finished only a frame late.
-+ * phone too, and a fence is only ever seen late. Two at least, because Chrome may report a fence finished only a frame late.
-+ *
-+ * The third helps where the card's word comes late, and only delays the stick by a frame where the card itself is slower
-+ * than the processor (measured on the Rynek with `?look=full`: 46 ms with two and with three). With two in flight both look
-+ * the same, the queue is full; with three it is not: a processor that has its next frame ready finds a place in the first
-+ * case and a full queue again in the second. So the third is judged while it is there, and goes for `REST_FRAMES` when more
-+ * than `MOST_HELD` of `JUDGED_FRAMES` frames were held back.
-  * Without WebGL2 fences (`gl` null) every frame is drawn.
-  */
- export class GpuPacer {
-   private readonly inFlight: { readonly sync: WebGLSync; readonly at: number }[] = [];
-   /** Finished frames in a row that were done in time. */
-   private kept = 0;
-+  /** Of the frames drawn with three allowed since they are judged: how many, and how many were held back first. */
-+  private judged = 0;
-+  private held = 0;
-+  /** The frame being prepared was held back with three in flight. */
-+  private holding = false;
-+  /** Frames still to be drawn with two before the third is tried again. */
-+  private rest = 0;
- 
-   constructor(
-     private readonly gl: FenceGl | null,
-@@ -48,7 +65,16 @@ export class GpuPacer {
- 
-   /** The GPU has caught up enough for another frame. Polls the fences, never waits for them. */
-   get canDraw(): boolean {
--    return this.waiting() < (this.kept >= KEPT_UP_FRAMES ? this.maxInFlight : Math.min(this.maxInFlight, SLOW_IN_FLIGHT));
-+    const waiting = this.waiting();
-+    const third = this.third;
-+    const can = waiting < (third ? this.maxInFlight : Math.min(this.maxInFlight, SLOW_IN_FLIGHT));
-+    if (third && !can) this.holding = true;
-+    return can;
-+  }
++  it("warns at the top of a phone that slows down on the way", async () => {
++    const { shown } = await runPages("?koszt=moc&look=full,elewacje", 0.05);
++    expect(shown[2]).toBe("tempo pętli przed oknami: 2.00 / 2.00 / 2.00 / 2.05 / 2.10 / 2.15 / 2.20 / 2.25 / 2.30 / 2.35 / 2.40");
++    expect(shown[3]).toMatch(/^Uwaga: telefon zwolnił w trakcie o 20%/);
++  });
 +
-+  /** The card keeps up, and the third frame was not found useless a moment ago. */
-+  private get third(): boolean {
-+    return this.maxInFlight > SLOW_IN_FLIGHT && this.kept >= KEPT_UP_FRAMES && this.rest === 0;
-   }
++  it("begins again where the windows before a page are not kept, those of the looks' run too", async () => {
++    sessionStorage.setItem("seki-koszt", JSON.stringify({ windows: Array(7).fill({}), long: [], count: 0 }));
++    const { pages } = await runPages("?koszt=moc&krok=9&look=full");
++    expect([pages[0], pages.length]).toEqual(["0 full", 9]);
++  });
++});
+diff --git a/packages/app/test/city-cost.test.ts b/packages/app/test/city-cost.test.ts
+index 5c7660186..8ed42faa5 100644
+--- a/packages/app/test/city-cost.test.ts
++++ b/packages/app/test/city-cost.test.ts
+@@ -114,7 +114,10 @@ describe("the run", () => {
+     run.tick(12_000, true);
+     expect(run.leftOfAll(13_000)).toBe(41_000);
+     run.tick(27_000, true);
+-    expect([run.phase, run.leftOfAll(27_000)]).toEqual(["done", 27_000]);
++    expect([run.phase, run.leftOfAll(27_000), run.leftOfAll(27_000, 5000)]).toEqual(["done", 27_000, 32_000]);
++    // Three windows on this page, one on the next.
++    const several = runOf(["base", "ink", "base", "shadow"], 0, 3).run;
++    expect(several.leftOfAll(0, 5000)).toBe(4 * 27_000 + 5000);
+   });
  
-   /** The same with no more than `SLOW_IN_FLIGHT` however fast the card is: the warm-up's frames compile shaders. */
-@@ -66,7 +92,8 @@ export class GpuPacer {
-     while (inFlight.length > 0 && this.finished(gl, inFlight[0]!.sync)) {
-       const { sync, at } = inFlight.shift()!;
-       gl.deleteSync(sync);
--      this.kept = this.clock() - at <= KEEPS_UP_MS ? this.kept + 1 : 0;
-+      if (this.clock() - at <= KEEPS_UP_MS) this.kept++;
-+      else this.startOver();
-     }
-     return inFlight.length;
-   }
-@@ -74,7 +101,28 @@ export class GpuPacer {
-   /** Forgets the fences in flight: the context they belong to was lost or restored. */
-   reset(): void {
-     this.inFlight.length = 0;
--    this.kept = 0;
-+    this.startOver();
-+    this.rest = 0;
-+  }
-+
-+  /** Two in flight until the card has kept up again; the third's rest goes on. */
-+  private startOver(): void {
-+    this.kept = this.judged = this.held = 0;
-+    this.holding = false;
-+  }
-+
-+  /** Counts a drawn frame for or against the third in flight. */
-+  private judge(): void {
-+    if (!this.third) {
-+      this.rest = Math.max(0, this.rest - 1);
-+      return;
-+    }
-+    this.judged++;
-+    if (this.holding) this.held++;
-+    this.holding = false;
-+    if (this.judged < JUDGED_FRAMES) return;
-+    if (this.held > MOST_HELD) this.rest = REST_FRAMES;
-+    this.judged = this.held = 0;
-   }
- 
-   private finished(gl: FenceGl, sync: WebGLSync): boolean {
-@@ -84,6 +132,7 @@ export class GpuPacer {
- 
-   /** Call right after a frame was drawn: marks where its GPU work ends. */
-   drawn(): void {
-+    this.judge();
-     const gl = this.gl;
-     const sync = gl?.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-     if (sync) this.inFlight.push({ sync, at: this.clock() });
+   it("waits for the city and the cast to load, a minute at most", () => {
+diff --git a/packages/ui/src/i18n/en/city-cost.ts b/packages/ui/src/i18n/en/city-cost.ts
+index 3273f4d80..c796ae3bf 100644
+--- a/packages/ui/src/i18n/en/city-cost.ts
++++ b/packages/ui/src/i18n/en/city-cost.ts
+@@ -6,6 +6,7 @@ export const enCityCost = {
+   "cityCost.run.city": "parts",
+   "cityCost.run.card": "card",
+   "cityCost.run.look": "look",
++  "cityCost.run.power": "full power",
+   "cityCost.run.panel": "panel",
+   "cityCost.yes": "yes",
+   "cityCost.no": "none",
+@@ -58,6 +59,13 @@ export const enCityCost = {
+   "cityCost.part.rooms-look": "look: rooms",
+   "cityCost.part.towers-look": "look: towers",
+   "cityCost.part.full-look": "look: full",
++  "cityCost.part.no-rooms-look": "full without the rooms",
++  "cityCost.part.dry-look": "full without the wet street",
++  "cityCost.part.no-dusk-look": "full without the wet street and the dusk",
++  "cityCost.part.no-neons-look": "full without the wet street and the neons' light",
++  "cityCost.power": "The full look costs: the ink {ink} ms, the wet street {wet} ({each}), the neons' light {neons}, the dusk {dusk}, the rooms {rooms} (noise {noise}); the neons and the dusk are counted without the wet street.",
++  "cityCost.paces": "the loop before each window: {all}",
++  "cityCost.slowed": "Mind: the phone slowed down by {percent}% on the way, and the differences may be its; repeat the run once it has cooled.",
+   "cityCost.hold": "Do not move the character or the camera, do not lock the screen",
+   "cityCost.settle": "{at} of {of}: {name}, settling, {left} s",
+   "cityCost.measure": "{at} of {of}: {name}, measuring, {left} s",
+diff --git a/packages/ui/src/i18n/pl/city-cost.ts b/packages/ui/src/i18n/pl/city-cost.ts
+index eaa3be2f1..51cce1886 100644
+--- a/packages/ui/src/i18n/pl/city-cost.ts
++++ b/packages/ui/src/i18n/pl/city-cost.ts
+@@ -7,6 +7,7 @@ export const plCityCost = {
+   "cityCost.run.city": "części",
+   "cityCost.run.card": "karta",
+   "cityCost.run.look": "wygląd",
++  "cityCost.run.power": "pełna moc",
+   "cityCost.run.panel": "panel",
+   "cityCost.yes": "jest",
+   "cityCost.no": "brak",
+@@ -59,6 +60,13 @@ export const plCityCost = {
+   "cityCost.part.rooms-look": "wygląd okna",
+   "cityCost.part.towers-look": "wygląd wieże",
+   "cityCost.part.full-look": "wygląd full",
++  "cityCost.part.no-rooms-look": "full bez okien",
++  "cityCost.part.dry-look": "full bez mokrej ulicy",
++  "cityCost.part.no-dusk-look": "full bez mokrej ulicy i mroku",
++  "cityCost.part.no-neons-look": "full bez mokrej ulicy i światła neonów",
++  "cityCost.power": "W pełnej mocy kosztują: kreska {ink} ms, mokra ulica {wet} ({each}), światło neonów {neons}, mrok {dusk}, okna {rooms} (szum {noise}); neony i mrok liczone bez mokrej ulicy.",
++  "cityCost.paces": "tempo pętli przed oknami: {all}",
++  "cityCost.slowed": "Uwaga: telefon zwolnił w trakcie o {percent}%, różnice mogą być jego; powtórz pomiar, gdy ostygnie.",
+   "cityCost.hold": "Nie ruszaj postaci ani kamery, nie blokuj ekranu",
+   "cityCost.settle": "{at} z {of}: {name}, ustalanie, {left} s",
+   "cityCost.measure": "{at} z {of}: {name}, pomiar, {left} s",

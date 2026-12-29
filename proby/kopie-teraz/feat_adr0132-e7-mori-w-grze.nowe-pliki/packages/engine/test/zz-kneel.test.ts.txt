@@ -1,0 +1,16 @@
+import { it } from "vitest";
+import { buildCivilian } from "../src/renderer/character-builds";
+import { startStagger } from "../src/renderer/characters";
+import { type Build, GAME, dressed } from "./boots-cast";
+import { DT, type Held } from "./stance-rig";
+it("probe", { timeout: 200000 }, async () => {
+  for (const who of ["setsuko", "ume", "archivist"] as const)
+    for (const [held, aim] of [["nothing", 0], ["pistol", 0], ["rifle", 1], ["pistol", 1], ["rifle", 0], ["fists", 0]] as [Held, number][])
+      for (const idle of [0, 1]) {
+        const d = await dressed(GAME.cast![who]!, buildCivilian as Build, idle, held);
+        for (let t = 0; t < 0.5; t += DT) d.frame(0, 0, aim);
+        let low = 9, lowHit = 9;
+        for (let k = 0; k < 150; k++) { if (k === 105) { startStagger(d.rig, 0.45); d.rig.flinch = 1; } d.frame(0, Math.min(1, (k * DT) / 0.22), aim); if (k >= 85 && k % 4 === 0) { const l = Math.min(...d.boots()); if (k < 105) low = Math.min(low, l); else lowHit = Math.min(lowHit, l); } }
+        console.log("K", who, held, aim, idle, (low * 1000).toFixed(1), (lowHit * 1000).toFixed(1));
+      }
+});
