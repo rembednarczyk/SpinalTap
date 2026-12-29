@@ -80,9 +80,9 @@ describe("the skin of the back under the top", () => {
 });
 
 describe("the skin of the legs in trousers (G-2238, G-2020)", () => {
-  /** The knee is at 0.5 m, 5 cm either way on both bones; under it the calf's has `calf` of the skin, and of the hips' over 0.8 m the thigh's has `thigh`. */
-  const leg = ({ calf = 1, thigh = 0 } = {}) => ([, y]: readonly [number, number, number]): On => {
-    if (y > 0.805) return { J_Bip_L_UpperLeg: thigh, J_Bip_C_Hips: 1 - thigh };
+  /** The knee is at 0.5 m, 5 cm either way on both bones; under it the calf's has `calf` of the skin, and over 0.8 m, where the back's begins, `hips` has `share` of it. */
+  const leg = ({ calf = 1, share = 0, hips = "J_Bip_C_Hips" as "J_Bip_C_Hips" | "J_Bip_L_UpperLeg" } = {}) => ([, y]: readonly [number, number, number]): On => {
+    if (y > 0.805) return { [hips]: share, J_Bip_C_Head: 1 - share };
     if (y > 0.555) return { J_Bip_L_UpperLeg: 1 };
     return y > 0.445 ? { J_Bip_L_UpperLeg: 0.5, J_Bip_L_LowerLeg: 0.5 } : { J_Bip_L_UpperLeg: 1 - calf, J_Bip_L_LowerLeg: calf };
   };
@@ -95,21 +95,21 @@ describe("the skin of the legs in trousers (G-2238, G-2020)", () => {
     return left.length > 0 ? spanOf(left) : null;
   };
 
-  it("is gone from 3.5 cm inside the leg's end up to the hips", () => {
+  it("is gone from 3.5 cm inside the leg's end up to the back", () => {
     // Bare to 0.19 m: 0.22 is 3 cm off it, 0.23 is 4 cm.
     const [low, high] = gone()!;
     expect(low).toBeCloseTo(0.23, 5);
     expect(high).toBeCloseTo(0.8, 5);
   });
 
-  it("is gone under trousers up to 10 cm wide of it", () => {
-    expect(gone({ off: 0.099 })).not.toBeNull();
-    expect(gone({ off: 0.101 })).toBeNull();
+  it("is gone under trousers up to 18 cm wide of it", () => {
+    expect(gone({ off: 0.179 })).not.toBeNull();
+    expect(gone({ off: 0.181 })).toBeNull();
   });
 
-  it("is a leg's from a fifth of its weight on", () => {
-    expect(gone({ on: leg({ thigh: 0.19 }) })![1]).toBeCloseTo(0.8, 5);
-    expect(gone({ on: leg({ thigh: 0.21 }) })![1]).toBeCloseTo(1, 5);
+  it.each(["J_Bip_C_Hips", "J_Bip_L_UpperLeg"] as const)("goes from a fifth of its weight on %s on", (hips) => {
+    expect(gone({ on: leg({ hips, share: 0.19 }) })![1]).toBeCloseTo(0.8, 5);
+    expect(gone({ on: leg({ hips, share: 0.21 }) })![1]).toBeCloseTo(1, 5);
   });
 
   it("stays all of it where the knees are bare: in shorts and a skirt", () => {

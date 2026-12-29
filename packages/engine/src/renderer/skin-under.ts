@@ -95,8 +95,8 @@ export const hideSkinUnder = (meshes: readonly AbstractMesh[]): void => {
 
 /** Cloth nearer than this over the skin lies on it (m): of a wide hood the neck stays, one looks in there. */
 const LIES = 0.04;
-/** ... and of trousers so near: round the crotch they are 5 to 9 cm off it. */
-const OFF = 0.1;
+/** ... and of trousers so near, along the skin's normal: between the legs it goes on past the cloth beside it, up to 17 cm. */
+const OFF = 0.18;
 /** The skin is drawn so far from where no cloth lies on it (m). */
 const EDGE = 0.035;
 /** Skin with so much of its weight on these is a limb's, not the back's: a skirt is lifted off the thighs, a sleeve is wide. */
@@ -104,6 +104,8 @@ const LIMB = /_[LR]_((Upper|Lower)(Leg|Arm)|Foot|ToeBase|Hand)$/;
 const LIMBS = 0.2;
 /** The two of a leg: where both have as much of the skin it is a knee's. */
 const LEG = [/_[LR]_UpperLeg$/, /_[LR]_LowerLeg$/] as const;
+/** What trousers cover: the legs and the hips. */
+const IN_TROUSERS = /_[LR]_(Upper|Lower)Leg$|_C_Hips$/;
 /** The cloth is told in slices this high (m). */
 const SLICE = 0.02;
 
@@ -183,6 +185,6 @@ export const hideSkinOfLegs = (meshes: readonly AbstractMesh[]): void =>
     part: "legs", done: legsDone, within: OFF,
     hides: (covered, all, share) => {
       const knees = [...all].filter((v) => LEG.every((of) => share(v, of) >= LIMBS));
-      return knees.length > 0 && knees.every((v) => covered.has(v)) ? (v) => LEG.some((of) => share(v, of) >= LIMBS) : null;
+      return knees.length > 0 && knees.every((v) => covered.has(v)) ? (v) => share(v, IN_TROUSERS) >= LIMBS : null;
     },
   });
